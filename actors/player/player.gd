@@ -624,6 +624,10 @@ func _appraise_target() -> Enemy:
 	return best
 
 
+func aimed_enemy() -> Enemy:
+	return _appraise_target()
+
+
 func _appraise() -> void:
 	if _appraise_cd > 0.0:
 		return
@@ -633,23 +637,21 @@ func _appraise() -> void:
 		return
 	var target := _appraise_target()
 	if target != null:
-		for line in target.appraise_lines(lvl):
-			Events.message.emit(line, "info")
+		Events.appraisal_report.emit(target.appraise_lines(lvl))
 		Events.appraised.emit(target.monster_id)
 	else:
-		for line in _self_lines(lvl):
-			Events.message.emit(line, "info")
+		Events.appraisal_report.emit(_self_lines(lvl))
 		Events.counter.emit("appraisals", 1.0)
 
 
-func _self_lines(lvl: int) -> Array[String]:
-	var lines: Array[String] = ["[Arviointi: %s]" % cfg["form_name"]]
+func _self_lines(lvl: int) -> Array:
+	var lines: Array = [str(cfg["form_name"])]
 	if lvl >= 2:
-		lines.append("[Taso %d · HP %d/%d · MP %d/%d · Stamina %d/%d]" % [run.progression.level, vitals.hp, vitals.max_hp, vitals.mp, vitals.max_mp, vitals.stamina, vitals.max_stamina])
+		lines.append("Taso %d   ·   HP %d / %d   ·   MP %d / %d   ·   Stamina %d / %d" % [run.progression.level, vitals.hp, vitals.max_hp, vitals.mp, vitals.max_mp, vitals.stamina, vitals.max_stamina])
 	if lvl >= 3:
-		lines.append("[Hyökkäys %.1f · Puolustus %.1f · Nopeus %.1f · Taikavoima %.1f]" % [run.stat("attack"), run.stat("defense"), run.stat("speed"), run.stat("magic")])
+		lines.append("Hyökkäys %.1f   ·   Puolustus %.1f   ·   Nopeus %.1f   ·   Taikavoima %.1f" % [run.stat("attack"), run.stat("defense"), run.stat("speed"), run.stat("magic")])
 	if lvl >= 4:
-		lines.append("[Kokemus %d/%d · Taitopisteet %d · Taitoja %d]" % [run.progression.xp, run.progression.xp_needed(), run.progression.skill_points, run.skills.owned.size()])
+		lines.append("Kokemus %d / %d   ·   Taitopisteet %d   ·   Taitoja %d" % [run.progression.xp, run.progression.xp_needed(), run.progression.skill_points, run.skills.owned.size()])
 	return lines
 
 
@@ -700,12 +702,14 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	if is_invulnerable():
 		if state == State.DODGE:
 			Events.avoided_hit.emit()
+			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Väistö", "avoid")
 		return
 	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
 	var final := amount * (1.0 - resist) / _defense_mult()
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
 	vitals.damage(final)
 	Events.took_damage.emit(type, final)
+	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), DamageNumber.fmt(final), "taken")
 	Fx.shake.emit(0.12, 0.25)
 	Fx.hitstop(0.07)
 	var away := global_position - from_pos

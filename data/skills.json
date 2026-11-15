@@ -68,6 +68,13 @@
     "mastery": {"low_hp_seconds": 1.0},
     "effects": {"low_hp_speed_mult": 0.06, "low_hp_damage_mult": 0.05}
   },
+  "escape_artist": {
+    "name": "Pakotaito", "type": "passive", "hidden": true, "max_level": 10,
+    "desc": "Pakeneminen sujuu. Juokseminen rasittaa vähemmän ja jalat kantavat nopeammin.",
+    "unlock": {"counter": "escapes", "gte": 2},
+    "mastery": {"escapes": 3.0},
+    "effects": {"sprint_cost_mult": -0.03, "speed_mult": 0.015}
+  },
   "inner_spark": {
     "name": "Sisäinen kipinä", "type": "passive", "max_level": 10,
     "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",

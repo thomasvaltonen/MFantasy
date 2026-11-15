@@ -23,6 +23,17 @@ var _menu_body: VBoxContainer
 var _death_panel: ColorRect
 var _death_label: Label
 var _dead := false
+var _crosshair: Crosshair
+var _aim_t := 0.0
+var _target: Enemy
+var _target_t := 0.0
+var _target_panel: PanelContainer
+var _target_name: Label
+var _target_bar: ProgressBar
+var _target_hp: Label
+var _appraise_panel: PanelContainer
+var _appraise_box: VBoxContainer
+var _appraise_t := 0.0
 
 
 func _ready() -> void:
@@ -68,19 +79,67 @@ func _ready() -> void:
 	_hotbar.add_theme_constant_override("separation", 8)
 	_root.add_child(_hotbar)
 
+	_crosshair = Crosshair.new()
+	_root.add_child(_crosshair)
+
+	# Kohdekehys: viimeksi osuttu vihollinen
+	_target_panel = PanelContainer.new()
+	_target_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.03, 0.025, 0.7), UiStyle.BRONZE.darkened(0.3), 1, 3, 8))
+	_target_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_target_panel.offset_top = 22
+	_target_panel.custom_minimum_size = Vector2(300, 0)
+	_target_panel.visible = false
+	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_target_panel)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 3)
+	_target_panel.add_child(tv)
+	_target_name = Label.new()
+	_target_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_name.add_theme_font_size_override("font_size", 18)
+	_target_name.add_theme_color_override("font_color", UiStyle.GOLD)
+	tv.add_child(_target_name)
+	_target_bar = ProgressBar.new()
+	_target_bar.show_percentage = false
+	_target_bar.custom_minimum_size = Vector2(0, 9)
+	_target_bar.max_value = 1.0
+	_target_bar.add_theme_stylebox_override("fill", UiStyle.box(UiStyle.BLOOD.lightened(0.1), Color(0, 0, 0, 0), 0, 2))
+	tv.add_child(_target_bar)
+	_target_hp = Label.new()
+	_target_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_hp.add_theme_font_size_override("font_size", 13)
+	_target_hp.add_theme_color_override("font_color", UiStyle.MUTED)
+	tv.add_child(_target_hp)
+
+	# Arvioinnin tulos: läpinäkyvä laatikko ylhäällä, hieman keskustan yläpuolella
+	_appraise_panel = PanelContainer.new()
+	_appraise_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.045, 0.035, 0.03, 0.74), UiStyle.BRONZE, 2, 4, 14))
+	_appraise_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_appraise_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_appraise_panel.offset_top = 150
+	_appraise_panel.visible = false
+	_appraise_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_appraise_panel)
+	_appraise_box = VBoxContainer.new()
+	_appraise_box.add_theme_constant_override("separation", 5)
+	_appraise_panel.add_child(_appraise_box)
+
+	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
+
 	_menu = Control.new()
 	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_menu.visible = false
 	_root.add_child(_menu)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.62)
+	dim.color = Color(0, 0, 0, 0.66)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_menu.add_child(dim)
-	var panel := PanelContainer.new()
+	var panel := OrnatePanel.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(1040, 640)
+	panel.custom_minimum_size = Vector2(1060, 660)
 	_menu.add_child(panel)
 	_menu_body = VBoxContainer.new()
 	_menu_body.add_theme_constant_override("separation", 8)
@@ -102,6 +161,8 @@ func _ready() -> void:
 
 	Events.player_died.connect(_on_player_died)
 	Events.message.connect(_on_message)
+	Events.enemy_hit.connect(_on_enemy_hit)
+	Events.appraisal_report.connect(_on_appraisal_report)
 	Events.message.emit("[Herää. Olet heikoin.]", "info")
 
 
@@ -175,6 +236,9 @@ func _process(delta: float) -> void:
 	_level_label.text = "Taso %d   ·   Taitopisteet %d%s" % [prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else prog.xp / prog.xp_needed())
 	_update_hotbar()
+	_update_aim(delta)
+	_update_target(delta)
+	_update_appraise(delta)
 	if _dead:
 		_death_panel.color.a = move_toward(_death_panel.color.a, 0.7, 0.8 * delta)
 
@@ -196,6 +260,71 @@ func _update_hotbar() -> void:
 			var s: Dictionary = slots[i]
 			cell["label"].text = "%d  %s" % [s["key"], s["name"]]
 			cell["panel"].modulate = Color(1, 1, 1, 0.45) if s["cd"] > 0.0 else Color.WHITE
+
+
+# --- Tähtäin, kohdekehys ja Arviointi --------------------------------------
+
+func _update_aim(delta: float) -> void:
+	_aim_t -= delta
+	if _aim_t > 0.0:
+		return
+	_aim_t = 0.1
+	_crosshair.hot = player.state != Player.State.DEAD and player.aimed_enemy() != null
+
+
+func _on_enemy_hit(e: Node) -> void:
+	_target = e as Enemy
+	_target_t = 5.0
+
+
+func _update_target(delta: float) -> void:
+	_target_t -= delta
+	if _target_t <= 0.0 or _target == null or not is_instance_valid(_target) or _target.is_dead:
+		_target_panel.visible = false
+		return
+	var run := GameState.run
+	var known := run.discovered.has(_target.monster_id)
+	_target_panel.visible = true
+	_target_panel.modulate.a = clampf(_target_t / 1.0, 0.0, 1.0)
+	_target_name.text = str(_target.cfg["name"]) if known else "???"
+	_target_bar.value = clampf(_target.hp / float(_target.cfg["max_hp"]), 0.0, 1.0)
+	_target_hp.text = "%d / %d" % [maxf(_target.hp, 0.0), _target.cfg["max_hp"]] if player.mod("appraisal_level") >= 2.0 and known else ""
+	_target_hp.visible = _target_hp.text != ""
+
+
+func _on_appraisal_report(lines: Array) -> void:
+	for c in _appraise_box.get_children():
+		c.queue_free()
+	for i in lines.size():
+		var l := Label.new()
+		l.text = str(lines[i])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if i == 0:
+			l.add_theme_font_override("font", UiStyle.title_font())
+			l.add_theme_font_size_override("font_size", 26)
+			l.add_theme_color_override("font_color", UiStyle.GOLD)
+		else:
+			l.add_theme_font_size_override("font_size", 17)
+			l.add_theme_color_override("font_color", UiStyle.TEXT if i < 3 else UiStyle.MUTED.lightened(0.25))
+			if i >= 3:
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size.x = 420
+		_appraise_box.add_child(l)
+		if i == 0 and lines.size() > 1:
+			var sep := HSeparator.new()
+			_appraise_box.add_child(sep)
+	_appraise_panel.visible = true
+	_appraise_panel.modulate.a = 1.0
+	_appraise_t = 7.0
+
+
+func _update_appraise(delta: float) -> void:
+	if not _appraise_panel.visible:
+		return
+	_appraise_t -= delta
+	_appraise_panel.modulate.a = clampf(_appraise_t / 1.2, 0.0, 1.0)
+	if _appraise_t <= 0.0:
+		_appraise_panel.visible = false
 
 
 # --- Taitovalikko -----------------------------------------------------------
@@ -240,12 +369,44 @@ func _scroll(width: float) -> VBoxContainer:
 
 func _card() -> VBoxContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.CARD, UiStyle.CARD_BORDER, 1, 3, 10))
+	var sb := UiStyle.box(Color(0.075, 0.058, 0.045, 0.92), UiStyle.CARD_BORDER, 1, 2, 12)
+	sb.border_width_left = 5
+	sb.border_color = UiStyle.BRONZE.darkened(0.25)
+	pc.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	pc.add_child(v)
 	_card_parent.add_child(pc)
 	return v
+
+
+## Koristeellinen erotinviiva keskellä salmiakki.
+func _rule() -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.add_child(_line())
+	h.add_child(_text("◆", 12, UiStyle.GOLD))
+	h.add_child(_line())
+	return h
+
+
+func _line() -> ColorRect:
+	var r := ColorRect.new()
+	r.color = UiStyle.BRONZE.darkened(0.2)
+	r.custom_minimum_size = Vector2(0, 1)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return r
+
+
+func _section(text: String) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var t := _text(text.to_upper(), 15, UiStyle.BRONZE.lightened(0.15))
+	t.add_theme_font_override("font", UiStyle.title_font())
+	h.add_child(t)
+	h.add_child(_line())
+	return h
 
 
 var _columns: HBoxContainer
@@ -259,13 +420,14 @@ func _rebuild_menu() -> void:
 	var sk := run.skills
 	var prog := run.progression
 
-	var header := HBoxContainer.new()
-	var title := _text("TAIDOT", 30, UiStyle.GOLD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	header.add_child(_text("Taso %d      Taitopisteet  %d" % [prog.level, prog.skill_points], 20, UiStyle.TEXT))
-	_menu_body.add_child(header)
-	_menu_body.add_child(HSeparator.new())
+	var title := _text("TAIDOT", 34, UiStyle.GOLD)
+	title.add_theme_font_override("font", UiStyle.title_font())
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_body.add_child(title)
+	var sub := _text("Taso %d        ✦        Taitopisteitä %d" % [prog.level, prog.skill_points], 18, UiStyle.TEXT)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_body.add_child(sub)
+	_menu_body.add_child(_rule())
 
 	_columns = HBoxContainer.new()
 	_columns.add_theme_constant_override("separation", 18)
@@ -274,7 +436,7 @@ func _rebuild_menu() -> void:
 	# Vasen: omat taidot
 	var left := _scroll(600)
 	_card_parent = left
-	left.add_child(_text("OSAAMINEN", 14, UiStyle.MUTED))
+	left.add_child(_section("Osaaminen"))
 	for id in sk.owned:
 		var def: Dictionary = run.defs[id]
 		var lvl := sk.level(id)
@@ -299,7 +461,7 @@ func _rebuild_menu() -> void:
 	# Oikea: opittavissa
 	var right := _scroll(380)
 	_card_parent = right
-	right.add_child(_text("OPITTAVISSA", 14, UiStyle.MUTED))
+	right.add_child(_section("Opittavissa"))
 	var buyable := sk.buyable(run.ctx())
 	if buyable.is_empty():
 		right.add_child(_text("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", 14, UiStyle.MUTED, 340))
@@ -316,7 +478,7 @@ func _rebuild_menu() -> void:
 		btn.pressed.connect(_on_buy_pressed.bind(id))
 		card.add_child(btn)
 
-	_menu_body.add_child(HSeparator.new())
+	_menu_body.add_child(_rule())
 	_menu_body.add_child(_text("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
 
 

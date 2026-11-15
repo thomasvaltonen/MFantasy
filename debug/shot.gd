@@ -1,6 +1,5 @@
 extends Node
-## Kehittäjätyökalu: avaa testihuoneen, avaa taitovalikon ja tallentaa ruutukaappauksen.
-## Käyttö: godot --path . debug/shot.tscn -- <tulostiedosto> [valikko|peli]
+## Kehittäjätyökalu: ruutukaappaus. Käyttö: godot --path . debug/shot.tscn -- <tiedosto> [valikko|peli]
 
 
 func _ready() -> void:
@@ -14,12 +13,25 @@ func _ready() -> void:
 	run.add_xp(run.progression.xp_needed() * 3.0)
 	run.add_counter("attacks_light", 12.0)
 	run.add_counter("sneak_seconds", 10.0)
+	var hud: Hud
+	for c in room.get_children():
+		if c is Hud:
+			hud = c
 	if mode == "valikko":
-		for c in room.get_children():
-			if c is Hud:
-				c._set_menu(true)
-	for i in 8:
+		hud._set_menu(true)
+	else:
+		var player: Player = get_tree().get_first_node_in_group("player")
+		var enemy: Enemy = get_tree().get_first_node_in_group("enemies")
+		enemy.global_position = player.global_position + Vector3(0, 0, 3.5)
+		enemy.set_physics_process(false)
+		run.skills.add_mastery("appraisal", 40.0)
+		enemy.take_hit(7.0, player.global_position, 1.0, false, false)
+		player.take_hit(5.0, enemy.global_position, 1.0, "test")
+		await get_tree().create_timer(0.3).timeout
+		Events.appraisal_report.emit(enemy.appraise_lines(4))
+	for i in 10:
 		await get_tree().process_frame
+	await get_tree().create_timer(0.15, true, false, true).timeout
 	get_viewport().get_texture().get_image().save_png(out)
 	print("saved ", out)
 	get_tree().quit()

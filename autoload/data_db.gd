@@ -6,7 +6,7 @@ var monsters: Dictionary = {}
 var skills: Dictionary = {}
 var errors: Array[String] = []
 
-const MONSTER_KEYS := ["name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
+const MONSTER_KEYS := ["name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
 const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc_deg", "lunge_speed", "knockback", "assist_range", "hitstop", "shake"]
 const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
 const ACTIVE_EFFECTS := ["burst", "lunge", "buff"]

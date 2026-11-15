@@ -71,3 +71,22 @@ func test_player_death_emits_event() -> void:
 	player.take_hit(999.0, player.global_position + Vector3(1, 0, 0), 3.0, "test")
 	assert_signal_emitted(Events, "player_died")
 	assert_eq(player.state, Player.State.DEAD)
+
+
+func test_enemy_loses_track_when_player_escapes() -> void:
+	enemy.global_position = Vector3(0, 0.05, 9.5)
+	player.global_position = Vector3(0, 0.05, -9.5)
+	enemy._notice()
+	enemy._chase_t = 5.0
+	await _frames(700)
+	assert_true(enemy.state in [Enemy.S.IDLE, Enemy.S.WANDER, Enemy.S.SEARCH], "vihollisen pitäisi luopua jahdista")
+	assert_gt(float(GameState.run.counters.get("escapes", 0.0)), 0.0, "pako pitäisi kirjautua laskuriin")
+
+
+func test_tired_enemy_gives_up_unreachable_chase() -> void:
+	enemy.global_position = Vector3(0, 0.05, 2.0)
+	player.global_position = Vector3(0, 0.05, -8.0)
+	enemy._notice()
+	enemy._chase_t = float(enemy.cfg["chase_time"]) + 1.0
+	await _frames(10)
+	assert_eq(enemy.state, Enemy.S.SEARCH)

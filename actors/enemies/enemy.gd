@@ -2,7 +2,7 @@ class_name Enemy
 extends CharacterBody3D
 ## Datapohjainen vihollinen: tila-automaatti, aistit (näkö, kuulo) ja NavigationAgent3D.
 
-enum S { IDLE, WANDER, CHASE, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
+enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
 
 const GRAVITY := 24.0
 
@@ -32,6 +32,9 @@ var _stagger_t := 0.0
 var _stagger_len := 0.4
 var _walk_phase := 0.0
 var _repath_t := 0.0
+var _chase_t := 0.0
+var _search_pos := Vector3.ZERO
+var _disengage_t := 0.0
 
 
 func _ready() -> void:
@@ -143,6 +146,8 @@ func _has_line_of_sight() -> bool:
 func _can_notice_player() -> bool:
 	if not _player_alive():
 		return false
+	if _disengage_t > 0.0:
+		return false
 	if not bool(cfg["aggressive"]) and not provoked:
 		return false
 	var to := _player.global_position - global_position
@@ -167,6 +172,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	_find_player()
+	_disengage_t = maxf(0.0, _disengage_t - delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -187,6 +193,8 @@ func _physics_process(delta: float) -> void:
 			_tick_recover(delta)
 		S.STAGGER:
 			_tick_stagger(delta)
+		S.SEARCH:
+			_tick_search(delta)
 		S.FLEE:
 			_tick_flee(delta)
 
@@ -229,6 +237,7 @@ func _face_player(delta: float, rate := 12.0) -> void:
 func _notice() -> void:
 	state = S.CHASE
 	_lost_t = 0.0
+	_chase_t = 0.0
 	_flash(Color(1, 0.9, 0.3), 0.2)
 
 
@@ -260,18 +269,51 @@ func _tick_chase(delta: float) -> void:
 		_t = 2.0
 		return
 	var dist := global_position.distance_to(_player.global_position)
+	_chase_t += delta
 	if _can_notice_player():
 		_lost_t = 0.0
+		_search_pos = _player.global_position
 	else:
 		_lost_t += delta
+	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan -> etsintä viimeisestä paikasta.
 	if dist > float(cfg["lose_range"]) or _lost_t > float(cfg["lose_time"]):
-		state = S.IDLE
-		_t = 2.0
+		_begin_search()
+		return
+	# Väsyminen: pitkä jahti ilman osumaa kyllästyttää, jos kohde on ulottumattomissa.
+	if _chase_t > float(cfg["chase_time"]) and dist > 4.0:
+		_disengage_t = 4.0
+		_begin_search()
 		return
 	if dist <= cfg["attack_range"]:
 		_begin_telegraph()
 		return
 	_move_to(_player.global_position, cfg["chase_speed"], delta)
+
+
+func _begin_search() -> void:
+	state = S.SEARCH
+	_t = 0.0
+
+
+func _tick_search(delta: float) -> void:
+	_t += delta
+	if _can_notice_player():
+		_notice()
+		return
+	var d := _search_pos - global_position
+	d.y = 0.0
+	if d.length() > 1.2 and _t < 3.0:
+		_move_to(_search_pos, float(cfg["chase_speed"]) * 0.55, delta)
+	else:
+		_stop(delta)
+		_facing += delta * 1.6  # katselee ympärilleen
+	if _t >= float(cfg["search_time"]):
+		state = S.IDLE
+		_t = 2.0
+		if _chase_t >= 3.0 and _player_alive():
+			Events.counter.emit("escapes", 1.0)
+			Events.message.emit("[Vihollinen menetti jäljen. Pääsit pakoon.]", "info")
+		_chase_t = 0.0
 
 
 func _begin_telegraph() -> void:
@@ -352,6 +394,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		return
 	hp -= amount
 	provoked = true
+	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
+	Events.enemy_hit.emit(self)
 	_flash(Color(1, 1, 1), 0.15)
 	var away := global_position - from_pos
 	away.y = 0.0
@@ -402,16 +446,16 @@ func _tick_flee(delta: float) -> void:
 
 
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
-func appraise_lines(level: int) -> Array[String]:
-	var lines: Array[String] = ["[Arviointi: %s]" % cfg["name"]]
+func appraise_lines(level: int) -> Array:
+	var lines: Array = [str(cfg["name"])]
 	if level >= 2:
-		lines.append("[HP %d/%d]" % [maxf(hp, 0.0), cfg["max_hp"]])
+		lines.append("HP  %d / %d" % [maxf(hp, 0.0), cfg["max_hp"]])
 	if level >= 3:
-		lines.append("[Vahinko %d · Vauhti %.1f · Ennakkovaroitus %.2f s]" % [cfg["damage"], cfg["chase_speed"], cfg["telegraph_time"]])
+		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [cfg["damage"], cfg["chase_speed"], cfg["telegraph_time"]])
 	if level >= 4:
-		lines.append("[" + str(cfg["appraise_weakness"]) + "]")
+		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
-		lines.append("[" + str(cfg["appraise_secret"]) + "]")
+		lines.append(str(cfg["appraise_secret"]))
 	return lines
 
 

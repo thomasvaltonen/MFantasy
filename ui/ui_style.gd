@@ -74,3 +74,33 @@ static func make_theme() -> Theme:
 ## Tasopisteet: ◆◆◆◇◇◇
 static func pips(level: int, max_level: int) -> String:
 	return "◆".repeat(level) + "◇".repeat(max_level - level)
+
+
+static func title_font() -> Font:
+	var fv := FontVariation.new()
+	fv.base_font = font()
+	fv.variation_embolden = 0.6
+	fv.spacing_glyph = 4
+	return fv
+
+
+## Keskiaikainen kultainen nuolikursori valikoihin.
+static func make_cursor() -> ImageTexture:
+	var pts := PackedVector2Array([Vector2(3, 2), Vector2(3, 25), Vector2(9, 19.5), Vector2(13.5, 29), Vector2(17.5, 27), Vector2(13, 17.8), Vector2(21, 17.8)])
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	var inside := {}
+	for y in 32:
+		for x in 32:
+			if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), pts):
+				inside[Vector2i(x, y)] = true
+	for y in 32:
+		for x in 32:
+			var p := Vector2i(x, y)
+			if inside.has(p):
+				img.set_pixelv(p, GOLD.lightened(0.1) if x + y < 30 else GOLD.darkened(0.15))
+			else:
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						if inside.has(Vector2i(x + dx, y + dy)):
+							img.set_pixelv(p, Color(0.08, 0.05, 0.03, 1.0))
+	return ImageTexture.create_from_image(img)
