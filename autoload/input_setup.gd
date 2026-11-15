@@ -1,0 +1,32 @@
+extends Node
+## Rekisteröi toiminnot koodissa, jotta project.godot pysyy luettavana.
+
+
+func _ready() -> void:
+	_key("move_forward", KEY_W)
+	_key("move_back", KEY_S)
+	_key("move_left", KEY_A)
+	_key("move_right", KEY_D)
+	_key("sprint", KEY_SHIFT)
+	_key("sneak", KEY_C)
+	_key("dodge", KEY_SPACE)
+	_key("retry", KEY_R)
+	_key("retry", KEY_ENTER)
+	_mouse("attack_light", MOUSE_BUTTON_LEFT)
+	_mouse("attack_heavy", MOUSE_BUTTON_RIGHT)
+
+
+func _key(action: String, keycode: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var e := InputEventKey.new()
+	e.physical_keycode = keycode
+	InputMap.action_add_event(action, e)
+
+
+func _mouse(action: String, button: MouseButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	InputMap.action_add_event(action, e)

@@ -4,7 +4,21 @@ config_version=5
 [application]
 
 config/name="Goblin"
+run/main_scene="res://world/test_room.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+InputSetup="*res://autoload/input_setup.gd"
+Events="*res://autoload/events.gd"
+GameState="*res://autoload/game_state.gd"
+DataDB="*res://autoload/data_db.gd"
+Fx="*res://autoload/fx.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
 
 [editor_plugins]
 
