@@ -31,6 +31,7 @@ var _strike_hit_done := false
 var _stagger_t := 0.0
 var _stagger_len := 0.4
 var _walk_phase := 0.0
+var _repath_t := 0.0
 
 
 func _ready() -> void:
@@ -199,11 +200,16 @@ func _stop(delta: float) -> void:
 
 
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
-	if p.distance_to(nav.target_position) > 0.5:
+	_repath_t -= delta
+	if _repath_t <= 0.0 or p.distance_to(nav.target_position) > 0.5:
 		nav.target_position = p
+		_repath_t = 0.25
 	var next := p
 	if not nav.is_navigation_finished():
-		next = nav.get_next_path_position()
+		var np := nav.get_next_path_position()
+		# Tyhjä tai alkupisteeseen jäävä reitti -> kulje suoraan kohti.
+		if np.distance_to(global_position) > 0.1:
+			next = np
 	var d := next - global_position
 	d.y = 0.0
 	if d.length() < 0.05:

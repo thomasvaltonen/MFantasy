@@ -1,0 +1,76 @@
+class_name UiStyle
+extends RefCounted
+## Yhteinen tumma, pronssinen ja pergamenttinen tyyli kaikille valikoille.
+
+const BG := Color(0.055, 0.043, 0.04, 0.96)
+const CARD := Color(0.10, 0.08, 0.07, 1.0)
+const CARD_BORDER := Color(0.27, 0.20, 0.14)
+const BRONZE := Color(0.62, 0.45, 0.22)
+const GOLD := Color(0.92, 0.72, 0.32)
+const TEXT := Color(0.91, 0.86, 0.75)
+const MUTED := Color(0.58, 0.52, 0.44)
+const BLOOD := Color(0.65, 0.12, 0.1)
+const MANA := Color(0.28, 0.45, 0.85)
+const GREEN := Color(0.35, 0.7, 0.3)
+
+
+static func box(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0, radius: int = 3, pad: int = 0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(border_w)
+	s.set_corner_radius_all(radius)
+	s.set_content_margin_all(pad)
+	return s
+
+
+static func font() -> Font:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "Garamond", "Book Antiqua", "Times New Roman"])
+	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	return f
+
+
+static func make_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font = font()
+	t.default_font_size = 16
+
+	t.set_color("font_color", "Label", TEXT)
+	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.9))
+	t.set_constant("outline_size", "Label", 2)
+
+	t.set_stylebox("panel", "PanelContainer", box(BG, BRONZE, 2, 4, 14))
+	t.set_stylebox("panel", "Panel", box(CARD, CARD_BORDER, 1, 3))
+
+	# Napit
+	t.set_stylebox("normal", "Button", box(Color(0.20, 0.14, 0.09), BRONZE, 1, 3, 8))
+	t.set_stylebox("hover", "Button", box(Color(0.32, 0.22, 0.12), GOLD, 1, 3, 8))
+	t.set_stylebox("pressed", "Button", box(Color(0.14, 0.10, 0.07), GOLD, 1, 3, 8))
+	t.set_stylebox("disabled", "Button", box(Color(0.10, 0.09, 0.08), CARD_BORDER, 1, 3, 8))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", TEXT)
+	t.set_color("font_hover_color", "Button", GOLD)
+	t.set_color("font_pressed_color", "Button", GOLD)
+	t.set_color("font_disabled_color", "Button", Color(0.4, 0.36, 0.3))
+
+	# Palkit
+	t.set_stylebox("background", "ProgressBar", box(Color(0.03, 0.025, 0.02), CARD_BORDER, 1, 2))
+	t.set_stylebox("fill", "ProgressBar", box(GOLD, Color(0, 0, 0, 0), 0, 2))
+
+	# Erotin ja vierityspalkki
+	var line := StyleBoxLine.new()
+	line.color = CARD_BORDER
+	line.thickness = 1
+	t.set_stylebox("separator", "HSeparator", line)
+	t.set_constant("separation", "HSeparator", 14)
+	t.set_stylebox("scroll", "VScrollBar", box(Color(0.03, 0.025, 0.02), Color(0, 0, 0, 0), 0, 3))
+	t.set_stylebox("grabber", "VScrollBar", box(BRONZE, Color(0, 0, 0, 0), 0, 3))
+	t.set_stylebox("grabber_highlight", "VScrollBar", box(GOLD, Color(0, 0, 0, 0), 0, 3))
+	t.set_stylebox("grabber_pressed", "VScrollBar", box(GOLD, Color(0, 0, 0, 0), 0, 3))
+	return t
+
+
+## Tasopisteet: ◆◆◆◇◇◇
+static func pips(level: int, max_level: int) -> String:
+	return "◆".repeat(level) + "◇".repeat(max_level - level)

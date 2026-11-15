@@ -18,7 +18,7 @@ var _log_box: VBoxContainer
 var _log_items: Array = []  # {label, age}
 var _hotbar: HBoxContainer
 var _hotbar_cells: Array = []
-var _menu: PanelContainer
+var _menu: Control
 var _menu_body: VBoxContainer
 var _death_panel: ColorRect
 var _death_label: Label
@@ -30,11 +30,12 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.theme = UiStyle.make_theme()
 	add_child(_root)
 
 	_hp_ghost = _bar(Vector2(24, 24), Vector2(BAR_W, 18), Color(0.55, 0.45, 0.1), true)
 	_hp_fill = _bar(Vector2(24, 24), Vector2(BAR_W, 18), Color(0.75, 0.12, 0.12), false)
-	_mp_fill = _bar(Vector2(24, 48), Vector2(BAR_W, 9), Color(0.25, 0.45, 0.9), true)
+	_mp_fill = _bar(Vector2(24, 48), Vector2(BAR_W, 9), UiStyle.MANA, true)
 	_st_fill = _bar(Vector2(24, 62), Vector2(BAR_W, 9), Color(0.3, 0.75, 0.3), true)
 	_level_label = Label.new()
 	_level_label.position = Vector2(24, 76)
@@ -67,19 +68,23 @@ func _ready() -> void:
 	_hotbar.add_theme_constant_override("separation", 8)
 	_root.add_child(_hotbar)
 
-	_menu = PanelContainer.new()
-	_menu.set_anchors_preset(Control.PRESET_CENTER)
-	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_menu.custom_minimum_size = Vector2(760, 0)
+	_menu = Control.new()
+	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_menu.visible = false
 	_root.add_child(_menu)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(760, 520)
-	_menu.add_child(scroll)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(1040, 640)
+	_menu.add_child(panel)
 	_menu_body = VBoxContainer.new()
-	_menu_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_menu_body)
+	_menu_body.add_theme_constant_override("separation", 8)
+	panel.add_child(_menu_body)
 
 	_death_panel = ColorRect.new()
 	_death_panel.color = Color(0, 0, 0, 0.0)
@@ -91,7 +96,8 @@ func _ready() -> void:
 	_death_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_death_label.add_theme_font_size_override("font_size", 34)
+	_death_label.add_theme_font_size_override("font_size", 40)
+	_death_label.add_theme_color_override("font_color", UiStyle.BLOOD.lightened(0.3))
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
@@ -101,10 +107,11 @@ func _ready() -> void:
 
 func _bar(pos: Vector2, size: Vector2, color: Color, with_bg: bool) -> ColorRect:
 	if with_bg:
-		var bg := ColorRect.new()
-		bg.color = Color(0, 0, 0, 0.55)
+		var bg := Panel.new()
+		bg.add_theme_stylebox_override("panel", UiStyle.box(Color(0.03, 0.025, 0.02, 0.8), UiStyle.BRONZE, 1, 2))
 		bg.position = pos - Vector2(2, 2)
 		bg.size = size + Vector2(4, 4)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_root.add_child(bg)
 	var r := ColorRect.new()
 	r.color = color
@@ -193,24 +200,56 @@ func _update_hotbar() -> void:
 
 # --- Taitovalikko -----------------------------------------------------------
 
-func _toggle_menu() -> void:
+func _set_menu(open: bool) -> void:
 	if _dead:
 		return
-	_menu.visible = not _menu.visible
-	get_tree().paused = _menu.visible
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _menu.visible else Input.MOUSE_MODE_CAPTURED
-	if _menu.visible:
+	_menu.visible = open
+	get_tree().paused = open
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	if open:
 		_rebuild_menu()
 
 
-func _label(text: String, size := 16, color := Color(0.9, 0.9, 0.9)) -> Label:
+func _toggle_menu() -> void:
+	_set_menu(not _menu.visible)
+
+
+func _text(text: String, size := 16, color := UiStyle.TEXT, wrap_width := 0.0) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 700
+	if wrap_width > 0.0:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = wrap_width
 	return l
+
+
+func _scroll(width: float) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(width, 470)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.focus_mode = Control.FOCUS_NONE
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(box)
+	_columns.add_child(sc)
+	return box
+
+
+func _card() -> VBoxContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.CARD, UiStyle.CARD_BORDER, 1, 3, 10))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	pc.add_child(v)
+	_card_parent.add_child(pc)
+	return v
+
+
+var _columns: HBoxContainer
+var _card_parent: Control
 
 
 func _rebuild_menu() -> void:
@@ -218,44 +257,73 @@ func _rebuild_menu() -> void:
 		c.queue_free()
 	var run := GameState.run
 	var sk := run.skills
-	_menu_body.add_child(_label("Taidot   ·   Taso %d   ·   Taitopisteitä %d" % [run.progression.level, run.progression.skill_points], 22, Color(1, 0.9, 0.5)))
+	var prog := run.progression
+
+	var header := HBoxContainer.new()
+	var title := _text("TAIDOT", 30, UiStyle.GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	header.add_child(_text("Taso %d      Taitopisteet  %d" % [prog.level, prog.skill_points], 20, UiStyle.TEXT))
+	_menu_body.add_child(header)
 	_menu_body.add_child(HSeparator.new())
+
+	_columns = HBoxContainer.new()
+	_columns.add_theme_constant_override("separation", 18)
+	_menu_body.add_child(_columns)
+
+	# Vasen: omat taidot
+	var left := _scroll(600)
+	_card_parent = left
+	left.add_child(_text("OSAAMINEN", 14, UiStyle.MUTED))
 	for id in sk.owned:
 		var def: Dictionary = run.defs[id]
 		var lvl := sk.level(id)
 		var maxl := sk.max_level(id)
 		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
-		_menu_body.add_child(_label("%s   Taso %d/%d   (%s)" % [def["name"], lvl, maxl, type_fi], 18))
+		var card := _card()
+		var top := HBoxContainer.new()
+		var nm := _text(str(def["name"]), 20, UiStyle.GOLD)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(nm)
+		top.add_child(_text(type_fi, 13, UiStyle.MUTED))
+		card.add_child(top)
+		card.add_child(_text("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], 14, UiStyle.BRONZE))
 		var pb := ProgressBar.new()
-		pb.custom_minimum_size = Vector2(700, 8)
+		pb.custom_minimum_size = Vector2(0, 7)
 		pb.show_percentage = false
 		pb.max_value = sk.mastery_needed(id)
 		pb.value = 0.0 if lvl >= maxl else float(sk.owned[id]["mastery"])
-		_menu_body.add_child(pb)
-		_menu_body.add_child(_label(str(def["desc"]), 14, Color(0.65, 0.65, 0.65)))
+		card.add_child(pb)
+		card.add_child(_text(str(def["desc"]), 14, UiStyle.MUTED, 540))
+
+	# Oikea: opittavissa
+	var right := _scroll(380)
+	_card_parent = right
+	right.add_child(_text("OPITTAVISSA", 14, UiStyle.MUTED))
 	var buyable := sk.buyable(run.ctx())
-	if not buyable.is_empty():
-		_menu_body.add_child(HSeparator.new())
-		_menu_body.add_child(_label("Opittavissa", 20, Color(0.6, 0.85, 1.0)))
-		for id in buyable:
-			var def: Dictionary = run.defs[id]
-			var cost := int(def["buy"]["cost"])
-			var row := HBoxContainer.new()
-			var col := VBoxContainer.new()
-			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			col.add_child(_label(str(def["name"]), 18))
-			col.add_child(_label(str(def["desc"]), 14, Color(0.65, 0.65, 0.65)))
-			row.add_child(col)
-			var btn := Button.new()
-			btn.text = "Opi (%d p)" % cost
-			btn.disabled = run.progression.skill_points < cost
-			btn.pressed.connect(func() -> void:
-				if run.try_buy(id):
-					_rebuild_menu())
-			row.add_child(btn)
-			_menu_body.add_child(row)
+	if buyable.is_empty():
+		right.add_child(_text("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", 14, UiStyle.MUTED, 340))
+	for id in buyable:
+		var def: Dictionary = run.defs[id]
+		var cost := int(def["buy"]["cost"])
+		var card := _card()
+		card.add_child(_text(str(def["name"]), 19, UiStyle.GOLD))
+		card.add_child(_text(str(def["desc"]), 14, UiStyle.MUTED, 330))
+		var btn := Button.new()
+		btn.text = "Opi  ·  %d p" % cost
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.disabled = prog.skill_points < cost
+		btn.pressed.connect(_on_buy_pressed.bind(id))
+		card.add_child(btn)
+
 	_menu_body.add_child(HSeparator.new())
-	_menu_body.add_child(_label("Tab sulkee valikon", 14, Color(0.5, 0.5, 0.5)))
+	_menu_body.add_child(_text("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
+
+
+func _on_buy_pressed(id: String) -> void:
+	# Viivästetään uudelleenrakennus, ettei nappia vapauteta sen oman signaalin aikana.
+	GameState.run.try_buy(id)
+	_rebuild_menu.call_deferred()
 
 
 # --- Kuolema ----------------------------------------------------------------
@@ -269,7 +337,7 @@ func _on_player_died(_cause: String) -> void:
 	_death_label.text = "Kuolit.\n\nTaso %d\n\n[R] tai [Enter] yrittääksesi uudelleen" % GameState.run.progression.level
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
 		Fx.reset()
@@ -278,3 +346,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		_toggle_menu()
+	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_set_menu(false)

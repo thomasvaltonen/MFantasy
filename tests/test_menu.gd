@@ -1,0 +1,72 @@
+extends GutTest
+
+var room: Node3D
+var hud: Hud
+
+
+func before_each() -> void:
+	room = load("res://world/test_room.tscn").instantiate()
+	add_child_autofree(room)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	for c in room.get_children():
+		if c is Hud:
+			hud = c
+
+
+func after_each() -> void:
+	get_tree().paused = false
+	Fx.reset()
+
+
+func test_menu_open_buy_and_close_does_not_hang() -> void:
+	var run := GameState.run
+	run.add_xp(run.progression.xp_needed() * 3.0)
+	assert_gt(run.progression.skill_points, 1)
+	hud._toggle_menu()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(hud._menu.visible)
+	var ids := run.skills.buyable(run.ctx())
+	assert_gt(ids.size(), 0)
+	for id in ids:
+		run.try_buy(id)
+		hud._rebuild_menu()
+		for i in 5:
+			await get_tree().process_frame
+	hud._toggle_menu()
+	await get_tree().create_timer(0.8, true, false, true).timeout
+	assert_false(get_tree().paused)
+	assert_eq(Engine.time_scale, 1.0, "time_scale ei saa jäädä jumiin")
+
+
+func _action(name: String) -> InputEventAction:
+	var e := InputEventAction.new()
+	e.action = name
+	e.pressed = true
+	return e
+
+
+func test_tab_toggles_even_when_button_has_focus() -> void:
+	var run := GameState.run
+	run.add_xp(run.progression.xp_needed() * 3.0)
+	hud._input(_action("menu"))
+	assert_true(hud._menu.visible)
+	assert_true(get_tree().paused)
+	# Napin klikkaus ei saa estää sulkemista
+	var btn := Button.new()
+	hud._menu.add_child(btn)
+	btn.grab_focus()
+	hud._input(_action("menu"))
+	assert_false(hud._menu.visible)
+	assert_false(get_tree().paused)
+
+
+func test_escape_closes_menu() -> void:
+	hud._input(_action("menu"))
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	hud._input(esc)
+	assert_false(hud._menu.visible)
+	assert_false(get_tree().paused)
