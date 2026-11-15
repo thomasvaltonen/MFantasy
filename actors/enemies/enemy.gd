@@ -2,7 +2,7 @@ class_name Enemy
 extends CharacterBody3D
 ## Datapohjainen vihollinen: tila-automaatti, aistit (näkö, kuulo) ja NavigationAgent3D.
 
-enum S { IDLE, WANDER, CHASE, TELEGRAPH, STRIKE, RECOVER, STAGGER, DEAD }
+enum S { IDLE, WANDER, CHASE, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
 
 const GRAVITY := 24.0
 
@@ -10,6 +10,9 @@ var monster_id := "test_enemy"
 var cfg: Dictionary
 var hp := 1.0
 var is_dead := false
+var killed_unaware := false
+var provoked := false
+var _flee_used := false
 var body_radius := 0.4
 var state: S = S.IDLE
 
@@ -139,6 +142,8 @@ func _has_line_of_sight() -> bool:
 func _can_notice_player() -> bool:
 	if not _player_alive():
 		return false
+	if not bool(cfg["aggressive"]) and not provoked:
+		return false
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
@@ -181,6 +186,8 @@ func _physics_process(delta: float) -> void:
 			_tick_recover(delta)
 		S.STAGGER:
 			_tick_stagger(delta)
+		S.FLEE:
+			_tick_flee(delta)
 
 	move_and_slide()
 	_update_visuals(delta)
@@ -325,10 +332,20 @@ func _tick_stagger(delta: float) -> void:
 
 # --- Vahinko ----------------------------------------------------------------
 
-func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool) -> void:
+func forward() -> Vector3:
+	return Vector3(-sin(_facing), 0, -cos(_facing))
+
+
+## Ei ole huomannut pelaajaa: vaeltaa tai seisoo. Hyökkäys silloin on "huomaamaton".
+func is_unaware() -> bool:
+	return state == S.IDLE or state == S.WANDER
+
+
+func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false) -> void:
 	if is_dead:
 		return
 	hp -= amount
+	provoked = true
 	_flash(Color(1, 1, 1), 0.15)
 	var away := global_position - from_pos
 	away.y = 0.0
@@ -338,10 +355,19 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool) -
 	_model.scale = Vector3.ONE * float(cfg["scale"]) * Vector3(1.15, 0.85, 1.15)
 	create_tween().tween_property(_model, "scale", Vector3.ONE * float(cfg["scale"]), 0.2)
 	if hp <= 0.0:
+		killed_unaware = sneak
 		_die()
 		return
-	# Horjahdus: raskas isku tai isku jonka voima ylittää vihollisen kestävyyden keskeyttää hyökkäyksen.
-	var interrupts: bool = amount >= float(cfg["poise"])
+	# Pako, kun HP laskee rajan alle (kerran).
+	var flee_frac := float(cfg["flee_hp_frac"])
+	if flee_frac > 0.0 and not _flee_used and hp / float(cfg["max_hp"]) < flee_frac:
+		_flee_used = true
+		_mat.emission = Color.BLACK
+		state = S.FLEE
+		_t = 0.0
+		return
+	# Horjahdus: raskas isku, jonka voima ylittää kestävyyden, keskeyttää hyökkäyksen.
+	var interrupts := heavy and amount >= float(cfg["poise"])
 	var attacking := state == S.TELEGRAPH or state == S.STRIKE
 	if not attacking or interrupts:
 		if attacking:
@@ -350,6 +376,37 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool) -
 		_stagger_t = 0.0
 		_stagger_len = 0.55 if heavy else 0.3
 		create_tween().tween_property(_arm_pivot, "rotation_degrees:x", -20.0, 0.2)
+
+
+func _tick_flee(delta: float) -> void:
+	_t += delta
+	if not _player_alive():
+		state = S.IDLE
+		return
+	var away := global_position - _player.global_position
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	var d := away * float(cfg["chase_speed"]) * 0.9
+	velocity.x = move_toward(velocity.x, d.x, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, d.z, 30.0 * delta)
+	_facing = lerp_angle(_facing, atan2(-away.x, -away.z), minf(1.0, 10.0 * delta))
+	if _t >= 3.5:
+		state = S.CHASE
+		_lost_t = 0.0
+
+
+## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
+func appraise_lines(level: int) -> Array[String]:
+	var lines: Array[String] = ["[Arviointi: %s]" % cfg["name"]]
+	if level >= 2:
+		lines.append("[HP %d/%d]" % [maxf(hp, 0.0), cfg["max_hp"]])
+	if level >= 3:
+		lines.append("[Vahinko %d · Vauhti %.1f · Ennakkovaroitus %.2f s]" % [cfg["damage"], cfg["chase_speed"], cfg["telegraph_time"]])
+	if level >= 4:
+		lines.append("[" + str(cfg["appraise_weakness"]) + "]")
+	if level >= 5:
+		lines.append("[" + str(cfg["appraise_secret"]) + "]")
+	return lines
 
 
 func _die() -> void:

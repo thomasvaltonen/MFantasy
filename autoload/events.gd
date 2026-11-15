@@ -3,8 +3,17 @@ extends Node
 
 signal attacked(heavy: bool)
 signal sneak_attack
+signal dodged
+signal avoided_hit
 signal ate
 signal took_damage(type: String, amount: float)
 signal dealt_damage(amount: float)
 signal player_died(cause: String)
 signal enemy_killed(enemy: Node)
+signal appraised(type_id: String)
+## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)
+signal activity(kind: String, seconds: float)
+## Yleinen laskuri: uuden toistolla avautuvan taidon ei tarvitse vaatia koodia.
+signal counter(name: String, amount: float)
+## Järjestelmäviesti ruudulle. kind: info | skill | highlight | levelup | warn
+signal message(text: String, kind: String)

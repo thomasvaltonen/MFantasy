@@ -1,0 +1,100 @@
+class_name SkillSet
+extends RefCounted
+## Omistetut taidot, osaaminen (mastery), avautuminen ja vaikutukset.
+
+signal unlocked(id: String)
+signal leveled(id: String, level: int)
+
+var defs: Dictionary
+var mastery_cfg: Dictionary
+var owned: Dictionary = {}  # id -> {"level": int, "mastery": float}
+
+
+func _init(p_defs: Dictionary, p_mastery_cfg: Dictionary) -> void:
+	defs = p_defs
+	mastery_cfg = p_mastery_cfg
+
+
+func owns(id: String) -> bool:
+	return owned.has(id)
+
+
+func level(id: String) -> int:
+	return int(owned[id]["level"]) if owned.has(id) else 0
+
+
+func max_level(id: String) -> int:
+	return int(defs[id].get("max_level", mastery_cfg["max_level"]))
+
+
+func mastery_needed(id: String) -> float:
+	var l := level(id)
+	return float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), maxi(l - 1, 0)) * float(defs[id].get("mastery_scale", 1.0))
+
+
+func grant(id: String, silent: bool = false) -> bool:
+	if owned.has(id) or not defs.has(id):
+		return false
+	owned[id] = {"level": 1, "mastery": 0.0}
+	if not silent:
+		unlocked.emit(id)
+	return true
+
+
+func add_mastery(id: String, amount: float) -> void:
+	if not owned.has(id) or level(id) >= max_level(id):
+		return
+	owned[id]["mastery"] += amount
+	while level(id) < max_level(id) and owned[id]["mastery"] >= mastery_needed(id):
+		owned[id]["mastery"] -= mastery_needed(id)
+		owned[id]["level"] += 1
+		leveled.emit(id, level(id))
+	if level(id) >= max_level(id):
+		owned[id]["mastery"] = 0.0
+
+
+## Laskuri kasvoi: kerrytä osaamista omistetuille taidoille ja tarkista avautuvat.
+func on_counter(counter: String, delta: float, ctx: Dictionary) -> void:
+	for id in owned.keys():
+		var rate: float = float(defs[id].get("mastery", {}).get(counter, 0.0))
+		if rate > 0.0:
+			add_mastery(id, rate * delta)
+	check_unlocks(ctx)
+
+
+func check_unlocks(ctx: Dictionary) -> void:
+	for id in defs:
+		if owned.has(id):
+			continue
+		var u: Variant = defs[id].get("unlock")
+		if u is Dictionary and Conditions.evaluate(u, ctx):
+			grant(id)
+
+
+## Passiivisten vaikutusten summa: arvo per taso * taso.
+func modifier(key: String) -> float:
+	var total := 0.0
+	for id in owned:
+		var eff: Dictionary = defs[id].get("effects", {})
+		if eff.has(key):
+			total += float(eff[key]) * level(id)
+	return total
+
+
+func active_ids() -> Array:
+	var out := []
+	for id in owned:
+		if defs[id].has("active"):
+			out.append(id)
+	return out
+
+
+func buyable(ctx: Dictionary) -> Array:
+	var out := []
+	for id in defs:
+		if owned.has(id):
+			continue
+		var b: Variant = defs[id].get("buy")
+		if b is Dictionary and Conditions.evaluate(b.get("when", {}), ctx):
+			out.append(id)
+	return out

@@ -12,6 +12,12 @@ func _ready() -> void:
 	_key("dodge", KEY_SPACE)
 	_key("retry", KEY_R)
 	_key("retry", KEY_ENTER)
+	_key("appraise", KEY_F)
+	_key("menu", KEY_TAB)
+	_key("skill_1", KEY_1)
+	_key("skill_2", KEY_2)
+	_key("skill_3", KEY_3)
+	_key("skill_4", KEY_4)
 	_mouse("attack_light", MOUSE_BUTTON_LEFT)
 	_mouse("attack_heavy", MOUSE_BUTTON_RIGHT)
 

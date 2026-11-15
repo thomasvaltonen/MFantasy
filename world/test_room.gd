@@ -8,6 +8,7 @@ var _torches: Array[OmniLight3D] = []
 var _stone: StandardMaterial3D
 var _floor_mat: StandardMaterial3D
 var _player: Player
+var _respawn_t := 0.0
 
 
 func _ready() -> void:
@@ -153,15 +154,42 @@ func _spawn_actors() -> void:
 	_player = Player.new()
 	_player.position = Vector3(0, 0.05, -8)
 	add_child(_player)
-	var enemy := Enemy.new()
-	enemy.position = Vector3(0, 0.05, 5)
-	add_child(enemy)
 	var hud := Hud.new()
 	hud.player = _player
 	add_child(hud)
+	for pair in DataDB.balance["spawner"]["initial"]:
+		for i in int(pair[1]):
+			_spawn_enemy(pair[0])
 
 
-func _process(_delta: float) -> void:
+func _spawn_enemy(type_id: String) -> void:
+	var sp: Dictionary = DataDB.balance["spawner"]
+	var h := ROOM / 2.0 - 2.0
+	for attempt in 20:
+		var p := Vector3(GameState.rng.randf_range(-h, h), 0.05, GameState.rng.randf_range(-h, h))
+		if p.distance_to(_player.global_position) >= float(sp["min_player_dist"]):
+			var e := Enemy.new()
+			e.monster_id = type_id
+			e.position = p
+			add_child(e)
+			return
+
+
+func _alive_enemies() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.is_dead:
+			n += 1
+	return n
+
+
+func _process(delta: float) -> void:
+	_respawn_t += delta
+	var sp: Dictionary = DataDB.balance["spawner"]
+	if _respawn_t >= float(sp["respawn_s"]):
+		_respawn_t = 0.0
+		if _alive_enemies() < int(sp["max_alive"]):
+			_spawn_enemy(sp["respawn_types"][GameState.rng.randi() % sp["respawn_types"].size()])
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in _torches.size():
 		_torches[i].light_energy = 2.4 + sin(t * 9.0 + i * 1.7) * 0.25 + sin(t * 23.0 + i) * 0.15
@@ -172,8 +200,8 @@ func _on_player_died(cause: String) -> void:
 		"duration_s": snappedf(GameState.run_seconds(), 0.1),
 		"death_cause": cause,
 		"kills": GameState.kills,
-		"level": 1,
+		"level": GameState.run.progression.level,
 		"evolution_path": [],
-		"skills": [],
+		"skills": GameState.run.skills.owned.keys(),
 		"seed": GameState.seed_value,
 	})

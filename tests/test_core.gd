@@ -1,0 +1,104 @@
+extends GutTest
+
+var run: RunState
+
+
+func before_each() -> void:
+	run = RunState.new(DataDB.balance, DataDB.skills)
+
+
+func test_data_has_no_validation_errors() -> void:
+	assert_eq(DataDB.errors.size(), 0, str(DataDB.errors))
+
+
+# --- Ehtokieli ---
+func test_condition_all_any_not() -> void:
+	var ctx := {"counters": {"a": 5.0}, "skills": {"s": 3}, "stats": {"speed": 10.0}}
+	assert_true(Conditions.evaluate({"all": [{"counter": "a", "gte": 5}, {"skill": "s", "eq": 3}]}, ctx))
+	assert_false(Conditions.evaluate({"all": [{"counter": "a", "gte": 6}, {"skill": "s", "eq": 3}]}, ctx))
+	assert_true(Conditions.evaluate({"any": [{"counter": "a", "gte": 6}, {"stat": "speed", "gt": 9}]}, ctx))
+	assert_true(Conditions.evaluate({"not": {"counter": "missing", "gt": 0}}, ctx))
+	assert_true(Conditions.evaluate({}, ctx))
+
+
+func test_condition_validation_catches_errors() -> void:
+	assert_gt(Conditions.validate({"counter": "x"}, "t").size(), 0)
+	assert_eq(Conditions.validate({"counter": "x", "gte": 1}, "t").size(), 0)
+
+
+# --- Taso ---
+func test_xp_levels_up_and_grants_points() -> void:
+	run.add_xp(run.progression.xp_needed())
+	assert_eq(run.progression.level, 2)
+	assert_eq(run.progression.skill_points, 1)
+
+
+func test_xp_banks_at_cap() -> void:
+	run.add_xp(1000000.0)
+	assert_eq(run.progression.level, run.progression.level_cap())
+	assert_gt(run.progression.xp, 0.0)
+
+
+func test_stats_grow_with_level() -> void:
+	var a := run.stat("attack")
+	run.add_xp(run.progression.xp_needed())
+	assert_gt(run.stat("attack"), a)
+
+
+# --- Taidot ---
+func test_start_skill_owned() -> void:
+	var started := false
+	for id in DataDB.skills:
+		if DataDB.skills[id].get("start", false):
+			assert_true(run.skills.owns(id))
+			started = true
+	assert_true(started)
+
+
+func test_repetition_unlocks_skill_and_emits_message() -> void:
+	var msgs: Array = []
+	run.message.connect(func(t: String, k: String) -> void: msgs.append(k))
+	# Etsi taito, joka avautuu yhdellä laskurilla
+	var found := ""
+	for id in DataDB.skills:
+		var u: Dictionary = DataDB.skills[id].get("unlock", {})
+		if u.has("counter") and u.has("gte") and not run.skills.owns(id):
+			found = id
+			run.add_counter(u["counter"], float(u["gte"]))
+			break
+	assert_ne(found, "")
+	assert_true(run.skills.owns(found))
+	assert_true("highlight" in msgs)
+
+
+func test_mastery_levels_skill() -> void:
+	var id := ""
+	for k in DataDB.skills:
+		if run.skills.owns(k):
+			id = k
+	var counter: String = DataDB.skills[id]["mastery"].keys()[0]
+	var before := run.skills.level(id)
+	run.add_counter(counter, 1000.0)
+	assert_gt(run.skills.level(id), before)
+
+
+func test_modifier_scales_with_level() -> void:
+	var id := "club_sense"
+	run.skills.grant(id, true)
+	var m1 := run.mod("damage_mult")
+	run.skills.add_mastery(id, 1000.0)
+	assert_gt(run.mod("damage_mult"), m1)
+
+
+func test_buying_requires_points_and_condition() -> void:
+	assert_false(run.try_buy("inner_spark"))  # taso 1: ehto ei täyty
+	run.add_xp(run.progression.xp_needed())  # taso 2, 1 piste
+	assert_true(run.try_buy("inner_spark"))
+	assert_eq(run.progression.skill_points, 0)
+	assert_false(run.try_buy("inner_spark"))  # omistettu jo
+	assert_false(run.try_buy("shockwave"))  # maksaa 2
+
+
+func test_discovery_gives_xp_once() -> void:
+	assert_true(run.discover("test_enemy"))
+	assert_false(run.discover("test_enemy"))

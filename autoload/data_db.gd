@@ -3,38 +3,91 @@ extends Node
 
 var balance: Dictionary = {}
 var monsters: Dictionary = {}
+var skills: Dictionary = {}
+var errors: Array[String] = []
+
+const MONSTER_KEYS := ["name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
+const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc_deg", "lunge_speed", "knockback", "assist_range", "hitstop", "shake"]
+const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
+const ACTIVE_EFFECTS := ["burst", "lunge", "buff"]
 
 
 func _ready() -> void:
 	balance = _load_json("res://data/balance.json")
 	monsters = _load_json("res://data/monsters.json")
+	skills = _load_json("res://data/skills.json")
 	_validate()
+	for e in errors:
+		push_error(e)
 
 
 func _load_json(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		push_error("DataDB: tiedostoa ei voi avata: " + path)
+		errors.append("DataDB: tiedostoa ei voi avata: " + path)
 		return {}
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	if not (parsed is Dictionary):
-		push_error("DataDB: virheellinen JSON: " + path)
+		errors.append("DataDB: virheellinen JSON: " + path)
 		return {}
 	return parsed
 
 
 func _validate() -> void:
-	_require(balance, ["player", "noise"], "balance")
+	_require(balance, ["player", "noise", "stats", "combat", "progression", "mastery", "spawner"], "balance")
 	if balance.has("player"):
-		_require(balance["player"], ["max_hp", "max_stamina", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"], "balance.player")
+		_require(balance["player"], PLAYER_KEYS, "balance.player")
 		for k in ["light", "heavy"]:
 			if balance["player"].has(k):
-				_require(balance["player"][k], ["cost", "damage", "windup", "recovery", "range", "half_arc_deg", "lunge_speed", "knockback", "assist_range", "hitstop", "shake"], "balance.player." + k)
+				_require(balance["player"][k], ATTACK_KEYS, "balance.player." + k)
+	if balance.has("stats"):
+		_require(balance["stats"], ["attack", "defense", "speed", "magic", "max_hp", "max_stamina", "max_mp"], "balance.stats")
+		for s in balance["stats"]:
+			_require(balance["stats"][s], ["base", "growth"], "balance.stats." + s)
+	if balance.has("progression"):
+		_require(balance["progression"], ["xp_base", "xp_growth", "level_cap", "skill_points_per_level", "heal_fraction", "discovery_xp"], "balance.progression")
+	if balance.has("mastery"):
+		_require(balance["mastery"], ["base", "growth", "max_level"], "balance.mastery")
+	if balance.has("combat"):
+		_require(balance["combat"], ["base_attack", "base_defense", "base_speed", "attack_stat_scale", "defense_stat_scale", "speed_stat_scale", "sneak_attack_mult", "sneak_behind_dot", "low_hp_frac", "min_damage_taken_mult"], "balance.combat")
+	if balance.has("spawner"):
+		_require(balance["spawner"], ["initial", "respawn_s", "max_alive", "min_player_dist", "respawn_types"], "balance.spawner")
+		for pair in balance["spawner"].get("initial", []):
+			if not monsters.has(pair[0]):
+				errors.append("balance.spawner: tuntematon vihollinen '%s'" % pair[0])
+		for t in balance["spawner"].get("respawn_types", []):
+			if not monsters.has(t):
+				errors.append("balance.spawner: tuntematon vihollinen '%s'" % t)
 	for id in monsters:
-		_require(monsters[id], ["name", "max_hp", "poise", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale"], "monsters." + id)
+		_require(monsters[id], MONSTER_KEYS, "monsters." + id)
+	for id in skills:
+		_validate_skill(id, skills[id])
+
+
+func _validate_skill(id: String, s: Dictionary) -> void:
+	var ctx := "skills." + id
+	_require(s, ["name", "type", "desc"], ctx)
+	if s.get("type", "") not in ["active", "passive", "resistance"]:
+		errors.append("%s: tuntematon type" % ctx)
+	if not (s.has("start") or s.has("unlock") or s.has("buy")):
+		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)
+	if s.has("unlock"):
+		errors.append_array(Conditions.validate(s["unlock"], ctx + ".unlock"))
+	if s.has("buy"):
+		_require(s["buy"], ["cost", "when"], ctx + ".buy")
+		if s["buy"].has("when"):
+			errors.append_array(Conditions.validate(s["buy"]["when"], ctx + ".buy.when"))
+	if s["type"] == "active":
+		if not s.has("active"):
+			errors.append("%s: aktiiviselta puuttuu 'active'" % ctx)
+		else:
+			_require(s["active"], ["cooldown", "mp", "stamina", "effect", "scale_per_level"], ctx + ".active")
+			var eff: Dictionary = s["active"].get("effect", {})
+			if eff.get("type", "") not in ACTIVE_EFFECTS:
+				errors.append("%s: tuntematon aktiivinen efekti" % ctx)
 
 
 func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 	for k in keys:
 		if not d.has(k):
-			push_error("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])
+			errors.append("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])

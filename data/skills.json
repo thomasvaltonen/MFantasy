@@ -1,0 +1,99 @@
+{
+  "appraisal": {
+    "name": "Arviointi", "type": "passive", "start": true, "max_level": 5,
+    "desc": "Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.",
+    "mastery": {"appraisals": 3.0},
+    "effects": {"appraisal_level": 1}
+  },
+  "shadow_step": {
+    "name": "Varjoliike", "type": "passive", "max_level": 10,
+    "desc": "Hiipiminen on hiljaisempaa ja nopeampaa.",
+    "unlock": {"counter": "sneak_seconds", "gte": 8},
+    "mastery": {"sneak_seconds": 1.0},
+    "effects": {"noise_mult_sneak": -0.07, "sneak_speed_mult": 0.04}
+  },
+  "club_sense": {
+    "name": "Mailantaju", "type": "passive", "max_level": 10,
+    "desc": "Kevyet iskut osuvat kovempaa.",
+    "unlock": {"counter": "attacks_light", "gte": 10},
+    "mastery": {"attacks_light": 1.0},
+    "effects": {"damage_mult": 0.04}
+  },
+  "crush": {
+    "name": "Murskaus", "type": "passive", "max_level": 10,
+    "desc": "Raskaat iskut painavat enemmän ja sinkoavat kauemmas.",
+    "unlock": {"counter": "attacks_heavy", "gte": 6},
+    "mastery": {"attacks_heavy": 1.5},
+    "effects": {"heavy_damage_mult": 0.05, "knockback_mult": 0.05}
+  },
+  "evasion": {
+    "name": "Väistöoppi", "type": "passive", "max_level": 10,
+    "desc": "Väistö vie vähemmän Staminaa ja suojaa pidempään.",
+    "unlock": {"counter": "dodges", "gte": 8},
+    "mastery": {"dodges": 1.0, "dodged_hits": 4.0},
+    "effects": {"dodge_cost_mult": -0.04, "dodge_iframes_add": 0.01}
+  },
+  "endurance": {
+    "name": "Kestävyys", "type": "passive", "max_level": 10,
+    "desc": "Juokseminen on vähemmän rasittavaa ja Staminaa on enemmän.",
+    "unlock": {"counter": "sprint_seconds", "gte": 15},
+    "mastery": {"sprint_seconds": 0.5},
+    "effects": {"max_stamina_add": 3, "sprint_cost_mult": -0.04}
+  },
+  "pain_tolerance": {
+    "name": "Kivunsieto", "type": "passive", "max_level": 10,
+    "desc": "Kipu karaisee, mutta tekee raskaaksi. Kehittyy vain vahinkoa ottamalla.",
+    "unlock": {"counter": "damage_taken", "gte": 14},
+    "mastery": {"damage_taken": 0.5},
+    "effects": {"max_hp_add": 3, "resist_physical": 0.02, "speed_mult": -0.01}
+  },
+  "thick_hide": {
+    "name": "Kovettunut nahka", "type": "resistance", "max_level": 10,
+    "desc": "Fyysinen vahinko tuntuu vähemmän.",
+    "unlock": {"counter": "damage_taken_physical", "gte": 35},
+    "mastery": {"damage_taken_physical": 0.25},
+    "effects": {"resist_physical": 0.03}
+  },
+  "ambush": {
+    "name": "Väijytys", "type": "passive", "hidden": true, "max_level": 10,
+    "desc": "Huomaamattomaan kohteeseen kohdistuva isku tekee moninkertaisen vahingon.",
+    "unlock": {"counter": "sneak_attacks", "gte": 2},
+    "mastery": {"sneak_attacks": 3.0},
+    "effects": {"sneak_attack_mult": 0.5}
+  },
+  "last_stand": {
+    "name": "Viimeinen vauhti", "type": "passive", "hidden": true, "max_level": 10,
+    "desc": "Kun henki on hiuskarvan varassa, keho ylittää rajansa.",
+    "unlock": {"counter": "low_hp_seconds", "gte": 4},
+    "mastery": {"low_hp_seconds": 1.0},
+    "effects": {"low_hp_speed_mult": 0.06, "low_hp_damage_mult": 0.05}
+  },
+  "inner_spark": {
+    "name": "Sisäinen kipinä", "type": "passive", "max_level": 10,
+    "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",
+    "buy": {"cost": 1, "when": {"stat": "level", "gte": 2}},
+    "mastery": {"mp_spent": 0.25},
+    "effects": {"max_mp_add": 3, "mp_regen_mult": 0.1}
+  },
+  "shockwave": {
+    "name": "Tömäys", "type": "active", "max_level": 10,
+    "desc": "Iskee maahan ja sinkoaa lähellä olevat taaksepäin. Maksaa MP:tä.",
+    "buy": {"cost": 2, "when": {"stat": "level", "gte": 2}},
+    "mastery": {"use_shockwave": 2.0},
+    "active": {"cooldown": 7.0, "mp": 8, "stamina": 0, "effect": {"type": "burst", "radius": 3.2, "damage": 7, "knockback": 9.0}, "scale_per_level": 0.12}
+  },
+  "frenzy": {
+    "name": "Kiihko", "type": "active", "max_level": 10,
+    "desc": "Hetkeksi nopeampi ja vahvempi. Maksaa MP:tä.",
+    "buy": {"cost": 3, "when": {"stat": "level", "gte": 4}},
+    "mastery": {"use_frenzy": 3.0},
+    "active": {"cooldown": 20.0, "mp": 10, "stamina": 0, "effect": {"type": "buff", "time": 8.0, "mods": {"speed_mult": 0.25, "damage_mult": 0.2}}, "scale_per_level": 0.1}
+  },
+  "dash_strike": {
+    "name": "Syöksyisku", "type": "active", "hidden": true, "max_level": 10,
+    "desc": "Syöksy eteenpäin, joka iskee ensimmäiseen kohdattuun viholliseen.",
+    "unlock": {"counter": "attacks_after_dodge", "gte": 4},
+    "mastery": {"use_dash_strike": 2.0},
+    "active": {"cooldown": 5.0, "mp": 0, "stamina": 14, "effect": {"type": "lunge", "speed": 13.0, "time": 0.22, "damage": 8, "knockback": 5.0}, "scale_per_level": 0.12}
+  }
+}
