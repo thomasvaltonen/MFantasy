@@ -240,7 +240,7 @@ const DRESSING := [
 	# bannerit ja hauta
 	["Banner", -9.6, 5.0, 90, 1.0, false],
 	["Banner", 9.6, 5.0, -90, 1.0, false],
-	["Grave", 0.0, 9.3, 0, 1.0, true],
+	["Grave", -8.0, 9.2, 0, 1.0, true],
 ]
 
 ## Valonlähteet: [nimi, x, z, kiertymä, liekin korkeus]
@@ -252,7 +252,21 @@ const FIRE_PROPS := [
 ]
 
 
+## [glb, x, z, kiertymä, korkeus, tummennus]
+const STATUES := [
+	["res://assets/converted/demon_statue.glb", 0.0, 9.5, 180, 3.2, 0.7],
+	["res://assets/converted/knightStanding.glb", -3.6, 9.2, 90, 1.9, 0.8],
+	["res://assets/converted/knightStanding.glb", 3.6, 9.2, 90, 1.9, 0.8],
+]
+
+
 func _dress_room() -> void:
+	for st in STATUES:
+		var sp := Props.make_scene(st[0], st[4], Color(st[5], st[5], st[5]))
+		sp.position = Vector3(st[1], 0.0, st[2])
+		sp.rotation_degrees.y = st[3]
+		add_child(sp)
+		Props.add_box_collider(sp, 0.8)
 	for d in DRESSING:
 		if not Props.exists(d[0]):
 			push_warning("Rekvisiittaa ei löydy: " + d[0])

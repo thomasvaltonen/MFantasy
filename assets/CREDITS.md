@@ -10,4 +10,4 @@
 
 Projekti ei ole kaupallinen, joten lisenssivaatimukset ovat löyhemmät. Goblinin lähde kannattaa silti kirjata tähän, jos se selviää.
 
-Tuomatta (odottaa muuntoa): `assets/_source/*.blend` (golem, demon_statue, knightStanding, spider), `assets/spider/` (esirenderöidyt 2D-kuvasarjat), `assets/Textured Stylized Trees - May 2020/` (ulkopuuta, ei käytössä luolassa).
+Muunnetut Blender-mallit (`tools/blend_to_glb.py`, Blender 4.5): `assets/converted/` (golem, spider, demon_statue, knightStanding). Lähteet `assets/_source/`. Hämähäkin tekstuuri `assets/spider.png`. Esirenderöidyt 2D-kuvasarjat `assets/spider/` ja puut `assets/Textured Stylized Trees - May 2020/` eivät ole käytössä.

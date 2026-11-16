@@ -70,3 +70,41 @@ static func add_box_collider(holder: Node3D, shrink: float = 0.9) -> StaticBody3
 	body.add_child(cs)
 	holder.add_child(body)
 	return body
+
+
+# --- Kokonaiset kohtaukset (patsaat yms.) -----------------------------------
+
+static func _collect_bounds(n: Node, xf: Transform3D, boxes: Array) -> void:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		boxes.append(xf * (n as MeshInstance3D).get_aabb())
+	for c in n.get_children():
+		if c is Node3D:
+			_collect_bounds(c, xf * (c as Node3D).transform, boxes)
+
+
+## Tuo GLB-kohtauksen, skaalaa sen annettuun korkeuteen (m) ja siirtää origon pohjan keskelle.
+static func make_scene(path: String, target_height: float, tint: Color = Color.WHITE) -> Node3D:
+	var inst: Node3D = (load(path) as PackedScene).instantiate()
+	var boxes: Array = []
+	_collect_bounds(inst, Transform3D.IDENTITY, boxes)
+	var bb: AABB = boxes[0]
+	for i in range(1, boxes.size()):
+		bb = bb.merge(boxes[i])
+	var s := target_height / maxf(bb.size.y, 0.0001)
+	var holder := Node3D.new()
+	holder.name = path.get_file().get_basename()
+	inst.scale = Vector3.ONE * s
+	var c := bb.get_center()
+	inst.position = Vector3(-c.x * s, -bb.position.y * s, -c.z * s)
+	holder.add_child(inst)
+	holder.set_meta("size", bb.size * s)
+	if tint != Color.WHITE:
+		for mi in inst.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			for si in m.mesh.get_surface_count():
+				var src := m.mesh.surface_get_material(si)
+				if src is StandardMaterial3D:
+					var cm: StandardMaterial3D = src.duplicate()
+					cm.albedo_color = cm.albedo_color * tint
+					m.set_surface_override_material(si, cm)
+	return holder

@@ -1,0 +1,17 @@
+{
+  "goblin": {
+    "kind": "goblin", "scale": 0.62, "move_ref": 2.4
+  },
+  "golem": {
+    "kind": "scene", "scene": "res://assets/converted/golem_clean.glb", "scale": 1.0,
+    "tint": [0.32, 0.32, 0.34], "yaw": 180, "move_ref": 1.5,
+    "anims": {"idle": "idle", "walk": "walk", "jog": "walk", "sprint": "walk", "telegraph": "smash"},
+    "loop": ["idle", "walk"], "strike_at": 1.1, "attack_len": 2.0, "death_rot": [-90, 0, 0]
+  },
+  "spider": {
+    "kind": "scene", "scene": "res://assets/converted/spider.glb", "texture": "res://assets/spider.png", "scale": 0.06,
+    "tint": [1.0, 1.0, 1.0], "yaw": 180, "move_ref": 3.0,
+    "anims": {"idle": "IDLE", "walk": "WALK", "jog": "WALK", "sprint": "WALK", "telegraph": "ATTACK"},
+    "loop": ["IDLE", "WALK"], "strike_at": 0.3, "attack_len": 0.667, "death_rot": [0, 0, 180]
+  }
+}

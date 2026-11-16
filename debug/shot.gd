@@ -17,7 +17,22 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "valikko":
+	if mode == "viholliset":
+		var pl: Player = get_tree().get_first_node_in_group("player")
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.free()
+		var xs := [-3.5, 1.7, 3.5]
+		var ids := ["test_enemy", "skirmisher", "brute"]
+		for i in 3:
+			var en := Enemy.new()
+			en.monster_id = ids[i]
+			en.position = pl.global_position + Vector3(xs[i], 0.05, 2.0 if i == 1 else 3.2)
+			room.add_child(en)
+			en.set_physics_process(false)
+			en._facing = 0.0
+			en._model.rotation.y = 0.0
+		hud.visible = false
+	elif mode == "valikko":
 		hud._set_menu(true)
 	else:
 		var player: Player = get_tree().get_first_node_in_group("player")

@@ -1,0 +1,110 @@
+class_name EnemyModel
+extends RefCounted
+## Vihollisen visuaalinen malli. Goblin-rigi retargetoituna tai tavallinen GLB-kohtaus,
+## jonka animaatiot kuvataan datassa (data/models.json). Logiikka puhuu vain "loogisia" animaatioita:
+## idle, walk, jog, sprint, telegraph, hit, death.
+
+const GOBLIN_NAMES := {
+	"idle": "Idle", "walk": "Walk", "jog": "Jog_Fwd", "sprint": "Sprint",
+	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01",
+}
+
+var def: Dictionary
+var root: Node3D
+var ap: AnimationPlayer
+var mats: Array[StandardMaterial3D] = []
+var is_goblin := false
+var base_scale := 1.0
+
+
+static func create(model_id: String, tint: Color, extra_scale: float) -> EnemyModel:
+	var em := EnemyModel.new()
+	em.def = DataDB.models[model_id]
+	em.is_goblin = em.def["kind"] == "goblin"
+	em.base_scale = float(em.def["scale"]) * extra_scale
+	if em.is_goblin:
+		em.root = GoblinRig.create(tint)
+		em.ap = GoblinRig.anim_player(em.root)
+		em.mats = GoblinRig.materials(em.root)
+	else:
+		em._build_scene(tint)
+	em.root.scale = Vector3.ONE * em.base_scale
+	return em
+
+
+func _build_scene(tint: Color) -> void:
+	root = Node3D.new()
+	var inst: Node3D = (load(def["scene"]) as PackedScene).instantiate()
+	inst.rotation_degrees.y = float(def.get("yaw", 0.0))
+	root.add_child(inst)
+	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var t: Array = def.get("tint", [1, 1, 1])
+	var model_tint := Color(t[0], t[1], t[2]) * tint
+	var tex: Texture2D = load(def["texture"]) if def.has("texture") else null
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var src := m.mesh.surface_get_material(s)
+			var c: StandardMaterial3D = src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()
+			c.albedo_color = model_tint
+			c.roughness = 0.9
+			if tex != null:
+				c.albedo_texture = tex
+			m.set_surface_override_material(s, c)
+			mats.append(c)
+	if ap != null:
+		ap.playback_default_blend_time = 0.12
+		for anim_name in def.get("loop", []):
+			if ap.has_animation(anim_name):
+				ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+
+
+## Hetki (s) alkuperäisessä hyökkäysanimaatiossa, jolloin isku osuu.
+func strike_at() -> float:
+	if is_goblin:
+		return float(GoblinRig.STRIKE_AT["Sword_Attack"])
+	return float(def.get("strike_at", 0.4))
+
+
+func attack_len() -> float:
+	if is_goblin:
+		return GoblinRig.anim_length("Sword_Attack")
+	return float(def.get("attack_len", 1.0))
+
+
+func _resolve(logical: String) -> String:
+	if is_goblin:
+		return GOBLIN_NAMES.get(logical, "")
+	var anims: Dictionary = def["anims"]
+	if anims.has(logical):
+		return anims[logical]
+	match logical:
+		"sprint":
+			return _resolve("jog")
+		"jog":
+			return _resolve("walk")
+	return ""
+
+
+func has_anim(logical: String) -> bool:
+	var n := _resolve(logical)
+	return ap != null and n != "" and ap.has_animation(n)
+
+
+## Palauttaa false, jos mallilla ei ole kyseistä animaatiota.
+func play(logical: String, speed: float = 1.0, blend: float = 0.12, force: bool = false) -> bool:
+	if not has_anim(logical):
+		return false
+	GoblinRig.play(ap, _resolve(logical), speed, blend, force)
+	return true
+
+
+func set_speed(speed: float) -> void:
+	if ap != null:
+		ap.speed_scale = speed
+
+
+## Kuolinkierto, jos mallilla ei ole kuolema-animaatiota.
+func death_rotation() -> Vector3:
+	var r: Array = def.get("death_rot", [-90, 0, 0])
+	return Vector3(r[0], r[1], r[2])

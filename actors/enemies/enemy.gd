@@ -5,7 +5,6 @@ extends CharacterBody3D
 enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
 
 const GRAVITY := 24.0
-const MODEL_SCALE := 0.62
 
 var monster_id := "test_enemy"
 var cfg: Dictionary
@@ -18,9 +17,8 @@ var body_radius := 0.4
 var state: S = S.IDLE
 
 var _model: Node3D
-var _ap: AnimationPlayer
+var _em: EnemyModel
 var _base_scale := Vector3.ONE
-var _mats: Array[StandardMaterial3D] = []
 var _base_color: Color
 var nav: NavigationAgent3D
 var _player: Player
@@ -63,27 +61,28 @@ func _build_body() -> void:
 	var m := maxf(_base_color.r, maxf(_base_color.g, _base_color.b))
 	var tint := Color(_base_color.r / m, _base_color.g / m, _base_color.b / m)
 
+	var r: float = float(cfg["radius"]) * s
+	var h: float = float(cfg["height"]) * s
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.4 * s
-	cap.height = 1.3 * s
+	cap.radius = r
+	cap.height = maxf(h, r * 2.0 + 0.01)
 	shape.shape = cap
-	shape.position.y = 0.65 * s
+	shape.position.y = cap.height * 0.5
 	add_child(shape)
-	body_radius = 0.4 * s
+	body_radius = r
 
-	_model = GoblinRig.create(tint)
-	_base_scale = Vector3.ONE * MODEL_SCALE * s
-	_model.scale = _base_scale
+	_em = EnemyModel.create(cfg["model"], tint, s)
+	_model = _em.root
+	_base_scale = _model.scale
 	add_child(_model)
-	_ap = GoblinRig.anim_player(_model)
-	_mats = GoblinRig.materials(_model)
-	_ap.play("Idle")
-	_ap.advance(randf() * 2.0)  # eri vaiheet, ettei kaikki heilu samaa tahtia
+	_em.play("idle", 1.0, 0.0)
+	if _em.ap != null:
+		_em.ap.advance(randf() * 2.0)  # eri vaiheet, ettei kaikki heilu samaa tahtia
 
 
 func _set_glow(color: Color, energy: float = 1.0) -> void:
-	for m in _mats:
+	for m in _em.mats:
 		m.emission_enabled = true
 		m.emission = color
 		m.emission_energy_multiplier = energy
@@ -289,7 +288,7 @@ func _begin_telegraph() -> void:
 	_t = 0.0
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
 	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
-	GoblinRig.play(_ap, "Sword_Attack", float(GoblinRig.STRIKE_AT["Sword_Attack"]) / float(cfg["telegraph_time"]), 0.1, true)
+	_em.play("telegraph", _em.strike_at() / float(cfg["telegraph_time"]), 0.1, true)
 
 
 func _tick_telegraph(delta: float) -> void:
@@ -297,7 +296,7 @@ func _tick_telegraph(delta: float) -> void:
 	_t += delta
 	if _player_alive():
 		_face_player(delta, 6.0)
-	for m in _mats:
+	for m in _em.mats:
 		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / float(cfg["telegraph_time"]))
 	if _t >= cfg["telegraph_time"]:
 		state = S.STRIKE
@@ -305,8 +304,8 @@ func _tick_telegraph(delta: float) -> void:
 		_strike_hit_done = false
 		_set_glow(Color.BLACK, 1.0)
 		# Loppuosa animaatiosta iskun + toipumisen ajalle
-		var rest_len := GoblinRig.anim_length("Sword_Attack") - float(GoblinRig.STRIKE_AT["Sword_Attack"])
-		_ap.speed_scale = rest_len / (float(cfg["strike_time"]) + float(cfg["recover_time"]))
+		var rest_len := _em.attack_len() - _em.strike_at()
+		_em.set_speed(rest_len / (float(cfg["strike_time"]) + float(cfg["recover_time"])))
 
 
 func _tick_strike(delta: float) -> void:
@@ -390,7 +389,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		state = S.STAGGER
 		_stagger_t = 0.0
 		_stagger_len = 0.55 if heavy else 0.3
-		GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
+		_em.play("hit", 1.0, 0.04, true)
 
 
 func _tick_flee(delta: float) -> void:
@@ -432,14 +431,16 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	GameState.kills += 1
 	Events.enemy_killed.emit(self)
-	GoblinRig.play(_ap, "Death01", 1.4, 0.08, true)
+	if not _em.play("death", 1.4, 0.08, true):
+		var dt := create_tween()
+		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	var tw := create_tween()
 	tw.tween_interval(3.0)
 	tw.tween_callback(queue_free)
 
 
 func _flash(color: Color, time: float) -> void:
-	for m in _mats:
+	for m in _em.mats:
 		m.emission_enabled = true
 		m.emission = color
 		m.emission_energy_multiplier = 1.5
@@ -452,19 +453,19 @@ func _update_visuals(delta: float) -> void:
 		return
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, 16.0 * delta))
 	var hs := Vector2(velocity.x, velocity.z).length()
-	var k := float(cfg["scale"])
+	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
 	match state:
 		S.IDLE:
-			GoblinRig.play(_ap, "Idle", 1.0, 0.2)
+			_em.play("idle", 1.0, 0.2)
 		S.WANDER, S.SEARCH:
 			if hs > 0.3:
-				GoblinRig.play(_ap, "Walk", clampf(hs / (1.0 * k), 0.5, 2.0), 0.2)
+				_em.play("walk", clampf(hs / (ref * 0.45), 0.5, 2.0), 0.2)
 			else:
-				GoblinRig.play(_ap, "Idle", 1.0, 0.2)
+				_em.play("idle", 1.0, 0.2)
 		S.CHASE, S.FLEE:
 			if hs > 3.4:
-				GoblinRig.play(_ap, "Sprint", clampf(hs / (3.9 * k), 0.6, 1.8), 0.15)
+				_em.play("sprint", clampf(hs / (ref * 1.6), 0.6, 1.8), 0.15)
 			elif hs > 0.3:
-				GoblinRig.play(_ap, "Jog_Fwd", clampf(hs / (2.4 * k), 0.6, 1.8), 0.15)
+				_em.play("jog", clampf(hs / ref, 0.6, 1.8), 0.15)
 			else:
-				GoblinRig.play(_ap, "Idle", 1.0, 0.2)
+				_em.play("idle", 1.0, 0.2)

@@ -4,9 +4,10 @@ extends Node
 var balance: Dictionary = {}
 var monsters: Dictionary = {}
 var skills: Dictionary = {}
+var models: Dictionary = {}
 var errors: Array[String] = []
 
-const MONSTER_KEYS := ["name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
+const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
 const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc_deg", "lunge_speed", "knockback", "assist_range", "hitstop", "shake"]
 const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
 const ACTIVE_EFFECTS := ["burst", "lunge", "buff"]
@@ -16,6 +17,7 @@ func _ready() -> void:
 	balance = _load_json("res://data/balance.json")
 	monsters = _load_json("res://data/monsters.json")
 	skills = _load_json("res://data/skills.json")
+	models = _load_json("res://data/models.json")
 	_validate()
 	for e in errors:
 		push_error(e)
@@ -60,6 +62,8 @@ func _validate() -> void:
 				errors.append("balance.spawner: tuntematon vihollinen '%s'" % t)
 	for id in monsters:
 		_require(monsters[id], MONSTER_KEYS, "monsters." + id)
+		if monsters[id].has("model") and not models.has(monsters[id]["model"]):
+			errors.append("monsters.%s: tuntematon malli '%s'" % [id, monsters[id]["model"]])
 	for id in skills:
 		_validate_skill(id, skills[id])
 
