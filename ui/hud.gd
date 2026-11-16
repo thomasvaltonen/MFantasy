@@ -81,9 +81,7 @@ func _ready() -> void:
 	_zone_label.add_theme_color_override("font_color", UiStyle.BRONZE.lightened(0.25))
 	_zone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_zone_label.add_theme_constant_override("outline_size", 3)
-	var zi := DataDB.zone_info(GameState.depth)
-	var zname := str(DataDB.zones["zones"][zi["zone"]]["name"])
-	_zone_label.text = "%s  ·  %s" % [zname, "Pomo" if zi["boss"] else "kerros %d / %d" % [int(zi["floor"]) + 1, int(DataDB.zones["zones"][zi["zone"]]["floors"])]]
+	_zone_label.text = ""
 	_root.add_child(_zone_label)
 	_boss_panel = PanelContainer.new()
 	_boss_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.03, 0.025, 0.75), UiStyle.BRONZE, 2, 3, 10))
@@ -110,7 +108,7 @@ func _ready() -> void:
 	bv.add_child(_boss_bar)
 
 	var help := Label.new()
-	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot · F5 tallenna · F7 lataa"
+	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.offset_top = -32
 	help.offset_left = 24
@@ -739,13 +737,20 @@ func _end_screen(text: String) -> void:
 
 func _memory_lines() -> String:
 	var m := Meta.data()
-	return "Muistoihin jää: %d haaraa · syvin kerros %d · kierroksia %d" % [(m["forms"] as Dictionary).size(), int(m["best_depth"]) + 1, int(m["runs"])]
+	return "Muistoihin jää: %d haaraa · kierroksia %d · goblineja tässä maailmassa %d" % [(m["forms"] as Dictionary).size(), int(m["runs"]), GameState.world.generation if GameState.world != null else 1]
 
 
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.\n\n%s · taso %d · kerros %d\n%s\n\n%s\n\n[R] tai [Enter] uusi yritys" % [run.form_name(), run.progression.level, GameState.depth + 1, cause, _memory_lines()])
+	_end_screen("Kuolit.
+
+%s · taso %d · %s
+%s
+
+%s
+
+[R] tai [Enter] uusi goblin" % [run.form_name(), run.progression.level, _zone_label.text, cause, _memory_lines()])
 
 
 func _on_victory() -> void:
@@ -758,6 +763,7 @@ func _on_victory() -> void:
 func _input(event: InputEvent) -> void:
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
+		GameState.new_goblin()
 		Fx.reset()
 		get_tree().paused = false
 		get_tree().reload_current_scene()
@@ -773,3 +779,7 @@ func _input(event: InputEvent) -> void:
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
+
+
+func set_region_name(region_name: String) -> void:
+	_zone_label.text = region_name

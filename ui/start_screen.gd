@@ -3,10 +3,10 @@ extends Node3D
 ## Aloitusnäyttö: elävä 3D-luola taustalla, logo ja valikko (Jatka, Uusi maailma, Asetukset, Tekijät, Lopeta).
 ## Toimii hiirellä, näppäimistöllä ja ohjaimella (Controlin fokus). Siirtymät häivytetään mustan kautta.
 
-const GAME_SCENE := "res://world/level.tscn"
+const GAME_SCENE := "res://world/world.tscn"
 const INTRO_SCENE := "res://ui/intro.tscn"
 
-var _hall: TestHall
+var _region: Region
 var _cam: Camera3D
 var _path: Curve3D
 var _t := 0.0
@@ -17,17 +17,16 @@ var _panel: PanelContainer
 var _confirm: PanelContainer
 var _first_button: Button
 var _busy := false
-var _drip_t := 2.0
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
-	_hall = TestHall.new()
-	_hall.spawn_player = false
-	_hall.ambient_floor = 0.07
-	_hall.use_moon = false
-	add_child(_hall)
+	_region = Region.new()
+	_region.ambient_floor = 0.07
+	_region.allow_moon = false
+	add_child(_region)
+	_region.build(str(DataDB.regions["start_region"]), true)
 	_make_camera_path()
 	_cam = Camera3D.new()
 	_cam.fov = 62.0
@@ -36,6 +35,7 @@ func _ready() -> void:
 	_cam.current = true
 	_build_ui()
 	_update_camera(0.0)
+	Sfx.set_mood("dark-ambient", 4.0)
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
 
@@ -47,7 +47,7 @@ func _make_camera_path() -> void:
 	for p in pts:
 		var v: Vector3 = p
 		for _i in 40:
-			if _hall.cave.sdf.air(v) < -2.5:
+			if _region.cave.sdf.air(v) < -2.5:
 				break
 			v.y += 0.6
 		_path.add_point(v)
@@ -71,10 +71,6 @@ func _update_camera(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_camera(delta)
-	_drip_t -= delta
-	if _drip_t <= 0.0:
-		_drip_t = randf_range(2.2, 7.0)
-		Sfx.play("drip", 0.3, randf_range(-8.0, -2.0))
 
 
 # --- Käyttöliittymä -------------------------------------------------------------
@@ -158,7 +154,7 @@ func _add_button(text: String, cb: Callable) -> Button:
 
 
 func _has_world() -> bool:
-	return not Save.read().is_empty()
+	return GameState.has_saved_world()
 
 
 func _close_panels() -> void:
@@ -246,12 +242,7 @@ func _show_credits() -> void:
 
 
 func _on_continue() -> void:
-	var data := Save.read()
-	var err := Save.validate(data, DataDB.forms, DataDB.skills)
-	if err != "":
-		Events.message.emit("[Tallennus on rikki: %s]" % err, "warn")
-		return
-	GameState.pending_load = data
+	GameState.world = null  # ladataan levyltä maailma-kohtauksessa
 	_go(GAME_SCENE)
 
 
@@ -294,10 +285,9 @@ func _on_new_world() -> void:
 
 
 func _start_new_world() -> void:
-	Save.delete()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Meta.PATH))
 	Meta.reset_cache()
-	GameState.pending_load = {}
+	GameState.new_world()
 	_go(INTRO_SCENE)
 
 

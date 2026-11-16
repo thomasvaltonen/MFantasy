@@ -36,7 +36,7 @@ func build(data: Dictionary, cache_name: String = "") -> void:
 	var chunks: Array = []
 	var path := ""
 	if cache_name != "":
-		path = "user://caves/%s_%d.bin" % [cache_name, hash(JSON.stringify(data)) ^ CACHE_VERSION]
+		path = cache_path(data, cache_name)
 		chunks = _load_cache(path)
 		from_cache = not chunks.is_empty()
 	if chunks.is_empty():
@@ -130,3 +130,24 @@ func _load_cache(path: String) -> Array:
 		return []
 	var v: Variant = f.get_var()
 	return v if v is Array else []
+
+
+static func cache_path(data: Dictionary, cache_name: String) -> String:
+	return "user://caves/%s_%d.bin" % [cache_name, hash(JSON.stringify(data)) ^ CACHE_VERSION]
+
+
+static func is_cached(data: Dictionary, cache_name: String) -> bool:
+	return FileAccess.file_exists(cache_path(data, cache_name))
+
+
+## Generoi ja tallentaa luolan cacheen ilman kohtauspuuta (sopii taustasäikeeseen).
+static func warm(data: Dictionary, cache_name: String) -> void:
+	if is_cached(data, cache_name):
+		return
+	var w := CaveWorld.new()
+	w.sdf = CaveSdf.new(data)
+	w.cell = float(data.get("cell", 0.7))
+	w.chunk_n = int(data.get("chunk", 16))
+	var chunks := w.generate_chunks()
+	w._save_cache(cache_path(data, cache_name), chunks)
+	w.free()

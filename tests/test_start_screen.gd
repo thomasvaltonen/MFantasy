@@ -3,10 +3,14 @@ extends GutTest
 
 func before_each() -> void:
 	Save.delete()
+	WorldState.delete()
+	GameState.world = null
 
 
 func after_each() -> void:
 	Save.delete()
+	WorldState.delete()
+	GameState.world = null
 
 
 func _menu_texts(s: StartScreen) -> Array:
@@ -28,8 +32,7 @@ func test_menu_without_world_has_no_continue() -> void:
 
 
 func test_menu_with_world_shows_continue_and_warns_on_new_world() -> void:
-	GameState.new_run(5)
-	Save.write(Save.serialize(GameState.run, 5, {"depth": 0}))
+	GameState.new_world(5)
 	var s: StartScreen = load("res://ui/start_screen.tscn").instantiate()
 	add_child_autofree(s)
 	await get_tree().process_frame

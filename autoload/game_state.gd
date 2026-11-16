@@ -1,5 +1,5 @@
 extends Node
-## Pelitila: siemen, satunnaisuus ja kierroksen eteneminen (RunState).
+## Pelitila: pysyvä maailma (WorldState), nykyinen hahmo (RunState), siemen ja satunnaisuus.
 ## Kuuntelee Events-väylää ja muuntaa tapahtumat laskureiksi.
 
 var seed_value: int = 0
@@ -7,7 +7,7 @@ var rng := RandomNumberGenerator.new()
 var run_started_msec: int = 0
 var kills: int = 0
 var run: RunState
-
+var world: WorldState
 
 func _ready() -> void:
 	Events.attacked.connect(func(heavy: bool) -> void: _count("attacks_heavy" if heavy else "attacks_light"))
@@ -23,31 +23,52 @@ func _ready() -> void:
 	Events.appraised.connect(_on_appraised)
 	Events.activity.connect(func(kind: String, secs: float) -> void: _count(kind + "_seconds", secs))
 	Events.counter.connect(func(n: String, a: float) -> void: _count(n, a))
-	Events.player_died.connect(func(_c: String) -> void:
-		Save.delete()
-		end_run(false))
+	Events.player_died.connect(_on_player_died)
 
 
-var pending_load: Dictionary = {}  # ladattu tallenne, joka palautetaan seuraavan kohtauksen alussa
+var pending_load: Dictionary = {}  # ladattu hahmotallenne, joka palautetaan seuraavan kohtauksen alussa
 var player_start_override: Variant = null
-var depth: int = 0  # kerros (0 = ensimmäinen)
-var continue_run := false  # true: seuraava Level jatkaa nykyistä kierrosta (laskeutuminen)
-var carry: Dictionary = {}  # HP/Stamina/MP mukana seuraavaan kerrokseen
 var won := false
+var autosave_enabled := true
 
 
-## Kerroksen siemen: sama maailman siemen antaa aina samat kerrokset.
-func floor_seed() -> int:
-	return (seed_value * 31 + depth * 7919) & 0x7fffffff
+## Maailma-kohtaus kutsuu tätä alussa: varmistaa maailman ja hahmon.
+func begin_world() -> void:
+	if world == null:
+		if not load_world():
+			new_world()
+	elif run == null:
+		new_run(world.world_seed)
 
 
-## Level kutsuu tätä alussa: joko jatkaa kierrosta (laskeutuminen) tai aloittaa uuden.
-func begin_level() -> void:
-	if continue_run and run != null:
-		continue_run = false
-		rng.seed = floor_seed()
-		return
-	new_run()
+## Uusi maailma: vanha poistetaan (maailmoja on vain yksi).
+func new_world(p_seed: int = -1) -> void:
+	WorldState.delete()
+	Save.delete()
+	var s := p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
+	world = WorldState.create(s, str(DataDB.regions["start_region"]))
+	pending_load = {}
+	new_run(s)
+	autosave()
+
+
+## Jatka: lataa maailman ja (jos on) hahmon. Ilman hahmotallennetta syntyy uusi goblin samaan maailmaan.
+func load_world() -> bool:
+	var w := WorldState.read()
+	if w == null or not DataDB.regions["regions"].has(w.current_region):
+		return false
+	world = w
+	var data := Save.read()
+	if not data.is_empty() and Save.validate(data, DataDB.forms, DataDB.skills) == "":
+		pending_load = data
+	else:
+		pending_load = {}
+	new_run(w.world_seed)
+	return true
+
+
+func has_saved_world() -> bool:
+	return WorldState.exists()
 
 
 func new_run(p_seed: int = -1) -> void:
@@ -55,10 +76,8 @@ func new_run(p_seed: int = -1) -> void:
 	if use_save:
 		p_seed = int(pending_load["seed"])
 	seed_value = p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
-	depth = 0
 	won = false
-	carry = {}
-	continue_run = false
+	_dead = false
 	run_started_msec = Time.get_ticks_msec()
 	kills = 0
 	run = RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
@@ -68,34 +87,46 @@ func new_run(p_seed: int = -1) -> void:
 	if use_save:
 		Save.restore(run, pending_load)
 		var extra: Dictionary = pending_load.get("extra", {})
-		depth = int(extra.get("depth", 0))
 		var pos: Variant = extra.get("player_pos")
 		if pos is Array and pos.size() == 3:
 			player_start_override = Vector3(pos[0], pos[1], pos[2])
 		pending_load = {}
-		Events.message.emit("[Tallennus ladattu.]", "info")
+		Events.message.emit("[Maailma ladattu.]", "info")
 	else:
-		Meta.apply_to_run(run)  # roguelite-muistot (vaihe 4)
-	rng.seed = floor_seed()
+		Meta.apply_to_run(run)  # muistot: nähdyt haarat ja osa osaamisesta
+	rng.seed = seed_value
 
 
-## Laskeutuu seuraavaan kerrokseen: tila säilyy, kerros generoidaan uudelleen.
-func descend() -> void:
-	var player := get_tree().get_first_node_in_group("player")
-	if player != null:
-		carry = {
-			"hp": player.vitals.hp / player.vitals.max_hp,
-			"stamina": player.vitals.stamina / player.vitals.max_stamina,
-			"mp": player.vitals.mp / maxf(player.vitals.max_mp, 0.01),
-		}
-	depth += 1
-	continue_run = true
-	player_start_override = null
-	Fx.reset()
-	get_tree().paused = false
-	Events.message.emit("[Laskeudut syvemmälle.]", "highlight")
-	if get_tree().current_scene != null:
-		get_tree().reload_current_scene()
+## Kuoleman jälkeen: uusi goblin samassa maailmassa. Maailma muistaa edellisen hahmon.
+func new_goblin() -> void:
+	if world != null:
+		world.generation += 1
+	pending_load = {}
+	Save.delete()
+	new_run(world.world_seed if world != null else -1)
+	autosave()
+
+
+## Autosave: maailma ja hahmo. Vanhaa tallennusta ei voi ladata kuoleman kumoamiseksi (kuolema poistaa hahmotallenteen).
+func autosave() -> bool:
+	if not autosave_enabled or world == null:
+		return false
+	var ok := world.write()
+	if run != null and not run_is_dead():
+		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+		var extra := {"region": world.current_region}
+		if player != null:
+			var p: Vector3 = player.global_position
+			extra["player_pos"] = [p.x, p.y, p.z]
+		Save.write(Save.serialize(run, seed_value, extra))
+	return ok
+
+
+var _dead := false
+
+
+func run_is_dead() -> bool:
+	return _dead
 
 
 ## Kierros päättyy (kuolema tai voitto): päivitä muistot.
@@ -103,46 +134,7 @@ func end_run(victory: bool) -> void:
 	if run == null:
 		return
 	won = victory
-	Meta.record_run_end(run, depth, victory)
-
-
-## Tallentaa nykyisen kierroksen. Palauttaa true, jos onnistui.
-func save_game() -> bool:
-	if run == null:
-		return false
-	var player := get_tree().get_first_node_in_group("player")
-	var extra := {"depth": depth}
-	if player != null:
-		var p: Vector3 = player.global_position
-		extra["player_pos"] = [p.x, p.y, p.z]
-	var ok := Save.write(Save.serialize(run, seed_value, extra))
-	Events.message.emit("[Tallennettu.]" if ok else "[Tallennus epäonnistui.]", "info" if ok else "warn")
-	return ok
-
-
-## Lataa tallenteen ja käynnistää kohtauksen uudelleen. Palauttaa false, jos tallenne puuttuu tai on rikki.
-func load_game() -> bool:
-	var data := Save.read()
-	if data.is_empty():
-		Events.message.emit("[Ei tallennusta.]", "warn")
-		return false
-	var err := Save.validate(data, DataDB.forms, DataDB.skills)
-	if err != "":
-		Events.message.emit("[Tallennus on rikki: %s]" % err, "warn")
-		return false
-	pending_load = data
-	Fx.reset()
-	get_tree().paused = false
-	get_tree().reload_current_scene()
-	return true
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F5:
-			save_game()
-		elif event.keycode == KEY_F7:
-			load_game()
+	Meta.record_run_end(run, 0, victory)
 
 
 func run_seconds() -> float:
@@ -174,3 +166,19 @@ func _on_appraised(type_id: String) -> void:
 	_count("appraisals")
 	if run != null:
 		run.discover(type_id)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		autosave()
+
+
+func _on_player_died(_cause: String) -> void:
+	_dead = true
+	Save.delete()
+	end_run(false)
+	if world != null:
+		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+		if player != null and run != null:
+			world.add_trace(world.current_region, player.global_position, run.form_id)
+		world.write()

@@ -3,11 +3,13 @@ extends Node3D
 ## Intro uuden maailman alussa (~40 s): pelimoottorilla tehty, ei dialogia eikä kertojaa. Kamera lipuu pimeän luolan läpi,
 ## muutama järjestelmäviesti ilmestyy, ja goblin herää. Ohitus: pidä mitä tahansa näppäintä pohjassa. Päättyy häivytykseen peliin.
 
-const GAME_SCENE := "res://world/level.tscn"
+const GAME_SCENE := "res://world/world.tscn"
 const SKIP_HOLD := 1.3
 const LENGTH := 40.0
 
-var _hall: TestHall
+var _region: Region
+var _warm: Thread
+var _loading_label: Label
 var _cam: Camera3D
 var _goblin: Node3D
 var _t := 0.0
@@ -20,7 +22,6 @@ var _path: Curve3D
 var _end_pos := Vector3.ZERO
 var _end_look := Vector3.ZERO
 var _done := false
-var _drip_t := 1.0
 var _stage := 0
 
 const LINES := [
@@ -33,14 +34,11 @@ const LINES := [
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	_hall = TestHall.new()
-	_hall.spawn_player = false
-	_hall.ambient_floor = 0.0
-	_hall.use_moon = false
-	add_child(_hall)
-	var sp: Array = _hall.data["spawn"]
-	var gy := _hall.cave.sdf.floor_y(float(sp[0]), float(sp[1]), 40.0, -6.0)
-	var ground := Vector3(float(sp[0]), gy, float(sp[1]))
+	_region = Region.new()
+	_region.allow_moon = false
+	add_child(_region)
+	_region.build(str(DataDB.regions["start_region"]), true)
+	var ground := _region.spawn_point() - Vector3(0, 0.1, 0)
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
 	_goblin.position = ground
@@ -60,6 +58,8 @@ func _ready() -> void:
 	_cam.current = true
 	_build_ui()
 	_place_camera(0.0)
+	_start_warm()
+	Sfx.set_mood("dark-ambient-2", 4.0)
 
 
 ## Kamera tulee pitkän käytävän kautta saliin ja laskeutuu goblinin luo.
@@ -69,7 +69,7 @@ func _make_path(ground: Vector3) -> void:
 	for p in pts:
 		var v: Vector3 = p
 		for _i in 40:
-			if _hall.cave.sdf.air(v) < -1.5:
+			if _region.cave.sdf.air(v) < -1.5:
 				break
 			v.y += 0.5
 		_path.add_point(v)
@@ -138,6 +138,13 @@ func _build_ui() -> void:
 	var fl := CanvasLayer.new()
 	fl.layer = 100
 	add_child(fl)
+	_loading_label = Label.new()
+	_loading_label.set_anchors_preset(Control.PRESET_CENTER)
+	_loading_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_loading_label.add_theme_font_size_override("font_size", 26)
+	_loading_label.add_theme_color_override("font_color", UiStyle.GOLD)
+	_loading_label.modulate.a = 0.0
+	fl.add_child(_loading_label)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 1)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -151,10 +158,6 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_place_camera(delta)
-	_drip_t -= delta
-	if _drip_t <= 0.0:
-		_drip_t = randf_range(1.8, 5.0)
-		Sfx.play("drip", 0.3, randf_range(-8.0, -2.0))
 	_update_text()
 	_update_goblin()
 	_update_skip(delta)
@@ -201,9 +204,21 @@ func _finish() -> void:
 	_done = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 1.2)
-	tw.tween_callback(func() -> void:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_tree().change_scene_to_file(GAME_SCENE))
+	await tw.finished
+	# Jos maailman generointi on kesken, näytetään tunnelmallinen odotus (ei edistymispalkkia)
+	if _warm != null and _warm.is_alive():
+		_loading_label.text = "Silmät tottuvat pimeään..."
+		_loading_label.modulate.a = 0.0
+		var lt := create_tween().set_loops()
+		lt.tween_property(_loading_label, "modulate:a", 0.9, 1.4)
+		lt.tween_property(_loading_label, "modulate:a", 0.25, 1.4)
+		while _warm.is_alive():
+			await get_tree().process_frame
+	if _warm != null:
+		_warm.wait_to_finish()
+		_warm = null
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 var _held := {}  # tällä hetkellä pohjassa olevat näppäimet, hiiren ja ohjaimen napit
@@ -223,3 +238,14 @@ func _input(event: InputEvent) -> void:
 		_held[key] = true
 	else:
 		_held.erase(key)
+
+
+## Maailman ensimmäinen alue generoidaan taustasäikeessä intron aikana (valmiit tulokset haetaan pääsäikeessä).
+func _start_warm() -> void:
+	var rid := str(DataDB.regions["start_region"])
+	var cave: Dictionary = DataDB.region_def(rid)["cave"]
+	if CaveWorld.is_cached(cave, "region_" + rid):
+		return
+	_warm = Thread.new()
+	_warm.start(func() -> void: CaveWorld.warm(cave, "region_" + rid))
+

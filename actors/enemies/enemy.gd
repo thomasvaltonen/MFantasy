@@ -38,6 +38,8 @@ var _disengage_t := 0.0
 var power := 1.0  # syvyyden mukana kasvava voimakerroin (HP, vahinko, XP)
 var rare := false
 var is_boss := false
+var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
+var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
 var enraged := false
 var max_hp := 1.0
@@ -528,7 +530,7 @@ func _drop_items() -> void:
 		if GameState.rng.randf() <= float(d["chance"]):
 			for i in int(d.get("count", 1)):
 				var off := Vector3(GameState.rng.randf_range(-0.8, 0.8), 0.0, GameState.rng.randf_range(-0.8, 0.8))
-				Pickup.spawn(parent, str(d["item"]), global_position + off)
+				Pickup.spawn_persistent(parent, region_id, str(d["item"]), global_position + off)
 
 
 # --- Voimakerroin, harvinaiset ja pomo -------------------------------------------
@@ -538,7 +540,7 @@ func damage_value() -> float:
 
 
 func xp_value() -> float:
-	return float(cfg["xp"]) * power * (float(DataDB.zones["secret"]["rare_xp_mult"]) if rare else 1.0)
+	return float(cfg["xp"]) * power * (float(DataDB.balance["world"].get("rare_xp_mult", 5.0)) if rare else 1.0)
 
 
 func _chase_speed() -> float:

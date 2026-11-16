@@ -9,7 +9,8 @@ var enemy: Enemy
 
 
 func before_each() -> void:
-	room = load("res://world/level.tscn").instantiate()
+	GameState.new_world(1234)
+	room = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -43,9 +44,10 @@ func _open_spot(from: Vector3, dist: float) -> Vector3:
 	for k in 24:
 		var a := TAU * k / 24.0
 		var p := from + Vector3(cos(a), 0, sin(a)) * dist
-		var c: Vector2i = room.gen.to_cell(p)
-		if room.gen.is_floor(c.x, c.y) and room.gen.dist_to_wall(c.x, c.y) >= 1:
-			return p
+		var sdf: CaveSdf = room.region.cave.sdf
+		var y := sdf.floor_y(p.x, p.z, from.y + 3.0, from.y - 3.0, 0.1)
+		if y != -INF and absf(y - from.y) < 1.0 and sdf.air(Vector3(p.x, y + 1.0, p.z)) < -1.0:
+			return Vector3(p.x, y + 0.05, p.z)
 	return from + Vector3(dist, 0, 0)
 
 
@@ -96,14 +98,9 @@ func test_player_death_emits_event() -> void:
 func test_enemy_loses_track_when_player_escapes() -> void:
 	Fx.reset()
 	# Pelaaja aloitushuoneessa, vihollinen kauimmaisessa huoneessa
-	var far_i := 0
-	var far_d := 0.0
-	for i in room.gen.rooms.size():
-		var d: float = room.room_center(i).distance_to(room.room_center(0))
-		if d > far_d:
-			far_d = d
-			far_i = i
-	enemy.global_position = room.room_center(far_i) + Vector3(0, 0.05, 0)
+	var far_pos: Vector3 = room.region.floor_at(42.0, 43.0) + Vector3(0, 0.1, 0)
+	var far_d := far_pos.distance_to(player.global_position)
+	enemy.global_position = far_pos
 	assert_gt(far_d, float(enemy.cfg["lose_range"]) + 1.0, "huoneet ovat riittävän kaukana toisistaan")
 	enemy._notice()
 	enemy._chase_t = 5.0
@@ -189,7 +186,7 @@ func test_hitstop_is_disabled_by_default() -> void:
 	assert_eq(Engine.time_scale, 1.0)
 
 
-func test_cave_has_walls_and_rooms() -> void:
-	assert_gte(room.gen.rooms.size(), 4)
-	var c: Vector2i = room.gen.to_cell(player.global_position)
-	assert_true(room.gen.is_floor(c.x, c.y), "pelaaja aloittaa lattialla")
+func test_player_starts_on_the_floor_in_a_cave() -> void:
+	var sdf: CaveSdf = room.region.cave.sdf
+	assert_lt(sdf.air(player.global_position + Vector3(0, 1.0, 0)), 0.0, "pelaajan pää on ilmassa")
+	assert_gt(sdf.air(player.global_position - Vector3(0, 1.0, 0)), 0.0, "pelaajan alla on kalliota")

@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _mood != null and Time.get_ticks_msec() / 1000.0 > _mood_fade_until:
+		_mood.volume_db = _mood_target_db()
 	if _ambient != null:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 
@@ -184,7 +186,6 @@ const SAMPLES := {
 	"dodge": ["cloth1", "cloth2"],
 	"evolve": ["gong_02"],
 	"chest": ["wooded_box_open"],
-	"drip": ["plop_01", "plop_02"],
 	"step": ["footstep_01", "footstep_02"],
 }
 var _samples: Dictionary = {}
@@ -223,4 +224,65 @@ func _use_water_ambient() -> void:
 
 
 ## Tiedostokohtaiset tasokorjaukset (dB), jotta äänet ovat keskenään tasapainossa.
-const GAIN := {"evolve": -3.0, "drip": -12.0, "eat": -6.0, "hurt": -2.0}
+const GAIN := {"evolve": -3.0, "eat": -6.0, "hurt": -2.0}
+
+
+# --- Tunnelmamusiikki (dark ambient, käyttäjän lisäämät tiedostot) -------------------------
+# Hidas, hiljainen tausta. Äänenvoimakkuutta säätää asetuksen "Tunnelma" -liukusäädin. Vaihdot häivytetään.
+
+const MOOD_BASE_DB := -12.0
+var _mood: AudioStreamPlayer
+var _mood_name := ""
+var _mood_cache: Dictionary = {}
+var _mood_fade_until := 0.0
+
+
+func set_mood(mood_name: String, fade: float = 3.0) -> void:
+	if mood_name == _mood_name:
+		return
+	_mood_name = mood_name
+	var old := _mood
+	var stream := _mood_stream(mood_name)
+	if old != null:
+		var to := create_tween()
+		to.tween_property(old, "volume_db", -60.0, fade)
+		to.tween_callback(old.queue_free)
+	_mood_fade_until = Time.get_ticks_msec() / 1000.0 + fade + 0.2
+	_mood = null
+	if stream == null:
+		return
+	_mood = AudioStreamPlayer.new()
+	_mood.stream = stream
+	_mood.volume_db = -60.0
+	add_child(_mood)
+	_mood.play()
+	create_tween().tween_property(_mood, "volume_db", _mood_target_db(), fade)
+
+
+func _mood_target_db() -> float:
+	return linear_to_db(maxf(Settings.get_value("ambient"), 0.0001)) + MOOD_BASE_DB
+
+
+func _mood_stream(mood_name: String) -> AudioStream:
+	if mood_name == "":
+		return null
+	if _mood_cache.has(mood_name):
+		return _mood_cache[mood_name]
+	var path := "res://assets/audio/sfx/%s.wav" % mood_name
+	if not ResourceLoader.exists(path):
+		return null
+	var s: Variant = load(path)
+	if s is AudioStreamWAV:
+		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
+		var bytes := 2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1
+		var frames := w.data.size() / (bytes * (2 if w.stereo else 1))
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = frames
+		_mood_cache[mood_name] = w
+		return w
+	return null
+
+
+func stop_mood(fade: float = 2.0) -> void:
+	set_mood("", fade)

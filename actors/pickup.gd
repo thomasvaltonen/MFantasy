@@ -4,6 +4,8 @@ extends Node3D
 
 var item_id := ""
 var def: Dictionary
+var world_id := -1  # WorldState-id (pysyvä esine)
+var region_id := ""
 var source: Node  # ruumis, josta tämä on syötävä kohta (ei omaa mallia)
 
 
@@ -32,6 +34,8 @@ func display_name() -> String:
 
 ## Syöty: ruumis katoaa, esine poistuu.
 func consume() -> void:
+	if world_id >= 0 and GameState.world != null:
+		GameState.world.item_taken(region_id, world_id)
 	if source != null and is_instance_valid(source) and source.has_method("eaten"):
 		source.eaten()
 	queue_free()
@@ -100,3 +104,16 @@ func _build() -> void:
 			_add(cone, cm, Vector3(0, 0.2, 0), Vector3(0, 0, 8))
 			_add(cone, cm, Vector3(0.12, 0.12, 0.05), Vector3(0, 0, -28), Vector3(0.7, 0.7, 0.7))
 			_add(cone, cm, Vector3(-0.1, 0.1, -0.05), Vector3(10, 0, 30), Vector3(0.6, 0.6, 0.6))
+
+
+## Pysyvä esine: kirjataan WorldStateen, jotta se säilyy alueen vapautuksen ja tallennuksen yli.
+static func spawn_persistent(parent: Node, p_region: String, id: String, pos: Vector3) -> Pickup:
+	var w: WorldState = GameState.world
+	if w == null or p_region == "":
+		return spawn(parent, id, pos)
+	var wid := w.new_id()
+	(w.region(p_region)["items"] as Array).append({"id": wid, "type": id, "pos": [pos.x, pos.y, pos.z]})
+	var p := spawn(parent, id, pos)
+	p.world_id = wid
+	p.region_id = p_region
+	return p

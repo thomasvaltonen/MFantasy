@@ -7,7 +7,8 @@ var enemy: Enemy
 
 
 func before_each() -> void:
-	room = load("res://world/level.tscn").instantiate()
+	GameState.new_world(1234)
+	room = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
 	await get_tree().physics_frame
 	await get_tree().physics_frame

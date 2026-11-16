@@ -6,7 +6,8 @@ var player: Player
 
 
 func before_each() -> void:
-	room = load("res://world/level.tscn").instantiate()
+	GameState.new_world(1234)
+	room = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -122,7 +123,7 @@ func test_save_and_load_roundtrip_in_game() -> void:
 	var run: RunState = GameState.run
 	run.add_counter("kills", 5)
 	run.hunger = 33.0
-	assert_true(GameState.save_game())
+	assert_true(GameState.autosave())
 	var data := Save.read()
 	assert_eq(Save.validate(data, DataDB.forms, DataDB.skills), "")
 	assert_eq(float(data["counters"]["kills"]), 5.0)

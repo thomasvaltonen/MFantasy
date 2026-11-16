@@ -59,7 +59,17 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.changed.emit()
 
 
-static func write(data: Dictionary, path: String = PATH) -> bool:
+static var path_override := ""
+
+
+static func _p(path: String) -> String:
+	if path != "":
+		return path
+	return path_override if path_override != "" else PATH
+
+
+static func write(data: Dictionary, p_path: String = "") -> bool:
+	var path := _p(p_path)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -67,7 +77,8 @@ static func write(data: Dictionary, path: String = PATH) -> bool:
 	return true
 
 
-static func read(path: String = PATH) -> Dictionary:
+static func read(p_path: String = "") -> Dictionary:
+	var path := _p(p_path)
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -75,6 +86,7 @@ static func read(path: String = PATH) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
-static func delete(path: String = PATH) -> void:
+static func delete(p_path: String = "") -> void:
+	var path := _p(p_path)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

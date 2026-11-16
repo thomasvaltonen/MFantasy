@@ -19,21 +19,20 @@ const HEAVY_CYCLE := 1.15
 
 
 ## Yksi simuloitu kierros. Palauttaa {first_evo_s, second_evo_s, first_form, second_form, kills, died, minutes}.
-static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minutes: float = 60.0, zone_id: String = "z1") -> Dictionary:
+static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minutes: float = 60.0, zone_id: String = "r1") -> Dictionary:
 	var bal: Dictionary = DataDB.balance
 	var run := RunState.new(bal, DataDB.skills, DataDB.forms, DataDB.items)
 	var arch: Dictionary = ARCHETYPES[archetype]
-	var zone: Dictionary = DataDB.zones["zones"][zone_id]
+	var zone: Dictionary = DataDB.regions["regions"][zone_id]
 	var t := 0.0
 	var res := {"first_evo_s": -1.0, "second_evo_s": -1.0, "first_form": "", "second_form": "", "kills": 0, "died": false, "minutes": 0.0, "level": 1}
-	var depth := 0
 	while t < max_minutes * 60.0:
 		# valitse vihollinen vyöhykkeen taulukosta (eliitti satunnaisesti)
 		var type_id := _pick(rng, zone["monsters"])
-		if rng.randf() < 0.12 and zone["elites"].size() > 0:
-			type_id = str(zone["elites"][0]["type"])
+		if rng.randf() < 0.12 and zone.has("elite"):
+			type_id = str(zone["elite"]["type"])
 		var m: Dictionary = DataDB.monsters[type_id]
-		var power := 1.0 + float(DataDB.zones["power_per_depth"]) * depth
+		var power := float(zone["power"])
 		var hp: float = float(m["max_hp"]) * power
 		var dmg: float = float(m["damage"]) * (1.0 + (power - 1.0) * 0.55)
 		# Pelaajan teho

@@ -3,6 +3,17 @@ extends Node3D
 ## Harvinainen arkku: E avaa. Antaa syötävää ja vähän kokemusta. Avaus on kertaluontoinen.
 
 var opened := false
+var world_id := -1
+var region_id := ""
+
+
+func show_opened() -> void:
+	opened = true
+	for c in get_children():
+		if c is Node3D and not (c is StaticBody3D):
+			c.queue_free()
+	if Props.exists("ChestOpened"):
+		add_child(Props.make("ChestOpened", 1.0))
 
 
 func _ready() -> void:
@@ -16,18 +27,14 @@ func prompt() -> String:
 func interact(player: Node) -> void:
 	if opened:
 		return
-	opened = true
 	var cfg: Dictionary = DataDB.balance["world"]["props"]["chest"]
-	for c in get_children():
-		if c is Node3D and not (c is StaticBody3D):
-			c.queue_free()
-	if Props.exists("ChestOpened"):
-		var o := Props.make("ChestOpened", 1.0)
-		add_child(o)
+	show_opened()
+	if world_id >= 0 and GameState.world != null:
+		GameState.world.chest_opened(region_id, world_id)
 	for spec in cfg["loot"]:
 		for i in int(spec.get("count", 1)):
 			var off := Vector3(GameState.rng.randf_range(-0.7, 0.7), 0.0, GameState.rng.randf_range(0.5, 1.1)).rotated(Vector3.UP, rotation.y)
-			Pickup.spawn(get_parent(), str(spec["item"]), global_position + off)
+			Pickup.spawn_persistent(get_parent(), region_id, str(spec["item"]), global_position + off)
 	if GameState.run != null:
 		GameState.run.add_xp(float(cfg.get("xp", 0)))
 	Sfx.play("chest")

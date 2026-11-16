@@ -23,7 +23,9 @@ Laattasetti (`assets/Dirt_*.obj`, `Claimed_*.obj`, `Water_*.obj`, `Connect*`, `S
 ## Äänitehosteet
 - assets/audio/sfx/*.ogg: rubberduck, "100 CC0 SFX" (https://opengameart.org/content/100-cc0-sfx) ja "100 CC0 SFX #2" (https://opengameart.org/content/100-cc0-sfx-2), lisenssi CC0 1.0. Käytössä: hit_01-04, gong_02, plop_01-02, wooded_box_open, footstep_01-02.
 - assets/audio/sfx/*.wav: "RPG Sound Pack" (https://opengameart.org/content/rpg-sound-pack), lisenssi CC0 1.0. Käytössä: battle/swing, swing2, swing3; inventory/cloth, cloth-heavy.
-- Äänet liitetään vain fyysisiin tapahtumiin (askel, isku, osuma, väistö, syöminen, arkku, evoluutio). Järjestelmäviesteihin ei ole ääntä.
+- Aloitusnäytössä ja introssa ei ole ääntä (tippuva vesi poistettu käyttäjän pyynnöstä). Äänet liitetään vain fyysisiin tapahtumiin (askel, isku, osuma, väistö, syöminen, arkku, evoluutio). Järjestelmäviesteihin ei ole ääntä.
 
 ## Lisätekstuurit
 - assets/rock/dark_rock_02_*, dry_river_pebbles_*: Poly Haven (https://polyhaven.com), lisenssi CC0 1.0. Haettu API:n kautta (dl.polyhaven.org).
+
+- assets/audio/sfx/dark-ambient.wav, dark-ambient-2.wav: käyttäjän lisäämät tunnelmaäänet (lähde ja lisenssi tuntemattomat, ei-kaupallinen käyttö). Käytössä aloitusnäytössä, introssa ja alueiden taustalla hiljaa (Tunnelma-liukusäädin).
