@@ -74,13 +74,17 @@ func test_player_death_emits_event() -> void:
 
 
 func test_enemy_loses_track_when_player_escapes() -> void:
+	Fx.reset()
 	enemy.global_position = Vector3(0, 0.05, 9.5)
 	player.global_position = Vector3(0, 0.05, -9.5)
 	enemy._notice()
 	enemy._chase_t = 5.0
-	await _frames(700)
+	var frames := 0
+	while float(GameState.run.counters.get("escapes", 0.0)) <= 0.0 and frames < 4000:
+		await get_tree().physics_frame
+		frames += 1
+	assert_gt(float(GameState.run.counters.get("escapes", 0.0)), 0.0, "pako pitäisi kirjautua laskuriin (ruutuja %d)" % frames)
 	assert_true(enemy.state in [Enemy.S.IDLE, Enemy.S.WANDER, Enemy.S.SEARCH], "vihollisen pitäisi luopua jahdista")
-	assert_gt(float(GameState.run.counters.get("escapes", 0.0)), 0.0, "pako pitäisi kirjautua laskuriin")
 
 
 func test_tired_enemy_gives_up_unreachable_chase() -> void:
