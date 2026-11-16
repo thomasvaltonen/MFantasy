@@ -6,6 +6,7 @@ extends CharacterBody3D
 enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, EAT, DEAD }
 
 const GRAVITY := 24.0
+const JUMP_SPEED := 8.0  # noin 1,3 m korkea hyppy
 const MODEL_SCALE := 0.62
 
 var cfg: Dictionary
@@ -64,6 +65,11 @@ var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
+	# Epätasainen maasto: rinteet kävellään, alamäessä pysytään kiinni maassa
+	floor_max_angle = deg_to_rad(52.0)
+	floor_snap_length = 0.55
+	floor_stop_on_slope = true
+	floor_constant_speed = true
 	cfg = DataDB.balance["player"]
 	combat = DataDB.balance["combat"]
 	run = GameState.run
@@ -275,6 +281,11 @@ func _physics_process(delta: float) -> void:
 
 func _tick_move(delta: float) -> void:
 	var dir := _input_dir_world()
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = JUMP_SPEED
+		floor_snap_length = 0.0
+	elif is_on_floor() or velocity.y < 0.0:
+		floor_snap_length = 0.55
 	sneaking = Input.is_action_pressed("sneak")
 	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking
 	sprinting = false

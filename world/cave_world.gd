@@ -1,0 +1,132 @@
+class_name CaveWorld
+extends Node3D
+## Rakentaa SDF-luolaston palasina: mesh + törmäysmuoto per pala. Tulos tallennetaan levylle (cache).
+
+const CACHE_VERSION := 3
+
+var sdf: CaveSdf
+var cell := 0.7
+var chunk_n := 16
+var material: ShaderMaterial
+var chunk_count := 0
+var tri_count := 0
+var build_ms := 0
+var from_cache := false
+
+
+static func make_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/cave_rock.gdshader")
+	m.set_shader_parameter("floor_color", load("res://assets/rock/Gravel021_color.jpg"))
+	m.set_shader_parameter("floor_normal", load("res://assets/rock/Gravel021_normal.jpg"))
+	m.set_shader_parameter("wall_color", load("res://assets/rock/Rock030_color.jpg"))
+	m.set_shader_parameter("wall_normal", load("res://assets/rock/Rock030_normal.jpg"))
+	m.set_shader_parameter("ceil_color", load("res://assets/rock/dark_rock_02_diff.jpg"))
+	m.set_shader_parameter("ceil_normal", load("res://assets/rock/dark_rock_02_nor_gl.jpg"))
+	return m
+
+
+## Palauttaa true, jos rakennettiin onnistuneesti.
+func build(data: Dictionary, cache_name: String = "") -> void:
+	var t0 := Time.get_ticks_msec()
+	sdf = CaveSdf.new(data)
+	cell = float(data.get("cell", 0.7))
+	chunk_n = int(data.get("chunk", 16))
+	material = make_material()
+	var chunks: Array = []
+	var path := ""
+	if cache_name != "":
+		path = "user://caves/%s_%d.bin" % [cache_name, hash(JSON.stringify(data)) ^ CACHE_VERSION]
+		chunks = _load_cache(path)
+		from_cache = not chunks.is_empty()
+	if chunks.is_empty():
+		chunks = generate_chunks()
+		if path != "":
+			_save_cache(path, chunks)
+	for c in chunks:
+		_add_chunk(c)
+	build_ms = Time.get_ticks_msec() - t0
+
+
+func generate_chunks() -> Array:
+	var out: Array = []
+	var span := cell * chunk_n
+	var bmin := sdf.bounds_min
+	var bmax := sdf.bounds_max
+	var nx := int(ceil((bmax.x - bmin.x) / span))
+	var ny := int(ceil((bmax.y - bmin.y) / span))
+	var nz := int(ceil((bmax.z - bmin.z) / span))
+	var half_diag := span * 0.866 * 1.25
+	var margin := sdf.noise_amp() + cell * 2.0
+	var sampler := Callable(sdf, "air")
+	var origins: Array[Vector3] = []
+	var keys: Array[Vector3i] = []
+	for cz in nz:
+		for cy in ny:
+			for cx in nx:
+				var origin := bmin + Vector3(cx, cy, cz) * span
+				var center := origin + Vector3.ONE * span * 0.5
+				if absf(sdf.base(center)) > half_diag + margin:
+					continue
+				origins.append(origin)
+				keys.append(Vector3i(cx, cy, cz))
+	var results: Array = []
+	results.resize(origins.size())
+	var c_cell := cell
+	var c_n := chunk_n
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		results[i] = SurfaceNets.build(sampler, origins[i], c_cell, c_n), origins.size(), -1, true, "cave chunks")
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	for i in origins.size():
+		var r: Dictionary = results[i]
+		if not r.is_empty():
+			r["key"] = keys[i]
+			out.append(r)
+	return out
+
+
+func _add_chunk(c: Dictionary) -> void:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = c["v"]
+	arrays[Mesh.ARRAY_NORMAL] = c["n"]
+	arrays[Mesh.ARRAY_INDEX] = c["i"]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = material
+	add_child(mi)
+	var faces := PackedVector3Array()
+	var idx: PackedInt32Array = c["i"]
+	var verts: PackedVector3Array = c["v"]
+	faces.resize(idx.size())
+	for i in idx.size():
+		faces[i] = verts[idx[i]]
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	chunk_count += 1
+	tri_count += idx.size() / 3
+
+
+func _save_cache(path: String, chunks: Array) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f != null:
+		f.store_var(chunks)
+
+
+func _load_cache(path: String) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return []
+	var v: Variant = f.get_var()
+	return v if v is Array else []

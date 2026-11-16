@@ -10,6 +10,7 @@ func _ready() -> void:
 	_key("sprint", KEY_SHIFT)
 	_key("sneak", KEY_C)
 	_key("dodge", KEY_SPACE)
+	_key("jump", KEY_Q)
 	_key("retry", KEY_R)
 	_key("retry", KEY_ENTER)
 	_key("appraise", KEY_F)

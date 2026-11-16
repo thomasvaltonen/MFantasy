@@ -12,6 +12,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.apply()
 	_build()
+	_load_samples()
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -50,7 +51,7 @@ func _on_message(_text: String, kind: String) -> void:
 
 
 func play(id: String, min_gap: float = 0.04) -> void:
-	if not _streams.has(id):
+	if not _streams.has(id) and not _samples.has(id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_play.get(id, -10.0)) < min_gap:
@@ -58,7 +59,7 @@ func play(id: String, min_gap: float = 0.04) -> void:
 	_last_play[id] = now
 	for p in _pool:
 		if not p.playing:
-			p.stream = _streams[id]
+			p.stream = _pick_stream(id)
 			p.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0
 			p.pitch_scale = randf_range(0.94, 1.06)
 			p.play()
@@ -181,3 +182,42 @@ func _ambient_loop() -> AudioStreamWAV:
 		# Jaksot sopivat täsmälleen 6 s -> saumaton silmukka (48 ja 71 jakavat 6 s:n kokonaisiksi jaksoiksi)
 		out[i] = (drone * 0.5 + y * 14.0) * 0.5
 	return _wav(out, true)
+
+
+# --- Äänitiedostot (CC0, assets/audio/sfx) ----------------------------------------
+# Jos tiedosto puuttuu tai lataus epäonnistuu, käytetään synteesiä (_streams).
+
+const SAMPLES := {
+	"swing": ["swing1", "swing2"],
+	"swing_heavy": ["swing3"],
+	"hurt": ["bite1", "bite2", "bite3"],
+	"eat": ["slime1", "slime2", "slime3"],
+	"roar": ["ogre1", "ogre2", "giant1"],
+	"kill": ["beast1", "beast2", "beast3"],
+	"death": ["shade1", "shade2"],
+	"dodge": ["cloth1", "cloth2"],
+	"levelup": ["ui4"],
+	"chime": ["ui2", "ui3"],
+	"skill": ["ui1"],
+	"evolve": ["magic1", "spell"],
+}
+var _samples: Dictionary = {}
+
+
+func _load_samples() -> void:
+	for id in SAMPLES:
+		var list: Array = []
+		for n in SAMPLES[id]:
+			var path := "res://assets/audio/sfx/%s.wav" % n
+			if ResourceLoader.exists(path):
+				var s: Variant = load(path)
+				if s is AudioStream:
+					list.append(s)
+		if not list.is_empty():
+			_samples[id] = list
+
+
+func _pick_stream(id: String) -> AudioStream:
+	if _samples.has(id):
+		return _samples[id][randi() % (_samples[id] as Array).size()]
+	return _streams[id]

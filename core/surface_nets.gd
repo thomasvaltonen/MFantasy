@@ -1,0 +1,103 @@
+class_name SurfaceNets
+extends RefCounted
+## Surface nets -meshaus etäisyyskentästä paloittain (chunk). Vierekkäiset palat jakavat saman SDF:n,
+## joten reunoilla pinta sulautuu saumattomasti. Ei solmuriippuvuuksia.
+
+const EDGES := [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]
+
+
+## sampler: Callable(Vector3) -> float (negatiivinen = ilmaa). origin = palan alakulma, cell = ruudun koko, n = ruutuja/sivu.
+## Palauttaa {} jos palassa ei ole pintaa, muuten {"v": PackedVector3Array, "n": PackedVector3Array, "i": PackedInt32Array}.
+static func build(sampler: Callable, origin: Vector3, cell: float, n: int) -> Dictionary:
+	var P := n + 2
+	var vals := PackedFloat32Array()
+	vals.resize(P * P * P)
+	var any_neg := false
+	var any_pos := false
+	for z in P:
+		for y in P:
+			for x in P:
+				var v: float = sampler.call(origin + Vector3(x - 1, y - 1, z - 1) * cell)
+				vals[x + P * (y + P * z)] = v
+				if v < 0.0:
+					any_neg = true
+				else:
+					any_pos = true
+	if not (any_neg and any_pos):
+		return {}
+	var C := n + 1
+	var vidx := PackedInt32Array()
+	vidx.resize(C * C * C)
+	vidx.fill(-1)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cv := PackedFloat32Array()
+	cv.resize(8)
+	for cz in C:
+		for cy in C:
+			for cx in C:
+				var neg := 0
+				for k in 8:
+					var v := vals[(cx + (k & 1)) + P * ((cy + ((k >> 1) & 1)) + P * (cz + ((k >> 2) & 1)))]
+					cv[k] = v
+					if v < 0.0:
+						neg += 1
+				if neg == 0 or neg == 8:
+					continue
+				var sum := Vector3.ZERO
+				var cnt := 0
+				for e in EDGES:
+					var a: float = cv[e[0]]
+					var b: float = cv[e[1]]
+					if (a < 0.0) != (b < 0.0):
+						var t := a / (a - b)
+						var pa := Vector3(e[0] & 1, (e[0] >> 1) & 1, (e[0] >> 2) & 1)
+						var pb := Vector3(e[1] & 1, (e[1] >> 1) & 1, (e[1] >> 2) & 1)
+						sum += pa.lerp(pb, t)
+						cnt += 1
+				var lp := sum / float(cnt)
+				var gx := ((cv[1] - cv[0]) + (cv[3] - cv[2]) + (cv[5] - cv[4]) + (cv[7] - cv[6])) * 0.25
+				var gy := ((cv[2] - cv[0]) + (cv[3] - cv[1]) + (cv[6] - cv[4]) + (cv[7] - cv[5])) * 0.25
+				var gz := ((cv[4] - cv[0]) + (cv[5] - cv[1]) + (cv[6] - cv[2]) + (cv[7] - cv[3])) * 0.25
+				var g := Vector3(gx, gy, gz)
+				vidx[cx + C * (cy + C * cz)] = verts.size()
+				verts.append(origin + (Vector3(cx - 1, cy - 1, cz - 1) + lp) * cell)
+				norms.append((-g).normalized() if g.length() > 0.00001 else Vector3.UP)
+	var idx := PackedInt32Array()
+	for pz in range(1, n + 1):
+		for py in range(1, n + 1):
+			for px in range(1, n + 1):
+				var v0 := vals[px + P * (py + P * pz)]
+				for axis in 3:
+					var px1 := px + (1 if axis == 0 else 0)
+					var py1 := py + (1 if axis == 1 else 0)
+					var pz1 := pz + (1 if axis == 2 else 0)
+					var v1 := vals[px1 + P * (py1 + P * pz1)]
+					if (v0 < 0.0) == (v1 < 0.0):
+						continue
+					var q: Array
+					match axis:
+						0: q = [_ci(vidx, C, px, py - 1, pz - 1), _ci(vidx, C, px, py, pz - 1), _ci(vidx, C, px, py, pz), _ci(vidx, C, px, py - 1, pz)]
+						1: q = [_ci(vidx, C, px - 1, py, pz - 1), _ci(vidx, C, px, py, pz - 1), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
+						_: q = [_ci(vidx, C, px - 1, py - 1, pz), _ci(vidx, C, px, py - 1, pz), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
+					if q[0] < 0 or q[1] < 0 or q[2] < 0 or q[3] < 0:
+						continue
+					_tri(idx, verts, norms, q[0], q[1], q[2])
+					_tri(idx, verts, norms, q[0], q[2], q[3])
+	if idx.is_empty():
+		return {}
+	return {"v": verts, "n": norms, "i": idx}
+
+
+static func _ci(vidx: PackedInt32Array, C: int, x: int, y: int, z: int) -> int:
+	return vidx[x + C * (y + C * z)]
+
+
+## Godotissa etupuoli on myötäpäivään: pinnan normaaliin nähden leikkaus (b-a)x(c-a) osoittaa poispäin katsojasta.
+static func _tri(idx: PackedInt32Array, verts: PackedVector3Array, norms: PackedVector3Array, a: int, b: int, c: int) -> void:
+	var f := (verts[b] - verts[a]).cross(verts[c] - verts[a])
+	var n := norms[a] + norms[b] + norms[c]
+	if f.dot(n) > 0.0:
+		idx.append_array([a, c, b])
+	else:
+		idx.append_array([a, b, c])
