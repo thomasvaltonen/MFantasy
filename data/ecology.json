@@ -1,7 +1,7 @@
 {
   "clock": {"day_hours": 24, "seconds_per_hour": 90, "start_hour": 8},
   "player_rank": {"0": 1.0, "1": 2.5, "2": 4.0, "3": 5.5},
-  "reaction": {"flee_diff": 2.0, "wary_diff": 0.6, "wary_distance": 7.0},
+  "reaction": {"flee_diff": 2.0, "wary_diff": 0.4, "wary_distance": 7.0},
   "species": {
     "test_enemy":      {"rank": 2.0, "diet": ["glow_mushroom"], "prey": [], "active": [6, 20],  "birth_per_hour": 0.35, "hunger_rate": 0.0},
     "skirmisher":      {"rank": 2.5, "diet": ["corpse"], "prey": ["test_enemy"], "active": [18, 7], "birth_per_hour": 0.3, "hunt_rate": 0.012},

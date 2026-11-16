@@ -288,6 +288,10 @@ func _on_message(text: String, kind: String) -> void:
 # --- Päivitys ---------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_clock_t -= delta
+	if _clock_t <= 0.0:
+		_clock_t = 2.0
+		_update_clock()
 	for it in _log_items.duplicate():
 		it["age"] += delta
 		var a := clampf((LOG_LIFETIME - it["age"]) / 2.0, 0.0, 1.0)
@@ -781,5 +785,18 @@ func _input(event: InputEvent) -> void:
 		_set_menu(false)
 
 
+var _region_name := ""
+var _clock_t := 0.0
+
+
 func set_region_name(region_name: String) -> void:
-	_zone_label.text = region_name
+	_region_name = region_name
+	_update_clock()
+
+
+func _update_clock() -> void:
+	if GameState.world == null:
+		_zone_label.text = _region_name
+		return
+	var h := Ecology.hour_of(GameState.world.play_seconds)
+	_zone_label.text = "%s  ·  %s" % [_region_name, "yö" if Ecology.is_night(h) else ("aamu" if h < 11.0 else ("päivä" if h < 18.0 else "ilta"))]

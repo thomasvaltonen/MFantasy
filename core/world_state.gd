@@ -133,3 +133,5 @@ func _normalize_ids() -> void:
 		for key in ["items", "chests"]:
 			for e in r.get(key, []):
 				e["id"] = int(e["id"])
+		for n in r.get("nests", []):
+			n["guards"] = int(n["guards"])

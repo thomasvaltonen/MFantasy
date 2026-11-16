@@ -475,6 +475,11 @@ func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"])]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
+	if level >= 3 and nest_id != "" and not is_boss:
+		var info := Ecology.species(monster_id)
+		var rr := _react()
+		var standing := "Pelkää sinua" if rr == "flee" else ("Varoo sinua" if rr == "wary" else "Pitää sinua uhkana tai saaliina")
+		lines.append("Asema: %s   ·   %s   ·   %s" % [standing, "lepää" if _is_resting() else "aktiivinen", "saalistaja" if not (info.get("prey", []) as Array).is_empty() else "saalis"])
 	if level >= 3:
 		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
 	if level >= 4:

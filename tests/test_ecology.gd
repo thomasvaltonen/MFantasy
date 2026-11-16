@@ -1,0 +1,270 @@
+extends GutTest
+## Ekosysteemi: pelikello, lajien rutiinit ja reaktiot, abstrakti populaatiosimulaatio (vakaus), pesät, saalistus, jäänteet.
+
+func _nests(rid: String = "r1") -> Array:
+	var w := WorldState.create(11, rid)
+	RegionGen.populate(w, rid, DataDB.region_def(rid), CaveSdf.new(DataDB.region_def(rid)["cave"]))
+	return w.region(rid)["nests"]
+
+
+# --- Ydin: kello, aktiivisuus, reaktiot -------------------------------------------------------
+
+func test_clock_wraps_and_activity_windows_cross_midnight() -> void:
+	var sph := float(DataDB.ecology["clock"]["seconds_per_hour"])
+	assert_almost_eq(Ecology.hour_of(0.0), float(DataDB.ecology["clock"]["start_hour"]), 0.01)
+	assert_almost_eq(Ecology.hour_of(sph * 24.0), Ecology.hour_of(0.0), 0.01)
+	# yölaji (18–7): aktiivinen yöllä, lepää päivällä
+	assert_true(Ecology.is_active("skirmisher", 23.0))
+	assert_true(Ecology.is_active("skirmisher", 3.0))
+	assert_false(Ecology.is_active("skirmisher", 12.0))
+	# päivälaji (6–20)
+	assert_true(Ecology.is_active("test_enemy", 12.0))
+	assert_false(Ecology.is_active("test_enemy", 2.0))
+
+
+func test_player_rank_rises_with_form_tier_and_changes_reactions() -> void:
+	assert_lt(Ecology.player_rank(0), Ecology.player_rank(1))
+	assert_lt(Ecology.player_rank(1), Ecology.player_rank(2))
+	assert_eq(Ecology.reaction(Ecology.player_rank(0), "brute"), "normal", "alussa kaikki ovat vahvempia")
+	assert_eq(Ecology.reaction(Ecology.player_rank(0), "test_enemy"), "normal")
+	assert_eq(Ecology.reaction(Ecology.player_rank(2), "test_enemy"), "flee", "vahva pelaaja pelottaa heikon")
+	assert_eq(Ecology.reaction(Ecology.player_rank(1), "test_enemy"), "wary", "vähän vahvempi pelaaja saa varovaisuutta")
+	assert_eq(Ecology.reaction(Ecology.player_rank(2), "stone_golem"), "normal", "jättiläinen ei pelkää")
+
+
+func test_food_chain_is_consistent() -> void:
+	for sp in DataDB.ecology["species"]:
+		for prey in Ecology.prey_of(sp):
+			assert_true(Ecology.rank_of(prey) <= Ecology.rank_of(sp) + 0.5, "%s ei saalista itseään vahvempaa lajia %s" % [sp, prey])
+	assert_true(Ecology.is_prey_of("test_enemy", "skirmisher"))
+	assert_false(Ecology.is_prey_of("skirmisher", "test_enemy"))
+
+
+# --- Abstrakti simulaatio ----------------------------------------------------------------------
+
+func test_simulation_is_deterministic() -> void:
+	var a := _nests()
+	var b := _nests()
+	for _i in 120:
+		Ecosystem.step_hour(a)
+		Ecosystem.step_hour(b)
+	assert_eq(JSON.stringify(a), JSON.stringify(b))
+
+
+func test_ecosystem_stays_balanced_for_500_hours_without_player() -> void:
+	for rid in DataDB.regions["regions"]:
+		var nests := _nests(rid)
+		var min_pop := {}
+		var max_over_cap := 0.0
+		for h in 500:
+			Ecosystem.step_hour(nests)
+			for n in nests:
+				var pop := float(n["pop"])
+				var key := str(n["id"])
+				min_pop[key] = minf(float(min_pop.get(key, 99.0)), pop) if h > 50 else 99.0
+				max_over_cap = maxf(max_over_cap, pop - float(n["cap"]))
+		assert_lte(max_over_cap, 0.001, "%s: populaatio ei ylitä pesän kapasiteettia" % rid)
+		for n in nests:
+			assert_gt(float(n["pop"]), 0.5, "%s: pesä %s ei kuole sukupuuttoon ilman syytä" % [rid, n["id"]])
+			assert_gt(float(min_pop[str(n["id"])]), 0.2, "%s: pesä %s ei romahda lähelle nollaa" % [rid, n["id"]])
+
+
+func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
+	var nests := _nests("r1")
+	var prey_alone := _nests("r1")
+	for n in prey_alone:
+		if str(n["species"]) == "skirmisher":
+			n["destroyed"] = true
+	for _i in 300:
+		Ecosystem.step_hour(nests)
+		Ecosystem.step_hour(prey_alone)
+	var prey_with := 0.0
+	var prey_without := 0.0
+	for n in nests:
+		if str(n["species"]) == "test_enemy":
+			prey_with += float(n["pop"])
+	for n in prey_alone:
+		if str(n["species"]) == "test_enemy":
+			prey_without += float(n["pop"])
+	assert_lt(prey_with, prey_without, "saalistajat pienentävät saaliiden määrää")
+	assert_gt(prey_with, 1.0, "saaliit eivät sukupuutu")
+
+
+func test_destroyed_nest_dies_out_and_stays_dead() -> void:
+	var nests := _nests("r1")
+	var target: Dictionary = nests[0]
+	target["destroyed"] = true
+	for _i in 30:
+		Ecosystem.step_hour(nests)
+	assert_eq(float(target["pop"]), 0.0, "tuhotun pesän populaatio on nolla")
+	for _i in 100:
+		Ecosystem.step_hour(nests)
+	assert_eq(float(target["pop"]), 0.0, "eikä palaa")
+
+
+func test_removing_the_predator_lets_prey_recover_to_capacity() -> void:
+	var nests := _nests("r1")
+	for n in nests:
+		if str(n["species"]) == "skirmisher":
+			n["destroyed"] = true
+	for _i in 300:
+		Ecosystem.step_hour(nests)
+	for n in nests:
+		if str(n["species"]) == "test_enemy":
+			assert_gt(float(n["pop"]), float(n["cap"]) * 0.8, "saalis kasvaa lähes täyteen kapasiteettiin")
+
+
+func test_catch_up_runs_missed_hours_for_unloaded_region() -> void:
+	var w := WorldState.create(3, "r1")
+	var def := DataDB.region_def("r1")
+	RegionGen.populate(w, "r1", def, CaveSdf.new(def["cave"]))
+	for n in w.region("r1")["nests"]:
+		n["pop"] = 1.0
+	w.game_hours = 40.0
+	var steps := Ecosystem.catch_up(w, "r1")
+	assert_eq(steps, 40)
+	var grown := 0.0
+	for n in w.region("r1")["nests"]:
+		grown += float(n["pop"])
+	assert_gt(grown, 3.0, "pesät kasvoivat poissaollessa")
+	assert_eq(Ecosystem.catch_up(w, "r1"), 0, "ei uutta kehitystä ilman kulunutta aikaa")
+
+
+# --- Pelissä: pesät, rutiinit, saalistus, jäänteet ----------------------------------------------
+
+var world: World
+
+
+func _enter_world() -> void:
+	GameState.new_world(4321)
+	world = load("res://world/world.tscn").instantiate()
+	add_child_autofree(world)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func after_each() -> void:
+	Fx.reset()
+
+
+func test_nests_exist_in_world_with_residents_and_guards() -> void:
+	await _enter_world()
+	assert_gte(get_tree().get_nodes_in_group("nests").size(), 3)
+	var guards := 0
+	var leaders := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if (e as Enemy).is_guard:
+			guards += 1
+		if (e as Enemy).is_leader:
+			leaders += 1
+	assert_gte(guards, 2, "pesillä on vartijoita")
+	assert_gte(leaders, 1, "pesällä on johtaja")
+
+
+func test_destroying_a_nest_gives_reward_and_stops_growth() -> void:
+	await _enter_world()
+	var node: Nest = get_tree().get_nodes_in_group("nests")[0]
+	var xp_before := GameState.run.progression.xp + GameState.run.progression.level * 1000
+	var pickups_before := get_tree().get_nodes_in_group("pickups").size()
+	for _i in 30:
+		node.hit(10.0)
+		if node.is_destroyed:
+			break
+	assert_true(node.is_destroyed)
+	var st := GameState.world.nest("r1", node.nest_id)
+	assert_true(bool(st["destroyed"]))
+	assert_gt(get_tree().get_nodes_in_group("pickups").size(), pickups_before, "palkintoesineitä")
+	assert_gt(GameState.run.progression.xp + GameState.run.progression.level * 1000, xp_before, "kokemusta")
+	assert_gt(float(GameState.run.counters.get("nests_destroyed", 0.0)), 0.0)
+	for _i in 30:
+		Ecosystem.step_hour(GameState.world.region("r1")["nests"])
+	assert_eq(float(st["pop"]), 0.0)
+
+
+func test_residents_rest_at_the_nest_outside_active_hours() -> void:
+	await _enter_world()
+	var res: Enemy = null
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if (e as Enemy).monster_id == "test_enemy" and not (e as Enemy).is_leader:
+			res = e
+			break
+	assert_not_null(res)
+	# päivälaji: päivällä aktiivinen, yöllä lepää
+	GameState.world.play_seconds = (12.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
+	assert_false(res._is_resting())
+	GameState.world.play_seconds = (2.0 - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
+	assert_true(res._is_resting(), "yöllä päivälaji lepää")
+	# lepäävä palaa pesälle
+	res.global_position = res.nest_pos + Vector3(8.0, 0.2, 0.0)
+	res.state = Enemy.S.IDLE
+	res._t = 0.0
+	for _i in 600:
+		await get_tree().physics_frame
+	assert_lt(res.global_position.distance_to(res.nest_pos), 6.5, "lepäävä asukas palasi pesän lähelle")
+
+
+func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:
+	await _enter_world()
+	var e := Enemy.new()
+	e.monster_id = "test_enemy"
+	world.region.add_child(e)
+	e.nest_id = "x"
+	e.global_position = world.player.global_position + Vector3(3, 0.2, 0)
+	await get_tree().physics_frame
+	assert_eq(e._react(), "normal", "heikko goblin ei pelota")
+	GameState.run.form_id = "goblin_crusher"  # toisen tason muoto
+	e._react_t = 0.0
+	assert_eq(e._react(), "flee", "vahvan muodon pelko")
+	GameState.run.form_id = "goblin_weak"
+
+
+func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> void:
+	await _enter_world()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()
+	GameState.world.play_seconds = (22.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
+	var far: Vector3 = world.region.floor_at(-20.0, 8.0) + Vector3(0, 0.3, 0)
+	world.player.global_position = world.region.floor_at(20.0, -4.0) + Vector3(0, 0.3, 0)
+	var prey := Enemy.new()
+	prey.monster_id = "test_enemy"
+	prey.nest_id = "n1"
+	prey.nest_pos = far
+	prey.region_id = "r1"
+	world.region.add_child(prey)
+	prey.global_position = far
+	var pred := Enemy.new()
+	pred.monster_id = "skirmisher"
+	pred.nest_id = "n3"
+	pred.nest_pos = far
+	pred.region_id = "r1"
+	world.region.add_child(pred)
+	pred.global_position = far + Vector3(3.0, 0.0, 0.0)
+	var xp_before := GameState.run.progression.xp + GameState.run.progression.level * 1000
+	var hunted := false
+	for _i in 900:
+		await get_tree().physics_frame
+		if pred.state == Enemy.S.HUNT:
+			hunted = true
+		if prey.is_dead:
+			break
+	assert_true(hunted, "saalistaja alkoi metsästää")
+	assert_true(prey.hp < prey.max_hp or prey.is_dead or prey.state == Enemy.S.FLEE, "saalis kärsi tai pakeni")
+	assert_eq(GameState.run.progression.xp + GameState.run.progression.level * 1000, xp_before, "saalistajan tappama ei anna pelaajalle kokemusta")
+
+
+func test_previous_goblin_leaves_remains_that_can_be_looted_once() -> void:
+	await _enter_world()
+	GameState.world.add_trace("r1", world.player.global_position + Vector3(2, 0, 0), "goblin_weak")
+	GameState.autosave()
+	world.remove_child(world.region)
+	world.region.free()
+	world._enter_region("r1", "")
+	var remains: Remains = null
+	for n in get_tree().get_nodes_in_group("interactables"):
+		if n is Remains:
+			remains = n
+	assert_not_null(remains, "edellisen goblinin jäänteet kuolinpaikalla")
+	assert_eq(remains.prompt(), "[E] Tutki jäänteitä")
+	remains.interact(world.player)
+	assert_eq(remains.prompt(), "")
+	assert_true(bool(GameState.world.traces[0]["looted"]))

@@ -177,6 +177,83 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 		drop.reverse()
 		for ti in drop:
 			a.remove_track(ti)
+		if float(def.get("arm_spread", 0.0)) != 0.0:
+			_spread_arms(a, sk, sk_path, float(def["arm_spread"]))
 		lib.add_animation(n, a)
+	for cname in def.get("custom_anims", {}):
+		lib.add_animation(cname, _build_pose_anim(sk, sk_path, def["custom_anims"][cname]))
 	u_root.free()
 	return lib
+
+
+# --- Mallikohtaiset animaatiot (luurangon asennot koodattu datasta) -----------------------------
+
+const SPINE_CHAIN := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "clavicle_r",
+	"upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r"]
+
+
+static func _axis_quat(axis: String, deg: float) -> Quaternion:
+	var a := {"x": Vector3.RIGHT, "y": Vector3.UP, "z": Vector3.BACK}[axis] as Vector3
+	return Quaternion(a, deg_to_rad(deg))
+
+
+## Sarja [["z", -90], ["x", 20]] -> yhdistetty kiertymä (ensimmäinen sovelletaan ensin, luurankoavaruudessa).
+static func _seq_quat(seq: Array) -> Quaternion:
+	var q := Quaternion.IDENTITY
+	for step in seq:
+		q = _axis_quat(str(step[0]), float(step[1])) * q
+	return q
+
+
+static func _rest_g(sk: Skeleton3D, bone: String) -> Quaternion:
+	return sk.get_bone_global_rest(sk.find_bone(bone)).basis.get_rotation_quaternion()
+
+
+## Rakentaa animaation avainasennoista. spec: {length, keys: [{t, bones: {luu: sarja}}]}.
+## Luun globaali asento = sarja * lepoasento (ei peri vanhemman muutosta); määrittelemättömät luut seuraavat vanhempaansa.
+func _build_pose_anim(sk: Skeleton3D, sk_path: String, spec: Dictionary) -> Animation:
+	var anim := Animation.new()
+	anim.length = float(spec["length"])
+	anim.loop_mode = Animation.LOOP_LINEAR if spec.get("loop", false) else Animation.LOOP_NONE
+	var tracks := {}
+	for b in SPINE_CHAIN:
+		if sk.find_bone(b) < 0:
+			continue
+		var tr := anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(tr, NodePath(sk_path + ":" + b))
+		anim.track_set_interpolation_type(tr, Animation.INTERPOLATION_CUBIC)
+		tracks[b] = tr
+	for key in spec["keys"]:
+		var t := float(key["t"])
+		var bones: Dictionary = key["bones"]
+		var pose_g := {}  # luun globaali asento tällä hetkellä
+		for b in SPINE_CHAIN:
+			var bi := sk.find_bone(b)
+			if bi < 0:
+				continue
+			var parent_name := sk.get_bone_name(sk.get_bone_parent(bi)) if sk.get_bone_parent(bi) >= 0 else ""
+			var parent_g: Quaternion = pose_g.get(parent_name, _rest_g(sk, parent_name) if parent_name != "" else Quaternion.IDENTITY)
+			var desired: Quaternion
+			if bones.has(b):
+				desired = _seq_quat(bones[b]) * _rest_g(sk, b)
+			else:
+				desired = parent_g * sk.get_bone_rest(bi).basis.get_rotation_quaternion()
+			pose_g[b] = desired
+			var local := (parent_g.inverse() * desired).normalized()
+			anim.rotation_track_insert_key(tracks[b], t, local)
+	return anim
+
+
+## Ylimääräinen sivuttaiskierto olkavarsille kaikkiin UAL-animaatioihin (leveä pää/kapea hartiaseutu: kädet eivät mene vartalon läpi).
+func _spread_arms(a: Animation, sk: Skeleton3D, sk_path: String, deg: float) -> void:
+	for side in [["upperarm_l", "clavicle_l", 1.0], ["upperarm_r", "clavicle_r", -1.0]]:
+		var bone: String = side[0]
+		var parent_rest := _rest_g(sk, str(side[1]))
+		var d := Quaternion(Vector3.BACK, deg_to_rad(deg * float(side[2])))
+		var extra := (parent_rest.inverse() * d * parent_rest).normalized()
+		var tp := NodePath(sk_path + ":" + bone)
+		for ti in a.get_track_count():
+			if a.track_get_path(ti) == tp and a.track_get_type(ti) == Animation.TYPE_ROTATION_3D:
+				for k in a.track_get_key_count(ti):
+					var q: Quaternion = a.track_get_key_value(ti, k)
+					a.track_set_key_value(ti, k, (extra * q).normalized())

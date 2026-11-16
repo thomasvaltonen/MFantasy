@@ -27,6 +27,9 @@ func test_items_exist_in_start_room() -> void:
 func test_eating_pickup_restores_hunger_and_counts() -> void:
 	var run: RunState = GameState.run
 	run.hunger = 20.0
+	for other in get_tree().get_nodes_in_group("pickups"):
+		if other.global_position.distance_to(player.global_position) < 3.0:
+			other.free()
 	var pk := Pickup.spawn(room, "glow_mushroom", player.global_position + Vector3(0.5, 0, 0))
 	assert_ne(player.interact_prompt(), "", "kehote näkyy esineen lähellä")
 	Input.action_press("interact")
@@ -38,7 +41,7 @@ func test_eating_pickup_restores_hunger_and_counts() -> void:
 		await get_tree().physics_frame
 	assert_gt(run.hunger, 20.0)
 	assert_eq(float(run.counters.get("ate_glow_mushroom", 0.0)), 1.0)
-	assert_false(is_instance_valid(pk) and not pk.is_queued_for_deletion(), "syöty esine katoaa")
+	assert_false(is_instance_valid(pk) and not pk.is_queued_for_deletion(), "syöty esine katoaa (kohde %s, etäisyys %.2f)" % [str(player._eat_target), player.global_position.distance_to(pk.global_position) if is_instance_valid(pk) else -1.0])
 
 
 func test_taking_a_hit_cancels_eating() -> void:
