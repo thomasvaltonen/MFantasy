@@ -267,3 +267,27 @@ func grant_boon(rng: RandomNumberGenerator) -> String:
 func add_skill_points(n: int) -> void:
 	progression.skill_points += n
 	changed.emit()
+
+
+# --- Taitojen kehittäminen taitopisteillä -----------------------------------------------------
+
+## Hinta: nykyinen taso (1 → 2 maksaa 1 p, 2 → 3 maksaa 2 p, ...).
+func upgrade_cost(id: String) -> int:
+	return maxi(skills.level(id), 1)
+
+
+func can_upgrade(id: String) -> bool:
+	if not skills.owns(id) or defs[id].get("boon", false):
+		return false
+	return skills.level(id) < skills.max_level(id) and progression.skill_points >= upgrade_cost(id)
+
+
+func try_upgrade(id: String) -> bool:
+	if not can_upgrade(id):
+		return false
+	progression.skill_points -= upgrade_cost(id)
+	skills.owned[id]["level"] = skills.level(id) + 1
+	skills.owned[id]["mastery"] = 0.0
+	message.emit("[Kehitit taitoa %s: taso %d.]" % [name_of(id), skills.level(id)], "skill")
+	changed.emit()
+	return true

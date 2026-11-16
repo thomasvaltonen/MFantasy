@@ -496,94 +496,20 @@ var _columns: HBoxContainer
 var _card_parent: Control
 
 
+var _menu_tab := "inv"
+
+
 func _rebuild_menu() -> void:
 	for c in _menu_body.get_children():
 		c.queue_free()
-	var run := GameState.run
-	var sk := run.skills
-	var prog := run.progression
-
-	var title := _text("TAIDOT", 34, UiStyle.GOLD)
-	title.add_theme_font_override("font", UiStyle.title_font())
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_menu_body.add_child(title)
-	var sub := _text("Taso %d        ✦        Taitopisteitä %d" % [prog.level, prog.skill_points], 18, UiStyle.TEXT)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_menu_body.add_child(sub)
-	_menu_body.add_child(_rule())
-
-	_columns = HBoxContainer.new()
-	_columns.add_theme_constant_override("separation", 18)
-	_menu_body.add_child(_columns)
-
-	# Vasen: omat taidot
-	var left := _scroll(600)
-	_card_parent = left
-	left.add_child(_section("Osaaminen"))
-	for id in sk.owned:
-		var def: Dictionary = run.defs[id]
-		var lvl := sk.level(id)
-		var maxl := sk.max_level(id)
-		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
-		var card := _card()
-		var top := HBoxContainer.new()
-		var nm := _text(str(def["name"]), 20, UiStyle.GOLD)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(nm)
-		top.add_child(_text(type_fi, 13, UiStyle.MUTED))
-		card.add_child(top)
-		card.add_child(_text("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], 14, UiStyle.BRONZE))
-		var pb := ProgressBar.new()
-		pb.custom_minimum_size = Vector2(0, 7)
-		pb.show_percentage = false
-		pb.max_value = sk.mastery_needed(id)
-		pb.value = 0.0 if lvl >= maxl else float(sk.owned[id]["mastery"])
-		card.add_child(pb)
-		card.add_child(_text(str(def["desc"]), 14, UiStyle.MUTED, 540))
-
-	# Oikea: opittavissa
-	var right := _scroll(380)
-	_card_parent = right
-	right.add_child(_section("Opittavissa"))
-	var buyable := sk.buyable(run.ctx())
-	if buyable.is_empty():
-		right.add_child(_text("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", 14, UiStyle.MUTED, 340))
-	for id in buyable:
-		var def: Dictionary = run.defs[id]
-		var cost := int(def["buy"]["cost"])
-		var card := _card()
-		card.add_child(_text(str(def["name"]), 19, UiStyle.GOLD))
-		card.add_child(_text(str(def["desc"]), 14, UiStyle.MUTED, 330))
-		var btn := Button.new()
-		btn.text = "Opi  ·  %d p" % cost
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.disabled = prog.skill_points < cost
-		btn.pressed.connect(_on_buy_pressed.bind(id))
-		card.add_child(btn)
-
-	_menu_body.add_child(_rule())
-	_build_gear_section()
-	_menu_body.add_child(_rule())
-	_menu_body.add_child(_text("Asetukset", 18, UiStyle.GOLD))
-	var set_grid := GridContainer.new()
-	set_grid.columns = 4
-	set_grid.add_theme_constant_override("h_separation", 12)
-	_menu_body.add_child(set_grid)
-	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
-		var key: String = entry[0]
-		set_grid.add_child(_text(entry[1], 14, UiStyle.TEXT))
-		var sl := HSlider.new()
-		sl.min_value = 0.0
-		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
-		sl.step = 0.05
-		sl.value = Settings.get_value(key)
-		sl.custom_minimum_size = Vector2(160, 18)
-		sl.focus_mode = Control.FOCUS_NONE
-		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
-		set_grid.add_child(sl)
-	_menu_body.add_child(_rule())
-	_menu_body.add_child(_text("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
+	var cm := CharacterMenu.new()
+	cm.tab = _menu_tab
+	cm.player = player
+	cm.tab_changed.connect(func(t: String) -> void:
+		_menu_tab = t
+		_rebuild_menu.call_deferred())
+	cm.refresh_requested.connect(func() -> void: _rebuild_menu.call_deferred())
+	_menu_body.add_child(cm)
 
 
 func _on_buy_pressed(id: String) -> void:
@@ -873,46 +799,3 @@ func _quit_game() -> void:
 	get_tree().quit()
 
 
-# --- Varusteet ------------------------------------------------------------------------------
-
-func _build_gear_section() -> void:
-	var run := GameState.run
-	var eq := run.equipment
-	var cfg: Dictionary = DataDB.equipment
-	_menu_body.add_child(_text("Varusteet", 20, UiStyle.GOLD))
-	for slot in cfg["slots"]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		_menu_body.add_child(row)
-		row.add_child(_text("%s:" % str(cfg["slot_names"][slot]), 15, UiStyle.BRONZE.lightened(0.2), 80))
-		if eq.worn.has(slot):
-			var id: String = eq.worn[slot]
-			var info := _text("%s   %s" % [str(cfg["items"][id]["name"]), eq.describe(id)], 14, UiStyle.TEXT, 560)
-			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(info)
-			var b := Button.new()
-			b.text = "Riisu"
-			b.focus_mode = Control.FOCUS_NONE
-			b.pressed.connect(func() -> void:
-				eq.unequip(slot)
-				_rebuild_menu.call_deferred())
-			row.add_child(b)
-		else:
-			row.add_child(_text("—", 14, UiStyle.MUTED))
-	if not eq.bag.is_empty():
-		_menu_body.add_child(_text("Repussa:", 15, UiStyle.MUTED))
-		for id in eq.bag:
-			var row2 := HBoxContainer.new()
-			row2.add_theme_constant_override("separation", 10)
-			_menu_body.add_child(row2)
-			var d: Dictionary = cfg["items"][id]
-			var info2 := _text("%s (%s)   %s" % [str(d["name"]), str(cfg["slot_names"][d["slot"]]), eq.describe(id)], 14, UiStyle.TEXT, 560)
-			info2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row2.add_child(info2)
-			var b2 := Button.new()
-			b2.text = "Pue"
-			b2.focus_mode = Control.FOCUS_NONE
-			b2.pressed.connect(func() -> void:
-				eq.equip(id)
-				_rebuild_menu.call_deferred())
-			row2.add_child(b2)

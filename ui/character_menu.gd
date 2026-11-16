@@ -1,0 +1,354 @@
+class_name CharacterMenu
+extends VBoxContainer
+## Tab-valikko: välilehdet Inventaario (hahmonukke, varustepaikat, repun sisältö, tilastot), Taidot (omat taidot, kehittäminen, opittavissa) ja Asetukset.
+
+signal tab_changed(tab: String)
+signal refresh_requested
+
+const TABS := [["inv", "Inventaario"], ["skills", "Taidot"], ["settings", "Asetukset"]]
+const TIER_COLORS := [Color(0.72, 0.68, 0.6), Color(0.45, 0.78, 1.0), Color(1.0, 0.75, 0.3)]
+
+var tab := "inv"
+var player: Player
+var _viewport: SubViewport
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 8)
+	_build()
+
+
+func _build() -> void:
+	var run := GameState.run
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(bar)
+	for t in TABS:
+		var b := Button.new()
+		b.text = t[1]
+		b.custom_minimum_size = Vector2(170, 38)
+		b.add_theme_font_size_override("font_size", 19)
+		b.focus_mode = Control.FOCUS_NONE
+		if t[0] == tab:
+			b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
+			b.add_theme_color_override("font_color", UiStyle.GOLD)
+		var id: String = t[0]
+		b.pressed.connect(func() -> void: tab_changed.emit(id))
+		bar.add_child(b)
+	var sub := _label("Taso %d   ·   Taitopisteitä %d   ·   %s" % [run.progression.level, run.progression.skill_points, run.form_name()], 16, UiStyle.TEXT)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(sub)
+	add_child(_rule())
+	match tab:
+		"inv":
+			_build_inventory()
+		"skills":
+			_build_skills()
+		_:
+			_build_settings()
+	add_child(_rule())
+	add_child(_label("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
+
+
+# --- Apuja ----------------------------------------------------------------------------------
+
+func _label(text: String, size := 16, color := UiStyle.TEXT, wrap := 0.0) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if wrap > 0.0:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = wrap
+	return l
+
+
+func _rule() -> Control:
+	var s := HSeparator.new()
+	return s
+
+
+func _scroll(width: float, height: float) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(width, height)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	sc.add_child(v)
+	_cols.add_child(sc)
+	return v
+
+
+var _cols: HBoxContainer
+
+
+func _card(parent: Control, border: Color = UiStyle.CARD_BORDER) -> VBoxContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UiStyle.box(Color(0.075, 0.058, 0.045, 0.95), border, 1, 3, 9))
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(pc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	pc.add_child(v)
+	return v
+
+
+func _tier_color(item_id: String) -> Color:
+	return TIER_COLORS[clampi(int(DataDB.equipment["items"][item_id]["tier"]) - 1, 0, 2)]
+
+
+# --- Inventaario ---------------------------------------------------------------------------------
+
+func _build_inventory() -> void:
+	var run := GameState.run
+	var eq := run.equipment
+	_cols = HBoxContainer.new()
+	_cols.add_theme_constant_override("separation", 16)
+	add_child(_cols)
+	# Vasen: tilastot
+	var stats := _scroll(290, 470)
+	stats.add_child(_label("Tilastot", 20, UiStyle.GOLD))
+	var rows := [
+		["HP", "%d" % int(player.vitals.max_hp)], ["Stamina", "%d" % int(player.vitals.max_stamina)], ["MP", "%d" % int(player.vitals.max_mp)],
+		["Hyökkäys", "%.1f" % run.stat("attack")], ["Puolustus", "%.1f" % run.stat("defense")],
+		["Nopeus", "%.1f" % run.stat("speed")], ["Taikavoima", "%.1f" % run.stat("magic")],
+	]
+	for r in rows:
+		var row := HBoxContainer.new()
+		var n := _label(r[0], 16, UiStyle.TEXT)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(n)
+		row.add_child(_label(r[1], 16, UiStyle.GOLD))
+		stats.add_child(row)
+	stats.add_child(_rule())
+	stats.add_child(_label("Varusteiden bonukset", 17, UiStyle.BRONZE.lightened(0.2)))
+	var any := false
+	for k in DataDB.equipment["labels"]:
+		var total := eq.modifier(k)
+		if absf(total) < 0.0001:
+			continue
+		any = true
+		stats.add_child(_label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], 15, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3)))
+	if not any:
+		stats.add_child(_label("Ei varusteita päällä.", 14, UiStyle.MUTED))
+	# Keski: hahmonukke
+	_cols.add_child(_doll())
+	# Oikea: reppu
+	var bag := _scroll(330, 470)
+	bag.add_child(_label("Reppu", 20, UiStyle.GOLD))
+	if eq.bag.is_empty():
+		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", 14, UiStyle.MUTED, 290))
+	for id in eq.bag:
+		var d: Dictionary = DataDB.equipment["items"][id]
+		var card := _card(bag, _tier_color(id))
+		card.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 17, _tier_color(id)))
+		card.add_child(_label(eq.describe(id), 13, UiStyle.TEXT, 290))
+		card.add_child(_label(str(d["desc"]), 12, UiStyle.MUTED, 290))
+		var b := Button.new()
+		b.text = "Pue"
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func() -> void:
+			eq.equip(id)
+			refresh_requested.emit())
+		card.add_child(b)
+
+
+## Hahmonukke: 3D-esikatselu nykyisestä muodosta ja varustepaikat sen ympärillä.
+func _doll() -> Control:
+	var run := GameState.run
+	var eq := run.equipment
+	var root := Control.new()
+	root.custom_minimum_size = Vector2(430, 470)
+	var back := PanelContainer.new()
+	back.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.035, 0.03, 0.9), UiStyle.BRONZE.darkened(0.3), 1, 4, 0))
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(back)
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.position = Vector2(105, 70)
+	svc.size = Vector2(220, 330)
+	root.add_child(svc)
+	_viewport = SubViewport.new()
+	_viewport.size = Vector2i(220, 330)
+	_viewport.transparent_bg = true
+	_viewport.own_world_3d = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	svc.add_child(_viewport)
+	_setup_preview(run)
+	var layout := {
+		"head": Vector2(167, 4), "hands": Vector2(8, 150), "body": Vector2(326, 150),
+		"charm": Vector2(8, 290), "feet": Vector2(167, 376),
+	}
+	for slot in DataDB.equipment["slots"]:
+		root.add_child(_slot_button(slot, layout.get(slot, Vector2.ZERO), eq))
+	return root
+
+
+func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
+	var b := Button.new()
+	b.position = pos
+	b.custom_minimum_size = Vector2(96, 90)
+	b.size = Vector2(96, 90)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 13)
+	b.clip_text = false
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var slot_name := str(DataDB.equipment["slot_names"][slot])
+	if eq.worn.has(slot):
+		var id: String = eq.worn[slot]
+		b.text = "%s\n%s" % [slot_name, str(DataDB.equipment["items"][id]["name"])]
+		var col := _tier_color(id)
+		b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.14, 0.1, 0.07), col, 2, 4, 6))
+		b.add_theme_stylebox_override("hover", UiStyle.box(Color(0.22, 0.15, 0.09), col, 2, 4, 6))
+		b.add_theme_color_override("font_color", col)
+		b.tooltip_text = "%s\n%s\n(Napsauta riisuaksesi)" % [str(DataDB.equipment["items"][id]["name"]), eq.describe(id)]
+		b.pressed.connect(func() -> void:
+			eq.unequip(slot)
+			refresh_requested.emit())
+	else:
+		b.text = "%s\n—" % slot_name
+		b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.06, 0.05, 0.04), UiStyle.CARD_BORDER, 1, 4, 6))
+		b.add_theme_color_override("font_color", UiStyle.MUTED)
+		b.tooltip_text = "Tyhjä paikka: %s" % slot_name
+		b.disabled = false
+	return b
+
+
+func _setup_preview(run: RunState) -> void:
+	if DisplayServer.get_name() == "headless":
+		return  # ei piirtoa ilman ikkunaa (testit)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.7, 0.7, 0.8)
+	env.ambient_light_energy = 0.8
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_viewport.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 30, 0)
+	sun.light_energy = 1.2
+	_viewport.add_child(sun)
+	var model := GoblinRig.create(Color.WHITE)
+	_viewport.add_child(model)
+	var ap: Dictionary = run.forms[run.form_id]["appearance"]
+	GoblinRig.apply_appearance(model, ap, Player.MODEL_SCALE)
+	model.rotation.y = PI + 0.35
+	var anim := GoblinRig.anim_player(model)
+	if anim != null:
+		anim.play("Idle")
+	var cam := Camera3D.new()
+	cam.fov = 34.0
+	_viewport.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 0.62, 3.2), Vector3(0, 0.6, 0))
+	cam.current = true
+
+
+# --- Taidot --------------------------------------------------------------------------------------
+
+func _build_skills() -> void:
+	var run := GameState.run
+	var sk := run.skills
+	var prog := run.progression
+	_cols = HBoxContainer.new()
+	_cols.add_theme_constant_override("separation", 16)
+	add_child(_cols)
+	var left := _scroll(600, 470)
+	left.add_child(_label("Osaaminen", 20, UiStyle.GOLD))
+	for id in sk.owned:
+		var def: Dictionary = run.defs[id]
+		var lvl := sk.level(id)
+		var maxl := sk.max_level(id)
+		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
+		var card := _card(left)
+		var top := HBoxContainer.new()
+		var nm := _label(str(def["name"]), 19, UiStyle.GOLD)
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(nm)
+		top.add_child(_label(("löytö · " if def.get("boon", false) else "") + type_fi, 13, UiStyle.MUTED))
+		card.add_child(top)
+		card.add_child(_label("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], 14, UiStyle.BRONZE))
+		var pb := ProgressBar.new()
+		pb.custom_minimum_size = Vector2(0, 7)
+		pb.show_percentage = false
+		pb.max_value = maxf(sk.mastery_needed(id), 1.0)
+		pb.value = 0.0 if lvl >= maxl else float(sk.owned[id]["mastery"])
+		card.add_child(pb)
+		card.add_child(_label(str(def["desc"]), 13, UiStyle.MUTED, 540))
+		var eff := _effects_text(def, lvl)
+		if eff != "":
+			card.add_child(_label(eff, 13, UiStyle.GREEN, 540))
+		if not def.get("boon", false) and lvl < maxl:
+			var up := Button.new()
+			up.text = "Kehitä tasolle %d  ·  %d p" % [lvl + 1, run.upgrade_cost(id)]
+			up.focus_mode = Control.FOCUS_NONE
+			up.disabled = not run.can_upgrade(id)
+			up.pressed.connect(func() -> void:
+				run.try_upgrade(id)
+				refresh_requested.emit())
+			card.add_child(up)
+	var right := _scroll(380, 470)
+	right.add_child(_label("Opittavissa", 20, UiStyle.GOLD))
+	var buyable := sk.buyable(run.ctx())
+	if buyable.is_empty():
+		right.add_child(_label("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", 14, UiStyle.MUTED, 340))
+	for id in buyable:
+		var def: Dictionary = run.defs[id]
+		var cost := int(def["buy"]["cost"])
+		var card := _card(right)
+		card.add_child(_label(str(def["name"]), 18, UiStyle.GOLD))
+		card.add_child(_label(str(def["desc"]), 13, UiStyle.MUTED, 330))
+		var btn := Button.new()
+		btn.text = "Opi  ·  %d p" % cost
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.disabled = prog.skill_points < cost
+		btn.pressed.connect(func() -> void:
+			run.try_buy(id)
+			refresh_requested.emit())
+		card.add_child(btn)
+
+
+## Taidon nykyinen vaikutus tasolla lvl sanoin (passiiviset vaikutukset).
+func _effects_text(def: Dictionary, lvl: int) -> String:
+	var parts: Array = []
+	var labels: Dictionary = DataDB.equipment["labels"]
+	var pct: Array = DataDB.equipment["pct"]
+	for k in def.get("effects", {}):
+		if not labels.has(k):
+			continue
+		var v := float(def["effects"][k]) * lvl
+		parts.append("%s %s%s" % [labels[k], "+" if v > 0.0 else "−", _fmt(k, v)])
+	return "  ·  ".join(parts)
+
+
+# --- Asetukset -----------------------------------------------------------------------------------
+
+func _build_settings() -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 14)
+	add_child(grid)
+	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
+		var key: String = entry[0]
+		grid.add_child(_label(entry[1], 17, UiStyle.TEXT))
+		var sl := HSlider.new()
+		sl.min_value = 0.0
+		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
+		sl.step = 0.05
+		sl.value = Settings.get_value(key)
+		sl.custom_minimum_size = Vector2(320, 22)
+		sl.focus_mode = Control.FOCUS_NONE
+		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
+		grid.add_child(sl)
+
+
+## Vaikutusluku sanoin: prosentteina tai kokonaislukuna (pienet arvot desimaalilla).
+func _fmt(key: String, v: float) -> String:
+	if key in DataDB.equipment["pct"]:
+		return "%d %%" % int(round(absf(v) * 100.0))
+	if absf(v) < 1.0:
+		return "%.1f" % absf(v)
+	return "%d" % int(round(absf(v)))

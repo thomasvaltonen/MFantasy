@@ -80,3 +80,24 @@ func test_pause_menu_opens_and_closes_with_escape() -> void:
 	hud._close_pause()
 	assert_null(hud._pause)
 	assert_false(get_tree().paused)
+
+
+func test_tabs_build_and_skill_upgrade_costs_points() -> void:
+	var run := GameState.run
+	run.add_xp(run.progression.xp_needed() * 4.0)
+	for t in ["inv", "skills", "settings"]:
+		hud._menu_tab = t
+		hud._set_menu(true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_true(hud._menu.visible, t)
+		assert_gt(hud._menu_body.get_child_count(), 0, t)
+		hud._set_menu(false)
+	run.progression.skill_points = 3
+	assert_true(run.skills.owns("appraisal"))
+	var lvl := run.skills.level("appraisal")
+	assert_true(run.try_upgrade("appraisal"))
+	assert_eq(run.skills.level("appraisal"), lvl + 1)
+	assert_eq(run.progression.skill_points, 3 - lvl, "hinta = nykyinen taso")
+	run.progression.skill_points = 0
+	assert_false(run.try_upgrade("appraisal"), "ilman pisteitä ei kehity")
