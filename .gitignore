@@ -4,3 +4,5 @@ dist
 .godot/
 *.translation
 /android/
+
+build/

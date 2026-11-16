@@ -14,6 +14,7 @@ Events="*res://autoload/events.gd"
 GameState="*res://autoload/game_state.gd"
 DataDB="*res://autoload/data_db.gd"
 Fx="*res://autoload/fx.gd"
+Sfx="*res://autoload/sfx.gd"
 
 [display]
 

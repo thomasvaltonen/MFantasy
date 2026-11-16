@@ -560,6 +560,25 @@ func _rebuild_menu() -> void:
 		card.add_child(btn)
 
 	_menu_body.add_child(_rule())
+	_menu_body.add_child(_text("Asetukset", 18, UiStyle.GOLD))
+	var set_grid := GridContainer.new()
+	set_grid.columns = 4
+	set_grid.add_theme_constant_override("h_separation", 12)
+	_menu_body.add_child(set_grid)
+	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
+		var key: String = entry[0]
+		set_grid.add_child(_text(entry[1], 14, UiStyle.TEXT))
+		var sl := HSlider.new()
+		sl.min_value = 0.0
+		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
+		sl.step = 0.05
+		sl.value = Settings.get_value(key)
+		sl.custom_minimum_size = Vector2(160, 18)
+		sl.focus_mode = Control.FOCUS_NONE
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
+		set_grid.add_child(sl)
+	_menu_body.add_child(_rule())
 	_menu_body.add_child(_text("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
 
 
@@ -645,6 +664,23 @@ func _rebuild_evo() -> void:
 		btn.pressed.connect(_on_evolve_pressed.bind(id))
 		v.add_child(btn)
 		row.add_child(pc)
+	# Lukitut haarat: Arviointi paljastaa, mitä kohti voi kehittyä (piilotetut vasta korkeammalla tasolla)
+	var appr := int(run.mod("appraisal_level"))
+	if appr >= 3:
+		var locked_row := VBoxContainer.new()
+		locked_row.add_theme_constant_override("separation", 4)
+		for id in run.forms:
+			var lf: Dictionary = run.forms[id]
+			if not (run.form_id in lf.get("from", [])) or id in run.available_forms():
+				continue
+			var is_hidden: bool = lf.get("hidden", false)
+			if is_hidden and appr < 5 and not Meta.remembered_forms().has(id):
+				continue
+			locked_row.add_child(_text("🔒 %s — %s" % [str(lf["name"]), str(lf.get("hint", "Ehdot eivät vielä täyty."))], 14, UiStyle.MUTED, 760))
+		if locked_row.get_child_count() > 0:
+			_evo_body.add_child(_rule())
+			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", 14, UiStyle.BRONZE))
+			_evo_body.add_child(locked_row)
 	# Muistot: aiemmilla kierroksilla avautuneet haarat näkyvät harmaina, vaikka ehdot eivät nyt täyty
 	var avail := run.available_forms()
 	var remembered := Meta.remembered_forms()

@@ -163,6 +163,8 @@ func _on_enemy_killed(enemy: Node) -> void:
 	if run == null:
 		return
 	_count("kills")
+	if enemy.is_in_group("bosses"):
+		_count("bosses_killed")
 	if enemy.get("killed_unaware") == true:
 		_count("kills_while_hidden")
 	run.add_xp(enemy.xp_value())

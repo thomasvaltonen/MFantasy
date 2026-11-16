@@ -58,6 +58,9 @@ static func make_theme() -> Theme:
 	t.set_stylebox("background", "ProgressBar", box(Color(0.03, 0.025, 0.02), CARD_BORDER, 1, 2))
 	t.set_stylebox("fill", "ProgressBar", box(GOLD, Color(0, 0, 0, 0), 0, 2))
 
+	t.set_stylebox("slider", "HSlider", box(Color(0.03, 0.025, 0.02), CARD_BORDER, 1, 2))
+	t.set_stylebox("grabber_area", "HSlider", box(BRONZE, Color(0, 0, 0, 0), 0, 2))
+	t.set_stylebox("grabber_area_highlight", "HSlider", box(GOLD, Color(0, 0, 0, 0), 0, 2))
 	# Erotin ja vierityspalkki
 	var line := StyleBoxLine.new()
 	line.color = CARD_BORDER

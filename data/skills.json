@@ -156,5 +156,45 @@
     "unlock": {"counter": "attacks_after_dodge", "gte": 4},
     "mastery": {"use_dash_strike": 2.0},
     "active": {"cooldown": 5.0, "mp": 0, "stamina": 14, "effect": {"type": "lunge", "speed": 13.0, "time": 0.22, "damage": 8, "knockback": 5.0}, "scale_per_level": 0.12}
+  },
+  "warlord_will": {
+    "name": "Sotapäällikön tahto", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Jokainen isku kantaa käskyn painoa. Kestävyys ja voima kasvavat.",
+    "mastery": {"damage_dealt": 0.04, "kills": 0.6},
+    "effects": {"damage_mult": 0.04, "max_hp_add": 4, "knockback_mult": 0.04, "heavy_damage_mult": 0.03}
+  },
+  "veil_walk": {
+    "name": "Verhokävely", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Pimeys on ystävä. Liike on lähes äänetöntä ja iskut tulevat tyhjästä.",
+    "mastery": {"dark_seconds": 0.05, "sneak_attacks": 2.0},
+    "effects": {"noise_mult_sneak": -0.06, "sneak_attack_mult": 0.3, "speed_mult": 0.012, "night_vision": 0.04}
+  },
+  "titan_blow": {
+    "name": "Titaanin isku", "type": "passive", "max_level": 10,
+    "desc": "Kevyet ja raskaat iskut sulautuvat yhdeksi. Yhdistetty taito.",
+    "merge": {"from": ["club_sense", "crush"], "level": 10, "start_level": 6},
+    "mastery": {"attacks_light": 0.5, "attacks_heavy": 1.0},
+    "effects": {"damage_mult": 0.1, "heavy_damage_mult": 0.1, "knockback_mult": 0.1}
+  },
+  "phantom": {
+    "name": "Aave", "type": "passive", "max_level": 10,
+    "desc": "Hiljaisuus ja väijytys yhdessä. Yhdistetty taito.",
+    "merge": {"from": ["shadow_step", "ambush"], "level": 10, "start_level": 6},
+    "mastery": {"sneak_seconds": 0.5, "sneak_attacks": 2.0},
+    "effects": {"noise_mult_sneak": -0.12, "sneak_attack_mult": 0.85, "sneak_speed_mult": 0.07}
+  },
+  "wind_step": {
+    "name": "Tuulenaskel", "type": "passive", "max_level": 10,
+    "desc": "Juokseminen ja väistö virtaavat yhteen. Yhdistetty taito.",
+    "merge": {"from": ["endurance", "evasion"], "level": 10, "start_level": 6},
+    "mastery": {"sprint_seconds": 0.3, "dodges": 0.6, "dodged_hits": 3.0},
+    "effects": {"max_stamina_add": 5, "sprint_cost_mult": -0.07, "dodge_cost_mult": -0.07, "dodge_iframes_add": 0.02}
+  },
+  "iron_flesh": {
+    "name": "Rautaliha", "type": "resistance", "max_level": 10,
+    "desc": "Kipu ja nahka kovettuvat yhdeksi. Yhdistetty taito.",
+    "merge": {"from": ["pain_tolerance", "thick_hide"], "level": 10, "start_level": 6},
+    "mastery": {"damage_taken": 0.2, "damage_taken_physical": 0.3},
+    "effects": {"max_hp_add": 5, "resist_physical": 0.09}
   }
 }

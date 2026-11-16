@@ -7,6 +7,7 @@
   "goblin_brute": {
     "name": "Raakagoblin", "tier": 1, "level_cap": 12, "from": ["goblin_weak"],
     "desc": "Lihaa ja luuta. Iskee kovaa, mutta ei ole nopea.",
+    "hint": "Raskaita iskuja ja runsaasti vahinkoa viholliselle.",
     "conditions": {"any": [{"skill": "crush", "gte": 1}, {"counter": "attacks_heavy", "gte": 8}, {"counter": "damage_dealt", "gte": 120}]},
     "bonus": {"attack": 3, "defense": 2, "max_hp": 12, "speed": -0.5},
     "growth": {"attack": 0.8, "defense": 0.5, "max_hp": 5.5, "speed": 0.15},
@@ -16,6 +17,7 @@
   "goblin_shadow": {
     "name": "Varjogoblin", "tier": 1, "level_cap": 12, "from": ["goblin_weak"],
     "desc": "Kulkee hiljaa ja iskee selkään. Hauras, mutta nopea.",
+    "hint": "Hiipimistä ja huomaamattomia iskuja.",
     "conditions": {"any": [{"skill": "shadow_step", "gte": 2}, {"counter": "sneak_attacks", "gte": 2}, {"counter": "sneak_seconds", "gte": 40}]},
     "bonus": {"speed": 2, "attack": 1, "max_stamina": 10, "max_hp": 3},
     "growth": {"speed": 0.5, "max_stamina": 4.0},
@@ -25,6 +27,7 @@
   "goblin_spore": {
     "name": "Itiögoblin", "tier": 1, "level_cap": 12, "from": ["goblin_weak"],
     "desc": "Sienet ovat tunkeutuneet vereen. Outo ja taianomainen.",
+    "hint": "Hehkuvien sienien syömistä.",
     "conditions": {"counter": "ate_glow_mushroom", "gte": 4},
     "bonus": {"magic": 4, "max_mp": 14, "max_hp": 4},
     "growth": {"magic": 0.9, "max_mp": 4.5},
@@ -34,6 +37,7 @@
   "goblin_crusher": {
     "name": "Murskaaja", "tier": 2, "level_cap": 16, "from": ["goblin_brute"],
     "desc": "Pelkkää voimaa. Jokainen isku on järistys.",
+    "hint": "Lisää raskaita iskuja ja paljon tapettuja vihollisia.",
     "conditions": {"all": [{"any": [{"counter": "attacks_heavy", "gte": 25}, {"skill": "crush", "gte": 4}]}, {"counter": "kills", "gte": 12}]},
     "bonus": {"attack": 4, "defense": 3, "max_hp": 18, "speed": -0.5},
     "growth": {"attack": 1.0, "max_hp": 6.0},
@@ -43,6 +47,7 @@
   "goblin_assassin": {
     "name": "Varjoteurastaja", "tier": 2, "level_cap": 16, "from": ["goblin_shadow"],
     "desc": "Kuolema tulee ilman ääntä.",
+    "hint": "Tappoja selkään, piilossa.",
     "conditions": {"any": [{"counter": "kills_while_hidden", "gte": 4}, {"counter": "sneak_attacks", "gte": 8}]},
     "bonus": {"speed": 3, "attack": 2, "max_stamina": 12},
     "growth": {"speed": 0.6, "attack": 0.6},
@@ -52,6 +57,7 @@
   "goblin_myco": {
     "name": "Sienimestari", "tier": 2, "level_cap": 16, "from": ["goblin_spore"],
     "desc": "Itiöt puhuvat sen suulla.",
+    "hint": "Hehkuvien sienien jatkuvaa syömistä.",
     "conditions": {"counter": "ate_glow_mushroom", "gte": 14},
     "bonus": {"magic": 5, "max_mp": 20, "max_hp": 6},
     "growth": {"magic": 1.1, "max_mp": 5.5},
@@ -61,10 +67,31 @@
   "goblin_stone": {
     "name": "Kivigoblin", "tier": 2, "level_cap": 16, "from": ["goblin_brute", "goblin_shadow", "goblin_spore"],
     "desc": "Kallio on sen lihaa. Hidas, mutta ei kaadu.",
+    "hint": "Kiven syömistä ja kivun kestämistä.",
     "conditions": {"all": [{"counter": "ate_mineral", "gte": 4}, {"any": [{"counter": "damage_taken", "gte": 120}, {"skill": "pain_tolerance", "gte": 3}]}]},
     "bonus": {"defense": 6, "max_hp": 25, "speed": -1.0, "attack": 1},
     "growth": {"defense": 0.9, "max_hp": 6.5},
     "skills": ["stone_hide"],
     "appearance": {"scale": 1.35, "tint": [0.7, 0.7, 0.75], "parts": [{"kind": "crystals", "color": [0.55, 0.7, 1.0], "size": 1.2}, {"kind": "pauldrons", "color": [0.4, 0.4, 0.45], "size": 1.4}], "glow": [0.5, 0.7, 1.0]}
+  },
+  "goblin_warlord": {
+    "name": "Sotapäällikkö", "tier": 3, "level_cap": 20, "from": ["goblin_crusher", "goblin_stone"],
+    "desc": "Muut väistyvät. Se, joka kaatoi jättiläisen, johtaa.",
+    "hint": "Jättiläisten kaataminen ja pitkä verinen taival.",
+    "conditions": {"all": [{"counter": "bosses_killed", "gte": 1}, {"counter": "kills", "gte": 45}]},
+    "bonus": {"attack": 6, "defense": 4, "max_hp": 30, "max_stamina": 10},
+    "growth": {"attack": 1.2, "defense": 0.7, "max_hp": 7.0},
+    "skills": ["warlord_will"],
+    "appearance": {"scale": 1.6, "tint": [1.1, 0.7, 0.6], "parts": [{"kind": "horns", "color": [0.9, 0.85, 0.7], "size": 1.7}, {"kind": "pauldrons", "color": [0.28, 0.16, 0.12], "size": 1.8}, {"kind": "tusks", "color": [0.95, 0.92, 0.8], "size": 1.6}, {"kind": "spikes", "color": [0.3, 0.25, 0.22], "size": 1.4}], "glow": [1.0, 0.55, 0.15]}
+  },
+  "goblin_wraith": {
+    "name": "Varjohahmo", "tier": 3, "level_cap": 20, "from": ["goblin_assassin", "goblin_myco", "goblin_stone"], "hidden": true,
+    "desc": "Pimeys ei enää kätke sitä. Pimeys on sen ruumis.",
+    "hint": "Pitkää vaellusta pimeässä ja salattujen paikkojen löytämistä.",
+    "conditions": {"all": [{"counter": "dark_seconds", "gte": 900}, {"counter": "secrets_found", "gte": 2}, {"skill": "dark_sight", "gte": 8}]},
+    "bonus": {"speed": 4, "magic": 5, "attack": 3, "max_mp": 25, "max_stamina": 15},
+    "growth": {"speed": 0.7, "magic": 1.0, "attack": 0.6},
+    "skills": ["veil_walk"],
+    "appearance": {"scale": 1.1, "tint": [0.22, 0.25, 0.4], "parts": [{"kind": "horns", "color": [0.08, 0.08, 0.14], "size": 1.6}, {"kind": "crystals", "color": [0.45, 0.35, 0.9], "size": 1.0}, {"kind": "spikes", "color": [0.1, 0.1, 0.18], "size": 1.2}], "glow": [0.55, 0.4, 1.0]}
   }
 }

@@ -19,7 +19,7 @@ var sprinting := false
 var facing := 0.0  # kulma, jossa 0 = -Z
 var _yaw := 0.0
 var _pitch := -0.25
-var _mouse_sens := 0.0028
+var _mouse_sens := 0.0028  # kerrotaan asetuksen herkkyydellä
 
 var _model: Node3D
 var _ap: AnimationPlayer
@@ -178,8 +178,8 @@ func _build_camera() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_yaw -= event.relative.x * _mouse_sens
-		_pitch = clampf(_pitch - event.relative.y * _mouse_sens, deg_to_rad(-60.0), deg_to_rad(25.0))
+		_yaw -= event.relative.x * _mouse_sens * Settings.get_value("mouse_sens")
+		_pitch = clampf(_pitch - event.relative.y * _mouse_sens * Settings.get_value("mouse_sens"), deg_to_rad(-60.0), deg_to_rad(25.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()

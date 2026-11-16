@@ -60,11 +60,12 @@ func on_counter(counter: String, delta: float, ctx: Dictionary) -> void:
 		if rate > 0.0:
 			add_mastery(id, rate * delta)
 	check_unlocks(ctx)
+	check_merges()
 
 
 func check_unlocks(ctx: Dictionary) -> void:
 	for id in defs:
-		if owned.has(id):
+		if owned.has(id) or _consumed(id):
 			continue
 		var u: Variant = defs[id].get("unlock")
 		if u is Dictionary and Conditions.evaluate(u, ctx):
@@ -109,3 +110,37 @@ func total_mastery(id: String) -> float:
 	for l in range(1, level(id)):
 		total += float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), l - 1) * scale
 	return total
+
+
+## Yhdistyvät taidot: kun kaikki lähdetaidot ovat vaadittavalla tasolla, ne korvautuvat uudella taidolla.
+signal merged(id: String, sources: Array)
+
+
+func check_merges() -> void:
+	for id in defs:
+		if owned.has(id):
+			continue
+		var m: Variant = defs[id].get("merge")
+		if not (m is Dictionary):
+			continue
+		var ok := true
+		for src in m["from"]:
+			if level(src) < int(m["level"]):
+				ok = false
+				break
+		if not ok:
+			continue
+		for src in m["from"]:
+			owned.erase(src)
+		owned[id] = {"level": clampi(int(m.get("start_level", 1)), 1, max_level(id)), "mastery": 0.0}
+		merged.emit(id, m["from"])
+		unlocked.emit(id)
+
+
+## Onko taito sulautunut omistettuun yhdistettyyn taitoon (ei avaudu uudelleen).
+func _consumed(id: String) -> bool:
+	for oid in owned:
+		var m: Variant = defs[oid].get("merge")
+		if m is Dictionary and id in m["from"]:
+			return true
+	return false

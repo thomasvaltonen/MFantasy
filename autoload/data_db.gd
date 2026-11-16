@@ -88,8 +88,13 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 	_require(s, ["name", "type", "desc"], ctx)
 	if s.get("type", "") not in ["active", "passive", "resistance"]:
 		errors.append("%s: tuntematon type" % ctx)
-	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.get("form_skill", false)):
+	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.has("merge") or s.get("form_skill", false)):
 		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)
+	if s.has("merge"):
+		_require(s["merge"], ["from", "level"], ctx + ".merge")
+		for src in s["merge"].get("from", []):
+			if not skills.has(src):
+				errors.append("%s: yhdistyvä lähdetaito '%s' puuttuu" % [ctx, src])
 	if s.has("unlock"):
 		errors.append_array(Conditions.validate(s["unlock"], ctx + ".unlock"))
 	if s.has("buy"):

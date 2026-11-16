@@ -1,0 +1,93 @@
+extends GutTest
+## Vaihe 5: taitojen yhdistyminen, kolmannen tason muodot, piilotetut haarat.
+
+func _run() -> RunState:
+	return RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+
+
+func _max_out(run: RunState, id: String) -> void:
+	run.skills.grant(id, true)
+	run.skills.owned[id]["level"] = run.skills.max_level(id)
+
+
+func test_skills_merge_when_all_sources_at_level() -> void:
+	var run := _run()
+	_max_out(run, "club_sense")
+	_max_out(run, "crush")
+	run.add_counter("attacks_light", 1.0)
+	assert_true(run.skills.owns("titan_blow"))
+	assert_false(run.skills.owns("club_sense"))
+	assert_false(run.skills.owns("crush"))
+	assert_eq(run.skills.level("titan_blow"), 6)
+
+
+func test_no_merge_if_one_source_is_low() -> void:
+	var run := _run()
+	_max_out(run, "club_sense")
+	run.skills.grant("crush", true)
+	run.add_counter("attacks_light", 1.0)
+	assert_false(run.skills.owns("titan_blow"))
+	assert_true(run.skills.owns("club_sense"))
+
+
+func test_merged_sources_do_not_unlock_again() -> void:
+	var run := _run()
+	_max_out(run, "club_sense")
+	_max_out(run, "crush")
+	run.add_counter("attacks_light", 20.0)
+	run.add_counter("attacks_heavy", 20.0)
+	assert_false(run.skills.owns("club_sense"))
+	assert_false(run.skills.owns("crush"))
+
+
+func test_merge_effects_stack_stronger_than_one_parent() -> void:
+	var run := _run()
+	_max_out(run, "shadow_step")
+	_max_out(run, "ambush")
+	var before := run.mod("noise_mult_sneak")
+	run.add_counter("sneak_seconds", 1.0)
+	assert_true(run.skills.owns("phantom"))
+	assert_lte(run.mod("noise_mult_sneak"), before, "yhdistetty taito ei ole heikompi kuin lähdetaito")
+
+
+func test_tier3_forms_exist_and_one_is_hidden() -> void:
+	var t3 := 0
+	var hidden := 0
+	for id in DataDB.forms:
+		if int(DataDB.forms[id]["tier"]) == 3:
+			t3 += 1
+			if DataDB.forms[id].get("hidden", false):
+				hidden += 1
+	assert_gte(t3, 2)
+	assert_gte(hidden, 1)
+
+
+func test_tier3_available_when_conditions_met() -> void:
+	var run := _run()
+	run.form_id = "goblin_crusher"
+	run.progression.cap_override = 3
+	run.progression.level = 3
+	run.counters["bosses_killed"] = 1.0
+	run.counters["kills"] = 50.0
+	assert_true("goblin_warlord" in run.available_forms())
+	assert_false("goblin_wraith" in run.available_forms())
+	assert_true(run.can_evolve())
+
+
+func test_settings_clamp_and_persist() -> void:
+	Settings.path_override = "user://test_settings.json"
+	Settings.reset_cache()
+	Settings.set_value("master", 5.0)
+	assert_eq(Settings.get_value("master"), 1.0)
+	Settings.set_value("mouse_sens", 1.5)
+	Settings.reset_cache()
+	assert_almost_eq(Settings.get_value("mouse_sens"), 1.5, 0.001)
+	DirAccess.remove_absolute("user://test_settings.json")
+	Settings.path_override = ""
+	Settings.reset_cache()
+
+
+func test_sfx_streams_are_built() -> void:
+	for id in ["hit", "swing", "hurt", "levelup", "evolve", "ambient"]:
+		assert_true(Sfx._streams.has(id), id)
+		assert_gt((Sfx._streams[id] as AudioStreamWAV).data.size(), 100, id)
