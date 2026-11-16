@@ -6,7 +6,7 @@
 | Universal Animation Library [Standard] | Quaternius | CC0 1.0 | `assets/Universal Animation Library[Standard]/` |
 | Dungeon-assets.fbx + texture.png (rekvisiitat) | Käyttäjän lisäämä, lähde kirjaamatta | Ei-kaupallinen käyttö | `assets/Dungeon-assets.fbx` |
 | stone.OBJ + tex/ (kivi-PBR-tekstuurit) | Käyttäjän lisäämä, lähde kirjaamatta | Ei-kaupallinen käyttö | `assets/tex/` |
-| Goblin (riggattu malli) + ImphenziaPalette01 | Käyttäjän lisäämä, lähde kirjaamatta | Ei-kaupallinen käyttö | `assets/Goblin.fbx`, `assets/_source/` |
+| Goblin (uusi): käyttäjän lisäämä New-goblin.glb, riggattu Blenderillä (tools/rig_goblin.py) | Käyttäjän lisäämä, lähde kirjaamatta | Ei-kaupallinen käyttö | `assets/goblin/goblin.glb`, lähde `assets/_source/New-goblin.glb` |
 
 Projekti ei ole kaupallinen, joten lisenssivaatimukset ovat löyhemmät. Goblinin lähde kannattaa silti kirjata tähän, jos se selviää.
 

@@ -146,7 +146,7 @@ func _build_body() -> void:
 	_model = GoblinRig.create()
 	_model.scale = Vector3.ONE * MODEL_SCALE
 	add_child(_model)
-	GoblinRig.attach_club(_model, Vector3(90, 0, 0))
+	GoblinRig.attach_club(_model, Vector3(0, 90, 0))
 	_ap = GoblinRig.anim_player(_model)
 	_mats = GoblinRig.materials(_model)
 	_ap.play("Idle")

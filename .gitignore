@@ -6,3 +6,5 @@ dist
 /android/
 
 build/
+
+mixamo_export/

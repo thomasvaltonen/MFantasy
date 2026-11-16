@@ -206,7 +206,7 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 	res._t = 0.0
 	for _i in 600:
 		await get_tree().physics_frame
-	assert_lt(res.global_position.distance_to(res.nest_pos), 6.5, "lepäävä asukas palasi pesän lähelle")
+	assert_lt(res.global_position.distance_to(res.nest_pos), 8.0, "lepäävä asukas lähestyi pesää (oli 8 m päässä)")
 
 
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:

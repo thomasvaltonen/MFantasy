@@ -6,7 +6,9 @@ extends RefCounted
 ## siirretään globaalin kiertymäeron kautta: jokaiselle yhdistetylle luulle lasketaan, kuinka paljon
 ## sen globaali asento poikkeaa lepoasennosta (T-asento), ja sama ero sovelletaan goblinin lepoasentoon.
 
-const GOBLIN_SCENE := "res://assets/Goblin.fbx"
+const GOBLIN_SCENE := "res://assets/goblin/goblin.glb"
+## Luurangon yksikkö: osat on mitoitettu metreinä mallin korkeuden ollessa 1 m, ja luuranko on metreissä.
+const UNIT := 1.0
 const UAL_SCENE := "res://assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"
 const SKEL_PATH := "Armature/Skeleton3D"
 const FPS := 30.0
@@ -60,6 +62,10 @@ static func anim_player(model: Node) -> AnimationPlayer:
 
 
 ## Kopioi materiaalit, jotta väriä/hehkua voi muuttaa mallikohtaisesti.
+## Uuden goblinin tekstuuri on tumma: kirkastetaan hieman, jotta hahmo erottuu pimeässä.
+const BRIGHTNESS := 1.7
+
+
 static func _prepare_materials(inst: Node, tint: Color) -> void:
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
@@ -67,8 +73,8 @@ static func _prepare_materials(inst: Node, tint: Color) -> void:
 			var mat := m.mesh.surface_get_material(s)
 			if mat is StandardMaterial3D:
 				var c: StandardMaterial3D = mat.duplicate()
-				c.set_meta("base_color", c.albedo_color)
-				c.albedo_color = c.albedo_color * tint
+				c.set_meta("base_color", c.albedo_color * BRIGHTNESS)
+				c.albedo_color = c.albedo_color * tint * BRIGHTNESS
 				m.set_surface_override_material(s, c)
 
 
@@ -233,8 +239,8 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 	wood.albedo_color = Color(0.35, 0.22, 0.12)
 	wood.roughness = 0.9
 	club.material_override = wood
-	club.scale = Vector3.ONE * 0.01
-	club.position = Vector3(0, 0.001, 0.003)
+	club.scale = Vector3.ONE * UNIT
+	club.position = Vector3(0, 0.1, 0.3) * UNIT
 	club.rotation_degrees = rot_deg
 	ba.add_child(club)
 
@@ -283,9 +289,9 @@ static func _part_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, 
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
-	mi.position = pos * 0.01
+	mi.position = pos * UNIT
 	mi.rotation_degrees = rot_deg
-	mi.scale = squash * size * 0.01
+	mi.scale = squash * size * UNIT
 	parent.add_child(mi)
 
 

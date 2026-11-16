@@ -31,7 +31,7 @@ func _ready() -> void:
 		rig.position = Vector3((i - (n - 1) * 0.5) * 1.5, 0, 0)
 		rig.rotation.y = ang
 		GoblinRig.apply_appearance(rig, DataDB.forms[ids[i]]["appearance"], 0.62)
-		GoblinRig.attach_club(rig, Vector3(90, 0, 0))
+		GoblinRig.attach_club(rig, Vector3(0, 90, 0))
 		var apl := GoblinRig.anim_player(rig)
 		apl.play("Idle")
 		apl.seek(0.5, true)

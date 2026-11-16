@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crxk4dcd5jyxe"
-path="res://.godot/imported/ImphenziaPalette01.png-be765858fe3aede55635bf72f5e831b8.ctex"
+uid="uid://c8r687b5r1nks"
+path="res://.godot/imported/goblin_Image_0.webp-f2ad9db044a616473096737686470291.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "3fc1341c15f476cfc2960dc1e8ddaabe"
 }
 
 [deps]
 
-source_file="res://assets/ImphenziaPalette01.png"
-dest_files=["res://.godot/imported/ImphenziaPalette01.png-be765858fe3aede55635bf72f5e831b8.ctex"]
+source_file="res://assets/goblin/goblin_Image_0.webp"
+dest_files=["res://.godot/imported/goblin_Image_0.webp-f2ad9db044a616473096737686470291.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
