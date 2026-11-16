@@ -155,7 +155,49 @@ func _build_walls() -> void:
 		mmi.multimesh = mm
 		mmi.material_override = _wall_mat
 		add_child(mmi)
+	_build_wall_backing(cells)
 	_build_wall_collision(cells)
+
+
+## Kiinteä tausta seinäruuduille: laatat ovat kalliopilareita, joiden välistä muuten näkee läpi.
+## Lohko täyttää ruudun, mutta on vedetty sisään lattian puolelta, jotta pilarit näkyvät sen edessä.
+func _build_wall_backing(cells: Array[Vector2i]) -> void:
+	var inset := 0.55
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GameState.seed_value + 7
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE
+	mm.mesh = bm
+	mm.instance_count = cells.size()
+	var mat := _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.7, 0.66, 0.62), true)
+	mat.vertex_color_use_as_albedo = true
+	var h := _wall_h + 0.3
+	for i in cells.size():
+		var c := cells[i]
+		var x0 := -gen.cell * 0.5
+		var x1 := gen.cell * 0.5
+		var z0 := -gen.cell * 0.5
+		var z1 := gen.cell * 0.5
+		if gen.is_floor(c.x - 1, c.y):
+			x0 += inset
+		if gen.is_floor(c.x + 1, c.y):
+			x1 -= inset
+		if gen.is_floor(c.x, c.y - 1):
+			z0 += inset
+		if gen.is_floor(c.x, c.y + 1):
+			z1 -= inset
+		var size := Vector3(x1 - x0, h, z1 - z0)
+		var center := gen.to_world(c) + Vector3((x0 + x1) * 0.5, h * 0.5 - 0.3, (z0 + z1) * 0.5)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(size), center))
+		var shade := rng.randf_range(0.75, 1.0)
+		mm.set_instance_color(i, Color(shade, shade, shade))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
 
 
 ## Törmäys: vierekkäiset seinäruudut yhdistetään suorakulmioiksi.
