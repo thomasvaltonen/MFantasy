@@ -5,7 +5,7 @@
 Luokitus: ✅ sallii kaupallisen käytön / ⚠️ vain ei-kaupallinen tai epäselvä / ❓ lähde tuntematon (lisenssiä ei voi vahvistaa; älä oleta). Luokitus perustuu pakettien mukana tuleviin lisenssitiedostoihin tai alla mainittuun lähteeseen, ei arvauksiin.
 
 ## Yhteenveto
-Riviä (lisenssiluokka): ✅ 9 · ⚠️ 1 · ❓ 8. Ennen julkaisua on selvitettävä tai vaihdettava kaikki ⚠️ ja ❓ -rivit (ks. "Tarkistettavaa").
+Riviä (lisenssiluokka): ✅ 12 · ⚠️ 1 · ❓ 8. Ennen julkaisua on selvitettävä tai vaihdettava kaikki ⚠️ ja ❓ -rivit (ks. "Tarkistettavaa").
 
 ## Taulukko (lähteet, lisenssit ja käyttö)
 
@@ -16,11 +16,13 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | Modular Cave Kit 1.0 (81 GLB-palaa, esikatselut, Overview.html) | Kenney (kenney.nl) | CC0 1.0 | ✅ | ei: tyyli ei sovi, korvattu SDF-generaattorilla (luonnonmuotoiset luolat; modulaariset palat näyttivät rakennetuilta) | `assets/Models/`, `assets/Previews/`, `Overview.html` |
 | Universal Animation Library [Standard] | Quaternius | CC0 1.0 | ✅ | kyllä (osittain: vain `UAL1_Standard.glb`; muut tiedostot ei, ks. alla) | `assets/Universal Animation Library[Standard]/` |
 | Bestiary – Dungeon Monsters Kit [Standard] | Quaternius | QAL v1.0 (kaupallinen käyttö sallittu) | ✅ | kyllä (osittain: `assets/monsters/`:iin kopioidut 2 mallia; alkuperäinen kit-kansio ei) | `assets/monsters/`, `assets/Bestiary - Dungeon Monsters Kit[Standard]/` |
-| Medieval Village MegaKit [Standard] (937 tiedostoa) | Quaternius | CC0 1.0 | ✅ | ei: tyyli ei sovi (ulkorakennukset; peli sijoittuu luoliin); kansiossa `.gdignore`, joten Godot ei edes tuo sitä | `assets/Medieval Village MegaKit[Standard]/` |
+| Medieval Village MegaKit [Standard] | Quaternius | CC0 1.0 | ✅ | kyllä (osittain: 20 palaa ja tekstuurit kopioitu kansioon `assets/village/`; alkuperäinen kansio ei, `.gdignore` pitää sen tuonnin ulkopuolella) | `assets/village/`, `assets/Medieval Village MegaKit[Standard]/` |
+| Stylized Nature MegaKit [Standard] (68 mallia: `glTF/`, kasvillisuus kansioissa `FBX/`, `OBJ/`, `Blends/`; tekstuurit `textures/`) | Quaternius (lisenssi `assets/License_Standard.txt`) | CC0 1.0 | ✅ | kyllä (osittain: glTF-mallit puut, ruoho ja pienkasvillisuus ulkoalueella; muut ei) | `assets/glTF/`, `assets/textures/` |
 | Rekvisiittakirjasto (`Blends/`, `FBX/`, `OBJ/`, `Icons/`, `License.txt`) | Quaternius | CC0 1.0 | ✅ | ei: ei tarvetta (varusteet piirretään proseduraalisesti ja ikonit vektoreina; mallien käyttöä ei ole toteutettu) | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` |
-| Textured Stylized Trees – May 2020 (+ `glTF/`, `FBX (Unity)/`, `textures/`, `License_Standard.txt`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: tyyli/ympäristö ei sovi (ulkokasvillisuus; luolissa ei ole tarvetta) ja lisenssi epäselvä | `assets/Textured Stylized Trees - May 2020/`, `assets/glTF/`, `assets/FBX (Unity)/`, `assets/textures/` |
+| Textured Stylized Trees – May 2020 (`Blends/`, `Textures/`, `Preview.jpg`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: Stylized Nature MegaKit korvaa sen, lisenssi epäselvä | `assets/Textured Stylized Trees - May 2020/` |
 | Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
+| Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | ei: ei tarvetta (kolme tekstuuria riittää lattialle, seinälle ja katolle) | `assets/rock/` |
 | Äänitehosteet (`*.ogg`, `*.wav`: isku, osuma, askel, kello, plop, arkku, kangas) | rubberduck "100 CC0 SFX" 1 ja 2, "RPG Sound Pack" (OpenGameArt) | CC0 1.0 | ✅ | kyllä (kaikki äänitiedostot käytössä) | `assets/audio/sfx/` |
 | `dark-ambient.wav`, `dark-ambient-2.wav` | Käyttäjän lisäämä; lähde ja lisenssi tuntemattomat | – | ❓ | kyllä | `assets/audio/sfx/` |
@@ -41,8 +43,9 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 |---|---|
 | `assets/Models/` (Kenney-luolapalat), `Previews/`, `Overview.html`, `Visit Kenney.url` | Tyyli ei sovi: modulaariset laatikkopalat näyttävät rakennetuilta; luolat tehdään SDF-generaattorilla. Esikatselut ja dokumentit ovat oheismateriaalia |
 | `Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` (.obj/.mtl, ~534 tiedostoa) | Korvattu SDF-generaattorilla; lisenssi epäselvä (⚠️) |
-| `assets/Medieval Village MegaKit[Standard]/` | Tyyli ei sovi (ulkorakennukset); `.gdignore`-tiedosto estää tuonnin |
-| `assets/Textured Stylized Trees - May 2020/`, `glTF/`, `FBX (Unity)/`, `textures/` | Tyyli/ympäristö ei sovi (kasvillisuus), lisenssi epäselvä; `glTF/` ja `FBX (Unity)/` ovat pakettien erillisiä vientimuotoja |
+| `assets/Medieval Village MegaKit[Standard]/` (alkuperäinen kansio) | Käytetyt palat on kopioitu kansioon `assets/village/`; loput (~170 palaa) eivät ole käytössä (ei vielä tarvetta), `.gdignore` estää tuonnin |
+| `assets/Textured Stylized Trees - May 2020/` | Korvattu Stylized Nature MegaKitillä, lisenssi epäselvä |
+| Stylized Nature MegaKitin käyttämättömät mallit (`glTF/`, `FBX/`, `OBJ/`, `Blends/`) | Ei vielä tarvetta: ulkoalueella käytetään vain osaa puista, kasveista ja kivistä |
 | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` (Quaternius-rekvisiitat) | Ei vielä tarvetta: esineet ja varusteet piirretään proseduraalisesti (primitiivit, vektori-ikonit), valmiita malleja ei ole kytketty |
 | `assets/_source/New-goblin.glb`, `Tileset_combined_binary.blend`, `*.blend` | Muunnosten lähdetiedostot (Blender), eivät lataudu pelissä; laattasetin lähde korvattu SDF:llä |
 | `assets/converted/golem_clean.glb` | Korvattu käyttäjän pyynnöstä (ulkonäkö ei miellyttänyt). Mallissa on oma luuranko ja omat animaatiot, joten tekninen kytkentä olisi mahdollista |

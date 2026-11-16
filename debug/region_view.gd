@@ -7,6 +7,8 @@ func _ready() -> void:
 	r.ambient_floor = 0.25
 	add_child(r)
 	r.build(args[1], true)
+	if r.outdoor != null:
+		print("OUTDOOR ", r.outdoor.stats)
 	var cam := Camera3D.new()
 	cam.fov = 75.0
 	cam.far = 300.0

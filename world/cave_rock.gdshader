@@ -6,6 +6,10 @@ uniform sampler2D wall_color : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D wall_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ceil_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ceil_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float sand_y = -1000.0;   // alle tämän lattia on hiekkaa (ulkoalue)
+uniform float sand_soft = 1.2;
 uniform float tex_scale = 0.22;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 ceiling_tint : source_color = vec3(0.55, 0.62, 0.75);
@@ -39,6 +43,10 @@ void fragment() {
 	float up = smoothstep(0.35, 0.75, n.y);
 	float down = smoothstep(0.35, 0.75, -n.y);
 	vec3 fc = tri_color(floor_color, wpos, w);
+	float sand = smoothstep(sand_y + sand_soft, sand_y - sand_soft, wpos.y);
+	if (sand > 0.001) {
+		fc = mix(fc, tri_color(sand_color, wpos, w), sand);
+	}
 	vec3 wc = tri_color(wall_color, wpos, w);
 	vec3 col = mix(wc, fc, up);
 	if (down > 0.01) {
@@ -46,6 +54,9 @@ void fragment() {
 	}
 	ALBEDO = col * tint;
 	vec3 fn = tri_normal(floor_normal, wpos, n, w);
+	if (sand > 0.001) {
+		fn = normalize(mix(fn, tri_normal(sand_normal, wpos, n, w), sand));
+	}
 	vec3 wn = tri_normal(wall_normal, wpos, n, w);
 	vec3 world_n = normalize(mix(wn, fn, up));
 	if (down > 0.01) {

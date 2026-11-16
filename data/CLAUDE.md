@@ -49,3 +49,8 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 ## Tasapainotus
 - Ensimmäisen evoluution pitäisi tapahtua noin 8–12 minuutin pelaamisen jälkeen.
 - Kaikki säädöt `balance.json`:iin; tarkista bottiajolla, ettei muutos rikkonut muuta.
+
+## Ulkoalue (`outdoor`)
+- Alueen `outdoor`-kenttä (generoi `tools/gen_regions.js`) aktivoi ulkoympäristön: `trees`, `grass`, `sand_y` (alle tämän lattia on hiekkaa), `sun_energy` ja `village` (`center`, `radius`, `houses`). Luolan `cave.outdoor` ja `cave.ground_flat` (tasaiset vyöhykkeet) ohjaavat materiaalia ja maastoa.
+- Kylän asukkaiksi sopivat alueen sosiaaliset lajit (`social`) ja ryhmittymän hahmot; lisää asutusalue (`cave.areas`) kylän kohdalle, jotta pesät sijoittuvat sinne. Kylän dialogi kuuluu dialogijärjestelmään.
+- Käytä vain assettejä, jotka on kirjattu `assets/CREDITS.md`:hen ja `assets/CREDITS_GAME.md`:hen.

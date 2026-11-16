@@ -54,7 +54,7 @@ func test_credits_panel_shows_credits_file() -> void:
 	for l in s._panel.find_children("*", "Label", true, false):
 		if "CC0" in (l as Label).text:
 			found = true
-	assert_true(found, "Tekijät-ruudussa on CREDITS.md:n sisältö")
+	assert_true(found, "Tekijät-ruudussa on pelin tekijäluettelo (CREDITS_GAME.md)")
 
 
 func test_intro_requires_holding_to_skip() -> void:

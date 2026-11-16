@@ -14,9 +14,22 @@ var build_ms := 0
 var from_cache := false
 
 
-static func make_material() -> ShaderMaterial:
+static func make_material(outdoor: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/cave_rock.gdshader")
+	if not outdoor.is_empty():
+		# ulkoalue: lattia on ruohoa ja alavilla mailla hiekkaa, seinät kalliota
+		m.set_shader_parameter("floor_color", load("res://assets/rock/aerial_grass_rock_diff.jpg"))
+		m.set_shader_parameter("floor_normal", load("res://assets/rock/aerial_grass_rock_nor_gl.jpg"))
+		m.set_shader_parameter("sand_color", load("res://assets/rock/coast_sand_01_diff.jpg"))
+		m.set_shader_parameter("sand_normal", load("res://assets/rock/coast_sand_01_nor_gl.jpg"))
+		m.set_shader_parameter("sand_y", float(outdoor.get("sand_y", -1000.0)))
+		m.set_shader_parameter("tex_scale", 0.14)
+		m.set_shader_parameter("wall_color", load("res://assets/rock/Rock030_color.jpg"))
+		m.set_shader_parameter("wall_normal", load("res://assets/rock/Rock030_normal.jpg"))
+		m.set_shader_parameter("ceil_color", load("res://assets/rock/dark_rock_02_diff.jpg"))
+		m.set_shader_parameter("ceil_normal", load("res://assets/rock/dark_rock_02_nor_gl.jpg"))
+		return m
 	m.set_shader_parameter("floor_color", load("res://assets/rock/Gravel021_color.jpg"))
 	m.set_shader_parameter("floor_normal", load("res://assets/rock/Gravel021_normal.jpg"))
 	m.set_shader_parameter("wall_color", load("res://assets/rock/Rock030_color.jpg"))
@@ -32,7 +45,7 @@ func build(data: Dictionary, cache_name: String = "") -> void:
 	sdf = CaveSdf.new(data)
 	cell = float(data.get("cell", 0.7))
 	chunk_n = int(data.get("chunk", 16))
-	material = make_material()
+	material = make_material(data.get("outdoor", {}))
 	var chunks: Array = []
 	var path := ""
 	if cache_name != "":

@@ -8,6 +8,7 @@ extends RefCounted
 const SMOOTH_K := 5.0
 
 var halls: Array = []    # {c: Vector3, r: Vector3(x, y_ylös, z), r_low: float}
+var flats: Array = []    # tasaiset vyöhykkeet maanpinnalla: {c: Vector2, r: float}; kohina vaimenee niiden sisällä (kylä)
 var areas: Array = []    # asutusalueet (soikiot), joihin populaatio sijoitetaan; tyhjä = käytetään saleja
 var tubes: Array = []    # {pts: Array[Vector3], radii: Array[float]}
 var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei maanpintaa)
@@ -26,6 +27,8 @@ func _init(d: Dictionary) -> void:
 	for h in d.get("halls", []):
 		var hr := _v(h["radii"])
 		halls.append({"c": _v(h["center"]), "r": hr, "r_low": float(h.get("radius_low", h["radii"][1])), "maxr": maxf(hr.x, maxf(hr.y, maxf(hr.z, float(h.get("radius_low", 0.0)))))})
+	for f in d.get("ground_flat", []):
+		flats.append({"c": Vector2(float(f["center"][0]), float(f["center"][1])), "r": float(f["radius"])})
 	for a in d.get("areas", []):
 		areas.append({"c": _v(a["center"]), "r": _v(a["radii"]), "r_low": float(a.get("radius_low", a["radii"][1]))})
 	for t in d.get("tubes", []):
@@ -89,7 +92,7 @@ static func segment_dist(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: floa
 func base(p: Vector3) -> float:
 	var d := 1000.0
 	if ground_y < 999.0:
-		var gy := ground_y + _noise_big.get_noise_2d(p.x * 1.7, p.z * 1.7) * ground_amp
+		var gy := ground_y + _noise_big.get_noise_2d(p.x * 1.7, p.z * 1.7) * ground_amp * flat_factor(p)
 		d = gy - p.y
 	for h in halls:
 		var c: Vector3 = h["c"]
@@ -124,7 +127,17 @@ func noise_amp() -> float:
 
 ## Etäisyys kohinan kanssa (varsinainen pinta).
 func air(p: Vector3) -> float:
-	return base(p) + _noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small
+	var f := flat_factor(p) if not flats.is_empty() else 1.0
+	return base(p) + (_noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small) * f
+
+
+## 0 tasaisen vyöhykkeen keskellä, 1 sen ulkopuolella (pehmeä reuna).
+func flat_factor(p: Vector3) -> float:
+	var f := 1.0
+	for z in flats:
+		var dd := Vector2(p.x, p.z).distance_to(z["c"])
+		f = minf(f, smoothstep(float(z["r"]) * 0.7, float(z["r"]), dd))
+	return f
 
 
 ## Lattian korkeus pisteen (x, z) kohdalla ylhäältä alas etsien; karkea askel tarkennetaan puolitushaulla (virhe alle 2 cm). -INF, jos ei löydy.

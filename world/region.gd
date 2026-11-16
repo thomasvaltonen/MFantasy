@@ -31,6 +31,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_environment()
 	_lights()
 	_compute_arrivals()
+	_spawn_outdoor()
 	if decor_only:
 		return
 	var world: WorldState = GameState.world
@@ -48,6 +49,23 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.enemy_died.connect(_on_enemy_died)
 	_spawn_remains()
+
+
+var outdoor: Outdoor
+
+
+## Ulkoalueen kasvillisuus ja kylä (vain alueilla, joilla on `outdoor`-data).
+func _spawn_outdoor() -> void:
+	if not def.has("outdoor"):
+		return
+	var avoid: Array = [[Vector2(float(def["spawn"][0]), float(def["spawn"][1])), 7.0]]
+	for t in def.get("transitions", []):
+		avoid.append([Vector2(float(t["pos"][0]), float(t["pos"][1])), 8.0])
+	for lm in def.get("landmarks", []):
+		avoid.append([Vector2(float(lm["pos"][0]), float(lm["pos"][1])), 3.0])
+	outdoor = Outdoor.new()
+	add_child(outdoor)
+	outdoor.build(cave.sdf, def["outdoor"], hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0), env, avoid)
 
 
 func spawn_point() -> Vector3:

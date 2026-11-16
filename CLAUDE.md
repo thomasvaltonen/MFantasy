@@ -97,7 +97,7 @@ Luolien pitää näyttää luonnon muovaamilta; modulaariset laatikkopalat vain 
 
 **Kuolema ja jatkuvuus.** Kuollessaan pelaaja aloittaa uutena heikkona goblinina samassa maailmassa. Maailma ei nollaudu: pesät, suhteet, reitit ja jäljet säilyvät. Edellisen hahmon ruumis ja kaksi parasta varustetta jäävät kuolinpaikalle (T poimii ruumiin ja esineet talteen). Maine periytyy osittain, nähdyt evoluutiohaarat näkyvät harmaina ("muistot") ja osa osaamisesta periytyy. Jatkuva autosave; vanhaa tallennusta ei voi ladata kuoleman kumoamiseksi.
 
-**Ulkomaailma.** Pelin myöhäinen, rajattu alue (v1: 1–2 aluetta), joka kontrastoi luolastoa ja jonka olemassaolosta vihjataan koko pelin ajan.
+**Ulkomaailma.** Pelin myöhäinen, rajattu alue (v1: 1–2 aluetta; nyt 1), joka kontrastoi luolastoa ja jonka olemassaolosta vihjataan koko pelin ajan. Toteutus: pehmeästi kumpuileva maasto (sama SDF kuin luolissa, tasaiset vyöhykkeet rakennuksille), ruoho- ja hiekkamateriaali korkeuden mukaan, päivänvalo ja taivas, metsä ja pienkasvillisuus siemenluvusta (MultiMesh, puille törmäys, ruohon näkyvyysraja suorituskyvyn vuoksi) sekä kylä, jonka talot kootaan modulaarisista paloista. Kylä liittyy ryhmittymiin ja tulevaan dialogijärjestelmään (asukkaat: alueen sosiaalinen laji; dialogi toteutetaan kohdan 5.10 mukaan).
 
 ### 5.10 Tarina ja dialogi (uusi, EI vielä toteutettu)
 - Pelissä on kevyt pääjuoni, joka johtaa kohti ulkomaailmaa ja kytkeytyy ryhmittymiin ja maailman historiaan. Juoni ei saa estää vapaata tutkimista eikä sukupolvi-kuolemaa: maailma ja juoni jatkuvat uuden goblinin kanssa.
@@ -171,6 +171,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, näkyvät hahmolla, ikonit, arkut/loot-ikkuna).
 - Pysyvä maailma: 6 aluetta, tunnelinpäätiin perustuvat siirtymät (3 portitettua), `WorldState`, alueiden lataus ja taustalämmitys, kartta, pesät/reviirit/rutiinit/populaatiot, abstrakti simulaatio, sukupolvi-kuolema (ruumis, tavarat, talteenotto), 4 ryhmittymää (suhteet, maine, lahjat, uhkailu, ryöstöt).
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
+- Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, ei päivitetty viimeisimmillä muutoksilla).
 - Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
@@ -186,5 +187,6 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 9. **F8-bugiraportti ja F9-debugtila** (tai poista maininnat, jos ei tarvita).
 10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
 11. **Varusteiden istuvuus, luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
-12. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
-13. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.
+12. **Ulkoalue ja kylä:** kylässä ei ole vielä asukkaita eikä sisätiloja (talot ovat umpinaisia ulkoa katsottuina, ovi auki); lisää asukkaat ja dialogi (liittyy kohtaan 1). Ulkoalueen suorituskyky ja ulkoasu vaativat käyttäjän testauksen.
+13. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
+14. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.

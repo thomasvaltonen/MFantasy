@@ -166,16 +166,21 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 {
   const c = new Cave(7733);
   c.hall(0, 10, 0, 14, 6, 14, 4);
-  c.c.ground_y = 14; c.c.ground_amp = 5.0;
+  c.c.ground_y = 14; c.c.ground_amp = 3.2;
+  c.c.noise = { amp_big: 0.9, amp_small: 0.25, freq_big: 0.03, freq_small: 0.12 };   // pehmeä, kumpuileva maasto
   c.pit(-30, 8, 22, 6, 12, 20);       // rotko
   for (const [x, z, h] of [[22, 12, 12], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [28, 30, 10]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
   c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
-  c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8);
+  c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
+  c.c.outdoor = { sand_y: 11.5 };                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
+  c.c.ground_flat = [{ center: [44, 44], radius: 22 }];  // tasainen maa kylälle
   const sA = stub(c, [-9, 0], 11, [-1, 0]);
   R.r6.cave = c.bounds({ ymin: -4, ymax: 44 });
   c.c.bounds.min = [-70, -4, -70]; c.c.bounds.max = [70, 44, 70];
   setTransition("r6", "from_r3", sA);
   R.r6.spawn = [-4, 0];
+  R.r6.moon = false;
+  R.r6.outdoor = { village: { center: [44, 44], radius: 18, houses: 5 }, trees: 70, grass: 1800, sand_y: 11.5, sun_energy: 1.5 };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
 }

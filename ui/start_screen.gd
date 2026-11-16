@@ -236,7 +236,7 @@ func _show_credits() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 680
 	l.add_theme_font_size_override("font_size", 14)
-	var f := FileAccess.open("res://assets/CREDITS.md", FileAccess.READ)
+	var f := FileAccess.open("res://assets/CREDITS_GAME.md", FileAccess.READ)
 	l.text = f.get_as_text() if f != null else "Tekijätiedot puuttuvat."
 	sc.add_child(l)
 	_back_button(v)
