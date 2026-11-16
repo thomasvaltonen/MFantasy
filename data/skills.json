@@ -5,6 +5,12 @@
     "mastery": {"appraisals": 3.0},
     "effects": {"appraisal_level": 1}
   },
+  "dark_sight": {
+    "name": "Pimeänäkö", "type": "passive", "start": true, "max_level": 10,
+    "desc": "Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.",
+    "mastery": {"dark_seconds": 0.25},
+    "effects": {"night_vision": 0.1}
+  },
   "shadow_step": {
     "name": "Varjoliike", "type": "passive", "max_level": 10,
     "desc": "Hiipiminen on hiljaisempaa ja nopeampaa.",

@@ -17,7 +17,23 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "soihtu":
+	if mode == "lohikaarme":
+		hud.visible = false
+		var pl2: Player = get_tree().get_first_node_in_group("player")
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.free()
+		var dr := Enemy.new()
+		dr.monster_id = "dragon"
+		dr.position = pl2.global_position + Vector3(0, 0.05, 0)
+		room.add_child(dr)
+		await get_tree().create_timer(1.0).timeout
+		print("DRAKE y=", dr.global_position.y, " on_floor=", dr.is_on_floor())
+		var dcam := Camera3D.new()
+		room.add_child(dcam)
+		dcam.position = dr.global_position + Vector3(7.0, 0.5, 0.0)
+		dcam.look_at(dr.global_position + Vector3(0, 1.0, 0))
+		dcam.current = true
+	elif mode == "soihtu":
 		hud.visible = false
 		var tv: Dictionary = room.torch_views[0]
 		var tcam := Camera3D.new()

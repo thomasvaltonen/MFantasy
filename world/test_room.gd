@@ -12,6 +12,9 @@ var _player: Player
 var _respawn_t := 0.0
 var _wall_h := 4.6
 var _torch_spots: Array[Vector3] = []
+var _lights := false
+var _env: Environment
+var _base_ambient := 0.45
 var torch_views: Array = []  # {pos, dir} debug-kuvia varten
 var _room_enemies: Array = []
 
@@ -20,6 +23,8 @@ func _ready() -> void:
 	Fx.reset()
 	GameState.new_run()
 	_wall_h = float(DataDB.balance["world"]["wall_height"])
+	_lights = bool(DataDB.balance["world"].get("lights", false))
+	_base_ambient = float(DataDB.balance["world"].get("base_ambient", 0.45))
 	gen = CaveGen.new()
 	gen.generate(GameState.seed_value, DataDB.balance["world"])
 	_make_materials()
@@ -69,8 +74,9 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.01, 0.01, 0.015)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.25, 0.28, 0.4)
-	env.ambient_light_energy = 0.85
+	env.ambient_light_color = Color(0.62, 0.68, 0.88)
+	env.ambient_light_energy = _base_ambient
+	_env = env
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
@@ -106,8 +112,8 @@ func _box(pos: Vector3, size: Vector3, mat: Material, collide: bool = true) -> S
 
 func _build_geometry() -> void:
 	var span := Vector3(gen.w * gen.cell, 1.0, gen.h * gen.cell)
-	_box(Vector3(0, -0.5, 0), span, _floor_mat)
-	var ceiling := _box(Vector3(0, _wall_h + 0.5, 0), span, _stone)  # katto
+	_box(Vector3(0, -0.53, 0), span, _floor_mat)  # pinta y = -0.03: ei samassa tasossa laattojen pohjien kanssa
+	var ceiling := _box(Vector3(0, _wall_h - 0.1 + 0.5, 0), span, _stone)  # katto: alapinta laattojen yläpinnan alla
 	ceiling.name = "Ceiling"
 	_build_walls()
 	_build_claimed_floor()
@@ -255,10 +261,26 @@ func _build_claimed_floor() -> void:
 
 # --- Sisustus ---------------------------------------------------------------
 
+## Varatut paikat: rekvisiitat, patsaat, pelaajan aloituspiste ja viholliset eivät saa mennä päällekkäin.
+var _occupied: Array = []  # {pos: Vector3, r: float}
+
+
+func _is_free(p: Vector3, r: float) -> bool:
+	for o in _occupied:
+		var d := Vector2(o["pos"].x - p.x, o["pos"].z - p.z).length()
+		if d < float(o["r"]) + r:
+			return false
+	return true
+
+
+func _reserve(p: Vector3, r: float) -> void:
+	_occupied.append({"pos": p, "r": r})
+
+
 func _random_floor(center: Vector2i, radius: float, min_wall: int, ring_min: float = 0.0) -> Variant:
 	for _try in 60:
 		var a := GameState.rng.randf() * TAU
-		var d := radius * sqrt(GameState.rng.randf()) 
+		var d := radius * sqrt(GameState.rng.randf())
 		if d < ring_min:
 			continue
 		var c := center + Vector2i(int(cos(a) * d), int(sin(a) * d))
@@ -267,65 +289,88 @@ func _random_floor(center: Vector2i, radius: float, min_wall: int, ring_min: flo
 	return null
 
 
-func _place(prop_name: String, c: Vector2i, extra_scale: float = 1.0, collide: bool = true, yaw: float = -1.0) -> Node3D:
+## Satunnainen lattiapiste (maailmankoordinaatti), jossa on tilaa säteelle r eikä se osu varattuihin paikkoihin.
+func _free_floor_pos(center: Vector2i, radius: float, min_wall: int, r: float, ring_min: float = 0.0) -> Variant:
+	for _try in 40:
+		var c: Variant = _random_floor(center, radius, min_wall, ring_min)
+		if c == null:
+			continue
+		var p := gen.to_world(c)
+		if _is_free(p, r + 0.3):
+			return p
+	return null
+
+
+func _prop_radius(p: Node3D) -> float:
+	var size: Vector3 = p.get_meta("size")
+	return maxf(size.x, size.z) * 0.5 * 0.85
+
+
+## Asettaa rekvisiitan satunnaiseen vapaaseen paikkaan huoneessa. Isot rekvisiitat pysyvät kauempana seinistä.
+func _scatter(prop_name: String, center: Vector2i, radius: float, extra_scale: float = 1.0, collide: bool = true, ring_min: float = 0.0, near_wall: bool = false) -> Node3D:
 	if not Props.exists(prop_name):
 		return null
 	var p := Props.make(prop_name, extra_scale)
-	p.position = gen.to_world(c)
-	p.rotation.y = GameState.rng.randf() * TAU if yaw < 0.0 else yaw
+	var r := _prop_radius(p)
+	var min_wall := 1 if (near_wall or r <= 0.45) else 2
+	var pos: Variant = _free_floor_pos(center, radius, min_wall, r, ring_min)
+	if pos == null:
+		p.free()
+		return null
+	return _put(p, pos, r, collide, GameState.rng.randf() * TAU)
+
+
+func _put(p: Node3D, pos: Vector3, r: float, collide: bool, yaw: float) -> Node3D:
+	p.position = pos + Vector3(0, -0.03, 0)  # lattian pinta on y = -0.03
+	p.rotation.y = yaw
 	add_child(p)
 	if collide:
 		Props.add_box_collider(p)
+	_reserve(pos, r)
 	return p
 
 
 func _dress_rooms() -> void:
 	var last := gen.rooms.size() - 1
+	_reserve(start_position(), 1.6)  # pelaajan aloituspiste pidetään vapaana
+	_build_statue_room(last)
 	for i in gen.rooms.size():
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
-		# Tulikuoppa: valonlähde jokaiseen huoneeseen
-		var fire_cell: Variant = _random_floor(c, r * 0.75, 2, r * 0.3)
-		if fire_cell != null:
-			var kind := "Brazier" if i % 2 == 0 else "LightPost"
-			var fp := _place(kind, fire_cell, 1.0, true, 0.0)
-			if fp != null:
-				_add_fire(fp.position + Vector3(0, 0.55 if kind == "Brazier" else 1.55, 0), true)
+		if _lights:
+			_place_fire_prop(i, c, r)
 		if i == 0:
 			_dress_small(c, r, 3)
 			continue
 		# Pylväät isoihin huoneisiin
 		if r >= 3.4:
 			for _k in 2:
-				var cc: Variant = _random_floor(c, r * 0.7, 2, r * 0.25)
-				if cc != null:
-					_place("DungeonColumn", cc, 1.6)
+				_scatter("DungeonColumn", c, r * 0.7, 1.6, true, r * 0.25)
 		# Kivijärkäleet
 		for _k in 2:
-			var rc: Variant = _random_floor(c, r * 0.8, 1, r * 0.3)
-			if rc != null:
-				_place("JunkStone", rc, GameState.rng.randf_range(0.6, 1.0))
-		# Varasto seinän vierelle
-		var wc: Variant = _random_floor(c, r * 0.9, 1, r * 0.55)
-		if wc != null:
+			_scatter("JunkStone", c, r * 0.8, GameState.rng.randf_range(0.6, 1.0), true, r * 0.3)
+		# Varasto seinän vierelle: ankkuri + muutama lähelle (jokainen tarkistaa varaukset)
+		var anchor: Variant = _free_floor_pos(c, r * 0.9, 1, 0.5, r * 0.55)
+		if anchor != null:
 			for k in 3:
-				var off := Vector2i(GameState.rng.randi_range(-1, 1), GameState.rng.randi_range(-1, 1))
-				var cell: Vector2i = wc + off
-				if gen.is_floor(cell.x, cell.y):
-					_place(["Barrel", "Box", "Barrel"][k], cell, 1.0 if k != 1 else GameState.rng.randf_range(0.8, 1.0))
-		var chest: Variant = _random_floor(c, r * 0.9, 1, r * 0.5)
-		if chest != null:
-			_place("Chest", chest)
+				var prop: String = ["Barrel", "Box", "Barrel"][k]
+				var p := Props.make(prop, 1.0 if k != 1 else GameState.rng.randf_range(0.8, 1.0))
+				var pr := _prop_radius(p)
+				var off := Vector3(GameState.rng.randf_range(-1.3, 1.3), 0, GameState.rng.randf_range(-1.3, 1.3))
+				var pos: Vector3 = anchor + off
+				var cell := gen.to_cell(pos)
+				if gen.is_floor(cell.x, cell.y) and gen.dist_to_wall(cell.x, cell.y) >= 1 and _is_free(pos, pr + 0.2):
+					_put(p, pos, pr, true, GameState.rng.randf() * TAU)
+				else:
+					p.free()
+		_scatter("Chest", c, r * 0.9, 1.0, true, r * 0.5, true)
 		_dress_small(c, r, 4)
-	_build_statue_room(last)
 
 
 ## Luut ja kallot lattialle (ei törmäystä).
 func _dress_small(c: Vector2i, r: float, count: int) -> void:
 	for _k in count:
-		var cc: Variant = _random_floor(c, r * 0.85, 1)
-		if cc != null:
-			_place(["Skull", "Bone", "Bone", "JunkRock", "JunkRock2"][GameState.rng.randi() % 5], cc, 1.0, false)
+		_scatter(["Skull", "Bone", "Bone", "JunkRock", "JunkRock2"][GameState.rng.randi() % 5], c, r * 0.85, 1.0, false, 0.0, true)
 
 
 ## Viimeisessä huoneessa patsaat takaseinällä, kasvot sisäänkäyntiä (edellistä huonetta) kohti.
@@ -358,21 +403,28 @@ func _build_statue_room(last: int) -> void:
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, -1)
 	var side := Vector3(-f.z, 0, f.x)
 	var demon := Props.make_scene("res://assets/converted/demon_statue.glb", 3.2, Color(0.7, 0.7, 0.7))
-	demon.position = wp
-	demon.rotation.y = atan2(f.x, f.z)  # demoni katsoo +Z-suuntaan
-	add_child(demon)
+	_put(demon, wp, _prop_radius(demon), false, atan2(f.x, f.z))  # demoni katsoo +Z-suuntaan
 	Props.add_box_collider(demon, 0.8)
 	for sgn in [-1.0, 1.0]:
-		var kp: Vector3 = wp + side * sgn * 3.4 + f * 0.8
+		var kp: Vector3 = wp + side * sgn * 3.6 + f * 0.8
 		var kc := gen.to_cell(kp)
 		if not gen.is_floor(kc.x, kc.y) or gen.dist_to_wall(kc.x, kc.y) < 1:
 			continue
 		var knight := Props.make_scene("res://assets/converted/knightStanding.glb", 1.9, Color(0.8, 0.8, 0.8))
-		knight.position = kp
-		knight.rotation.y = atan2(-f.z, f.x)  # ritari katsoo +X-suuntaan
-		add_child(knight)
+		var kr := _prop_radius(knight)
+		if not _is_free(kp, kr):
+			knight.free()
+			continue
+		_put(knight, kp, kr, false, atan2(-f.z, f.x))  # ritari katsoo +X-suuntaan
 		Props.add_box_collider(knight, 0.8)
-	_add_fire(wp + side * 1.8 + Vector3(0, 0.5, 0), true)
+
+
+## Valolliset rekvisiitat vain, jos tason valot on päällä (ylimmät tasot lähellä maan pintaa).
+func _place_fire_prop(i: int, c: Vector2i, r: float) -> void:
+	var kind := "Brazier" if i % 2 == 0 else "LightPost"
+	var fp := _scatter(kind, c, r * 0.75, 1.0, true, r * 0.3)
+	if fp != null:
+		_add_fire(fp.position + Vector3(0, 0.55 if kind == "Brazier" else 1.55, 0), true)
 
 
 func _add_fire(pos: Vector3, shadows: bool) -> void:
@@ -402,6 +454,8 @@ func _add_fire(pos: Vector3, shadows: bool) -> void:
 
 ## Seinäsoihdut käytävien ja huoneiden reunoille (ei punaisia verhoja).
 func _build_wall_torches() -> void:
+	if not _lights:
+		return
 	var spacing := float(DataDB.balance["world"]["torch_spacing"])
 	var max_n := int(DataDB.balance["world"]["max_torches"])
 	var made := 0
@@ -495,9 +549,15 @@ func _spawn_actors() -> void:
 		var r: float = gen.rooms[i]["radius"]
 		for pair in rooms_cfg[i]:
 			for _k in int(pair[1]):
-				var cell: Variant = _random_floor(c, r * 0.7, 2)
-				if cell != null:
-					_spawn_enemy_at(pair[0], gen.to_world(cell))
+				var pos: Variant = _free_floor_pos(c, r * 0.7, 2, _enemy_radius(pair[0]))
+				if pos != null:
+					_reserve(pos, _enemy_radius(pair[0]))
+					_spawn_enemy_at(pair[0], pos)
+
+
+func _enemy_radius(type_id: String) -> float:
+	var m: Dictionary = DataDB.monsters[type_id]
+	return float(m["radius"]) * float(m["scale"])
 
 
 func _spawn_enemy_at(type_id: String, pos: Vector3) -> void:
@@ -512,12 +572,9 @@ func _spawn_enemy_random(type_id: String) -> void:
 	for _try in 30:
 		var ri := GameState.rng.randi_range(1, gen.rooms.size() - 1)
 		var c: Vector2i = gen.rooms[ri]["center"]
-		var cell: Variant = _random_floor(c, float(gen.rooms[ri]["radius"]) * 0.8, 2)
-		if cell == null:
-			continue
-		var p := gen.to_world(cell)
-		if p.distance_to(_player.global_position) >= float(sp["min_player_dist"]):
-			_spawn_enemy_at(type_id, p)
+		var pos: Variant = _free_floor_pos(c, float(gen.rooms[ri]["radius"]) * 0.8, 2, _enemy_radius(type_id))
+		if pos != null and (pos as Vector3).distance_to(_player.global_position) >= float(sp["min_player_dist"]):
+			_spawn_enemy_at(type_id, pos)
 			return
 
 
@@ -536,6 +593,10 @@ func _process(delta: float) -> void:
 		_respawn_t = 0.0
 		if _alive_enemies() < int(sp["max_alive"]):
 			_spawn_enemy_random(sp["respawn_types"][GameState.rng.randi() % sp["respawn_types"].size()])
+	if not _lights:
+		Events.activity.emit("dark", delta)
+	if _env != null and _player != null:
+		_env.ambient_light_energy = _base_ambient + _player.mod("night_vision")
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in _torches.size():
 		_torches[i].light_energy = 3.0 + sin(t * 9.0 + i * 1.7) * 0.3 + sin(t * 23.0 + i) * 0.2
