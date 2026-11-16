@@ -7,6 +7,7 @@ signal leveled(new_level: int)
 var level: int = 1
 var xp: float = 0.0
 var skill_points: int = 0
+var cap_override: int = 0  # muodon oma tasokatto (0 = balance.json)
 var cfg: Dictionary
 
 
@@ -15,7 +16,7 @@ func _init(p_cfg: Dictionary) -> void:
 
 
 func level_cap() -> int:
-	return int(cfg["level_cap"])
+	return cap_override if cap_override > 0 else int(cfg["level_cap"])
 
 
 func xp_needed(for_level: int = -1) -> float:

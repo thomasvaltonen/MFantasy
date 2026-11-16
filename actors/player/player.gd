@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## Pelaajagoblin: kolmannen persoonan liike, hyökkäykset, väistö, taidot.
 ## Toistaiseksi proseduraalinen placeholder-hahmo, kunnes riggattu malli on saatavilla.
 
-enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, DEAD }
+enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, EAT, DEAD }
 
 const GRAVITY := 24.0
 const MODEL_SCALE := 0.62
@@ -56,6 +56,11 @@ var _skill_t := 0.0
 var _skill_dir := Vector3.ZERO
 var _skill_hit := false
 var _appraise_cd := 0.0
+var _eat_target: Pickup
+var _eat_t := 0.0
+var _eat_time := 1.0
+var _glow_emission := Color.BLACK
+var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
@@ -70,6 +75,9 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1 | 4
 	_build_body()
+	_stamina_regen_base = float(cfg["stamina_regen"])
+	_apply_form()
+	Events.evolved.connect(_on_evolved)
 	_build_camera()
 	Fx.shake.connect(_on_shake)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -113,6 +121,8 @@ func _speed_mult() -> float:
 	var m := 1.0 + float(combat["speed_stat_scale"]) * (run.stat("speed") - float(combat["base_speed"])) + mod("speed_mult")
 	if _low_hp():
 		m += mod("low_hp_speed_mult")
+	if run.is_hungry():
+		m *= float(DataDB.balance["hunger"]["low_speed_mult"])
 	return maxf(0.3, m)
 
 
@@ -213,6 +223,13 @@ func active_slots() -> Array:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	var starve_dps := run.tick_hunger(delta)
+	if starve_dps > 0.0 and state != State.DEAD:
+		vitals.damage(starve_dps * delta)
+		Events.counter.emit("starved_seconds", delta)
+		if vitals.is_dead():
+			_die("Nälkä")
+	vitals.stamina_regen = _stamina_regen_base * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
 	_noise_override_t = maxf(0.0, _noise_override_t - delta)
 	_appraise_cd = maxf(0.0, _appraise_cd - delta)
@@ -240,6 +257,8 @@ func _physics_process(delta: float) -> void:
 			_tick_stagger(delta)
 		State.SKILL:
 			_tick_skill(delta)
+		State.EAT:
+			_tick_eat(delta)
 		State.DEAD:
 			velocity.x = move_toward(velocity.x, 0.0, 20.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
@@ -282,6 +301,8 @@ func _tick_move(delta: float) -> void:
 		_start_attack("light")
 	elif Input.is_action_just_pressed("attack_heavy"):
 		_start_attack("heavy")
+	elif Input.is_action_just_pressed("interact"):
+		_try_eat()
 	elif Input.is_action_just_pressed("appraise"):
 		_appraise()
 	else:
@@ -708,6 +729,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	var kb := knockback * (float(_atk["armor_knockback_mult"]) if armored else 1.0)
 	velocity.x = away.x * kb
 	velocity.z = away.z * kb
+	_eat_target = null
 	_flash(Color(1, 0.2, 0.1))
 	if vitals.is_dead():
 		_die(source)
@@ -739,7 +761,7 @@ func _flash(color: Color, dur: float = 0.25) -> void:
 		m.emission_enabled = true
 		m.emission = color
 		var tw := create_tween()
-		tw.tween_property(m, "emission", Color.BLACK, dur)
+		tw.tween_property(m, "emission", _glow_emission, dur)
 
 
 # --- Visuaalit --------------------------------------------------------------
@@ -782,3 +804,80 @@ func _process(delta: float) -> void:
 			_shake_amount = 0.0
 			_camera.h_offset = 0.0
 			_camera.v_offset = 0.0
+
+
+# --- Syöminen ---------------------------------------------------------------
+
+func _nearest_pickup(max_dist: float) -> Pickup:
+	var best: Pickup = null
+	var best_d := max_dist
+	for n in get_tree().get_nodes_in_group("pickups"):
+		var d := global_position.distance_to(n.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+## HUD:n kehote: mitä E tekisi juuri nyt.
+func interact_prompt() -> String:
+	if state != State.MOVE:
+		return ""
+	var pk := _nearest_pickup(2.2)
+	return "[E] Syö: %s" % pk.display_name() if pk != null else ""
+
+
+func _try_eat() -> void:
+	var pk := _nearest_pickup(2.2)
+	if pk == null:
+		return
+	_eat_target = pk
+	_eat_t = 0.0
+	_eat_time = float(pk.def["eat_time"])
+	state = State.EAT
+	var to := pk.global_position - global_position
+	to.y = 0.0
+	if to.length() > 0.05:
+		facing = atan2(-to.x, -to.z)
+	GoblinRig.play(_ap, "Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
+
+
+func _tick_eat(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
+	_eat_t += delta
+	if _eat_target == null or not is_instance_valid(_eat_target):
+		state = State.MOVE
+		return
+	if _eat_t >= _eat_time:
+		var result := run.eat(_eat_target.item_id)
+		if not result.is_empty():
+			vitals.heal(float(result["heal"]))
+			Events.ate.emit()
+		_eat_target.queue_free()
+		_eat_target = null
+		state = State.MOVE
+
+
+# --- Muoto ja ulkoasu ---------------------------------------------------------
+
+func _apply_form() -> void:
+	var f: Dictionary = run.forms[run.form_id]
+	var ap: Dictionary = f["appearance"]
+	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
+	var g: Variant = ap.get("glow")
+	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
+
+
+func _on_evolved(_form_id: String) -> void:
+	var from_scale := _model.scale
+	_apply_form()
+	var to_scale := _model.scale
+	_model.scale = from_scale * 0.7
+	var tw := create_tween()
+	tw.tween_property(_model, "scale", to_scale * 1.15, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_model, "scale", to_scale, 0.2)
+	_flash(Color(1.0, 0.9, 0.5), 0.8)
+	Fx.shake.emit(0.2, 0.4)
+	_refresh_derived()
+	vitals.heal_fraction(0.6)

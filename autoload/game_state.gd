@@ -23,15 +23,71 @@ func _ready() -> void:
 	Events.appraised.connect(_on_appraised)
 	Events.activity.connect(func(kind: String, secs: float) -> void: _count(kind + "_seconds", secs))
 	Events.counter.connect(func(n: String, a: float) -> void: _count(n, a))
+	Events.player_died.connect(func(_c: String) -> void: Save.delete())
+
+
+var pending_load: Dictionary = {}  # ladattu tallenne, joka palautetaan seuraavan kohtauksen alussa
+var player_start_override: Variant = null
 
 
 func new_run(p_seed: int = -1) -> void:
+	var use_save := not pending_load.is_empty()
+	if use_save:
+		p_seed = int(pending_load["seed"])
 	seed_value = p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
 	rng.seed = seed_value
 	run_started_msec = Time.get_ticks_msec()
 	kills = 0
-	run = RunState.new(DataDB.balance, DataDB.skills)
+	run = RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	run.evolved.connect(func(id: String) -> void: Events.evolved.emit(id))
 	run.message.connect(func(t: String, k: String) -> void: Events.message.emit(t, k))
+	player_start_override = null
+	if use_save:
+		Save.restore(run, pending_load)
+		var pos: Variant = pending_load.get("extra", {}).get("player_pos")
+		if pos is Array and pos.size() == 3:
+			player_start_override = Vector3(pos[0], pos[1], pos[2])
+		pending_load = {}
+		Events.message.emit("[Tallennus ladattu.]", "info")
+
+
+## Tallentaa nykyisen kierroksen. Palauttaa true, jos onnistui.
+func save_game() -> bool:
+	if run == null:
+		return false
+	var player := get_tree().get_first_node_in_group("player")
+	var extra := {}
+	if player != null:
+		var p: Vector3 = player.global_position
+		extra["player_pos"] = [p.x, p.y, p.z]
+	var ok := Save.write(Save.serialize(run, seed_value, extra))
+	Events.message.emit("[Tallennettu.]" if ok else "[Tallennus epäonnistui.]", "info" if ok else "warn")
+	return ok
+
+
+## Lataa tallenteen ja käynnistää kohtauksen uudelleen. Palauttaa false, jos tallenne puuttuu tai on rikki.
+func load_game() -> bool:
+	var data := Save.read()
+	if data.is_empty():
+		Events.message.emit("[Ei tallennusta.]", "warn")
+		return false
+	var err := Save.validate(data, DataDB.forms, DataDB.skills)
+	if err != "":
+		Events.message.emit("[Tallennus on rikki: %s]" % err, "warn")
+		return false
+	pending_load = data
+	Fx.reset()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+	return true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F5:
+			save_game()
+		elif event.keycode == KEY_F7:
+			load_game()
 
 
 func run_seconds() -> float:

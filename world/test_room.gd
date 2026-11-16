@@ -32,6 +32,7 @@ func _ready() -> void:
 	_build_geometry()
 	_build_lava()
 	_dress_rooms()
+	_scatter_items()
 	_build_wall_torches()
 	_build_navigation()
 	_spawn_actors()
@@ -615,7 +616,7 @@ func _build_navigation() -> void:
 
 func _spawn_actors() -> void:
 	_player = Player.new()
-	_player.position = start_position()
+	_player.position = GameState.player_start_override if GameState.player_start_override != null else start_position()
 	add_child(_player)
 	var hud := Hud.new()
 	hud.player = _player
@@ -687,7 +688,26 @@ func _on_player_died(cause: String) -> void:
 		"death_cause": cause,
 		"kills": GameState.kills,
 		"level": GameState.run.progression.level,
-		"evolution_path": [],
+		"evolution_path": GameState.run.form_history,
 		"skills": GameState.run.skills.owned.keys(),
 		"seed": GameState.seed_value,
 	})
+
+
+# --- Syötävät -----------------------------------------------------------------
+
+## Hehkusieniä ja kiviaineksia huoneisiin (määrät datasta). Aloitushuoneessa on sieniä pimeässä löydettäväksi.
+func _scatter_items() -> void:
+	var cfg: Dictionary = DataDB.balance["world"]["items"]
+	for i in gen.rooms.size():
+		var c: Vector2i = gen.rooms[i]["center"]
+		var r: float = gen.rooms[i]["radius"]
+		for id in cfg:
+			var spec: Dictionary = cfg[id]
+			var n := float(spec.get("start_room", 0.0)) if i == 0 else float(spec.get("per_room", 0.0))
+			var count := int(floor(n)) + (1 if GameState.rng.randf() < n - floorf(n) else 0)
+			for _k in count:
+				var pos: Variant = _free_floor_pos(c, r * 0.8, 1, 0.4, r * 0.25)
+				if pos != null:
+					Pickup.spawn(self, id, pos)
+					_reserve(pos, 0.4)

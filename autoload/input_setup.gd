@@ -13,6 +13,8 @@ func _ready() -> void:
 	_key("retry", KEY_R)
 	_key("retry", KEY_ENTER)
 	_key("appraise", KEY_F)
+	_key("interact", KEY_E)
+	_key("evolve", KEY_V)
 	_key("menu", KEY_TAB)
 	_key("skill_1", KEY_1)
 	_key("skill_2", KEY_2)

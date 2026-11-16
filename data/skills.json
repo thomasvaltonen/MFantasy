@@ -81,6 +81,54 @@
     "mastery": {"escapes": 3.0},
     "effects": {"sprint_cost_mult": -0.03, "speed_mult": 0.015}
   },
+  "raw_might": {
+    "name": "Raakuus", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Lihakset pullistelevat. Iskut painavat enemmän ja kestät enemmän.",
+    "mastery": {"damage_dealt": 0.05},
+    "effects": {"damage_mult": 0.03, "max_hp_add": 2, "knockback_mult": 0.03}
+  },
+  "shadow_kin": {
+    "name": "Varjojen sukulainen", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Varjot suojaavat. Hiljaisempi ja tappavampi selkään.",
+    "mastery": {"sneak_seconds": 0.3, "sneak_attacks": 2.0},
+    "effects": {"noise_mult_sneak": -0.05, "sneak_attack_mult": 0.15, "speed_mult": 0.008}
+  },
+  "spore_blood": {
+    "name": "Itiöveri", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Itiöt kiertävät suonissa: enemmän MP:tä ja nopeampi palautuminen.",
+    "mastery": {"mp_spent": 0.3, "ate_glow_mushroom": 1.0},
+    "effects": {"max_mp_add": 4, "mp_regen_mult": 0.12}
+  },
+  "spore_burst": {
+    "name": "Itiöpurske", "type": "active", "form_skill": true, "max_level": 10,
+    "desc": "Puhaltaa itiöpilven ympärille. Maksaa MP:tä.",
+    "mastery": {"use_spore_burst": 2.0},
+    "active": {"cooldown": 9.0, "mp": 10, "stamina": 0, "effect": {"type": "burst", "radius": 3.6, "damage": 6, "knockback": 4.0}, "scale_per_level": 0.12}
+  },
+  "crushing_grip": {
+    "name": "Murskaava ote", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Raskaat iskut murskaavat ja sinkoavat vihollisen kauas.",
+    "mastery": {"attacks_heavy": 1.0},
+    "effects": {"heavy_damage_mult": 0.06, "knockback_mult": 0.05}
+  },
+  "silent_death": {
+    "name": "Hiljainen kuolema", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Selkään kohdistuva isku on tuhoisa, eikä askeleita kuule.",
+    "mastery": {"sneak_attacks": 3.0},
+    "effects": {"sneak_attack_mult": 0.3, "noise_mult_sneak": -0.07}
+  },
+  "fungal_mind": {
+    "name": "Sienimieli", "type": "passive", "form_skill": true, "max_level": 10,
+    "desc": "Verkosto ajattelee kanssasi. Paljon MP:tä.",
+    "mastery": {"mp_spent": 0.4},
+    "effects": {"max_mp_add": 6, "mp_regen_mult": 0.2}
+  },
+  "stone_hide": {
+    "name": "Kivinahka", "type": "resistance", "form_skill": true, "max_level": 10,
+    "desc": "Nahka on kovettunut kiveksi. Kestävä, mutta raskas.",
+    "mastery": {"damage_taken_physical": 0.3},
+    "effects": {"resist_physical": 0.04, "max_hp_add": 5, "speed_mult": -0.015}
+  },
   "inner_spark": {
     "name": "Sisäinen kipinä", "type": "passive", "max_level": 10,
     "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",

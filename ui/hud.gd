@@ -34,6 +34,10 @@ var _target_hp: Label
 var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
+var _hunger_fill: ColorRect
+var _prompt: Label
+var _evo_menu: Control
+var _evo_body: VBoxContainer
 
 
 func _ready() -> void:
@@ -52,9 +56,20 @@ func _ready() -> void:
 	_level_label.position = Vector2(24, 76)
 	_root.add_child(_level_label)
 	_xp_fill = _bar(Vector2(24, 100), Vector2(BAR_W, 4), Color(0.85, 0.75, 0.3), true)
+	_hunger_fill = _bar(Vector2(24, 110), Vector2(BAR_W, 5), Color(0.85, 0.55, 0.15), true)
+	_prompt = Label.new()
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_prompt.offset_bottom = -130
+	_prompt.add_theme_font_size_override("font_size", 22)
+	_prompt.add_theme_color_override("font_color", UiStyle.GOLD)
+	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_prompt.add_theme_constant_override("outline_size", 4)
+	_root.add_child(_prompt)
 
 	var help := Label.new()
-	help.text = "WASD · Shift juoksu · C hiipi · Väli väistö · Hiiri iskut · F arvioi · 1–4 taidot · Tab taitovalikko · Esc hiiri"
+	help.text = "WASD · Shift juoksu · C hiipi · Väli väistö · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot · F5 tallenna · F7 lataa"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.offset_top = -32
 	help.offset_left = 24
@@ -145,6 +160,24 @@ func _ready() -> void:
 	_menu_body.add_theme_constant_override("separation", 8)
 	panel.add_child(_menu_body)
 
+	_evo_menu = Control.new()
+	_evo_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_evo_menu.visible = false
+	_root.add_child(_evo_menu)
+	var evo_dim := ColorRect.new()
+	evo_dim.color = Color(0, 0, 0, 0.7)
+	evo_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_evo_menu.add_child(evo_dim)
+	var evo_panel := OrnatePanel.new()
+	evo_panel.set_anchors_preset(Control.PRESET_CENTER)
+	evo_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	evo_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	evo_panel.custom_minimum_size = Vector2(1000, 560)
+	_evo_menu.add_child(evo_panel)
+	_evo_body = VBoxContainer.new()
+	_evo_body.add_theme_constant_override("separation", 10)
+	evo_panel.add_child(_evo_body)
+
 	_death_panel = ColorRect.new()
 	_death_panel.color = Color(0, 0, 0, 0.0)
 	_death_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -233,7 +266,10 @@ func _process(delta: float) -> void:
 	_st_fill.size.x = BAR_W * v.stamina / v.max_stamina
 	_st_fill.color = Color(0.3, 0.75, 0.3) if v.stamina > 10.0 else Color(0.8, 0.6, 0.2)
 	var prog := run.progression
-	_level_label.text = "Taso %d   ·   Taitopisteet %d%s" % [prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
+	_level_label.text = "%s   ·   Taso %d   ·   Taitopisteet %d%s" % [run.form_name(), prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
+	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
+	_hunger_fill.color = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
+	_prompt.text = player.interact_prompt()
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else prog.xp / prog.xp_needed())
 	_update_hotbar()
 	_update_aim(delta)
@@ -340,6 +376,8 @@ func _set_menu(open: bool) -> void:
 
 
 func _toggle_menu() -> void:
+	if _evo_menu.visible:
+		return
 	_set_menu(not _menu.visible)
 
 
@@ -488,6 +526,91 @@ func _on_buy_pressed(id: String) -> void:
 	_rebuild_menu.call_deferred()
 
 
+# --- Evoluutioruutu -----------------------------------------------------------
+
+const STAT_LABELS := {"attack": "Hyökkäys", "defense": "Puolustus", "speed": "Nopeus", "magic": "Taikavoima", "max_hp": "HP", "max_stamina": "Stamina", "max_mp": "MP"}
+
+
+func _set_evo(open: bool) -> void:
+	if _dead:
+		return
+	_evo_menu.visible = open
+	get_tree().paused = open
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	if open:
+		_rebuild_evo()
+
+
+func _try_open_evo() -> void:
+	var run := GameState.run
+	if _menu.visible:
+		return
+	if _evo_menu.visible:
+		_set_evo(false)
+		return
+	if not run.progression.at_cap():
+		Events.message.emit("[Taso ei ole vielä katossa. Kehitys ei ole mahdollinen.]", "warn")
+	elif run.available_forms().is_empty():
+		Events.message.emit("[Mikään kehityssuunta ei ole vielä avoinna.]", "warn")
+	else:
+		_set_evo(true)
+
+
+func _rebuild_evo() -> void:
+	for c in _evo_body.get_children():
+		c.queue_free()
+	var run := GameState.run
+	var title := _text("KEHITYS", 34, UiStyle.GOLD)
+	title.add_theme_font_override("font", UiStyle.title_font())
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_evo_body.add_child(title)
+	var sub := _text("%s   →   valitse seuraava muoto" % run.form_name(), 17, UiStyle.TEXT)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_evo_body.add_child(sub)
+	_evo_body.add_child(_rule())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_evo_body.add_child(row)
+	for id in run.available_forms():
+		var f: Dictionary = run.forms[id]
+		var pc := PanelContainer.new()
+		var sb := UiStyle.box(Color(0.075, 0.058, 0.045, 0.95), UiStyle.BRONZE.darkened(0.2), 1, 3, 14)
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.custom_minimum_size = Vector2(290, 0)
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		pc.add_child(v)
+		var nm := _text(str(f["name"]), 24, UiStyle.GOLD, 260)
+		nm.add_theme_font_override("font", UiStyle.title_font())
+		v.add_child(nm)
+		v.add_child(_text(str(f["desc"]), 15, UiStyle.MUTED, 260))
+		v.add_child(_rule())
+		var bonus: Dictionary = f.get("bonus", {})
+		for k in bonus:
+			var amount := float(bonus[k])
+			if amount != 0.0:
+				var shown := ("%d" % int(absf(amount))) if is_equal_approx(absf(amount), roundf(absf(amount))) else ("%.1f" % absf(amount))
+				v.add_child(_text("%s  %s%s" % [STAT_LABELS.get(k, k), "+" if amount > 0 else "−", shown], 16, UiStyle.GREEN if amount > 0 else Color(0.9, 0.4, 0.3)))
+		for sid in f.get("skills", []):
+			v.add_child(_text("Taito: %s" % run.name_of(sid), 15, UiStyle.BRONZE.lightened(0.2)))
+		v.add_child(_text("Tasokatto %d" % int(f["level_cap"]), 14, UiStyle.MUTED))
+		var btn := Button.new()
+		btn.text = "Kehity"
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.pressed.connect(_on_evolve_pressed.bind(id))
+		v.add_child(btn)
+		row.add_child(pc)
+	_evo_body.add_child(_rule())
+	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", 14, UiStyle.MUTED))
+
+
+func _on_evolve_pressed(id: String) -> void:
+	_set_evo(false)
+	GameState.run.evolve(id)
+
+
 # --- Kuolema ----------------------------------------------------------------
 
 func _on_player_died(_cause: String) -> void:
@@ -508,6 +631,12 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		_toggle_menu()
+	elif event.is_action_pressed("evolve"):
+		get_viewport().set_input_as_handled()
+		_try_open_evo()
+	elif _evo_menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_set_evo(false)
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)

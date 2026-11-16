@@ -17,7 +17,31 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "laava":
+	if mode == "kehitys":
+		var rs: RunState = GameState.run
+		while not rs.progression.at_cap():
+			rs.add_xp(rs.progression.xp_needed())
+		rs.add_counter("attacks_heavy", 10)
+		rs.add_counter("sneak_attacks", 3)
+		rs.add_counter("ate_glow_mushroom", 5)
+		hud._set_evo(true)
+	elif mode.begins_with("muoto:"):
+		var fid := mode.split(":")[1]
+		var rs2: RunState = GameState.run
+		for chain in [["goblin_brute", "goblin_crusher"], ["goblin_shadow", "goblin_assassin"], ["goblin_spore", "goblin_myco"]]:
+			if fid in chain:
+				for step in chain:
+					while not rs2.progression.at_cap():
+						rs2.add_xp(rs2.progression.xp_needed())
+					rs2.add_counter("attacks_heavy", 40)
+					rs2.add_counter("kills", 20)
+					rs2.add_counter("sneak_attacks", 10)
+					rs2.add_counter("ate_glow_mushroom", 20)
+					rs2.evolve(step)
+					if step == fid:
+						break
+		GameState.run.hunger = 60.0
+	elif mode == "laava":
 		hud.visible = false
 		var lc: Vector3 = room.room_center(room.lava_room)
 		var lcam := Camera3D.new()

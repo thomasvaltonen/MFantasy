@@ -1,0 +1,5 @@
+{
+  "glow_mushroom": {"name": "Hehkusieni", "hunger": 22, "heal": 0, "shape": "mushroom", "glow": [0.3, 1.0, 0.5], "eat_time": 0.8},
+  "raw_meat": {"name": "Raaka liha", "hunger": 38, "heal": 3, "shape": "meat", "glow": null, "eat_time": 1.1},
+  "mineral": {"name": "Kiviaines", "hunger": 6, "heal": 0, "shape": "crystal", "glow": [0.45, 0.65, 1.0], "eat_time": 1.0}
+}

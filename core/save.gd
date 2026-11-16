@@ -1,0 +1,80 @@
+class_name Save
+extends RefCounted
+## Tallennus: kierroksen tila JSONina. Vaikeasti rikkoutuva: versionumero + validointi lataukselle.
+
+const PATH := "user://save.json"
+const VERSION := 1
+
+
+static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) -> Dictionary:
+	var owned := {}
+	for id in run.skills.owned:
+		owned[id] = {"level": run.skills.owned[id]["level"], "mastery": run.skills.owned[id]["mastery"]}
+	return {
+		"version": VERSION,
+		"seed": seed_value,
+		"form": run.form_id,
+		"form_history": run.form_history,
+		"level": run.progression.level,
+		"xp": run.progression.xp,
+		"skill_points": run.progression.skill_points,
+		"stat_table": run.stat_table,
+		"skills": owned,
+		"counters": run.counters,
+		"discovered": run.discovered,
+		"hunger": run.hunger,
+		"extra": extra,
+	}
+
+
+## Palauttaa virheilmoituksen tai tyhjän, jos tallenne kelpaa.
+static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictionary) -> String:
+	for k in ["version", "seed", "form", "level", "xp", "skill_points", "stat_table", "skills", "counters", "hunger"]:
+		if not data.has(k):
+			return "puuttuva kenttä: " + k
+	if int(data["version"]) != VERSION:
+		return "väärä versio"
+	if not run_forms.has(str(data["form"])):
+		return "tuntematon muoto: " + str(data["form"])
+	for id in data["skills"]:
+		if not skill_defs.has(id):
+			return "tuntematon taito: " + str(id)
+	return ""
+
+
+static func restore(run: RunState, data: Dictionary) -> void:
+	run.form_id = str(data["form"])
+	run.form_history = (data.get("form_history", [data["form"]]) as Array).duplicate()
+	run.progression.level = int(data["level"])
+	run.progression.xp = float(data["xp"])
+	run.progression.skill_points = int(data["skill_points"])
+	run.progression.cap_override = int(run.forms[run.form_id]["level_cap"])
+	run.stat_table = (data["stat_table"] as Dictionary).duplicate(true)
+	run.skills.owned.clear()
+	for id in data["skills"]:
+		run.skills.owned[id] = {"level": int(data["skills"][id]["level"]), "mastery": float(data["skills"][id]["mastery"])}
+	run.counters = (data["counters"] as Dictionary).duplicate(true)
+	run.discovered = (data.get("discovered", {}) as Dictionary).duplicate(true)
+	run.hunger = float(data["hunger"])
+	run.changed.emit()
+
+
+static func write(data: Dictionary, path: String = PATH) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data, "  "))
+	return true
+
+
+static func read(path: String = PATH) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+static func delete(path: String = PATH) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

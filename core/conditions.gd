@@ -22,6 +22,8 @@ static func evaluate(cond: Dictionary, ctx: Dictionary) -> bool:
 		return false
 	if cond.has("not"):
 		return not evaluate(cond["not"], ctx)
+	if cond.has("form"):
+		return str(ctx.get("form", "")) == str(cond["form"])
 	var value := _value(cond, ctx)
 	for op in OPS:
 		if cond.has(op):
@@ -64,6 +66,8 @@ static func validate(cond: Variant, where: String) -> Array[String]:
 			return errs
 	if d.has("not"):
 		return validate(d["not"], where + ".not")
+	if d.has("form"):
+		return errs
 	var has_source := false
 	for s in SOURCES:
 		if d.has(s):

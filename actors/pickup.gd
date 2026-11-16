@@ -1,0 +1,80 @@
+class_name Pickup
+extends Node3D
+## Syötävä esine maassa (sieni, liha, kiviaines). E syö lähimmän.
+
+var item_id := ""
+var def: Dictionary
+
+
+static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
+	var p := Pickup.new()
+	p.item_id = id
+	parent.add_child(p)
+	p.global_position = pos
+	return p
+
+
+func _ready() -> void:
+	add_to_group("pickups")
+	def = DataDB.items[item_id]
+	_build()
+
+
+func display_name() -> String:
+	return str(def["name"])
+
+
+func _mat(color: Color, emission: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.8
+	if emission > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emission
+	return m
+
+
+func _add(mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.scale = scl
+	add_child(mi)
+
+
+func _build() -> void:
+	var g: Variant = def.get("glow")
+	var glow := Color(g[0], g[1], g[2]) if g is Array else Color(0.5, 0.45, 0.4)
+	match str(def["shape"]):
+		"mushroom":
+			var stem := CylinderMesh.new()
+			stem.top_radius = 0.04
+			stem.bottom_radius = 0.06
+			stem.height = 0.28
+			_add(stem, _mat(Color(0.8, 0.85, 0.8)), Vector3(0, 0.14, 0))
+			var cap := SphereMesh.new()
+			cap.radius = 0.17
+			cap.height = 0.22
+			_add(cap, _mat(glow, 1.8), Vector3(0, 0.3, 0), Vector3.ZERO, Vector3(1, 0.7, 1))
+		"meat":
+			var blob := SphereMesh.new()
+			blob.radius = 0.2
+			blob.height = 0.34
+			_add(blob, _mat(Color(0.65, 0.18, 0.16)), Vector3(0, 0.15, 0), Vector3.ZERO, Vector3(1.2, 0.8, 0.9))
+			var bone := CylinderMesh.new()
+			bone.top_radius = 0.035
+			bone.bottom_radius = 0.035
+			bone.height = 0.4
+			_add(bone, _mat(Color(0.9, 0.88, 0.8)), Vector3(0.1, 0.2, 0), Vector3(0, 0, 70))
+		"crystal":
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = 0.09
+			cone.height = 0.4
+			var cm := _mat(glow, 0.9)
+			_add(cone, cm, Vector3(0, 0.2, 0), Vector3(0, 0, 8))
+			_add(cone, cm, Vector3(0.12, 0.12, 0.05), Vector3(0, 0, -28), Vector3(0.7, 0.7, 0.7))
+			_add(cone, cm, Vector3(-0.1, 0.1, -0.05), Vector3(10, 0, 30), Vector3(0.6, 0.6, 0.6))

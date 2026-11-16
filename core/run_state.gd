@@ -1,22 +1,35 @@
 class_name RunState
 extends RefCounted
-## Yhden kierroksen eteneminen: taso, taidot, laskurit. Ei solmuja, joten testattavissa.
+## Yhden kierroksen eteneminen: muoto, taso, taidot, laskurit, nälkä. Ei solmuja, joten testattavissa.
 
 signal message(text: String, kind: String)
-signal changed  # taso tai taidot muuttuivat -> johdetut arvot pitää päivittää
+signal changed  # taso, taidot tai muoto muuttuivat -> johdetut arvot pitää päivittää
+signal evolved(form_id: String)
 
 var balance: Dictionary
 var defs: Dictionary
+var forms: Dictionary
+var items: Dictionary
 var counters: Dictionary = {}
 var progression: Progression
 var skills: SkillSet
 var discovered: Dictionary = {}
+var form_id: String = "goblin_weak"
+var form_history: Array = ["goblin_weak"]
+var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
+var hunger: float = 0.0
+var _hunger_warned := 0
 
 
-func _init(p_balance: Dictionary, p_skill_defs: Dictionary) -> void:
+func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary = {}, p_items: Dictionary = {}) -> void:
 	balance = p_balance
 	defs = p_skill_defs
+	forms = p_forms
+	items = p_items
+	stat_table = (balance["stats"] as Dictionary).duplicate(true)
 	progression = Progression.new(balance["progression"])
+	if forms.has(form_id):
+		progression.cap_override = int(forms[form_id]["level_cap"])
 	skills = SkillSet.new(defs, balance["mastery"])
 	for id in defs:
 		if defs[id].get("start", false):
@@ -24,30 +37,37 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary) -> void:
 	skills.unlocked.connect(_on_unlocked)
 	skills.leveled.connect(_on_skill_leveled)
 	progression.leveled.connect(_on_leveled)
+	hunger = float(balance.get("hunger", {}).get("start", 80.0))
 
 
 func ctx() -> Dictionary:
 	var sk := {}
 	for id in skills.owned:
 		sk[id] = skills.level(id)
-	return {"counters": counters, "skills": sk, "stats": Stats.all(balance["stats"], progression.level)}
+	return {"counters": counters, "skills": sk, "stats": Stats.all(stat_table, progression.level), "form": form_id}
 
 
 func stat(name: String) -> float:
-	return Stats.value(balance["stats"], name, progression.level)
+	return Stats.value(stat_table, name, progression.level)
 
 
 func mod(key: String) -> float:
 	return skills.modifier(key)
 
 
+func form_name() -> String:
+	return str(forms[form_id]["name"]) if forms.has(form_id) else form_id
+
+
 func add_counter(counter: String, delta: float = 1.0) -> void:
 	counters[counter] = float(counters.get(counter, 0.0)) + delta
 	skills.on_counter(counter, delta, ctx())
+	_check_evolution_ready()
 
 
 func add_xp(amount: float) -> void:
 	progression.add_xp(amount)
+	_check_evolution_ready()
 
 
 func name_of(id: String) -> String:
@@ -79,6 +99,104 @@ func discover(type_id: String) -> bool:
 	return true
 
 
+# --- Evoluutio --------------------------------------------------------------
+
+## Muodot, joihin voi kehittyä nyt: lähtömuoto täsmää ja ehdot täyttyvät.
+func available_forms() -> Array[String]:
+	var out: Array[String] = []
+	var c := ctx()
+	for id in forms:
+		var f: Dictionary = forms[id]
+		if form_id in f.get("from", []) and Conditions.evaluate(f.get("conditions", {}), c):
+			out.append(id)
+	return out
+
+
+func can_evolve() -> bool:
+	return progression.at_cap() and not available_forms().is_empty()
+
+
+func evolve(id: String) -> bool:
+	if not can_evolve() or not id in available_forms():
+		return false
+	var f: Dictionary = forms[id]
+	# Statit säilyvät: uusi perusarvo = nykyinen arvo + muodon bonus; kasvu vaihtuu muodon mukaan.
+	var old := {}
+	for k in stat_table:
+		old[k] = Stats.value(stat_table, k, progression.level)
+	var bonus: Dictionary = f.get("bonus", {})
+	var growth: Dictionary = f.get("growth", {})
+	for k in stat_table:
+		stat_table[k]["base"] = float(old[k]) + float(bonus.get(k, 0.0))
+		if growth.has(k):
+			stat_table[k]["growth"] = float(growth[k])
+	form_id = id
+	form_history.append(id)
+	progression.level = 1
+	progression.cap_override = int(f["level_cap"])
+	for sid in f.get("skills", []):
+		skills.grant(sid, true)
+	_hunger_warned = 0
+	message.emit("[Kehitys: %s.]" % str(f["name"]), "highlight")
+	evolved.emit(id)
+	changed.emit()
+	progression.add_xp(0.0)  # lykätty kokemus voi nostaa tasoa heti
+	return true
+
+
+func _check_evolution_ready() -> void:
+	if can_evolve() and not counters.get("_evo_notified_" + form_id, false):
+		counters["_evo_notified_" + form_id] = true
+		message.emit("[Kehitys on mahdollinen. Paina V.]", "highlight")
+
+
+# --- Nälkä ja syöminen -------------------------------------------------------
+
+func hunger_max() -> float:
+	return float(balance["hunger"]["max"])
+
+
+func hunger_fraction() -> float:
+	return clampf(hunger / hunger_max(), 0.0, 1.0)
+
+
+func is_hungry() -> bool:
+	return hunger <= float(balance["hunger"]["low"])
+
+
+func is_starving() -> bool:
+	return hunger <= 0.0
+
+
+## Päivittää nälän. Palauttaa nälkiintymisen vahingon per sekunti (0 jos ei nälkiinny).
+func tick_hunger(delta: float) -> float:
+	var h: Dictionary = balance["hunger"]
+	hunger = maxf(0.0, hunger - float(h["rate"]) * delta)
+	var level := 0
+	if hunger <= 0.0:
+		level = 2
+	elif hunger <= float(h["low"]):
+		level = 1
+	if level > _hunger_warned:
+		_hunger_warned = level
+		message.emit("[Nälkä kalvaa. Etsi jotain syötävää.]" if level == 1 else "[Nälkiinnyt. Vahinkoa ajan myötä.]", "warn")
+	elif level < _hunger_warned:
+		_hunger_warned = level
+	return float(h["starve_dps"]) if hunger <= 0.0 else 0.0
+
+
+## Syö esineen. Palauttaa {hunger, heal} tai tyhjän, jos esinettä ei ole.
+func eat(item_id: String) -> Dictionary:
+	if not items.has(item_id):
+		return {}
+	var it: Dictionary = items[item_id]
+	hunger = minf(hunger_max(), hunger + float(it["hunger"]))
+	add_counter("ate", 1.0)
+	add_counter("ate_" + item_id, 1.0)
+	message.emit("[Söit: %s.]" % str(it["name"]), "info")
+	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
+
+
 func _on_unlocked(id: String) -> void:
 	message.emit("[Uusi taito saavutettu: %s.]" % name_of(id), "highlight")
 	changed.emit()
@@ -92,3 +210,4 @@ func _on_skill_leveled(id: String, lvl: int) -> void:
 func _on_leveled(lvl: int) -> void:
 	message.emit("[Taso nousi: %d. Taitopisteitä käytettävissä: %d.]" % [lvl, progression.skill_points], "levelup")
 	changed.emit()
+	_check_evolution_ready()

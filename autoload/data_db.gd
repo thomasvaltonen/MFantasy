@@ -5,6 +5,8 @@ var balance: Dictionary = {}
 var monsters: Dictionary = {}
 var skills: Dictionary = {}
 var models: Dictionary = {}
+var forms: Dictionary = {}
+var items: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -20,7 +22,11 @@ func _ready() -> void:
 	monsters = _load_json("res://data/monsters.json")
 	skills = _load_json("res://data/skills.json")
 	models = _load_json("res://data/models.json")
+	forms = _load_json("res://data/evolutions.json")
+	items = _load_json("res://data/items.json")
 	_validate()
+	_validate_forms()
+	_validate_items()
 	for e in errors:
 		push_error(e)
 
@@ -79,7 +85,7 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 	_require(s, ["name", "type", "desc"], ctx)
 	if s.get("type", "") not in ["active", "passive", "resistance"]:
 		errors.append("%s: tuntematon type" % ctx)
-	if not (s.has("start") or s.has("unlock") or s.has("buy")):
+	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.get("form_skill", false)):
 		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)
 	if s.has("unlock"):
 		errors.append_array(Conditions.validate(s["unlock"], ctx + ".unlock"))
@@ -101,3 +107,37 @@ func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 	for k in keys:
 		if not d.has(k):
 			errors.append("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])
+
+
+func _validate_forms() -> void:
+	if not forms.has("goblin_weak"):
+		errors.append("evolutions: lähtömuoto 'goblin_weak' puuttuu")
+	for id in forms:
+		var f: Dictionary = forms[id]
+		_require(f, ["name", "tier", "level_cap", "from", "desc", "appearance"], "evolutions." + id)
+		for p in f.get("from", []):
+			if not forms.has(p):
+				errors.append("evolutions.%s: tuntematon lähtömuoto '%s'" % [id, p])
+		if int(f.get("tier", 0)) > 0:
+			if not f.has("conditions"):
+				errors.append("evolutions.%s: ehdot puuttuvat" % id)
+			else:
+				errors.append_array(Conditions.validate(f["conditions"], "evolutions.%s.conditions" % id))
+			_require(f, ["bonus", "growth", "skills"], "evolutions." + id)
+		for sid in f.get("skills", []):
+			if not skills.has(sid):
+				errors.append("evolutions.%s: tuntematon taito '%s'" % [id, sid])
+		for k in f.get("bonus", {}):
+			if not balance.get("stats", {}).has(k):
+				errors.append("evolutions.%s: tuntematon stat '%s'" % [id, k])
+		var ap: Dictionary = f.get("appearance", {})
+		_require(ap, ["scale", "tint", "parts"], "evolutions.%s.appearance" % id)
+
+
+func _validate_items() -> void:
+	for id in items:
+		_require(items[id], ["name", "hunger", "heal", "shape", "eat_time"], "items." + id)
+	for id in monsters:
+		for d in monsters[id].get("drops", []):
+			if not items.has(d["item"]):
+				errors.append("monsters.%s: tuntematon pudotus '%s'" % [id, d["item"]])

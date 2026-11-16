@@ -25,7 +25,7 @@ const BONE_MAP := {
 
 const ANIMS := [
 	"Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
-	"Sword_Attack", "Punch_Jab", "Punch_Cross", "Roll", "Hit_Chest", "Death01",
+	"Sword_Attack", "Punch_Jab", "Punch_Cross", "Roll", "Hit_Chest", "Death01", "Interact",
 ]
 
 static var _library: AnimationLibrary
@@ -67,6 +67,7 @@ static func _prepare_materials(inst: Node, tint: Color) -> void:
 			var mat := m.mesh.surface_get_material(s)
 			if mat is StandardMaterial3D:
 				var c: StandardMaterial3D = mat.duplicate()
+				c.set_meta("base_color", c.albedo_color)
 				c.albedo_color = c.albedo_color * tint
 				m.set_surface_override_material(s, c)
 
@@ -250,3 +251,120 @@ static func play(ap: AnimationPlayer, anim: String, speed: float = 1.0, blend: f
 	if force and start > 0.0:
 		ap.seek(start, true)
 	ap.speed_scale = speed
+
+
+# --- Muodon ulkoasu ----------------------------------------------------------
+
+const PARTS_NODE := "FormParts"
+
+
+static func _mat_for(color: Color, emission: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.85
+	if emission > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emission
+	return m
+
+
+static func _attach(sk: Skeleton3D, bone: String, _holder: Node3D) -> Node3D:
+	# BoneAttachment3D:n pitää olla suoraan Skeleton3D:n lapsi
+	var ba := BoneAttachment3D.new()
+	ba.name = PARTS_NODE + "_" + bone.replace(".", "_")
+	ba.bone_name = bone
+	sk.add_child(ba)
+	return ba
+
+
+## Lisää osan mallin pituusyksiköissä (m); luuranko on 100x skaalatun Armaturen alla, joten sijainnit ja koot * 0.01.
+static func _part_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, size: float = 1.0, squash: Vector3 = Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos * 0.01
+	mi.rotation_degrees = rot_deg
+	mi.scale = squash * size * 0.01
+	parent.add_child(mi)
+
+
+static func _cone(radius: float, height: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.0
+	c.bottom_radius = radius
+	c.height = height
+	c.radial_segments = 8
+	return c
+
+
+static func _sphere(radius: float) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = radius
+	s.height = radius * 2.0
+	s.radial_segments = 10
+	s.rings = 6
+	return s
+
+
+## Asettaa mallin muodon ulkoasun: skaala, sävy, hehku ja osat (sarvet, torahampaat ym.).
+static func apply_appearance(model: Node3D, ap: Dictionary, base_scale: float) -> void:
+	model.scale = Vector3.ONE * base_scale * float(ap.get("scale", 1.0))
+	var t: Array = ap.get("tint", [1, 1, 1])
+	var tint := Color(t[0], t[1], t[2])
+	var glow: Variant = ap.get("glow")
+	for m in materials(model):
+		var base: Color = m.get_meta("base_color", Color.WHITE)
+		m.albedo_color = base * tint
+		if glow is Array:
+			m.emission_enabled = true
+			m.emission = Color(glow[0], glow[1], glow[2])
+			m.emission_energy_multiplier = 0.12
+		else:
+			m.emission_enabled = false
+	var sk := skeleton(model)
+	for c in sk.get_children():
+		if String(c.name).begins_with(PARTS_NODE):
+			c.free()
+	var holder := Node3D.new()
+	holder.name = PARTS_NODE
+	sk.add_child(holder)
+	for part in ap.get("parts", []):
+		_build_part(sk, holder, part)
+
+
+static func _build_part(sk: Skeleton3D, holder: Node3D, part: Dictionary) -> void:
+	var c: Array = part.get("color", [0.8, 0.8, 0.8])
+	var color := Color(c[0], c[1], c[2])
+	var size := float(part.get("size", 1.0))
+	var kind := str(part["kind"])
+	match kind:
+		"horns":
+			var head := _attach(sk, "Head", holder)
+			for side in [-1.0, 1.0]:
+				_part_mesh(head, _cone(0.05, 0.3), _mat_for(color), Vector3(0.13 * side, 0.36, -0.02), Vector3(0, 0, -22.0 * side), size)
+		"tusks":
+			var head := _attach(sk, "Head", holder)
+			for side in [-1.0, 1.0]:
+				_part_mesh(head, _cone(0.035, 0.2), _mat_for(color), Vector3(0.09 * side, 0.08, 0.19), Vector3(70, 0, -10.0 * side), size)
+		"pauldrons":
+			var chest := _attach(sk, "Head", holder)
+			for side in [-1.0, 1.0]:
+				_part_mesh(chest, _sphere(0.13), _mat_for(color), Vector3(0.26 * side, -0.05, 0.0), Vector3.ZERO, size, Vector3(1.0, 0.55, 1.0))
+		"spikes":
+			var back := _attach(sk, "Head", holder)
+			for k in 3:
+				_part_mesh(back, _cone(0.035, 0.22), _mat_for(color), Vector3(0.0, 0.0 - 0.14 * k, -0.17), Vector3(-80, 0, 0), size)
+		"mushrooms":
+			var back := _attach(sk, "Head", holder)
+			var cap_mat := _mat_for(color, 0.9)
+			var stem_mat := _mat_for(color.lerp(Color.WHITE, 0.5))
+			for spec in [[0.0, -0.18, -0.2, 1.0], [0.2, 0.0, -0.15, 0.7], [-0.2, -0.3, -0.15, 0.8]]:
+				var p := Vector3(spec[0], spec[1], spec[2])
+				_part_mesh(back, _cone(0.025, 0.1), stem_mat, p, Vector3(-70, 0, 0), size * spec[3])
+				_part_mesh(back, _sphere(0.09), cap_mat, p + Vector3(0, 0.0, -0.08) * size * spec[3], Vector3.ZERO, size * spec[3], Vector3(1.0, 0.5, 1.0))
+		"crystals":
+			var chest := _attach(sk, "Head", holder)
+			var mat := _mat_for(color, 0.8)
+			for spec in [[0.26, 0.0, 0.0, 25.0], [-0.26, 0.0, 0.0, -25.0], [0.0, -0.15, -0.2, 0.0], [0.12, -0.3, -0.2, 15.0]]:
+				_part_mesh(chest, _cone(0.05, 0.3), mat, Vector3(spec[0], spec[1], spec[2]), Vector3(0, 0, -spec[3]), size)

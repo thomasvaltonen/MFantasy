@@ -441,6 +441,7 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	GameState.kills += 1
 	Events.enemy_killed.emit(self)
+	_drop_items()
 	if not _em.play("death", 1.4, 0.08, true):
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -487,3 +488,15 @@ func _flinch(heavy: bool) -> void:
 	var tw := create_tween()
 	tw.tween_property(_model, "rotation_degrees:x", lean, 0.08)
 	tw.tween_property(_model, "rotation_degrees:x", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Kuollut vihollinen pudottaa syötävää datan mukaan (siemenluvusta, toistettavasti).
+func _drop_items() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	for d in cfg.get("drops", []):
+		if GameState.rng.randf() <= float(d["chance"]):
+			for i in int(d.get("count", 1)):
+				var off := Vector3(GameState.rng.randf_range(-0.8, 0.8), 0.0, GameState.rng.randf_range(-0.8, 0.8))
+				Pickup.spawn(parent, str(d["item"]), global_position + off)

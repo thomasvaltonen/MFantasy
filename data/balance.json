@@ -21,6 +21,7 @@
       "armor_windup": true, "armor_knockback_mult": 0.25, "ring_radius": 2.3}
   },
   "feel": {"hitstop": false},
+  "hunger": {"max": 100, "start": 80, "rate": 0.28, "low": 25, "starve_dps": 1.0, "low_speed_mult": 0.9, "low_regen_mult": 0.7},
   "stats": {
     "attack": {"base": 5, "growth": 0.6},
     "defense": {"base": 2, "growth": 0.4},
@@ -62,7 +63,7 @@
     "sprint": 9.0,
     "combat": 8.0
   },
-  "world": {"grid": 40, "cell": 2.5, "rooms": 5, "room_radius_min": 3.0, "room_radius_max": 4.0, "corridor_width": 3.2, "roughness": 0.55, "pillars_per_room": 3, "room_gap": 3.0, "wall_height": 4.5, "torch_spacing": 14.0, "max_torches": 9, "lights": false, "base_ambient": 0.0, "vision_floor": 0.1, "vision_light": 0.8, "lava": {"enabled": false, "radius_cells": 1.7, "light_energy": 7.0, "light_range": 36.0, "emission": 2.6}, "props": {"boulders_per_room": 1, "bones_chance": 0.4, "chests": 1, "storage": 0, "columns": 0}, "ambient_color": [0.25, 0.28, 0.4], "saturation": 1.0},
+  "world": {"grid": 40, "cell": 2.5, "rooms": 5, "room_radius_min": 3.0, "room_radius_max": 4.0, "corridor_width": 3.2, "roughness": 0.55, "pillars_per_room": 3, "room_gap": 3.0, "wall_height": 4.5, "torch_spacing": 14.0, "max_torches": 9, "lights": false, "base_ambient": 0.0, "vision_floor": 0.1, "vision_light": 0.8, "lava": {"enabled": false, "radius_cells": 1.7, "light_energy": 7.0, "light_range": 36.0, "emission": 2.6}, "items": {"glow_mushroom": {"start_room": 2, "per_room": 1.5}, "mineral": {"per_room": 0.6}}, "props": {"boulders_per_room": 1, "bones_chance": 0.4, "chests": 1, "storage": 0, "columns": 0}, "ambient_color": [0.25, 0.28, 0.4], "saturation": 1.0},
   "spawner": {
     "rooms": [[], [["test_enemy", 2]], [["skirmisher", 2], ["test_enemy", 1]], [["test_enemy", 1], ["brute", 1]], [["dragon", 1], ["test_enemy", 1]]],
     "respawn_s": 14.0,
