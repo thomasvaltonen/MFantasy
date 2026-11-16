@@ -9,6 +9,7 @@ func _ready() -> void:
 	var spec := (args[2] as String).split(",")
 	var cam_z: float = float(args[3]) if args.size() > 3 else 6.0
 	var cam_h: float = float(args[4]) if args.size() > 4 else 1.5
+	var view_yaw: float = deg_to_rad(float(args[5])) if args.size() > 5 else 0.0
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.25, 0.25, 0.3)
@@ -32,6 +33,7 @@ func _ready() -> void:
 		var em := EnemyModel.create(model_id, Color.WHITE, 1.0)
 		add_child(em.root)
 		em.root.position = Vector3(x, 0, 0)
+		em.root.rotation.y = view_yaw
 		if parts[0] != "-":
 			em.play(parts[0], 1.0, 0.0)
 			if em.ap != null:

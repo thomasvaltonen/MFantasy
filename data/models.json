@@ -9,11 +9,10 @@
     "loop": ["idle", "walk"], "strike_at": 1.1, "attack_len": 2.0, "death_rot": [-90, 0, 0]
   },
   "dragon": {
-    "kind": "scene", "scene": "res://assets/dragon.dae", "texture": "res://assets/dragon.png", "scale": 3.5,
+    "kind": "scene", "scene": "res://assets/converted/dragon-2_79b.glb", "texture": "res://assets/dragon.png", "scale": 3.5,
     "tint": [1.0, 1.0, 1.0], "yaw": 180, "move_ref": 2.0, "blend_scale": 2.0,
-    "anim_files": {"idle": "res://assets/dragon_idle.dae", "walk": "res://assets/dragon_walk.dae", "attack": "res://assets/dragon_attack.dae", "die": "res://assets/dragon_die.dae"},
-    "anims": {"idle": "idle", "walk": "walk", "jog": "walk", "sprint": "walk", "telegraph": "attack", "death": "die"},
-    "loop": ["idle", "walk"], "strike_at": 0.8, "attack_len": 1.708, "death_rot": [-90, 0, 0]
+    "anims": {"idle": "Idle", "walk": "Walk", "jog": "Walk", "sprint": "Walk", "telegraph": "Attack", "death": "Die"},
+    "loop": ["Idle", "Walk"], "strike_at": 0.95, "attack_len": 1.708, "death_rot": [-90, 0, 0]
   },
   "spider": {
     "kind": "scene", "scene": "res://assets/converted/spider.glb", "texture": "res://assets/spider.png", "scale": 0.06,

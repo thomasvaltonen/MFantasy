@@ -64,6 +64,7 @@ func _tex_mat(albedo: String, normal: String, tint: Color, world_space: bool) ->
 	m.normal_enabled = true
 	m.normal_texture = load(normal)
 	m.roughness = 0.95
+	m.normal_scale = 0.6
 	if world_space:
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
@@ -120,10 +121,146 @@ func _box(pos: Vector3, size: Vector3, mat: Material, collide: bool = true) -> S
 func _build_geometry() -> void:
 	var span := Vector3(gen.w * gen.cell, 1.0, gen.h * gen.cell)
 	_box(Vector3(0, -0.53, 0), span, _floor_mat)  # pinta y = -0.03: ei samassa tasossa laattojen pohjien kanssa
-	var ceiling := _box(Vector3(0, _wall_h - 0.1 + 0.5, 0), span, _stone)  # katto: alapinta laattojen yläpinnan alla
-	ceiling.name = "Ceiling"
+	_build_ceiling(span)
 	_build_walls()
 	_build_claimed_floor()
+
+
+# --- Luolakatto --------------------------------------------------------------
+
+var _ceil_noise := FastNoiseLite.new()
+var _ceil_noise2 := FastNoiseLite.new()
+
+
+## Etäisyys seinään (ruutuina) pisteessä: lattialla >= 1, seinässä 0. Bilineaarinen, joten korkeus on sileä.
+func _wall_dist_at(x: float, z: float) -> float:
+	var fx := x / gen.cell + gen.w * 0.5 - 0.5
+	var fz := z / gen.cell + gen.h * 0.5 - 0.5
+	var x0 := clampi(int(floor(fx)), 0, gen.w - 1)
+	var z0 := clampi(int(floor(fz)), 0, gen.h - 1)
+	var x1 := mini(x0 + 1, gen.w - 1)
+	var z1 := mini(z0 + 1, gen.h - 1)
+	var tx := clampf(fx - x0, 0.0, 1.0)
+	var tz := clampf(fz - z0, 0.0, 1.0)
+	var d00 := maxf(0.0, float(gen.wall_dist[gen.idx(x0, z0)]))
+	var d10 := maxf(0.0, float(gen.wall_dist[gen.idx(x1, z0)]))
+	var d01 := maxf(0.0, float(gen.wall_dist[gen.idx(x0, z1)]))
+	var d11 := maxf(0.0, float(gen.wall_dist[gen.idx(x1, z1)]))
+	return lerpf(lerpf(d00, d10, tx), lerpf(d01, d11, tx), tz)
+
+
+## Katon korkeus (y): seinillä laattojen yläpinnan alla, keskellä holvimaisesti korkeammalla, epätasaisesti.
+func ceiling_height(x: float, z: float) -> float:
+	var base := _wall_h - 0.1
+	var d := _wall_dist_at(x, z)
+	var t := clampf((d - 0.4) / 3.2, 0.0, 1.0)
+	var s := t * t * (3.0 - 2.0 * t)
+	var n := _ceil_noise.get_noise_2d(x, z)
+	var n2 := _ceil_noise2.get_noise_2d(x, z)
+	return base + s * (2.2 + n * 1.3) + t * n2 * 0.45
+
+
+func _build_ceiling(span: Vector3) -> void:
+	_ceil_noise.seed = GameState.seed_value + 5
+	_ceil_noise.frequency = 0.09
+	_ceil_noise2.seed = GameState.seed_value + 6
+	_ceil_noise2.frequency = 0.45
+	# Näkymätön törmäys kameralle korkealla (kamera ei karkaa katon yli)
+	var body := StaticBody3D.new()
+	body.name = "Ceiling"
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(span.x, 1.0, span.z)
+	cs.shape = bs
+	cs.position = Vector3(0, 9.2, 0)
+	body.add_child(cs)
+	add_child(body)
+
+	var step := gen.cell * 0.5
+	var nx := int(span.x / step)
+	var nz := int(span.z / step)
+	var ox := -span.x * 0.5
+	var oz := -span.z * 0.5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quads := 0
+	for iz in nz:
+		for ix in nx:
+			var cx := ox + (ix + 0.5) * step
+			var cz := oz + (iz + 0.5) * step
+			var cell := gen.to_cell(Vector3(cx, 0, cz))
+			# Vain lattian yllä ja seinäkehän (2 ruutua) päällä
+			if not gen.is_floor(cell.x, cell.y) and not gen.is_near_wall_cell(cell.x, cell.y, 2):
+				continue
+			var x0 := ox + ix * step
+			var z0 := oz + iz * step
+			var a := Vector3(x0, ceiling_height(x0, z0), z0)
+			var b := Vector3(x0 + step, ceiling_height(x0 + step, z0), z0)
+			var c := Vector3(x0 + step, ceiling_height(x0 + step, z0 + step), z0 + step)
+			var d := Vector3(x0, ceiling_height(x0, z0 + step), z0 + step)
+			st.add_vertex(a)
+			st.add_vertex(c)
+			st.add_vertex(b)
+			st.add_vertex(a)
+			st.add_vertex(d)
+			st.add_vertex(c)
+			quads += 1
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "CeilingMesh"
+	mi.mesh = st.commit()
+	var mat := _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.7, 0.66, 0.62), true)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	body.add_child(mi)
+	_build_stalactites(body)
+
+
+## Riippuvia kivikärkiä katosta: kartiot, joiden kanta on katossa. Määrä ja koko vaihtelevat, ei törmäystä.
+func _build_stalactites(parent: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GameState.seed_value + 11
+	var xfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	for y in range(2, gen.h - 2):
+		for x in range(2, gen.w - 2):
+			if not gen.is_floor(x, y) or gen.dist_to_wall(x, y) < 1:
+				continue
+			var n := 1 if rng.randf() < 0.55 else 0
+			if gen.dist_to_wall(x, y) >= 3 and rng.randf() < 0.25:
+				n += 1
+			for _k in n:
+				var p := gen.to_world(Vector2i(x, y)) + Vector3(rng.randf_range(-1.1, 1.1), 0, rng.randf_range(-1.1, 1.1))
+				var h := ceiling_height(p.x, p.z)
+				var len := rng.randf_range(0.5, 1.7)
+				var rad := rng.randf_range(0.12, 0.32)
+				# kärki osoittaa alas: kartion tippu (top_radius = 0) on alhaalla -> käännetään 180 astetta
+				var basis := Basis(Vector3.RIGHT, PI) * Basis.from_scale(Vector3(rad, len, rad))
+				xfs.append(Transform3D(basis, Vector3(p.x, h - len * 0.5 + 0.05, p.z)))
+				var shade := rng.randf_range(0.65, 1.0)
+				cols.append(Color(shade, shade * 0.95, shade * 0.9))
+	if xfs.is_empty():
+		return
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 1.0
+	cone.height = 1.0
+	cone.radial_segments = 7
+	cone.rings = 1
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = cone
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		mm.set_instance_color(i, cols[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Stalactites"
+	mmi.multimesh = mm
+	mmi.material_override = _wall_mat
+	parent.add_child(mmi)
 
 
 func _is_wall(x: int, y: int) -> bool:

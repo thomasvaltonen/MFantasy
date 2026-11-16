@@ -13,6 +13,7 @@ func _ready() -> void:
 	run.add_xp(run.progression.xp_needed() * 3.0)
 	run.add_counter("attacks_light", 12.0)
 	run.add_counter("sneak_seconds", 10.0)
+	run.skills.add_mastery("dark_sight", 100000.0)
 	var hud: Hud
 	for c in room.get_children():
 		if c is Hud:

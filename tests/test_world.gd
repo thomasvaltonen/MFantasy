@@ -125,3 +125,27 @@ func test_start_is_dark_and_original_colours() -> void:
 	assert_lt(float(w["base_ambient"]), 0.5, "alussa on pimeää")
 	assert_eq(float(w["saturation"]), 1.0, "ei väriefektiä")
 	assert_lt(float(w["ambient_color"][0]), 0.4, "kylmä, tumma ambient")
+
+
+func test_ceiling_is_an_uneven_cave_vault() -> void:
+	var ceiling: Node = room.get_node("Ceiling")
+	assert_not_null(ceiling.get_node_or_null("CeilingMesh"), "katossa on oma verkko")
+	var wall_h: float = float(DataDB.balance["world"]["wall_height"])
+	var heights: Array[float] = []
+	for i in room.gen.rooms.size():
+		var c: Vector3 = room.room_center(i)
+		heights.append(room.ceiling_height(c.x, c.z))
+	# huoneiden keskellä katto on korkeammalla kuin seinänvierustalla
+	var c0: Vector3 = room.room_center(0)
+
+	for k in 40:
+		var p := c0 + Vector3(cos(k * 0.157) * 9.0, 0, sin(k * 0.157) * 9.0)
+		var cell: Vector2i = room.gen.to_cell(p)
+		if room.gen.is_floor(cell.x, cell.y) and room.gen.dist_to_wall(cell.x, cell.y) == 1:
+			assert_lt(room.ceiling_height(p.x, p.z), heights[0], "reunalla matalampi kuin keskellä")
+
+			break
+	assert_gt(heights.max(), wall_h + 0.8, "holvi nousee selvästi")
+	# epätasainen: korkeudet vaihtelevat huoneesta toiseen
+	assert_gt(heights.max() - heights.min(), 0.1)
+	assert_not_null(ceiling.get_node_or_null("CeilingMesh/../Stalactites"), "stalaktiitteja")
