@@ -110,7 +110,7 @@ func test_world_has_six_regions_with_gated_routes_and_an_outdoor_area() -> void:
 		var d := DataDB.region_def(rid)
 		assert_gt((d["nests"] as Array).size(), 0, "%s: alueella on pesiä" % rid)
 		for h in d["cave"]["halls"]:
-			assert_gt(float(h["radii"][0]), 5.0)
+			assert_gt(float(h["radii"][0]), 3.5)
 
 
 func test_chests_are_placed_in_natural_nooks_with_contents() -> void:
@@ -134,3 +134,30 @@ func test_chests_are_placed_in_natural_nooks_with_contents() -> void:
 						break
 			assert_gte(rock_sides, 3, "arkku on kolossa tai seinän vieressä")
 	assert_gt(found, 5, "arkkuja syntyi")
+
+
+func test_floor_height_is_precise_and_loose_items_sit_on_flat_ground() -> void:
+	for rid in ["r1", "r2", "r4"]:
+		var def := DataDB.region_def(rid)
+		var sdf := CaveSdf.new(def["cave"])
+		var w := WorldState.create(11, rid)
+		RegionGen.populate(w, rid, def, sdf)
+		var checked := 0
+		for it in w.region(rid)["items"]:
+			var p := Vector3(it["pos"][0], it["pos"][1], it["pos"][2])
+			# esine on tarkasti pinnalla (korkeintaan 0,07 m ilmassa) eikä leiju
+			var y := sdf.floor_y(p.x, p.z, p.y + 0.6, p.y - 0.6, 0.1)
+			assert_ne(y, -INF, "lattia löytyy")
+			assert_lt(absf(p.y - 0.05 - y), 0.03, "%s: esine kiinni lattiassa (ero %.3f)" % [rid, p.y - 0.05 - y])
+			assert_true(RegionGen.is_flat(sdf, Vector3(p.x, y, p.z)), "%s: irtotavara on tasaisella paikalla" % rid)
+			checked += 1
+		assert_gt(checked, 3)
+
+
+func test_floor_y_refinement_matches_surface_within_two_centimeters() -> void:
+	var sdf := CaveSdf.new(DataDB.region_def("r1")["cave"])
+	for pt in [Vector2(-30, 0), Vector2(8, -8), Vector2(-2, 16), Vector2(36, 2)]:
+		var y := sdf.floor_y(pt.x, pt.y, 40.0, -6.0)
+		assert_ne(y, -INF)
+		assert_lt(sdf.air(Vector3(pt.x, y + 0.02, pt.y)), 0.0, "pinnan yläpuolella on ilmaa")
+		assert_gt(sdf.air(Vector3(pt.x, y - 0.02, pt.y)), -0.001, "pinnan alapuolella kalliota")

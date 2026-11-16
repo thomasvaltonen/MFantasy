@@ -20,6 +20,7 @@ func _ready() -> void:
 	_key("interact", KEY_E)
 	_key("evolve", KEY_V)
 	_key("menu", KEY_TAB)
+	_key("map", KEY_M)
 	_key("skill_1", KEY_1)
 	_key("skill_2", KEY_2)
 	_key("skill_3", KEY_3)

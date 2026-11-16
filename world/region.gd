@@ -68,8 +68,8 @@ func floor_at(x: float, z: float) -> Vector3:
 func _compute_arrivals() -> void:
 	for t in def.get("transitions", []):
 		var p := floor_at(float(t["pos"][0]), float(t["pos"][1]))
-		var inward := Vector3(float(t["inward"][0]), 0.0, float(t["inward"][1])).normalized()
-		var a := floor_at(p.x + inward.x * 5.0, p.z + inward.z * 5.0)
+		var inward := Vector3(float(t.get("inward", [0, 1])[0]), 0.0, float(t.get("inward", [0, 1])[1])).normalized()
+		var a := floor_at(p.x + inward.x * float(t.get("arrive", 5.0)), p.z + inward.z * float(t.get("arrive", 5.0)))
 		arrival[str(t["id"])] = Vector3(a.x, a.y + 0.1, a.z)
 
 

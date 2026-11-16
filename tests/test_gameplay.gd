@@ -99,7 +99,7 @@ func test_player_death_emits_event() -> void:
 func test_enemy_loses_track_when_player_escapes() -> void:
 	Fx.reset()
 	# Pelaaja aloitushuoneessa, vihollinen kauimmaisessa huoneessa
-	var far_pos: Vector3 = room.region.floor_at(42.0, 43.0) + Vector3(0, 0.1, 0)
+	var far_pos: Vector3 = room.region.floor_at(36.0, 2.0) + Vector3(0, 0.1, 0)
 	var far_d := far_pos.distance_to(player.global_position)
 	enemy.global_position = far_pos
 	assert_gt(far_d, float(enemy.cfg["lose_range"]) + 1.0, "huoneet ovat riittävän kaukana toisistaan")

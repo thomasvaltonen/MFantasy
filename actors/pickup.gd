@@ -17,7 +17,20 @@ static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
 	return p
 
 
+## Asettaa esineen tarkasti lattiaan (säde alaspäin), jotta mikään ei leiju tai uppoa.
+func _snap_to_ground() -> void:
+	if not is_inside_tree():
+		return
+	var space := get_world_3d().direct_space_state
+	var from := global_position + Vector3(0, 0.8, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.4, 0), 1)
+	var hit := space.intersect_ray(q)
+	if not hit.is_empty():
+		global_position = Vector3(global_position.x, (hit["position"] as Vector3).y + 0.02, global_position.z)
+
+
 func _ready() -> void:
+	_snap_to_ground.call_deferred()
 	add_to_group("pickups")
 	add_to_group("inspectables")
 	if DataDB.equipment["items"].has(item_id):

@@ -466,41 +466,44 @@ static func apply_equipment(model: Node, worn: Dictionary) -> void:
 		match str(vis["kind"]):
 			"helm":
 				var h := _gear_node(sk, "Head")
-				_gm(h, SphereMesh.new(), mat, Vector3(0, 0.16, 0), Vector3.ZERO, Vector3(0.34, 0.22, 0.34))
-				_gm(h, _cyl(0.17, 0.17, 0.03), dark, Vector3(0, 0.09, 0))
+				var dome := SphereMesh.new()
+				dome.is_hemisphere = true
+				_gm(h, dome, mat, Vector3(0, 0.12, 0.03), Vector3.ZERO, Vector3(0.37, 0.19, 0.37))
+				_gm(h, _cyl(0.185, 0.185, 0.03), dark, Vector3(0, 0.125, 0.03))
 				if vis.get("crest", false):
 					for side in [-1.0, 1.0]:
-						_gm(h, _cyl(0.0, 0.03, 0.2), _gear_mat(col.lightened(0.5)), Vector3(0.13 * side, 0.3, 0), Vector3(0, 0, -25.0 * side))
+						_gm(h, _cyl(0.0, 0.024, 0.16), _gear_mat(col.lightened(0.5)), Vector3(0.12 * side, 0.3, 0.03), Vector3(0, 0, -25.0 * side))
 			"hood":
 				var h2 := _gear_node(sk, "Head")
-				_gm(h2, SphereMesh.new(), mat, Vector3(0, 0.15, -0.02), Vector3.ZERO, Vector3(0.38, 0.3, 0.38))
+				_gm(h2, SphereMesh.new(), mat, Vector3(0, 0.15, -0.04), Vector3.ZERO, Vector3(0.38, 0.34, 0.3))
 			"plate":
 				var b := _gear_node(sk, "Spine1")
-				_gm(b, _box(Vector3(0.25, 0.2, 0.17)), mat, Vector3(0, 0.07, 0))
+				_gm(b, _box(Vector3(0.2, 0.13, 0.15)), mat, Vector3(0, 0.0, 0.02))
 				var b2 := _gear_node(sk, "Spine2")
-				_gm(b2, _box(Vector3(0.27, 0.1, 0.18)), mat, Vector3(0, 0.03, 0))
+				_gm(b2, _box(Vector3(0.21, 0.07, 0.15)), mat, Vector3(0, -0.01, 0.02))
 				if vis.get("scales", false):
 					for sx in [-1.0, 1.0]:
-						_gm(b2, SphereMesh.new(), dark, Vector3(0.14 * sx, 0.08, 0), Vector3.ZERO, Vector3(0.12, 0.08, 0.12))
+						_gm(b2, SphereMesh.new(), dark, Vector3(0.115 * sx, 0.02, 0.02), Vector3.ZERO, Vector3(0.09, 0.06, 0.09))
 			"cloak":
 				var cl := _gear_node(sk, "Spine2")
-				_gm(cl, _box(Vector3(0.3, 0.34, 0.03)), mat, Vector3(0, -0.12, -0.1), Vector3(8, 0, 0))
-				_gm(cl, SphereMesh.new(), mat, Vector3(0, 0.07, 0), Vector3.ZERO, Vector3(0.3, 0.1, 0.2))
+				_gm(cl, _box(Vector3(0.22, 0.26, 0.022)), mat, Vector3(0, -0.14, -0.075), Vector3(8, 0, 0))
+				_gm(cl, SphereMesh.new(), mat, Vector3(0, 0.02, 0.0), Vector3.ZERO, Vector3(0.24, 0.07, 0.17))
 			"wraps", "gauntlets":
 				for side in [".L", ".R"]:
 					var hn := _gear_node(sk, "Hand" + side)
 					var big: bool = str(vis["kind"]) == "gauntlets"
-					_gm(hn, _cyl(0.05 if big else 0.042, 0.05 if big else 0.042, 0.1 if big else 0.07), mat, Vector3(0, 0.04, 0))
+					_gm(hn, _cyl(0.04 if big else 0.034, 0.04 if big else 0.034, 0.085 if big else 0.06), mat, Vector3(0, 0.035, 0))
 					if big:
-						_gm(hn, _box(Vector3(0.1, 0.04, 0.09)), dark, Vector3(0, 0.09, 0))
+						_gm(hn, _box(Vector3(0.08, 0.03, 0.07)), dark, Vector3(0, 0.075, 0))
 					var ln := _gear_node(sk, "LowerArm" + side)
-					_gm(ln, _cyl(0.04, 0.04, 0.06), dark, Vector3(0, 0.1, 0))
+					_gm(ln, _cyl(0.032, 0.032, 0.05), dark, Vector3(0, 0.12, 0))
 			"boots", "wraps_feet":
 				for side in [".L", ".R"]:
 					var fn := _gear_node(sk, "Foot" + side)
-					_gm(fn, _box(Vector3(0.09, 0.15 if str(vis["kind"]) == "boots" else 0.11, 0.08)), mat, Vector3(0, 0.07, 0))
+					var tall: bool = str(vis["kind"]) == "boots"
+					_gm(fn, _box(Vector3(0.08, 0.125 if tall else 0.1, 0.065)), mat, Vector3(0, 0.065 if tall else 0.05, 0))
 					var ll := _gear_node(sk, "LowerLeg" + side)
-					_gm(ll, _cyl(0.05, 0.05, 0.12), dark, Vector3(0, 0.12, 0))
+					_gm(ll, _cyl(0.042, 0.042, 0.09), dark, Vector3(0, 0.13, 0))
 			"charm":
 				var ch := _gear_node(sk, "Spine2")
-				_gm(ch, SphereMesh.new(), mat, Vector3(0, 0.02, 0.1), Vector3.ZERO, Vector3(0.07, 0.09, 0.05))
+				_gm(ch, SphereMesh.new(), mat, Vector3(0, -0.015, 0.1), Vector3.ZERO, Vector3(0.06, 0.08, 0.045))

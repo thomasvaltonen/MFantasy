@@ -101,3 +101,14 @@ func test_dead_goblin_lies_on_the_floor_instead_of_floating() -> void:
 	for i in sk.get_bone_count():
 		low = minf(low, (sk.global_transform * sk.get_bone_global_pose(i).origin).y)
 	assert_lt(low - victim.global_position.y, 0.14, "ruumis ei leiju (alin luu %.2f m lattian yläpuolella)" % (low - victim.global_position.y))
+
+
+func test_dropped_pickup_snaps_to_the_floor() -> void:
+	var start := player.global_position + Vector3(1.5, 1.2, 0.0)  # ilmassa
+	var pk := Pickup.spawn(room, "glow_mushroom", start)
+	for _i in 4:
+		await get_tree().physics_frame
+	var q := PhysicsRayQueryParameters3D.create(pk.global_position + Vector3(0, 0.5, 0), pk.global_position - Vector3(0, 2.0, 0), 1)
+	var hit: Dictionary = room.get_world_3d().direct_space_state.intersect_ray(q)
+	assert_false(hit.is_empty(), "alla on lattia")
+	assert_lt(absf(pk.global_position.y - (hit["position"] as Vector3).y), 0.06, "esine kiinni lattiassa, ei ilmassa")

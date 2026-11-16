@@ -204,12 +204,25 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 	GameState.world.play_seconds = (2.0 - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	assert_true(res._is_resting(), "yöllä päivälaji lepää")
 	# lepäävä palaa pesälle
-	res.global_position = res.nest_pos + Vector3(8.0, 0.2, 0.0)
+	var spot := Vector3.ZERO
+	var best := 0.0
+	for dist in [8.0, 6.0, 5.0, 4.0]:
+		for k in 12:
+			var o: Vector3 = Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * dist
+			var q := PhysicsRayQueryParameters3D.create(res.nest_pos + o + Vector3(0, 3, 0), res.nest_pos + o - Vector3(0, 3, 0), 1)
+			var h: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(q)
+			if not h.is_empty() and absf((h["position"] as Vector3).y - res.nest_pos.y) < 1.0 and dist > best:
+				best = dist
+				spot = (h["position"] as Vector3) + Vector3(0, 0.2, 0)
+		if best > 0.0:
+			break
+	assert_gt(best, 0.0, "lattiapiste löytyi pesän läheltä")
+	res.global_position = spot
 	res.state = Enemy.S.IDLE
 	res._t = 0.0
 	for _i in 600:
 		await get_tree().physics_frame
-	assert_lt(res.global_position.distance_to(res.nest_pos), 8.0, "lepäävä asukas lähestyi pesää (oli 8 m päässä)")
+	assert_lt(res.global_position.distance_to(res.nest_pos), best, "lepäävä asukas lähestyi pesää")
 
 
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:
@@ -232,8 +245,8 @@ func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> 
 	for x in get_tree().get_nodes_in_group("enemies"):
 		(x as Enemy).free()
 	GameState.world.play_seconds = (22.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
-	var far: Vector3 = world.region.floor_at(-20.0, 8.0) + Vector3(0, 0.3, 0)
-	world.player.global_position = world.region.floor_at(20.0, -4.0) + Vector3(0, 0.3, 0)
+	var far: Vector3 = world.region.floor_at(-30.0, 2.0) + Vector3(0, 0.3, 0)
+	world.player.global_position = world.region.floor_at(36.0, 2.0) + Vector3(0, 0.3, 0)
 	var prey := Enemy.new()
 	prey.monster_id = "test_enemy"
 	prey.nest_id = "n1"

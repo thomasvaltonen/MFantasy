@@ -14,8 +14,8 @@ static func region_rng(world_seed: int, region_id: String, salt: int = 0) -> Ran
 
 
 ## Satunnainen pystysuora lattiapiste jonkin salin sisältä. Palauttaa null, jos sopivaa paikkaa ei löydy.
-static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = [], spacing: float = MIN_SPACING) -> Variant:
-	var halls: Array = sdf.halls
+static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = [], spacing: float = MIN_SPACING, flat: bool = false) -> Variant:
+	var halls: Array = sdf.areas if not sdf.areas.is_empty() else sdf.halls
 	for _try in 60:
 		var h: Dictionary = halls[rng.randi() % halls.size()]
 		var c: Vector3 = h["c"]
@@ -30,6 +30,8 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 			continue
 		var p := Vector3(x, y, z)
 		if _slope_ok(sdf, p) == false:
+			continue
+		if flat and not is_flat(sdf, p):
 			continue
 		var ok := true
 		for a in avoid:
@@ -99,21 +101,23 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var items: Dictionary = def.get("items", {})
 	for item_type in items:
 		for _i in int(items[item_type]):
-			var p: Variant = pick_floor(sdf, rng, [], 0.0, taken)
+			var p: Variant = pick_floor(sdf, rng, [], 0.0, taken, MIN_SPACING, true)
 			if p == null:
 				continue
 			taken.append(p)
 			(st["items"] as Array).append({"id": world.new_id(), "type": item_type, "pos": [p.x, p.y + 0.05, p.z]})
 	for _i in int(def.get("loose_equipment", 1)):
-		var ep: Variant = pick_floor(sdf, rng, avoid, 6.0, taken)
+		var ep: Variant = pick_floor(sdf, rng, avoid, 6.0, taken, MIN_SPACING, true)
 		if ep != null:
 			taken.append(ep)
 			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y + 0.05, ep.z]})
-	if rng.randf() < float(def.get("chest_chance", 0.0)):
+	if rng.randf() < float(def.get("chest_chance", 0.0)) or def.has("map_chest"):
 		var nook: Dictionary = pick_nook(sdf, rng, avoid, 8.0, taken)
 		if not nook.is_empty():
 			var cp: Vector3 = nook["pos"]
 			var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
+			if def.has("map_chest"):
+				contents.append({"kind": "key", "id": "map"})
 			for item_type in ["mineral", "glow_mushroom"]:
 				if rng.randf() < 0.7:
 					contents.append({"kind": "item", "id": item_type, "count": rng.randi_range(1, 2)})
@@ -177,3 +181,21 @@ static func pick_nook(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, mi
 		if walls >= 3 and best_free >= 2.0:
 			return {"pos": p, "yaw": atan2(best_dir.x, best_dir.z)}
 	return {}
+
+
+
+## Tasainen paikka: pinnan normaali lähes pystysuora ja lattia vaihtelee alle 8 cm 0,45 m säteellä (irtotavaralle).
+static func is_flat(sdf: CaveSdf, p: Vector3) -> bool:
+	var q := p + Vector3(0, 0.3, 0)
+	var e := 0.3
+	var g := Vector3(
+		sdf.air(q + Vector3(e, 0, 0)) - sdf.air(q - Vector3(e, 0, 0)),
+		sdf.air(q + Vector3(0, e, 0)) - sdf.air(q - Vector3(0, e, 0)),
+		sdf.air(q + Vector3(0, 0, e)) - sdf.air(q - Vector3(0, 0, e)))
+	if g.length() < 0.0001 or (-g.normalized()).y < 0.965:
+		return false
+	for off in [Vector2(0.45, 0), Vector2(-0.45, 0), Vector2(0, 0.45), Vector2(0, -0.45)]:
+		var y := sdf.floor_y(p.x + off.x, p.z + off.y, p.y + 0.6, p.y - 0.6, 0.1)
+		if y == -INF or absf(y - p.y) > 0.08:
+			return false
+	return true

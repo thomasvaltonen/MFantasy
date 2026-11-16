@@ -19,23 +19,21 @@ func _ready() -> void:
 		{"head": "helm_night", "body": "cloak_dusk", "hands": "claw_wraps", "feet": "boots_soft", "charm": "charm_tooth"},
 		{"head": "helm_bone", "body": "hide_scrap", "hands": "club_knob", "feet": "boots_soft", "charm": "charm_spark"}]
 	var i := 0
-	for angle in [180.0, 90.0, 0.0]:
-		for s in sets:
-			var m := GoblinRig.create(Color.WHITE)
-			add_child(m)
-			m.position = Vector3(float(i % 3) * 1.1 - 1.1, 0, -float(i / 3) * 0.0)
-			m.rotation_degrees.y = angle
-			GoblinRig.set_posture(m, Posture.for_form(""), true)
-			GoblinRig.apply_equipment(m, s)
-			var ap := GoblinRig.anim_player(m)
-			ap.play("Idle")
-			ap.seek(0.5, true)
-			i += 1
-			break
-	# erillinen rivi: 3 kulmaa samalle varustesetille
+	var which := int(args[1]) if args.size() > 1 else 0
+	for angle in [180.0, 125.0, 90.0, 0.0]:
+		var m := GoblinRig.create(Color.WHITE)
+		add_child(m)
+		m.position = Vector3(float(i) * 0.7 - 1.05, 0, 0)
+		m.rotation_degrees.y = angle
+		GoblinRig.set_posture(m, Posture.for_form(""), true)
+		GoblinRig.apply_equipment(m, sets[which])
+		var ap := GoblinRig.anim_player(m)
+		ap.play("Idle")
+		ap.seek(0.5, true)
+		i += 1
 	var cam := Camera3D.new()
 	add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.6, 4.2), Vector3(0, 0.5, 0))
+	cam.look_at_from_position(Vector3(0, 0.5, 1.9), Vector3(0, 0.48, 0))
 	cam.current = true
 	for _k in 10:
 		await get_tree().process_frame

@@ -1,7 +1,7 @@
 class_name Transition
 extends Node3D
-## Alueiden välinen siirtymäportti käytävän päässä: kivinen kaari ja hehkuva verho. Siirtyminen tapahtuu vain painamalla E portin edessä.
-## Portti on suljettu (himmeä, punertava), jos sen ehto ei täyty.
+## Alueiden välinen siirtymä: tunnelin pää, jossa pimeä aukko. Siirtyminen tapahtuu painamalla E aukon edessä.
+## Jos ehto ei täyty, aukon tukkii sortunut kivikasa.
 
 signal triggered(transition: Transition)
 
@@ -15,59 +15,63 @@ var reach := 3.4  # kuinka läheltä E toimii
 var _veil: MeshInstance3D
 var _light: OmniLight3D
 var _veil_mat: StandardMaterial3D
+var _rubble: Node3D
 
 
 func _ready() -> void:
 	add_to_group("interactables")
 	add_to_group("transitions")
 	add_to_group("inspectables")
-	# kaari avautuu sisäänpäin (kohti aluetta): verho on kohtisuorassa sisääntulosuuntaan nähden
+	# tunnelin pää: +z osoittaa sisäänpäin (kohti aluetta), pimeä aukko on tunnelin takaseinässä
 	var iw: Array = def.get("inward", [0, 1])
 	var inward := Vector2(float(iw[0]), float(iw[1]))
 	rotation.y = atan2(inward.x, inward.y)
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.16, 0.14, 0.13)
-	stone.roughness = 1.0
-	for side in [-1.0, 1.0]:
-		var pillar := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.6, 3.6, 0.7)
-		pillar.mesh = pm
-		pillar.material_override = stone
-		pillar.position = Vector3(side * 1.6, 1.8, 0.0)
-		add_child(pillar)
-	var lintel := MeshInstance3D.new()
-	var lm := BoxMesh.new()
-	lm.size = Vector3(3.8, 0.55, 0.8)
-	lintel.mesh = lm
-	lintel.material_override = stone
-	lintel.position = Vector3(0, 3.7, 0)
-	add_child(lintel)
+	var rock := StandardMaterial3D.new()
+	rock.albedo_color = Color(0.17, 0.155, 0.14)
+	rock.roughness = 1.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(def.get("id", "")) + region_id)
+	# aukon kehys: epäsäännöllisiä kivenlohkareita
+	for i in 11:
+		var t := float(i) / 10.0
+		var ang := PI * t
+		var rb := MeshInstance3D.new()
+		var m := BoxMesh.new()
+		m.size = Vector3(rng.randf_range(0.5, 0.9), rng.randf_range(0.5, 0.8), rng.randf_range(0.6, 1.0))
+		rb.mesh = m
+		rb.material_override = rock
+		rb.position = Vector3(cos(ang) * 1.55, 0.3 + sin(ang) * 1.9, rng.randf_range(-0.3, 0.1))
+		rb.rotation = Vector3(rng.randf() * 0.6, rng.randf() * 3.0, rng.randf() * 0.6)
+		add_child(rb)
+	# pimeä aukko
 	_veil_mat = StandardMaterial3D.new()
-	_veil_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_veil_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_veil_mat.emission_enabled = true
+	_veil_mat.albedo_color = Color(0.0, 0.0, 0.0)
 	_veil = MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(2.6, 3.4)
+	qm.size = Vector2(2.6, 2.6)
 	_veil.mesh = qm
 	_veil.material_override = _veil_mat
-	_veil.position = Vector3(0, 1.75, 0)
+	_veil.position = Vector3(0, 1.3, -0.15)
+	_veil.rotation.y = PI
 	add_child(_veil)
-	# lattiarengas
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 1.5
-	tm.outer_radius = 1.75
-	ring.mesh = tm
-	ring.material_override = _veil_mat
-	ring.position = Vector3(0, 0.06, 1.3)
-	ring.scale = Vector3(1.0, 0.1, 1.0)
-	add_child(ring)
+	# sortunut kivikasa sulkee tien, kun ehto ei täyty
+	_rubble = Node3D.new()
+	for i in 14:
+		var rb2 := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		var rr := rng.randf_range(0.35, 0.7)
+		sm.radius = rr
+		sm.height = rr * 1.6
+		rb2.mesh = sm
+		rb2.material_override = rock
+		rb2.position = Vector3(rng.randf_range(-1.3, 1.3), rng.randf_range(0.3, 2.3), rng.randf_range(0.0, 0.7))
+		rb2.rotation = Vector3(rng.randf() * 3.0, rng.randf() * 3.0, 0)
+		_rubble.add_child(rb2)
+	add_child(_rubble)
 	_light = OmniLight3D.new()
-	_light.position = Vector3(0, 2.0, 0.6)
-	_light.omni_range = 9.0
+	_light.position = Vector3(0, 1.6, 1.0)
+	_light.omni_range = 7.0
 	_light.shadow_enabled = false
 	add_child(_light)
 	_refresh_look()
@@ -79,12 +83,10 @@ func is_open() -> bool:
 
 func _refresh_look() -> void:
 	var open := is_open()
-	var col := Color(0.45, 0.85, 1.0) if open else Color(0.8, 0.25, 0.2)
-	_veil_mat.albedo_color = Color(col.r, col.g, col.b, 0.28 if open else 0.14)
-	_veil_mat.emission = col
-	_veil_mat.emission_energy_multiplier = 1.4 if open else 0.4
+	_rubble.visible = not open
+	var col := Color(0.55, 0.7, 0.85) if open else Color(0.6, 0.35, 0.25)
 	_light.light_color = col
-	_light.light_energy = 2.2 if open else 0.7
+	_light.light_energy = 0.9 if open else 0.3
 
 
 func _process(_delta: float) -> void:
@@ -112,7 +114,7 @@ const inspect_kind := "gate"
 
 func appraise_lines(level: int) -> Array:
 	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
-	var lines: Array = ["Siirtymäportti"]
+	var lines: Array = ["Tunnelin pää"]
 	if level >= 2:
 		lines.append("Vie kohteeseen: %s" % target)
 	if level >= 3:
@@ -125,5 +127,5 @@ func appraise_lines(level: int) -> Array:
 			q = "vahvempi taito"
 		elif requires.has("counter"):
 			q = "saavutus"
-		lines.append("Portin avaamiseen tarvitaan: %s" % q)
+		lines.append("Tien avaamiseen tarvitaan: %s" % q)
 	return lines

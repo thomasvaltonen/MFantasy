@@ -1,6 +1,6 @@
 # Goblin-evoluutiopeli – suunnitelma (CLAUDE.md)
 
-Päivitetty 16.11.2026. Lähde: suunnitelmadokumentti https://claude.ai/artifact/KWDTA8omWTYCHLbSBsk8zk
+Päivitetty 17.11.2026. Lähde: suunnitelmadokumentti https://claude.ai/artifact/KWDTA8omWTYCHLbSBsk8zk
 
 ## Ohje Claude Code -agentille
 
@@ -18,6 +18,25 @@ Tämä dokumentti on pelin arkkitehtuuri- ja suunnitteluohje. Toteutat pelin tä
 **Suunnanmuutos 15.11.2026:** peli tehdään Godot 4:llä reaaliaikaisena 3D-pelinä, ei selaimen ruudukkopelinä. Repossa oleva Vite- ja TypeScript-prototyyppi on käyttökelvoton pohjaksi. Siirrä se kansioon `_old_web_prototype/` ja aloita Godot-projekti repon juureen. Data- ja ehtokieliajattelun voi kopioida sieltä. Vanha suunnitelmatiedosto `CLAUDE.md.md` on vanhentunut, siirrä sekin samaan kansioon.
 
 **Suunnanmuutos 16.11.2026:** irrallisista kerroksista ("läpäise taso, laskeudu") luovutaan. Tilalle tulee pysyvä ja yhtenäinen maailma, jossa on alueita, pesäekosysteemi ja ryhmittymät (kohdat "Maailman rakenne", "Ekosysteemi ja pesät", "Ryhmittymät" ja "Kuolema ja jatkuvuus"). Satunnainen vihollisten syntyminen poistetaan kokonaan. Tee nykyiselle koodille uudelleenjärjestely vaiheessa 4 ennen uusia ominaisuuksia. Taistelu, taidot ja evoluutio säilyvät ennallaan.
+
+**Päivitys 17.11.2026 (alueiden rakenne, siirtymät, kartta):**
+- Jokaisella alueella on oma, selvästi erilainen rakenteensa (ei "yksi iso sali ja pieniä sivuhuoneita" -kaavaa). Luolat generoidaan `tools/gen_regions.js`-skriptillä (`node tools/gen_regions.js`), joka kirjoittaa `data/regions.json`:n `cave`-, `spawn`-, `lights`-, `landmarks`- ja siirtymäkoordinaatit. Muutokset alueiden muotoon tehdään skriptiin, ei käsin JSONiin.
+- `cave.areas`: asutusalueet (soikiot), joihin populaatio, esineet ja arkut sijoitetaan (`RegionGen.pick_floor`). Jos `areas` on tyhjä, käytetään `halls`-listaa.
+- Siirtymät ovat tunnelin päitä, ei portaaleja: umpikujaksi päättyvä tunneli (`pos` = tunnelin pää, `inward` = suunta alueelle päin, `arrive` = saapumispisteen etäisyys sisäänpäin). Aukko on pimeä; kun reitin ehto (`requires`) ei täyty, sen tukkii sortunut kivikasa (`world/transition.gd`). Vuorovaikutus E:llä.
+- Kartta: löydettävä esine (avainesine `{"kind":"key","id":"map"}` arkussa, jonka alueella on `map_chest`). Löytö asettaa `WorldState.flags["map"]`. M avaa alueen kartan (`ui/map_view.gd`: salit, käytävät, kuilut, siirtymät, pelaajan merkki), Esc tai M sulkee. Ilman karttaa M antaa viestin.
+- Irtoesineet sijoitetaan vain tasaisille paikoille (`RegionGen.is_flat`) ja kiinnitetään lattiaan raycastilla (`Pickup._snap_to_ground`).
+- Testit: `tests/test_region_layout.gd` tarkistaa, että aloituspisteet, siirtymät, saapumispisteet ja vartijat ovat seisottavissa ja että kartta löytyy arkusta. Alueiden koordinaatteja käyttävät testit (`test_ecology.gd`, `test_gameplay.gd`) on päivitetty uusiin luoliin.
+
+**Toteutustila 17.11.2026 (kirjattu git-historiasta):** vaiheet 0–6 on toteutettu ja viety repoon, vaihe 7 on osittain tehty. Järjestelmätasolla:
+- Vaihe 4: SDF-/surface nets -luolageneraattori, `WorldState`, alueverkko, siirtymät (siirtymäportti `world/transition.gd`), autosave. Vanhat kerrokset ja satunnainen syntyminen poistettu.
+- Vaihe 5: pesät, reviirit, rutiinit, ravintoketju, populaatiot, abstrakti simulaatio (`core/ecology.gd`, `core/ecosystem.gd`, `core/sim.gd`), bottiajo (`debug/bot_run`, `debug/eco_run`), sukupolvijäänteet ja ruumiin talteenotto.
+- Vaihe 6: ryhmittymät (`core/factions.gd`): suhteet, maine, lahjat, uhkailu, ryöstöt. 6 aluetta, portitetut reitit, ulkomaailma ja maamerkit. Alueiden asettelu generoidaan työkalulla `tools/gen_regions.js` tiedostoon `data/regions.json`.
+- Vaihe 7 -osia jo tehty: taitojen yhdistyminen, 3. tason muodot ja piilotetut haarat, äänet (CC0), asetukset, Windows-vienti (`build/`, `export_presets.cfg`), taukovalikko (Esc), hahmovalikko (inventaario, taidot, asetukset), aloitusnäyttö ja intro.
+- Lisäyksiä, joita suunnitelmassa ei alun perin ollut: varustejärjestelmä (`core/equipment.gd`, `data/equipment.json`: paikat, statit ja taitotasot, varusteet näkyvät hahmolla), aarteet (arkut, pesien ja vartijoiden aarre, pysyvät löydöt), esineikonit, asentokerros (`core/posture.gd`, `data/posture.json`), iskun vaara-alue maahan (`actors/enemies/attack_zone.gd`), karttanäkymä (`ui/map_view.gd`), vihollisten aggressiivisuuserot (`temper`).
+- **Poikkeama suunnitelmasta:** seuraajat (ryhmittymän jäsenet seuraavat pelaajaa taisteluun) poistettiin commitissa a7a4113. Kohdan "Ryhmittymät" vaatimus seuraajista on siis toistaiseksi pois käytöstä. Palauta se vain, jos käyttäjä sitä pyytää.
+- Hitstop poistettu (kevyt ja raskas isku eriytetty, ks. e7b69fb). Kohdan "Taistelu ja liikkuminen" hitstop on vanhentunut, ja painavuus tulee muista keinoista.
+- Hahmo: riggattu goblin (`assets/goblin`, työkalut `tools/rig_goblin.py`, `tools/export_for_mixamo.py`), animaatiot UAL-pohjaisia. Viholliset ovat GLB-malleja (`tools/blend_to_glb.py`, `actors/enemies/enemy_model.gd`).
+- Projekti on ei-kaupallinen, joten assettien lisenssit eivät ole este (CREDITS.md).
 
 ## Visio ja ydinsilmukka
 
@@ -225,21 +244,27 @@ Peli tehdään Godot 4:n uusimmalla vakaalla versiolla. Käytössä on tavalline
 **Tiedostorakenne**
 
 ```
-project.godot
-autoload/        Events, GameState, DataDB
+project.godot, export_presets.cfg
+autoload/        Events, GameState, DataDB, Fx, Sfx, input_setup
 core/            logiikka ilman solmuja (testattava)
-  skills.gd, mastery.gd, evolution.gd, conditions.gd,
-  stats.gd, rng.gd, meta.gd, save.gd
+  skills, mastery, evolution, conditions, stats, vitals, progression,
+  skill_set, equipment, posture, run_state, meta, save, settings,
+  playtest_log, world_state, ecology, ecosystem, factions, sim,
+  cave_sdf, surface_nets, region_gen
 data/            SISÄLTÖ – spoilereita, käyttäjä ei lue
-  skills.json, evolutions.json, monsters.json,
-  items.json, regions.json, factions.json, nests.json,
-  balance.json, lore.md
-actors/          player/, enemies/ (kohtaukset + skriptit, AI)
-world/           dungeon_generator.gd, room-palat, pomoareenat
-ui/              hud, järjestelmäviestiloki, evoluutioruutu, taitovalikko
+  skills, evolutions, monsters, items, equipment, regions, factions,
+  ecology, posture, models, cave_test, balance (.json), lore.md
+actors/          player/, enemies/ (enemy, enemy_model, attack_zone),
+                 goblin_rig, pickup, posture_modifier
+world/           world, region, cave_world, transition, nest, chest,
+                 landmark, remains, props, test_hall, cave_rock.gdshader
+ui/              hud, start_screen, intro, character_menu, map_view,
+                 item_icon, ornate_panel, ui_style, crosshair, damage_number
 assets/          ladatut mallit, animaatiot, tekstuurit + CREDITS.md
-debug/           kehittäjätyökalut (F9)
-tests/           GUT-yksikkötestit core/-logiikalle
+debug/           kehittäjätyökalut, kuvaus- ja bottiajokohtaukset (F9)
+tools/           blend_to_glb.py, rig_goblin.py, export_for_mixamo.py, gen_regions.js
+tests/           GUT-yksikkötestit
+build/           Windows-vienti
 ```
 
 **Assetit:** käytä vain ilmaisia ja kaupalliseen käyttöön sallittuja lähteitä (Quaternius, Kenney, Poly Haven, Mixamo). Kirjaa jokaisen assetin lähde ja lisenssi tiedostoon `assets/CREDITS.md`. Jos lataus vaatii selainta tai kirjautumista (esim. Mixamo), pyydä käyttäjää lataamaan tarkka tiedosto ja kerro, mihin kansioon se tallennetaan. Kun tarvitset assetteja, kerro niistä vain tekninen kuvaus, esim. "humanoidi-idle- ja juoksuanimaatio", spoilaamatta mihin niitä käytetään.

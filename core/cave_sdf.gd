@@ -8,6 +8,7 @@ extends RefCounted
 const SMOOTH_K := 5.0
 
 var halls: Array = []    # {c: Vector3, r: Vector3(x, y_ylös, z), r_low: float}
+var areas: Array = []    # asutusalueet (soikiot), joihin populaatio sijoitetaan; tyhjä = käytetään saleja
 var tubes: Array = []    # {pts: Array[Vector3], radii: Array[float]}
 var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei maanpintaa)
 var ground_amp := 2.5
@@ -25,6 +26,8 @@ func _init(d: Dictionary) -> void:
 	for h in d.get("halls", []):
 		var hr := _v(h["radii"])
 		halls.append({"c": _v(h["center"]), "r": hr, "r_low": float(h.get("radius_low", h["radii"][1])), "maxr": maxf(hr.x, maxf(hr.y, maxf(hr.z, float(h.get("radius_low", 0.0)))))})
+	for a in d.get("areas", []):
+		areas.append({"c": _v(a["center"]), "r": _v(a["radii"]), "r_low": float(a.get("radius_low", a["radii"][1]))})
 	for t in d.get("tubes", []):
 		var pts: Array = []
 		for p in t["points"]:
@@ -124,7 +127,7 @@ func air(p: Vector3) -> float:
 	return base(p) + _noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small
 
 
-## Lattian korkeus pisteen (x, z) kohdalla ylhäältä alas etsien. -INF, jos ei löydy.
+## Lattian korkeus pisteen (x, z) kohdalla ylhäältä alas etsien; karkea askel tarkennetaan puolitushaulla (virhe alle 2 cm). -INF, jos ei löydy.
 func floor_y(x: float, z: float, y_from: float, y_to: float, step: float = 0.25) -> float:
 	var y := y_from
 	var was_air := false
@@ -133,6 +136,15 @@ func floor_y(x: float, z: float, y_from: float, y_to: float, step: float = 0.25)
 		if d < 0.0:
 			was_air = true
 		elif was_air:
-			return y + step * 0.5
+			# pinta on välillä [y, y + step]: ylempi on ilmaa, alempi kalliota
+			var lo := y
+			var hi := y + step
+			for _i in 9:
+				var mid := (lo + hi) * 0.5
+				if air(Vector3(x, mid, z)) < 0.0:
+					hi = mid
+				else:
+					lo = mid
+			return (lo + hi) * 0.5
 		y -= step
 	return -INF

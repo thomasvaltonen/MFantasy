@@ -76,7 +76,11 @@ func take(index: int) -> bool:
 		return false
 	var it: Dictionary = list[index]
 	var run := GameState.run
-	if str(it["kind"]) == "equip":
+	if str(it["kind"]) == "key":
+		if str(it["id"]) == "map" and GameState.world != null:
+			GameState.world.flags["map"] = true
+			Events.message.emit("[Löysit kartan. M avaa sen.]", "highlight")
+	elif str(it["kind"]) == "equip":
 		run.equipment.add_item(str(it["id"]))
 		Events.message.emit("[Otit: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "highlight")
 	else:

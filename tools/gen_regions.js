@@ -1,0 +1,183 @@
+// Generoi alueiden luolat (SDF-primitiivit) datatiedostoon data/regions.json. Jokaisella alueella on oma rakenteensa.
+// Käyttö: node tools/gen_regions.js
+const fs = require("fs");
+const d = JSON.parse(fs.readFileSync("data/regions.json", "utf8"));
+const R = d.regions;
+let seed = 12345;
+const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const jit = (a) => (rnd() - 0.5) * 2 * a;
+
+class Cave {
+  constructor(sd) { this.c = { seed: sd, cell: 0.7, chunk: 16, noise: { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 }, halls: [], tubes: [], pits: [], solids: [], areas: [] }; this.pts = []; }
+  hall(x, y, z, rx, ry, rz, low, area = true) { this.c.halls.push({ center: [x, y, z], radii: [rx, ry, rz], radius_low: low }); if (area) this.c.areas.push({ center: [x, y, z], radii: [rx, ry, rz], radius_low: low }); this.pts.push([x - rx, z - rz], [x + rx, z + rz]); }
+  tube(points, radius) { this.c.tubes.push({ points, radius: Array.isArray(radius) ? radius : points.map(() => radius) }); points.forEach(p => this.pts.push([p[0], p[2]])); }
+  // mutkitteleva putki kahden pisteen välillä jitterillä ja korkeuseroilla
+  wind(a, b, r, wob = 3, steps = 3) {
+    const pts = [a];
+    for (let i = 1; i <= steps; i++) { const t = i / (steps + 1); pts.push([a[0] + (b[0] - a[0]) * t + jit(wob), a[1] + (b[1] - a[1]) * t + jit(wob * 0.25), a[2] + (b[2] - a[2]) * t + jit(wob)]); }
+    pts.push(b); this.tube(pts, r);
+  }
+  pit(x, y, z, rx, ry, rz) { this.c.pits.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
+  solid(x, y, z, rx, ry, rz) { this.c.solids.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
+  area(x, y, z, rx, rz) { this.c.areas.push({ center: [x, y, z], radii: [rx, 10, rz], radius_low: 4 }); }
+  bounds(extra = {}) {
+    let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
+    this.pts.forEach(p => { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); minz = Math.min(minz, p[1]); maxz = Math.max(maxz, p[1]); });
+    this.c.bounds = { min: [Math.floor(minx - 14), extra.ymin ?? -8, Math.floor(minz - 14)], max: [Math.ceil(maxx + 14), extra.ymax ?? 34, Math.ceil(maxz + 14)] };
+    return this.c;
+  }
+}
+// Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
+function stub(cave, m, y, dir, L = 10) {
+  const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
+  cave.tube([[m[0], y, m[1]], [e[0], y, e[1]]], [2.5, 2.2]);
+  return { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
+}
+function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; }
+
+// ---------- r1: käytäväsokkelo (ei isoa salia: monta pientä kammiota, mutkaisia silmukoita) ----------
+{
+  const c = new Cave(4242);
+  const ch = { A: [-30, 8, 0, 8, 7], B: [-12, 9, -16, 7, 7], C: [8, 10, -8, 9, 8], D: [18, 7, 10, 7, 8], E: [-2, 8, 16, 8, 7], F: [-26, 6, 18, 6, 6], G: [-10, 5, -36, 6, 6], H: [36, 8, 2, 7, 7] };
+  for (const k in ch) { const [x, y, z, rx, rz] = ch[k]; c.hall(x, y + 1.5, z, rx, 4.5, rz, 3.2); }
+  const P = (k) => [ch[k][0], ch[k][1] + 1.5, ch[k][2]];
+  const links = [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "A"], ["B", "G"], ["D", "H"], ["C", "E"]];
+  for (const [a, b] of links) c.wind(P(a), P(b), 2.3 + rnd() * 0.9, 3.5, 3);
+  c.pit(20, 3, 18, 3.5, 5, 3.5);   // pieni kuoppa D:n vieressä
+  c.solid(-4, 8, 4, 1.4, 9, 1.4);  // pylväs keskellä sokkelon risteystä
+  // kattoaukko (kuunvalo) kammiossa C
+  c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
+  c.c.ground_y = 46; c.c.ground_amp = 2.0;
+  const sA = stub(c, [ch.H[0] + 4, ch.H[2]], 9.5, [1, 0]);
+  R.r1.cave = c.bounds({ ymax: 54 });
+  setTransition("r1", "to_r2", sA);
+  R.r1.spawn = [-28, 0];
+  R.r1.guardian.pos = [-10, -36];
+  R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
+  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }];
+}
+
+// ---------- r2: rotko ja kuilu (pitkä S-käyrä, valtava kuilu, kapea siltakivi, reunakielekkeet, alakammio) ----------
+{
+  const c = new Cave(7311);
+  const west = [[-50, 14, 10], [-40, 14, 6], [-28, 14, -4], [-16, 14, -8], [-7, 14, -3]];
+  const east = [[7, 14, 3], [16, 14, 10], [28, 14, 8], [40, 14, 0], [52, 14, -4]];
+  c.tube(west, 5.8); c.tube(east, 5.8);
+  c.pit(0, 6, 0, 12, 17, 9);                 // kuilu
+  c.solid(0, 7.3, 0, 14, 1.7, 1.9);          // siltakivi kuilun yli
+  c.solid(-7, 8, -9, 3, 3, 3); c.solid(8, 8.5, 9, 3.5, 3.5, 3);  // kallionlohkareita rotkon pohjalla
+  // reunakielekkeet ja sivukammiot kahdella tasolla
+  c.hall(-30, 17, 18, 6, 4, 6, 3); c.wind([-28, 14, -4], [-30, 17, 18], 2.4, 2, 3);
+  c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 16, -14], 2.4, 2, 3);
+  c.hall(14, 24, 24, 5, 3, 5, 2); c.wind([16, 14, 10], [14, 24, 24], 2.2, 2, 3);   // yläreunan kololuola
+  // alakammio kuilun pohjalla, polku itärotkosta
+  c.hall(0, -4, 16, 11, 5, 8, 3.5);
+  c.tube([[16, 14, 10], [12, 9, 14], [8, 4, 18], [4, 0, 18], [0, -3, 16]], 2.8);
+  // oikopolku läntisestä rotkosta alakammioon
+  c.tube([[-16, 14, -8], [-14, 8, 0], [-8, 2, 10], [-2, -2, 15]], 2.6);
+  c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
+  const sW = stub(c, [-48, 10], 14, [-1, 0]);
+  const sE = stub(c, [50, -4], 14, [1, 0]);
+  const sS = stub(c, [24, -18], 16, [0, -1]);
+  R.r2.cave = c.bounds({ ymin: -16, ymax: 36 });
+  setTransition("r2", "from_r1", sW); setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
+  R.r2.spawn = [-44, 9];
+  R.r2.guardian.pos = [32, 4];
+  R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
+  R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }];
+}
+
+// ---------- r3: katedraali (pitkä nave, kaksi pylväsriviä, sivukäytävät, kivikielekkeet, apsis) ----------
+{
+  const c = new Cave(9187);
+  c.hall(0, 19, 0, 14, 17, 30, 10, false);
+  for (let z = -22; z <= 22; z += 8) for (const x of [-7.5, 7.5]) c.solid(x + jit(0.6), 18, z + jit(1), 1.7, 17, 1.7);
+  for (const x of [-12.5, 12.5]) for (const z of [-16, 0, 16]) c.solid(x, 18, z, 3.2, 1.3, 6);       // kivihyllyt seinillä
+  c.area(0, 10, 0, 6, 26); c.area(-12, 10, 0, 3, 24); c.area(12, 10, 0, 3, 24);
+  // sivukäytävät
+  c.tube([[-18, 12, 28], [-18, 12, 0], [-18, 12, -24]], 3.6); c.tube([[18, 12, 28], [18, 12, 0], [18, 12, -24]], 3.6);
+  c.tube([[-14, 13, 20], [-18, 12, 18]], 2.8); c.tube([[14, 13, -20], [18, 12, -18]], 2.8);
+  // apsis (pomo)
+  c.hall(0, 13, -46, 13, 10, 12, 8);
+  c.tube([[0, 12, -26], [0, 12, -34]], 4.5);
+  // sisääntulokammio ja luoteiskammio
+  c.hall(0, 10, 44, 8, 5, 7, 3);
+  c.tube([[0, 12, 30], [0, 11, 40]], 3.6);
+  c.hall(-28, 10, -24, 6, 4, 6, 3);
+  c.tube([[-18, 12, -24], [-28, 10, -24]], 2.8);
+  c.pit(0, 4, 8, 4, 8, 4);
+  const sN = stub(c, [0, 48], 11, [0, 1]);
+  const sW = stub(c, [-31, -24], 11, [-1, 0]);
+  const sE = stub(c, [8, -46], 14, [1, 0]);
+  R.r3.cave = c.bounds({ ymax: 38 });
+  setTransition("r3", "from_r2", sN); setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
+  R.r3.spawn = [0, 40];
+  R.r3.guardian.pos = [0, -42];
+  R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
+  R.r3.landmarks = [{ kind: "camp", pos: [-12, 24] }, { kind: "markers", pos: [0, 30] }];
+}
+
+// ---------- r4: ryömintätilat (matalat mutkaiset putket, risteyskammiot, silmukoita ja umpikujia) ----------
+{
+  const c = new Cave(5521);
+  const J = { J1: [-30, 8, 0], J2: [-14, 7, 10], J3: [2, 6, -6], J4: [16, 5, 8], J5: [28, 4, -10], J6: [-8, 6, -26], J7: [8, 5, 24], J8: [-26, 7, -20] };
+  for (const k in J) c.hall(J[k][0], J[k][1] + 1.2, J[k][2], 4.5 + rnd() * 2, 3.2, 4.5 + rnd() * 2, 2.4);
+  c.hall(2, 7, 4, 7, 4, 6, 3);   // keskuskammio
+  const L = [["J1", "J2"], ["J2", "J3"], ["J3", "J4"], ["J4", "J5"], ["J3", "J6"], ["J4", "J7"], ["J2", "J6"], ["J1", "J8"], ["J8", "J6"]];
+  for (const [a, b] of L) c.wind([J[a][0], J[a][1] + 1.2, J[a][2]], [J[b][0], J[b][1] + 1.2, J[b][2]], 1.6 + rnd() * 0.5, 3, 4);
+  c.tube([[2, 8, 4], [2, 7, -2], [2, 6.5, -6]], 2.0);
+  const sA = stub(c, [-33, 0], 9, [-1, 0]);
+  R.r4.cave = c.bounds({ ymax: 26 });
+  setTransition("r4", "from_r2", sA);
+  R.r4.spawn = [-28, 1];
+  R.r4.lights = [{ pos: [2, 6, 4], color: [0.6, 0.7, 1.0], energy: 10, range: 34 }, { pos: [-14, 6, 10], color: [0.8, 0.6, 1.0], energy: 7, range: 26 }, { pos: [16, 5, 8], color: [0.5, 0.9, 1.0], energy: 7, range: 26 }];
+  R.r4.landmarks = [{ kind: "markers", pos: [2, 4] }];
+}
+
+// ---------- r5: kerroksellinen torni (kolme tasoa, kehäkäytävät, spiraalirampit, keskikuilu) ----------
+{
+  const c = new Cave(6612);
+  const ring = (r, y, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return pts; };
+  c.tube(ring(17, 9), 3.0);           // alataso
+  c.tube(ring(12, 19), 2.8);          // keskitaso
+  c.hall(0, 30, 0, 13, 6, 13, 4);     // yläsali
+  c.tube([[0, 9, 0], [0, 20, 0], [0, 31, 0]], 3.6);     // keskikuilu
+  c.tube([[0, 12, 0], [8, 12, 0], [15, 11, 0]], 2.4);   // alatason keskiyhteys
+  // spiraalirampit: alataso -> keskitaso -> yläsali kaaria pitkin
+  const spiral = (r, y0, y1, a0, a1, n = 9) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t; pts.push([Math.cos(a) * r, y0 + (y1 - y0) * t, Math.sin(a) * r]); } return pts; };
+  c.tube(spiral(15, 9, 19, 0, Math.PI), 2.6);
+  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 2.6);
+  // kammiot kehien varrella
+  c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5); c.hall(0, 10.5, 17, 5, 3.5, 5, 2.5);
+  c.hall(12, 20.5, 0, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
+  c.pit(0, 6, 0, 3.0, 4, 3.0);
+  // sisääntulokammio etelässä
+  c.hall(0, 10, -36, 7, 4, 7, 3);
+  c.tube([[0, 11, -17], [0, 11, -28], [0, 11, -34]], 2.8);
+  const sA = stub(c, [0, -40], 11.5, [0, -1]);
+  R.r5.cave = c.bounds({ ymax: 40 });
+  setTransition("r5", "from_r3", sA);
+  R.r5.spawn = [0, -34];
+  R.r5.lights = [{ pos: [0, 12, 0], color: [0.7, 0.5, 1.0], energy: 14, range: 50 }, { pos: [0, 24, 0], color: [0.4, 0.9, 1.0], energy: 12, range: 40 }, { pos: [17, 10, 0], color: [0.6, 0.6, 1.0], energy: 8, range: 28 }];
+  R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] }];
+}
+
+// ---------- r6: ulkoalue (kumpuileva maasto, kalliotornit, rotko, luolansuu) ----------
+{
+  const c = new Cave(7733);
+  c.hall(0, 10, 0, 14, 6, 14, 4);
+  c.c.ground_y = 14; c.c.ground_amp = 5.0;
+  c.pit(-30, 8, 22, 6, 12, 20);       // rotko
+  for (const [x, z, h] of [[22, 12, 12], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [28, 30, 10]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
+  c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
+  c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8);
+  const sA = stub(c, [-9, 0], 11, [-1, 0]);
+  R.r6.cave = c.bounds({ ymin: -4, ymax: 44 });
+  c.c.bounds.min = [-70, -4, -70]; c.c.bounds.max = [70, 44, 70];
+  setTransition("r6", "from_r3", sA);
+  R.r6.spawn = [-4, 0];
+  R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
+  R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
+}
+fs.writeFileSync("data/regions.json", JSON.stringify(d));
+console.log("regions.json päivitetty");

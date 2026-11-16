@@ -421,6 +421,46 @@ func _set_menu(open: bool) -> void:
 		_rebuild_menu()
 
 
+var _map: Control = null
+
+
+func _toggle_map() -> void:
+	if _map != null and is_instance_valid(_map):
+		_map.queue_free()
+		_map = null
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	if _menu.visible or _evo_menu.visible or (_loot != null and is_instance_valid(_loot)):
+		return
+	var w := GameState.world
+	if w == null or not w.flags.has("map"):
+		Events.message.emit("[Sinulla ei ole karttaa.]", "warn")
+		return
+	var def := DataDB.region_def(w.current_region)
+	_map = Control.new()
+	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map.process_mode = Node.PROCESS_MODE_ALWAYS
+	_root.add_child(_map)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.78)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map.add_child(dim)
+	var mv := MapView.new()
+	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mv.def = def
+	mv.player_pos = player.global_position
+	mv.player_yaw = player._model.global_rotation.y
+	for t in get_tree().get_nodes_in_group("transitions"):
+		mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open()})
+	_map.add_child(mv)
+	var title := _text("%s   ·   M tai Esc sulkee" % str(def["name"]), 20, UiStyle.GOLD)
+	title.position = Vector2(24, 16)
+	_map.add_child(title)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _toggle_menu() -> void:
 	if _evo_menu.visible:
 		return
@@ -703,6 +743,12 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		_toggle_menu()
+	elif event.is_action_pressed("map") and not _dead:
+		get_viewport().set_input_as_handled()
+		_toggle_map()
+	elif _map != null and is_instance_valid(_map) and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_toggle_map()
 	elif event.is_action_pressed("evolve"):
 		get_viewport().set_input_as_handled()
 		_try_open_evo()
