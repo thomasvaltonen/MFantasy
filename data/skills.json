@@ -196,5 +196,12 @@
     "merge": {"from": ["pain_tolerance", "thick_hide"], "level": 10, "start_level": 6},
     "mastery": {"damage_taken": 0.2, "damage_taken_physical": 0.3},
     "effects": {"max_hp_add": 5, "resist_physical": 0.09}
+  },
+  "danger_sense": {
+    "name": "Iskunlukija", "type": "passive", "max_level": 10,
+    "desc": "Opit lukemaan vihollisen liikkeestä, mihin isku on osumassa. Alue hohtaa maassa ennen iskua.",
+    "unlock": {"counter": "dodged_hits", "gte": 3},
+    "mastery": {"dodged_hits": 3.0, "damage_taken": 0.1},
+    "effects": {"danger_sense": 1}
   }
 }

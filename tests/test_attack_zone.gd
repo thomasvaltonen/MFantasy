@@ -26,6 +26,7 @@ func before_each() -> void:
 
 
 func test_zone_shown_during_telegraph_and_cleared_after() -> void:
+	GameState.run.skills.grant("danger_sense", true)
 	enemy._begin_telegraph()
 	assert_not_null(enemy._zone, "vaara-alue luotu")
 	enemy._tick_telegraph(0.1)
@@ -45,3 +46,29 @@ func test_all_models_load_and_have_required_animations() -> void:
 		for logical in ["idle", "walk", "telegraph"]:
 			assert_true(em.has_anim(logical), "%s: animaatio %s" % [id, logical])
 		em.root.free()
+
+
+func test_zone_hidden_without_skill_and_shown_with_it() -> void:
+	enemy._begin_telegraph()
+	assert_null(enemy._zone, "ilman taitoa aluetta ei näytetä")
+	enemy.state = Enemy.S.RECOVER
+	await get_tree().physics_frame
+	GameState.run.skills.grant("danger_sense", true)
+	enemy._begin_telegraph()
+	assert_not_null(enemy._zone, "taidolla alue näkyy")
+
+
+func test_strike_spawns_impact_flash() -> void:
+	var before := get_tree().get_nodes_in_group("enemies").size()
+	var n0 := room.get_child_count()
+	enemy._begin_telegraph()
+	enemy._t = enemy._tele()
+	enemy._tick_telegraph(0.0)
+	enemy._tick_strike(float(enemy.cfg["strike_time"]) * 0.5)
+	var found := false
+	for c in room.get_children():
+		if c is AttackZone:
+			found = true
+	assert_true(found, "osumatehoste välähtää iskun hetkellä")
+	assert_eq(before, get_tree().get_nodes_in_group("enemies").size())
+	assert_gte(room.get_child_count(), n0)

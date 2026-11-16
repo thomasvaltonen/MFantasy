@@ -343,6 +343,7 @@ func _tick_strike(delta: float) -> void:
 	velocity.z = fwd.z * float(cfg["strike_speed"])
 	if not _strike_hit_done and _t >= float(cfg["strike_time"]) * 0.4 and _player_alive():
 		_strike_hit_done = true
+		AttackZone.flash(get_parent(), global_position, _facing, float(cfg["attack_range"]) + 0.5, acos(0.3))
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var dist := to.length()
@@ -564,12 +565,16 @@ var _zone: AttackZone
 
 func _show_zone() -> void:
 	_clear_zone()
+	var sense: float = _player.mod("danger_sense") if _player != null and _player.has_method("mod") else 0.0
+	if sense <= 0.0:
+		return  # Iskun alueen näkeminen on opittava taito (Iskunlukija)
 	var reach := float(cfg["attack_range"]) + 0.5
 	_zone = AttackZone.create(reach, acos(0.3))
 	get_parent().add_child(_zone)
 	_zone.top_level = true
 	_zone.global_position = global_position + Vector3(0, 0.06, 0)
 	_zone.rotation.y = _facing
+	_zone.set_strength(clampf(0.35 + 0.13 * sense, 0.0, 1.0))
 
 
 func _clear_zone() -> void:
