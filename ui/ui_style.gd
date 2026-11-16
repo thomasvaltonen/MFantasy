@@ -107,3 +107,29 @@ static func make_cursor() -> ImageTexture:
 						if inside.has(Vector2i(x + dx, y + dy)):
 							img.set_pixelv(p, Color(0.08, 0.05, 0.03, 1.0))
 	return ImageTexture.create_from_image(img)
+
+
+## Selkeä liukusäädin: tumma rata pronssireunalla, kullanvärinen täyttö ja pyöreä kahva.
+static func style_slider(sl: HSlider) -> void:
+	sl.add_theme_stylebox_override("slider", box(Color(0.10, 0.08, 0.06), BRONZE, 2, 5, 5))
+	sl.add_theme_stylebox_override("grabber_area", box(Color(0.78, 0.55, 0.2), Color(0, 0, 0, 0), 0, 5, 5))
+	sl.add_theme_stylebox_override("grabber_area_highlight", box(GOLD, Color(0, 0, 0, 0), 0, 5, 5))
+	var knob := _knob(Color(0.95, 0.8, 0.45))
+	var knob_hl := _knob(Color(1.0, 0.92, 0.65))
+	sl.add_theme_icon_override("grabber", knob)
+	sl.add_theme_icon_override("grabber_highlight", knob_hl)
+	sl.add_theme_icon_override("grabber_disabled", knob)
+	sl.add_theme_constant_override("center_grabber", 0)
+	sl.custom_minimum_size.y = maxf(sl.custom_minimum_size.y, 26.0)
+
+
+static func _knob(color: Color) -> ImageTexture:
+	var size := 22
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size * 0.5, size * 0.5)
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+			if d <= 10.0:
+				img.set_pixel(x, y, color if d <= 8.0 else Color(0.2, 0.12, 0.05))
+	return ImageTexture.create_from_image(img)

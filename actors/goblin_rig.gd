@@ -231,17 +231,27 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 	sk.add_child(ba)
 	var club := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
-	cm.top_radius = 0.08
-	cm.bottom_radius = 0.04
-	cm.height = 0.8
+	cm.top_radius = 0.065
+	cm.bottom_radius = 0.032
+	cm.height = 0.5
 	club.mesh = cm
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.35, 0.22, 0.12)
 	wood.roughness = 0.9
 	club.material_override = wood
 	club.scale = Vector3.ONE * UNIT
-	club.position = Vector3(0, 0.1, 0.3) * UNIT
-	club.rotation_degrees = rot_deg
+	# Nuija pystyyn yläviistoon kädestä: lasketaan luun asennosta Idle-animaation ensimmäisessä ruudussa (luun akselit riippuvat rigistä)
+	var hand := sk.find_bone("Hand.R")
+	var ap := anim_player(model)
+	if ap != null and sk.is_inside_tree():
+		ap.play("Idle")
+		ap.advance(0.0)
+	var hand_basis := sk.get_bone_global_pose(hand).basis.orthonormalized()
+	var want := Vector3(0.0, cos(deg_to_rad(18.0)), sin(deg_to_rad(18.0)))  # luurangoavaruus: ylös ja hieman eteen (+Z)
+	var local_dir := (hand_basis.inverse() * want).normalized()
+	club.basis = Basis(Quaternion(Vector3.UP, local_dir))
+	club.scale = Vector3.ONE * UNIT
+	club.position = (local_dir * 0.20 + Vector3(0, 0.04, 0)) * UNIT  # kahva kämmenen kohdalla
 	ba.add_child(club)
 
 

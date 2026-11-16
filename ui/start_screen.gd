@@ -214,7 +214,8 @@ func _show_settings() -> void:
 		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
 		sl.step = 0.05
 		sl.value = Settings.get_value(key)
-		sl.custom_minimum_size = Vector2(260, 24)
+		sl.custom_minimum_size = Vector2(260, 26)
+		UiStyle.style_slider(sl)
 		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
 		grid.add_child(sl)
 	_back_button(v)

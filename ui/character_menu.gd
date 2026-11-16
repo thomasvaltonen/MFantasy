@@ -339,10 +339,17 @@ func _build_settings() -> void:
 		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
 		sl.step = 0.05
 		sl.value = Settings.get_value(key)
-		sl.custom_minimum_size = Vector2(320, 22)
+		sl.custom_minimum_size = Vector2(320, 26)
 		sl.focus_mode = Control.FOCUS_NONE
+		UiStyle.style_slider(sl)
+		var val := _label("%d %%" % int(round(sl.value * (50.0 if key == "mouse_sens" else 100.0))), 15, UiStyle.GOLD)
+		sl.value_changed.connect(func(v: float) -> void: val.text = "%d %%" % int(round(v * (50.0 if key == "mouse_sens" else 100.0))))
 		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
-		grid.add_child(sl)
+		var holder := HBoxContainer.new()
+		holder.add_theme_constant_override("separation", 12)
+		holder.add_child(sl)
+		holder.add_child(val)
+		grid.add_child(holder)
 
 
 ## Vaikutusluku sanoin: prosentteina tai kokonaislukuna (pienet arvot desimaalilla).
