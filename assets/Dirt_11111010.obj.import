@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b0owulxsotbm"
+path="res://.godot/imported/Dirt_11111010.obj-938a721ffeb5d822b70be0ecad916a40.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Dirt_11111010.obj-938a721ffeb5d822b70be0ecad916a40.mesh"]
+
+source_file="res://assets/Dirt_11111010.obj"
+dest_files=["res://.godot/imported/Dirt_11111010.obj-938a721ffeb5d822b70be0ecad916a40.mesh", "res://.godot/imported/Dirt_11111010.obj-938a721ffeb5d822b70be0ecad916a40.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

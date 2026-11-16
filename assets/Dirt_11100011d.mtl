@@ -9,6 +9,6 @@ Ks 0.180480 0.180480 0.180480
 Ni 1.000000
 d 1.000000
 illum 2
-map_Bump E:\\Games\\RawMedia\\Models\\OD_Tilesets\\Tileset_combined_binary\\textures\\Dirt_dark_nor3.png
-map_Kd E:\\Games\\RawMedia\\Models\\OD_Tilesets\\Tileset_combined_binary\\textures\\Dirt_darkE.png
-map_Ks E:\\Games\\RawMedia\\Models\\OD_Tilesets\\Tileset_combined_binary\\textures\\Dirt_spec4.png
+map_Bump textures/Dirt_dark_nor3.png
+map_Kd textures/Dirt_darkE.png
+map_Ks textures/Dirt_spec4.png

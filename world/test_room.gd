@@ -7,6 +7,7 @@ var _torches: Array[OmniLight3D] = []
 var _stone: StandardMaterial3D
 var _floor_mat: StandardMaterial3D
 var _wall_mat: StandardMaterial3D
+var _claimed_mat: StandardMaterial3D
 var _player: Player
 var _respawn_t := 0.0
 var _wall_h := 4.6
@@ -41,26 +42,24 @@ func room_center(i: int) -> Vector3:
 # --- Materiaalit ja ympäristö -----------------------------------------------
 
 func _make_materials() -> void:
-	_stone = _pbr_stone(Color(0.62, 0.58, 0.55), 0.38, false)
-	_floor_mat = _pbr_stone(Color(0.46, 0.42, 0.40), 0.3, false)
-	_wall_mat = _pbr_stone(Color(0.7, 0.66, 0.62), 0.4, true)
-	_wall_mat.vertex_color_use_as_albedo = true
+	_stone = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.55, 0.52, 0.5), true)
+	_floor_mat = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.8, 0.76, 0.72), true)
+	_wall_mat = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.95, 0.9, 0.86), false)
+	_claimed_mat = _tex_mat("res://assets/textures/ClaimedE.png", "res://assets/textures/Claimed_nor2.png", Color(0.42, 0.4, 0.4), false)
 
 
-## Kivi-PBR (albedo + normaali + AO) kolmitasoprojektiolla, jotta pinnat eivät veny.
-func _pbr_stone(tint: Color, uv_scale: float, world_space: bool) -> StandardMaterial3D:
+## Laattatekstuurit. world_space: tasainen tiheys suurille pinnoille (lattia, katto); muuten mallin oma UV.
+func _tex_mat(albedo: String, normal: String, tint: Color, world_space: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = tint
-	m.albedo_texture = load("res://assets/tex/stone_albedo.png")
+	m.albedo_texture = load(albedo)
 	m.normal_enabled = true
-	m.normal_texture = load("res://assets/tex/stone_normal.png")
-	m.ao_enabled = true
-	m.ao_texture = load("res://assets/tex/stone_ao.png")
-	m.ao_light_affect = 0.6
-	m.roughness = 0.92
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = world_space
-	m.uv1_scale = Vector3.ONE * uv_scale
+	m.normal_texture = load(normal)
+	m.roughness = 0.95
+	if world_space:
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE / Tileset.TILE
 	return m
 
 
@@ -70,7 +69,7 @@ func _build_environment() -> void:
 	env.background_color = Color(0.01, 0.01, 0.015)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.25, 0.28, 0.4)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
@@ -107,45 +106,60 @@ func _box(pos: Vector3, size: Vector3, mat: Material, collide: bool = true) -> S
 func _build_geometry() -> void:
 	var span := Vector3(gen.w * gen.cell, 1.0, gen.h * gen.cell)
 	_box(Vector3(0, -0.5, 0), span, _floor_mat)
-	_box(Vector3(0, _wall_h + 0.5, 0), span, _stone)  # katto
+	var ceiling := _box(Vector3(0, _wall_h + 0.5, 0), span, _stone)  # katto
+	ceiling.name = "Ceiling"
 	_build_walls()
+	_build_claimed_floor()
 
 
-## Seinät: epäsäännölliset, hieman kiertyneet kivilohkareet kahdessa kerroksessa + yhdistetty törmäys.
+func _is_wall(x: int, y: int) -> bool:
+	return not gen.is_floor(x, y)
+
+
+## Seinät: Dirt-laatat valitaan naapurimaskin mukaan. Vain lattian viereiset (8-naapurusto) ruudut saavat laatan.
 func _build_walls() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GameState.seed_value + 99
+	var yscale := _wall_h / Tileset.TILE_HEIGHT
+	var groups := {}  # "maski|variantti" -> {mesh, transforms}
 	var cells: Array[Vector2i] = []
 	for y in gen.h:
 		for x in gen.w:
-			if gen.is_near_wall_cell(x, y, 2):
-				cells.append(Vector2i(x, y))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = GameState.seed_value + 99
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE
-	mm.mesh = bm
-	mm.instance_count = cells.size()
-	for i in cells.size():
-		var c := cells[i]
-		var pos := gen.to_world(c)
-		var layer := -gen.wall_dist[gen.idx(c.x, c.y)]  # 1 = lattian vieressä, 2 = toinen kerros
-		var hgt := _wall_h + rng.randf_range(-0.2, 1.4)
-		var sz := Vector3(rng.randf_range(1.15, 1.6), hgt, rng.randf_range(1.15, 1.6)) * gen.cell
-		# Ensimmäinen kerros pysyy lähellä ruudun reunaa, jotta törmäys ja kuva vastaavat toisiaan
-		var jitter := 0.18 if layer == 1 else 0.3
-		pos += Vector3(rng.randf_range(-jitter, jitter), hgt * 0.5 - 0.3, rng.randf_range(-jitter, jitter))
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(sz)
-		mm.set_instance_transform(i, Transform3D(basis, pos))
-		var shade := rng.randf_range(0.7, 1.05)
-		mm.set_instance_color(i, Color(shade, shade * rng.randf_range(0.95, 1.0), shade * rng.randf_range(0.9, 1.0)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = _wall_mat
-	add_child(mmi)
+			if gen.is_floor(x, y):
+				continue
+			var near := false
+			for d in Tileset.DIRS:
+				if gen.is_floor(x + d.x, y + d.y):
+					near = true
+					break
+			if not near:
+				continue
+			cells.append(Vector2i(x, y))
+			var mask := Tileset.mask_for(x, y, _is_wall)
+			var pick := rng.randi() % 4
+			var mesh := Tileset.wall_mesh(mask, pick)
+			var key := "%s|%d" % [mask, mesh.get_instance_id()]
+			if not groups.has(key):
+				groups[key] = {"mesh": mesh, "xf": []}
+			var xf := Transform3D(Basis.from_scale(Vector3(1.0, yscale, 1.0)), gen.to_world(Vector2i(x, y)))
+			groups[key]["xf"].append(xf)
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = g["mesh"]
+		mm.instance_count = g["xf"].size()
+		for i in g["xf"].size():
+			mm.set_instance_transform(i, g["xf"][i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = _wall_mat
+		add_child(mmi)
+	_build_wall_collision(cells)
 
-	# Törmäys: yhdistetään vierekkäiset ruudut suorakulmioiksi
+
+## Törmäys: vierekkäiset seinäruudut yhdistetään suorakulmioiksi.
+func _build_wall_collision(cells: Array[Vector2i]) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	add_child(body)
@@ -180,6 +194,30 @@ func _build_walls() -> void:
 		body.add_child(cs)
 
 
+## Viimeisen huoneen lattia "Claimed"-laatoilla (erottuu muista huoneista).
+func _build_claimed_floor() -> void:
+	var last := gen.rooms.size() - 1
+	var c: Vector2i = gen.rooms[last]["center"]
+	var r: float = gen.rooms[last]["radius"]
+	var xfs: Array[Transform3D] = []
+	for y in range(c.y - int(r) - 3, c.y + int(r) + 4):
+		for x in range(c.x - int(r) - 3, c.x + int(r) + 4):
+			if gen.is_floor(x, y) and Vector2(x - c.x, y - c.y).length() <= r * 0.95:
+				xfs.append(Transform3D(Basis.IDENTITY, gen.to_world(Vector2i(x, y)) + Vector3(0, 0.02, 0)))
+	if xfs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = Tileset.floor_mesh("Claimed")
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _claimed_mat
+	add_child(mmi)
+
+
 # --- Sisustus ---------------------------------------------------------------
 
 func _random_floor(center: Vector2i, radius: float, min_wall: int, ring_min: float = 0.0) -> Variant:
@@ -212,7 +250,7 @@ func _dress_rooms() -> void:
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
 		# Tulikuoppa: valonlähde jokaiseen huoneeseen
-		var fire_cell: Variant = _random_floor(c, r * 0.75, 3, r * 0.35)
+		var fire_cell: Variant = _random_floor(c, r * 0.75, 2, r * 0.3)
 		if fire_cell != null:
 			var kind := "Brazier" if i % 2 == 0 else "LightPost"
 			var fp := _place(kind, fire_cell, 1.0, true, 0.0)
@@ -222,25 +260,25 @@ func _dress_rooms() -> void:
 			_dress_small(c, r, 3)
 			continue
 		# Pylväät isoihin huoneisiin
-		if r >= 7.0:
+		if r >= 3.4:
 			for _k in 2:
-				var cc: Variant = _random_floor(c, r * 0.7, 4, r * 0.25)
+				var cc: Variant = _random_floor(c, r * 0.7, 2, r * 0.25)
 				if cc != null:
 					_place("DungeonColumn", cc, 1.6)
 		# Kivijärkäleet
 		for _k in 2:
-			var rc: Variant = _random_floor(c, r * 0.8, 3, r * 0.3)
+			var rc: Variant = _random_floor(c, r * 0.8, 1, r * 0.3)
 			if rc != null:
 				_place("JunkStone", rc, GameState.rng.randf_range(0.6, 1.0))
 		# Varasto seinän vierelle
-		var wc: Variant = _random_floor(c, r * 0.9, 2, r * 0.6)
+		var wc: Variant = _random_floor(c, r * 0.9, 1, r * 0.55)
 		if wc != null:
 			for k in 3:
 				var off := Vector2i(GameState.rng.randi_range(-1, 1), GameState.rng.randi_range(-1, 1))
 				var cell: Vector2i = wc + off
 				if gen.is_floor(cell.x, cell.y):
 					_place(["Barrel", "Box", "Barrel"][k], cell, 1.0 if k != 1 else GameState.rng.randf_range(0.8, 1.0))
-		var chest: Variant = _random_floor(c, r * 0.9, 2, r * 0.55)
+		var chest: Variant = _random_floor(c, r * 0.9, 1, r * 0.5)
 		if chest != null:
 			_place("Chest", chest)
 		_dress_small(c, r, 4)
@@ -266,12 +304,12 @@ func _build_statue_room(last: int) -> void:
 	var base := Vector2(c) + away * r * 0.55
 	var cell := Vector2i(int(base.x), int(base.y))
 	# Etsi lähin lattiaruutu, jossa on tilaa
-	for rad in range(0, 8):
+	for rad in range(0, 4):
 		var found := false
 		for dy in range(-rad, rad + 1):
 			for dx in range(-rad, rad + 1):
 				var t := cell + Vector2i(dx, dy)
-				if gen.is_floor(t.x, t.y) and gen.dist_to_wall(t.x, t.y) >= 3:
+				if gen.is_floor(t.x, t.y) and gen.dist_to_wall(t.x, t.y) >= 2:
 					cell = t
 					found = true
 					break
@@ -292,7 +330,7 @@ func _build_statue_room(last: int) -> void:
 	for sgn in [-1.0, 1.0]:
 		var kp: Vector3 = wp + side * sgn * 3.4 + f * 0.8
 		var kc := gen.to_cell(kp)
-		if not gen.is_floor(kc.x, kc.y) or gen.dist_to_wall(kc.x, kc.y) < 2:
+		if not gen.is_floor(kc.x, kc.y) or gen.dist_to_wall(kc.x, kc.y) < 1:
 			continue
 		var knight := Props.make_scene("res://assets/converted/knightStanding.glb", 1.9, Color(0.8, 0.8, 0.8))
 		knight.position = kp
@@ -318,8 +356,8 @@ func _add_fire(pos: Vector3, shadows: bool) -> void:
 	add_child(flame)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.6, 0.25)
-	light.light_energy = 2.2
-	light.omni_range = 10.0
+	light.light_energy = 3.0
+	light.omni_range = 13.0
 	light.omni_attenuation = 1.4
 	light.shadow_enabled = shadows
 	light.position = pos + Vector3(0, 0.25, 0)
@@ -361,7 +399,7 @@ func _build_wall_torches() -> void:
 		if dir == Vector3.ZERO:
 			continue
 		_torch_spots.append(p)
-		_add_wall_torch(p + dir * 0.45 * gen.cell + Vector3(0, 2.2, 0))
+		_add_wall_torch(p + dir * 0.38 * gen.cell + Vector3(0, 2.2, 0))
 		made += 1
 
 
@@ -454,7 +492,7 @@ func _process(delta: float) -> void:
 			_spawn_enemy_random(sp["respawn_types"][GameState.rng.randi() % sp["respawn_types"].size()])
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in _torches.size():
-		_torches[i].light_energy = 2.2 + sin(t * 9.0 + i * 1.7) * 0.25 + sin(t * 23.0 + i) * 0.15
+		_torches[i].light_energy = 3.0 + sin(t * 9.0 + i * 1.7) * 0.3 + sin(t * 23.0 + i) * 0.2
 
 
 func _on_player_died(cause: String) -> void:

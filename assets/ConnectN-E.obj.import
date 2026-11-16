@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b2xat0tdu4sdr"
+path="res://.godot/imported/ConnectN-E.obj-76e204c85593d851cddd98b9e1bb950c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ConnectN-E.obj-76e204c85593d851cddd98b9e1bb950c.mesh"]
+
+source_file="res://assets/ConnectN-E.obj"
+dest_files=["res://.godot/imported/ConnectN-E.obj-76e204c85593d851cddd98b9e1bb950c.mesh", "res://.godot/imported/ConnectN-E.obj-76e204c85593d851cddd98b9e1bb950c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

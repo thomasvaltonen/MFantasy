@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ckk32u4oxnhi0"
+path="res://.godot/imported/Claimed_11100000.obj-4e54254fd0a11f233c7e10d38d218350.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Claimed_11100000.obj-4e54254fd0a11f233c7e10d38d218350.mesh"]
+
+source_file="res://assets/Claimed_11100000.obj"
+dest_files=["res://.godot/imported/Claimed_11100000.obj-4e54254fd0a11f233c7e10d38d218350.mesh", "res://.godot/imported/Claimed_11100000.obj-4e54254fd0a11f233c7e10d38d218350.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

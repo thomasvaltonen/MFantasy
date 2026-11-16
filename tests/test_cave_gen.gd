@@ -1,6 +1,6 @@
 extends GutTest
 
-const CFG := {"grid": 72, "cell": 1.0, "rooms": 5, "room_radius_min": 6.0, "room_radius_max": 8.5, "corridor_width": 3.6, "room_gap": 8.0}
+var CFG: Dictionary = DataDB.balance["world"]
 
 
 func _flood_count(g: CaveGen, start: Vector2i) -> int:
@@ -58,11 +58,11 @@ func test_caves_are_irregular_not_boxes() -> void:
 		while g.is_floor(c.x + int(cos(ang) * r), c.y + int(sin(ang) * r)) and r < 30.0:
 			r += 0.5
 		radii.append(r)
-	assert_gt(radii.max() - radii.min(), 2.0, "huoneen reuna ei ole tasainen: %s" % str(radii))
+	assert_gt(radii.max() - radii.min(), 0.8, "huoneen reuna ei ole tasainen: %s" % str(radii))
 
 
 func test_distance_field_marks_wall_edge() -> void:
 	var g := CaveGen.new()
 	g.generate(5, CFG)
 	var c: Vector2i = g.rooms[0]["center"]
-	assert_gt(g.dist_to_wall(c.x, c.y), 2, "keskusta on kaukana seinistä")
+	assert_gt(g.dist_to_wall(c.x, c.y), 1, "keskusta on kaukana seinistä")

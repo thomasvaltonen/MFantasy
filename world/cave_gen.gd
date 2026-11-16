@@ -74,12 +74,12 @@ func _place_rooms(cfg: Dictionary, attempt: int) -> void:
 	var n := int(cfg["rooms"])
 	var rmin := float(cfg["room_radius_min"])
 	var rmax := float(cfg["room_radius_max"])
-	var gap := maxf(3.0, float(cfg.get("room_gap", 8.0)) - attempt * 0.8)
+	var gap := maxf(1.5, float(cfg.get("room_gap", 3.0)) - attempt * 0.3)
 	var tries := 0
 	while rooms.size() < n and tries < 600:
 		tries += 1
 		var r := _rng.randf_range(rmin, rmax)
-		var margin := int(r) + 4
+		var margin := int(r) + 3
 		if margin * 2 >= w:
 			margin = w / 4
 		var c := Vector2i(_rng.randi_range(margin, w - margin), _rng.randi_range(margin, h - margin))
@@ -95,7 +95,7 @@ func _place_rooms(cfg: Dictionary, attempt: int) -> void:
 
 
 func _carve_blob(c: Vector2i, r: float, salt: int) -> void:
-	var rr := int(r * 1.6) + 2
+	var rr := int(r * 1.5) + 2
 	for y in range(c.y - rr, c.y + rr + 1):
 		for x in range(c.x - rr, c.x + rr + 1):
 			if not in_bounds(x, y):
@@ -105,8 +105,8 @@ func _carve_blob(c: Vector2i, r: float, salt: int) -> void:
 			var ang := atan2(dy, dx)
 			# Reunan epäsäännöllisyys kulman funktiona + paikallinen kohina
 			var shape := _noise.get_noise_2d(cos(ang) * 1.3 + salt * 17.0, sin(ang) * 1.3)
-			var local := _noise.get_noise_2d(x * 0.22, y * 0.22 + salt * 31.0)
-			var reff := r * (1.0 + 0.32 * shape) + 1.6 * local
+			var local := _noise.get_noise_2d(x * 0.35, y * 0.35 + salt * 31.0)
+			var reff := r * (1.0 + 0.28 * shape) + 0.7 * local
 			if sqrt(dx * dx + dy * dy) < reff:
 				floor_cells[idx(x, y)] = 1
 
@@ -159,9 +159,9 @@ func _carve_corridor(a: Vector2i, b: Vector2i, width: float, salt: int) -> void:
 	var steps := int(len * 2.0)
 	for i in range(steps + 1):
 		var t := float(i) / float(steps)
-		var wiggle := _noise.get_noise_2d(t * len * 0.09, salt * 53.0 + 7.0) * 5.0 * sin(PI * t)
+		var wiggle := _noise.get_noise_2d(t * len * 0.22, salt * 53.0 + 7.0) * 2.2 * sin(PI * t)
 		var p := va + dir * (len * t) + perp * wiggle
-		var rad := width * 0.5 + _noise.get_noise_2d(t * len * 0.3, salt * 11.0) * 0.7
+		var rad := width * 0.5 + _noise.get_noise_2d(t * len * 0.5, salt * 11.0) * 0.3
 		_carve_disc(p, rad)
 
 

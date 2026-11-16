@@ -9,6 +9,6 @@ Ks 0.589963 0.589963 0.589963
 Ni 1.000000
 d 1.000000
 illum 2
-map_Kd E:\Games\RawMedia\Models\OD_Tilesets\Tileset_combined_binary\textures\ClaimedE.png
-map_Bump E:\\Games\\RawMedia\\Models\\OD_Tilesets\\Tileset_combined_binary\\textures\\Claimed_nor2.png
-map_Ks E:\\Games\\RawMedia\\Models\\OD_Tilesets\\Tileset_combined_binary\\textures\\Claimed_spec.png
+map_Kd textures/ClaimedE.png
+map_Bump textures/Claimed_nor2.png
+map_Ks textures/Claimed_spec.png

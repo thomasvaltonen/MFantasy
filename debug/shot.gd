@@ -17,7 +17,25 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "viholliset":
+	if mode == "kartta":
+		room.get_node("Ceiling").visible = false
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-70, 30, 0)
+		sun.light_energy = 1.4
+		room.add_child(sun)
+		var env: Environment = room.get_node("WorldEnvironment").environment if room.has_node("WorldEnvironment") else null
+		for n in room.get_children():
+			if n is WorldEnvironment:
+				n.environment.ambient_light_energy = 1.6
+				n.environment.fog_enabled = false
+		hud.visible = false
+		var pcam := Camera3D.new()
+		room.add_child(pcam)
+		pcam.fov = 55.0
+		pcam.position = Vector3(0, 105, 40)
+		pcam.look_at(Vector3(0, 0, 0))
+		pcam.current = true
+	elif mode == "viholliset":
 		var pl: Player = get_tree().get_first_node_in_group("player")
 		for e in get_tree().get_nodes_in_group("enemies"):
 			e.free()
