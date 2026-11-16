@@ -1,0 +1,250 @@
+class_name GoblinRig
+extends RefCounted
+## Riggattu goblin-malli + UAL-animaatiot retargetoituna goblinin luurangolle.
+##
+## UAL-luuranko (65 luuta) ja goblinin luuranko (31 luuta) poikkeavat toisistaan, joten animaatiot
+## siirretään globaalin kiertymäeron kautta: jokaiselle yhdistetylle luulle lasketaan, kuinka paljon
+## sen globaali asento poikkeaa lepoasennosta (T-asento), ja sama ero sovelletaan goblinin lepoasentoon.
+
+const GOBLIN_SCENE := "res://assets/Goblin.fbx"
+const UAL_SCENE := "res://assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"
+const SKEL_PATH := "Armature/Skeleton3D"
+const FPS := 30.0
+
+## UAL-luu -> goblinin luu
+const BONE_MAP := {
+	"pelvis": "Root",
+	"spine_01": "Spine1",
+	"spine_03": "Spine2",
+	"Head": "Head",
+	"clavicle_l": "Shoulder.L", "upperarm_l": "UpperArm.L", "lowerarm_l": "LowerArm.L", "hand_l": "Hand.L",
+	"clavicle_r": "Shoulder.R", "upperarm_r": "UpperArm.R", "lowerarm_r": "LowerArm.R", "hand_r": "Hand.R",
+	"thigh_l": "UpperLeg.L", "calf_l": "LowerLeg.L", "foot_l": "Foot.L",
+	"thigh_r": "UpperLeg.R", "calf_r": "LowerLeg.R", "foot_r": "Foot.R",
+}
+
+const ANIMS := [
+	"Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
+	"Sword_Attack", "Punch_Jab", "Punch_Cross", "Roll", "Hit_Chest", "Death01",
+]
+
+static var _library: AnimationLibrary
+static var _scene: PackedScene
+
+
+## Valmis goblin-malli (juuri = Node3D, jonka alla AnimationPlayer "Anim"). Malli katsoo -Z-suuntaan.
+static func create(tint: Color = Color.WHITE) -> Node3D:
+	if _scene == null:
+		_scene = load(GOBLIN_SCENE)
+	var root := Node3D.new()
+	var inst: Node3D = _scene.instantiate()
+	inst.name = "Goblin"
+	# Goblin-FBX katsoo +Z-suuntaan; käännetään katsomaan -Z (Godotin eteen).
+	root.add_child(inst)
+	inst.rotation.y = PI
+	var ap := AnimationPlayer.new()
+	ap.name = "Anim"
+	inst.add_child(ap)
+	ap.add_animation_library("", library())
+	ap.playback_default_blend_time = 0.12
+	_prepare_materials(inst, tint)
+	return root
+
+
+static func skeleton(model: Node) -> Skeleton3D:
+	return model.find_child("Skeleton3D", true, false) as Skeleton3D
+
+
+static func anim_player(model: Node) -> AnimationPlayer:
+	return model.find_child("Anim", true, false) as AnimationPlayer
+
+
+## Kopioi materiaalit, jotta väriä/hehkua voi muuttaa mallikohtaisesti.
+static func _prepare_materials(inst: Node, tint: Color) -> void:
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(s)
+			if mat is StandardMaterial3D:
+				var c: StandardMaterial3D = mat.duplicate()
+				c.albedo_color = c.albedo_color * tint
+				m.set_surface_override_material(s, c)
+
+
+static func materials(model: Node) -> Array[StandardMaterial3D]:
+	var out: Array[StandardMaterial3D] = []
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var mat := m.get_surface_override_material(s)
+			if mat is StandardMaterial3D:
+				out.append(mat)
+	return out
+
+
+static func library() -> AnimationLibrary:
+	if _library == null:
+		_library = _build_library()
+	return _library
+
+
+# --- Retargetointi ----------------------------------------------------------
+
+static func _rot(t: Transform3D) -> Quaternion:
+	return t.basis.orthonormalized().get_rotation_quaternion()
+
+
+static func _to_root_rotation(node: Node, root: Node) -> Quaternion:
+	var t := Transform3D.IDENTITY
+	var n := node
+	while n != null and n != root:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return _rot(t)
+
+
+static func _build_library() -> AnimationLibrary:
+	var lib := AnimationLibrary.new()
+	var g_root: Node3D = (load(GOBLIN_SCENE) as PackedScene).instantiate()
+	var u_root: Node3D = (load(UAL_SCENE) as PackedScene).instantiate()
+	var gsk: Skeleton3D = g_root.find_child("Skeleton3D", true, false)
+	var usk: Skeleton3D = u_root.find_child("Skeleton3D", true, false)
+	var uap: AnimationPlayer = u_root.find_child("AnimationPlayer", true, false)
+
+	# Koordinaatistomuunnos UAL-luurankoavaruudesta goblinin luurankoavaruuteen
+	var c := _to_root_rotation(gsk, g_root).inverse() * _to_root_rotation(usk, u_root)
+
+	# Lepoasennot
+	var g_rest_g: Array[Quaternion] = []
+	var g_rest_l: Array[Quaternion] = []
+	for i in gsk.get_bone_count():
+		g_rest_g.append(_rot(gsk.get_bone_global_rest(i)))
+		g_rest_l.append(_rot(gsk.get_bone_rest(i)))
+	var u_rest_g: Array[Quaternion] = []
+	var u_rest_l: Array[Quaternion] = []
+	for i in usk.get_bone_count():
+		u_rest_g.append(_rot(usk.get_bone_global_rest(i)))
+		u_rest_l.append(_rot(usk.get_bone_rest(i)))
+
+	# Mittakaava vyötärön liikkeelle: jalan pituus goblinissa / UAL:ssa
+	var g_leg := gsk.get_bone_global_rest(gsk.find_bone("Root")).origin.distance_to(gsk.get_bone_global_rest(gsk.find_bone("Foot.L")).origin)
+	var u_leg := usk.get_bone_global_rest(usk.find_bone("pelvis")).origin.distance_to(usk.get_bone_global_rest(usk.find_bone("foot_l")).origin)
+	var pos_ratio := g_leg / maxf(u_leg, 0.0001)
+	var g_root_rest_pos := gsk.get_bone_rest(gsk.find_bone("Root")).origin
+	var u_pelvis_rest_pos := usk.get_bone_rest(usk.find_bone("pelvis")).origin
+
+	var g_index := {}  # goblin-luun indeksi per UAL-luun nimi
+	for ub in BONE_MAP:
+		g_index[ub] = gsk.find_bone(BONE_MAP[ub])
+
+	for anim_name in ANIMS:
+		if not uap.has_animation(anim_name):
+			push_warning("GoblinRig: UAL-animaatiota ei löydy: " + anim_name)
+			continue
+		var src: Animation = uap.get_animation(anim_name)
+		var rot_tracks := {}
+		var pos_tracks := {}
+		for ti in src.get_track_count():
+			var p := String(src.track_get_path(ti))
+			var bone := p.get_slice(":", 1)
+			if src.track_get_type(ti) == Animation.TYPE_ROTATION_3D:
+				rot_tracks[bone] = ti
+			elif src.track_get_type(ti) == Animation.TYPE_POSITION_3D:
+				pos_tracks[bone] = ti
+
+		var dst := Animation.new()
+		dst.length = src.length
+		dst.loop_mode = src.loop_mode
+		var out_rot := {}  # goblin-luun indeksi -> raita
+		for ub in BONE_MAP:
+			var tr := dst.add_track(Animation.TYPE_ROTATION_3D)
+			dst.track_set_path(tr, NodePath(SKEL_PATH + ":" + BONE_MAP[ub]))
+			out_rot[g_index[ub]] = tr
+		var pos_track := dst.add_track(Animation.TYPE_POSITION_3D)
+		dst.track_set_path(pos_track, NodePath(SKEL_PATH + ":Root"))
+
+		var steps := int(ceil(src.length * FPS))
+		for s in steps + 1:
+			var t := minf(float(s) / FPS, src.length)
+			# UAL:n globaalit kiertymät ajanhetkellä t
+			var u_g: Array[Quaternion] = []
+			for i in usk.get_bone_count():
+				var bname := usk.get_bone_name(i)
+				var local := u_rest_l[i]
+				if rot_tracks.has(bname):
+					local = src.rotation_track_interpolate(rot_tracks[bname], t)
+				var par := usk.get_bone_parent(i)
+				u_g.append(local if par < 0 else u_g[par] * local)
+			# Goblinin kohdekiertymät
+			var target_g: Array[Quaternion] = []
+			target_g.resize(gsk.get_bone_count())
+			var desired := {}
+			for ub in BONE_MAP:
+				var ui := usk.find_bone(ub)
+				var d := u_g[ui] * u_rest_g[ui].inverse()
+				var dg := c * d * c.inverse()
+				desired[g_index[ub]] = dg * g_rest_g[g_index[ub]]
+			for gi in gsk.get_bone_count():
+				var par := gsk.get_bone_parent(gi)
+				var par_g := Quaternion.IDENTITY if par < 0 else target_g[par]
+				if desired.has(gi):
+					target_g[gi] = desired[gi]
+					dst.rotation_track_insert_key(out_rot[gi], t, (par_g.inverse() * desired[gi]).normalized())
+				else:
+					target_g[gi] = par_g * g_rest_l[gi]
+			# Vyötärön siirtymä
+			if pos_tracks.has("pelvis"):
+				var up: Vector3 = src.position_track_interpolate(pos_tracks["pelvis"], t)
+				var delta := (c * (up - u_pelvis_rest_pos)) * pos_ratio
+				dst.position_track_insert_key(pos_track, t, g_root_rest_pos + delta)
+			else:
+				dst.position_track_insert_key(pos_track, t, g_root_rest_pos)
+		lib.add_animation(anim_name, dst)
+
+	g_root.free()
+	u_root.free()
+	return lib
+
+
+## Hetki (s) alkuperäisessä animaatiossa, jolloin isku osuu.
+const STRIKE_AT := {"Punch_Jab": 0.25, "Punch_Cross": 0.25, "Sword_Attack": 0.45}
+
+
+static func anim_length(anim_name: String) -> float:
+	return library().get_animation(anim_name).length
+
+
+## Nuija kiinni oikean käden luuhun. Luuranko on 100x skaalatun Armaturen alla, joten solmun skaala on 0.01.
+static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
+	var sk := skeleton(model)
+	var ba := BoneAttachment3D.new()
+	ba.name = "ClubAttach"
+	ba.bone_name = "Hand.R"
+	sk.add_child(ba)
+	var club := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.08
+	cm.bottom_radius = 0.04
+	cm.height = 0.8
+	club.mesh = cm
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.35, 0.22, 0.12)
+	wood.roughness = 0.9
+	club.material_override = wood
+	club.scale = Vector3.ONE * 0.01
+	club.position = Vector3(0, 0.001, 0.003)
+	club.rotation_degrees = rot_deg
+	ba.add_child(club)
+
+
+## Soita animaatio. force = aloita alusta (esim. peräkkäiset iskut). speed on toistonopeus.
+static func play(ap: AnimationPlayer, anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = false) -> void:
+	if ap.current_animation != anim or not ap.is_playing():
+		ap.play(anim, blend)
+	elif force:
+		ap.play(anim, blend)
+		ap.seek(0.0, true)
+	if force and ap.current_animation == anim:
+		ap.seek(0.0, true)
+	ap.speed_scale = speed

@@ -5,6 +5,7 @@ extends CharacterBody3D
 enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
 
 const GRAVITY := 24.0
+const MODEL_SCALE := 0.62
 
 var monster_id := "test_enemy"
 var cfg: Dictionary
@@ -17,8 +18,9 @@ var body_radius := 0.4
 var state: S = S.IDLE
 
 var _model: Node3D
-var _arm_pivot: Node3D
-var _mat: StandardMaterial3D
+var _ap: AnimationPlayer
+var _base_scale := Vector3.ONE
+var _mats: Array[StandardMaterial3D] = []
 var _base_color: Color
 var nav: NavigationAgent3D
 var _player: Player
@@ -58,9 +60,8 @@ func _build_body() -> void:
 	var s: float = cfg["scale"]
 	var col: Array = cfg["color"]
 	_base_color = Color(col[0], col[1], col[2])
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = _base_color
-	_mat.roughness = 0.9
+	var m := maxf(_base_color.r, maxf(_base_color.g, _base_color.b))
+	var tint := Color(_base_color.r / m, _base_color.g / m, _base_color.b / m)
 
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -71,54 +72,21 @@ func _build_body() -> void:
 	add_child(shape)
 	body_radius = 0.4 * s
 
-	_model = Node3D.new()
-	_model.scale = Vector3.ONE * s
+	_model = GoblinRig.create(tint)
+	_base_scale = Vector3.ONE * MODEL_SCALE * s
+	_model.scale = _base_scale
 	add_child(_model)
+	_ap = GoblinRig.anim_player(_model)
+	_mats = GoblinRig.materials(_model)
+	_ap.play("Idle")
+	_ap.advance(randf() * 2.0)  # eri vaiheet, ettei kaikki heilu samaa tahtia
 
-	var body := MeshInstance3D.new()
-	var bm := CapsuleMesh.new()
-	bm.radius = 0.38
-	bm.height = 1.2
-	body.mesh = bm
-	body.material_override = _mat
-	body.position = Vector3(0, 0.65, 0.05)
-	body.rotation_degrees.x = -12.0
-	_model.add_child(body)
 
-	var head := MeshInstance3D.new()
-	var hm := BoxMesh.new()
-	hm.size = Vector3(0.4, 0.3, 0.45)
-	head.mesh = hm
-	head.material_override = _mat
-	head.position = Vector3(0, 1.2, -0.3)
-	_model.add_child(head)
-
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(1, 0.15, 0.1)
-	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(1, 0.1, 0.05)
-	eye_mat.emission_energy_multiplier = 1.5
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var em := SphereMesh.new()
-		em.radius = 0.04
-		em.height = 0.08
-		eye.mesh = em
-		eye.material_override = eye_mat
-		eye.position = Vector3(0.1 * side, 1.25, -0.52)
-		_model.add_child(eye)
-
-	_arm_pivot = Node3D.new()
-	_arm_pivot.position = Vector3(0.42, 1.0, -0.1)
-	_model.add_child(_arm_pivot)
-	var arm := MeshInstance3D.new()
-	var am := BoxMesh.new()
-	am.size = Vector3(0.18, 0.18, 0.8)
-	arm.mesh = am
-	arm.material_override = _mat
-	arm.position = Vector3(0, 0, -0.35)
-	_arm_pivot.add_child(arm)
-	_arm_pivot.rotation_degrees.x = -20.0
+func _set_glow(color: Color, energy: float = 1.0) -> void:
+	for m in _mats:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = energy
 
 
 # --- Aistit -----------------------------------------------------------------
@@ -319,11 +287,9 @@ func _tick_search(delta: float) -> void:
 func _begin_telegraph() -> void:
 	state = S.TELEGRAPH
 	_t = 0.0
-	_mat.emission_enabled = true
-	_mat.emission = Color(1.0, 0.45, 0.05)
-	var tt: float = cfg["telegraph_time"]
-	var tw := create_tween()
-	tw.tween_property(_arm_pivot, "rotation_degrees:x", -140.0, tt).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
+	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
+	GoblinRig.play(_ap, "Sword_Attack", float(GoblinRig.STRIKE_AT["Sword_Attack"]) / float(cfg["telegraph_time"]), 0.1, true)
 
 
 func _tick_telegraph(delta: float) -> void:
@@ -331,15 +297,16 @@ func _tick_telegraph(delta: float) -> void:
 	_t += delta
 	if _player_alive():
 		_face_player(delta, 6.0)
-	_mat.emission_energy_multiplier = 0.5 + 1.5 * (_t / float(cfg["telegraph_time"]))
+	for m in _mats:
+		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / float(cfg["telegraph_time"]))
 	if _t >= cfg["telegraph_time"]:
 		state = S.STRIKE
 		_t = 0.0
 		_strike_hit_done = false
-		_mat.emission_energy_multiplier = 1.0
-		_mat.emission = Color.BLACK
-		var tw := create_tween()
-		tw.tween_property(_arm_pivot, "rotation_degrees:x", 50.0, float(cfg["strike_time"]) * 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		_set_glow(Color.BLACK, 1.0)
+		# Loppuosa animaatiosta iskun + toipumisen ajalle
+		var rest_len := GoblinRig.anim_length("Sword_Attack") - float(GoblinRig.STRIKE_AT["Sword_Attack"])
+		_ap.speed_scale = rest_len / (float(cfg["strike_time"]) + float(cfg["recover_time"]))
 
 
 func _tick_strike(delta: float) -> void:
@@ -357,8 +324,6 @@ func _tick_strike(delta: float) -> void:
 	if _t >= cfg["strike_time"]:
 		state = S.RECOVER
 		_t = 0.0
-		var tw := create_tween()
-		tw.tween_property(_arm_pivot, "rotation_degrees:x", -20.0, float(cfg["recover_time"]))
 
 
 func _tick_recover(delta: float) -> void:
@@ -402,8 +367,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
 	velocity.x = away.x * knockback
 	velocity.z = away.z * knockback
-	_model.scale = Vector3.ONE * float(cfg["scale"]) * Vector3(1.15, 0.85, 1.15)
-	create_tween().tween_property(_model, "scale", Vector3.ONE * float(cfg["scale"]), 0.2)
+	_model.scale = _base_scale * Vector3(1.15, 0.85, 1.15)
+	create_tween().tween_property(_model, "scale", _base_scale, 0.2)
 	if hp <= 0.0:
 		killed_unaware = sneak
 		_die()
@@ -412,7 +377,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var flee_frac := float(cfg["flee_hp_frac"])
 	if flee_frac > 0.0 and not _flee_used and hp / float(cfg["max_hp"]) < flee_frac:
 		_flee_used = true
-		_mat.emission = Color.BLACK
+		_set_glow(Color.BLACK)
 		state = S.FLEE
 		_t = 0.0
 		return
@@ -421,11 +386,11 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var attacking := state == S.TELEGRAPH or state == S.STRIKE
 	if not attacking or interrupts:
 		if attacking:
-			_mat.emission = Color.BLACK
+			_set_glow(Color.BLACK)
 		state = S.STAGGER
 		_stagger_t = 0.0
 		_stagger_len = 0.55 if heavy else 0.3
-		create_tween().tween_property(_arm_pivot, "rotation_degrees:x", -20.0, 0.2)
+		GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
 
 
 func _tick_flee(delta: float) -> void:
@@ -467,18 +432,19 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	GameState.kills += 1
 	Events.enemy_killed.emit(self)
+	GoblinRig.play(_ap, "Death01", 1.4, 0.08, true)
 	var tw := create_tween()
-	tw.tween_property(_model, "rotation_degrees:x", -90.0, 0.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(3.0)
 	tw.tween_callback(queue_free)
 
 
 func _flash(color: Color, time: float) -> void:
-	_mat.emission_enabled = true
-	_mat.emission = color
-	_mat.emission_energy_multiplier = 1.5
-	var tw := create_tween()
-	tw.tween_property(_mat, "emission", Color.BLACK, time)
+	for m in _mats:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = 1.5
+		var tw := create_tween()
+		tw.tween_property(m, "emission", Color.BLACK, time)
 
 
 func _update_visuals(delta: float) -> void:
@@ -486,8 +452,19 @@ func _update_visuals(delta: float) -> void:
 		return
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, 16.0 * delta))
 	var hs := Vector2(velocity.x, velocity.z).length()
-	if hs > 0.3 and (state == S.CHASE or state == S.WANDER):
-		_walk_phase += delta * hs * 2.2
-		_model.position.y = absf(sin(_walk_phase)) * 0.07
-	else:
-		_model.position.y = lerpf(_model.position.y, 0.0, minf(1.0, 10.0 * delta))
+	var k := float(cfg["scale"])
+	match state:
+		S.IDLE:
+			GoblinRig.play(_ap, "Idle", 1.0, 0.2)
+		S.WANDER, S.SEARCH:
+			if hs > 0.3:
+				GoblinRig.play(_ap, "Walk", clampf(hs / (1.0 * k), 0.5, 2.0), 0.2)
+			else:
+				GoblinRig.play(_ap, "Idle", 1.0, 0.2)
+		S.CHASE, S.FLEE:
+			if hs > 3.4:
+				GoblinRig.play(_ap, "Sprint", clampf(hs / (3.9 * k), 0.6, 1.8), 0.15)
+			elif hs > 0.3:
+				GoblinRig.play(_ap, "Jog_Fwd", clampf(hs / (2.4 * k), 0.6, 1.8), 0.15)
+			else:
+				GoblinRig.play(_ap, "Idle", 1.0, 0.2)

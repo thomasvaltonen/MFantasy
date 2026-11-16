@@ -6,6 +6,7 @@ extends CharacterBody3D
 enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, DEAD }
 
 const GRAVITY := 24.0
+const MODEL_SCALE := 0.62
 
 var cfg: Dictionary
 var combat: Dictionary
@@ -21,7 +22,10 @@ var _pitch := -0.25
 var _mouse_sens := 0.0028
 
 var _model: Node3D
-var _club_pivot: Node3D
+var _ap: AnimationPlayer
+var _mats: Array[StandardMaterial3D] = []
+var _combo := 0
+var _anim_lock := 0.0
 var _cam_pivot: Node3D
 var _spring: SpringArm3D
 var _camera: Camera3D
@@ -111,13 +115,6 @@ func _speed_mult() -> float:
 
 # --- Rakennus ---------------------------------------------------------------
 
-func _mat(color: Color, rough := 0.85) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = rough
-	return m
-
-
 func _build_body() -> void:
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -127,66 +124,13 @@ func _build_body() -> void:
 	shape.position.y = 0.5
 	add_child(shape)
 
-	_model = Node3D.new()
+	_model = GoblinRig.create()
+	_model.scale = Vector3.ONE * MODEL_SCALE
 	add_child(_model)
-	var skin := _mat(Color(0.36, 0.56, 0.26))
-
-	var torso := MeshInstance3D.new()
-	var tm := CapsuleMesh.new()
-	tm.radius = 0.24
-	tm.height = 0.75
-	torso.mesh = tm
-	torso.material_override = skin
-	torso.position = Vector3(0, 0.5, 0)
-	_model.add_child(torso)
-
-	var head := MeshInstance3D.new()
-	var hm := SphereMesh.new()
-	hm.radius = 0.2
-	hm.height = 0.4
-	head.mesh = hm
-	head.material_override = skin
-	head.position = Vector3(0, 1.05, -0.04)
-	_model.add_child(head)
-
-	for side in [-1.0, 1.0]:
-		var ear := MeshInstance3D.new()
-		var em := BoxMesh.new()
-		em.size = Vector3(0.28, 0.05, 0.12)
-		ear.mesh = em
-		ear.material_override = skin
-		ear.position = Vector3(0.28 * side, 1.1, 0)
-		ear.rotation_degrees.z = 20.0 * side
-		_model.add_child(ear)
-
-	var eye_mat := _mat(Color(1.0, 0.85, 0.2), 0.3)
-	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(1.0, 0.7, 0.1)
-	eye_mat.emission_energy_multiplier = 0.6
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.035
-		sm.height = 0.07
-		eye.mesh = sm
-		eye.material_override = eye_mat
-		eye.position = Vector3(0.08 * side, 1.08, -0.2)
-		_model.add_child(eye)
-
-	_club_pivot = Node3D.new()
-	_club_pivot.position = Vector3(0.3, 0.7, -0.05)
-	_club_pivot.rotation_degrees.x = -20.0
-	_model.add_child(_club_pivot)
-	var club := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.07
-	cm.bottom_radius = 0.035
-	cm.height = 0.7
-	club.mesh = cm
-	club.material_override = _mat(Color(0.35, 0.22, 0.12))
-	club.position = Vector3(0, 0, -0.35)
-	club.rotation_degrees.x = 90.0
-	_club_pivot.add_child(club)
+	GoblinRig.attach_club(_model, Vector3(90, 0, 0))
+	_ap = GoblinRig.anim_player(_model)
+	_mats = GoblinRig.materials(_model)
+	_ap.play("Idle")
 
 
 func _build_camera() -> void:
@@ -380,13 +324,12 @@ func _start_attack(kind: String) -> void:
 
 	Events.attacked.emit(_atk_heavy)
 
-	# Heilautus
-	var windup: float = a["windup"]
-	var recovery: float = a["recovery"]
-	var tw := create_tween()
-	_club_pivot.rotation_degrees.x = -130.0 if _atk_heavy else -100.0
-	tw.tween_property(_club_pivot, "rotation_degrees:x", 55.0, windup * 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	tw.tween_property(_club_pivot, "rotation_degrees:x", -20.0, recovery).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Isku-animaatio: osumahetki ajoitetaan windupin loppuun
+	var anim := "Sword_Attack"
+	if not _atk_heavy:
+		anim = "Punch_Jab" if _combo % 2 == 0 else "Punch_Cross"
+		_combo += 1
+	GoblinRig.play(_ap, anim, float(GoblinRig.STRIKE_AT[anim]) / float(a["windup"]), 0.05, true)
 
 
 func _tick_attack(delta: float) -> void:
@@ -507,6 +450,8 @@ func _use_active(slot: int) -> void:
 
 func _effect_burst(eff: Dictionary, scale: float) -> void:
 	var radius: float = eff["radius"]
+	GoblinRig.play(_ap, "Sword_Attack", 3.0, 0.05, true)
+	_anim_lock = 0.45
 	var any := false
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_dead:
@@ -545,6 +490,8 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
 	var mods := {}
+	GoblinRig.play(_ap, "Punch_Cross", 1.6, 0.05, true)
+	_anim_lock = 0.4
 	for k in eff["mods"]:
 		mods[k] = float(eff["mods"][k]) * scale
 	_buffs.append({"mods": mods, "until": _clock + float(eff["time"])})
@@ -567,6 +514,7 @@ func _effect_lunge(eff: Dictionary, scale: float) -> void:
 	_skill_t = 0.0
 	_skill_hit = false
 	state = State.SKILL
+	GoblinRig.play(_ap, "Sword_Attack", 0.45 / 0.12, 0.05, true)
 	_noise_override = DataDB.balance["noise"]["combat"]
 	_noise_override_t = 0.5
 
@@ -677,9 +625,7 @@ func _start_dodge() -> void:
 	Events.dodged.emit()
 	_noise_override = DataDB.balance["noise"]["combat"]
 	_noise_override_t = 0.4
-	var tw := create_tween()
-	tw.tween_property(_model, "scale", Vector3(1.1, 0.65, 1.1), cfg["dodge_time"] * 0.4)
-	tw.tween_property(_model, "scale", Vector3.ONE, cfg["dodge_time"] * 0.6)
+	GoblinRig.play(_ap, "Roll", GoblinRig.anim_length("Roll") / (float(cfg["dodge_time"]) * 1.25), 0.05, true)
 
 
 func _tick_dodge(delta: float) -> void:
@@ -722,6 +668,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		_die(source)
 		return
 	state = State.STAGGER
+	GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
 	_stagger_t = 0.0
 	_buffered = ""
 
@@ -736,20 +683,16 @@ func _tick_stagger(delta: float) -> void:
 
 func _die(source: String) -> void:
 	state = State.DEAD
-	var tw := create_tween()
-	tw.tween_property(_model, "rotation_degrees:x", -90.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(_model, "position:y", 0.2, 0.5)
+	GoblinRig.play(_ap, "Death01", 1.3, 0.08, true)
 	Events.player_died.emit(source)
 
 
 func _flash(color: Color) -> void:
-	for c in _model.get_children():
-		if c is MeshInstance3D and c.material_override is StandardMaterial3D:
-			var m: StandardMaterial3D = c.material_override
-			m.emission_enabled = true
-			m.emission = color
-			var tw := create_tween()
-			tw.tween_property(m, "emission", Color.BLACK, 0.25)
+	for m in _mats:
+		m.emission_enabled = true
+		m.emission = color
+		var tw := create_tween()
+		tw.tween_property(m, "emission", Color.BLACK, 0.25)
 
 
 # --- Visuaalit --------------------------------------------------------------
@@ -760,20 +703,19 @@ func _on_shake(amount: float, duration: float) -> void:
 
 
 func _update_visuals(delta: float) -> void:
+	_anim_lock = maxf(0.0, _anim_lock - delta)
 	if state != State.DEAD:
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, minf(1.0, 18.0 * delta))
-	var hspeed := Vector2(velocity.x, velocity.z).length()
-	if state == State.MOVE and hspeed > 0.3:
-		_walk_phase += delta * hspeed * 2.6
-		_model.position.y = absf(sin(_walk_phase)) * 0.06
-		_model.rotation.z = sin(_walk_phase) * 0.06
-	else:
-		_model.position.y = lerpf(_model.position.y, 0.0, minf(1.0, 10.0 * delta)) if state != State.DEAD else _model.position.y
-		_model.rotation.z = lerpf(_model.rotation.z, 0.0, minf(1.0, 10.0 * delta))
-	if sneaking and state == State.MOVE:
-		_model.scale.y = lerpf(_model.scale.y, 0.8, minf(1.0, 10.0 * delta))
-	elif state == State.MOVE:
-		_model.scale.y = lerpf(_model.scale.y, 1.0, minf(1.0, 10.0 * delta))
+	if state == State.MOVE and _anim_lock <= 0.0:
+		var hs := Vector2(velocity.x, velocity.z).length()
+		if hs < 0.3:
+			GoblinRig.play(_ap, "Crouch_Idle" if sneaking else "Idle", 1.0, 0.2)
+		elif sneaking:
+			GoblinRig.play(_ap, "Crouch_Fwd", clampf(hs / (1.1 * MODEL_SCALE / 0.62), 0.5, 2.0), 0.2)
+		elif sprinting:
+			GoblinRig.play(_ap, "Sprint", clampf(hs / 3.9, 0.6, 1.8), 0.15)
+		else:
+			GoblinRig.play(_ap, "Jog_Fwd", clampf(hs / 2.4, 0.6, 1.8), 0.15)
 
 
 func _process(delta: float) -> void:
