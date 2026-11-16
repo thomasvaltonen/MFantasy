@@ -10,6 +10,8 @@ var items: Dictionary = {}
 var regions: Dictionary = {}
 var ecology: Dictionary = {}
 var equipment: Dictionary = {}
+var factions: Dictionary = {}
+var posture: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -30,12 +32,16 @@ func _ready() -> void:
 	regions = _load_json("res://data/regions.json")
 	ecology = _load_json("res://data/ecology.json")
 	equipment = _load_json("res://data/equipment.json")
+	factions = _load_json("res://data/factions.json")
+	posture = _load_json("res://data/posture.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
 	_validate_regions()
 	_validate_ecology()
 	_validate_equipment()
+	_validate_factions()
+	_validate_posture()
 	for e in errors:
 		push_error(e)
 
@@ -189,6 +195,8 @@ func _validate_regions() -> void:
 				errors.append("%s: tuntematon esine '%s'" % [ctx, iid])
 		for t in r.get("transitions", []):
 			_require(t, ["id", "pos", "inward", "to", "to_id"], ctx + ".transition")
+			if t.has("requires"):
+				errors.append_array(Conditions.validate(t["requires"], ctx + ".transition.requires"))
 			if not rs.has(t.get("to", "")):
 				errors.append("%s: siirtymän kohde '%s' puuttuu" % [ctx, t.get("to", "")])
 				continue
@@ -248,3 +256,38 @@ func _validate_equipment() -> void:
 		for sid in it.get("skill_levels", {}):
 			if not skills.has(sid):
 				errors.append("equipment.%s: tuntematon taito '%s'" % [id, sid])
+
+
+func _validate_factions() -> void:
+	_require(factions, ["thresholds", "factions", "relations", "raid", "gift"], "factions")
+	var seen := {}
+	for fid in factions.get("factions", {}):
+		for sp in factions["factions"][fid].get("species", []):
+			if not monsters.has(sp):
+				errors.append("factions.%s: tuntematon laji '%s'" % [fid, sp])
+			if seen.has(sp):
+				errors.append("factions: laji '%s' kuuluu kahteen ryhmittymään" % sp)
+			seen[sp] = fid
+	for r in factions.get("relations", []):
+		for k in ["a", "b"]:
+			if not factions["factions"].has(r.get(k, "")):
+				errors.append("factions.relations: tuntematon ryhmittymä '%s'" % r.get(k, ""))
+	for sp in ecology.get("species", {}):
+		if not seen.has(sp):
+			errors.append("factions: ekologialajilla '%s' ei ole ryhmittymää" % sp)
+
+
+func _validate_posture() -> void:
+	_require(posture, ["bones", "default", "forms", "monsters"], "posture")
+	for k in posture.get("default", {}):
+		if not (k in Posture.KEYS):
+			errors.append("posture.default: tuntematon avain '%s'" % k)
+	for fid in posture.get("forms", {}):
+		if not forms.has(fid):
+			errors.append("posture.forms: tuntematon muoto '%s'" % fid)
+		for k in posture["forms"][fid]:
+			if not (k in Posture.KEYS):
+				errors.append("posture.forms.%s: tuntematon avain '%s'" % [fid, k])
+	for mid in posture.get("monsters", {}):
+		if not monsters.has(mid):
+			errors.append("posture.monsters: tuntematon laji '%s'" % mid)

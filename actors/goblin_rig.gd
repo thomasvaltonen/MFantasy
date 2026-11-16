@@ -50,6 +50,10 @@ static func create(tint: Color = Color.WHITE) -> Node3D:
 	ap.add_animation_library("", library())
 	ap.playback_default_blend_time = 0.12
 	_prepare_materials(inst, tint)
+	var pm := PostureModifier.new()
+	pm.name = "Posture"
+	skeleton(root).add_child(pm)
+	pm.configure(Posture.bone_preset("goblin"), Posture.for_form(""), true)
 	return root
 
 
@@ -384,3 +388,13 @@ static func _build_part(sk: Skeleton3D, holder: Node3D, part: Dictionary) -> voi
 			var mat := _mat_for(color, 0.8)
 			for spec in [[0.26, 0.0, 0.0, 25.0], [-0.26, 0.0, 0.0, -25.0], [0.0, -0.15, -0.2, 0.0], [0.12, -0.3, -0.2, 15.0]]:
 				_part_mesh(chest, _cone(0.05, 0.3), mat, Vector3(spec[0], spec[1], spec[2]), Vector3(0, 0, -spec[3]), size)
+
+
+## Asettaa asentokerroksen arvot (datasta). instant = ei häivytystä.
+static func set_posture(model: Node, values: Dictionary, instant: bool = false) -> void:
+	var sk := skeleton(model)
+	if sk == null:
+		return
+	var pm := sk.get_node_or_null("Posture") as PostureModifier
+	if pm != null:
+		pm.set_target(values, instant)

@@ -13,6 +13,7 @@ var flags: Dictionary = {}
 var play_seconds := 0.0
 var game_hours := 0.0          # pelikello tunteina (ekosysteemin aika)
 var generation := 1            # kuinka mones goblin tässä maailmassa
+var reputation: Dictionary = {}   # ryhmittymä -> maine (-100..100)
 var traces: Array = []         # edellisten hahmojen jäljet: {region, pos, form, generation}
 var next_id := 1
 
@@ -70,7 +71,7 @@ func add_trace(region_id: String, pos: Vector3, form: String) -> void:
 func serialize() -> Dictionary:
 	return {
 		"version": VERSION, "seed": world_seed, "current_region": current_region, "regions": regions,
-		"flags": flags, "play_seconds": play_seconds, "game_hours": game_hours, "generation": generation, "traces": traces, "next_id": next_id,
+		"flags": flags, "reputation": reputation, "play_seconds": play_seconds, "game_hours": game_hours, "generation": generation, "traces": traces, "next_id": next_id,
 	}
 
 
@@ -80,6 +81,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.current_region = str(d.get("current_region", ""))
 	w.regions = d.get("regions", {})
 	w.flags = d.get("flags", {})
+	w.reputation = d.get("reputation", {})
 	w.play_seconds = float(d.get("play_seconds", 0.0))
 	w.game_hours = float(d.get("game_hours", 0.0))
 	w.generation = int(d.get("generation", 1))

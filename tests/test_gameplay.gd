@@ -75,7 +75,8 @@ func test_player_light_attacks_kill_enemy() -> void:
 		Input.action_release("attack_light")
 		await _frames(40)
 		player.vitals.stamina = player.vitals.max_stamina
-	assert_eq(GameState.kills, 1, "12 kevyttä iskua pitäisi riittää 20 HP:n viholliseen")
+	assert_true(enemy.is_dead, "12 kevyttä iskua pitäisi riittää 20 HP:n viholliseen")
+	assert_gte(GameState.kills, 1)
 
 
 func test_dodge_costs_stamina_and_grants_iframes() -> void:

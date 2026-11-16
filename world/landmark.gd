@@ -1,0 +1,59 @@
+class_name Landmark
+extends Node3D
+## Ympäristökerrontaa: hylätty leiri tai kiviä, jotka vihjaavat menneestä. Pelkkää koristetta, ei törmäystä.
+
+var kind := "camp"
+var seed_v := 1
+
+
+func _ready() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.2, 0.18, 0.16)
+	stone.roughness = 1.0
+	var bone := StandardMaterial3D.new()
+	bone.albedo_color = Color(0.78, 0.74, 0.62)
+	if kind == "camp":
+		for i in 8:
+			var m := MeshInstance3D.new()
+			var s := SphereMesh.new()
+			s.radius = 0.22
+			s.height = 0.3
+			m.mesh = s
+			m.material_override = stone
+			var a := TAU * float(i) / 8.0
+			m.position = Vector3(cos(a) * 0.9, 0.1, sin(a) * 0.9)
+			add_child(m)
+		var ash := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.7
+		cyl.bottom_radius = 0.7
+		cyl.height = 0.04
+		ash.mesh = cyl
+		var ashm := StandardMaterial3D.new()
+		ashm.albedo_color = Color(0.05, 0.05, 0.05)
+		ash.material_override = ashm
+		ash.position.y = 0.03
+		add_child(ash)
+		for i in 5:
+			var b := MeshInstance3D.new()
+			var c := CylinderMesh.new()
+			c.top_radius = 0.03
+			c.bottom_radius = 0.04
+			c.height = rng.randf_range(0.3, 0.6)
+			b.mesh = c
+			b.material_override = bone
+			b.position = Vector3(rng.randf_range(-1.8, 1.8), 0.05, rng.randf_range(-1.8, 1.8))
+			b.rotation_degrees = Vector3(90, rng.randf() * 360.0, 0)
+			add_child(b)
+	else:
+		for i in 3:
+			var m := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(rng.randf_range(0.4, 0.6), rng.randf_range(1.4, 2.2), rng.randf_range(0.3, 0.5))
+			m.mesh = box
+			m.material_override = stone
+			m.position = Vector3(float(i) * 1.1 - 1.1, box.size.y * 0.5, rng.randf_range(-0.3, 0.3))
+			m.rotation_degrees = Vector3(rng.randf_range(-6, 6), rng.randf() * 40.0, rng.randf_range(-6, 6))
+			add_child(m)

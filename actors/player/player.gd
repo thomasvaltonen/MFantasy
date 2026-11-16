@@ -8,6 +8,7 @@ enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, EAT, DEAD }
 const GRAVITY := 24.0
 const JUMP_SPEED := 8.0  # noin 1,3 m korkea hyppy
 const MODEL_SCALE := 0.62
+var _model_ready_once := false
 
 var cfg: Dictionary
 var combat: Dictionary
@@ -229,6 +230,7 @@ func active_slots() -> Array:
 # --- Päivitys ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_threat_cd = maxf(0.0, _threat_cd - delta)
 	_clock += delta
 	var starve_dps := run.tick_hunger(delta)
 	if starve_dps > 0.0 and state != State.DEAD:
@@ -316,6 +318,14 @@ func _tick_move(delta: float) -> void:
 		_start_attack("heavy")
 	elif Input.is_action_just_pressed("interact"):
 		_try_eat()
+	elif Input.is_action_just_pressed("stash"):
+		_try_stash()
+	elif Input.is_action_just_pressed("gift"):
+		_try_gift()
+	elif Input.is_action_just_pressed("threaten"):
+		_try_threaten()
+	elif Input.is_action_just_pressed("recruit"):
+		_try_recruit()
 	elif Input.is_action_just_pressed("appraise"):
 		_appraise()
 	else:
@@ -842,8 +852,17 @@ func interact_prompt() -> String:
 		return ch.prompt()
 	var pk := _nearest_pickup(2.2)
 	if pk == null:
+		var m := _nearest_member(4.0)
+		if m != null and m.attitude() != "hostile":
+			var s := "[G] Lahja   [H] Uhkaa"
+			if m.attitude() == "allied" and GameState.run.followers.size() < int(DataDB.factions["follower_cap"]):
+				s += "   [J] Pyydä seuraamaan"
+			return "%s (%s)
+%s" % [str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude()), s]
 		return ""
-	return ("[E] Poimi: %s" if pk.is_equipment() else "[E] Syö: %s") % pk.display_name()
+	if pk.is_equipment():
+		return "[E] Poimi: %s" % pk.display_name()
+	return "[E] Syö: %s   [T] Ota talteen" % pk.display_name()
 
 
 func _try_eat() -> void:
@@ -892,6 +911,8 @@ func _tick_eat(delta: float) -> void:
 func _apply_form() -> void:
 	var f: Dictionary = run.forms[run.form_id]
 	var ap: Dictionary = f["appearance"]
+	GoblinRig.set_posture(_model, Posture.for_form(run.form_id), _model_ready_once == false)
+	_model_ready_once = true
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
 	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
@@ -995,3 +1016,105 @@ func _hit_nests(reach: float, cos_arc: float, strong: bool) -> bool:
 		(n as Nest).hit(_damage_roll(_atk["damage"], _atk_heavy) * (1.5 if strong else 1.0))
 		hit = true
 	return hit
+
+
+# --- Ryhmittymät: lahjat, uhkailu, seuraajat (ei-sanallinen vuorovaikutus) ------------------------
+
+var _threat_cd := 0.0
+
+
+func _attitude_fi(a: String) -> String:
+	return {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(a, a)
+
+
+## Lähin ryhmittymän jäsen (elävä, ei pomo).
+func _nearest_member(max_dist: float) -> Enemy:
+	var best: Enemy = null
+	var best_d := max_dist
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en == null or en.is_dead or en.is_boss or en.follower or en.faction_id() == "":
+			continue
+		var d := global_position.distance_to(en.global_position)
+		if d < best_d:
+			best_d = d
+			best = en
+	return best
+
+
+## Ota syötävä talteen lahjoiksi (T).
+func _try_stash() -> void:
+	var pk := _nearest_pickup(2.2)
+	if pk == null or pk.is_equipment() or pk.source != null:
+		return
+	run.pouch[pk.item_id] = int(run.pouch.get(pk.item_id, 0)) + 1
+	Events.message.emit("[Otit talteen: %s. Repussa %d.]" % [pk.display_name(), int(run.pouch[pk.item_id])], "info")
+	pk.consume()
+
+
+## Anna lahja lähimmälle jäsenelle (G): nostaa ryhmittymän mainetta, ellei se ole vihamielinen.
+func _try_gift() -> void:
+	var m := _nearest_member(4.0)
+	if m == null:
+		return
+	if m.attitude() == "hostile":
+		Events.message.emit("[Lahja hylätään. Vihamielinen ei ota vastaan.]", "warn")
+		return
+	var item := ""
+	for id in run.pouch:
+		if int(run.pouch[id]) > 0:
+			item = str(id)
+			break
+	if item == "":
+		Events.message.emit("[Ei lahjaksi mitään. Ota syötävää talteen (T).]", "warn")
+		return
+	run.pouch[item] = int(run.pouch[item]) - 1
+	if int(run.pouch[item]) <= 0:
+		run.pouch.erase(item)
+	var diet: Array = Ecology.species(m.monster_id).get("diet", [])
+	var g: Dictionary = DataDB.factions["gift"]
+	var gain := float(g["match_diet"]) if item in diet else float(g["other"])
+	Factions.change(GameState.world, m.faction_id(), gain)
+	m._flash(Color(0.4, 1.0, 0.5), 0.5)
+	Events.counter.emit("gifts_given", 1.0)
+	Events.message.emit("[Lahja otettiin vastaan: %s. %s suhtautuu sinuun %s.]" % [DataDB.items[item]["name"], str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude())], "info")
+
+
+## Uhkaa lähellä olevia (H): heikommat pakenevat, vahvemmat suuttuvat.
+func _try_threaten() -> void:
+	if _threat_cd > 0.0:
+		return
+	_threat_cd = 4.0
+	var rank: float = Ecology.player_rank(int(run.forms[run.form_id]["tier"]))
+	var scared := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en == null or en.is_dead or en.is_boss or en.follower:
+			continue
+		if global_position.distance_to(en.global_position) > 6.0:
+			continue
+		Factions.change(GameState.world, en.faction_id(), float(DataDB.factions["threat_rep"]))
+		if rank >= Ecology.rank_of(en.monster_id) + 0.4:
+			en._begin_flee(self, 4.0, false)
+			scared += 1
+		else:
+			en.provoked = true
+	Fx.shake.emit(0.1, 0.2)
+	Events.counter.emit("threats", 1.0)
+	Events.message.emit("[Uhkaat lähellä olevia.%s]" % (" Osa pakenee." if scared > 0 else " Jotkut suuttuvat."), "info")
+
+
+## Pyydä liittolainen seuraamaan (J): enintään seuraajarajan verran.
+func _try_recruit() -> void:
+	var m := _nearest_member(5.0)
+	if m == null or m.attitude() != "allied":
+		Events.message.emit("[Kukaan ei seuraa sinua. Tarvitset liittolaisen.]", "warn")
+		return
+	run.followers = run.followers.filter(func(f: Variant) -> bool: return is_instance_valid(f) and not (f as Enemy).is_dead)
+	if run.followers.size() >= int(DataDB.factions["follower_cap"]):
+		Events.message.emit("[Seuraajia on jo tarpeeksi.]", "warn")
+		return
+	m.make_follower()
+	run.followers.append(m)
+	Events.counter.emit("followers_recruited", 1.0)
+	Events.message.emit("[%s alkaa seurata sinua.]" % str(DataDB.monsters[m.monster_id]["name"]), "highlight")

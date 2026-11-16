@@ -109,3 +109,31 @@ func test_new_goblin_keeps_world_and_counts_generation() -> void:
 	assert_eq(GameState.world.generation, gen_before + 1)
 	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), kills.size(), "maailma ei nollaudu")
 	assert_eq(GameState.run.progression.level, 1, "uusi goblin aloittaa heikkona")
+
+
+func test_gated_transition_only_opens_when_conditions_are_met() -> void:
+	var tr := Transition.new()
+	tr.def = {"id": "x", "to": "r2", "to_id": "from_r1"}
+	tr.requires = {"stat": "tier", "gte": 1}
+	tr.blocked_msg = "[testi]"
+	tr.enabled_at = 0.0
+	world.region.add_child(tr)
+	var fired := [0]
+	tr.triggered.connect(func(_t: Transition) -> void: fired[0] += 1)
+	tr._on_body(world.player)
+	assert_eq(fired[0], 0, "tason 0 muoto ei pääse läpi")
+	GameState.run.form_id = "goblin_brute"
+	tr._on_body(world.player)
+	assert_eq(fired[0], 1, "tason 1 muoto pääsee")
+	GameState.run.form_id = "goblin_weak"
+	tr.requires = {"skill": "dark_sight", "gte": 99}
+	tr._on_body(world.player)
+	assert_eq(fired[0], 1, "taitovaatimus estää")
+
+
+func test_landmarks_are_placed_in_regions() -> void:
+	var n := 0
+	for c in world.region.get_children():
+		if c is Landmark:
+			n += 1
+	assert_gte(n, 1, "alueella on ympäristökerrontaa")

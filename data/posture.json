@@ -1,0 +1,177 @@
+{
+ "comment": "Asentokerros animaatioiden päälle (asteina, luurankoavaruudessa: hunch = eteenpäin kumarrus, lean = sivukallistus (+ = hahmon oikealle), twist = selän kierto, pelvis_tilt = lantion kallistus sivulle, pelvis_pitch = lantion eteen/taakse, head_pitch = pään nyökkäys (- = nostaa), head_tilt = pään kallistus sivulle, head_yaw = pään kääntö).",
+ "blend_speed": 5,
+ "bones": {
+  "goblin": {
+   "pelvis": "Root",
+   "spine": [
+    "Spine1",
+    "Spine2"
+   ],
+   "head": "Head"
+  },
+  "ue": {
+   "pelvis": "pelvis",
+   "spine": [
+    "spine_01",
+    "spine_02",
+    "spine_03"
+   ],
+   "head": "Head"
+  }
+ },
+ "default": {
+  "hunch": 0,
+  "lean": 0,
+  "twist": 0,
+  "pelvis_tilt": 0,
+  "pelvis_pitch": 0,
+  "head_pitch": 0,
+  "head_tilt": 0,
+  "head_yaw": 0
+ },
+ "forms": {
+  "goblin_weak": {
+   "hunch": 22,
+   "lean": 9,
+   "twist": 3,
+   "pelvis_tilt": 6,
+   "pelvis_pitch": 4,
+   "head_pitch": -14,
+   "head_tilt": 7,
+   "head_yaw": -4
+  },
+  "goblin_brute": {
+   "hunch": 12,
+   "lean": 3,
+   "twist": 0,
+   "pelvis_tilt": 2,
+   "pelvis_pitch": 2,
+   "head_pitch": -8,
+   "head_tilt": 2,
+   "head_yaw": 0
+  },
+  "goblin_shadow": {
+   "hunch": 26,
+   "lean": -5,
+   "twist": -3,
+   "pelvis_tilt": -3,
+   "pelvis_pitch": 6,
+   "head_pitch": -16,
+   "head_tilt": -5,
+   "head_yaw": 3
+  },
+  "goblin_spore": {
+   "hunch": 10,
+   "lean": 11,
+   "twist": 4,
+   "pelvis_tilt": 5,
+   "pelvis_pitch": 0,
+   "head_pitch": -6,
+   "head_tilt": 9,
+   "head_yaw": 5
+  },
+  "goblin_crusher": {
+   "hunch": 7,
+   "lean": 2,
+   "twist": 0,
+   "pelvis_tilt": 1,
+   "pelvis_pitch": 1,
+   "head_pitch": -5,
+   "head_tilt": 0,
+   "head_yaw": 0
+  },
+  "goblin_assassin": {
+   "hunch": 30,
+   "lean": -2,
+   "twist": -4,
+   "pelvis_tilt": -2,
+   "pelvis_pitch": 8,
+   "head_pitch": -20,
+   "head_tilt": -3,
+   "head_yaw": 2
+  },
+  "goblin_myco": {
+   "hunch": 4,
+   "lean": 7,
+   "twist": 2,
+   "pelvis_tilt": 3,
+   "pelvis_pitch": 0,
+   "head_pitch": -3,
+   "head_tilt": 6,
+   "head_yaw": 3
+  },
+  "goblin_stone": {
+   "hunch": -2,
+   "lean": 0,
+   "twist": 0,
+   "pelvis_tilt": 0,
+   "pelvis_pitch": -1,
+   "head_pitch": 2,
+   "head_tilt": 0,
+   "head_yaw": 0
+  },
+  "goblin_warlord": {
+   "hunch": -6,
+   "lean": 0,
+   "twist": 0,
+   "pelvis_tilt": 0,
+   "pelvis_pitch": -2,
+   "head_pitch": 4,
+   "head_tilt": 0,
+   "head_yaw": 0
+  },
+  "goblin_wraith": {
+   "hunch": 16,
+   "lean": 6,
+   "twist": 5,
+   "pelvis_tilt": 3,
+   "pelvis_pitch": 2,
+   "head_pitch": -9,
+   "head_tilt": 10,
+   "head_yaw": -6
+  }
+ },
+ "monsters": {
+  "test_enemy": {
+   "hunch": 18,
+   "lean": -6,
+   "twist": -2,
+   "pelvis_tilt": -4,
+   "head_pitch": -10,
+   "head_tilt": -4
+  },
+  "skirmisher": {
+   "hunch": 28,
+   "lean": 3,
+   "twist": 2,
+   "pelvis_pitch": 6,
+   "head_pitch": -18
+  },
+  "ember_goblin": {
+   "hunch": 12,
+   "lean": -2,
+   "head_pitch": -7
+  },
+  "crystal_goblin": {
+   "hunch": 6,
+   "lean": 4,
+   "head_pitch": -3,
+   "head_tilt": 4
+  },
+  "brute": {
+   "hunch": 6,
+   "lean": 2,
+   "head_pitch": -4
+  },
+  "magma_golem": {
+   "hunch": 4,
+   "lean": -2
+  },
+  "stone_golem": {
+   "hunch": -3,
+   "lean": 0,
+   "head_pitch": 3
+  }
+ }
+}

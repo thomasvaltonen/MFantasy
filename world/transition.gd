@@ -6,6 +6,9 @@ signal triggered(transition: Transition)
 
 var def: Dictionary
 var region_id := ""
+var requires: Dictionary = {}
+var blocked_msg := ""
+var _warn_t := 0.0
 var enabled_at := 0.0  # ei laukea ennen tätä aikaa (estää edestakaisen hyppimisen saapumisen jälkeen)
 
 
@@ -23,5 +26,12 @@ func _ready() -> void:
 
 
 func _on_body(b: Node3D) -> void:
-	if b is Player and Time.get_ticks_msec() / 1000.0 >= enabled_at:
-		triggered.emit(self)
+	if not (b is Player) or Time.get_ticks_msec() / 1000.0 < enabled_at:
+		return
+	if not requires.is_empty() and not Conditions.evaluate(requires, GameState.run.ctx()):
+		var now := Time.get_ticks_msec() / 1000.0
+		if now >= _warn_t:
+			_warn_t = now + 4.0
+			Events.message.emit(blocked_msg if blocked_msg != "" else "[Tie ei avaudu.]", "warn")
+		return
+	triggered.emit(self)

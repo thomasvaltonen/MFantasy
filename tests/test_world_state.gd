@@ -94,3 +94,20 @@ func test_corrupt_or_missing_world_file_is_rejected() -> void:
 	assert_null(WorldState.read())
 	WorldState.delete()
 	WorldState.path_override = "user://test_world.json"
+
+
+func test_world_has_six_regions_with_gated_routes_and_an_outdoor_area() -> void:
+	assert_gte((DataDB.regions["regions"] as Dictionary).size(), 6)
+	var gated := 0
+	for rid in DataDB.regions["regions"]:
+		for t in DataDB.region_def(rid)["transitions"]:
+			if t.has("requires"):
+				gated += 1
+	assert_gte(gated, 3, "osa reiteistä vaatii kyvyn tai saavutuksen")
+	assert_true(DataDB.region_def("r6")["cave"].has("ground_y"), "ulkomaailmassa on maanpinta ja taivas")
+	assert_true(DataDB.regions_connected())
+	for rid in DataDB.regions["regions"]:
+		var d := DataDB.region_def(rid)
+		assert_gt((d["nests"] as Array).size(), 0, "%s: alueella on pesiä" % rid)
+		for h in d["cave"]["halls"]:
+			assert_gt(float(h["radii"][0]), 5.0)

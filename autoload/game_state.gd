@@ -101,6 +101,7 @@ func new_run(p_seed: int = -1) -> void:
 func new_goblin() -> void:
 	if world != null:
 		world.generation += 1
+		Factions.carry_over(world)
 	pending_load = {}
 	Save.delete()
 	new_run(world.world_seed if world != null else -1)
@@ -155,6 +156,8 @@ func _on_enemy_killed(enemy: Node) -> void:
 	if run == null:
 		return
 	_count("kills")
+	if world != null and enemy.get("monster_id") != null and not enemy.get("killed_by_enemy"):
+		Factions.on_member_killed(world, str(enemy.monster_id))
 	if enemy.is_in_group("bosses"):
 		_count("bosses_killed")
 	if enemy.get("killed_unaware") == true:

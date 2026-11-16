@@ -1,0 +1,102 @@
+{
+ "thresholds": {
+  "hostile": -25,
+  "friendly": 25,
+  "allied": 60
+ },
+ "carry_on_death": 0.5,
+ "gift": {
+  "match_diet": 10,
+  "other": 4
+ },
+ "threat_rep": -4,
+ "follower_cap": 2,
+ "raid": {
+  "rate": 0.012,
+  "floor": 1
+ },
+ "factions": {
+  "hearth": {
+   "name": "Kekäleen heimo",
+   "species": [
+    "test_enemy",
+    "ember_goblin",
+    "crystal_goblin"
+   ],
+   "goal": "laajentua",
+   "desc": "Pienet, äänekkäät ja joukossa vahvat. Kasvattavat leirejään.",
+   "form_affinity": 15
+  },
+  "weavers": {
+   "name": "Verkkojen väki",
+   "species": [
+    "skirmisher",
+    "slag_spider",
+    "gloom_spider",
+    "boss_widow"
+   ],
+   "goal": "saalistaa",
+   "desc": "Hiljaisia metsästäjiä, jotka pitävät pimeää omanaan.",
+   "form_affinity": -10
+  },
+  "stone_kin": {
+   "name": "Kivisukuiset",
+   "species": [
+    "brute",
+    "magma_golem",
+    "stone_golem",
+    "boss_golem"
+   ],
+   "goal": "puolustaa",
+   "desc": "Hitaita ja kärsivällisiä. Vartioivat paikkojaan ikuisesti.",
+   "form_affinity": 0
+  },
+  "wyrm": {
+   "name": "Syvyyden vartija",
+   "species": [
+    "boss_dragon"
+   ],
+   "goal": "kerätä",
+   "desc": "Yksinäinen, vanha ja vihamielinen kaikille.",
+   "form_affinity": -30
+  }
+ },
+ "relations": [
+  {
+   "a": "hearth",
+   "b": "weavers",
+   "score": -80,
+   "kind": "sota"
+  },
+  {
+   "a": "hearth",
+   "b": "stone_kin",
+   "score": 10,
+   "kind": "kauppa"
+  },
+  {
+   "a": "hearth",
+   "b": "wyrm",
+   "score": -60,
+   "kind": "sota"
+  },
+  {
+   "a": "weavers",
+   "b": "stone_kin",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "weavers",
+   "b": "wyrm",
+   "score": -20,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "stone_kin",
+   "b": "wyrm",
+   "score": 40,
+   "kind": "liitto"
+  }
+ ]
+}

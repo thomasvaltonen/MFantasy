@@ -20,6 +20,8 @@ var form_history: Array = ["goblin_weak"]
 var seen_forms: Dictionary = {}  # muodot, joiden ehdot ovat joskus täyttyneet tällä kierroksella
 var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
 var hunger: float = 0.0
+var pouch: Dictionary = {}  # esine -> määrä (lahjoiksi)
+var followers: Array = []   # seuraajat (Enemy-solmut, ei tallenneta)
 var _hunger_warned := 0
 
 
@@ -49,7 +51,9 @@ func ctx() -> Dictionary:
 	var sk := {}
 	for id in skills.owned:
 		sk[id] = skills.level(id)
-	return {"counters": counters, "skills": sk, "stats": Stats.all(stat_table, progression.level), "form": form_id}
+	var st := Stats.all(stat_table, progression.level)
+	st["tier"] = float(forms[form_id]["tier"]) if forms.has(form_id) else 0.0
+	return {"counters": counters, "skills": sk, "stats": st, "form": form_id}
 
 
 func stat(name: String) -> float:

@@ -31,11 +31,13 @@ func _ready() -> void:
 		rig.position = Vector3((i - (n - 1) * 0.5) * 1.5, 0, 0)
 		rig.rotation.y = ang
 		GoblinRig.apply_appearance(rig, DataDB.forms[ids[i]]["appearance"], 0.62)
+		GoblinRig.set_posture(rig, Posture.for_form(ids[i]) if args.size() < 5 else Posture.for_form(""), true)
 		GoblinRig.attach_club(rig, Vector3(0, 90, 0))
 		var apl := GoblinRig.anim_player(rig)
 		apl.play("Idle")
 		apl.seek(0.5, true)
-		apl.pause()
+		for _j in 3:
+			apl.advance(0.05)
 	var cam := Camera3D.new()
 	add_child(cam)
 	var dist: float = float(args[3]) if args.size() > 3 else float(n) * 0.9 + 2.0

@@ -257,3 +257,23 @@ func _spread_arms(a: Animation, sk: Skeleton3D, sk_path: String, deg: float) -> 
 				for k in a.track_get_key_count(ti):
 					var q: Quaternion = a.track_get_key_value(ti, k)
 					a.track_set_key_value(ti, k, (extra * q).normalized())
+
+
+## Asentokerros vihollislajin datasta (goblin-rigi tai UE-luuranko).
+func set_posture(values: Dictionary) -> void:
+	if is_goblin:
+		GoblinRig.set_posture(root, values, true)
+		return
+	if not bool(def.get("ual", false)):
+		return
+	var sk := root.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null:
+		return
+	var pm := sk.get_node_or_null("Posture") as PostureModifier
+	if pm == null:
+		pm = PostureModifier.new()
+		pm.name = "Posture"
+		sk.add_child(pm)
+		pm.configure(Posture.bone_preset("ue"), values, true)
+	else:
+		pm.set_target(values, true)

@@ -41,6 +41,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_nests(st)
 	_spawn_items(st)
 	_spawn_chests(st)
+	_spawn_landmarks()
 	_spawn_guardian(st)
 	_spawn_transitions()
 	_bake_navigation()
@@ -256,6 +257,8 @@ func _spawn_transitions() -> void:
 		var tr := Transition.new()
 		tr.def = t
 		tr.region_id = id
+		tr.requires = t.get("requires", {})
+		tr.blocked_msg = str(t.get("blocked", ""))
 		var p := floor_at(float(t["pos"][0]), float(t["pos"][1]))
 		tr.position = p
 		add_child(tr)
@@ -346,6 +349,7 @@ func _on_nest_destroyed(node: Nest) -> void:
 		return
 	n["destroyed"] = true
 	var ncfg: Dictionary = DataDB.ecology["nest"]
+	Factions.on_nest_destroyed(world, str(n["species"]))
 	if not bool(n["rewarded"]):
 		n["rewarded"] = true
 		GameState.run.add_xp(float(ncfg["reward_xp"]))
@@ -465,3 +469,17 @@ func drop_equipment(pos: Vector3, extra_tier: int = 0) -> void:
 	var id := RegionGen.pick_equipment(rng, int(def.get("equipment_tier", 1)) + extra_tier, owned)
 	Pickup.spawn_persistent(self, self.id, id, pos + Vector3(0, 0.2, 0))
 	Events.message.emit("[Jotain jäi jälkeen: varuste.]", "info")
+
+
+func _spawn_landmarks() -> void:
+	var i := 0
+	for lm in def.get("landmarks", []):
+		var node := Landmark.new()
+		node.kind = str(lm["kind"])
+		node.seed_v = hash(id) + i
+		var p := floor_at(float(lm["pos"][0]), float(lm["pos"][1]))
+		if p.y == -INF:
+			continue
+		node.position = p - Vector3(0, 0.03, 0)
+		add_child(node)
+		i += 1

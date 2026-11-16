@@ -106,6 +106,7 @@ func _build_body() -> void:
 	body_radius = r
 
 	_em = EnemyModel.create(cfg["model"], tint, s)
+	_em.set_posture(Posture.for_monster(monster_id))
 	_model = _em.root
 	_base_scale = _model.scale
 	add_child(_model)
@@ -150,7 +151,10 @@ func _can_notice_player() -> bool:
 		return false
 	if _disengage_t > 0.0:
 		return false
-	if not bool(cfg["aggressive"]) and not provoked:
+	if follower or is_friendly_to_player():
+		return false
+	var att := attitude()
+	if not bool(cfg["aggressive"]) and not provoked and att != "hostile":
 		return false
 	if _react() == "wary" and not provoked:
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä
@@ -188,6 +192,11 @@ func _physics_process(delta: float) -> void:
 	if _eco_t <= 0.0:
 		_eco_t = 0.5
 		_eco_scan()
+	if follower:
+		_tick_follow(delta)
+		move_and_slide()
+		_update_visuals(delta)
+		return
 	if _zone != null and state != S.TELEGRAPH:
 		_clear_zone()
 	match state:
@@ -475,6 +484,8 @@ func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"])]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
+	if level >= 3 and faction_id() != "":
+		lines.append("Ryhmittymä: %s   ·   asenne sinuun: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(attitude(), "?")])
 	if level >= 3 and nest_id != "" and not is_boss:
 		var info := Ecology.species(monster_id)
 		var rr := _react()
@@ -780,3 +791,93 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float) -> vo
 	take_hit(amount, from_pos, knockback, false, false)
 	if not is_dead:
 		killed_by_enemy = false
+
+
+# --- Ryhmittymät: asenne pelaajaan, seuraajat ----------------------------------------------------
+
+var faction := ""
+var follower := false
+var _follow_target: Enemy
+var _gift_flash_t := 0.0
+
+
+func faction_id() -> String:
+	if faction == "":
+		faction = Factions.of(monster_id)
+	return faction
+
+
+## Pelaajan asenne tälle ryhmittymälle: allied | friendly | neutral | hostile.
+func attitude() -> String:
+	if is_boss or GameState.world == null or GameState.run == null:
+		return "neutral"
+	return Factions.attitude(Factions.reputation(GameState.world, faction_id(), GameState.run.form_id))
+
+
+func is_friendly_to_player() -> bool:
+	var a := attitude()
+	return (a == "friendly" or a == "allied") and not provoked
+
+
+## Seuraaja: pysyy pelaajan lähellä ja taistelee pelaajan vihollisia vastaan.
+func make_follower() -> void:
+	follower = true
+	provoked = false
+	state = S.IDLE
+	_flash(Color(0.4, 1.0, 0.5), 0.4)
+
+
+func _tick_follow(delta: float) -> void:
+	_t += delta
+	if not _player_alive():
+		_stop(delta)
+		return
+	_eco_t = 99.0
+	# kohde: pelaajaa jahtaava tai sotaa käyvän ryhmittymän vihollinen lähellä
+	if _follow_target == null or not is_instance_valid(_follow_target) or _follow_target.is_dead or global_position.distance_to(_follow_target.global_position) > 14.0:
+		_follow_target = null
+		var best_d := 10.0
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var other := o as Enemy
+			if other == null or other == self or other.is_dead or other.follower or other.dormant:
+				continue
+			var hostile_to_me := Factions.at_war(faction_id(), other.faction_id()) or other.state in [S.CHASE, S.TELEGRAPH, S.STRIKE]
+			if not hostile_to_me:
+				continue
+			var d := global_position.distance_to(other.global_position)
+			if d < best_d:
+				best_d = d
+				_follow_target = other
+	if _follow_target != null:
+		var dist := global_position.distance_to(_follow_target.global_position)
+		if dist <= float(cfg["attack_range"]) * 1.1:
+			_stop(delta)
+			_facing = lerp_angle(_facing, atan2(-(_follow_target.global_position.x - global_position.x), -(_follow_target.global_position.z - global_position.z)), minf(1.0, 10.0 * delta))
+			_bite_t += delta
+			if _bite_t >= 0.7:
+				_bite_t = 0.0
+				_em.play("telegraph", _em.strike_at() / 0.6, 0.1, true)
+				_follow_target.take_hit(damage_value() * 0.7, global_position, 3.0, false, false)
+		elif dist < 7.0:
+			_move_direct(_follow_target.global_position, _chase_speed() * 0.9, delta)
+		else:
+			_move_to(_follow_target.global_position, _chase_speed() * 0.9, delta)
+		return
+	var pd := global_position.distance_to(_player.global_position)
+	if pd > 4.5:
+		_move_to(_player.global_position, _chase_speed() * (1.0 if pd > 9.0 else 0.7), delta)
+	else:
+		_stop(delta)
+
+
+## Suora liike lähellä olevaa kohdetta kohti (ilman navigointia, kun matka on lyhyt ja näköyhteys).
+func _move_direct(p: Vector3, speed: float, delta: float) -> void:
+	var d := p - global_position
+	d.y = 0.0
+	if d.length() < 0.05:
+		_stop(delta)
+		return
+	d = d.normalized()
+	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
+	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
+	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))

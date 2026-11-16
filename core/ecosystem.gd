@@ -46,6 +46,8 @@ static func step_hour(nests: Array) -> void:
 		if pop < 1.0 and cap > 0.0 and float(info.get("birth_per_hour", 0.0)) > 0.0:
 			pop += imm  # hidas uudelleenasutus, ettei laji katoa ilman syytä
 		n["pop"] = clampf(pop, 0.0, cap)
+	# ryhmittymien väliset ryöstöt (sotivat ryhmittymät)
+	Factions.raid_hour(nests)
 	# saaliiden menetykset jaetaan pesille
 	for sp in kills_by_species:
 		var total: float = float(totals.get(sp, 0.0))
