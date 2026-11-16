@@ -119,6 +119,27 @@ func _build_environment() -> void:
 	var fg: Array = theme["fog"]
 	env.fog_light_color = Color(fg[0], fg[1], fg[2])
 	env.fog_density = 0.02
+	# Kuvanlaatu: ruudun tilan varjostus, epäsuora valo ja kevyt tilavuussumu (säädettävissä balance.json:ssa)
+	var gfx: Dictionary = DataDB.balance["world"].get("graphics", {})
+	if gfx.get("ssao", true):
+		env.ssao_enabled = true
+		env.ssao_radius = float(gfx.get("ssao_radius", 1.6))
+		env.ssao_intensity = float(gfx.get("ssao_intensity", 2.2))
+		env.ssao_power = 1.6
+		env.ssao_detail = 0.6
+	if gfx.get("ssil", true):
+		env.ssil_enabled = true
+		env.ssil_intensity = float(gfx.get("ssil_intensity", 1.0))
+	if gfx.get("volumetric_fog", true):
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = float(gfx.get("vol_density", 0.018))
+		env.volumetric_fog_albedo = Color(fg[0], fg[1], fg[2]).lightened(0.15)
+		env.volumetric_fog_anisotropy = 0.55
+		env.volumetric_fog_length = 40.0
+		env.volumetric_fog_emission_energy = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_contrast = float(gfx.get("contrast", 1.1))
+	env.adjustment_saturation = sat
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)

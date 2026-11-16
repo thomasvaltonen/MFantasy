@@ -171,6 +171,7 @@ func _build_camera() -> void:
 	_vision_light.light_energy = 0.0
 	_vision_light.shadow_enabled = false
 	_camera.add_child(_vision_light)
+	_add_dust()
 	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
 
 
@@ -942,3 +943,37 @@ func _aimed_secret() -> SecretWall:
 			best_align = align
 			best = n
 	return best
+
+
+## Ilmassa leijuvia pölyhiukkasia: valaistuina ne tuovat syvyyttä, pimeässä ne eivät näy.
+func _add_dust() -> void:
+	var p := GPUParticles3D.new()
+	p.amount = 140
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.visibility_aabb = AABB(Vector3(-12, -3, -12), Vector3(24, 8, 24))
+	p.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(10, 2.0, 10)
+	pm.gravity = Vector3(0, -0.01, 0)
+	pm.direction = Vector3(0.3, 0.1, 0.2)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.03
+	pm.initial_velocity_max = 0.14
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.25
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.025, 0.025)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.8, 0.7, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	q.material = m
+	p.draw_pass_1 = q
+	p.position = Vector3(0, 1.4, 0)
+	add_child(p)
