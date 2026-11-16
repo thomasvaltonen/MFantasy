@@ -239,7 +239,7 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 
 
 ## Soita animaatio. force = aloita alusta (esim. peräkkäiset iskut). speed on toistonopeus.
-static func play(ap: AnimationPlayer, anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = false) -> void:
+static func play(ap: AnimationPlayer, anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = false, start: float = 0.0) -> void:
 	if ap.current_animation != anim or not ap.is_playing():
 		ap.play(anim, blend)
 	elif force:
@@ -247,4 +247,6 @@ static func play(ap: AnimationPlayer, anim: String, speed: float = 1.0, blend: f
 		ap.seek(0.0, true)
 	if force and ap.current_animation == anim:
 		ap.seek(0.0, true)
+	if force and start > 0.0:
+		ap.seek(start, true)
 	ap.speed_scale = speed

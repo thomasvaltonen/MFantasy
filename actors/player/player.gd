@@ -324,12 +324,11 @@ func _start_attack(kind: String) -> void:
 
 	Events.attacked.emit(_atk_heavy)
 
-	# Isku-animaatio: osumahetki ajoitetaan windupin loppuun
-	var anim := "Sword_Attack"
-	if not _atk_heavy:
-		anim = "Punch_Jab" if _combo % 2 == 0 else "Punch_Cross"
-		_combo += 1
-	GoblinRig.play(_ap, anim, float(GoblinRig.STRIKE_AT[anim]) / float(a["windup"]), 0.05, true)
+	# Isku-animaatio: osumahetki ajoitetaan windupin loppuun. Kevyt isku hyppää animaation
+	# alkuvalmistelun yli, jolloin heilautus on nopea mutta ei pikakelattu.
+	var start := 0.0 if _atk_heavy else 0.2
+	var strike_at: float = GoblinRig.STRIKE_AT["Sword_Attack"]
+	GoblinRig.play(_ap, "Sword_Attack", (strike_at - start) / float(a["windup"]), 0.05, true, start)
 
 
 func _tick_attack(delta: float) -> void:
