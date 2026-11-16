@@ -158,7 +158,10 @@ func _lights() -> void:
 		light.light_volumetric_fog_energy = 1.5
 		add_child(light)
 		var pos := CaveSdf._v(l["pos"])
-		light.position = _crystal(pos, col)
+		if l.get("crystal", false):
+			light.position = _crystal(pos, col)
+		else:
+			light.position = pos
 
 
 ## Kristalliryhmä kiinnitetään lähimpään pintaan ja kasvatetaan pinnan normaalia pitkin. Palauttaa valon paikan.

@@ -174,6 +174,16 @@ func _build_camera() -> void:
 	_vision_light.light_energy = 0.0
 	_vision_light.shadow_enabled = false
 	_camera.add_child(_vision_light)
+	# Heikko oma valo: pimeässä luolassa lähiympäristö on aina riittävän näkyvissä (säätö balance.json -> world.player_light)
+	var pl: Dictionary = DataDB.balance["world"].get("player_light", {})
+	if not pl.is_empty():
+		var own := OmniLight3D.new()
+		own.light_color = Color(pl["color"][0], pl["color"][1], pl["color"][2])
+		own.light_energy = float(pl["energy"])
+		own.omni_range = float(pl["range"])
+		own.shadow_enabled = false
+		own.position = Vector3(0, 1.4, 0)
+		add_child(own)
 	_add_dust()
 	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
 

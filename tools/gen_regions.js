@@ -183,5 +183,11 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
 }
+// Valaistus (17.11.): kristallit ovat harkittuja korostuksia, ei tasaisesti joka paikassa. Pimeä luola on oletus;
+// muu valo tulee pesien tulista, aarrehuoneiden soihduista ja maamerkeistä (ks. data/CLAUDE.md).
+for (const rid in R) {
+  const keep = { r3: 1, r5: 3 }[rid] || 0;   // montako kristallivaloa alueella säilytetään
+  R[rid].lights = (R[rid].lights || []).slice(0, keep).map(l => Object.assign({}, l, { crystal: true }));
+}
 fs.writeFileSync("data/regions.json", JSON.stringify(d));
 console.log("regions.json päivitetty");
