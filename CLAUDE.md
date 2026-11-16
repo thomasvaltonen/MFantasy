@@ -1,314 +1,189 @@
-# Goblin-evoluutiopeli – suunnitelma (CLAUDE.md)
+# Goblin-evoluutiopeli (CLAUDE.md)
 
-Päivitetty 17.11.2026. Lähde: suunnitelmadokumentti https://claude.ai/artifact/KWDTA8omWTYCHLbSBsk8zk
+Päivitetty 17.11.2026. Tämä tiedosto latautuu jokaisen session alussa ja on pelin arkkitehtuuri- ja suunnitteluohje.
+Sisällön säännöt: `data/CLAUDE.md`. Päätösloki: `docs/decisions.md`. Vanha täysversio: `docs/archive/CLAUDE_2026-11-17.md`.
 
-## Ohje Claude Code -agentille
+## 1. Ohje agentille
 
-Tämä dokumentti on pelin arkkitehtuuri- ja suunnitteluohje. Toteutat pelin tämän pohjalta. Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
+Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 
-**Spoilerisääntö (tärkein sääntö):** käyttäjä ei halua tietää pelin sisältöä etukäteen. Kirjoita kaikki evoluutiot, taidot, viholliset, esineet ja salaisuudet itse datatiedostoihin kohdan "Sisällön suunnittelusäännöt" mukaan.
+**Spoilerisääntö (tärkein sääntö).** Käyttäjä ei halua tietää pelin sisältöä etukäteen. **Tämä tiedosto on käyttäjälle näkyvä:** hän lukee sen ja kopioi sen claude.ai-projektiin. Siksi:
+- Tähän tiedostoon, docs/decisions.md:hen, commit-viesteihin, README:hen tai chat-raportteihin ei kirjoiteta yhtään evoluution, taidon, vihollisen, esineen, ryhmittymän, alueen, hahmon, juonenkäänteen tai salaisuuden nimeä, kuvausta tai sijaintia. Käytä järjestelmätason kuvauksia ja lukumääriä ("6 aluetta", "3. tason muodot toteutettu").
+- Agentti kirjoittaa kaiken sisällön datatiedostoihin kansiossa `data/`. Käyttäjä ei avaa sitä.
+- Sisältöpäätöksen kysymys muotoillaan niin, ettei se paljasta mitään ("tuntuiko alkuvaihe liian hitaalta?").
 
-- Älä näytä, listaa tai tiivistä sisältöä käyttäjälle chatissa, commit-viesteissä tai README:ssä.
-- Raportoi muutokset järjestelmätasolla, esim. "lisätty 2. evoluutiotason haarat (3 kpl)". Älä kerro, mitä ne ovat.
-- Jos tarvitset käyttäjältä sisältöpäätöksen, muotoile kysymys niin, ettei se paljasta mitään ("tuntuiko alkuvaihe liian hitaalta?"). Älä kysy "haluatko tulielementin goblinille?".
-- Pidä sisältö `data/`-kansiossa. Käyttäjä ei avaa sitä.
+**Työtapa.** Yksi asia kerrallaan. Jokaisen työvaiheen lopussa pelin on oltava pelattava. Testaa itse (import + testit) ennen kuin pyydät käyttäjää pelaamaan, äläkä luovuta versiota, jos lokissa on virheitä.
+**Ristiriitasääntö.** Pelituntuman osalta käyttäjän palaute voittaa suunnitelman. Arkkitehtuurin osalta suunnitelma voittaa palautteen.
 
-**Työtapa:** toteuta yksi vaihe kerrallaan (kohta "Vaiheistus"). Jokaisen vaiheen lopussa pelin on oltava pelattava. Testaa itse ennen kuin pyydät käyttäjää pelaamaan. Kun suunnitelma ja käyttäjän palaute ovat ristiriidassa, palaute voittaa pelituntuman osalta ja suunnitelma arkkitehtuurin osalta.
+**Agentin rajoitus.** Agentti ei näe pelin ikkunaa (vain debug-kuvakaappaustyökalut). Kameran tuntuma, animaatiot, valaistus, varusteiden istuvuus ja hauskuus varmistetaan vain käyttäjän testauksella. Kerro aina, mitä et pystynyt tarkistamaan.
 
-**Suunnanmuutos 15.11.2026:** peli tehdään Godot 4:llä reaaliaikaisena 3D-pelinä, ei selaimen ruudukkopelinä. Repossa oleva Vite- ja TypeScript-prototyyppi on käyttökelvoton pohjaksi. Siirrä se kansioon `_old_web_prototype/` ja aloita Godot-projekti repon juureen. Data- ja ehtokieliajattelun voi kopioida sieltä. Vanha suunnitelmatiedosto `CLAUDE.md.md` on vanhentunut, siirrä sekin samaan kansioon.
+**Raportointi.** Muutokset järjestelmätasolla ("lisätty 3 aluetta"). Vaiheen lopussa kerro, mitä järjestelmää testataan ja kuinka kauan siihen menee, kertomatta mitä pelistä löytyy.
 
-**Suunnanmuutos 16.11.2026:** irrallisista kerroksista ("läpäise taso, laskeudu") luovutaan. Tilalle tulee pysyvä ja yhtenäinen maailma, jossa on alueita, pesäekosysteemi ja ryhmittymät (kohdat "Maailman rakenne", "Ekosysteemi ja pesät", "Ryhmittymät" ja "Kuolema ja jatkuvuus"). Satunnainen vihollisten syntyminen poistetaan kokonaan. Tee nykyiselle koodille uudelleenjärjestely vaiheessa 4 ennen uusia ominaisuuksia. Taistelu, taidot ja evoluutio säilyvät ennallaan.
+## 2. Ylläpitosääntö (pakollinen)
 
-**Päivitys 17.11.2026 (alueiden rakenne, siirtymät, kartta):**
-- Jokaisella alueella on oma, selvästi erilainen rakenteensa (ei "yksi iso sali ja pieniä sivuhuoneita" -kaavaa). Luolat generoidaan `tools/gen_regions.js`-skriptillä (`node tools/gen_regions.js`), joka kirjoittaa `data/regions.json`:n `cave`-, `spawn`-, `lights`-, `landmarks`- ja siirtymäkoordinaatit. Muutokset alueiden muotoon tehdään skriptiin, ei käsin JSONiin.
-- `cave.areas`: asutusalueet (soikiot), joihin populaatio, esineet ja arkut sijoitetaan (`RegionGen.pick_floor`). Jos `areas` on tyhjä, käytetään `halls`-listaa.
-- Siirtymät ovat tunnelin päitä, ei portaaleja: umpikujaksi päättyvä tunneli (`pos` = tunnelin pää, `inward` = suunta alueelle päin, `arrive` = saapumispisteen etäisyys sisäänpäin). Aukko on pimeä; kun reitin ehto (`requires`) ei täyty, sen tukkii sortunut kivikasa (`world/transition.gd`). Vuorovaikutus E:llä.
-- Kartta: löydettävä esine (avainesine `{"kind":"key","id":"map"}` arkussa, jonka alueella on `map_chest`). Löytö asettaa `WorldState.flags["map"]`. M avaa alueen kartan (`ui/map_view.gd`: salit, käytävät, kuilut, siirtymät, pelaajan merkki), Esc tai M sulkee. Ilman karttaa M antaa viestin.
-- Irtoesineet sijoitetaan vain tasaisille paikoille (`RegionGen.is_flat`) ja kiinnitetään lattiaan raycastilla (`Pickup._snap_to_ground`).
-- Testit: `tests/test_region_layout.gd` tarkistaa, että aloituspisteet, siirtymät, saapumispisteet ja vartijat ovat seisottavissa ja että kartta löytyy arkusta. Alueiden koordinaatteja käyttävät testit (`test_ecology.gd`, `test_gameplay.gd`) on päivitetty uusiin luoliin.
+Jokainen commit, joka muuttaa järjestelmää, päivittää samassa commitissa tämän tiedoston **Nykytila**- ja **Avoimet tehtävät** -osiot. Jos se muuttaa suunnitelmaa, korjaa suunnitelman teksti suoraan oikeaan kohtaan ja lisää rivi tiedostoon `docs/decisions.md`. Älä koskaan lisää muutoksia tiedoston alkuun erillisinä "Päivitys"- tai "Suunnanmuutos"-kappaleina. Ennen kuin palautat poistetun ominaisuuden, lue päätösloki. Pidä tämä tiedosto alle noin 300 rivissä.
 
-**Toteutustila 17.11.2026 (kirjattu git-historiasta):** vaiheet 0–6 on toteutettu ja viety repoon, vaihe 7 on osittain tehty. Järjestelmätasolla:
-- Vaihe 4: SDF-/surface nets -luolageneraattori, `WorldState`, alueverkko, siirtymät (siirtymäportti `world/transition.gd`), autosave. Vanhat kerrokset ja satunnainen syntyminen poistettu.
-- Vaihe 5: pesät, reviirit, rutiinit, ravintoketju, populaatiot, abstrakti simulaatio (`core/ecology.gd`, `core/ecosystem.gd`, `core/sim.gd`), bottiajo (`debug/bot_run`, `debug/eco_run`), sukupolvijäänteet ja ruumiin talteenotto.
-- Vaihe 6: ryhmittymät (`core/factions.gd`): suhteet, maine, lahjat, uhkailu, ryöstöt. 6 aluetta, portitetut reitit, ulkomaailma ja maamerkit. Alueiden asettelu generoidaan työkalulla `tools/gen_regions.js` tiedostoon `data/regions.json`.
-- Vaihe 7 -osia jo tehty: taitojen yhdistyminen, 3. tason muodot ja piilotetut haarat, äänet (CC0), asetukset, Windows-vienti (`build/`, `export_presets.cfg`), taukovalikko (Esc), hahmovalikko (inventaario, taidot, asetukset), aloitusnäyttö ja intro.
-- Lisäyksiä, joita suunnitelmassa ei alun perin ollut: varustejärjestelmä (`core/equipment.gd`, `data/equipment.json`: paikat, statit ja taitotasot, varusteet näkyvät hahmolla), aarteet (arkut, pesien ja vartijoiden aarre, pysyvät löydöt), esineikonit, asentokerros (`core/posture.gd`, `data/posture.json`), iskun vaara-alue maahan (`actors/enemies/attack_zone.gd`), karttanäkymä (`ui/map_view.gd`), vihollisten aggressiivisuuserot (`temper`).
-- **Poikkeama suunnitelmasta:** seuraajat (ryhmittymän jäsenet seuraavat pelaajaa taisteluun) poistettiin commitissa a7a4113. Kohdan "Ryhmittymät" vaatimus seuraajista on siis toistaiseksi pois käytöstä. Palauta se vain, jos käyttäjä sitä pyytää.
-- Hitstop poistettu (kevyt ja raskas isku eriytetty, ks. e7b69fb). Kohdan "Taistelu ja liikkuminen" hitstop on vanhentunut, ja painavuus tulee muista keinoista.
-- Hahmo: riggattu goblin (`assets/goblin`, työkalut `tools/rig_goblin.py`, `tools/export_for_mixamo.py`), animaatiot UAL-pohjaisia. Viholliset ovat GLB-malleja (`tools/blend_to_glb.py`, `actors/enemies/enemy_model.gd`).
-- Projekti on ei-kaupallinen, joten assettien lisenssit eivät ole este (CREDITS.md).
+## 3. Komennot
 
-## Visio ja ydinsilmukka
+Godot 4.7.2 (tavallinen, ei .NET; GUT 9.6.1 kansiossa `addons/gut`). Windowsilla komennot toimivat sellaisinaan kääreen `tools/godot.cmd` kautta (se kutsuu winget-asennettua `Godot_v4.7.2-stable_win64_console.exe`:ä). Git Bashista: `cmd //c "tools\\godot.cmd ..."`.
 
-Pelaaja herää maailman heikoimpana goblinina 3D-luolastossa ja kasvaa selviytymisen, toiston ja evoluutiovalintojen kautta joksikin aivan muuksi. Pelin tunne on "heikko mutta ovela": alussa lähes kaikki voi tappaa pelaajan, ja jokainen uusi taito tuntuu ansaitulta.
+```
+tools\godot.cmd --headless --path . --import                                        # tuonti
+tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit               # kaikki testit
+tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
+node tools/gen_regions.js                                                          # alueiden luolat -> data/regions.json
+tools\godot.cmd --headless --path . debug/bot_run.tscn -- 100 1                    # taistelu-/evoluutiobotti (kierrokset, siemen)
+tools\godot.cmd --headless --path . debug/eco_run.tscn -- 500 7                    # ekosysteemin tasapaino (tunnit, siemen)
+tools\godot.cmd --path . --export-release "Windows" build/Goblin.exe               # Windows-vienti
+```
+Testitiedostojen nimen on oltava `test_*.gd`. Koko testisarja kestää useita minuutteja (maailmoja ladataan oikeilla alueilla). Autoloadit eivät ole käytössä pelkillä `-s`-skripteillä. Peli käynnistetään ikkunallisella exellä (sama nimi ilman `_console`) komennolla `--path .`.
 
-Inspiraationa toimivat isekai-hirviötarinoiden pelillistetyt mekaniikat: näkyvät statit, ruudulle ilmestyvät järjestelmäviestit, taitojen kehittyminen tekemisen kautta ja haarautuva evoluutio. Kaikki nimet, hahmot ja taidot ovat omia. Mitään olemassa olevasta teoksesta ei kopioida.
+## 4. Visio ja ydinsilmukka
 
-**Ydinsilmukka:**
+Pelaaja herää maailman heikoimpana goblinina 3D-luolastossa ja kasvaa selviytymisen, toiston ja evoluutiovalintojen kautta joksikin aivan muuksi. Tunne on "heikko mutta ovela": alussa lähes kaikki voi tappaa pelaajan, ja jokainen uusi taito tuntuu ansaitulta. Inspiraationa ovat isekai-hirviötarinoiden pelillistetyt mekaniikat (näkyvät statit, järjestelmäviestit, tekemällä kehittyvät taidot, haarautuva evoluutio); kaikki nimet, hahmot ja taidot ovat omia.
 
-1. Tutki pysyvää luolamaailmaa reaaliajassa kolmannen persoonan kuvakulmasta. Alueet ovat yhteydessä toisiinsa, ja niihin voi palata.
-2. Opettele, miten maailma toimii: kuka saalistaa ketä, missä pesät ovat, mitkä ryhmät ovat vihollisia keskenään ja kenen alueelle ei kannata mennä.
-3. Taistele, väistä, hiiviskele, syö, kerää ja neuvottele. Jokainen teko kerryttää osaamista johonkin taitoon, ja osa teoista muuttaa maailmaa pysyvästi (tuhottu pesä, liittolaisuus, vihollisuus).
-4. Kun taso on täynnä, valitse evoluutio. Uudet muodot avaavat pääsyn alueille, joihin aiemmin ei päässyt, ja muuttavat sitä, miten ryhmittymät suhtautuvat pelaajaan.
-5. Etene syvemmälle tai ylöspäin kohti ulkomaailmaa, joka on pelin myöhäinen virstanpylväs.
+Ydinsilmukka: (1) tutki pysyvää luolamaailmaa reaaliajassa kolmannen persoonan kuvakulmasta; (2) opi maailman säännöt: ravintoketju, pesät, ryhmien väliset suhteet; (3) taistele, väistä, hiiviskele, syö, kerää, neuvottele, ja jokainen teko kerryttää osaamista, osa muuttaa maailmaa pysyvästi; (4) kun taso on täynnä, valitse evoluutio, joka avaa reittejä ja muuttaa ryhmittymien suhtautumista; (5) etene kohti ulkomaailmaa, jonka tarina ja pääjuoni kytkevät yhteen (kohta 5.10).
 
-**Pelin muoto:** semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma ja "sukupolvi"-kuolema: kuollessaan pelaaja aloittaa uutena goblinina samassa maailmassa, joka muistaa edellisen hahmon teot. Yhden täyden läpipeluun tavoitepituus on 4–8 h.
+Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, "sukupolvi"-kuolema, ryhmittymät, tarina ja dialogi. Läpipeluun tavoitepituus 4–8 h. Visuaalinen tyyli: tumma, tunnelmallinen luola, jossa valaistus tekee työn; yhtenäinen tyyli on tärkeämpää kuin realistisuus, joten älä sekoita eri tyylien assetteja.
 
-**Visuaalinen tyyli:** tumma, tunnelmallinen luola, jossa valaistus tekee työn (soihdut, hehkuvat sienet, pimeä ja varjot). Mallit ovat semirealistisia tai tyyliteltyjä valmiita assetteja. Yhtenäinen tyyli on tärkeämpi kuin realistisuus: älä sekoita eri tyylien assetteja.
+**Ei tavoitteena v1:ssä:** moninpeli, käsin mallinnus tyhjästä (kierrätetään valmiita ja tekoälyllä generoituja malleja, ks. kohta 6.6), ääninäyttely ja avoin maailma.
 
-**Ei tavoitteena v1:ssä:** moninpeli, oma 3D-mallinnus, ääninnät, tarina dialogeineen ja avoin maailma.
+## 5. Pelijärjestelmät (vaatimukset)
 
-## Pelijärjestelmät
+### 5.1 Statit, taso, kokemus
+- HP, MP, Stamina, Nälkä (laskee ajan kuluessa ja pakottaa syömään), Hyökkäys, Puolustus, Nopeus, Taikavoima. Evoluutio muuttaa perus- ja kasvuarvoja.
+- Kokemusta saa vihollisista ja ensilöydöistä. Jokaisella muodolla on tasokatto; taso nollautuu evoluutiossa, statit säilyvät. Tasonnousu antaa taitopisteitä ja palauttaa osan HP:stä ja Staminasta.
 
-Pelin sydän on kolme toisiinsa kytkettyä etenemisjärjestelmää: taso, taidot ja evoluutio. Kaikki muu palvelee niitä.
+### 5.2 Taidot ja osaaminen (järjestelmän tärkein osa)
+- Taidoilla on taso 1–10, jota nostaa tekemällä kertyvä osaaminen. Avautuminen: toistolla (piilotettu laskuri), taitopisteillä ostamalla tai evoluution/esineen/tapahtuman kautta.
+- Taidot voivat yhdistyä korkeammiksi taidoiksi (yhdistyminen on toteutettu). Tyypit: aktiivinen (MP/Stamina), passiivinen, vastustus (kasvaa vahinkoa kärsimällä). Osa taidoista on outoja tai "huonoja".
+- Jokaisen taidon on tuntuttava pelaajan kädessä heti, ei vain luvuissa. Ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa.
 
-### Statit
+### 5.3 Järjestelmäviestit
+Viestiloki ruudun reunassa, lyhyet ja muodolliset viestit (`[Osaaminen saavutti rajan. ...]`). Uuden taidon tai evoluution avautuminen saa korostetun viestin ja pienen tauon. Tämä on tunnelmalle tärkeämpää kuin grafiikka. Tarinan ja dialogin sävyn tulee sopia tähän tyyliin.
 
-HP, MP (taitojen käyttöön), Stamina (juoksu, hyökkäykset, väistäminen), Nälkä (laskee ajan kuluessa ja pakottaa liikkumaan ja syömään), Hyökkäys, Puolustus, Nopeus ja Taikavoima. Evoluutio muuttaa perusarvoja ja kasvuarvoja tasoa kohden.
+### 5.4 Evoluutio
+- Kun taso on katossa, pelaaja voi kehittyä; valintaruudussa näkyvät muodot, joiden ehdot täyttyvät (statit, taidot, teot, valinnat, ehtokieli). Haarat johtavat selvästi erilaisiin pelityyleihin; osa on piilossa kunnes Arviointi tai ehdot riittävät.
+- Evoluution voi lykätä (kokemus kertyy talteen). Evoluutio muuttaa ulkonäköä, kasvuarvoja ja tasokattoa ja antaa 1–2 lajitaitoa.
+- Evoluutio on avain maailmaan: osa reiteistä vaatii kyvyn, jonka vain tietyt muodot tai taidot antavat (lukitut siirtymät).
 
-### Taso ja kokemus
+### 5.5 Arviointi
+Aloitustaito (F-näppäin): taso 1 näyttää nimen, korkeammat tasot statit, taidot, heikkoudet ja lopulta piilotetut haarat. F tutkii myös elottomia asioita (arkut, siirtymät, esineet). Arviointi kehittyy käyttämällä.
 
-- Kokemusta saa vihollisista ja ensimmäisistä löydöistä (uusi alue, uusi esine, uusi vihollistyyppi arvioitu).
-- Jokaisella evoluutiomuodolla on oma tasokatto, esim. 10, 20, 30. Taso nollautuu evoluutiossa, mutta statit säilyvät ja kasvavat.
-- Tasonnousu antaa taitopisteitä sekä palauttaa osan HP:stä ja Staminasta.
+### 5.6 Taistelu ja liikkuminen
+- Reaaliaikainen kolmannen persoonan toiminta, WASD + hiiri; hyppy välilyönti, väistö Q (Stamina), hiipiminen, taidot 1–4, kohteeseen lukitus, E vuorovaikutus, Tab hahmovalikko (Inventaario/Taidot/Asetukset), M kartta, V evoluutio, Esc taukovalikko. **Ohjaintuki puuttuu** (ks. Avoimet tehtävät).
+- Osumien painavuus tulee: kevyen ja raskaan iskun selvästä erosta (kevyt kombo päätösiskulla, raskas latautuva panssaroitu isku), kameran tärähdyksestä (`Fx.shake`), vihollisen horjahduksesta (STAGGER), knockbackista (isot viholliset ovat immuuneja) ja vihollisen ennakkovaroituksesta (TELEGRAPH-tila). Hitstop on poistettu (`balance.json` → `feel.hitstop` oletuksena pois, koodi tallella). Iskun vaara-alue maassa ei näy oletuksena: sen näkeminen on opittava taito.
+- Hiiviskely on oikea vaihtoehto: viholliset huomaavat pelaajan näön, äänen ja valon perusteella; selustahyökkäys huomaamattomana tekee moninkertaisen vahingon.
+- Viholliset: tila-automaatti (idle, vaeltaa, jahtaa, etsii, telegraph, isku, toipuu, horjuu, pakenee, kuollut, metsästää) ja `NavigationAgent3D`. Aggressiivisuus vaihtelee lajeittain (`temper`: aggressiivinen, reviiriään puolustava, passiivinen).
+- Asentokerros (`core/posture.gd`, `PostureModifier`): dataohjattu luuston asento (kumara, kallellaan) ilman uusia animaatioita.
 
-### Taidot ja osaaminen (järjestelmän tärkein osa)
+### 5.7 Maailman rakenne
+- Yksi yhtenäinen pysyvä luolasto, nyt 6 aluetta (suunnitelma 6–10). Yhteydet muodostavat verkon, ei suoraa jonoa; osa reiteistä on portitettu (kyky, taito tai saavutus).
+- Makrorakenne on suunniteltu datassa ja sama joka pelikerralla. Kaikki muutokset ovat pysyviä (tuhottu pesä, avattu reitti, kuollut pomo).
+- **Siirtymät ovat tunnelin päitä:** umpikujaksi päättyvä tunneli, jonka pimeä aukko vie toiselle alueelle (E). Kun ehto ei täyty, aukon tukkii sortunut kivikasa ja viesti kertoo syyn. Alueet ladataan siirtymän yhteydessä: seuraavat naapurialueet lämmitetään taustasäikeessä ja kohteen luola haetaan välimuistista.
+- Kartta on löydettävä avainesine: löytö asettaa `WorldState.flags["map"]`, M avaa alueen kartan (salit, käytävät, kuilut, siirtymät, pelaajan merkki), Esc/M sulkee; ilman karttaa M antaa viestin. Avainesineiden sijoitus: `data/CLAUDE.md`.
+- Ympäristökerronta (leirit, jäljet, merkit) vihjaa historiasta ja ulkomaailmasta; tarina kerrotaan sen lisäksi dialogilla (kohta 5.10).
 
-- Jokaisella taidolla on taso, esim. 1–10. Taidon tasoa nostaa osaaminen, jota kertyy tekemällä asiaa.
-- Taitoja voi avata kolmella tavalla: (a) toistamalla tekoa, jolloin piilotettu laskuri täyttyy ja taito ilmestyy, (b) ostamalla taitopisteillä listasta, joka laajenee pelin edetessä, ja (c) evoluution, esineen tai tapahtuman kautta.
-- Taidot voivat yhdistyä tai kehittyä korkeammiksi taidoiksi, kun ehdot täyttyvät, esim. kaksi taitoa tasolla 10.
-- Taitoja on kolmea tyyppiä: aktiivisia (maksavat MP:tä tai Staminaa), passiivisia (aina päällä) ja vastustuksia (kasvavat, kun pelaaja kärsii kyseistä vahinkoa).
-- Osa taidoista on "huonoja" tai outoja, esim. kivunsietoa kasvattava passiivi, joka kehittyy vain ottamalla vahinkoa. Nämä tekevät pelistä kiinnostavan.
+### 5.8 Luolien muoto
+Luolien pitää näyttää luonnon muovaamilta; modulaariset laatikkopalat vain rakennetuissa paikoissa.
+- **Jokaisella alueella on oma, selvästi erilainen rakenteensa** (ei "yksi iso sali ja pieniä sivuhuoneita" -kaavaa): esim. sokkelomainen, kuilu ja silta, pitkä pylväshalli, ryömintätilat, kerroksellinen torni, ulkoalue. Rakenteet generoidaan skriptillä `tools/gen_regions.js`.
+- Vaihteleva mittakaava (ryömintätilat, onkalot, valtavat salit), elävä lattia (rinteet, kielekkeet, kuilut, lammikot), vertikaalisuus pelimekaniikkana, yksityiskohdat sääntöpohjaisesti pinnoille (tippukivet kattoon, sienet kosteisiin kohtiin), alueen oma geologia (väri, kosteus, muodot).
+- Irtoesineet sijoitetaan vain tasaisille paikoille ja kiinnitetään lattiaan raycastilla (`RegionGen.is_flat`, `Pickup._snap_to_ground`); arkut sijoitetaan seinän koloihin.
 
-### Järjestelmäviestit
+### 5.9 Ekosysteemi, ryhmittymät, kuolema ja ulkomaailma
+**Ekosysteemi ja pesät.** Viholliset eivät synny tyhjästä: jokaisella lajilla on pesä ja reviiri, rutiinit (saalistus, partiointi, ruoanhaku, lepo yöllä pesässä, puolustus) ja ravintoketju (alussa pelaaja on saalis; pelaajan arvo ketjussa nousee muodon mukana ja näkyy vihollisten väistelynä, pakenemisena tai varovaisuutena). Populaatiot ovat dynaamisia, ja pelaajan teot näkyvät myöhemmin. Pesät ovat kohteita: vartijoita, johtaja, aarre. Kaukana olevat alueet simuloidaan abstraktisti (1 pelitunti, `Ecosystem.catch_up`).
 
-Erillinen viestiloki ruudun reunassa. Viestit ovat lyhyitä ja muodollisia, esim. `[Osaaminen saavutti rajan. Taito X nousi tasolle 3.]`. Uuden taidon tai evoluution avautuminen saa korostetun viestin ja pienen tauon. Tämä on pelin tunnelman kannalta tärkeämpi kuin grafiikka.
+**Ryhmittymät.** Nyt 4 (suunnitelma 4–6). Suhteet toisiinsa, maine pelaajaan (−100…100; kynnykset vihamielinen/ystävällinen/liittolainen), maineeseen vaikuttavat teot, laji ja nykyinen muoto. Ryhmittymät toimivat myös ilman pelaajaa (ryöstöt, reviirien muutokset). Pelaaja voi antaa lahjoja (G, vain sosiaaliset lajit) ja uhkailla (H). Sosiaalinen vuorovaikutus laajenee dialogilla (kohta 5.10). **Seuraajat (jäsenet seuraavat pelaajaa taisteluun) on poistettu pysyvästi eikä niitä palauteta ilman käyttäjän nimenomaista pyyntöä.**
 
-### Evoluutio
+**Kuolema ja jatkuvuus.** Kuollessaan pelaaja aloittaa uutena heikkona goblinina samassa maailmassa. Maailma ei nollaudu: pesät, suhteet, reitit ja jäljet säilyvät. Edellisen hahmon ruumis ja kaksi parasta varustetta jäävät kuolinpaikalle (T poimii ruumiin ja esineet talteen). Maine periytyy osittain, nähdyt evoluutiohaarat näkyvät harmaina ("muistot") ja osa osaamisesta periytyy. Jatkuva autosave; vanhaa tallennusta ei voi ladata kuoleman kumoamiseksi.
 
-- Kun taso on katossa, pelaaja voi kehittyä. Valintaruudussa näkyvät ne seuraavat muodot, joiden ehdot täyttyvät.
-- Ehdot voivat perustua statteihin, taitoihin, tekoihin (esim. vihollisia tapettu piiloutumalla, syöty tiettyä asiaa) tai valintoihin.
-- Haaroja on useita, ja ne johtavat selvästi erilaisiin pelityyleihin. Osa haaroista on piilossa, kunnes Arviointi-taito on tarpeeksi korkea, tai kunnes niiden ehdot täyttyvät.
-- Pelaaja voi lykätä evoluutiota, jolloin kokemus kertyy talteen. Tämä mahdollistaa ehtojen täyttämisen kalliimpaan haaraan.
-- Evoluutio muuttaa ulkonäköä, stattien kasvua ja tasokattoa. Se antaa myös 1–2 lajitaitoa.
+**Ulkomaailma.** Pelin myöhäinen, rajattu alue (v1: 1–2 aluetta), joka kontrastoi luolastoa ja jonka olemassaolosta vihjataan koko pelin ajan.
 
-### Arviointi
-
-Aloitustaito, jolla voi tutkia vihollisia, esineitä ja itseään. Taso 1 näyttää pelkän nimen, korkeammat tasot paljastavat statit, taidot, heikkoudet ja lopulta piilotetut evoluutiohaarat. Arviointi kehittyy käyttämällä sitä. Näin tieto itsessään on palkinto.
-
-### Taistelu ja liikkuminen
-
-- Reaaliaikainen kolmannen persoonan toiminta. Ohjataan näppäimistöllä ja hiirellä (WASD, hiiri kääntää kameraa), ja myöhemmin myös ohjaimella.
-- Toiminnot: kevyt ja raskas hyökkäys, väistö (maksaa Staminaa), hiipiminen, taitojen pikanäppäimet (1–4), lukitus kohteeseen ja Arviointi (katso kohteeseen ja paina näppäintä).
-- Osumat ovat painavan tuntuisia: lyhyt hitstop, kameran tärähdys, horjahdusanimaatio ja selkeä vihollisen hyökkäyksen ennakkovaroitus (telegraph). Tämä on tärkeämpää kuin realistinen fysiikka.
-- Hiiviskely on oikea vaihtoehto: viholliset huomaavat pelaajan näön, äänen ja valon perusteella, ja selustahyökkäys huomaamattomana tekee moninkertaisen vahingon. Heikko pelaaja voittaa vahvemman ympäristöä hyödyntämällä (pimeä, kapeat käytävät, ansat, vihollisten keskinäiset suhteet).
-- Vihollisilla on tila-automaatti (vaeltaa, epäilee, jahtaa, hyökkää, pakenee) ja navigointi NavigationAgent3D:llä.
-
-### Maailman rakenne
-
-- Maailma on yksi yhtenäinen luolasto, joka koostuu 6–10 alueesta (eri syvyyksiä ja ekosysteemejä). Alueiden väliset yhteydet muodostavat verkon, eivät suoraa jonoa: reittejä on useita, ja osa on oikoteitä, jotka avautuvat myöhemmin.
-- Maailman makrorakenne (alueet, niiden yhteydet, ryhmittymien kotipaikat ja tärkeimmät maamerkit) suunnitellaan käsin datassa ja on sama joka pelikerralla. Alueiden sisällä luolan muoto generoidaan siemenluvusta kerran maailman luonnissa (kohta "Luolien muoto"), minkä jälkeen se pysyy samana.
-- Kaikki muutokset ovat pysyviä: tuhottu pesä pysyy tuhottuna, avattu ovi auki ja kuollut pomo kuolleena.
-- Evoluutio on avain maailmaan (kevyt metroidvania-rakenne): osa reiteistä vaatii kyvyn, jonka vain tietyt muodot tai taidot antavat (esim. kiipeily, uinti, pimeynäkö, kapeista raoista mahtuminen, myrkynkestävyys). Näin pelaajan valinnat muuttavat sitä, mitä hän maailmasta näkee.
-- Maailmassa on tarinaa ilman dialogia: ympäristökerrontaa (vanhat taistelupaikat, hylätyt leirit, raunioita, merkit kivissä), joka vihjaa maailman historiasta ja ulkomaailmasta.
-
-### Luolien muoto
-
-Luolien pitää näyttää luonnon muovaamilta, ei rakennetuilta. Modulaarisista laatikkopaloista luovutaan luolaympäristöissä, ja niitä käytetään vain rakennetuissa paikoissa (esim. ryhmittymien leireissä tai raunioissa).
-
-- **Vaihteleva mittakaava:** ahtaita ryömintäkäytäviä, keskikokoisia onkaloita ja jokaisella alueella vähintään yksi valtava sali, jonka katto on kymmenien metrien korkeudessa ja joka näkyy kaukaa.
-- **Elävä lattia:** rinteitä, kielekkeitä, kivikasoja, kuiluja, portaittaisia tasanteita, vesilammikoita ja maanalaisia puroja. Isoissa saleissa on useita kerroksia, joiden välillä kulkeminen voi vaatia kiipeilyä tai hyppäämistä.
-- **Vertikaalisuus on pelimekaniikkaa:** korkeat kielekkeet ovat turvapaikkoja, väijytyspaikkoja ja pesien sijainteja. Osa paikoista on saavutettavissa vain tietyillä evoluutioilla.
-- **Yksityiskohdat:** tippukivet, kivipilarit, kristallit, sienet, juuret ja irtokivet sijoitetaan pinnoille säännöillä (esim. tippukivet kattoon, sienet kosteisiin painanteisiin).
-- **Jokaisella alueella on oma geologia:** kivilaji, väri, kosteus ja muodot (esim. kapeat rotkot, pyöreät laavaputket, kerrostuneet kalliot).
-
-### Ekosysteemi ja pesät
-
-- Viholliset eivät synny tyhjästä. Jokaisella lajilla on pesä, leiri tai kotipaikka, josta uudet yksilöt tulevat, sekä reviiri, jolla ne liikkuvat.
-- Lajeilla on rutiinit: saalistus, partiointi, ruoan haku, lepo pesässä ja reviirin puolustus. Pelaaja voi tarkkailla niitä ja ajoittaa toimensa sen mukaan.
-- Ravintoketju: lajit saalistavat toisiaan. Alussa pelaaja on saalis. Kun pelaaja kehittyy, hänen asemansa ravintoketjussa nousee, ja sen pitää näkyä vihollisten käytöksessä (ne väistelevät, pakenevat tai alkavat varoa).
-- Populaatiot ovat dynaamisia: pesä tuottaa uusia yksilöitä hitaasti, jos sitä ei häiritse. Pesän tuhoaminen tai ruoan loppuminen pienentää populaatiota. Saalistajan katoaminen voi kasvattaa saaliseläinten määrää. Pelaajan teot näkyvät alueella myöhemmin.
-- Pesät ovat kohteita: niissä on vartijoita, mahdollisesti johtaja tai emo, ja palkintona ruokaa, esineitä tai osaamista.
-
-### Ryhmittymät
-
-- Maailmassa on 4–6 ryhmittymää (esim. älykkäitä heimoja, hirviöyhteisöjä ja ulkomaailmasta tulevia tunkeutujia). Agentti suunnittelee niiden luonteen, tavoitteet ja historian.
-- Ryhmittymillä on suhteet toisiinsa (sota, liitto, kauppa, välinpitämättömyys) sekä maine pelaajaan päin. Maineeseen vaikuttavat pelaajan teot, laji ja nykyinen evoluutiomuoto.
-- Ryhmittymät toimivat myös ilman pelaajaa: ne ryöstävät toistensa alueita, laajentavat reviiriään ja reagoivat heikkouteen. Maailman tila muuttuu ajan kuluessa.
-- Pelaaja voi liittoutua, auttaa, pettää, kerjätä, alistaa tai johtaa. Vähintään yhden ryhmittymän kanssa pitää voida rakentaa niin vahva suhde, että sen jäsenet seuraavat pelaajaa taisteluun (yhteys "joukkojen johtamisen" tyyppisiin evoluutiopolkuihin).
-- Vuorovaikutus ilman dialogia: lahjat, uhkailu, eleet, yhteinen vihollinen. Ei dialogipuita v1:ssä.
-
-### Kuolema ja jatkuvuus ("sukupolvi"-malli)
-
-- Kuollessaan pelaaja aloittaa uutena, heikkona goblinina samassa maailmassa. Maailma ei nollaudu: tuhotut pesät, ryhmittymien suhteet, avatut reitit ja edellisen hahmon jäljet säilyvät.
-- Edellisen hahmon ruumis ja osa sen tavaroista jäävät kuolinpaikalle. Paikallinen laji voi vielä asua siellä, joten niiden hakeminen on riski.
-- Ryhmittymien maine siirtyy osittain: ne muistavat "sen goblinin", ja uusi hahmo perii osan sen maineesta (hyvässä ja pahassa).
-- "Muistot": kerran nähdyt evoluutiohaarat näkyvät valintaruudussa harmaana, ja pieni osa taitojen osaamisesta periytyy. Uuden goblinin syntymäpaikka voi riippua maailman tilasta.
-- Tallennus on jatkuvaa (autosave). Pelaaja ei voi ladata vanhaa tallennusta kuoleman kumoamiseksi.
-
-### Ulkomaailma
-
-- Ulkomaailma on pelin myöhäinen ja rajattu alue, ei avoin maailma. Sinne pääseminen on iso virstanpylväs, ja se vaatii tietyn kehitystason tai reitin.
-- Ulkomaailma kontrastoi luolaston kanssa: valoa, avaruutta ja uudenlaisia uhkia. Sen olemassaolosta vihjataan luolastossa koko pelin ajan.
-- V1:ssä ulkomaailmassa on yksi tai kaksi aluetta. Agentti suunnittelee, mitä siellä on, ja miten se liittyy luolaston ryhmittymiin.
-
-### Aloitusnäyttö ja intro
-
-Ensivaikutelma ratkaisee pelin tunnelman. Aloitusnäytön ja intron pitää kertoa heti, että maailma on tumma, elävä ja vaarallinen, ja että pelaaja on siinä pieni.
-
-**Aloitusnäyttö**
-
-- Taustalla on elävä 3D-näkymä luolasta, ei still-kuva: kamera liikkuu hitaasti, näkyy sumua ja valonlähteitä, ja kuuluu tippuvaa vettä ja kaukaisia ääniä. Näkymä ei paljasta pelin sisältöä.
-- Pelin nimi on logona. Agentti ehdottaa käyttäjälle 3–5 nimivaihtoehtoa ilman perusteluja, jotka paljastaisivat sisältöä, ja käyttäjä valitsee.
-- Valikko: Jatka (näkyy vain, jos maailma on olemassa), Uusi maailma (varoittaa, että nykyinen maailma poistetaan, koska maailmoja on yksi), Asetukset, Tekijät (CREDITS.md-tiedoston sisältö) ja Lopeta.
-- Valikko toimii hiirellä, näppäimistöllä ja ohjaimella. Siirtymät ovat pehmeitä (häivytys mustaan), ei kovia leikkauksia.
-
-**Intro (uuden maailman alussa)**
-
-- Kesto on 30–60 sekuntia, ja sen voi ohittaa pitämällä näppäintä pohjassa. Yksi painallus ei riitä, jotta intro ei ohitu vahingossa.
-- Intro tehdään pelimoottorilla (kameran liikkeet, valot, äänet ja tekstit), ei videona. Siinä ei ole dialogia eikä kertojaa. Tarina välitetään kuvilla, äänillä ja muutamalla järjestelmäviestillä.
-- Intro päättyy saumattomasti pelattavaan hetkeen: kamera siirtyy kolmannen persoonan kuvakulmaan, ja ohjaus annetaan pelaajalle ilman latausruutua.
-- Intro peittää latauksen: uuden maailman generointi (luolat, navigointi, WorldState) ajetaan taustasäikeessä intron aikana. Jos generointi on vielä kesken intron lopussa, näytetään tunnelmallinen latausnäkymä, ei tavallista edistymispalkkia.
-- Kontrollit opetetaan ensimmäisillä peliminuuteilla ruudun reunaan ilmestyvillä vihjeillä tilanteen mukaan, ei introssa.
-
-**Uusi sukupolvi (kuoleman jälkeen)**
-
-- Kuoleman jälkeen näytetään lyhyt 5–10 sekunnin jakso, jossa uusi goblin herää. Jakso vaihtelee sen mukaan, missä uusi goblin syntyy, ja siinä voi näkyä vihje siitä, että maailma muistaa edellisen hahmon. Jakson voi ohittaa.
-
-**Toteutusjärjestys:** aloitusnäytön ja intron voi tehdä heti vaiheen 4 testisalin rinnalla, koska ne eivät riipu maailmajärjestelmästä. Intron ja taustageneroinnin yhdistäminen sekä uuden sukupolven jakso tehdään, kun WorldState ja sukupolvi-kuolema ovat valmiita (vaiheet 4–5). Generointisäie ei saa koskea kohtauspuuhun, vaan valmiit tulokset siirretään pääsäikeeseen.
-
-## Sisällön suunnittelusäännöt
-
-Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoitteena on, että pelaaja yllättyy, mutta jälkikäteen yllätys tuntuu reilulta.
-
-**Evoluutiopuu**
-
-- Lähtömuoto on heikko goblin. V1:ssä on 4 evoluutiotasoa ja yhteensä 6–8 muotoa. Muotoja on vähemmän kuin 2D:ssä, koska jokainen tarvitsee 3D-ulkoasun.
-- Joka tasolla on 2–3 haaraa. Vähintään yksi haara koko puussa on piilotettu ja vaatii epätavallisen pelityylin.
-- Haarat edustavat selvästi eri arkkityyppejä (esim. lihasvoima, oveluus ja varjot, taika, outo tai mutatoitunut). Arkkityypit ovat vain esimerkkejä. Agentti saa keksiä omansa.
-- **Ulkoasu:** suunnittele evoluutiot sen mukaan, mitä assetteja on oikeasti saatavilla. Varhaiset muodot voivat käyttää samaa riggattua mallia, jonka kokoa, mittasuhteita, väriä, materiaalia ja kiinnitettyjä lisäosia muutetaan (sarvet, panssari, hehku, partikkelit). Myöhäisemmät muodot voivat vaihtaa kokonaan eri malliin. Jokaisen evoluution on näytettävä pelaajalle selvästi erilaiselta.
-- Goblin-teemaa saa venyttää: myöhäisten muotojen ei tarvitse olla goblineita.
-
-**Taidot**
-
-- V1:ssä on noin 30–40 taitoa, joista noin kolmasosa on piilotettuja.
-- Jokaiselle taidolle on määritelty selkeä vaikutus. Taidon on tunnuttava pelaajan kädessä heti, ei vain luvuissa.
-- Toistolla avautuvat taidot palkitsevat pelaajan omaa tekemistä. Ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa.
-
-**Viholliset, ryhmittymät ja maailma**
-
-- Koko maailmassa on noin 10–15 lajia ja 4–6 ryhmittymää (rajana on assettien saatavuus). Jokaisella lajilla on kotipaikka, reviiri, ravinto, päivittäinen rutiini ja suhde muihin lajeihin.
-- Jokaisella alueella on oma ekosysteeminsä: vähintään yksi saalistaja, yksi saalislaji ja yksi asia, joka on aluksi aivan liian vahva ja jota pitää välttellä.
-- Jokaisella ryhmittymällä on tavoite, joka tuottaa toimintaa ilman pelaajaa, sekä vähintään yksi ristiriita toisen ryhmittymän kanssa, johon pelaaja voi puuttua.
-- Maailman historia kerrotaan ympäristöllä. Agentti kirjoittaa taustatarinan kansioon `data/` (lore.md), jotta ympäristökerronta on johdonmukaista. Käyttäjä ei lue sitä.
-- Pieniä salaisuuksia: piilotettuja reittejä, harvinaisia lajeja ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
-
-**Tasapainotus**
-
-- Ensimmäisen evoluution pitäisi tapahtua noin 8–12 minuutin pelaamisen jälkeen.
-- Kaikki arvot ovat datassa, ja niille on keskitetty `balance.json`, jotta säätäminen palautteen perusteella on nopeaa.
-- Älä tee yhtään haaraa ylivoimaisesti parhaaksi. Pelaajan on voitettava peli usealla eri reitillä.
-
-## Tekninen arkkitehtuuri
-
-Peli tehdään Godot 4:n uusimmalla vakaalla versiolla. Käytössä on tavallinen (ei .NET) versio, kielenä GDScript ja Forward+-renderöinti. Godot valittiin, koska sen kohtaus- ja resurssitiedostot (`.tscn`, `.tres`) ovat tekstiä, joten agentti voi rakentaa ja muokata kohtauksia suoraan ilman editoria.
-
-**Godot-ohjelman polku:** `C:\Users\thoma\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe` (Godot 4.7.2, asennettu wingetillä; GUT 9.6.1 kansiossa `addons/gut`). Testit: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit`.
-
-**Periaatteet**
-
-- Pelilogiikka on erotettu esityksestä. Taidot, osaaminen, evoluutio ja ehdot ovat tavallisia GDScript-luokkia, jotka eivät riipu solmuista tai kohtauksista. Näin ne voi testata ilman pelin käynnistämistä.
-- Kaikki sisältö on dataa. Taidot, evoluutiot, viholliset, esineet ja alueet ovat JSON-tiedostoja kansiossa `data/`, ja ne validoidaan latauksessa. Koodissa ei ole yhtään taidon tai evoluution nimeä. Evoluution data viittaa ulkoasuresurssiin (malli, materiaali, lisäosat, skaala).
-- Tapahtumaväylä: autoload-singleton `Events`, jonka signaaleja ovat esim. `attacked`, `sneak_attack`, `ate` ja `took_damage(type)`. Osaamisjärjestelmä ja evoluutioehdot kuuntelevat niitä. Uuden toistolla avautuvan taidon lisääminen vaatii vain datarivin.
-- Ehtokieli: evoluutioiden ja taitojen ehdot kirjoitetaan datassa pienellä JSON-ehtokielellä, esim. `{"all": [{"stat": "speed", "gte": 40}, {"counter": "kills_while_hidden", "gte": 15}]}`.
-- Pelitila on serialisoitavissa (tallennus `user://`-kansioon), ja satunnaisuus perustuu siemenlukuun (seed), jotta bugit voi toistaa.
-- Hahmot ovat CharacterBody3D-solmuja. Animaatiot ajetaan AnimationTreellä, ja Mixamon animaatiot retargetoidaan Godotin humanoidiluurankoon.
-
-**Luolageometrian generointi**
-
-- Alueen luolasto määritellään datassa primitiiveinä: salit (soikiot ja muodot, joilla on koko ja korkeus), käytävät (käyriä pitkin kulkevia putkia, joilla on vaihteleva leveys) ja kuilut. Näistä lasketaan etäisyyskenttä (SDF), jota muokataan 3D-kohinalla (FastNoiseLite), jotta pinnoista tulee epäsäännöllisiä.
-- Pinta muutetaan meshiksi marching cubes- tai surface nets -algoritmilla paloittain (chunkit), ja jokaiselle palalle tehdään törmäysmuoto. Generointi tehdään kerran maailman luonnissa, ja tulos tallennetaan levylle, jotta lataus on nopea.
-- Materiaalina on triplanar-shaderi, jossa on realistiset kivitekstuurit (Poly Haven, ambientCG). Lattian, seinien ja katon tekstuuri valitaan pinnan kaltevuuden mukaan (esim. sora tasaisella, paljas kallio seinillä, kostea kivi katossa).
-- Navigointiverkko leivotaan generoidusta meshistä ajonaikaisesti. Asetuksissa huomioidaan maksimikaltevuus ja askelkorkeus, ja lajikohtaiset liikkumiskyvyt (esim. kiipeilevät lajit) tehdään erillisillä navigointikerroksilla tai linkeillä.
-- Hahmon ohjaus pitää testata epätasaisella maalla: rinteissä liukuminen, kielekkeiltä putoaminen ja kameran törmäys ahtaissa paikoissa (SpringArm3D).
-- Valaistus: isoissa saleissa käytetään volumetrista sumua ja muutamaa voimakasta valonlähdettä (hehkuvat kristallit, valokuilut, laava), jotta mittakaava näkyy. Valonlähteiden määrää rajataan suorituskyvyn takia.
-- Tee ensin erillinen testikohtaus, jossa on yksi iso sali ja yksi käytävä, ja anna käyttäjän testata sitä ennen kuin generaattoria käytetään koko maailmassa.
-
-**Maailman simulointi**
-
-- Maailman tila on yksi serialisoitava rakenne (`WorldState`): alueet, pesät ja niiden populaatiot, ryhmittymien suhteet ja maine, pysyvät muutokset sekä edellisten hahmojen jäljet.
-- Kaksi tarkkuustasoa: pelaajan lähellä olevat alueet ajetaan täysin (solmut, tekoäly, fysiikka). Kaukana olevat alueet simuloidaan abstraktisti `core/`-logiikalla esim. kerran pelimaailman tunnissa: populaatiot kasvavat, ryhmittymät ryöstävät ja reviirit muuttuvat. Kun pelaaja saapuu alueelle, sen sisältö rakennetaan abstraktista tilasta.
-- Alueet ladataan ja vapautetaan sitä mukaa, kun pelaaja liikkuu (alueiden välillä on käytävä tai siirtymä, jonka aikana seuraava ladataan).
-- Abstrakti simulaatio on deterministinen ja testattava ilman grafiikkaa. Bottiajo laajennetaan simuloimaan maailmaa satoja tunteja eteenpäin ja raportoimaan, pysyykö ekosysteemi tasapainossa (ei sukupuuttoja tai räjähdyksiä ilman syytä).
-
-**Tiedostorakenne**
-
+### 5.10 Tarina ja dialogi (uusi, EI vielä toteutettu)
+- Pelissä on kevyt pääjuoni, joka johtaa kohti ulkomaailmaa ja kytkeytyy ryhmittymiin ja maailman historiaan. Juoni ei saa estää vapaata tutkimista eikä sukupolvi-kuolemaa: maailma ja juoni jatkuvat uuden goblinin kanssa.
+- Ryhmittymien avainhahmoilla on dialogi, jossa on 2–3 valintaa. Valinnat vaikuttavat maineeseen, ryhmittymien suhteisiin, `WorldState`-lippuihin ja mahdollisesti evoluutioehtoihin.
+- Dialogi reagoi pelaajan nykyiseen muotoon, maineeseen ja sukupolvihistoriaan ("se goblin" muistetaan).
+- Tekninen periaate: dialogi on dataa (`data/dialogue.json`), ehdot ja seuraukset käyttävät samaa ehtokieltä (`core/conditions.gd`), tapahtumat kulkevat `Events`-väylän kautta, koodissa ei ole repliikkejä eikä hahmojen nimiä. Dialogi-UI sopii nykyiseen tyyliin (`ui/ornate_panel.gd`, `ui/ui_style.gd`); dialogin aikana peli on pausella kuten loot-ikkunassa.
+- Ei ääninäyttelyä. Intro pysyy ilman dialogia ja kertojaa (tunnelma, ks. docs/decisions.md).
+- Vaiheistus (ks. Avoimet tehtävät): 1) dialogijärjestelmä ja yksi hahmo, 2) pääjuonen runko, 3) loput hahmot.
+
+### 5.11 Aloitusnäyttö, intro ja uusi sukupolvi
+- **Aloitusnäyttö:** elävä 3D-luola taustalla (kamera liikkuu, sumua, valoja), pelin nimi logona (nimi on yhä valitsematta; agentti ehdottaa 3–5 vaihtoehtoa paljastamatta sisältöä), valikko Jatka (vain jos maailma on olemassa) / Uusi maailma (varoittaa) / Asetukset / Tekijät (CREDITS.md) / Lopeta; hiiri, näppäimistö ja ohjain; häivytykset.
+- **Intro:** 30–60 s, ohitus pitämällä näppäintä pohjassa, tehty moottorilla, ei dialogia eikä kertojaa; päättyy saumattomasti pelattavaan hetkeen. Intro peittää latauksen: luolat lämmitetään taustasäikeessä (`ui/intro.gd`); generointisäie ei koske kohtauspuuhun. Kontrollit opetetaan ensimmäisinä peliminuutteina vihjeillä, ei introssa.
+- **Uusi sukupolvi:** vaatimus 5–10 s herätysjaksosta (vaihtelee syntymäpaikan mukaan, vihje että maailma muistaa, ohitettavissa). Ei vielä toteutettu: kuoleman jälkeen ruutu latautuu uudelleen suoraan.
+
+## 6. Tekninen arkkitehtuuri
+
+Godot 4.7.2, GDScript, Forward+. Tekstimuotoiset `.tscn`/`.tres` mahdollistavat kohtausten muokkauksen ilman editoria.
+
+### 6.1 Periaatteet
+- Pelilogiikka erotettu esityksestä: `core/` on solmuista riippumatonta ja testattavaa.
+- Kaikki sisältö on dataa (`data/*.json`), validoidaan latauksessa (`DataDB`). Koodissa ei ole sisällön nimiä. Tasapainoluvut ovat `balance.json`:ssa.
+- Tapahtumaväylä: autoload `Events` (esim. `attacked`, `sneak_attack`, `ate`, `took_damage(type)`, `counter`, `message`, `loot_opened`). Osaaminen ja evoluutioehdot kuuntelevat sitä; uusi toistolla avautuva taito vaatii vain datarivin.
+- Ehtokieli: JSON, esim. `{"all": [{"stat": "speed", "gte": 40}, {"counter": "kills_while_hidden", "gte": 15}]}`.
+- Pelitila serialisoitavissa (`user://`), satunnaisuus siemenlukuun perustuvaa.
+- Hahmot ovat `CharacterBody3D`; animaatiot `AnimationPlayer`/`AnimationTree`; pelaajamalli on riggattu goblin (`assets/goblin`), jonka animaatiot ovat Universal Animation Library -pohjaisia ja retargetoitu (`actors/goblin_rig.gd`); osa vihollisista käyttää samoja animaatioita (`ual`-lippu mallidatassa). Varusteet näkyvät hahmolla `BoneAttachment3D`-osina.
+
+### 6.2 Luolageometria
+- Alueen luola määritellään datassa primitiiveinä: `halls` (soikiot), `tubes` (putket), `pits` (kuilut), `solids` (kallio takaisin ilmaan), `areas` (asutusalueet: populaatio, esineet ja arkut sijoitetaan niihin; jos tyhjä, käytetään `halls`) ja kohina. Niistä lasketaan SDF (`core/cave_sdf.gd`) ja pinta surface nets -algoritmilla chunkeittain (`core/surface_nets.gd`, `world/cave_world.gd`); törmäysmuodot chunkeittain; tulos välimuistiin levylle.
+- Triplanar-shaderi (`world/cave_rock.gdshader`), lattia/seinä/katto valitaan kaltevuuden mukaan. Navigointiverkko leivotaan ajonaikaisesti staattisista törmäysmuodoista. Valonlähteitä rajataan suorituskyvyn takia.
+- `tools/gen_regions.js` tuottaa alueiden luolat, aloituspisteet, valot, maamerkit ja siirtymäkoordinaatit. Muodon muutokset tehdään skriptiin, ei käsin JSONiin.
+
+### 6.3 Maailman simulointi
+- `WorldState` on yksi serialisoitava rakenne: alueiden tila (pesät, populaatiot, esineet, arkut, jäljet), ryhmittymien suhteet ja maine, liput, pelikello (90 s = 1 h), sukupolvi.
+- Lähin alue ajetaan täysin; muut abstraktisti `core/ecosystem.gd`/`core/factions.gd`-logiikalla. Simulaatio on deterministinen ja testattava ilman grafiikkaa; `debug/eco_run.tscn` ajaa satoja tunteja ja raportoi tasapainon.
+
+### 6.4 Tiedostorakenne
 ```
 project.godot, export_presets.cfg
-autoload/        Events, GameState, DataDB, Fx, Sfx, input_setup
-core/            logiikka ilman solmuja (testattava)
-  skills, mastery, evolution, conditions, stats, vitals, progression,
-  skill_set, equipment, posture, run_state, meta, save, settings,
-  playtest_log, world_state, ecology, ecosystem, factions, sim,
-  cave_sdf, surface_nets, region_gen
-data/            SISÄLTÖ – spoilereita, käyttäjä ei lue
-  skills, evolutions, monsters, items, equipment, regions, factions,
-  ecology, posture, models, cave_test, balance (.json), lore.md
-actors/          player/, enemies/ (enemy, enemy_model, attack_zone),
-                 goblin_rig, pickup, posture_modifier
-world/           world, region, cave_world, transition, nest, chest,
-                 landmark, remains, props, test_hall, cave_rock.gdshader
-ui/              hud, start_screen, intro, character_menu, map_view,
-                 item_icon, ornate_panel, ui_style, crosshair, damage_number
-assets/          ladatut mallit, animaatiot, tekstuurit + CREDITS.md
-debug/           kehittäjätyökalut, kuvaus- ja bottiajokohtaukset (F9)
-tools/           blend_to_glb.py, rig_goblin.py, export_for_mixamo.py, gen_regions.js
-tests/           GUT-yksikkötestit
-build/           Windows-vienti
+autoload/   events, game_state, data_db, fx, sfx, input_setup
+core/       solmuton logiikka: skills/skill_set, progression, vitals, stats, conditions, run_state,
+            equipment, posture, meta, save, settings, playtest_log, world_state, ecology, ecosystem,
+            factions, sim, cave_sdf, surface_nets, region_gen
+data/       SISÄLTÖ (spoilereita): skills, evolutions, monsters, items, equipment, regions, factions,
+            ecology, posture, models, cave_test, balance (.json), lore.md   [+ dialogue.json myöhemmin]
+actors/     player/, enemies/ (enemy, enemy_model, attack_zone), goblin_rig, pickup, posture_modifier
+world/      world, region, cave_world, transition, nest, chest, landmark, remains, props, test_hall
+ui/         hud, start_screen, intro, character_menu, map_view, item_icon, ornate_panel, ui_style, crosshair, damage_number
+assets/     mallit, animaatiot, tekstuurit, äänet + CREDITS.md
+debug/      kuvaus- ja bottiajokohtaukset (bot_run, eco_run, *_view, *_shot)
+tools/      godot.cmd, gen_regions.js, rig_goblin.py, blend_to_glb.py, export_for_mixamo.py
+tests/      GUT-testit (core/ ja pelikulku)
+docs/       decisions.md, archive/
+build/      Windows-vienti (ei gitissä)
 ```
+`mixamo_export/` ja `build/` ovat gitignoressa. Vanhaa web-prototyyppiä ei ole repossa (poistettu, ks. päätösloki).
 
-**Assetit:** käytä vain ilmaisia ja kaupalliseen käyttöön sallittuja lähteitä (Quaternius, Kenney, Poly Haven, Mixamo). Kirjaa jokaisen assetin lähde ja lisenssi tiedostoon `assets/CREDITS.md`. Jos lataus vaatii selainta tai kirjautumista (esim. Mixamo), pyydä käyttäjää lataamaan tarkka tiedosto ja kerro, mihin kansioon se tallennetaan. Kun tarvitset assetteja, kerro niistä vain tekninen kuvaus, esim. "humanoidi-idle- ja juoksuanimaatio", spoilaamatta mihin niitä käytetään.
+### 6.5 Testaus
+Agentti ajaa importin ja GUT-testit jokaisen muutoksen jälkeen. Alueiden rakenteen tarkistaa `tests/test_region_layout.gd` (aloituspisteet, siirtymät, saapumispisteet ja vartijat seisottavissa, asutusalueita ≥3, kartta löytyy arkusta); alueiden koordinaatteja käyttävät testit (ekologia, pelikulku, maailmatila) on päivitettävä, kun `gen_regions.js` muuttuu. Hahmon ohjaus testataan epätasaisella maalla (rinteet, kielekkeet, kameran törmäys). Bottiajo (`debug/bot_run.tscn`) raportoi ajan ensimmäiseen evoluutioon ja haarojen jakauman.
 
-**Testaus ja ajaminen:** Godot-ohjelman polku kirjataan tähän tiedostoon, kun se on asennettu. Agentti ajaa `godot --headless --path . --import` sekä GUT-testit komentoriviltä jokaisen muutoksen jälkeen, eikä luovuta versiota testattavaksi, jos lokissa on virheitä. Tasapainotusta varten tehdään "bottiajo": skripti, joka simuloi core-logiikalla satoja taisteluja ja etenemisiä ilman grafiikkaa ja raportoi ajan ensimmäiseen evoluutioon sekä haarojen jakauman.
+### 6.6 Assetit ja lisenssit
+Nyt kaikki vapaasti käytettävät ja ei-kaupalliset lisenssit kelpaavat, mutta **jokaisen assetin lisenssi kirjataan `assets/CREDITS.md`:hen** luokituksella ✅ (kaupallinen käyttö sallittu) / ⚠️ (vain ei-kaupallinen tai epäselvä) / ❓ (lähde tuntematon), jotta tiedetään, mitkä pitää vaihtaa ennen julkista tai kaupallista julkaisua (ilmainen Steam-julkaisu harkinnassa). Tekoälyllä generoidut mallit (esim. Hugging Facen image-to-3D) kirjataan omaan kohtaansa: työkalu, mallin lisenssi ja käyttöehdot, lähdekuva. Valmiita ja tekoälymalleja saa käyttää rinnakkain vain, jos yhtenäinen tyyli säilyy (materiaali, värimaailma, mittakaava). Jos lataus vaatii selainta tai kirjautumista, pyydä käyttäjää lataamaan tarkka tiedosto ja kerro kansio; kuvaile tarvittavat assetit vain teknisesti, spoilaamatta käyttöä.
 
-**Agentin rajoitus:** agentti ei näe pelin ikkunaa. Kameran tuntuma, animaatiot, valaistus ja hauskuus varmistetaan vain käyttäjän live-testauksella. Kerro aina, mitä et ole pystynyt tarkistamaan itse.
+## 7. Live-testauksen prosessi
+Käyttäjä antaa palautteen tunteina (mikä oli tylsintä, paras hetki, oliko kuolema reilu, halusiko jatkaa, bugit), agentti kääntää sen 1–3 konkreettiseksi muutokseksi ja kertoo ne spoilaamatta. Tasapainomuutokset `balance.json`:iin ja bottiajo perään. Mekaniikkapalautteeseen korjataan järjestelmä, ei vain numeroita. Peli kirjaa kierrokset `user://playtest-log.json`-tiedostoon (`core/playtest_log.gd`: kesto, kuolinsyy, taso, polku, taidot, siemen). **Debug:** F8-bugiraporttia ja F9-debugtilaa ei ole toteutettu; debug-työkalut ovat `debug/`-kohtauksia (kuvaus, botit). Debug ei saa näyttää evoluutiopuuta käyttäjälle.
 
-## Vaiheistus
+## 8. Nykytila (17.11.2026)
 
-Peli rakennetaan kahdeksassa vaiheessa (0–7). Jokainen vaihe päättyy pelattavaan versioon, jonka käyttäjä testaa ennen seuraavaa vaihetta.
+Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vaiheistus on arkistossa (`docs/archive/`). Järjestelmätasolla:
+- Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (12 lajia), 3 pomoa.
+- Taso, osaaminen, 38 taitoa (4 piilotettua, 4 yhdistymistä), Arviointi, järjestelmäviestit, HUD, tallennus ja autosave.
+- Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, näkyvät hahmolla, ikonit, arkut/loot-ikkuna).
+- Pysyvä maailma: 6 aluetta, tunnelinpäätiin perustuvat siirtymät (3 portitettua), `WorldState`, alueiden lataus ja taustalämmitys, kartta, pesät/reviirit/rutiinit/populaatiot, abstrakti simulaatio, sukupolvi-kuolema (ruumis, tavarat, talteenotto), 4 ryhmittymää (suhteet, maine, lahjat, uhkailu, ryöstöt).
+- UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, ei päivitetty viimeisimmillä muutoksilla).
+- Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `toolsgodot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
-0. **Ympäristö.** Vanha prototyyppi siirretään sivuun, Godot asennetaan (winget tai käyttäjän lataama), projekti luodaan, GUT asennetaan ja headless-ajo ja testit toimivat. *Valmis, kun:* tyhjä projekti aukeaa ja testit menevät läpi.
-1. **Liikkuva goblin.** Yksi testihuone luolapaloista, valaistus, pelaajahahmo riggatulla mallilla, juoksu- ja idle-animaatio, kolmannen persoonan kamera, hyökkäys, väistö, HP ja Stamina, yksi vihollistyyppi, jolla on yksinkertainen tekoäly, kuolema ja uusi yritys. *Valmis, kun:* liikkuminen ja yksi taistelu tuntuvat hyviltä käyttäjän mielestä. Tähän vaiheeseen kannattaa käyttää aikaa, koska kaikki muu rakentuu sen päälle.
-2. **Taso ja taidot.** Kokemus, tasot, taitopisteet, tapahtumaväylä, osaaminen, toistolla avautuvat taidot, Arviointi, järjestelmäviestit ja HUD. Taitoja on noin 10, ja mukana on hiiviskely. *Valmis, kun:* pelaaja huomaa saaneensa taidon tekemällä jotain.
-3. **Ensimmäinen evoluutio.** Ehtokieli, evoluutioruutu, kaksi ensimmäistä evoluutiotasoa ulkoasumuutoksineen, Nälkä, syöminen, esineet sekä tallennus ja lataus. *Valmis, kun:* kaksi eri pelityyliä johtavat näkyvästi eri muotoihin.
-4. **Pysyvä maailma.** Uudelleenjärjestely: kerroksittainen laskeutuminen ja satunnainen syntyminen poistetaan. Tilalle tulevat luolageometrian generaattori (ensin testisali käyttäjän hyväksyttäväksi), `WorldState`, alueverkko datasta, alueiden lataus ja vapautus, pysyvät muutokset ja autosave. Aluksi 3 toisiinsa yhteydessä olevaa aluetta. *Valmis, kun:* pelaaja voi kulkea alueiden välillä edestakaisin, ja tehdyt muutokset säilyvät.
-5. **Elävä ekosysteemi.** Pesät, reviirit, rutiinit, ravintoketju, dynaamiset populaatiot ja abstrakti simulaatio kaukana olevilla alueilla. Lisäksi sukupolvi-kuolema (uusi goblin, ruumis ja tavarat kuolinpaikalla) sekä bottiajo ekosysteemin tasapainolle. *Valmis, kun:* käyttäjä huomaa, että viholliset elävät jossain ja että hänen tekonsa näkyvät alueella myöhemmin.
-6. **Ryhmittymät ja koko maailma.** Ryhmittymät, suhteet ja maine, ryhmittymien omat toimet, ei-sanallinen vuorovaikutus ja seuraajat. Kaikki 6–10 aluetta, evoluutioilla avautuvat reitit, pomot, ympäristökerronta ja ulkomaailma. *Valmis, kun:* läpipeluu on mahdollinen, ja kaksi eri pelikertaa tuntuvat erilaisilta pelaajan valintojen takia.
-7. **Viimeistely ja syvyys.** Loput evoluutiot, taitojen yhdistyminen, piilotetut haarat, tasapainotus palautteen perusteella, äänitehosteet (ilmaiset CC0-äänet), valikot ja asetukset sekä Windows-.exe-käännös. *Valmis, kun:* käyttäjä haluaa pelata uudelleen kokeillakseen toista reittiä.
-
-Aika-arvio agentin kanssa: vaiheet 4–5 ovat noin 2–3 viikon iltoja, ja vaihe 6 on pelin isoin työ (useita viikkoja). Ekosysteemi ja ryhmittymät vaativat paljon tasapainotusta, joten testikierroksia tarvitaan enemmän kuin aiemmissa vaiheissa.
-
-## Live-testauksen prosessi
-
-Käyttäjä antaa palautteen tunteina, ja agentti kääntää sen muutoksiksi. Käyttäjän ei tarvitse ehdottaa ratkaisuja.
-
-**Agentti jokaisen vaiheen lopussa**
-
-- Kerro, mitä järjestelmää testataan ja kuinka kauan siihen menee, esim. "pelaa 2–3 kierrosta, katso kehittyykö hahmo sinusta järkevään tahtiin". Älä kerro, mitä pelistä löytyy.
-- Kirjaa peli automaattisesti `playtest-log.json`-tiedostoon: kesto, kuolinsyy, taso, evoluutiopolku, avatut taidot ja seed. Käyttäjän ei tarvitse muistaa yksityiskohtia.
-
-**Käyttäjä palautteessa** (riittää muutama lause)
-
-- Missä kohtaa oli tylsintä tai turhauttavinta?
-- Mikä oli paras hetki?
-- Tuntuiko kuolema reilulta vai halvalta?
-- Halusitko jatkaa pelaamista? Miksi tai miksi et?
-- Bugit: mitä tapahtui, ja seed, jos pelin oma bugiraportti (F8) ei toimi.
-
-**Agentti palautteen jälkeen**
-
-- Muotoile palautteesta 1–3 konkreettista muutosta. Kerro ne käyttäjälle spoilaamatta, esim. "alkuvaihetta helpotettu, ensimmäinen taito avautuu aiemmin".
-- Tasapainomuutokset tehdään `balance.json`-tiedostoon. Tarkista bottiajolla, ettei muutos rikkonut muuta.
-- Jos palaute koskee mekaniikkaa (esim. "hiiviskely tuntuu turhalta"), korjaa järjestelmä. Pelkät numerot eivät riitä.
-
-**Debug-tila (F9)** on tarkoitettu vain agentille ja bugien toistamiseen. Sillä voi hypätä kerrokseen, antaa kokemusta tai ladata seedin. Debug-tila ei näytä evoluutiopuuta, jotta käyttäjä ei näe sitä vahingossa.
+## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+1. **Tarina ja dialogi (laaja versio, kohta 5.10)**, vaiheittain: (a) dialogijärjestelmä + yksi hahmo (`data/dialogue.json`, `Events`-signaalit, dialogi-UI, ehdot/seuraukset ehtokielellä), (b) pääjuonen runko ja `lore.md`:n laajennus, (c) loput avainhahmot kaikille ryhmittymille. Pelattavuus säilyy joka vaiheessa.
+2. **Lisenssiauditointi:** päivitä `assets/CREDITS.md` luokituksella ✅/⚠️/❓ ja kirjaa tekoälymallien kohta. Selvitä ⚠️/❓-assettien lähteet ennen julkaisua.
+3. **Evoluutiopuun ja ryhmittymien tarkistus:** puun muotomäärä (10) ylittää alkuperäisen 6–8:n tavoitteen; päätä pidetäänkö se. Tarkista, onko jokin haara tai ryhmittymämekaniikka riippuvainen poistetusta seuraajamekaniikasta.
+4. **Uuden sukupolven herätysjakso (5–10 s)** ja kuoleman jälkeinen siirtymä.
+5. **Ohjaintuki** (pelaaminen, valikot, aloitusnäyttö); nyt vain intron ohitus tunnistaa ohjaimen.
+6. **Tasapainotus:** bottiajo ja ensimmäisen evoluution ajoitus (8–12 min) palautteen perusteella; tarkista `balance.json`:n kattavuus.
+7. **Taitomäärä ja piilotetut:** 38 taitoa, joista 4 piilotettua (tavoite noin kolmasosa) — lisää piilotettuja tai päätä muuttaa tavoitetta.
+8. **Ryhmittymiä 4 → 4–6** ja ulkomaailman sisällön laajentaminen (pääjuonen yhteydessä); alueita 6 (tavoite 6–10).
+9. **F8-bugiraportti ja F9-debugtila** (tai poista maininnat, jos ei tarvita).
+10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
+11. **Varusteiden istuvuus, luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
+12. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, vanhojen käyttämättömien assettien siivous (laattasetit, esirenderöidyt kuvasarjat).
+13. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.

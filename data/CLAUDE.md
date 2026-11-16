@@ -1,0 +1,51 @@
+# data/CLAUDE.md – sisällön säännöt
+
+Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei avaa tätä kansiota, joten tänne saa kirjata sisältöön liittyviä sijoitussääntöjä. Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoite: pelaaja yllättyy, mutta jälkikäteen yllätys tuntuu reilulta.
+
+**Spoilerisääntö:** älä kerro sisältöä käyttäjälle chatissa, commit-viesteissä, README:ssä, CLAUDE.md:ssä tai docs/decisions.md:ssä. Raportoi vain järjestelmätasolla ja lukumäärinä.
+
+## Yleiset säännöt
+- Kaikki sisältö on dataa; koodissa ei ole taitojen, evoluutioiden, vihollisten, esineiden, alueiden, hahmojen tai repliikkien nimiä. Tasapainoluvut ovat `balance.json`:ssa.
+- Data validoidaan latauksessa (`autoload/data_db.gd`). Aja import ja testit jokaisen datamuutoksen jälkeen, ja bottiajo (`debug/bot_run.tscn`, `debug/eco_run.tscn`) tasapainomuutosten jälkeen.
+- Ehtokieli (`core/conditions.gd`), esim. `{"all": [{"stat": "speed", "gte": 40}, {"counter": "kills_while_hidden", "gte": 15}]}`. Tuetut: `all`, `any`, `not`, lähteet `stat`/`skill`/`counter` ja vertailut (esim. `gte`). Sama kieli ohjaa evoluutioita, taitojen avautumista, lukittuja siirtymiä ja (tulevaisuudessa) dialogin ehtoja ja seurauksia.
+- `lore.md` on agentin taustatarina ja ympäristökerronnan lähde (käyttäjä ei lue sitä). Pidä se johdonmukaisena maailman historian, ryhmittymien tavoitteiden ja ympäristökerronnan kanssa.
+
+## Evoluutiopuu
+- Lähtömuoto on heikko goblin. Puu on nyt 4 tasoa (0–3) ja 10 muotoa. Alkuperäinen tavoite oli 6–8 muotoa, ja ylitys on hyväksytty, kunnes toisin päätetään (ks. CLAUDE.md Avoimet tehtävät). Joka tasolla 2–4 vaihtoehtoa; vähintään yksi haara koko puussa on piilotettu ja vaatii epätavallisen pelityylin.
+- Haarat edustavat selvästi eri arkkityyppejä (lihasvoima, oveluus ja varjot, taika, outo tai mutatoitunut ovat vain esimerkkejä). Älä tee yhtään haaraa ylivoimaisesti parhaaksi; peli on voitettava usealla reitillä.
+- **Ulkoasu:** suunnittele evoluutiot saatavilla olevien assettien mukaan. Varhaiset muodot käyttävät samaa riggattua mallia, jonka kokoa, mittasuhteita, väriä, materiaalia ja kiinnitettyjä lisäosia muutetaan; myöhäiset muodot voivat vaihtaa mallia. Jokaisen muodon on näytettävä selvästi erilaiselta. Goblin-teemaa saa venyttää.
+- Evoluution data viittaa ulkoasuresurssiin (malli, materiaali, lisäosat, skaala) ja antaa 1–2 lajitaitoa.
+
+## Taidot
+- Tavoite noin 30–40 taitoa, joista noin kolmasosa piilotettuja (nyt 38, 4 piilotettua). Jokaisella taidolla on selkeä vaikutus, jonka pelaaja tuntee heti.
+- Toistolla avautuvien taitojen ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa. Osa taidoista saa olla outoja tai "huonoja" (esim. vain vahinkoa ottamalla kehittyviä).
+- Yhdistyvät taidot: `merge`-kenttä (ehtona esim. kahden taidon taso).
+
+## Viholliset, ryhmittymät ja maailma
+- Noin 10–15 lajia (rajana assettien saatavuus) ja 4–6 ryhmittymää. Jokaisella lajilla: kotipaikka, reviiri, ravinto, päivittäinen rutiini, suhde muihin lajeihin sekä `temper` (aggressiivinen / reviiriään puolustava / passiivinen) ja `social`-lippu (`ecology.json`, vain sosiaalisille lajeille toimivat lahjat ja uhkailu).
+- Isot ja hitaat viholliset ovat knockback-immuuneja (`knockback_mult`).
+- Jokaisella alueella on oma ekosysteemi: vähintään yksi saalistaja, yksi saalislaji ja yksi aluksi aivan liian vahva asia, jota pitää välttää. Jokaisella ryhmittymällä on tavoite, joka tuottaa toimintaa ilman pelaajaa, ja vähintään yksi ristiriita toisen kanssa, johon pelaaja voi puuttua.
+- Pieniä salaisuuksia: piilotettuja reittejä, harvinaisia lajeja ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
+- **Seuraajia (jäsenet seuraavat pelaajaa) ei toteuteta**, ellei käyttäjä nimenomaisesti pyydä.
+
+## Alueet: gen_regions.js-työnkulku
+- `node tools/gen_regions.js` kirjoittaa `data/regions.json`:iin jokaisen alueen luolan (`cave`: `halls`, `tubes`, `pits`, `solids`, `areas`, kohina, rajat), `spawn`-pisteen, valot, maamerkit ja siirtymäkoordinaatit. **Alueiden muoto muutetaan skriptiin, ei käsin JSONiin** (käsin tehdyt muutokset ylikirjoittuvat).
+- `cave.areas` = asutusalueet (soikiot), joihin populaatio, esineet ja arkut sijoitetaan; ilman niitä käytetään `halls`-listaa. Jokaisella alueella on vähintään 3 asutusaluetta.
+- Jokaisella alueella on oma, selvästi erilainen rakenne. Älä kopioi rakennetta alueelta toiselle.
+- Siirtymä (`transitions`): `pos` = umpikujatunnelin pää, `inward` = suunta alueelle päin, `arrive` = saapumispisteen etäisyys sisäänpäin, `to`/`to_id` = kohde ja sen siirtymä, valinnainen `requires` (ehtokieli) ja `blocked` (viesti). Tunnelin pää (stub) tulee generoimaan aina kammion seinästä.
+- Muutoksen jälkeen aja `tests/test_region_layout.gd` ja `tests/test_world_state.gd`; ensimmäinen luolan generointi voi kestää kymmeniä sekunteja.
+
+## Avainesineet ja arkut
+- Avainesine on loot-rivi `{"kind": "key", "id": ...}`. Kartta (`id: "map"`) sijoitetaan alueen `r2` takuuarkkuun datakentällä `map_chest` (generaattori pakottaa arkun ja lisää avainesineen sen sisältöön). Löytö asettaa `WorldState.flags["map"]`.
+- Arkut ja pesien/vartijoiden aarteet ovat säiliöitä (`contents`), ja ne sijoitetaan seinän koloihin (`RegionGen.pick_nook`). Irtoesineet vain tasaisille paikoille (`RegionGen.is_flat`).
+
+## Tarina ja dialogi (suunniteltu, ei vielä toteutettu)
+- Agentti kirjoittaa juonen, hahmot ja repliikit itse. Juonen runko kirjataan `lore.md`:hen tai omaan tiedostoonsa `data/`-kansioon; repliikit tiedostoon `data/dialogue.json`.
+- Jokaisella avainhahmolla on tavoite, joka liittyy hänen ryhmittymänsä tavoitteeseen, ja vähintään yksi valinta, jolla on pysyvä seuraus (maine, suhteet, `WorldState`-liput, mahdollisesti evoluutioehdot). Valinnat 2–3 vaihtoehtoa.
+- Juonen paljastukset ovat johdonmukaisia ympäristökerronnan kanssa, ja ympäristö vihjaa niistä etukäteen.
+- Repliikit ovat lyhyitä ja sävyltään järjestelmäviestien muodollista tyyliä. Pelaaja on hirviö: hahmojen suhtautuminen riippuu siitä, miltä hän näyttää ja mitä hän on tehnyt. Dialogi reagoi myös sukupolvihistoriaan.
+- Pääjuoni ei saa estää vapaata tutkimista eikä sukupolvi-kuolemaa.
+
+## Tasapainotus
+- Ensimmäisen evoluution pitäisi tapahtua noin 8–12 minuutin pelaamisen jälkeen.
+- Kaikki säädöt `balance.json`:iin; tarkista bottiajolla, ettei muutos rikkonut muuta.

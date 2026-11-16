@@ -1,0 +1,63 @@
+# Päätösloki
+
+Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
+
+## 2026-11-17 – Dokumentaation uudelleenjärjestely
+Päätös: dokumentaatio jaetaan kolmeen: `CLAUDE.md` (ohje, komennot, vaatimukset, nykytila, avoimet tehtävät), `data/CLAUDE.md` (sisällön säännöt) ja `docs/decisions.md` (tämä loki). Vanha täysversio arkistoitu `docs/archive/CLAUDE_2026-11-17.md`. Ylläpitosääntö: jokainen järjestelmää muuttava commit päivittää Nykytila ja Avoimet tehtävät.
+Syy: tiedostoon oli lisätty muutoksia alkuun erillisinä kappaleina, jolloin se oli ristiriidassa itsensä kanssa, osin vanhentunut, sisälsi spoilerin eikä sopinut ladattavaksi jokaisen session alussa.
+Vaikutus: CLAUDE.md lyheni, lisätty `tools/godot.cmd` (testikomento toimii sellaisenaan Windowsilla).
+
+## 2026-11-17 – Tarina ja dialogi v1:een (laaja versio)
+Päätös: peliin tulee kevyt pääjuoni ja ryhmittymien avainhahmoille dialogi (2–3 valintaa), jonka seuraukset kulkevat maineen, suhteiden, `WorldState`-lippujen ja ehtokielen kautta. Dialogi on dataa (`data/dialogue.json`). Kumoaa aiemman linjan "ei dialogia v1:ssä". Toteutus on avoimissa tehtävissä, ei vielä tehty.
+Syy: käyttäjän päätös; ryhmittymien vuorovaikutus (lahjat, uhkailu) kaipasi syvyyttä ja ulkomaailma tarvitsee perustelun.
+Vaikutus: CLAUDE.md kohta 5.10, data/CLAUDE.md. Intro pysyy ilman dialogia ja kertojaa: tunnelma välittyy kuvilla ja järjestelmäviesteillä paremmin eikä intro saa kasvaa 30–60 sekunnista.
+
+## 2026-11-17 – Lisenssilinja
+Päätös: kaikki vapaasti käytettävät ja ei-kaupalliset lisenssit kelpaavat, mutta jokaisen assetin lisenssi kirjataan luokituksella ✅/⚠️/❓ `assets/CREDITS.md`:hen, jotta tiedetään, mitä vaihtaa ennen julkista tai kaupallista julkaisua.
+Syy: käyttäjä harkitsee ilmaista Steam-julkaisua. Aiempi linja ("ei-kaupallinen, lisenssit eivät ole este", commit 3d5b50d) ja alkuperäinen "vain kaupalliseen käyttöön sallittuja" olivat ristiriidassa.
+Vaikutus: CLAUDE.md kohta 6.6; lisenssiauditointi avoimissa tehtävissä. Tekoälyllä generoidut mallit kirjataan omaan kohtaansa.
+
+## 2026-11-17 – Alueiden erilaiset rakenteet ja siirtymät tunnelin päinä
+Päätös: jokaisella alueella on oma, selvästi erilainen rakenteensa (generoidaan `tools/gen_regions.js`:llä, `cave.areas` asutusalueille). Siirtymäportaalit korvataan umpikujatunnelin päillä (pimeä aukko; lukitun tukkii kivikasa). Lisätty löydettävä kartta (M). Irtoesineet vain tasaisille paikoille ja lattiaan kiinni.
+Syy: käyttäjän palaute: alueet näyttivät toistensa kaltaisilta ("yksi iso huone ja pieniä"), portaalit eivät sopineet estetiikkaan.
+Vaikutus: commit da0f9ba; alueiden koordinaatteja käyttävät testit päivitetty.
+
+## 2026-11-16 – Seuraajien pysyvä poisto
+Päätös: ryhmittymän jäsenet eivät seuraa pelaajaa taisteluun. Mekaniikka poistettu eikä sitä palauteta ilman käyttäjän nimenomaista pyyntöä.
+Syy: seuraaminen ei toiminut hyvin (käyttäjän palaute); aggressiivisuuteen haluttiin erot (`temper`) seuraajien sijaan.
+Vaikutus: commit a7a4113. Alkuperäinen vaatimus (ryhmittymä, jonka jäsenet seuraavat, ja "joukkojen johtamisen" -evoluutiopolut) poistettu CLAUDE.md:stä; avoimissa tehtävissä tarkistus, nojaako jokin haara poistettuun mekaniikkaan.
+
+## 2026-11-16 – Lahjat ja uhkailu vain sosiaalisille lajeille; knockback-immuuniys isoille
+Päätös: lahjat ja uhkailu toimivat vain lajeilla, joilla on `social`-lippu; isot ja hitaat viholliset ovat knockback-immuuneja. Siirtymät tehtiin selkeämmiksi (portti, myöhemmin tunnelin pää).
+Syy: käyttäjän palaute (lahjonta ei sovi kaikille lajeille; isoja ei pitäisi pystyä työntämään).
+Vaikutus: commit a7a4113.
+
+## 2026-11-16 – Hitstopin poisto
+Päätös: hitstop on pois päältä oletuksena (`balance.json` → `feel.hitstop`, koodi tallella). Osumien painavuus tulee kevyen ja raskaan iskun erosta, kameran tärähdyksestä, horjahduksesta ja ennakkovaroituksesta.
+Syy: hidastus taistelussa ei tuntunut hyvältä (kommentti `autoload/fx.gd`).
+Vaikutus: commit e7b69fb.
+
+## 2026-11-16 – Iskun vaara-alue opittavaksi taidoksi
+Päätös: vihollisen iskun vaara-alue ei näy maassa oletuksena; sen näkeminen on opittava taito. Ennakkovaroitus säilyy animaationa.
+Syy: käyttäjän palaute (alue ei saa näkyä ennen iskua, mutta jonkin merkin on oltava).
+Vaikutus: commit c422a07.
+
+## 2026-11-16 – Luolageometria: laattasetistä SDF-generaattoriin
+Päätös: luolat generoidaan SDF-primitiiveistä (surface nets) laattapohjaisen luolan sijaan; käytössä chunkit, välimuisti ja ajonaikainen navigointileivonta.
+Syy: laattaluolat näyttivät rakennetuilta; CLAUDE.md:n luolien muoto -vaatimus (luonnonmuovaama, vaihteleva mittakaava). Tarkempaa syytä ei kirjattu.
+Vaikutus: commitit 3c3a8c8…a02ebf2; laattasetit assets-kansiossa ovat käyttämättömiä.
+
+## 2026-11-16 – Satunnaisen syntymisen poisto ja ekosysteemi
+Päätös: viholliset eivät synny satunnaisesti. Pesät, reviirit, rutiinit, ravintoketju, dynaamiset populaatiot ja abstrakti simulaatio kaukana olevilla alueilla.
+Syy: suunnanmuutos (maailma elää ilman pelaajaa; teot näkyvät myöhemmin).
+Vaikutus: commit 05c8785.
+
+## 2026-11-16 – Kerroksista luopuminen ja pysyvä maailma
+Päätös: irralliset kerrokset ("läpäise taso, laskeudu") korvataan pysyvällä yhtenäisellä maailmalla, jossa on alueita (`WorldState`), ryhmittymät ja sukupolvi-kuolema (maailma ei nollaudu).
+Syy: käyttäjän suunnanmuutos; syvempi maailma, ekosysteemi ja ryhmittymät vaativat pysyvyyttä.
+Vaikutus: commit abb1978; vanha kerrosgeneraattori ja portaat poistettu.
+
+## 2026-11-15 – Siirtyminen web-prototyypistä Godot 4:ään
+Päätös: peli tehdään Godot 4:llä reaaliaikaisena 3D-pelinä (GDScript, Forward+), ei selaimen ruudukkopelinä.
+Syy: käyttäjän suunnanmuutos; Vite/TypeScript-prototyyppi oli käyttökelvoton pohjaksi. Godotin tekstimuotoiset kohtaustiedostot sopivat agentille.
+Vaikutus: commit 7c799d3. Suunnitelman mukainen siirto `_old_web_prototype/`-kansioon ohitettiin: käyttäjä päätti poistaa kaiken vanhan, joten prototyyppi on poistettu (ei arkistoitu repoon).
