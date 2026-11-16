@@ -49,7 +49,7 @@ func room_center(i: int) -> Vector3:
 
 func _make_materials() -> void:
 	_stone = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.55, 0.52, 0.5), true)
-	_floor_mat = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.8, 0.76, 0.72), true)
+	_floor_mat = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.95, 0.9, 0.86), true)
 	_wall_mat = _tex_mat("res://assets/textures/Dirt_darkE.png", "res://assets/textures/Dirt_dark_nor3.png", Color(0.95, 0.9, 0.86), false)
 	_claimed_mat = _tex_mat("res://assets/textures/ClaimedE.png", "res://assets/textures/Claimed_nor2.png", Color(0.42, 0.4, 0.4), false)
 
@@ -74,10 +74,14 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.01, 0.01, 0.015)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.68, 0.88)
+	var ac: Array = DataDB.balance["world"].get("ambient_color", [0.85, 0.72, 0.58])
+	env.ambient_light_color = Color(ac[0], ac[1], ac[2])
 	env.ambient_light_energy = _base_ambient
 	_env = env
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.adjustment_enabled = true
+	env.adjustment_saturation = float(DataDB.balance["world"].get("saturation", 1.3))
+	env.adjustment_contrast = 1.08
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.fog_enabled = true

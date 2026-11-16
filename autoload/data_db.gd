@@ -56,7 +56,7 @@ func _validate() -> void:
 	if balance.has("combat"):
 		_require(balance["combat"], ["base_attack", "base_defense", "base_speed", "attack_stat_scale", "defense_stat_scale", "speed_stat_scale", "sneak_attack_mult", "sneak_behind_dot", "low_hp_frac", "min_damage_taken_mult"], "balance.combat")
 	if balance.has("world"):
-		_require(balance["world"], ["grid", "cell", "rooms", "room_radius_min", "room_radius_max", "corridor_width", "room_gap", "wall_height", "torch_spacing", "max_torches", "lights", "base_ambient"], "balance.world")
+		_require(balance["world"], ["grid", "cell", "rooms", "room_radius_min", "room_radius_max", "corridor_width", "room_gap", "wall_height", "torch_spacing", "max_torches", "lights", "base_ambient", "ambient_color", "saturation"], "balance.world")
 	if balance.has("spawner"):
 		_require(balance["spawner"], ["rooms", "respawn_s", "max_alive", "min_player_dist", "respawn_types"], "balance.spawner")
 		for room_list in balance["spawner"].get("rooms", []):
