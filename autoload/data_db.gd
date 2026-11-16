@@ -38,7 +38,7 @@ func _load_json(path: String) -> Dictionary:
 
 
 func _validate() -> void:
-	_require(balance, ["player", "noise", "stats", "combat", "progression", "mastery", "spawner"], "balance")
+	_require(balance, ["player", "noise", "stats", "combat", "progression", "mastery", "spawner", "world"], "balance")
 	if balance.has("player"):
 		_require(balance["player"], PLAYER_KEYS, "balance.player")
 		for k in ["light", "heavy"]:
@@ -55,11 +55,14 @@ func _validate() -> void:
 		_require(balance["mastery"], ["base", "growth", "max_level"], "balance.mastery")
 	if balance.has("combat"):
 		_require(balance["combat"], ["base_attack", "base_defense", "base_speed", "attack_stat_scale", "defense_stat_scale", "speed_stat_scale", "sneak_attack_mult", "sneak_behind_dot", "low_hp_frac", "min_damage_taken_mult"], "balance.combat")
+	if balance.has("world"):
+		_require(balance["world"], ["grid", "cell", "rooms", "room_radius_min", "room_radius_max", "corridor_width", "room_gap", "wall_height", "torch_spacing", "max_torches"], "balance.world")
 	if balance.has("spawner"):
-		_require(balance["spawner"], ["initial", "respawn_s", "max_alive", "min_player_dist", "respawn_types"], "balance.spawner")
-		for pair in balance["spawner"].get("initial", []):
-			if not monsters.has(pair[0]):
-				errors.append("balance.spawner: tuntematon vihollinen '%s'" % pair[0])
+		_require(balance["spawner"], ["rooms", "respawn_s", "max_alive", "min_player_dist", "respawn_types"], "balance.spawner")
+		for room_list in balance["spawner"].get("rooms", []):
+			for pair in room_list:
+				if not monsters.has(pair[0]):
+					errors.append("balance.spawner: tuntematon vihollinen '%s'" % pair[0])
 		for t in balance["spawner"].get("respawn_types", []):
 			if not monsters.has(t):
 				errors.append("balance.spawner: tuntematon vihollinen '%s'" % t)

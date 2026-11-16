@@ -52,6 +52,20 @@ func _build_scene(tint: Color) -> void:
 				c.albedo_texture = tex
 			m.set_surface_override_material(s, c)
 			mats.append(c)
+	# Animaatiot voivat olla erillisissä tiedostoissa (esim. DAE): kopioidaan mallin AnimationPlayeriin
+	if def.has("anim_files"):
+		if ap == null:
+			ap = AnimationPlayer.new()
+			inst.add_child(ap)
+		var lib := AnimationLibrary.new()
+		var files: Dictionary = def["anim_files"]
+		for key in files:
+			var src_scene: Node = (load(files[key]) as PackedScene).instantiate()
+			var src_ap := src_scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if src_ap != null and src_ap.get_animation_list().size() > 0:
+				lib.add_animation(key, src_ap.get_animation(src_ap.get_animation_list()[0]).duplicate())
+			src_scene.free()
+		ap.add_animation_library("", lib)
 	if ap != null:
 		ap.playback_default_blend_time = 0.12
 		for anim_name in def.get("loop", []):

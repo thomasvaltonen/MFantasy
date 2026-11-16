@@ -23,6 +23,18 @@
     "appraise_weakness": "Kärsimätön. Pakenee, kun käy huonosti.",
     "appraise_secret": "Palaa takaisin, kun on toipunut."
   },
+  "dragon": {
+    "model": "dragon", "radius": 1.0, "height": 2.0, "turn_rate": 2.8, "accel": 8.0, "shake_on_strike": 0.25,
+    "name": "Kuilun vartija",
+    "max_hp": 300, "poise": 45, "xp": 600, "aggressive": false, "flee_hp_frac": 0.0,
+    "walk_speed": 1.2, "chase_speed": 3.3, "sight_range": 10, "close_range": 3.0, "fov_deg": 100,
+    "lose_range": 22, "lose_time": 7.0, "chase_time": 22.0, "search_time": 8.0,
+    "attack_range": 3.3, "telegraph_time": 1.0, "strike_time": 0.3, "strike_speed": 2.0, "recover_time": 1.7,
+    "damage": 30, "knockback": 12.0,
+    "color": [1.0, 1.0, 1.0], "scale": 1.0,
+    "appraise_weakness": "Aivan liian vahva. Jokaisen hyökkäyksen jälkeen on hetki, mutta se ei riitä vielä.",
+    "appraise_secret": "Ei herää, ellei sitä häiritä."
+  },
   "brute": {
     "model": "golem", "radius": 0.6, "height": 1.8, "turn_rate": 2.6, "accel": 7.0, "shake_on_strike": 0.2,
     "name": "Jyrisevä möhkäle",

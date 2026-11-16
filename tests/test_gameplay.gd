@@ -1,5 +1,7 @@
 extends GutTest
-## Integraatiotestit: oikea testihuone ajetaan headlessinä.
+## Integraatiotestit: oikea luola ajetaan headlessinä.
+
+const FAR := Vector3(500, 0, 500)  # kaukana kartan ulkopuolella (vihollisen fysiikka pois päältä)
 
 var room: Node3D
 var player: Player
@@ -31,14 +33,27 @@ func _frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## Avoin lattiapiste annetulla etäisyydellä pisteestä (kokeilee suuntia).
+func _open_spot(from: Vector3, dist: float) -> Vector3:
+	for k in 24:
+		var a := TAU * k / 24.0
+		var p := from + Vector3(cos(a), 0, sin(a)) * dist
+		var c: Vector2i = room.gen.to_cell(p)
+		if room.gen.is_floor(c.x, c.y) and room.gen.dist_to_wall(c.x, c.y) >= 1:
+			return p
+	return from + Vector3(dist, 0, 0)
+
+
 func test_scene_has_actors() -> void:
 	assert_not_null(player)
 	assert_not_null(enemy)
 
 
 func test_enemy_notices_and_hurts_idle_player() -> void:
-	enemy.global_position = player.global_position + Vector3(0, 0, 4)
-	enemy._facing = 0.0  # katsoo kohti pelaajaa (-Z)
+	var p := _open_spot(player.global_position, 3.5)
+	enemy.global_position = p
+	var to := player.global_position - p
+	enemy._facing = atan2(-to.x, -to.z)  # katsoo pelaajaa kohti
 	await _frames(600)
 	assert_lt(player.vitals.hp, player.vitals.max_hp, "vihollisen pitäisi osua paikallaan seisovaan pelaajaan")
 
@@ -46,7 +61,7 @@ func test_enemy_notices_and_hurts_idle_player() -> void:
 func test_player_light_attacks_kill_enemy() -> void:
 	enemy.state = Enemy.S.IDLE
 	enemy.set_physics_process(false)  # kohde ei liiku
-	enemy.global_position = player.global_position + Vector3(0, 0, 1.3)
+	enemy.global_position = _open_spot(player.global_position, 1.3)
 	for i in 12:
 		Input.action_press("attack_light")
 		await _frames(2)
@@ -75,8 +90,16 @@ func test_player_death_emits_event() -> void:
 
 func test_enemy_loses_track_when_player_escapes() -> void:
 	Fx.reset()
-	enemy.global_position = Vector3(0, 0.05, 9.5)
-	player.global_position = Vector3(0, 0.05, -9.5)
+	# Pelaaja aloitushuoneessa, vihollinen kauimmaisessa huoneessa
+	var far_i := 0
+	var far_d := 0.0
+	for i in room.gen.rooms.size():
+		var d: float = room.room_center(i).distance_to(room.room_center(0))
+		if d > far_d:
+			far_d = d
+			far_i = i
+	enemy.global_position = room.room_center(far_i) + Vector3(0, 0.05, 0)
+	assert_gt(far_d, float(enemy.cfg["lose_range"]) + 1.0, "huoneet ovat riittävän kaukana toisistaan")
 	enemy._notice()
 	enemy._chase_t = 5.0
 	var frames := 0
@@ -88,8 +111,7 @@ func test_enemy_loses_track_when_player_escapes() -> void:
 
 
 func test_tired_enemy_gives_up_unreachable_chase() -> void:
-	enemy.global_position = Vector3(0, 0.05, 2.0)
-	player.global_position = Vector3(0, 0.05, -8.0)
+	enemy.global_position = _open_spot(player.global_position, 5.5)
 	enemy._notice()
 	enemy._chase_t = float(enemy.cfg["chase_time"]) + 1.0
 	await _frames(10)
@@ -102,10 +124,14 @@ func _light_swing() -> void:
 	Input.action_release("attack_light")
 
 
+func _park_enemy() -> void:
+	enemy.set_physics_process(false)
+	enemy.global_position = FAR
+
+
 func test_light_attacks_chain_into_finisher() -> void:
 	player.vitals.stamina = player.vitals.max_stamina
-	enemy.set_physics_process(false)
-	enemy.global_position = player.global_position + Vector3(0, 0, 8)  # kaukana, ei osu
+	_park_enemy()
 	var base: Dictionary = DataDB.balance["player"]["light"]
 	await _light_swing()
 	assert_eq(player._light_idx, 0)
@@ -123,8 +149,7 @@ func test_light_attacks_chain_into_finisher() -> void:
 
 func test_combo_resets_after_window() -> void:
 	player.vitals.stamina = player.vitals.max_stamina
-	enemy.set_physics_process(false)
-	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	_park_enemy()
 	await _light_swing()
 	await _frames(60)
 	player.vitals.stamina = player.vitals.max_stamina
@@ -135,8 +160,7 @@ func test_combo_resets_after_window() -> void:
 
 func test_heavy_windup_is_armored() -> void:
 	player.vitals.stamina = player.vitals.max_stamina
-	enemy.set_physics_process(false)
-	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	_park_enemy()
 	Input.action_press("attack_heavy")
 	await _frames(2)
 	Input.action_release("attack_heavy")
@@ -148,8 +172,7 @@ func test_heavy_windup_is_armored() -> void:
 
 func test_light_attack_is_not_armored() -> void:
 	player.vitals.stamina = player.vitals.max_stamina
-	enemy.set_physics_process(false)
-	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	_park_enemy()
 	await _light_swing()
 	player.take_hit(3.0, player.global_position + Vector3(0, 0, 1), 4.0, "test")
 	assert_eq(player.state, Player.State.STAGGER)
@@ -159,3 +182,9 @@ func test_hitstop_is_disabled_by_default() -> void:
 	assert_false(Fx.hitstop_enabled())
 	Fx.hitstop(0.2)
 	assert_eq(Engine.time_scale, 1.0)
+
+
+func test_cave_has_walls_and_rooms() -> void:
+	assert_gte(room.gen.rooms.size(), 4)
+	var c: Vector2i = room.gen.to_cell(player.global_position)
+	assert_true(room.gen.is_floor(c.x, c.y), "pelaaja aloittaa lattialla")

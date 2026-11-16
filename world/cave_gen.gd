@@ -1,0 +1,287 @@
+class_name CaveGen
+extends RefCounted
+## Luolaston generaattori: epäsäännölliset huoneet + mutkaiset käytävät ruudukkona.
+## Ei riipu solmuista. Sama seed + asetukset antaa aina saman luolan.
+
+var w := 72
+var h := 72
+var cell := 1.0
+var floor_cells: PackedByteArray  # 1 = lattia
+var rooms: Array = []  # {"center": Vector2i, "radius": float}
+var edges: Array = []  # [i, j] huoneindeksit
+var wall_dist: PackedInt32Array  # lattialla: etäisyys lähimpään seinään; seinällä: negatiivinen etäisyys lattiaan
+var _rng := RandomNumberGenerator.new()
+var _noise := FastNoiseLite.new()
+
+
+func generate(seed_value: int, cfg: Dictionary) -> void:
+	w = int(cfg["grid"])
+	h = w
+	cell = float(cfg.get("cell", 1.0))
+	_rng.seed = seed_value
+	_noise.seed = seed_value
+	_noise.frequency = 1.0
+	var attempt := 0
+	while true:
+		_reset()
+		_place_rooms(cfg, attempt)
+		_connect_rooms(cfg)
+		_smooth()
+		_keep_start_component()
+		if _all_rooms_reachable() or attempt >= 12:
+			break
+		attempt += 1
+	_compute_distances()
+
+
+func _reset() -> void:
+	floor_cells = PackedByteArray()
+	floor_cells.resize(w * h)
+	rooms.clear()
+	edges.clear()
+
+
+func idx(x: int, y: int) -> int:
+	return y * w + x
+
+
+func in_bounds(x: int, y: int) -> bool:
+	return x >= 2 and y >= 2 and x < w - 2 and y < h - 2
+
+
+func is_floor(x: int, y: int) -> bool:
+	if x < 0 or y < 0 or x >= w or y >= h:
+		return false
+	return floor_cells[idx(x, y)] == 1
+
+
+## Ruudun keskipiste maailmankoordinaateissa (luolan keskipiste on origossa).
+func to_world(c: Vector2i) -> Vector3:
+	return Vector3((c.x + 0.5 - w * 0.5) * cell, 0.0, (c.y + 0.5 - h * 0.5) * cell)
+
+
+func to_cell(p: Vector3) -> Vector2i:
+	return Vector2i(int(floor(p.x / cell + w * 0.5)), int(floor(p.z / cell + h * 0.5)))
+
+
+func room_center_world(i: int) -> Vector3:
+	return to_world(rooms[i]["center"])
+
+
+# --- Huoneet ----------------------------------------------------------------
+
+func _place_rooms(cfg: Dictionary, attempt: int) -> void:
+	var n := int(cfg["rooms"])
+	var rmin := float(cfg["room_radius_min"])
+	var rmax := float(cfg["room_radius_max"])
+	var gap := maxf(3.0, float(cfg.get("room_gap", 8.0)) - attempt * 0.8)
+	var tries := 0
+	while rooms.size() < n and tries < 600:
+		tries += 1
+		var r := _rng.randf_range(rmin, rmax)
+		var margin := int(r) + 4
+		if margin * 2 >= w:
+			margin = w / 4
+		var c := Vector2i(_rng.randi_range(margin, w - margin), _rng.randi_range(margin, h - margin))
+		var ok := true
+		for other in rooms:
+			var d := Vector2(c - other["center"]).length()
+			if d < r + float(other["radius"]) + gap:
+				ok = false
+				break
+		if ok:
+			rooms.append({"center": c, "radius": r})
+			_carve_blob(c, r, rooms.size())
+
+
+func _carve_blob(c: Vector2i, r: float, salt: int) -> void:
+	var rr := int(r * 1.6) + 2
+	for y in range(c.y - rr, c.y + rr + 1):
+		for x in range(c.x - rr, c.x + rr + 1):
+			if not in_bounds(x, y):
+				continue
+			var dx := float(x - c.x)
+			var dy := float(y - c.y)
+			var ang := atan2(dy, dx)
+			# Reunan epäsäännöllisyys kulman funktiona + paikallinen kohina
+			var shape := _noise.get_noise_2d(cos(ang) * 1.3 + salt * 17.0, sin(ang) * 1.3)
+			var local := _noise.get_noise_2d(x * 0.22, y * 0.22 + salt * 31.0)
+			var reff := r * (1.0 + 0.32 * shape) + 1.6 * local
+			if sqrt(dx * dx + dy * dy) < reff:
+				floor_cells[idx(x, y)] = 1
+
+
+# --- Käytävät ---------------------------------------------------------------
+
+func _connect_rooms(cfg: Dictionary) -> void:
+	var n := rooms.size()
+	if n < 2:
+		return
+	# Prim: lähimmät yhteydet
+	var connected := [0]
+	while connected.size() < n:
+		var best_d := INF
+		var best := Vector2i(-1, -1)
+		for a in connected:
+			for b in range(n):
+				if b in connected:
+					continue
+				var d := Vector2(rooms[a]["center"] - rooms[b]["center"]).length()
+				if d < best_d:
+					best_d = d
+					best = Vector2i(a, b)
+		connected.append(best.y)
+		edges.append([best.x, best.y])
+	# Yksi lisäsilmukka, jos mahdollista
+	var best_d2 := INF
+	var extra := Vector2i(-1, -1)
+	for a in range(n):
+		for b in range(a + 1, n):
+			if [a, b] in edges or [b, a] in edges:
+				continue
+			var d := Vector2(rooms[a]["center"] - rooms[b]["center"]).length()
+			if d < best_d2:
+				best_d2 = d
+				extra = Vector2i(a, b)
+	if extra.x >= 0:
+		edges.append([extra.x, extra.y])
+	var width := float(cfg["corridor_width"])
+	for k in edges.size():
+		_carve_corridor(rooms[edges[k][0]]["center"], rooms[edges[k][1]]["center"], width, k)
+
+
+func _carve_corridor(a: Vector2i, b: Vector2i, width: float, salt: int) -> void:
+	var va := Vector2(a)
+	var vb := Vector2(b)
+	var len := va.distance_to(vb)
+	var dir := (vb - va).normalized()
+	var perp := Vector2(-dir.y, dir.x)
+	var steps := int(len * 2.0)
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var wiggle := _noise.get_noise_2d(t * len * 0.09, salt * 53.0 + 7.0) * 5.0 * sin(PI * t)
+		var p := va + dir * (len * t) + perp * wiggle
+		var rad := width * 0.5 + _noise.get_noise_2d(t * len * 0.3, salt * 11.0) * 0.7
+		_carve_disc(p, rad)
+
+
+func _carve_disc(p: Vector2, r: float) -> void:
+	var ri := int(ceil(r))
+	for y in range(int(p.y) - ri, int(p.y) + ri + 1):
+		for x in range(int(p.x) - ri, int(p.x) + ri + 1):
+			if in_bounds(x, y) and Vector2(x + 0.5, y + 0.5).distance_to(p) <= r:
+				floor_cells[idx(x, y)] = 1
+
+
+# --- Siistiminen ------------------------------------------------------------
+
+func _neighbors8(x: int, y: int) -> int:
+	var n := 0
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if (dx != 0 or dy != 0) and is_floor(x + dx, y + dy):
+				n += 1
+	return n
+
+
+func _smooth() -> void:
+	for _pass in 2:
+		var next := floor_cells.duplicate()
+		for y in range(2, h - 2):
+			for x in range(2, w - 2):
+				var n := _neighbors8(x, y)
+				if floor_cells[idx(x, y)] == 0 and n >= 6:
+					next[idx(x, y)] = 1
+				elif floor_cells[idx(x, y)] == 1 and n <= 2:
+					next[idx(x, y)] = 0
+		floor_cells = next
+
+
+func _keep_start_component() -> void:
+	if rooms.is_empty():
+		return
+	var start: Vector2i = rooms[0]["center"]
+	if not is_floor(start.x, start.y):
+		return
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	var stack: Array[Vector2i] = [start]
+	seen[idx(start.x, start.y)] = 1
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = c.x + d.x
+			var ny: int = c.y + d.y
+			if is_floor(nx, ny) and seen[idx(nx, ny)] == 0:
+				seen[idx(nx, ny)] = 1
+				stack.append(Vector2i(nx, ny))
+	for i in w * h:
+		if floor_cells[i] == 1 and seen[i] == 0:
+			floor_cells[i] = 0
+
+
+func _all_rooms_reachable() -> bool:
+	for r in rooms:
+		var c: Vector2i = r["center"]
+		if not is_floor(c.x, c.y):
+			return false
+	return rooms.size() >= 2
+
+
+# --- Etäisyyskenttä ---------------------------------------------------------
+
+func _compute_distances() -> void:
+	wall_dist = PackedInt32Array()
+	wall_dist.resize(w * h)
+	var queue: Array[Vector2i] = []
+	for y in h:
+		for x in w:
+			var f := floor_cells[idx(x, y)] == 1
+			var edge := false
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if is_floor(x + d.x, y + d.y) != f:
+					edge = true
+			if edge:
+				wall_dist[idx(x, y)] = 1 if f else -1
+				queue.append(Vector2i(x, y))
+			else:
+				wall_dist[idx(x, y)] = 0
+	# Leveys ensin -haku erikseen lattialle ja seinälle
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		var v := wall_dist[idx(c.x, c.y)]
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = c.x + d.x
+			var ny: int = c.y + d.y
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
+				continue
+			var ni := idx(nx, ny)
+			if wall_dist[ni] != 0:
+				continue
+			var same_side := is_floor(nx, ny) == is_floor(c.x, c.y)
+			if same_side:
+				wall_dist[ni] = v + 1 if v > 0 else v - 1
+				queue.append(Vector2i(nx, ny))
+
+
+func dist_to_wall(x: int, y: int) -> int:
+	if not is_floor(x, y):
+		return 0
+	return wall_dist[idx(x, y)]
+
+
+## Seinäruutu, joka on korkeintaan `layers` ruudun päässä lattiasta.
+func is_near_wall_cell(x: int, y: int, layers: int) -> bool:
+	if is_floor(x, y):
+		return false
+	var v := wall_dist[idx(x, y)] if x >= 0 and y >= 0 and x < w and y < h else 0
+	return v < 0 and -v <= layers
+
+
+func floor_count() -> int:
+	var n := 0
+	for i in w * h:
+		n += floor_cells[i]
+	return n
