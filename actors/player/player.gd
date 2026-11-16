@@ -841,7 +841,9 @@ func interact_prompt() -> String:
 	if ch != null:
 		return ch.prompt()
 	var pk := _nearest_pickup(2.2)
-	return "[E] Syö: %s" % pk.display_name() if pk != null else ""
+	if pk == null:
+		return ""
+	return ("[E] Poimi: %s" if pk.is_equipment() else "[E] Syö: %s") % pk.display_name()
 
 
 func _try_eat() -> void:
@@ -851,6 +853,11 @@ func _try_eat() -> void:
 		return
 	var pk := _nearest_pickup(2.2)
 	if pk == null:
+		return
+	if pk.is_equipment():
+		run.equipment.add_item(pk.item_id)
+		Events.message.emit("[Löysit varusteen: %s. Avaa Tab pukeaksesi.]" % pk.display_name(), "highlight")
+		pk.consume()
 		return
 	_eat_target = pk
 	_eat_t = 0.0

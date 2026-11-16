@@ -23,6 +23,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 		"counters": run.counters,
 		"discovered": run.discovered,
 		"hunger": run.hunger,
+		"equipment": run.equipment.serialize(),
 		"extra": extra,
 	}
 
@@ -56,6 +57,7 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.counters = (data["counters"] as Dictionary).duplicate(true)
 	run.discovered = (data.get("discovered", {}) as Dictionary).duplicate(true)
 	run.hunger = float(data["hunger"])
+	run.equipment.restore(data.get("equipment", {}))
 	run.changed.emit()
 
 

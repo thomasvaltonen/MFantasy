@@ -176,6 +176,12 @@ func test_destroying_a_nest_gives_reward_and_stops_growth() -> void:
 	assert_gt(get_tree().get_nodes_in_group("pickups").size(), pickups_before, "palkintoesineitä")
 	assert_gt(GameState.run.progression.xp + GameState.run.progression.level * 1000, xp_before, "kokemusta")
 	assert_gt(float(GameState.run.counters.get("nests_destroyed", 0.0)), 0.0)
+	var boons := 0
+	for id in GameState.run.boon_ids():
+		if GameState.run.skills.owns(id):
+			boons += 1
+	assert_eq(boons, 1, "pesä antaa pysyvän löydön")
+	assert_gte(GameState.run.progression.skill_points, 2, "ja taitopisteitä")
 	for _i in 30:
 		Ecosystem.step_hour(GameState.world.region("r1")["nests"])
 	assert_eq(float(st["pop"]), 0.0)

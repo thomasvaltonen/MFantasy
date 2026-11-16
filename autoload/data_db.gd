@@ -9,6 +9,7 @@ var forms: Dictionary = {}
 var items: Dictionary = {}
 var regions: Dictionary = {}
 var ecology: Dictionary = {}
+var equipment: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -28,11 +29,13 @@ func _ready() -> void:
 	items = _load_json("res://data/items.json")
 	regions = _load_json("res://data/regions.json")
 	ecology = _load_json("res://data/ecology.json")
+	equipment = _load_json("res://data/equipment.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
 	_validate_regions()
 	_validate_ecology()
+	_validate_equipment()
 	for e in errors:
 		push_error(e)
 
@@ -91,7 +94,7 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 	_require(s, ["name", "type", "desc"], ctx)
 	if s.get("type", "") not in ["active", "passive", "resistance"]:
 		errors.append("%s: tuntematon type" % ctx)
-	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.has("merge") or s.get("form_skill", false)):
+	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
 		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)
 	if s.has("merge"):
 		_require(s["merge"], ["from", "level"], ctx + ".merge")
@@ -228,3 +231,20 @@ func _validate_ecology() -> void:
 		for n in regions["regions"][rid].get("nests", []):
 			if not sp.has(n.get("species", "")):
 				errors.append("regions.%s: pesän lajilla '%s' ei ole ekologiatietoa" % [rid, n.get("species", "")])
+
+
+func _validate_equipment() -> void:
+	_require(equipment, ["slots", "slot_names", "labels", "pct", "items"], "equipment")
+	for id in equipment.get("items", {}):
+		var it: Dictionary = equipment["items"][id]
+		_require(it, ["name", "slot", "tier", "desc", "effects"], "equipment." + str(id))
+		if not (it.get("slot", "") in equipment.get("slots", [])):
+			errors.append("equipment.%s: tuntematon paikka '%s'" % [id, it.get("slot", "")])
+		if items.has(id):
+			errors.append("equipment.%s: sama id kuin esineellä" % id)
+		for k in it.get("effects", {}):
+			if not equipment.get("labels", {}).has(k):
+				errors.append("equipment.%s: vaikutuksella '%s' ei ole nimeä" % [id, k])
+		for sid in it.get("skill_levels", {}):
+			if not skills.has(sid):
+				errors.append("equipment.%s: tuntematon taito '%s'" % [id, sid])

@@ -63,8 +63,15 @@ func test_chest_opens_once_and_gives_loot() -> void:
 	w.global_position = player.global_position + Vector3(0, 0, 1.0)
 	assert_eq(w.prompt(), "[E] Avaa arkku")
 	var items_before := get_tree().get_nodes_in_group("pickups").size()
+	var pts_before := GameState.run.progression.skill_points
 	w.interact(player)
 	assert_eq(w.prompt(), "", "avattu arkku ei kehota enää")
+	var boons := 0
+	for id in GameState.run.boon_ids():
+		if GameState.run.skills.owns(id):
+			boons += 1
+	assert_eq(boons, 0, "arkun palkinto on varuste, ei löytö")
+	assert_gt(GameState.run.progression.skill_points, pts_before, "ja taitopisteen")
 	assert_gt(get_tree().get_nodes_in_group("pickups").size(), items_before)
 	var n := get_tree().get_nodes_in_group("pickups").size()
 	w.interact(player)

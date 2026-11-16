@@ -61,6 +61,11 @@ func interact(_player: Node) -> void:
 	for i in int(cfg.get("remains_food", 2)):
 		var off := Vector3(GameState.rng.randf_range(-0.6, 0.6), 0.0, GameState.rng.randf_range(-0.6, 0.6))
 		Pickup.spawn_persistent(get_parent(), region_id, "glow_mushroom", global_position + off + Vector3(0, 0.1, 0))
+	if w != null and trace_index >= 0 and trace_index < w.traces.size():
+		for gid in w.traces[trace_index].get("gear", []):
+			if GameState.run.equipment.has_def(str(gid)):
+				GameState.run.equipment.add_item(str(gid))
+				Events.message.emit("[Löysit edellisen goblinin varusteen: %s.]" % str(DataDB.equipment["items"][gid]["name"]), "highlight")
 	Events.message.emit("[Edellisen goblinin jäänteet. Jotain jäi vielä talteen.]", "highlight")
 	for c in get_children():
 		if c is MeshInstance3D:

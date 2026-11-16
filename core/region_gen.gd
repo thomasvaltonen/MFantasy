@@ -104,6 +104,11 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 				continue
 			taken.append(p)
 			(st["items"] as Array).append({"id": world.new_id(), "type": item_type, "pos": [p.x, p.y + 0.05, p.z]})
+	for _i in int(def.get("loose_equipment", 1)):
+		var ep: Variant = pick_floor(sdf, rng, avoid, 6.0, taken)
+		if ep != null:
+			taken.append(ep)
+			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y + 0.05, ep.z]})
 	if rng.randf() < float(def.get("chest_chance", 0.0)):
 		var cp: Variant = pick_floor(sdf, rng, avoid, 8.0, taken)
 		if cp != null:
@@ -111,3 +116,30 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	st["guardian_alive"] = def.has("guardian")
 	st["last_sim"] = world.game_hours
 	st["generated"] = true
+
+
+## Satunnainen varuste alueen tasolle (tier tai sen alapuolelta); jo omistetut vältetään, jos mahdollista.
+static func pick_equipment(rng: RandomNumberGenerator, tier: int, owned: Array = []) -> String:
+	var pool: Array = []
+	var weights: Array = []
+	for id in DataDB.equipment["items"]:
+		var t := int(DataDB.equipment["items"][id]["tier"])
+		if t <= tier and t >= tier - 1:
+			if id in owned:
+				continue
+			pool.append(id)
+			weights.append(2.0 if t == tier else 1.0)
+	if pool.is_empty():
+		for id in DataDB.equipment["items"]:
+			if int(DataDB.equipment["items"][id]["tier"]) <= tier:
+				pool.append(id)
+				weights.append(1.0)
+	var total := 0.0
+	for w in weights:
+		total += float(w)
+	var roll := rng.randf() * total
+	for i in pool.size():
+		roll -= float(weights[i])
+		if roll <= 0.0:
+			return str(pool[i])
+	return str(pool[-1])

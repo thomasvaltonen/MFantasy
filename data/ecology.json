@@ -1,21 +1,151 @@
 {
-  "clock": {"day_hours": 24, "seconds_per_hour": 90, "start_hour": 8},
-  "player_rank": {"0": 1.0, "1": 2.5, "2": 4.0, "3": 5.5},
-  "reaction": {"flee_diff": 2.0, "wary_diff": 0.4, "wary_distance": 7.0},
-  "species": {
-    "test_enemy":      {"rank": 2.0, "diet": ["glow_mushroom"], "prey": [], "active": [6, 20],  "birth_per_hour": 0.35, "hunger_rate": 0.0},
-    "skirmisher":      {"rank": 2.5, "diet": ["corpse"], "prey": ["test_enemy"], "active": [18, 7], "birth_per_hour": 0.3, "hunt_rate": 0.012},
-    "brute":           {"rank": 4.0, "diet": ["mineral"], "prey": [], "active": [6, 24], "birth_per_hour": 0.0},
-    "ember_goblin":    {"rank": 3.0, "diet": ["glow_mushroom"], "prey": [], "active": [4, 17], "birth_per_hour": 0.35},
-    "slag_spider":     {"rank": 3.0, "diet": ["corpse"], "prey": ["ember_goblin"], "active": [17, 6], "birth_per_hour": 0.3, "hunt_rate": 0.012},
-    "magma_golem":     {"rank": 5.0, "diet": ["mineral"], "prey": [], "active": [6, 24], "birth_per_hour": 0.0},
-    "crystal_goblin":  {"rank": 3.0, "diet": ["glow_mushroom"], "prey": [], "active": [8, 22], "birth_per_hour": 0.35},
-    "gloom_spider":    {"rank": 3.0, "diet": ["corpse"], "prey": ["crystal_goblin"], "active": [20, 8], "birth_per_hour": 0.3, "hunt_rate": 0.012},
-    "stone_golem":     {"rank": 5.0, "diet": ["mineral"], "prey": [], "active": [6, 24], "birth_per_hour": 0.0}
+ "clock": {
+  "day_hours": 24,
+  "seconds_per_hour": 90,
+  "start_hour": 8
+ },
+ "player_rank": {
+  "0": 1,
+  "1": 2.5,
+  "2": 4,
+  "3": 5.5
+ },
+ "reaction": {
+  "flee_diff": 2,
+  "wary_diff": 0.4,
+  "wary_distance": 7
+ },
+ "species": {
+  "test_enemy": {
+   "rank": 2,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    20
+   ],
+   "birth_per_hour": 0.35,
+   "hunger_rate": 0
   },
-  "nest": {
-    "territory": 15.0, "guard_radius": 5.0, "hp": 45, "reward_xp": 60,
-    "spawn_min_player_dist": 16.0, "immigration_per_hour": 0.04, "max_catchup_hours": 240,
-    "prey_growth_boost": 0.15
+  "skirmisher": {
+   "rank": 2.5,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "test_enemy"
+   ],
+   "active": [
+    18,
+    7
+   ],
+   "birth_per_hour": 0.3,
+   "hunt_rate": 0.012
+  },
+  "brute": {
+   "rank": 4,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0
+  },
+  "ember_goblin": {
+   "rank": 3,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    4,
+    17
+   ],
+   "birth_per_hour": 0.35
+  },
+  "slag_spider": {
+   "rank": 3,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "ember_goblin"
+   ],
+   "active": [
+    17,
+    6
+   ],
+   "birth_per_hour": 0.3,
+   "hunt_rate": 0.012
+  },
+  "magma_golem": {
+   "rank": 5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0
+  },
+  "crystal_goblin": {
+   "rank": 3,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    8,
+    22
+   ],
+   "birth_per_hour": 0.35
+  },
+  "gloom_spider": {
+   "rank": 3,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "crystal_goblin"
+   ],
+   "active": [
+    20,
+    8
+   ],
+   "birth_per_hour": 0.3,
+   "hunt_rate": 0.012
+  },
+  "stone_golem": {
+   "rank": 5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0
   }
+ },
+ "nest": {
+  "territory": 15,
+  "guard_radius": 5,
+  "hp": 45,
+  "reward_xp": 60,
+  "spawn_min_player_dist": 16,
+  "immigration_per_hour": 0.04,
+  "max_catchup_hours": 240,
+  "prey_growth_boost": 0.15,
+  "reward_skill_points": 2,
+  "reward_boons": 1,
+  "reward_equipment": 1
+ }
 }

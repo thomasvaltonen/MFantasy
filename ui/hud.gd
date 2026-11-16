@@ -562,6 +562,8 @@ func _rebuild_menu() -> void:
 		card.add_child(btn)
 
 	_menu_body.add_child(_rule())
+	_build_gear_section()
+	_menu_body.add_child(_rule())
 	_menu_body.add_child(_text("Asetukset", 18, UiStyle.GOLD))
 	var set_grid := GridContainer.new()
 	set_grid.columns = 4
@@ -869,3 +871,48 @@ func _to_main_menu() -> void:
 func _quit_game() -> void:
 	GameState.autosave()
 	get_tree().quit()
+
+
+# --- Varusteet ------------------------------------------------------------------------------
+
+func _build_gear_section() -> void:
+	var run := GameState.run
+	var eq := run.equipment
+	var cfg: Dictionary = DataDB.equipment
+	_menu_body.add_child(_text("Varusteet", 20, UiStyle.GOLD))
+	for slot in cfg["slots"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_menu_body.add_child(row)
+		row.add_child(_text("%s:" % str(cfg["slot_names"][slot]), 15, UiStyle.BRONZE.lightened(0.2), 80))
+		if eq.worn.has(slot):
+			var id: String = eq.worn[slot]
+			var info := _text("%s   %s" % [str(cfg["items"][id]["name"]), eq.describe(id)], 14, UiStyle.TEXT, 560)
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(info)
+			var b := Button.new()
+			b.text = "Riisu"
+			b.focus_mode = Control.FOCUS_NONE
+			b.pressed.connect(func() -> void:
+				eq.unequip(slot)
+				_rebuild_menu.call_deferred())
+			row.add_child(b)
+		else:
+			row.add_child(_text("—", 14, UiStyle.MUTED))
+	if not eq.bag.is_empty():
+		_menu_body.add_child(_text("Repussa:", 15, UiStyle.MUTED))
+		for id in eq.bag:
+			var row2 := HBoxContainer.new()
+			row2.add_theme_constant_override("separation", 10)
+			_menu_body.add_child(row2)
+			var d: Dictionary = cfg["items"][id]
+			var info2 := _text("%s (%s)   %s" % [str(d["name"]), str(cfg["slot_names"][d["slot"]]), eq.describe(id)], 14, UiStyle.TEXT, 560)
+			info2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row2.add_child(info2)
+			var b2 := Button.new()
+			b2.text = "Pue"
+			b2.focus_mode = Control.FOCUS_NONE
+			b2.pressed.connect(func() -> void:
+				eq.equip(id)
+				_rebuild_menu.call_deferred())
+			row2.add_child(b2)

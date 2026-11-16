@@ -110,3 +110,47 @@ func test_mood_tracks_loop_and_switch() -> void:
 	Sfx.stop_mood(0.1)
 	await get_tree().create_timer(0.3).timeout
 	assert_null(Sfx._mood)
+
+
+func test_boon_is_new_skill_then_levels_up_and_effects_apply() -> void:
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var ids := run.boon_ids()
+	assert_gte(ids.size(), 5)
+	var hp_before := run.mod("max_hp_add") + run.mod("damage_mult") + run.mod("max_stamina_add") + run.mod("speed_mult")
+	run.grant_boon(rng)
+	var owned := 0
+	for id in ids:
+		if run.skills.owns(id):
+			owned += 1
+	assert_eq(owned, 1, "ensimmäinen löytö on uusi taito")
+	for _i in ids.size() - 1:
+		run.grant_boon(rng)
+	owned = 0
+	for id in ids:
+		if run.skills.owns(id):
+			owned += 1
+	assert_eq(owned, ids.size(), "uudet löydöt ensin, vasta sitten vahvistus")
+	run.grant_boon(rng)
+	var max_lvl := 0
+	for id in ids:
+		max_lvl = maxi(max_lvl, run.skills.level(id))
+	assert_eq(max_lvl, 2, "kun kaikki on, jo omistettu vahvistuu")
+	assert_gt(run.mod("max_hp_add") + run.mod("damage_mult") + run.mod("max_stamina_add") + run.mod("speed_mult"), hp_before)
+
+
+func test_boons_do_not_carry_to_the_next_goblin() -> void:
+	Meta.path_override = "user://test_meta_boon.json"
+	Meta.reset_cache()
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	var rng := RandomNumberGenerator.new()
+	run.grant_boon(rng)
+	Meta.record_run_end(run, 0, false)
+	var next := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	Meta.apply_to_run(next)
+	for id in next.boon_ids():
+		assert_false(next.skills.owns(id))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta_boon.json"))
+	Meta.path_override = "user://test_meta.json"
+	Meta.reset_cache()

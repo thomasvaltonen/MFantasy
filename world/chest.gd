@@ -37,7 +37,13 @@ func interact(player: Node) -> void:
 			Pickup.spawn_persistent(get_parent(), region_id, str(spec["item"]), global_position + off)
 	if GameState.run != null:
 		GameState.run.add_xp(float(cfg.get("xp", 0)))
+		GameState.run.add_skill_points(int(cfg.get("skill_points", 0)))
+		for _b in int(cfg.get("boons", 0)):
+			GameState.run.grant_boon(GameState.rng)
+	if get_parent() != null and get_parent().has_method("drop_equipment"):
+		for _e in int(cfg.get("equipment", 0)):
+			get_parent().drop_equipment(global_position + Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, rotation.y))
 	Sfx.play("chest")
 	Events.counter.emit("chests_opened", 1.0)
-	Events.message.emit("[Arkku avattiin. +%d XP]" % int(cfg.get("xp", 0)), "info")
+	Events.message.emit("[Arkku avattiin.]", "info")
 	Fx.shake.emit(0.06, 0.15)

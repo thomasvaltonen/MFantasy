@@ -181,4 +181,13 @@ func _on_player_died(_cause: String) -> void:
 		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 		if player != null and run != null:
 			world.add_trace(world.current_region, player.global_position, run.form_id)
+			var kept := _best_gear(run.equipment.all_ids(), 2)
+			world.traces[world.traces.size() - 1]["gear"] = kept
 		world.write()
+
+
+## Korkeimman tason varusteet (jäänteisiin jää enintään n kappaletta).
+func _best_gear(ids: Array, n: int) -> Array:
+	var sorted := ids.duplicate()
+	sorted.sort_custom(func(a, b) -> bool: return int(DataDB.equipment["items"][a]["tier"]) > int(DataDB.equipment["items"][b]["tier"]))
+	return sorted.slice(0, n)

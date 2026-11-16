@@ -349,6 +349,11 @@ func _on_nest_destroyed(node: Nest) -> void:
 	if not bool(n["rewarded"]):
 		n["rewarded"] = true
 		GameState.run.add_xp(float(ncfg["reward_xp"]))
+		GameState.run.add_skill_points(int(ncfg.get("reward_skill_points", 0)))
+		for _b in int(ncfg.get("reward_boons", 0)):
+			GameState.run.grant_boon(GameState.rng)
+		for _e in int(ncfg.get("reward_equipment", 0)):
+			drop_equipment(node.global_position + Vector3(0.0, 0.0, 1.6))
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:
 			for i in int(reward[item_type]):
@@ -375,6 +380,7 @@ func _on_enemy_killed(e: Node) -> void:
 			Events.run_won.emit()
 		else:
 			Events.message.emit("[%s kaatui.]" % str(guardian.cfg["name"]), "highlight")
+		drop_equipment(guardian.global_position, 1)
 		guardian = null
 
 
@@ -449,3 +455,13 @@ func _spawn_remains() -> void:
 		var p := floor_at(float(t["pos"][0]), float(t["pos"][2]))
 		r.position = Vector3(p.x, p.y, p.z)
 		add_child(r)
+
+
+## Pudottaa alueen tasoa vastaavan varusteen (pysyvä esine).
+func drop_equipment(pos: Vector3, extra_tier: int = 0) -> void:
+	var owned: Array = GameState.run.equipment.all_ids() if GameState.run != null else []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(pos)) ^ int(Time.get_ticks_usec())
+	var id := RegionGen.pick_equipment(rng, int(def.get("equipment_tier", 1)) + extra_tier, owned)
+	Pickup.spawn_persistent(self, self.id, id, pos + Vector3(0, 0.2, 0))
+	Events.message.emit("[Jotain jäi jälkeen: varuste.]", "info")

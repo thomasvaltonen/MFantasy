@@ -1,77 +1,254 @@
 {
-  "player": {
-    "form_name": "Heikko goblin",
-    "mp_regen": 1.2,
-    "stamina_regen": 16,
-    "stamina_regen_delay": 0.9,
-    "walk_speed": 3.2,
-    "run_speed": 5.6,
-    "sneak_speed": 1.5,
-    "accel": 28,
-    "turn_speed": 14,
-    "sprint_cost_per_s": 7,
-    "dodge_cost": 16,
-    "dodge_speed": 10.5,
-    "dodge_time": 0.3,
-    "dodge_iframes": 0.2,
-    "stagger_time": 0.28,
-    "light": {"cost": 6, "damage": 4, "windup": 0.1, "recovery": 0.2, "range": 1.7, "half_arc_deg": 55, "lunge_speed": 3.0, "knockback": 2.0, "assist_range": 3.5, "hitstop": 0.0, "shake": 0.03,
-      "combo_len": 3, "combo_window": 0.55, "finisher_damage_mult": 1.8, "finisher_knockback_mult": 2.6, "finisher_windup": 0.2, "finisher_recovery": 0.34, "finisher_range_bonus": 0.4, "finisher_shake": 0.12},
-    "heavy": {"cost": 22, "damage": 12, "windup": 0.55, "recovery": 0.6, "range": 2.1, "half_arc_deg": 95, "lunge_speed": 5.0, "knockback": 8.0, "assist_range": 3.5, "hitstop": 0.0, "shake": 0.18,
-      "armor_windup": true, "armor_knockback_mult": 0.25, "ring_radius": 2.3}
+ "player": {
+  "form_name": "Heikko goblin",
+  "mp_regen": 1.2,
+  "stamina_regen": 16,
+  "stamina_regen_delay": 0.9,
+  "walk_speed": 3.2,
+  "run_speed": 5.6,
+  "sneak_speed": 1.5,
+  "accel": 28,
+  "turn_speed": 14,
+  "sprint_cost_per_s": 7,
+  "dodge_cost": 16,
+  "dodge_speed": 10.5,
+  "dodge_time": 0.3,
+  "dodge_iframes": 0.2,
+  "stagger_time": 0.28,
+  "light": {
+   "cost": 6,
+   "damage": 4,
+   "windup": 0.1,
+   "recovery": 0.2,
+   "range": 1.7,
+   "half_arc_deg": 55,
+   "lunge_speed": 3,
+   "knockback": 2,
+   "assist_range": 3.5,
+   "hitstop": 0,
+   "shake": 0.03,
+   "combo_len": 3,
+   "combo_window": 0.55,
+   "finisher_damage_mult": 1.8,
+   "finisher_knockback_mult": 2.6,
+   "finisher_windup": 0.2,
+   "finisher_recovery": 0.34,
+   "finisher_range_bonus": 0.4,
+   "finisher_shake": 0.12
   },
-  "feel": {"hitstop": false},
-  "ui": {"title": "GOBLIN"},
-  "generation": {"remains_xp": 30, "remains_food": 2},
-  "hunger": {"max": 100, "start": 80, "rate": 0.28, "low": 25, "starve_dps": 1.0, "low_speed_mult": 0.9, "low_regen_mult": 0.7},
-  "stats": {
-    "attack": {"base": 5, "growth": 0.6},
-    "defense": {"base": 2, "growth": 0.4},
-    "speed": {"base": 5, "growth": 0.3},
-    "magic": {"base": 3, "growth": 0.5},
-    "max_hp": {"base": 30, "growth": 4},
-    "max_stamina": {"base": 50, "growth": 3},
-    "max_mp": {"base": 20, "growth": 3}
-  },
-  "combat": {
-    "base_attack": 5,
-    "base_defense": 2,
-    "base_speed": 5,
-    "attack_stat_scale": 0.1,
-    "defense_stat_scale": 0.05,
-    "speed_stat_scale": 0.02,
-    "sneak_attack_mult": 3.0,
-    "sneak_behind_dot": 0.2,
-    "low_hp_frac": 0.3,
-    "min_damage_taken_mult": 0.2
-  },
-  "progression": {
-    "xp_base": 15,
-    "xp_growth": 1.3,
-    "level_cap": 10,
-    "skill_points_per_level": 1,
-    "heal_fraction": 0.4,
-    "discovery_xp": 15
-  },
-  "meta": {"mastery_carry": 0.15},
-  "mastery": {
-    "base": 10,
-    "growth": 1.5,
-    "max_level": 10
-  },
-  "noise": {
-    "idle": 1.5,
-    "sneak": 2.5,
-    "walk": 5.0,
-    "sprint": 9.0,
-    "combat": 8.0
-  },
-  "world": {"grid": 40, "cell": 2.5, "rooms": 5, "room_radius_min": 3.0, "room_radius_max": 4.0, "corridor_width": 3.2, "arena_radius": 8.5, "secrets": 1, "roughness": 0.55, "pillars_per_room": 3, "room_gap": 3.0, "wall_height": 4.5, "torch_spacing": 14.0, "max_torches": 9, "lights": false, "base_ambient": 0.0, "vision_floor": 0.1, "vision_light": 0.8, "graphics": {"ssao": true, "ssil": false, "volumetric_fog": false, "ssao_intensity": 2.2, "vol_density": 0.018, "contrast": 1.1}, "lava": {"enabled": false, "radius_cells": 1.7, "light_energy": 7.0, "light_range": 36.0, "emission": 2.6}, "items": {"glow_mushroom": {"start_room": 2, "per_room": 1.5}, "mineral": {"per_room": 0.6}}, "props": {"boulders_per_room": 1, "bones_chance": 0.4, "chests": 0, "chest": {"chance_per_floor": 0.2, "xp": 25, "loot": [{"item": "glow_mushroom", "count": 2}, {"item": "mineral", "count": 1}]}, "storage": 0, "columns": 0}, "ambient_color": [0.25, 0.28, 0.4], "saturation": 1.0},
-  "spawner": {
-    "rooms": [[], [["test_enemy", 2]], [["skirmisher", 2], ["test_enemy", 1]], [["test_enemy", 1], ["brute", 1]], [["test_enemy", 1]]],
-    "respawn_s": 14.0,
-    "max_alive": 6,
-    "min_player_dist": 9.0,
-    "respawn_types": ["test_enemy", "skirmisher"]
+  "heavy": {
+   "cost": 22,
+   "damage": 12,
+   "windup": 0.55,
+   "recovery": 0.6,
+   "range": 2.1,
+   "half_arc_deg": 95,
+   "lunge_speed": 5,
+   "knockback": 8,
+   "assist_range": 3.5,
+   "hitstop": 0,
+   "shake": 0.18,
+   "armor_windup": true,
+   "armor_knockback_mult": 0.25,
+   "ring_radius": 2.3
   }
+ },
+ "feel": {
+  "hitstop": false
+ },
+ "ui": {
+  "title": "GOBLIN"
+ },
+ "generation": {
+  "remains_xp": 30,
+  "remains_food": 2
+ },
+ "hunger": {
+  "max": 100,
+  "start": 80,
+  "rate": 0.28,
+  "low": 25,
+  "starve_dps": 1,
+  "low_speed_mult": 0.9,
+  "low_regen_mult": 0.7
+ },
+ "stats": {
+  "attack": {
+   "base": 5,
+   "growth": 0.6
+  },
+  "defense": {
+   "base": 2,
+   "growth": 0.4
+  },
+  "speed": {
+   "base": 5,
+   "growth": 0.3
+  },
+  "magic": {
+   "base": 3,
+   "growth": 0.5
+  },
+  "max_hp": {
+   "base": 30,
+   "growth": 4
+  },
+  "max_stamina": {
+   "base": 50,
+   "growth": 3
+  },
+  "max_mp": {
+   "base": 20,
+   "growth": 3
+  }
+ },
+ "combat": {
+  "base_attack": 5,
+  "base_defense": 2,
+  "base_speed": 5,
+  "attack_stat_scale": 0.1,
+  "defense_stat_scale": 0.05,
+  "speed_stat_scale": 0.02,
+  "sneak_attack_mult": 3,
+  "sneak_behind_dot": 0.2,
+  "low_hp_frac": 0.3,
+  "min_damage_taken_mult": 0.2
+ },
+ "progression": {
+  "xp_base": 15,
+  "xp_growth": 1.3,
+  "level_cap": 10,
+  "skill_points_per_level": 1,
+  "heal_fraction": 0.4,
+  "discovery_xp": 15
+ },
+ "meta": {
+  "mastery_carry": 0.15
+ },
+ "mastery": {
+  "base": 10,
+  "growth": 1.5,
+  "max_level": 10
+ },
+ "noise": {
+  "idle": 1.5,
+  "sneak": 2.5,
+  "walk": 5,
+  "sprint": 9,
+  "combat": 8
+ },
+ "world": {
+  "grid": 40,
+  "cell": 2.5,
+  "rooms": 5,
+  "room_radius_min": 3,
+  "room_radius_max": 4,
+  "corridor_width": 3.2,
+  "arena_radius": 8.5,
+  "secrets": 1,
+  "roughness": 0.55,
+  "pillars_per_room": 3,
+  "room_gap": 3,
+  "wall_height": 4.5,
+  "torch_spacing": 14,
+  "max_torches": 9,
+  "lights": false,
+  "base_ambient": 0,
+  "vision_floor": 0.1,
+  "vision_light": 0.8,
+  "graphics": {
+   "ssao": true,
+   "ssil": false,
+   "volumetric_fog": false,
+   "ssao_intensity": 2.2,
+   "vol_density": 0.018,
+   "contrast": 1.1
+  },
+  "lava": {
+   "enabled": false,
+   "radius_cells": 1.7,
+   "light_energy": 7,
+   "light_range": 36,
+   "emission": 2.6
+  },
+  "items": {
+   "glow_mushroom": {
+    "start_room": 2,
+    "per_room": 1.5
+   },
+   "mineral": {
+    "per_room": 0.6
+   }
+  },
+  "props": {
+   "boulders_per_room": 1,
+   "bones_chance": 0.4,
+   "chests": 0,
+   "chest": {
+    "chance_per_floor": 0.2,
+    "xp": 25,
+    "loot": [
+     {
+      "item": "mineral",
+      "count": 1
+     }
+    ],
+    "boons": 0,
+    "skill_points": 1,
+    "equipment": 1
+   },
+   "storage": 0,
+   "columns": 0
+  },
+  "ambient_color": [
+   0.25,
+   0.28,
+   0.4
+  ],
+  "saturation": 1
+ },
+ "spawner": {
+  "rooms": [
+   [],
+   [
+    [
+     "test_enemy",
+     2
+    ]
+   ],
+   [
+    [
+     "skirmisher",
+     2
+    ],
+    [
+     "test_enemy",
+     1
+    ]
+   ],
+   [
+    [
+     "test_enemy",
+     1
+    ],
+    [
+     "brute",
+     1
+    ]
+   ],
+   [
+    [
+     "test_enemy",
+     1
+    ]
+   ]
+  ],
+  "respawn_s": 14,
+  "max_alive": 6,
+  "min_player_dist": 9,
+  "respawn_types": [
+   "test_enemy",
+   "skirmisher"
+  ]
+ }
 }

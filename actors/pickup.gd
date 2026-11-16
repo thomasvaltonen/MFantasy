@@ -19,11 +19,19 @@ static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
 
 func _ready() -> void:
 	add_to_group("pickups")
-	def = DataDB.items[item_id]
+	if DataDB.equipment["items"].has(item_id):
+		var ed: Dictionary = DataDB.equipment["items"][item_id]
+		def = {"name": ed["name"], "eat_time": 0.4, "shape": "gear", "glow": null, "tier": ed["tier"]}
+	else:
+		def = DataDB.items[item_id]
 	if source == null:
 		_build()
 	else:
 		source.tree_exited.connect(queue_free)
+
+
+func is_equipment() -> bool:
+	return str(def.get("shape", "")) == "gear"
 
 
 func display_name() -> String:
@@ -95,6 +103,16 @@ func _build() -> void:
 			bone.bottom_radius = 0.035
 			bone.height = 0.4
 			_add(bone, _mat(Color(0.9, 0.88, 0.8)), Vector3(0.1, 0.2, 0), Vector3(0, 0, 70))
+		"gear":
+			var tier_cols: Array[Color] = [Color(0.75, 0.7, 0.6), Color(0.5, 0.8, 1.0), Color(1.0, 0.75, 0.3)]
+			var tier_col: Color = tier_cols[clampi(int(def["tier"]) - 1, 0, 2)]
+			var bundle := BoxMesh.new()
+			bundle.size = Vector3(0.34, 0.14, 0.24)
+			_add(bundle, _mat(Color(0.3, 0.22, 0.16)), Vector3(0, 0.1, 0), Vector3(0, 25, 0))
+			var gem := SphereMesh.new()
+			gem.radius = 0.08
+			gem.height = 0.16
+			_add(gem, _mat(tier_col, 2.2), Vector3(0, 0.24, 0))
 		"crystal":
 			var cone := CylinderMesh.new()
 			cone.top_radius = 0.0

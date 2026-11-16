@@ -1,0 +1,195 @@
+{
+ "slots": [
+  "head",
+  "body",
+  "hands",
+  "feet",
+  "charm"
+ ],
+ "slot_names": {
+  "head": "Pää",
+  "body": "Vartalo",
+  "hands": "Kädet",
+  "feet": "Jalat",
+  "charm": "Riipus"
+ },
+ "labels": {
+  "max_hp_add": "HP",
+  "resist_physical": "Fyysinen vastus",
+  "damage_mult": "Vahinko",
+  "heavy_damage_mult": "Raskaat iskut",
+  "knockback_mult": "Sinkoaminen",
+  "speed_mult": "Nopeus",
+  "sprint_cost_mult": "Juoksun kulutus",
+  "dodge_cost_mult": "Väistön kulutus",
+  "max_stamina_add": "Stamina",
+  "max_mp_add": "MP",
+  "mp_regen_mult": "MP:n palautuminen",
+  "night_vision": "Pimeänäkö",
+  "noise_mult_sneak": "Hiipimisen melu",
+  "sneak_attack_mult": "Selustaisku",
+  "sneak_speed_mult": "Hiipimisnopeus",
+  "low_hp_damage_mult": "Vahinko vähillä HP:illa",
+  "low_hp_speed_mult": "Nopeus vähillä HP:illa"
+ },
+ "pct": [
+  "resist_physical",
+  "damage_mult",
+  "heavy_damage_mult",
+  "knockback_mult",
+  "speed_mult",
+  "sprint_cost_mult",
+  "dodge_cost_mult",
+  "mp_regen_mult",
+  "noise_mult_sneak",
+  "sneak_speed_mult",
+  "low_hp_damage_mult",
+  "low_hp_speed_mult"
+ ],
+ "items": {
+  "helm_bone": {
+   "name": "Luukypärä",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Kasa luita nahkahihnalla. Suojaa päätä.",
+   "effects": {
+    "max_hp_add": 6,
+    "resist_physical": 0.03
+   }
+  },
+  "helm_crest": {
+   "name": "Harjakypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Raskas, sarvekas kypärä.",
+   "effects": {
+    "max_hp_add": 10,
+    "damage_mult": 0.04
+   }
+  },
+  "helm_night": {
+   "name": "Pimeänäköhuppu",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Kapea rako silmien kohdalla ja pehmustettu kuppi.",
+   "effects": {
+    "night_vision": 0.12,
+    "noise_mult_sneak": -0.08
+   }
+  },
+  "hide_scrap": {
+   "name": "Nahkalappu",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Karkea eläimen nahka rinnan päällä.",
+   "effects": {
+    "resist_physical": 0.05,
+    "max_hp_add": 4
+   }
+  },
+  "plate_scale": {
+   "name": "Suomupanssari",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Päällekkäiset kiviset suomut. Painaa.",
+   "effects": {
+    "resist_physical": 0.1,
+    "max_hp_add": 8,
+    "speed_mult": -0.03
+   }
+  },
+  "cloak_dusk": {
+   "name": "Hämäräviitta",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Viitta, joka nielee varjot.",
+   "effects": {
+    "noise_mult_sneak": -0.15,
+    "sneak_attack_mult": 0.4
+   },
+   "skill_levels": {
+    "shadow_step": 2
+   }
+  },
+  "club_knob": {
+   "name": "Nuijan nuppi",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Kiviainen paino käden jatkeeksi.",
+   "effects": {
+    "damage_mult": 0.08
+   }
+  },
+  "claw_wraps": {
+   "name": "Kynsisiteet",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Terävät luut sidottu sormiin.",
+   "effects": {
+    "damage_mult": 0.05,
+    "sneak_attack_mult": 0.2
+   }
+  },
+  "gauntlet_iron": {
+   "name": "Rautahansikkaat",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Taottu metalli. Iskut jylisevät.",
+   "effects": {
+    "damage_mult": 0.12,
+    "heavy_damage_mult": 0.15,
+    "knockback_mult": 0.15
+   }
+  },
+  "boots_soft": {
+   "name": "Pehmeät jalkineet",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kääreet jalkojen ympärillä. Askeleet vaimenevat.",
+   "effects": {
+    "noise_mult_sneak": -0.1,
+    "sneak_speed_mult": 0.08
+   }
+  },
+  "boots_runner": {
+   "name": "Juoksijan saappaat",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Kevyet ja joustavat.",
+   "effects": {
+    "speed_mult": 0.06,
+    "sprint_cost_mult": -0.1
+   }
+  },
+  "charm_tooth": {
+   "name": "Hammasamuletti",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Suuren pedon hammas nauhassa.",
+   "effects": {
+    "max_stamina_add": 8
+   }
+  },
+  "charm_spark": {
+   "name": "Kipinäriipus",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Pieni kristalli, jossa kihisee.",
+   "effects": {
+    "max_mp_add": 10,
+    "mp_regen_mult": 0.2
+   }
+  },
+  "charm_heart": {
+   "name": "Sydänkivi",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Hehkuva kivi, joka sykkii rinnalla.",
+   "effects": {
+    "max_hp_add": 15,
+    "low_hp_damage_mult": 0.15,
+    "low_hp_speed_mult": 0.1
+   }
+  }
+ }
+}

@@ -1,207 +1,647 @@
 {
-  "appraisal": {
-    "name": "Arviointi", "type": "passive", "start": true, "max_level": 5,
-    "desc": "Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.",
-    "mastery": {"appraisals": 3.0},
-    "effects": {"appraisal_level": 1}
+ "appraisal": {
+  "name": "Arviointi",
+  "type": "passive",
+  "start": true,
+  "max_level": 5,
+  "desc": "Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.",
+  "mastery": {
+   "appraisals": 3
   },
-  "dark_sight": {
-    "name": "Pimeänäkö", "type": "passive", "start": true, "max_level": 10,
-    "desc": "Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.",
-    "mastery": {"dark_seconds": 1.0}, "mastery_scale": 0.5,
-    "effects": {"night_vision": 0.1}
-  },
-  "shadow_step": {
-    "name": "Varjoliike", "type": "passive", "max_level": 10,
-    "desc": "Hiipiminen on hiljaisempaa ja nopeampaa.",
-    "unlock": {"counter": "sneak_seconds", "gte": 8},
-    "mastery": {"sneak_seconds": 1.0},
-    "effects": {"noise_mult_sneak": -0.07, "sneak_speed_mult": 0.04}
-  },
-  "club_sense": {
-    "name": "Mailantaju", "type": "passive", "max_level": 10,
-    "desc": "Kevyet iskut osuvat kovempaa.",
-    "unlock": {"counter": "attacks_light", "gte": 10},
-    "mastery": {"attacks_light": 1.0},
-    "effects": {"damage_mult": 0.04}
-  },
-  "crush": {
-    "name": "Murskaus", "type": "passive", "max_level": 10,
-    "desc": "Raskaat iskut painavat enemmän ja sinkoavat kauemmas.",
-    "unlock": {"counter": "attacks_heavy", "gte": 6},
-    "mastery": {"attacks_heavy": 1.5},
-    "effects": {"heavy_damage_mult": 0.05, "knockback_mult": 0.05}
-  },
-  "evasion": {
-    "name": "Väistöoppi", "type": "passive", "max_level": 10,
-    "desc": "Väistö vie vähemmän Staminaa ja suojaa pidempään.",
-    "unlock": {"counter": "dodges", "gte": 8},
-    "mastery": {"dodges": 1.0, "dodged_hits": 4.0},
-    "effects": {"dodge_cost_mult": -0.04, "dodge_iframes_add": 0.01}
-  },
-  "endurance": {
-    "name": "Kestävyys", "type": "passive", "max_level": 10,
-    "desc": "Juokseminen on vähemmän rasittavaa ja Staminaa on enemmän.",
-    "unlock": {"counter": "sprint_seconds", "gte": 15},
-    "mastery": {"sprint_seconds": 0.5},
-    "effects": {"max_stamina_add": 3, "sprint_cost_mult": -0.04}
-  },
-  "pain_tolerance": {
-    "name": "Kivunsieto", "type": "passive", "max_level": 10,
-    "desc": "Kipu karaisee, mutta tekee raskaaksi. Kehittyy vain vahinkoa ottamalla.",
-    "unlock": {"counter": "damage_taken", "gte": 14},
-    "mastery": {"damage_taken": 0.5},
-    "effects": {"max_hp_add": 3, "resist_physical": 0.02, "speed_mult": -0.01}
-  },
-  "thick_hide": {
-    "name": "Kovettunut nahka", "type": "resistance", "max_level": 10,
-    "desc": "Fyysinen vahinko tuntuu vähemmän.",
-    "unlock": {"counter": "damage_taken_physical", "gte": 35},
-    "mastery": {"damage_taken_physical": 0.25},
-    "effects": {"resist_physical": 0.03}
-  },
-  "ambush": {
-    "name": "Väijytys", "type": "passive", "hidden": true, "max_level": 10,
-    "desc": "Huomaamattomaan kohteeseen kohdistuva isku tekee moninkertaisen vahingon.",
-    "unlock": {"counter": "sneak_attacks", "gte": 2},
-    "mastery": {"sneak_attacks": 3.0},
-    "effects": {"sneak_attack_mult": 0.5}
-  },
-  "last_stand": {
-    "name": "Viimeinen vauhti", "type": "passive", "hidden": true, "max_level": 10,
-    "desc": "Kun henki on hiuskarvan varassa, keho ylittää rajansa.",
-    "unlock": {"counter": "low_hp_seconds", "gte": 4},
-    "mastery": {"low_hp_seconds": 1.0},
-    "effects": {"low_hp_speed_mult": 0.06, "low_hp_damage_mult": 0.05}
-  },
-  "escape_artist": {
-    "name": "Pakotaito", "type": "passive", "hidden": true, "max_level": 10,
-    "desc": "Pakeneminen sujuu. Juokseminen rasittaa vähemmän ja jalat kantavat nopeammin.",
-    "unlock": {"counter": "escapes", "gte": 2},
-    "mastery": {"escapes": 3.0},
-    "effects": {"sprint_cost_mult": -0.03, "speed_mult": 0.015}
-  },
-  "raw_might": {
-    "name": "Raakuus", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Lihakset pullistelevat. Iskut painavat enemmän ja kestät enemmän.",
-    "mastery": {"damage_dealt": 0.05},
-    "effects": {"damage_mult": 0.03, "max_hp_add": 2, "knockback_mult": 0.03}
-  },
-  "shadow_kin": {
-    "name": "Varjojen sukulainen", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Varjot suojaavat. Hiljaisempi ja tappavampi selkään.",
-    "mastery": {"sneak_seconds": 0.3, "sneak_attacks": 2.0},
-    "effects": {"noise_mult_sneak": -0.05, "sneak_attack_mult": 0.15, "speed_mult": 0.008}
-  },
-  "spore_blood": {
-    "name": "Itiöveri", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Itiöt kiertävät suonissa: enemmän MP:tä ja nopeampi palautuminen.",
-    "mastery": {"mp_spent": 0.3, "ate_glow_mushroom": 1.0},
-    "effects": {"max_mp_add": 4, "mp_regen_mult": 0.12}
-  },
-  "spore_burst": {
-    "name": "Itiöpurske", "type": "active", "form_skill": true, "max_level": 10,
-    "desc": "Puhaltaa itiöpilven ympärille. Maksaa MP:tä.",
-    "mastery": {"use_spore_burst": 2.0},
-    "active": {"cooldown": 9.0, "mp": 10, "stamina": 0, "effect": {"type": "burst", "radius": 3.6, "damage": 6, "knockback": 4.0}, "scale_per_level": 0.12}
-  },
-  "crushing_grip": {
-    "name": "Murskaava ote", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Raskaat iskut murskaavat ja sinkoavat vihollisen kauas.",
-    "mastery": {"attacks_heavy": 1.0},
-    "effects": {"heavy_damage_mult": 0.06, "knockback_mult": 0.05}
-  },
-  "silent_death": {
-    "name": "Hiljainen kuolema", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Selkään kohdistuva isku on tuhoisa, eikä askeleita kuule.",
-    "mastery": {"sneak_attacks": 3.0},
-    "effects": {"sneak_attack_mult": 0.3, "noise_mult_sneak": -0.07}
-  },
-  "fungal_mind": {
-    "name": "Sienimieli", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Verkosto ajattelee kanssasi. Paljon MP:tä.",
-    "mastery": {"mp_spent": 0.4},
-    "effects": {"max_mp_add": 6, "mp_regen_mult": 0.2}
-  },
-  "stone_hide": {
-    "name": "Kivinahka", "type": "resistance", "form_skill": true, "max_level": 10,
-    "desc": "Nahka on kovettunut kiveksi. Kestävä, mutta raskas.",
-    "mastery": {"damage_taken_physical": 0.3},
-    "effects": {"resist_physical": 0.04, "max_hp_add": 5, "speed_mult": -0.015}
-  },
-  "inner_spark": {
-    "name": "Sisäinen kipinä", "type": "passive", "max_level": 10,
-    "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",
-    "buy": {"cost": 1, "when": {"stat": "level", "gte": 2}},
-    "mastery": {"mp_spent": 0.25},
-    "effects": {"max_mp_add": 3, "mp_regen_mult": 0.1}
-  },
-  "shockwave": {
-    "name": "Tömäys", "type": "active", "max_level": 10,
-    "desc": "Iskee maahan ja sinkoaa lähellä olevat taaksepäin. Maksaa MP:tä.",
-    "buy": {"cost": 2, "when": {"stat": "level", "gte": 2}},
-    "mastery": {"use_shockwave": 2.0},
-    "active": {"cooldown": 7.0, "mp": 8, "stamina": 0, "effect": {"type": "burst", "radius": 3.2, "damage": 7, "knockback": 9.0}, "scale_per_level": 0.12}
-  },
-  "frenzy": {
-    "name": "Kiihko", "type": "active", "max_level": 10,
-    "desc": "Hetkeksi nopeampi ja vahvempi. Maksaa MP:tä.",
-    "buy": {"cost": 3, "when": {"stat": "level", "gte": 4}},
-    "mastery": {"use_frenzy": 3.0},
-    "active": {"cooldown": 20.0, "mp": 10, "stamina": 0, "effect": {"type": "buff", "time": 8.0, "mods": {"speed_mult": 0.25, "damage_mult": 0.2}}, "scale_per_level": 0.1}
-  },
-  "dash_strike": {
-    "name": "Syöksyisku", "type": "active", "hidden": true, "max_level": 10,
-    "desc": "Syöksy eteenpäin, joka iskee ensimmäiseen kohdattuun viholliseen.",
-    "unlock": {"counter": "attacks_after_dodge", "gte": 4},
-    "mastery": {"use_dash_strike": 2.0},
-    "active": {"cooldown": 5.0, "mp": 0, "stamina": 14, "effect": {"type": "lunge", "speed": 13.0, "time": 0.22, "damage": 8, "knockback": 5.0}, "scale_per_level": 0.12}
-  },
-  "warlord_will": {
-    "name": "Sotapäällikön tahto", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Jokainen isku kantaa käskyn painoa. Kestävyys ja voima kasvavat.",
-    "mastery": {"damage_dealt": 0.04, "kills": 0.6},
-    "effects": {"damage_mult": 0.04, "max_hp_add": 4, "knockback_mult": 0.04, "heavy_damage_mult": 0.03}
-  },
-  "veil_walk": {
-    "name": "Verhokävely", "type": "passive", "form_skill": true, "max_level": 10,
-    "desc": "Pimeys on ystävä. Liike on lähes äänetöntä ja iskut tulevat tyhjästä.",
-    "mastery": {"dark_seconds": 0.05, "sneak_attacks": 2.0},
-    "effects": {"noise_mult_sneak": -0.06, "sneak_attack_mult": 0.3, "speed_mult": 0.012, "night_vision": 0.04}
-  },
-  "titan_blow": {
-    "name": "Titaanin isku", "type": "passive", "max_level": 10,
-    "desc": "Kevyet ja raskaat iskut sulautuvat yhdeksi. Yhdistetty taito.",
-    "merge": {"from": ["club_sense", "crush"], "level": 10, "start_level": 6},
-    "mastery": {"attacks_light": 0.5, "attacks_heavy": 1.0},
-    "effects": {"damage_mult": 0.1, "heavy_damage_mult": 0.1, "knockback_mult": 0.1}
-  },
-  "phantom": {
-    "name": "Aave", "type": "passive", "max_level": 10,
-    "desc": "Hiljaisuus ja väijytys yhdessä. Yhdistetty taito.",
-    "merge": {"from": ["shadow_step", "ambush"], "level": 10, "start_level": 6},
-    "mastery": {"sneak_seconds": 0.5, "sneak_attacks": 2.0},
-    "effects": {"noise_mult_sneak": -0.12, "sneak_attack_mult": 0.85, "sneak_speed_mult": 0.07}
-  },
-  "wind_step": {
-    "name": "Tuulenaskel", "type": "passive", "max_level": 10,
-    "desc": "Juokseminen ja väistö virtaavat yhteen. Yhdistetty taito.",
-    "merge": {"from": ["endurance", "evasion"], "level": 10, "start_level": 6},
-    "mastery": {"sprint_seconds": 0.3, "dodges": 0.6, "dodged_hits": 3.0},
-    "effects": {"max_stamina_add": 5, "sprint_cost_mult": -0.07, "dodge_cost_mult": -0.07, "dodge_iframes_add": 0.02}
-  },
-  "iron_flesh": {
-    "name": "Rautaliha", "type": "resistance", "max_level": 10,
-    "desc": "Kipu ja nahka kovettuvat yhdeksi. Yhdistetty taito.",
-    "merge": {"from": ["pain_tolerance", "thick_hide"], "level": 10, "start_level": 6},
-    "mastery": {"damage_taken": 0.2, "damage_taken_physical": 0.3},
-    "effects": {"max_hp_add": 5, "resist_physical": 0.09}
-  },
-  "danger_sense": {
-    "name": "Iskunlukija", "type": "passive", "max_level": 10,
-    "desc": "Opit lukemaan vihollisen liikkeestä, mihin isku on osumassa. Alue hohtaa maassa ennen iskua.",
-    "unlock": {"counter": "dodged_hits", "gte": 3},
-    "mastery": {"dodged_hits": 3.0, "damage_taken": 0.1},
-    "effects": {"danger_sense": 1}
+  "effects": {
+   "appraisal_level": 1
   }
+ },
+ "dark_sight": {
+  "name": "Pimeänäkö",
+  "type": "passive",
+  "start": true,
+  "max_level": 10,
+  "desc": "Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.",
+  "mastery": {
+   "dark_seconds": 1
+  },
+  "mastery_scale": 0.5,
+  "effects": {
+   "night_vision": 0.1
+  }
+ },
+ "shadow_step": {
+  "name": "Varjoliike",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hiipiminen on hiljaisempaa ja nopeampaa.",
+  "unlock": {
+   "counter": "sneak_seconds",
+   "gte": 8
+  },
+  "mastery": {
+   "sneak_seconds": 1
+  },
+  "effects": {
+   "noise_mult_sneak": -0.07,
+   "sneak_speed_mult": 0.04
+  }
+ },
+ "club_sense": {
+  "name": "Mailantaju",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kevyet iskut osuvat kovempaa.",
+  "unlock": {
+   "counter": "attacks_light",
+   "gte": 10
+  },
+  "mastery": {
+   "attacks_light": 1
+  },
+  "effects": {
+   "damage_mult": 0.04
+  }
+ },
+ "crush": {
+  "name": "Murskaus",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raskaat iskut painavat enemmän ja sinkoavat kauemmas.",
+  "unlock": {
+   "counter": "attacks_heavy",
+   "gte": 6
+  },
+  "mastery": {
+   "attacks_heavy": 1.5
+  },
+  "effects": {
+   "heavy_damage_mult": 0.05,
+   "knockback_mult": 0.05
+  }
+ },
+ "evasion": {
+  "name": "Väistöoppi",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Väistö vie vähemmän Staminaa ja suojaa pidempään.",
+  "unlock": {
+   "counter": "dodges",
+   "gte": 8
+  },
+  "mastery": {
+   "dodges": 1,
+   "dodged_hits": 4
+  },
+  "effects": {
+   "dodge_cost_mult": -0.04,
+   "dodge_iframes_add": 0.01
+  }
+ },
+ "endurance": {
+  "name": "Kestävyys",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Juokseminen on vähemmän rasittavaa ja Staminaa on enemmän.",
+  "unlock": {
+   "counter": "sprint_seconds",
+   "gte": 15
+  },
+  "mastery": {
+   "sprint_seconds": 0.5
+  },
+  "effects": {
+   "max_stamina_add": 3,
+   "sprint_cost_mult": -0.04
+  }
+ },
+ "pain_tolerance": {
+  "name": "Kivunsieto",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kipu karaisee, mutta tekee raskaaksi. Kehittyy vain vahinkoa ottamalla.",
+  "unlock": {
+   "counter": "damage_taken",
+   "gte": 14
+  },
+  "mastery": {
+   "damage_taken": 0.5
+  },
+  "effects": {
+   "max_hp_add": 3,
+   "resist_physical": 0.02,
+   "speed_mult": -0.01
+  }
+ },
+ "thick_hide": {
+  "name": "Kovettunut nahka",
+  "type": "resistance",
+  "max_level": 10,
+  "desc": "Fyysinen vahinko tuntuu vähemmän.",
+  "unlock": {
+   "counter": "damage_taken_physical",
+   "gte": 35
+  },
+  "mastery": {
+   "damage_taken_physical": 0.25
+  },
+  "effects": {
+   "resist_physical": 0.03
+  }
+ },
+ "ambush": {
+  "name": "Väijytys",
+  "type": "passive",
+  "hidden": true,
+  "max_level": 10,
+  "desc": "Huomaamattomaan kohteeseen kohdistuva isku tekee moninkertaisen vahingon.",
+  "unlock": {
+   "counter": "sneak_attacks",
+   "gte": 2
+  },
+  "mastery": {
+   "sneak_attacks": 3
+  },
+  "effects": {
+   "sneak_attack_mult": 0.5
+  }
+ },
+ "last_stand": {
+  "name": "Viimeinen vauhti",
+  "type": "passive",
+  "hidden": true,
+  "max_level": 10,
+  "desc": "Kun henki on hiuskarvan varassa, keho ylittää rajansa.",
+  "unlock": {
+   "counter": "low_hp_seconds",
+   "gte": 4
+  },
+  "mastery": {
+   "low_hp_seconds": 1
+  },
+  "effects": {
+   "low_hp_speed_mult": 0.06,
+   "low_hp_damage_mult": 0.05
+  }
+ },
+ "escape_artist": {
+  "name": "Pakotaito",
+  "type": "passive",
+  "hidden": true,
+  "max_level": 10,
+  "desc": "Pakeneminen sujuu. Juokseminen rasittaa vähemmän ja jalat kantavat nopeammin.",
+  "unlock": {
+   "counter": "escapes",
+   "gte": 2
+  },
+  "mastery": {
+   "escapes": 3
+  },
+  "effects": {
+   "sprint_cost_mult": -0.03,
+   "speed_mult": 0.015
+  }
+ },
+ "raw_might": {
+  "name": "Raakuus",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Lihakset pullistelevat. Iskut painavat enemmän ja kestät enemmän.",
+  "mastery": {
+   "damage_dealt": 0.05
+  },
+  "effects": {
+   "damage_mult": 0.03,
+   "max_hp_add": 2,
+   "knockback_mult": 0.03
+  }
+ },
+ "shadow_kin": {
+  "name": "Varjojen sukulainen",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Varjot suojaavat. Hiljaisempi ja tappavampi selkään.",
+  "mastery": {
+   "sneak_seconds": 0.3,
+   "sneak_attacks": 2
+  },
+  "effects": {
+   "noise_mult_sneak": -0.05,
+   "sneak_attack_mult": 0.15,
+   "speed_mult": 0.008
+  }
+ },
+ "spore_blood": {
+  "name": "Itiöveri",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Itiöt kiertävät suonissa: enemmän MP:tä ja nopeampi palautuminen.",
+  "mastery": {
+   "mp_spent": 0.3,
+   "ate_glow_mushroom": 1
+  },
+  "effects": {
+   "max_mp_add": 4,
+   "mp_regen_mult": 0.12
+  }
+ },
+ "spore_burst": {
+  "name": "Itiöpurske",
+  "type": "active",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Puhaltaa itiöpilven ympärille. Maksaa MP:tä.",
+  "mastery": {
+   "use_spore_burst": 2
+  },
+  "active": {
+   "cooldown": 9,
+   "mp": 10,
+   "stamina": 0,
+   "effect": {
+    "type": "burst",
+    "radius": 3.6,
+    "damage": 6,
+    "knockback": 4
+   },
+   "scale_per_level": 0.12
+  }
+ },
+ "crushing_grip": {
+  "name": "Murskaava ote",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Raskaat iskut murskaavat ja sinkoavat vihollisen kauas.",
+  "mastery": {
+   "attacks_heavy": 1
+  },
+  "effects": {
+   "heavy_damage_mult": 0.06,
+   "knockback_mult": 0.05
+  }
+ },
+ "silent_death": {
+  "name": "Hiljainen kuolema",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Selkään kohdistuva isku on tuhoisa, eikä askeleita kuule.",
+  "mastery": {
+   "sneak_attacks": 3
+  },
+  "effects": {
+   "sneak_attack_mult": 0.3,
+   "noise_mult_sneak": -0.07
+  }
+ },
+ "fungal_mind": {
+  "name": "Sienimieli",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Verkosto ajattelee kanssasi. Paljon MP:tä.",
+  "mastery": {
+   "mp_spent": 0.4
+  },
+  "effects": {
+   "max_mp_add": 6,
+   "mp_regen_mult": 0.2
+  }
+ },
+ "stone_hide": {
+  "name": "Kivinahka",
+  "type": "resistance",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Nahka on kovettunut kiveksi. Kestävä, mutta raskas.",
+  "mastery": {
+   "damage_taken_physical": 0.3
+  },
+  "effects": {
+   "resist_physical": 0.04,
+   "max_hp_add": 5,
+   "speed_mult": -0.015
+  }
+ },
+ "inner_spark": {
+  "name": "Sisäinen kipinä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",
+  "buy": {
+   "cost": 1,
+   "when": {
+    "stat": "level",
+    "gte": 2
+   }
+  },
+  "mastery": {
+   "mp_spent": 0.25
+  },
+  "effects": {
+   "max_mp_add": 3,
+   "mp_regen_mult": 0.1
+  }
+ },
+ "shockwave": {
+  "name": "Tömäys",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Iskee maahan ja sinkoaa lähellä olevat taaksepäin. Maksaa MP:tä.",
+  "buy": {
+   "cost": 2,
+   "when": {
+    "stat": "level",
+    "gte": 2
+   }
+  },
+  "mastery": {
+   "use_shockwave": 2
+  },
+  "active": {
+   "cooldown": 7,
+   "mp": 8,
+   "stamina": 0,
+   "effect": {
+    "type": "burst",
+    "radius": 3.2,
+    "damage": 7,
+    "knockback": 9
+   },
+   "scale_per_level": 0.12
+  }
+ },
+ "frenzy": {
+  "name": "Kiihko",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Hetkeksi nopeampi ja vahvempi. Maksaa MP:tä.",
+  "buy": {
+   "cost": 3,
+   "when": {
+    "stat": "level",
+    "gte": 4
+   }
+  },
+  "mastery": {
+   "use_frenzy": 3
+  },
+  "active": {
+   "cooldown": 20,
+   "mp": 10,
+   "stamina": 0,
+   "effect": {
+    "type": "buff",
+    "time": 8,
+    "mods": {
+     "speed_mult": 0.25,
+     "damage_mult": 0.2
+    }
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "dash_strike": {
+  "name": "Syöksyisku",
+  "type": "active",
+  "hidden": true,
+  "max_level": 10,
+  "desc": "Syöksy eteenpäin, joka iskee ensimmäiseen kohdattuun viholliseen.",
+  "unlock": {
+   "counter": "attacks_after_dodge",
+   "gte": 4
+  },
+  "mastery": {
+   "use_dash_strike": 2
+  },
+  "active": {
+   "cooldown": 5,
+   "mp": 0,
+   "stamina": 14,
+   "effect": {
+    "type": "lunge",
+    "speed": 13,
+    "time": 0.22,
+    "damage": 8,
+    "knockback": 5
+   },
+   "scale_per_level": 0.12
+  }
+ },
+ "warlord_will": {
+  "name": "Sotapäällikön tahto",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Jokainen isku kantaa käskyn painoa. Kestävyys ja voima kasvavat.",
+  "mastery": {
+   "damage_dealt": 0.04,
+   "kills": 0.6
+  },
+  "effects": {
+   "damage_mult": 0.04,
+   "max_hp_add": 4,
+   "knockback_mult": 0.04,
+   "heavy_damage_mult": 0.03
+  }
+ },
+ "veil_walk": {
+  "name": "Verhokävely",
+  "type": "passive",
+  "form_skill": true,
+  "max_level": 10,
+  "desc": "Pimeys on ystävä. Liike on lähes äänetöntä ja iskut tulevat tyhjästä.",
+  "mastery": {
+   "dark_seconds": 0.05,
+   "sneak_attacks": 2
+  },
+  "effects": {
+   "noise_mult_sneak": -0.06,
+   "sneak_attack_mult": 0.3,
+   "speed_mult": 0.012,
+   "night_vision": 0.04
+  }
+ },
+ "titan_blow": {
+  "name": "Titaanin isku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kevyet ja raskaat iskut sulautuvat yhdeksi. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "club_sense",
+    "crush"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "attacks_light": 0.5,
+   "attacks_heavy": 1
+  },
+  "effects": {
+   "damage_mult": 0.1,
+   "heavy_damage_mult": 0.1,
+   "knockback_mult": 0.1
+  }
+ },
+ "phantom": {
+  "name": "Aave",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hiljaisuus ja väijytys yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "shadow_step",
+    "ambush"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "sneak_seconds": 0.5,
+   "sneak_attacks": 2
+  },
+  "effects": {
+   "noise_mult_sneak": -0.12,
+   "sneak_attack_mult": 0.85,
+   "sneak_speed_mult": 0.07
+  }
+ },
+ "wind_step": {
+  "name": "Tuulenaskel",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Juokseminen ja väistö virtaavat yhteen. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "endurance",
+    "evasion"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "sprint_seconds": 0.3,
+   "dodges": 0.6,
+   "dodged_hits": 3
+  },
+  "effects": {
+   "max_stamina_add": 5,
+   "sprint_cost_mult": -0.07,
+   "dodge_cost_mult": -0.07,
+   "dodge_iframes_add": 0.02
+  }
+ },
+ "iron_flesh": {
+  "name": "Rautaliha",
+  "type": "resistance",
+  "max_level": 10,
+  "desc": "Kipu ja nahka kovettuvat yhdeksi. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "pain_tolerance",
+    "thick_hide"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "damage_taken": 0.2,
+   "damage_taken_physical": 0.3
+  },
+  "effects": {
+   "max_hp_add": 5,
+   "resist_physical": 0.09
+  }
+ },
+ "danger_sense": {
+  "name": "Iskunlukija",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Opit lukemaan vihollisen liikkeestä, mihin isku on osumassa. Alue hohtaa maassa ennen iskua.",
+  "unlock": {
+   "counter": "dodged_hits",
+   "gte": 3
+  },
+  "mastery": {
+   "dodged_hits": 3,
+   "damage_taken": 0.1
+  },
+  "effects": {
+   "danger_sense": 1
+  }
+ },
+ "boon_iron": {
+  "name": "Rautainen ydin",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: kehosi kestää enemmän.",
+  "effects": {
+   "max_hp_add": 5
+  }
+ },
+ "boon_edge": {
+  "name": "Terävä reuna",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: iskusi osuvat kovempaa.",
+  "effects": {
+   "damage_mult": 0.05
+  }
+ },
+ "boon_swift": {
+  "name": "Kevyt jalka",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: liikut nopeammin ja juokseminen rasittaa vähemmän.",
+  "effects": {
+   "speed_mult": 0.03,
+   "sprint_cost_mult": -0.04
+  }
+ },
+ "boon_breath": {
+  "name": "Syvä henki",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: Staminaa on enemmän.",
+  "effects": {
+   "max_stamina_add": 7
+  }
+ },
+ "boon_pale": {
+  "name": "Kalpea silmä",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: näet pimeässä paremmin.",
+  "effects": {
+   "night_vision": 0.05
+  }
+ },
+ "boon_hide": {
+  "name": "Kivinen vaisto",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: fyysinen vahinko tuntuu vähemmän.",
+  "effects": {
+   "resist_physical": 0.04
+  }
+ },
+ "boon_well": {
+  "name": "Mielen lähde",
+  "type": "passive",
+  "boon": true,
+  "max_level": 5,
+  "desc": "Löytö: MP:tä on enemmän ja se palautuu nopeammin.",
+  "effects": {
+   "max_mp_add": 6,
+   "mp_regen_mult": 0.1
+  }
+ }
 }

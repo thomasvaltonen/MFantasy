@@ -61,7 +61,7 @@ static func record_run_end(run: RunState, depth: int, victory: bool) -> void:
 		d["forms"][id] = true
 	var carry := float(run.balance.get("meta", {}).get("mastery_carry", 0.15))
 	for id in run.skills.owned:
-		if run.defs[id].get("form_skill", false):
+		if run.defs[id].get("form_skill", false) or run.defs[id].get("boon", false):
 			continue
 		var carried := run.skills.total_mastery(id) * carry
 		d["mastery"][id] = maxf(float(d["mastery"].get(id, 0.0)), carried)
