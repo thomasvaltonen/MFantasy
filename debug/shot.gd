@@ -17,7 +17,19 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "kartta":
+	if mode.begins_with("cam:"):
+		var parts := mode.split(":")
+		var ri := int(parts[1])
+		var ang := deg_to_rad(float(parts[2]))
+		hud.visible = false
+		var ccam := Camera3D.new()
+		room.add_child(ccam)
+		ccam.fov = 75.0
+		var base: Vector3 = room.room_center(ri) + Vector3(0, 1.6, 0)
+		ccam.position = base
+		ccam.look_at(base + Vector3(sin(ang), -0.12, cos(ang)))
+		ccam.current = true
+	elif mode == "kartta":
 		room.get_node("Ceiling").visible = false
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = Vector3(-70, 30, 0)

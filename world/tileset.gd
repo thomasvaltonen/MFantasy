@@ -3,14 +3,15 @@ extends RefCounted
 ## OpenDungeons-tyylinen laattasetti (assets/Dirt_*.obj ym.). Laatta on 2,5 m x 2,5 m, keskitetty origoon.
 ## Seinälaatan nimi on 8-bittinen naapurimaski: 1 = naapuri on myös seinää.
 ## Merkkien järjestys (indeksi -> suunta ruudukossa, y+ = maailman +Z):
-##   0: (0,+1)  1: (+1,+1)  2: (+1,0)  3: (+1,-1)  4: (0,-1)  5: (-1,-1)  6: (-1,0)  7: (-1,+1)
+##   0: (-1,0)  1: (-1,+1)  2: (0,+1)  3: (+1,+1)  4: (+1,0)  5: (+1,-1)  6: (0,-1)  7: (-1,-1)
+## (Selvitetty mittaamalla laattojen pintanormaalit ja varmistettu kuvista.)
 ## Vinoruudun bitti on mukana vain, kun molemmat viereiset pääsuunnat ovat seinää.
 
 const TILE := 2.5
 const TILE_HEIGHT := 2.83
 const DIRS: Array[Vector2i] = [
-	Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0), Vector2i(1, -1),
-	Vector2i(0, -1), Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1),
+	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
+	Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1), Vector2i(-1, -1),
 ]
 
 static var _variants: Dictionary = {}  # maski -> Array[Mesh]

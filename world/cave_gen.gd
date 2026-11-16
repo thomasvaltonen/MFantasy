@@ -26,7 +26,10 @@ func generate(seed_value: int, cfg: Dictionary) -> void:
 		_reset()
 		_place_rooms(cfg, attempt)
 		_connect_rooms(cfg)
+		_roughen(float(cfg.get("roughness", 0.35)))
+		_ca_smooth(2)
 		_smooth()
+		_add_pillars(int(cfg.get("pillars_per_room", 3)))
 		_keep_start_component()
 		if _all_rooms_reachable() or attempt >= 12:
 			break
@@ -106,7 +109,7 @@ func _carve_blob(c: Vector2i, r: float, salt: int) -> void:
 			# Reunan epäsäännöllisyys kulman funktiona + paikallinen kohina
 			var shape := _noise.get_noise_2d(cos(ang) * 1.3 + salt * 17.0, sin(ang) * 1.3)
 			var local := _noise.get_noise_2d(x * 0.35, y * 0.35 + salt * 31.0)
-			var reff := r * (1.0 + 0.28 * shape) + 0.7 * local
+			var reff := r * (1.0 + 0.4 * shape) + 1.0 * local
 			if sqrt(dx * dx + dy * dy) < reff:
 				floor_cells[idx(x, y)] = 1
 
@@ -285,3 +288,71 @@ func floor_count() -> int:
 	for i in w * h:
 		n += floor_cells[i]
 	return n
+
+
+# --- Luolamainen karhennus --------------------------------------------------
+
+## Satunnaistaa reunaruutuja (lattia <-> seinä), jotta ääriviivat eivät seuraa ruudukkoa suorina pätkinä.
+func _roughen(prob: float) -> void:
+	var flips: Array[int] = []
+	for y in range(3, h - 3):
+		for x in range(3, w - 3):
+			var f := floor_cells[idx(x, y)] == 1
+			var edge := false
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if is_floor(x + d.x, y + d.y) != f:
+					edge = true
+					break
+			if edge and _rng.randf() < prob:
+				flips.append(idx(x, y))
+	for i in flips:
+		floor_cells[i] = 1 - floor_cells[i]
+
+
+## Soluautomaatti: lattia säilyy, jos tarpeeksi lattiaa ympärillä; muuten seinä. Antaa pyöreitä alkoveja ja ulokkeita.
+func _ca_smooth(passes: int) -> void:
+	for _p in passes:
+		var next := floor_cells.duplicate()
+		for y in range(3, h - 3):
+			for x in range(3, w - 3):
+				var n := _neighbors8(x, y)
+				if n >= 5:
+					next[idx(x, y)] = 1
+				elif n <= 3:
+					next[idx(x, y)] = 0
+		floor_cells = next
+
+
+## Yhden ruudun kalliopylväät huoneiden sisälle (laattasetissä on niille oma laatta).
+## Pylväs ei saa katkaista kulkua: vain ruudut, joiden kaikki 8 naapuria ovat lattiaa, kaukana huoneen keskustasta.
+func _add_pillars(per_room: int) -> void:
+	for i in rooms.size():
+		var c: Vector2i = rooms[i]["center"]
+		var r: float = rooms[i]["radius"]
+		var count := 1 if i == 0 else per_room
+		var placed := 0
+		for _try in 80:
+			if placed >= count:
+				break
+			var a := _rng.randf() * TAU
+			var d := r * _rng.randf_range(0.35, 0.85)
+			var p := c + Vector2i(int(cos(a) * d), int(sin(a) * d))
+			if Vector2(p - c).length() < 2.2:
+				continue
+			if _neighbors8(p.x, p.y) < 8 or not is_floor(p.x, p.y):
+				continue
+			# ei viereen toista pylvästä
+			var near_pillar := false
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					if (dx != 0 or dy != 0) and not is_floor(p.x + dx, p.y + dy) and _is_inner_hole(p.x + dx, p.y + dy):
+						near_pillar = true
+			if near_pillar:
+				continue
+			floor_cells[idx(p.x, p.y)] = 0
+			placed += 1
+
+
+## Seinäruutu, jonka kaikki 8 naapuria ovat lattiaa (eristetty pylväs).
+func _is_inner_hole(x: int, y: int) -> bool:
+	return _neighbors8(x, y) == 8

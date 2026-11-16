@@ -62,7 +62,7 @@
     "sprint": 9.0,
     "combat": 8.0
   },
-  "world": {"grid": 40, "cell": 2.5, "rooms": 5, "room_radius_min": 3.0, "room_radius_max": 4.0, "corridor_width": 2.4, "room_gap": 3.0, "wall_height": 4.5, "torch_spacing": 14.0, "max_torches": 9},
+  "world": {"grid": 40, "cell": 2.5, "rooms": 5, "room_radius_min": 3.0, "room_radius_max": 4.0, "corridor_width": 3.2, "roughness": 0.55, "pillars_per_room": 3, "room_gap": 3.0, "wall_height": 4.5, "torch_spacing": 14.0, "max_torches": 9},
   "spawner": {
     "rooms": [[], [["test_enemy", 2]], [["skirmisher", 2], ["test_enemy", 1]], [["test_enemy", 1], ["brute", 1]], [["dragon", 1], ["test_enemy", 1]]],
     "respawn_s": 14.0,

@@ -162,7 +162,7 @@ func _build_walls() -> void:
 ## Kiinteä tausta seinäruuduille: laatat ovat kalliopilareita, joiden välistä muuten näkee läpi.
 ## Lohko täyttää ruudun, mutta on vedetty sisään lattian puolelta, jotta pilarit näkyvät sen edessä.
 func _build_wall_backing(cells: Array[Vector2i]) -> void:
-	var inset := 0.55
+	var inset := 1.2
 	var rng := RandomNumberGenerator.new()
 	rng.seed = GameState.seed_value + 7
 	var mm := MultiMesh.new()
