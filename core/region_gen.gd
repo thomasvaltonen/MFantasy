@@ -14,7 +14,7 @@ static func region_rng(world_seed: int, region_id: String, salt: int = 0) -> Ran
 
 
 ## Satunnainen pystysuora lattiapiste jonkin salin sisältä. Palauttaa null, jos sopivaa paikkaa ei löydy.
-static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = []) -> Variant:
+static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = [], spacing: float = MIN_SPACING) -> Variant:
 	var halls: Array = sdf.halls
 	for _try in 60:
 		var h: Dictionary = halls[rng.randi() % halls.size()]
@@ -39,7 +39,7 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 		if not ok:
 			continue
 		for t in taken:
-			if Vector2(p.x - t.x, p.z - t.z).length() < MIN_SPACING:
+			if Vector2(p.x - t.x, p.z - t.z).length() < spacing:
 				ok = false
 				break
 		if ok:
@@ -71,7 +71,7 @@ static func _pick_type(rng: RandomNumberGenerator, list: Array) -> String:
 	return str(list[-1]["type"])
 
 
-## Täyttää alueen tilan (enemies, items, chests, guardian). Idempotentti: ei tee mitään, jos alue on jo generoitu.
+## Täyttää alueen tilan (pesät, esineet, arkut, vartija). Idempotentti: ei tee mitään, jos alue on jo generoitu.
 static func populate(world: WorldState, region_id: String, def: Dictionary, sdf: CaveSdf) -> void:
 	var st := world.region(region_id)
 	if st["generated"]:
@@ -82,18 +82,20 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	for t in def.get("transitions", []):
 		avoid.append(Vector3(float(t["pos"][0]), 0.0, float(t["pos"][1])))
 	var taken: Array = []
-	var types: Array = []
-	for _i in int(def.get("population", 8)):
-		types.append(_pick_type(rng, def["monsters"]))
-	var elite: Dictionary = def.get("elite", {})
-	for _i in int(elite.get("count", 0)):
-		types.append(str(elite["type"]))
-	for t in types:
-		var p: Variant = pick_floor(sdf, rng, avoid, MIN_ENEMY_DIST_FROM_SPAWN, taken)
+	var nest_pos: Array = []
+	var ncfg: Dictionary = DataDB.ecology["nest"]
+	for nd in def.get("nests", []):
+		var p: Variant = pick_floor(sdf, rng, avoid, MIN_ENEMY_DIST_FROM_SPAWN, nest_pos, 14.0)
 		if p == null:
 			continue
+		nest_pos.append(p)
 		taken.append(p)
-		(st["enemies"] as Array).append({"id": world.new_id(), "type": t, "pos": [p.x, p.y + 0.1, p.z], "rare": rng.randf() < 0.05})
+		(st["nests"] as Array).append({
+			"id": str(nd["id"]), "species": str(nd["species"]), "pop": float(nd["start"]), "cap": float(nd["cap"]),
+			"destroyed": false, "pos": [p.x, p.y, p.z], "guards": int(nd["guards"]),
+			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader"),
+			"hp": float(ncfg["hp"]), "rewarded": false, "birth_accum": 0.0,
+		})
 	var items: Dictionary = def.get("items", {})
 	for item_type in items:
 		for _i in int(items[item_type]):
@@ -107,4 +109,5 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		if cp != null:
 			(st["chests"] as Array).append({"id": world.new_id(), "pos": [cp.x, cp.y, cp.z], "yaw": rng.randf() * TAU, "opened": false})
 	st["guardian_alive"] = def.has("guardian")
+	st["last_sim"] = world.game_hours
 	st["generated"] = true

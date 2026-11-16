@@ -480,6 +480,7 @@ func _do_hit() -> void:
 		e.take_hit(dmg, global_position, kb, strong, sneak)
 		Events.dealt_damage.emit(dmg)
 		hit_any = true
+	hit_any = _hit_nests(float(a["range"]) + 1.3, cos_arc, strong) or hit_any
 	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
 	if _atk_heavy:
 		_spawn_ring(global_position + f * 1.3 + Vector3(0, 0.08, 0), float(cfg["heavy"]["ring_radius"]), Color(1.0, 0.55, 0.2))
@@ -968,3 +969,22 @@ func _tick_footsteps(delta: float) -> void:
 	if _step_dist >= stride:
 		_step_dist = 0.0
 		Sfx.play("step", 0.1, -14.0 if sneaking else (-2.0 if sprinting else -7.0))
+
+
+## Pelaajan isku osuu lähellä olevaan pesään (tuhoutuvat kohteet).
+func _hit_nests(reach: float, cos_arc: float, strong: bool) -> bool:
+	var hit := false
+	var f := forward()
+	for n in get_tree().get_nodes_in_group("nests"):
+		if (n as Nest).is_destroyed:
+			continue
+		var to: Vector3 = n.global_position - global_position
+		to.y = 0.0
+		var dist := to.length()
+		if dist > reach + 1.0:
+			continue
+		if dist > 0.01 and f.dot(to / dist) < cos_arc - 0.1:
+			continue
+		(n as Nest).hit(_damage_roll(_atk["damage"], _atk_heavy) * (1.5 if strong else 1.0))
+		hit = true
+	return hit

@@ -14,7 +14,8 @@ var ambient_floor := 0.0     # pieni taustavalo (aloitusnäyttö)
 var allow_moon := true
 var player: Player
 var guardian: Enemy
-var _enemies: Dictionary = {}  # world_id -> Enemy
+var _nest_nodes: Dictionary = {}  # nest_id -> Nest
+var _live: Dictionary = {}        # nest_id -> Array[Enemy] (asukkaat)
 var _guardian_pos := Vector3.ZERO
 var _final := false
 var arrival: Dictionary = {}   # siirtymän id -> saapumispiste (Vector3)
@@ -35,14 +36,17 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	var world: WorldState = GameState.world
 	RegionGen.populate(world, id, def, cave.sdf)
 	var st := world.region(id)
+	Ecosystem.catch_up(world, id)
 	st["visited"] = true
-	_spawn_enemies(st)
+	_spawn_nests(st)
 	_spawn_items(st)
 	_spawn_chests(st)
 	_spawn_guardian(st)
 	_spawn_transitions()
 	_bake_navigation()
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.enemy_died.connect(_on_enemy_died)
+	_spawn_remains()
 
 
 func spawn_point() -> Vector3:
@@ -184,17 +188,26 @@ func _grad(p: Vector3) -> Vector3:
 
 # --- Sisältö --------------------------------------------------------------------------
 
-func _spawn_enemies(st: Dictionary) -> void:
-	for e in st["enemies"]:
-		var en := Enemy.new()
-		en.monster_id = str(e["type"])
-		en.power = float(def["power"])
-		en.rare = bool(e.get("rare", false))
-		en.world_id = int(e["id"])
-		en.region_id = id
-		en.position = Vector3(e["pos"][0], e["pos"][1], e["pos"][2])
-		add_child(en)
-		_enemies[en.world_id] = en
+func _spawn_nests(st: Dictionary) -> void:
+	for n in st["nests"]:
+		var node := Nest.new()
+		node.nest_id = str(n["id"])
+		node.species = str(n["species"])
+		node.max_hp = float(DataDB.ecology["nest"]["hp"])
+		node.hp = float(n["hp"])
+		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
+		add_child(node)
+		node.destroyed.connect(_on_nest_destroyed)
+		_nest_nodes[node.nest_id] = node
+		if bool(n["destroyed"]):
+			node.show_destroyed()
+			continue
+		_live[node.nest_id] = []
+		var count := int(floor(float(n["pop"])))
+		for i in count:
+			_spawn_resident(n, i)
+		if bool(n["leader_alive"]) and str(n["leader"]) != "":
+			_spawn_leader(n)
 
 
 func _spawn_items(st: Dictionary) -> void:
@@ -273,6 +286,83 @@ func _bake_navigation() -> void:
 		push_warning("Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
 
 
+# --- Pesien asukkaat -------------------------------------------------------------------
+
+func _spawn_resident(n: Dictionary, index: int) -> Enemy:
+	var nest_p := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
+	var ncfg: Dictionary = DataDB.ecology["nest"]
+	var guard := index < int(n["guards"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(n["id"]) + str(index) + str(Time.get_ticks_usec()))
+	var spot := nest_p
+	for _t in 14:
+		var ang := rng.randf() * TAU
+		var r := rng.randf_range(2.0, float(ncfg["guard_radius"]) if guard else float(ncfg["territory"]) * 0.8)
+		var x := nest_p.x + cos(ang) * r
+		var z := nest_p.z + sin(ang) * r
+		var y := cave.sdf.floor_y(x, z, nest_p.y + 6.0, nest_p.y - 6.0, 0.15)
+		if y != -INF and absf(y - nest_p.y) < 4.0:
+			spot = Vector3(x, y, z)
+			break
+	var e := Enemy.new()
+	e.monster_id = str(n["species"])
+	e.power = float(def["power"])
+	e.nest_id = str(n["id"])
+	e.nest_pos = nest_p
+	e.is_guard = guard
+	e.region_id = id
+	e.position = spot + Vector3(0, 0.1, 0)
+	add_child(e)
+	(_live[str(n["id"])] as Array).append(e)
+	return e
+
+
+func _spawn_leader(n: Dictionary) -> void:
+	var nest_p := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
+	var e := Enemy.new()
+	e.monster_id = str(n["leader"])
+	e.power = float(def["power"])
+	e.nest_id = str(n["id"])
+	e.nest_pos = nest_p
+	e.is_leader = true
+	e.region_id = id
+	e.position = nest_p + Vector3(2.0, 0.1, 0.0)
+	add_child(e)
+
+
+func _live_count(nest_id: String) -> int:
+	var n := 0
+	for e in _live.get(nest_id, []):
+		if is_instance_valid(e) and not (e as Enemy).is_dead:
+			n += 1
+	return n
+
+
+## Pesä tuhoutui: palkinto, viestit, vartijat suuttuvat.
+func _on_nest_destroyed(node: Nest) -> void:
+	var world: WorldState = GameState.world
+	var n := world.nest(id, node.nest_id)
+	if n.is_empty() or bool(n["destroyed"]):
+		return
+	n["destroyed"] = true
+	var ncfg: Dictionary = DataDB.ecology["nest"]
+	if not bool(n["rewarded"]):
+		n["rewarded"] = true
+		GameState.run.add_xp(float(ncfg["reward_xp"]))
+		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
+		for item_type in reward:
+			for i in int(reward[item_type]):
+				var off := Vector3(GameState.rng.randf_range(-1.2, 1.2), 0.0, GameState.rng.randf_range(-1.2, 1.2))
+				Pickup.spawn_persistent(self, id, str(item_type), node.global_position + off + Vector3(0, 0.1, 0))
+	Events.counter.emit("nests_destroyed", 1.0)
+	Events.nest_destroyed.emit(id, node.nest_id)
+	Events.message.emit("[Pesä tuhoutui. Sen asukkaat eivät enää lisäänny.]", "highlight")
+	for e in _live.get(node.nest_id, []):
+		if is_instance_valid(e) and not (e as Enemy).is_dead:
+			(e as Enemy).provoked = true
+	_live[node.nest_id] = []
+
+
 # --- Tapahtumat -----------------------------------------------------------------------
 
 func _on_enemy_killed(e: Node) -> void:
@@ -286,17 +376,28 @@ func _on_enemy_killed(e: Node) -> void:
 		else:
 			Events.message.emit("[%s kaatui.]" % str(guardian.cfg["name"]), "highlight")
 		guardian = null
+
+
+## Kaikki kuolemat (myös saalistajien tappamat): pesän populaatio pienenee.
+func _on_enemy_died(e: Node) -> void:
+	var en := e as Enemy
+	if en == null or en.region_id != id or en.nest_id == "":
 		return
-	if e is Enemy and (e as Enemy).world_id >= 0 and (e as Enemy).region_id == id:
-		world.enemy_died(id, (e as Enemy).world_id)
-		_enemies.erase((e as Enemy).world_id)
+	var world: WorldState = GameState.world
+	if en.is_leader:
+		var n := world.nest(id, en.nest_id)
+		if not n.is_empty():
+			n["leader_alive"] = false
+		return
+	world.nest_member_died(id, en.nest_id)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if decor_only:
 		return
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
+	var world: WorldState = GameState.world
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
 		if guardian != null and is_instance_valid(guardian) and guardian.dormant and not guardian.is_dead:
@@ -304,4 +405,47 @@ func _process(_delta: float) -> void:
 				guardian.wake()
 				Events.message.emit("[%s herää.]" % str(guardian.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
-		Events.activity.emit("dark", _delta)
+		Events.activity.emit("dark", delta)
+	_live_population(world, delta)
+
+
+## Pesien populaatio elää tässä alueessa: syntymät ja uusien asukkaiden ilmestyminen pesille (kun pelaaja ei katso).
+func _live_population(world: WorldState, delta: float) -> void:
+	var cfg: Dictionary = DataDB.ecology
+	var sph := float(cfg["clock"]["seconds_per_hour"])
+	for n in world.region(id)["nests"]:
+		if bool(n["destroyed"]):
+			continue
+		var info := Ecology.species(str(n["species"]))
+		var bph := float(info.get("birth_per_hour", 0.0))
+		var pop := float(n["pop"])
+		var cap := float(n["cap"])
+		if bph > 0.0:
+			var rate := bph * maxf(pop, 1.0) * maxf(0.0, 1.0 - pop / cap)
+			n["birth_accum"] = float(n["birth_accum"]) + rate * delta / sph
+			if float(n["birth_accum"]) >= 1.0:
+				n["birth_accum"] = float(n["birth_accum"]) - 1.0
+				n["pop"] = minf(cap, pop + 1.0)
+		# Näkymättömiin syntyvät asukkaat ilmestyvät pesälle vain, kun pelaaja on kaukana
+		var nid := str(n["id"])
+		if int(floor(float(n["pop"]))) > _live_count(nid) and player != null:
+			var np := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
+			if player.global_position.distance_to(np) >= float(cfg["nest"]["spawn_min_player_dist"]):
+				if not _live.has(nid):
+					_live[nid] = []
+				_spawn_resident(n, _live_count(nid) + int(n["guards"]))
+
+
+## Edellisten goblinien jäänteet kuolinpaikoilla (sukupolvi-kuolema).
+func _spawn_remains() -> void:
+	var traces: Array = GameState.world.traces
+	for i in traces.size():
+		var t: Dictionary = traces[i]
+		if str(t["region"]) != id or bool(t.get("looted", false)):
+			continue
+		var r := Remains.new()
+		r.trace_index = i
+		r.region_id = id
+		var p := floor_at(float(t["pos"][0]), float(t["pos"][2]))
+		r.position = Vector3(p.x, p.y, p.z)
+		add_child(r)

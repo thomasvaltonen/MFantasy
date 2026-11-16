@@ -27,8 +27,8 @@ func test_population_is_deterministic_for_seed() -> void:
 	var b := WorldState.create(777, "r1")
 	RegionGen.populate(a, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	RegionGen.populate(b, "r1", DataDB.region_def("r1"), _sdf("r1"))
-	assert_eq(JSON.stringify(a.region("r1")["enemies"]), JSON.stringify(b.region("r1")["enemies"]))
-	assert_gt((a.region("r1")["enemies"] as Array).size(), 5)
+	assert_eq(JSON.stringify(a.region("r1")["nests"]), JSON.stringify(b.region("r1")["nests"]))
+	assert_eq((a.region("r1")["nests"] as Array).size(), 3, "kaikki pesät sijoitettu")
 	assert_gt((a.region("r1")["items"] as Array).size(), 5)
 
 
@@ -37,28 +37,32 @@ func test_different_seeds_give_different_worlds() -> void:
 	var b := WorldState.create(2, "r1")
 	RegionGen.populate(a, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	RegionGen.populate(b, "r1", DataDB.region_def("r1"), _sdf("r1"))
-	assert_ne(JSON.stringify(a.region("r1")["enemies"]), JSON.stringify(b.region("r1")["enemies"]))
+	assert_ne(JSON.stringify(a.region("r1")["nests"]), JSON.stringify(b.region("r1")["nests"]))
 
 
-func test_population_stands_on_floor_in_air() -> void:
+func test_nests_stand_on_floor_in_air_and_apart() -> void:
 	var w := WorldState.create(5, "r1")
 	var sdf := _sdf("r1")
 	RegionGen.populate(w, "r1", DataDB.region_def("r1"), sdf)
-	for e in w.region("r1")["enemies"]:
+	var pts: Array = []
+	for e in w.region("r1")["nests"]:
 		var p := Vector3(e["pos"][0], e["pos"][1], e["pos"][2])
-		assert_lt(sdf.air(p + Vector3(0, 0.8, 0)), 0.0, "vihollinen on ilmassa")
-		assert_gt(sdf.air(p - Vector3(0, 0.6, 0)), 0.0, "vihollisen alla on kalliota")
+		assert_lt(sdf.air(p + Vector3(0, 0.8, 0)), 0.0, "pesä on ilmassa")
+		assert_gt(sdf.air(p - Vector3(0, 0.6, 0)), 0.0, "pesän alla on kalliota")
+		for q in pts:
+			assert_gt(Vector2(p.x - q.x, p.z - q.z).length(), 13.0, "pesät eivät ole päällekkäin")
+		pts.append(p)
 
 
 func test_populate_is_idempotent_and_changes_persist() -> void:
 	var w := WorldState.create(9, "r1")
 	var sdf := _sdf("r1")
 	RegionGen.populate(w, "r1", DataDB.region_def("r1"), sdf)
-	var n := (w.region("r1")["enemies"] as Array).size()
-	var first_id := int(w.region("r1")["enemies"][0]["id"])
-	w.enemy_died("r1", first_id)
+	var first_id := str(w.region("r1")["nests"][0]["id"])
+	var pop_before := float(w.region("r1")["nests"][0]["pop"])
+	w.nest_member_died("r1", first_id)
 	RegionGen.populate(w, "r1", DataDB.region_def("r1"), sdf)
-	assert_eq((w.region("r1")["enemies"] as Array).size(), n - 1, "kuollut vihollinen ei synny uudelleen")
+	assert_eq(float(w.nest("r1", first_id)["pop"]), pop_before - 1.0, "populaatio ei nollaudu uudelleen generoitaessa")
 
 
 func test_serialize_roundtrip_keeps_everything() -> void:
@@ -73,7 +77,7 @@ func test_serialize_roundtrip_keeps_everything() -> void:
 	assert_not_null(r)
 	assert_eq(r.world_seed, 31)
 	assert_eq(r.generation, 3)
-	assert_eq(JSON.stringify(r.region("r1")["enemies"]), JSON.stringify(w.region("r1")["enemies"]))
+	assert_eq(JSON.stringify(r.region("r1")["nests"]), JSON.stringify(w.region("r1")["nests"]))
 	assert_false(bool(r.region("r1")["guardian_alive"]))
 	assert_eq(r.traces.size(), 1)
 	WorldState.delete()

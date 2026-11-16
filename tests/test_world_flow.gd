@@ -24,27 +24,28 @@ func test_start_region_is_populated_and_has_player() -> void:
 	assert_gt(get_tree().get_nodes_in_group("transitions").size(), 0)
 
 
-func test_killed_enemy_stays_dead_after_region_reload() -> void:
+func test_killed_resident_lowers_nest_population_persistently() -> void:
 	var victim: Enemy = null
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if (e as Enemy).world_id >= 0:
+		if (e as Enemy).nest_id != "" and not (e as Enemy).is_leader:
 			victim = e
 			break
 	assert_not_null(victim)
-	var vid := victim.world_id
+	var nid := victim.nest_id
+	var pop_before := float(GameState.world.nest("r1", nid)["pop"])
 	victim.take_hit(9999.0, world.player.global_position, 0.0, false, false)
 	await get_tree().physics_frame
-	var ids: Array = []
-	for e in GameState.world.region("r1")["enemies"]:
-		ids.append(int(e["id"]))
-	assert_false(vid in ids, "kuollut vihollinen poistettu WorldStatesta")
-	# lataa alue uudelleen
+	assert_eq(float(GameState.world.nest("r1", nid)["pop"]), pop_before - 1.0, "pesän populaatio laski")
 	GameState.autosave()
 	world.remove_child(world.region)
 	world.region.free()
 	world._enter_region("r1", "")
+	var live := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
-		assert_ne((e as Enemy).world_id, vid, "kuollut vihollinen ei palaa")
+		var en := e as Enemy
+		if en.nest_id == nid and not en.is_leader and not en.is_dead:
+			live += 1
+	assert_eq(live, int(floor(float(GameState.world.nest("r1", nid)["pop"]))), "alueen asukasmäärä vastaa populaatiota")
 
 
 func test_picked_item_stays_gone() -> void:
@@ -91,20 +92,20 @@ func test_transition_moves_player_to_next_region_and_back() -> void:
 
 func test_continue_restores_same_world() -> void:
 	var seed_before := GameState.world.world_seed
-	var enemies_before := (GameState.world.region("r1")["enemies"] as Array).size()
+	var enemies_before := (GameState.world.region("r1")["nests"] as Array).size()
 	GameState.autosave()
 	GameState.world = null
 	assert_true(GameState.load_world())
 	assert_eq(GameState.world.world_seed, seed_before)
-	assert_eq((GameState.world.region("r1")["enemies"] as Array).size(), enemies_before)
+	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), enemies_before)
 
 
 func test_new_goblin_keeps_world_and_counts_generation() -> void:
 	var seed_before := GameState.world.world_seed
 	var gen_before := GameState.world.generation
-	var kills: Array = (GameState.world.region("r1")["enemies"] as Array).duplicate()
+	var kills: Array = (GameState.world.region("r1")["nests"] as Array).duplicate()
 	GameState.new_goblin()
 	assert_eq(GameState.world.world_seed, seed_before)
 	assert_eq(GameState.world.generation, gen_before + 1)
-	assert_eq((GameState.world.region("r1")["enemies"] as Array).size(), kills.size(), "maailma ei nollaudu")
+	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), kills.size(), "maailma ei nollaudu")
 	assert_eq(GameState.run.progression.level, 1, "uusi goblin aloittaa heikkona")

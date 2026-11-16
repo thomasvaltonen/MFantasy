@@ -29,8 +29,12 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 	while t < max_minutes * 60.0:
 		# valitse vihollinen vyöhykkeen taulukosta (eliitti satunnaisesti)
 		var type_id := _pick(rng, zone["monsters"])
-		if rng.randf() < 0.12 and zone.has("elite"):
-			type_id = str(zone["elite"]["type"])
+		var leaders: Array = []
+		for n in zone.get("nests", []):
+			if n.has("leader"):
+				leaders.append(str(n["leader"]))
+		if rng.randf() < 0.12 and not leaders.is_empty():
+			type_id = leaders[rng.randi() % leaders.size()]
 		var m: Dictionary = DataDB.monsters[type_id]
 		var power := float(zone["power"])
 		var hp: float = float(m["max_hp"]) * power

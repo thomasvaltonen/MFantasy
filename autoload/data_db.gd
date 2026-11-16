@@ -8,6 +8,7 @@ var models: Dictionary = {}
 var forms: Dictionary = {}
 var items: Dictionary = {}
 var regions: Dictionary = {}
+var ecology: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -26,10 +27,12 @@ func _ready() -> void:
 	forms = _load_json("res://data/evolutions.json")
 	items = _load_json("res://data/items.json")
 	regions = _load_json("res://data/regions.json")
+	ecology = _load_json("res://data/ecology.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
 	_validate_regions()
+	_validate_ecology()
 	for e in errors:
 		push_error(e)
 
@@ -161,13 +164,17 @@ func _validate_regions() -> void:
 	for rid in rs:
 		var r: Dictionary = rs[rid]
 		var ctx: String = "regions." + str(rid)
-		_require(r, ["name", "power", "cave", "spawn", "theme", "monsters", "population", "items", "transitions", "lights"], ctx)
+		_require(r, ["name", "power", "cave", "spawn", "theme", "monsters", "nests", "items", "transitions", "lights"], ctx)
 		_require(r.get("cave", {}), ["seed", "cell", "chunk", "bounds", "halls"], ctx + ".cave")
 		for m in r.get("monsters", []):
 			if not monsters.has(m["type"]):
 				errors.append("%s: tuntematon vihollinen '%s'" % [ctx, m["type"]])
-		if r.has("elite") and not monsters.has(r["elite"]["type"]):
-			errors.append("%s: tuntematon eliitti '%s'" % [ctx, r["elite"]["type"]])
+		for n in r.get("nests", []):
+			_require(n, ["id", "species", "cap", "start", "guards"], ctx + ".nest")
+			if not monsters.has(n.get("species", "")):
+				errors.append("%s: pesän laji '%s' puuttuu" % [ctx, n.get("species", "")])
+			if n.has("leader") and not monsters.has(n["leader"]):
+				errors.append("%s: pesän johtaja '%s' puuttuu" % [ctx, n["leader"]])
 		if r.has("guardian"):
 			var g: Dictionary = r["guardian"]
 			if not monsters.has(g["type"]):
@@ -205,3 +212,19 @@ func regions_connected() -> bool:
 				seen[t["to"]] = true
 				queue.append(t["to"])
 	return seen.size() == (regions["regions"] as Dictionary).size()
+
+
+func _validate_ecology() -> void:
+	_require(ecology, ["clock", "player_rank", "reaction", "species", "nest"], "ecology")
+	var sp: Dictionary = ecology.get("species", {})
+	for id in sp:
+		if not monsters.has(id):
+			errors.append("ecology.species: tuntematon laji '%s'" % id)
+		_require(sp[id], ["rank", "diet", "prey", "active", "birth_per_hour"], "ecology.species." + str(id))
+		for p in sp[id].get("prey", []):
+			if not sp.has(p):
+				errors.append("ecology.species.%s: saaliilla '%s' ei ole lajitietoa" % [id, p])
+	for rid in regions.get("regions", {}):
+		for n in regions["regions"][rid].get("nests", []):
+			if not sp.has(n.get("species", "")):
+				errors.append("regions.%s: pesän lajilla '%s' ei ole ekologiatietoa" % [rid, n.get("species", "")])

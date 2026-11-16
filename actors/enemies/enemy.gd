@@ -2,7 +2,7 @@ class_name Enemy
 extends CharacterBody3D
 ## Datapohjainen vihollinen: tila-automaatti, aistit (näkö, kuulo) ja NavigationAgent3D.
 
-enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD }
+enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD, HUNT }
 
 const GRAVITY := 24.0
 
@@ -38,6 +38,19 @@ var _disengage_t := 0.0
 var power := 1.0  # syvyyden mukana kasvava voimakerroin (HP, vahinko, XP)
 var rare := false
 var is_boss := false
+var nest_id := ""
+var nest_pos := Vector3.ZERO
+var is_guard := false
+var is_leader := false
+var killed_by_enemy := false
+var _prey: Enemy
+var _threat: Node3D
+var _flee_len := 3.5
+var _flee_to_chase := true
+var _eco_t := 0.0
+var _react_cache := "normal"
+var _react_t := 0.0
+var _bite_t := 0.0
 var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
 var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
@@ -59,7 +72,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
-	_home = global_position
+	_home = nest_pos if nest_id != "" else global_position
 	_turn = float(cfg.get("turn_rate", 10.0))
 	_accel = float(cfg.get("accel", 30.0))
 	_facing = GameState.rng.randf() * TAU
@@ -139,15 +152,19 @@ func _can_notice_player() -> bool:
 		return false
 	if not bool(cfg["aggressive"]) and not provoked:
 		return false
+	if _react() == "wary" and not provoked:
+		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
 	# Kuulo: pelaajan melu kantautuu myös seinien läpi.
-	if dist < _player.noise_radius():
+	if dist < _player.noise_radius() * (0.5 if _is_resting() else 1.0):
 		return true
 	var sight: float = cfg["sight_range"]
 	if _player.sneaking:
 		sight *= 0.5
+	if _is_resting():
+		sight *= 0.35  # nukkuvat huomaavat huonosti
 	if dist > sight:
 		return false
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
@@ -167,6 +184,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
+	_eco_t -= delta
+	if _eco_t <= 0.0:
+		_eco_t = 0.5
+		_eco_scan()
 	if _zone != null and state != S.TELEGRAPH:
 		_clear_zone()
 	match state:
@@ -188,6 +209,8 @@ func _physics_process(delta: float) -> void:
 			_tick_search(delta)
 		S.FLEE:
 			_tick_flee(delta)
+		S.HUNT:
+			_tick_hunt(delta)
 
 	move_and_slide()
 	_update_visuals(delta)
@@ -228,6 +251,9 @@ func _face_player(delta: float, rate := -1.0) -> void:
 
 
 func _notice() -> void:
+	if _react() == "flee" and not is_boss:
+		_begin_flee(_player, 4.0, false)
+		return
 	state = S.CHASE
 	_lost_t = 0.0
 	_chase_t = 0.0
@@ -240,10 +266,7 @@ func _tick_idle(delta: float) -> void:
 	if _can_notice_player():
 		_notice()
 	elif _t <= 0.0:
-		var ang := GameState.rng.randf() * TAU
-		_wander_target = _home + Vector3(cos(ang), 0, sin(ang)) * GameState.rng.randf_range(2.0, 5.0)
-		state = S.WANDER
-		_t = 5.0
+		_pick_wander_target()
 
 
 func _tick_wander(delta: float) -> void:
@@ -410,8 +433,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if flee_frac > 0.0 and not _flee_used and hp / max_hp < flee_frac:
 		_flee_used = true
 		_set_glow(Color.BLACK)
-		state = S.FLEE
-		_t = 0.0
+		_begin_flee(_player, 3.5, true)
 		return
 	# Horjahdus: raskas isku, jonka voima ylittää kestävyyden, keskeyttää hyökkäyksen.
 	var interrupts := heavy and amount >= float(cfg["poise"])
@@ -428,19 +450,24 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 
 func _tick_flee(delta: float) -> void:
 	_t += delta
-	if not _player_alive():
+	if _threat == null or not is_instance_valid(_threat) or (_threat is Enemy and (_threat as Enemy).is_dead) or (_threat is Player and not _player_alive()):
 		state = S.IDLE
+		_t = 1.0
 		return
-	var away := global_position - _player.global_position
+	var away := global_position - _threat.global_position
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
 	var d := away * _chase_speed() * 0.9
 	velocity.x = move_toward(velocity.x, d.x, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, d.z, 30.0 * delta)
 	_facing = lerp_angle(_facing, atan2(-away.x, -away.z), minf(1.0, 10.0 * delta))
-	if _t >= 3.5:
-		state = S.CHASE
-		_lost_t = 0.0
+	if _t >= _flee_len:
+		if _flee_to_chase:
+			state = S.CHASE
+			_lost_t = 0.0
+		else:
+			state = S.IDLE
+			_t = 2.0
 
 
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
@@ -464,8 +491,10 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = 1
 	velocity = Vector3.ZERO
-	GameState.kills += 1
-	Events.enemy_killed.emit(self)
+	if not killed_by_enemy:
+		GameState.kills += 1
+		Events.enemy_killed.emit(self)
+	Events.enemy_died.emit(self)
 	_drop_items()
 	if not _em.play("death", 1.4, 0.08, true):
 		var dt := create_tween()
@@ -504,7 +533,7 @@ func _update_visuals(delta: float) -> void:
 				_em.play("walk", clampf(hs / (ref * 0.45), 0.5, 2.0), 0.2)
 			else:
 				_em.play("idle", 1.0, 0.2)
-		S.CHASE, S.FLEE:
+		S.CHASE, S.FLEE, S.HUNT:
 			if hs > 3.4:
 				_em.play("sprint", clampf(hs / (ref * 1.6), 0.6, 1.8), 0.15)
 			elif hs > 0.3:
@@ -604,3 +633,145 @@ func eaten() -> void:
 	var tw := create_tween()
 	tw.tween_property(_model, "scale", Vector3.ONE * 0.01, 0.6)
 	tw.tween_callback(queue_free)
+
+
+# --- Ekologia: pesä, reviiri, rutiinit, ravintoketju ----------------------------------------
+
+func _hour() -> float:
+	return Ecology.hour_of(GameState.world.play_seconds) if GameState.world != null else 12.0
+
+
+## Lepoaika: laji nukkuu pesällään aktiivisuusikkunansa ulkopuolella.
+func _is_resting() -> bool:
+	return nest_id != "" and not is_boss and not Ecology.is_active(monster_id, _hour())
+
+
+func _react() -> String:
+	if is_boss or GameState.run == null:
+		return "normal"
+	_react_t -= get_physics_process_delta_time()
+	if _react_t <= 0.0:
+		_react_t = 1.0
+		var tier := int(GameState.run.forms[GameState.run.form_id]["tier"])
+		_react_cache = Ecology.reaction(Ecology.player_rank(tier), monster_id)
+	return _react_cache
+
+
+func _territory_radius() -> float:
+	var n: Dictionary = DataDB.ecology["nest"]
+	if is_guard or is_leader:
+		return float(n["guard_radius"]) * (1.4 if is_leader else 1.0)
+	return float(n["territory"])
+
+
+func _pick_wander_target() -> void:
+	var center := _home
+	var rad := 5.0
+	if nest_id != "":
+		center = nest_pos
+		rad = _territory_radius()
+	# Lepo: palataan pesälle ja pysytään siellä
+	if _is_resting():
+		if global_position.distance_to(nest_pos) > 3.0:
+			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
+			state = S.WANDER
+			_t = 12.0
+		else:
+			_t = 3.0
+		return
+	# Vahvempi pelaaja lähellä: väistetään
+	if _react() == "wary" and not provoked and _player_alive():
+		var away := global_position - _player.global_position
+		away.y = 0.0
+		if away.length() < float(DataDB.ecology["reaction"]["wary_distance"]):
+			_wander_target = global_position + away.normalized() * 4.0
+			state = S.WANDER
+			_t = 3.0
+			return
+	var ang := GameState.rng.randf() * TAU
+	var r := GameState.rng.randf_range(2.0, rad)
+	_wander_target = center + Vector3(cos(ang), 0, sin(ang)) * r
+	state = S.WANDER
+	_t = 6.0
+
+
+func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
+	_threat = threat
+	_flee_len = secs
+	_flee_to_chase = to_chase
+	state = S.FLEE
+	_t = 0.0
+
+
+## Ekologinen tarkkailu 2 kertaa sekunnissa: väistä saalistajia, metsästä saalista.
+func _eco_scan() -> void:
+	if nest_id == "" or is_boss or dormant:
+		return
+	if state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
+		return
+	var enemies := get_tree().get_nodes_in_group("enemies")
+	var my_info := Ecology.species(monster_id)
+	# 1) saalistaja lähellä: pakene
+	for o in enemies:
+		var other := o as Enemy
+		if other == null or other == self or other.is_dead:
+			continue
+		if Ecology.is_prey_of(monster_id, other.monster_id) and global_position.distance_to(other.global_position) < 8.0 and not other._is_resting():
+			_begin_flee(other, 3.0, false)
+			return
+	# 2) saalistaja etsii saalista
+	if (my_info.get("prey", []) as Array).is_empty() or _is_resting() or not (state == S.IDLE or state == S.WANDER):
+		return
+	var best: Enemy = null
+	var best_d: float = float(cfg["sight_range"]) * 0.9
+	for o in enemies:
+		var other := o as Enemy
+		if other == null or other == self or other.is_dead:
+			continue
+		if not Ecology.is_prey_of(other.monster_id, monster_id):
+			continue
+		var d := global_position.distance_to(other.global_position)
+		if d < best_d:
+			best_d = d
+			best = other
+	if best != null:
+		_prey = best
+		state = S.HUNT
+		_t = 0.0
+		_bite_t = 0.0
+
+
+func _tick_hunt(delta: float) -> void:
+	_t += delta
+	if _can_notice_player():
+		_notice()
+		return
+	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or _t > 14.0 or _is_resting():
+		state = S.IDLE
+		_t = 2.0
+		return
+	var dist := global_position.distance_to(_prey.global_position)
+	if dist > float(cfg["sight_range"]) * 1.6:
+		state = S.IDLE
+		_t = 2.0
+		return
+	if dist <= float(cfg["attack_range"]) * 0.9:
+		_stop(delta)
+		_facing = lerp_angle(_facing, atan2(-(_prey.global_position.x - global_position.x), -(_prey.global_position.z - global_position.z)), minf(1.0, 10.0 * delta))
+		if _bite_t == 0.0:
+			_em.play("telegraph", _em.strike_at() / 0.6, 0.1, true)
+		_bite_t += delta
+		if _bite_t >= 0.6:
+			_bite_t = 0.0
+			_prey.take_hit_by_enemy(damage_value() * 0.7, global_position, 3.0)
+	else:
+		_bite_t = 0.0
+		_move_to(_prey.global_position, _chase_speed() * 0.85, delta)
+
+
+## Toinen vihollinen (saalistaja) iski: ei kokemusta pelaajalle, kuolema kirjataan silti pesälle.
+func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float) -> void:
+	killed_by_enemy = true
+	take_hit(amount, from_pos, knockback, false, false)
+	if not is_dead:
+		killed_by_enemy = false

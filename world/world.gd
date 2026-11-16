@@ -106,7 +106,13 @@ func _on_transition(t: Transition) -> void:
 
 
 func _process(delta: float) -> void:
-	GameState.world.play_seconds += delta
+	var w: WorldState = GameState.world
+	w.play_seconds += delta
+	var prev_h := int(floor(w.game_hours))
+	w.game_hours = Ecology.game_hours(w.play_seconds)
+	# kerran pelimaailman tunnissa: muut alueet simuloidaan abstraktisti
+	for _h in int(floor(w.game_hours)) - prev_h:
+		Ecosystem.step_other_regions(w, w.current_region)
 	_autosave_t -= delta
 	if _autosave_t <= 0.0:
 		_autosave_t = AUTOSAVE_S

@@ -10,6 +10,9 @@ signal took_damage(type: String, amount: float)
 signal dealt_damage(amount: float)
 signal player_died(cause: String)
 signal enemy_killed(enemy: Node)
+## Mikä tahansa vihollisen kuolema (myös saalistajan tappama): pesäkirjanpito.
+signal enemy_died(enemy: Node)
+signal nest_destroyed(region_id: String, nest_id: String)
 signal evolved(form_id: String)
 signal run_won
 signal boss_state(enemy: Node)

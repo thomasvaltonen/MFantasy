@@ -11,6 +11,7 @@ var current_region := ""
 var regions: Dictionary = {}   # id -> {visited, generated, enemies, items, chests, guardian_alive, changes}
 var flags: Dictionary = {}
 var play_seconds := 0.0
+var game_hours := 0.0          # pelikello tunteina (ekosysteemin aika)
 var generation := 1            # kuinka mones goblin tässä maailmassa
 var traces: Array = []         # edellisten hahmojen jäljet: {region, pos, form, generation}
 var next_id := 1
@@ -30,16 +31,22 @@ func new_id() -> int:
 
 func region(id: String) -> Dictionary:
 	if not regions.has(id):
-		regions[id] = {"visited": false, "generated": false, "enemies": [], "items": [], "chests": [], "guardian_alive": true, "changes": {}}
+		regions[id] = {"visited": false, "generated": false, "nests": [], "last_sim": 0.0, "items": [], "chests": [], "guardian_alive": true, "changes": {}}
 	return regions[id]
 
 
-func enemy_died(region_id: String, enemy_id: int) -> void:
-	var r := region(region_id)
-	for e in r["enemies"]:
-		if int(e["id"]) == enemy_id:
-			(r["enemies"] as Array).erase(e)
-			return
+func nest(region_id: String, nest_id: String) -> Dictionary:
+	for n in region(region_id)["nests"]:
+		if str(n["id"]) == nest_id:
+			return n
+	return {}
+
+
+## Pesän asukas kuoli: populaatio pienenee.
+func nest_member_died(region_id: String, nest_id: String) -> void:
+	var n := nest(region_id, nest_id)
+	if not n.is_empty():
+		n["pop"] = maxf(0.0, float(n["pop"]) - 1.0)
 
 
 func item_taken(region_id: String, item_id: int) -> void:
@@ -57,13 +64,13 @@ func chest_opened(region_id: String, chest_id: int) -> void:
 
 
 func add_trace(region_id: String, pos: Vector3, form: String) -> void:
-	traces.append({"region": region_id, "pos": [pos.x, pos.y, pos.z], "form": form, "generation": generation})
+	traces.append({"region": region_id, "pos": [pos.x, pos.y, pos.z], "form": form, "generation": generation, "looted": false})
 
 
 func serialize() -> Dictionary:
 	return {
 		"version": VERSION, "seed": world_seed, "current_region": current_region, "regions": regions,
-		"flags": flags, "play_seconds": play_seconds, "generation": generation, "traces": traces, "next_id": next_id,
+		"flags": flags, "play_seconds": play_seconds, "game_hours": game_hours, "generation": generation, "traces": traces, "next_id": next_id,
 	}
 
 
@@ -74,6 +81,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.regions = d.get("regions", {})
 	w.flags = d.get("flags", {})
 	w.play_seconds = float(d.get("play_seconds", 0.0))
+	w.game_hours = float(d.get("game_hours", 0.0))
 	w.generation = int(d.get("generation", 1))
 	w.traces = d.get("traces", [])
 	w.next_id = int(d.get("next_id", 1))
@@ -122,6 +130,6 @@ static func delete() -> void:
 func _normalize_ids() -> void:
 	for rid in regions:
 		var r: Dictionary = regions[rid]
-		for key in ["enemies", "items", "chests"]:
+		for key in ["items", "chests"]:
 			for e in r.get(key, []):
 				e["id"] = int(e["id"])
