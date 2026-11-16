@@ -81,3 +81,20 @@ func test_chest_opens_once_and_gives_loot() -> void:
 func test_chests_are_rare_across_seeds() -> void:
 	var chance := float(DataDB.balance["world"]["props"]["chest"]["chance_per_floor"])
 	assert_lte(chance, 0.25)
+
+
+func test_dead_goblin_lies_on_the_floor_instead_of_floating() -> void:
+	var victim := Enemy.new()
+	victim.monster_id = "test_enemy"
+	victim.nest_id = "x"
+	room.add_child(victim)
+	victim.global_position = player.global_position + Vector3(2.5, 0.1, 0.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	victim._die()
+	await get_tree().create_timer(2.6).timeout
+	var sk := victim._model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var low := INF
+	for i in sk.get_bone_count():
+		low = minf(low, (sk.global_transform * sk.get_bone_global_pose(i).origin).y)
+	assert_lt(low - victim.global_position.y, 0.14, "ruumis ei leiju (alin luu %.2f m lattian yläpuolella)" % (low - victim.global_position.y))

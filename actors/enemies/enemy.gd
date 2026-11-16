@@ -518,6 +518,9 @@ func _die() -> void:
 	if not _em.play("death", 1.4, 0.08, true):
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# Kuolema-animaation lopun jälkeen ruumis lasketaan lattiaan (animaation lantion korkeus ei sovi kaikkiin malleihin)
+	get_tree().create_timer(1.7).timeout.connect(_ground_corpse)
+	get_tree().create_timer(3.2).timeout.connect(_ground_corpse)
 	if cfg.has("corpse") and get_parent() != null:
 		Pickup.spawn_corpse(get_parent(), self, str(cfg["corpse"]))
 		_corpse_tween = create_tween()
@@ -827,3 +830,22 @@ func temper_of() -> String:
 	if cfg.has("temper"):
 		return str(cfg["temper"])
 	return "aggressive" if bool(cfg.get("aggressive", true)) else "passive"
+
+
+# --- Ruumis maahan --------------------------------------------------------------------------------
+
+## Alin luu lasketaan lattian tasolle (hieman verkon paksuuden verran sen päälle), ettei ruumis leiju.
+func _ground_corpse() -> void:
+	if not is_dead or _model == null or not is_instance_valid(_model):
+		return
+	var sk := _model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null:
+		return
+	var low := INF
+	for i in sk.get_bone_count():
+		var p := sk.global_transform * sk.get_bone_global_pose(i).origin
+		low = minf(low, p.y)
+	var margin := 0.06 * float(cfg.get("scale", 1.0))
+	var gap := low - global_position.y - margin
+	if gap > 0.02:
+		create_tween().tween_property(_model, "position:y", _model.position.y - gap, 0.35)
