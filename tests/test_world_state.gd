@@ -111,3 +111,26 @@ func test_world_has_six_regions_with_gated_routes_and_an_outdoor_area() -> void:
 		assert_gt((d["nests"] as Array).size(), 0, "%s: alueella on pesiä" % rid)
 		for h in d["cave"]["halls"]:
 			assert_gt(float(h["radii"][0]), 5.0)
+
+
+func test_chests_are_placed_in_natural_nooks_with_contents() -> void:
+	var found := 0
+	for seed_v in range(1, 25):
+		var ws := WorldState.create(seed_v, "r4")
+		var def := DataDB.region_def("r4")
+		var sdf := CaveSdf.new(def["cave"])
+		RegionGen.populate(ws, "r4", def, sdf)
+		for c in ws.region("r4")["chests"]:
+			found += 1
+			assert_gt((c["contents"] as Array).size(), 0, "arkussa on sisältö")
+			var p := Vector3(c["pos"][0], c["pos"][1], c["pos"][2])
+			assert_lt(sdf.air(p + Vector3(0, 0.9, 0)), 0.0, "arkku on ilmassa")
+			var rock_sides := 0
+			for k in 8:
+				var a := TAU * float(k) / 8.0
+				for step in [0.8, 1.4, 2.0]:
+					if sdf.air(p + Vector3(cos(a), 0, sin(a)) * step + Vector3(0, 0.9, 0)) >= 0.0:
+						rock_sides += 1
+						break
+			assert_gte(rock_sides, 3, "arkku on kolossa tai seinän vieressä")
+	assert_gt(found, 5, "arkkuja syntyi")

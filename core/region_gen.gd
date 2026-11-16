@@ -110,9 +110,14 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			taken.append(ep)
 			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y + 0.05, ep.z]})
 	if rng.randf() < float(def.get("chest_chance", 0.0)):
-		var cp: Variant = pick_floor(sdf, rng, avoid, 8.0, taken)
-		if cp != null:
-			(st["chests"] as Array).append({"id": world.new_id(), "pos": [cp.x, cp.y, cp.z], "yaw": rng.randf() * TAU, "opened": false})
+		var nook: Dictionary = pick_nook(sdf, rng, avoid, 8.0, taken)
+		if not nook.is_empty():
+			var cp: Vector3 = nook["pos"]
+			var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
+			for item_type in ["mineral", "glow_mushroom"]:
+				if rng.randf() < 0.7:
+					contents.append({"kind": "item", "id": item_type, "count": rng.randi_range(1, 2)})
+			(st["chests"] as Array).append({"id": world.new_id(), "pos": [cp.x, cp.y, cp.z], "yaw": float(nook["yaw"]), "opened": false, "kind": "chest", "label": "Arkku", "contents": contents})
 	st["guardian_alive"] = def.has("guardian")
 	st["last_sim"] = world.game_hours
 	st["generated"] = true
@@ -143,3 +148,32 @@ static func pick_equipment(rng: RandomNumberGenerator, tier: int, owned: Array =
 		if roll <= 0.0:
 			return str(pool[i])
 	return str(pool[-1])
+
+
+
+## Luonnollinen piilo: lattiapiste, jonka vieressä on kallioseinä (kolo tai nurkka), ja suunta avoimeen tilaan päin.
+static func pick_nook(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array) -> Dictionary:
+	for _try in 120:
+		var p: Variant = pick_floor(sdf, rng, avoid, min_dist, taken)
+		if p == null:
+			continue
+		var walls := 0
+		var best_dir := Vector3.ZERO
+		var best_free := -1.0
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			var dir := Vector3(cos(a), 0.0, sin(a))
+			var free := 0.0
+			for step in [0.8, 1.4, 2.0, 3.0]:
+				if sdf.air(p + dir * step + Vector3(0, 0.9, 0)) < 0.0:
+					free = step
+				else:
+					break
+			if free < 1.6:
+				walls += 1
+			if free > best_free:
+				best_free = free
+				best_dir = dir
+		if walls >= 3 and best_free >= 2.0:
+			return {"pos": p, "yaw": atan2(best_dir.x, best_dir.z)}
+	return {}

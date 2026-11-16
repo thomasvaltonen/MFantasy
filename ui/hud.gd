@@ -47,6 +47,7 @@ var _evo_body: VBoxContainer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Events.loot_opened.connect(_open_loot)
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -711,6 +712,9 @@ func _input(event: InputEvent) -> void:
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
+	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_E)) or event.is_action_pressed("menu")):
+		get_viewport().set_input_as_handled()
+		_close_loot()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not _dead:
 		get_viewport().set_input_as_handled()
 		_toggle_pause()
@@ -799,3 +803,108 @@ func _quit_game() -> void:
 	get_tree().quit()
 
 
+
+
+
+# --- Aarreruutu (arkku, pesän ja vartijan aarre) ------------------------------------------------------
+
+var _loot: Control
+var _loot_box: LootChest
+
+
+func _open_loot(box: Node) -> void:
+	if _dead or _menu.visible or _evo_menu.visible:
+		return
+	_loot_box = box as LootChest
+	_rebuild_loot()
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _rebuild_loot() -> void:
+	if _loot != null and is_instance_valid(_loot):
+		_loot.queue_free()
+	_loot = Control.new()
+	_loot.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loot.process_mode = Node.PROCESS_MODE_ALWAYS
+	_root.add_child(_loot)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_loot.add_child(dim)
+	var panel := OrnatePanel.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(640, 460)
+	_loot.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(v)
+	var title := _text(_loot_box.label, 30, UiStyle.GOLD)
+	title.add_theme_font_override("font", UiStyle.title_font())
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	v.add_child(_rule())
+	var items: Array = _loot_box.contents()
+	if items.is_empty():
+		var empty := _text("Tyhjä.", 18, UiStyle.MUTED)
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(empty)
+	var eq: Equipment = GameState.run.equipment
+	for i in items.size():
+		var it: Dictionary = items[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		v.add_child(row)
+		row.add_child(ItemIcon.new(str(it["id"]), 56.0))
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(col)
+		if str(it["kind"]) == "equip":
+			var d: Dictionary = DataDB.equipment["items"][str(it["id"])]
+			col.add_child(_text("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 19, UiStyle.GOLD))
+			col.add_child(_text(eq.describe(str(it["id"])), 14, UiStyle.TEXT, 420))
+		else:
+			var d2: Dictionary = DataDB.items[str(it["id"])]
+			col.add_child(_text("%s  x%d" % [str(d2["name"]), int(it.get("count", 1))], 19, UiStyle.GOLD))
+			col.add_child(_text("Ravinto +%d   ·   voi antaa lahjaksi" % int(d2["hunger"]), 14, UiStyle.TEXT, 420))
+		var b := Button.new()
+		b.text = "Ota"
+		b.custom_minimum_size = Vector2(90, 40)
+		b.focus_mode = Control.FOCUS_NONE
+		var idx := i
+		b.pressed.connect(func() -> void:
+			_loot_box.take(idx)
+			_rebuild_loot.call_deferred())
+		row.add_child(b)
+	v.add_child(_rule())
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 12)
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(foot)
+	if not items.is_empty():
+		var all := Button.new()
+		all.text = "Ota kaikki"
+		all.custom_minimum_size = Vector2(170, 42)
+		all.focus_mode = Control.FOCUS_NONE
+		all.pressed.connect(func() -> void:
+			_loot_box.take_all()
+			_rebuild_loot.call_deferred())
+		foot.add_child(all)
+	var close := Button.new()
+	close.text = "Sulje"
+	close.custom_minimum_size = Vector2(140, 42)
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(_close_loot)
+	foot.add_child(close)
+	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan Tab-valikossa. E tai Esc sulkee.", 13, UiStyle.MUTED))
+
+
+func _close_loot() -> void:
+	if _loot != null and is_instance_valid(_loot):
+		_loot.queue_free()
+	_loot = null
+	_loot_box = null
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

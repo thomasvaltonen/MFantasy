@@ -103,7 +103,7 @@ func discover(type_id: String) -> bool:
 	discovered[type_id] = true
 	var xp := float(balance["progression"]["discovery_xp"])
 	add_xp(xp)
-	message.emit("[Uusi löytö: vihollistyyppi arvioitu. +%d XP]" % int(xp), "info")
+	message.emit("[Uusi löytö: %s arvioitu. +%d XP]" % ["kohde" if type_id.begins_with("obj_") else "vihollistyyppi", int(xp)], "info")
 	return true
 
 

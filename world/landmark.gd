@@ -6,7 +6,29 @@ var kind := "camp"
 var seed_v := 1
 
 
+const inspect_kind := "landmark"
+
+
+func appraise_lines(level: int) -> Array:
+	if kind == "camp":
+		var lines: Array = ["Hylätty leiri"]
+		if level >= 2:
+			lines.append("Tuhkaa on jäljellä, mutta tuli on sammunut aikaa sitten.")
+		if level >= 3:
+			lines.append("Luut on jyrsitty puhtaiksi. Joku lähti kiireellä.")
+		return lines
+	var l2: Array = ["Pystyyn nostetut kivet"]
+	if level >= 2:
+		lines2_hint(l2)
+	return l2
+
+
+func lines2_hint(lines: Array) -> void:
+	lines.append("Joku on asettanut ne tarkoituksella. Merkki reviiristä tai muistomerkki.")
+
+
 func _ready() -> void:
+	add_to_group("inspectables")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	var stone := StandardMaterial3D.new()

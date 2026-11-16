@@ -13,6 +13,8 @@ signal enemy_killed(enemy: Node)
 ## Mikä tahansa vihollisen kuolema (myös saalistajan tappama): pesäkirjanpito.
 signal enemy_died(enemy: Node)
 signal nest_destroyed(region_id: String, nest_id: String)
+## Aarrearkku tai aarre avattiin: HUD näyttää sisällön omassa ruudussaan.
+signal loot_opened(box: Node)
 signal evolved(form_id: String)
 signal run_won
 signal boss_state(enemy: Node)

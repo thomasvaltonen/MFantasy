@@ -20,6 +20,7 @@ var _veil_mat: StandardMaterial3D
 func _ready() -> void:
 	add_to_group("interactables")
 	add_to_group("transitions")
+	add_to_group("inspectables")
 	# kaari avautuu sisäänpäin (kohti aluetta): verho on kohtisuorassa sisääntulosuuntaan nähden
 	var iw: Array = def.get("inward", [0, 1])
 	var inward := Vector2(float(iw[0]), float(iw[1]))
@@ -104,3 +105,25 @@ func interact(_player: Node) -> void:
 		Events.message.emit(blocked_msg if blocked_msg != "" else "[Tie ei avaudu.]", "warn")
 		return
 	triggered.emit(self)
+
+
+const inspect_kind := "gate"
+
+
+func appraise_lines(level: int) -> Array:
+	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
+	var lines: Array = ["Siirtymäportti"]
+	if level >= 2:
+		lines.append("Vie kohteeseen: %s" % target)
+	if level >= 3:
+		lines.append("Tila: " + ("auki" if is_open() else "suljettu"))
+	if level >= 4 and not is_open():
+		var q := ""
+		if requires.has("stat"):
+			q = "kehittyneempi muoto"
+		elif requires.has("skill"):
+			q = "vahvempi taito"
+		elif requires.has("counter"):
+			q = "saavutus"
+		lines.append("Portin avaamiseen tarvitaan: %s" % q)
+	return lines

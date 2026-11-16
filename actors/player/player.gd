@@ -76,6 +76,7 @@ func _ready() -> void:
 	run = GameState.run
 	vitals = Vitals.new(run.stat("max_hp"), run.stat("max_stamina"), cfg["stamina_regen"], cfg["stamina_regen_delay"], run.stat("max_mp"), cfg["mp_regen"])
 	run.changed.connect(_refresh_derived)
+	run.equipment.changed.connect(func() -> void: GoblinRig.apply_equipment(_model, run.equipment.worn))
 	run.progression.leveled.connect(_on_leveled)
 	_refresh_derived()
 	add_to_group("player")
@@ -674,8 +675,38 @@ func _appraise() -> void:
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
 		Events.appraised.emit(target.monster_id)
 	else:
+		var obj := _aimed_inspectable()
+		if obj != null:
+			Events.appraisal_report.emit(obj.appraise_lines(lvl))
+			Events.counter.emit("appraisals", 1.0)
+			run.discover("obj_" + str(obj.get("inspect_kind")))
+			return
 		Events.appraisal_report.emit(_self_lines(lvl))
 		Events.counter.emit("appraisals", 1.0)
+
+
+## Kameran suuntaan osoitettu tutkittava kohde (esine, arkku, pesä, portti, jäänteet, maamerkki).
+func _aimed_inspectable() -> Node3D:
+	var cam_pos := _camera.global_position
+	var cam_fwd := -_camera.global_transform.basis.z
+	var best: Node3D = null
+	var best_score := -1.0
+	for n in get_tree().get_nodes_in_group("inspectables"):
+		var node := n as Node3D
+		if node == null or not node.has_method("appraise_lines"):
+			continue
+		var target := node.global_position + Vector3(0, 0.8, 0)
+		var to := target - cam_pos
+		var dist := to.length()
+		if dist > 14.0 or dist < 0.2:
+			continue
+		var align := cam_fwd.dot(to / dist)
+		if align < cos(deg_to_rad(24.0)):
+			continue
+		if align > best_score:
+			best_score = align
+			best = node
+	return best
 
 
 func _self_lines(lvl: int) -> Array:
@@ -909,6 +940,7 @@ func _apply_form() -> void:
 	var ap: Dictionary = f["appearance"]
 	GoblinRig.set_posture(_model, Posture.for_form(run.form_id), _model_ready_once == false)
 	_model_ready_once = true
+	GoblinRig.apply_equipment(_model, run.equipment.worn)
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
 	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
@@ -1109,3 +1141,17 @@ func _try_threaten() -> void:
 	Events.message.emit("[Uhkaat lähellä olevia.%s]" % (" Osa pakenee." if scared > 0 else " Jotkut suuttuvat."), "info")
 
 
+
+
+
+## Syö repun esineen (inventaarion Syö-nappi).
+func eat_from_pouch(item_id: String) -> void:
+	if int(run.pouch.get(item_id, 0)) <= 0 or not DataDB.items.has(item_id):
+		return
+	run.pouch[item_id] = int(run.pouch[item_id]) - 1
+	if int(run.pouch[item_id]) <= 0:
+		run.pouch.erase(item_id)
+	var result := run.eat(item_id)
+	if not result.is_empty():
+		vitals.heal(float(result["heal"]))
+		Events.ate.emit()

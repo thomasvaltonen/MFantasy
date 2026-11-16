@@ -55,6 +55,14 @@
    "effects": {
     "max_hp_add": 6,
     "resist_physical": 0.03
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
    }
   },
   "helm_crest": {
@@ -65,6 +73,15 @@
    "effects": {
     "max_hp_add": 10,
     "damage_mult": 0.04
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.5,
+     0.38,
+     0.3
+    ],
+    "crest": true
    }
   },
   "helm_night": {
@@ -75,6 +92,14 @@
    "effects": {
     "night_vision": 0.12,
     "noise_mult_sneak": -0.08
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.12,
+     0.12,
+     0.18
+    ]
    }
   },
   "hide_scrap": {
@@ -85,6 +110,14 @@
    "effects": {
     "resist_physical": 0.05,
     "max_hp_add": 4
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.45,
+     0.3,
+     0.2
+    ]
    }
   },
   "plate_scale": {
@@ -96,6 +129,15 @@
     "resist_physical": 0.1,
     "max_hp_add": 8,
     "speed_mult": -0.03
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.45,
+     0.52,
+     0.58
+    ],
+    "scales": true
    }
   },
   "cloak_dusk": {
@@ -109,6 +151,14 @@
    },
    "skill_levels": {
     "shadow_step": 2
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.15,
+     0.15,
+     0.32
+    ]
    }
   },
   "club_knob": {
@@ -118,6 +168,14 @@
    "desc": "Kiviainen paino käden jatkeeksi.",
    "effects": {
     "damage_mult": 0.08
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
    }
   },
   "claw_wraps": {
@@ -128,6 +186,14 @@
    "effects": {
     "damage_mult": 0.05,
     "sneak_attack_mult": 0.2
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.82,
+     0.78,
+     0.62
+    ]
    }
   },
   "gauntlet_iron": {
@@ -139,6 +205,14 @@
     "damage_mult": 0.12,
     "heavy_damage_mult": 0.15,
     "knockback_mult": 0.15
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
    }
   },
   "boots_soft": {
@@ -149,6 +223,14 @@
    "effects": {
     "noise_mult_sneak": -0.1,
     "sneak_speed_mult": 0.08
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.42,
+     0.3,
+     0.2
+    ]
    }
   },
   "boots_runner": {
@@ -159,6 +241,14 @@
    "effects": {
     "speed_mult": 0.06,
     "sprint_cost_mult": -0.1
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.3,
+     0.42,
+     0.3
+    ]
    }
   },
   "charm_tooth": {
@@ -168,6 +258,15 @@
    "desc": "Suuren pedon hammas nauhassa.",
    "effects": {
     "max_stamina_add": 8
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.92,
+     0.9,
+     0.82
+    ]
    }
   },
   "charm_spark": {
@@ -178,6 +277,16 @@
    "effects": {
     "max_mp_add": 10,
     "mp_regen_mult": 0.2
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.5,
+     0.8,
+     1
+    ],
+    "glow": true
    }
   },
   "charm_heart": {
@@ -189,7 +298,43 @@
     "max_hp_add": 15,
     "low_hp_damage_mult": 0.15,
     "low_hp_speed_mult": 0.1
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     1,
+     0.4,
+     0.2
+    ],
+    "glow": true
    }
+  }
+ },
+ "consumables": {
+  "glow_mushroom": {
+   "kind": "mushroom",
+   "color": [
+    0.3,
+    1,
+    0.5
+   ]
+  },
+  "mineral": {
+   "kind": "crystal",
+   "color": [
+    0.5,
+    0.7,
+    1
+   ]
+  },
+  "raw_meat": {
+   "kind": "meat",
+   "color": [
+    0.75,
+    0.2,
+    0.18
+   ]
   }
  }
 }

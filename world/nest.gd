@@ -15,6 +15,7 @@ var _glow: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group("nests")
+	add_to_group("inspectables")
 	collision_layer = 1
 	var cs := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
@@ -81,3 +82,22 @@ func show_destroyed() -> void:
 	_mound.scale = Vector3(1.0, 0.15, 1.0)
 	_glow.emission_energy_multiplier = 0.0
 	(get_child(0) as CollisionShape3D).disabled = true
+
+
+const inspect_kind := "nest"
+
+
+func appraise_lines(level: int) -> Array:
+	var lines: Array = ["Pesä"]
+	if is_destroyed:
+		lines.append("Tuhottu. Se ei enää tuota asukkaita.")
+		return lines
+	if level >= 2:
+		lines.append("Kestävyys  %d / %d" % [maxf(hp, 0.0), max_hp])
+	if level >= 3:
+		var st: Dictionary = GameState.world.nest(GameState.world.current_region, nest_id) if GameState.world != null else {}
+		var fid := Factions.of(species)
+		lines.append("Ryhmittymä: %s   ·   asukkaita noin %d / %d" % [str(Factions.cfg()["factions"][fid]["name"]) if fid != "" else "?", int(round(float(st.get("pop", 0.0)))), int(st.get("cap", 0))])
+	if level >= 4:
+		lines.append("Tuhoaminen palkitsee aarteella. Vartijat puolustavat sitä.")
+	return lines

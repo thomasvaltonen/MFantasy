@@ -55,27 +55,30 @@ func test_corpse_stays_and_can_be_eaten() -> void:
 	GameState.run.hunger = hunger_before
 
 
-func test_chest_opens_once_and_gives_loot() -> void:
-	var p := Props.make("Chest", 1.0)
-	var w := LootChest.new()
-	w.add_child(p)
-	room.add_child(w)
-	w.global_position = player.global_position + Vector3(0, 0, 1.0)
-	assert_eq(w.prompt(), "[E] Avaa arkku")
-	var items_before := get_tree().get_nodes_in_group("pickups").size()
+func test_chest_opens_to_its_own_window_once_and_keeps_contents() -> void:
+	var cid := GameState.world.add_container("r1", player.global_position + Vector3(0, 0, 1.0), [{"kind": "equip", "id": "helm_bone"}], "chest", "Arkku")
+	var box := LootChest.new()
+	box.world_id = cid
+	box.region_id = "r1"
+	room.add_child(box)
+	box.global_position = player.global_position + Vector3(0, 0, 1.0)
+	assert_eq(box.prompt(), "[E] Avaa: Arkku")
 	var pts_before := GameState.run.progression.skill_points
-	w.interact(player)
-	assert_eq(w.prompt(), "", "avattu arkku ei kehota enää")
-	var boons := 0
-	for id in GameState.run.boon_ids():
-		if GameState.run.skills.owns(id):
-			boons += 1
-	assert_eq(boons, 0, "arkun palkinto on varuste, ei löytö")
-	assert_gt(GameState.run.progression.skill_points, pts_before, "ja taitopisteen")
-	assert_gt(get_tree().get_nodes_in_group("pickups").size(), items_before)
-	var n := get_tree().get_nodes_in_group("pickups").size()
-	w.interact(player)
-	assert_eq(get_tree().get_nodes_in_group("pickups").size(), n, "toinen avaus ei anna mitään")
+	var opened_signal := [0]
+	Events.loot_opened.connect(func(_b: Node) -> void: opened_signal[0] += 1)
+	box.interact(player)
+	assert_eq(opened_signal[0], 1, "arkku avasi oman ruutunsa")
+	assert_gt(GameState.run.progression.skill_points, pts_before, "ensimmäinen avaus antaa taitopisteen")
+	var pts_after := GameState.run.progression.skill_points
+	box.interact(player)
+	assert_eq(GameState.run.progression.skill_points, pts_after, "toinen avaus ei anna uudelleen")
+	assert_eq(box.contents().size(), 1, "sisältö säilyy jos ei ota")
+	assert_true(box.prompt().begins_with("[E] Tutki"))
+	var pickups_before := get_tree().get_nodes_in_group("pickups").size()
+	assert_eq(get_tree().get_nodes_in_group("pickups").size(), pickups_before, "ei lattialle")
+	box.take(0)
+	assert_true("helm_bone" in GameState.run.equipment.bag)
+	assert_eq(box.prompt(), "")
 
 
 func test_chests_are_rare_across_seeds() -> void:

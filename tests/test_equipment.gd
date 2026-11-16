@@ -82,7 +82,7 @@ func test_all_equipment_ids_valid_for_every_slot() -> void:
 		assert_gte(n, 2, "paikassa %s on valinnanvaraa" % slot)
 
 
-func test_pickup_goes_to_bag_and_chest_and_nest_drop_gear() -> void:
+func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
 	GameState.new_world(4321)
 	var w: World = load("res://world/world.tscn").instantiate()
 	add_child_autofree(w)
@@ -100,27 +100,23 @@ func test_pickup_goes_to_bag_and_chest_and_nest_drop_gear() -> void:
 	await get_tree().physics_frame
 	Input.action_release("interact")
 	assert_true("helm_bone" in run.equipment.bag, "varuste siirtyi reppuun")
-	# arkku ja pesä pudottavat varusteen
-	var before := 0
-	for p in get_tree().get_nodes_in_group("pickups"):
-		if (p as Pickup).is_equipment():
-			before += 1
-	w.region.drop_equipment(w.player.global_position + Vector3(2, 0, 0))
-	var after := 0
-	for p in get_tree().get_nodes_in_group("pickups"):
-		if (p as Pickup).is_equipment():
-			after += 1
-	assert_eq(after, before + 1)
-	var chest := LootChest.new()
-	chest.add_child(Props.make("Chest", 1.0))
-	w.region.add_child(chest)
-	chest.global_position = w.player.global_position + Vector3(0, 0, 3)
-	chest.interact(w.player)
-	var after2 := 0
-	for p in get_tree().get_nodes_in_group("pickups"):
-		if (p as Pickup).is_equipment():
-			after2 += 1
-	assert_eq(after2, after + 1, "arkku pudotti varusteen")
+	# arkku antaa varusteen omassa ruudussaan, ei lattialle
+	var cid := GameState.world.add_container("r1", w.player.global_position + Vector3(0, 0, 3), [{"kind": "equip", "id": "boots_runner"}, {"kind": "item", "id": "mineral", "count": 2}], "chest", "Arkku")
+	var box: LootChest = null
+	for c in GameState.world.region("r1")["chests"]:
+		if int(c["id"]) == cid:
+			box = w.region._make_container(c)
+	assert_not_null(box)
+	var floor_pickups_before := get_tree().get_nodes_in_group("pickups").size()
+	box.interact(w.player)
+	assert_eq(get_tree().get_nodes_in_group("pickups").size(), floor_pickups_before, "tavarat eivät putoa lattialle")
+	assert_eq(box.contents().size(), 2, "sisältö on arkussa")
+	assert_true(box.take(0))
+	assert_true("boots_runner" in run.equipment.bag, "varuste siirtyi reppuun")
+	box.take_all()
+	assert_eq(int(run.pouch.get("mineral", 0)), 2, "kulutustavarat menivät pussiin")
+	assert_eq(box.contents().size(), 0)
+	assert_eq(box.prompt(), "", "tyhjä arkku ei kehota enää")
 
 
 func test_previous_goblin_gear_returns_through_remains() -> void:
@@ -148,3 +144,30 @@ func test_previous_goblin_gear_returns_through_remains() -> void:
 	assert_not_null(remains)
 	remains.interact(w.player)
 	assert_true("gauntlet_iron" in GameState.run.equipment.all_ids(), "jäänteistä löytyy edellisen varuste")
+
+
+func test_equipped_gear_appears_on_the_character_model() -> void:
+	var m := GoblinRig.create(Color.WHITE)
+	add_child_autofree(m)
+	var sk := GoblinRig.skeleton(m)
+	var count := func() -> int:
+		var n := 0
+		for c in sk.get_children():
+			if String(c.name).begins_with(GoblinRig.GEAR_NODE):
+				n += 1
+		return n
+	assert_eq(int(count.call()), 0)
+	GoblinRig.apply_equipment(m, {"head": "helm_crest", "body": "plate_scale", "hands": "gauntlet_iron", "feet": "boots_runner", "charm": "charm_heart"})
+	assert_gte(int(count.call()), 6, "varusteosat kiinnitetty luihin")
+	GoblinRig.apply_equipment(m, {})
+	assert_eq(int(count.call()), 0, "riisutut katoavat")
+
+
+func test_every_item_has_a_visual_and_an_icon_kind() -> void:
+	for id in DataDB.equipment["items"]:
+		assert_true(DataDB.equipment["items"][id].has("visual"), id)
+		var icon := ItemIcon.new(id, 48.0)
+		add_child_autofree(icon)
+		assert_eq(icon.item_id, id)
+	for id in DataDB.equipment["consumables"]:
+		assert_true(DataDB.items.has(id), id)

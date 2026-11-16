@@ -138,12 +138,35 @@ func _build_inventory() -> void:
 	# Oikea: reppu
 	var bag := _scroll(330, 470)
 	bag.add_child(_label("Reppu", 20, UiStyle.GOLD))
+	if not run.pouch.is_empty():
+		bag.add_child(_label("Syötävää ja lahjoja", 15, UiStyle.BRONZE.lightened(0.2)))
+		for pid in run.pouch:
+			var prow := HBoxContainer.new()
+			prow.add_theme_constant_override("separation", 10)
+			bag.add_child(prow)
+			prow.add_child(ItemIcon.new(str(pid), 44.0))
+			var pl := _label("%s  x%d" % [str(DataDB.items[str(pid)]["name"]), int(run.pouch[pid])], 15, UiStyle.TEXT)
+			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			prow.add_child(pl)
+			var eat := Button.new()
+			eat.text = "Syö"
+			eat.focus_mode = Control.FOCUS_NONE
+			var pid_s := str(pid)
+			eat.pressed.connect(func() -> void:
+				player.eat_from_pouch(pid_s)
+				refresh_requested.emit())
+			prow.add_child(eat)
+		bag.add_child(_rule())
 	if eq.bag.is_empty():
 		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", 14, UiStyle.MUTED, 290))
 	for id in eq.bag:
 		var d: Dictionary = DataDB.equipment["items"][id]
 		var card := _card(bag, _tier_color(id))
-		card.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 17, _tier_color(id)))
+		var head_row := HBoxContainer.new()
+		head_row.add_theme_constant_override("separation", 10)
+		card.add_child(head_row)
+		head_row.add_child(ItemIcon.new(id, 48.0))
+		head_row.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 17, _tier_color(id)))
 		card.add_child(_label(eq.describe(id), 13, UiStyle.TEXT, 290))
 		card.add_child(_label(str(d["desc"]), 12, UiStyle.MUTED, 290))
 		var b := Button.new()
@@ -198,7 +221,10 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 	var slot_name := str(DataDB.equipment["slot_names"][slot])
 	if eq.worn.has(slot):
 		var id: String = eq.worn[slot]
-		b.text = "%s\n%s" % [slot_name, str(DataDB.equipment["items"][id]["name"])]
+		b.text = "\n\n\n%s" % str(DataDB.equipment["items"][id]["name"])
+		var ic := ItemIcon.new(id, 44.0)
+		ic.position = Vector2(26, 6)
+		b.add_child(ic)
 		var col := _tier_color(id)
 		b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.14, 0.1, 0.07), col, 2, 4, 6))
 		b.add_theme_stylebox_override("hover", UiStyle.box(Color(0.22, 0.15, 0.09), col, 2, 4, 6))
@@ -236,6 +262,7 @@ func _setup_preview(run: RunState) -> void:
 	var ap: Dictionary = run.forms[run.form_id]["appearance"]
 	GoblinRig.apply_appearance(model, ap, Player.MODEL_SCALE)
 	GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
+	GoblinRig.apply_equipment(model, run.equipment.worn)
 	model.rotation.y = PI + 0.35
 	var anim := GoblinRig.anim_player(model)
 	if anim != null:

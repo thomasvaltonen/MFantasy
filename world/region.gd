@@ -219,21 +219,64 @@ func _spawn_items(st: Dictionary) -> void:
 
 
 func _spawn_chests(st: Dictionary) -> void:
-	if not Props.exists("Chest"):
-		return
 	for c in st["chests"]:
+		_make_container(c)
+
+
+func _make_container(c: Dictionary) -> LootChest:
+	var box := LootChest.new()
+	box.world_id = int(c["id"])
+	box.region_id = id
+	box.kind = str(c.get("kind", "chest"))
+	box.label = str(c.get("label", "Arkku"))
+	box.position = Vector3(c["pos"][0], c["pos"][1] - 0.03, c["pos"][2])
+	box.rotation.y = float(c.get("yaw", 0.0))
+	add_child(box)
+	if box.kind == "chest" and Props.exists("Chest"):
 		var prop := Props.make("Chest", 1.0)
-		var w := LootChest.new()
-		w.add_child(prop)
-		w.set_meta("size", prop.get_meta("size"))
-		w.world_id = int(c["id"])
-		w.region_id = id
-		w.position = Vector3(c["pos"][0], c["pos"][1] - 0.03, c["pos"][2])
-		w.rotation.y = float(c["yaw"])
-		add_child(w)
-		Props.add_box_collider(w)
-		if bool(c["opened"]):
-			w.show_opened()
+		prop.set_meta("closed_model", true)
+		box.add_child(prop)
+		var holder := Node3D.new()
+		holder.set_meta("size", prop.get_meta("size"))
+		box.add_child(holder)
+		Props.add_box_collider(holder)
+	else:
+		var bag := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.32
+		sm.height = 0.5
+		bag.mesh = sm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.4, 0.3, 0.18)
+		bag.material_override = mat
+		bag.position.y = 0.22
+		bag.set_meta("closed_model", true)
+		box.add_child(bag)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.8, 0.4)
+		glow.light_energy = 1.2
+		glow.omni_range = 4.0
+		glow.position.y = 0.6
+		box.add_child(glow)
+	if bool(c.get("opened", false)):
+		box.show_opened()
+	return box
+
+
+## Pesän tai vartijan aarre: tallennetaan alueen tilaan ja näytetään avattavana kasana.
+func spawn_cache(pos: Vector3, contents: Array, label: String) -> void:
+	var cid := GameState.world.add_container(id, pos, contents, "cache", label)
+	for c in GameState.world.region(id)["chests"]:
+		if int(c["id"]) == cid:
+			_make_container(c)
+	Events.message.emit("[%s odottaa. Tutki se (E).]" % label, "highlight")
+
+
+func _equipment_id(extra_tier: int = 0) -> String:
+	var owned: Array = GameState.run.equipment.all_ids() if GameState.run != null else []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(Time.get_ticks_usec())
+	return RegionGen.pick_equipment(rng, int(def.get("equipment_tier", 1)) + extra_tier, owned)
 
 
 func _spawn_guardian(st: Dictionary) -> void:
@@ -356,13 +399,13 @@ func _on_nest_destroyed(node: Nest) -> void:
 		GameState.run.add_skill_points(int(ncfg.get("reward_skill_points", 0)))
 		for _b in int(ncfg.get("reward_boons", 0)):
 			GameState.run.grant_boon(GameState.rng)
+		var loot: Array = []
 		for _e in int(ncfg.get("reward_equipment", 0)):
-			drop_equipment(node.global_position + Vector3(0.0, 0.0, 1.6))
+			loot.append({"kind": "equip", "id": _equipment_id()})
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:
-			for i in int(reward[item_type]):
-				var off := Vector3(GameState.rng.randf_range(-1.2, 1.2), 0.0, GameState.rng.randf_range(-1.2, 1.2))
-				Pickup.spawn_persistent(self, id, str(item_type), node.global_position + off + Vector3(0, 0.1, 0))
+			loot.append({"kind": "item", "id": str(item_type), "count": int(reward[item_type])})
+		spawn_cache(node.global_position + Vector3(0.0, 0.0, 1.8), loot, "Pesän aarre")
 	Events.counter.emit("nests_destroyed", 1.0)
 	Events.nest_destroyed.emit(id, node.nest_id)
 	Events.message.emit("[Pesä tuhoutui. Sen asukkaat eivät enää lisäänny.]", "highlight")
@@ -384,7 +427,7 @@ func _on_enemy_killed(e: Node) -> void:
 			Events.run_won.emit()
 		else:
 			Events.message.emit("[%s kaatui.]" % str(guardian.cfg["name"]), "highlight")
-		drop_equipment(guardian.global_position, 1)
+		spawn_cache(guardian.global_position, [{"kind": "equip", "id": _equipment_id(1)}, {"kind": "equip", "id": _equipment_id(1)}], "Vartijan aarre")
 		guardian = null
 
 
@@ -460,15 +503,6 @@ func _spawn_remains() -> void:
 		r.position = Vector3(p.x, p.y, p.z)
 		add_child(r)
 
-
-## Pudottaa alueen tasoa vastaavan varusteen (pysyvä esine).
-func drop_equipment(pos: Vector3, extra_tier: int = 0) -> void:
-	var owned: Array = GameState.run.equipment.all_ids() if GameState.run != null else []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(str(pos)) ^ int(Time.get_ticks_usec())
-	var id := RegionGen.pick_equipment(rng, int(def.get("equipment_tier", 1)) + extra_tier, owned)
-	Pickup.spawn_persistent(self, self.id, id, pos + Vector3(0, 0.2, 0))
-	Events.message.emit("[Jotain jäi jälkeen: varuste.]", "info")
 
 
 func _spawn_landmarks() -> void:

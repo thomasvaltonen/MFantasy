@@ -19,6 +19,7 @@ static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
 
 func _ready() -> void:
 	add_to_group("pickups")
+	add_to_group("inspectables")
 	if DataDB.equipment["items"].has(item_id):
 		var ed: Dictionary = DataDB.equipment["items"][item_id]
 		def = {"name": ed["name"], "eat_time": 0.4, "shape": "gear", "glow": null, "tier": ed["tier"]}
@@ -135,3 +136,31 @@ static func spawn_persistent(parent: Node, p_region: String, id: String, pos: Ve
 	p.world_id = wid
 	p.region_id = p_region
 	return p
+
+
+var inspect_kind: String:
+	get:
+		return "gear" if is_equipment() else ("corpse" if source != null else "food")
+
+
+func appraise_lines(level: int) -> Array:
+	var lines: Array = [display_name()]
+	if source != null:
+		lines.append("Vastakuollut. Syöminen täyttää nälkää, ja lihan voi ottaa talteen (T).")
+		if level >= 3:
+			lines.append("Se hupenee ajan myötä.")
+		return lines
+	if is_equipment():
+		var d: Dictionary = DataDB.equipment["items"][item_id]
+		lines.append("%s   ·   taso %d" % [str(DataDB.equipment["slot_names"][d["slot"]]), int(d["tier"])] if level >= 2 else str(d["desc"]))
+		if level >= 2:
+			lines.append(GameState.run.equipment.describe(item_id))
+		if level >= 3:
+			lines.append(str(d["desc"]))
+		return lines
+	var it: Dictionary = DataDB.items[item_id]
+	if level >= 2:
+		lines.append("Ravinto +%d   ·   HP +%d" % [int(it["hunger"]), int(it["heal"])])
+	if level >= 3:
+		lines.append("Syöminen kestää %.1f s. Talteen (T) lahjaksi." % float(it["eat_time"]))
+	return lines

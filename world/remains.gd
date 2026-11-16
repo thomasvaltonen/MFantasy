@@ -9,6 +9,7 @@ var looted := false
 
 func _ready() -> void:
 	add_to_group("interactables")
+	add_to_group("inspectables")
 	var bone := StandardMaterial3D.new()
 	bone.albedo_color = Color(0.82, 0.78, 0.66)
 	bone.roughness = 0.9
@@ -70,3 +71,21 @@ func interact(_player: Node) -> void:
 	for c in get_children():
 		if c is MeshInstance3D:
 			c.queue_free()
+
+
+const inspect_kind := "remains"
+
+
+func appraise_lines(level: int) -> Array:
+	var lines: Array = ["Edellisen goblinin jäänteet"]
+	var w: WorldState = GameState.world
+	if w == null or trace_index < 0 or trace_index >= w.traces.size():
+		return lines
+	var t: Dictionary = w.traces[trace_index]
+	if level >= 2:
+		lines.append("Hahmo nro %d   ·   muoto: %s" % [int(t.get("generation", 1)), str(DataDB.forms[str(t["form"])]["name"]) if DataDB.forms.has(str(t["form"])) else "?"])
+	if level >= 3:
+		lines.append("Tutkitut: " + ("kyllä" if looted else "ei vielä"))
+	if level >= 4 and not looted:
+		lines.append("Mukana saattaa olla varusteita.")
+	return lines

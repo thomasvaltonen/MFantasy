@@ -58,6 +58,13 @@ func item_taken(region_id: String, item_id: int) -> void:
 			return
 
 
+## Lisää aarresäiliön (arkku tai aarre) alueen tilaan. Palauttaa sen id:n.
+func add_container(region_id: String, pos: Vector3, contents: Array, kind: String, label: String, yaw: float = 0.0) -> int:
+	var id := new_id()
+	(region(region_id)["chests"] as Array).append({"id": id, "pos": [pos.x, pos.y, pos.z], "yaw": yaw, "opened": false, "kind": kind, "label": label, "contents": contents})
+	return id
+
+
 func chest_opened(region_id: String, chest_id: int) -> void:
 	for c in region(region_id)["chests"]:
 		if int(c["id"]) == chest_id:

@@ -398,3 +398,109 @@ static func set_posture(model: Node, values: Dictionary, instant: bool = false) 
 	var pm := sk.get_node_or_null("Posture") as PostureModifier
 	if pm != null:
 		pm.set_target(values, instant)
+
+
+# --- Varusteet hahmolla ----------------------------------------------------------------------------
+
+const GEAR_NODE := "Gear"
+
+
+static func _gear_mat(c: Color, glow: bool = false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.8
+	if glow:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 1.6
+	return m
+
+
+static func _gear_node(sk: Skeleton3D, bone: String) -> Node3D:
+	var ba := BoneAttachment3D.new()
+	ba.name = GEAR_NODE + "_" + bone.replace(".", "_")
+	ba.bone_name = bone
+	sk.add_child(ba)
+	return ba
+
+
+static func _gm(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos * UNIT
+	mi.rotation_degrees = rot_deg
+	mi.scale = scl * UNIT
+	parent.add_child(mi)
+
+
+static func _box(sz: Vector3) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = sz
+	return b
+
+
+static func _cyl(r_top: float, r_bot: float, h: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r_top
+	c.bottom_radius = r_bot
+	c.height = h
+	c.radial_segments = 12
+	return c
+
+
+## Pukee hahmolle näkyvät varusteet: kaikki edelliset poistetaan ja puetut rakennetaan luihin kiinnitettyinä osina.
+static func apply_equipment(model: Node, worn: Dictionary) -> void:
+	var sk := skeleton(model)
+	if sk == null:
+		return
+	for c in sk.get_children():
+		if String(c.name).begins_with(GEAR_NODE):
+			c.free()
+	for slot in worn:
+		var id: String = worn[slot]
+		var vis: Dictionary = DataDB.equipment["items"][id]["visual"]
+		var col := Color(vis["color"][0], vis["color"][1], vis["color"][2])
+		var mat := _gear_mat(col, vis.get("glow", false))
+		var dark := _gear_mat(col.darkened(0.4))
+		match str(vis["kind"]):
+			"helm":
+				var h := _gear_node(sk, "Head")
+				_gm(h, SphereMesh.new(), mat, Vector3(0, 0.16, 0), Vector3.ZERO, Vector3(0.34, 0.22, 0.34))
+				_gm(h, _cyl(0.17, 0.17, 0.03), dark, Vector3(0, 0.09, 0))
+				if vis.get("crest", false):
+					for side in [-1.0, 1.0]:
+						_gm(h, _cyl(0.0, 0.03, 0.2), _gear_mat(col.lightened(0.5)), Vector3(0.13 * side, 0.3, 0), Vector3(0, 0, -25.0 * side))
+			"hood":
+				var h2 := _gear_node(sk, "Head")
+				_gm(h2, SphereMesh.new(), mat, Vector3(0, 0.15, -0.02), Vector3.ZERO, Vector3(0.38, 0.3, 0.38))
+			"plate":
+				var b := _gear_node(sk, "Spine1")
+				_gm(b, _box(Vector3(0.25, 0.2, 0.17)), mat, Vector3(0, 0.07, 0))
+				var b2 := _gear_node(sk, "Spine2")
+				_gm(b2, _box(Vector3(0.27, 0.1, 0.18)), mat, Vector3(0, 0.03, 0))
+				if vis.get("scales", false):
+					for sx in [-1.0, 1.0]:
+						_gm(b2, SphereMesh.new(), dark, Vector3(0.14 * sx, 0.08, 0), Vector3.ZERO, Vector3(0.12, 0.08, 0.12))
+			"cloak":
+				var cl := _gear_node(sk, "Spine2")
+				_gm(cl, _box(Vector3(0.3, 0.34, 0.03)), mat, Vector3(0, -0.12, -0.1), Vector3(8, 0, 0))
+				_gm(cl, SphereMesh.new(), mat, Vector3(0, 0.07, 0), Vector3.ZERO, Vector3(0.3, 0.1, 0.2))
+			"wraps", "gauntlets":
+				for side in [".L", ".R"]:
+					var hn := _gear_node(sk, "Hand" + side)
+					var big: bool = str(vis["kind"]) == "gauntlets"
+					_gm(hn, _cyl(0.05 if big else 0.042, 0.05 if big else 0.042, 0.1 if big else 0.07), mat, Vector3(0, 0.04, 0))
+					if big:
+						_gm(hn, _box(Vector3(0.1, 0.04, 0.09)), dark, Vector3(0, 0.09, 0))
+					var ln := _gear_node(sk, "LowerArm" + side)
+					_gm(ln, _cyl(0.04, 0.04, 0.06), dark, Vector3(0, 0.1, 0))
+			"boots", "wraps_feet":
+				for side in [".L", ".R"]:
+					var fn := _gear_node(sk, "Foot" + side)
+					_gm(fn, _box(Vector3(0.09, 0.15 if str(vis["kind"]) == "boots" else 0.11, 0.08)), mat, Vector3(0, 0.07, 0))
+					var ll := _gear_node(sk, "LowerLeg" + side)
+					_gm(ll, _cyl(0.05, 0.05, 0.12), dark, Vector3(0, 0.12, 0))
+			"charm":
+				var ch := _gear_node(sk, "Spine2")
+				_gm(ch, SphereMesh.new(), mat, Vector3(0, 0.02, 0.1), Vector3.ZERO, Vector3(0.07, 0.09, 0.05))
