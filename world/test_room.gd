@@ -79,9 +79,10 @@ func _build_environment() -> void:
 	env.ambient_light_energy = _base_ambient
 	_env = env
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.adjustment_enabled = true
-	env.adjustment_saturation = float(DataDB.balance["world"].get("saturation", 1.3))
-	env.adjustment_contrast = 1.08
+	var sat := float(DataDB.balance["world"].get("saturation", 1.0))
+	if not is_equal_approx(sat, 1.0):
+		env.adjustment_enabled = true
+		env.adjustment_saturation = sat
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.fog_enabled = true

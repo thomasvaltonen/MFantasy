@@ -31,6 +31,7 @@ var _anim_lock := 0.0
 var _cam_pivot: Node3D
 var _spring: SpringArm3D
 var _camera: Camera3D
+var _vision_light: DirectionalLight3D
 var _shake_amount := 0.0
 var _shake_time := 0.0
 var _walk_phase := 0.0
@@ -149,6 +150,12 @@ func _build_camera() -> void:
 	_camera.fov = 70.0
 	_camera.current = true
 	_spring.add_child(_camera)
+	# Pimeänäön katsesuuntavalo: antaa muodoille varjostuksen vasta kun näkö on kehittynyt
+	_vision_light = DirectionalLight3D.new()
+	_vision_light.light_color = Color(0.8, 0.86, 1.0)
+	_vision_light.light_energy = 0.0
+	_vision_light.shadow_enabled = false
+	_camera.add_child(_vision_light)
 	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
 
 
@@ -759,6 +766,8 @@ func _update_visuals(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _vision_light != null:
+		_vision_light.light_energy = maxf(0.0, mod("night_vision")) * float(DataDB.balance["world"].get("vision_light", 0.9))
 	# Kamera seuraa pehmeästi
 	var target := global_position + Vector3(0, 1.5, 0)
 	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, 14.0 * delta))

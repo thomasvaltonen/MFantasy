@@ -66,3 +66,23 @@ func test_night_vision_skill_raises_ambient() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_gt(float(room._env.ambient_light_energy), before, "taito kasvattaa näkyvyyttä")
+
+
+func test_vision_light_grows_with_skill() -> void:
+	var player: Player = get_tree().get_first_node_in_group("player")
+	var run: RunState = GameState.run
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var before := float(player._vision_light.light_energy)
+	run.skills.add_mastery("dark_sight", 1000.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_gt(float(player._vision_light.light_energy), before, "katsesuuntavalo kasvaa pimeänäön mukana")
+	assert_false(player._vision_light.shadow_enabled)
+
+
+func test_start_is_dark_and_original_colours() -> void:
+	var w: Dictionary = DataDB.balance["world"]
+	assert_lt(float(w["base_ambient"]), 0.5, "alussa on pimeää")
+	assert_eq(float(w["saturation"]), 1.0, "ei väriefektiä")
+	assert_lt(float(w["ambient_color"][0]), 0.4, "kylmä, tumma ambient")
