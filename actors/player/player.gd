@@ -948,7 +948,7 @@ func _aimed_secret() -> SecretWall:
 ## Ilmassa leijuvia pölyhiukkasia: valaistuina ne tuovat syvyyttä, pimeässä ne eivät näy.
 func _add_dust() -> void:
 	var p := GPUParticles3D.new()
-	p.amount = 140
+	p.amount = 60
 	p.lifetime = 9.0
 	p.preprocess = 9.0
 	p.visibility_aabb = AABB(Vector3(-12, -3, -12), Vector3(24, 8, 24))
