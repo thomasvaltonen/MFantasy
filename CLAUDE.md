@@ -133,6 +133,31 @@ Luolien pitää näyttää luonnon muovaamilta, ei rakennetuilta. Modulaarisista
 - Ulkomaailma kontrastoi luolaston kanssa: valoa, avaruutta ja uudenlaisia uhkia. Sen olemassaolosta vihjataan luolastossa koko pelin ajan.
 - V1:ssä ulkomaailmassa on yksi tai kaksi aluetta. Agentti suunnittelee, mitä siellä on, ja miten se liittyy luolaston ryhmittymiin.
 
+### Aloitusnäyttö ja intro
+
+Ensivaikutelma ratkaisee pelin tunnelman. Aloitusnäytön ja intron pitää kertoa heti, että maailma on tumma, elävä ja vaarallinen, ja että pelaaja on siinä pieni.
+
+**Aloitusnäyttö**
+
+- Taustalla on elävä 3D-näkymä luolasta, ei still-kuva: kamera liikkuu hitaasti, näkyy sumua ja valonlähteitä, ja kuuluu tippuvaa vettä ja kaukaisia ääniä. Näkymä ei paljasta pelin sisältöä.
+- Pelin nimi on logona. Agentti ehdottaa käyttäjälle 3–5 nimivaihtoehtoa ilman perusteluja, jotka paljastaisivat sisältöä, ja käyttäjä valitsee.
+- Valikko: Jatka (näkyy vain, jos maailma on olemassa), Uusi maailma (varoittaa, että nykyinen maailma poistetaan, koska maailmoja on yksi), Asetukset, Tekijät (CREDITS.md-tiedoston sisältö) ja Lopeta.
+- Valikko toimii hiirellä, näppäimistöllä ja ohjaimella. Siirtymät ovat pehmeitä (häivytys mustaan), ei kovia leikkauksia.
+
+**Intro (uuden maailman alussa)**
+
+- Kesto on 30–60 sekuntia, ja sen voi ohittaa pitämällä näppäintä pohjassa. Yksi painallus ei riitä, jotta intro ei ohitu vahingossa.
+- Intro tehdään pelimoottorilla (kameran liikkeet, valot, äänet ja tekstit), ei videona. Siinä ei ole dialogia eikä kertojaa. Tarina välitetään kuvilla, äänillä ja muutamalla järjestelmäviestillä.
+- Intro päättyy saumattomasti pelattavaan hetkeen: kamera siirtyy kolmannen persoonan kuvakulmaan, ja ohjaus annetaan pelaajalle ilman latausruutua.
+- Intro peittää latauksen: uuden maailman generointi (luolat, navigointi, WorldState) ajetaan taustasäikeessä intron aikana. Jos generointi on vielä kesken intron lopussa, näytetään tunnelmallinen latausnäkymä, ei tavallista edistymispalkkia.
+- Kontrollit opetetaan ensimmäisillä peliminuuteilla ruudun reunaan ilmestyvillä vihjeillä tilanteen mukaan, ei introssa.
+
+**Uusi sukupolvi (kuoleman jälkeen)**
+
+- Kuoleman jälkeen näytetään lyhyt 5–10 sekunnin jakso, jossa uusi goblin herää. Jakso vaihtelee sen mukaan, missä uusi goblin syntyy, ja siinä voi näkyä vihje siitä, että maailma muistaa edellisen hahmon. Jakson voi ohittaa.
+
+**Toteutusjärjestys:** aloitusnäytön ja intron voi tehdä heti vaiheen 4 testisalin rinnalla, koska ne eivät riipu maailmajärjestelmästä. Intron ja taustageneroinnin yhdistäminen sekä uuden sukupolven jakso tehdään, kun WorldState ja sukupolvi-kuolema ovat valmiita (vaiheet 4–5). Generointisäie ei saa koskea kohtauspuuhun, vaan valmiit tulokset siirretään pääsäikeeseen.
+
 ## Sisällön suunnittelusäännöt
 
 Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoitteena on, että pelaaja yllättyy, mutta jälkikäteen yllätys tuntuu reilulta.
