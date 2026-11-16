@@ -767,7 +767,7 @@ func _update_visuals(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if _vision_light != null:
-		_vision_light.light_energy = maxf(0.0, mod("night_vision")) * float(DataDB.balance["world"].get("vision_light", 0.9))
+		_vision_light.light_energy = maxf(0.0, mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0))) * float(DataDB.balance["world"].get("vision_light", 0.9))
 	# Kamera seuraa pehmeästi
 	var target := global_position + Vector3(0, 1.5, 0)
 	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, 14.0 * delta))

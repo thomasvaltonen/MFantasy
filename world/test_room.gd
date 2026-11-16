@@ -30,6 +30,7 @@ func _ready() -> void:
 	_make_materials()
 	_build_environment()
 	_build_geometry()
+	_build_lava()
 	_dress_rooms()
 	_build_wall_torches()
 	_build_navigation()
@@ -264,6 +265,85 @@ func _build_claimed_floor() -> void:
 	add_child(mmi)
 
 
+# --- Laava ------------------------------------------------------------------
+
+var lava_cells: Array[Vector2i] = []
+var lava_room := -1
+var _lava_light: OmniLight3D
+var _lava_energy := 7.0
+
+
+## Laavalammikko lähimpään huoneeseen aloituspisteestä: ainoa valonlähde pimeässä.
+func _build_lava() -> void:
+	var cfg: Dictionary = DataDB.balance["world"]["lava"]
+	if not bool(cfg.get("enabled", true)):
+		return
+	var n := gen.rooms.size()
+	var limit := n - 1 if n >= 4 else n  # patsashuone (viimeinen) ei ole laavahuone
+	var best := -1
+	var best_d := INF
+	for i in range(1, limit):
+		var d := room_center(i).distance_to(room_center(0))
+		if d < best_d:
+			best_d = d
+			best = i
+	if best < 0:
+		return
+	lava_room = best
+	var c: Vector2i = gen.rooms[best]["center"]
+	var radius := float(cfg["radius_cells"])
+	for y in range(c.y - 5, c.y + 6):
+		for x in range(c.x - 5, c.x + 6):
+			var wobble := sin(x * 1.7 + y * 0.9) * 0.35
+			if Vector2(x - c.x, y - c.y).length() < radius + wobble and gen.is_floor(x, y) and gen.dist_to_wall(x, y) >= 2:
+				lava_cells.append(Vector2i(x, y))
+	if lava_cells.is_empty():
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://assets/textures/Lava5B6.png")
+	mat.emission_enabled = true
+	mat.emission_texture = load("res://assets/textures/Lava5B_emit2.png")
+	mat.emission_energy_multiplier = float(cfg["emission"])
+	mat.normal_enabled = true
+	mat.normal_texture = load("res://assets/textures/Lava_nor.png")
+	mat.roughness = 0.6
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(gen.cell, gen.cell)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = pm
+	mm.instance_count = lava_cells.size()
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	add_child(body)
+	var sum := Vector3.ZERO
+	for i in lava_cells.size():
+		var p := gen.to_world(lava_cells[i])
+		sum += p
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.04, 0)))
+		_reserve(p, gen.cell * 0.5)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(gen.cell, 1.4, gen.cell)
+		cs.shape = bs
+		cs.position = p + Vector3(0, 0.7, 0)
+		body.add_child(cs)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
+	var center := sum / lava_cells.size()
+	_lava_energy = float(cfg["light_energy"])
+	_lava_light = OmniLight3D.new()
+	_lava_light.light_color = Color(1.0, 0.45, 0.14)
+	_lava_light.light_energy = _lava_energy
+	_lava_light.omni_range = float(cfg["light_range"])
+	_lava_light.omni_attenuation = 1.1
+	_lava_light.shadow_enabled = false  # valo näkyy seinien pinnoilla myös huoneen ulkopuolella: suunta-vihje pimeässä
+	_lava_light.position = center + Vector3(0, 1.4, 0)
+	add_child(_lava_light)
+
+
 # --- Sisustus ---------------------------------------------------------------
 
 ## Varatut paikat: rekvisiitat, patsaat, pelaajan aloituspiste ja viholliset eivät saa mennä päällekkäin.
@@ -336,40 +416,32 @@ func _put(p: Node3D, pos: Vector3, r: float, collide: bool, yaw: float) -> Node3
 
 
 func _dress_rooms() -> void:
+	var props: Dictionary = DataDB.balance["world"]["props"]
 	var last := gen.rooms.size() - 1
 	_reserve(start_position(), 1.6)  # pelaajan aloituspiste pidetään vapaana
 	_build_statue_room(last)
+	var chests_left := int(props["chests"])
 	for i in gen.rooms.size():
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
 		if _lights:
 			_place_fire_prop(i, c, r)
-		if i == 0:
-			_dress_small(c, r, 3)
-			continue
-		# Pylväät isoihin huoneisiin
-		if r >= 3.4:
-			for _k in 2:
+		if i == 0 or i == last:
+			continue  # aloitushuone ja patsashuone jäävät puhtaiksi
+		# Enimmäkseen pelkkää kiveä: korkeintaan muutama järkäle ja satunnaisia luita
+		for _k in int(props["boulders_per_room"]):
+			_scatter("JunkStone", c, r * 0.8, GameState.rng.randf_range(0.5, 0.9), true, r * 0.35)
+		if GameState.rng.randf() < float(props["bones_chance"]):
+			_dress_small(c, r, 1)
+		if chests_left > 0 and i != lava_room:
+			if _scatter("Chest", c, r * 0.9, 1.0, true, r * 0.5, true) != null:
+				chests_left -= 1
+		# Valinnaiset (pois päältä oletuksena): varasto ja pylväät
+		if int(props["columns"]) > 0 and r >= 3.4:
+			for _k in int(props["columns"]):
 				_scatter("DungeonColumn", c, r * 0.7, 1.6, true, r * 0.25)
-		# Kivijärkäleet
-		for _k in 2:
-			_scatter("JunkStone", c, r * 0.8, GameState.rng.randf_range(0.6, 1.0), true, r * 0.3)
-		# Varasto seinän vierelle: ankkuri + muutama lähelle (jokainen tarkistaa varaukset)
-		var anchor: Variant = _free_floor_pos(c, r * 0.9, 1, 0.5, r * 0.55)
-		if anchor != null:
-			for k in 3:
-				var prop: String = ["Barrel", "Box", "Barrel"][k]
-				var p := Props.make(prop, 1.0 if k != 1 else GameState.rng.randf_range(0.8, 1.0))
-				var pr := _prop_radius(p)
-				var off := Vector3(GameState.rng.randf_range(-1.3, 1.3), 0, GameState.rng.randf_range(-1.3, 1.3))
-				var pos: Vector3 = anchor + off
-				var cell := gen.to_cell(pos)
-				if gen.is_floor(cell.x, cell.y) and gen.dist_to_wall(cell.x, cell.y) >= 1 and _is_free(pos, pr + 0.2):
-					_put(p, pos, pr, true, GameState.rng.randf() * TAU)
-				else:
-					p.free()
-		_scatter("Chest", c, r * 0.9, 1.0, true, r * 0.5, true)
-		_dress_small(c, r, 4)
+		for _k in int(props["storage"]):
+			_scatter(["Barrel", "Box"][GameState.rng.randi() % 2], c, r * 0.9, 1.0, true, r * 0.55, true)
 
 
 ## Luut ja kallot lattialle (ei törmäystä).
@@ -601,8 +673,10 @@ func _process(delta: float) -> void:
 	if not _lights:
 		Events.activity.emit("dark", delta)
 	if _env != null and _player != null:
-		_env.ambient_light_energy = _base_ambient + _player.mod("night_vision")
+		_env.ambient_light_energy = maxf(0.0, _base_ambient + _player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
 	var t := Time.get_ticks_msec() / 1000.0
+	if _lava_light != null:
+		_lava_light.light_energy = _lava_energy * (1.0 + 0.07 * sin(t * 1.9) + 0.04 * sin(t * 4.3 + 1.0))
 	for i in _torches.size():
 		_torches[i].light_energy = 3.0 + sin(t * 9.0 + i * 1.7) * 0.3 + sin(t * 23.0 + i) * 0.2
 

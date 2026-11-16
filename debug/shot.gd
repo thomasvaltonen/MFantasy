@@ -17,7 +17,16 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode == "lohikaarme":
+	if mode == "laava":
+		hud.visible = false
+		var lc: Vector3 = room.room_center(room.lava_room)
+		var lcam := Camera3D.new()
+		room.add_child(lcam)
+		lcam.fov = 75.0
+		lcam.position = lc + Vector3(7.0, 2.0, 5.0)
+		lcam.look_at(lc + Vector3(0, 0.6, 0))
+		lcam.current = true
+	elif mode == "lohikaarme":
 		hud.visible = false
 		var pl2: Player = get_tree().get_first_node_in_group("player")
 		for e in get_tree().get_nodes_in_group("enemies"):

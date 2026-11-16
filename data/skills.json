@@ -8,7 +8,7 @@
   "dark_sight": {
     "name": "Pimeänäkö", "type": "passive", "start": true, "max_level": 10,
     "desc": "Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.",
-    "mastery": {"dark_seconds": 0.25},
+    "mastery": {"dark_seconds": 1.0}, "mastery_scale": 0.5,
     "effects": {"night_vision": 0.1}
   },
   "shadow_step": {

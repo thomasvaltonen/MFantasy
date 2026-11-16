@@ -50,12 +50,51 @@ func test_reservations_do_not_overlap() -> void:
 	assert_eq(overlaps, 0, "päällekkäisiä varauksia %d" % overlaps)
 
 
-func test_deep_level_has_no_light_sources() -> void:
+func _lava_on() -> bool:
+	return bool(DataDB.balance["world"]["lava"].get("enabled", true))
+
+
+func test_light_sources_match_lava_setting() -> void:
 	assert_false(bool(DataDB.balance["world"]["lights"]))
 	var omni := 0
 	for n in room.find_children("*", "OmniLight3D", true, false):
 		omni += 1
-	assert_eq(omni, 0, "syvällä tasolla ei ole valonlähteitä")
+	if _lava_on():
+		assert_eq(omni, 1, "ainoa valonlähde on laava")
+		assert_gt(room.lava_cells.size(), 2)
+		assert_ne(room.lava_room, 0, "laava ei ole aloitushuoneessa")
+	else:
+		assert_eq(omni, 0, "täysi pimeys: ei valonlähteitä")
+
+
+func test_start_is_full_darkness() -> void:
+	var player: Player = get_tree().get_first_node_in_group("player")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _lava_on():
+		assert_eq(float(room._env.ambient_light_energy), 0.0, "ambient on nolla alussa")
+		assert_eq(float(player._vision_light.light_energy), 0.0, "katsesuuntavalo pois alussa")
+
+
+func test_dark_vision_levels_up_quickly() -> void:
+	var run: RunState = GameState.run
+	var lvl_before := run.skills.level("dark_sight")
+	# 12 sekuntia pimeässä pitäisi nostaa tasoa vähintään kerran
+	for i in 12:
+		run.add_counter("dark_seconds", 1.0)
+	assert_gt(run.skills.level("dark_sight"), lvl_before, "pimeänäkö kehittyy nopeasti")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_gt(float(room._env.ambient_light_energy), 0.0, "taso 2 alkaa antaa valoa")
+
+
+func test_props_are_sparse() -> void:
+	var count := 0
+	for o in room._occupied:
+		count += 1
+	# varauksia: aloituspiste + laavaruudut + patsaat + muutamia kiviä, ei kymmeniä rekvisiittoja
+	var non_lava: int = count - room.lava_cells.size()
+	assert_lt(non_lava, 30, "rekvisiittoja vähän (%d)" % non_lava)
 
 
 func test_night_vision_skill_raises_ambient() -> void:
