@@ -94,9 +94,9 @@ func test_props_are_sparse() -> void:
 	var count := 0
 	for o in room._occupied:
 		count += 1
-	# varauksia: aloituspiste + laavaruudut + patsaat + muutamia kiviä, ei kymmeniä rekvisiittoja
+	# varauksia: aloituspiste, viholliset, esineet, portaat ja muutamia kiviä (vaihtelee kerroksittain), ei satoja
 	var non_lava: int = count - room.lava_cells.size()
-	assert_lt(non_lava, 30, "rekvisiittoja vähän (%d)" % non_lava)
+	assert_lt(non_lava, 45, "rekvisiittoja vähän (%d)" % non_lava)
 
 
 func test_night_vision_skill_raises_ambient() -> void:
