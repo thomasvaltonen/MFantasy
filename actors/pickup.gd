@@ -4,6 +4,7 @@ extends Node3D
 
 var item_id := ""
 var def: Dictionary
+var source: Node  # ruumis, josta tämä on syötävä kohta (ei omaa mallia)
 
 
 static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
@@ -17,11 +18,32 @@ static func spawn(parent: Node, id: String, pos: Vector3) -> Pickup:
 func _ready() -> void:
 	add_to_group("pickups")
 	def = DataDB.items[item_id]
-	_build()
+	if source == null:
+		_build()
+	else:
+		source.tree_exited.connect(queue_free)
 
 
 func display_name() -> String:
+	if source != null:
+		return "ruumis (%s)" % str(source.cfg["name"])
 	return str(def["name"])
+
+
+## Syöty: ruumis katoaa, esine poistuu.
+func consume() -> void:
+	if source != null and is_instance_valid(source) and source.has_method("eaten"):
+		source.eaten()
+	queue_free()
+
+
+static func spawn_corpse(parent: Node, enemy: Node, id: String) -> Pickup:
+	var p := Pickup.new()
+	p.item_id = id
+	p.source = enemy
+	parent.add_child(p)
+	p.global_position = enemy.global_position
+	return p
 
 
 func _mat(color: Color, emission: float = 0.0) -> StandardMaterial3D:

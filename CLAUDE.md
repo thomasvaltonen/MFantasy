@@ -1,6 +1,6 @@
 # Goblin-evoluutiopeli – suunnitelma (CLAUDE.md)
 
-Päivitetty 15.11.2026. Lähde: suunnitelmadokumentti https://claude.ai/artifact/KWDTA8omWTYCHLbSBsk8zk
+Päivitetty 16.11.2026. Lähde: suunnitelmadokumentti https://claude.ai/artifact/KWDTA8omWTYCHLbSBsk8zk
 
 ## Ohje Claude Code -agentille
 
@@ -17,21 +17,23 @@ Tämä dokumentti on pelin arkkitehtuuri- ja suunnitteluohje. Toteutat pelin tä
 
 **Suunnanmuutos 15.11.2026:** peli tehdään Godot 4:llä reaaliaikaisena 3D-pelinä, ei selaimen ruudukkopelinä. Repossa oleva Vite- ja TypeScript-prototyyppi on käyttökelvoton pohjaksi. Siirrä se kansioon `_old_web_prototype/` ja aloita Godot-projekti repon juureen. Data- ja ehtokieliajattelun voi kopioida sieltä. Vanha suunnitelmatiedosto `CLAUDE.md.md` on vanhentunut, siirrä sekin samaan kansioon.
 
+**Suunnanmuutos 16.11.2026:** irrallisista kerroksista ("läpäise taso, laskeudu") luovutaan. Tilalle tulee pysyvä ja yhtenäinen maailma, jossa on alueita, pesäekosysteemi ja ryhmittymät (kohdat "Maailman rakenne", "Ekosysteemi ja pesät", "Ryhmittymät" ja "Kuolema ja jatkuvuus"). Satunnainen vihollisten syntyminen poistetaan kokonaan. Tee nykyiselle koodille uudelleenjärjestely vaiheessa 4 ennen uusia ominaisuuksia. Taistelu, taidot ja evoluutio säilyvät ennallaan.
+
 ## Visio ja ydinsilmukka
 
 Pelaaja herää maailman heikoimpana goblinina 3D-luolastossa ja kasvaa selviytymisen, toiston ja evoluutiovalintojen kautta joksikin aivan muuksi. Pelin tunne on "heikko mutta ovela": alussa lähes kaikki voi tappaa pelaajan, ja jokainen uusi taito tuntuu ansaitulta.
 
 Inspiraationa toimivat isekai-hirviötarinoiden pelillistetyt mekaniikat: näkyvät statit, ruudulle ilmestyvät järjestelmäviestit, taitojen kehittyminen tekemisen kautta ja haarautuva evoluutio. Kaikki nimet, hahmot ja taidot ovat omia. Mitään olemassa olevasta teoksesta ei kopioida.
 
-**Ydinsilmukka (yksi kierros on noin 10–20 min):**
+**Ydinsilmukka:**
 
-1. Tutki luolaston kerrosta reaaliajassa kolmannen persoonan kuvakulmasta.
-2. Taistele, väistä, hiiviskele, syö ja kerää. Jokainen teko kerryttää osaamista johonkin taitoon.
-3. Saa kokemusta, nouse tasolle ja käytä taitopisteitä.
-4. Kun taso on täynnä, valitse evoluutio. Pelaajalle näytetään vain ne haarat, joiden ehdot täyttyvät.
-5. Laskeudu syvemmälle, jossa viholliset ovat vahvempia ja salaisuuksia on enemmän.
+1. Tutki pysyvää luolamaailmaa reaaliajassa kolmannen persoonan kuvakulmasta. Alueet ovat yhteydessä toisiinsa, ja niihin voi palata.
+2. Opettele, miten maailma toimii: kuka saalistaa ketä, missä pesät ovat, mitkä ryhmät ovat vihollisia keskenään ja kenen alueelle ei kannata mennä.
+3. Taistele, väistä, hiiviskele, syö, kerää ja neuvottele. Jokainen teko kerryttää osaamista johonkin taitoon, ja osa teoista muuttaa maailmaa pysyvästi (tuhottu pesä, liittolaisuus, vihollisuus).
+4. Kun taso on täynnä, valitse evoluutio. Uudet muodot avaavat pääsyn alueille, joihin aiemmin ei päässyt, ja muuttavat sitä, miten ryhmittymät suhtautuvat pelaajaan.
+5. Etene syvemmälle tai ylöspäin kohti ulkomaailmaa, joka on pelin myöhäinen virstanpylväs.
 
-**Pelin muoto:** semirealistinen 3D-toimintaroolipeli, jossa on roguelite-rakenne. Kuolema päättää kierroksen. Pieni osa edistyksestä jää talteen, jotta uusi yritys tuntuu järkevältä. Yhden täyden läpipeluun tavoitepituus on 1,5–3 h.
+**Pelin muoto:** semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma ja "sukupolvi"-kuolema: kuollessaan pelaaja aloittaa uutena goblinina samassa maailmassa, joka muistaa edellisen hahmon teot. Yhden täyden läpipeluun tavoitepituus on 4–8 h.
 
 **Visuaalinen tyyli:** tumma, tunnelmallinen luola, jossa valaistus tekee työn (soihdut, hehkuvat sienet, pimeä ja varjot). Mallit ovat semirealistisia tai tyyliteltyjä valmiita assetteja. Yhtenäinen tyyli on tärkeämpi kuin realistisuus: älä sekoita eri tyylien assetteja.
 
@@ -83,10 +85,43 @@ Aloitustaito, jolla voi tutkia vihollisia, esineitä ja itseään. Taso 1 näytt
 - Hiiviskely on oikea vaihtoehto: viholliset huomaavat pelaajan näön, äänen ja valon perusteella, ja selustahyökkäys huomaamattomana tekee moninkertaisen vahingon. Heikko pelaaja voittaa vahvemman ympäristöä hyödyntämällä (pimeä, kapeat käytävät, ansat, vihollisten keskinäiset suhteet).
 - Vihollisilla on tila-automaatti (vaeltaa, epäilee, jahtaa, hyökkää, pakenee) ja navigointi NavigationAgent3D:llä.
 
-### Maailma ja kuolema
+### Maailman rakenne
 
-- Luolasto koostuu kerroksista, jotka kootaan proseduraalisesti valmiista modulaarisista huone- ja käytäväpaloista (Kenney- tai Quaternius-tyyppiset dungeon-kitit). Jokaisella syvyysalueella on oma teemansa, valaistuksensa ja vihollistaulukkonsa. V1:ssä on 3 aluetta, 2–3 kerrosta kussakin, ja jokaisen alueen lopussa on käsin rakennettu pomoareena.
-- Kuoleman jälkeen pelaaja säilyttää "muistoja": kerran avatut evoluutiohaarat näkyvät valintaruudussa harmaana, ja pieni osa taitojen osaamisesta jää talteen. Valtaosa etenemisestä nollautuu.
+- Maailma on yksi yhtenäinen luolasto, joka koostuu 6–10 alueesta (eri syvyyksiä ja ekosysteemejä). Alueiden väliset yhteydet muodostavat verkon, eivät suoraa jonoa: reittejä on useita, ja osa on oikoteitä, jotka avautuvat myöhemmin.
+- Maailman makrorakenne (alueet, niiden yhteydet, ryhmittymien kotipaikat ja tärkeimmät maamerkit) suunnitellaan käsin datassa ja on sama joka pelikerralla. Alueiden sisällä huoneiden ja käytävien yksityiskohdat voidaan generoida siemenluvusta kerran maailman luonnissa, minkä jälkeen ne pysyvät samoina.
+- Kaikki muutokset ovat pysyviä: tuhottu pesä pysyy tuhottuna, avattu ovi auki ja kuollut pomo kuolleena.
+- Evoluutio on avain maailmaan (kevyt metroidvania-rakenne): osa reiteistä vaatii kyvyn, jonka vain tietyt muodot tai taidot antavat (esim. kiipeily, uinti, pimeynäkö, kapeista raoista mahtuminen, myrkynkestävyys). Näin pelaajan valinnat muuttavat sitä, mitä hän maailmasta näkee.
+- Maailmassa on tarinaa ilman dialogia: ympäristökerrontaa (vanhat taistelupaikat, hylätyt leirit, raunioita, merkit kivissä), joka vihjaa maailman historiasta ja ulkomaailmasta.
+
+### Ekosysteemi ja pesät
+
+- Viholliset eivät synny tyhjästä. Jokaisella lajilla on pesä, leiri tai kotipaikka, josta uudet yksilöt tulevat, sekä reviiri, jolla ne liikkuvat.
+- Lajeilla on rutiinit: saalistus, partiointi, ruoan haku, lepo pesässä ja reviirin puolustus. Pelaaja voi tarkkailla niitä ja ajoittaa toimensa sen mukaan.
+- Ravintoketju: lajit saalistavat toisiaan. Alussa pelaaja on saalis. Kun pelaaja kehittyy, hänen asemansa ravintoketjussa nousee, ja sen pitää näkyä vihollisten käytöksessä (ne väistelevät, pakenevat tai alkavat varoa).
+- Populaatiot ovat dynaamisia: pesä tuottaa uusia yksilöitä hitaasti, jos sitä ei häiritse. Pesän tuhoaminen tai ruoan loppuminen pienentää populaatiota. Saalistajan katoaminen voi kasvattaa saaliseläinten määrää. Pelaajan teot näkyvät alueella myöhemmin.
+- Pesät ovat kohteita: niissä on vartijoita, mahdollisesti johtaja tai emo, ja palkintona ruokaa, esineitä tai osaamista.
+
+### Ryhmittymät
+
+- Maailmassa on 4–6 ryhmittymää (esim. älykkäitä heimoja, hirviöyhteisöjä ja ulkomaailmasta tulevia tunkeutujia). Agentti suunnittelee niiden luonteen, tavoitteet ja historian.
+- Ryhmittymillä on suhteet toisiinsa (sota, liitto, kauppa, välinpitämättömyys) sekä maine pelaajaan päin. Maineeseen vaikuttavat pelaajan teot, laji ja nykyinen evoluutiomuoto.
+- Ryhmittymät toimivat myös ilman pelaajaa: ne ryöstävät toistensa alueita, laajentavat reviiriään ja reagoivat heikkouteen. Maailman tila muuttuu ajan kuluessa.
+- Pelaaja voi liittoutua, auttaa, pettää, kerjätä, alistaa tai johtaa. Vähintään yhden ryhmittymän kanssa pitää voida rakentaa niin vahva suhde, että sen jäsenet seuraavat pelaajaa taisteluun (yhteys "joukkojen johtamisen" tyyppisiin evoluutiopolkuihin).
+- Vuorovaikutus ilman dialogia: lahjat, uhkailu, eleet, yhteinen vihollinen. Ei dialogipuita v1:ssä.
+
+### Kuolema ja jatkuvuus ("sukupolvi"-malli)
+
+- Kuollessaan pelaaja aloittaa uutena, heikkona goblinina samassa maailmassa. Maailma ei nollaudu: tuhotut pesät, ryhmittymien suhteet, avatut reitit ja edellisen hahmon jäljet säilyvät.
+- Edellisen hahmon ruumis ja osa sen tavaroista jäävät kuolinpaikalle. Paikallinen laji voi vielä asua siellä, joten niiden hakeminen on riski.
+- Ryhmittymien maine siirtyy osittain: ne muistavat "sen goblinin", ja uusi hahmo perii osan sen maineesta (hyvässä ja pahassa).
+- "Muistot": kerran nähdyt evoluutiohaarat näkyvät valintaruudussa harmaana, ja pieni osa taitojen osaamisesta periytyy. Uuden goblinin syntymäpaikka voi riippua maailman tilasta.
+- Tallennus on jatkuvaa (autosave). Pelaaja ei voi ladata vanhaa tallennusta kuoleman kumoamiseksi.
+
+### Ulkomaailma
+
+- Ulkomaailma on pelin myöhäinen ja rajattu alue, ei avoin maailma. Sinne pääseminen on iso virstanpylväs, ja se vaatii tietyn kehitystason tai reitin.
+- Ulkomaailma kontrastoi luolaston kanssa: valoa, avaruutta ja uudenlaisia uhkia. Sen olemassaolosta vihjataan luolastossa koko pelin ajan.
+- V1:ssä ulkomaailmassa on yksi tai kaksi aluetta. Agentti suunnittelee, mitä siellä on, ja miten se liittyy luolaston ryhmittymiin.
 
 ## Sisällön suunnittelusäännöt
 
@@ -106,11 +141,13 @@ Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoitteena o
 - Jokaiselle taidolle on määritelty selkeä vaikutus. Taidon on tunnuttava pelaajan kädessä heti, ei vain luvuissa.
 - Toistolla avautuvat taidot palkitsevat pelaajan omaa tekemistä. Ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa.
 
-**Viholliset ja maailma**
+**Viholliset, ryhmittymät ja maailma**
 
-- Jokaisella alueella on 3–4 vihollistyyppiä (rajana on assettien saatavuus), joiden käytös on erilaista. Vain osa vihollisista on aggressiivisia.
-- Joka alueella on vähintään yksi asia, joka on aluksi aivan liian vahva ja jota pitää välttellä.
-- Pieniä salaisuuksia: piilotettuja huoneita, harvinaisia vihollisia ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
+- Koko maailmassa on noin 10–15 lajia ja 4–6 ryhmittymää (rajana on assettien saatavuus). Jokaisella lajilla on kotipaikka, reviiri, ravinto, päivittäinen rutiini ja suhde muihin lajeihin.
+- Jokaisella alueella on oma ekosysteeminsä: vähintään yksi saalistaja, yksi saalislaji ja yksi asia, joka on aluksi aivan liian vahva ja jota pitää välttellä.
+- Jokaisella ryhmittymällä on tavoite, joka tuottaa toimintaa ilman pelaajaa, sekä vähintään yksi ristiriita toisen ryhmittymän kanssa, johon pelaaja voi puuttua.
+- Maailman historia kerrotaan ympäristöllä. Agentti kirjoittaa taustatarinan kansioon `data/` (lore.md), jotta ympäristökerronta on johdonmukaista. Käyttäjä ei lue sitä.
+- Pieniä salaisuuksia: piilotettuja reittejä, harvinaisia lajeja ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
 
 **Tasapainotus**
 
@@ -133,6 +170,13 @@ Peli tehdään Godot 4:n uusimmalla vakaalla versiolla. Käytössä on tavalline
 - Pelitila on serialisoitavissa (tallennus `user://`-kansioon), ja satunnaisuus perustuu siemenlukuun (seed), jotta bugit voi toistaa.
 - Hahmot ovat CharacterBody3D-solmuja. Animaatiot ajetaan AnimationTreellä, ja Mixamon animaatiot retargetoidaan Godotin humanoidiluurankoon.
 
+**Maailman simulointi**
+
+- Maailman tila on yksi serialisoitava rakenne (`WorldState`): alueet, pesät ja niiden populaatiot, ryhmittymien suhteet ja maine, pysyvät muutokset sekä edellisten hahmojen jäljet.
+- Kaksi tarkkuustasoa: pelaajan lähellä olevat alueet ajetaan täysin (solmut, tekoäly, fysiikka). Kaukana olevat alueet simuloidaan abstraktisti `core/`-logiikalla esim. kerran pelimaailman tunnissa: populaatiot kasvavat, ryhmittymät ryöstävät ja reviirit muuttuvat. Kun pelaaja saapuu alueelle, sen sisältö rakennetaan abstraktista tilasta.
+- Alueet ladataan ja vapautetaan sitä mukaa, kun pelaaja liikkuu (alueiden välillä on käytävä tai siirtymä, jonka aikana seuraava ladataan).
+- Abstrakti simulaatio on deterministinen ja testattava ilman grafiikkaa. Bottiajo laajennetaan simuloimaan maailmaa satoja tunteja eteenpäin ja raportoimaan, pysyykö ekosysteemi tasapainossa (ei sukupuuttoja tai räjähdyksiä ilman syytä).
+
 **Tiedostorakenne**
 
 ```
@@ -143,7 +187,8 @@ core/            logiikka ilman solmuja (testattava)
   stats.gd, rng.gd, meta.gd, save.gd
 data/            SISÄLTÖ – spoilereita, käyttäjä ei lue
   skills.json, evolutions.json, monsters.json,
-  items.json, zones.json, balance.json
+  items.json, regions.json, factions.json, nests.json,
+  balance.json, lore.md
 actors/          player/, enemies/ (kohtaukset + skriptit, AI)
 world/           dungeon_generator.gd, room-palat, pomoareenat
 ui/              hud, järjestelmäviestiloki, evoluutioruutu, taitovalikko
@@ -160,16 +205,18 @@ tests/           GUT-yksikkötestit core/-logiikalle
 
 ## Vaiheistus
 
-Peli rakennetaan kuudessa vaiheessa. Jokainen vaihe päättyy pelattavaan versioon, jonka käyttäjä testaa ennen seuraavaa vaihetta.
+Peli rakennetaan kahdeksassa vaiheessa (0–7). Jokainen vaihe päättyy pelattavaan versioon, jonka käyttäjä testaa ennen seuraavaa vaihetta.
 
 0. **Ympäristö.** Vanha prototyyppi siirretään sivuun, Godot asennetaan (winget tai käyttäjän lataama), projekti luodaan, GUT asennetaan ja headless-ajo ja testit toimivat. *Valmis, kun:* tyhjä projekti aukeaa ja testit menevät läpi.
 1. **Liikkuva goblin.** Yksi testihuone luolapaloista, valaistus, pelaajahahmo riggatulla mallilla, juoksu- ja idle-animaatio, kolmannen persoonan kamera, hyökkäys, väistö, HP ja Stamina, yksi vihollistyyppi, jolla on yksinkertainen tekoäly, kuolema ja uusi yritys. *Valmis, kun:* liikkuminen ja yksi taistelu tuntuvat hyviltä käyttäjän mielestä. Tähän vaiheeseen kannattaa käyttää aikaa, koska kaikki muu rakentuu sen päälle.
 2. **Taso ja taidot.** Kokemus, tasot, taitopisteet, tapahtumaväylä, osaaminen, toistolla avautuvat taidot, Arviointi, järjestelmäviestit ja HUD. Taitoja on noin 10, ja mukana on hiiviskely. *Valmis, kun:* pelaaja huomaa saaneensa taidon tekemällä jotain.
 3. **Ensimmäinen evoluutio.** Ehtokieli, evoluutioruutu, kaksi ensimmäistä evoluutiotasoa ulkoasumuutoksineen, Nälkä, syöminen, esineet sekä tallennus ja lataus. *Valmis, kun:* kaksi eri pelityyliä johtavat näkyvästi eri muotoihin.
-4. **Maailma.** Proseduraalinen kerrosgeneraattori, 3 aluetta, pomoareenat, salaisuudet, roguelite-meta ja bottiajo tasapainotukseen. *Valmis, kun:* läpipeluu on mahdollinen.
-5. **Viimeistely ja syvyys.** Loput evoluutiot, taitojen yhdistyminen, piilotetut haarat, tasapainotus palautteen perusteella, äänitehosteet (ilmaiset CC0-äänet), valikot ja asetukset sekä Windows-.exe-käännös. *Valmis, kun:* käyttäjä haluaa pelata uudelleen kokeillakseen toista reittiä.
+4. **Pysyvä maailma.** Uudelleenjärjestely: kerroksittainen laskeutuminen ja satunnainen syntyminen poistetaan. Tilalle tulevat `WorldState`, alueverkko datasta, alueiden lataus ja vapautus, pysyvät muutokset ja autosave. Aluksi 3 toisiinsa yhteydessä olevaa aluetta. *Valmis, kun:* pelaaja voi kulkea alueiden välillä edestakaisin, ja tehdyt muutokset säilyvät.
+5. **Elävä ekosysteemi.** Pesät, reviirit, rutiinit, ravintoketju, dynaamiset populaatiot ja abstrakti simulaatio kaukana olevilla alueilla. Lisäksi sukupolvi-kuolema (uusi goblin, ruumis ja tavarat kuolinpaikalla) sekä bottiajo ekosysteemin tasapainolle. *Valmis, kun:* käyttäjä huomaa, että viholliset elävät jossain ja että hänen tekonsa näkyvät alueella myöhemmin.
+6. **Ryhmittymät ja koko maailma.** Ryhmittymät, suhteet ja maine, ryhmittymien omat toimet, ei-sanallinen vuorovaikutus ja seuraajat. Kaikki 6–10 aluetta, evoluutioilla avautuvat reitit, pomot, ympäristökerronta ja ulkomaailma. *Valmis, kun:* läpipeluu on mahdollinen, ja kaksi eri pelikertaa tuntuvat erilaisilta pelaajan valintojen takia.
+7. **Viimeistely ja syvyys.** Loput evoluutiot, taitojen yhdistyminen, piilotetut haarat, tasapainotus palautteen perusteella, äänitehosteet (ilmaiset CC0-äänet), valikot ja asetukset sekä Windows-.exe-käännös. *Valmis, kun:* käyttäjä haluaa pelata uudelleen kokeillakseen toista reittiä.
 
-Aika-arvio agentin kanssa: vaiheet 0–1 vievät 2–4 iltaa, vaiheet 2–3 noin viikon iltoja, ja vaiheet 4–5 useita viikkoja. Vaihe 1 kestää todennäköisesti suunniteltua kauemmin, koska 3D-tuntuman säätäminen vaatii monta testikierrosta.
+Aika-arvio agentin kanssa: vaiheet 4–5 ovat noin 2–3 viikon iltoja, ja vaihe 6 on pelin isoin työ (useita viikkoja). Ekosysteemi ja ryhmittymät vaativat paljon tasapainotusta, joten testikierroksia tarvitaan enemmän kuin aiemmissa vaiheissa.
 
 ## Live-testauksen prosessi
 

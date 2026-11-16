@@ -612,7 +612,10 @@ func _dress_rooms() -> void:
 	_pick_exit_room()
 	if theme["setpiece"] == "statues" and int(info["floor"]) == 0 and not is_boss_floor:
 		_build_statue_room(exit_room)
-	var chests_left := int(props["chests"])
+	var chest_room := -1
+	var ccfg: Dictionary = props["chest"]
+	if not is_boss_floor and GameState.rng.randf() < float(ccfg["chance_per_floor"]) and gen.rooms.size() > 2:
+		chest_room = GameState.rng.randi_range(1, gen.rooms.size() - 1)
 	for i in gen.rooms.size():
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
@@ -625,9 +628,8 @@ func _dress_rooms() -> void:
 			_scatter("JunkStone", c, r * 0.8, GameState.rng.randf_range(0.5, 0.9), true, r * 0.35)
 		if GameState.rng.randf() < float(props["bones_chance"]):
 			_dress_small(c, r, 1)
-		if chests_left > 0 and i != lava_room:
-			if _scatter("Chest", c, r * 0.9, 1.0, true, r * 0.5, true) != null:
-				chests_left -= 1
+		if i == chest_room and i != lava_room:
+			_place_chest(c, r)
 		# Valinnaiset (pois päältä oletuksena): varasto ja pylväät
 		if int(props["columns"]) > 0 and r >= 3.4:
 			for _k in int(props["columns"]):
@@ -952,7 +954,7 @@ func _on_secret_broken(i: int) -> void:
 	_build_walls()
 	var pc: Vector3 = secret_claims[i]["center"]
 	# Palkinto: syötävää ja kiviaineksia taskun keskelle
-	for spec in [["mineral", Vector3(-0.7, 0, 0.2)], ["mineral", Vector3(0.7, 0, -0.2)], ["glow_mushroom", Vector3(0, 0, 0.8)], ["raw_meat", Vector3(0.2, 0, -0.8)]]:
+	for spec in [["mineral", Vector3(-0.7, 0, 0.2)], ["mineral", Vector3(0.7, 0, -0.2)], ["glow_mushroom", Vector3(0, 0, 0.8)], ["glow_mushroom", Vector3(0.2, 0, -0.8)]]:
 		Pickup.spawn(self, spec[0], pc + spec[1])
 	Fx.shake.emit(0.25, 0.4)
 	Events.message.emit("[Seinä murtui.]", "info")
@@ -1052,3 +1054,19 @@ func _scatter_items() -> void:
 				if pos != null:
 					Pickup.spawn(self, id, pos)
 					_reserve(pos, 0.4)
+
+
+## Harvinainen avattava arkku (vähintään yksi tuhannesta kerroksesta ei sellaista saa).
+func _place_chest(c: Vector2i, r: float) -> void:
+	if not Props.exists("Chest"):
+		return
+	var p := Props.make("Chest", 1.0)
+	var w := LootChest.new()
+	w.add_child(p)
+	w.set_meta("size", p.get_meta("size"))
+	var rad := _prop_radius(p)
+	var pos: Variant = _free_floor_pos(c, r * 0.9, 1, rad, r * 0.5)
+	if pos == null:
+		w.free()
+		return
+	_put(w, pos, rad, true, GameState.rng.randf() * TAU)

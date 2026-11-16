@@ -468,9 +468,15 @@ func _die() -> void:
 	if not _em.play("death", 1.4, 0.08, true):
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	var tw := create_tween()
-	tw.tween_interval(3.0)
-	tw.tween_callback(queue_free)
+	if cfg.has("corpse") and get_parent() != null:
+		Pickup.spawn_corpse(get_parent(), self, str(cfg["corpse"]))
+		_corpse_tween = create_tween()
+		_corpse_tween.tween_interval(CORPSE_TIME)
+		_corpse_tween.tween_callback(queue_free)
+	else:
+		var tw := create_tween()
+		tw.tween_interval(3.0)
+		tw.tween_callback(queue_free)
 
 
 func _flash(color: Color, time: float) -> void:
@@ -580,3 +586,18 @@ func _clear_zone() -> void:
 	if _zone != null and is_instance_valid(_zone):
 		_zone.queue_free()
 	_zone = null
+
+
+# --- Ruumis ----------------------------------------------------------------------
+
+const CORPSE_TIME := 150.0
+var _corpse_tween: Tween
+
+
+## Ruumis syötiin: se hupenee pois.
+func eaten() -> void:
+	if _corpse_tween != null:
+		_corpse_tween.kill()
+	var tw := create_tween()
+	tw.tween_property(_model, "scale", Vector3.ONE * 0.01, 0.6)
+	tw.tween_callback(queue_free)

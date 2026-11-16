@@ -849,6 +849,9 @@ func interact_prompt() -> String:
 	var st := _nearest_stairs(2.8)
 	if st != null:
 		return st.prompt()
+	var ch := _nearest_interactable(2.2)
+	if ch != null:
+		return ch.prompt()
 	var pk := _nearest_pickup(2.2)
 	return "[E] Syö: %s" % pk.display_name() if pk != null else ""
 
@@ -857,6 +860,10 @@ func _try_eat() -> void:
 	var st := _nearest_stairs(2.8)
 	if st != null:
 		GameState.descend()
+		return
+	var ch := _nearest_interactable(2.2)
+	if ch != null:
+		ch.interact(self)
 		return
 	var pk := _nearest_pickup(2.2)
 	if pk == null:
@@ -884,7 +891,7 @@ func _tick_eat(delta: float) -> void:
 		if not result.is_empty():
 			vitals.heal(float(result["heal"]))
 			Events.ate.emit()
-		_eat_target.queue_free()
+		_eat_target.consume()
 		_eat_target = null
 		state = State.MOVE
 
@@ -977,3 +984,17 @@ func _add_dust() -> void:
 	p.draw_pass_1 = q
 	p.position = Vector3(0, 1.4, 0)
 	add_child(p)
+
+
+## Lähin käyttökelpoinen kohde (arkku yms.), jolla on vielä tekemistä.
+func _nearest_interactable(max_dist: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := max_dist
+	for n in get_tree().get_nodes_in_group("interactables"):
+		if n.has_method("prompt") and n.prompt() == "":
+			continue
+		var d := global_position.distance_to((n as Node3D).global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best

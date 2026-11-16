@@ -19,7 +19,7 @@
       "monsters": [{"type": "ember_goblin", "weight": 3}, {"type": "slag_spider", "weight": 3}],
       "elites": [{"type": "magma_golem", "chance": 0.6}],
       "per_room": [2, 3],
-      "items": {"glow_mushroom": {"start_room": 1, "per_room": 1.0}, "mineral": {"per_room": 0.8}, "raw_meat": {"per_room": 0.3}}
+      "items": {"glow_mushroom": {"start_room": 1, "per_room": 1.0}, "mineral": {"per_room": 0.8}}
     },
     "z3": {
       "name": "Kristallisyvyys",
@@ -29,7 +29,7 @@
       "monsters": [{"type": "crystal_goblin", "weight": 3}, {"type": "gloom_spider", "weight": 3}],
       "elites": [{"type": "stone_golem", "chance": 0.7}],
       "per_room": [2, 3],
-      "items": {"glow_mushroom": {"start_room": 1, "per_room": 0.8}, "mineral": {"per_room": 1.8}, "raw_meat": {"per_room": 0.3}}
+      "items": {"glow_mushroom": {"start_room": 1, "per_room": 0.8}, "mineral": {"per_room": 1.8}}
     }
   },
   "power_per_depth": 0.18,

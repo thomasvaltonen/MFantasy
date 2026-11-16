@@ -1,6 +1,6 @@
 {
   "test_enemy": {
-    "model": "goblin", "radius": 0.4, "height": 1.3, "drops": [{"item": "raw_meat", "chance": 0.7, "count": 1}],
+    "model": "goblin", "corpse": "raw_meat", "radius": 0.4, "height": 1.3, "drops": [],
     "name": "Luolaelukka",
     "max_hp": 20, "poise": 6, "xp": 20, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 1.3, "chase_speed": 3.7, "sight_range": 12, "close_range": 2.5, "fov_deg": 110,
@@ -12,7 +12,7 @@
     "appraise_secret": "Huomaa heikosti selän takaa."
   },
   "skirmisher": {
-    "model": "spider", "radius": 0.4, "height": 0.5, "drops": [{"item": "raw_meat", "chance": 0.35, "count": 1}], "turn_rate": 14.0, "accel": 45.0,
+    "model": "spider", "corpse": "raw_meat", "radius": 0.4, "height": 0.5, "drops": [], "turn_rate": 14.0, "accel": 45.0,
     "name": "Vikkelä raapija",
     "max_hp": 10, "poise": 4, "xp": 12, "aggressive": true, "flee_hp_frac": 0.4,
     "walk_speed": 1.8, "chase_speed": 5.0, "sight_range": 14, "close_range": 3.0, "fov_deg": 140,
@@ -36,7 +36,7 @@
     "appraise_secret": "Ei hyökkää, ellei sitä häiritä."
   },
   "ember_goblin": {
-    "model": "imp", "radius": 0.45, "height": 1.5, "drops": [{"item": "raw_meat", "chance": 0.6, "count": 1}],
+    "model": "imp", "corpse": "raw_meat", "radius": 0.45, "height": 1.5, "drops": [],
     "name": "Hiillosgoblin",
     "max_hp": 38, "poise": 8, "xp": 34, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 1.6, "chase_speed": 4.2, "sight_range": 13, "close_range": 3.0, "fov_deg": 120,
@@ -48,7 +48,7 @@
     "appraise_secret": "Kestää tulen mutta ei raskasta iskua."
   },
   "slag_spider": {
-    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [{"item": "raw_meat", "chance": 0.4, "count": 1}],
+    "model": "spider", "corpse": "raw_meat", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [],
     "name": "Kuonahämähäkki",
     "max_hp": 26, "poise": 5, "xp": 24, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 2.0, "chase_speed": 5.4, "sight_range": 14, "close_range": 3.0, "fov_deg": 140,
@@ -72,7 +72,7 @@
     "appraise_secret": "Kuumuus hellittää, kun se on väsynyt."
   },
   "crystal_goblin": {
-    "model": "goblin", "radius": 0.4, "height": 1.3, "drops": [{"item": "raw_meat", "chance": 0.5, "count": 1}, {"item": "mineral", "chance": 0.5, "count": 1}],
+    "model": "goblin", "corpse": "raw_meat", "radius": 0.4, "height": 1.3, "drops": [{"item": "mineral", "chance": 0.5, "count": 1}],
     "name": "Kristalligoblin",
     "max_hp": 60, "poise": 12, "xp": 50, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 1.6, "chase_speed": 4.0, "sight_range": 13, "close_range": 3.0, "fov_deg": 120,
@@ -84,7 +84,7 @@
     "appraise_secret": "Raskas isku halkaisee kuoren."
   },
   "gloom_spider": {
-    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [{"item": "raw_meat", "chance": 0.4, "count": 1}],
+    "model": "spider", "corpse": "raw_meat", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [],
     "name": "Hämäräkehrääjä",
     "max_hp": 38, "poise": 7, "xp": 38, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 2.0, "chase_speed": 5.8, "sight_range": 15, "close_range": 3.0, "fov_deg": 150,
@@ -121,7 +121,7 @@
     "appraise_secret": "Ei väsy. Odota sen iskua ja väistä."
   },
   "boss_widow": {
-    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 9.0, "accel": 30.0, "shake_on_strike": 0.2, "drops": [{"item": "raw_meat", "chance": 1.0, "count": 3}],
+    "model": "spider", "corpse": "raw_meat", "radius": 0.4, "height": 0.5, "turn_rate": 9.0, "accel": 30.0, "shake_on_strike": 0.2, "drops": [],
     "name": "Hehkuva leski",
     "boss": {"enrage_hp_frac": 0.5, "enrage_speed": 1.3, "enrage_telegraph": 0.7},
     "max_hp": 520, "poise": 80, "xp": 700, "aggressive": true, "flee_hp_frac": 0.0,
@@ -134,7 +134,7 @@
     "appraise_secret": "Hyppää pitkän matkan, mutta toipuu hitaasti."
   },
   "boss_dragon": {
-    "model": "dragon", "radius": 1.0, "height": 2.0, "turn_rate": 2.8, "accel": 8.0, "shake_on_strike": 0.3, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}, {"item": "raw_meat", "chance": 1.0, "count": 2}],
+    "model": "dragon", "radius": 1.0, "height": 2.0, "turn_rate": 2.8, "accel": 8.0, "shake_on_strike": 0.3, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}],
     "name": "Kuilun vartija",
     "boss": {"enrage_hp_frac": 0.5, "enrage_speed": 1.35, "enrage_telegraph": 0.75},
     "max_hp": 1100, "poise": 120, "xp": 2000, "aggressive": true, "flee_hp_frac": 0.0,
