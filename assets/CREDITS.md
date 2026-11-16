@@ -5,30 +5,61 @@
 Luokitus: ✅ sallii kaupallisen käytön / ⚠️ vain ei-kaupallinen tai epäselvä / ❓ lähde tuntematon (lisenssiä ei voi vahvistaa; älä oleta). Luokitus perustuu pakettien mukana tuleviin lisenssitiedostoihin tai alla mainittuun lähteeseen, ei arvauksiin.
 
 ## Yhteenveto
-Riviä: ✅ 9 · ⚠️ 1 · ❓ 8. Ennen julkaisua on selvitettävä tai vaihdettava kaikki ⚠️ ja ❓ -rivit (ks. "Tarkistettavaa").
+Riviä (lisenssiluokka): ✅ 9 · ⚠️ 1 · ❓ 8. Ennen julkaisua on selvitettävä tai vaihdettava kaikki ⚠️ ja ❓ -rivit (ks. "Tarkistettavaa").
 
-## Taulukko
+## Taulukko (lähteet, lisenssit ja käyttö)
 
-| Asset | Tekijä / lähde | Lisenssi | Luokka | Sijainti ja käyttö |
-|---|---|---|---|---|
-| Modular Cave Kit 1.0 | Kenney (kenney.nl) | CC0 1.0 | ✅ | `assets/Models/` (ei enää käytössä luolissa) |
-| Universal Animation Library [Standard] | Quaternius | CC0 1.0 (`License.txt`) | ✅ | `assets/Universal Animation Library[Standard]/`; pelaajan ja osan vihollisten animaatiot |
-| Bestiary – Dungeon Monsters Kit [Standard] | Quaternius | Quaternius Asset License (QAL) v1.0: kaupallinen käyttö sallittu, ei krediittivelvoitetta, ei uudelleenjakoa assetteina | ✅ | `assets/Bestiary - Dungeon Monsters Kit[Standard]/`, `assets/monsters/` (imp, puglin), lisenssi `assets/monsters/License.txt`; käytössä |
-| Medieval Village MegaKit [Standard] | Quaternius | CC0 1.0 (`License_Standard.txt`) | ✅ | `assets/Medieval Village MegaKit[Standard]/`; ei käytössä |
-| Rekvisiitta-/esinekirjasto (`Blends/`, `FBX/`, `OBJ/`, `glTF/`, `Icons/`, `Previews/`) | Quaternius ("LowPoly Models by @Quaternius") | CC0 1.0 (`assets/License.txt`) | ✅ | `assets/Blends` ym.; osa käytössä rekvisiittoina |
-| Textured Stylized Trees – May 2020 | Lähde ja lisenssi kirjaamatta | – | ❓ | `assets/Textured Stylized Trees - May 2020/`; ei käytössä |
-| Kivitekstuurit Rock030, Rock022, Gravel021 | ambientCG (ambientcg.com) | CC0 1.0 | ✅ | `assets/rock/` (luolageometria) |
-| Kivitekstuurit dark_rock_02, dry_river_pebbles | Poly Haven (polyhaven.com) | CC0 1.0 | ✅ | `assets/rock/` (haettu API:n kautta) |
-| Äänitehosteet `*.ogg` | rubberduck, "100 CC0 SFX" ja "100 CC0 SFX #2" (OpenGameArt) | CC0 1.0 | ✅ | `assets/audio/sfx/` (hit, footstep, gong, plop, wooded_box_open ym.) |
-| Äänitehosteet `*.wav` (swing, cloth) | "RPG Sound Pack" (OpenGameArt) | CC0 1.0 | ✅ | `assets/audio/sfx/` |
-| `dark-ambient.wav`, `dark-ambient-2.wav` | Käyttäjän lisäämä; lähde ja lisenssi tuntemattomat | – | ❓ | `assets/audio/sfx/`; tunnelma aloitusnäytössä, introssa ja alueilla |
-| Goblin (`New-goblin.glb`, riggattu `tools/rig_goblin.py`:llä) | Käyttäjän lisäämä; lähde kirjaamatta, **mahdollinen tekoälygenerointi ei tiedossa** | – | ❓ | `assets/goblin/goblin.glb`, lähde `assets/_source/New-goblin.glb`, `mixamo_export/` (ei gitissä) |
-| `Dungeon-assets.fbx` + `texture.png` (rekvisiitat) | Käyttäjän lisäämä; lähde kirjaamatta (käsitelty ei-kaupallisena) | – | ❓ | `assets/Dungeon-assets.fbx`; huoneiden rekvisiitat |
-| `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta (käsitelty ei-kaupallisena) | – | ❓ | `assets/tex/` |
-| Muunnetut Blender-mallit: golem, hämähäkki, demonipatsas, ritaripatsas, lohikäärme (2 versiota), wyvern | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta (käsitelty ei-kaupallisena) | – | ❓ | `assets/converted/` (`tools/blend_to_glb.py`), lähteet `assets/_source/`; lohikäärmeen `dragon*.dae/obj/png` juuressa |
-| Hämähäkin tekstuuri `spider.png` ja esirenderöidyt kuvasarjat `assets/spider/` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | `assets/spider.png`; kuvasarjat eivät ole käytössä |
-| `Harpy.fbx` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | `assets/Harpy.fbx`; ei käytössä |
-| Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`, `assets/textures/`) | Käyttäjän lisäämä; alkuperäinen polku viittaa OpenDungeons-tilesetteihin (`OD_Tilesets`); lisenssiä ei ole varmistettu | OpenDungeons-tilesetit ovat tyypillisesti vapaita lisenssejä, **ei varmistettu** | ⚠️ | juuressa ja `assets/textures/`; **ei käytössä** (luolat siirtyivät SDF-generaattoriin) |
+Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai kohtaus viittaa siihen). Tarkempi erittely käyttämättömistä on alempana.
+
+| Asset | Tekijä / lähde | Lisenssi | Luokka | Käytössä | Sijainti |
+|---|---|---|---|---|---|
+| Modular Cave Kit 1.0 (81 GLB-palaa, esikatselut, Overview.html) | Kenney (kenney.nl) | CC0 1.0 | ✅ | ei: tyyli ei sovi, korvattu SDF-generaattorilla (luonnonmuotoiset luolat; modulaariset palat näyttivät rakennetuilta) | `assets/Models/`, `assets/Previews/`, `Overview.html` |
+| Universal Animation Library [Standard] | Quaternius | CC0 1.0 | ✅ | kyllä (osittain: vain `UAL1_Standard.glb`; muut tiedostot ei, ks. alla) | `assets/Universal Animation Library[Standard]/` |
+| Bestiary – Dungeon Monsters Kit [Standard] | Quaternius | QAL v1.0 (kaupallinen käyttö sallittu) | ✅ | kyllä (osittain: `assets/monsters/`:iin kopioidut 2 mallia; alkuperäinen kit-kansio ei) | `assets/monsters/`, `assets/Bestiary - Dungeon Monsters Kit[Standard]/` |
+| Medieval Village MegaKit [Standard] (937 tiedostoa) | Quaternius | CC0 1.0 | ✅ | ei: tyyli ei sovi (ulkorakennukset; peli sijoittuu luoliin); kansiossa `.gdignore`, joten Godot ei edes tuo sitä | `assets/Medieval Village MegaKit[Standard]/` |
+| Rekvisiittakirjasto (`Blends/`, `FBX/`, `OBJ/`, `Icons/`, `License.txt`) | Quaternius | CC0 1.0 | ✅ | ei: ei tarvetta (varusteet piirretään proseduraalisesti ja ikonit vektoreina; mallien käyttöä ei ole toteutettu) | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` |
+| Textured Stylized Trees – May 2020 (+ `glTF/`, `FBX (Unity)/`, `textures/`, `License_Standard.txt`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: tyyli/ympäristö ei sovi (ulkokasvillisuus; luolissa ei ole tarvetta) ja lisenssi epäselvä | `assets/Textured Stylized Trees - May 2020/`, `assets/glTF/`, `assets/FBX (Unity)/`, `assets/textures/` |
+| Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
+| Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
+| Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | ei: ei tarvetta (kolme tekstuuria riittää lattialle, seinälle ja katolle) | `assets/rock/` |
+| Äänitehosteet (`*.ogg`, `*.wav`: isku, osuma, askel, kello, plop, arkku, kangas) | rubberduck "100 CC0 SFX" 1 ja 2, "RPG Sound Pack" (OpenGameArt) | CC0 1.0 | ✅ | kyllä (kaikki äänitiedostot käytössä) | `assets/audio/sfx/` |
+| `dark-ambient.wav`, `dark-ambient-2.wav` | Käyttäjän lisäämä; lähde ja lisenssi tuntemattomat | – | ❓ | kyllä | `assets/audio/sfx/` |
+| Goblin (`New-goblin.glb`, riggattu `tools/rig_goblin.py`:llä) | Käyttäjän lisäämä; lähde kirjaamatta, mahdollinen tekoälygenerointi ei tiedossa | – | ❓ | kyllä (`goblin.glb`); `goblin_Image_*.webp`, `monsters/New-goblin_*.webp` ja `_source/New-goblin.glb` ei: tuonnin jäänteitä ja lähdetiedosto | `assets/goblin/`, `assets/monsters/`, `assets/_source/` |
+| `Dungeon-assets.fbx` + `texture.png` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | kyllä (osittain: kirjaston ~100 osasta ladataan vain osa) | `assets/Dungeon-assets.fbx`, `assets/texture.png` |
+| `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: korvattu ambientCG/Poly Haven -tekstuureilla (luolashaderi käyttää niitä) | `assets/stone.OBJ`, `assets/tex/` |
+| Muunnetut mallit: `dragon-2_79b.glb` + `dragon.png`, `spider.glb` + `spider.png` | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta | – | ❓ | kyllä | `assets/converted/`, `assets/dragon.png`, `assets/spider.png` |
+| Muut muunnetut mallit ja lähteet (ks. alla) | Käyttäjän lisäämät; lähde kirjaamatta | – | ❓ | ei (ks. alla) | `assets/converted/`, `assets/_source/`, juuren `dragon*`, `wyvern.png` |
+| Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`/`.mtl`) | Käyttäjän lisäämä; polku viittaa OpenDungeons-tilesetteihin, lisenssiä ei varmistettu | – | ⚠️ | ei: korvattu SDF-generaattorilla (laatoista tehdyt luolat näyttivät rakennetuilta, ks. docs/decisions.md) | assets-juuri |
+| `Harpy.fbx` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: ei riggiä/animaatioita pelin luurankoon eikä mallimääritystä datassa | `assets/Harpy.fbx` |
+
+## Käyttämättömät assetit ja tekninen syy
+
+Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (`res://assets/...`, `models.json`, `sfx.gd`, `props.gd`). Debug-kohtaukset (`debug/`) eivät lasketa käytöksi.
+
+| Tiedosto / kansio | Tekninen syy |
+|---|---|
+| `assets/Models/` (Kenney-luolapalat), `Previews/`, `Overview.html`, `Visit Kenney.url` | Tyyli ei sovi: modulaariset laatikkopalat näyttävät rakennetuilta; luolat tehdään SDF-generaattorilla. Esikatselut ja dokumentit ovat oheismateriaalia |
+| `Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` (.obj/.mtl, ~534 tiedostoa) | Korvattu SDF-generaattorilla; lisenssi epäselvä (⚠️) |
+| `assets/Medieval Village MegaKit[Standard]/` | Tyyli ei sovi (ulkorakennukset); `.gdignore`-tiedosto estää tuonnin |
+| `assets/Textured Stylized Trees - May 2020/`, `glTF/`, `FBX (Unity)/`, `textures/` | Tyyli/ympäristö ei sovi (kasvillisuus), lisenssi epäselvä; `glTF/` ja `FBX (Unity)/` ovat pakettien erillisiä vientimuotoja |
+| `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` (Quaternius-rekvisiitat) | Ei vielä tarvetta: esineet ja varusteet piirretään proseduraalisesti (primitiivit, vektori-ikonit), valmiita malleja ei ole kytketty |
+| `assets/Universal Animation Library[Standard]/`: `UAL1_Standard_RM.glb`, `Unity/`, `Unreal-Godot`-kansion muut tiedostot, `Godot_Setup.png`, `Unity_Setup.png`, `README.txt` | `_RM` on juuriliikevariantti, peli ohjaa liikkeen itse; Unity-vienti väärä moottori; muut ovat ohjetiedostoja |
+| `assets/Bestiary - Dungeon Monsters Kit[Standard]/` | Kaksoiskappale: käytetyt GLB-mallit on kopioitu kansioon `assets/monsters/`; kit-kansion FBX (Unity), GLB ja tekstuurivariantit 2–3 eivät ole käytössä |
+| `assets/monsters/New-goblin_0.webp`, `New-goblin_1.webp`, `assets/goblin/goblin_Image_0.webp`, `goblin_Image_1.webp` | Tuonnin jäänteitä: tekstuurit on upotettu GLB:hen PNG:nä (WebP aiheutti virheen), erilliset tiedostot eivät ole käytössä |
+| `assets/_source/New-goblin.glb`, `Tileset_combined_binary.blend`, `*.blend` | Muunnosten lähdetiedostot (Blender), eivät lataudu pelissä; laattasetin lähde korvattu SDF:llä |
+| `assets/converted/golem_clean.glb` | Korvattu: golem-vihollinen käyttää UAL-yhteensopivaa luurankomallia; tämä malli ei jaa luurankoa, joten UAL-animaatiot eivät toimi (ei omia animaatioita) |
+| `assets/converted/wyvern.glb`, `wyvern.png` | Ei vielä tarvetta: muunnos valmis, mutta mallia ei ole kytketty `models.json`:iin |
+| `assets/converted/dragon-2_80.glb` | Toinen versio samasta mallista; `dragon-2_79b.glb` valittu käyttöön |
+| `dragon.dae`, `dragon_attack.dae`, `dragon_die.dae`, `dragon_idle.dae`, `dragon_walk.dae`, `dragon.obj`, `dragon.mtl`, `dragon_black.png` | Alkuperäinen Collada/OBJ-lähde: korvattu GLB-muunnoksella (sidottu verkko ja animaatiot upotettu); `dragon_black.png` on vaihtoehtoinen tekstuuri |
+| `assets/converted/demon_statue.glb`, `knightStanding.glb` | Sisustusrekvisiitta, jota ei ole kytketty (SDF-luolien sisustus tehdään muilla keinoilla), ei riggiä eikä animaatioita |
+| `assets/spider/` (esirenderöidyt kuvasarjat ATTACK/IDLE/WALK) | Vanhentunut 2D-muoto; 3D-malli `spider.glb` on käytössä |
+| `assets/Harpy.fbx` | Ei riggiä/animaatioita pelin luurankoon eikä muunnosta GLB:ksi, ei mallimääritystä datassa |
+| `assets/stone.OBJ`, `assets/tex/` | Korvattu: luolashaderi käyttää ambientCG/Poly Haven -tekstuureja; lähde/lisenssi tuntematon |
+| `assets/rock/Rock022_*`, `dry_river_pebbles_*` | Ei vielä tarvetta: kolme tekstuuria riittää lattialle, seinälle ja katolle |
+| `assets/Preview*.png`, `Preview*.jpg`, `Sample.png`, `License*.txt`, `View Documentation.url`, `Visit Patreon.url` | Esikatselu- ja dokumentaatiotiedostoja, ei pelisisältöä |
+| `Dungeon-assets.fbx`: kirjaston muut kuin ladatut osat | Ei vielä tarvetta: kirjasto on kytketty vain osittain (`world/props.gd`) |
+
+**Huom.:** koodissa on viittaus tiedostoon `assets/audio/sfx/loop_water_01.ogg`, jota ei ole repossa (poistettu käyttäjän pyynnöstä). Koodi käyttää silloin synteettistä varaäänta, joten viittaus on vaaraton mutta jäänne.
 
 ## Tekoälyllä generoidut mallit
 Tällä hetkellä ei tiedossa vahvistettua tekoälyllä generoitua mallia. Jos malli generoidaan (esim. Hugging Facen image-to-3D-työkalut), kirjaa tähän erikseen: työkalu ja versio, mallin lisenssi ja käyttöehdot (sallivatko kaupallisen käytön ja tuloksen omistuksen), lähdekuva ja sen oikeudet. Jos ehtoja ei voi varmistaa, merkitse ⚠️ ja lisää "tarkista ennen julkaisua" CLAUDE.md:n avoimiin tehtäviin. Tyylisääntö: tekoälymalleja ja valmiita assetteja saa käyttää rinnakkain vain, jos yhtenäinen tyyli säilyy (materiaali, värimaailma, mittakaava).
