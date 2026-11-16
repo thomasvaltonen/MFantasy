@@ -88,10 +88,20 @@ Aloitustaito, jolla voi tutkia vihollisia, esineitä ja itseään. Taso 1 näytt
 ### Maailman rakenne
 
 - Maailma on yksi yhtenäinen luolasto, joka koostuu 6–10 alueesta (eri syvyyksiä ja ekosysteemejä). Alueiden väliset yhteydet muodostavat verkon, eivät suoraa jonoa: reittejä on useita, ja osa on oikoteitä, jotka avautuvat myöhemmin.
-- Maailman makrorakenne (alueet, niiden yhteydet, ryhmittymien kotipaikat ja tärkeimmät maamerkit) suunnitellaan käsin datassa ja on sama joka pelikerralla. Alueiden sisällä huoneiden ja käytävien yksityiskohdat voidaan generoida siemenluvusta kerran maailman luonnissa, minkä jälkeen ne pysyvät samoina.
+- Maailman makrorakenne (alueet, niiden yhteydet, ryhmittymien kotipaikat ja tärkeimmät maamerkit) suunnitellaan käsin datassa ja on sama joka pelikerralla. Alueiden sisällä luolan muoto generoidaan siemenluvusta kerran maailman luonnissa (kohta "Luolien muoto"), minkä jälkeen se pysyy samana.
 - Kaikki muutokset ovat pysyviä: tuhottu pesä pysyy tuhottuna, avattu ovi auki ja kuollut pomo kuolleena.
 - Evoluutio on avain maailmaan (kevyt metroidvania-rakenne): osa reiteistä vaatii kyvyn, jonka vain tietyt muodot tai taidot antavat (esim. kiipeily, uinti, pimeynäkö, kapeista raoista mahtuminen, myrkynkestävyys). Näin pelaajan valinnat muuttavat sitä, mitä hän maailmasta näkee.
 - Maailmassa on tarinaa ilman dialogia: ympäristökerrontaa (vanhat taistelupaikat, hylätyt leirit, raunioita, merkit kivissä), joka vihjaa maailman historiasta ja ulkomaailmasta.
+
+### Luolien muoto
+
+Luolien pitää näyttää luonnon muovaamilta, ei rakennetuilta. Modulaarisista laatikkopaloista luovutaan luolaympäristöissä, ja niitä käytetään vain rakennetuissa paikoissa (esim. ryhmittymien leireissä tai raunioissa).
+
+- **Vaihteleva mittakaava:** ahtaita ryömintäkäytäviä, keskikokoisia onkaloita ja jokaisella alueella vähintään yksi valtava sali, jonka katto on kymmenien metrien korkeudessa ja joka näkyy kaukaa.
+- **Elävä lattia:** rinteitä, kielekkeitä, kivikasoja, kuiluja, portaittaisia tasanteita, vesilammikoita ja maanalaisia puroja. Isoissa saleissa on useita kerroksia, joiden välillä kulkeminen voi vaatia kiipeilyä tai hyppäämistä.
+- **Vertikaalisuus on pelimekaniikkaa:** korkeat kielekkeet ovat turvapaikkoja, väijytyspaikkoja ja pesien sijainteja. Osa paikoista on saavutettavissa vain tietyillä evoluutioilla.
+- **Yksityiskohdat:** tippukivet, kivipilarit, kristallit, sienet, juuret ja irtokivet sijoitetaan pinnoille säännöillä (esim. tippukivet kattoon, sienet kosteisiin painanteisiin).
+- **Jokaisella alueella on oma geologia:** kivilaji, väri, kosteus ja muodot (esim. kapeat rotkot, pyöreät laavaputket, kerrostuneet kalliot).
 
 ### Ekosysteemi ja pesät
 
@@ -170,6 +180,16 @@ Peli tehdään Godot 4:n uusimmalla vakaalla versiolla. Käytössä on tavalline
 - Pelitila on serialisoitavissa (tallennus `user://`-kansioon), ja satunnaisuus perustuu siemenlukuun (seed), jotta bugit voi toistaa.
 - Hahmot ovat CharacterBody3D-solmuja. Animaatiot ajetaan AnimationTreellä, ja Mixamon animaatiot retargetoidaan Godotin humanoidiluurankoon.
 
+**Luolageometrian generointi**
+
+- Alueen luolasto määritellään datassa primitiiveinä: salit (soikiot ja muodot, joilla on koko ja korkeus), käytävät (käyriä pitkin kulkevia putkia, joilla on vaihteleva leveys) ja kuilut. Näistä lasketaan etäisyyskenttä (SDF), jota muokataan 3D-kohinalla (FastNoiseLite), jotta pinnoista tulee epäsäännöllisiä.
+- Pinta muutetaan meshiksi marching cubes- tai surface nets -algoritmilla paloittain (chunkit), ja jokaiselle palalle tehdään törmäysmuoto. Generointi tehdään kerran maailman luonnissa, ja tulos tallennetaan levylle, jotta lataus on nopea.
+- Materiaalina on triplanar-shaderi, jossa on realistiset kivitekstuurit (Poly Haven, ambientCG). Lattian, seinien ja katon tekstuuri valitaan pinnan kaltevuuden mukaan (esim. sora tasaisella, paljas kallio seinillä, kostea kivi katossa).
+- Navigointiverkko leivotaan generoidusta meshistä ajonaikaisesti. Asetuksissa huomioidaan maksimikaltevuus ja askelkorkeus, ja lajikohtaiset liikkumiskyvyt (esim. kiipeilevät lajit) tehdään erillisillä navigointikerroksilla tai linkeillä.
+- Hahmon ohjaus pitää testata epätasaisella maalla: rinteissä liukuminen, kielekkeiltä putoaminen ja kameran törmäys ahtaissa paikoissa (SpringArm3D).
+- Valaistus: isoissa saleissa käytetään volumetrista sumua ja muutamaa voimakasta valonlähdettä (hehkuvat kristallit, valokuilut, laava), jotta mittakaava näkyy. Valonlähteiden määrää rajataan suorituskyvyn takia.
+- Tee ensin erillinen testikohtaus, jossa on yksi iso sali ja yksi käytävä, ja anna käyttäjän testata sitä ennen kuin generaattoria käytetään koko maailmassa.
+
 **Maailman simulointi**
 
 - Maailman tila on yksi serialisoitava rakenne (`WorldState`): alueet, pesät ja niiden populaatiot, ryhmittymien suhteet ja maine, pysyvät muutokset sekä edellisten hahmojen jäljet.
@@ -211,7 +231,7 @@ Peli rakennetaan kahdeksassa vaiheessa (0–7). Jokainen vaihe päättyy pelatta
 1. **Liikkuva goblin.** Yksi testihuone luolapaloista, valaistus, pelaajahahmo riggatulla mallilla, juoksu- ja idle-animaatio, kolmannen persoonan kamera, hyökkäys, väistö, HP ja Stamina, yksi vihollistyyppi, jolla on yksinkertainen tekoäly, kuolema ja uusi yritys. *Valmis, kun:* liikkuminen ja yksi taistelu tuntuvat hyviltä käyttäjän mielestä. Tähän vaiheeseen kannattaa käyttää aikaa, koska kaikki muu rakentuu sen päälle.
 2. **Taso ja taidot.** Kokemus, tasot, taitopisteet, tapahtumaväylä, osaaminen, toistolla avautuvat taidot, Arviointi, järjestelmäviestit ja HUD. Taitoja on noin 10, ja mukana on hiiviskely. *Valmis, kun:* pelaaja huomaa saaneensa taidon tekemällä jotain.
 3. **Ensimmäinen evoluutio.** Ehtokieli, evoluutioruutu, kaksi ensimmäistä evoluutiotasoa ulkoasumuutoksineen, Nälkä, syöminen, esineet sekä tallennus ja lataus. *Valmis, kun:* kaksi eri pelityyliä johtavat näkyvästi eri muotoihin.
-4. **Pysyvä maailma.** Uudelleenjärjestely: kerroksittainen laskeutuminen ja satunnainen syntyminen poistetaan. Tilalle tulevat `WorldState`, alueverkko datasta, alueiden lataus ja vapautus, pysyvät muutokset ja autosave. Aluksi 3 toisiinsa yhteydessä olevaa aluetta. *Valmis, kun:* pelaaja voi kulkea alueiden välillä edestakaisin, ja tehdyt muutokset säilyvät.
+4. **Pysyvä maailma.** Uudelleenjärjestely: kerroksittainen laskeutuminen ja satunnainen syntyminen poistetaan. Tilalle tulevat luolageometrian generaattori (ensin testisali käyttäjän hyväksyttäväksi), `WorldState`, alueverkko datasta, alueiden lataus ja vapautus, pysyvät muutokset ja autosave. Aluksi 3 toisiinsa yhteydessä olevaa aluetta. *Valmis, kun:* pelaaja voi kulkea alueiden välillä edestakaisin, ja tehdyt muutokset säilyvät.
 5. **Elävä ekosysteemi.** Pesät, reviirit, rutiinit, ravintoketju, dynaamiset populaatiot ja abstrakti simulaatio kaukana olevilla alueilla. Lisäksi sukupolvi-kuolema (uusi goblin, ruumis ja tavarat kuolinpaikalla) sekä bottiajo ekosysteemin tasapainolle. *Valmis, kun:* käyttäjä huomaa, että viholliset elävät jossain ja että hänen tekonsa näkyvät alueella myöhemmin.
 6. **Ryhmittymät ja koko maailma.** Ryhmittymät, suhteet ja maine, ryhmittymien omat toimet, ei-sanallinen vuorovaikutus ja seuraajat. Kaikki 6–10 aluetta, evoluutioilla avautuvat reitit, pomot, ympäristökerronta ja ulkomaailma. *Valmis, kun:* läpipeluu on mahdollinen, ja kaksi eri pelikertaa tuntuvat erilaisilta pelaajan valintojen takia.
 7. **Viimeistely ja syvyys.** Loput evoluutiot, taitojen yhdistyminen, piilotetut haarat, tasapainotus palautteen perusteella, äänitehosteet (ilmaiset CC0-äänet), valikot ja asetukset sekä Windows-.exe-käännös. *Valmis, kun:* käyttäjä haluaa pelata uudelleen kokeillakseen toista reittiä.
