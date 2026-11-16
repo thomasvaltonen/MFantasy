@@ -18,7 +18,6 @@ var _confirm: PanelContainer
 var _first_button: Button
 var _busy := false
 var _drip_t := 2.0
-var _far_t := 14.0
 
 
 func _ready() -> void:
@@ -76,10 +75,6 @@ func _process(delta: float) -> void:
 	if _drip_t <= 0.0:
 		_drip_t = randf_range(2.2, 7.0)
 		Sfx.play("drip", 0.3, randf_range(-8.0, -2.0))
-	_far_t -= delta
-	if _far_t <= 0.0:
-		_far_t = randf_range(16.0, 32.0)
-		Sfx.play("roar", 5.0, -22.0)
 
 
 # --- Käyttöliittymä -------------------------------------------------------------
@@ -156,7 +151,6 @@ func _add_button(text: String, cb: Callable) -> Button:
 	# näkyvä fokus (näppäimistö ja ohjain)
 	b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
 	b.pressed.connect(func() -> void:
-		Sfx.play("chime", 0.05, -8.0)
 		cb.call())
 	b.mouse_entered.connect(b.grab_focus)
 	_menu.add_child(b)

@@ -170,13 +170,6 @@ func _update_text() -> void:
 			if _stage != i + 1:
 				_stage = i + 1
 				_label.text = str(l[2])
-				match str(l[3]):
-					"highlight":
-						Sfx.play("chime")
-					"warn":
-						Sfx.play("skill", 0.1, -6.0)
-					_:
-						Sfx.play("skill", 0.1, -10.0)
 			var fin := smoothstep(0.0, 1.0, (_t - float(l[0])) / 1.0)
 			var fout := smoothstep(0.0, 1.0, (float(l[1]) - _t) / 1.0)
 			_label.modulate.a = minf(fin, fout)

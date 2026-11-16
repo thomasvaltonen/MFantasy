@@ -21,34 +21,19 @@ func _ready() -> void:
 	_ambient.stream = _streams["ambient"]
 	add_child(_ambient)
 	_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
-	_use_water_ambient()
-	_ambient.play()
+	# Ei jatkuvaa taustaääntä: vain varmasti sopivat tapahtumaäänet
+	_ambient.stop()
 	Events.attacked.connect(func(heavy: bool) -> void: play("swing_heavy" if heavy else "swing"))
 	Events.dealt_damage.connect(func(_a: float) -> void: play("hit"))
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: play("hurt"))
 	Events.dodged.connect(func() -> void: play("dodge"))
 	Events.ate.connect(func() -> void: play("eat"))
 	Events.evolved.connect(func(_f: String) -> void: play("evolve"))
-	Events.player_died.connect(func(_c: String) -> void: play("death"))
-	Events.run_won.connect(func() -> void: play("evolve"))
-	Events.enemy_killed.connect(func(_e: Node) -> void: play("kill"))
-	Events.boss_state.connect(func(_e: Node) -> void: play("roar", 0.6))
-	Events.message.connect(_on_message)
 
 
 func _process(_delta: float) -> void:
 	if _ambient != null:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
-
-
-func _on_message(_text: String, kind: String) -> void:
-	match kind:
-		"levelup":
-			play("levelup")
-		"highlight":
-			play("chime")
-		"skill":
-			play("skill")
 
 
 func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0) -> void:
@@ -196,18 +181,11 @@ const SAMPLES := {
 	"hit": ["hit_01", "hit_02"],
 	"hurt": ["hit_03", "hit_04"],
 	"eat": ["plop_01", "plop_02"],
-	"kill": ["slam_01", "slam_02"],
-	"death": ["gong_01"],
-	"roar": ["ogre1", "ogre2"],
 	"dodge": ["cloth1", "cloth2"],
-	"levelup": ["bell_01"],
-	"chime": ["bell_02"],
-	"skill": ["bell_03"],
-	"evolve": ["gong_02", "magic1"],
+	"evolve": ["gong_02"],
 	"chest": ["wooded_box_open"],
-	"drip": ["plop_01", "plop_02", "splash_01"],
+	"drip": ["plop_01", "plop_02"],
 	"step": ["footstep_01", "footstep_02"],
-	"step_wet": ["footstep_wet_01", "footstep_wet_02", "footstep_wet_03"],
 }
 var _samples: Dictionary = {}
 
@@ -245,4 +223,4 @@ func _use_water_ambient() -> void:
 
 
 ## Tiedostokohtaiset tasokorjaukset (dB), jotta äänet ovat keskenään tasapainossa.
-const GAIN := {"levelup": -6.0, "chime": -10.0, "skill": -12.0, "evolve": -3.0, "drip": -12.0, "eat": -6.0, "kill": -4.0, "hurt": -2.0, "death": -2.0, "roar": -4.0}
+const GAIN := {"evolve": -3.0, "drip": -12.0, "eat": -6.0, "hurt": -2.0}
