@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Umpikujamontut pois ja kulkuyhteystesti
+Päätös: lattiakuopat, joista ei pääse pois (hyppy noin 1,3 m), poistettiin tai tehtiin matalaksi/loivaksi; kuilun pohja yhdistettiin alakammioon loivilla rampeilla; ulkoalueen aloituskuoppaan lisättiin ramppi pinnalle. Uusi testi tarkistaa navigointiverkon kautta, että pesät, esineet, arkut ja siirtymät ovat kävelyreitin päässä aloituspisteestä. Navigointiverkon `agent_max_climb` nostettiin 0,75 m:iin.
+Syy: käyttäjä löysi luolista montun, josta ei päässyt pois.
+Vaikutus: `tools/gen_regions.js`, `world/region.gd`, `tests/test_connectivity.gd`.
+
 ## 2026-11-17 – Ulkomaailman ympäristö (maasto, kasvillisuus, kylä)
 Päätös: ulkoalue käyttää samaa SDF-maastoa kuin luolat (maanpinta, pehmeämpi kohina, tasaiset vyöhykkeet), mutta oma ruoho/hiekka-materiaali, päivänvalo ja taivas. Kasvillisuus (puut, ruoho, pienkasvit) sijoitetaan siemenluvusta MultiMeshinä, puille törmäys. Kylä kootaan modulaarisista seinä-, katto- ja lattiapaloista (`assets/village/`). Kylän asukkaat: sama sosiaalinen laji ja ryhmittymä kuin alueen asutusalueilla; dialogi liitetään myöhemmin dialogijärjestelmään. Pelin Tekijät-ruutu lukee erillistä `assets/CREDITS_GAME.md`-listaa (vain käytössä olevat aineistot, pakettitasolla).
 Syy: käyttäjän toive (metsä, kylä, ruoho, hiekka kontrastiksi luolastolle); modulaarinen kylä tarvitsi vain osan paketista, joten käytetyt palat kopioitiin omaan kansioon eikä koko paketin `.gdignore`-suojausta purettu.

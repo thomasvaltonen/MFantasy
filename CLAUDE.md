@@ -187,6 +187,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 9. **F8-bugiraportti ja F9-debugtila** (tai poista maininnat, jos ei tarvita).
 10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
 11. **Varusteiden istuvuus, luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
-12. **Ulkoalue ja kylä:** kylässä ei ole vielä asukkaita eikä sisätiloja (talot ovat umpinaisia ulkoa katsottuina, ovi auki); lisää asukkaat ja dialogi (liittyy kohtaan 1). Ulkoalueen suorituskyky ja ulkoasu vaativat käyttäjän testauksen.
-13. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
-14. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.
+12. **Torni-alueen ylätaso:** nav-yhteystesti (`tests/test_connectivity.gd`) ohittaa tornialueen ylätason kohteet, koska rampit eivät yhdisty navigointiverkkoon; korjaa rampit tai geometria ja poista ohitus. Pelaajan fyysinen kulku on tarkistamatta.
+13. **Ulkoalue ja kylä:** kylässä ei ole vielä asukkaita eikä sisätiloja (talot ovat umpinaisia ulkoa katsottuina, ovi auki); lisää asukkaat ja dialogi (liittyy kohtaan 1). Ulkoalueen suorituskyky ja ulkoasu vaativat käyttäjän testauksen.
+14. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
+15. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.

@@ -332,6 +332,7 @@ func _bake_navigation() -> void:
 	nm.agent_radius = 0.5
 	nm.agent_height = 1.75
 	nm.agent_max_slope = 50.0
+	nm.agent_max_climb = 0.75
 	nm.cell_size = 0.25
 	nm.filter_low_hanging_obstacles = true
 	nm.filter_ledge_spans = true

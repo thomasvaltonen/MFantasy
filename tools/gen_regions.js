@@ -43,7 +43,6 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const P = (k) => [ch[k][0], ch[k][1] + 1.5, ch[k][2]];
   const links = [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "A"], ["B", "G"], ["D", "H"], ["C", "E"]];
   for (const [a, b] of links) c.wind(P(a), P(b), 2.3 + rnd() * 0.9, 3.5, 3);
-  c.pit(20, 3, 18, 3.5, 5, 3.5);   // pieni kuoppa D:n vieressä
   c.solid(-4, 8, 4, 1.4, 9, 1.4);  // pylväs keskellä sokkelon risteystä
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
@@ -63,7 +62,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const west = [[-50, 14, 10], [-40, 14, 6], [-28, 14, -4], [-16, 14, -8], [-7, 14, -3]];
   const east = [[7, 14, 3], [16, 14, 10], [28, 14, 8], [40, 14, 0], [52, 14, -4]];
   c.tube(west, 5.8); c.tube(east, 5.8);
-  c.pit(0, 6, 0, 12, 17, 9);                 // kuilu
+  c.pit(0, 6, 0, 12, 13.5, 9);               // kuilu (pohja samalla tasolla kuin alakammion lattia)
   c.solid(0, 7.3, 0, 14, 1.7, 1.9);          // siltakivi kuilun yli
   c.solid(-7, 8, -9, 3, 3, 3); c.solid(8, 8.5, 9, 3.5, 3.5, 3);  // kallionlohkareita rotkon pohjalla
   // reunakielekkeet ja sivukammiot kahdella tasolla
@@ -71,10 +70,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 16, -14], 2.4, 2, 3);
   c.hall(14, 24, 24, 5, 3, 5, 2); c.wind([16, 14, 10], [14, 24, 24], 2.2, 2, 3);   // yläreunan kololuola
   // alakammio kuilun pohjalla, polku itärotkosta
-  c.hall(0, -4, 16, 11, 5, 8, 3.5);
-  c.tube([[16, 14, 10], [12, 9, 14], [8, 4, 18], [4, 0, 18], [0, -3, 16]], 2.8);
+  c.hall(0, -4, 12, 11, 5, 10, 3.5);
+  c.tube([[28, 14, 8], [34, 10, 16], [30, 5, 24], [20, 0, 26], [10, -3, 20], [3, -3, 14]], 3.0);   // loiva ramppi alakammioon (n. 23 astetta)
   // oikopolku läntisestä rotkosta alakammioon
-  c.tube([[-16, 14, -8], [-14, 8, 0], [-8, 2, 10], [-2, -2, 15]], 2.6);
+  c.tube([[-28, 14, -4], [-30, 10, 6], [-24, 5, 16], [-14, 1, 22], [-4, -2, 20], [0, -3, 14]], 3.0);   // loiva oikopolku alakammioon
   c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0]);
   const sE = stub(c, [50, -4], 14, [1, 0]);
@@ -102,10 +101,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.tube([[0, 12, -26], [0, 12, -34]], 4.5);
   // sisääntulokammio ja luoteiskammio
   c.hall(0, 10, 44, 8, 5, 7, 3);
-  c.tube([[0, 12, 30], [0, 11, 40]], 3.6);
+  c.tube([[0, 12, 22], [0, 11, 32], [0, 10.5, 40]], 3.6);   // tulee saliin sen sisältä (ei jyrkän päätyseinän kautta)
   c.hall(-28, 10, -24, 6, 4, 6, 3);
   c.tube([[-18, 12, -24], [-28, 10, -24]], 2.8);
-  c.pit(0, 4, 8, 4, 8, 4);
+  c.tube([[-8, 10, -22], [-18, 11, -23], [-28, 10, -24]], 3.0);   // suora yhteys navesta luoteiskammioon
   const sN = stub(c, [0, 48], 11, [0, 1]);
   const sW = stub(c, [-31, -24], 11, [-1, 0]);
   const sE = stub(c, [8, -46], 14, [1, 0]);
@@ -150,10 +149,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // kammiot kehien varrella
   c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5); c.hall(0, 10.5, 17, 5, 3.5, 5, 2.5);
   c.hall(12, 20.5, 0, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
-  c.pit(0, 6, 0, 3.0, 4, 3.0);
   // sisääntulokammio etelässä
   c.hall(0, 10, -36, 7, 4, 7, 3);
-  c.tube([[0, 11, -17], [0, 11, -28], [0, 11, -34]], 2.8);
+  c.tube([[0, 9, -14], [0, 9, -26], [0, 9.5, -34]], 3.4);
   const sA = stub(c, [0, -40], 11.5, [0, -1]);
   R.r5.cave = c.bounds({ ymax: 40 });
   setTransition("r5", "from_r3", sA);
@@ -166,9 +164,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 {
   const c = new Cave(7733);
   c.hall(0, 10, 0, 14, 6, 14, 4);
+  c.tube([[0, 9, 0], [12, 11, 8], [22, 13.5, 14], [30, 15.5, 19]], 3.2);   // loiva ramppi luolansuun kuopasta maanpinnalle
   c.c.ground_y = 14; c.c.ground_amp = 3.2;
   c.c.noise = { amp_big: 0.9, amp_small: 0.25, freq_big: 0.03, freq_small: 0.12 };   // pehmeä, kumpuileva maasto
-  c.pit(-30, 8, 22, 6, 12, 20);       // rotko
+  c.pit(-30, 14.8, 22, 6, 2.2, 20);   // matala painanne (ei ansaa: syvyys alle hypyn ja loiva reuna)
   for (const [x, z, h] of [[22, 12, 12], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [28, 30, 10]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
   c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
