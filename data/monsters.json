@@ -532,5 +532,53 @@
   "appraise_weakness": "Aivan liian vahva, kunnes opit sen rytmin. Raivostuu puolivälissä.",
   "appraise_secret": "Isku kestää pitkään, ja sen aikana kylki on avoin.",
   "knockback_mult": 0
+ },
+ "wyvern": {
+  "model": "wyvern",
+  "corpse": "raw_meat",
+  "radius": 0.7,
+  "height": 1.6,
+  "turn_rate": 6,
+  "accel": 20,
+  "drops": [
+   {
+    "item": "mineral",
+    "chance": 0.6,
+    "count": 2
+   }
+  ],
+  "name": "Siipikäärme",
+  "max_hp": 260,
+  "poise": 60,
+  "xp": 260,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 2.4,
+  "chase_speed": 5.5,
+  "sight_range": 18,
+  "close_range": 4,
+  "fov_deg": 140,
+  "lose_range": 22,
+  "lose_time": 5,
+  "chase_time": 9,
+  "search_time": 4,
+  "attack_range": 2.6,
+  "telegraph_time": 0.6,
+  "strike_time": 0.2,
+  "strike_speed": 9,
+  "recover_time": 1,
+  "damage": 22,
+  "knockback": 7,
+  "color": [
+   0.6,
+   0.3,
+   0.4
+  ],
+  "scale": 1,
+  "appraise_weakness": "Raskas, mutta hidas kääntymään.",
+  "appraise_secret": "Selkä on suojaamaton.",
+  "temper": "territorial",
+  "trigger_range": 7,
+  "knockback_mult": 0.3
  }
 }

@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Kytkemättömien mallien kytkeminen
+Päätös: kytkettiin 1 uusi hirviömalli (uusi laji, ekologia ja ryhmittymä datassa, pesä yhdellä alueella) ja 2 koristemallia (maamerkkeinä, törmäyksellä). Ekosysteemi pysyy vakaana (500 h bottiajo). Golem-malli jätettiin kytkemättä, koska käyttäjä ei pitänyt sen ulkonäöstä; yksi malli ei ole järkevästi riggattavissa ilman omia animaatioita ja tekstuuria.
+Syy: käyttäjän pyyntö hyödyntää käyttämättömät mallit.
+Vaikutus: `models.json`, `monsters.json`, `ecology.json`, `factions.json`, `landmark.gd`, `gen_regions.js`.
+
 ## 2026-11-17 – Assettien siivous
 Päätös: poistettu kaksoiskappaleet, toisen moottorin viennit ja esikatselut (noin 140 MB). Lähdetiedostot (.blend, alkuperäiset mallit) säilytetään kansiossa `assets/_source/` (`.gdignore`). Tyyliin sopimattomia paketteja ei poistettu, koska osaa käytetään ulkomaailmassa.
 Syy: repo oli turhan iso ja assets-kansio sekava; inventaario (CREDITS.md) erotteli käytön.

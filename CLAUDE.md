@@ -166,10 +166,11 @@ Käyttäjä antaa palautteen tunteina (mikä oli tylsintä, paras hetki, oliko k
 ## 8. Nykytila (17.11.2026)
 
 Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vaiheistus on arkistossa (`docs/archive/`). Järjestelmätasolla:
-- Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (12 lajia), 3 pomoa.
+- Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (13 lajia), 3 pomoa.
 - Taso, osaaminen, 38 taitoa (4 piilotettua, 4 yhdistymistä), Arviointi, järjestelmäviestit, HUD, tallennus ja autosave.
 - Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, näkyvät hahmolla, ikonit, arkut/loot-ikkuna).
 - Pysyvä maailma: 6 aluetta, tunnelinpäätiin perustuvat siirtymät (3 portitettua), `WorldState`, alueiden lataus ja taustalämmitys, kartta, pesät/reviirit/rutiinit/populaatiot, abstrakti simulaatio, sukupolvi-kuolema (ruumis, tavarat, talteenotto), 4 ryhmittymää (suhteet, maine, lahjat, uhkailu, ryöstöt).
+- Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, ei päivitetty viimeisimmillä muutoksilla).
 - Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 

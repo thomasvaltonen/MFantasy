@@ -28,7 +28,8 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | `Dungeon-assets.fbx` + `texture.png` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | kyllä (osittain: kirjaston ~100 osasta ladataan vain osa) | `assets/Dungeon-assets.fbx`, `assets/texture.png` |
 | `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: korvattu ambientCG/Poly Haven -tekstuureilla (luolashaderi käyttää niitä) | `assets/stone.OBJ`, `assets/tex/` |
 | Muunnetut mallit: `dragon-2_79b.glb` + `dragon.png`, `spider.glb` + `spider.png` | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta | – | ❓ | kyllä | `assets/converted/`, `assets/dragon.png`, `assets/spider.png` |
-| Muut muunnetut mallit ja lähteet (ks. alla) | Käyttäjän lisäämät; lähde kirjaamatta | – | ❓ | ei (ks. alla) | `assets/converted/`, `assets/_source/`, juuren `dragon*`, `wyvern.png` |
+| Muunnetut mallit `wyvern.glb` + `wyvern.png`, `demon_statue.glb`, `knightStanding.glb` | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta | – | ❓ | kyllä (kytketty 17.11.2026) |
+| Muut muunnetut mallit ja lähteet (`golem_clean.glb`, `_source/`) | Käyttäjän lisäämät; lähde kirjaamatta | – | ❓ | ei (ks. alla) | `assets/converted/`, `assets/_source/`, juuren `dragon*`, `wyvern.png` |
 | Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`/`.mtl`) | Käyttäjän lisäämä; polku viittaa OpenDungeons-tilesetteihin, lisenssiä ei varmistettu | – | ⚠️ | ei: korvattu SDF-generaattorilla (laatoista tehdyt luolat näyttivät rakennetuilta, ks. docs/decisions.md) | assets-juuri |
 | `Harpy.fbx` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: ei riggiä/animaatioita pelin luurankoon eikä mallimääritystä datassa | `assets/Harpy.fbx` |
 
@@ -45,10 +46,8 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` (Quaternius-rekvisiitat) | Ei vielä tarvetta: esineet ja varusteet piirretään proseduraalisesti (primitiivit, vektori-ikonit), valmiita malleja ei ole kytketty |
 | `assets/_source/New-goblin.glb`, `Tileset_combined_binary.blend`, `*.blend` | Muunnosten lähdetiedostot (Blender), eivät lataudu pelissä; laattasetin lähde korvattu SDF:llä |
 | `assets/converted/golem_clean.glb` | Korvattu käyttäjän pyynnöstä (ulkonäkö ei miellyttänyt). Mallissa on oma luuranko ja omat animaatiot, joten tekninen kytkentä olisi mahdollista |
-| `assets/converted/wyvern.glb`, `wyvern.png` | Ei vielä tarvetta: muunnos valmis, mutta mallia ei ole kytketty `models.json`:iin |
 | `assets/_source/dragon*.dae`, `dragon.obj/.mtl`, `dragon_black.png` | Alkuperäinen Collada/OBJ-lähde (siirretty `_source/`-kansioon 17.11.): korvattu GLB-muunnoksella; `dragon_black.png` on vaihtoehtoinen tekstuuri |
-| `assets/converted/demon_statue.glb`, `knightStanding.glb` | Sisustusrekvisiitta, jota ei ole kytketty (SDF-luolien sisustus tehdään muilla keinoilla), ei riggiä eikä animaatioita |
-| `assets/Harpy.fbx` | Ei riggiä/animaatioita pelin luurankoon eikä muunnosta GLB:ksi, ei mallimääritystä datassa |
+| `assets/Harpy.fbx` | Ei animaatioita (vain luuranko, 27 luuta), tekstuuri puuttuu (viittaa tiedostoon `femaleBody.png`, jota ei ole), ei muunnosta GLB:ksi; käyttöön tarvittaisiin omat animaatiot ja tekstuuri |
 | `assets/stone.OBJ`, `assets/tex/` | Korvattu: luolashaderi käyttää ambientCG/Poly Haven -tekstuureja; lähde/lisenssi tuntematon |
 | `assets/rock/Rock022_*`, `dry_river_pebbles_*` | Ei vielä tarvetta: kolme tekstuuria riittää lattialle, seinälle ja katolle |
 | `assets/Preview*.png`, `Preview*.jpg`, `Sample.png`, `License*.txt`, `View Documentation.url`, `Visit Patreon.url` | Esikatselu- ja dokumentaatiotiedostoja, ei pelisisältöä |

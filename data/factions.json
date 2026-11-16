@@ -53,7 +53,8 @@
   "wyrm": {
    "name": "Syvyyden vartija",
    "species": [
-    "boss_dragon"
+    "boss_dragon",
+    "wyvern"
    ],
    "goal": "kerätä",
    "desc": "Yksinäinen, vanha ja vihamielinen kaikille.",

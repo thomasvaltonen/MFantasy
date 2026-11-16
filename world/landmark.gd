@@ -8,8 +8,18 @@ var seed_v := 1
 
 const inspect_kind := "landmark"
 
+const STATUES := {
+	"statue_a": {"path": "res://assets/converted/demon_statue.glb", "height": 2.6},
+	"statue_b": {"path": "res://assets/converted/knightStanding.glb", "height": 2.0},
+}
+
 
 func appraise_lines(level: int) -> Array:
+	if STATUES.has(kind):
+		var sl: Array = ["Kivipatsas"]
+		if level >= 2:
+			sl.append("Vanha ja kulunut. Joku on tehnyt sen tarkoituksella.")
+		return sl
 	if kind == "camp":
 		var lines: Array = ["Hylätty leiri"]
 		if level >= 2:
@@ -36,7 +46,13 @@ func _ready() -> void:
 	stone.roughness = 1.0
 	var bone := StandardMaterial3D.new()
 	bone.albedo_color = Color(0.78, 0.74, 0.62)
-	if kind == "camp":
+	if STATUES.has(kind):
+		var cfg: Dictionary = STATUES[kind]
+		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))
+		st.rotation.y = rng.randf() * TAU
+		add_child(st)
+		Props.add_box_collider(st, 0.6)
+	elif kind == "camp":
 		for i in 8:
 			var m := MeshInstance3D.new()
 			var s := SphereMesh.new()

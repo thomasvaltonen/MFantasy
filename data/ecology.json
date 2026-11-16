@@ -136,6 +136,21 @@
     24
    ],
    "birth_per_hour": 0
+  },
+  "wyvern": {
+   "rank": 3.5,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "ember_goblin"
+   ],
+   "active": [
+    8,
+    20
+   ],
+   "birth_per_hour": 0.12,
+   "hunt_rate": 0.01
   }
  },
  "nest": {

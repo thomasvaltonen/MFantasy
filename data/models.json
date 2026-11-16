@@ -315,5 +315,35 @@
   ],
   "strike_at": 0.45,
   "attack_len": 1
+ },
+ "wyvern": {
+  "kind": "scene",
+  "scene": "res://assets/converted/wyvern.glb",
+  "texture": "res://assets/wyvern.png",
+  "scale": 0.17,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 3,
+  "anims": {
+   "idle": "Flying",
+   "walk": "Flying",
+   "jog": "Flying",
+   "sprint": "Flying",
+   "telegraph": "Flying"
+  },
+  "loop": [
+   "Flying"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
  }
 }

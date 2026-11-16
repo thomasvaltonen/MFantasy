@@ -20,6 +20,8 @@ func test_key_points_standable() -> void:
 			var inw: Array = t["inward"]
 			var a := float(t.get("arrive", 5.0))
 			assert_true(_standable(s, float(t["pos"][0]) + float(inw[0]) * a, float(t["pos"][1]) + float(inw[1]) * a), "%s saapuminen %s" % [rid, t["id"]])
+		for lm in d.get("landmarks", []):
+			assert_true(_standable(s, float(lm["pos"][0]), float(lm["pos"][1])), "%s maamerkki" % rid)
 		if d.has("guardian"):
 			assert_true(_standable(s, float(d["guardian"]["pos"][0]), float(d["guardian"]["pos"][1])), "%s vartija" % rid)
 
