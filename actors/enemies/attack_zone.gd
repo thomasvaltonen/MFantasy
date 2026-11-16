@@ -66,15 +66,3 @@ func set_progress(p: float) -> void:
 func set_strength(s: float) -> void:
 	_mat.set_shader_parameter("strength", clampf(s, 0.0, 1.0))
 
-
-## Iskun osumatehoste: alue välähtää täyteen ja himmenee nopeasti.
-static func flash(parent: Node, pos: Vector3, yaw: float, radius: float, half_angle: float) -> void:
-	var z := AttackZone.create(radius, half_angle)
-	parent.add_child(z)
-	z.top_level = true
-	z.global_position = pos + Vector3(0, 0.07, 0)
-	z.rotation.y = yaw
-	z.set_progress(1.0)
-	var tw := z.create_tween()
-	tw.tween_method(z.set_strength, 1.0, 0.0, 0.28)
-	tw.tween_callback(z.queue_free)

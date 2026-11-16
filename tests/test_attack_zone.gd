@@ -57,18 +57,3 @@ func test_zone_hidden_without_skill_and_shown_with_it() -> void:
 	enemy._begin_telegraph()
 	assert_not_null(enemy._zone, "taidolla alue näkyy")
 
-
-func test_strike_spawns_impact_flash() -> void:
-	var before := get_tree().get_nodes_in_group("enemies").size()
-	var n0 := room.get_child_count()
-	enemy._begin_telegraph()
-	enemy._t = enemy._tele()
-	enemy._tick_telegraph(0.0)
-	enemy._tick_strike(float(enemy.cfg["strike_time"]) * 0.5)
-	var found := false
-	for c in room.get_children():
-		if c is AttackZone:
-			found = true
-	assert_true(found, "osumatehoste välähtää iskun hetkellä")
-	assert_eq(before, get_tree().get_nodes_in_group("enemies").size())
-	assert_gte(room.get_child_count(), n0)

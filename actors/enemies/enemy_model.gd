@@ -144,6 +144,11 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 	var sk_path := String(inst.get_path_to(sk))
 	var u_root: Node = (load(GoblinRig.UAL_SCENE) as PackedScene).instantiate()
 	var uap := u_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	# Eri kokoinen hahmo: lantion ym. siirtymät skaalataan korkeussuhteella ja lasketaan hahmon omasta lepopaikasta
+	var usk := u_root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var ratio := 1.0
+	if usk != null and sk.find_bone("pelvis") >= 0 and usk.find_bone("pelvis") >= 0:
+		ratio = sk.get_bone_global_rest(sk.find_bone("pelvis")).origin.y / maxf(usk.get_bone_global_rest(usk.find_bone("pelvis")).origin.y, 0.0001)
 	var lib := AnimationLibrary.new()
 	var wanted := {}
 	for v in def["anims"].values():
@@ -160,6 +165,15 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 				drop.append(ti)
 			else:
 				a.track_set_path(ti, NodePath(sk_path + ":" + bone))
+				if a.track_get_type(ti) == Animation.TYPE_POSITION_3D:
+					var bi := sk.find_bone(bone)
+					var ui := usk.find_bone(bone) if usk != null else -1
+					if ui >= 0:
+						var own: Vector3 = sk.get_bone_rest(bi).origin
+						var ref: Vector3 = usk.get_bone_rest(ui).origin
+						for k in a.track_get_key_count(ti):
+							var v: Vector3 = a.track_get_key_value(ti, k)
+							a.track_set_key_value(ti, k, own + (v - ref) * ratio)
 		drop.reverse()
 		for ti in drop:
 			a.remove_track(ti)

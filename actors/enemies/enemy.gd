@@ -343,7 +343,6 @@ func _tick_strike(delta: float) -> void:
 	velocity.z = fwd.z * float(cfg["strike_speed"])
 	if not _strike_hit_done and _t >= float(cfg["strike_time"]) * 0.4 and _player_alive():
 		_strike_hit_done = true
-		AttackZone.flash(get_parent(), global_position, _facing, float(cfg["attack_range"]) + 0.5, acos(0.3))
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var dist := to.length()
