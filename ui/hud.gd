@@ -108,7 +108,7 @@ func _ready() -> void:
 	bv.add_child(_boss_bar)
 
 	var help := Label.new()
-	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot"
+	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.offset_top = -32
 	help.offset_left = 24
@@ -783,6 +783,9 @@ func _input(event: InputEvent) -> void:
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not _dead:
+		get_viewport().set_input_as_handled()
+		_toggle_pause()
 
 
 var _region_name := ""
@@ -800,3 +803,69 @@ func _update_clock() -> void:
 		return
 	var h := Ecology.hour_of(GameState.world.play_seconds)
 	_zone_label.text = "%s  ·  %s" % [_region_name, "yö" if Ecology.is_night(h) else ("aamu" if h < 11.0 else ("päivä" if h < 18.0 else "ilta"))]
+
+
+# --- Taukovalikko (Esc) ---------------------------------------------------------------------
+
+var _pause: Control
+
+
+func _toggle_pause() -> void:
+	if _pause != null and is_instance_valid(_pause):
+		_close_pause()
+		return
+	if _menu.visible or _evo_menu.visible:
+		return
+	_pause = Control.new()
+	_pause.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause.process_mode = Node.PROCESS_MODE_ALWAYS
+	_root.add_child(_pause)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_pause.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	var title := _text("Tauko", 28, UiStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	for entry in [["Jatka peliä", _close_pause], ["Päävalikkoon", _to_main_menu], ["Lopeta peli", _quit_game]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.custom_minimum_size = Vector2(280, 44)
+		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
+		b.pressed.connect(entry[1])
+		v.add_child(b)
+	v.add_child(_text("Peli tallentuu automaattisesti.", 13, UiStyle.MUTED))
+	(v.get_child(1) as Button).grab_focus.call_deferred()
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_pause() -> void:
+	if _pause != null and is_instance_valid(_pause):
+		_pause.queue_free()
+	_pause = null
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _to_main_menu() -> void:
+	GameState.autosave()
+	_close_pause()
+	Fx.reset()
+	get_tree().paused = false
+	GameState.world = null  # Jatka lataa maailman levyltä
+	get_tree().change_scene_to_file("res://ui/start_screen.tscn")
+
+
+func _quit_game() -> void:
+	GameState.autosave()
+	get_tree().quit()

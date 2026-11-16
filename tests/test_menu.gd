@@ -71,3 +71,12 @@ func test_escape_closes_menu() -> void:
 	hud._input(esc)
 	assert_false(hud._menu.visible)
 	assert_false(get_tree().paused)
+
+
+func test_pause_menu_opens_and_closes_with_escape() -> void:
+	hud._toggle_pause()
+	assert_not_null(hud._pause)
+	assert_true(get_tree().paused)
+	hud._close_pause()
+	assert_null(hud._pause)
+	assert_false(get_tree().paused)
