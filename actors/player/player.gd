@@ -24,7 +24,9 @@ var _mouse_sens := 0.0028
 var _model: Node3D
 var _ap: AnimationPlayer
 var _mats: Array[StandardMaterial3D] = []
-var _combo := 0
+var _atk_finisher := false
+var _light_idx := -1
+var _light_end_clock := -99.0
 var _anim_lock := 0.0
 var _cam_pivot: Node3D
 var _spring: SpringArm3D
@@ -298,11 +300,28 @@ func _nearest_enemy(max_dist: float) -> Node3D:
 
 
 func _start_attack(kind: String) -> void:
-	var a: Dictionary = cfg[kind]
-	if not vitals.spend_stamina(a["cost"]):
+	var base: Dictionary = cfg[kind]
+	if not vitals.spend_stamina(base["cost"]):
 		return
-	_atk = a
+	var a: Dictionary = base.duplicate()
 	_atk_heavy = kind == "heavy"
+	_atk_finisher = false
+	if not _atk_heavy:
+		# Kevyt isku ketjuuntuu kolmen iskun sarjaksi; kolmas on painava päätösisku.
+		if _light_idx >= 0 and _clock - _light_end_clock <= float(base["combo_window"]):
+			_light_idx = (_light_idx + 1) % int(base["combo_len"])
+		else:
+			_light_idx = 0
+		if _light_idx == int(base["combo_len"]) - 1:
+			_atk_finisher = true
+			a["windup"] = base["finisher_windup"]
+			a["recovery"] = base["finisher_recovery"]
+			a["range"] = float(base["range"]) + float(base["finisher_range_bonus"])
+			a["damage"] = float(base["damage"]) * float(base["finisher_damage_mult"])
+			a["knockback"] = float(base["knockback"]) * float(base["finisher_knockback_mult"])
+			a["shake"] = base["finisher_shake"]
+			a["lunge_speed"] = 4.5
+	_atk = a
 	_atk_t = 0.0
 	_atk_hit_done = false
 	_buffered = ""
@@ -324,11 +343,19 @@ func _start_attack(kind: String) -> void:
 
 	Events.attacked.emit(_atk_heavy)
 
-	# Isku-animaatio: osumahetki ajoitetaan windupin loppuun. Kevyt isku hyppää animaation
-	# alkuvalmistelun yli, jolloin heilautus on nopea mutta ei pikakelattu.
-	var start := 0.0 if _atk_heavy else 0.2
+	# Animaatio: osumahetki ajoitetaan windupin loppuun.
+	#  - raskas: koko animaatio hitaasti, näkyvä lataus ja hehku
+	#  - kevyt 1-2: nopea näpäys animaation keskeltä
+	#  - päätösisku: täysi alkuvalmistelu nopeasti
+	var start := 0.0
+	if not _atk_heavy and not _atk_finisher:
+		start = 0.2 if _light_idx == 0 else 0.27
 	var strike_at: float = GoblinRig.STRIKE_AT["Sword_Attack"]
 	GoblinRig.play(_ap, "Sword_Attack", (strike_at - start) / float(a["windup"]), 0.05, true, start)
+	if _atk_heavy:
+		_flash(Color(1.0, 0.55, 0.15), float(a["windup"]) + 0.1)
+	elif _atk_finisher:
+		_flash(Color(1.0, 0.85, 0.4), float(a["windup"]) + 0.1)
 
 
 func _tick_attack(delta: float) -> void:
@@ -356,6 +383,8 @@ func _tick_attack(delta: float) -> void:
 			_buffered = "dodge"
 
 	if _atk_t >= windup + recovery:
+		if not _atk_heavy:
+			_light_end_clock = _clock
 		state = State.MOVE
 		var b := _buffered
 		_buffered = ""
@@ -390,6 +419,7 @@ func _do_hit() -> void:
 	var f := forward()
 	var cos_arc := cos(deg_to_rad(a["half_arc_deg"]))
 	var hit_any := false
+	var strong := _atk_heavy or _atk_finisher
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_dead:
 			continue
@@ -406,12 +436,40 @@ func _do_hit() -> void:
 			dmg *= float(combat["sneak_attack_mult"]) + mod("sneak_attack_mult")
 			Events.sneak_attack.emit()
 		var kb := float(a["knockback"]) * (1.0 + mod("knockback_mult"))
-		e.take_hit(dmg, global_position, kb, _atk_heavy, sneak)
+		e.take_hit(dmg, global_position, kb, strong, sneak)
 		Events.dealt_damage.emit(dmg)
 		hit_any = true
-	if hit_any:
-		Fx.hitstop(a["hitstop"])
-		Fx.shake.emit(a["shake"] * 2.0, 0.15)
+	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
+	if _atk_heavy:
+		_spawn_ring(global_position + f * 1.3 + Vector3(0, 0.08, 0), float(cfg["heavy"]["ring_radius"]), Color(1.0, 0.55, 0.2))
+		Fx.shake.emit(float(a["shake"]) * 2.0, 0.22)
+	elif _atk_finisher:
+		_spawn_ring(global_position + f * 1.0 + Vector3(0, 0.08, 0), 1.4, Color(1.0, 0.85, 0.4))
+		Fx.shake.emit(float(a["shake"]) * 2.0, 0.18)
+	elif hit_any:
+		Fx.shake.emit(float(a["shake"]) * 2.0, 0.1)
+
+
+## Laajeneva maarengas iskun kohdalle.
+func _spawn_ring(pos: Vector3, radius: float, color: Color) -> void:
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.9
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(color.r, color.g, color.b, 0.7)
+	m.emission_enabled = true
+	m.emission = color
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = m
+	get_parent().add_child(ring)
+	ring.global_position = pos
+	ring.scale = Vector3(0.3, 0.3, 0.3)
+	var tw := ring.create_tween()
+	tw.tween_property(ring, "scale", Vector3(radius, 1.0, radius), 0.3)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.3)
+	tw.tween_callback(ring.queue_free)
 
 
 # --- Aktiiviset taidot ------------------------------------------------------
@@ -464,27 +522,7 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 	_noise_override = DataDB.balance["noise"]["combat"] * 1.3
 	_noise_override_t = 0.8
 	Fx.shake.emit(0.16, 0.3)
-	if any:
-		Fx.hitstop(0.08)
-	# Näkyvä rengas
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.9
-	tm.outer_radius = 1.0
-	ring.mesh = tm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(1, 0.8, 0.4, 0.7)
-	m.emission_enabled = true
-	m.emission = Color(1, 0.6, 0.2)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring.material_override = m
-	get_parent().add_child(ring)
-	ring.global_position = global_position + Vector3(0, 0.1, 0)
-	ring.scale = Vector3(0.3, 0.3, 0.3)
-	var tw := ring.create_tween()
-	tw.tween_property(ring, "scale", Vector3(radius, 1.0, radius), 0.3)
-	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.3)
-	tw.tween_callback(ring.queue_free)
+	_spawn_ring(global_position + Vector3(0, 0.1, 0), radius, Color(1, 0.6, 0.2))
 
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
@@ -537,7 +575,6 @@ func _tick_skill(delta: float) -> void:
 					Events.sneak_attack.emit()
 				e.take_hit(dmg, global_position, _skill_def["knockback"], true, sneak)
 				Events.dealt_damage.emit(dmg)
-				Fx.hitstop(0.08)
 				Fx.shake.emit(0.1, 0.2)
 				break
 	if _skill_t >= float(_skill_def["time"]) or _skill_hit:
@@ -656,15 +693,19 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	Events.took_damage.emit(type, final)
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), DamageNumber.fmt(final), "taken")
 	Fx.shake.emit(0.12, 0.25)
-	Fx.hitstop(0.07)
+	# Raskaan iskun lataus on panssaroitu: osuma ei keskeytä, mutta vahinko menee läpi.
+	var armored := state == State.ATTACK and _atk_heavy and bool(_atk.get("armor_windup", false)) and _atk_t < float(_atk["windup"]) + 0.08
 	var away := global_position - from_pos
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else -forward()
-	velocity.x = away.x * knockback
-	velocity.z = away.z * knockback
+	var kb := knockback * (float(_atk["armor_knockback_mult"]) if armored else 1.0)
+	velocity.x = away.x * kb
+	velocity.z = away.z * kb
 	_flash(Color(1, 0.2, 0.1))
 	if vitals.is_dead():
 		_die(source)
+		return
+	if armored:
 		return
 	state = State.STAGGER
 	GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
@@ -686,12 +727,12 @@ func _die(source: String) -> void:
 	Events.player_died.emit(source)
 
 
-func _flash(color: Color) -> void:
+func _flash(color: Color, dur: float = 0.25) -> void:
 	for m in _mats:
 		m.emission_enabled = true
 		m.emission = color
 		var tw := create_tween()
-		tw.tween_property(m, "emission", Color.BLACK, 0.25)
+		tw.tween_property(m, "emission", Color.BLACK, dur)
 
 
 # --- Visuaalit --------------------------------------------------------------

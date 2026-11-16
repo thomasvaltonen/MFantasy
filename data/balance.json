@@ -15,9 +15,12 @@
     "dodge_time": 0.3,
     "dodge_iframes": 0.2,
     "stagger_time": 0.28,
-    "light": {"cost": 7, "damage": 4, "windup": 0.12, "recovery": 0.26, "range": 1.7, "half_arc_deg": 65, "lunge_speed": 3.0, "knockback": 2.5, "assist_range": 3.5, "hitstop": 0.05, "shake": 0.04},
-    "heavy": {"cost": 18, "damage": 10, "windup": 0.38, "recovery": 0.5, "range": 1.9, "half_arc_deg": 75, "lunge_speed": 4.5, "knockback": 6.0, "assist_range": 3.5, "hitstop": 0.1, "shake": 0.1}
+    "light": {"cost": 6, "damage": 4, "windup": 0.1, "recovery": 0.2, "range": 1.7, "half_arc_deg": 55, "lunge_speed": 3.0, "knockback": 2.0, "assist_range": 3.5, "hitstop": 0.0, "shake": 0.03,
+      "combo_len": 3, "combo_window": 0.55, "finisher_damage_mult": 1.8, "finisher_knockback_mult": 2.6, "finisher_windup": 0.2, "finisher_recovery": 0.34, "finisher_range_bonus": 0.4, "finisher_shake": 0.12},
+    "heavy": {"cost": 22, "damage": 12, "windup": 0.55, "recovery": 0.6, "range": 2.1, "half_arc_deg": 95, "lunge_speed": 5.0, "knockback": 8.0, "assist_range": 3.5, "hitstop": 0.0, "shake": 0.18,
+      "armor_windup": true, "armor_knockback_mult": 0.25, "ring_radius": 2.3}
   },
+  "feel": {"hitstop": false},
   "stats": {
     "attack": {"base": 5, "growth": 0.6},
     "defense": {"base": 2, "growth": 0.4},

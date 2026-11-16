@@ -1,13 +1,18 @@
 extends Node
-## Osumatuntuma: hitstop ja kameran tärähdys.
+## Osumatuntuma: kameran tärähdys ja (valinnainen) hitstop.
+## Hitstop on oletuksena pois päältä (balance.json -> feel.hitstop), koska hidastus taistelussa ei tuntunut hyvältä.
 
 signal shake(amount: float, duration: float)
 
 var _stopping := false
 
 
+func hitstop_enabled() -> bool:
+	return bool(DataDB.balance.get("feel", {}).get("hitstop", false))
+
+
 func hitstop(duration: float, time_scale: float = 0.04) -> void:
-	if _stopping or duration <= 0.0:
+	if not hitstop_enabled() or _stopping or duration <= 0.0:
 		return
 	_stopping = true
 	Engine.time_scale = time_scale

@@ -94,3 +94,68 @@ func test_tired_enemy_gives_up_unreachable_chase() -> void:
 	enemy._chase_t = float(enemy.cfg["chase_time"]) + 1.0
 	await _frames(10)
 	assert_eq(enemy.state, Enemy.S.SEARCH)
+
+
+func _light_swing() -> void:
+	Input.action_press("attack_light")
+	await _frames(2)
+	Input.action_release("attack_light")
+
+
+func test_light_attacks_chain_into_finisher() -> void:
+	player.vitals.stamina = player.vitals.max_stamina
+	enemy.set_physics_process(false)
+	enemy.global_position = player.global_position + Vector3(0, 0, 8)  # kaukana, ei osu
+	var base: Dictionary = DataDB.balance["player"]["light"]
+	await _light_swing()
+	assert_eq(player._light_idx, 0)
+	assert_false(player._atk_finisher)
+	await _frames(int((float(base["windup"]) + float(base["recovery"])) * 60.0) + 3)
+	await _light_swing()
+	assert_eq(player._light_idx, 1)
+	await _frames(int((float(base["windup"]) + float(base["recovery"])) * 60.0) + 3)
+	await _light_swing()
+	assert_eq(player._light_idx, 2)
+	assert_true(player._atk_finisher, "kolmas isku on päätösisku")
+	assert_gt(float(player._atk["damage"]), float(base["damage"]))
+	assert_gt(float(player._atk["windup"]), float(base["windup"]))
+
+
+func test_combo_resets_after_window() -> void:
+	player.vitals.stamina = player.vitals.max_stamina
+	enemy.set_physics_process(false)
+	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	await _light_swing()
+	await _frames(60)
+	player.vitals.stamina = player.vitals.max_stamina
+	await _frames(60)  # yli combo_window
+	await _light_swing()
+	assert_eq(player._light_idx, 0, "sarja alkaa alusta ikkunan jälkeen")
+
+
+func test_heavy_windup_is_armored() -> void:
+	player.vitals.stamina = player.vitals.max_stamina
+	enemy.set_physics_process(false)
+	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	Input.action_press("attack_heavy")
+	await _frames(2)
+	Input.action_release("attack_heavy")
+	assert_eq(player.state, Player.State.ATTACK)
+	player.take_hit(3.0, player.global_position + Vector3(0, 0, 1), 4.0, "test")
+	assert_eq(player.state, Player.State.ATTACK, "osuma ei keskeytä raskaan iskun latausta")
+	assert_lt(player.vitals.hp, player.vitals.max_hp, "vahinko menee silti läpi")
+
+
+func test_light_attack_is_not_armored() -> void:
+	player.vitals.stamina = player.vitals.max_stamina
+	enemy.set_physics_process(false)
+	enemy.global_position = player.global_position + Vector3(0, 0, 8)
+	await _light_swing()
+	player.take_hit(3.0, player.global_position + Vector3(0, 0, 1), 4.0, "test")
+	assert_eq(player.state, Player.State.STAGGER)
+
+
+func test_hitstop_is_disabled_by_default() -> void:
+	assert_false(Fx.hitstop_enabled())
+	Fx.hitstop(0.2)
+	assert_eq(Engine.time_scale, 1.0)

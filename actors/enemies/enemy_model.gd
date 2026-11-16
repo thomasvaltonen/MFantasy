@@ -95,7 +95,7 @@ func has_anim(logical: String) -> bool:
 func play(logical: String, speed: float = 1.0, blend: float = 0.12, force: bool = false) -> bool:
 	if not has_anim(logical):
 		return false
-	GoblinRig.play(ap, _resolve(logical), speed, blend, force)
+	GoblinRig.play(ap, _resolve(logical), speed, blend * float(def.get("blend_scale", 1.0)), force)
 	return true
 
 

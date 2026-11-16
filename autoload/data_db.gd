@@ -9,6 +9,8 @@ var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
 const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc_deg", "lunge_speed", "knockback", "assist_range", "hitstop", "shake"]
+const LIGHT_KEYS := ["combo_len", "combo_window", "finisher_damage_mult", "finisher_knockback_mult", "finisher_windup", "finisher_recovery", "finisher_range_bonus", "finisher_shake"]
+const HEAVY_KEYS := ["armor_windup", "armor_knockback_mult", "ring_radius"]
 const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
 const ACTIVE_EFFECTS := ["burst", "lunge", "buff"]
 
@@ -42,6 +44,7 @@ func _validate() -> void:
 		for k in ["light", "heavy"]:
 			if balance["player"].has(k):
 				_require(balance["player"][k], ATTACK_KEYS, "balance.player." + k)
+				_require(balance["player"][k], LIGHT_KEYS if k == "light" else HEAVY_KEYS, "balance.player." + k)
 	if balance.has("stats"):
 		_require(balance["stats"], ["attack", "defense", "speed", "magic", "max_hp", "max_stamina", "max_mp"], "balance.stats")
 		for s in balance["stats"]:

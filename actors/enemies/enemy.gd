@@ -35,6 +35,8 @@ var _repath_t := 0.0
 var _chase_t := 0.0
 var _search_pos := Vector3.ZERO
 var _disengage_t := 0.0
+var _turn := 10.0
+var _accel := 30.0
 
 
 func _ready() -> void:
@@ -44,6 +46,8 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
 	_home = global_position
+	_turn = float(cfg.get("turn_rate", 10.0))
+	_accel = float(cfg.get("accel", 30.0))
 	_facing = GameState.rng.randf() * TAU
 	_build_body()
 	nav = NavigationAgent3D.new()
@@ -170,8 +174,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _stop(delta: float) -> void:
-	velocity.x = move_toward(velocity.x, 0.0, 25.0 * delta)
-	velocity.z = move_toward(velocity.z, 0.0, 25.0 * delta)
+	velocity.x = move_toward(velocity.x, 0.0, _accel * 0.8 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, _accel * 0.8 * delta)
 
 
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
@@ -191,12 +195,14 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		_stop(delta)
 		return
 	d = d.normalized()
-	velocity.x = move_toward(velocity.x, d.x * speed, 30.0 * delta)
-	velocity.z = move_toward(velocity.z, d.z * speed, 30.0 * delta)
-	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, 10.0 * delta))
+	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
+	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
+	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
 
 
-func _face_player(delta: float, rate := 12.0) -> void:
+func _face_player(delta: float, rate := -1.0) -> void:
+	if rate < 0.0:
+		rate = _turn * 1.2
 	var to := _player.global_position - global_position
 	_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, rate * delta))
 
@@ -295,7 +301,7 @@ func _tick_telegraph(delta: float) -> void:
 	_stop(delta)
 	_t += delta
 	if _player_alive():
-		_face_player(delta, 6.0)
+		_face_player(delta, _turn * 0.6)
 	for m in _em.mats:
 		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / float(cfg["telegraph_time"]))
 	if _t >= cfg["telegraph_time"]:
@@ -303,6 +309,9 @@ func _tick_telegraph(delta: float) -> void:
 		_t = 0.0
 		_strike_hit_done = false
 		_set_glow(Color.BLACK, 1.0)
+		var sh := float(cfg.get("shake_on_strike", 0.0))
+		if sh > 0.0 and _player_alive() and global_position.distance_to(_player.global_position) < 14.0:
+			Fx.shake.emit(sh, 0.35)
 		# Loppuosa animaatiosta iskun + toipumisen ajalle
 		var rest_len := _em.attack_len() - _em.strike_at()
 		_em.set_speed(rest_len / (float(cfg["strike_time"]) + float(cfg["recover_time"])))
@@ -389,7 +398,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		state = S.STAGGER
 		_stagger_t = 0.0
 		_stagger_len = 0.55 if heavy else 0.3
-		_em.play("hit", 1.0, 0.04, true)
+		if not _em.play("hit", 1.0, 0.04, true):
+			_flinch(heavy)
 
 
 func _tick_flee(delta: float) -> void:
@@ -451,7 +461,7 @@ func _flash(color: Color, time: float) -> void:
 func _update_visuals(delta: float) -> void:
 	if is_dead:
 		return
-	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, 16.0 * delta))
+	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, _turn * 1.6 * delta))
 	var hs := Vector2(velocity.x, velocity.z).length()
 	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
 	match state:
@@ -469,3 +479,11 @@ func _update_visuals(delta: float) -> void:
 				_em.play("jog", clampf(hs / ref, 0.6, 1.8), 0.15)
 			else:
 				_em.play("idle", 1.0, 0.2)
+
+
+## Osuma-animaation puuttuessa: lyhyt horjahdus taaksepäin.
+func _flinch(heavy: bool) -> void:
+	var lean := -12.0 if heavy else -5.0
+	var tw := create_tween()
+	tw.tween_property(_model, "rotation_degrees:x", lean, 0.08)
+	tw.tween_property(_model, "rotation_degrees:x", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
