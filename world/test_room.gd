@@ -23,22 +23,25 @@ func _ready() -> void:
 
 
 func _make_materials() -> void:
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.04
-	noise.fractal_octaves = 4
-	var tex := NoiseTexture2D.new()
-	tex.noise = noise
-	tex.width = 512
-	tex.height = 512
-	tex.seamless = true
-	_stone = StandardMaterial3D.new()
-	_stone.albedo_color = Color(0.42, 0.40, 0.38)
-	_stone.albedo_texture = tex
-	_stone.roughness = 0.95
-	_stone.uv1_triplanar = true
-	_stone.uv1_scale = Vector3(0.35, 0.35, 0.35)
-	_floor_mat = _stone.duplicate()
-	_floor_mat.albedo_color = Color(0.3, 0.28, 0.27)
+	_stone = _pbr_stone(Color(0.62, 0.58, 0.55), 0.38)
+	_floor_mat = _pbr_stone(Color(0.46, 0.42, 0.40), 0.3)
+
+
+## Kivi-PBR (albedo + normaali + AO) kolmitasoprojektiolla, jotta pinnat eivät veny.
+func _pbr_stone(tint: Color, uv_scale: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.albedo_texture = load("res://assets/tex/stone_albedo.png")
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/tex/stone_normal.png")
+	m.normal_scale = 1.0
+	m.ao_enabled = true
+	m.ao_texture = load("res://assets/tex/stone_ao.png")
+	m.ao_light_affect = 0.6
+	m.roughness = 0.92
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * uv_scale
+	return m
 
 
 func _build_environment() -> void:
@@ -87,8 +90,7 @@ func _build_room() -> void:
 	_box(Vector3(-h - 0.5, WALL_H / 2.0, 0), Vector3(1, WALL_H, ROOM), _stone)
 	_box(Vector3(h + 0.5, WALL_H / 2.0, 0), Vector3(1, WALL_H, ROOM), _stone)
 	# Pilarit ja matala muuri suojaksi
-	for p in [Vector2(-4, -2), Vector2(4, 1), Vector2(-5, 5), Vector2(6, -5)]:
-		_box(Vector3(p.x, WALL_H / 2.0, p.y), Vector3(1.4, WALL_H, 1.4), _stone)
+	_dress_room()
 	_box(Vector3(0, 0.6, 3.5), Vector3(4.0, 1.2, 0.6), _stone)
 
 	# Soihdut
@@ -205,3 +207,91 @@ func _on_player_died(cause: String) -> void:
 		"skills": GameState.run.skills.owned.keys(),
 		"seed": GameState.seed_value,
 	})
+
+
+# --- Sisustus (Dungeon-assets) ----------------------------------------------
+
+## [nimi, x, z, kiertymä_astetta, lisäskaala, törmäys]
+const DRESSING := [
+	# pylväät
+	["DungeonColumn", -4.0, -2.0, 0, 1.6, true],
+	["DungeonColumn", 4.0, 1.0, 0, 1.6, true],
+	["DungeonColumn", -5.0, 5.0, 0, 1.6, true],
+	["DungeonColumn", 6.0, -5.0, 0, 1.6, true],
+	# varastonurkka (itä, pohjoinen)
+	["Barrel", 9.2, 8.6, 0, 1.0, true],
+	["Barrel", 8.3, 9.3, 40, 1.0, true],
+	["Barrel", 9.4, 7.5, 80, 1.0, true],
+	["Box", 8.0, 8.0, 15, 1.0, true],
+	["Box", 8.1, 8.1, 40, 0.6, false],
+	["Chest", -9.3, -2.0, 90, 1.0, true],
+	["Chest", 9.0, -3.0, -90, 1.0, true],
+	# kiviä ja romua
+	["JunkStone", -7.5, 8.0, 30, 1.0, true],
+	["JunkStone", 2.5, -3.5, -20, 0.7, true],
+	["JunkRock2", -8.0, -8.0, 10, 1.0, false],
+	["JunkRock", 7.0, -8.8, 70, 1.0, false],
+	# luita
+	["Skull", -3.0, -6.0, 120, 1.0, false],
+	["Bone", -2.4, -6.4, 20, 1.0, false],
+	["Bone", 3.5, 6.5, 70, 1.0, false],
+	["Skull", 3.0, 6.9, 200, 1.0, false],
+	["Bone", -7.5, 2.0, 10, 1.0, false],
+	# bannerit ja hauta
+	["Banner", -9.6, 5.0, 90, 1.0, false],
+	["Banner", 9.6, 5.0, -90, 1.0, false],
+	["Grave", 0.0, 9.3, 0, 1.0, true],
+]
+
+## Valonlähteet: [nimi, x, z, kiertymä, liekin korkeus]
+const FIRE_PROPS := [
+	["Brazier", -9.0, -8.5, 0, 0.55],
+	["Brazier", 9.0, -8.5, 0, 0.55],
+	["LightPost", -6.5, 0.0, 0, 1.55],
+	["LightPost", 6.5, 3.0, 0, 1.55],
+]
+
+
+func _dress_room() -> void:
+	for d in DRESSING:
+		if not Props.exists(d[0]):
+			push_warning("Rekvisiittaa ei löydy: " + d[0])
+			continue
+		var p := Props.make(d[0], d[4])
+		p.position = Vector3(d[1], 0.0, d[2])
+		p.rotation_degrees.y = d[3]
+		add_child(p)
+		if d[5]:
+			Props.add_box_collider(p)
+	for fp in FIRE_PROPS:
+		var p := Props.make(fp[0])
+		p.position = Vector3(fp[1], 0.0, fp[2])
+		p.rotation_degrees.y = fp[3]
+		add_child(p)
+		Props.add_box_collider(p, 0.7)
+		_add_fire(p.position + Vector3(0, fp[4], 0))
+
+
+func _add_fire(pos: Vector3) -> void:
+	var flame := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.12
+	sm.height = 0.3
+	flame.mesh = sm
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(1, 0.6, 0.15)
+	fm.emission_enabled = true
+	fm.emission = Color(1, 0.5, 0.1)
+	fm.emission_energy_multiplier = 3.0
+	flame.material_override = fm
+	flame.position = pos
+	add_child(flame)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.25)
+	light.light_energy = 2.2
+	light.omni_range = 10.0
+	light.omni_attenuation = 1.4
+	light.shadow_enabled = true
+	light.position = pos + Vector3(0, 0.25, 0)
+	add_child(light)
+	_torches.append(light)

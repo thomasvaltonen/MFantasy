@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dpbe1nirjnpp1"
+path="res://.godot/imported/DeadTree_5.obj-636a2b58ed8ba99ce78e685b6c7a1372.mesh"
+
+[deps]
+
+files=["res://.godot/imported/DeadTree_5.obj-636a2b58ed8ba99ce78e685b6c7a1372.mesh"]
+
+source_file="res://assets/Textured Stylized Trees - May 2020/OBJ/DeadTree_5.obj"
+dest_files=["res://.godot/imported/DeadTree_5.obj-636a2b58ed8ba99ce78e685b6c7a1372.mesh", "res://.godot/imported/DeadTree_5.obj-636a2b58ed8ba99ce78e685b6c7a1372.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

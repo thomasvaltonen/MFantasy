@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://m1hfwiet8jdk"
+path="res://.godot/imported/Birch_4.obj-e81220e4eaa60cb4dbd8206a4ac29b1a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Birch_4.obj-e81220e4eaa60cb4dbd8206a4ac29b1a.mesh"]
+
+source_file="res://assets/Textured Stylized Trees - May 2020/OBJ/Birch_4.obj"
+dest_files=["res://.godot/imported/Birch_4.obj-e81220e4eaa60cb4dbd8206a4ac29b1a.mesh", "res://.godot/imported/Birch_4.obj-e81220e4eaa60cb4dbd8206a4ac29b1a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
