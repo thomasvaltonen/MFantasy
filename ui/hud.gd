@@ -110,7 +110,7 @@ func _ready() -> void:
 	bv.add_child(_boss_bar)
 
 	var help := Label.new()
-	help.text = "WASD · Shift juoksu · C hiipi · Väli väistö · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot · F5 tallenna · F7 lataa"
+	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot · F5 tallenna · F7 lataa"
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.offset_top = -32
 	help.offset_left = 24

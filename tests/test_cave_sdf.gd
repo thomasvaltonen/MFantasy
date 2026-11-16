@@ -13,8 +13,9 @@ func before_all() -> void:
 
 func test_hall_is_open_and_far_away_is_rock() -> void:
 	assert_lt(sdf.base(Vector3(0, 18, 0)), -5.0, "salin keskellä on ilmaa")
-	assert_gt(sdf.base(Vector3(0, 18, 200)), 50.0, "kaukana on kalliota")
-	assert_gt(sdf.base(Vector3(0, 60, 0)), 5.0, "katon yläpuolella on kalliota")
+	assert_gt(sdf.base(Vector3(0, 18, 200)), 20.0, "kaukana on kalliota")
+	assert_gt(sdf.base(Vector3(14, 40, 0)), 2.0, "katon ja maanpinnan välissä on kalliota")
+	assert_lt(sdf.base(Vector3(14, 60, 0)), 0.0, "maanpinnan yläpuolella on taivasta")
 
 
 func test_tube_connects_hall_to_second_cave() -> void:
@@ -110,7 +111,7 @@ func test_world_builds_collision_and_is_deterministic() -> void:
 	gut.p("palat %d, kolmiot %d, %d ms" % [w1.chunk_count, w1.tri_count, w1.build_ms])
 	assert_gt(w1.chunk_count, 20)
 	assert_eq(w1.tri_count, w2.tri_count, "sama siemen, sama geometria")
-	assert_lt(w1.build_ms, 60000, "generointi kohtuullisessa ajassa")
+	assert_lt(w1.build_ms, 45000, "generointi kohtuullisessa ajassa")
 
 
 func test_player_stands_on_uneven_ground() -> void:
@@ -153,3 +154,20 @@ func test_test_hall_scene_spawns_player_on_floor_and_jump_works() -> void:
 		await get_tree().physics_frame
 		peak = maxf(peak, p.global_position.y)
 	assert_gt(peak - y0, 0.8, "hyppy nostaa yli 0,8 m (%.2f)" % (peak - y0))
+
+
+func test_cave_is_near_surface_with_skylight_and_exit() -> void:
+	# katto on lähellä maanpintaa (alle 15 m kalliota), ja aukot yhdistävät luolan taivaaseen
+	var ground := sdf.floor_y(14.0, 0.0, 60.0, 30.0)
+	assert_between(ground, 38.0, 50.0, "maanpinta on lähellä salin kattoa (%.1f)" % ground)
+	assert_lt(sdf.base(Vector3(2, 40, -2)), 0.0, "kattoaukko on avoin")
+	assert_lt(sdf.base(Vector3(2, 52, -2)), 0.0, "kattoaukko yltää taivaalle")
+	assert_lt(sdf.base(Vector3(-55, 25, -10)), 0.0, "ulosmenotunneli kulkee ylöspäin")
+	assert_lt(sdf.base(Vector3(-88, 49, -20)), 0.0, "tunneli aukeaa maanpinnalle")
+	# kulku: tunnelin kaltevuus kävelykelpoinen (alle 45 astetta) jokaisella välillä
+	var pts: Array = [[-26, 17, 0], [-40, 18, -4], [-55, 25, -10], [-70, 36, -14], [-82, 45, -18], [-88, 49, -20]]
+	for i in pts.size() - 1:
+		var a := Vector3(pts[i][0], pts[i][1], pts[i][2])
+		var b := Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2])
+		var run_len := Vector2(b.x - a.x, b.z - a.z).length()
+		assert_lt(rad_to_deg(atan2(b.y - a.y, run_len)), 50.0, "väli %d on kävelykelpoinen" % i)

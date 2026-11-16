@@ -9,6 +9,8 @@ const SMOOTH_K := 5.0
 
 var halls: Array = []    # {c: Vector3, r: Vector3(x, y_ylös, z), r_low: float}
 var tubes: Array = []    # {pts: Array[Vector3], radii: Array[float]}
+var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei maanpintaa)
+var ground_amp := 2.5
 var pits: Array = []     # {c: Vector3, r: Vector3}
 var solids: Array = []   # {c: Vector3, r: Vector3}  kallio takaisin ilmaan
 var amp_big := 3.0
@@ -21,16 +23,25 @@ var bounds_max := Vector3(40, 40, 60)
 
 func _init(d: Dictionary) -> void:
 	for h in d.get("halls", []):
-		halls.append({"c": _v(h["center"]), "r": _v(h["radii"]), "r_low": float(h.get("radius_low", h["radii"][1]))})
+		var hr := _v(h["radii"])
+		halls.append({"c": _v(h["center"]), "r": hr, "r_low": float(h.get("radius_low", h["radii"][1])), "maxr": maxf(hr.x, maxf(hr.y, maxf(hr.z, float(h.get("radius_low", 0.0)))))})
 	for t in d.get("tubes", []):
 		var pts: Array = []
 		for p in t["points"]:
 			pts.append(_v(p))
-		tubes.append({"pts": pts, "radii": t["radius"]})
+		var bb := AABB(pts[0], Vector3.ZERO)
+		var rmax := 0.0
+		for i in pts.size():
+			bb = bb.expand(pts[i])
+			rmax = maxf(rmax, float(t["radius"][i]))
+		tubes.append({"pts": pts, "radii": t["radius"], "bc": bb.get_center(), "br": bb.size.length() * 0.5 + rmax})
 	for p in d.get("pits", []):
 		pits.append({"c": _v(p["center"]), "r": _v(p["radii"])})
 	for s in d.get("solids", []):
-		solids.append({"c": _v(s["center"]), "r": _v(s["radii"])})
+		var sr := _v(s["radii"])
+		solids.append({"c": _v(s["center"]), "r": sr, "maxr": maxf(sr.x, maxf(sr.y, sr.z))})
+	ground_y = float(d.get("ground_y", 1000.0))
+	ground_amp = float(d.get("ground_amp", 2.5))
 	var nz: Dictionary = d.get("noise", {})
 	amp_big = float(nz.get("amp_big", 3.0))
 	amp_small = float(nz.get("amp_small", 0.5))
@@ -71,23 +82,36 @@ static func segment_dist(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: floa
 	return (p - a - ab * h).length() - lerpf(ra, rb, h)
 
 
-## Etäisyys ilman kohinaa.
+## Etäisyys ilman kohinaa. Kaukana olevat primitiivit ohitetaan rajauspallon avulla (nopeutus).
 func base(p: Vector3) -> float:
 	var d := 1000.0
+	if ground_y < 999.0:
+		var gy := ground_y + _noise_big.get_noise_2d(p.x * 1.7, p.z * 1.7) * ground_amp
+		d = gy - p.y
 	for h in halls:
+		var c: Vector3 = h["c"]
+		if d < 999.0 and (p - c).length() - float(h["maxr"]) > d + SMOOTH_K:
+			continue
 		var r: Vector3 = h["r"]
-		if p.y < (h["c"] as Vector3).y:
+		if p.y < c.y:
 			r = Vector3(r.x, h["r_low"], r.z)
-		d = smin(d, ellipsoid(p, h["c"], r), SMOOTH_K) if d < 999.0 else ellipsoid(p, h["c"], r)
+		var e := ellipsoid(p, c, r)
+		d = smin(d, e, SMOOTH_K) if d < 999.0 else e
 	for t in tubes:
+		if d < 999.0 and (p - (t["bc"] as Vector3)).length() - float(t["br"]) > d + SMOOTH_K:
+			continue
 		var pts: Array = t["pts"]
 		var radii: Array = t["radii"]
 		for i in pts.size() - 1:
-			d = smin(d, segment_dist(p, pts[i], pts[i + 1], float(radii[i]), float(radii[i + 1])), SMOOTH_K) if d < 999.0 else segment_dist(p, pts[i], pts[i + 1], float(radii[i]), float(radii[i + 1]))
+			var sd := segment_dist(p, pts[i], pts[i + 1], float(radii[i]), float(radii[i + 1]))
+			d = smin(d, sd, SMOOTH_K) if d < 999.0 else sd
 	for pit in pits:
 		d = smin(d, ellipsoid(p, pit["c"], pit["r"]), 2.5)
 	for s in solids:
-		d = maxf(d, -ellipsoid(p, s["c"], s["r"]))
+		var sc: Vector3 = s["c"]
+		if float(s["maxr"]) - (p - sc).length() <= d:
+			continue
+		d = maxf(d, -ellipsoid(p, sc, s["r"]))
 	return d
 
 
