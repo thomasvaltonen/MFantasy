@@ -36,6 +36,14 @@ func _build_scene(tint: Color) -> void:
 	root = Node3D.new()
 	var inst: Node3D = (load(def["scene"]) as PackedScene).instantiate()
 	inst.rotation_degrees.y = float(def.get("yaw", 0.0))
+	# Malli lattialle: nostetaan niin, että alin piste on y = 0 (lepoasennon rajojen mukaan)
+	var boxes: Array = []
+	Props._collect_bounds(inst, Transform3D.IDENTITY, boxes)
+	if not boxes.is_empty():
+		var bb: AABB = boxes[0]
+		for i in range(1, boxes.size()):
+			bb = bb.merge(boxes[i])
+		inst.position.y = -bb.position.y
 	root.add_child(inst)
 	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var t: Array = def.get("tint", [1, 1, 1])

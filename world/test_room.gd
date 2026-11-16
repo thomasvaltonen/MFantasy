@@ -12,6 +12,7 @@ var _player: Player
 var _respawn_t := 0.0
 var _wall_h := 4.6
 var _torch_spots: Array[Vector3] = []
+var torch_views: Array = []  # {pos, dir} debug-kuvia varten
 var _room_enemies: Array = []
 
 
@@ -200,39 +201,31 @@ func _build_wall_backing(cells: Array[Vector2i]) -> void:
 	add_child(mmi)
 
 
-## Törmäys: vierekkäiset seinäruudut yhdistetään suorakulmioiksi.
+## Törmäys ruutu kerrallaan: lattian puolelta vedetty sisään, jotta se vastaa näkyvää kalliopintaa (0-0,7 m ruudun reunasta).
 func _build_wall_collision(cells: Array[Vector2i]) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	add_child(body)
-	var used := {}
+	var inset := 0.3
+	var h := _wall_h + 1.0
 	for c in cells:
-		used[c] = false
-	for c in cells:
-		if used[c]:
-			continue
-		var x1 := c.x
-		while used.has(Vector2i(x1 + 1, c.y)) and not used[Vector2i(x1 + 1, c.y)]:
-			x1 += 1
-		var y1 := c.y
-		var can := true
-		while can:
-			for x in range(c.x, x1 + 1):
-				if not used.has(Vector2i(x, y1 + 1)) or used[Vector2i(x, y1 + 1)]:
-					can = false
-					break
-			if can:
-				y1 += 1
-		for yy in range(c.y, y1 + 1):
-			for xx in range(c.x, x1 + 1):
-				used[Vector2i(xx, yy)] = true
+		var x0 := -gen.cell * 0.5
+		var x1 := gen.cell * 0.5
+		var z0 := -gen.cell * 0.5
+		var z1 := gen.cell * 0.5
+		if gen.is_floor(c.x - 1, c.y):
+			x0 += inset
+		if gen.is_floor(c.x + 1, c.y):
+			x1 -= inset
+		if gen.is_floor(c.x, c.y - 1):
+			z0 += inset
+		if gen.is_floor(c.x, c.y + 1):
+			z1 -= inset
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
-		bs.size = Vector3((x1 - c.x + 1) * gen.cell, _wall_h + 1.0, (y1 - c.y + 1) * gen.cell)
+		bs.size = Vector3(x1 - x0, h, z1 - z0)
 		cs.shape = bs
-		var p0 := gen.to_world(c)
-		var p1 := gen.to_world(Vector2i(x1, y1))
-		cs.position = (p0 + p1) * 0.5 + Vector3(0, (_wall_h + 1.0) * 0.5 - 0.5, 0)
+		cs.position = gen.to_world(c) + Vector3((x0 + x1) * 0.5, h * 0.5 - 0.5, (z0 + z1) * 0.5)
 		body.add_child(cs)
 
 
@@ -441,22 +434,33 @@ func _build_wall_torches() -> void:
 		if dir == Vector3.ZERO:
 			continue
 		_torch_spots.append(p)
-		_add_wall_torch(p + dir * 0.38 * gen.cell + Vector3(0, 2.2, 0))
+		torch_views.append({"pos": p, "dir": dir})
+		_add_wall_torch(p + dir * 1.55 + Vector3(0, 2.2, 0), dir)
 		made += 1
 
 
-func _add_wall_torch(pos: Vector3) -> void:
+## Seinäsoihtu: pystysoihtu + vaakasuora teline, joka jatkuu seinän sisään (kalliopinnan syvyys vaihtelee 0-0,7 m).
+func _add_wall_torch(pos: Vector3, dir: Vector3) -> void:
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.2, 0.12, 0.07)
 	var stick := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.07
 	cm.bottom_radius = 0.05
 	cm.height = 0.6
 	stick.mesh = cm
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.2, 0.12, 0.07)
 	stick.material_override = wood
 	stick.position = pos
 	add_child(stick)
+	# Teline: pitkä lyhyt palkki soihdun alaosasta seinään päin
+	var bracket := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.1, 0.1, 1.1)
+	bracket.mesh = bm
+	bracket.material_override = wood
+	bracket.position = pos + Vector3(0, -0.2, 0) + dir * 0.5
+	bracket.rotation.y = atan2(dir.x, dir.z)
+	add_child(bracket)
 	_add_fire(pos + Vector3(0, 0.36, 0), false)
 
 

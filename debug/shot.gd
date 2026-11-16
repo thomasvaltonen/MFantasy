@@ -17,7 +17,16 @@ func _ready() -> void:
 	for c in room.get_children():
 		if c is Hud:
 			hud = c
-	if mode.begins_with("cam:"):
+	if mode == "soihtu":
+		hud.visible = false
+		var tv: Dictionary = room.torch_views[0]
+		var tcam := Camera3D.new()
+		room.add_child(tcam)
+		tcam.fov = 70.0
+		tcam.position = tv["pos"] + Vector3(0, 2.0, 0) - tv["dir"] * 2.6
+		tcam.look_at(tv["pos"] + Vector3(0, 2.3, 0) + tv["dir"] * 1.5)
+		tcam.current = true
+	elif mode.begins_with("cam:"):
 		var parts := mode.split(":")
 		var ri := int(parts[1])
 		var ang := deg_to_rad(float(parts[2]))
