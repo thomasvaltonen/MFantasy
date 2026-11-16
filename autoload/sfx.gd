@@ -212,17 +212,6 @@ func _pick_stream(id: String) -> AudioStream:
 	return _streams[id]
 
 
-## Taustaääni: luolan vesisilmukka (CC0). Jos tiedostoa ei ole, jäljelle jää hiljainen synteettinen kohina.
-func _use_water_ambient() -> void:
-	var path := "res://assets/audio/sfx/loop_water_01.ogg"
-	if ResourceLoader.exists(path):
-		var s: Variant = load(path)
-		if s is AudioStreamOggVorbis:
-			(s as AudioStreamOggVorbis).loop = true
-			_ambient.stream = s
-			_ambient.play()
-
-
 ## Tiedostokohtaiset tasokorjaukset (dB), jotta äänet ovat keskenään tasapainossa.
 const GAIN := {"evolve": -3.0, "eat": -6.0, "hurt": -2.0}
 

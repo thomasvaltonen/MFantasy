@@ -185,5 +185,5 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 9. **F8-bugiraportti ja F9-debugtila** (tai poista maininnat, jos ei tarvita).
 10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
 11. **Varusteiden istuvuus, luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
-12. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, vanhojen käyttämättömien assettien siivous (laattasetit, esirenderöidyt kuvasarjat).
+12. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
 13. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.

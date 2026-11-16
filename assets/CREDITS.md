@@ -43,23 +43,18 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 | `assets/Medieval Village MegaKit[Standard]/` | Tyyli ei sovi (ulkorakennukset); `.gdignore`-tiedosto estää tuonnin |
 | `assets/Textured Stylized Trees - May 2020/`, `glTF/`, `FBX (Unity)/`, `textures/` | Tyyli/ympäristö ei sovi (kasvillisuus), lisenssi epäselvä; `glTF/` ja `FBX (Unity)/` ovat pakettien erillisiä vientimuotoja |
 | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` (Quaternius-rekvisiitat) | Ei vielä tarvetta: esineet ja varusteet piirretään proseduraalisesti (primitiivit, vektori-ikonit), valmiita malleja ei ole kytketty |
-| `assets/Universal Animation Library[Standard]/`: `UAL1_Standard_RM.glb`, `Unity/`, `Unreal-Godot`-kansion muut tiedostot, `Godot_Setup.png`, `Unity_Setup.png`, `README.txt` | `_RM` on juuriliikevariantti, peli ohjaa liikkeen itse; Unity-vienti väärä moottori; muut ovat ohjetiedostoja |
-| `assets/Bestiary - Dungeon Monsters Kit[Standard]/` | Kaksoiskappale: käytetyt GLB-mallit on kopioitu kansioon `assets/monsters/`; kit-kansion FBX (Unity), GLB ja tekstuurivariantit 2–3 eivät ole käytössä |
-| `assets/monsters/New-goblin_0.webp`, `New-goblin_1.webp`, `assets/goblin/goblin_Image_0.webp`, `goblin_Image_1.webp` | Tuonnin jäänteitä: tekstuurit on upotettu GLB:hen PNG:nä (WebP aiheutti virheen), erilliset tiedostot eivät ole käytössä |
 | `assets/_source/New-goblin.glb`, `Tileset_combined_binary.blend`, `*.blend` | Muunnosten lähdetiedostot (Blender), eivät lataudu pelissä; laattasetin lähde korvattu SDF:llä |
-| `assets/converted/golem_clean.glb` | Korvattu: golem-vihollinen käyttää UAL-yhteensopivaa luurankomallia; tämä malli ei jaa luurankoa, joten UAL-animaatiot eivät toimi (ei omia animaatioita) |
+| `assets/converted/golem_clean.glb` | Korvattu käyttäjän pyynnöstä (ulkonäkö ei miellyttänyt). Mallissa on oma luuranko ja omat animaatiot, joten tekninen kytkentä olisi mahdollista |
 | `assets/converted/wyvern.glb`, `wyvern.png` | Ei vielä tarvetta: muunnos valmis, mutta mallia ei ole kytketty `models.json`:iin |
-| `assets/converted/dragon-2_80.glb` | Toinen versio samasta mallista; `dragon-2_79b.glb` valittu käyttöön |
-| `dragon.dae`, `dragon_attack.dae`, `dragon_die.dae`, `dragon_idle.dae`, `dragon_walk.dae`, `dragon.obj`, `dragon.mtl`, `dragon_black.png` | Alkuperäinen Collada/OBJ-lähde: korvattu GLB-muunnoksella (sidottu verkko ja animaatiot upotettu); `dragon_black.png` on vaihtoehtoinen tekstuuri |
+| `assets/_source/dragon*.dae`, `dragon.obj/.mtl`, `dragon_black.png` | Alkuperäinen Collada/OBJ-lähde (siirretty `_source/`-kansioon 17.11.): korvattu GLB-muunnoksella; `dragon_black.png` on vaihtoehtoinen tekstuuri |
 | `assets/converted/demon_statue.glb`, `knightStanding.glb` | Sisustusrekvisiitta, jota ei ole kytketty (SDF-luolien sisustus tehdään muilla keinoilla), ei riggiä eikä animaatioita |
-| `assets/spider/` (esirenderöidyt kuvasarjat ATTACK/IDLE/WALK) | Vanhentunut 2D-muoto; 3D-malli `spider.glb` on käytössä |
 | `assets/Harpy.fbx` | Ei riggiä/animaatioita pelin luurankoon eikä muunnosta GLB:ksi, ei mallimääritystä datassa |
 | `assets/stone.OBJ`, `assets/tex/` | Korvattu: luolashaderi käyttää ambientCG/Poly Haven -tekstuureja; lähde/lisenssi tuntematon |
 | `assets/rock/Rock022_*`, `dry_river_pebbles_*` | Ei vielä tarvetta: kolme tekstuuria riittää lattialle, seinälle ja katolle |
 | `assets/Preview*.png`, `Preview*.jpg`, `Sample.png`, `License*.txt`, `View Documentation.url`, `Visit Patreon.url` | Esikatselu- ja dokumentaatiotiedostoja, ei pelisisältöä |
 | `Dungeon-assets.fbx`: kirjaston muut kuin ladatut osat | Ei vielä tarvetta: kirjasto on kytketty vain osittain (`world/props.gd`) |
 
-**Huom.:** koodissa on viittaus tiedostoon `assets/audio/sfx/loop_water_01.ogg`, jota ei ole repossa (poistettu käyttäjän pyynnöstä). Koodi käyttää silloin synteettistä varaäänta, joten viittaus on vaaraton mutta jäänne.
+**Siivous 17.11.2026:** poistettu kaksoiskappaleet ja toisen moottorin viennit (Bestiary-kit-kansio, Kenney FBX/OBJ-versiot, Medieval-paketin FBX/OBJ, UAL Unity-kansio ja `_RM`-variantti, kasvillisuuden Unity-FBX:t, puupaketin FBX/OBJ, esikatselukuvat ja .url-tiedostot, 2D-kuvasarjat, `dragon-2_80.glb`). Poistetut tiedostot ovat git-historiassa. Dragon-lähdetiedostot siirrettiin kansioon `assets/_source/`. Goblinin WebP-tiedostot jäivät (tuonti vaatii ne). Koodista poistettiin kuollut viittaus puuttuvaan vesiääneen.
 
 ## Tekoälyllä generoidut mallit
 Tällä hetkellä ei tiedossa vahvistettua tekoälyllä generoitua mallia. Jos malli generoidaan (esim. Hugging Facen image-to-3D-työkalut), kirjaa tähän erikseen: työkalu ja versio, mallin lisenssi ja käyttöehdot (sallivatko kaupallisen käytön ja tuloksen omistuksen), lähdekuva ja sen oikeudet. Jos ehtoja ei voi varmistaa, merkitse ⚠️ ja lisää "tarkista ennen julkaisua" CLAUDE.md:n avoimiin tehtäviin. Tyylisääntö: tekoälymalleja ja valmiita assetteja saa käyttää rinnakkain vain, jos yhtenäinen tyyli säilyy (materiaali, värimaailma, mittakaava).

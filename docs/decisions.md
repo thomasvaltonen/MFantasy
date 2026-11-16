@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Assettien siivous
+Päätös: poistettu kaksoiskappaleet, toisen moottorin viennit ja esikatselut (noin 140 MB). Lähdetiedostot (.blend, alkuperäiset mallit) säilytetään kansiossa `assets/_source/` (`.gdignore`). Tyyliin sopimattomia paketteja ei poistettu, koska osaa käytetään ulkomaailmassa.
+Syy: repo oli turhan iso ja assets-kansio sekava; inventaario (CREDITS.md) erotteli käytön.
+Vaikutus: poistetut tiedostot ovat git-historiassa (vanhat commitit), historiaa ei kirjoitettu uudelleen, joten .git ei pienene.
+
 ## 2026-11-17 – Dokumentaation uudelleenjärjestely
 Päätös: dokumentaatio jaetaan kolmeen: `CLAUDE.md` (ohje, komennot, vaatimukset, nykytila, avoimet tehtävät), `data/CLAUDE.md` (sisällön säännöt) ja `docs/decisions.md` (tämä loki). Vanha täysversio arkistoitu `docs/archive/CLAUDE_2026-11-17.md`. Ylläpitosääntö: jokainen järjestelmää muuttava commit päivittää Nykytila ja Avoimet tehtävät.
 Syy: tiedostoon oli lisätty muutoksia alkuun erillisinä kappaleina, jolloin se oli ristiriidassa itsensä kanssa, osin vanhentunut, sisälsi spoilerin eikä sopinut ladattavaksi jokaisen session alussa.
