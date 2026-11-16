@@ -10,7 +10,6 @@
   "other": 4
  },
  "threat_rep": -4,
- "follower_cap": 2,
  "raid": {
   "rate": 0.012,
   "floor": 1

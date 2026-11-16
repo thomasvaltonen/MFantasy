@@ -120,14 +120,14 @@ func test_gated_transition_only_opens_when_conditions_are_met() -> void:
 	world.region.add_child(tr)
 	var fired := [0]
 	tr.triggered.connect(func(_t: Transition) -> void: fired[0] += 1)
-	tr._on_body(world.player)
+	tr.interact(world.player)
 	assert_eq(fired[0], 0, "tason 0 muoto ei pääse läpi")
 	GameState.run.form_id = "goblin_brute"
-	tr._on_body(world.player)
+	tr.interact(world.player)
 	assert_eq(fired[0], 1, "tason 1 muoto pääsee")
 	GameState.run.form_id = "goblin_weak"
 	tr.requires = {"skill": "dark_sight", "gte": 99}
-	tr._on_body(world.player)
+	tr.interact(world.player)
 	assert_eq(fired[0], 1, "taitovaatimus estää")
 
 

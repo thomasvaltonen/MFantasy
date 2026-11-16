@@ -60,3 +60,8 @@ static func prey_of(species_id: String) -> Array:
 
 static func is_prey_of(prey_id: String, predator_id: String) -> bool:
 	return prey_id in prey_of(predator_id)
+
+
+## Älykkäät, sosiaaliset lajit: vain näille voi antaa lahjoja ja uhkailu vaikuttaa.
+static func is_social(species_id: String) -> bool:
+	return bool(species(species_id).get("social", false))

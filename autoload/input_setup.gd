@@ -14,7 +14,6 @@ func _ready() -> void:
 	_key("stash", KEY_T)
 	_key("gift", KEY_G)
 	_key("threaten", KEY_H)
-	_key("recruit", KEY_J)
 	_key("retry", KEY_R)
 	_key("retry", KEY_ENTER)
 	_key("appraise", KEY_F)

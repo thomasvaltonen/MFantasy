@@ -21,7 +21,6 @@ var seen_forms: Dictionary = {}  # muodot, joiden ehdot ovat joskus täyttyneet 
 var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
 var hunger: float = 0.0
 var pouch: Dictionary = {}  # esine -> määrä (lahjoiksi)
-var followers: Array = []   # seuraajat (Enemy-solmut, ei tallenneta)
 var _hunger_warned := 0
 
 

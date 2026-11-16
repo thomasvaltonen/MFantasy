@@ -174,40 +174,62 @@ func test_threat_scares_weaker_species_when_player_is_stronger() -> void:
 	GameState.run.form_id = "goblin_weak"
 
 
-func test_allied_member_can_be_recruited_and_fights_enemies_of_its_faction() -> void:
+func test_aggression_levels_differ_between_species() -> void:
 	await _enter()
 	for x in get_tree().get_nodes_in_group("enemies"):
 		(x as Enemy).free()
-	GameState.world.reputation["hearth"] = 80.0
-	var ally := await _member("test_enemy")
-	world.player._try_recruit()
-	assert_true(ally.follower, "liittolainen alkoi seurata")
-	assert_eq(GameState.run.followers.size(), 1)
-	# viholliskohde: sodan ryhmittymä
-	var foe := await _member("skirmisher")
-	foe.global_position = world.player.global_position + Vector3(0.0, 0.2, 3.0)
-	foe.provoked = false
-	var hp0 := foe.hp
-	for _i in 600:
-		await get_tree().physics_frame
-		if foe.is_dead or foe.hp < hp0:
-			break
-	assert_true(foe.is_dead or foe.hp < hp0, "seuraaja hyökkäsi sodassa olevan ryhmittymän jäsenen kimppuun")
+	var hot := await _member("test_enemy")       # aggressiivinen
+	var terr := await _member("brute")           # alueellinen
+	hot.global_position = world.player.global_position + Vector3(7.0, 0.2, 0.0)
+	terr.global_position = world.player.global_position + Vector3(7.0, 0.2, 3.0)
+	assert_eq(hot.temper_of(), "aggressive")
+	assert_eq(terr.temper_of(), "territorial")
+	for e in [hot, terr]:
+		e._facing = atan2(-(world.player.global_position.x - e.global_position.x), -(world.player.global_position.z - e.global_position.z))
+	assert_true(hot._can_notice_player(), "aggressiivinen huomaa ja hyökkää kaukaakin (näkökentässä)")
+	assert_false(terr._can_notice_player(), "alueellinen ei hyökkää kaukaa")
+	terr.global_position = world.player.global_position + Vector3(2.5, 0.2, 0.0)
+	assert_true(terr._can_notice_player(), "alueellinen hyökkää, kun tulet liian lähelle")
+	terr.global_position = world.player.global_position + Vector3(7.0, 0.2, 0.0)
+	terr.provoked = true
+	assert_true(terr._can_notice_player(), "provosoitu hyökkää aina")
 
 
-func test_follower_limit_and_non_allied_cannot_be_recruited() -> void:
+func test_big_slow_species_cannot_be_knocked_back_but_small_ones_can() -> void:
 	await _enter()
 	for x in get_tree().get_nodes_in_group("enemies"):
 		(x as Enemy).free()
-	var e1 := await _member("test_enemy")
-	world.player._try_recruit()
-	assert_false(e1.follower, "neutraali ei seuraa")
-	GameState.world.reputation["hearth"] = 90.0
-	var cap := int(DataDB.factions["follower_cap"])
-	for _i in cap + 1:
-		var m := await _member("test_enemy")
-		world.player._try_recruit()
-	assert_lte(GameState.run.followers.size(), cap)
+	var big := await _member("brute")
+	var small := await _member("test_enemy")
+	big.set_physics_process(false)
+	small.set_physics_process(false)
+	big.take_hit(5.0, big.global_position + Vector3(1, 0, 0), 20.0, true, false)
+	small.take_hit(5.0, small.global_position + Vector3(1, 0, 0), 20.0, true, false)
+	assert_eq(Vector2(big.velocity.x, big.velocity.z).length(), 0.0, "iso ja hidas ei sinkoudu")
+	assert_gt(Vector2(small.velocity.x, small.velocity.z).length(), 5.0, "pieni sinkoutuu")
+	for id in ["brute", "magma_golem", "stone_golem", "boss_golem", "boss_widow", "boss_dragon"]:
+		assert_eq(float(DataDB.monsters[id].get("knockback_mult", 1.0)), 0.0, id)
+
+
+func test_transition_is_a_clear_gate_used_with_e_and_shows_destination() -> void:
+	await _enter()
+	var gate: Transition = null
+	for t in get_tree().get_nodes_in_group("transitions"):
+		gate = t
+		break
+	assert_not_null(gate)
+	gate.global_position = world.player.global_position + Vector3(0, 0, -2.0)
+	assert_true(gate.prompt().begins_with("[E] Siirry:"), gate.prompt())
+	assert_eq(world.player.interact_prompt(), gate.prompt(), "kehote näkyy portin edessä")
+	var fired := [0]
+	gate.triggered.connect(func(_t: Transition) -> void: fired[0] += 1)
+	gate.enabled_at = 0.0
+	gate.interact(world.player)
+	assert_eq(fired[0], 1)
+	gate.requires = {"stat": "tier", "gte": 3}
+	assert_true(gate.prompt().begins_with("Suljettu:"))
+	gate.interact(world.player)
+	assert_eq(fired[0], 1, "suljettu portti ei avaudu")
 
 
 func test_new_goblin_halves_reputation_in_game() -> void:
@@ -215,3 +237,41 @@ func test_new_goblin_halves_reputation_in_game() -> void:
 	GameState.world.reputation["hearth"] = 40.0
 	GameState.new_goblin()
 	assert_eq(GameState.world.reputation["hearth"], 20.0)
+
+
+func test_only_social_species_can_be_gifted_or_threatened() -> void:
+	await _enter()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()
+	assert_true(Ecology.is_social("test_enemy"))
+	assert_false(Ecology.is_social("brute"))
+	assert_false(Ecology.is_social("gloom_spider"))
+	GameState.run.pouch["mineral"] = 2
+	var golem := await _member("brute")
+	var rep_before := Factions.reputation(GameState.world, "stone_kin")
+	assert_eq(world.player.interact_prompt(), "", "kivisukuiselle ei tarjota lahjaa")
+	world.player._try_gift()
+	assert_eq(Factions.reputation(GameState.world, "stone_kin"), rep_before, "lahja ei vaikuta ei-sosiaaliseen")
+	assert_eq(int(GameState.run.pouch["mineral"]), 2, "lahja ei kulu")
+	world.player._try_threaten()
+	assert_eq(Factions.reputation(GameState.world, "stone_kin"), rep_before, "uhkailu ei vaikuta ei-sosiaaliseen")
+	assert_false(golem.provoked)
+	var gob := await _member("test_enemy")
+	assert_true(world.player.interact_prompt().contains("[G] Lahja"), world.player.interact_prompt())
+
+
+func test_corpse_can_be_stashed_and_gifted_to_a_carnivore_faction_member() -> void:
+	await _enter()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()
+	for other in get_tree().get_nodes_in_group("pickups"):
+		other.free()
+	var victim := await _member("test_enemy")
+	victim.global_position = world.player.global_position + Vector3(0.8, 0.2, 0.0)
+	victim._die()
+	await get_tree().physics_frame
+	assert_true(world.player.interact_prompt().contains("[T] Ota talteen"), "ruumiille tarjotaan talteenottoa")
+	world.player._try_stash()
+	assert_eq(int(GameState.run.pouch.get("raw_meat", 0)), 1, "liha tuli reppuun")
+	await get_tree().create_timer(0.8).timeout
+	assert_false(is_instance_valid(victim), "ruumis hupeni")

@@ -251,7 +251,7 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 		ap.play("Idle")
 		ap.advance(0.0)
 	var hand_basis := sk.get_bone_global_pose(hand).basis.orthonormalized()
-	var want := Vector3(0.0, cos(deg_to_rad(18.0)), sin(deg_to_rad(18.0)))  # luurangoavaruus: ylös ja hieman eteen (+Z)
+	var want := Vector3(0.0, sin(deg_to_rad(10.0)), cos(deg_to_rad(10.0)))  # luurangoavaruus: lähes vaakasuoraan eteen (+Z), kädestä katsoen poikittain
 	var local_dir := (hand_basis.inverse() * want).normalized()
 	club.basis = Basis(Quaternion(Vector3.UP, local_dir))
 	club.scale = Vector3.ONE * UNIT

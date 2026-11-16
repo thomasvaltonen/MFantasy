@@ -324,8 +324,6 @@ func _tick_move(delta: float) -> void:
 		_try_gift()
 	elif Input.is_action_just_pressed("threaten"):
 		_try_threaten()
-	elif Input.is_action_just_pressed("recruit"):
-		_try_recruit()
 	elif Input.is_action_just_pressed("appraise"):
 		_appraise()
 	else:
@@ -855,14 +853,12 @@ func interact_prompt() -> String:
 		var m := _nearest_member(4.0)
 		if m != null and m.attitude() != "hostile":
 			var s := "[G] Lahja   [H] Uhkaa"
-			if m.attitude() == "allied" and GameState.run.followers.size() < int(DataDB.factions["follower_cap"]):
-				s += "   [J] Pyydä seuraamaan"
 			return "%s (%s)
 %s" % [str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude()), s]
 		return ""
 	if pk.is_equipment():
 		return "[E] Poimi: %s" % pk.display_name()
-	return "[E] Syö: %s   [T] Ota talteen" % pk.display_name()
+	return "[E] Syö: %s   [T] Ota talteen" % pk.display_name()  # sama ruumiille ja esineille
 
 
 func _try_eat() -> void:
@@ -969,12 +965,14 @@ func _add_dust() -> void:
 ## Lähin käyttökelpoinen kohde (arkku yms.), jolla on vielä tekemistä.
 func _nearest_interactable(max_dist: float) -> Node3D:
 	var best: Node3D = null
-	var best_d := max_dist
+	var best_d := INF
 	for n in get_tree().get_nodes_in_group("interactables"):
 		if n.has_method("prompt") and n.prompt() == "":
 			continue
 		var d := global_position.distance_to((n as Node3D).global_position)
-		if d < best_d:
+		var reach: Variant = n.get("reach")
+		var limit := float(reach) if reach != null else max_dist
+		if d < limit and d < best_d:
 			best_d = d
 			best = n
 	return best
@@ -1033,7 +1031,7 @@ func _nearest_member(max_dist: float) -> Enemy:
 	var best_d := max_dist
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en == null or en.is_dead or en.is_boss or en.follower or en.faction_id() == "":
+		if en == null or en.is_dead or en.is_boss or en.faction_id() == "" or not Ecology.is_social(en.monster_id):
 			continue
 		var d := global_position.distance_to(en.global_position)
 		if d < best_d:
@@ -1045,11 +1043,12 @@ func _nearest_member(max_dist: float) -> Enemy:
 ## Ota syötävä talteen lahjoiksi (T).
 func _try_stash() -> void:
 	var pk := _nearest_pickup(2.2)
-	if pk == null or pk.is_equipment() or pk.source != null:
+	if pk == null or pk.is_equipment():
 		return
 	run.pouch[pk.item_id] = int(run.pouch.get(pk.item_id, 0)) + 1
-	Events.message.emit("[Otit talteen: %s. Repussa %d.]" % [pk.display_name(), int(run.pouch[pk.item_id])], "info")
-	pk.consume()
+	var what: String = ("Liha (%s)" % pk.display_name()) if pk.source != null else pk.display_name()
+	Events.message.emit("[Otit talteen: %s. Repussa %d.]" % [what, int(run.pouch[pk.item_id])], "info")
+	pk.consume()  # ruumis hupenee, esine poistuu
 
 
 ## Anna lahja lähimmälle jäsenelle (G): nostaa ryhmittymän mainetta, ellei se ole vihamielinen.
@@ -1060,20 +1059,26 @@ func _try_gift() -> void:
 	if m.attitude() == "hostile":
 		Events.message.emit("[Lahja hylätään. Vihamielinen ei ota vastaan.]", "warn")
 		return
+	var diet: Array = Ecology.species(m.monster_id).get("diet", [])
 	var item := ""
 	for id in run.pouch:
-		if int(run.pouch[id]) > 0:
+		if int(run.pouch[id]) > 0 and (str(id) in diet or (str(id) == "raw_meat" and "corpse" in diet)):
 			item = str(id)
 			break
+	if item == "":
+		for id in run.pouch:
+			if int(run.pouch[id]) > 0:
+				item = str(id)
+				break
 	if item == "":
 		Events.message.emit("[Ei lahjaksi mitään. Ota syötävää talteen (T).]", "warn")
 		return
 	run.pouch[item] = int(run.pouch[item]) - 1
 	if int(run.pouch[item]) <= 0:
 		run.pouch.erase(item)
-	var diet: Array = Ecology.species(m.monster_id).get("diet", [])
 	var g: Dictionary = DataDB.factions["gift"]
-	var gain := float(g["match_diet"]) if item in diet else float(g["other"])
+	var matches := item in diet or (item == "raw_meat" and "corpse" in diet)
+	var gain := float(g["match_diet"]) if matches else float(g["other"])
 	Factions.change(GameState.world, m.faction_id(), gain)
 	m._flash(Color(0.4, 1.0, 0.5), 0.5)
 	Events.counter.emit("gifts_given", 1.0)
@@ -1089,7 +1094,7 @@ func _try_threaten() -> void:
 	var scared := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en == null or en.is_dead or en.is_boss or en.follower:
+		if en == null or en.is_dead or en.is_boss or not Ecology.is_social(en.monster_id):
 			continue
 		if global_position.distance_to(en.global_position) > 6.0:
 			continue
@@ -1104,17 +1109,3 @@ func _try_threaten() -> void:
 	Events.message.emit("[Uhkaat lähellä olevia.%s]" % (" Osa pakenee." if scared > 0 else " Jotkut suuttuvat."), "info")
 
 
-## Pyydä liittolainen seuraamaan (J): enintään seuraajarajan verran.
-func _try_recruit() -> void:
-	var m := _nearest_member(5.0)
-	if m == null or m.attitude() != "allied":
-		Events.message.emit("[Kukaan ei seuraa sinua. Tarvitset liittolaisen.]", "warn")
-		return
-	run.followers = run.followers.filter(func(f: Variant) -> bool: return is_instance_valid(f) and not (f as Enemy).is_dead)
-	if run.followers.size() >= int(DataDB.factions["follower_cap"]):
-		Events.message.emit("[Seuraajia on jo tarpeeksi.]", "warn")
-		return
-	m.make_follower()
-	run.followers.append(m)
-	Events.counter.emit("followers_recruited", 1.0)
-	Events.message.emit("[%s alkaa seurata sinua.]" % str(DataDB.monsters[m.monster_id]["name"]), "highlight")

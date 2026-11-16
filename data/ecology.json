@@ -27,7 +27,8 @@
     20
    ],
    "birth_per_hour": 0.35,
-   "hunger_rate": 0
+   "hunger_rate": 0,
+   "social": true
   },
   "skirmisher": {
    "rank": 2.5,
@@ -66,7 +67,8 @@
     4,
     17
    ],
-   "birth_per_hour": 0.35
+   "birth_per_hour": 0.35,
+   "social": true
   },
   "slag_spider": {
    "rank": 3,
@@ -105,7 +107,8 @@
     8,
     22
    ],
-   "birth_per_hour": 0.35
+   "birth_per_hour": 0.35,
+   "social": true
   },
   "gloom_spider": {
    "rank": 3,
