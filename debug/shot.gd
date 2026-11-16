@@ -6,7 +6,11 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[0] if args.size() > 0 else "user://shot.png"
 	var mode: String = args[1] if args.size() > 1 else "valikko"
-	var room: Node = load("res://world/test_room.tscn").instantiate()
+	if args.size() > 2:
+		GameState.new_run(7)
+		GameState.depth = int(args[2])
+		GameState.continue_run = true
+	var room: Node = load("res://world/level.tscn").instantiate()
 	add_child(room)
 	await get_tree().create_timer(1.0).timeout
 	var run: RunState = GameState.run
@@ -14,6 +18,8 @@ func _ready() -> void:
 	run.add_counter("attacks_light", 12.0)
 	run.add_counter("sneak_seconds", 10.0)
 	run.skills.add_mastery("dark_sight", 100000.0)
+	if args.size() > 2:
+		run.add_xp(0.0)
 	var hud: Hud
 	for c in room.get_children():
 		if c is Hud:

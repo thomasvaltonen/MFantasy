@@ -11,6 +11,8 @@ signal dealt_damage(amount: float)
 signal player_died(cause: String)
 signal enemy_killed(enemy: Node)
 signal evolved(form_id: String)
+signal run_won
+signal boss_state(enemy: Node)
 signal appraised(type_id: String)
 ## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)
 signal activity(kind: String, seconds: float)

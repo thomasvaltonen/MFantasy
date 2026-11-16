@@ -35,6 +35,11 @@ var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: ColorRect
+var _zone_label: Label
+var _boss_panel: Control
+var _boss_name: Label
+var _boss_bar: ProgressBar
+var _victory := false
 var _prompt: Label
 var _evo_menu: Control
 var _evo_body: VBoxContainer
@@ -67,6 +72,42 @@ func _ready() -> void:
 	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_prompt.add_theme_constant_override("outline_size", 4)
 	_root.add_child(_prompt)
+	_zone_label = Label.new()
+	_zone_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_zone_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_zone_label.offset_top = 22
+	_zone_label.offset_right = -24
+	_zone_label.add_theme_font_size_override("font_size", 17)
+	_zone_label.add_theme_color_override("font_color", UiStyle.BRONZE.lightened(0.25))
+	_zone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_zone_label.add_theme_constant_override("outline_size", 3)
+	var zi := DataDB.zone_info(GameState.depth)
+	var zname := str(DataDB.zones["zones"][zi["zone"]]["name"])
+	_zone_label.text = "%s  ·  %s" % [zname, "Pomo" if zi["boss"] else "kerros %d / %d" % [int(zi["floor"]) + 1, int(DataDB.zones["zones"][zi["zone"]]["floors"])]]
+	_root.add_child(_zone_label)
+	_boss_panel = PanelContainer.new()
+	_boss_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.03, 0.025, 0.75), UiStyle.BRONZE, 2, 3, 10))
+	_boss_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boss_panel.offset_top = 18
+	_boss_panel.custom_minimum_size = Vector2(620, 0)
+	_boss_panel.visible = false
+	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_boss_panel)
+	var bv := VBoxContainer.new()
+	_boss_panel.add_child(bv)
+	_boss_name = Label.new()
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_name.add_theme_font_override("font", UiStyle.title_font())
+	_boss_name.add_theme_font_size_override("font_size", 24)
+	_boss_name.add_theme_color_override("font_color", UiStyle.GOLD)
+	bv.add_child(_boss_name)
+	_boss_bar = ProgressBar.new()
+	_boss_bar.show_percentage = false
+	_boss_bar.custom_minimum_size = Vector2(0, 14)
+	_boss_bar.max_value = 1.0
+	_boss_bar.add_theme_stylebox_override("fill", UiStyle.box(UiStyle.BLOOD, Color(0, 0, 0, 0), 0, 2))
+	bv.add_child(_boss_bar)
 
 	var help := Label.new()
 	help.text = "WASD · Shift juoksu · C hiipi · Väli väistö · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Tab taidot · F5 tallenna · F7 lataa"
@@ -193,6 +234,7 @@ func _ready() -> void:
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
+	Events.run_won.connect(_on_victory)
 	Events.message.connect(_on_message)
 	Events.enemy_hit.connect(_on_enemy_hit)
 	Events.appraisal_report.connect(_on_appraisal_report)
@@ -275,6 +317,7 @@ func _process(delta: float) -> void:
 	_update_aim(delta)
 	_update_target(delta)
 	_update_appraise(delta)
+	_update_boss()
 	if _dead:
 		_death_panel.color.a = move_toward(_death_panel.color.a, 0.7, 0.8 * delta)
 
@@ -323,8 +366,8 @@ func _update_target(delta: float) -> void:
 	_target_panel.visible = true
 	_target_panel.modulate.a = clampf(_target_t / 1.0, 0.0, 1.0)
 	_target_name.text = str(_target.cfg["name"]) if known else "???"
-	_target_bar.value = clampf(_target.hp / float(_target.cfg["max_hp"]), 0.0, 1.0)
-	_target_hp.text = "%d / %d" % [maxf(_target.hp, 0.0), _target.cfg["max_hp"]] if player.mod("appraisal_level") >= 2.0 and known else ""
+	_target_bar.value = clampf(_target.hp / _target.max_hp, 0.0, 1.0)
+	_target_hp.text = "%d / %d" % [maxf(_target.hp, 0.0), _target.max_hp] if player.mod("appraisal_level") >= 2.0 and known else ""
 	_target_hp.visible = _target_hp.text != ""
 
 
@@ -602,6 +645,25 @@ func _rebuild_evo() -> void:
 		btn.pressed.connect(_on_evolve_pressed.bind(id))
 		v.add_child(btn)
 		row.add_child(pc)
+	# Muistot: aiemmilla kierroksilla avautuneet haarat näkyvät harmaina, vaikka ehdot eivät nyt täyty
+	var avail := run.available_forms()
+	var remembered := Meta.remembered_forms()
+	var memory_row := HBoxContainer.new()
+	memory_row.add_theme_constant_override("separation", 10)
+	memory_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for id in run.forms:
+		var mf: Dictionary = run.forms[id]
+		if run.form_id in mf.get("from", []) and remembered.has(id) and not id in avail:
+			var mpc := PanelContainer.new()
+			mpc.add_theme_stylebox_override("panel", UiStyle.box(Color(0.05, 0.045, 0.04, 0.9), UiStyle.CARD_BORDER, 1, 3, 10))
+			mpc.modulate = Color(1, 1, 1, 0.55)
+			var mv := VBoxContainer.new()
+			mpc.add_child(mv)
+			mv.add_child(_text("%s   (muisto)" % str(mf["name"]), 17, UiStyle.MUTED))
+			mv.add_child(_text("Ehdot eivät täyty tällä kierroksella.", 13, UiStyle.MUTED))
+			memory_row.add_child(mpc)
+	if memory_row.get_child_count() > 0:
+		_evo_body.add_child(memory_row)
 	_evo_body.add_child(_rule())
 	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", 14, UiStyle.MUTED))
 
@@ -613,13 +675,48 @@ func _on_evolve_pressed(id: String) -> void:
 
 # --- Kuolema ----------------------------------------------------------------
 
-func _on_player_died(_cause: String) -> void:
-	await get_tree().create_timer(1.0).timeout
+func _update_boss() -> void:
+	var shown := false
+	for n in get_tree().get_nodes_in_group("bosses"):
+		var b := n as Enemy
+		if b != null and is_instance_valid(b) and not b.is_dead and not b.dormant:
+			_boss_panel.visible = true
+			_boss_name.text = str(b.cfg["name"]) + ("  ·  raivoissaan" if b.enraged else "")
+			_boss_bar.value = clampf(b.hp / b.max_hp, 0.0, 1.0)
+			shown = true
+			break
+	if not shown:
+		_boss_panel.visible = false
+	if shown:
+		_target_panel.visible = false
+
+
+func _end_screen(text: String) -> void:
 	_dead = true
 	_menu.visible = false
+	_evo_menu.visible = false
 	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_death_panel.visible = true
-	_death_label.text = "Kuolit.\n\nTaso %d\n\n[R] tai [Enter] yrittääksesi uudelleen" % GameState.run.progression.level
+	_death_label.text = text
+
+
+func _memory_lines() -> String:
+	var m := Meta.data()
+	return "Muistoihin jää: %d haaraa · syvin kerros %d · kierroksia %d" % [(m["forms"] as Dictionary).size(), int(m["best_depth"]) + 1, int(m["runs"])]
+
+
+func _on_player_died(cause: String) -> void:
+	await get_tree().create_timer(1.0).timeout
+	var run := GameState.run
+	_end_screen("Kuolit.\n\n%s · taso %d · kerros %d\n%s\n\n%s\n\n[R] tai [Enter] uusi yritys" % [run.form_name(), run.progression.level, GameState.depth + 1, cause, _memory_lines()])
+
+
+func _on_victory() -> void:
+	_victory = true
+	await get_tree().create_timer(2.0).timeout
+	var run := GameState.run
+	_end_screen("Syvyys on valloitettu.\n\n%s · taso %d\nAika %d min\n%s\n\n[R] tai [Enter] uusi kierros" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0), _memory_lines()])
 
 
 func _input(event: InputEvent) -> void:

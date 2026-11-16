@@ -9,6 +9,8 @@ var cell := 1.0
 var floor_cells: PackedByteArray  # 1 = lattia
 var rooms: Array = []  # {"center": Vector2i, "radius": float}
 var edges: Array = []  # [i, j] huoneindeksit
+var secrets: Array = []  # {"plug": Vector2i, "pocket": Vector2i, "dir": Vector2i}
+var secret_pocket_cells: Array[Vector2i] = []
 var wall_dist: PackedInt32Array  # lattialla: etäisyys lähimpään seinään; seinällä: negatiivinen etäisyys lattiaan
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
@@ -34,6 +36,7 @@ func generate(seed_value: int, cfg: Dictionary) -> void:
 		if _all_rooms_reachable() or attempt >= 12:
 			break
 		attempt += 1
+	_add_secrets(int(cfg.get("secrets", 0)))
 	_compute_distances()
 
 
@@ -41,6 +44,8 @@ func _reset() -> void:
 	floor_cells = PackedByteArray()
 	floor_cells.resize(w * h)
 	rooms.clear()
+	secrets.clear()
+	secret_pocket_cells.clear()
 	edges.clear()
 
 
@@ -356,3 +361,98 @@ func _add_pillars(per_room: int) -> void:
 ## Seinäruutu, jonka kaikki 8 naapuria ovat lattiaa (eristetty pylväs).
 func _is_inner_hole(x: int, y: int) -> bool:
 	return _neighbors8(x, y) == 8
+
+
+# --- Pomoareena -------------------------------------------------------------
+
+## Käsin muotoiltu areena: iso pyöreä sali ja lyhyt sisäänkäyntikäytävä. rooms[0] = aloitus, rooms[1] = areena.
+func generate_arena(seed_value: int, cfg: Dictionary) -> void:
+	w = int(cfg["grid"])
+	h = w
+	cell = float(cfg.get("cell", 1.0))
+	_rng.seed = seed_value
+	_noise.seed = seed_value
+	_noise.frequency = 1.0
+	_reset()
+	var radius := float(cfg.get("arena_radius", 7.0))
+	var arena := Vector2i(w / 2, h / 2 - 3)
+	var start := Vector2i(w / 2, int(arena.y + radius + 7))
+	start.y = mini(start.y, h - 5)
+	rooms.append({"center": start, "radius": 2.4})
+	rooms.append({"center": arena, "radius": radius})
+	_carve_blob(start, 2.4, 1)
+	_carve_blob(arena, radius, 2)
+	edges.append([0, 1])
+	_carve_corridor(start, arena, float(cfg["corridor_width"]), 1)
+	_ca_smooth(1)
+	_smooth()
+	# pylväät areenan sisälle (suojaa), ei aloitukseen
+	var saved: Array = rooms.duplicate()
+	rooms = [rooms[1]]
+	_add_pillars(4)
+	rooms = saved
+	_keep_start_component()
+	_compute_distances()
+
+
+# --- Salahuoneet ------------------------------------------------------------
+
+## Eristetty 3x3-tasku, jonka erottaa muusta luolasta yksi seinäruutu (plug). Tasku ei ole yhteydessä mihinkään.
+func _add_secrets(count: int) -> void:
+	if count <= 0:
+		return
+	var tries := 0
+	while secrets.size() < count and tries < 6000:
+		tries += 1
+		var fx := _rng.randi_range(4, w - 5)
+		var fy := _rng.randi_range(4, h - 5)
+		if not is_floor(fx, fy):
+			continue
+		var d: Vector2i = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][_rng.randi() % 4]
+		var plug := Vector2i(fx, fy) + d
+		var pocket := Vector2i(fx, fy) + d * 3  # tasku 3x3: keskipiste 3 ruudun päässä lattiasta
+		if is_floor(plug.x, plug.y):
+			continue
+		if not in_bounds(pocket.x - 2, pocket.y - 2) or not in_bounds(pocket.x + 2, pocket.y + 2):
+			continue
+		# koko ympäristö (7x7 taskun ympärillä, plug-ruutu mukaan) on seinää; plugin sivuruudut seinää
+		var clear := true
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				var c := pocket + Vector2i(dx, dy)
+				# lattian puoleinen reuna (plugin vieressä oleva lattiaruutu) saa olla lattiaa
+				if is_floor(c.x, c.y) and c != Vector2i(fx, fy):
+					clear = false
+		var side := Vector2i(d.y, d.x)  # kohtisuora suunta
+		if is_floor(plug.x + side.x, plug.y + side.y) or is_floor(plug.x - side.x, plug.y - side.y):
+			clear = false
+		# plugin takana oleva ruutu (tasku-ruudun ja plugin välissä) pitää olla seinää (ei lattiaa)
+		if not clear:
+			continue
+		# varmista ettei muita salahuoneita ole lähellä
+		var close := false
+		for s in secrets:
+			if Vector2(s["pocket"] - pocket).length() < 8.0:
+				close = true
+		if close:
+			continue
+		var carved: Array[Vector2i] = []
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var c2 := pocket + Vector2i(dx, dy)
+				floor_cells[idx(c2.x, c2.y)] = 1
+				carved.append(c2)
+		# yhdistä tasku pluginiin: ruutu plug+d (taskun reunan ja pluginin välissä) kuuluu taskuun
+		var bridge := plug + d
+		if not is_floor(bridge.x, bridge.y):
+			floor_cells[idx(bridge.x, bridge.y)] = 1
+			carved.append(bridge)
+		secret_pocket_cells.append_array(carved)
+		secrets.append({"plug": plug, "pocket": pocket, "dir": d})
+
+
+## Avaa salaseinän: plug-ruudusta tulee lattiaa.
+func open_secret(i: int) -> void:
+	var p: Vector2i = secrets[i]["plug"]
+	floor_cells[idx(p.x, p.y)] = 1
+	_compute_distances()

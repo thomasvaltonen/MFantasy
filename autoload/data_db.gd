@@ -7,6 +7,7 @@ var skills: Dictionary = {}
 var models: Dictionary = {}
 var forms: Dictionary = {}
 var items: Dictionary = {}
+var zones: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -24,9 +25,11 @@ func _ready() -> void:
 	models = _load_json("res://data/models.json")
 	forms = _load_json("res://data/evolutions.json")
 	items = _load_json("res://data/items.json")
+	zones = _load_json("res://data/zones.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
+	_validate_zones()
 	for e in errors:
 		push_error(e)
 
@@ -141,3 +144,52 @@ func _validate_items() -> void:
 		for d in monsters[id].get("drops", []):
 			if not items.has(d["item"]):
 				errors.append("monsters.%s: tuntematon pudotus '%s'" % [id, d["item"]])
+
+
+func _validate_zones() -> void:
+	if not zones.has("order") or not zones.has("zones"):
+		errors.append("zones: 'order' tai 'zones' puuttuu")
+		return
+	for zid in zones["order"]:
+		if not zones["zones"].has(zid):
+			errors.append("zones: järjestyksessä tuntematon alue '%s'" % zid)
+			continue
+		var z: Dictionary = zones["zones"][zid]
+		_require(z, ["name", "floors", "boss", "theme", "monsters", "elites", "per_room", "items"], "zones." + zid)
+		if not monsters.has(z.get("boss", "")):
+			errors.append("zones.%s: tuntematon pomo '%s'" % [zid, z.get("boss", "")])
+		elif not monsters[z["boss"]].has("boss"):
+			errors.append("zones.%s: '%s' ei ole pomo (boss-kenttä puuttuu)" % [zid, z["boss"]])
+		if int(z.get("floors", 0)) < 1:
+			errors.append("zones.%s: kerroksia pitää olla vähintään 1" % zid)
+		for m in z.get("monsters", []) + z.get("elites", []):
+			if not monsters.has(m["type"]):
+				errors.append("zones.%s: tuntematon vihollinen '%s'" % [zid, m["type"]])
+		for iid in z.get("items", {}):
+			if not items.has(iid):
+				errors.append("zones.%s: tuntematon esine '%s'" % [zid, iid])
+		_require(z.get("theme", {}), ["tint", "ambient_color", "fog", "lava", "setpiece"], "zones.%s.theme" % zid)
+
+
+## Syvyys (0 = ensimmäinen kerros) -> {zone_id, floor (alueen sisällä), boss (bool), depth, total}.
+func zone_info(depth: int) -> Dictionary:
+	var cursor := 0
+	for zid in zones["order"]:
+		var n := int(zones["zones"][zid]["floors"])
+		if depth < cursor + n:
+			return {"zone": zid, "floor": depth - cursor, "boss": false, "depth": depth}
+		if depth == cursor + n:
+			return {"zone": zid, "floor": n, "boss": true, "depth": depth}
+		cursor += n + 1
+	return {"zone": zones["order"][-1], "floor": 0, "boss": true, "depth": depth}
+
+
+func depth_count() -> int:
+	var n := 0
+	for zid in zones["order"]:
+		n += int(zones["zones"][zid]["floors"]) + 1
+	return n
+
+
+func is_last_depth(depth: int) -> bool:
+	return depth >= depth_count() - 1

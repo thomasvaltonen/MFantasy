@@ -9,7 +9,7 @@ var enemy: Enemy
 
 
 func before_each() -> void:
-	room = load("res://world/test_room.tscn").instantiate()
+	room = load("res://world/level.tscn").instantiate()
 	add_child_autofree(room)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -20,6 +20,11 @@ func before_each() -> void:
 			enemy = e
 		else:
 			e.free()
+	if enemy == null:
+		enemy = Enemy.new()
+		enemy.monster_id = "test_enemy"
+		room.add_child(enemy)
+		enemy.global_position = player.global_position + Vector3(2.5, 0.05, 0)
 
 
 func after_each() -> void:

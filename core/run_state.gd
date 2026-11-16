@@ -16,6 +16,7 @@ var skills: SkillSet
 var discovered: Dictionary = {}
 var form_id: String = "goblin_weak"
 var form_history: Array = ["goblin_weak"]
+var seen_forms: Dictionary = {}  # muodot, joiden ehdot ovat joskus täyttyneet tällä kierroksella
 var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
 var hunger: float = 0.0
 var _hunger_warned := 0
@@ -145,6 +146,8 @@ func evolve(id: String) -> bool:
 
 
 func _check_evolution_ready() -> void:
+	for id in available_forms():
+		seen_forms[id] = true
 	if can_evolve() and not counters.get("_evo_notified_" + form_id, false):
 		counters["_evo_notified_" + form_id] = true
 		message.emit("[Kehitys on mahdollinen. Paina V.]", "highlight")

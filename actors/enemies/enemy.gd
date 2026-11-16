@@ -35,13 +35,25 @@ var _repath_t := 0.0
 var _chase_t := 0.0
 var _search_pos := Vector3.ZERO
 var _disengage_t := 0.0
+var power := 1.0  # syvyyden mukana kasvava voimakerroin (HP, vahinko, XP)
+var rare := false
+var is_boss := false
+var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
+var enraged := false
+var max_hp := 1.0
+var _speed_mult := 1.0
+var _tele_mult := 1.0
 var _turn := 10.0
 var _accel := 30.0
 
 
 func _ready() -> void:
 	cfg = DataDB.monsters[monster_id]
-	hp = cfg["max_hp"]
+	is_boss = cfg.has("boss")
+	max_hp = float(cfg["max_hp"]) * power * (1.6 if rare else 1.0)
+	hp = max_hp
+	if is_boss:
+		add_to_group("bosses")
 	add_to_group("enemies")
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
@@ -64,6 +76,8 @@ func _build_body() -> void:
 	_base_color = Color(col[0], col[1], col[2])
 	var m := maxf(_base_color.r, maxf(_base_color.g, _base_color.b))
 	var tint := Color(_base_color.r / m, _base_color.g / m, _base_color.b / m)
+	if rare:
+		tint = Color(1.9, 1.5, 0.45)  # harvinainen: kullankeltainen
 
 	var r: float = float(cfg["radius"]) * s
 	var h: float = float(cfg["height"]) * s
@@ -116,6 +130,8 @@ func _has_line_of_sight() -> bool:
 
 func _can_notice_player() -> bool:
 	if not _player_alive():
+		return false
+	if dormant:
 		return false
 	if _disengage_t > 0.0:
 		return false
@@ -260,7 +276,7 @@ func _tick_chase(delta: float) -> void:
 	if dist <= cfg["attack_range"]:
 		_begin_telegraph()
 		return
-	_move_to(_player.global_position, cfg["chase_speed"], delta)
+	_move_to(_player.global_position, _chase_speed(), delta)
 
 
 func _begin_search() -> void:
@@ -276,7 +292,7 @@ func _tick_search(delta: float) -> void:
 	var d := _search_pos - global_position
 	d.y = 0.0
 	if d.length() > 1.2 and _t < 3.0:
-		_move_to(_search_pos, float(cfg["chase_speed"]) * 0.55, delta)
+		_move_to(_search_pos, _chase_speed() * 0.55, delta)
 	else:
 		_stop(delta)
 		_facing += delta * 1.6  # katselee ympärilleen
@@ -294,7 +310,7 @@ func _begin_telegraph() -> void:
 	_t = 0.0
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
 	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
-	_em.play("telegraph", _em.strike_at() / float(cfg["telegraph_time"]), 0.1, true)
+	_em.play("telegraph", _em.strike_at() / _tele(), 0.1, true)
 
 
 func _tick_telegraph(delta: float) -> void:
@@ -303,8 +319,8 @@ func _tick_telegraph(delta: float) -> void:
 	if _player_alive():
 		_face_player(delta, _turn * 0.6)
 	for m in _em.mats:
-		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / float(cfg["telegraph_time"]))
-	if _t >= cfg["telegraph_time"]:
+		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / _tele())
+	if _t >= _tele():
 		state = S.STRIKE
 		_t = 0.0
 		_strike_hit_done = false
@@ -328,7 +344,7 @@ func _tick_strike(delta: float) -> void:
 		to.y = 0.0
 		var dist := to.length()
 		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3:
-			_player.take_hit(cfg["damage"], global_position, cfg["knockback"], cfg["name"])
+			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
 	if _t >= cfg["strike_time"]:
 		state = S.RECOVER
 		_t = 0.0
@@ -366,7 +382,10 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if is_dead:
 		return
 	hp -= amount
+	if is_boss and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["boss"]["enrage_hp_frac"]):
+		_enrage()
 	provoked = true
+	dormant = false
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
 	Events.enemy_hit.emit(self)
 	_flash(Color(1, 1, 1), 0.15)
@@ -383,7 +402,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		return
 	# Pako, kun HP laskee rajan alle (kerran).
 	var flee_frac := float(cfg["flee_hp_frac"])
-	if flee_frac > 0.0 and not _flee_used and hp / float(cfg["max_hp"]) < flee_frac:
+	if flee_frac > 0.0 and not _flee_used and hp / max_hp < flee_frac:
 		_flee_used = true
 		_set_glow(Color.BLACK)
 		state = S.FLEE
@@ -410,7 +429,7 @@ func _tick_flee(delta: float) -> void:
 	var away := global_position - _player.global_position
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
-	var d := away * float(cfg["chase_speed"]) * 0.9
+	var d := away * _chase_speed() * 0.9
 	velocity.x = move_toward(velocity.x, d.x, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, d.z, 30.0 * delta)
 	_facing = lerp_angle(_facing, atan2(-away.x, -away.z), minf(1.0, 10.0 * delta))
@@ -423,9 +442,9 @@ func _tick_flee(delta: float) -> void:
 func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"])]
 	if level >= 2:
-		lines.append("HP  %d / %d" % [maxf(hp, 0.0), cfg["max_hp"]])
+		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
 	if level >= 3:
-		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [cfg["damage"], cfg["chase_speed"], cfg["telegraph_time"]])
+		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
@@ -500,3 +519,35 @@ func _drop_items() -> void:
 			for i in int(d.get("count", 1)):
 				var off := Vector3(GameState.rng.randf_range(-0.8, 0.8), 0.0, GameState.rng.randf_range(-0.8, 0.8))
 				Pickup.spawn(parent, str(d["item"]), global_position + off)
+
+
+# --- Voimakerroin, harvinaiset ja pomo -------------------------------------------
+
+func damage_value() -> float:
+	return float(cfg["damage"]) * (1.0 + (power - 1.0) * 0.55) * (1.15 if rare else 1.0)
+
+
+func xp_value() -> float:
+	return float(cfg["xp"]) * power * (float(DataDB.zones["secret"]["rare_xp_mult"]) if rare else 1.0)
+
+
+func _chase_speed() -> float:
+	return float(cfg["chase_speed"]) * _speed_mult
+
+
+func _tele() -> float:
+	return float(cfg["telegraph_time"]) * _tele_mult
+
+
+func wake() -> void:
+	dormant = false
+
+
+func _enrage() -> void:
+	enraged = true
+	var b: Dictionary = cfg["boss"]
+	_speed_mult = float(b["enrage_speed"])
+	_tele_mult = float(b["enrage_telegraph"])
+	Events.message.emit("[%s raivostuu!]" % str(cfg["name"]), "warn")
+	Fx.shake.emit(0.35, 0.5)
+	_flash(Color(1.0, 0.2, 0.1), 0.8)

@@ -98,3 +98,14 @@ func buyable(ctx: Dictionary) -> Array:
 		if b is Dictionary and Conditions.evaluate(b.get("when", {}), ctx):
 			out.append(id)
 	return out
+
+
+## Kaikki osaaminen, jonka taito on kerryttänyt (nykyiset tasot + kesken oleva).
+func total_mastery(id: String) -> float:
+	if not owned.has(id):
+		return 0.0
+	var total := float(owned[id]["mastery"])
+	var scale := float(defs[id].get("mastery_scale", 1.0))
+	for l in range(1, level(id)):
+		total += float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), l - 1) * scale
+	return total

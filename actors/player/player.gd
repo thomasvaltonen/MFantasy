@@ -71,6 +71,11 @@ func _ready() -> void:
 	run.changed.connect(_refresh_derived)
 	run.progression.leveled.connect(_on_leveled)
 	_refresh_derived()
+	if not GameState.carry.is_empty():
+		vitals.hp = clampf(float(GameState.carry["hp"]) + 0.25, 0.05, 1.0) * vitals.max_hp
+		vitals.stamina = float(GameState.carry["stamina"]) * vitals.max_stamina
+		vitals.mp = float(GameState.carry["mp"]) * vitals.max_mp
+		GameState.carry = {}
 	add_to_group("player")
 	collision_layer = 2
 	collision_mask = 1 | 4
@@ -467,6 +472,7 @@ func _do_hit() -> void:
 		e.take_hit(dmg, global_position, kb, strong, sneak)
 		Events.dealt_damage.emit(dmg)
 		hit_any = true
+	_hit_secrets(float(a["range"]) + 1.3, cos_arc, strong)
 	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
 	if _atk_heavy:
 		_spawn_ring(global_position + f * 1.3 + Vector3(0, 0.08, 0), float(cfg["heavy"]["ring_radius"]), Color(1.0, 0.55, 0.2))
@@ -652,6 +658,11 @@ func _appraise() -> void:
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
 		Events.appraised.emit(target.monster_id)
 	else:
+		var sw := _aimed_secret()
+		if sw != null:
+			Events.appraisal_report.emit(sw.appraise_lines(lvl))
+			Events.counter.emit("appraisals", 1.0)
+			return
 		Events.appraisal_report.emit(_self_lines(lvl))
 		Events.counter.emit("appraisals", 1.0)
 
@@ -819,15 +830,33 @@ func _nearest_pickup(max_dist: float) -> Pickup:
 	return best
 
 
+func _nearest_stairs(max_dist: float) -> ExitStairs:
+	var best: ExitStairs = null
+	var best_d := max_dist
+	for n in get_tree().get_nodes_in_group("stairs"):
+		var d := global_position.distance_to(n.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
 ## HUD:n kehote: mitä E tekisi juuri nyt.
 func interact_prompt() -> String:
 	if state != State.MOVE:
 		return ""
+	var st := _nearest_stairs(2.8)
+	if st != null:
+		return st.prompt()
 	var pk := _nearest_pickup(2.2)
 	return "[E] Syö: %s" % pk.display_name() if pk != null else ""
 
 
 func _try_eat() -> void:
+	var st := _nearest_stairs(2.8)
+	if st != null:
+		GameState.descend()
+		return
 	var pk := _nearest_pickup(2.2)
 	if pk == null:
 		return
@@ -881,3 +910,35 @@ func _on_evolved(_form_id: String) -> void:
 	Fx.shake.emit(0.2, 0.4)
 	_refresh_derived()
 	vitals.heal_fraction(0.6)
+
+
+# --- Salaseinät ----------------------------------------------------------------
+
+func _hit_secrets(reach: float, cos_arc: float, strong: bool) -> void:
+	var f := forward()
+	for n in get_tree().get_nodes_in_group("secret_walls"):
+		var to: Vector3 = n.global_position - global_position
+		to.y = 0.0
+		var dist := to.length()
+		if dist > reach + 1.0:
+			continue
+		if dist > 0.01 and f.dot(to / dist) < cos_arc - 0.1:
+			continue
+		n.hit(strong)
+
+
+func _aimed_secret() -> SecretWall:
+	var cam_pos := _camera.global_position
+	var cam_fwd := -_camera.global_transform.basis.z
+	var best: SecretWall = null
+	var best_align := cos(deg_to_rad(25.0))
+	for n in get_tree().get_nodes_in_group("secret_walls"):
+		var to: Vector3 = n.global_position + Vector3(0, 1.2, 0) - cam_pos
+		var dist := to.length()
+		if dist > 11.0:
+			continue
+		var align := cam_fwd.dot(to / dist)
+		if align > best_align:
+			best_align = align
+			best = n
+	return best

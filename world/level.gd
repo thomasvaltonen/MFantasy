@@ -1,6 +1,5 @@
 extends Node3D
-## Luolasto: generoidaan CaveGenillä seedistä, rakennetaan seinät, valot, sisustus ja viholliset.
-## (Tiedostonimi säilytetty, koska pääkohtaus viittaa siihen; siirretään vaiheessa 4.)
+## Kerros: generoidaan CaveGenillä seedistä, rakennetaan seinät, valot, sisustus ja viholliset.
 
 var gen: CaveGen
 var _torches: Array[OmniLight3D] = []
@@ -19,14 +18,39 @@ var torch_views: Array = []  # {pos, dir} debug-kuvia varten
 var _room_enemies: Array = []
 
 
+var info: Dictionary  # {zone, floor, boss, depth}
+var zone: Dictionary
+var theme: Dictionary
+var is_boss_floor := false
+var exit_stairs: ExitStairs
+var boss: Enemy
+var _tint := Color.WHITE
+var _walls_root: Node3D
+var _boss_arena: Vector3 = Vector3.ZERO
+var _boss_arena_r := 0.0
+var secret_claims: Array = []  # {center: Vector3, claimed: bool}
+var exit_room := -1
+
+
 func _ready() -> void:
 	Fx.reset()
-	GameState.new_run()
+	GameState.begin_level()
+	info = DataDB.zone_info(GameState.depth)
+	zone = DataDB.zones["zones"][info["zone"]]
+	theme = zone["theme"]
+	is_boss_floor = bool(info["boss"])
+	var tn: Array = theme["tint"]
+	_tint = Color(tn[0], tn[1], tn[2])
 	_wall_h = float(DataDB.balance["world"]["wall_height"])
 	_lights = bool(DataDB.balance["world"].get("lights", false))
 	_base_ambient = float(DataDB.balance["world"].get("base_ambient", 0.45))
+	var wcfg: Dictionary = (DataDB.balance["world"] as Dictionary).duplicate()
+	wcfg["secrets"] = 0 if is_boss_floor else int(DataDB.zones["secret"]["rooms_per_floor"])
 	gen = CaveGen.new()
-	gen.generate(GameState.seed_value, DataDB.balance["world"])
+	if is_boss_floor:
+		gen.generate_arena(GameState.floor_seed(), wcfg)
+	else:
+		gen.generate(GameState.floor_seed(), wcfg)
 	_make_materials()
 	_build_environment()
 	_build_geometry()
@@ -34,9 +58,12 @@ func _ready() -> void:
 	_dress_rooms()
 	_scatter_items()
 	_build_wall_torches()
+	_build_secrets()
+	_place_exit()
 	_build_navigation()
 	_spawn_actors()
 	Events.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
+	Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func start_position() -> Vector3:
@@ -59,7 +86,7 @@ func _make_materials() -> void:
 ## Laattatekstuurit. world_space: tasainen tiheys suurille pinnoille (lattia, katto); muuten mallin oma UV.
 func _tex_mat(albedo: String, normal: String, tint: Color, world_space: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
+	m.albedo_color = tint * _tint
 	m.albedo_texture = load(albedo)
 	m.normal_enabled = true
 	m.normal_texture = load(normal)
@@ -77,7 +104,7 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.01, 0.01, 0.015)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	var ac: Array = DataDB.balance["world"].get("ambient_color", [0.85, 0.72, 0.58])
+	var ac: Array = theme["ambient_color"]
 	env.ambient_light_color = Color(ac[0], ac[1], ac[2])
 	env.ambient_light_energy = _base_ambient
 	_env = env
@@ -89,7 +116,8 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.05, 0.05, 0.08)
+	var fg: Array = theme["fog"]
+	env.fog_light_color = Color(fg[0], fg[1], fg[2])
 	env.fog_density = 0.02
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -161,9 +189,9 @@ func ceiling_height(x: float, z: float) -> float:
 
 
 func _build_ceiling(span: Vector3) -> void:
-	_ceil_noise.seed = GameState.seed_value + 5
+	_ceil_noise.seed = GameState.floor_seed() + 5
 	_ceil_noise.frequency = 0.09
-	_ceil_noise2.seed = GameState.seed_value + 6
+	_ceil_noise2.seed = GameState.floor_seed() + 6
 	_ceil_noise2.frequency = 0.45
 	# Näkymätön törmäys kameralle korkealla (kamera ei karkaa katon yli)
 	var body := StaticBody3D.new()
@@ -220,7 +248,7 @@ func _build_ceiling(span: Vector3) -> void:
 ## Riippuvia kivikärkiä katosta: kartiot, joiden kanta on katossa. Määrä ja koko vaihtelevat, ei törmäystä.
 func _build_stalactites(parent: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = GameState.seed_value + 11
+	rng.seed = GameState.floor_seed() + 11
 	var xfs: Array[Transform3D] = []
 	var cols: Array[Color] = []
 	for y in range(2, gen.h - 2):
@@ -269,8 +297,11 @@ func _is_wall(x: int, y: int) -> bool:
 
 ## Seinät: Dirt-laatat valitaan naapurimaskin mukaan. Vain lattian viereiset (8-naapurusto) ruudut saavat laatan.
 func _build_walls() -> void:
+	_walls_root = Node3D.new()
+	_walls_root.name = "Walls"
+	add_child(_walls_root)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = GameState.seed_value + 99
+	rng.seed = GameState.floor_seed() + 99
 	var yscale := _wall_h / Tileset.TILE_HEIGHT
 	var groups := {}  # "maski|variantti" -> {mesh, transforms}
 	var cells: Array[Vector2i] = []
@@ -305,7 +336,7 @@ func _build_walls() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = _wall_mat
-		add_child(mmi)
+		_walls_root.add_child(mmi)
 	_build_wall_backing(cells)
 	_build_wall_collision(cells)
 
@@ -315,7 +346,7 @@ func _build_walls() -> void:
 func _build_wall_backing(cells: Array[Vector2i]) -> void:
 	var inset := 1.2
 	var rng := RandomNumberGenerator.new()
-	rng.seed = GameState.seed_value + 7
+	rng.seed = GameState.floor_seed() + 7
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -348,14 +379,14 @@ func _build_wall_backing(cells: Array[Vector2i]) -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = mat
-	add_child(mmi)
+	_walls_root.add_child(mmi)
 
 
 ## Törmäys ruutu kerrallaan: lattian puolelta vedetty sisään, jotta se vastaa näkyvää kalliopintaa (0-0,7 m ruudun reunasta).
 func _build_wall_collision(cells: Array[Vector2i]) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
-	add_child(body)
+	_walls_root.add_child(body)
 	var inset := 0.3
 	var h := _wall_h + 1.0
 	for c in cells:
@@ -414,7 +445,7 @@ var _lava_energy := 7.0
 ## Laavalammikko lähimpään huoneeseen aloituspisteestä: ainoa valonlähde pimeässä.
 func _build_lava() -> void:
 	var cfg: Dictionary = DataDB.balance["world"]["lava"]
-	if not bool(cfg.get("enabled", true)):
+	if is_boss_floor or not (bool(theme["lava"]) or bool(cfg.get("enabled", false))):
 		return
 	var n := gen.rooms.size()
 	var limit := n - 1 if n >= 4 else n  # patsashuone (viimeinen) ei ole laavahuone
@@ -557,14 +588,16 @@ func _dress_rooms() -> void:
 	var props: Dictionary = DataDB.balance["world"]["props"]
 	var last := gen.rooms.size() - 1
 	_reserve(start_position(), 1.6)  # pelaajan aloituspiste pidetään vapaana
-	_build_statue_room(last)
+	_pick_exit_room()
+	if theme["setpiece"] == "statues" and int(info["floor"]) == 0 and not is_boss_floor:
+		_build_statue_room(exit_room)
 	var chests_left := int(props["chests"])
 	for i in gen.rooms.size():
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
 		if _lights:
 			_place_fire_prop(i, c, r)
-		if i == 0 or i == last:
+		if i == 0 or i == exit_room:
 			continue  # aloitushuone ja patsashuone jäävät puhtaiksi
 		# Enimmäkseen pelkkää kiveä: korkeintaan muutama järkäle ja satunnaisia luita
 		for _k in int(props["boulders_per_room"]):
@@ -590,11 +623,11 @@ func _dress_small(c: Vector2i, r: float, count: int) -> void:
 
 ## Viimeisessä huoneessa patsaat takaseinällä, kasvot sisäänkäyntiä (edellistä huonetta) kohti.
 func _build_statue_room(last: int) -> void:
-	if last < 1:
+	if last < 1 or is_boss_floor:
 		return
 	var c: Vector2i = gen.rooms[last]["center"]
 	var r: float = gen.rooms[last]["radius"]
-	var prev: Vector2i = gen.rooms[last - 1]["center"]
+	var prev: Vector2i = gen.rooms[0]["center"]
 	var away := Vector2(c - prev).normalized()
 	var base := Vector2(c) + away * r * 0.55
 	var cell := Vector2i(int(base.x), int(base.y))
@@ -751,6 +784,46 @@ func _build_navigation() -> void:
 		push_warning("Navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
 
 
+func _pick_exit_room() -> void:
+	exit_room = -1
+	if is_boss_floor:
+		return
+	var best_d := -1.0
+	for i in range(1, gen.rooms.size()):
+		var d := room_center(i).distance_to(room_center(0))
+		if d > best_d:
+			best_d = d
+			exit_room = i
+
+
+func _pick_type(list: Array) -> String:
+	var total := 0.0
+	for e in list:
+		total += float(e["weight"])
+	var roll := GameState.rng.randf() * total
+	for e in list:
+		roll -= float(e["weight"])
+		if roll <= 0.0:
+			return str(e["type"])
+	return str(list[-1]["type"])
+
+
+func _place_exit() -> void:
+	if is_boss_floor or exit_room < 0:
+		return
+	var c: Vector2i = gen.rooms[exit_room]["center"]
+	var pos: Variant = _free_floor_pos(c, 1.5, 2, 1.6)
+	var p: Vector3 = pos if pos != null else room_center(exit_room)
+	_make_stairs(p)
+
+
+func _make_stairs(p: Vector3) -> void:
+	exit_stairs = ExitStairs.new()
+	exit_stairs.position = Vector3(p.x, 0.0, p.z)
+	add_child(exit_stairs)
+	_reserve(p, 2.0)
+
+
 func _spawn_actors() -> void:
 	_player = Player.new()
 	_player.position = GameState.player_start_override if GameState.player_start_override != null else start_position()
@@ -758,16 +831,40 @@ func _spawn_actors() -> void:
 	var hud := Hud.new()
 	hud.player = _player
 	add_child(hud)
-	var rooms_cfg: Array = DataDB.balance["spawner"]["rooms"]
-	for i in mini(rooms_cfg.size(), gen.rooms.size()):
+	if is_boss_floor:
+		_spawn_boss()
+		return
+	var per: Array = zone["per_room"]
+	var floor_i := int(info["floor"])
+	for i in range(1, gen.rooms.size()):
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
-		for pair in rooms_cfg[i]:
-			for _k in int(pair[1]):
-				var pos: Variant = _free_floor_pos(c, r * 0.7, 2, _enemy_radius(pair[0]))
-				if pos != null:
-					_reserve(pos, _enemy_radius(pair[0]))
-					_spawn_enemy_at(pair[0], pos)
+		var count := GameState.rng.randi_range(int(per[0]), int(per[1]))
+		var types: Array[String] = []
+		for _k in count:
+			types.append(_pick_type(zone["monsters"]))
+		# Eliitti: "aluksi liian vahva" vihollinen, todennäköisemmin syvemmällä alueella
+		for el in zone["elites"]:
+			var chance := float(el["chance"]) * (0.6 + 0.4 * float(floor_i + 1)) * (1.3 if i == exit_room else 1.0)
+			if GameState.rng.randf() < chance and types.size() > 0:
+				types[0] = str(el["type"])
+				break
+		for t in types:
+			var pos: Variant = _free_floor_pos(c, r * 0.7, 2, _enemy_radius(t))
+			if pos != null:
+				_reserve(pos, _enemy_radius(t))
+				_spawn_enemy_at(t, pos)
+
+
+func _spawn_boss() -> void:
+	var c := room_center(1)
+	boss = Enemy.new()
+	boss.monster_id = str(zone["boss"])
+	boss.dormant = true
+	boss.position = c + Vector3(0, 0.05, 0)
+	add_child(boss)
+	_boss_arena = c
+	_boss_arena_r = float(gen.rooms[1]["radius"]) * gen.cell * 0.75
 
 
 func _enemy_radius(type_id: String) -> float:
@@ -775,9 +872,19 @@ func _enemy_radius(type_id: String) -> float:
 	return float(m["radius"]) * float(m["scale"])
 
 
+func enemy_power() -> float:
+	return 1.0 + float(DataDB.zones["power_per_depth"]) * GameState.depth
+
+
 func _spawn_enemy_at(type_id: String, pos: Vector3) -> void:
 	var e := Enemy.new()
 	e.monster_id = type_id
+	e.power = enemy_power()
+	var is_elite := false
+	for el in zone["elites"]:
+		if el["type"] == type_id:
+			is_elite = true
+	e.rare = (not is_elite) and GameState.rng.randf() < float(DataDB.zones["secret"]["rare_chance"])
 	e.position = pos + Vector3(0, 0.05, 0)
 	add_child(e)
 
@@ -793,6 +900,77 @@ func _spawn_enemy_random(type_id: String) -> void:
 			return
 
 
+# --- Salahuoneet ---------------------------------------------------------------
+
+func _build_secrets() -> void:
+	for i in gen.secrets.size():
+		var s: Dictionary = gen.secrets[i]
+		var d: Vector2i = s["dir"]
+		var sw := SecretWall.new()
+		sw.index = i
+		sw.cell = s["plug"]
+		sw.position = gen.to_world(s["plug"])
+		add_child(sw)
+		sw.broken.connect(_on_secret_broken)
+		# näkyvä merkki: halkeillut seinäpaneeli lattian puolella
+		if Props.exists("DungeonWallCracked"):
+			var to_floor := Vector3(-d.x, 0, -d.y)
+			var panel := Props.make("DungeonWallCracked", 1.0)
+			panel.position = to_floor * 0.95
+			panel.rotation.y = atan2(-to_floor.z, to_floor.x)
+			sw.add_child(panel)
+		var pc := gen.to_world(s["pocket"])
+		secret_claims.append({"center": pc, "claimed": false, "opened": false})
+		_reserve(pc, 3.5)
+
+
+func _on_secret_broken(i: int) -> void:
+	gen.open_secret(i)
+	secret_claims[i]["opened"] = true
+	_walls_root.free()
+	_build_walls()
+	var pc: Vector3 = secret_claims[i]["center"]
+	# Palkinto: syötävää ja kiviaineksia taskun keskelle
+	for spec in [["mineral", Vector3(-0.7, 0, 0.2)], ["mineral", Vector3(0.7, 0, -0.2)], ["glow_mushroom", Vector3(0, 0, 0.8)], ["raw_meat", Vector3(0.2, 0, -0.8)]]:
+		Pickup.spawn(self, spec[0], pc + spec[1])
+	Fx.shake.emit(0.25, 0.4)
+	Events.message.emit("[Seinä murtui.]", "info")
+
+
+func _check_secret_claims() -> void:
+	if _player == null:
+		return
+	for c in secret_claims:
+		if c["opened"] and not c["claimed"] and _player.global_position.distance_to(c["center"]) < 2.6:
+			c["claimed"] = true
+			var xp := float(DataDB.zones["secret"]["reward_xp"]) * enemy_power()
+			GameState.run.add_xp(xp)
+			Events.counter.emit("secrets_found", 1.0)
+			Events.message.emit("[Löysit salaisuuden. +%d XP]" % int(xp), "highlight")
+
+
+# --- Pomo ja kerroksen päättyminen ---------------------------------------------
+
+func _on_enemy_killed(e: Node) -> void:
+	if not is_boss_floor or e != boss:
+		return
+	if DataDB.is_last_depth(GameState.depth):
+		Events.message.emit("[%s kaatui. Syvyys on valloitettu.]" % str(boss.cfg["name"]), "highlight")
+		GameState.end_run(true)
+		Events.run_won.emit()
+	else:
+		Events.message.emit("[%s kaatui. Tie syvemmälle aukeaa.]" % str(boss.cfg["name"]), "highlight")
+		_make_stairs(boss.global_position + Vector3(0, 0, 0))
+
+
+func _check_boss_wake() -> void:
+	if boss != null and is_instance_valid(boss) and boss.dormant and _player != null and not boss.is_dead:
+		if _player.global_position.distance_to(_boss_arena) < _boss_arena_r:
+			boss.wake()
+			Events.message.emit("[%s herää.]" % str(boss.cfg["name"]), "warn")
+			Fx.shake.emit(0.2, 0.5)
+
+
 func _alive_enemies() -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -803,11 +981,13 @@ func _alive_enemies() -> int:
 
 func _process(delta: float) -> void:
 	_respawn_t += delta
+	_check_boss_wake()
+	_check_secret_claims()
 	var sp: Dictionary = DataDB.balance["spawner"]
-	if _respawn_t >= float(sp["respawn_s"]):
+	if _respawn_t >= float(sp["respawn_s"]) and not is_boss_floor:
 		_respawn_t = 0.0
 		if _alive_enemies() < int(sp["max_alive"]):
-			_spawn_enemy_random(sp["respawn_types"][GameState.rng.randi() % sp["respawn_types"].size()])
+			_spawn_enemy_random(_pick_type(zone["monsters"]))
 	if not _lights:
 		Events.activity.emit("dark", delta)
 	if _env != null and _player != null:
@@ -828,6 +1008,9 @@ func _on_player_died(cause: String) -> void:
 		"evolution_path": GameState.run.form_history,
 		"skills": GameState.run.skills.owned.keys(),
 		"seed": GameState.seed_value,
+		"depth": GameState.depth,
+		"zone": str(info["zone"]),
+		"boss_floor": is_boss_floor,
 	})
 
 
@@ -835,8 +1018,8 @@ func _on_player_died(cause: String) -> void:
 
 ## Hehkusieniä ja kiviaineksia huoneisiin (määrät datasta). Aloitushuoneessa on sieniä pimeässä löydettäväksi.
 func _scatter_items() -> void:
-	var cfg: Dictionary = DataDB.balance["world"]["items"]
-	for i in gen.rooms.size():
+	var cfg: Dictionary = zone["items"]
+	for i in (1 if is_boss_floor else gen.rooms.size()):
 		var c: Vector2i = gen.rooms[i]["center"]
 		var r: float = gen.rooms[i]["radius"]
 		for id in cfg:

@@ -23,18 +23,6 @@
     "appraise_weakness": "Kärsimätön. Pakenee, kun käy huonosti.",
     "appraise_secret": "Palaa takaisin, kun on toipunut."
   },
-  "dragon": {
-    "model": "dragon", "radius": 1.0, "height": 2.0, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}, {"item": "raw_meat", "chance": 1.0, "count": 2}], "turn_rate": 2.8, "accel": 8.0, "shake_on_strike": 0.25,
-    "name": "Kuilun vartija",
-    "max_hp": 300, "poise": 45, "xp": 600, "aggressive": false, "flee_hp_frac": 0.0,
-    "walk_speed": 1.2, "chase_speed": 3.3, "sight_range": 10, "close_range": 3.0, "fov_deg": 100,
-    "lose_range": 22, "lose_time": 7.0, "chase_time": 22.0, "search_time": 8.0,
-    "attack_range": 3.3, "telegraph_time": 1.0, "strike_time": 0.3, "strike_speed": 2.0, "recover_time": 1.7,
-    "damage": 30, "knockback": 12.0,
-    "color": [1.0, 1.0, 1.0], "scale": 1.0,
-    "appraise_weakness": "Aivan liian vahva. Jokaisen hyökkäyksen jälkeen on hetki, mutta se ei riitä vielä.",
-    "appraise_secret": "Ei herää, ellei sitä häiritä."
-  },
   "brute": {
     "model": "golem", "radius": 0.6, "height": 1.8, "drops": [{"item": "mineral", "chance": 1.0, "count": 2}], "turn_rate": 2.6, "accel": 7.0, "shake_on_strike": 0.2,
     "name": "Jyrisevä möhkäle",
@@ -46,5 +34,116 @@
     "color": [0.5, 0.5, 0.5], "scale": 1.5,
     "appraise_weakness": "Hidas. Jokainen isku antaa sille aikaa vastata.",
     "appraise_secret": "Ei hyökkää, ellei sitä häiritä."
+  },
+  "ember_goblin": {
+    "model": "goblin", "radius": 0.4, "height": 1.3, "drops": [{"item": "raw_meat", "chance": 0.6, "count": 1}],
+    "name": "Hiillosgoblin",
+    "max_hp": 38, "poise": 8, "xp": 34, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.6, "chase_speed": 4.2, "sight_range": 13, "close_range": 3.0, "fov_deg": 120,
+    "lose_range": 20, "lose_time": 5.0, "chase_time": 11.0, "search_time": 5.0,
+    "attack_range": 1.7, "telegraph_time": 0.55, "strike_time": 0.18, "strike_speed": 8.0, "recover_time": 0.8,
+    "damage": 10, "knockback": 5.0,
+    "color": [1.0, 0.55, 0.25], "scale": 1.05,
+    "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
+    "appraise_secret": "Kestää tulen mutta ei raskasta iskua."
+  },
+  "slag_spider": {
+    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [{"item": "raw_meat", "chance": 0.4, "count": 1}],
+    "name": "Kuonahämähäkki",
+    "max_hp": 26, "poise": 5, "xp": 24, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 2.0, "chase_speed": 5.4, "sight_range": 14, "close_range": 3.0, "fov_deg": 140,
+    "lose_range": 20, "lose_time": 5.0, "chase_time": 9.0, "search_time": 4.0,
+    "attack_range": 1.3, "telegraph_time": 0.35, "strike_time": 0.14, "strike_speed": 8.5, "recover_time": 0.6,
+    "damage": 6, "knockback": 3.0,
+    "color": [0.8, 0.4, 0.3], "scale": 0.95,
+    "appraise_weakness": "Nopea mutta hauras.",
+    "appraise_secret": "Hyökkää aina ensin lähintä."
+  },
+  "magma_golem": {
+    "model": "golem", "radius": 0.6, "height": 1.8, "turn_rate": 2.8, "accel": 7.0, "shake_on_strike": 0.18, "drops": [{"item": "mineral", "chance": 1.0, "count": 2}],
+    "name": "Magmajärkäle",
+    "max_hp": 150, "poise": 22, "xp": 150, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.0, "chase_speed": 3.0, "sight_range": 10, "close_range": 2.5, "fov_deg": 100,
+    "lose_range": 18, "lose_time": 6.0, "chase_time": 14.0, "search_time": 6.0,
+    "attack_range": 2.4, "telegraph_time": 0.95, "strike_time": 0.22, "strike_speed": 1.5, "recover_time": 1.2,
+    "damage": 22, "knockback": 10.0,
+    "color": [1.0, 0.55, 0.3], "scale": 1.15,
+    "appraise_weakness": "Hidas ja iso. Väistä sivulle.",
+    "appraise_secret": "Kuumuus hellittää, kun se on väsynyt."
+  },
+  "crystal_goblin": {
+    "model": "goblin", "radius": 0.4, "height": 1.3, "drops": [{"item": "raw_meat", "chance": 0.5, "count": 1}, {"item": "mineral", "chance": 0.5, "count": 1}],
+    "name": "Kristalligoblin",
+    "max_hp": 60, "poise": 12, "xp": 50, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.6, "chase_speed": 4.0, "sight_range": 13, "close_range": 3.0, "fov_deg": 120,
+    "lose_range": 20, "lose_time": 5.0, "chase_time": 12.0, "search_time": 5.0,
+    "attack_range": 1.8, "telegraph_time": 0.5, "strike_time": 0.18, "strike_speed": 8.0, "recover_time": 0.8,
+    "damage": 13, "knockback": 6.0,
+    "color": [0.5, 0.7, 1.0], "scale": 1.1,
+    "appraise_weakness": "Kristallikuori kestää kevyet iskut.",
+    "appraise_secret": "Raskas isku halkaisee kuoren."
+  },
+  "gloom_spider": {
+    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 14.0, "accel": 45.0, "drops": [{"item": "raw_meat", "chance": 0.4, "count": 1}],
+    "name": "Hämäräkehrääjä",
+    "max_hp": 38, "poise": 7, "xp": 38, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 2.0, "chase_speed": 5.8, "sight_range": 15, "close_range": 3.0, "fov_deg": 150,
+    "lose_range": 22, "lose_time": 5.0, "chase_time": 9.0, "search_time": 4.0,
+    "attack_range": 1.4, "telegraph_time": 0.33, "strike_time": 0.14, "strike_speed": 9.0, "recover_time": 0.55,
+    "damage": 8, "knockback": 3.0,
+    "color": [0.45, 0.5, 0.75], "scale": 1.0,
+    "appraise_weakness": "Hyvin nopea, mutta ei kestä.",
+    "appraise_secret": "Ei näe hyvin hiipivää."
+  },
+  "stone_golem": {
+    "model": "golem", "radius": 0.6, "height": 1.8, "turn_rate": 2.6, "accel": 7.0, "shake_on_strike": 0.2, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}],
+    "name": "Kivinen vartija",
+    "max_hp": 220, "poise": 30, "xp": 230, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.0, "chase_speed": 3.0, "sight_range": 10, "close_range": 2.5, "fov_deg": 100,
+    "lose_range": 18, "lose_time": 6.0, "chase_time": 14.0, "search_time": 6.0,
+    "attack_range": 2.5, "telegraph_time": 1.0, "strike_time": 0.22, "strike_speed": 1.5, "recover_time": 1.2,
+    "damage": 28, "knockback": 11.0,
+    "color": [0.55, 0.6, 0.8], "scale": 1.25,
+    "appraise_weakness": "Iskee harvoin, mutta kovaa.",
+    "appraise_secret": "Aiempi kohtaaminen on jättänyt jäljen."
+  },
+  "boss_golem": {
+    "model": "golem", "radius": 0.6, "height": 1.8, "turn_rate": 3.0, "accel": 8.0, "shake_on_strike": 0.3, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}],
+    "name": "Ensimmäinen vartija",
+    "boss": {"enrage_hp_frac": 0.5, "enrage_speed": 1.35, "enrage_telegraph": 0.75},
+    "max_hp": 420, "poise": 60, "xp": 400, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.0, "chase_speed": 3.2, "sight_range": 30, "close_range": 6.0, "fov_deg": 360,
+    "lose_range": 60, "lose_time": 60.0, "chase_time": 999.0, "search_time": 6.0,
+    "attack_range": 3.0, "telegraph_time": 1.1, "strike_time": 0.25, "strike_speed": 1.5, "recover_time": 1.1,
+    "damage": 26, "knockback": 12.0,
+    "color": [0.6, 0.55, 0.55], "scale": 1.7,
+    "appraise_weakness": "Voimakas, mutta jokainen isku jättää aukon. Se raivostuu puolivälissä.",
+    "appraise_secret": "Ei väsy. Odota sen iskua ja väistä."
+  },
+  "boss_widow": {
+    "model": "spider", "radius": 0.4, "height": 0.5, "turn_rate": 9.0, "accel": 30.0, "shake_on_strike": 0.2, "drops": [{"item": "raw_meat", "chance": 1.0, "count": 3}],
+    "name": "Hehkuva leski",
+    "boss": {"enrage_hp_frac": 0.5, "enrage_speed": 1.3, "enrage_telegraph": 0.7},
+    "max_hp": 520, "poise": 80, "xp": 700, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 2.0, "chase_speed": 5.5, "sight_range": 30, "close_range": 6.0, "fov_deg": 360,
+    "lose_range": 60, "lose_time": 60.0, "chase_time": 999.0, "search_time": 6.0,
+    "attack_range": 2.6, "telegraph_time": 0.5, "strike_time": 0.15, "strike_speed": 10.0, "recover_time": 0.8,
+    "damage": 30, "knockback": 9.0,
+    "color": [0.9, 0.35, 0.2], "scale": 3.0,
+    "appraise_weakness": "Nopea ja tarkka. Raivostuu puolivälissä.",
+    "appraise_secret": "Hyppää pitkän matkan, mutta toipuu hitaasti."
+  },
+  "boss_dragon": {
+    "model": "dragon", "radius": 1.0, "height": 2.0, "turn_rate": 2.8, "accel": 8.0, "shake_on_strike": 0.3, "drops": [{"item": "mineral", "chance": 1.0, "count": 3}, {"item": "raw_meat", "chance": 1.0, "count": 2}],
+    "name": "Kuilun vartija",
+    "boss": {"enrage_hp_frac": 0.5, "enrage_speed": 1.35, "enrage_telegraph": 0.75},
+    "max_hp": 1100, "poise": 120, "xp": 2000, "aggressive": true, "flee_hp_frac": 0.0,
+    "walk_speed": 1.2, "chase_speed": 3.4, "sight_range": 40, "close_range": 8.0, "fov_deg": 360,
+    "lose_range": 70, "lose_time": 60.0, "chase_time": 999.0, "search_time": 6.0,
+    "attack_range": 3.6, "telegraph_time": 1.0, "strike_time": 0.3, "strike_speed": 2.0, "recover_time": 1.5,
+    "damage": 38, "knockback": 14.0,
+    "color": [1.0, 1.0, 1.0], "scale": 1.0,
+    "appraise_weakness": "Aivan liian vahva, kunnes opit sen rytmin. Raivostuu puolivälissä.",
+    "appraise_secret": "Isku kestää pitkään, ja sen aikana kylki on avoin."
   }
 }

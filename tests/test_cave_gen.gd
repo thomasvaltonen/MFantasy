@@ -24,7 +24,7 @@ func test_many_seeds_produce_valid_connected_caves() -> void:
 		assert_gte(g.rooms.size(), 4, "seed %d: huoneita %d" % [s, g.rooms.size()])
 		var start: Vector2i = g.rooms[0]["center"]
 		assert_true(g.is_floor(start.x, start.y), "seed %d: aloitusruutu on lattiaa" % s)
-		assert_eq(_flood_count(g, start), g.floor_count(), "seed %d: kaikki lattia yhtenäinen" % s)
+		assert_eq(_flood_count(g, start) + g.secret_pocket_cells.size(), g.floor_count(), "seed %d: kaikki lattia yhtenäinen (salataskut erillään)" % s)
 		for r in g.rooms:
 			var c: Vector2i = r["center"]
 			assert_true(g.is_floor(c.x, c.y), "seed %d: huoneen keskusta on lattiaa" % s)
@@ -66,3 +66,46 @@ func test_distance_field_marks_wall_edge() -> void:
 	g.generate(5, CFG)
 	var c: Vector2i = g.rooms[0]["center"]
 	assert_gt(g.dist_to_wall(c.x, c.y), 1, "keskusta on kaukana seinistä")
+
+
+func test_secrets_are_isolated_pockets_behind_one_wall_cell() -> void:
+	var cfg: Dictionary = CFG.duplicate()
+	cfg["secrets"] = 2
+	var found := 0
+	for s in 30:
+		var g := CaveGen.new()
+		g.generate(s * 31 + 5, cfg)
+		for sec in g.secrets:
+			found += 1
+			var plug: Vector2i = sec["plug"]
+			assert_false(g.is_floor(plug.x, plug.y), "salaseinä on seinää")
+			var pocket: Vector2i = sec["pocket"]
+			assert_true(g.is_floor(pocket.x, pocket.y), "tasku on lattiaa")
+			# tasku ei ole yhteydessä pääluolaan
+			var start: Vector2i = g.rooms[0]["center"]
+			var reach := _flood_count(g, start)
+			assert_eq(reach + g.secret_pocket_cells.size(), g.floor_count(), "seed %d: tasku on eristetty" % s)
+			# plugin avaaminen yhdistää taskun
+			g.open_secret(g.secrets.find(sec))
+			assert_gt(_flood_count(g, start), reach, "avaus yhdistää taskun")
+			break
+	assert_gt(found, 10, "salahuoneita syntyy useimmilla siemenillä")
+
+
+func test_arena_has_room_for_a_boss() -> void:
+	var cfg: Dictionary = CFG.duplicate()
+	cfg["arena_radius"] = 8.5
+	for s in 12:
+		var g := CaveGen.new()
+		g.generate_arena(s * 17 + 1, cfg)
+		assert_eq(g.rooms.size(), 2)
+		var arena: Vector2i = g.rooms[1]["center"]
+		assert_true(g.is_floor(arena.x, arena.y))
+		var widest := 0
+		for dy in range(-6, 7):
+			for dx in range(-6, 7):
+				widest = maxi(widest, g.dist_to_wall(arena.x + dx, arena.y + dy))
+		assert_gt(widest, 4, "areena on iso")
+		var start: Vector2i = g.rooms[0]["center"]
+		assert_true(g.is_floor(start.x, start.y))
+		assert_eq(_flood_count(g, start), g.floor_count(), "areena yhtenäinen")

@@ -6,7 +6,7 @@ var player: Player
 
 
 func before_each() -> void:
-	room = load("res://world/test_room.tscn").instantiate()
+	room = load("res://world/level.tscn").instantiate()
 	add_child_autofree(room)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
