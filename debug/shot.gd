@@ -127,6 +127,19 @@ func _ready() -> void:
 			en._facing = 0.0
 			en._model.rotation.y = 0.0
 		hud.visible = false
+	elif mode == "vaara":
+		var pl2: Player = get_tree().get_first_node_in_group("player")
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.free()
+		var en2 := Enemy.new()
+		en2.monster_id = args[3] if args.size() > 3 else "brute"
+		en2.position = pl2.global_position + Vector3(0, 0.05, -2.5)
+		room.add_child(en2)
+		en2.set_physics_process(false)
+		en2._facing = PI
+		en2._begin_telegraph()
+		en2._t = en2._tele() * 0.55
+		en2._tick_telegraph(0.0)
 	elif mode == "valikko":
 		hud._set_menu(true)
 	else:

@@ -45,7 +45,12 @@ func _build_scene(tint: Color) -> void:
 			bb = bb.merge(boxes[i])
 		inst.position.y = -bb.position.y
 	root.add_child(inst)
-	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if def.get("ual", false):
+		ap = AnimationPlayer.new()
+		inst.add_child(ap)
+		ap.add_animation_library("", _ual_library(inst))
+	else:
+		ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var t: Array = def.get("tint", [1, 1, 1])
 	var model_tint := Color(t[0], t[1], t[2]) * tint
 	var tex: Texture2D = load(def["texture"]) if def.has("texture") else null
@@ -55,7 +60,8 @@ func _build_scene(tint: Color) -> void:
 			var src := m.mesh.surface_get_material(s)
 			var c: StandardMaterial3D = src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()
 			c.albedo_color = model_tint
-			c.roughness = 0.9
+			if not def.get("ual", false):
+				c.roughness = 0.9
 			if tex != null:
 				c.albedo_texture = tex
 			m.set_surface_override_material(s, c)
@@ -130,3 +136,33 @@ func set_speed(speed: float) -> void:
 func death_rotation() -> Vector3:
 	var r: Array = def.get("death_rot", [-90, 0, 0])
 	return Vector3(r[0], r[1], r[2])
+
+
+## Sama luunimeäminen kuin UAL:ssa (Unreal-tyyli): animaatioraidat ohjataan mallin omalle luurangolle sellaisenaan.
+func _ual_library(inst: Node3D) -> AnimationLibrary:
+	var sk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+	var sk_path := String(inst.get_path_to(sk))
+	var u_root: Node = (load(GoblinRig.UAL_SCENE) as PackedScene).instantiate()
+	var uap := u_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var lib := AnimationLibrary.new()
+	var wanted := {}
+	for v in def["anims"].values():
+		wanted[v] = true
+	for n in wanted:
+		if not uap.has_animation(n):
+			push_warning("EnemyModel: UAL-animaatiota ei löydy: " + n)
+			continue
+		var a: Animation = uap.get_animation(n).duplicate()
+		var drop := []
+		for ti in a.get_track_count():
+			var bone := String(a.track_get_path(ti)).get_slice(":", 1)
+			if sk.find_bone(bone) < 0:
+				drop.append(ti)
+			else:
+				a.track_set_path(ti, NodePath(sk_path + ":" + bone))
+		drop.reverse()
+		for ti in drop:
+			a.remove_track(ti)
+		lib.add_animation(n, a)
+	u_root.free()
+	return lib

@@ -165,6 +165,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
+	if _zone != null and state != S.TELEGRAPH:
+		_clear_zone()
 	match state:
 		S.IDLE:
 			_tick_idle(delta)
@@ -311,6 +313,7 @@ func _begin_telegraph() -> void:
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
 	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
 	_em.play("telegraph", _em.strike_at() / _tele(), 0.1, true)
+	_show_zone()
 
 
 func _tick_telegraph(delta: float) -> void:
@@ -453,6 +456,7 @@ func appraise_lines(level: int) -> Array:
 
 
 func _die() -> void:
+	_clear_zone()
 	is_dead = true
 	state = S.DEAD
 	collision_layer = 0
@@ -551,3 +555,24 @@ func _enrage() -> void:
 	Events.message.emit("[%s raivostuu!]" % str(cfg["name"]), "warn")
 	Fx.shake.emit(0.35, 0.5)
 	_flash(Color(1.0, 0.2, 0.1), 0.8)
+
+
+# --- Iskun vaara-alue ---------------------------------------------------------
+
+var _zone: AttackZone
+
+
+func _show_zone() -> void:
+	_clear_zone()
+	var reach := float(cfg["attack_range"]) + 0.5
+	_zone = AttackZone.create(reach, acos(0.3))
+	get_parent().add_child(_zone)
+	_zone.top_level = true
+	_zone.global_position = global_position + Vector3(0, 0.06, 0)
+	_zone.rotation.y = _facing
+
+
+func _clear_zone() -> void:
+	if _zone != null and is_instance_valid(_zone):
+		_zone.queue_free()
+	_zone = null

@@ -36,7 +36,7 @@
     "appraise_secret": "Ei hyökkää, ellei sitä häiritä."
   },
   "ember_goblin": {
-    "model": "goblin", "radius": 0.4, "height": 1.3, "drops": [{"item": "raw_meat", "chance": 0.6, "count": 1}],
+    "model": "imp", "radius": 0.45, "height": 1.5, "drops": [{"item": "raw_meat", "chance": 0.6, "count": 1}],
     "name": "Hiillosgoblin",
     "max_hp": 38, "poise": 8, "xp": 34, "aggressive": true, "flee_hp_frac": 0.0,
     "walk_speed": 1.6, "chase_speed": 4.2, "sight_range": 13, "close_range": 3.0, "fov_deg": 120,
