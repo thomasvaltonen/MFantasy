@@ -21,8 +21,9 @@ Laattasetti (`assets/Dirt_*.obj`, `Claimed_*.obj`, `Water_*.obj`, `Connect*`, `S
 - assets/rock/Rock030, Rock022, Gravel021: ambientCG (https://ambientcg.com), lisenssi CC0 1.0.
 
 ## Äänitehosteet
-- assets/audio/sfx/*.wav: "RPG Sound Pack" (OpenGameArt, https://opengameart.org/content/rpg-sound-pack), lisenssi CC0 1.0. Käytetyt tiedostot: battle/swing*, magic1, spell; NPC/beetle/bite-small*, NPC/slime/slime1-3, NPC/ogre/ogre1-3, NPC/gutteral beast/mnstr1-3, NPC/giant/giant1, NPC/shade/shade1-2; interface/interface1-4; inventory/cloth, cloth-heavy, metal-small1-2.
-- Muut tehosteet (osumat, humina) syntetisoidaan koodilla (autoload/sfx.gd), ei ulkoisia tiedostoja.
+- assets/audio/sfx/*.ogg: rubberduck, "100 CC0 SFX" (https://opengameart.org/content/100-cc0-sfx) ja "100 CC0 SFX #2" (https://opengameart.org/content/100-cc0-sfx-2), lisenssi CC0 1.0. Käytetyt: hit_01-04, slam_01-02, gong_01-02, bell_01-03, plop_01-02, splash_01, wooded_box_open, footstep_01-02, footstep_wet_01-03, loop_water_01-02.
+- assets/audio/sfx/*.wav: "RPG Sound Pack" (https://opengameart.org/content/rpg-sound-pack), lisenssi CC0 1.0. Käytetyt: battle/swing, swing2, swing3, magic1, spell; NPC/ogre/ogre1-3; inventory/cloth, cloth-heavy.
+- Tarvittaessa varalle jäävät synteettiset tehosteet (autoload/sfx.gd), ei ulkoisia tiedostoja.
 
 ## Lisätekstuurit
 - assets/rock/dark_rock_02_*, dry_river_pebbles_*: Poly Haven (https://polyhaven.com), lisenssi CC0 1.0. Haettu API:n kautta (dl.polyhaven.org).

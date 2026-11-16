@@ -570,6 +570,7 @@ var _zone: AttackZone
 
 func _show_zone() -> void:
 	_clear_zone()
+	_find_player()
 	var sense: float = _player.mod("danger_sense") if _player != null and _player.has_method("mod") else 0.0
 	if sense <= 0.0:
 		return  # Iskun alueen näkeminen on opittava taito (Iskunlukija)

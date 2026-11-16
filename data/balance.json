@@ -21,6 +21,7 @@
       "armor_windup": true, "armor_knockback_mult": 0.25, "ring_radius": 2.3}
   },
   "feel": {"hitstop": false},
+  "ui": {"title": "GOBLIN"},
   "hunger": {"max": 100, "start": 80, "rate": 0.28, "low": 25, "starve_dps": 1.0, "low_speed_mult": 0.9, "low_regen_mult": 0.7},
   "stats": {
     "attack": {"base": 5, "growth": 0.6},

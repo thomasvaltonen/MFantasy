@@ -8,6 +8,8 @@ var cave: CaveWorld
 var player: Player
 var spawn_pos := Vector3.ZERO
 var spawn_player := true
+var ambient_floor := 0.0
+var use_moon := true
 var _env: Environment
 
 
@@ -22,7 +24,8 @@ func _ready() -> void:
 	print("[TestHall] palat %d, kolmiot %d, aika %d ms, cache %s" % [cave.chunk_count, cave.tri_count, cave.build_ms, str(cave.from_cache)])
 	_environment()
 	_lights()
-	_moon()
+	if use_moon:
+		_moon()
 	var sp: Array = data["spawn"]
 	var y := cave.sdf.floor_y(float(sp[0]), float(sp[1]), 40.0, -6.0)
 	spawn_pos = Vector3(float(sp[0]), y + 0.1, float(sp[1]))
@@ -42,7 +45,7 @@ func _environment() -> void:
 	env.background_color = Color(0.005, 0.006, 0.01)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.25, 0.28, 0.4)
-	env.ambient_light_energy = 0.0
+	env.ambient_light_energy = ambient_floor
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.6

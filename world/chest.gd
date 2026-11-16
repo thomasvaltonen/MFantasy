@@ -30,6 +30,7 @@ func interact(player: Node) -> void:
 			Pickup.spawn(get_parent(), str(spec["item"]), global_position + off)
 	if GameState.run != null:
 		GameState.run.add_xp(float(cfg.get("xp", 0)))
+	Sfx.play("chest")
 	Events.counter.emit("chests_opened", 1.0)
 	Events.message.emit("[Arkku avattiin. +%d XP]" % int(cfg.get("xp", 0)), "info")
 	Fx.shake.emit(0.06, 0.15)

@@ -1,0 +1,331 @@
+class_name StartScreen
+extends Node3D
+## Aloitusnäyttö: elävä 3D-luola taustalla, logo ja valikko (Jatka, Uusi maailma, Asetukset, Tekijät, Lopeta).
+## Toimii hiirellä, näppäimistöllä ja ohjaimella (Controlin fokus). Siirtymät häivytetään mustan kautta.
+
+const GAME_SCENE := "res://world/level.tscn"
+const INTRO_SCENE := "res://ui/intro.tscn"
+
+var _hall: TestHall
+var _cam: Camera3D
+var _path: Curve3D
+var _t := 0.0
+var _ui: Control
+var _fade: ColorRect
+var _menu: VBoxContainer
+var _panel: PanelContainer
+var _confirm: PanelContainer
+var _first_button: Button
+var _busy := false
+var _drip_t := 2.0
+var _far_t := 14.0
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
+	_hall = TestHall.new()
+	_hall.spawn_player = false
+	_hall.ambient_floor = 0.07
+	_hall.use_moon = false
+	add_child(_hall)
+	_make_camera_path()
+	_cam = Camera3D.new()
+	_cam.fov = 62.0
+	_cam.far = 250.0
+	add_child(_cam)
+	_cam.current = true
+	_build_ui()
+	_update_camera(0.0)
+	_fade.color.a = 1.0
+	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
+
+
+## Hidas kamerareitti salin läpi. Pisteet nostetaan tarvittaessa ilmaan, ettei kamera jää kiven sisään.
+func _make_camera_path() -> void:
+	_path = Curve3D.new()
+	var pts := [Vector3(-24, 11, -18), Vector3(-8, 10, -10), Vector3(6, 13, -6), Vector3(16, 11, 4), Vector3(4, 15, 14), Vector3(-12, 13, 10), Vector3(-22, 12, -2)]
+	for p in pts:
+		var v: Vector3 = p
+		for _i in 40:
+			if _hall.cave.sdf.air(v) < -2.5:
+				break
+			v.y += 0.6
+		_path.add_point(v)
+	_path.add_point(_path.get_point_position(0))
+	for i in _path.point_count:
+		var prev := _path.get_point_position((i - 1 + _path.point_count) % _path.point_count)
+		var nxt := _path.get_point_position((i + 1) % _path.point_count)
+		var tang := (nxt - prev) * 0.25
+		_path.set_point_in(i, -tang)
+		_path.set_point_out(i, tang)
+
+
+func _update_camera(delta: float) -> void:
+	_t += delta * 1.1
+	var len := _path.get_baked_length()
+	var pos := _path.sample_baked(fposmod(_t, len), true)
+	var ahead := _path.sample_baked(fposmod(_t + 6.0, len), true)
+	_cam.global_position = pos + Vector3(0, sin(_t * 0.31) * 0.25, 0)
+	_cam.look_at(ahead + Vector3(0, -0.8 + sin(_t * 0.17) * 0.5, 0))
+
+
+func _process(delta: float) -> void:
+	_update_camera(delta)
+	_drip_t -= delta
+	if _drip_t <= 0.0:
+		_drip_t = randf_range(2.2, 7.0)
+		Sfx.play("drip", 0.3, randf_range(-8.0, -2.0))
+	_far_t -= delta
+	if _far_t <= 0.0:
+		_far_t = randf_range(16.0, 32.0)
+		Sfx.play("roar", 5.0, -22.0)
+
+
+# --- Käyttöliittymä -------------------------------------------------------------
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_ui = Control.new()
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.theme = UiStyle.make_theme()
+	layer.add_child(_ui)
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 100
+	add_child(fade_layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 1)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(_fade)
+	# Vinjetti: tummentaa reunat, jotta logo ja valikko erottuvat
+	var vig := ColorRect.new()
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nvoid fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.25, 0.85, length(uv * vec2(1.1, 1.0))); COLOR = vec4(0.0, 0.0, 0.0, v * 0.78); }"
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	vig.material = sm
+	_ui.add_child(vig)
+
+	var title := Label.new()
+	title.text = str(DataDB.balance.get("ui", {}).get("title", "GOBLIN"))
+	title.add_theme_font_override("font", UiStyle.title_font())
+	title.add_theme_font_size_override("font_size", 92)
+	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	title.add_theme_constant_override("outline_size", 10)
+	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	title.offset_top = 90
+	title.modulate.a = 0.0
+	_ui.add_child(title)
+	var tt := create_tween()
+	tt.tween_interval(1.0)
+	tt.tween_property(title, "modulate:a", 1.0, 2.4)
+
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 10)
+	_menu.set_anchors_preset(Control.PRESET_CENTER)
+	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_menu.offset_top = 90
+	_menu.modulate.a = 0.0
+	_ui.add_child(_menu)
+	create_tween().tween_property(_menu, "modulate:a", 1.0, 1.4).set_delay(2.0)
+
+	if _has_world():
+		_first_button = _add_button("Jatka", _on_continue)
+	_add_button("Uusi maailma", _on_new_world)
+	_add_button("Asetukset", _show_settings)
+	_add_button("Tekijät", _show_credits)
+	_add_button("Lopeta", func() -> void: _quit())
+	if _first_button == null:
+		_first_button = _menu.get_child(0) as Button
+	_first_button.grab_focus.call_deferred()
+
+
+func _add_button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(300, 46)
+	b.add_theme_font_size_override("font_size", 22)
+	# näkyvä fokus (näppäimistö ja ohjain)
+	b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
+	b.pressed.connect(func() -> void:
+		Sfx.play("chime", 0.05, -8.0)
+		cb.call())
+	b.mouse_entered.connect(b.grab_focus)
+	_menu.add_child(b)
+	return b
+
+
+func _has_world() -> bool:
+	return not Save.read().is_empty()
+
+
+func _close_panels() -> void:
+	for p in [_panel, _confirm]:
+		if p != null and is_instance_valid(p):
+			p.queue_free()
+	_panel = null
+	_confirm = null
+	_menu.visible = true
+	if _first_button != null:
+		_first_button.grab_focus.call_deferred()
+
+
+func _new_panel(width: float = 640.0) -> VBoxContainer:
+	_menu.visible = false
+	_panel = PanelContainer.new()
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_panel.offset_top = 70
+	_panel.custom_minimum_size = Vector2(width, 0)
+	_ui.add_child(_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_panel.add_child(v)
+	return v
+
+
+func _back_button(v: Control) -> void:
+	var b := Button.new()
+	b.text = "Takaisin"
+	b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
+	b.pressed.connect(_close_panels)
+	v.add_child(b)
+	b.grab_focus.call_deferred()
+
+
+func _show_settings() -> void:
+	var v := _new_panel()
+	var title := Label.new()
+	title.text = "Asetukset"
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	v.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 12)
+	v.add_child(grid)
+	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
+		var key: String = entry[0]
+		var l := Label.new()
+		l.text = entry[1]
+		grid.add_child(l)
+		var sl := HSlider.new()
+		sl.min_value = 0.0
+		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
+		sl.step = 0.05
+		sl.value = Settings.get_value(key)
+		sl.custom_minimum_size = Vector2(260, 24)
+		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
+		grid.add_child(sl)
+	_back_button(v)
+	(grid.get_child(1) as Control).grab_focus.call_deferred()
+
+
+func _show_credits() -> void:
+	var v := _new_panel(760.0)
+	var title := Label.new()
+	title.text = "Tekijät"
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	v.add_child(title)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(700, 340)
+	v.add_child(sc)
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 680
+	l.add_theme_font_size_override("font_size", 14)
+	var f := FileAccess.open("res://assets/CREDITS.md", FileAccess.READ)
+	l.text = f.get_as_text() if f != null else "Tekijätiedot puuttuvat."
+	sc.add_child(l)
+	_back_button(v)
+
+
+func _on_continue() -> void:
+	var data := Save.read()
+	var err := Save.validate(data, DataDB.forms, DataDB.skills)
+	if err != "":
+		Events.message.emit("[Tallennus on rikki: %s]" % err, "warn")
+		return
+	GameState.pending_load = data
+	_go(GAME_SCENE)
+
+
+func _on_new_world() -> void:
+	if not _has_world():
+		_start_new_world()
+		return
+	_menu.visible = false
+	_confirm = PanelContainer.new()
+	_confirm.set_anchors_preset(Control.PRESET_CENTER)
+	_confirm.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_confirm.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_confirm.offset_top = 70
+	_ui.add_child(_confirm)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	_confirm.add_child(v)
+	var l := Label.new()
+	l.text = "Nykyinen maailma poistetaan.\nMaailmoja on vain yksi. Jatketaanko?"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 20)
+	v.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	var cancel := Button.new()
+	cancel.text = "Peruuta"
+	cancel.custom_minimum_size = Vector2(140, 40)
+	cancel.pressed.connect(_close_panels)
+	row.add_child(cancel)
+	var ok := Button.new()
+	ok.text = "Poista ja aloita"
+	ok.custom_minimum_size = Vector2(190, 40)
+	ok.pressed.connect(_start_new_world)
+	row.add_child(ok)
+	for b in [cancel, ok]:
+		b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
+	cancel.grab_focus.call_deferred()
+
+
+func _start_new_world() -> void:
+	Save.delete()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Meta.PATH))
+	Meta.reset_cache()
+	GameState.pending_load = {}
+	_go(INTRO_SCENE)
+
+
+func _go(scene: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.9)
+	tw.tween_callback(func() -> void: get_tree().change_scene_to_file(scene))
+
+
+func _quit() -> void:
+	if _busy:
+		return
+	_busy = true
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.7)
+	tw.tween_callback(func() -> void: get_tree().quit())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and (_panel != null or _confirm != null):
+		get_viewport().set_input_as_handled()
+		_close_panels()

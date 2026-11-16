@@ -276,6 +276,7 @@ func _physics_process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
 
 	move_and_slide()
+	_tick_footsteps(delta)
 	_update_visuals(delta)
 
 
@@ -1009,3 +1010,22 @@ func _nearest_interactable(max_dist: float) -> Node3D:
 			best_d = d
 			best = n
 	return best
+
+
+# --- Askeläänet ---------------------------------------------------------------------
+
+var _step_dist := 0.0
+
+
+func _tick_footsteps(delta: float) -> void:
+	if not is_on_floor() or state == State.DEAD:
+		return
+	var hs := Vector2(velocity.x, velocity.z).length()
+	if hs < 0.6:
+		_step_dist = 0.0
+		return
+	_step_dist += hs * delta
+	var stride := 1.2 if sneaking else (2.2 if sprinting else 1.6)
+	if _step_dist >= stride:
+		_step_dist = 0.0
+		Sfx.play("step", 0.1, -14.0 if sneaking else (-2.0 if sprinting else -7.0))

@@ -21,6 +21,7 @@ func _ready() -> void:
 	_ambient.stream = _streams["ambient"]
 	add_child(_ambient)
 	_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
+	_use_water_ambient()
 	_ambient.play()
 	Events.attacked.connect(func(heavy: bool) -> void: play("swing_heavy" if heavy else "swing"))
 	Events.dealt_damage.connect(func(_a: float) -> void: play("hit"))
@@ -50,7 +51,7 @@ func _on_message(_text: String, kind: String) -> void:
 			play("skill")
 
 
-func play(id: String, min_gap: float = 0.04) -> void:
+func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0) -> void:
 	if not _streams.has(id) and not _samples.has(id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -60,7 +61,8 @@ func play(id: String, min_gap: float = 0.04) -> void:
 	for p in _pool:
 		if not p.playing:
 			p.stream = _pick_stream(id)
-			p.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0
+			var gain := float(GAIN.get(id, 0.0)) if _samples.has(id) else 0.0
+			p.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
 			p.pitch_scale = randf_range(0.94, 1.06)
 			p.play()
 			return
@@ -82,6 +84,7 @@ func _build() -> void:
 	_streams["chime"] = _arp([659.25, 987.77], 0.16)
 	_streams["skill"] = _arp([440.0, 554.37], 0.09)
 	_streams["evolve"] = _arp([196.0, 246.94, 329.63, 392.0, 493.88, 659.25], 0.14)
+	_streams["drip"] = _mix(_tone(0.16, 2100.0, 1200.0, 0.45, 26.0), _tone(0.3, 900.0, 700.0, 0.12, 9.0))
 	_streams["ambient"] = _ambient_loop()
 
 
@@ -190,16 +193,21 @@ func _ambient_loop() -> AudioStreamWAV:
 const SAMPLES := {
 	"swing": ["swing1", "swing2"],
 	"swing_heavy": ["swing3"],
-	"hurt": ["bite1", "bite2", "bite3"],
-	"eat": ["slime1", "slime2", "slime3"],
-	"roar": ["ogre1", "ogre2", "giant1"],
-	"kill": ["beast1", "beast2", "beast3"],
-	"death": ["shade1", "shade2"],
+	"hit": ["hit_01", "hit_02"],
+	"hurt": ["hit_03", "hit_04"],
+	"eat": ["plop_01", "plop_02"],
+	"kill": ["slam_01", "slam_02"],
+	"death": ["gong_01"],
+	"roar": ["ogre1", "ogre2"],
 	"dodge": ["cloth1", "cloth2"],
-	"levelup": ["ui4"],
-	"chime": ["ui2", "ui3"],
-	"skill": ["ui1"],
-	"evolve": ["magic1", "spell"],
+	"levelup": ["bell_01"],
+	"chime": ["bell_02"],
+	"skill": ["bell_03"],
+	"evolve": ["gong_02", "magic1"],
+	"chest": ["wooded_box_open"],
+	"drip": ["plop_01", "plop_02", "splash_01"],
+	"step": ["footstep_01", "footstep_02"],
+	"step_wet": ["footstep_wet_01", "footstep_wet_02", "footstep_wet_03"],
 }
 var _samples: Dictionary = {}
 
@@ -208,11 +216,13 @@ func _load_samples() -> void:
 	for id in SAMPLES:
 		var list: Array = []
 		for n in SAMPLES[id]:
-			var path := "res://assets/audio/sfx/%s.wav" % n
-			if ResourceLoader.exists(path):
-				var s: Variant = load(path)
-				if s is AudioStream:
-					list.append(s)
+			for ext in ["wav", "ogg"]:
+				var path := "res://assets/audio/sfx/%s.%s" % [n, ext]
+				if ResourceLoader.exists(path):
+					var s: Variant = load(path)
+					if s is AudioStream:
+						list.append(s)
+						break
 		if not list.is_empty():
 			_samples[id] = list
 
@@ -221,3 +231,18 @@ func _pick_stream(id: String) -> AudioStream:
 	if _samples.has(id):
 		return _samples[id][randi() % (_samples[id] as Array).size()]
 	return _streams[id]
+
+
+## Taustaääni: luolan vesisilmukka (CC0). Jos tiedostoa ei ole, jäljelle jää hiljainen synteettinen kohina.
+func _use_water_ambient() -> void:
+	var path := "res://assets/audio/sfx/loop_water_01.ogg"
+	if ResourceLoader.exists(path):
+		var s: Variant = load(path)
+		if s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = true
+			_ambient.stream = s
+			_ambient.play()
+
+
+## Tiedostokohtaiset tasokorjaukset (dB), jotta äänet ovat keskenään tasapainossa.
+const GAIN := {"levelup": -6.0, "chime": -10.0, "skill": -12.0, "evolve": -3.0, "drip": -12.0, "eat": -6.0, "kill": -4.0, "hurt": -2.0, "death": -2.0, "roar": -4.0}

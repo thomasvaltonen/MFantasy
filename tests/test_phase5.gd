@@ -91,3 +91,10 @@ func test_sfx_streams_are_built() -> void:
 	for id in ["hit", "swing", "hurt", "levelup", "evolve", "ambient"]:
 		assert_true(Sfx._streams.has(id), id)
 		assert_gt((Sfx._streams[id] as AudioStreamWAV).data.size(), 100, id)
+
+
+func test_sample_sounds_load_for_every_event() -> void:
+	for id in Sfx.SAMPLES:
+		assert_true(Sfx._samples.has(id), "äänitiedosto ladattu: %s" % id)
+		for s in Sfx._samples[id]:
+			assert_true(s is AudioStream)
