@@ -196,3 +196,17 @@ func test_player_starts_on_the_floor_in_a_cave() -> void:
 	var sdf: CaveSdf = room.region.cave.sdf
 	assert_lt(sdf.air(player.global_position + Vector3(0, 1.0, 0)), 0.0, "pelaajan pää on ilmassa")
 	assert_gt(sdf.air(player.global_position - Vector3(0, 1.0, 0)), 0.0, "pelaajan alla on kalliota")
+
+
+func test_characters_do_not_stand_on_each_other() -> void:
+	# vihollinen pudotetaan pelaajan päälle: ei saa jäädä seisomaan, vaan liukuu sivuun
+	enemy.global_position = player.global_position + Vector3(0.0, 1.6, 0.0)
+	await _frames(150)
+	var flat := Vector2(enemy.global_position.x - player.global_position.x, enemy.global_position.z - player.global_position.z).length()
+	assert_gt(flat, 0.5, "vihollinen ei jää pelaajan päälle (vaakaetäisyys %.2f)" % flat)
+	assert_lt(absf(enemy.global_position.y - player.global_position.y), 1.0, "molemmat ovat lattialla")
+	# ja toisin päin: pelaaja pudotetaan vihollisen päälle
+	player.global_position = enemy.global_position + Vector3(0.0, 1.6, 0.0)
+	await _frames(150)
+	flat = Vector2(enemy.global_position.x - player.global_position.x, enemy.global_position.z - player.global_position.z).length()
+	assert_gt(flat, 0.5, "pelaaja ei jää vihollisen päälle (vaakaetäisyys %.2f)" % flat)

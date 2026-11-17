@@ -229,6 +229,7 @@ func _physics_process(delta: float) -> void:
 			_tick_hunt(delta)
 
 	move_and_slide()
+	Separation.resolve(self, delta)
 	_update_visuals(delta)
 
 

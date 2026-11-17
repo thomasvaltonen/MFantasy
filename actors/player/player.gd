@@ -167,6 +167,9 @@ func _build_camera() -> void:
 	_spring.spring_length = 4.4
 	_spring.collision_mask = 1
 	_spring.margin = 0.3
+	var cam_shape := SphereShape3D.new()   # pallomuoto: kamera ei hipoo seinien ja kattojen rakoihin
+	cam_shape.radius = 0.3
+	_spring.shape = cam_shape
 	_cam_pivot.add_child(_spring)
 	_camera = Camera3D.new()
 	_camera.fov = 70.0
@@ -290,6 +293,7 @@ func _physics_process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
 
 	move_and_slide()
+	Separation.resolve(self, delta)
 	_tick_footsteps(delta)
 	_update_visuals(delta)
 

@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Hahmojen pinoutumisen esto
+Päätös: hahmo, jonka alla on toinen hahmo, työnnetään sivuun (`actors/separation.gd`). Syy: pelaaja ja viholliset jäivät jumiin toistensa päälle (lattiakontakti toiseen hahmoon ei näy liukukolariluettelossa, joten alla oleva haetaan säteellä). Vaikutus: pelaaja ja viholliset kutsuvat sitä move_and_slide-kutsun jälkeen; testi `test_gameplay.gd`.
+
 ## 2026-11-17 – Valoon perustuva havainto
 Päätös: vihollisten näkökantama riippuu pelaajan valotasosta (`core/detection.gd`): oma valo (himmenee hiipiessä) + lähellä olevat soihdut, tulet ja hehkut. Pimeässä hiipien kantama lyhenee, tulen ääressä kasvaa. Arvot `balance.json` -> `world.detection`; bottiajo tulostaa kantamat tilanteittain.
 Syy: suunnitelmassa viholliset huomaavat pelaajan näön, äänen ja valon perusteella, mutta toteutus ei käyttänyt valoa.
