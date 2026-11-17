@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Vahvat lajit harvinaisiksi
+Päätös: vahvojen lajien pesät ovat yksittäisiä (cap 1), pesien johtajat ovat paikalla todennäköisyydellä (`leader_chance`, 0,12–0,5). Syy: käyttäjä näki vahvan lajin jatkuvasti. Vaikutus: `data/regions.json`, `core/region_gen.gd`, `tests/test_rarity.gd`; ekosysteemin bottiajo vakaa.
+
 ## 2026-11-17 – UI-asettelu kontaineriksi ja automaattinen tarkistus
 Päätös: HUD:n tilapalkit ovat yhden VBoxContainerin rivejä, ylä- ja alakeskusta ovat omia kontainereitaan ja HUD piilotetaan modaalien ajaksi (viestiloki peitti aiemmin valikkoja); ruudun skaalaus canvas_items/expand. Asettelutarkistus (`ui/layout_check.gd`) testissä ja kuvaustyökalussa. Syy: käyttäjä näki päällekkäisyyksiä.
 

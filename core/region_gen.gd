@@ -99,7 +99,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		(st["nests"] as Array).append({
 			"id": str(nd["id"]), "species": str(nd["species"]), "pop": float(nd["start"]), "cap": float(nd["cap"]),
 			"destroyed": false, "pos": [p.x, p.y, p.z], "guards": int(nd["guards"]),
-			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader"),
+			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader") and rng.randf() < float(nd.get("leader_chance", 1.0)),
 			"hp": float(ncfg["hp"]), "rewarded": false, "birth_accum": 0.0,
 			"route": nd.get("route", []),
 		})

@@ -63,3 +63,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Alueen `outdoor`-kenttä (generoi `tools/gen_regions.js`) aktivoi ulkoympäristön: `trees`, `grass`, `sand_y` (alle tämän lattia on hiekkaa), `sun_energy` ja `village` (`center`, `radius`, `houses`). Luolan `cave.outdoor` ja `cave.ground_flat` (tasaiset vyöhykkeet) ohjaavat materiaalia ja maastoa.
 - Kylän asukkaiksi sopivat alueen sosiaaliset lajit (`social`) ja ryhmittymän hahmot; lisää asutusalue (`cave.areas`) kylän kohdalle, jotta pesät sijoittuvat sinne. Kylän dialogi kuuluu dialogijärjestelmään.
 - Käytä vain assettejä, jotka on kirjattu `assets/CREDITS.md`:hen ja `assets/CREDITS_GAME.md`:hen.
+
+## Harvinaisuus
+- Vahvat ja erikoiset lajit (ekologian `rank` >= 3,5) ovat yksittäisiä kohtaamisia: pesän `cap` ja `start` enintään 1. Pesän johtaja (`leader`) on paikalla vain todennäköisyydellä `leader_chance` (enintään 0,5; aikaisilla alueilla selvästi pienempi), joten kohtaaminen vaihtelee pelikerroittain.
+- Tavalliset lajit (rank <= 3) ovat yleisiä (pesän `cap` 4–6). Uusi vahva laji kirjataan samoilla säännöillä; `tests/test_rarity.gd` tarkistaa ne.
