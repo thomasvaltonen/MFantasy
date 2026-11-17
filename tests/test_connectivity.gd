@@ -27,7 +27,7 @@ func _check_region(rid: String) -> Array:
 	for a in r.arrival.values():
 		targets.append(["siirtymä", a])
 	var bad: Array = []
-	var skip_above := 12.0 if rid == "r5" else INF   # TUNNETTU RAJOITE: r5:n ylätason rampit eivät vielä yhdisty navigointiverkkoon (ks. CLAUDE.md avoimet tehtävät)
+	var skip_above := 24.0 if rid == "r5" else INF   # r5:n ylin sali (y>24) ei vielä yhdisty
 	for t in targets:
 		if (t[1] as Vector3).y > skip_above:
 			continue

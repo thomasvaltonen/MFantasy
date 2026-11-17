@@ -1,0 +1,53 @@
+extends SceneTree
+## Leipoo rakennettujen kohteiden (pesäalustat, aarrehuoneet) lattiakorkeudet alueen todellisesta SDF:stä.
+## gen_regions.js laskee likiarvon salin soikiosta, mutta käytävät pehmentävät lattiaa; tämä korjaa korkeudet.
+## Käyttö: node tools/gen_regions.js && tools\godot.cmd --headless --path . -s tools/bake_sites.gd
+## Tulos kirjoitetaan tiedostoon data/regions.json.
+
+func _initialize() -> void:
+	var path := "res://data/regions.json"
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for rid in data["regions"]:
+		var def: Dictionary = data["regions"][rid]
+		if not def.has("sites"):
+			continue
+		var cave: Dictionary = def["cave"]
+		# SDF ilman rakennettujen kohteiden kaiverrusta, mutta tasaisine vyöhykkeineen (kohina vaimenee samoin kuin lopullisessa)
+		var probe: Dictionary = cave.duplicate(true)
+		probe["rooms"] = []
+		probe["platforms"] = []
+		var flat: Array = probe.get("ground_flat", [])
+		for pf in cave.get("platforms", []):
+			flat.append({"center": pf["center"], "radius": float(pf["radius"]) + 3.0})
+		probe["ground_flat"] = flat
+		var sdf := CaveSdf.new(probe)
+		for ns in def["sites"]["nests"]:
+			var pf: Dictionary = cave["platforms"][int(ns["platform"])]
+			var y := _floor(sdf, float(pf["center"][0]), float(pf["center"][1]), float(pf["y"]))
+			pf["y"] = snappedf(y, 0.01)
+			for n in def["nests"]:
+				if str(n["id"]) == str(ns["id"]):
+					n["pos"][1] = pf["y"]
+		for rs in def["sites"]["rooms"]:
+			var fy := _floor(sdf, float(rs["hall"][0]), float(rs["hall"][1]), float((cave["rooms"][int(rs["room"])]["center"] as Array)[1]) - 2.0)
+			fy = snappedf(fy, 0.01)
+			var room: Dictionary = cave["rooms"][int(rs["room"])]
+			room["center"][1] = fy + 2.0
+			var tube: Dictionary = cave["tubes"][int(rs["tube"])]
+			for p in tube["points"]:
+				p[1] = fy + 2.5
+			def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	print("regions.json: kohteiden lattiakorkeudet leivottu")
+	quit()
+
+
+## Lattian korkeus pisteen kohdalla arvauksen (y_guess) lähellä: haku ylhäältä alas arvauksen yläpuolelta.
+func _floor(sdf: CaveSdf, x: float, z: float, y_guess: float) -> float:
+	var y := sdf.floor_y(x, z, y_guess + 4.0, y_guess - 8.0, 0.1)
+	if y == -INF:
+		push_warning("lattiaa ei löytynyt kohdasta %s, %s" % [x, z])
+		return y_guess
+	return y

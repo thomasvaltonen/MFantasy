@@ -2,6 +2,12 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Arkut aarrehuoneisiin, rakennetut pesät, harvat kristallit, UI-tyylivaihtoehdot
+Päätös: (1) arkkujen satunnainen sijoittelu lopetettu, arkut vain rakennetuissa aarrehuoneissa (SDF-kaiverrettu tasainen huone, modulaariset seinät, soihdut, tunneli saliin); (2) pesät ovat kiinteitä, lajikohtaisesti rakennettuja kohteita tasaisella kaiverretulla alustalla, asukkaat pysyvät pesän lähellä ja kulkevat kiinteää reittiä ruokapaikalle (reviirin säde 15 -> 6 m); lattiakorkeudet leivotaan skriptillä `tools/bake_sites.gd`, koska käytävät pehmentävät salien lattiaa; (3) kristalleja vain kahdella alueella, muu valo pesien tulista ja soihduista, pelaajalle heikko oma valo (`balance.json`); vihollisten havainto ei riipu valosta; (4) UI-tyylistä tehtiin kolme vaihtoehtokuvaa, valinta odottaa käyttäjää.
+Syy: käyttäjän palaute (arkut satunnaisia, pesät huonoja ja uppoavia, viholliset hengailivat sattumanvaraisesti, kristallit liikaa).
+Lisäksi: navigointiverkon reunasuodatus (`filter_ledge_spans`, `filter_low_hanging_obstacles`) poistettiin, koska se pirstoi verkon pieniksi saarekkeiksi (viholliset jäivät jumiin); kulkuyhteystesti kattaa nyt myös pesät, arkut ja siirtymät (r5:n ylin sali poikkeus).
+Vaikutus: `core/cave_sdf.gd` (`rooms`, `platforms`), `world/nest.gd`, `world/treasure_room.gd`, `tools/gen_regions.js`, `tools/bake_sites.gd`, `actors/enemies/enemy.gd`, testit.
+
 ## 2026-11-17 – Umpikujamontut pois ja kulkuyhteystesti
 Päätös: lattiakuopat, joista ei pääse pois (hyppy noin 1,3 m), poistettiin tai tehtiin matalaksi/loivaksi; kuilun pohja yhdistettiin alakammioon loivilla rampeilla; ulkoalueen aloituskuoppaan lisättiin ramppi pinnalle. Uusi testi tarkistaa navigointiverkon kautta, että pesät, esineet, arkut ja siirtymät ovat kävelyreitin päässä aloituspisteestä. Navigointiverkon `agent_max_climb` nostettiin 0,75 m:iin.
 Syy: käyttäjä löysi luolista montun, josta ei päässyt pois.

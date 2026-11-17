@@ -6,7 +6,11 @@ func _ready() -> void:
 	var r := Region.new()
 	r.ambient_floor = 0.25
 	add_child(r)
-	r.build(args[1], true)
+	var full: bool = (args[1] as String).begins_with("+")   # +alue: koko sisältö (pesät, arkut, aarrehuoneet)
+	var rid: String = (args[1] as String).trim_prefix("+")
+	if full:
+		GameState.new_world(7)
+	r.build(rid, not full)
 	if r.outdoor != null:
 		print("OUTDOOR ", r.outdoor.stats)
 	var cam := Camera3D.new()

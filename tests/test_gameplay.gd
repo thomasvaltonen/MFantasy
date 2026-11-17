@@ -21,6 +21,11 @@ func before_each() -> void:
 			enemy = e
 		else:
 			e.free()
+	if enemy != null:
+		# taistelutestit: vihollinen ei ole sidottu pesän reviiriin (pesä on kaukana pelaajan huoneesta)
+		enemy.nest_id = ""
+		enemy.route = []
+		enemy.is_guard = false
 	if enemy == null:
 		enemy = Enemy.new()
 		enemy.monster_id = "test_enemy"
@@ -46,7 +51,7 @@ func _open_spot(from: Vector3, dist: float) -> Vector3:
 		var p := from + Vector3(cos(a), 0, sin(a)) * dist
 		var sdf: CaveSdf = room.region.cave.sdf
 		var y := sdf.floor_y(p.x, p.z, from.y + 3.0, from.y - 3.0, 0.1)
-		if y != -INF and absf(y - from.y) < 1.0 and sdf.air(Vector3(p.x, y + 1.0, p.z)) < -1.0:
+		if y != -INF and absf(y - from.y) < 0.3 and sdf.air(Vector3(p.x, y + 1.0, p.z)) < -1.0:
 			return Vector3(p.x, y + 0.05, p.z)
 	return from + Vector3(dist, 0, 0)
 

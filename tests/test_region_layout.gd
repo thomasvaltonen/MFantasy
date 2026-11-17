@@ -40,3 +40,57 @@ func test_map_chest_gives_map() -> void:
 			if str(it["kind"]) == "key" and str(it["id"]) == "map":
 				found = true
 	assert_true(found, "kartta löytyy arkusta")
+
+
+func test_nest_platforms_are_flat_and_open() -> void:
+	for rid in DataDB.regions["regions"]:
+		var d: Dictionary = DataDB.region_def(rid)
+		var s := _sdf(rid)
+		for n in d["nests"]:
+			var y := float(n["pos"][1])
+			var c := Vector2(float(n["pos"][0]), float(n["pos"][2]))
+			var yc := s.floor_y(c.x, c.y, y + 3.0, y - 3.0, 0.1)
+			assert_lt(absf(yc - y), 0.2, "%s %s: pesän keskellä lattia on alustan tasolla (%.2f vs %.2f)" % [rid, n["id"], yc, y])
+			for k in 8:
+				var a := TAU * float(k) / 8.0
+				var p := c + Vector2(cos(a), sin(a)) * 2.5
+				var yk := s.floor_y(p.x, p.y, y + 3.0, y - 3.0, 0.1)
+				assert_lt(absf(yk - y), 0.5, "%s %s: alusta on tasainen 2,5 m säteellä" % [rid, n["id"]])
+			assert_lt(s.air(Vector3(c.x, y + 2.5, c.y)), 0.0, "%s %s: pesän yllä on tilaa" % [rid, n["id"]])
+
+
+func test_treasure_rooms_are_flat_and_chest_inside() -> void:
+	for rid in DataDB.regions["regions"]:
+		var d: Dictionary = DataDB.region_def(rid)
+		var s := _sdf(rid)
+		var w := WorldState.create(3, rid)
+		RegionGen.populate(w, rid, d, s)
+		for tr in d["treasure_rooms"]:
+			var y := float(tr["pos"][1])
+			var half := Vector2(float(tr["w"]), float(tr["d"])) * 0.5
+			for fx in [-0.7, 0.0, 0.7]:
+				for fz in [-0.7, 0.0, 0.7]:
+					var px: float = float(tr["pos"][0]) + half.x * fx
+					var pz: float = float(tr["pos"][2]) + half.y * fz
+					var yy := s.floor_y(px, pz, y + 2.5, y - 2.0, 0.1)
+					assert_lt(absf(yy - y), 0.25, "%s %s: lattia tasainen (%.2f vs %.2f)" % [rid, tr["id"], yy, y])
+			assert_lt(s.air(Vector3(float(tr["pos"][0]), y + 1.5, float(tr["pos"][2]))), 0.0, "%s %s: huoneessa on tilaa" % [rid, tr["id"]])
+		for c in w.region(rid)["chests"]:
+			assert_true(c.has("room"), "arkku on aarrehuoneessa")
+
+
+func test_nest_parts_sit_on_the_floor_for_every_style() -> void:
+	for style in ["camp", "web", "bones", "stones", "roost"]:
+		var n := Nest.new()
+		n.nest_id = "x"
+		n.species = "test_enemy"
+		n.style = style
+		n.ground = func(x: float, z: float) -> Vector3: return Vector3(x, 0.0, z)
+		add_child_autofree(n)
+		var low := INF
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			var bb := m.global_transform * m.get_aabb()
+			low = minf(low, bb.position.y)
+		assert_gt(low, -0.15, "%s: mikään osa ei uppoa lattiaan (alin %.2f)" % [style, low])
+		assert_lt(low, 0.35, "%s: pesä on lattiassa kiinni, ei leiju" % style)

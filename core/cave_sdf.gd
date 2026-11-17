@@ -9,6 +9,8 @@ const SMOOTH_K := 5.0
 
 var halls: Array = []    # {c: Vector3, r: Vector3(x, y_ylös, z), r_low: float}
 var flats: Array = []    # tasaiset vyöhykkeet maanpinnalla: {c: Vector2, r: float}; kohina vaimenee niiden sisällä (kylä)
+var rooms: Array = []    # rakennetut huoneet: suorakulmainen kaiverrus, tasainen lattia: {c: Vector3, h: Vector3 (puolikkaat mitat)}
+var platforms: Array = [] # pyöreät tasaiset alustat (pesät): {c: Vector2 (x, z), y: lattia, r: säde, h: korkeus}
 var areas: Array = []    # asutusalueet (soikiot), joihin populaatio sijoitetaan; tyhjä = käytetään saleja
 var tubes: Array = []    # {pts: Array[Vector3], radii: Array[float]}
 var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei maanpintaa)
@@ -29,6 +31,13 @@ func _init(d: Dictionary) -> void:
 		halls.append({"c": _v(h["center"]), "r": hr, "r_low": float(h.get("radius_low", h["radii"][1])), "maxr": maxf(hr.x, maxf(hr.y, maxf(hr.z, float(h.get("radius_low", 0.0)))))})
 	for f in d.get("ground_flat", []):
 		flats.append({"c": Vector2(float(f["center"][0]), float(f["center"][1])), "r": float(f["radius"])})
+	for rm in d.get("rooms", []):
+		var rh := _v(rm["half"])
+		rooms.append({"c": _v(rm["center"]), "h": rh})
+		flats.append({"c": Vector2(float(rm["center"][0]), float(rm["center"][2])), "r": Vector2(rh.x, rh.z).length() + 3.0})
+	for pf in d.get("platforms", []):
+		platforms.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "y": float(pf["y"]), "r": float(pf["radius"]), "h": float(pf.get("height", 4.5))})
+		flats.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "r": float(pf["radius"]) + 3.0})
 	for a in d.get("areas", []):
 		areas.append({"c": _v(a["center"]), "r": _v(a["radii"]), "r_low": float(a.get("radius_low", a["radii"][1]))})
 	for t in d.get("tubes", []):
@@ -111,6 +120,16 @@ func base(p: Vector3) -> float:
 		for i in pts.size() - 1:
 			var sd := segment_dist(p, pts[i], pts[i + 1], float(radii[i]), float(radii[i + 1]))
 			d = smin(d, sd, SMOOTH_K) if d < 999.0 else sd
+	for rm in rooms:
+		var rc: Vector3 = rm["c"]
+		var q: Vector3 = (p - rc).abs() - (rm["h"] as Vector3)
+		var e := Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0)
+		d = minf(d, e)
+	for pf in platforms:
+		var pc: Vector2 = pf["c"]
+		var dr := Vector2(p.x - pc.x, p.z - pc.y).length() - float(pf["r"])
+		var dv := maxf(float(pf["y"]) - p.y, p.y - (float(pf["y"]) + float(pf["h"])))
+		d = minf(d, maxf(dr, dv))
 	for pit in pits:
 		d = smin(d, ellipsoid(p, pit["c"], pit["r"]), 2.5)
 	for s in solids:

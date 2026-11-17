@@ -40,6 +40,8 @@ var rare := false
 var is_boss := false
 var nest_id := ""
 var nest_pos := Vector3.ZERO
+var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector3-pisteet); asukas kulkee vuorotellen pesälle ja reitin päähän
+var _route_leg := 0
 var is_guard := false
 var is_leader := false
 var killed_by_enemy := false
@@ -710,6 +712,14 @@ func _pick_wander_target() -> void:
 			state = S.WANDER
 			_t = 3.0
 			return
+	if not route.is_empty() and not is_guard and not is_leader and nest_id != "":
+		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
+		_route_leg = 1 - _route_leg
+		var goal: Vector3 = (route[0] as Vector3) if _route_leg == 1 else nest_pos
+		_wander_target = goal + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
+		state = S.WANDER
+		_t = 40.0
+		return
 	var ang := GameState.rng.randf() * TAU
 	var r := GameState.rng.randf_range(2.0, rad)
 	_wander_target = center + Vector3(cos(ang), 0, sin(ang)) * r

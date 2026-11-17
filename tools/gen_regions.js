@@ -66,9 +66,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.solid(0, 7.3, 0, 14, 1.7, 1.9);          // siltakivi kuilun yli
   c.solid(-7, 8, -9, 3, 3, 3); c.solid(8, 8.5, 9, 3.5, 3.5, 3);  // kallionlohkareita rotkon pohjalla
   // reunakielekkeet ja sivukammiot kahdella tasolla
-  c.hall(-30, 17, 18, 6, 4, 6, 3); c.wind([-28, 14, -4], [-30, 17, 18], 2.4, 2, 3);
-  c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 16, -14], 2.4, 2, 3);
-  c.hall(14, 24, 24, 5, 3, 5, 2); c.wind([16, 14, 10], [14, 24, 24], 2.2, 2, 3);   // yläreunan kololuola
+  c.hall(-30, 17, 18, 6, 4, 6, 3, false); c.wind([-28, 14, -4], [-30, 17, 18], 3.0, 2, 3);
+  c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 14.2, -14], 3.0, 2, 3);
+  c.hall(14, 24, 24, 5, 3, 5, 2, false); c.wind([16, 14, 10], [14, 24, 24], 3.0, 2, 3);   // yläreunan kololuola
   // alakammio kuilun pohjalla, polku itärotkosta
   c.hall(0, -4, 12, 11, 5, 10, 3.5);
   c.tube([[28, 14, 8], [34, 10, 16], [30, 5, 24], [20, 0, 26], [10, -3, 20], [3, -3, 14]], 3.0);   // loiva ramppi alakammioon (n. 23 astetta)
@@ -183,6 +183,82 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
 }
+
+// ---------- Rakennetut kohteet: pesäalustat, reitit ja aarrehuoneet (17.11.) ----------
+// Pesillä on kiinteä paikka (salin lattialla tai ulkoalueen tasaisella maalla) ja tasainen kaiverrettu alusta.
+// Aarrehuoneet ovat rakennettuja huoneita (tasainen lattia, seinät, soihdut) käytävän päässä salista. Arkut sijoitetaan vain niihin.
+const hallFloor = (h, x, z) => {
+  const dx = (x - h.center[0]) / h.radii[0], dz = (z - h.center[2]) / h.radii[2];
+  return h.center[1] - h.radius_low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0));
+};
+for (const rid in R) delete R[rid].sites;
+const NEST_PLAN = {
+  // alue: nest-id -> [salin indeksi, dx, dz, reitin kohteena olevan salin indeksi]
+  r1: { n1: [2, 0, 0, 1], n2: [3, 0, 0, 7], n3: [4, 0, 0, 5] },
+  r2: { n1: [3, 0, 0, 1], n2: [1, 0, 0, 3], n3: [[-30, -2], 0, 0, 3] },
+  r3: { n1: [3, 0, 0, 0], n2: [0, 0, -14, 0], n3: [0, 0, 8, 0] },
+  r4: { n1: [4, 0, 0, 3], n2: [2, 0, 0, 1] },
+  r5: { n1: [1, 0, 0, 4], n2: [2, 0, 0, 4] },
+};
+for (const rid in NEST_PLAN) {
+  const cave = R[rid].cave; cave.platforms = cave.platforms || [];
+  for (const n of R[rid].nests) {
+    const plan = NEST_PLAN[rid][n.id]; if (!plan) continue;
+    const explicit = Array.isArray(plan[0]);
+    const h = explicit ? { center: [plan[0][0], 14, plan[0][1]], radii: [1, 1, 1], radius_low: 5.8 } : cave.halls[plan[0]];
+    const x = h.center[0] + plan[1], z = h.center[2] + plan[2], y = explicit ? 8.2 : +hallFloor(h, x, z).toFixed(2);
+    n.pos = [x, y, z];
+    const t = cave.halls[plan[3]];
+    n.route = [[t.center[0], t.center[2]]];
+    cave.platforms.push({ center: [x, z], y, radius: 5.5, height: 4.5 });
+    R[rid].sites = R[rid].sites || { nests: [], rooms: [] };
+    R[rid].sites.nests.push({ id: n.id, platform: cave.platforms.length - 1 });
+  }
+}
+{ // ulkoalue: pesät tasaisella maalla
+  const cave = R.r6.cave; cave.platforms = [];
+  const spots = { n1: [18, 32, 26, 40], n2: [-30, -46, -22, -34], n3: [30, -30, 20, -22] };
+  for (const n of R.r6.nests) {
+    const p = spots[n.id]; if (!p) continue;
+    n.pos = [p[0], 14, p[1]]; n.route = [[p[2], p[3]]];
+    cave.platforms.push({ center: [p[0], p[1]], y: 14, radius: 5.5, height: 4.5 });
+    R.r6.sites = R.r6.sites || { nests: [], rooms: [] };
+    R.r6.sites.nests.push({ id: n.id, platform: cave.platforms.length - 1 });
+  }
+}
+// aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
+const ROOM_PLAN = [
+  ["r1", 5, [-48, 30], 10, 6, "brick", 0, 2, false],
+  ["r1", 7, [56, -22], 6, 6, "wood", 0, 1, false],
+  ["r2", [28, 8], [44, 24], 6, 6, "wood", 0, 2, true],
+  ["r2", [-40, 6], [-56, 22], 10, 6, "brick", 2, 2, false],
+  ["r3", 1, [-34, -62], 10, 10, "brick", 4, 3, false],
+  ["r3", 2, [24, 52], 6, 6, "wood", 0, 1, false],
+  ["r4", 5, [-8, -48], 6, 10, "brick", 2, 2, false],
+  ["r5", 7, [22, -50], 10, 6, "brick", 2, 2, false],
+];
+for (const rid in R) R[rid].treasure_rooms = [];
+for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
+  const cave = R[rid].cave; cave.rooms = cave.rooms || [];
+  const explicitR = Array.isArray(hi);
+  const h = explicitR ? { center: [hi[0], 14, hi[1]], radii: [1, 1, 1], radius_low: 5.8 } : cave.halls[hi];
+  const fy = explicitR ? 8.2 : +hallFloor(h, h.center[0], h.center[2]).toFixed(2);
+  const dx = h.center[0] - c[0], dz = h.center[2] - c[1];
+  const door = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "+x" : "-x") : (dz > 0 ? "+z" : "-z");
+  cave.rooms.push({ center: [c[0], fy + 2.0, c[1]], half: [w / 2 + 0.5, 2.0, d / 2 + 0.5] });
+  const dp = door === "+x" ? [c[0] + w / 2, c[1]] : door === "-x" ? [c[0] - w / 2, c[1]] : door === "+z" ? [c[0], c[1] + d / 2] : [c[0], c[1] - d / 2];
+  const L = Math.hypot(dx, dz) || 1, reach = explicitR ? 0 : 0.75 * Math.min(h.radii[0], h.radii[2]);
+  const endp = [h.center[0] - dx / L * reach, h.center[2] - dz / L * reach];   // tunneli päättyy salin laidalle (ei keskelle, jossa pesä voisi olla)
+  cave.tubes.push({ points: [[dp[0], fy + 2.5, dp[1]], [endp[0], fy + 2.5, endp[1]]], radius: [2.5, 2.5] });
+  const b = cave.bounds;
+  b.min = [Math.min(b.min[0], c[0] - 10), b.min[1], Math.min(b.min[2], c[1] - 10)];
+  b.max = [Math.max(b.max[0], c[0] + 10), b.max[1], Math.max(b.max[2], c[1] + 10)];
+  R[rid].sites = R[rid].sites || { nests: [], rooms: [] };
+  R[rid].sites.rooms.push({ room: cave.rooms.length - 1, tube: cave.tubes.length - 1, tr: R[rid].treasure_rooms.length, hall: [h.center[0], h.center[2]] });
+  R[rid].treasure_rooms.push({ id: "t" + (R[rid].treasure_rooms.length + 1), pos: [c[0], fy, c[1]], w, d, door, style, pillars, torches, map });
+}
+for (const rid in R) { delete R[rid].chest_chance; delete R[rid].map_chest; }
+
 // Valaistus (17.11.): kristallit ovat harkittuja korostuksia, ei tasaisesti joka paikassa. Pimeä luola on oletus;
 // muu valo tulee pesien tulista, aarrehuoneiden soihduista ja maamerkeistä (ks. data/CLAUDE.md).
 for (const rid in R) {

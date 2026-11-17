@@ -87,7 +87,11 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var nest_pos: Array = []
 	var ncfg: Dictionary = DataDB.ecology["nest"]
 	for nd in def.get("nests", []):
-		var p: Variant = pick_floor(sdf, rng, avoid, MIN_ENEMY_DIST_FROM_SPAWN, nest_pos, 14.0)
+		var p: Variant = null
+		if nd.has("pos"):
+			p = Vector3(float(nd["pos"][0]), float(nd["pos"][1]), float(nd["pos"][2]))   # kiinteä paikka datassa (tasainen alusta SDF:ssä)
+		else:
+			p = pick_floor(sdf, rng, avoid, MIN_ENEMY_DIST_FROM_SPAWN, nest_pos, 14.0)
 		if p == null:
 			continue
 		nest_pos.append(p)
@@ -97,6 +101,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"destroyed": false, "pos": [p.x, p.y, p.z], "guards": int(nd["guards"]),
 			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader"),
 			"hp": float(ncfg["hp"]), "rewarded": false, "birth_accum": 0.0,
+			"route": nd.get("route", []),
 		})
 	var items: Dictionary = def.get("items", {})
 	for item_type in items:
@@ -111,17 +116,23 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		if ep != null:
 			taken.append(ep)
 			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y + 0.05, ep.z]})
-	if rng.randf() < float(def.get("chest_chance", 0.0)) or def.has("map_chest"):
-		var nook: Dictionary = pick_nook(sdf, rng, avoid, 8.0, taken)
-		if not nook.is_empty():
-			var cp: Vector3 = nook["pos"]
-			var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
-			if def.has("map_chest"):
-				contents.append({"kind": "key", "id": "map"})
-			for item_type in ["mineral", "glow_mushroom"]:
-				if rng.randf() < 0.7:
-					contents.append({"kind": "item", "id": item_type, "count": rng.randi_range(1, 2)})
-			(st["chests"] as Array).append({"id": world.new_id(), "pos": [cp.x, cp.y, cp.z], "yaw": float(nook["yaw"]), "opened": false, "kind": "chest", "label": "Arkku", "contents": contents})
+	# Arkut vain aarrehuoneissa (ei satunnaista sijoittelua): arkku huoneen keskellä, katse ovelle päin
+	for tr in def.get("treasure_rooms", []):
+		var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
+		if int(tr["w"]) * int(tr["d"]) >= 48:
+			contents.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))})
+		if bool(tr.get("map", false)):
+			contents.append({"kind": "key", "id": "map"})
+		for item_type in ["mineral", "glow_mushroom"]:
+			if rng.randf() < 0.7:
+				contents.append({"kind": "item", "id": item_type, "count": rng.randi_range(1, 2)})
+		var yaw := 0.0
+		match str(tr["door"]):
+			"+x": yaw = PI * 0.5
+			"-x": yaw = -PI * 0.5
+			"+z": yaw = 0.0
+			"-z": yaw = PI
+		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Arkku", "contents": contents, "room": str(tr["id"])})
 	st["guardian_alive"] = def.has("guardian")
 	st["last_sim"] = world.game_hours
 	st["generated"] = true

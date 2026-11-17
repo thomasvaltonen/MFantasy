@@ -37,7 +37,7 @@ func test_different_seeds_give_different_worlds() -> void:
 	var b := WorldState.create(2, "r1")
 	RegionGen.populate(a, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	RegionGen.populate(b, "r1", DataDB.region_def("r1"), _sdf("r1"))
-	assert_ne(JSON.stringify(a.region("r1")["nests"]), JSON.stringify(b.region("r1")["nests"]))
+	assert_ne(JSON.stringify(a.region("r1")["items"]), JSON.stringify(b.region("r1")["items"]), "esineiden sijoittelu riippuu siemenestä (pesät ovat kiinteitä)")
 
 
 func test_nests_stand_on_floor_in_air_and_apart() -> void:
@@ -113,26 +113,18 @@ func test_world_has_six_regions_with_gated_routes_and_an_outdoor_area() -> void:
 			assert_gt(float(h["radii"][0]), 3.5)
 
 
-func test_chests_are_placed_in_natural_nooks_with_contents() -> void:
+func test_chests_only_in_treasure_rooms_with_contents() -> void:
 	var found := 0
-	for seed_v in range(1, 25):
-		var ws := WorldState.create(seed_v, "r4")
-		var def := DataDB.region_def("r4")
-		var sdf := CaveSdf.new(def["cave"])
-		RegionGen.populate(ws, "r4", def, sdf)
-		for c in ws.region("r4")["chests"]:
+	for rid in DataDB.regions["regions"]:
+		var def := DataDB.region_def(rid)
+		var ws := WorldState.create(5, rid)
+		RegionGen.populate(ws, rid, def, CaveSdf.new(def["cave"]))
+		var chests: Array = ws.region(rid)["chests"]
+		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size(), "%s: arkkuja vain aarrehuoneiden verran (ei satunnaisia)" % rid)
+		for c in chests:
 			found += 1
 			assert_gt((c["contents"] as Array).size(), 0, "arkussa on sisältö")
-			var p := Vector3(c["pos"][0], c["pos"][1], c["pos"][2])
-			assert_lt(sdf.air(p + Vector3(0, 0.9, 0)), 0.0, "arkku on ilmassa")
-			var rock_sides := 0
-			for k in 8:
-				var a := TAU * float(k) / 8.0
-				for step in [0.8, 1.4, 2.0]:
-					if sdf.air(p + Vector3(cos(a), 0, sin(a)) * step + Vector3(0, 0.9, 0)) >= 0.0:
-						rock_sides += 1
-						break
-			assert_gte(rock_sides, 3, "arkku on kolossa tai seinän vieressä")
+			assert_true(str(c.get("room", "")) != "", "arkku kuuluu aarrehuoneeseen")
 	assert_gt(found, 5, "arkkuja syntyi")
 
 

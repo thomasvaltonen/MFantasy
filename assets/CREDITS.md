@@ -20,6 +20,7 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | Stylized Nature MegaKit [Standard] (68 mallia: `glTF/`, kasvillisuus kansioissa `FBX/`, `OBJ/`, `Blends/`; tekstuurit `textures/`) | Quaternius (lisenssi `assets/License_Standard.txt`) | CC0 1.0 | ✅ | kyllä (osittain: glTF-mallit puut, ruoho ja pienkasvillisuus ulkoalueella; muut ei) | `assets/glTF/`, `assets/textures/` |
 | Rekvisiittakirjasto (`Blends/`, `FBX/`, `OBJ/`, `Icons/`, `License.txt`) | Quaternius | CC0 1.0 | ✅ | ei: ei tarvetta (varusteet piirretään proseduraalisesti ja ikonit vektoreina; mallien käyttöä ei ole toteutettu) | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` |
 | Textured Stylized Trees – May 2020 (`Blends/`, `Textures/`, `Preview.jpg`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: Stylized Nature MegaKit korvaa sen, lisenssi epäselvä | `assets/Textured Stylized Trees - May 2020/` |
+| Fontit Cinzel, Alegreya Sans, IM Fell English, Crimson Pro, Jost (`assets/fonts/`) | Google Fonts (github.com/google/fonts) | SIL Open Font License 1.1 (OFL) | ✅ | ei vielä: vain UI-tyylivaihtoehtojen kuvissa (`debug/ui_options/`); käyttöön valinnan jälkeen | `assets/fonts/` |
 | Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |

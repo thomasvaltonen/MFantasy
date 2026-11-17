@@ -29,15 +29,23 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - **Seuraajia (jäsenet seuraavat pelaajaa) ei toteuteta**, ellei käyttäjä nimenomaisesti pyydä.
 
 ## Alueet: gen_regions.js-työnkulku
-- `node tools/gen_regions.js` kirjoittaa `data/regions.json`:iin jokaisen alueen luolan (`cave`: `halls`, `tubes`, `pits`, `solids`, `areas`, kohina, rajat), `spawn`-pisteen, valot, maamerkit ja siirtymäkoordinaatit. **Alueiden muoto muutetaan skriptiin, ei käsin JSONiin** (käsin tehdyt muutokset ylikirjoittuvat).
+- `node tools/gen_regions.js` ja sen jälkeen `tools\godot.cmd --headless --path . -s tools/bake_sites.gd` (leipoo lattiakorkeudet) kirjoittavat `data/regions.json`:iin jokaisen alueen luolan (`cave`: `halls`, `tubes`, `pits`, `solids`, `areas`, kohina, rajat), `spawn`-pisteen, valot, maamerkit ja siirtymäkoordinaatit. **Alueiden muoto muutetaan skriptiin, ei käsin JSONiin** (käsin tehdyt muutokset ylikirjoittuvat).
 - `cave.areas` = asutusalueet (soikiot), joihin populaatio, esineet ja arkut sijoitetaan; ilman niitä käytetään `halls`-listaa. Jokaisella alueella on vähintään 3 asutusaluetta.
 - Jokaisella alueella on oma, selvästi erilainen rakenne. Älä kopioi rakennetta alueelta toiselle.
 - Siirtymä (`transitions`): `pos` = umpikujatunnelin pää, `inward` = suunta alueelle päin, `arrive` = saapumispisteen etäisyys sisäänpäin, `to`/`to_id` = kohde ja sen siirtymä, valinnainen `requires` (ehtokieli) ja `blocked` (viesti). Tunnelin pää (stub) tulee generoimaan aina kammion seinästä.
 - Muutoksen jälkeen aja `tests/test_region_layout.gd` ja `tests/test_world_state.gd`; ensimmäinen luolan generointi voi kestää kymmeniä sekunteja.
 
 ## Avainesineet ja arkut
-- Avainesine on loot-rivi `{"kind": "key", "id": ...}`. Kartta (`id: "map"`) sijoitetaan alueen `r2` takuuarkkuun datakentällä `map_chest` (generaattori pakottaa arkun ja lisää avainesineen sen sisältöön). Löytö asettaa `WorldState.flags["map"]`.
-- Arkut ja pesien/vartijoiden aarteet ovat säiliöitä (`contents`), ja ne sijoitetaan seinän koloihin (`RegionGen.pick_nook`). Irtoesineet vain tasaisille paikoille (`RegionGen.is_flat`).
+- Avainesine on loot-rivi `{"kind": "key", "id": ...}`. Kartta (`id: "map"`) sijoitetaan alueen `r2` aarrehuoneeseen, jonka määrityksessä on `map: true` (`ROOM_PLAN` skriptissä `gen_regions.js`). Löytö asettaa `WorldState.flags["map"]`.
+- Arkut ovat säiliöitä (`contents`) ja ne sijoitetaan **vain aarrehuoneisiin** (`treasure_rooms`), ei satunnaisesti. Pesien ja vartijoiden aarteet (kätkö) kuuluvat pesään. Irtoesineet (ruoka, mineraalit) vain tasaisille paikoille (`RegionGen.is_flat`).
+
+## Aarrehuoneet (`treasure_rooms`) ja pesät (`nests`)
+- `ROOM_PLAN` (`gen_regions.js`): alue, yhdistävä sali, keskipiste, koko (parittomia moduuleja: 6 tai 10 m, jotta ovi on keskellä), tyyli (`brick`/`wood`), pylväät, soihdut, `map`. Generaattori kaivertaa huoneen (`cave.rooms`) ja yhdistää sen saliin 2,5 m säteisellä tunnelilla. Vaihtele kokoa, tyyliä ja koristelua; älä tee kahta samanlaista.
+- `NEST_PLAN`: pesän paikka on salin lattialla (tai ulkoalueen tasaisella maalla), alustan säde 5,5 m; `route` on ruokapaikka (toisen salin keskipiste). Lajin pesätyyli (`nest_style`: camp, web, bones, stones, roost) on `ecology.json`:ssa.
+- Pesillä ja huoneilla on oltava tilaa: aja `tests/test_region_layout.gd` ja `tests/test_connectivity.gd` muutosten jälkeen.
+
+## Valaistus
+- Kristalleja (`lights` + `crystal: true`) vain harkittuihin korostuksiin (nyt 2 aluetta). Muu valo: pesien tulet, aarrehuoneiden soihdut, maamerkit. Pelaajan oma valo: `balance.json` -> `world.player_light`.
 
 ## Tarina ja dialogi (suunniteltu, ei vielä toteutettu)
 - Agentti kirjoittaa juonen, hahmot ja repliikit itse. Juonen runko kirjataan `lore.md`:hen tai omaan tiedostoonsa `data/`-kansioon; repliikit tiedostoon `data/dialogue.json`.

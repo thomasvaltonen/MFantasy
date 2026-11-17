@@ -41,6 +41,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	st["visited"] = true
 	_spawn_nests(st)
 	_spawn_items(st)
+	_spawn_treasure_rooms()
 	_spawn_chests(st)
 	_spawn_landmarks()
 	_spawn_guardian(st)
@@ -217,6 +218,8 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.species = str(n["species"])
 		node.max_hp = float(DataDB.ecology["nest"]["hp"])
 		node.hp = float(n["hp"])
+		node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
+		node.ground = Callable(self, "floor_at")
 		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
 		add_child(node)
 		node.destroyed.connect(_on_nest_destroyed)
@@ -237,6 +240,21 @@ func _spawn_items(st: Dictionary) -> void:
 		var p := Pickup.spawn(self, str(it["type"]), Vector3(it["pos"][0], it["pos"][1], it["pos"][2]))
 		p.world_id = int(it["id"])
 		p.region_id = id
+
+
+## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).
+func _spawn_treasure_rooms() -> void:
+	for tr in def.get("treasure_rooms", []):
+		var room := TreasureRoom.new()
+		room.w = float(tr["w"])
+		room.d = float(tr["d"])
+		room.door = str(tr["door"])
+		room.style = str(tr["style"])
+		room.pillars = int(tr["pillars"])
+		room.torches = int(tr["torches"])
+		room.seed_v = hash(id + str(tr["id"]))
+		room.position = Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
+		add_child(room)
 
 
 func _spawn_chests(st: Dictionary) -> void:
@@ -337,8 +355,8 @@ func _bake_navigation() -> void:
 	nm.agent_max_slope = 50.0
 	nm.agent_max_climb = 0.75
 	nm.cell_size = 0.25
-	nm.filter_low_hanging_obstacles = true
-	nm.filter_ledge_spans = true
+	nm.filter_low_hanging_obstacles = false
+	nm.filter_ledge_spans = false
 	nm.filter_walkable_low_height_spans = true
 	nm.region_min_size = 4.0
 	nm.region_merge_size = 20.0
@@ -379,10 +397,22 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	e.nest_pos = nest_p
 	e.is_guard = guard
 	e.region_id = id
+	if not guard:
+		e.route = _route_points(n)
 	e.position = spot + Vector3(0, 0.1, 0)
 	add_child(e)
 	(_live[str(n["id"])] as Array).append(e)
 	return e
+
+
+## Pesän kiinteä reitti (ruokapaikka) lattiapisteinä.
+func _route_points(n: Dictionary) -> Array:
+	var out: Array = []
+	for p in n.get("route", []):
+		var g := floor_at(float(p[0]), float(p[1]))
+		if g.y != -INF:
+			out.append(g)
+	return out
 
 
 func _spawn_leader(n: Dictionary) -> void:
