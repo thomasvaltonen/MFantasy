@@ -29,10 +29,10 @@ func _initialize() -> void:
 				if str(n["id"]) == str(ns["id"]):
 					n["pos"][1] = pf["y"]
 		for rs in def["sites"]["rooms"]:
-			var fy := _floor(sdf, float(rs["hall"][0]), float(rs["hall"][1]), float((cave["rooms"][int(rs["room"])]["center"] as Array)[1]) - 2.0)
+			var fy := _floor(sdf, float(rs["hall"][0]), float(rs["hall"][1]), float((cave["rooms"][int(rs["room"])]["center"] as Array)[1]) - 2.6)
 			fy = snappedf(fy, 0.01)
 			var room: Dictionary = cave["rooms"][int(rs["room"])]
-			room["center"][1] = fy + 2.0
+			room["center"][1] = fy + 2.6
 			var tube: Dictionary = cave["tubes"][int(rs["tube"])]
 			var tpts: Array = tube["points"]
 			for ti in tpts.size():

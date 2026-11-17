@@ -1,0 +1,28 @@
+{
+ "margin": 2.0,
+ "height": 3.1,
+ "mix_chance": 0.28,
+ "styles": {
+  "brick": {
+   "floors": ["Floor_Brick", "Floor_UnevenBrick"],
+   "walls": ["Wall_UnevenBrick_Straight"],
+   "wall_mix": ["Wall_Plaster_Straight"],
+   "ceilings": ["tiles", "beams", "beams_tiles"],
+   "pillars": ["stone", "wood"],
+   "frames": ["stone", "dark"]
+  },
+  "wood": {
+   "floors": ["Floor_WoodDark"],
+   "walls": ["Wall_Plaster_Straight"],
+   "wall_mix": ["Wall_UnevenBrick_Straight"],
+   "ceilings": ["beams", "tiles", "beams_tiles"],
+   "pillars": ["wood", "stone"],
+   "frames": ["dark", "stone"]
+  }
+ },
+ "materials": {
+  "stone": [0.46, 0.41, 0.36],
+  "dark": [0.3, 0.26, 0.23],
+  "wood": [0.22, 0.14, 0.09]
+ }
+}

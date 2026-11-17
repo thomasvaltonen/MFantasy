@@ -250,18 +250,19 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   const fy = explicitR ? 8.2 : +hallFloor(h, h.center[0], h.center[2]).toFixed(2);
   const dx = h.center[0] - c[0], dz = h.center[2] - c[1];
   const door = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "+x" : "-x") : (dz > 0 ? "+z" : "-z");
-  cave.rooms.push({ center: [c[0], fy + 2.0, c[1]], half: [w / 2 + 0.5, 2.0, d / 2 + 0.5] });
-  // sortunut nurkka: kiviröykkiö huoneen perällä (vastapäätä ovea), osittain seinän sisässä
-  const farSign = { "+x": [-1, 0], "-x": [1, 0], "+z": [0, -1], "-z": [0, 1] }[door];
-  cave.solids = cave.solids || [];
-  cave.solids.push({ center: [c[0] + farSign[0] * (w / 2 - 0.3) + (farSign[0] === 0 ? (w / 2 - 1.2) : 0), fy + 0.5, c[1] + farSign[1] * (d / 2 - 0.3) + (farSign[1] === 0 ? (d / 2 - 1.2) : 0)], radii: [1.5, 1.1, 1.5] });
-  const dp = door === "+x" ? [c[0] + w / 2, c[1]] : door === "-x" ? [c[0] - w / 2, c[1]] : door === "+z" ? [c[0], c[1] + d / 2] : [c[0], c[1] - d / 2];
+  // Huone on suljettu kohtaus: SDF kaivertaa sille huonetta isomman tyhjän tilan (reunus MARGIN joka sivulle, 2,6 m puolikorkeus),
+  // jottei luolan pinta voi tulla seinien läpi. Huoneen palat (lattia, seinät, katto, oviaukko ja eteinen) rakennetaan tämän tyhjän tilan sisään.
+  const MARGIN = 2.0;
+  cave.rooms.push({ center: [c[0], fy + 2.6, c[1]], half: [w / 2 + MARGIN, 2.6, d / 2 + MARGIN] });
+  const outv = { "+x": [1, 0], "-x": [-1, 0], "+z": [0, 1], "-z": [0, -1] }[door];
+  // luolatunneli alkaa kaiverruksen reunalta ja päättyy oviaukon kehykseen (kehys peittää sauman)
+  const dp = door === "+x" ? [c[0] + w / 2 + MARGIN - 0.1, c[1]] : door === "-x" ? [c[0] - w / 2 - MARGIN + 0.1, c[1]] : door === "+z" ? [c[0], c[1] + d / 2 + MARGIN - 0.1] : [c[0], c[1] - d / 2 - MARGIN + 0.1];
   const L = Math.hypot(dx, dz) || 1, reach = explicitR ? 0 : 0.75 * Math.min(h.radii[0], h.radii[2]);
   const endp = [h.center[0] - dx / L * reach, h.center[2] - dz / L * reach];   // tunneli päättyy salin laidalle (ei keskelle, jossa pesä voisi olla)
-  cave.tubes.push({ points: [[dp[0], fy + 1.8, dp[1]], [endp[0], fy + 2.5, endp[1]]], radius: [1.8, 2.5] });   // kapenee ovelle (oviaukko 2 m)
+  cave.tubes.push({ points: [[dp[0], fy + 1.8, dp[1]], [endp[0], fy + 2.5, endp[1]]], radius: [1.8, 2.5] });   // kapenee kehykselle
   const b = cave.bounds;
-  b.min = [Math.min(b.min[0], c[0] - 10), b.min[1], Math.min(b.min[2], c[1] - 10)];
-  b.max = [Math.max(b.max[0], c[0] + 10), b.max[1], Math.max(b.max[2], c[1] + 10)];
+  b.min = [Math.min(b.min[0], c[0] - 14), b.min[1], Math.min(b.min[2], c[1] - 14)];
+  b.max = [Math.max(b.max[0], c[0] + 14), b.max[1], Math.max(b.max[2], c[1] + 14)];
   R[rid].sites = R[rid].sites || { nests: [], rooms: [] };
   R[rid].sites.rooms.push({ room: cave.rooms.length - 1, tube: cave.tubes.length - 1, tr: R[rid].treasure_rooms.length, hall: [h.center[0], h.center[2]] });
   R[rid].treasure_rooms.push({ id: "t" + (R[rid].treasure_rooms.length + 1), pos: [c[0], fy, c[1]], w, d, door, style, pillars, torches, map });

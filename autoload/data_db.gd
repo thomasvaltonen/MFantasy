@@ -13,6 +13,7 @@ var equipment: Dictionary = {}
 var factions: Dictionary = {}
 var posture: Dictionary = {}
 var presence: Dictionary = {}
+var rooms: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -36,6 +37,7 @@ func _ready() -> void:
 	factions = _load_json("res://data/factions.json")
 	posture = _load_json("res://data/posture.json")
 	presence = _load_json("res://data/presence.json")
+	rooms = _load_json("res://data/rooms.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_validate_factions()
 	_validate_posture()
 	_validate_presence()
+	_validate_rooms()
 	for e in errors:
 		push_error(e)
 
@@ -260,6 +263,25 @@ func _validate_presence() -> void:
 		if not presence.get("reasons", {}).has(ev.get("reason", "")):
 			errors.append("presence.events.%s: tuntematon syy" % ev.get("id", "?"))
 		errors.append_array(Conditions.validate(ev.get("when", {}), "presence.events." + str(ev.get("id", "?"))))
+
+
+func _validate_rooms() -> void:
+	_require(rooms, ["margin", "height", "mix_chance", "styles", "materials"], "rooms")
+	for sid in rooms.get("styles", {}):
+		var st: Dictionary = rooms["styles"][sid]
+		_require(st, ["floors", "walls", "wall_mix", "ceilings", "pillars", "frames"], "rooms.styles." + str(sid))
+		for k in ["pillars", "frames"]:
+			for m in st.get(k, []):
+				if not rooms.get("materials", {}).has(m):
+					errors.append("rooms.styles.%s: tuntematon materiaali '%s'" % [sid, m])
+		for k in ["floors", "walls", "wall_mix"]:
+			for piece in st.get(k, []):
+				if not FileAccess.file_exists("res://assets/village/%s.gltf" % piece):
+					errors.append("rooms.styles.%s: palaa '%s' ei löydy" % [sid, piece])
+	for rid in regions.get("regions", {}):
+		for tr in regions["regions"][rid].get("treasure_rooms", []):
+			if not rooms.get("styles", {}).has(tr.get("style", "")):
+				errors.append("regions.%s: huoneen tyyliä '%s' ei ole rooms.json:ssa" % [rid, tr.get("style", "")])
 
 
 func _validate_equipment() -> void:

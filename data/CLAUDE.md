@@ -78,7 +78,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Tyyli ja saumat (docs/style.md)
 - **Siirtymävyöhyke on yleissääntö:** jokaisen rakennelman, pesän, maamerkin ja ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa, sammalta tai lajille ominaista materiaalia (`world/seams.gd`: `scatter`, `contact_shadow`), ja kosketuskohta tummuu. Uusi rakennelma ilman siirtymävyöhykettä ei ole valmis.
-- Rakennetut osat saavat olla osittain kallion sisässä (huoneen perällä sortunut kiviröykkiö, pylväät jatkuvat kattoon). Aarrehuoneet ovat pyöristettyjä SDF-tiloja (`cave.rooms`), eivät terävänurkkaisia laatikoita.
+- Rakennetut osat saavat olla osittain kallion sisässä (huoneen perällä sortunut kiviröykkiö, pylväät jatkuvat kattoon). Aarrehuoneet ovat suljettuja palakokoonpanoja pyöristetyn SDF-tyhjän tilan sisällä (`cave.rooms`, reunus 2 m); huoneen sisään ei saa jäädä luolan pintaa (ei kallioröykkiöitä sisällä), ja uusi variaatio lisätään palojen yhdistelmänä `data/rooms.json`:iin.
 - Alueen ulkoasu: `cave.look` (väripaletti ja kuvion mittakaava) ottaa käyttöön tyylitellyn luolashaderin (`world/cave_stylized.gdshader`). Aloitusalue on valmis; muille alueille tyyli viedään vasta hyväksynnän jälkeen. Pehmeämpi kohina: `cave.noise` (`amp_small` pieni).
 - Jokaisen rakennelmatyypin alkuperä (kuka rakensi ja milloin) kirjataan `lore.md`:hen; saman alkuperän rakennelmat näyttävät samalta ja sijaitsevat samantyyppisissä paikoissa.
 

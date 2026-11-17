@@ -1,8 +1,9 @@
 class_name TreasureRoom
 extends Node3D
-## Rakennettu aarrehuone: tasainen kaiverrettu tila luolassa (SDF `rooms`), jonka sisään rakennetaan lattia, seinät, ovi-aukko,
-## pylväät, soihdut ja rekvisiitta modulaarisista paloista. Selvästi ihmisen tai olennon tekemä, erottuu luonnonluolasta heti.
-## Origo on huoneen lattian keskellä (kaiverruksen lattiataso). Seinät rakennetaan sisäpinnat huoneeseen päin.
+## Rakennettu aarrehuone: oma suljettu kohtaus modulaarisista paloista (lattia, seinät, katto, oviaukko, eteinen ja kehys).
+## SDF kaivertaa sille huonetta isomman tyhjän tilan (`rooms`, reunus `data/rooms.json` -> margin), joten luolan pinta ei voi tulla
+## seinien läpi, eikä luolashaderia näy huoneen sisällä. Luolatunneli päättyy oviaukon kehykseen, joka peittää sauman.
+## Variaatiot syntyvät palojen yhdistelminä (`data/rooms.json`, `pick_variant`). Origo on huoneen lattian keskellä.
 
 const VILLAGE := "res://assets/village/"
 
@@ -17,58 +18,194 @@ var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhykkeit�
 var _rng := RandomNumberGenerator.new()
 
 
+const CEIL_PIECE_THICK := 0.12
+
+var variant: Dictionary = {}
+var _out := Vector3.ZERO     # ovelle päin (yksikkövektori)
+var _perp := Vector3.ZERO    # oven sivusuunta
+var _half_out := 3.0         # huoneen puolikas oven suunnassa
+
+
 func _piece(name_v: String) -> Node3D:
 	return (load(VILLAGE + name_v + ".gltf") as PackedScene).instantiate() as Node3D
+
+
+static func mat_of(name_v: String) -> StandardMaterial3D:
+	var c: Array = DataDB.rooms["materials"][name_v]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(float(c[0]), float(c[1]), float(c[2]))
+	m.roughness = 1.0
+	return m
+
+
+## Palojen yhdistelmä siemenestä: lattia- ja seinäpalat (sekoitus), katto, pylväs- ja kehysmateriaali.
+static func pick_variant(style_id: String, seed_value: int) -> Dictionary:
+	var st: Dictionary = DataDB.rooms["styles"][style_id]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var v := {
+		"floors": st["floors"],
+		"wall": str((st["walls"] as Array)[rng.randi() % (st["walls"] as Array).size()]),
+		"wall_mix": str((st["wall_mix"] as Array)[rng.randi() % (st["wall_mix"] as Array).size()]),
+		"ceiling": str((st["ceilings"] as Array)[rng.randi() % (st["ceilings"] as Array).size()]),
+		"pillar": str((st["pillars"] as Array)[rng.randi() % (st["pillars"] as Array).size()]),
+		"frame": str((st["frames"] as Array)[rng.randi() % (st["frames"] as Array).size()]),
+		"crates": rng.randi_range(0, 3),
+	}
+	return v
 
 
 func _ready() -> void:
 	add_to_group("treasure_rooms")
 	_rng.seed = seed_v
-	var wu := int(w / 2.0)
-	var du := int(d / 2.0)
-	var floor_name := "Floor_Brick" if style == "brick" else "Floor_WoodDark"
-	for ix in wu:
-		for iz in du:
-			var f := _piece(floor_name)
+	variant = pick_variant(style, seed_v)
+	match door:
+		"+x": _out = Vector3(1, 0, 0)
+		"-x": _out = Vector3(-1, 0, 0)
+		"+z": _out = Vector3(0, 0, 1)
+		"-z": _out = Vector3(0, 0, -1)
+	_perp = Vector3(-_out.z, 0, _out.x)
+	_half_out = (w if door.ends_with("x") else d) * 0.5
+	_build_floor()
+	_build_walls()
+	_build_ceiling()
+	_build_vestibule()
+	_build_pillars()
+	var torch_spots: Array = [Vector3(-w * 0.5 + 0.35, 2.0, -d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, d * 0.25), Vector3(-w * 0.5 + 0.35, 2.0, d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, -d * 0.25)]
+	for i in mini(torches, 4):
+		_torch(torch_spots[i])
+	call_deferred("_settle")
+	for i in int(variant["crates"]):
+		var cr := _piece("Prop_Crate")
+		var sx := -1.0 if i % 2 == 0 else 1.0
+		cr.position = Vector3(sx * (w * 0.5 - 0.9), 0.04, -d * 0.5 + 0.9 + float(i) * 0.9)
+		cr.rotation.y = _rng.randf() * TAU
+		cr.scale = Vector3.ONE * 0.8
+		add_child(cr)
+		cr.set_meta("grounded", true)
+
+
+func _height() -> float:
+	return float(DataDB.rooms["height"])
+
+
+func _build_floor() -> void:
+	var floors: Array = variant["floors"]
+	for ix in int(w / 2.0):
+		for iz in int(d / 2.0):
+			var f := _piece(str(floors[_rng.randi() % floors.size()]))
 			f.position = Vector3(-w * 0.5 + 1.0 + ix * 2.0, 0.04, -d * 0.5 + 1.0 + iz * 2.0)
+			f.rotation.y = float(_rng.randi() % 4) * PI * 0.5
 			add_child(f)
-	# seinät sisäpinta huoneeseen päin: (sivu, moduulien määrä, siirtymä, kierto, kulkusuunta)
-	var wall_style := "UnevenBrick" if style == "brick" else "Plaster"
+
+
+## Seinät sisäpinta huoneeseen päin; yksi moduuli oven puolella on oviaukko.
+func _build_walls() -> void:
 	var sides := [
-		{"k": "+z", "n": wu, "o": Vector3(0, 0, d * 0.5), "ry": PI, "dx": Vector3(1, 0, 0)},
-		{"k": "-z", "n": wu, "o": Vector3(0, 0, -d * 0.5), "ry": 0.0, "dx": Vector3(-1, 0, 0)},
-		{"k": "+x", "n": du, "o": Vector3(w * 0.5, 0, 0), "ry": -PI * 0.5, "dx": Vector3(0, 0, -1)},
-		{"k": "-x", "n": du, "o": Vector3(-w * 0.5, 0, 0), "ry": PI * 0.5, "dx": Vector3(0, 0, 1)},
+		{"k": "+z", "n": int(w / 2.0), "o": Vector3(0, 0, d * 0.5), "ry": PI, "dx": Vector3(1, 0, 0)},
+		{"k": "-z", "n": int(w / 2.0), "o": Vector3(0, 0, -d * 0.5), "ry": 0.0, "dx": Vector3(-1, 0, 0)},
+		{"k": "+x", "n": int(d / 2.0), "o": Vector3(w * 0.5, 0, 0), "ry": -PI * 0.5, "dx": Vector3(0, 0, -1)},
+		{"k": "-x", "n": int(d / 2.0), "o": Vector3(-w * 0.5, 0, 0), "ry": PI * 0.5, "dx": Vector3(0, 0, 1)},
 	]
 	for s in sides:
 		var cnt: int = s["n"]
 		for i in cnt:
 			var is_door: bool = (s["k"] == door) and i == int(cnt / 2)
 			var off := (float(i) - (cnt - 1) * 0.5) * 2.0
+			var at: Vector3 = (s["o"] as Vector3) + (s["dx"] as Vector3) * off
 			if is_door:
-				_doorway((s["o"] as Vector3) + (s["dx"] as Vector3) * off, float(s["ry"]))
+				_doorway(at, float(s["ry"]))
 				continue
-			var wall := _piece("Wall_%s_Straight" % wall_style)
-			wall.position = (s["o"] as Vector3) + (s["dx"] as Vector3) * off
-			wall.rotation.y = s["ry"]
-			add_child(wall)
-			_collider(wall, Vector3(2.0, 3.1, 0.4), Vector3(0, 1.55, -0.1))
-	# kattopalkisto peittää seinän ja kallion välisen raon
-	var beam := MeshInstance3D.new()
+			var piece := str(variant["wall_mix"]) if _rng.randf() < float(DataDB.rooms["mix_chance"]) else str(variant["wall"])
+			_wall(piece, at, float(s["ry"]))
+
+
+func _wall(piece: String, at: Vector3, ry: float) -> void:
+	var wall := _piece(piece)
+	wall.position = at
+	wall.rotation.y = ry
+	add_child(wall)
+	_collider(wall, Vector3(2.0, _height(), 0.4), Vector3(0, _height() * 0.5, -0.1))
+
+
+## Katto: laattoja, palkkeja tai molempia. Katolla on törmäys, jotta kamera ei pääse sen yläpuolelle.
+func _build_ceiling() -> void:
+	var kind: String = variant["ceiling"]
+	var top := _height()
+	if kind == "tiles" or kind == "beams_tiles":
+		var floors: Array = variant["floors"]
+		for ix in int(w / 2.0):
+			for iz in int(d / 2.0):
+				var t := _piece(str(floors[_rng.randi() % floors.size()]))
+				t.position = Vector3(-w * 0.5 + 1.0 + ix * 2.0, top + CEIL_PIECE_THICK, -d * 0.5 + 1.0 + iz * 2.0)
+				t.rotation_degrees.x = 180.0
+				add_child(t)
+	if kind == "beams" or kind == "beams_tiles":
+		var wood := mat_of("wood")
+		var n := int(w / 2.0)
+		for i in n:
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.3, 0.3, d + 0.4)
+			b.mesh = bm
+			b.material_override = wood
+			b.position = Vector3(-w * 0.5 + 1.0 + float(i) * 2.0, top - 0.15 + 0.01, 0)
+			add_child(b)
+		if kind == "beams":
+			var slab := MeshInstance3D.new()
+			var sm := BoxMesh.new()
+			sm.size = Vector3(w + 0.8, 0.2, d + 0.8)
+			slab.mesh = sm
+			slab.material_override = wood
+			slab.position = Vector3(0, top + 0.1, 0)
+			add_child(slab)
+	var cap := Node3D.new()
+	cap.position = Vector3(0, top + 0.1, 0)
+	add_child(cap)
+	_collider(cap, Vector3(w + 0.8, 0.3, d + 0.8), Vector3.ZERO)
+
+
+## Eteinen oven ulkopuolella (lattia, sivuseinät, katto) ja oviaukon kehys tunnelin suulla: kehys peittää tunnelin ja huoneen välisen sauman.
+func _build_vestibule() -> void:
+	var margin := float(DataDB.rooms["margin"])
+	var mid := _out * (_half_out + margin * 0.5)
+	var floors: Array = variant["floors"]
+	var fl := _piece(str(floors[0]))
+	fl.position = mid + Vector3(0, 0.04, 0)
+	add_child(fl)
+	var ceil_t := _piece(str(floors[0]))
+	ceil_t.position = mid + Vector3(0, _height() + CEIL_PIECE_THICK, 0)
+	ceil_t.rotation_degrees.x = 180.0
+	add_child(ceil_t)
+	var cap := Node3D.new()
+	cap.position = mid + Vector3(0, _height() + 0.1, 0)
+	add_child(cap)
+	_collider(cap, Vector3(3.6, 0.3, margin), Vector3.ZERO) if absf(_out.z) > 0.5 else _collider(cap, Vector3(margin, 0.3, 3.6), Vector3.ZERO)
+	for sgn in [-1.0, 1.0]:
+		var f: Vector3 = -_perp * sgn
+		_wall(str(variant["wall"]), mid + _perp * sgn * 1.5, atan2(f.x, f.z))
+	# kehys tunnelin suulla: kaksi pielta ja päällyspalkki, aukko 2,8 x 3 m (kävelyreitti vaatii leveyttä), ulkomitat peittävät tunnelin reiän (säde 1,8 m)
+	var frame_mat := mat_of(str(variant["frame"]))
+	var at := _out * (_half_out + margin)
+	for sgn in [-1.0, 1.0]:
+		_frame_block(at + _perp * sgn * 2.3 + Vector3(0, 2.1, 0), 1.8, 4.2, 1.2, frame_mat)
+	_frame_block(at + Vector3(0, 3.6, 0), 6.4, 1.2, 1.2, frame_mat)
+
+
+## Kehyksen palkki: leveys oven sivusuunnassa, korkeus, syvyys oven suunnassa.
+func _frame_block(center: Vector3, across: float, height: float, depth: float, mat: Material) -> void:
+	var m := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(w + 0.8, 0.3, d + 0.8)
-	beam.mesh = bm
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.2, 0.13, 0.08)
-	wood.roughness = 0.95
-	beam.material_override = wood
-	beam.position = Vector3(0, 3.15, 0)
-	add_child(beam)
-	_collider(beam, bm.size, Vector3.ZERO)   # katolla on törmäys: kamera ei pääse palkiston yläpuolelle
-	# pylväät
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.46, 0.41, 0.36)
-	stone.roughness = 1.0
+	bm.size = Vector3(depth, height, across) if absf(_out.x) > 0.5 else Vector3(across, height, depth)
+	m.mesh = bm
+	m.material_override = mat
+	m.position = center
+	add_child(m)
+	_collider(m, bm.size, Vector3.ZERO)
+
+
+func _build_pillars() -> void:
+	var mat := mat_of(str(variant["pillar"]))
 	var spots: Array = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 	for i in mini(pillars, 4):
 		var sp: Vector2 = spots[i]
@@ -76,56 +213,52 @@ func _ready() -> void:
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.32
 		cm.bottom_radius = 0.4
-		cm.height = 4.6   # pylväs jatkuu katon kallioon
+		cm.height = _height()
 		col.mesh = cm
-		col.material_override = stone
-		col.position = Vector3(sp.x * (w * 0.5 - 1.1), 2.1, sp.y * (d * 0.5 - 1.1))
+		col.material_override = mat
+		col.position = Vector3(sp.x * (w * 0.5 - 1.1), _height() * 0.5, sp.y * (d * 0.5 - 1.1))
 		add_child(col)
 		col.set_meta("grounded", true)
-		_collider(col, Vector3(0.8, 3.1, 0.8), Vector3.ZERO)
-	# soihdut seinillä (kohdat sivuseinillä, ei oven kohdalla)
-	var torch_spots: Array = [Vector3(-w * 0.5 + 0.35, 2.0, -d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, d * 0.25), Vector3(-w * 0.5 + 0.35, 2.0, d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, -d * 0.25)]
-	for i in mini(torches, 4):
-		_torch(torch_spots[i])
-	_door_seam()
-	call_deferred("_settle")
-	# rekvisiitta: laatikoita nurkissa
-	for i in int(w * d / 24.0):
-		var cr := _piece("Prop_Crate")
-		var cx := _rng.randf_range(-1.0, 1.0)
-		var sx := -1.0 if i % 2 == 0 else 1.0
-		cr.position = Vector3(sx * (w * 0.5 - 0.9) + cx * 0.2, 0.04, -d * 0.5 + 0.9 + float(i) * 0.4)
-		cr.rotation.y = _rng.randf() * TAU
-		cr.scale = Vector3.ONE * 0.8
-		add_child(cr)
-		cr.set_meta("grounded", true)
+		_collider(col, Vector3(0.8, _height(), 0.8), Vector3.ZERO)
 
 
-## Ovi-aukko: 2 m leveä aukko (kulkee navigoinnissa ja pelaajalle), kivipielet ja päällyspalkki.
+## Lattialla seisovat osat (pylväät, laatikot) asetetaan lattian todelliseen korkeuteen.
+func _settle() -> void:
+	if not ground.is_valid():
+		return
+	for n in get_children():
+		var node := n as Node3D
+		if node == null or not node.has_meta("grounded"):
+			continue
+		Placement.settle_node(node, ground, 0.8)
+
+
+## Ovi-aukko: 2 m leveä aukko (kulkee navigoinnissa ja pelaajalle), pielet ja päällyspalkki.
 func _doorway(pos: Vector3, ry: float) -> void:
 	var holder := Node3D.new()
 	holder.position = pos
 	holder.rotation.y = ry
 	add_child(holder)
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.46, 0.41, 0.36)
-	stone.roughness = 1.0
+	var stone := mat_of(str(variant["frame"]))
 	for sx in [-1.0, 1.0]:
 		var post := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.35, 3.1, 0.5)
+		bm.size = Vector3(0.35, _height(), 0.5)
 		post.mesh = bm
 		post.material_override = stone
-		post.position = Vector3(sx * 1.17, 1.55, 0.0)
+		post.position = Vector3(sx * 1.17, _height() * 0.5, 0.0)
 		holder.add_child(post)
-		_collider(post, Vector3(0.35, 3.1, 0.5), Vector3.ZERO)
+		_collider(post, bm.size, Vector3.ZERO)
 	var lintel := MeshInstance3D.new()
 	var lm := BoxMesh.new()
 	lm.size = Vector3(2.7, 0.7, 0.5)
 	lintel.mesh = lm
 	lintel.material_override = stone
-	lintel.position = Vector3(0, 2.75, 0)
+	lintel.position = Vector3(0, _height() - 0.35, 0)
 	holder.add_child(lintel)
+
+
+
 
 
 func _collider(parent: Node3D, size: Vector3, offset: Vector3) -> void:
@@ -176,37 +309,3 @@ func _torch(p: Vector3) -> void:
 	l.add_to_group("light_sources")
 	l.position.y = 0.6
 	holder.add_child(l)
-
-
-## Ulkopuolen siirtymävyöhyke: sortunutta kiveä ja pölyä oven edessä, jotta rakennelma ei näytä asetetulta kallion päälle.
-func _door_seam() -> void:
-	if not ground.is_valid():
-		return
-	var out := Vector3.ZERO
-	match door:
-		"+x": out = Vector3(1, 0, 0)
-		"-x": out = Vector3(-1, 0, 0)
-		"+z": out = Vector3(0, 0, 1)
-		"-z": out = Vector3(0, 0, -1)
-	var half := (w if door.ends_with("x") else d) * 0.5
-	var mouth := global_position + out * (half + 2.2)
-	var g: Vector3 = ground.call(mouth.x, mouth.z)
-	if g.y == -INF:
-		return
-	var holder := Node3D.new()
-	add_child(holder)
-	holder.global_position = Vector3.ZERO
-	Seams.scatter(self, g, 3.2, 1.3, ground, seed_v + 11, "rock", 22)
-	Seams.scatter(self, g, 2.4, 0.8, ground, seed_v + 12, "debris", 8)
-	Seams.contact_shadow(self, to_local(g), 1.6, 0.5)
-
-
-## Lattialla seisovat osat (pylväät, laatikot) asetetaan lattian todelliseen korkeuteen (sortunut nurkka voi nostaa lattiaa).
-func _settle() -> void:
-	if not ground.is_valid():
-		return
-	for n in get_children():
-		var node := n as Node3D
-		if node == null or not node.has_meta("grounded"):
-			continue
-		Placement.settle_node(node, ground, 0.8)
