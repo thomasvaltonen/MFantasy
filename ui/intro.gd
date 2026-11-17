@@ -5,7 +5,9 @@ extends Node3D
 
 const GAME_SCENE := "res://world/world.tscn"
 const SKIP_HOLD := 1.3
-const LENGTH := 40.0
+const LENGTH := 46.0
+const CAM_RADIUS := 0.3
+static var return_scene := ""   # esikatselu (testimaailma): palataan tähän intron jälkeen peliin siirtymisen sijaan
 
 var _region: Region
 var _warm: Thread
@@ -18,18 +20,71 @@ var _label: Label
 var _hint: Label
 var _bar: ProgressBar
 var _fade: ColorRect
-var _path: Curve3D
-var _end_pos := Vector3.ZERO
-var _end_look := Vector3.ZERO
+var _veil: ColorRect
+var _veil_mat: ShaderMaterial
+var _fill: OmniLight3D
+var _ground := Vector3.ZERO
 var _done := false
 var _stage := 0
+var _next_sound := 0
 
+## Aistit palaavat vähitellen: ensin äänet, sumea kuva, sitten tarkkuus ja valo. Ei dialogia eikä kertojaa; vain pari järjestelmäviestiä.
 const LINES := [
-	[3.0, 8.5, "[Tietoisuus palautuu.]", "info"],
-	[12.0, 18.0, "[Havaittu: elämää. Havaittu: vaaraa.]", "warn"],
-	[21.0, 27.0, "[Tila: heikoin kaikista.]", "info"],
-	[31.0, 37.0, "[Selviydy.]", "highlight"],
+	[14.0, 20.0, "[Tietoisuus palautuu.]", "info"],
+	[30.0, 36.0, "[Tila: heikoin kaikista.]", "info"],
 ]
+
+## Äänet ajan mukaan (sekuntia, äänitunnus, voimakkuus dB): pisaroita ja kaukaisia askelia ennen kuin kuva tarkentuu.
+const SOUNDS := [
+	[1.5, "eat", -14.0], [4.0, "step", -22.0], [6.5, "eat", -12.0], [9.0, "step", -18.0], [11.0, "step", -20.0],
+	[15.0, "eat", -10.0], [19.0, "step", -16.0], [24.0, "eat", -10.0], [31.0, "dodge", -8.0], [34.0, "step", -8.0],
+]
+
+## Kameran avainkohdat hahmon alla olevaan lattiapisteeseen suhteutettuna: [aika, kameran siirtymä, katsepiste]. Aluksi silmien tasolla
+## hahmon vierellä, sitten katse nousee valtavaan kattoon; viimeinen kohta on pelikameran asento (lasketaan CameraRig:llä).
+const KEYS := [
+	[0.0, Vector3(0.55, 0.30, 0.45), Vector3(0.0, 0.08, -0.9)],
+	[7.0, Vector3(0.55, 0.33, 0.45), Vector3(0.0, 0.10, -0.9)],
+	[14.0, Vector3(0.62, 0.46, 0.40), Vector3(-1.5, 0.9, -2.5)],
+	[22.0, Vector3(0.66, 0.66, 0.30), Vector3(-1.0, 6.0, -3.0)],
+	[30.0, Vector3(0.70, 0.72, 0.25), Vector3(3.0, 2.6, -7.0)],
+	[37.0, Vector3(0.85, 1.05, 1.3), Vector3(0.0, 0.9, 0.0)],
+]
+
+
+## Kameran tila ajanhetkellä t: paikka, katsepiste, kuvakulma, sumeus (mip-taso), tummuus ja kuvan kirkkaus. Solmuista riippumaton (testattavissa).
+static func camera_state(t: float, ground: Vector3) -> Dictionary:
+	var end_pos := CameraRig.camera_position(ground, 1.0, 0.0)
+	var cp := CameraRig.params(1.0)
+	var fwd := Basis.from_euler(Vector3(float(cp["pitch"]), 0.0, 0.0)) * Vector3(0, 0, -1)
+	var end_look := end_pos + fwd * 6.0
+	var pts: Array = []
+	for k in KEYS:
+		pts.append([float(k[0]), ground + (k[1] as Vector3), ground + (k[2] as Vector3)])
+	pts.append([LENGTH - 2.0, end_pos, end_look])
+	pts.append([LENGTH, end_pos, end_look])
+	var pos: Vector3 = (pts[0][1] as Vector3)
+	var look: Vector3 = (pts[0][2] as Vector3)
+	for i in pts.size() - 1:
+		var t0: float = pts[i][0]
+		var t1: float = pts[i + 1][0]
+		if t >= t0 and t <= t1:
+			var k := smoothstep(0.0, 1.0, (t - t0) / maxf(t1 - t0, 0.001))
+			pos = (pts[i][1] as Vector3).lerp(pts[i + 1][1], k)
+			look = (pts[i][2] as Vector3).lerp(pts[i + 1][2], k)
+			break
+		if t > t1:
+			pos = pts[i + 1][1]
+			look = pts[i + 1][2]
+	var sway := sin(t * 0.7) * 0.015 * clampf(1.0 - t / 30.0, 0.0, 1.0)
+	return {
+		"pos": pos + Vector3(0, sway, 0), "look": look,
+		"fov": lerpf(52.0, 70.0, smoothstep(0.0, 40.0, t)),
+		"blur": lerpf(5.5, 0.0, smoothstep(5.0, 34.0, t)),
+		"vignette": lerpf(0.95, 0.3, smoothstep(5.0, 34.0, t)),
+		"bright": lerpf(0.04, 1.0, smoothstep(0.5, 36.0, t)),
+		"fill": lerpf(0.0, 1.5, smoothstep(6.0, 34.0, t)),
+	}
 
 
 func _ready() -> void:
@@ -38,60 +93,58 @@ func _ready() -> void:
 	_region.allow_moon = false
 	add_child(_region)
 	_region.build(str(DataDB.regions["start_region"]), true)
-	var ground := _region.spawn_point() - Vector3(0, 0.1, 0)
+	_ground = _region.spawn_point() - Vector3(0, 0.1, 0)
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
-	_goblin.position = ground
+	_goblin.position = _ground
 	_goblin.rotation.x = deg_to_rad(-85.0)  # makaa maassa
 	_goblin.position.y += 0.15
 	add_child(_goblin)
 	var ap := GoblinRig.anim_player(_goblin)
 	if ap != null:
 		ap.play("Idle")
-	_end_pos = ground + Vector3(0, 2.3, 4.4)  # sama kolmannen persoonan asento kuin pelissä
-	_end_look = ground + Vector3(0, 1.0, 0)
-	_make_path(ground)
 	_cam = Camera3D.new()
-	_cam.fov = 70.0
 	_cam.far = 250.0
 	add_child(_cam)
 	_cam.current = true
+	# Intron oma valaistus: pimeä tunnelma säilyy, mutta kuva on luettava (heikko viileä täytevalo kameran mukana, ei pelin valonlähderyhmässä)
+	_fill = OmniLight3D.new()
+	_fill.light_color = Color(0.75, 0.82, 1.0)
+	_fill.omni_range = 9.0
+	_fill.light_energy = 0.0
+	_fill.shadow_enabled = false
+	_cam.add_child(_fill)
+	_region.env.ambient_light_energy = maxf(_region.env.ambient_light_energy, 0.5)
 	_build_ui()
 	_place_camera(0.0)
 	_start_warm()
 	Sfx.set_mood("dark-ambient-2", 4.0)
 
 
-## Kamera tulee pitkän käytävän kautta saliin ja laskeutuu goblinin luo.
-func _make_path(ground: Vector3) -> void:
-	_path = Curve3D.new()
-	var pts := [Vector3(42, 8, 32), Vector3(40, 9.5, 20), Vector3(34, 11, 6), Vector3(18, 11, 2), Vector3(4, 13, -4), ground + Vector3(3.5, 3.5, 9), _end_pos]
-	for p in pts:
-		var v: Vector3 = p
-		for _i in 40:
-			if _region.cave.sdf.air(v) < -1.5:
-				break
-			v.y += 0.5
-		_path.add_point(v)
-	_path.set_point_position(_path.point_count - 1, _end_pos)
-	for i in _path.point_count:
-		var prev := _path.get_point_position(maxi(i - 1, 0))
-		var nxt := _path.get_point_position(mini(i + 1, _path.point_count - 1))
-		var tang := (nxt - prev) * 0.25
-		_path.set_point_in(i, -tang)
-		_path.set_point_out(i, tang)
-
-
 func _place_camera(_dt: float) -> void:
-	var len := _path.get_baked_length()
-	# hidas alku, tasainen etenemä, pehmeä pysähdys lopussa
-	var k := smoothstep(0.0, 1.0, clampf(_t / (LENGTH - 6.0), 0.0, 1.0))
-	var pos := _path.sample_baked(k * len, true)
-	var ahead := _path.sample_baked(minf(k * len + 6.0, len), true)
-	_cam.global_position = pos + Vector3(0, sin(_t * 0.7) * 0.06, 0)
-	var final_k := smoothstep(0.75, 1.0, k)
-	var look := ahead.lerp(_end_look, final_k)
-	_cam.look_at(look)
+	var st := camera_state(_t, _ground)
+	_cam.global_position = st["pos"]
+	_cam.fov = float(st["fov"])
+	_cam.look_at(st["look"], Vector3.UP)
+	_fill.light_energy = float(st["fill"])
+	_veil_mat.set_shader_parameter("blur", float(st["blur"]))
+	_veil_mat.set_shader_parameter("vignette", float(st["vignette"]))
+	_veil_mat.set_shader_parameter("bright", float(st["bright"]))
+
+
+const VEIL_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float blur = 5.0;
+uniform float vignette = 0.9;
+uniform float bright = 0.1;
+void fragment() {
+	vec3 c = textureLod(screen_tex, SCREEN_UV, blur).rgb;
+	float d = distance(SCREEN_UV, vec2(0.5)) * 1.6;
+	float v = 1.0 - clamp(d * d * vignette * 1.4, 0.0, 1.0);
+	COLOR = vec4(c * bright * v, 1.0);
+}
+"""
 
 
 func _build_ui() -> void:
@@ -135,6 +188,18 @@ func _build_ui() -> void:
 	_bar.max_value = SKIP_HOLD
 	_bar.modulate.a = 0.0
 	root.add_child(_bar)
+	var veil_layer := CanvasLayer.new()
+	veil_layer.layer = 5
+	add_child(veil_layer)
+	_veil = ColorRect.new()
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = VEIL_SHADER
+	_veil_mat = ShaderMaterial.new()
+	_veil_mat.shader = sh
+	_veil.material = _veil_mat
+	veil_layer.add_child(_veil)
 	var fl := CanvasLayer.new()
 	fl.layer = 100
 	add_child(fl)
@@ -159,10 +224,18 @@ func _process(delta: float) -> void:
 	_t += delta
 	_place_camera(delta)
 	_update_text()
+	_update_sounds()
 	_update_goblin()
 	_update_skip(delta)
 	if _t >= LENGTH:
 		_finish()
+
+
+func _update_sounds() -> void:
+	while _next_sound < SOUNDS.size() and _t >= float((SOUNDS[_next_sound] as Array)[0]):
+		var snd: Array = SOUNDS[_next_sound]
+		Sfx.play(str(snd[1]), 0.0, float(snd[2]))
+		_next_sound += 1
 
 
 func _update_text() -> void:
@@ -183,7 +256,7 @@ func _update_text() -> void:
 
 ## Goblin herää: nousee makuulta pystyyn viimeisen kolmanneksen aikana.
 func _update_goblin() -> void:
-	var k := smoothstep(0.0, 1.0, clampf((_t - 26.0) / 8.0, 0.0, 1.0))
+	var k := smoothstep(0.0, 1.0, clampf((_t - 30.0) / 8.0, 0.0, 1.0))
 	_goblin.rotation.x = lerpf(deg_to_rad(-85.0), 0.0, k)
 
 
@@ -203,7 +276,7 @@ func _finish() -> void:
 		return
 	_done = true
 	var tw := create_tween()
-	tw.tween_property(_fade, "color:a", 1.0, 1.2)
+	tw.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tw.finished
 	# Jos maailman generointi on kesken, näytetään tunnelmallinen odotus (ei edistymispalkkia)
 	if _warm != null and _warm.is_alive():
@@ -217,8 +290,10 @@ func _finish() -> void:
 	if _warm != null:
 		_warm.wait_to_finish()
 		_warm = null
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	get_tree().change_scene_to_file(GAME_SCENE)
+	var target := return_scene if return_scene != "" else GAME_SCENE
+	return_scene = ""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if target != GAME_SCENE else Input.MOUSE_MODE_CAPTURED
+	get_tree().change_scene_to_file(target)
 
 
 var _held := {}  # tällä hetkellä pohjassa olevat näppäimet, hiiren ja ohjaimen napit

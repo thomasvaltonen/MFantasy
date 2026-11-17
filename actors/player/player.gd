@@ -24,7 +24,10 @@ var sprinting := false
 
 var facing := 0.0  # kulma, jossa 0 = -Z
 var _yaw := 0.0
-var _pitch := -0.25
+var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
+var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
+var _cam_dist := 2.5
+var _cam_h := 1.0
 var _mouse_sens := 0.0028  # kerrotaan asetuksen herkkyydellä
 
 var _model: Node3D
@@ -158,13 +161,24 @@ func _build_body() -> void:
 	_ap.play("Idle")
 
 
+## Muodon koko (data: evolutions.json -> appearance.scale), jonka mukaan kamera skaalautuu.
+func _form_scale() -> float:
+	if run == null or not run.forms.has(run.form_id):
+		return 1.0
+	return float(run.forms[run.form_id].get("appearance", {}).get("scale", 1.0))
+
+
 func _build_camera() -> void:
 	_cam_pivot = Node3D.new()
 	_cam_pivot.top_level = true
 	add_child(_cam_pivot)
-	_cam_pivot.global_position = global_position + Vector3(0, 1.5, 0)
+	var cp := CameraRig.params(_form_scale(), camera_mult)
+	_cam_dist = float(cp["distance"])
+	_cam_h = float(cp["height"])
+	_pitch = float(cp["pitch"])
+	_cam_pivot.global_position = global_position + Vector3(0, _cam_h, 0)
 	_spring = SpringArm3D.new()
-	_spring.spring_length = 4.4
+	_spring.spring_length = _cam_dist
 	_spring.collision_mask = 1
 	_spring.margin = 0.3
 	var cam_shape := SphereShape3D.new()   # pallomuoto: kamera ei hipoo seinien ja kattojen rakoihin
@@ -907,9 +921,14 @@ func _process(delta: float) -> void:
 	_update_light(delta)
 	if _vision_light != null:
 		_vision_light.light_energy = maxf(0.0, mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0))) * float(DataDB.balance["world"].get("vision_light", 0.9))
-	# Kamera seuraa pehmeästi
-	var target := global_position + Vector3(0, 1.5, 0)
-	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, 14.0 * delta))
+	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
+	var cp := CameraRig.params(_form_scale(), camera_mult)
+	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
+	_cam_dist = lerpf(_cam_dist, float(cp["distance"]), rs)
+	_cam_h = lerpf(_cam_h, float(cp["height"]), rs)
+	_spring.spring_length = _cam_dist
+	var target := global_position + Vector3(0, _cam_h, 0)
+	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, float(DataDB.balance["camera"]["follow_speed"]) * delta))
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
 
 	if _shake_time > 0.0:

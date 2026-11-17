@@ -53,6 +53,14 @@
       "ring_radius": 2.3
     }
   },
+  "camera": {
+    "distance": 2.5,
+    "height": 1.0,
+    "pitch_deg": 5.0,
+    "size_exponent": 0.9,
+    "follow_speed": 14,
+    "resize_speed": 3
+  },
   "feel": {
     "hitstop": false
   },

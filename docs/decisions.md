@@ -2,6 +2,12 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Intro uusiksi: herääminen
+Päätös: intro on herääminen goblinin silmien tasolta (46 s, ei dialogia eikä kertojaa, ohitus pitämällä näppäintä pohjassa). Aistit palaavat vähitellen: ensin äänet ja sumea, lähes pimeä kuva (mip-pohjainen sumennus ja vinjetti kuvan päällä), sitten tarkkuus ja valo; maailma tuntuu valtavalta matalan kameran ja kattoon nousevan katseen ansiosta. Kamera päättyy täsmälleen pelikameran asentoon (`CameraRig`), ja peli alkaa lyhyellä häivytyksellä (aito saumaton jatkuvuus vaatisi saman kohtauksen käyttöä intron ja pelin välillä; ei toteutettu). Intro valaistaan erikseen (täytevalo kameran mukana, ei pelin valonlähteissä), ja kameran reitti tarkistetaan testissä pallokyselyin ja SDF:llä. Testimaailman asema 11 toistaa intron ja palaa testimaailmaan. Syy: käyttäjän pyyntö. Vaikutus: `ui/intro.gd`, `tests/test_intro.gd`, `testworld/test_world.gd`.
+
+## 2026-11-17 – Pelikamera lähemmäs ja matalammaksi
+Päätös: kamera siirtyi 4,4 m / 1,5 m korkeudelta 2,5 m / 1,0 m (olkapää) ja katsoo hieman ylöspäin (5°); etäisyys ja korkeus skaalautuvat muodon koon mukaan potenssilla 0,9 (`balance.json` -> `camera`, muodon `appearance.scale`), ja koon muutos kulkee sulavasti evoluution yli. Kameran ja intron lukujen yhteinen lähde on `CameraRig`. Testimaailman kameraasemalla voi verrata etäisyyskertoimia 0,8–1,8 (1,8 vastaa suunnilleen entistä). Syy: käyttäjän palaute (liian kaukana ja korkealla). Vaikutus: `core/camera_rig.gd`, `actors/player/player.gd`, `data/balance.json`, `tests/test_camera_rig.gd`, `testworld/test_world.gd`. Kameran tuntuma vaatii käyttäjän testauksen.
+
 ## 2026-11-17 – Dialogin rajaus kommunikoiviin lajeihin
 Päätös: dialogi ja sanallinen vuorovaikutus ovat vain harvoilla älykkäillä, sosiaalisilla lajeilla, joilla on selvä syy kommunikoida (data-lippu `communicates`, enintään kolmannes lajeista, vaatii sosiaalisuuden ja ryhmittymän, ei pomoja). Muiden lajien kanssa vuorovaikutus on pelkkää käytöstä (hyökkää, väistää, pakenee tai jättää rauhaan muodon, vahvuuden ja ravintoketjuaseman mukaan). Aiempi suunnitelma "avainhahmot kaikille ryhmittymille" korvattiin: avainhahmot vain kommunikoiville lajeille. Syy: käyttäjän pyyntö; eläimelliset ja pedot eivät puhu, ja maailma pysyy uskottavana. Vaikutus: `CLAUDE.md` kohta 5.10 ja avoimet tehtävät, `data/ecology.json`, `core/ecology.gd`, `tests/test_communication.gd`.
 

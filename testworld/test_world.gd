@@ -18,6 +18,7 @@ const STATIONS := [
 	["8  Takaa-ajo", "Astu levylle: samannopeuksinen takaa-ajaja ei jää juoksemalla, hitaampi jää; matala käytävä (oikealla) pysäyttää ison takaa-ajajan", "_station_chase"],
 	["9  Lepopaikan turvallisuus", "Vasen paikka on turvallinen, oikea vaarallinen (valo, raato, pesä lähellä). Haavoita itsesi levyllä ja lepää Z:lla; kyltti näyttää riskin (vain testissä)", "_station_rest"],
 	["10  Lajien edut", "Astu levylle: ponnahtaja ja kaukohyökkääjä. Suoja (seinä) estää molemmat; ennakkovaroitus näkyy hehkuna", "_station_advantages"],
+	["11  Intro", "Astu levylle katsoaksesi intron uudelleen (ohitus: pidä näppäintä pohjassa); intron jälkeen palataan tähän", "_station_intro"],
 ]
 
 var player: Player
@@ -233,6 +234,15 @@ func _station_camera(o: Vector3) -> void:
 	_box(o + Vector3(10, 1.0, -0.8), Vector3(4, 2.2, 0.5))                                # etuseinä (oikea)
 	_box(o + Vector3(-8, 1.0, -4), Vector3(0.5, 2.2, 6))                                  # vasen pääty
 	_box(o + Vector3(8, 1.0, -4), Vector3(0.5, 2.2, 6))                                   # keskiseinä (kapea käytävä)
+	# kameran etäisyysvertailu: astu levylle, niin kameran etäisyys vaihtuu (0,8 / 1,0 normaali / 1,4 / 1,8 = entinen kauas ja korkealle)
+	var presets := [[0.8, -12.0], [1.0, -6.0], [1.4, 0.0], [1.8, 6.0]]
+	for pr in presets:
+		var mult: float = pr[0]
+		_pad(o + Vector3(float(pr[1]), 0, 6), func() -> void: player.camera_mult = mult)
+		_sign(o + Vector3(float(pr[1]), 1.6, 6), "x%.1f" % mult)
+	_readout(o + Vector3(0, 2.4, 9), func() -> String:
+		var cp := CameraRig.params(1.0, player.camera_mult)
+		return "kamera: etäisyys %.2f m, korkeus %.2f m (kerroin %.1f)" % [float(cp["distance"]), float(cp["height"]), player.camera_mult])
 
 
 func _station_ambush(o: Vector3) -> void:
@@ -350,6 +360,12 @@ func _station_advantages(o: Vector3) -> void:
 		shooter.hunt_player())
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
 		return "ponnahtaja: %s | kaukohyökkääjä: %s" % [Enemy.S.keys()[leaper.state], Enemy.S.keys()[shooter.state]])
+
+
+func _station_intro(o: Vector3) -> void:
+	_pad(o + Vector3(0, 0, 0), func() -> void:
+		Intro.return_scene = "res://testworld/test_world.tscn"
+		get_tree().change_scene_to_file("res://ui/intro.tscn"))
 
 
 func _station_placement(o: Vector3) -> void:

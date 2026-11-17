@@ -71,7 +71,7 @@ func _load_json(path: String) -> Dictionary:
 
 
 func _validate() -> void:
-	_require(balance, ["player", "noise", "stats", "combat", "progression", "mastery", "spawner", "world"], "balance")
+	_require(balance, ["player", "noise", "stats", "combat", "progression", "mastery", "spawner", "world", "camera"], "balance")
 	if balance.has("player"):
 		_require(balance["player"], PLAYER_KEYS, "balance.player")
 		for k in ["light", "heavy"]:
