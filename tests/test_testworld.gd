@@ -11,7 +11,7 @@ func test_test_world_builds_stations_without_saving() -> void:
 	assert_not_null(tw.player)
 	assert_false(GameState.autosave_enabled, "testimaailma ei tallenna")
 	assert_false(GameState.autosave(), "autosave ei kirjoita mitään")
-	assert_eq(tw.get_tree().get_nodes_in_group("nests").size(), 1, "vain väijytysaseman paikkamerkkipesä")
+	assert_eq(tw.get_tree().get_nodes_in_group("nests").size(), 2, "väijytys- ja lepoaseman paikkamerkkipesät")
 	assert_gte(TestWorld.STATIONS.size(), 3, "asemia on")
 	assert_eq(FileAccess.file_exists(WorldState.path_override if WorldState.path_override != "" else WorldState.PATH), before, "maailmatiedostoa ei luotu")
 	tw.queue_free()

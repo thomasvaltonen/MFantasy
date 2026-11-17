@@ -26,6 +26,7 @@ func before_each() -> void:
 		enemy.nest_id = ""
 		enemy.route = []
 		enemy.is_guard = false
+		enemy.has_anchor = false   # ei reviirin rajaa: testi siirtää vihollisen pesältään
 	if enemy == null:
 		enemy = Enemy.new()
 		enemy.monster_id = "test_enemy"
@@ -84,7 +85,21 @@ func test_player_light_attacks_kill_enemy() -> void:
 	assert_gte(GameState.kills, 1)
 
 
+func test_dodge_is_locked_until_earned_by_evading_strikes() -> void:
+	assert_false(player.dodge_known(), "väistö ei ole käytössä alusta asti")
+	var before_locked := player.vitals.stamina
+	Input.action_press("dodge")
+	await _frames(2)
+	Input.action_release("dodge")
+	assert_ne(player.state, Player.State.DODGE, "lukittu väistö ei käynnisty")
+	assert_eq(player.vitals.stamina, before_locked)
+	for _i in int(DataDB.survival["dodge"]["unlock_gte"]):
+		Events.counter.emit(str(DataDB.survival["dodge"]["unlock_counter"]), 1.0)
+	assert_true(player.dodge_known(), "väistettyjen iskujen jälkeen väistö avautuu")
+
+
 func test_dodge_costs_stamina_and_grants_iframes() -> void:
+	GameState.run.counters[str(DataDB.survival["dodge"]["unlock_counter"])] = 99.0
 	var before := player.vitals.stamina
 	Input.action_press("dodge")
 	await _frames(2)
@@ -119,11 +134,17 @@ func test_enemy_loses_track_when_player_escapes() -> void:
 
 
 func test_tired_enemy_gives_up_unreachable_chase() -> void:
+	# väsyminen koskee vain pelaajaa hitaampaa takaa-ajajaa (samannopeuksisesta ei pääse eroon juoksemalla)
 	enemy.global_position = _open_spot(player.global_position, 5.5)
+	enemy._speed_mult = 0.5
 	enemy._notice()
-	enemy._chase_t = float(enemy.cfg["chase_time"]) + 1.0
-	await _frames(10)
-	assert_eq(enemy.state, Enemy.S.SEARCH)
+	enemy._chase_t = float(enemy.cfg["chase_time"]) + 5.0
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await _frames(30)
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	assert_true(enemy.state in [Enemy.S.SEARCH, Enemy.S.IDLE, Enemy.S.WANDER], "hitaampi takaa-ajaja väsyy (tila %d)" % enemy.state)
 
 
 func _light_swing() -> void:

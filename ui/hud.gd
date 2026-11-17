@@ -7,6 +7,9 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
+const HELP_BASE := "WASD · Shift juoksu · C hiipi · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
+var _help: Label
+var _help_dodge := false
 var _root: Control
 var _hp_fill: ColorRect
 var _hp_ghost: ColorRect
@@ -151,7 +154,8 @@ func _ready() -> void:
 	bv.add_child(_boss_bar)
 
 	var help := Label.new()
-	help.text = "WASD · Shift juoksu · C hiipi · Q väistö · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
+	help.text = HELP_BASE
+	_help = help
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.offset_top = -32
 	help.offset_left = 24
@@ -371,6 +375,9 @@ func _on_message(text: String, kind: String) -> void:
 
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
+	if _help != null and player != null and not _help_dodge and player.dodge_known():
+		_help_dodge = true   # väistön ohje näytetään vasta, kun väistö on ansaittu
+		_help.text = HELP_BASE + " · " + str(DataDB.survival["dodge"]["hint"])
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0

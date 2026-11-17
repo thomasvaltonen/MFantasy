@@ -2,7 +2,7 @@ class_name Enemy
 extends CharacterBody3D
 ## Datapohjainen vihollinen: tila-automaatti, aistit (näkö, kuulo) ja NavigationAgent3D.
 
-enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD, HUNT }
+enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD, HUNT, ADV }
 
 const GRAVITY := 24.0
 
@@ -28,6 +28,7 @@ var _home := Vector3.ZERO
 var _wander_target := Vector3.ZERO
 var _lost_t := 0.0
 var _strike_hit_done := false
+var _strike_connected := false
 var _stagger_t := 0.0
 var _stagger_len := 0.4
 var _walk_phase := 0.0
@@ -206,6 +207,8 @@ func _physics_process(delta: float) -> void:
 	_find_player()
 	_disengage_t = maxf(0.0, _disengage_t - delta)
 	_aggro_t = maxf(0.0, _aggro_t - delta)
+	if _adv_cd > 0.0:
+		_adv_cd = maxf(0.0, _adv_cd - delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -238,6 +241,8 @@ func _physics_process(delta: float) -> void:
 			_tick_flee(delta)
 		S.HUNT:
 			_tick_hunt(delta)
+		S.ADV:
+			_tick_adv(delta)
 
 	move_and_slide()
 	Separation.resolve(self, delta)
@@ -303,7 +308,26 @@ func _raise_alarm() -> void:
 			en.alarmed()
 
 
+var _pass_cd := 0.0
+
+
+## Huomaamatta ohittaminen hiipien kasvattaa osaamista ja kokemusta, jotta varovainen pelityyli ei jää jälkeen.
+func _check_stealth_pass(delta: float) -> void:
+	_pass_cd = maxf(0.0, _pass_cd - delta)
+	if _pass_cd > 0.0 or is_boss or _player == null or not (_player is Player) or not _player_alive() or not (_player as Player).sneaking:
+		return
+	var a: Dictionary = DataDB.survival["avoidance"]
+	if global_position.distance_to(_player.global_position) > float(a["sneak_range"]) or _can_notice_player():
+		return
+	_pass_cd = float(a["pass_cooldown_s"])
+	Events.counter.emit("unnoticed_passes", 1.0)
+	Events.activity.emit("stealth_pass", 1.0)
+	if GameState.run != null:
+		GameState.run.add_xp(float(a["xp_per_pass"]))
+
+
 func _tick_idle(delta: float) -> void:
+	_check_stealth_pass(delta)
 	_stop(delta)
 	_t -= delta
 	if _can_notice_player():
@@ -313,6 +337,7 @@ func _tick_idle(delta: float) -> void:
 
 
 func _tick_wander(delta: float) -> void:
+	_check_stealth_pass(delta)
 	_t -= delta
 	_move_to(_wander_target, cfg["walk_speed"], delta)
 	if _can_notice_player():
@@ -320,6 +345,107 @@ func _tick_wander(delta: float) -> void:
 	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9:
 		state = S.IDLE
 		_t = GameState.rng.randf_range(1.5, 4.0)
+
+
+var _clear_t := 0.0
+var _clear_cached := 99.0
+
+
+## Mahtuuko tämä olento sinne, missä pelaaja on (katon korkeus pelaajan päällä)? Raot ja matalat käytävät ovat pakokeino isoja vastaan.
+func _fits_where_player_is() -> bool:
+	_clear_t -= get_physics_process_delta_time()
+	if _clear_t <= 0.0:
+		_clear_t = 0.3
+		var from := _player.global_position + Vector3(0, 0.2, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, float(DataDB.survival["chase"]["ceiling_probe"]), 0), 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		_clear_cached = (hit["position"] as Vector3).y - _player.global_position.y if not hit.is_empty() else 99.0
+	return _clear_cached >= float(cfg["height"]) * float(cfg.get("scale", 1.0)) * float(DataDB.survival["chase"]["low_ceiling_margin"])
+
+
+# --- Lajin edut: lyhyt ponnahdus ja kaukohyökkäys (data/survival.json -> advantages) --------------------------------------
+# Harvinaisia, ennakkoon varoitettuja, lyhytkantoisia ja hitaasti latautuvia; jokaisella on vastakeino (suoja, matala katto, pimeys).
+
+var _adv_cd := -1.0
+var _adv_t := 0.0
+var _adv_dir := Vector3.ZERO
+var _adv_hit := false
+
+
+func advantage() -> String:
+	return str(DataDB.survival["species_advantages"].get(monster_id, ""))
+
+
+func _adv_cfg() -> Dictionary:
+	return DataDB.survival["advantages"][advantage()]
+
+
+func _has_los_to_player() -> bool:
+	var from := global_position + Vector3(0, 0.8 * float(cfg.get("scale", 1.0)), 0)
+	var to := _player.global_position + Vector3(0, 0.8, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _try_advantage(dist: float) -> bool:
+	if advantage() == "" or is_boss:
+		return false
+	var a := _adv_cfg()
+	if _adv_cd < 0.0:
+		_adv_cd = float(a["initial_s"]) * GameState.rng.randf_range(0.7, 1.3)
+	if _adv_cd > 0.0 or dist < float(a["range_min"]) or dist > float(a["range_max"]):
+		return false
+	if not _has_los_to_player() or not _can_notice_player():   # suoja ja pimeys estävät
+		return false
+	if advantage() == "leap" and _clear_cached < float(a["min_clearance"]):   # matala katto estää ponnahduksen
+		return false
+	state = S.ADV
+	_adv_t = 0.0
+	_adv_hit = false
+	_adv_dir = Vector3.ZERO
+	_set_glow(Color(1.0, 0.3, 0.05), 0.7)
+	_em.play("telegraph", _em.strike_at() / float(a["telegraph_s"]), 0.1, true)
+	return true
+
+
+func _tick_adv(delta: float) -> void:
+	if not _player_alive():
+		state = S.IDLE
+		return
+	var a := _adv_cfg()
+	_adv_t += delta
+	var tele := float(a["telegraph_s"])
+	if _adv_t < tele:
+		_stop(delta)
+		if _adv_t < tele * 0.7:
+			_face_player(delta, 8.0)   # suunta lukitaan 70 %:n kohdalla: liikkumalla ehtii väistää
+		else:
+			if _adv_dir == Vector3.ZERO:
+				_adv_dir = _player.global_position - global_position
+				_adv_dir.y = 0.0
+				_adv_dir = _adv_dir.normalized()
+		return
+	if _adv_dir == Vector3.ZERO:
+		_adv_dir = -Vector3(sin(_facing), 0, cos(_facing))
+	_set_glow(Color.BLACK)
+	if advantage() == "leap":
+		var dur := float(a["duration_s"])
+		velocity.x = _adv_dir.x * float(a["speed"])
+		velocity.z = _adv_dir.z * float(a["speed"])
+		if not _adv_hit and global_position.distance_to(_player.global_position) < 1.3:
+			_adv_hit = true
+			_player.take_hit(damage_value() * float(a["damage_mult"]), global_position, cfg["knockback"], cfg["name"])
+		if _adv_t >= tele + dur:
+			_end_adv()
+	else:
+		EnemyProjectile.launch(get_parent(), global_position + Vector3(0, 0.9 * float(cfg.get("scale", 1.0)), 0), _adv_dir, float(a["projectile_speed"]), damage_value() * float(a["damage_mult"]), str(cfg["name"]), _player)
+		_end_adv()
+
+
+func _end_adv() -> void:
+	_adv_cd = float(_adv_cfg()["cooldown_s"]) * GameState.rng.randf_range(0.9, 1.2)
+	state = S.RECOVER
+	_t = 0.0
 
 
 func _tick_chase(delta: float) -> void:
@@ -334,17 +460,34 @@ func _tick_chase(delta: float) -> void:
 		_search_pos = _player.global_position
 	else:
 		_lost_t += delta
-	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan -> etsintä viimeisestä paikasta.
-	if dist > float(cfg["lose_range"]) or _lost_t > float(cfg["lose_time"]):
+	# Takaa-ajon sitkeys määräytyy lajista ja läsnäolon syystä (data/survival.json), ei pelaajan staminasta.
+	var cp := Survival.chase_params(monster_id, presence_reason)
+	var tenacity := float(cp["tenacity"])
+	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan (näköyhteyden katkaisu, pimeys, hiipiminen) -> etsintä viimeisestä paikasta.
+	if dist > float(cfg["lose_range"]) * tenacity or _lost_t > float(cfg["lose_time"]) * tenacity:
 		_begin_search()
 		return
-	# Väsyminen: pitkä jahti ilman osumaa kyllästyttää, jos kohde on ulottumattomissa.
-	if _chase_t > float(cfg["chase_time"]) and dist > 4.0:
+	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
+	var leash := float(cp["leash"])
+	if leash > 0.0 and has_anchor and global_position.distance_to(presence_anchor) > leash and not is_boss:
+		_disengage_t = 4.0
+		_begin_search()
+		return
+	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
+	if dist > 2.5 and not is_boss and not _fits_where_player_is():
+		_disengage_t = 4.0
+		_begin_search()
+		return
+	# Väsyminen vain, jos takaa-ajaja on pelaajaa hitaampi: samannopeuksisesta ei pääse eroon pelkällä juoksemisella.
+	var player_speed := Vector2(_player.velocity.x, _player.velocity.z).length()
+	if _chase_speed() < player_speed * float(DataDB.survival["chase"]["give_up_slower_ratio"]) and _chase_t > float(cfg["chase_time"]) * tenacity and dist > 4.0:
 		_disengage_t = 4.0
 		_begin_search()
 		return
 	if dist <= cfg["attack_range"]:
 		_begin_telegraph()
+		return
+	if _try_advantage(dist):
 		return
 	_move_to(_player.global_position, _chase_speed(), delta)
 
@@ -395,6 +538,7 @@ func _tick_telegraph(delta: float) -> void:
 		state = S.STRIKE
 		_t = 0.0
 		_strike_hit_done = false
+		_strike_connected = false
 		_set_glow(Color.BLACK, 1.0)
 		var sh := float(cfg.get("shake_on_strike", 0.0))
 		if sh > 0.0 and _player_alive() and global_position.distance_to(_player.global_position) < 14.0:
@@ -416,7 +560,11 @@ func _tick_strike(delta: float) -> void:
 		var dist := to.length()
 		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3:
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
+			_strike_connected = true
 	if _t >= cfg["strike_time"]:
+		# iskun väistäminen liikkumalla ansaitsee väistön (data/survival.json -> dodge)
+		if not _strike_connected and _player_alive() and global_position.distance_to(_player.global_position) <= float(DataDB.survival["dodge"]["evade_range"]):
+			Events.counter.emit(str(DataDB.survival["dodge"]["unlock_counter"]), 1.0)
 		state = S.RECOVER
 		_t = 0.0
 
@@ -463,6 +611,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	dormant = false
 	sleeping = false
 	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
+	GameState.note_noise(global_position)
 	if ambusher:
 		spring()
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
@@ -490,7 +639,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		return
 	# Horjahdus: raskas isku, jonka voima ylittää kestävyyden, keskeyttää hyökkäyksen.
 	var interrupts := heavy and amount >= float(cfg["poise"])
-	var attacking := state == S.TELEGRAPH or state == S.STRIKE
+	var attacking := state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV
 	if not attacking or interrupts:
 		if attacking:
 			_set_glow(Color.BLACK)
@@ -505,7 +654,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 
 ## Vahingon jälkeen ei koskaan välinpitämättömyyttä: luonne ratkaisee, taistellaanko vai paetaanko.
 func _settle_after_damage() -> void:
-	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE:
+	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV:
 		return
 	if _fights_when_hurt():
 		_chase_after_damage()
@@ -584,6 +733,7 @@ func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"])]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
+		lines.append("Vastus: %s" % threat_text())
 	if level >= 3 and faction_id() != "":
 		lines.append("Ryhmittymä: %s   ·   asenne sinuun: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(attitude(), "?")])
 	if level >= 3 and presence_reason != "":
@@ -595,11 +745,25 @@ func appraise_lines(level: int) -> Array:
 		lines.append("Asema: %s   ·   %s   ·   %s" % [standing, "lepää" if _is_resting() else "aktiivinen", "saalistaja" if not (info.get("prey", []) as Array).is_empty() else "saalis"])
 	if level >= 3:
 		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
+	if level >= 4 and advantage() != "":
+		lines.append("Etu: %s   ·   vastakeino: %s" % [{"leap": "lyhyt ponnahdus", "ranged": "kaukohyökkäys"}.get(advantage(), "?"), ", ".join(_adv_cfg()["counters"])])
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
 		lines.append(str(cfg["appraise_secret"]))
 	return lines
+
+
+## Uhka suhteessa pelaajaan: montako osumaa kummallakin kestää toisen kaatamiseen (Arviointi kertoo, onko vastus ylivoimainen).
+func threat_text() -> String:
+	_find_player()
+	if _player == null or not (_player is Player):
+		return "?"
+	var pl := _player as Player
+	var dmg_p := float(DataDB.balance["player"]["light"]["damage"]) * maxf(0.2, 1.0 + pl.mod("damage_mult"))
+	var hits_to_die := maxf(pl.vitals.hp, 1.0) / maxf(damage_value(), 0.1)
+	var hits_to_kill := maxf(hp, 1.0) / maxf(dmg_p, 0.1)
+	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1))
 
 
 func _die() -> void:
@@ -820,6 +984,16 @@ func _territory_radius() -> float:
 	if is_guard or is_leader:
 		return float(n["guard_radius"]) * (1.4 if is_leader else 1.0)
 	return float(n["territory"])
+
+
+## Vieras (esim. lepääjän luo): suuntaa suoraan pelaajaa kohti.
+func hunt_player() -> void:
+	_find_player()
+	if _player_alive():
+		_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
+		state = S.CHASE
+		_lost_t = 0.0
+		_chase_t = 0.0
 
 
 func set_presence(reason: String, anchor: Vector3) -> void:

@@ -6,7 +6,8 @@
   "max_level": 5,
   "desc": "Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.",
   "mastery": {
-   "appraisals": 3
+   "appraisals": 3,
+   "observations": 4
   },
   "effects": {
    "appraisal_level": 1
@@ -36,7 +37,8 @@
    "gte": 8
   },
   "mastery": {
-   "sneak_seconds": 1
+   "sneak_seconds": 1,
+   "unnoticed_passes": 6
   },
   "effects": {
    "noise_mult_sneak": -0.07,

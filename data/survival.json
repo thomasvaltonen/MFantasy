@@ -1,0 +1,159 @@
+{
+ "dodge": {
+  "unlock_counter": "strikes_evaded",
+  "unlock_gte": 3,
+  "evade_range": 4.5,
+  "unlock_message": "[Kehosi oppi väistämään.]",
+  "hint": "Q väistö"
+ },
+ "avoidance": {
+  "sneak_range": 6.5,
+  "xp_per_pass": 6,
+  "pass_cooldown_s": 40,
+  "observe_xp": 4,
+  "observe_cooldown_s": 60
+ },
+ "chase": {
+  "give_up_slower_ratio": 0.98,
+  "tenacity_default": 1.0,
+  "reasons": {
+   "home": {
+    "tenacity": 0.7,
+    "leash": 16
+   },
+   "guarding": {
+    "tenacity": 0.6,
+    "leash": 11
+   },
+   "feeding": {
+    "tenacity": 0.8,
+    "leash": 20
+   },
+   "patrol": {
+    "tenacity": 1.0,
+    "leash": 26
+   },
+   "hunting": {
+    "tenacity": 1.7,
+    "leash": 0
+   },
+   "scavenging": {
+    "tenacity": 0.9,
+    "leash": 0
+   },
+   "migration": {
+    "tenacity": 0.5,
+    "leash": 0
+   },
+   "raid": {
+    "tenacity": 1.4,
+    "leash": 0
+   }
+  },
+  "low_ceiling_margin": 1.15,
+  "ceiling_probe": 6.0,
+  "species_tenacity": {
+   "test_enemy": 1.0,
+   "skirmisher": 1.2,
+   "brute": 1.3,
+   "ember_goblin": 0.9,
+   "slag_spider": 1.0,
+   "magma_golem": 0.7,
+   "crystal_goblin": 0.9,
+   "gloom_spider": 1.2,
+   "stone_golem": 0.7,
+   "wyvern": 1.4
+  }
+ },
+ "threat": {
+  "overwhelming_ratio": 3.0,
+  "dangerous_ratio": 1.2
+ },
+ "advantages": {
+  "leap": {
+   "range_min": 3.5,
+   "range_max": 7.5,
+   "cooldown_s": 16,
+   "initial_s": 6,
+   "telegraph_s": 0.9,
+   "speed": 13.0,
+   "duration_s": 0.28,
+   "damage_mult": 1.0,
+   "counters": [
+    "cover",
+    "low_ceiling",
+    "darkness"
+   ],
+   "min_clearance": 2.2
+  },
+  "ranged": {
+   "range_min": 4.0,
+   "range_max": 13.0,
+   "cooldown_s": 11,
+   "initial_s": 5,
+   "telegraph_s": 1.0,
+   "projectile_speed": 9.0,
+   "damage_mult": 0.6,
+   "counters": [
+    "cover",
+    "darkness"
+   ]
+  }
+ },
+ "species_advantages": {
+  "skirmisher": "leap",
+  "gloom_spider": "leap",
+  "slag_spider": "ranged",
+  "wyvern": "ranged"
+ },
+ "rest": {
+  "key_hint": "Z lepo",
+  "hp_frac_per_s": 0.04,
+  "check_interval_s": 2.0,
+  "base_surprise_per_s": 0.09,
+  "min_risk_to_roll": 0.12,
+  "cue_s": 3.0,
+  "cue_s_per_vigilance": 1.2,
+  "stop_keep": 0.7,
+  "ambush_keep": 0.35,
+  "visitor_distance": 13.0,
+  "ttl_hours": 2,
+  "weights": {
+   "route": 0.9,
+   "nest": 0.55,
+   "lure": 0.8,
+   "light": 0.45,
+   "noise": 0.7,
+   "roamer": 0.8
+  },
+  "route_radius": 9.0,
+  "nest_radius": 24.0,
+  "lure_radius": 16.0,
+  "light_radius": 10.0,
+  "noise_window_s": 45.0,
+  "noise_radius": 30.0,
+  "roamer_radius": 22.0,
+  "hint_levels": [
+   {
+    "max_risk": 0.12,
+    "text": "[Paikka tuntuu hiljaiselta.]"
+   },
+   {
+    "max_risk": 0.35,
+    "text": "[Jokin tässä paikassa tuntuu epämääräisesti vialta.]"
+   },
+   {
+    "max_risk": 0.6,
+    "text": "[Ilma on levoton. Tässä ei kannata nukkua.]"
+   },
+   {
+    "max_risk": 9.0,
+    "text": "[Jokin on lähellä. Tämä on huono paikka levätä.]"
+   }
+  ],
+  "vigilance": {
+   "counter": "rests_survived",
+   "per_level": 3
+  }
+ }
+}

@@ -50,6 +50,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_transitions()
 	_bake_navigation()
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)
 	_spawn_remains()
 
@@ -561,10 +562,10 @@ func _spawn_roamers(st: Dictionary) -> void:
 			_start_roamer(r, false)
 
 
-func _start_roamer(r: Dictionary, convert_resident: bool) -> void:
+func _start_roamer(r: Dictionary, convert_resident: bool, at: Variant = null) -> Enemy:
 	var src := GameState.world.nest(id, str(r["source"]))
 	if src.is_empty():
-		return
+		return null
 	var nest_p := Vector3(src["pos"][0], src["pos"][1], src["pos"][2])
 	var e: Enemy = null
 	if convert_resident:
@@ -579,7 +580,7 @@ func _start_roamer(r: Dictionary, convert_resident: bool) -> void:
 		e.monster_id = str(r["species"])
 		e.power = float(def["power"])
 		e.region_id = id
-		e.position = nest_p + Vector3(1.5, 0.1, 0.0)
+		e.position = ((at as Vector3) if at != null else nest_p + Vector3(1.5, 0.0, 0.0)) + Vector3(0, 0.1, 0.0)
 		add_child(e)
 	e.nest_id = ""
 	e.route = []
@@ -589,6 +590,7 @@ func _start_roamer(r: Dictionary, convert_resident: bool) -> void:
 	e.state = Enemy.S.IDLE
 	e._t = 0.1
 	e.presence_done.connect(_on_roamer_done)
+	return e
 
 
 func _on_roamer_done(e: Enemy) -> void:
@@ -660,3 +662,33 @@ func _spawn_landmarks() -> void:
 		node.position = p - Vector3(0, 0.03, 0)
 		add_child(node)
 		i += 1
+
+
+## Lepääjän luo saapuu vieras: lähtöpesän populaatio pienenee, vieraalla on läsnäolon syy ja ankkuri (pelaajan paikka).
+func _on_rest_visitor(pos: Vector3, source: Dictionary, close: bool) -> void:
+	if decor_only or GameState.world == null:
+		return
+	var world: WorldState = GameState.world
+	var nest := world.nest(id, str(source.get("nest_id", "")))
+	if nest.is_empty() or bool(nest["destroyed"]) or float(nest["pop"]) < 1.0 or not Presence.reasons().has(str(source.get("reason", ""))):
+		return
+	var rcfg: Dictionary = DataDB.survival["rest"]
+	var dist := float(rcfg["visitor_distance"]) * (0.5 if close else 1.0)
+	var spot: Variant = null
+	for k in 12:
+		var a := TAU * float(k) / 12.0 + GameState.rng.randf() * 0.4
+		var g := floor_near(pos.x + cos(a) * dist, pos.z + sin(a) * dist, pos.y + 2.0)
+		if g.y != -INF and absf(g.y - pos.y) < 2.5:
+			spot = g
+			break
+	if spot == null:
+		return
+	nest["pop"] = float(nest["pop"]) - 1.0
+	var r := {"id": world.new_id(), "species": str(nest["species"]), "reason": str(source["reason"]), "event": "rest",
+		"anchor": [pos.x, pos.y, pos.z], "source": str(nest["id"]), "ttl": float(rcfg["ttl_hours"]), "away": false}
+	var roamers: Array = world.region(id).get("roamers", [])
+	roamers.append(r)
+	world.region(id)["roamers"] = roamers
+	var e := _start_roamer(r, false, spot)
+	if e != null:
+		e.hunt_player()

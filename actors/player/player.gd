@@ -250,6 +250,8 @@ func active_slots() -> Array:
 # --- Päivitys ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_check_dodge_unlock()
+	_tick_visitor(delta)
 	_threat_cd = maxf(0.0, _threat_cd - delta)
 	_clock += delta
 	var starve_dps := run.tick_hunger(delta)
@@ -299,6 +301,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_move(delta: float) -> void:
+	if resting:
+		_tick_rest(delta)
+		return
 	var dir := _input_dir_world()
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_SPEED
@@ -339,6 +344,8 @@ func _tick_move(delta: float) -> void:
 		_start_attack("heavy")
 	elif Input.is_action_just_pressed("interact"):
 		_try_eat()
+	elif Input.is_action_just_pressed("rest"):
+		_try_rest()
 	elif Input.is_action_just_pressed("stash"):
 		_try_stash()
 	elif Input.is_action_just_pressed("gift"):
@@ -373,6 +380,7 @@ func _start_attack(kind: String) -> void:
 	var base: Dictionary = cfg[kind]
 	if not vitals.spend_stamina(base["cost"]):
 		return
+	GameState.note_noise(global_position)
 	var a: Dictionary = base.duplicate()
 	_atk_heavy = kind == "heavy"
 	_atk_finisher = false
@@ -694,15 +702,31 @@ func _appraise() -> void:
 	if target != null:
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
 		Events.appraised.emit(target.monster_id)
+		_observed("m_" + str(target.monster_id))
 	else:
 		var obj := _aimed_inspectable()
 		if obj != null:
 			Events.appraisal_report.emit(obj.appraise_lines(lvl))
 			Events.counter.emit("appraisals", 1.0)
+			_observed("o_" + str(obj.get_instance_id()))
 			run.discover("obj_" + str(obj.get("inspect_kind")))
 			return
 		Events.appraisal_report.emit(_self_lines(lvl))
 		Events.counter.emit("appraisals", 1.0)
+
+
+var _observed_at: Dictionary = {}
+
+
+## Tarkkailu kasvattaa: sama kohde antaa kokemusta vasta viiveen jälkeen (data/survival.json -> avoidance).
+func _observed(key: String) -> void:
+	var a: Dictionary = DataDB.survival["avoidance"]
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_observed_at.get(key, -1.0e9)) < float(a["observe_cooldown_s"]):
+		return
+	_observed_at[key] = now
+	run.add_xp(float(a["observe_xp"]))
+	Events.counter.emit("observations", 1.0)
 
 
 ## Kameran suuntaan osoitettu tutkittava kohde (esine, arkku, pesä, portti, jäänteet, maamerkki).
@@ -746,8 +770,24 @@ func _dodge_cost() -> float:
 	return float(cfg["dodge_cost"]) * maxf(0.3, 1.0 + mod("dodge_cost_mult"))
 
 
+## Väistö ei ole käytössä alusta asti: se ansaitaan (data/survival.json -> dodge).
+func dodge_known() -> bool:
+	var d: Dictionary = DataDB.survival["dodge"]
+	return run != null and float(run.counters.get(str(d["unlock_counter"]), 0.0)) >= float(d["unlock_gte"])
+
+
+var _dodge_announced := false
+
+
+func _check_dodge_unlock() -> void:
+	if _dodge_announced or not dodge_known():
+		return
+	_dodge_announced = true
+	Events.message.emit(str(DataDB.survival["dodge"]["unlock_message"]), "highlight")
+
+
 func _start_dodge() -> void:
-	if not vitals.spend_stamina(_dodge_cost()):
+	if not dodge_known() or not vitals.spend_stamina(_dodge_cost()):
 		return
 	var dir := _input_dir_world()
 	if dir == Vector3.ZERO:
@@ -787,6 +827,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 			Events.avoided_hit.emit()
 			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Väistö", "avoid")
 		return
+	if resting:
+		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
+	GameState.note_noise(global_position)
 	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
 	var final := amount * (1.0 - resist) / _defense_mult()
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
@@ -1196,3 +1239,115 @@ func _update_light(delta: float) -> void:
 		if l != null and l.visible and l.is_inside_tree():
 			total += Detection.source_contribution(l.light_energy, l.omni_range, l.global_position.distance_to(global_position))
 	light_level = total
+
+
+# --- Lepo -----------------------------------------------------------------------------------------------
+# HP ei palaudu itsestään: lepo palauttaa sitä ajan kanssa, mutta lepäävä voi joutua yllätetyksi. Yllätyksen todennäköisyys
+# lasketaan maailman tilasta (Survival.rest_risk), yllättäjällä on aina läsnäolon syy, ja ennen yllätystä kuuluu vihje.
+
+var resting := false
+var _rest_pending := 0.0
+var _rest_check_t := 0.0
+var _visitor_t := -1.0
+var _visitor_src: Dictionary = {}
+var rest_eval: Dictionary = {}
+
+
+func vigilance() -> int:
+	var key := str(DataDB.survival["rest"]["vigilance"]["counter"])
+	return Survival.vigilance_level(float(run.counters.get(key, 0.0)))
+
+
+func _danger_near() -> bool:
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e != null and not e.is_dead and e.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.HUNT, Enemy.S.SEARCH] and e.global_position.distance_to(global_position) < 30.0:
+			return true
+	return false
+
+
+func rest_context() -> Dictionary:
+	return Survival.scan(get_tree(), global_position, _rest_hour(), GameState.noise_age(), GameState.noise_pos)
+
+
+func _rest_hour() -> float:
+	return Ecology.hour_of(GameState.world.play_seconds) if GameState.world != null else 12.0
+
+
+func _try_rest() -> void:
+	if resting:
+		_end_rest(float(DataDB.survival["rest"]["stop_keep"]))
+		return
+	if vitals.hp >= vitals.max_hp - 0.5:
+		Events.message.emit("[Et tarvitse lepoa.]", "system")
+		return
+	if not is_on_floor() or _danger_near():
+		Events.message.emit("[Et voi levätä, kun vaara on lähellä.]", "warn")
+		return
+	rest_eval = Survival.rest_risk(rest_context())
+	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje, ei lukua
+	resting = true
+	sneaking = false
+	sprinting = false
+	_rest_pending = 0.0
+	_rest_check_t = float(DataDB.survival["rest"]["check_interval_s"])
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
+func _tick_rest(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
+	var r: Dictionary = DataDB.survival["rest"]
+	if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_just_pressed("attack_light") \
+			or Input.is_action_just_pressed("attack_heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("jump"):
+		_end_rest(float(r["stop_keep"]))
+		return
+	_rest_pending += vitals.max_hp * float(r["hp_frac_per_s"]) * delta
+	if vitals.hp + _rest_pending >= vitals.max_hp:
+		vitals.heal(_rest_pending)
+		resting = false
+		Events.counter.emit(str(r["vigilance"]["counter"]), 1.0)
+		Events.message.emit("[Lepo päättyi. Voimat palasivat.]", "system")
+		return
+	if _visitor_t >= 0.0:
+		return
+	_rest_check_t -= delta
+	if _rest_check_t > 0.0:
+		return
+	_rest_check_t = float(r["check_interval_s"])
+	rest_eval = Survival.rest_risk(rest_context())
+	var risk := float(rest_eval["risk"])
+	if risk < float(r["min_risk_to_roll"]) or (rest_eval["source"] as Dictionary).is_empty():
+		return
+	# yllätyksen todennäköisyys tulee maailman tilasta (riski), ei vakiosta
+	if GameState.rng.randf() < clampf(risk * float(r["base_surprise_per_s"]) * float(r["check_interval_s"]), 0.0, 0.9):
+		_visitor_src = (rest_eval["source"] as Dictionary).duplicate()
+		_visitor_t = Survival.cue_seconds(vigilance())
+		Events.message.emit("[Jokin liikahtaa pimeässä.]", "warn")
+		if Survival.wakes_on_cue(vigilance(), GameState.rng.randf()):
+			_end_rest(float(r["stop_keep"]))   # vihje herätti ennen hyökkäystä
+
+
+func _end_rest(keep: float) -> void:
+	if not resting:
+		return
+	resting = false
+	vitals.heal(_rest_pending * keep)
+	_rest_pending = 0.0
+
+
+func _tick_visitor(delta: float) -> void:
+	if _visitor_t < 0.0:
+		return
+	_visitor_t -= delta
+	if _visitor_t > 0.0:
+		return
+	_visitor_t = -1.0
+	var close := resting
+	if resting:
+		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
+	else:
+		Events.counter.emit(str(DataDB.survival["rest"]["vigilance"]["counter"]), 1.0)   # vihje ehti herättää: valppaus kasvaa
+	Events.rest_visitor_requested.emit(global_position, _visitor_src, close)
+	_visitor_src = {}

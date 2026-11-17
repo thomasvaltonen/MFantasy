@@ -15,6 +15,7 @@ var posture: Dictionary = {}
 var presence: Dictionary = {}
 var rooms: Dictionary = {}
 var props: Dictionary = {}
+var survival: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -40,6 +41,7 @@ func _ready() -> void:
 	presence = _load_json("res://data/presence.json")
 	rooms = _load_json("res://data/rooms.json")
 	props = _load_json("res://data/props.json")
+	survival = _load_json("res://data/survival.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_validate_presence()
 	_validate_rooms()
 	_validate_props()
+	_validate_survival()
 	for e in errors:
 		push_error(e)
 
@@ -293,6 +296,21 @@ func _validate_props() -> void:
 		for path in props["roles"][role]:
 			if not ResourceLoader.exists(path):
 				errors.append("props.roles.%s: mallia '%s' ei löydy" % [role, path])
+
+
+func _validate_survival() -> void:
+	_require(survival, ["dodge", "avoidance", "chase", "threat", "advantages", "species_advantages", "rest"], "survival")
+	for sid in survival.get("species_advantages", {}):
+		if not monsters.has(sid):
+			errors.append("survival.species_advantages: tuntematon laji '%s'" % sid)
+		if not survival.get("advantages", {}).has(survival["species_advantages"][sid]):
+			errors.append("survival.species_advantages.%s: tuntematon etu" % sid)
+	for aid in survival.get("advantages", {}):
+		if (survival["advantages"][aid].get("counters", []) as Array).is_empty():
+			errors.append("survival.advantages.%s: etu ilman vastakeinoa" % aid)
+	for r in presence.get("reasons", {}):
+		if not survival.get("chase", {}).get("reasons", {}).has(r):
+			errors.append("survival.chase.reasons: syy '%s' puuttuu" % r)
 
 
 func _validate_equipment() -> void:

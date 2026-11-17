@@ -4,6 +4,8 @@ extends Node
 
 var seed_value: int = 0
 var rng := RandomNumberGenerator.new()
+var noise_pos := Vector3.ZERO   # viimeisin taistelun ääni (lepopaikan turvallisuus)
+var noise_t := -1.0e9
 var run_started_msec: int = 0
 var kills: int = 0
 var run: RunState
@@ -142,6 +144,15 @@ func end_run(victory: bool) -> void:
 
 func run_seconds() -> float:
 	return (Time.get_ticks_msec() - run_started_msec) / 1000.0
+
+
+func note_noise(pos: Vector3) -> void:
+	noise_pos = pos
+	noise_t = Time.get_ticks_msec() / 1000.0
+
+
+func noise_age() -> float:
+	return Time.get_ticks_msec() / 1000.0 - noise_t
 
 
 func _count(counter_name: String, amount: float = 1.0) -> void:

@@ -15,6 +15,9 @@ const STATIONS := [
 	["5  Sijoittelu", "Esineet lepäävät lattialla rinteessä ja askelmalla (ei leijumista)", "_station_placement"],
 	["6  Vahinko ja hälytys", "Lyö nukkuvaa paikkamerkkiä: se herää ja aggroaa aina, lähellä olevat lajitoverit heräävät, kaukainen jää nukkumaan; tilat näkyvät kyltissä", "_station_damage"],
 	["7  Läsnäolon syy", "Jokaisella on syy ja ankkuri: vartija pysyy paikallaan, kulkija matkaa merkille ja oleilee, poistuja katoaa perille päästyään; tutki F:llä (Arviointi taso 3) näet syyn", "_station_presence"],
+	["8  Takaa-ajo", "Astu levylle: samannopeuksinen takaa-ajaja ei jää juoksemalla, hitaampi jää; matala käytävä (oikealla) pysäyttää ison takaa-ajajan", "_station_chase"],
+	["9  Lepopaikan turvallisuus", "Vasen paikka on turvallinen, oikea vaarallinen (valo, raato, pesä lähellä). Haavoita itsesi levyllä ja lepää Z:lla; kyltti näyttää riskin (vain testissä)", "_station_rest"],
+	["10  Lajien edut", "Astu levylle: ponnahtaja ja kaukohyökkääjä. Suoja (seinä) estää molemmat; ennakkovaroitus näkyy hehkuna", "_station_advantages"],
 ]
 
 var player: Player
@@ -43,9 +46,24 @@ func _ready() -> void:
 	hud.player = player
 	add_child(hud)
 	hud.set_region_name("Testimaailma (kehitysversio)")
+	GameState.world.play_seconds = 0.0   # kello alkaa aamusta: päiväaktiiviset lajit ovat liikkeellä
+	Events.rest_visitor_requested.connect(_on_rest_visitor)
+
+
+func _on_rest_visitor(pos: Vector3, src: Dictionary, close: bool) -> void:
+	var e := Enemy.new()
+	e.monster_id = str(src.get("species", "test_enemy"))
+	e.region_id = "testworld"
+	e.roamer_id = "rest"
+	add_child(e)
+	e.global_position = pos + Vector3(5.0 if close else 11.0, 0.1, 0.0)
+	e.set_presence(str(src.get("reason", "hunting")), pos)
+	e.hunt_player()
 
 
 func _exit_tree() -> void:
+	if Events.rest_visitor_requested.is_connected(_on_rest_visitor):
+		Events.rest_visitor_requested.disconnect(_on_rest_visitor)
 	GameState.autosave_enabled = true
 	GameState.world = null
 
@@ -270,6 +288,68 @@ func _station_presence(o: Vector3) -> void:
 		for e in list:
 			parts.append("%s: %s" % [e.presence_reason, "poistunut" if not is_instance_valid(e) else "%.0f m ankkuriin" % e.global_position.distance_to(e.presence_anchor)])
 		return " | ".join(parts))
+
+
+func _station_chase(o: Vector3) -> void:
+	var same := _enemy(o + Vector3(-12, 0.1, -9))
+	same._speed_mult = float(DataDB.balance["player"]["run_speed"]) / float(DataDB.monsters["test_enemy"]["chase_speed"])   # sama vauhti kuin pelaajan juoksu
+	var slow := _enemy(o + Vector3(12, 0.1, -9))
+	_pad(o + Vector3(0, 0, 0), func() -> void:
+		same.hunt_player()
+		slow.hunt_player())
+	# matala käytävä: katto 1,45 m, pelaaja mahtuu, iso takaa-ajaja ei
+	_box(o + Vector3(18, 1.9, -3), Vector3(4, 0.4, 6))
+	_box(o + Vector3(15.8, 0.7, -3), Vector3(0.4, 1.4, 6))
+	_box(o + Vector3(20.2, 0.7, -3), Vector3(0.4, 1.4, 6))
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		return "sama vauhti: %.0f m | hitaampi: %.0f m" % [same.global_position.distance_to(player.global_position), slow.global_position.distance_to(player.global_position)])
+
+
+func _station_rest(o: Vector3) -> void:
+	var safe := o + Vector3(-12, 0, -2)
+	var danger := o + Vector3(12, 0, -2)
+	_pad(o + Vector3(0, 0, 3), func() -> void:
+		player.vitals.damage(player.vitals.max_hp * 0.5))
+	# vaarallinen paikka: soihtu, raato ja aktiivisen petolajin pesä lähellä
+	_light(danger + Vector3(2, 1.4, 0), 2.4, 10.0)
+	var corpse := _enemy(danger + Vector3(-2, 0.1, 1))
+	corpse.take_hit(999.0, danger, 0.0, false)
+	var nest := Nest.new()
+	nest.nest_id = "testworld_rest"
+	nest.species = "wyvern"
+	nest.style = "roost"
+	nest.ground = func(x: float, z: float) -> Vector3: return Vector3(x, 0.0, z)
+	nest.position = danger + Vector3(12, 0, -6)
+	add_child(nest)
+	_sign(safe + Vector3(0, 2.2, 0), "turvallinen")
+	_sign(danger + Vector3(0, 2.2, 0), "vaarallinen")
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		var parts: Array = []
+		for spot in [["turvallinen", safe], ["vaarallinen", danger]]:
+			var ev := Survival.rest_risk(Survival.scan(get_tree(), spot[1] as Vector3, 8.0, GameState.noise_age(), GameState.noise_pos))
+			parts.append("%s %.2f" % [spot[0], float(ev["risk"])])
+		return " | ".join(parts))
+
+
+func _station_advantages(o: Vector3) -> void:
+	var leaper := Enemy.new()
+	leaper.monster_id = "skirmisher"
+	leaper.region_id = "testworld"
+	add_child(leaper)
+	leaper.global_position = o + Vector3(-10, 0.1, -10)
+	leaper.set_presence("hunting", o)
+	var shooter := Enemy.new()
+	shooter.monster_id = "slag_spider"
+	shooter.region_id = "testworld"
+	add_child(shooter)
+	shooter.global_position = o + Vector3(10, 0.1, -10)
+	shooter.set_presence("hunting", o)
+	_box(o + Vector3(0, 1.5, -5), Vector3(4, 3, 0.6))   # suoja
+	_pad(o + Vector3(0, 0, 4), func() -> void:
+		leaper.hunt_player()
+		shooter.hunt_player())
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		return "ponnahtaja: %s | kaukohyökkääjä: %s" % [Enemy.S.keys()[leaper.state], Enemy.S.keys()[shooter.state]])
 
 
 func _station_placement(o: Vector3) -> void:

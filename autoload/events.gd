@@ -29,3 +29,4 @@ signal message(text: String, kind: String)
 signal enemy_hit(enemy: Node)
 ## Arvioinnin tulos: ensimmäinen rivi on otsikko.
 signal appraisal_report(lines: Array)
+signal rest_visitor_requested(pos: Vector3, source: Dictionary, close: bool)   # lepääjän luo saapuu vieras (lähde ja läsnäolon syy mukana)
