@@ -403,6 +403,12 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	e.position = spot + Vector3(0, 0.1, 0)
 	add_child(e)
 	(_live[str(n["id"])] as Array).append(e)
+	var nn: Nest = null
+	var raw: Variant = _nest_nodes.get(str(n["id"]))
+	if raw != null and is_instance_valid(raw):
+		nn = raw
+	if nn != null:
+		nn.configure(e, guard)
 	return e
 
 
@@ -427,6 +433,12 @@ func _spawn_leader(n: Dictionary) -> void:
 	e.region_id = id
 	e.position = nest_p + Vector3(2.0, 0.1, 0.0)
 	add_child(e)
+	var nn: Nest = null
+	var raw: Variant = _nest_nodes.get(str(n["id"]))
+	if raw != null and is_instance_valid(raw):
+		nn = raw
+	if nn != null:
+		nn.configure(e, false)
 
 
 func _live_count(nest_id: String) -> int:

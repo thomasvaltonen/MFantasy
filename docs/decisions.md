@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Pesät tarinallisiksi kohtaamisiksi
+Päätös: pesän tyyli määrää kohtaamisen (väijytys, nukkujat, liikkumattomat vartijat, hälytys; `ecology.json` -> `nest_styles`). Väijyjät ovat piilossa ja ilmestyvät, kun pelaaja astuu laukaisualueelle; varoitusvihjeet (ääni, pöly, tärinä) kuuluvat jo varoitusalueella. Pesien jäänteet kertovat asukkaasta. Pesät sijaitsevat omissa kammioissaan (r3:n kaksi pesää siirrettiin salista sivukammioihin). Syy: käyttäjän palaute (pesät olivat koriste, eivät kohtaaminen). Vaikutus: `world/nest.gd`, `actors/enemies/enemy.gd`, `world/region.gd`, `tools/gen_regions.js`, `tests/test_nest_encounters.gd`.
+
 ## 2026-11-17 – Vahvat lajit harvinaisiksi
 Päätös: vahvojen lajien pesät ovat yksittäisiä (cap 1), pesien johtajat ovat paikalla todennäköisyydellä (`leader_chance`, 0,12–0,5). Syy: käyttäjä näki vahvan lajin jatkuvasti. Vaikutus: `data/regions.json`, `core/region_gen.gd`, `tests/test_rarity.gd`; ekosysteemin bottiajo vakaa.
 

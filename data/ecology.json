@@ -175,5 +175,52 @@
   "reward_skill_points": 2,
   "reward_boons": 1,
   "reward_equipment": 1
+ },
+ "nest_styles": {
+  "camp": {
+   "warn_radius": 16,
+   "trigger_radius": 0,
+   "alarm": true,
+   "sleep": false,
+   "ambush": false,
+   "dormant": false,
+   "cue": "crackle"
+  },
+  "web": {
+   "warn_radius": 15,
+   "trigger_radius": 6.5,
+   "alarm": false,
+   "sleep": false,
+   "ambush": true,
+   "dormant": false,
+   "cue": "skitter"
+  },
+  "bones": {
+   "warn_radius": 12,
+   "trigger_radius": 0,
+   "alarm": false,
+   "sleep": true,
+   "ambush": false,
+   "dormant": false,
+   "cue": "snore"
+  },
+  "stones": {
+   "warn_radius": 14,
+   "trigger_radius": 4.5,
+   "alarm": false,
+   "sleep": false,
+   "ambush": false,
+   "dormant": true,
+   "cue": "rumble"
+  },
+  "roost": {
+   "warn_radius": 12,
+   "trigger_radius": 0,
+   "alarm": false,
+   "sleep": true,
+   "ambush": false,
+   "dormant": false,
+   "cue": "rustle"
+  }
  }
 }

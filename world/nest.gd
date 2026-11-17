@@ -3,6 +3,7 @@ extends StaticBody3D
 ## Pesä: kohde, jonka pelaaja voi tuhota. Tuhottu pesä ei enää tuota asukkaita, ja siitä saa palkinnon.
 
 signal destroyed(nest: Nest)
+signal cue_emitted(kind: String)   # varoitusvihje (ääni, pöly, tärinä), ennen kuin väijytys tai herääminen laukeaa
 
 var nest_id := ""
 var species := ""
@@ -17,6 +18,10 @@ var _glow: StandardMaterial3D
 var _glow_base := 0.6
 var _fire: OmniLight3D
 var _rng := RandomNumberGenerator.new()
+var residents: Array = []           # pesän asukkaat (Enemy), joita tyylin kohtaaminen ohjaa
+var triggered := false
+var _cue_t := 0.0
+var _enc: Dictionary = {}          # kohtaamisen asetukset (ecology.json -> nest_styles)
 const PLATFORM_R := 5.5
 
 
@@ -32,6 +37,7 @@ func _ready() -> void:
 	cs.position.y = 1.0
 	add_child(cs)
 	_rng.seed = hash(nest_id + species)
+	_enc = DataDB.ecology.get("nest_styles", {}).get(style, {})
 	_mound = Node3D.new()
 	add_child(_mound)
 	_decor = Node3D.new()
@@ -49,6 +55,7 @@ func _ready() -> void:
 		_:
 			_build_camp()
 	_glow_base = _glow.emission_energy_multiplier
+	_remains()
 
 
 # --- Rakennusosat ----------------------------------------------------------------------
@@ -227,6 +234,63 @@ func _build_roost() -> void:
 	_light(Color(0.9, 0.7, 0.45), 0.5, 6.0, 1.0)
 
 
+## Ympäristökerronta: tilasta näkee, kuka siellä asuu ja mitä se tekee (saaliin jäänteet, varastot, kääreet, kivenmurut).
+func _remains() -> void:
+	var bone := _mat(Color(0.78, 0.74, 0.62))
+	match style:
+		"camp":
+			# varasto: laatikoita ja säkkejä sekä teurastettu saalis
+			var crate := load("res://assets/village/Prop_Crate.gltf") as PackedScene
+			for i in 3:
+				if crate == null:
+					break
+				var c := crate.instantiate() as Node3D
+				c.scale = Vector3.ONE * 0.7
+				_put(_decor, c, -3.8 + float(i) * 0.5, 2.2 - float(i) * 0.4, 0.0)
+				c.rotation.y = _rng.randf() * TAU
+			for i in 3:
+				var sack := _mesh(SphereMesh.new(), _mat(Color(0.5, 0.42, 0.3)))
+				(sack.mesh as SphereMesh).radius = 0.3
+				(sack.mesh as SphereMesh).height = 0.5
+				_put(_decor, sack, -2.6 + float(i) * 0.45, 3.2, 0.25)
+			for i in 4:
+				var b := _mesh(_cyl(0.05, 0.06, 0.7, 5), bone)
+				_put(_decor, b, _rng.randf_range(-3.5, 0.5), _rng.randf_range(-3.5, -1.0), 0.15)
+				b.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+		"web":
+			# kääritty saalis lattialla ja luita kääreiden vieressä
+			var wrap := _mat(Color(0.8, 0.8, 0.76))
+			for i in 3:
+				var w := _mesh(SphereMesh.new(), wrap)
+				(w.mesh as SphereMesh).radius = 0.3
+				(w.mesh as SphereMesh).height = 1.5
+				_put(_decor, w, -3.0 + float(i) * 1.1, -3.4, 0.2)
+				w.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+				var b2 := _mesh(_cyl(0.04, 0.05, 0.5, 5), bone)
+				_put(_decor, b2, -3.0 + float(i) * 1.1 + 0.4, -3.2, 0.25)
+				b2.rotation = Vector3(PI * 0.5, 0.6, 0)
+		"bones":
+			# isoja luita ja nahkojen jäänteitä: iso peto syö täällä
+			for i in 5:
+				var rib := _mesh(_cyl(0.05, 0.06, 1.3, 5), bone)
+				_put(_decor, rib, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5), 0.5)
+				rib.rotation = Vector3(_rng.randf_range(0.4, 1.2), _rng.randf() * TAU, 0)
+		"stones":
+			# kivenmuruja ja louhitun kiven kasa: paikka, jossa kivi on työstetty
+			var rock := _mat(Color(0.22, 0.2, 0.18))
+			for i in 9:
+				var ch := _mesh(BoxMesh.new(), rock)
+				(ch.mesh as BoxMesh).size = Vector3(_rng.randf_range(0.2, 0.5), _rng.randf_range(0.15, 0.35), _rng.randf_range(0.2, 0.45))
+				_put(_decor, ch, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5), 0.12)
+				ch.rotation.y = _rng.randf() * TAU
+		"roost":
+			# saaliin luita ja höyheniä pesän ympärillä
+			for i in 6:
+				var rb := _mesh(_cyl(0.04, 0.05, 0.8, 5), bone)
+				_put(_decor, rb, _rng.randf_range(-4.0, 4.0), _rng.randf_range(-4.0, 4.0), 0.1)
+				rb.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+
+
 ## Pelaajan isku osuu pesään.
 func hit(damage: float) -> void:
 	if is_destroyed:
@@ -245,6 +309,9 @@ func hit(damage: float) -> void:
 			tw.tween_property(_fire, "light_energy", 0.0, 0.6)
 		(get_child(0) as CollisionShape3D).disabled = true
 		destroyed.emit(self)
+		for e in residents:
+			if is_instance_valid(e) and (e as Enemy).ambusher:
+				(e as Enemy).spring()
 
 
 func show_destroyed() -> void:
@@ -273,3 +340,111 @@ func appraise_lines(level: int) -> Array:
 	if level >= 4:
 		lines.append("Tuhoaminen palkitsee aarteella. Vartijat puolustavat sitä.")
 	return lines
+
+
+# --- Kohtaaminen: pesä on tilanne, ei koriste ------------------------------------------------
+# Pesän tyyli määrää, miten asukkaat puolustavat kotiaan (ecology.json -> nest_styles):
+#   ambush: asukkaat piilossa ja hyökkäävät yhtäkkiä, kun pelaaja astuu sisään (trigger_radius), mutta varoitusvihjeet kuuluvat jo ennen (warn_radius)
+#   sleep: asukkaat nukkuvat (huomaavat huonosti; hiipimällä pääsee pitkälle)
+#   dormant: asukkaat seisovat liikkumatta kuin kiveä, kunnes pelaaja tulee liian lähelle
+#   alarm: ensimmäisen huomio hälyttää koko pesän
+# Tuhottu pesä ei enää väijytä eikä varoita.
+
+## Asettaa asukkaan tyylin mukaiseen alkutilaan.
+func configure(e: Enemy, is_guard: bool) -> void:
+	if is_destroyed or e == null:
+		return
+	if not residents.has(e):
+		residents.append(e)
+	if bool(_enc.get("ambush", false)) and not triggered:
+		e.hide_for_ambush()
+	elif bool(_enc.get("sleep", false)):
+		e.sleeping = true
+	elif bool(_enc.get("dormant", false)) and not triggered:
+		e.dormant = true
+
+
+func _physics_process(delta: float) -> void:
+	if is_destroyed or _enc.is_empty():
+		return
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	if pl == null:
+		return
+	var flat := Vector2(pl.global_position.x - global_position.x, pl.global_position.z - global_position.z).length()
+	var vertical := absf(pl.global_position.y - global_position.y)
+	if vertical > 6.0:
+		return
+	_cue_t -= delta
+	var warn := float(_enc.get("warn_radius", 0.0))
+	if warn > 0.0 and flat < warn and flat > float(_enc.get("trigger_radius", 0.0)) and _cue_t <= 0.0 and not triggered:
+		_cue_t = 3.2
+		_emit_cue()
+	var trig := float(_enc.get("trigger_radius", 0.0))
+	if trig > 0.0 and flat < trig and not triggered:
+		_trigger()
+
+
+func _emit_cue() -> void:
+	var kind := str(_enc.get("cue", ""))
+	cue_emitted.emit(kind)
+	match kind:
+		"skitter", "rustle":
+			Sfx.play("dodge")        # hento kahina seinillä
+			_dust(Color(0.8, 0.8, 0.75, 0.5))
+		"rumble":
+			Fx.shake.emit(0.04, 0.5)
+			Sfx.play("step")
+			_dust(Color(0.45, 0.4, 0.35, 0.6))
+		"snore":
+			Sfx.play("eat")          # matala rahina
+		"crackle":
+			Sfx.play("swing")        # nuotion rätinä, liikettä
+	if _fire != null and kind in ["crackle", "snore"]:
+		var tw := create_tween()
+		tw.tween_property(_fire, "light_energy", _fire.light_energy * 1.6, 0.15)
+		tw.tween_property(_fire, "light_energy", _fire.light_energy, 0.4)
+
+
+## Pieni pölypilvi katosta: näkyvä vihje (esim. väijytyksestä).
+func _dust(col: Color) -> void:
+	var p := GPUParticles3D.new()
+	var mat := ParticleProcessMaterial.new()
+	mat.direction = Vector3(0, -1, 0)
+	mat.spread = 25.0
+	mat.initial_velocity_min = 0.3
+	mat.initial_velocity_max = 0.8
+	mat.gravity = Vector3(0, -0.8, 0)
+	mat.scale_min = 0.05
+	mat.scale_max = 0.12
+	mat.color = col
+	p.process_material = mat
+	var qm := SphereMesh.new()
+	qm.radius = 0.5
+	qm.height = 1.0
+	p.draw_pass_1 = qm
+	p.amount = 24
+	p.lifetime = 1.6
+	p.one_shot = true
+	p.emitting = true
+	p.position = Vector3(_rng.randf_range(-3, 3), 3.5, _rng.randf_range(-3, 3))
+	add_child(p)
+	get_tree().create_timer(2.2).timeout.connect(p.queue_free)
+
+
+func _trigger() -> void:
+	triggered = true
+	cue_emitted.emit("trigger")
+	for e in residents:
+		var en := e as Enemy
+		if en == null or not is_instance_valid(en) or en.is_dead:
+			continue
+		var delay := _rng.randf_range(0.05, 0.7)
+		if en.ambusher:
+			get_tree().create_timer(delay).timeout.connect(func() -> void:
+				if is_instance_valid(en):
+					en.spring())
+		elif en.dormant:
+			get_tree().create_timer(delay).timeout.connect(func() -> void:
+				if is_instance_valid(en):
+					en.wake()
+					en.alarmed())

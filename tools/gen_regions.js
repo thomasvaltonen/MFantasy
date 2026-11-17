@@ -105,6 +105,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.hall(-28, 10, -24, 6, 4, 6, 3);
   c.tube([[-18, 12, -24], [-28, 10, -24]], 2.8);
   c.tube([[-8, 10, -22], [-18, 11, -23], [-28, 10, -24]], 3.0);   // suora yhteys navesta luoteiskammioon
+  // pesäkammiot sivukäytävien takana (oma tila: pesä ei ole avoimessa salissa)
+  c.hall(34, 13, -14, 8, 5, 8, 3.5, false); c.tube([[18, 12, -14], [26, 12.5, -14], [34, 13, -14]], 3.2);
+  c.hall(-34, 13, 14, 8, 5, 8, 3.5, false); c.tube([[-18, 12, 14], [-26, 12.5, 14], [-34, 13, 14]], 3.2);
   const sN = stub(c, [0, 48], 11, [0, 1]);
   const sW = stub(c, [-31, -24], 11, [-1, 0]);
   const sE = stub(c, [8, -46], 14, [1, 0]);
@@ -196,7 +199,7 @@ const NEST_PLAN = {
   // alue: nest-id -> [salin indeksi, dx, dz, reitin kohteena olevan salin indeksi]
   r1: { n1: [2, 0, 0, 1], n2: [3, 0, 0, 7], n3: [4, 0, 0, 5] },
   r2: { n1: [3, 0, 0, 1], n2: [1, 0, 0, 3], n3: [[-30, -2], 0, 0, 3] },
-  r3: { n1: [3, 0, 0, 0], n2: [0, 0, -14, 0], n3: [0, 0, 8, 0] },
+  r3: { n1: [3, 0, 0, 0], n2: [4, 0, 0, 0], n3: [5, 0, 0, 0] },
   r4: { n1: [4, 0, 0, 3], n2: [2, 0, 0, 1] },
   r5: { n1: [1, 0, 0, 2], n2: [2, 0, 0, 1] },
 };

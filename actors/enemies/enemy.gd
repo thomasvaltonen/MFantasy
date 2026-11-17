@@ -56,6 +56,8 @@ var _bite_t := 0.0
 var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
 var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
+var ambusher := false  # väijyjä: piilossa (näkymätön, ei törmäystä) kunnes pesä laukaisee väijytyksen (spring)
+var sleeping := false  # nukkuja: huomaa huonosti (näkö ja kuulo heikentyneet) kunnes herää (huomio, isku tai hälytys)
 var enraged := false
 var max_hp := 1.0
 var _speed_mult := 1.0
@@ -271,10 +273,25 @@ func _notice() -> void:
 	if _react() == "flee" and not is_boss:
 		_begin_flee(_player, 4.0, false)
 		return
+	sleeping = false
+	_raise_alarm()
 	state = S.CHASE
 	_lost_t = 0.0
 	_chase_t = 0.0
 	_flash(Color(1, 0.9, 0.3), 0.2)
+
+
+## Pesän tyyli voi hälyttää muut asukkaat (laumalajit): ensimmäisen huomio kuuluu koko pesälle.
+func _raise_alarm() -> void:
+	if nest_id == "" or is_boss:
+		return
+	var style := str(DataDB.ecology["species"].get(monster_id, {}).get("nest_style", ""))
+	if not bool(DataDB.ecology.get("nest_styles", {}).get(style, {}).get("alarm", false)):
+		return
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var en := o as Enemy
+		if en != null and en != self and en.nest_id == nest_id and en.region_id == region_id:
+			en.alarmed()
 
 
 func _tick_idle(delta: float) -> void:
@@ -431,6 +448,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_enrage()
 	provoked = true
 	dormant = false
+	sleeping = false
+	if ambusher:
+		spring()
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
 	Events.enemy_hit.emit(self)
 	_flash(Color(1, 1, 1), 0.15)
@@ -610,6 +630,41 @@ func _tele() -> float:
 
 func wake() -> void:
 	dormant = false
+	sleeping = false
+
+
+## Väijyjä piiloon (kutsutaan pesän määrityksessä).
+func hide_for_ambush() -> void:
+	ambusher = true
+	dormant = true
+	visible = false
+	collision_layer = 0
+
+
+## Väijytys laukeaa: väijyjä ilmestyy ja hyökkää.
+func spring() -> void:
+	if not ambusher:
+		return
+	ambusher = false
+	dormant = false
+	visible = true
+	collision_layer = 4
+	_flash(Color(1, 0.4, 0.2), 0.3)
+	if _player_alive():
+		state = S.CHASE
+		_lost_t = 0.0
+		_chase_t = 0.0
+
+
+## Pesän hälytys: kaikki saman pesän asukkaat heräävät ja lähtevät jahtaamaan.
+func alarmed() -> void:
+	if is_dead or ambusher or dormant:
+		return
+	sleeping = false
+	if state != S.CHASE and state != S.FLEE and state != S.STRIKE and state != S.TELEGRAPH:
+		state = S.CHASE
+		_lost_t = 0.0
+		_chase_t = 0.0
 
 
 func _enrage() -> void:
@@ -671,6 +726,8 @@ func _hour() -> float:
 
 ## Lepoaika: laji nukkuu pesällään aktiivisuusikkunansa ulkopuolella.
 func _is_resting() -> bool:
+	if sleeping:
+		return true
 	return nest_id != "" and not is_boss and not Ecology.is_active(monster_id, _hour())
 
 
