@@ -186,7 +186,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Rakennetut kohteet: kiinteät pesät lajikohtaisine rakennelmineen ja tasaisine alustoineen, 8 aarrehuonetta (arkut vain niissä), kiinteät asukasreitit, harvat kristallit ja pelaajan heikko valo; UI: nahka ja pergamentti -teema (`ui/rpg_theme.tres`).
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
-- UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, ei päivitetty viimeisimmillä muutoksilla).
+- UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
 - Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
