@@ -81,7 +81,7 @@ Aloitustaito (F-näppäin): taso 1 näyttää nimen, korkeammat tasot statit, ta
 
 ### 5.6 Taistelu ja liikkuminen
 - Reaaliaikainen kolmannen persoonan toiminta, WASD + hiiri; hyppy välilyönti, väistö Q (Stamina), hiipiminen, taidot 1–4, kohteeseen lukitus, E vuorovaikutus, Tab hahmovalikko (Inventaario/Taidot/Asetukset), M kartta, V evoluutio, Esc taukovalikko. **Ohjaintuki puuttuu** (ks. Avoimet tehtävät).
-- Osumien painavuus tulee: kevyen ja raskaan iskun selvästä erosta (kevyt kombo päätösiskulla, raskas latautuva panssaroitu isku), kameran tärähdyksestä (`Fx.shake`), vihollisen horjahduksesta (STAGGER), knockbackista (isot viholliset ovat immuuneja) ja vihollisen ennakkovaroituksesta (TELEGRAPH-tila). Hitstop on poistettu (`balance.json` → `feel.hitstop` oletuksena pois, koodi tallella). Iskun vaara-alue maassa ei näy oletuksena: sen näkeminen on opittava taito.
+- Osumien painavuus tulee: kevyen ja raskaan iskun selvästä erosta (kevyt kombo päätösiskulla, raskas latautuva panssaroitu isku), kameran tärähdyksestä (`Fx.shake`), vihollisen horjahduksesta (STAGGER), knockbackista (isot viholliset ovat immuuneja) ja vihollisen ennakkovaroituksesta (TELEGRAPH-tila). **Vahinko aggroaa aina:** isku herättää kohteen (myös nukkuvan) ja se taistelee tai pakenee luonteensa mukaan, ei koskaan jää välinpitämättömäksi; taistelun ääni hälyttää saman lajin yksilöt kuuloetäisyydellä (`ecology.json` -> `nest`; testi `tests/test_damage_reaction.gd`). Hitstop on poistettu (`balance.json` → `feel.hitstop` oletuksena pois, koodi tallella). Iskun vaara-alue maassa ei näy oletuksena: sen näkeminen on opittava taito.
 - **Hahmot eivät seiso toistensa päällä:** jos hahmon alla on toinen hahmo, se työnnetään vaakasuunnassa sivuun (`actors/separation.gd`, säde kerroksiin 2 ja 4; testattu).
 - Hiiviskely on oikea vaihtoehto: viholliset huomaavat pelaajan näön, äänen ja valon perusteella; selustahyökkäys huomaamattomana tekee moninkertaisen vahingon.
 - Viholliset: tila-automaatti (idle, vaeltaa, jahtaa, etsii, telegraph, isku, toipuu, horjuu, pakenee, kuollut, metsästää) ja `NavigationAgent3D`. Aggressiivisuus vaihtelee lajeittain (`temper`: aggressiivinen, reviiriään puolustava, passiivinen).
@@ -192,7 +192,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
-- Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 206 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.

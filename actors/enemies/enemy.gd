@@ -57,6 +57,8 @@ var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
 var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
 var ambusher := false  # väijyjä: piilossa (näkymätön, ei törmäystä) kunnes pesä laukaisee väijytyksen (spring)
+var _aggro_t := 0.0  # vahingon jälkeen tietää pelaajan paikan tämän ajan
+var _after_stagger_flee := false
 var sleeping := false  # nukkuja: huomaa huonosti (näkö ja kuulo heikentyneet) kunnes herää (huomio, isku tai hälytys)
 var enraged := false
 var max_hp := 1.0
@@ -197,6 +199,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_find_player()
 	_disengage_t = maxf(0.0, _disengage_t - delta)
+	_aggro_t = maxf(0.0, _aggro_t - delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -320,7 +323,7 @@ func _tick_chase(delta: float) -> void:
 		return
 	var dist := global_position.distance_to(_player.global_position)
 	_chase_t += delta
-	if _can_notice_player():
+	if _can_notice_player() or _aggro_t > 0.0:
 		_lost_t = 0.0
 		_search_pos = _player.global_position
 	else:
@@ -425,6 +428,10 @@ func _tick_stagger(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 	if _stagger_t >= _stagger_len:
+		if _after_stagger_flee:
+			_after_stagger_flee = false
+			_begin_flee(_player, 4.0, false)
+			return
 		state = S.CHASE
 		_lost_t = 0.0
 
@@ -449,6 +456,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	provoked = true
 	dormant = false
 	sleeping = false
+	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
 	if ambusher:
 		spring()
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
@@ -472,6 +480,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_flee_used = true
 		_set_glow(Color.BLACK)
 		_begin_flee(_player, 3.5, true)
+		_alert_kin()
 		return
 	# Horjahdus: raskas isku, jonka voima ylittää kestävyyden, keskeyttää hyökkäyksen.
 	var interrupts := heavy and amount >= float(cfg["poise"])
@@ -484,6 +493,62 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_stagger_len = 0.55 if heavy else 0.3
 		if not _em.play("hit", 1.0, 0.04, true):
 			_flinch(heavy)
+	_alert_kin()
+	_settle_after_damage()
+
+
+## Vahingon jälkeen ei koskaan välinpitämättömyyttä: luonne ratkaisee, taistellaanko vai paetaanko.
+func _settle_after_damage() -> void:
+	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE:
+		return
+	if _fights_when_hurt():
+		_chase_after_damage()
+	elif state != S.STAGGER:
+		_begin_flee(_player, 4.0, false)
+	else:
+		_after_stagger_flee = true
+
+
+func _fights_when_hurt() -> bool:
+	return is_boss or temper_of() != "passive" or _flee_used
+
+
+func _chase_after_damage() -> void:
+	if state != S.STAGGER:
+		state = S.CHASE
+		_lost_t = 0.0
+		_chase_t = 0.0
+
+
+## Taistelun ääni: saman lajin yksilöt kuuloetäisyydellä heräävät ja reagoivat luonteensa mukaan.
+func _alert_kin() -> void:
+	var r := float(DataDB.ecology["nest"].get("combat_alert_radius", 14.0))
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var en := o as Enemy
+		if en == null or en == self or en.is_dead or en.monster_id != monster_id or en.region_id != region_id:
+			continue
+		if en.global_position.distance_to(global_position) <= r:
+			en.heard_combat()
+
+
+## Kuuli lajitoverin taistelun: herää ja taistelee tai pakenee luonteensa mukaan.
+func heard_combat() -> void:
+	if is_dead:
+		return
+	dormant = false
+	sleeping = false
+	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
+	if ambusher:
+		spring()
+		return
+	if state in [S.CHASE, S.FLEE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER]:
+		return
+	if not _player_alive():
+		return
+	if _fights_when_hurt() or temper_of() == "territorial":
+		_chase_after_damage()
+	else:
+		_begin_flee(_player, 4.0, false)
 
 
 func _tick_flee(delta: float) -> void:

@@ -165,6 +165,8 @@
  },
  "nest": {
   "territory": 6,
+  "combat_alert_radius": 14,
+  "aggro_memory": 6,
   "guard_radius": 5,
   "hp": 45,
   "reward_xp": 60,

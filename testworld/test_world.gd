@@ -13,6 +13,7 @@ const STATIONS := [
 	["3  Kamera ahtaassa", "Kamera ei mene seinän tai katon läpi: matala katto, kapea käytävä, ovi", "_station_camera"],
 	["4  Pesän väijytys", "Väijytys varoittaa ennen laukeamista (ääni, pöly) ja laukeaa sisäänastuessa; paikkamerkkilaji", "_station_ambush"],
 	["5  Sijoittelu", "Esineet lepäävät lattialla rinteessä ja askelmalla (ei leijumista)", "_station_placement"],
+	["6  Vahinko ja hälytys", "Lyö nukkuvaa paikkamerkkiä: se herää ja aggroaa aina, lähellä olevat lajitoverit heräävät, kaukainen jää nukkumaan; tilat näkyvät kyltissä", "_station_damage"],
 ]
 
 var player: Player
@@ -232,6 +233,22 @@ func _station_ambush(o: Vector3) -> void:
 		nest.configure(e, false)
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
 		return "väijytys %s" % ("LAUKESI" if nest.triggered else "odottaa"))
+
+
+func _station_damage(o: Vector3) -> void:
+	var names := ["kohde", "lähellä", "kaukana"]
+	var offs := [Vector3(0, 0.1, -3), Vector3(3.5, 0.1, -3), Vector3(16, 0.1, -3)]
+	var list: Array = []
+	for i in 3:
+		var e := _enemy(o + offs[i])
+		e.sleeping = true
+		list.append(e)
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		var parts: Array = []
+		for i in 3:
+			var e: Enemy = list[i]
+			parts.append("%s: %s" % [names[i], "kuollut" if e.is_dead else ("nukkuu" if e.sleeping else ("pakenee" if e.state == Enemy.S.FLEE else "valveilla"))])
+		return " | ".join(parts))
 
 
 func _station_placement(o: Vector3) -> void:

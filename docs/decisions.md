@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Vahinko aggroaa aina
+Päätös: jokainen vahinko herättää kohteen (myös nukkuvan, lepotilaisen ja väijyjän) ja antaa sille tiedon pelaajan paikasta 6 s ajaksi (`ecology.json` -> `nest.aggro_memory`), joten kohde ei koskaan jää välinpitämättömäksi. Luonne ratkaisee: passiiviset pakenevat, muut (ja pomot) taistelevat. Taistelun ääni hälyttää saman lajin yksilöt 14 m säteellä (`nest.combat_alert_radius`), ja nekin reagoivat luonteensa mukaan. Syy: käyttäjän bugiraportti (pesän asukkaat eivät aina reagoineet). Vaikutus: `actors/enemies/enemy.gd` (`take_hit`, `heard_combat`), `tests/test_damage_reaction.gd`, testimaailman asema 6.
+
 ## 2026-11-17 – Assettien tyyliluokitus
 Päätös: kaikki assetit luokiteltiin tyylioppaan vasten (sopii / sopii uudelleenvärityksellä / ei sovi; CREDITS.md Tyyliluokitus). Aiemmin hylätyt modulaarinen luolapaketti ja rekvisiittapaketit sopivat tyyliin; realistiset kivitekstuurit, stone.OBJ ja laattasetti eivät sovi. Testialue (r1) ei tarvinnut uusia assetteja. Realististen tekstuurien poisto odottaa tyylin vientiä muille alueille. Goblinin ja laastiseinien sopivuus arvioidaan pelissä.
 
