@@ -13,29 +13,56 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 
 | Asset | Tekijä / lähde | Lisenssi | Luokka | Käytössä | Sijainti |
 |---|---|---|---|---|---|
-| Modular Cave Kit 1.0 (81 GLB-palaa, esikatselut, Overview.html) | Kenney (kenney.nl) | CC0 1.0 | ✅ | ei: tyyli ei sovi, korvattu SDF-generaattorilla (luonnonmuotoiset luolat; modulaariset palat näyttivät rakennetuilta) | `assets/Models/`, `assets/Previews/`, `Overview.html` |
+| Modular Cave Kit 1.0 (81 GLB-palaa, esikatselut, Overview.html) | Kenney (kenney.nl) | CC0 1.0 | ✅ | ei: tyyli sopii (matalapolygoninen, tasaiset värit), mutta ei tarvetta: luolat tehdään SDF-generaattorilla (ks. Tyyliluokitus) | `assets/Models/`, `assets/Previews/`, `Overview.html` |
 | Universal Animation Library [Standard] | Quaternius | CC0 1.0 | ✅ | kyllä (osittain: vain `UAL1_Standard.glb`; muut tiedostot ei, ks. alla) | `assets/Universal Animation Library[Standard]/` |
 | Bestiary – Dungeon Monsters Kit [Standard] | Quaternius | QAL v1.0 (kaupallinen käyttö sallittu) | ✅ | kyllä (osittain: `assets/monsters/`:iin kopioidut 2 mallia; alkuperäinen kit-kansio ei) | `assets/monsters/`, `assets/Bestiary - Dungeon Monsters Kit[Standard]/` |
 | Medieval Village MegaKit [Standard] | Quaternius | CC0 1.0 | ✅ | kyllä (osittain: 20 palaa ja tekstuurit kopioitu kansioon `assets/village/`; alkuperäinen kansio ei, `.gdignore` pitää sen tuonnin ulkopuolella) | `assets/village/`, `assets/Medieval Village MegaKit[Standard]/` |
 | Stylized Nature MegaKit [Standard] (68 mallia: `glTF/`, kasvillisuus kansioissa `FBX/`, `OBJ/`, `Blends/`; tekstuurit `textures/`) | Quaternius (lisenssi `assets/License_Standard.txt`) | CC0 1.0 | ✅ | kyllä (osittain: glTF-mallit puut, ruoho ja pienkasvillisuus ulkoalueella; muut ei) | `assets/glTF/`, `assets/textures/` |
-| Rekvisiittakirjasto (`Blends/`, `FBX/`, `OBJ/`, `Icons/`, `License.txt`) | Quaternius | CC0 1.0 | ✅ | ei: ei tarvetta (varusteet piirretään proseduraalisesti ja ikonit vektoreina; mallien käyttöä ei ole toteutettu) | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` |
-| Textured Stylized Trees – May 2020 (`Blends/`, `Textures/`, `Preview.jpg`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: Stylized Nature MegaKit korvaa sen, lisenssi epäselvä | `assets/Textured Stylized Trees - May 2020/` |
+| Rekvisiittakirjasto (`Blends/`, `FBX/`, `OBJ/`, `Icons/`, `License.txt`) | Quaternius | CC0 1.0 | ✅ | ei: tyyli sopii (tyylitelty), mutta ei tarvetta vielä: varusteet piirretään proseduraalisesti ja ikonit vektoreina (ks. Tyyliluokitus) | `assets/Blends/`, `FBX/`, `OBJ/`, `Icons/` |
+| Textured Stylized Trees – May 2020 (`Blends/`, `Textures/`, `Preview.jpg`) | Lähde ja lisenssi kirjaamatta | – | ❓ | ei: tyyli sopii, mutta Stylized Nature MegaKit korvaa sen ja lisenssi on epäselvä | `assets/Textured Stylized Trees - May 2020/` |
 | Fontit Cinzel, Alegreya Sans, IM Fell English, Crimson Pro, Jost (`assets/fonts/`) | Google Fonts (github.com/google/fonts) | SIL Open Font License 1.1 (OFL) | ✅ | kyllä (IM Fell English ja Crimson Pro käytössä; Cinzel, Alegreya Sans ja Jost vain `debug/ui_options/`-kuvissa) | `assets/fonts/` |
 | UI-tekstuurit (nahka, pergamentti, painikkeet) | Generoitu proseduraalisesti (`tools/gen_ui_theme.gd`), oma työ | – (ei kolmannen osapuolen sisältöä) | ✅ | kyllä | `assets/ui/` |
-| Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
-| Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
+| Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä väliaikaisesti: vain alueilla r2–r6 (aloitusalue r1 käyttää tyylitellyä shaderia); poistetaan, kun tyyli on viety kaikille alueille (ks. Tyyliluokitus) | `assets/rock/` |
+| Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä väliaikaisesti: vain alueilla r2–r6; poistetaan tyylin viennin yhteydessä | `assets/rock/` |
 | Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | ei: ei tarvetta (kolme tekstuuria riittää lattialle, seinälle ja katolle) | `assets/rock/` |
 | Äänitehosteet (`*.ogg`, `*.wav`: isku, osuma, askel, kello, plop, arkku, kangas) | rubberduck "100 CC0 SFX" 1 ja 2, "RPG Sound Pack" (OpenGameArt) | CC0 1.0 | ✅ | kyllä (kaikki äänitiedostot käytössä) | `assets/audio/sfx/` |
 | `dark-ambient.wav`, `dark-ambient-2.wav` | Käyttäjän lisäämä; lähde ja lisenssi tuntemattomat | – | ❓ | kyllä | `assets/audio/sfx/` |
 | Goblin (`New-goblin.glb`, riggattu `tools/rig_goblin.py`:llä) | Käyttäjän lisäämä; lähde kirjaamatta, mahdollinen tekoälygenerointi ei tiedossa | – | ❓ | kyllä (`goblin.glb`); `goblin_Image_*.webp`, `monsters/New-goblin_*.webp` ja `_source/New-goblin.glb` ei: tuonnin jäänteitä ja lähdetiedosto | `assets/goblin/`, `assets/monsters/`, `assets/_source/` |
 | `Dungeon-assets.fbx` + `texture.png` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | kyllä (osittain: kirjaston ~100 osasta ladataan vain osa) | `assets/Dungeon-assets.fbx`, `assets/texture.png` |
-| `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: korvattu ambientCG/Poly Haven -tekstuureilla (luolashaderi käyttää niitä) | `assets/stone.OBJ`, `assets/tex/` |
+| `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: tyyli ei sovi (realistinen PBR-kivi); korvattu tyylitellyllä shaderilla ja luolatekstuureilla (ks. Tyyliluokitus) | `assets/stone.OBJ`, `assets/tex/` |
 | Muunnetut mallit: `dragon-2_79b.glb` + `dragon.png`, `spider.glb` + `spider.png` | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta | – | ❓ | kyllä | `assets/converted/`, `assets/dragon.png`, `assets/spider.png` |
 | Muunnetut mallit `wyvern.glb` + `wyvern.png`, `demon_statue.glb`, `knightStanding.glb` | Käyttäjän lisäämät `.blend`-lähteet; lähde kirjaamatta | – | ❓ | kyllä (kytketty 17.11.2026) |
 | Muut muunnetut mallit ja lähteet (`golem_clean.glb`, `_source/`) | Käyttäjän lisäämät; lähde kirjaamatta | – | ❓ | ei (ks. alla) | `assets/converted/`, `assets/_source/`, juuren `dragon*`, `wyvern.png` |
-| Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`/`.mtl`) | Käyttäjän lisäämä; polku viittaa OpenDungeons-tilesetteihin, lisenssiä ei varmistettu | – | ⚠️ | ei: korvattu SDF-generaattorilla (laatoista tehdyt luolat näyttivät rakennetuilta, ks. docs/decisions.md) | assets-juuri |
+| Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`/`.mtl`) | Käyttäjän lisäämä; polku viittaa OpenDungeons-tilesetteihin, lisenssiä ei varmistettu | – | ⚠️ | ei: tyyli ei sovi (valokuvamainen laattatekstuuri) eikä lisenssi ole selvä; korvattu SDF-generaattorilla (ks. Tyyliluokitus) | assets-juuri |
 | `Harpy.fbx` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: ei riggiä/animaatioita pelin luurankoon eikä mallimääritystä datassa | `assets/Harpy.fbx` |
+
+## Tyyliluokitus (docs/style.md, 17.11.2026)
+
+Luokitus tyylioppaan vasten: **S** = sopii sellaisenaan, **U** = sopii uudelleenvärityksellä tai -teksturoinnilla, **E** = ei sovi. Arvio perustuu pakettien ominaisuuksiin (matalapolygoninen/käsinmaalattu vs. valokuvamainen) ja pelin kuvakaappauksiin; lopullinen silmämääräinen arvio vaatii käyttäjän testauksen. Aiemmin hylätyt "tyyli ei sovi" -paketit voivat nyt sopia, ja käytössä olevat realistiset assetit eivät välttämättä sovi. Testialue on aloitusalue (r1): vain sen tarvitsemat assetit on otettu käyttöön, muiden alueiden valinnat tehdään tyylin viennin yhteydessä.
+
+| Paketti / malli | Luokka | Perustelu | Testialueella (r1) | Toimenpide |
+|---|---|---|---|---|
+| Universal Animation Library | S | animaatiot, ei visuaalista tyyliä | kyllä | – |
+| Bestiary (imp, puglin) | S | tyylitelty, tasaiset värit | puglin (pomomalli) | tint, matta pinta (tehty) |
+| Stylized Nature MegaKit | S | käsinmaalattu, tyylitelty | ei (ulkoalue r6) | – |
+| Medieval Village MegaKit | S/U | tyylitelty; laastiseinien vaalea sävy on paletin vaaleinta laitaa | kyllä (aarrehuoneiden seinät, lattiat) | harkitse laastin tummennusta (avoin tehtävä) |
+| Kenney Modular Cave Kit | S | matalapolygoninen, tasaiset värit (aiemmin hylätty rakennetun näköisenä) | ei | ei tarvetta: luola SDF:llä; mahdollinen rauniokäyttö myöhemmin |
+| Quaternius-rekvisiitat (Blends/FBX/OBJ/Icons) | S | tyylitelty | ei | mahdollinen huoneiden koristelu myöhemmin |
+| Textured Stylized Trees | S | tyylitelty, mutta lisenssi epäselvä (❓) | ei | ei käytetä, ennen kuin lisenssi selviää |
+| Dungeon-assets.fbx + texture.png | S | käsinmaalattu paletti | kyllä (arkku) | – |
+| Goblin (New-goblin.glb) | U | rigattu hahmo, tekstuuri semirealistinen | kyllä | matta pinta ja tint tehty; **avoin tehtävä:** arvioi pelissä, riittääkö |
+| Lohikäärme, wyvern (muunnetut) | S | matalapolygoninen | ei | – |
+| Hämähäkki (spider.glb) | S | matalapolygoninen | kyllä (r1:n laji) | tint (tehty) |
+| Patsaat (demon_statue, knightStanding) | U | harmaa matalapolygoninen | ei (r2, r3, r5) | sävytys paletin kiveen viennin yhteydessä |
+| golem_clean.glb | U | oma luuranko; ei käytössä (käyttäjä ei pitänyt ulkonäöstä) | ei | – |
+| Harpy.fbx | U | ei tekstuuria eikä animaatioita | ei | ei tarvetta |
+| Kivitekstuurit (ambientCG, Poly Haven: Rock030, Gravel021, dark_rock_02, aerial_grass_rock, coast_sand_01, Rock022, dry_river_pebbles) | E | valokuvamaiset PBR-tekstuurit | ei (r1 käyttää shaderia) | käytössä väliaikaisesti r2–r6; poistetaan tyylin viennin yhteydessä |
+| stone.OBJ + tex/ | E | valokuvamainen PBR-kivi | ei | poistettavissa (ei käytössä) |
+| Laattasetti (Dirt_, Claimed_, Water_ ym.) | E | valokuvamainen, lisenssi epäselvä (⚠️) | ei | poistettavissa (ei käytössä) |
+| UI-tekstuurit, fontit | S | oma proseduraalinen / OFL | kyllä | – |
+
+Käytössä olevat mallit, joille uudelleenväritys ei ehkä riitä: ei vielä tiedossa; goblinin ja laastiseinien sopivuus arvioidaan pelissä (avoimet tehtävät, CLAUDE.md). Mitään mallia ei poisteta pelistä ilman korvaajaa.
 
 ## Käyttämättömät assetit ja tekninen syy
 

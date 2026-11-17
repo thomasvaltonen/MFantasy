@@ -1,0 +1,243 @@
+class_name TestWorld
+extends Node3D
+## Testimaailma (vain kehitysversiossa): oma kohtaus ilman WorldStatea, maailmatallennusta tai ekosysteemiä.
+## Siinä on vain sen hetken testattavat asemat, joista jokainen testaa yhden järjestelmän. Käytetään oletuksena paikkamerkkisisältöä
+## (Luolaelukka-paikkamerkkivihollinen, perusesineet). Päivitä asemat, kun pyydät käyttäjää testaamaan jotain; poista vanhentuneet.
+##
+## Asemat (STATIONS): [otsikko, järjestelmä, rakennusfunktio]. Asemat sijoitetaan riviin x-suunnassa STATION_GAP:n välein.
+
+const STATION_GAP := 40.0
+const STATIONS := [
+	["1  Hahmojen pinoutuminen", "Hahmo ei jää seisomaan toisen päällä: astu levylle, paikkamerkkivihollinen putoaa päällesi", "_station_stacking"],
+	["2  Valo ja havainto", "Vihollisen näkökantama riippuu valotasosta: pimeä (hiivi C) vs. tulen ääressä; lukema näkyy kyltissä", "_station_light"],
+	["3  Kamera ahtaassa", "Kamera ei mene seinän tai katon läpi: matala katto, kapea käytävä, ovi", "_station_camera"],
+	["4  Pesän väijytys", "Väijytys varoittaa ennen laukeamista (ääni, pöly) ja laukeaa sisäänastuessa; paikkamerkkilaji", "_station_ambush"],
+	["5  Sijoittelu", "Esineet lepäävät lattialla rinteessä ja askelmalla (ei leijumista)", "_station_placement"],
+]
+
+var player: Player
+var hud: Hud
+var _readouts: Array = []   # [Label3D, Callable]
+
+
+func _ready() -> void:
+	Fx.reset()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Testimaailma ei tallenna mitään: väliaikainen tila vain HUD:n ja hahmon tarpeisiin, autosave pois.
+	GameState.autosave_enabled = false
+	GameState.world = WorldState.create(1, str(DataDB.regions["start_region"]))
+	GameState.new_run(1)
+	_environment()
+	_floor()
+	for i in STATIONS.size():
+		var st: Array = STATIONS[i]
+		var origin := Vector3(float(i) * STATION_GAP, 0.0, 0.0)
+		_sign(origin + Vector3(0, 3.2, -6), "%s\n%s" % [st[0], st[1]])
+		call(str(st[2]), origin)
+	player = Player.new()
+	player.position = Vector3(0, 0.3, 4)
+	add_child(player)
+	hud = Hud.new()
+	hud.player = player
+	add_child(hud)
+	hud.set_region_name("Testimaailma (kehitysversio)")
+
+
+func _exit_tree() -> void:
+	GameState.autosave_enabled = true
+	GameState.world = null
+
+
+func _process(_delta: float) -> void:
+	for r in _readouts:
+		(r[0] as Label3D).text = str((r[1] as Callable).call())
+
+
+# --- Yhteiset apurit ------------------------------------------------------------------
+
+func _environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.03, 0.03, 0.04)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.5, 0.5, 0.6)
+	env.ambient_light_energy = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+
+func _box(pos: Vector3, size: Vector3, col: Color = Color(0.32, 0.3, 0.28)) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.95
+	mi.material_override = mat
+	body.add_child(mi)
+	body.position = pos
+	add_child(body)
+	return body
+
+
+func _floor() -> void:
+	_box(Vector3(STATION_GAP * STATIONS.size() * 0.5 - 20.0, -0.5, 0), Vector3(STATION_GAP * STATIONS.size() + 40.0, 1.0, 60.0), Color(0.22, 0.2, 0.19))
+
+
+func _sign(pos: Vector3, text: String) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 22
+	l.pixel_size = 0.01
+	l.outline_size = 8
+	l.modulate = Color(1.0, 0.9, 0.6)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = pos
+	add_child(l)
+
+
+func _readout(pos: Vector3, fn: Callable) -> void:
+	var l := Label3D.new()
+	l.font_size = 28
+	l.pixel_size = 0.01
+	l.outline_size = 8
+	l.modulate = Color(0.7, 1.0, 0.8)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = pos
+	add_child(l)
+	_readouts.append([l, fn])
+
+
+## Levy, jonka päälle astuttaessa laukeaa toiminto (kerran per astuminen).
+func _pad(pos: Vector3, on_enter: Callable) -> void:
+	var a := Area3D.new()
+	a.collision_layer = 0
+	a.collision_mask = 2
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(3, 1, 3)
+	cs.shape = bs
+	a.add_child(cs)
+	a.position = pos
+	add_child(a)
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 1.5
+	cm.bottom_radius = 1.5
+	cm.height = 0.06
+	mi.mesh = cm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.9, 0.7, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(0.9, 0.7, 0.2)
+	mat.emission_energy_multiplier = 0.6
+	mi.material_override = mat
+	mi.position = pos + Vector3(0, 0.03, 0)
+	add_child(mi)
+	a.body_entered.connect(func(b: Node3D) -> void:
+		if b is Player:
+			on_enter.call())
+
+
+func _enemy(pos: Vector3) -> Enemy:
+	var e := Enemy.new()
+	e.monster_id = "test_enemy"   # paikkamerkkivihollinen (perusmalli)
+	e.region_id = "testworld"
+	add_child(e)
+	e.global_position = pos
+	return e
+
+
+func _light(pos: Vector3, energy: float, rng_m: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_energy = energy
+	l.omni_range = rng_m
+	l.position = pos
+	l.add_to_group("light_sources")
+	add_child(l)
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.2
+	sm.height = 0.4
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1, 0.6, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(1, 0.6, 0.2)
+	mat.emission_energy_multiplier = 3.0
+	mi.material_override = mat
+	mi.position = pos
+	add_child(mi)
+
+
+# --- Asemat ------------------------------------------------------------------------------
+
+func _station_stacking(o: Vector3) -> void:
+	_pad(o + Vector3(0, 0, 0), func() -> void:
+		var e := _enemy(player.global_position + Vector3(0, 1.8, 0))
+		e.nest_id = ""
+		e.is_guard = false)
+
+
+func _station_light(o: Vector3) -> void:
+	# vasen puoli pimeä, oikea puoli tulen ääressä; vartiovihollinen tarkkailee kummassakin
+	var dark_enemy := _enemy(o + Vector3(-9, 0.3, -2))
+	dark_enemy.nest_id = ""
+	var lit_enemy := _enemy(o + Vector3(9, 0.3, -2))
+	lit_enemy.nest_id = ""
+	_light(o + Vector3(7, 1.2, 1), 2.6, 11.0)
+	_readout(o + Vector3(0, 2.2, 2), func() -> String:
+		var cfg: Dictionary = DataDB.balance["world"]["detection"]
+		var mult := Detection.sight_mult(player.light_level, cfg)
+		var base := float(DataDB.monsters["test_enemy"]["sight_range"]) * (0.5 if player.sneaking else 1.0)
+		return "valotaso %.2f\nnäkökantama %.1f m" % [player.light_level, base * mult])
+
+
+func _station_camera(o: Vector3) -> void:
+	# kapea käytävä matalalla katolla ja huone, jonka ovi on kapea
+	_box(o + Vector3(0, 2.4, -4), Vector3(24, 0.5, 6), Color(0.28, 0.26, 0.25))        # matala katto (2,15 m)
+	_box(o + Vector3(0, 1.0, -7.2), Vector3(24, 2.2, 0.5))                                # takaseinä
+	_box(o + Vector3(0, 1.0, -0.8), Vector3(9, 2.2, 0.5))                                 # etuseinä (vasen)
+	_box(o + Vector3(10, 1.0, -0.8), Vector3(4, 2.2, 0.5))                                # etuseinä (oikea)
+	_box(o + Vector3(-8, 1.0, -4), Vector3(0.5, 2.2, 6))                                  # vasen pääty
+	_box(o + Vector3(8, 1.0, -4), Vector3(0.5, 2.2, 6))                                   # keskiseinä (kapea käytävä)
+
+
+func _station_ambush(o: Vector3) -> void:
+	_box(o + Vector3(0, 1.4, -9.5), Vector3(20, 2.8, 0.5))
+	_box(o + Vector3(-10, 1.4, -4), Vector3(0.5, 2.8, 11))
+	_box(o + Vector3(10, 1.4, -4), Vector3(0.5, 2.8, 11))
+	var nest := Nest.new()
+	nest.nest_id = "testworld_ambush"
+	nest.species = "skirmisher"
+	nest.style = "web"
+	nest.ground = func(x: float, z: float) -> Vector3: return Vector3(x, 0.0, z)
+	nest.position = o + Vector3(0, 0, -5)
+	add_child(nest)
+	for i in 3:
+		var e := _enemy(nest.global_position + Vector3(-3.0 + 3.0 * i, 0.1, -2.0))
+		e.nest_id = nest.nest_id
+		e.nest_pos = nest.global_position
+		nest.configure(e, false)
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		return "väijytys %s" % ("LAUKESI" if nest.triggered else "odottaa"))
+
+
+func _station_placement(o: Vector3) -> void:
+	# rinne ja askelma, joille pudotetaan perusesineitä
+	var ramp := _box(o + Vector3(-4, 0.5, -4), Vector3(8, 0.3, 6))
+	ramp.rotation_degrees.z = 10.0
+	_box(o + Vector3(6, 0.15, -4), Vector3(5, 0.3, 5))
+	for i in 5:
+		Pickup.spawn(self, "mineral" if i % 2 == 0 else "glow_mushroom", o + Vector3(-6.0 + float(i) * 3.0, 1.2, -4.0))

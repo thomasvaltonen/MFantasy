@@ -1,16 +1,26 @@
 extends GutTest
 ## Aloitusnäyttö ja intro: valikko, Jatka vain jos maailma on, varoitus uuden maailman poistosta.
 
+const TEST_ROOT := "user://test_worlds/"
+
+
 func before_each() -> void:
-	Save.delete()
-	WorldState.delete()
+	Worlds.clear_selection()
+	_wipe()
 	GameState.world = null
 
 
 func after_each() -> void:
-	Save.delete()
-	WorldState.delete()
+	_wipe()
+	Worlds.clear_selection()
 	GameState.world = null
+
+
+## Testit käyttävät omaa maailmakansiota (ei kosketa pelaajan oikeita maailmoja).
+func _wipe() -> void:
+	for id in Worlds.ids():
+		if id.begins_with("t_"):
+			Worlds.delete(id)
 
 
 func _menu_texts(s: StartScreen) -> Array:
@@ -21,27 +31,63 @@ func _menu_texts(s: StartScreen) -> Array:
 	return out
 
 
-func test_menu_without_world_has_no_continue() -> void:
+func _make_world(id: String, world_name: String, gen: int) -> void:
+	Worlds.select(id)
+	var w := WorldState.create(7, "r1")
+	w.name = world_name
+	w.generation = gen
+	w.write()
+	Worlds.clear_selection()
+
+
+func test_main_menu_has_play_test_settings_credits_quit() -> void:
 	var s: StartScreen = load("res://ui/start_screen.tscn").instantiate()
 	add_child_autofree(s)
 	await get_tree().process_frame
 	var t := _menu_texts(s)
-	assert_false("Jatka" in t, "Jatka ei näy ilman maailmaa")
-	for need in ["Uusi maailma", "Asetukset", "Tekijät", "Lopeta"]:
+	assert_eq(t[0], "Pelaa")
+	assert_false("Jatka" in t, "Jatka ei ole päävalikossa (se on maailmalistassa)")
+	assert_false("Uusi maailma" in t)
+	for need in ["Asetukset", "Tekijät", "Lopeta"]:
 		assert_true(need in t, need)
+	assert_eq("Testaa" in t, OS.is_debug_build(), "Testaa näkyy vain kehitysversiossa")
 
 
-func test_menu_with_world_shows_continue_and_warns_on_new_world() -> void:
-	GameState.new_world(5)
+func test_play_lists_worlds_and_delete_asks_confirmation() -> void:
+	_make_world("t_a", "Koemaailma A", 3)
+	_make_world("t_b", "Koemaailma B", 1)
 	var s: StartScreen = load("res://ui/start_screen.tscn").instantiate()
 	add_child_autofree(s)
 	await get_tree().process_frame
-	assert_true("Jatka" in _menu_texts(s))
-	s._on_new_world()
-	assert_not_null(s._confirm, "varoitus näytetään ennen poistoa")
-	assert_false(Save.read().is_empty(), "maailmaa ei poistettu ennen vahvistusta")
-	s._close_panels()
-	assert_null(s._confirm)
+	s._show_play()
+	assert_not_null(s._panel)
+	var text := ""
+	for l in s._panel.find_children("*", "Label", true, false):
+		text += (l as Label).text + "
+"
+	assert_true("Koemaailma A" in text and "Sukupolvi 3" in text, "nimi ja sukupolvi näkyvät")
+	assert_true("Koemaailma B" in text)
+	var btns: Array = []
+	for b in s._panel.find_children("*", "Button", true, false):
+		btns.append((b as Button).text)
+	for need in ["Jatka", "Poista", "Uusi maailma"]:
+		assert_true(need in btns, need)
+	s._confirm_delete("t_a", "Koemaailma A")
+	assert_not_null(s._confirm, "poisto varmistetaan")
+	assert_true("t_a" in Worlds.ids(), "maailmaa ei poistettu ennen vahvistusta")
+	Worlds.delete("t_a")
+	assert_false("t_a" in Worlds.ids())
+	assert_true("t_b" in Worlds.ids(), "toinen maailma säilyy")
+
+
+func test_worlds_are_independent_saves() -> void:
+	_make_world("t_x", "X", 2)
+	_make_world("t_y", "Y", 5)
+	Worlds.select("t_x")
+	assert_eq(WorldState.read().generation, 2)
+	Worlds.select("t_y")
+	assert_eq(WorldState.read().generation, 5, "jokaisella maailmalla oma tallennus")
+	Worlds.clear_selection()
 
 
 func test_credits_panel_shows_credits_file() -> void:

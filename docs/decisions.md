@@ -2,6 +2,12 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Assettien tyyliluokitus
+Päätös: kaikki assetit luokiteltiin tyylioppaan vasten (sopii / sopii uudelleenvärityksellä / ei sovi; CREDITS.md Tyyliluokitus). Aiemmin hylätyt modulaarinen luolapaketti ja rekvisiittapaketit sopivat tyyliin; realistiset kivitekstuurit, stone.OBJ ja laattasetti eivät sovi. Testialue (r1) ei tarvinnut uusia assetteja. Realististen tekstuurien poisto odottaa tyylin vientiä muille alueille. Goblinin ja laastiseinien sopivuus arvioidaan pelissä.
+
+## 2026-11-17 – Aloitusvalikko: Pelaa / Testaa, useita maailmoja
+Päätös: päävalikko on Pelaa / Testaa / Asetukset / Tekijät / Lopeta. Pelaa avaa maailmalistan (nimi, sukupolvi, viimeksi pelattu; Jatka, Poista varmistuksella, Uusi maailma). Maailmoja voi olla useita, jokaisella oma tallennuskansio (`user://worlds/<id>/`: maailma, hahmo, muistot); vanha yhden maailman tallennus siirretään ensimmäiseksi maailmaksi. Tämä kumoaa aiemman "yksi maailma" -linjan. Sukupolvi-kuolema pysyy maailmakohtaisena eikä maailman omaa tallennusta voi palauttaa kuoleman kumoamiseksi. Testaa vie erilliseen testimaailmaan (oma kohtaus, ei maailmatallennusta tai ekosysteemiä; hahmon ja HUD:n tarvitsema väliaikainen tila ei tallennu, autosave pois), jossa on vain sen hetken testattavat asemat; näkyy vain kehitysversiossa. Syy: käyttäjän pyyntö; testaus ei saa sotkea pelaajan maailmoja eikä vaatia pelin pelaamista läpi. Vaikutus: `core/worlds.gd`, `ui/start_screen.gd`, `testworld/`, `core/world_state.gd` (nimi, viimeksi pelattu), `tests/test_start_screen.gd`, `tests/test_testworld.gd`.
+
 ## 2026-11-17 – Sijoittelu usealla mittauspisteellä
 Päätös: lattia mitataan esineen pohjan alueelta viidestä pisteestä (`core/placement.gd`), liian kalteva paikka hylätään, esine upotetaan 3 cm; lattiakyselyt käyttävät korkeusvihjettä (monikerroksiset tilat: aiempi "ylin lattia" antoi väärän kerroksen, esim. aloitusalueen kattoaukon reunalle); pesän osat ja huoneen pylväät asetetaan uudelleen kierron jälkeisen pohjan mukaan. Syy: käyttäjän palaute (esineet leijuivat tai uppoavat). Vaikutus: `core/placement.gd`, `actors/pickup.gd`, `world/nest.gd`, `world/treasure_room.gd`, `world/seams.gd`, `world/outdoor.gd`, `core/region_gen.gd`, `tools/bake_sites.gd` (maamerkkien y), `tests/test_placement.gd`.
 

@@ -4,6 +4,7 @@ extends Node3D
 ## Toimii hiirellä, näppäimistöllä ja ohjaimella (Controlin fokus). Siirtymät häivytetään mustan kautta.
 
 const GAME_SCENE := "res://world/world.tscn"
+const TEST_SCENE := "res://testworld/test_world.tscn"
 const INTRO_SCENE := "res://ui/intro.tscn"
 
 var _region: Region
@@ -128,9 +129,9 @@ func _build_ui() -> void:
 	_ui.add_child(_menu)
 	create_tween().tween_property(_menu, "modulate:a", 1.0, 1.4).set_delay(2.0)
 
-	if _has_world():
-		_first_button = _add_button("Jatka", _on_continue)
-	_add_button("Uusi maailma", _on_new_world)
+	_first_button = _add_button("Pelaa", _show_play)
+	if OS.is_debug_build():
+		_add_button("Testaa", _on_test)   # vain kehitysversiossa (ei release-viennissä)
 	_add_button("Asetukset", _show_settings)
 	_add_button("Tekijät", _show_credits)
 	_add_button("Lopeta", func() -> void: _quit())
@@ -153,7 +154,7 @@ func _add_button(text: String, cb: Callable) -> Button:
 
 
 func _has_world() -> bool:
-	return GameState.has_saved_world()
+	return not Worlds.list().is_empty()
 
 
 func _close_panels() -> void:
@@ -240,15 +241,86 @@ func _show_credits() -> void:
 	_back_button(v)
 
 
-func _on_continue() -> void:
+## Testaa: erillinen testimaailma (ei WorldStatea, maailmatallennusta tai ekosysteemiä). Näkyy vain kehitysversiossa.
+func _on_test() -> void:
+	GameState.world = null
+	_go(TEST_SCENE)
+
+
+## Pelaa: maailmalista (nimi, sukupolvi, viimeksi pelattu) sekä Jatka, Poista ja Uusi maailma.
+func _show_play() -> void:
+	var v := _new_panel(780.0)
+	var title := Label.new()
+	title.text = "Pelaa"
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	v.add_child(title)
+	var worlds := Worlds.list()
+	if worlds.is_empty():
+		var empty := Label.new()
+		empty.text = "Ei tallennettuja maailmoja."
+		empty.add_theme_color_override("font_color", UiStyle.MUTED)
+		v.add_child(empty)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(720, minf(60.0 * worlds.size() + 10.0, 300.0))
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	sc.add_child(list)
+	var first: Button = null
+	for w in worlds:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		list.add_child(row)
+		var info := Label.new()
+		info.text = "%s   ·   Sukupolvi %d   ·   %s" % [str(w["name"]), int(w["generation"]), _date(int(w["last_played"]))]
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(info)
+		var wid: String = w["id"]
+		var cont := Button.new()
+		cont.text = "Jatka"
+		cont.custom_minimum_size = Vector2(110, 40)
+		cont.pressed.connect(func() -> void: _on_continue(wid))
+		row.add_child(cont)
+		if first == null:
+			first = cont
+		var del := Button.new()
+		del.text = "Poista"
+		del.custom_minimum_size = Vector2(110, 40)
+		var wname: String = w["name"]
+		del.pressed.connect(func() -> void: _confirm_delete(wid, wname))
+		row.add_child(del)
+	var nw := Button.new()
+	nw.text = "Uusi maailma"
+	nw.custom_minimum_size = Vector2(300, 44)
+	nw.pressed.connect(_start_new_world)
+	v.add_child(nw)
+	_back_button(v)
+	if first != null:
+		first.grab_focus.call_deferred()
+	else:
+		nw.grab_focus.call_deferred()
+
+
+func _date(unix: int) -> String:
+	if unix <= 0:
+		return "ei vielä pelattu"
+	var d := Time.get_datetime_dict_from_unix_time(unix)
+	return "%d.%d.%d %02d:%02d" % [d["day"], d["month"], d["year"], d["hour"], d["minute"]]
+
+
+func _on_continue(id: String) -> void:
+	Worlds.select(id)
 	GameState.world = null  # ladataan levyltä maailma-kohtauksessa
 	_go(GAME_SCENE)
 
 
-func _on_new_world() -> void:
-	if not _has_world():
-		_start_new_world()
-		return
+## Poiston varmistus: maailma poistetaan lopullisesti.
+func _confirm_delete(id: String, world_name: String) -> void:
+	_close_panels()
 	_menu.visible = false
 	_confirm = PanelContainer.new()
 	_confirm.set_anchors_preset(Control.PRESET_CENTER)
@@ -260,7 +332,8 @@ func _on_new_world() -> void:
 	v.add_theme_constant_override("separation", 12)
 	_confirm.add_child(v)
 	var l := Label.new()
-	l.text = "Nykyinen maailma poistetaan.\nMaailmoja on vain yksi. Jatketaanko?"
+	l.text = "Poistetaanko maailma \"%s\"?
+Tätä ei voi perua." % world_name
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 20)
 	v.add_child(l)
@@ -271,20 +344,23 @@ func _on_new_world() -> void:
 	var cancel := Button.new()
 	cancel.text = "Peruuta"
 	cancel.custom_minimum_size = Vector2(140, 40)
-	cancel.pressed.connect(_close_panels)
+	cancel.pressed.connect(func() -> void:
+		_close_panels()
+		_show_play())
 	row.add_child(cancel)
 	var ok := Button.new()
-	ok.text = "Poista ja aloita"
-	ok.custom_minimum_size = Vector2(190, 40)
-	ok.pressed.connect(_start_new_world)
+	ok.text = "Poista"
+	ok.custom_minimum_size = Vector2(140, 40)
+	ok.pressed.connect(func() -> void:
+		Worlds.delete(id)
+		_close_panels()
+		_show_play())
 	row.add_child(ok)
-	for b in [cancel, ok]:
-		cancel.grab_focus.call_deferred()
+	cancel.grab_focus.call_deferred()
 
 
 func _start_new_world() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Meta.PATH))
-	Meta.reset_cache()
+	Worlds.create()
 	GameState.new_world()
 	_go(INTRO_SCENE)
 

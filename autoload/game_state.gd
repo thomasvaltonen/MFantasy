@@ -41,12 +41,14 @@ func begin_world() -> void:
 		new_run(world.world_seed)
 
 
-## Uusi maailma: vanha poistetaan (maailmoja on vain yksi).
+## Uusi maailma valitun maailman paikkaan (Worlds.create valitsee uuden kansion); sen vanha sisältö poistetaan.
 func new_world(p_seed: int = -1) -> void:
 	WorldState.delete()
 	Save.delete()
 	var s := p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
 	world = WorldState.create(s, str(DataDB.regions["start_region"]))
+	world.name = Worlds.pending_name
+	Worlds.pending_name = ""
 	pending_load = {}
 	new_run(s)
 	autosave()

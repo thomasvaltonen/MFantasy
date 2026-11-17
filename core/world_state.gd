@@ -16,6 +16,8 @@ var generation := 1            # kuinka mones goblin tässä maailmassa
 var reputation: Dictionary = {}   # ryhmittymä -> maine (-100..100)
 var traces: Array = []         # edellisten hahmojen jäljet: {region, pos, form, generation}
 var next_id := 1
+var name := ""                  # maailman nimi (maailmalista)
+var last_played := 0            # viimeksi pelattu (unix-aika)
 
 
 static func create(p_seed: int, start_region: String) -> WorldState:
@@ -79,6 +81,7 @@ func serialize() -> Dictionary:
 	return {
 		"version": VERSION, "seed": world_seed, "current_region": current_region, "regions": regions,
 		"flags": flags, "reputation": reputation, "play_seconds": play_seconds, "game_hours": game_hours, "generation": generation, "traces": traces, "next_id": next_id,
+		"name": name, "last_played": last_played,
 	}
 
 
@@ -94,6 +97,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.generation = int(d.get("generation", 1))
 	w.traces = d.get("traces", [])
 	w.next_id = int(d.get("next_id", 1))
+	w.name = str(d.get("name", ""))
+	w.last_played = int(d.get("last_played", 0))
 	w._normalize_ids()
 	return w
 
@@ -112,6 +117,7 @@ static func exists() -> bool:
 
 
 func write() -> bool:
+	last_played = int(Time.get_unix_time_from_system())
 	var f := FileAccess.open(_path(), FileAccess.WRITE)
 	if f == null:
 		return false
