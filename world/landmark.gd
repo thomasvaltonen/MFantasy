@@ -56,17 +56,8 @@ func _ready() -> void:
 			var m := PropKit.make("pebble", rng, 0.45, "width")
 			m.position = Vector3(cos(a) * 0.9, 0.0, sin(a) * 0.9)
 			add_child(m)
-		var ash := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.7
-		cyl.bottom_radius = 0.7
-		cyl.height = 0.04
-		ash.mesh = cyl
-		var ashm := StandardMaterial3D.new()
-		ashm.albedo_color = Color(0.05, 0.05, 0.05)
-		ash.material_override = ashm
-		ash.position.y = 0.03
-		add_child(PropKit.placeholder(ash, "ash"))
+		var ash := PropKit.make("ash", rng, 1.4)
+		add_child(ash)
 		for i in 5:
 			var b := PropKit.make("bone", rng, rng.randf_range(0.35, 0.7), "width")
 			b.position = Vector3(rng.randf_range(-1.8, 1.8), 0.0, rng.randf_range(-1.8, 1.8))

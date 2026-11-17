@@ -71,16 +71,22 @@
    "res://assets/glTF/Clover_1.gltf",
    "res://assets/glTF/Clover_2.gltf",
    "res://assets/glTF/Plant_1.gltf"
+  ],
+  "tent": [
+   "res://assets/props/kenney_tent.glb",
+   "res://assets/props/kenney_tent-canvas.glb"
+  ],
+  "straw_bed": [
+   "res://assets/props/kenney_bedroll.glb"
   ]
  },
- "missing": {
-  "tent": "A-frame hide tent, low poly, about 2.5 m wide and 1.9 m tall, matte, open entrance on one side",
-  "cocoon": "elongated silk cocoon, about 0.8 m x 1.6 m, matte pale, hanging or standing",
-  "web_mat": "flat ground web mat, about 3 m across, thin alpha-cut strands",
-  "egg": "large egg, about 0.8 m tall, matte, speckled",
-  "straw_bed": "round straw bedding pad, about 2 m across and 0.2 m tall",
-  "flame": "small fire flame with embers (can stay an emissive shader effect)",
-  "ember": "glowing ember pile, about 0.4 m",
-  "ash": "flat soot/ash patch, about 1.4 m across, almost zero thickness, dark matte (a decal would do)"
- }
+ "missing": {},
+ "procedural": [
+  "cocoon",
+  "web_mat",
+  "egg",
+  "ember",
+  "flame",
+  "ash"
+ ]
 }

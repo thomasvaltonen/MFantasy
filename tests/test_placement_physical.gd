@@ -81,7 +81,7 @@ func _check(r: Region, node: Node3D, label: String, out: Array, max_rad: float =
 		return
 	var gap: float = (bb as AABB).position.y - fl
 	if gap > FLOAT_MAX or gap < -SINK_MAX:
-		out.append("%s %s (%s) rako %.2f m" % [label, node.name, str(node.get_meta("item", "")), gap])
+		out.append("%s %s (%s) rako %.2f m %s %s %s" % [label, node.name, str(node.get_meta("item", "")), gap, str(node.get_path()), str(node.get_meta("prop_role", "")), str(Placement.bounds_of(node))])
 
 
 func test_everything_rests_on_the_real_collision_surface() -> void:

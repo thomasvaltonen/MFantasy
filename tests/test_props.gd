@@ -18,10 +18,25 @@ func test_every_role_loads_and_has_a_base_origin_and_sane_size() -> void:
 			assert_true(n.has_meta("radius"), "%s: säde" % role)
 
 
-func test_missing_roles_are_listed_with_technical_descriptions() -> void:
-	assert_gt((DataDB.props["missing"] as Dictionary).size(), 0)
-	for k in DataDB.props["missing"]:
-		assert_true(str(DataDB.props["missing"][k]).length() > 20, "%s: tekninen kuvaus" % k)
+func test_procedural_roles_build_with_base_origin_and_no_roles_are_missing() -> void:
+	assert_eq((DataDB.props["missing"] as Dictionary).size(), 0, "kaikille rooleille on malli tai proseduraalinen toteutus")
+	var rng := RandomNumberGenerator.new()
+	for role in DataDB.props["procedural"]:
+		var n := PropKit.make(role, rng, 1.2)
+		add_child_autofree(n)
+		var bb := Placement.bounds_of(n)
+		assert_gt(bb.size.length(), 0.05, "%s: osa näkyy" % role)
+		assert_lt(absf(bb.position.y), 0.06, "%s: origo on pohjassa" % role)
+		assert_true(n.has_meta("radius") and n.has_meta("height"), role)
+
+
+func _in_prop(n: Node) -> bool:
+	var p := n.get_parent()
+	while p != null:
+		if p.has_meta("prop_role"):
+			return true
+		p = p.get_parent()
+	return false
 
 
 func test_no_unmarked_primitives_in_nests_landmarks_pickups_and_chests() -> void:
@@ -48,7 +63,7 @@ func test_no_unmarked_primitives_in_nests_landmarks_pickups_and_chests() -> void
 	for root in roots:
 		for mi in (root as Node).find_children("*", "MeshInstance3D", true, false):
 			var m := mi as MeshInstance3D
-			if m.mesh != null and m.mesh.get_class() in PRIMS and not m.has_meta("placeholder"):
+			if m.mesh != null and m.mesh.get_class() in PRIMS and not m.has_meta("placeholder") and not _in_prop(m):
 				bad.append("%s/%s (%s)" % [root.name, m.name, m.mesh.get_class()])
 			if m.has_meta("placeholder"):
 				seen[m.get_meta("placeholder")] = true

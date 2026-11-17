@@ -66,7 +66,7 @@ static func bounds_of(node: Node3D) -> AABB:
 
 ## Asettaa lattialla lepäävän solmun pohjan lattiaan (mitataan jalanjäljen viidestä pisteestä, upotus SINK). Kaikki ajonaikainen
 ## sijoittelu kulkee tämän tai `rest_y`:n kautta. Palauttaa false, jos lattiaa ei löytynyt.
-static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8) -> bool:
+static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8, max_spread: float = INF) -> bool:
 	if not ground.is_valid() or not node.is_inside_tree():
 		return false
 	var bb := bounds_of(node)
@@ -75,7 +75,7 @@ static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8)
 	var c := bb.get_center()
 	var hs := heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, max_radius))
 	var ry := rest_y(hs)
-	if ry == -INF:
-		return false
+	if ry == -INF or spread(hs) > max_spread:
+		return false   # liian kalteva tai epätasainen paikka
 	node.global_position.y += ry - bb.position.y
 	return true

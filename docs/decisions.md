@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Survival Kit ja proseduraaliset rekvisiittaroolit
+Päätös: Kenneyn Survival Kit siirrettiin kansioon `assets/_source/kenney_survival-kit/` (tuonnin ulkopuolella). Tyyliin sopivat mallit (teltta, makuumatto) kopioitiin `assets/props/`:iin ja kytkettiin puuttuviin rooleihin (`data/props.json`). Loput puuttuvat roolit (kotelo, seittimatto, muna, hiillos, liekki, tuhka) tehdään proseduraalisesti tyylioppaan matalla pinnalla (`PropKit.procedural`: matta pinta, palettivärit, pohjaorigo; liekki on hiukkastehoste, seitti ja tuhka läpikuultavia levyjä); `missing` on nyt tyhjä. Jyrkälle alustan reunalle osuvat pesän osat jätetään pois (`Placement.settle_node`, `max_spread`). Vaikutus: `world/prop_kit.gd`, `world/nest.gd`, `world/landmark.gd`, `core/placement.gd`, `data/props.json`, `assets/CREDITS.md`, `tests/test_props.gd`.
+
 ## 2026-11-18 – Äänien järjestys ja kytkentä
 Päätös: äänitiedostot nimetään `<tunnus>_<n>_<lisenssi>.<pääte>` (lisenssi cc0, by tai nc); samalla tunnuksella olevat ovat variaatioita, ja `Sfx` lataa ne kansiosta automaattisesti (ei kovakoodattua listaa; variaatio ei toista samaa kahdesti peräkkäin, sävelkorkeus vaihtelee). Tunnelmat ovat `assets/audio/mood/`. Kytkennät ovat datassa (`data/audio.json`). Jokainen tiedosto on kirjattu CREDITS.md:hen (tekijä, Freesound-ID, lisenssi, luokka); tekijätön tai lisenssitön on merkitty CC0:ksi käyttäjän ohjeen mukaan (varmistamatta), ja ei-kaupallinen (nuotio) on ⚠️ ja vaihdetaan ennen julkaisua. Syy: käyttäjän lisäämät äänet. Vaikutus: `autoload/sfx.gd`, `core/audio.gd`, `data/audio.json`, `assets/audio/`, `assets/CREDITS*.md`, `tests/test_audio.gd`.
 
