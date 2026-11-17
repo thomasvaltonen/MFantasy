@@ -327,7 +327,21 @@ func _house(wu: int, du: int, brick: bool) -> Node3D:
 		var roof := _piece(roof_name)
 		roof.position = Vector3(0, 3.1, 0)
 		h.add_child(roof)
+		_roof_collider(roof, w + 1.0, d + 1.0)
 	return h
+
+
+## Katon törmäys (suorakulmainen likiarvo): kamera ei mene talon katon läpi.
+func _roof_collider(roof: Node3D, w: float, d: float) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(w, 2.6, d)
+	cs.shape = bx
+	cs.position = Vector3(0, 1.2, 0)
+	body.add_child(cs)
+	roof.add_child(body)
 
 
 func _fence(c: Vector2, radius: float) -> void:

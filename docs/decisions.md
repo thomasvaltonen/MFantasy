@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Kamera ahtaissa tiloissa
+Päätös: SpringArm3D sai pallomuodon; aarrehuoneen kattopalkistolle ja kylän talojen katoille lisättiin törmäysmuodot (kerros 1). Syy: kamera pääsi rakennettujen tilojen katon yläpuolelle, koska katolla ei ollut törmäystä ja säde mahtui rakoihin. Vaikutus: `actors/player/player.gd`, `world/treasure_room.gd`, `world/outdoor.gd`, `tests/test_camera.gd`.
+
 ## 2026-11-17 – Hahmojen pinoutumisen esto
 Päätös: hahmo, jonka alla on toinen hahmo, työnnetään sivuun (`actors/separation.gd`). Syy: pelaaja ja viholliset jäivät jumiin toistensa päälle (lattiakontakti toiseen hahmoon ei näy liukukolariluettelossa, joten alla oleva haetaan säteellä). Vaikutus: pelaaja ja viholliset kutsuvat sitä move_and_slide-kutsun jälkeen; testi `test_gameplay.gd`.
 

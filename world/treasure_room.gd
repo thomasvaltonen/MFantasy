@@ -63,6 +63,7 @@ func _ready() -> void:
 	beam.material_override = wood
 	beam.position = Vector3(0, 3.15, 0)
 	add_child(beam)
+	_collider(beam, bm.size, Vector3.ZERO)   # katolla on törmäys: kamera ei pääse palkiston yläpuolelle
 	# pylväät
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.3, 0.27, 0.24)
