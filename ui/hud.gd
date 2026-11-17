@@ -15,6 +15,10 @@ var _st_fill: ColorRect
 var _xp_fill: ColorRect
 var _level_label: Label
 var _log_box: VBoxContainer
+var _hp_text: Label
+var _mp_text: Label
+var _st_text: Label
+var _hunger_text: Label
 var _log_items: Array = []  # {label, age}
 var _hotbar: HBoxContainer
 var _hotbar_cells: Array = []
@@ -54,15 +58,25 @@ func _ready() -> void:
 	_root.theme = UiStyle.make_theme()
 	add_child(_root)
 
-	_hp_ghost = _bar(Vector2(24, 24), Vector2(BAR_W, 18), Color(0.55, 0.45, 0.1), true)
-	_hp_fill = _bar(Vector2(24, 24), Vector2(BAR_W, 18), Color(0.75, 0.12, 0.12), false)
-	_mp_fill = _bar(Vector2(24, 48), Vector2(BAR_W, 9), UiStyle.MANA, true)
-	_st_fill = _bar(Vector2(24, 62), Vector2(BAR_W, 9), Color(0.3, 0.75, 0.3), true)
+	var plate := PanelContainer.new()
+	plate.theme_type_variation = &"HudPlate"
+	plate.position = Vector2(8, 8)
+	plate.custom_minimum_size = Vector2(BAR_W + 56.0, 186.0)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(plate)
+	_hp_ghost = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.55, 0.45, 0.1), true)
+	_hp_fill = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.75, 0.12, 0.12), false)
+	_hp_text = _bar_text(Vector2(24, 24), Vector2(BAR_W, 26), 17)
+	_mp_fill = _bar(Vector2(24, 56), Vector2(BAR_W, 20), UiStyle.MANA, true)
+	_mp_text = _bar_text(Vector2(24, 56), Vector2(BAR_W, 20), 14)
+	_st_fill = _bar(Vector2(24, 82), Vector2(BAR_W, 20), Color(0.3, 0.75, 0.3), true)
+	_st_text = _bar_text(Vector2(24, 82), Vector2(BAR_W, 20), 14)
 	_level_label = Label.new()
-	_level_label.position = Vector2(24, 76)
+	_level_label.position = Vector2(24, 108)
 	_root.add_child(_level_label)
-	_xp_fill = _bar(Vector2(24, 100), Vector2(BAR_W, 4), Color(0.85, 0.75, 0.3), true)
-	_hunger_fill = _bar(Vector2(24, 110), Vector2(BAR_W, 5), Color(0.85, 0.55, 0.15), true)
+	_xp_fill = _bar(Vector2(24, 138), Vector2(BAR_W, 6), Color(0.85, 0.75, 0.3), true)
+	_hunger_fill = _bar(Vector2(24, 150), Vector2(BAR_W, 18), Color(0.85, 0.55, 0.15), true)
+	_hunger_text = _bar_text(Vector2(24, 150), Vector2(BAR_W, 18), 13)
 	_prompt = Label.new()
 	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -85,7 +99,7 @@ func _ready() -> void:
 	_zone_label.text = ""
 	_root.add_child(_zone_label)
 	_boss_panel = PanelContainer.new()
-	_boss_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.03, 0.025, 0.75), UiStyle.BRONZE, 2, 3, 10))
+	_boss_panel.theme_type_variation = &"HudPlate"
 	_boss_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_boss_panel.offset_top = 18
@@ -105,7 +119,7 @@ func _ready() -> void:
 	_boss_bar.show_percentage = false
 	_boss_bar.custom_minimum_size = Vector2(0, 14)
 	_boss_bar.max_value = 1.0
-	_boss_bar.add_theme_stylebox_override("fill", UiStyle.box(UiStyle.BLOOD, Color(0, 0, 0, 0), 0, 2))
+	_boss_bar.theme_type_variation = &"BloodBar"
 	bv.add_child(_boss_bar)
 
 	var help := Label.new()
@@ -139,7 +153,7 @@ func _ready() -> void:
 
 	# Kohdekehys: viimeksi osuttu vihollinen
 	_target_panel = PanelContainer.new()
-	_target_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.03, 0.025, 0.7), UiStyle.BRONZE.darkened(0.3), 1, 3, 8))
+	_target_panel.theme_type_variation = &"HudPlate"
 	_target_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_target_panel.offset_top = 22
@@ -159,7 +173,7 @@ func _ready() -> void:
 	_target_bar.show_percentage = false
 	_target_bar.custom_minimum_size = Vector2(0, 9)
 	_target_bar.max_value = 1.0
-	_target_bar.add_theme_stylebox_override("fill", UiStyle.box(UiStyle.BLOOD.lightened(0.1), Color(0, 0, 0, 0), 0, 2))
+	_target_bar.theme_type_variation = &"BloodBar"
 	tv.add_child(_target_bar)
 	_target_hp = Label.new()
 	_target_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -169,7 +183,7 @@ func _ready() -> void:
 
 	# Arvioinnin tulos: läpinäkyvä laatikko ylhäällä, hieman keskustan yläpuolella
 	_appraise_panel = PanelContainer.new()
-	_appraise_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.045, 0.035, 0.03, 0.74), UiStyle.BRONZE, 2, 4, 14))
+	_appraise_panel.theme_type_variation = &"Plaque"
 	_appraise_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_appraise_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_appraise_panel.offset_top = 150
@@ -240,10 +254,26 @@ func _ready() -> void:
 	Events.message.emit("[Herää. Olet heikoin.]", "info")
 
 
+## Arvoteksti palkin päällä (HP, MP, Stamina, Nälkä luettavissa yhdellä silmäyksellä).
+func _bar_text(pos: Vector2, size: Vector2, font_size: int) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88))
+	l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	l.add_theme_constant_override("outline_size", 2)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(l)
+	return l
+
+
 func _bar(pos: Vector2, size: Vector2, color: Color, with_bg: bool) -> ColorRect:
 	if with_bg:
-		var bg := Panel.new()
-		bg.add_theme_stylebox_override("panel", UiStyle.box(Color(0.03, 0.025, 0.02, 0.8), UiStyle.BRONZE, 1, 2))
+		var bg := PanelContainer.new()
+		bg.theme_type_variation = &"Slot"
 		bg.position = pos - Vector2(2, 2)
 		bg.size = size + Vector2(4, 4)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -259,26 +289,29 @@ func _bar(pos: Vector2, size: Vector2, color: Color, with_bg: bool) -> ColorRect
 # --- Järjestelmäviestit -----------------------------------------------------
 
 func _on_message(text: String, kind: String) -> void:
+	# Järjestelmäviesti on pergamenttilaatta (ink-teksti); tärkeät viestit saavat punareunaisen laatan ja suuremman otsikkotekstin.
+	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill"
+	var plate := PanelContainer.new()
+	plate.theme_type_variation = &"PlaqueAlert" if important else &"Plaque"
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("shadow_offset_x", 1)
-	l.add_theme_constant_override("shadow_offset_y", 1)
-	match kind:
-		"skill":
-			l.add_theme_color_override("font_color", Color(0.65, 0.9, 1.0))
-		"levelup":
-			l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
-		"highlight":
-			l.add_theme_color_override("font_color", Color(1.0, 0.75, 0.25))
-			l.add_theme_font_size_override("font_size", 22)
-		"warn":
-			l.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
-		_:
-			l.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
-	_log_box.add_child(l)
-	_log_items.append({"label": l, "age": 0.0})
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 340
+	if important:
+		l.add_theme_font_override("font", UiStyle.title_font())
+		l.add_theme_font_size_override("font_size", 21 if kind != "warn" else 19)
+	else:
+		l.add_theme_font_size_override("font_size", 17)
+	plate.add_child(l)
+	_log_box.add_child(plate)
+	UiStyle.inkify(plate)
+	if kind == "warn":
+		l.add_theme_color_override("font_color", Color(0.55, 0.08, 0.05))
+	elif kind == "highlight" or kind == "levelup":
+		l.add_theme_color_override("font_color", Color(0.42, 0.14, 0.04))
+	_log_items.append({"label": plate, "age": 0.0})
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()
@@ -313,6 +346,10 @@ func _process(delta: float) -> void:
 	var prog := run.progression
 	_level_label.text = "%s   ·   Taso %d   ·   Taitopisteet %d%s" % [run.form_name(), prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
+	_hp_text.text = "HP  %d / %d" % [ceili(v.hp), int(v.max_hp)]
+	_mp_text.text = "MP  %d / %d" % [int(v.mp), int(v.max_mp)]
+	_st_text.text = "Stamina  %d / %d" % [int(v.stamina), int(v.max_stamina)]
+	_hunger_text.text = "Nälkä" if not run.is_hungry() else "NÄLKÄ!"
 	_hunger_fill.color = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
 	_prompt.text = player.interact_prompt()
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else prog.xp / prog.xp_needed())
@@ -395,6 +432,7 @@ func _on_appraisal_report(lines: Array) -> void:
 		if i == 0 and lines.size() > 1:
 			var sep := HSeparator.new()
 			_appraise_box.add_child(sep)
+	UiStyle.inkify(_appraise_panel)
 	_appraise_panel.visible = true
 	_appraise_panel.modulate.a = 1.0
 	_appraise_t = 7.0
@@ -493,10 +531,7 @@ func _scroll(width: float) -> VBoxContainer:
 
 func _card() -> VBoxContainer:
 	var pc := PanelContainer.new()
-	var sb := UiStyle.box(Color(0.075, 0.058, 0.045, 0.92), UiStyle.CARD_BORDER, 1, 2, 12)
-	sb.border_width_left = 5
-	sb.border_color = UiStyle.BRONZE.darkened(0.25)
-	pc.add_theme_stylebox_override("panel", sb)
+	pc.theme_type_variation = &"Card"
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	pc.add_child(v)
@@ -551,6 +586,7 @@ func _rebuild_menu() -> void:
 		_rebuild_menu.call_deferred())
 	cm.refresh_requested.connect(func() -> void: _rebuild_menu.call_deferred())
 	_menu_body.add_child(cm)
+	UiStyle.inkify(_menu_body)
 
 
 func _on_buy_pressed(id: String) -> void:
@@ -608,8 +644,7 @@ func _rebuild_evo() -> void:
 	for id in run.available_forms():
 		var f: Dictionary = run.forms[id]
 		var pc := PanelContainer.new()
-		var sb := UiStyle.box(Color(0.075, 0.058, 0.045, 0.95), UiStyle.BRONZE.darkened(0.2), 1, 3, 14)
-		pc.add_theme_stylebox_override("panel", sb)
+		pc.theme_type_variation = &"Card"
 		pc.custom_minimum_size = Vector2(290, 0)
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v := VBoxContainer.new()
@@ -662,7 +697,7 @@ func _rebuild_evo() -> void:
 		var mf: Dictionary = run.forms[id]
 		if run.form_id in mf.get("from", []) and remembered.has(id) and not id in avail:
 			var mpc := PanelContainer.new()
-			mpc.add_theme_stylebox_override("panel", UiStyle.box(Color(0.05, 0.045, 0.04, 0.9), UiStyle.CARD_BORDER, 1, 3, 10))
+			mpc.theme_type_variation = &"Card"
 			mpc.modulate = Color(1, 1, 1, 0.55)
 			var mv := VBoxContainer.new()
 			mpc.add_child(mv)
@@ -673,6 +708,7 @@ func _rebuild_evo() -> void:
 		_evo_body.add_child(memory_row)
 	_evo_body.add_child(_rule())
 	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", 14, UiStyle.MUTED))
+	UiStyle.inkify(_evo_body)
 
 
 func _on_evolve_pressed(id: String) -> void:
@@ -818,7 +854,6 @@ func _toggle_pause() -> void:
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(280, 44)
 		b.add_theme_font_size_override("font_size", 20)
-		b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
 		b.pressed.connect(entry[1])
 		v.add_child(b)
 	v.add_child(_text("Peli tallentuu automaattisesti.", 13, UiStyle.MUTED))

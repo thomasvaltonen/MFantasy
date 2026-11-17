@@ -61,7 +61,13 @@ Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, "su
 - Taidot voivat yhdistyä korkeammiksi taidoiksi (yhdistyminen on toteutettu). Tyypit: aktiivinen (MP/Stamina), passiivinen, vastustus (kasvaa vahinkoa kärsimällä). Osa taidoista on outoja tai "huonoja".
 - Jokaisen taidon on tuntuttava pelaajan kädessä heti, ei vain luvuissa. Ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa.
 
-### 5.3 Järjestelmäviestit
+### 5.3 Käyttöliittymän tyyli ja järjestelmäviestit
+**Tyyli: nahka ja pergamentti** (valittu 17.11.2026 kolmesta vaihtoehdosta). Vaatimukset:
+- Yksi Theme-resurssi (`ui/rpg_theme.tres`, generoi `tools/gen_ui_theme.gd`, tekstuurit `assets/ui/`) kaikille näkymille: HUD, järjestelmäviestit, hahmovalikko, inventaario, taidot, evoluutioruutu, taukovalikko, aloitusnäyttö, asetukset, tekijät. Näkymäkohtaisia tyylimäärittelyjä, jotka kumoavat teeman, ei saa lisätä; käytä teeman tyyppivariaatioita (`HudPlate`, `Card`, `Plaque`, `PlaqueAlert`, `Slot`, `BloodBar`, `TitleLabel`, `InkLabel` ym.).
+- Nahkapaneelit (kullattu sisäreuna, ompeleet, niitit) kehyksinä ja HUD-laattoina, pergamenttikortit sisällölle ja järjestelmäviesteille (tumma muste, `UiStyle.inkify`). Yksi fonttiperhe otsikoille (IM Fell English) ja yksi tekstille (Crimson Pro); väripaletti `UiStyle`-vakioissa.
+- Selkeys on koristeellisuutta tärkeämpää: teksti luettavaa pimeää taustaa vasten, HP, MP, Stamina ja Nälkä palkkeina numeroarvoineen, järjestelmäviestit erottuvat (tärkeät punareunaisella laatalla ja otsikkofontilla). Fontit ja UI-grafiikka vain ilmaisista lähteistä; kirjataan `assets/CREDITS.md`:hen (UI-grafiikka tuotetaan proseduraalisesti).
+
+**Järjestelmäviestit.**
 Viestiloki ruudun reunassa, lyhyet ja muodolliset viestit (`[Osaaminen saavutti rajan. ...]`). Uuden taidon tai evoluution avautuminen saa korostetun viestin ja pienen tauon. Tämä on tunnelmalle tärkeämpää kuin grafiikka. Tarinan ja dialogin sävyn tulee sopia tähän tyyliin.
 
 ### 5.4 Evoluutio
@@ -177,14 +183,14 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Taso, osaaminen, 38 taitoa (4 piilotettua, 4 yhdistymistä), Arviointi, järjestelmäviestit, HUD, tallennus ja autosave.
 - Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, näkyvät hahmolla, ikonit, arkut/loot-ikkuna).
 - Pysyvä maailma: 6 aluetta, tunnelinpäätiin perustuvat siirtymät (3 portitettua), `WorldState`, alueiden lataus ja taustalämmitys, kartta, pesät/reviirit/rutiinit/populaatiot, abstrakti simulaatio, sukupolvi-kuolema (ruumis, tavarat, talteenotto), 4 ryhmittymää (suhteet, maine, lahjat, uhkailu, ryöstöt).
-- Rakennetut kohteet: kiinteät pesät lajikohtaisine rakennelmineen ja tasaisine alustoineen, 8 aarrehuonetta (arkut vain niissä), kiinteät asukasreitit, harvat kristallit ja pelaajan heikko valo; UI-tyylivaihtoehdot kuvina (`debug/ui_options/`), valintaa odotetaan.
+- Rakennetut kohteet: kiinteät pesät lajikohtaisine rakennelmineen ja tasaisine alustoineen, 8 aarrehuonetta (arkut vain niissä), kiinteät asukasreitit, harvat kristallit ja pelaajan heikko valo; UI: nahka ja pergamentti -teema (`ui/rpg_theme.tres`).
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, ei päivitetty viimeisimmillä muutoksilla).
 - Testit: 173 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
-0. **UI-tyyli:** käyttäjä valitsee yhden kolmesta vaihtoehdosta (`debug/ui_options/`). Valinnan jälkeen toteutetaan yksi Theme-resurssi kaikille näkymille (HUD, järjestelmäviestit, hahmovalikko, inventaario, taidot, evoluutioruutu, kartta, taukovalikko, aloitusnäyttö, asetukset, tekijät): yksi fonttiperhe otsikoille ja yksi tekstille, yhtenäinen paletti, paneelit, painikkeet, ikonikehykset; näkymäkohtaiset tyylit pois; selkeys (luettavuus pimeää vasten, HP/MP/Stamina/Nälkä yhdellä silmäyksellä, järjestelmäviestit erottuvat) ennen koristeellisuutta; fontit CREDITS.md:hen (jo ladatut: Cinzel, Alegreya Sans, IM Fell English, Crimson Pro, Jost, OFL).
+0. **UI-tyylin viimeistely:** teema on käytössä HUD:ssa ja hahmovalikossa (tarkistettu kuvista); aloitusnäyttö, intro, evoluutioruutu, taukovalikko, loot-ikkuna, kartta ja kuolemaruutu käyttävät teemaa mutta niiden ulkoasua ei ole tarkistettu kuvista. Pelissä ei vielä tarkistettu: tekstien luettavuus liikkeessä ja viestilaattojen sijoittelu.
 0b. **Aarrehuoneiden lukitus/vartiointi ja pesien yöreitit:** huoneet eivät ole vielä lukittuja tai vartioituja; reitit ovat yksinkertainen pesä-ruokapaikka-kierto.
 1. **Tarina ja dialogi (laaja versio, kohta 5.10)**, vaiheittain: (a) dialogijärjestelmä + yksi hahmo (`data/dialogue.json`, `Events`-signaalit, dialogi-UI, ehdot/seuraukset ehtokielellä), (b) pääjuonen runko ja `lore.md`:n laajennus, (c) loput avainhahmot kaikille ryhmittymille. Pelattavuus säilyy joka vaiheessa.
 2. **Lisenssiauditointi:** päivitä `assets/CREDITS.md` luokituksella ✅/⚠️/❓ ja kirjaa tekoälymallien kohta. Selvitä ⚠️/❓-assettien lähteet ennen julkaisua.

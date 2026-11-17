@@ -145,7 +145,6 @@ func _add_button(text: String, cb: Callable) -> Button:
 	b.custom_minimum_size = Vector2(300, 46)
 	b.add_theme_font_size_override("font_size", 22)
 	# näkyvä fokus (näppäimistö ja ohjain)
-	b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
 	b.pressed.connect(func() -> void:
 		cb.call())
 	b.mouse_entered.connect(b.grab_focus)
@@ -186,7 +185,6 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 func _back_button(v: Control) -> void:
 	var b := Button.new()
 	b.text = "Takaisin"
-	b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
 	b.pressed.connect(_close_panels)
 	v.add_child(b)
 	b.grab_focus.call_deferred()
@@ -281,8 +279,7 @@ func _on_new_world() -> void:
 	ok.pressed.connect(_start_new_world)
 	row.add_child(ok)
 	for b in [cancel, ok]:
-		b.add_theme_stylebox_override("focus", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
-	cancel.grab_focus.call_deferred()
+		cancel.grab_focus.call_deferred()
 
 
 func _start_new_world() -> void:

@@ -31,8 +31,8 @@ func _build() -> void:
 		b.add_theme_font_size_override("font_size", 19)
 		b.focus_mode = Control.FOCUS_NONE
 		if t[0] == tab:
-			b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.32, 0.22, 0.12), UiStyle.GOLD, 2, 3, 8))
-			b.add_theme_color_override("font_color", UiStyle.GOLD)
+			b.toggle_mode = true
+			b.button_pressed = true
 		var id: String = t[0]
 		b.pressed.connect(func() -> void: tab_changed.emit(id))
 		bar.add_child(b)
@@ -49,6 +49,7 @@ func _build() -> void:
 			_build_settings()
 	add_child(_rule())
 	add_child(_label("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
+	UiStyle.inkify(self)
 
 
 # --- Apuja ----------------------------------------------------------------------------------
@@ -86,7 +87,7 @@ var _cols: HBoxContainer
 
 func _card(parent: Control, border: Color = UiStyle.CARD_BORDER) -> VBoxContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", UiStyle.box(Color(0.075, 0.058, 0.045, 0.95), border, 1, 3, 9))
+	pc.theme_type_variation = &"Card"
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(pc)
 	var v := VBoxContainer.new()
@@ -185,7 +186,7 @@ func _doll() -> Control:
 	var root := Control.new()
 	root.custom_minimum_size = Vector2(430, 470)
 	var back := PanelContainer.new()
-	back.add_theme_stylebox_override("panel", UiStyle.box(Color(0.04, 0.035, 0.03, 0.9), UiStyle.BRONZE.darkened(0.3), 1, 4, 0))
+	back.theme_type_variation = &"Slot"
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(back)
 	var svc := SubViewportContainer.new()
@@ -226,8 +227,6 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 		ic.position = Vector2(26, 6)
 		b.add_child(ic)
 		var col := _tier_color(id)
-		b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.14, 0.1, 0.07), col, 2, 4, 6))
-		b.add_theme_stylebox_override("hover", UiStyle.box(Color(0.22, 0.15, 0.09), col, 2, 4, 6))
 		b.add_theme_color_override("font_color", col)
 		b.tooltip_text = "%s\n%s\n(Napsauta riisuaksesi)" % [str(DataDB.equipment["items"][id]["name"]), eq.describe(id)]
 		b.pressed.connect(func() -> void:
@@ -235,7 +234,6 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 			refresh_requested.emit())
 	else:
 		b.text = "%s\n—" % slot_name
-		b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.06, 0.05, 0.04), UiStyle.CARD_BORDER, 1, 4, 6))
 		b.add_theme_color_override("font_color", UiStyle.MUTED)
 		b.tooltip_text = "Tyhjä paikka: %s" % slot_name
 		b.disabled = false

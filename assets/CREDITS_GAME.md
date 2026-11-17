@@ -19,5 +19,9 @@ Tekstuurit
 - RPG Sound Pack (OpenGameArt), CC0 1.0
 - Tunnelmaäänet: käyttäjän lisäämät, lähde ja lisenssi tuntemattomat
 
+Fontit
+- IM Fell English ja Crimson Pro (Google Fonts), SIL Open Font License 1.1
+- UI-grafiikka: tuotettu proseduraalisesti pelin omilla työkaluilla
+
 Työkalut
 - Godot Engine 4 (MIT), GUT-testikehys (MIT)

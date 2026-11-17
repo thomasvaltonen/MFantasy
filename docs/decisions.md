@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – UI-tyyli: nahka ja pergamentti
+Päätös: käyttäjä valitsi vaihtoehdon 2 (nahka ja pergamentti). Tyyli toteutettu yhtenä Theme-resurssina (`ui/rpg_theme.tres`), jonka tekstuurit (nahkapaneeli, pergamenttikortit, painikkeet, esinepaikka) ja teema generoidaan proseduraalisesti (`tools/gen_ui_theme.gd`); näkymäkohtaiset tyylit poistettu ja korvattu teeman tyyppivariaatioilla. Fontit: IM Fell English (otsikot), Crimson Pro (teksti). HP/MP/Stamina/Nälkä näytetään palkkeina numeroarvoineen, järjestelmäviestit pergamenttilaattoina.
+Syy: käyttäjän valinta ja palaute (ensimmäinen versio näytti huonolaatuiselta: lisätty rakeinen nahka, kullattu reunus, ompeleet, niitit, kuitumainen pergamentti ja palaneet reunat).
+Vaikutus: `ui/ui_style.gd`, `ui/ornate_panel.gd`, `ui/hud.gd`, `ui/character_menu.gd`, `ui/start_screen.gd`, `assets/ui/`.
+
 ## 2026-11-17 – Arkut aarrehuoneisiin, rakennetut pesät, harvat kristallit, UI-tyylivaihtoehdot
 Päätös: (1) arkkujen satunnainen sijoittelu lopetettu, arkut vain rakennetuissa aarrehuoneissa (SDF-kaiverrettu tasainen huone, modulaariset seinät, soihdut, tunneli saliin); (2) pesät ovat kiinteitä, lajikohtaisesti rakennettuja kohteita tasaisella kaiverretulla alustalla, asukkaat pysyvät pesän lähellä ja kulkevat kiinteää reittiä ruokapaikalle (reviirin säde 15 -> 6 m); lattiakorkeudet leivotaan skriptillä `tools/bake_sites.gd`, koska käytävät pehmentävät salien lattiaa; (3) kristalleja vain kahdella alueella, muu valo pesien tulista ja soihduista, pelaajalle heikko oma valo (`balance.json`); vihollisten havainto ei riipu valosta; (4) UI-tyylistä tehtiin kolme vaihtoehtokuvaa, valinta odottaa käyttäjää.
 Syy: käyttäjän palaute (arkut satunnaisia, pesät huonoja ja uppoavia, viholliset hengailivat sattumanvaraisesti, kristallit liikaa).

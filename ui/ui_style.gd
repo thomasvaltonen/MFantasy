@@ -6,9 +6,13 @@ const BG := Color(0.055, 0.043, 0.04, 0.96)
 const CARD := Color(0.10, 0.08, 0.07, 1.0)
 const CARD_BORDER := Color(0.27, 0.20, 0.14)
 const BRONZE := Color(0.62, 0.45, 0.22)
-const GOLD := Color(0.92, 0.72, 0.32)
-const TEXT := Color(0.91, 0.86, 0.75)
-const MUTED := Color(0.58, 0.52, 0.44)
+const GOLD := Color(0.95, 0.78, 0.38)
+const TEXT := Color(0.93, 0.85, 0.68)       # kerma: teksti nahalla
+const MUTED := Color(0.68, 0.58, 0.42)
+const INK := Color(0.2, 0.12, 0.06)         # muste: teksti pergamentilla
+const INK_MUTED := Color(0.4, 0.28, 0.16)
+const INK_ACCENT := Color(0.45, 0.2, 0.05)
+const THEME_PATH := "res://ui/rpg_theme.tres"
 const BLOOD := Color(0.65, 0.12, 0.1)
 const MANA := Color(0.28, 0.45, 0.85)
 const GREEN := Color(0.35, 0.7, 0.3)
@@ -25,53 +29,12 @@ static func box(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0,
 
 
 static func font() -> Font:
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "Garamond", "Book Antiqua", "Times New Roman"])
-	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	return f
+	return load("res://assets/fonts/CrimsonPro.ttf")
 
 
+## Yksi Theme-resurssi kaikille näkymille (nahka ja pergamentti). Generoi: tools/gen_ui_theme.gd
 static func make_theme() -> Theme:
-	var t := Theme.new()
-	t.default_font = font()
-	t.default_font_size = 16
-
-	t.set_color("font_color", "Label", TEXT)
-	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.9))
-	t.set_constant("outline_size", "Label", 2)
-
-	t.set_stylebox("panel", "PanelContainer", box(BG, BRONZE, 2, 4, 14))
-	t.set_stylebox("panel", "Panel", box(CARD, CARD_BORDER, 1, 3))
-
-	# Napit
-	t.set_stylebox("normal", "Button", box(Color(0.20, 0.14, 0.09), BRONZE, 1, 3, 8))
-	t.set_stylebox("hover", "Button", box(Color(0.32, 0.22, 0.12), GOLD, 1, 3, 8))
-	t.set_stylebox("pressed", "Button", box(Color(0.14, 0.10, 0.07), GOLD, 1, 3, 8))
-	t.set_stylebox("disabled", "Button", box(Color(0.10, 0.09, 0.08), CARD_BORDER, 1, 3, 8))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_color("font_color", "Button", TEXT)
-	t.set_color("font_hover_color", "Button", GOLD)
-	t.set_color("font_pressed_color", "Button", GOLD)
-	t.set_color("font_disabled_color", "Button", Color(0.4, 0.36, 0.3))
-
-	# Palkit
-	t.set_stylebox("background", "ProgressBar", box(Color(0.03, 0.025, 0.02), CARD_BORDER, 1, 2))
-	t.set_stylebox("fill", "ProgressBar", box(GOLD, Color(0, 0, 0, 0), 0, 2))
-
-	t.set_stylebox("slider", "HSlider", box(Color(0.03, 0.025, 0.02), CARD_BORDER, 1, 2))
-	t.set_stylebox("grabber_area", "HSlider", box(BRONZE, Color(0, 0, 0, 0), 0, 2))
-	t.set_stylebox("grabber_area_highlight", "HSlider", box(GOLD, Color(0, 0, 0, 0), 0, 2))
-	# Erotin ja vierityspalkki
-	var line := StyleBoxLine.new()
-	line.color = CARD_BORDER
-	line.thickness = 1
-	t.set_stylebox("separator", "HSeparator", line)
-	t.set_constant("separation", "HSeparator", 14)
-	t.set_stylebox("scroll", "VScrollBar", box(Color(0.03, 0.025, 0.02), Color(0, 0, 0, 0), 0, 3))
-	t.set_stylebox("grabber", "VScrollBar", box(BRONZE, Color(0, 0, 0, 0), 0, 3))
-	t.set_stylebox("grabber_highlight", "VScrollBar", box(GOLD, Color(0, 0, 0, 0), 0, 3))
-	t.set_stylebox("grabber_pressed", "VScrollBar", box(GOLD, Color(0, 0, 0, 0), 0, 3))
-	return t
+	return load(THEME_PATH) as Theme
 
 
 ## Tasopisteet: ◆◆◆◇◇◇
@@ -80,11 +43,7 @@ static func pips(level: int, max_level: int) -> String:
 
 
 static func title_font() -> Font:
-	var fv := FontVariation.new()
-	fv.base_font = font()
-	fv.variation_embolden = 0.6
-	fv.spacing_glyph = 4
-	return fv
+	return load("res://assets/fonts/IMFellEnglish.ttf")
 
 
 ## Keskiaikainen kultainen nuolikursori valikoihin.
@@ -111,9 +70,6 @@ static func make_cursor() -> ImageTexture:
 
 ## Selkeä liukusäädin: tumma rata pronssireunalla, kullanvärinen täyttö ja pyöreä kahva.
 static func style_slider(sl: HSlider) -> void:
-	sl.add_theme_stylebox_override("slider", box(Color(0.10, 0.08, 0.06), BRONZE, 2, 5, 5))
-	sl.add_theme_stylebox_override("grabber_area", box(Color(0.78, 0.55, 0.2), Color(0, 0, 0, 0), 0, 5, 5))
-	sl.add_theme_stylebox_override("grabber_area_highlight", box(GOLD, Color(0, 0, 0, 0), 0, 5, 5))
 	var knob := _knob(Color(0.95, 0.8, 0.45))
 	var knob_hl := _knob(Color(1.0, 0.92, 0.65))
 	sl.add_theme_icon_override("grabber", knob)
@@ -133,3 +89,27 @@ static func _knob(color: Color) -> ImageTexture:
 			if d <= 10.0:
 				img.set_pixel(x, y, color if d <= 8.0 else Color(0.2, 0.12, 0.05))
 	return ImageTexture.create_from_image(img)
+
+
+## Pergamenttikorteilla (teeman "Card"/"Plaque") teksti on tummaa mustetta: kääntää nahalle tarkoitetut värit luettaviksi.
+static func ink(c: Color) -> Color:
+	if c.is_equal_approx(TEXT) or c.is_equal_approx(Color.WHITE):
+		return INK
+	if c.is_equal_approx(GOLD):
+		return INK_ACCENT
+	if c.is_equal_approx(MUTED):
+		return INK_MUTED
+	return c.darkened(0.5)
+
+
+## Käy läpi kaikki pergamenttikortit ja plakaatit solmun alla ja sovittaa tekstien värit.
+static func inkify(root: Node) -> void:
+	for pc in root.find_children("*", "PanelContainer", true, false):
+		var v := (pc as PanelContainer).theme_type_variation
+		if v != &"Card" and v != &"Plaque" and v != &"PlaqueAlert":
+			continue
+		for l in pc.find_children("*", "Label", true, false):
+			var lab := l as Label
+			lab.add_theme_color_override("font_color", ink(lab.get_theme_color("font_color")))
+			lab.add_theme_constant_override("outline_size", 0)
+			lab.remove_theme_color_override("font_shadow_color")
