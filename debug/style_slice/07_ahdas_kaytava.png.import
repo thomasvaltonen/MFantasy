@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv8gr36g1yjgf"
-path="res://.godot/imported/s_1.png-8febae36e53d26c7e1a8c4f1ee4b84c5.ctex"
+uid="uid://wpso0ioo2274"
+path="res://.godot/imported/07_ahdas_kaytava.png-79519f529c85b9be9f2516cb40db66ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_1.png"
-dest_files=["res://.godot/imported/s_1.png-8febae36e53d26c7e1a8c4f1ee4b84c5.ctex"]
+source_file="res://debug/style_slice/07_ahdas_kaytava.png"
+dest_files=["res://.godot/imported/07_ahdas_kaytava.png-79519f529c85b9be9f2516cb40db66ba.ctex"]
 
 [params]
 

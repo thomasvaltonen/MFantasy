@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvrkk0383xfi0"
-path="res://.godot/imported/s_7.png-90f57e80864a7dbc8ca85b9c3e1eb433.ctex"
+uid="uid://yuggvcqjvnj7"
+path="res://.godot/imported/01_saapuminen.png-db3e1959a35a7685b2a75a42862d0403.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_7.png"
-dest_files=["res://.godot/imported/s_7.png-90f57e80864a7dbc8ca85b9c3e1eb433.ctex"]
+source_file="res://debug/style_slice/01_saapuminen.png"
+dest_files=["res://.godot/imported/01_saapuminen.png-db3e1959a35a7685b2a75a42862d0403.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c18vy3ww5bw4n"
-path="res://.godot/imported/s_4.png-9680cf556ff5783fc20256514b856e27.ctex"
+uid="uid://bj70lvkdlbf5x"
+path="res://.godot/imported/03_pesa_lahella.png-a82be22cb50dfc7fc46dd787eac262fa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_4.png"
-dest_files=["res://.godot/imported/s_4.png-9680cf556ff5783fc20256514b856e27.ctex"]
+source_file="res://debug/style_slice/03_pesa_lahella.png"
+dest_files=["res://.godot/imported/03_pesa_lahella.png-a82be22cb50dfc7fc46dd787eac262fa.ctex"]
 
 [params]
 

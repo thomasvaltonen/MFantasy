@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c15aauhtnr43x"
-path="res://.godot/imported/s_6.png-32c5104f99fb7bdb128da191a44faf5d.ctex"
+uid="uid://cdpvf5wb2g4c6"
+path="res://.godot/imported/04_pesa_toinen.png-4ed083f67bc7a5ce7f5c1ab4f296e5b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_6.png"
-dest_files=["res://.godot/imported/s_6.png-32c5104f99fb7bdb128da191a44faf5d.ctex"]
+source_file="res://debug/style_slice/04_pesa_toinen.png"
+dest_files=["res://.godot/imported/04_pesa_toinen.png-4ed083f67bc7a5ce7f5c1ab4f296e5b9.ctex"]
 
 [params]
 

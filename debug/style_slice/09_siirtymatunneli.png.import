@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx0lelp4jqkft"
-path="res://.godot/imported/s_2.png-a6c157461fb1c88bd4663fed4c1422ba.ctex"
+uid="uid://dk84r3qxrflqh"
+path="res://.godot/imported/09_siirtymatunneli.png-65a8268d370e5328f971860887a3cffd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_2.png"
-dest_files=["res://.godot/imported/s_2.png-a6c157461fb1c88bd4663fed4c1422ba.ctex"]
+source_file="res://debug/style_slice/09_siirtymatunneli.png"
+dest_files=["res://.godot/imported/09_siirtymatunneli.png-65a8268d370e5328f971860887a3cffd.ctex"]
 
 [params]
 

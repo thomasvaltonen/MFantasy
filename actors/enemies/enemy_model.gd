@@ -60,8 +60,8 @@ func _build_scene(tint: Color) -> void:
 			var src := m.mesh.surface_get_material(s)
 			var c: StandardMaterial3D = src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()
 			c.albedo_color = model_tint
-			if not def.get("ual", false):
-				c.roughness = 0.9
+			c.roughness = maxf(0.9 if not def.get("ual", false) else c.roughness, Stylize.MIN_ROUGHNESS)   # tyyliopas: matta pinta
+			c.metallic = 0.0
 			if tex != null:
 				c.albedo_texture = tex
 			m.set_surface_override_material(s, c)

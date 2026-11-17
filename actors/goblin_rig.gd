@@ -77,6 +77,8 @@ static func _prepare_materials(inst: Node, tint: Color) -> void:
 			var mat := m.mesh.surface_get_material(s)
 			if mat is StandardMaterial3D:
 				var c: StandardMaterial3D = mat.duplicate()
+				c.roughness = maxf(c.roughness, Stylize.MIN_ROUGHNESS)   # tyyliopas: matta pinta, ei metallisuutta
+				c.metallic = 0.0
 				c.set_meta("base_color", c.albedo_color * BRIGHTNESS)
 				c.albedo_color = c.albedo_color * tint * BRIGHTNESS
 				m.set_surface_override_material(s, c)

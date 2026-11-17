@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5efjshwrnagj"
-path="res://.godot/imported/s_0.png-3355622861772708f30ff2108647af18.ctex"
+uid="uid://btwuh2kplmc2t"
+path="res://.godot/imported/05_aarrehuoneen_ovi.png-f80c74eaa12dfebb8034d438bf498996.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://debug/style_slice/s_0.png"
-dest_files=["res://.godot/imported/s_0.png-3355622861772708f30ff2108647af18.ctex"]
+source_file="res://debug/style_slice/05_aarrehuoneen_ovi.png"
+dest_files=["res://.godot/imported/05_aarrehuoneen_ovi.png-f80c74eaa12dfebb8034d438bf498996.ctex"]
 
 [params]
 
