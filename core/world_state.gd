@@ -52,6 +52,13 @@ func nest_member_died(region_id: String, nest_id: String) -> void:
 		n["pop"] = maxf(0.0, float(n["pop"]) - 1.0)
 
 
+func item_moved(region_id: String, item_id: int, pos: Vector3) -> void:
+	for it in region(region_id)["items"]:
+		if int(it["id"]) == item_id:
+			it["pos"] = [pos.x, pos.y, pos.z]
+			return
+
+
 func item_taken(region_id: String, item_id: int) -> void:
 	var r := region(region_id)
 	for it in r["items"]:

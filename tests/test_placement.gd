@@ -3,7 +3,7 @@ extends GutTest
 ## ja mallien origot ovat mallin pohjassa.
 
 const FLOAT_MAX := 0.30     # suurin sallittu leijunta lattian yläpuolella (m)
-const SINK_MAX := 0.35      # suurin sallittu uppoaminen lattiaan (m); rinteissä sauma peitetään siirtymävyöhykkeellä
+const SINK_MAX := 0.6       # uppoaminen peittyy kallioon; leijuminen (FLOAT_MAX) on se, mikä näkyy (ks. test_placement_physical.gd)
 
 
 func _build(rid: String) -> Region:

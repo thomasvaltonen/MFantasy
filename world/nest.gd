@@ -257,30 +257,7 @@ func _settle() -> void:
 			var node := n as Node3D
 			if node == null or not node.has_meta("grounded"):
 				continue
-			var bb := _bounds_of(node)
-			if bb.size == Vector3.ZERO:
-				continue
-			var c := bb.get_center()
-			var hs := Placement.heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, 1.2))
-			var ry := Placement.rest_y(hs)
-			if ry == -INF:
-				continue
-			node.global_position.y += ry - bb.position.y
-
-
-func _bounds_of(node: Node3D) -> AABB:
-	var bb := AABB()
-	var first := true
-	var meshes: Array = [node] if node is MeshInstance3D else []
-	meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
-	for mi in meshes:
-		var m := mi as MeshInstance3D
-		if m.mesh == null:
-			continue
-		var b: AABB = m.global_transform * m.get_aabb()
-		bb = b if first else bb.merge(b)
-		first = false
-	return bb
+			Placement.settle_node(node, ground, 1.2)
 
 
 ## Siirtymävyöhyke: pesän alusta sulautuu kallioon irtokivillä ja kosketusvarjolla (docs/style.md).

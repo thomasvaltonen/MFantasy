@@ -46,3 +46,36 @@ static func rest_y(h: Array[float]) -> float:
 static func fits(ground: Callable, x: float, z: float, radius: float) -> bool:
 	var h := heights(ground, x, z, radius)
 	return h.size() == 5 and spread(h) <= MAX_SPREAD
+
+
+## Solmun kaikkien verkkojen yhteinen maailmankoordinaattien rajalaatikko (tyhjä AABB, jos verkkoja ei ole).
+static func bounds_of(node: Node3D) -> AABB:
+	var bb := AABB()
+	var first := true
+	var meshes: Array = [node] if node is MeshInstance3D else []
+	meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
+	for mi in meshes:
+		var m := mi as MeshInstance3D
+		if m.mesh == null or not m.visible:
+			continue
+		var b: AABB = m.global_transform * m.get_aabb()
+		bb = b if first else bb.merge(b)
+		first = false
+	return bb
+
+
+## Asettaa lattialla lepäävän solmun pohjan lattiaan (mitataan jalanjäljen viidestä pisteestä, upotus SINK). Kaikki ajonaikainen
+## sijoittelu kulkee tämän tai `rest_y`:n kautta. Palauttaa false, jos lattiaa ei löytynyt.
+static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8) -> bool:
+	if not ground.is_valid() or not node.is_inside_tree():
+		return false
+	var bb := bounds_of(node)
+	if bb.size == Vector3.ZERO:
+		return false
+	var c := bb.get_center()
+	var hs := heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, max_radius))
+	var ry := rest_y(hs)
+	if ry == -INF:
+		return false
+	node.global_position.y += ry - bb.position.y
+	return true

@@ -25,13 +25,15 @@ func _snap_to_ground() -> void:
 	var space := get_world_3d().direct_space_state
 	var ground := func(x: float, z: float) -> Vector3:
 		var from := Vector3(x, global_position.y + 0.8, z)
-		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.4, 0), 1)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -14.0, 0), 1)   # myös ilmassa pudotettu esine päätyy lattialle
 		var hit := space.intersect_ray(q)
 		return (hit["position"] as Vector3) if not hit.is_empty() else Vector3(x, -INF, z)
 	var h := Placement.heights(ground, global_position.x, global_position.z, 0.22)
 	var y := Placement.rest_y(h)
 	if y != -INF:
 		global_position = Vector3(global_position.x, y, global_position.z)
+		if world_id >= 0 and GameState.world != null:
+			GameState.world.item_moved(region_id, world_id, global_position)   # tallennettu paikka vastaa todellista
 
 
 func _ready() -> void:

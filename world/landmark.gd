@@ -5,6 +5,7 @@ extends Node3D
 var kind := "camp"
 var seed_v := 1
 var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhyke)
+var ground_hint: Callable   # (x, z, korkeusvihje) -> lattiapiste; osat asetetaan maamerkin oman korkeuden mukaan (matala katto ei saa viedä alemmas kerrokseen)
 
 
 const inspect_kind := "landmark"
@@ -41,9 +42,6 @@ func lines2_hint(lines: Array) -> void:
 func _ready() -> void:
 	add_to_group("inspectables")
 	add_to_group("landmarks")
-	if ground.is_valid():
-		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
-		Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	var stone := StandardMaterial3D.new()
@@ -100,3 +98,24 @@ func _ready() -> void:
 			m.position = Vector3(float(i) * 1.1 - 1.1, box.size.y * 0.5, rng.randf_range(-0.3, 0.3))
 			m.rotation_degrees = Vector3(rng.randf_range(-6, 6), rng.randf() * 40.0, rng.randf_range(-6, 6))
 			add_child(m)
+	_settle_parts()
+	if ground.is_valid():
+		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
+		Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
+
+
+## Jokainen osa asetetaan omaan lattiakohtaansa (leiri ja kivet leviävät usean metrin alueelle: yhden pisteen korkeus ei riitä).
+func _settle_parts() -> void:
+	if not ground.is_valid():
+		return
+	var local := ground
+	if ground_hint.is_valid():
+		var base_y := global_position.y + 1.2
+		local = func(x: float, z: float) -> Vector3: return ground_hint.call(x, z, base_y)
+	for n in get_children():
+		var node := n as Node3D
+		if node == null or node.has_meta("grounded") or node is Light3D or node is CollisionObject3D:
+			continue
+		node.set_meta("grounded", true)
+		if not Placement.settle_node(node, local, 0.8):
+			node.queue_free()   # ei lattiaa alla (kuilun reuna): osaa ei jätetä leijumaan

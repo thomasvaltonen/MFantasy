@@ -323,6 +323,10 @@ func _make_container(c: Dictionary) -> LootChest:
 
 ## Pesän tai vartijan aarre: tallennetaan alueen tilaan ja näytetään avattavana kasana.
 func spawn_cache(pos: Vector3, contents: Array, label: String) -> void:
+	# aarrekasa lepää lattialla (mitataan Placementilla; kuolinpaikka voi olla ilmassa)
+	var hs := Placement.heights(Callable(self, "floor_near").bind(pos.y + 1.0), pos.x, pos.z, 0.4)
+	if not hs.is_empty():
+		pos.y = Placement.rest_y(hs) + Placement.SINK
 	var cid := GameState.world.add_container(id, pos, contents, "cache", label)
 	for c in GameState.world.region(id)["chests"]:
 		if int(c["id"]) == cid:
@@ -652,6 +656,7 @@ func _spawn_landmarks() -> void:
 		var node := Landmark.new()
 		node.kind = str(lm["kind"])
 		node.seed_v = hash(id) + i
+		node.ground_hint = Callable(self, "floor_near")
 		var p := floor_at(float(lm["pos"][0]), float(lm["pos"][1]))
 		if lm.has("y"):
 			p = floor_near(float(lm["pos"][0]), float(lm["pos"][1]), float(lm["y"]) + 3.0)

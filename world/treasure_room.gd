@@ -209,21 +209,4 @@ func _settle() -> void:
 		var node := n as Node3D
 		if node == null or not node.has_meta("grounded"):
 			continue
-		var meshes: Array = [node] if node is MeshInstance3D else []
-		meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
-		var bb := AABB()
-		var first := true
-		for mi in meshes:
-			var m := mi as MeshInstance3D
-			if m.mesh == null:
-				continue
-			var b: AABB = m.global_transform * m.get_aabb()
-			bb = b if first else bb.merge(b)
-			first = false
-		if first:
-			continue
-		var c := bb.get_center()
-		var hs := Placement.heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, 0.8))
-		var ry := Placement.rest_y(hs)
-		if ry != -INF:
-			node.global_position.y += ry - bb.position.y
+		Placement.settle_node(node, ground, 0.8)

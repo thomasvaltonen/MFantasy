@@ -240,6 +240,14 @@ func _piece(name_v: String) -> Node3D:
 	return res.instantiate() as Node3D
 
 
+## Rakennelma, esine tai aita lattiaan Placement-mittauksella (jalanjäljen viisi pistettä), ei yhden pisteen korkeudella.
+func _settle(node: Node3D, max_rad: float) -> void:
+	node.set_meta("grounded", true)
+	Placement.settle_node(node, func(x: float, z: float) -> Vector3:
+		var g: Variant = ground_at(x, z)
+		return (g as Vector3) if g != null else Vector3(x, -INF, z), max_rad)
+
+
 func _village(v: Dictionary) -> void:
 	var n := int(v.get("houses", 5))
 	var c := village_center
@@ -257,6 +265,7 @@ func _village(v: Dictionary) -> void:
 		h.position = Vector3(pos.x, (g as Vector3).y + 0.02, pos.y)
 		h.rotation.y = yaw
 		add_child(h)
+		_settle(h, 3.0)
 		houses.append({"pos": h.position, "w": wu * 2.0, "d": du * 2.0, "yaw": yaw})
 		stats["houses"] += 1
 	# keskusaukion rekvisiitta
@@ -266,6 +275,7 @@ func _village(v: Dictionary) -> void:
 		wagon.position = (g0 as Vector3) + Vector3(2.0, 0.0, -1.5)
 		wagon.rotation.y = rng.randf() * TAU
 		add_child(wagon)
+		_settle(wagon, 1.2)
 		_trunk((g0 as Vector3) + Vector3(2.0, 0.0, -1.5), 1.1, 1.5)
 		for k in 4:
 			var cr := _piece("Prop_Crate")
@@ -276,6 +286,7 @@ func _village(v: Dictionary) -> void:
 				cr.position = cg
 				cr.rotation.y = rng.randf() * TAU
 				add_child(cr)
+				_settle(cr, 0.5)
 				_trunk(cg, 0.55, 1.0)
 	_fence(c, village_radius * 0.95)
 
@@ -364,6 +375,7 @@ func _fence(c: Vector2, radius: float) -> void:
 		f.position = g
 		f.rotation.y = -a + PI * 0.5
 		add_child(f)
+		_settle(f, 1.0)
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
 		var cs := CollisionShape3D.new()
