@@ -4,6 +4,7 @@ extends Node3D
 
 var kind := "camp"
 var seed_v := 1
+var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhyke)
 
 
 const inspect_kind := "landmark"
@@ -39,6 +40,10 @@ func lines2_hint(lines: Array) -> void:
 
 func _ready() -> void:
 	add_to_group("inspectables")
+	add_to_group("landmarks")
+	if ground.is_valid():
+		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
+		Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	var stone := StandardMaterial3D.new()

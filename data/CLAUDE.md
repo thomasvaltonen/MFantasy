@@ -75,3 +75,12 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - **Reilut yllätykset:** jokaisella väijytyksellä ja heräämisellä on varoitusvihje ennen laukeamista (`warn_radius` > `trigger_radius`; ääni, pöly, tärinä, valon välke), jotta tarkkaavainen pelaaja huomaa sen. Älä lisää yllätystä ilman vihjettä. Vihjeet toistuvat noin 3 s välein varoitusalueella.
 - **Reagointi:** hiipimällä pääsee pidemmälle (nukkujat ja valo/ääni), tuhottu pesä pysyy tuhottuna (ei väijytä, ei varoita), ja pelaajan kehittyessä heikommat lajit pakenevat (ekologian `rank`).
 - **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
+
+## Tyyli ja saumat (docs/style.md)
+- **Siirtymävyöhyke on yleissääntö:** jokaisen rakennelman, pesän, maamerkin ja ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa, sammalta tai lajille ominaista materiaalia (`world/seams.gd`: `scatter`, `contact_shadow`), ja kosketuskohta tummuu. Uusi rakennelma ilman siirtymävyöhykettä ei ole valmis.
+- Rakennetut osat saavat olla osittain kallion sisässä (huoneen perällä sortunut kiviröykkiö, pylväät jatkuvat kattoon). Aarrehuoneet ovat pyöristettyjä SDF-tiloja (`cave.rooms`), eivät terävänurkkaisia laatikoita.
+- Alueen ulkoasu: `cave.look` (väripaletti ja kuvion mittakaava) ottaa käyttöön tyylitellyn luolashaderin (`world/cave_stylized.gdshader`). Aloitusalue on valmis; muille alueille tyyli viedään vasta hyväksynnän jälkeen. Pehmeämpi kohina: `cave.noise` (`amp_small` pieni).
+- Jokaisen rakennelmatyypin alkuperä (kuka rakensi ja milloin) kirjataan `lore.md`:hen; saman alkuperän rakennelmat näyttävät samalta ja sijaitsevat samantyyppisissä paikoissa.
+
+## Sijoittelu
+- Uusi sijoitettava kohde (esine, pesän osa, rakennelma, maamerkki) merkitään `set_meta("grounded", true)`, jotta sijoittelutesti tarkistaa sen. Käytä `Placement.heights/rest_y/fits` ja korkeusvihjeellistä lattiakyselyä (`floor_near`); älä käytä yhden pisteen raycastia. Esineet eivät sijoitu pesäalustan reunalle (7,5 m pesästä), koska pinnan meshaus pyöristää jyrkän reunan.

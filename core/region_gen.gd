@@ -106,16 +106,16 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var items: Dictionary = def.get("items", {})
 	for item_type in items:
 		for _i in int(items[item_type]):
-			var p: Variant = pick_floor(sdf, rng, [], 0.0, taken, MIN_SPACING, true)
+			var p: Variant = pick_floor(sdf, rng, nest_pos, 7.5, taken, MIN_SPACING, true)   # ei pesäalustan reunalla (pinnan meshaus pyöristää jyrkän reunan)
 			if p == null:
 				continue
 			taken.append(p)
-			(st["items"] as Array).append({"id": world.new_id(), "type": item_type, "pos": [p.x, p.y + 0.05, p.z]})
+			(st["items"] as Array).append({"id": world.new_id(), "type": item_type, "pos": [p.x, p.y - Placement.SINK, p.z]})
 	for _i in int(def.get("loose_equipment", 1)):
-		var ep: Variant = pick_floor(sdf, rng, avoid, 6.0, taken, MIN_SPACING, true)
+		var ep: Variant = pick_floor(sdf, rng, avoid + nest_pos, 7.5, taken, MIN_SPACING, true)
 		if ep != null:
 			taken.append(ep)
-			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y + 0.05, ep.z]})
+			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y - Placement.SINK, ep.z]})
 	# Arkut vain aarrehuoneissa (ei satunnaista sijoittelua): arkku huoneen keskellä, katse ovelle päin
 	for tr in def.get("treasure_rooms", []):
 		var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
@@ -205,8 +205,7 @@ static func is_flat(sdf: CaveSdf, p: Vector3) -> bool:
 		sdf.air(q + Vector3(0, 0, e)) - sdf.air(q - Vector3(0, 0, e)))
 	if g.length() < 0.0001 or (-g.normalized()).y < 0.965:
 		return false
-	for off in [Vector2(0.45, 0), Vector2(-0.45, 0), Vector2(0, 0.45), Vector2(0, -0.45)]:
-		var y := sdf.floor_y(p.x + off.x, p.z + off.y, p.y + 0.6, p.y - 0.6, 0.1)
-		if y == -INF or absf(y - p.y) > 0.08:
-			return false
-	return true
+	# jalanjälki: keskipiste ja neljä kulmaa (Placement), korkeusero enintään MAX_SPREAD
+	var ground := func(x: float, z: float) -> Vector3:
+		return Vector3(x, sdf.floor_y(x, z, p.y + 0.6, p.y - 0.6, 0.05), z)
+	return Placement.fits(ground, p.x, p.z, 0.25) and absf((ground.call(p.x, p.z) as Vector3).y - p.y) < 0.1

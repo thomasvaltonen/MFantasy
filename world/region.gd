@@ -79,6 +79,11 @@ func _top() -> float:
 	return minf(cave.sdf.bounds_max.y - 1.0, 40.0)
 
 
+## Lattia pisteessä (x, z) annetun korkeusvihjeen kohdalta (hint alkaa ilmasta ja haku etenee alaspäin): oikea kerros myös monikerroksisissa tiloissa.
+func floor_near(x: float, z: float, hint: float) -> Vector3:
+	return Vector3(x, cave.sdf.floor_y(x, z, minf(hint, _top()), cave.sdf.bounds_min.y), z)
+
+
 func floor_at(x: float, z: float) -> Vector3:
 	return Vector3(x, cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), z)
 
@@ -120,6 +125,15 @@ func _environment() -> void:
 	if gfx.get("ssao", true):
 		env.ssao_enabled = true
 		env.ssao_intensity = 2.0
+	if def["cave"].has("look"):
+		# tyylitelty valaistus (docs/style.md): pehmeä sumu, selvät kosketusvarjot
+		env.fog_density = 0.012
+		env.ssao_enabled = true
+		env.ssao_radius = 1.6
+		env.ssao_intensity = 2.8
+		env.ssao_power = 1.6
+		env.ssao_detail = 0.5
+		env.glow_intensity = 0.45
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -220,7 +234,7 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.max_hp = float(DataDB.ecology["nest"]["hp"])
 		node.hp = float(n["hp"])
 		node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
-		node.ground = Callable(self, "floor_at")
+		node.ground = Callable(self, "floor_near").bind(float(n["pos"][1]) + 3.0)   # oikea kerros korkeusvihjeellä
 		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
 		add_child(node)
 		node.destroyed.connect(_on_nest_destroyed)
@@ -254,6 +268,7 @@ func _spawn_treasure_rooms() -> void:
 		room.pillars = int(tr["pillars"])
 		room.torches = int(tr["torches"])
 		room.seed_v = hash(id + str(tr["id"]))
+		room.ground = Callable(self, "floor_near").bind(float(tr["pos"][1]) + 3.0)
 		room.position = Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
 		add_child(room)
 
@@ -268,6 +283,7 @@ func _make_container(c: Dictionary) -> LootChest:
 	box.world_id = int(c["id"])
 	box.region_id = id
 	box.kind = str(c.get("kind", "chest"))
+	box.set_meta("grounded", true)
 	box.label = str(c.get("label", "Arkku"))
 	box.position = Vector3(c["pos"][0], c["pos"][1] - 0.03, c["pos"][2])
 	box.rotation.y = float(c.get("yaw", 0.0))
@@ -577,6 +593,11 @@ func _spawn_landmarks() -> void:
 		node.kind = str(lm["kind"])
 		node.seed_v = hash(id) + i
 		var p := floor_at(float(lm["pos"][0]), float(lm["pos"][1]))
+		if lm.has("y"):
+			p = floor_near(float(lm["pos"][0]), float(lm["pos"][1]), float(lm["y"]) + 3.0)
+			node.ground = Callable(self, "floor_near").bind(float(lm["y"]) + 3.0)
+		else:
+			node.ground = Callable(self, "floor_at")
 		if p.y == -INF:
 			continue
 		node.position = p - Vector3(0, 0.03, 0)

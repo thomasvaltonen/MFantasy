@@ -7,3 +7,9 @@ Syvyyden vartija on viimeinen vanhoista. Kivisukuiset suojelevat sitä, eikä ku
 Ulkomaailmasta ei puhuta. Sen valo näkyy joskus ylimpien käytävien raoista.
 
 Ympäristökerronta: hylätyt leirit ja kuolinpaikat (edellisten goblinien jäänteet), pesät reviirien rajoilla, kivisukuisten vartiopaikat kapeiden käytävien suulla.
+
+
+## Rakennelmien alkuperä (visuaalinen johdonmukaisuus)
+- Tiili- ja puuhuoneet (aarrehuoneet): rakennettu vanhan kaivostoiminnan aikaan, ennen kuin luolasto täyttyi asukkaista; sortuneet nurkat ovat ajan jälkiä. Kaikki samalla tiililajilla ja samanlaisilla soihtutelineillä.
+- Pesät: asukkaiden itse tekemiä, lajinsa materiaalista (seitti, luu, olki, kivi, oksa). Sijaitsevat kammioissa, joissa on vettä tai ruokaa lähellä.
+- Patsaat ja maamerkit: vanhempaa kuin huoneet; niiden ympärille on kasautunut luolan irtokiveä.

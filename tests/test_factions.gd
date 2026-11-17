@@ -99,6 +99,8 @@ func _enter() -> void:
 	add_child_autofree(world)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	for pk in get_tree().get_nodes_in_group("pickups"):
+		pk.free()   # testi ei saa riippua siitä, onko esineitä pelaajan lähellä
 
 
 func _member(species: String) -> Enemy:

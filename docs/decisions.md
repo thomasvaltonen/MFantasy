@@ -2,6 +2,12 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Sijoittelu usealla mittauspisteellä
+Päätös: lattia mitataan esineen pohjan alueelta viidestä pisteestä (`core/placement.gd`), liian kalteva paikka hylätään, esine upotetaan 3 cm; lattiakyselyt käyttävät korkeusvihjettä (monikerroksiset tilat: aiempi "ylin lattia" antoi väärän kerroksen, esim. aloitusalueen kattoaukon reunalle); pesän osat ja huoneen pylväät asetetaan uudelleen kierron jälkeisen pohjan mukaan. Syy: käyttäjän palaute (esineet leijuivat tai uppoavat). Vaikutus: `core/placement.gd`, `actors/pickup.gd`, `world/nest.gd`, `world/treasure_room.gd`, `world/seams.gd`, `world/outdoor.gd`, `core/region_gen.gd`, `tools/bake_sites.gd` (maamerkkien y), `tests/test_placement.gd`.
+
+## 2026-11-17 – Tyylisuunta: aloitusalue valmiiksi (luola, saumat)
+Päätös: aloitusalue (r1) viedään ensin valmiiksi: tyylitelty triplanar-shaderi (`cave_stylized.gdshader`, paletti `cave.look`), pehmeämpi kohina, siirtymävyöhykkeet (`world/seams.gd`) pesien, aarrehuoneiden ja maamerkkien ympärille, pyöristetyt aarrehuoneet sortuneine nurkkineen, valaistus ja kosketusvarjot (SSAO). Muille alueille tyyli viedään vasta käyttäjän hyväksynnän jälkeen; realististen tekstuurien poisto odottaa sitä. Kuvat: `debug/style_slice/`.
+
 ## 2026-11-17 – Tyylisuunta: tyylitelty ja yhtenäinen
 Päätös: käyttäjä valitsi tyylitellyn suunnan (aiempi linja "semirealistinen" kumottu). Syy: realistinen luola ja tyylitellyt assetit eivät sopineet yhteen, joten kaikki tuntui päälle liimatulta; tavoite on yhtenäisyys ja pimeä tunnelma valaistuksella. Vaikutus: `docs/style.md` (tyyliopas), luolan tyylitelty triplanar-shaderi, rakennelmien ja pesien saumat (siirtymävyöhykkeet, kosketusvarjot), yksi alue (aloitusalue) viedään ensin valmiiksi ja testataan ennen muita (`debug/style_slice/`). Realististen tekstuurien poisto tehdään vasta, kun tyyli on hyväksytty muille alueille.
 

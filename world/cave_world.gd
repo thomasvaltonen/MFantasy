@@ -14,8 +14,19 @@ var build_ms := 0
 var from_cache := false
 
 
-static func make_material(outdoor: Dictionary = {}) -> ShaderMaterial:
+## look: alueen tyylitelty ulkoasu (cave.look). Jos annettu, käytetään tyylitellyä shaderia (docs/style.md); muuten vanha tekstuuri-shader.
+static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
+	if not look.is_empty():
+		m.shader = load("res://world/cave_stylized.gdshader")
+		for k in ["floor", "wall", "ceil", "accent"]:
+			if look.has(k):
+				var a: Array = look[k]
+				m.set_shader_parameter(k + "_col", Color(a[0], a[1], a[2]))
+		for k in ["pattern_scale", "contrast", "strata", "crack_amount"]:
+			if look.has(k):
+				m.set_shader_parameter(k, float(look[k]))
+		return m
 	m.shader = load("res://world/cave_rock.gdshader")
 	if not outdoor.is_empty():
 		# ulkoalue: lattia on ruohoa ja alavilla mailla hiekkaa, seinät kalliota
@@ -45,7 +56,7 @@ func build(data: Dictionary, cache_name: String = "") -> void:
 	sdf = CaveSdf.new(data)
 	cell = float(data.get("cell", 0.7))
 	chunk_n = int(data.get("chunk", 16))
-	material = make_material(data.get("outdoor", {}))
+	material = make_material(data.get("outdoor", {}), data.get("look", {}))
 	var chunks: Array = []
 	var path := ""
 	if cache_name != "":

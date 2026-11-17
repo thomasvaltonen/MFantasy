@@ -13,6 +13,7 @@ var style := "brick"    # "brick" tai "wood"
 var pillars := 0
 var torches := 2
 var seed_v := 1
+var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhykkeitä varten)
 var _rng := RandomNumberGenerator.new()
 
 
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_collider(beam, bm.size, Vector3.ZERO)   # katolla on törmäys: kamera ei pääse palkiston yläpuolelle
 	# pylväät
 	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.3, 0.27, 0.24)
+	stone.albedo_color = Color(0.46, 0.41, 0.36)
 	stone.roughness = 1.0
 	var spots: Array = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 	for i in mini(pillars, 4):
@@ -75,16 +76,19 @@ func _ready() -> void:
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.32
 		cm.bottom_radius = 0.4
-		cm.height = 3.1
+		cm.height = 4.6   # pylväs jatkuu katon kallioon
 		col.mesh = cm
 		col.material_override = stone
-		col.position = Vector3(sp.x * (w * 0.5 - 1.1), 1.55, sp.y * (d * 0.5 - 1.1))
+		col.position = Vector3(sp.x * (w * 0.5 - 1.1), 2.1, sp.y * (d * 0.5 - 1.1))
 		add_child(col)
+		col.set_meta("grounded", true)
 		_collider(col, Vector3(0.8, 3.1, 0.8), Vector3.ZERO)
 	# soihdut seinillä (kohdat sivuseinillä, ei oven kohdalla)
 	var torch_spots: Array = [Vector3(-w * 0.5 + 0.35, 2.0, -d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, d * 0.25), Vector3(-w * 0.5 + 0.35, 2.0, d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, -d * 0.25)]
 	for i in mini(torches, 4):
 		_torch(torch_spots[i])
+	_door_seam()
+	call_deferred("_settle")
 	# rekvisiitta: laatikoita nurkissa
 	for i in int(w * d / 24.0):
 		var cr := _piece("Prop_Crate")
@@ -94,6 +98,7 @@ func _ready() -> void:
 		cr.rotation.y = _rng.randf() * TAU
 		cr.scale = Vector3.ONE * 0.8
 		add_child(cr)
+		cr.set_meta("grounded", true)
 
 
 ## Ovi-aukko: 2 m leveä aukko (kulkee navigoinnissa ja pelaajalle), kivipielet ja päällyspalkki.
@@ -103,7 +108,7 @@ func _doorway(pos: Vector3, ry: float) -> void:
 	holder.rotation.y = ry
 	add_child(holder)
 	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.3, 0.27, 0.24)
+	stone.albedo_color = Color(0.46, 0.41, 0.36)
 	stone.roughness = 1.0
 	for sx in [-1.0, 1.0]:
 		var post := MeshInstance3D.new()
@@ -171,3 +176,54 @@ func _torch(p: Vector3) -> void:
 	l.add_to_group("light_sources")
 	l.position.y = 0.6
 	holder.add_child(l)
+
+
+## Ulkopuolen siirtymävyöhyke: sortunutta kiveä ja pölyä oven edessä, jotta rakennelma ei näytä asetetulta kallion päälle.
+func _door_seam() -> void:
+	if not ground.is_valid():
+		return
+	var out := Vector3.ZERO
+	match door:
+		"+x": out = Vector3(1, 0, 0)
+		"-x": out = Vector3(-1, 0, 0)
+		"+z": out = Vector3(0, 0, 1)
+		"-z": out = Vector3(0, 0, -1)
+	var half := (w if door.ends_with("x") else d) * 0.5
+	var mouth := global_position + out * (half + 2.2)
+	var g: Vector3 = ground.call(mouth.x, mouth.z)
+	if g.y == -INF:
+		return
+	var holder := Node3D.new()
+	add_child(holder)
+	holder.global_position = Vector3.ZERO
+	Seams.scatter(self, g, 3.2, 1.3, ground, seed_v + 11, "rock", 22)
+	Seams.scatter(self, g, 2.4, 0.8, ground, seed_v + 12, "debris", 8)
+	Seams.contact_shadow(self, to_local(g), 1.6, 0.5)
+
+
+## Lattialla seisovat osat (pylväät, laatikot) asetetaan lattian todelliseen korkeuteen (sortunut nurkka voi nostaa lattiaa).
+func _settle() -> void:
+	if not ground.is_valid():
+		return
+	for n in get_children():
+		var node := n as Node3D
+		if node == null or not node.has_meta("grounded"):
+			continue
+		var meshes: Array = [node] if node is MeshInstance3D else []
+		meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
+		var bb := AABB()
+		var first := true
+		for mi in meshes:
+			var m := mi as MeshInstance3D
+			if m.mesh == null:
+				continue
+			var b: AABB = m.global_transform * m.get_aabb()
+			bb = b if first else bb.merge(b)
+			first = false
+		if first:
+			continue
+		var c := bb.get_center()
+		var hs := Placement.heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, 0.8))
+		var ry := Placement.rest_y(hs)
+		if ry != -INF:
+			node.global_position.y += ry - bb.position.y

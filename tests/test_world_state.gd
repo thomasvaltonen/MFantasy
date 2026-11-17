@@ -137,10 +137,10 @@ func test_floor_height_is_precise_and_loose_items_sit_on_flat_ground() -> void:
 		var checked := 0
 		for it in w.region(rid)["items"]:
 			var p := Vector3(it["pos"][0], it["pos"][1], it["pos"][2])
-			# esine on tarkasti pinnalla (korkeintaan 0,07 m ilmassa) eikä leiju
+			# esine on upotettu SINK (3 cm) lattiaan eikä leiju
 			var y := sdf.floor_y(p.x, p.z, p.y + 0.6, p.y - 0.6, 0.1)
 			assert_ne(y, -INF, "lattia löytyy")
-			assert_lt(absf(p.y - 0.05 - y), 0.03, "%s: esine kiinni lattiassa (ero %.3f)" % [rid, p.y - 0.05 - y])
+			assert_lt(absf(p.y + Placement.SINK - y), 0.03, "%s: esine kiinni lattiassa (ero %.3f)" % [rid, p.y + Placement.SINK - y])
 			assert_true(RegionGen.is_flat(sdf, Vector3(p.x, y, p.z)), "%s: irtotavara on tasaisella paikalla" % rid)
 			checked += 1
 		assert_gt(checked, 3)

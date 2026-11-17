@@ -56,6 +56,8 @@ func _ready() -> void:
 			_build_camp()
 	_glow_base = _glow.emission_energy_multiplier
 	_remains()
+	_settle()
+	_seams()
 
 
 # --- Rakennusosat ----------------------------------------------------------------------
@@ -75,10 +77,22 @@ func _mat(c: Color, rough := 0.95, emit := 0.0) -> StandardMaterial3D:
 func _put(parent: Node3D, mi: Node3D, lx: float, lz: float, lift := 0.0) -> void:
 	var gy := 0.0
 	if ground.is_valid():
-		var g: Vector3 = ground.call(global_position.x + lx, global_position.z + lz)
-		gy = g.y - global_position.y
+		# lattia osan pohjan alueelta useasta pisteestä (core/placement.gd), osa upotetaan muutaman sentin
+		var rad := 0.3
+		if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+			var sz := (mi as MeshInstance3D).mesh.get_aabb().size
+			rad = clampf(maxf(sz.x, sz.z) * 0.4, 0.1, 1.2)
+		var hs := Placement.heights(ground, global_position.x + lx, global_position.z + lz, rad)
+		var ry := Placement.rest_y(hs)
+		gy = (ry if ry != -INF else global_position.y) - global_position.y
 	mi.position = Vector3(lx, gy + lift, lz)
 	parent.add_child(mi)
+	# lattialla lepäävä osa (pohja alle 25 cm lattiasta) merkitään testattavaksi (tests/test_placement.gd)
+	var half_h := 0.0
+	if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+		half_h = (mi as MeshInstance3D).mesh.get_aabb().size.y * 0.5 * mi.scale.y
+	if lift - half_h < 0.25:
+		mi.set_meta("grounded", true)
 
 
 func _mesh(m: Mesh, mat: Material) -> MeshInstance3D:
@@ -232,6 +246,54 @@ func _build_roost() -> void:
 		var a2 := TAU * i / 3.0
 		_put(_mound, egg, cos(a2) * 0.55, sin(a2) * 0.55, 0.38)
 	_light(Color(0.9, 0.7, 0.45), 0.5, 6.0, 1.0)
+
+
+## Asettaa lattialla lepäävät osat uudelleen niiden todellisen (kierron jälkeisen) pohjan mukaan: pohja lattian keskiarvoon miinus upotus.
+func _settle() -> void:
+	if not ground.is_valid():
+		return
+	for root in [_mound, _decor]:
+		for n in root.get_children():
+			var node := n as Node3D
+			if node == null or not node.has_meta("grounded"):
+				continue
+			var bb := _bounds_of(node)
+			if bb.size == Vector3.ZERO:
+				continue
+			var c := bb.get_center()
+			var hs := Placement.heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, 1.2))
+			var ry := Placement.rest_y(hs)
+			if ry == -INF:
+				continue
+			node.global_position.y += ry - bb.position.y
+
+
+func _bounds_of(node: Node3D) -> AABB:
+	var bb := AABB()
+	var first := true
+	var meshes: Array = [node] if node is MeshInstance3D else []
+	meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
+	for mi in meshes:
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var b: AABB = m.global_transform * m.get_aabb()
+		bb = b if first else bb.merge(b)
+		first = false
+	return bb
+
+
+## Siirtymävyöhyke: pesän alusta sulautuu kallioon irtokivillä ja kosketusvarjolla (docs/style.md).
+func _seams() -> void:
+	if not ground.is_valid():
+		return
+	var floor_p: Vector3 = ground.call(global_position.x, global_position.z)
+	if floor_p.y == -INF:
+		return
+	var local := Vector3(0, floor_p.y - global_position.y, 0)
+	Seams.contact_shadow(_decor, local, 2.4, 0.45)
+	var kind := "moss" if style in ["web", "roost"] else ("debris" if style in ["camp", "bones"] else "rock")
+	Seams.scatter(_decor, floor_p, PLATFORM_R + 1.6, PLATFORM_R - 1.2, ground, hash(nest_id + style), kind, 26)
 
 
 ## Ympäristökerronta: tilasta näkee, kuka siellä asuu ja mitä se tekee (saaliin jäänteet, varastot, kääreet, kivenmurut).

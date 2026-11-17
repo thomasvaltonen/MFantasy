@@ -3,14 +3,14 @@
 Päätös 17.11.2026: tyylitelty ja yhtenäinen. Tavoite on, että luola, rakennelmat, pesät, esineet, hahmot ja ulkomaailma näyttävät kuuluvan samaan maailmaan. Tunnelma on pimeä ja synkkä, ja se tehdään valaistuksella, ei realistisilla tekstuureilla. Tämä tiedosto sisältää vain visuaaliset säännöt, ei pelisisältöä.
 
 ## Väripaletti
-Paletti pohjautuu nykyisiin tyyliteltyihin paketteihin (hahmot, kasvillisuus, kylärakennukset), koska ne ovat valtaosa assetteista. Arvot ovat lähtökohtia; valaistus tummentaa kaiken.
+Paletti pohjautuu nykyisiin tyyliteltyihin paketteihin (hahmot, kasvillisuus, kylärakennukset), koska ne ovat valtaosa assetteista. Albedo-arvot ovat kohtuullisen vaaleita, koska pimeys syntyy valaistuksesta (heikko oma valo, harvat valonlähteet), ei tummista väreistä; liian tumma albedo tekee luolasta lukukelvottoman.
 
 | Käyttö | Sävy | RGB (0–1) |
 |---|---|---|
-| Kivi, lattia (tumma, lämmin harmaanruskea) | pohja | 0.20, 0.17, 0.15 |
-| Kivi, seinä (hieman kylmempi) | pohja | 0.17, 0.16, 0.17 |
-| Kivi, katto (tumma, kylmä) | pohja | 0.10, 0.10, 0.13 |
-| Kivi, vaalea laikku / reunavalo | korostus | 0.34, 0.30, 0.26 |
+| Kivi, lattia (lämmin harmaanruskea) | pohja | 0.46, 0.39, 0.33 |
+| Kivi, seinä (hieman kylmempi) | pohja | 0.38, 0.35, 0.36 |
+| Kivi, katto (tumma, kylmä) | pohja | 0.22, 0.22, 0.28 |
+| Kivi, vaalea laikku / reunavalo | korostus | 0.70, 0.62, 0.52 |
 | Puu | pohja | 0.30, 0.20, 0.12 |
 | Metalli (himmeä, tumma) | pohja | 0.26, 0.27, 0.30 |
 | Kasvillisuus, ruoho | pohja | 0.32, 0.45, 0.18 |

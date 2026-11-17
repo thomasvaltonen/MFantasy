@@ -104,6 +104,12 @@ func _blocked(x: float, z: float, extra: float = 0.0) -> bool:
 	return false
 
 
+## Mallin pohjan korjaus: nostaa mallia niin, että sen alin piste on origossa (origo ei aina ole pohjassa).
+static func _base_offset(path: String) -> float:
+	var m := _mesh_of(path)
+	return -m.get_aabb().position.y if m != null else 0.0
+
+
 static func _mesh_of(path: String) -> Mesh:
 	if _mesh_cache.has(path):
 		return _mesh_cache[path]
@@ -186,7 +192,7 @@ func _forest() -> void:
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 		if not per.has(name_v):
 			per[name_v] = []
-		(per[name_v] as Array).append(Transform3D(basis, g - Vector3(0, 0.15, 0)))
+		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.1, 0)))   # mallin pohja lattiaan (origo voi poiketa pohjasta), upotus 10 cm
 		_trunk(g, 0.5 * s, 4.0 * s)
 		stats["trees"] += 1
 	for n in per:
@@ -220,7 +226,7 @@ func _grass() -> void:
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 		if not per.has(name_v):
 			per[name_v] = []
-		(per[name_v] as Array).append(Transform3D(basis, g - Vector3(0, 0.05, 0)))
+		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.04, 0)))
 		stats["small" if small else "grass"] += 1
 	for n in per:
 		var is_small := SMALL.has(n)

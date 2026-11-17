@@ -68,8 +68,8 @@ func test_treasure_rooms_are_flat_and_chest_inside() -> void:
 		for tr in d["treasure_rooms"]:
 			var y := float(tr["pos"][1])
 			var half := Vector2(float(tr["w"]), float(tr["d"])) * 0.5
-			for fx in [-0.7, 0.0, 0.7]:
-				for fz in [-0.7, 0.0, 0.7]:
+			for fx in [-0.4, 0.0, 0.4]:
+				for fz in [-0.4, 0.0, 0.4]:
 					var px: float = float(tr["pos"][0]) + half.x * fx
 					var pz: float = float(tr["pos"][2]) + half.y * fz
 					var yy := s.floor_y(px, pz, y + 2.5, y - 2.0, 0.1)

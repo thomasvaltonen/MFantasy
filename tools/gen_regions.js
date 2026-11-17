@@ -38,6 +38,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 // ---------- r1: käytäväsokkelo (ei isoa salia: monta pientä kammiota, mutkaisia silmukoita) ----------
 {
   const c = new Cave(4242);
+  c.c.noise = { amp_big: 1.5, amp_small: 0.1, freq_big: 0.04, freq_small: 0.09 };   // pehmeämpi, vähemmän rakeinen (tyylitelty)
+  c.c.look = { floor: [0.46, 0.39, 0.33], wall: [0.38, 0.35, 0.36], ceil: [0.22, 0.22, 0.28], accent: [0.70, 0.62, 0.52], pattern_scale: 0.11, contrast: 0.45, strata: 0.1, crack_amount: 0.45 };
   const ch = { A: [-30, 8, 0, 8, 7], B: [-12, 9, -16, 7, 7], C: [8, 10, -8, 9, 8], D: [18, 7, 10, 7, 8], E: [-2, 8, 16, 8, 7], F: [-26, 6, 18, 6, 6], G: [-10, 5, -36, 6, 6], H: [36, 8, 2, 7, 7] };
   for (const k in ch) { const [x, y, z, rx, rz] = ch[k]; c.hall(x, y + 1.5, z, rx, 4.5, rz, 3.2); }
   const P = (k) => [ch[k][0], ch[k][1] + 1.5, ch[k][2]];
@@ -249,10 +251,14 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   const dx = h.center[0] - c[0], dz = h.center[2] - c[1];
   const door = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "+x" : "-x") : (dz > 0 ? "+z" : "-z");
   cave.rooms.push({ center: [c[0], fy + 2.0, c[1]], half: [w / 2 + 0.5, 2.0, d / 2 + 0.5] });
+  // sortunut nurkka: kiviröykkiö huoneen perällä (vastapäätä ovea), osittain seinän sisässä
+  const farSign = { "+x": [-1, 0], "-x": [1, 0], "+z": [0, -1], "-z": [0, 1] }[door];
+  cave.solids = cave.solids || [];
+  cave.solids.push({ center: [c[0] + farSign[0] * (w / 2 - 0.3) + (farSign[0] === 0 ? (w / 2 - 1.2) : 0), fy + 0.5, c[1] + farSign[1] * (d / 2 - 0.3) + (farSign[1] === 0 ? (d / 2 - 1.2) : 0)], radii: [1.5, 1.1, 1.5] });
   const dp = door === "+x" ? [c[0] + w / 2, c[1]] : door === "-x" ? [c[0] - w / 2, c[1]] : door === "+z" ? [c[0], c[1] + d / 2] : [c[0], c[1] - d / 2];
   const L = Math.hypot(dx, dz) || 1, reach = explicitR ? 0 : 0.75 * Math.min(h.radii[0], h.radii[2]);
   const endp = [h.center[0] - dx / L * reach, h.center[2] - dz / L * reach];   // tunneli päättyy salin laidalle (ei keskelle, jossa pesä voisi olla)
-  cave.tubes.push({ points: [[dp[0], fy + 2.5, dp[1]], [endp[0], fy + 2.5, endp[1]]], radius: [2.5, 2.5] });
+  cave.tubes.push({ points: [[dp[0], fy + 1.8, dp[1]], [endp[0], fy + 2.5, endp[1]]], radius: [1.8, 2.5] });   // kapenee ovelle (oviaukko 2 m)
   const b = cave.bounds;
   b.min = [Math.min(b.min[0], c[0] - 10), b.min[1], Math.min(b.min[2], c[1] - 10)];
   b.max = [Math.max(b.max[0], c[0] + 10), b.max[1], Math.max(b.max[2], c[1] + 10)];

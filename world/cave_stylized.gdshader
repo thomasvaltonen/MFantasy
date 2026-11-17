@@ -1,0 +1,73 @@
+shader_type spatial;
+// Tyylitelty luola (docs/style.md): paletin värit, pehmeät laikut ja harvat halkeamat proseduraalisesti, ei valokuvatekstuureja.
+// Kaltevuus valitsee materiaalin: lattia (lämmin), seinä (kylmempi, vaakaraidoin), katto (tumma, kylmä).
+uniform vec3 floor_col : source_color = vec3(0.20, 0.17, 0.15);
+uniform vec3 wall_col : source_color = vec3(0.17, 0.16, 0.17);
+uniform vec3 ceil_col : source_color = vec3(0.10, 0.10, 0.13);
+uniform vec3 accent_col : source_color = vec3(0.34, 0.30, 0.26);
+uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
+uniform float contrast = 0.55;
+uniform float strata = 0.10;          // seinien vaakaraitojen voimakkuus
+uniform float crack_amount = 0.5;
+
+varying vec3 wpos;
+varying vec3 wnorm;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+float hash13(vec3 p) {
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
+	return fract((p.x + p.y) * p.z);
+}
+
+float vnoise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash13(i), hash13(i + vec3(1, 0, 0)), f.x), mix(hash13(i + vec3(0, 1, 0)), hash13(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), f.x), mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+float fbm(vec3 p) {
+	return vnoise(p) * 0.55 + vnoise(p * 2.07) * 0.3 + vnoise(p * 4.1) * 0.15;
+}
+
+// Pehmeästi porrastettu sävy: käsinmaalatun näköiset laikut
+float soft_steps(float v) {
+	float s = v * 4.0;
+	float f = fract(s);
+	return (floor(s) + smoothstep(0.35, 0.65, f)) / 4.0;
+}
+
+vec3 paint(vec3 base, vec3 p, float seed) {
+	float n = fbm(p * pattern_scale + seed);
+	float m = soft_steps(n);
+	vec3 col = base * (1.0 + (m - 0.5) * contrast);
+	// vaalea laikku (reunavalo) harvoin
+	col = mix(col, accent_col * (base / max(base.r + base.g + base.b, 0.01)) * 1.6, smoothstep(0.66, 0.8, n) * 0.35);
+	// harvat tummat halkeamat
+	float c = abs(fbm(p * pattern_scale * 2.3 + seed + 7.0) - 0.5);
+	col *= 1.0 - smoothstep(0.016, 0.0, c) * crack_amount;
+	return col;
+}
+
+void fragment() {
+	vec3 n = normalize(wnorm);
+	float up = smoothstep(0.35, 0.75, n.y);
+	float down = smoothstep(0.35, 0.75, -n.y);
+	vec3 col_f = paint(floor_col, wpos, 1.0);
+	vec3 col_w = paint(wall_col, wpos * vec3(1.0, 1.6, 1.0), 5.0);
+	// seinien vaakaraidat (kerroksellinen kallio)
+	col_w *= 1.0 + strata * (sin(wpos.y * 2.2 + fbm(wpos * 0.15) * 4.0) * 0.5);
+	vec3 col_c = paint(ceil_col, wpos, 9.0);
+	vec3 col = mix(col_w, col_f, up);
+	col = mix(col, col_c, down);
+	ALBEDO = col;
+	ROUGHNESS = 0.95;
+	METALLIC = 0.0;
+	SPECULAR = 0.15;
+}

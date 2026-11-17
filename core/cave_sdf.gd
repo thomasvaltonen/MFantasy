@@ -122,8 +122,9 @@ func base(p: Vector3) -> float:
 			d = smin(d, sd, SMOOTH_K) if d < 999.0 else sd
 	for rm in rooms:
 		var rc: Vector3 = rm["c"]
-		var q: Vector3 = (p - rc).abs() - (rm["h"] as Vector3)
-		var e := Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0)
+		# pyöristetty laatikko (säde 0,8): lattia pysyy tasaisena, nurkat ja katon reunat pehmeitä
+		var q: Vector3 = (p - rc).abs() - ((rm["h"] as Vector3) - Vector3(0.8, 0.8, 0.8))
+		var e := Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0) - 0.8
 		d = minf(d, e)
 	for pf in platforms:
 		var pc: Vector2 = pf["c"]

@@ -34,9 +34,27 @@ func _initialize() -> void:
 			var room: Dictionary = cave["rooms"][int(rs["room"])]
 			room["center"][1] = fy + 2.0
 			var tube: Dictionary = cave["tubes"][int(rs["tube"])]
-			for p in tube["points"]:
-				p[1] = fy + 2.5
+			var tpts: Array = tube["points"]
+			for ti in tpts.size():
+				tpts[ti][1] = fy + float(tube["radius"][ti])
 			def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
+	# maamerkkien lattiakorkeus lähimmän salin tasolta (monikerroksiset tilat)
+	for rid in data["regions"]:
+		var d2: Dictionary = data["regions"][rid]
+		if d2.get("landmarks", []).is_empty():
+			continue
+		var sdf2 := CaveSdf.new(d2["cave"])
+		for lm in d2["landmarks"]:
+			var best := INF
+			var yg := 0.0
+			for h in d2["cave"]["halls"]:
+				var dist := Vector2(float(lm["pos"][0]) - float(h["center"][0]), float(lm["pos"][1]) - float(h["center"][2])).length()
+				if dist < best:
+					best = dist
+					yg = float(h["center"][1]) - float(h.get("radius_low", 3.0))
+			var fy := sdf2.floor_y(float(lm["pos"][0]), float(lm["pos"][1]), yg + 4.0, yg - 8.0, 0.1)
+			if fy != -INF:
+				lm["y"] = snappedf(fy, 0.01)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
 	f.close()
