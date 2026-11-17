@@ -197,6 +197,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
+- Koko näyttö: oletuksena päällä, F11 ja valintaruutu asetuksissa (`core/settings.gd`, tallentuu).
 - Pelikamera (lähellä, matalalla, skaalautuu koon mukaan) ja uusi herätysintro (46 s, kameran reitti testattu).
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).

@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Koko näytön tila
+Päätös: peli käynnistyy koko näytössä (reunaton), F11 ja asetusten valintaruutu (aloitusvalikko ja hahmovalikko) vaihtavat ikkunatilan, valinta tallentuu `user://settings.json`:iin. Ei vaikuta headless-ajoon. Vaikutus: `core/settings.gd`, `autoload/input_setup.gd`, `ui/start_screen.gd`, `ui/character_menu.gd`, `tests/test_fullscreen.gd`.
+
 ## 2026-11-17 – Intro uusiksi: herääminen
 Päätös: intro on herääminen goblinin silmien tasolta (46 s, ei dialogia eikä kertojaa, ohitus pitämällä näppäintä pohjassa). Aistit palaavat vähitellen: ensin äänet ja sumea, lähes pimeä kuva (mip-pohjainen sumennus ja vinjetti kuvan päällä), sitten tarkkuus ja valo; maailma tuntuu valtavalta matalan kameran ja kattoon nousevan katseen ansiosta. Kamera päättyy täsmälleen pelikameran asentoon (`CameraRig`), ja peli alkaa lyhyellä häivytyksellä (aito saumaton jatkuvuus vaatisi saman kohtauksen käyttöä intron ja pelin välillä; ei toteutettu). Intro valaistaan erikseen (täytevalo kameran mukana, ei pelin valonlähteissä), ja kameran reitti tarkistetaan testissä pallokyselyin ja SDF:llä. Testimaailman asema 11 toistaa intron ja palaa testimaailmaan. Syy: käyttäjän pyyntö. Vaikutus: `ui/intro.gd`, `tests/test_intro.gd`, `testworld/test_world.gd`.
 

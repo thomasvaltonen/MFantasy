@@ -376,6 +376,11 @@ func _build_settings() -> void:
 		holder.add_child(sl)
 		holder.add_child(val)
 		grid.add_child(holder)
+	var fs := CheckButton.new()
+	fs.text = "Koko näyttö (F11)"
+	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
+	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
+	add_child(fs)
 
 
 ## Vaikutusluku sanoin: prosentteina tai kokonaislukuna (pienet arvot desimaalilla).

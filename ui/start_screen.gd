@@ -217,6 +217,11 @@ func _show_settings() -> void:
 		UiStyle.style_slider(sl)
 		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
 		grid.add_child(sl)
+	var fs := CheckButton.new()
+	fs.text = "Koko näyttö (F11)"
+	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
+	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
+	v.add_child(fs)
 	_back_button(v)
 	(grid.get_child(1) as Control).grab_focus.call_deferred()
 

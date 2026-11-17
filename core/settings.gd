@@ -3,7 +3,7 @@ extends RefCounted
 ## Pelaajan asetukset (äänet, hiiren herkkyys). Tallennus: user://settings.json.
 
 const PATH := "user://settings.json"
-const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0}
+const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0, "fullscreen": 1.0}
 static var _data: Dictionary = {}
 static var path_override := ""
 
@@ -47,8 +47,20 @@ static func reset_cache() -> void:
 	_data = {}
 
 
-## Päivittää äänikanavien voimakkuudet.
+## Koko näytön tila päälle tai pois (F11 ja asetukset). Ei vaikuta ilman ikkunaa (testit, headless).
+static func apply_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if get_value("fullscreen") >= 0.5 else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+static func toggle_fullscreen() -> void:
+	set_value("fullscreen", 0.0 if get_value("fullscreen") >= 0.5 else 1.0)
+
+
+## Päivittää äänikanavien voimakkuudet ja ikkunatilan.
 static func apply() -> void:
+	apply_window()
 	var idx := AudioServer.get_bus_index("Master")
 	if idx >= 0:
 		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(get_value("master"), 0.0001)))

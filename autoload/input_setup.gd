@@ -30,6 +30,12 @@ func _ready() -> void:
 	_mouse("attack_heavy", MOUSE_BUTTON_RIGHT)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_F11:
+		Settings.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+
+
 func _key(action: String, keycode: Key) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
