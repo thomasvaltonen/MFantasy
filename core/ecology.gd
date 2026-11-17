@@ -65,3 +65,9 @@ static func is_prey_of(prey_id: String, predator_id: String) -> bool:
 ## Älykkäät, sosiaaliset lajit: vain näille voi antaa lahjoja ja uhkailu vaikuttaa.
 static func is_social(species_id: String) -> bool:
 	return bool(species(species_id).get("social", false))
+
+
+## Sanallinen vuorovaikutus (dialogi) on vain harvoilla älykkäillä lajeilla, joilla on selvä syy kommunikoida; kaikkien muiden
+## kanssa vuorovaikutus on pelkkää käytöstä (hyökkää, väistää, pakenee tai jättää rauhaan muodon, vahvuuden ja ravintoketjuaseman mukaan).
+static func communicates(species_id: String) -> bool:
+	return bool(species(species_id).get("communicates", false))

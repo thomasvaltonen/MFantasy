@@ -72,6 +72,7 @@
    ],
    "birth_per_hour": 0.35,
    "social": true,
+   "communicates": true,
    "nest_style": "camp"
   },
   "slag_spider": {
@@ -115,6 +116,7 @@
    ],
    "birth_per_hour": 0.35,
    "social": true,
+   "communicates": true,
    "nest_style": "camp"
   },
   "gloom_spider": {
