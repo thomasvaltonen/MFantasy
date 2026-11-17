@@ -15,6 +15,8 @@ var _st_fill: ColorRect
 var _xp_fill: ColorRect
 var _level_label: Label
 var _log_box: VBoxContainer
+var _bottom_center: VBoxContainer
+var _top_center: VBoxContainer
 var _hp_text: Label
 var _mp_text: Label
 var _st_text: Label
@@ -58,35 +60,63 @@ func _ready() -> void:
 	_root.theme = UiStyle.make_theme()
 	add_child(_root)
 
+	# Tilalaatta: kaikki rivit ovat saman VBoxContainerin lapsia, joten ne eivät voi mennä päällekkäin
 	var plate := PanelContainer.new()
 	plate.theme_type_variation = &"HudPlate"
-	plate.position = Vector2(8, 8)
-	plate.custom_minimum_size = Vector2(BAR_W + 56.0, 186.0)
+	plate.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	plate.offset_left = 8
+	plate.offset_top = 8
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.name = "StatPlate"
 	_root.add_child(plate)
-	_hp_ghost = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.55, 0.45, 0.1), true)
-	_hp_fill = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.75, 0.12, 0.12), false)
-	_hp_text = _bar_text(Vector2(24, 24), Vector2(BAR_W, 26), 19)
-	_mp_fill = _bar(Vector2(24, 56), Vector2(BAR_W, 20), UiStyle.MANA, true)
-	_mp_text = _bar_text(Vector2(24, 56), Vector2(BAR_W, 20), 16)
-	_st_fill = _bar(Vector2(24, 82), Vector2(BAR_W, 20), Color(0.3, 0.75, 0.3), true)
-	_st_text = _bar_text(Vector2(24, 82), Vector2(BAR_W, 20), 16)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 5)
+	plate.add_child(sv)
+	var hp_row := _stat_row(sv, 26, Color(0.75, 0.12, 0.12), 19, Color(0.55, 0.45, 0.1))
+	_hp_ghost = hp_row["ghost"]
+	_hp_fill = hp_row["fill"]
+	_hp_text = hp_row["text"]
+	var mp_row := _stat_row(sv, 20, UiStyle.MANA, 16)
+	_mp_fill = mp_row["fill"]
+	_mp_text = mp_row["text"]
+	var st_row := _stat_row(sv, 20, Color(0.3, 0.75, 0.3), 16)
+	_st_fill = st_row["fill"]
+	_st_text = st_row["text"]
 	_level_label = Label.new()
-	_level_label.position = Vector2(24, 108)
-	_root.add_child(_level_label)
-	_xp_fill = _bar(Vector2(24, 138), Vector2(BAR_W, 6), Color(0.85, 0.75, 0.3), true)
-	_hunger_fill = _bar(Vector2(24, 150), Vector2(BAR_W, 18), Color(0.85, 0.55, 0.15), true)
-	_hunger_text = _bar_text(Vector2(24, 150), Vector2(BAR_W, 18), 15)
+	_level_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_level_label.custom_minimum_size.x = BAR_W
+	sv.add_child(_level_label)
+	var xp_row := _stat_row(sv, 6, Color(0.85, 0.75, 0.3), 0)
+	_xp_fill = xp_row["fill"]
+	var hu_row := _stat_row(sv, 18, Color(0.85, 0.55, 0.15), 15)
+	_hunger_fill = hu_row["fill"]
+	_hunger_text = hu_row["text"]
+	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
+	_bottom_center = VBoxContainer.new()
+	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_bottom_center.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bottom_center.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bottom_center.offset_bottom = -48
+	_bottom_center.add_theme_constant_override("separation", 10)
+	_bottom_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bottom_center.name = "BottomCenter"
+	_root.add_child(_bottom_center)
+	# Ylhäältä keskeltä: pomo, kohde ja arvioinnin tulos pinossa
+	_top_center = VBoxContainer.new()
+	_top_center.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_top_center.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_top_center.offset_top = 14
+	_top_center.add_theme_constant_override("separation", 8)
+	_top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_center.name = "TopCenter"
+	_root.add_child(_top_center)
 	_prompt = Label.new()
-	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prompt.offset_bottom = -130
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 22)
 	_prompt.add_theme_color_override("font_color", UiStyle.GOLD)
 	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_prompt.add_theme_constant_override("outline_size", 4)
-	_root.add_child(_prompt)
+	_bottom_center.add_child(_prompt)
 	_zone_label = Label.new()
 	_zone_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_zone_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -97,16 +127,14 @@ func _ready() -> void:
 	_zone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_zone_label.add_theme_constant_override("outline_size", 3)
 	_zone_label.text = ""
+	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
 	_boss_panel = PanelContainer.new()
 	_boss_panel.theme_type_variation = &"HudPlate"
-	_boss_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_boss_panel.offset_top = 18
 	_boss_panel.custom_minimum_size = Vector2(620, 0)
 	_boss_panel.visible = false
 	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_boss_panel)
+	_top_center.add_child(_boss_panel)
 	var bv := VBoxContainer.new()
 	_boss_panel.add_child(bv)
 	_boss_name = Label.new()
@@ -128,6 +156,7 @@ func _ready() -> void:
 	help.offset_top = -32
 	help.offset_left = 24
 	help.modulate = Color(1, 1, 1, 0.4)
+	help.name = "HelpLabel"
 	_root.add_child(help)
 
 	_log_box = VBoxContainer.new()
@@ -138,15 +167,13 @@ func _ready() -> void:
 	_log_box.offset_bottom = -48
 	_log_box.alignment = BoxContainer.ALIGNMENT_END
 	_log_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_log_box.name = "LogBox"
 	_root.add_child(_log_box)
 
 	_hotbar = HBoxContainer.new()
-	_hotbar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hotbar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hotbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_hotbar.offset_bottom = -56
+	_hotbar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_hotbar.add_theme_constant_override("separation", 8)
-	_root.add_child(_hotbar)
+	_bottom_center.add_child(_hotbar)
 
 	_crosshair = Crosshair.new()
 	_root.add_child(_crosshair)
@@ -154,13 +181,10 @@ func _ready() -> void:
 	# Kohdekehys: viimeksi osuttu vihollinen
 	_target_panel = PanelContainer.new()
 	_target_panel.theme_type_variation = &"HudPlate"
-	_target_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_target_panel.offset_top = 22
 	_target_panel.custom_minimum_size = Vector2(300, 0)
 	_target_panel.visible = false
 	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_target_panel)
+	_top_center.add_child(_target_panel)
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 3)
 	_target_panel.add_child(tv)
@@ -184,12 +208,9 @@ func _ready() -> void:
 	# Arvioinnin tulos: läpinäkyvä laatikko ylhäällä, hieman keskustan yläpuolella
 	_appraise_panel = PanelContainer.new()
 	_appraise_panel.theme_type_variation = &"Plaque"
-	_appraise_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_appraise_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_appraise_panel.offset_top = 150
 	_appraise_panel.visible = false
 	_appraise_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_appraise_panel)
+	_top_center.add_child(_appraise_panel)
 	_appraise_box = VBoxContainer.new()
 	_appraise_box.add_theme_constant_override("separation", 5)
 	_appraise_panel.add_child(_appraise_box)
@@ -259,37 +280,58 @@ func _ready() -> void:
 	Events.message.emit("[Herää. Olet heikoin.]", "info")
 
 
-## Arvoteksti palkin päällä (HP, MP, Stamina, Nälkä luettavissa yhdellä silmäyksellä).
-func _bar_text(pos: Vector2, size: Vector2, font_size: int) -> Label:
-	var l := Label.new()
-	l.position = pos
-	l.size = size
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(1.0, 1.0, 0.95))
-	l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
-	l.add_theme_constant_override("outline_size", 4)
-	l.add_theme_font_override("font", UiStyle.font())
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(l)
-	return l
+## Modaalin (valikko, kehitys, loot, kartta, tauko, kuolema) ollessa auki HUD:n lohkot piilotetaan, jotta ne eivät peitä valikkoa tai ole sen alla.
+func modal_open() -> bool:
+	return _menu.visible or _evo_menu.visible or _dead or (_loot != null and is_instance_valid(_loot)) or (_map != null and is_instance_valid(_map)) or (_pause != null and is_instance_valid(_pause))
 
 
-func _bar(pos: Vector2, size: Vector2, color: Color, with_bg: bool) -> ColorRect:
-	if with_bg:
-		var bg := PanelContainer.new()
-		bg.theme_type_variation = &"Slot"
-		bg.position = pos - Vector2(2, 2)
-		bg.size = size + Vector2(4, 4)
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_root.add_child(bg)
-	var r := ColorRect.new()
-	r.color = color
-	r.position = pos
-	r.size = size
-	_root.add_child(r)
-	return r
+func _apply_modal_visibility() -> void:
+	var show_hud := not modal_open()
+	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "HelpLabel"]:
+		var c := _root.get_node_or_null(n) as Control
+		if c != null:
+			c.visible = show_hud
+
+
+## Yksi tilapalkki: tausta, (haamu)täyttö, täyttö ja arvoteksti samassa Control-solmussa. Palauttaa solmut sanakirjassa.
+func _stat_row(parent: Control, height: float, color: Color, font_size: int, ghost_color := Color(0, 0, 0, 0)) -> Dictionary:
+	var row := Control.new()
+	row.custom_minimum_size = Vector2(BAR_W, height)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	var bg := PanelContainer.new()
+	bg.theme_type_variation = &"Slot"
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(bg)
+	var out := {}
+	if ghost_color.a > 0.0:
+		var g := ColorRect.new()
+		g.color = ghost_color
+		g.size = Vector2(BAR_W, height)
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(g)
+		out["ghost"] = g
+	var f := ColorRect.new()
+	f.color = color
+	f.size = Vector2(BAR_W, height)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(f)
+	out["fill"] = f
+	if font_size > 0:
+		var l := Label.new()
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size", font_size)
+		l.add_theme_color_override("font_color", Color(1.0, 1.0, 0.95))
+		l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_font_override("font", UiStyle.font())
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(l)
+		out["text"] = l
+	return out
 
 
 # --- Järjestelmäviestit -----------------------------------------------------
@@ -328,6 +370,7 @@ func _on_message(text: String, kind: String) -> void:
 # --- Päivitys ---------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_apply_modal_visibility()
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0

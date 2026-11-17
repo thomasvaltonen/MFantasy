@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – UI-asettelu kontaineriksi ja automaattinen tarkistus
+Päätös: HUD:n tilapalkit ovat yhden VBoxContainerin rivejä, ylä- ja alakeskusta ovat omia kontainereitaan ja HUD piilotetaan modaalien ajaksi (viestiloki peitti aiemmin valikkoja); ruudun skaalaus canvas_items/expand. Asettelutarkistus (`ui/layout_check.gd`) testissä ja kuvaustyökalussa. Syy: käyttäjä näki päällekkäisyyksiä.
+
 ## 2026-11-17 – Kamera ahtaissa tiloissa
 Päätös: SpringArm3D sai pallomuodon; aarrehuoneen kattopalkistolle ja kylän talojen katoille lisättiin törmäysmuodot (kerros 1). Syy: kamera pääsi rakennettujen tilojen katon yläpuolelle, koska katolla ei ollut törmäystä ja säde mahtui rakoihin. Vaikutus: `actors/player/player.gd`, `world/treasure_room.gd`, `world/outdoor.gd`, `tests/test_camera.gd`.
 
