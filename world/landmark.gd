@@ -44,11 +44,6 @@ func _ready() -> void:
 	add_to_group("landmarks")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.2, 0.18, 0.16)
-	stone.roughness = 1.0
-	var bone := StandardMaterial3D.new()
-	bone.albedo_color = Color(0.78, 0.74, 0.62)
 	if STATUES.has(kind):
 		var cfg: Dictionary = STATUES[kind]
 		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))
@@ -57,14 +52,9 @@ func _ready() -> void:
 		Props.add_box_collider(st, 0.6)
 	elif kind == "camp":
 		for i in 8:
-			var m := MeshInstance3D.new()
-			var s := SphereMesh.new()
-			s.radius = 0.22
-			s.height = 0.3
-			m.mesh = s
-			m.material_override = stone
 			var a := TAU * float(i) / 8.0
-			m.position = Vector3(cos(a) * 0.9, 0.1, sin(a) * 0.9)
+			var m := PropKit.make("pebble", rng, 0.45, "width")
+			m.position = Vector3(cos(a) * 0.9, 0.0, sin(a) * 0.9)
 			add_child(m)
 		var ash := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
@@ -76,26 +66,16 @@ func _ready() -> void:
 		ashm.albedo_color = Color(0.05, 0.05, 0.05)
 		ash.material_override = ashm
 		ash.position.y = 0.03
-		add_child(ash)
+		add_child(PropKit.placeholder(ash, "ash"))
 		for i in 5:
-			var b := MeshInstance3D.new()
-			var c := CylinderMesh.new()
-			c.top_radius = 0.03
-			c.bottom_radius = 0.04
-			c.height = rng.randf_range(0.3, 0.6)
-			b.mesh = c
-			b.material_override = bone
-			b.position = Vector3(rng.randf_range(-1.8, 1.8), 0.05, rng.randf_range(-1.8, 1.8))
-			b.rotation_degrees = Vector3(90, rng.randf() * 360.0, 0)
+			var b := PropKit.make("bone", rng, rng.randf_range(0.35, 0.7), "width")
+			b.position = Vector3(rng.randf_range(-1.8, 1.8), 0.0, rng.randf_range(-1.8, 1.8))
+			b.rotation.y = rng.randf() * TAU
 			add_child(b)
 	else:
 		for i in 3:
-			var m := MeshInstance3D.new()
-			var box := BoxMesh.new()
-			box.size = Vector3(rng.randf_range(0.4, 0.6), rng.randf_range(1.4, 2.2), rng.randf_range(0.3, 0.5))
-			m.mesh = box
-			m.material_override = stone
-			m.position = Vector3(float(i) * 1.1 - 1.1, box.size.y * 0.5, rng.randf_range(-0.3, 0.3))
+			var m := PropKit.make("rock", rng, 0.7, "width", Vector3(0.8, rng.randf_range(2.0, 3.0), 0.8))
+			m.position = Vector3(float(i) * 1.1 - 1.1, 0.0, rng.randf_range(-0.3, 0.3))
 			m.rotation_degrees = Vector3(rng.randf_range(-6, 6), rng.randf() * 40.0, rng.randf_range(-6, 6))
 			add_child(m)
 	_settle_parts()

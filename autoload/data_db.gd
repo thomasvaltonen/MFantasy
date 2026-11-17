@@ -14,6 +14,7 @@ var factions: Dictionary = {}
 var posture: Dictionary = {}
 var presence: Dictionary = {}
 var rooms: Dictionary = {}
+var props: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -38,6 +39,7 @@ func _ready() -> void:
 	posture = _load_json("res://data/posture.json")
 	presence = _load_json("res://data/presence.json")
 	rooms = _load_json("res://data/rooms.json")
+	props = _load_json("res://data/props.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
@@ -48,6 +50,7 @@ func _ready() -> void:
 	_validate_posture()
 	_validate_presence()
 	_validate_rooms()
+	_validate_props()
 	for e in errors:
 		push_error(e)
 
@@ -282,6 +285,14 @@ func _validate_rooms() -> void:
 		for tr in regions["regions"][rid].get("treasure_rooms", []):
 			if not rooms.get("styles", {}).has(tr.get("style", "")):
 				errors.append("regions.%s: huoneen tyyliä '%s' ei ole rooms.json:ssa" % [rid, tr.get("style", "")])
+
+
+func _validate_props() -> void:
+	_require(props, ["roles", "missing"], "props")
+	for role in props.get("roles", {}):
+		for path in props["roles"][role]:
+			if not ResourceLoader.exists(path):
+				errors.append("props.roles.%s: mallia '%s' ei löydy" % [role, path])
 
 
 func _validate_equipment() -> void:

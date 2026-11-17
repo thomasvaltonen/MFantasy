@@ -79,7 +79,9 @@ func _put(parent: Node3D, mi: Node3D, lx: float, lz: float, lift := 0.0) -> void
 	if ground.is_valid():
 		# lattia osan pohjan alueelta useasta pisteestä (core/placement.gd), osa upotetaan muutaman sentin
 		var rad := 0.3
-		if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+		if mi.has_meta("radius"):
+			rad = clampf(float(mi.get_meta("radius")) * 0.8, 0.1, 1.2)
+		elif mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
 			var sz := (mi as MeshInstance3D).mesh.get_aabb().size
 			rad = clampf(maxf(sz.x, sz.z) * 0.4, 0.1, 1.2)
 		var hs := Placement.heights(ground, global_position.x + lx, global_position.z + lz, rad)
@@ -89,7 +91,9 @@ func _put(parent: Node3D, mi: Node3D, lx: float, lz: float, lift := 0.0) -> void
 	parent.add_child(mi)
 	# lattialla lepäävä osa (pohja alle 25 cm lattiasta) merkitään testattavaksi (tests/test_placement.gd)
 	var half_h := 0.0
-	if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+	if mi.has_meta("height"):
+		half_h = 0.0   # mallin origo on pohjassa (PropKit)
+	elif mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
 		half_h = (mi as MeshInstance3D).mesh.get_aabb().size.y * 0.5 * mi.scale.y
 	if lift - half_h < 0.25:
 		mi.set_meta("grounded", true)
@@ -123,45 +127,46 @@ func _light(col: Color, energy: float, rng_m: float, y: float) -> void:
 	add_child(_fire)
 
 
-## Leiri: totem keskellä, tulisija, teltat ja tukkipenkit.
+## Malli roolista (data/props.json); koko metreinä. Pesän osat käyttävät valmiita malleja, vain puuttuvat roolit ovat primitiivejä.
+func _prop(role: String, size: float, mode := "height", stretch := Vector3.ONE) -> Node3D:
+	return PropKit.make(role, _rng, size, mode, stretch)
+
+
+func _ph(m: Mesh, mat: Material, role: String) -> MeshInstance3D:
+	return PropKit.placeholder(_mesh(m, mat), role)
+
+
+## Leiri: totemi keskellä, tulisija, teltat ja tukkipenkit.
 func _build_camp() -> void:
-	var wood := _mat(Color(0.28, 0.19, 0.11))
 	var hide := _mat(Color(0.36, 0.26, 0.17))
-	var stone := _mat(Color(0.2, 0.18, 0.16))
 	_glow = _mat(Color(1.0, 0.55, 0.2), 0.8, 2.5)
-	var pole := _mesh(_cyl(0.12, 0.16, 2.6), wood)
-	_put(_mound, pole, 0.0, 0.0, 1.3)
-	var skull := _mesh(SphereMesh.new(), _mat(Color(0.8, 0.76, 0.66)))
-	(skull.mesh as SphereMesh).radius = 0.22
-	(skull.mesh as SphereMesh).height = 0.4
-	_put(_mound, skull, 0.0, 0.0, 2.7)
+	_put(_mound, _prop("pole", 2.6), 0.0, 0.0)
+	_put(_mound, _prop("skull", 0.4), 0.0, 0.0, 2.6)
 	for i in 3:
 		var ang := TAU * i / 3.0 + 0.4
-		var tent := _mesh(_cyl(0.0, 1.35, 1.9, 4), hide)
+		var tent := _ph(_cyl(0.0, 1.35, 1.9, 4), hide, "tent")
 		_put(_decor, tent, cos(ang) * 3.4, sin(ang) * 3.4, 0.95)
 		tent.rotation.y = ang + PI * 0.25
 	# tulisija
 	for i in 8:
 		var a := TAU * i / 8.0
-		var st := _mesh(SphereMesh.new(), stone)
-		(st.mesh as SphereMesh).radius = 0.2
-		(st.mesh as SphereMesh).height = 0.28
-		_put(_decor, st, 1.6 + cos(a) * 0.55, sin(a) * 0.55, 0.1)
-	var flame := _mesh(_cyl(0.0, 0.3, 0.7, 6), _glow)
+		_put(_decor, _prop("pebble", 0.4, "width"), 1.6 + cos(a) * 0.55, sin(a) * 0.55)
+	var flame := _ph(_cyl(0.0, 0.3, 0.7, 6), _glow, "flame")
 	_put(_decor, flame, 1.6, 0.0, 0.4)
 	for i in 3:
-		var log := _mesh(_cyl(0.1, 0.1, 1.2, 6), wood)
+		var log := _prop("branch", 1.3, "height")
 		_put(_decor, log, 1.6 + cos(float(i) * 2.1) * 1.9, sin(float(i) * 2.1) * 1.9, 0.12)
 		log.rotation = Vector3(0, float(i) * 1.1, PI * 0.5)
+		log.set_meta("grounded", true)
 	_light(Color(1.0, 0.6, 0.25), 2.6, 11.0, 1.2)
 	_fire.position.x = 1.6
 
 
-## Seitit ja kotelot: valkoharmaat kotelot ja lattialle levinnyt seitti.
+## Seitit ja kotelot: kotelot ja lattialle levinnyt seitti.
 func _build_web() -> void:
 	var cocoon := _mat(Color(0.72, 0.72, 0.68), 0.8)
 	_glow = _mat(Color(0.55, 0.62, 0.5), 0.8, 0.35)
-	var core := _mesh(SphereMesh.new(), _glow)
+	var core := _ph(SphereMesh.new(), _glow, "cocoon")
 	(core.mesh as SphereMesh).radius = 0.7
 	(core.mesh as SphereMesh).height = 2.2
 	_put(_mound, core, 0.0, 0.0, 1.1)
@@ -169,12 +174,12 @@ func _build_web() -> void:
 	web.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	web.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for i in 4:
-		var disc := _mesh(_cyl(PLATFORM_R * 0.7 - float(i) * 0.6, PLATFORM_R * 0.7 - float(i) * 0.6, 0.02, 12), web)
+		var disc := _ph(_cyl(PLATFORM_R * 0.7 - float(i) * 0.6, PLATFORM_R * 0.7 - float(i) * 0.6, 0.02, 12), web, "web_mat")
 		_put(_decor, disc, 0.0, 0.0, 0.05 + float(i) * 0.01)
 	for i in 6:
 		var ang := TAU * i / 6.0 + _rng.randf() * 0.4
 		var rr := _rng.randf_range(2.0, 3.8)
-		var cc := _mesh(SphereMesh.new(), cocoon)
+		var cc := _ph(SphereMesh.new(), cocoon, "cocoon")
 		(cc.mesh as SphereMesh).radius = _rng.randf_range(0.28, 0.45)
 		(cc.mesh as SphereMesh).height = _rng.randf_range(1.0, 1.7)
 		_put(_decor, cc, cos(ang) * rr, sin(ang) * rr, (cc.mesh as SphereMesh).height * 0.5)
@@ -183,64 +188,55 @@ func _build_web() -> void:
 
 ## Luut ja oljet: luukasa keskellä, olkipedit ja kallot.
 func _build_bones() -> void:
-	var bone := _mat(Color(0.8, 0.76, 0.64))
 	var straw := _mat(Color(0.55, 0.45, 0.22))
 	_glow = _mat(Color(0.8, 0.25, 0.15), 0.8, 0.6)
 	for i in 10:
 		var ang := _rng.randf() * TAU
 		var rr := _rng.randf_range(0.0, 0.8)
-		var b := _mesh(_cyl(0.07, 0.09, _rng.randf_range(0.9, 1.5), 6), bone)
-		_put(_mound, b, cos(ang) * rr, sin(ang) * rr, 0.65 + _rng.randf() * 0.4)
+		var b := _prop("bone", _rng.randf_range(0.9, 1.5), "width")
+		_put(_mound, b, cos(ang) * rr, sin(ang) * rr, _rng.randf() * 0.2)
 		b.rotation = Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf() * TAU, _rng.randf_range(-1.0, 1.0))
-	var ember := _mesh(SphereMesh.new(), _glow)
+	var ember := _ph(SphereMesh.new(), _glow, "ember")
 	(ember.mesh as SphereMesh).radius = 0.18
 	(ember.mesh as SphereMesh).height = 0.3
 	_put(_mound, ember, 0.0, 0.0, 0.15)
 	for i in 4:
 		var ang2 := TAU * i / 4.0 + 0.5
-		var bed := _mesh(_cyl(1.0, 1.15, 0.22, 10), straw)
+		var bed := _ph(_cyl(1.0, 1.15, 0.22, 10), straw, "straw_bed")
 		_put(_decor, bed, cos(ang2) * 3.1, sin(ang2) * 3.1, 0.11)
 	for i in 6:
 		var ang3 := _rng.randf() * TAU
 		var rr3 := _rng.randf_range(1.8, 4.2)
-		var sk := _mesh(SphereMesh.new(), bone)
-		(sk.mesh as SphereMesh).radius = 0.2
-		(sk.mesh as SphereMesh).height = 0.34
-		_put(_decor, sk, cos(ang3) * rr3, sin(ang3) * rr3, 0.15)
+		_put(_decor, _prop("skull", 0.3), cos(ang3) * rr3, sin(ang3) * rr3)
 	_light(Color(0.9, 0.3, 0.2), 0.8, 7.0, 0.8)
 
 
 ## Kivet: seisovat kivet kehässä ja kiviröykkiö keskellä.
 func _build_stones() -> void:
-	var rock := _mat(Color(0.24, 0.22, 0.2))
 	_glow = _mat(Color(0.45, 0.4, 0.34), 0.9, 0.05)
 	for i in 4:
-		var c := _mesh(BoxMesh.new(), rock if i % 2 == 0 else _glow)
-		var sz := 1.4 - float(i) * 0.25
-		(c.mesh as BoxMesh).size = Vector3(sz, 0.6, sz * 0.9)
-		_put(_mound, c, 0.0, 0.0, 0.3 + float(i) * 0.55)
+		var c := _prop("rock", 1.5 - float(i) * 0.3, "width", Vector3(1.0, 0.55, 1.0))
+		_put(_mound, c, 0.0, 0.0, float(i) * 0.5)
 		c.rotation.y = float(i) * 0.7
 	for i in 7:
 		var ang := TAU * i / 7.0
-		var st := _mesh(BoxMesh.new(), rock)
-		(st.mesh as BoxMesh).size = Vector3(0.7, _rng.randf_range(1.6, 2.6), 0.5)
-		_put(_decor, st, cos(ang) * 3.6, sin(ang) * 3.6, (st.mesh as BoxMesh).size.y * 0.5)
+		var st := _prop("rock", 0.8, "width", Vector3(0.9, _rng.randf_range(2.0, 3.2), 0.7))
+		_put(_decor, st, cos(ang) * 3.6, sin(ang) * 3.6)
 		st.rotation = Vector3(_rng.randf_range(-0.08, 0.08), ang, _rng.randf_range(-0.08, 0.08))
 
 
 ## Pesäkuoppa: oksista ja luista tehty kehä, jossa munia.
 func _build_roost() -> void:
-	var twig := _mat(Color(0.3, 0.22, 0.14))
-	var bone := _mat(Color(0.78, 0.74, 0.62))
 	_glow = _mat(Color(0.85, 0.8, 0.65), 0.7, 0.4)
 	for i in 14:
 		var ang := TAU * i / 14.0
-		var tw := _mesh(_cyl(0.07, 0.09, 1.6, 5), twig if i % 3 != 0 else bone)
-		_put(_decor, tw, cos(ang) * 2.0, sin(ang) * 2.0, 0.4)
+		var tw := _prop("branch" if i % 3 != 0 else "bone", 1.6, "height" if i % 3 != 0 else "width")
+		_put(_decor, tw, cos(ang) * 2.0, sin(ang) * 2.0)
 		tw.rotation = Vector3(PI * 0.5 + 0.3, 0, 0)
 		tw.rotation.y = -ang
+		tw.set_meta("grounded", true)   # kallistettu osa asetetaan lattiaan kierron jälkeisen pohjan mukaan (_settle)
 	for i in 3:
-		var egg := _mesh(SphereMesh.new(), _glow)
+		var egg := _ph(SphereMesh.new(), _glow, "egg")
 		(egg.mesh as SphereMesh).radius = 0.4
 		(egg.mesh as SphereMesh).height = 0.75
 		var a2 := TAU * i / 3.0
@@ -275,59 +271,51 @@ func _seams() -> void:
 
 ## Ympäristökerronta: tilasta näkee, kuka siellä asuu ja mitä se tekee (saaliin jäänteet, varastot, kääreet, kivenmurut).
 func _remains() -> void:
-	var bone := _mat(Color(0.78, 0.74, 0.62))
 	match style:
 		"camp":
 			# varasto: laatikoita ja säkkejä sekä teurastettu saalis
 			var crate := load("res://assets/village/Prop_Crate.gltf") as PackedScene
 			for i in 3:
-				if crate == null:
-					break
 				var c := crate.instantiate() as Node3D
 				c.scale = Vector3.ONE * 0.7
 				_put(_decor, c, -3.8 + float(i) * 0.5, 2.2 - float(i) * 0.4, 0.0)
 				c.rotation.y = _rng.randf() * TAU
 			for i in 3:
-				var sack := _mesh(SphereMesh.new(), _mat(Color(0.5, 0.42, 0.3)))
-				(sack.mesh as SphereMesh).radius = 0.3
-				(sack.mesh as SphereMesh).height = 0.5
-				_put(_decor, sack, -2.6 + float(i) * 0.45, 3.2, 0.25)
+				_put(_decor, _prop("sack", 0.5), -2.6 + float(i) * 0.45, 3.2)
 			for i in 4:
-				var b := _mesh(_cyl(0.05, 0.06, 0.7, 5), bone)
-				_put(_decor, b, _rng.randf_range(-3.5, 0.5), _rng.randf_range(-3.5, -1.0), 0.15)
-				b.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+				var b := _prop("bone", 0.7, "width")
+				_put(_decor, b, _rng.randf_range(-3.5, 0.5), _rng.randf_range(-3.5, -1.0), 0.05)
+				b.rotation.y = _rng.randf() * TAU
 		"web":
 			# kääritty saalis lattialla ja luita kääreiden vieressä
 			var wrap := _mat(Color(0.8, 0.8, 0.76))
 			for i in 3:
-				var w := _mesh(SphereMesh.new(), wrap)
+				var w := _ph(SphereMesh.new(), wrap, "cocoon")
 				(w.mesh as SphereMesh).radius = 0.3
 				(w.mesh as SphereMesh).height = 1.5
 				_put(_decor, w, -3.0 + float(i) * 1.1, -3.4, 0.2)
 				w.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
-				var b2 := _mesh(_cyl(0.04, 0.05, 0.5, 5), bone)
-				_put(_decor, b2, -3.0 + float(i) * 1.1 + 0.4, -3.2, 0.25)
-				b2.rotation = Vector3(PI * 0.5, 0.6, 0)
+				var b2 := _prop("bone", 0.5, "width")
+				_put(_decor, b2, -3.0 + float(i) * 1.1 + 0.4, -3.2, 0.05)
+				b2.rotation.y = 0.6
 		"bones":
 			# isoja luita ja nahkojen jäänteitä: iso peto syö täällä
 			for i in 5:
-				var rib := _mesh(_cyl(0.05, 0.06, 1.3, 5), bone)
-				_put(_decor, rib, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5), 0.5)
-				rib.rotation = Vector3(_rng.randf_range(0.4, 1.2), _rng.randf() * TAU, 0)
+				var rib := _prop("bone", 1.3, "width")
+				_put(_decor, rib, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5), 0.1)
+				rib.rotation = Vector3(_rng.randf_range(0.0, 0.5), _rng.randf() * TAU, 0)
 		"stones":
 			# kivenmuruja ja louhitun kiven kasa: paikka, jossa kivi on työstetty
-			var rock := _mat(Color(0.22, 0.2, 0.18))
 			for i in 9:
-				var ch := _mesh(BoxMesh.new(), rock)
-				(ch.mesh as BoxMesh).size = Vector3(_rng.randf_range(0.2, 0.5), _rng.randf_range(0.15, 0.35), _rng.randf_range(0.2, 0.45))
-				_put(_decor, ch, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5), 0.12)
+				var ch := _prop("pebble", _rng.randf_range(0.3, 0.55), "width")
+				_put(_decor, ch, _rng.randf_range(-4.5, 4.5), _rng.randf_range(-4.5, 4.5))
 				ch.rotation.y = _rng.randf() * TAU
 		"roost":
-			# saaliin luita ja höyheniä pesän ympärillä
+			# saaliin luita pesän ympärillä
 			for i in 6:
-				var rb := _mesh(_cyl(0.04, 0.05, 0.8, 5), bone)
-				_put(_decor, rb, _rng.randf_range(-4.0, 4.0), _rng.randf_range(-4.0, 4.0), 0.1)
-				rb.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+				var rb := _prop("bone", 0.8, "width")
+				_put(_decor, rb, _rng.randf_range(-4.0, 4.0), _rng.randf_range(-4.0, 4.0), 0.05)
+				rb.rotation.y = _rng.randf() * TAU
 
 
 ## Pelaajan isku osuu pesään.

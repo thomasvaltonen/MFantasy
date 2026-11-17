@@ -81,70 +81,43 @@ static func spawn_corpse(parent: Node, enemy: Node, id: String) -> Pickup:
 	return p
 
 
-func _mat(color: Color, emission: float = 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.8
-	if emission > 0.0:
-		m.emission_enabled = true
-		m.emission = color
-		m.emission_energy_multiplier = emission
-	return m
-
-
-func _add(mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	mi.scale = scl
-	add_child(mi)
-
-
 func _build() -> void:
-	var g: Variant = def.get("glow")
-	var glow := Color(g[0], g[1], g[2]) if g is Array else Color(0.5, 0.45, 0.4)
+	# esineet ovat valmiita malleja (data/props.json); malli valitaan esineen muodon mukaan, koko metreinä
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(item_id) + int(global_position.x * 10.0) + int(global_position.z * 10.0)
+	var node: Node3D = null
 	match str(def["shape"]):
 		"mushroom":
-			var stem := CylinderMesh.new()
-			stem.top_radius = 0.04
-			stem.bottom_radius = 0.06
-			stem.height = 0.28
-			_add(stem, _mat(Color(0.8, 0.85, 0.8)), Vector3(0, 0.14, 0))
-			var cap := SphereMesh.new()
-			cap.radius = 0.17
-			cap.height = 0.22
-			_add(cap, _mat(glow, 1.8), Vector3(0, 0.3, 0), Vector3.ZERO, Vector3(1, 0.7, 1))
+			node = PropKit.make("fungus", rng, 0.32)
 		"meat":
-			var blob := SphereMesh.new()
-			blob.radius = 0.2
-			blob.height = 0.34
-			_add(blob, _mat(Color(0.65, 0.18, 0.16)), Vector3(0, 0.15, 0), Vector3.ZERO, Vector3(1.2, 0.8, 0.9))
-			var bone := CylinderMesh.new()
-			bone.top_radius = 0.035
-			bone.bottom_radius = 0.035
-			bone.height = 0.4
-			_add(bone, _mat(Color(0.9, 0.88, 0.8)), Vector3(0.1, 0.2, 0), Vector3(0, 0, 70))
-		"gear":
-			var tier_cols: Array[Color] = [Color(0.75, 0.7, 0.6), Color(0.5, 0.8, 1.0), Color(1.0, 0.75, 0.3)]
-			var tier_col: Color = tier_cols[clampi(int(def["tier"]) - 1, 0, 2)]
-			var bundle := BoxMesh.new()
-			bundle.size = Vector3(0.34, 0.14, 0.24)
-			_add(bundle, _mat(Color(0.3, 0.22, 0.16)), Vector3(0, 0.1, 0), Vector3(0, 25, 0))
-			var gem := SphereMesh.new()
-			gem.radius = 0.08
-			gem.height = 0.16
-			_add(gem, _mat(tier_col, 2.2), Vector3(0, 0.24, 0))
+			node = PropKit.make("meat", rng, 0.32, "width")
 		"crystal":
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = 0.09
-			cone.height = 0.4
-			var cm := _mat(glow, 0.9)
-			_add(cone, cm, Vector3(0, 0.2, 0), Vector3(0, 0, 8))
-			_add(cone, cm, Vector3(0.12, 0.12, 0.05), Vector3(0, 0, -28), Vector3(0.7, 0.7, 0.7))
-			_add(cone, cm, Vector3(-0.1, 0.1, -0.05), Vector3(10, 0, 30), Vector3(0.6, 0.6, 0.6))
+			node = PropKit.make("mineral", rng, 0.4)
+		"gear":
+			var slot := str(DataDB.equipment["items"].get(item_id, {}).get("slot", ""))
+			var role := {"body": "armor", "hands": "gloves", "charm": "charm", "head": "crown"}.get(slot, "sack") as String
+			node = PropKit.make(role, rng, 0.45, "width")
+	if node == null:
+		return
+	node.rotation.y = rng.randf() * TAU
+	add_child(node)
+	var g: Variant = def.get("glow")
+	if g is Array:
+		_glow_models(node, Color(g[0], g[1], g[2]))   # hehkuvat esineet erottuvat pimeässä (ei erillisiä valoja: valonlähteitä rajataan)
+
+
+func _glow_models(root: Node, col: Color) -> void:
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var mesh := mi.mesh.duplicate() as Mesh   # oma kopio: jaettua mallia ei muuteta
+		for i in mesh.get_surface_count():
+			var src := mesh.surface_get_material(i) as StandardMaterial3D
+			var m: StandardMaterial3D = src.duplicate() if src != null else StandardMaterial3D.new()
+			m.emission_enabled = true
+			m.emission = col
+			m.emission_energy_multiplier = 0.9
+			(mesh as ArrayMesh).surface_set_material(i, m)
+		mi.mesh = mesh
 
 
 ## Pysyvä esine: kirjataan WorldStateen, jotta se säilyy alueen vapautuksen ja tallennuksen yli.

@@ -299,15 +299,7 @@ func _make_container(c: Dictionary) -> LootChest:
 		box.add_child(holder)
 		Props.add_box_collider(holder)
 	else:
-		var bag := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.32
-		sm.height = 0.5
-		bag.mesh = sm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.4, 0.3, 0.18)
-		bag.material_override = mat
-		bag.position.y = 0.22
+		var bag := PropKit.make("sack", RandomNumberGenerator.new(), 0.55)
 		bag.set_meta("closed_model", true)
 		box.add_child(bag)
 		var glow := OmniLight3D.new()

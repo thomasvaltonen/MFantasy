@@ -46,7 +46,7 @@ Pelaaja herää maailman heikoimpana goblinina 3D-luolastossa ja kasvaa selviyty
 
 Ydinsilmukka: (1) tutki pysyvää luolamaailmaa reaaliajassa kolmannen persoonan kuvakulmasta; (2) opi maailman säännöt: ravintoketju, pesät, ryhmien väliset suhteet; (3) taistele, väistä, hiiviskele, syö, kerää, neuvottele, ja jokainen teko kerryttää osaamista, osa muuttaa maailmaa pysyvästi; (4) kun taso on täynnä, valitse evoluutio, joka avaa reittejä ja muuttaa ryhmittymien suhtautumista; (5) etene kohti ulkomaailmaa, jonka tarina ja pääjuoni kytkevät yhteen (kohta 5.10).
 
-Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, "sukupolvi"-kuolema, ryhmittymät, tarina ja dialogi. Läpipeluun tavoitepituus 4–8 h. Visuaalinen tyyli: **tyylitelty ja yhtenäinen** (päätös 17.11.2026, ks. `docs/style.md`). Pimeä ja synkkä tunnelma tehdään valaistuksella, ei realistisilla tekstuureilla; luola, rakennelmat, pesät, esineet, hahmot ja ulkomaailma näyttävät kuuluvan samaan maailmaan. **Kaikki uudet assetit ja materiaalit noudattavat tyyliopasta**; ristiriitaiset assetit väritetään tai teksturoidaan uudelleen tai jätetään pois.
+Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, "sukupolvi"-kuolema, ryhmittymät, tarina ja dialogi. Läpipeluun tavoitepituus 4–8 h. Visuaalinen tyyli: **tyylitelty ja yhtenäinen** (päätös 17.11.2026, ks. `docs/style.md`). Pimeä ja synkkä tunnelma tehdään valaistuksella, ei realistisilla tekstuureilla; luola, rakennelmat, pesät, esineet, hahmot ja ulkomaailma näyttävät kuuluvan samaan maailmaan. **Kaikki uudet assetit ja materiaalit noudattavat tyyliopasta**; rekvisiitta on valmiita malleja rooleittain (`data/props.json`, `world/prop_kit.gd`), vain puuttuvat roolit ovat merkittyjä väliaikaisia primitiivejä (`tests/test_props.gd`); ristiriitaiset assetit väritetään tai teksturoidaan uudelleen tai jätetään pois.
 
 **Ei tavoitteena v1:ssä:** moninpeli, käsin mallinnus tyhjästä (kierrätetään valmiita ja tekoälyllä generoituja malleja, ks. kohta 6.6), ääninäyttely ja avoin maailma.
 
@@ -195,7 +195,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
-- Testit: 217 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 220 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.

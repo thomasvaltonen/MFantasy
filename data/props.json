@@ -1,0 +1,86 @@
+{
+ "roles": {
+  "rock": [
+   "res://assets/glTF/Rock_Medium_1.gltf",
+   "res://assets/glTF/Rock_Medium_2.gltf",
+   "res://assets/glTF/Rock_Medium_3.gltf"
+  ],
+  "pebble": [
+   "res://assets/glTF/Pebble_Round_1.gltf",
+   "res://assets/glTF/Pebble_Round_2.gltf",
+   "res://assets/glTF/Pebble_Round_3.gltf",
+   "res://assets/glTF/Pebble_Round_4.gltf",
+   "res://assets/glTF/Pebble_Round_5.gltf",
+   "res://assets/glTF/Pebble_Square_1.gltf",
+   "res://assets/glTF/Pebble_Square_2.gltf",
+   "res://assets/glTF/Pebble_Square_3.gltf",
+   "res://assets/glTF/Pebble_Square_4.gltf",
+   "res://assets/glTF/Pebble_Square_5.gltf",
+   "res://assets/glTF/Pebble_Square_6.gltf"
+  ],
+  "bone": [
+   "res://assets/props/Bone.fbx",
+   "res://assets/props/FishBone.fbx"
+  ],
+  "skull": [
+   "res://assets/props/Skull.fbx",
+   "res://assets/props/Skull2.fbx"
+  ],
+  "branch": [
+   "res://assets/glTF/DeadTree_4.gltf",
+   "res://assets/glTF/DeadTree_5.gltf"
+  ],
+  "pole": [
+   "res://assets/glTF/DeadTree_3.gltf"
+  ],
+  "sack": [
+   "res://assets/props/Bag.fbx",
+   "res://assets/props/Pouch.fbx"
+  ],
+  "mineral": [
+   "res://assets/props/Mineral.fbx",
+   "res://assets/props/Crystal1.fbx",
+   "res://assets/props/Crystal2.fbx"
+  ],
+  "fungus": [
+   "res://assets/glTF/Mushroom_Laetiporus.gltf",
+   "res://assets/glTF/Mushroom_Common.gltf"
+  ],
+  "meat": [
+   "res://assets/props/ChickenLeg.fbx"
+  ],
+  "armor": [
+   "res://assets/props/Armor_Leather.fbx",
+   "res://assets/props/Armor_Metal.fbx"
+  ],
+  "gloves": [
+   "res://assets/props/Glove.fbx"
+  ],
+  "charm": [
+   "res://assets/props/Necklace1.fbx"
+  ],
+  "crown": [
+   "res://assets/props/Crown.fbx"
+  ],
+  "treasure": [
+   "res://assets/props/Coin.fbx",
+   "res://assets/props/Gold_Ingots.fbx",
+   "res://assets/props/Chalice.fbx"
+  ],
+  "moss": [
+   "res://assets/glTF/Clover_1.gltf",
+   "res://assets/glTF/Clover_2.gltf",
+   "res://assets/glTF/Plant_1.gltf"
+  ]
+ },
+ "missing": {
+  "tent": "A-frame hide tent, low poly, about 2.5 m wide and 1.9 m tall, matte, open entrance on one side",
+  "cocoon": "elongated silk cocoon, about 0.8 m x 1.6 m, matte pale, hanging or standing",
+  "web_mat": "flat ground web mat, about 3 m across, thin alpha-cut strands",
+  "egg": "large egg, about 0.8 m tall, matte, speckled",
+  "straw_bed": "round straw bedding pad, about 2 m across and 0.2 m tall",
+  "flame": "small fire flame with embers (can stay an emissive shader effect)",
+  "ember": "glowing ember pile, about 0.4 m",
+  "ash": "flat soot/ash patch, about 1.4 m across, almost zero thickness, dark matte (a decal would do)"
+ }
+}

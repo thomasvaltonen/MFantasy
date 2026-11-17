@@ -16,7 +16,6 @@ static func scatter(parent: Node3D, center: Vector3, radius: float, inner: float
 	parent.add_child(holder)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	var base_col := PALETTE_STONE if kind != "debris" else PALETTE_DEBRIS
 	for i in count:
 		var ang := rng.randf() * TAU
 		var r := rng.randf_range(inner, radius)
@@ -25,32 +24,19 @@ static func scatter(parent: Node3D, center: Vector3, radius: float, inner: float
 		var g: Vector3 = ground.call(x, z) if ground.is_valid() else Vector3(x, center.y, z)
 		if g.y == -INF or absf(g.y - center.y) > 1.5:
 			continue
-		var m := MeshInstance3D.new()
-		var sm := SphereMesh.new()
 		var s := rng.randf_range(0.08, 0.34) * (1.0 + (1.0 - r / maxf(radius, 0.1)) * 0.6)   # isommat lähempänä rakennelmaa
-		sm.radius = s
-		sm.height = s * rng.randf_range(0.9, 1.5)
-		sm.radial_segments = 6
-		sm.rings = 3
-		m.mesh = sm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = base_col.lerp(Color(0.2, 0.18, 0.16), rng.randf() * 0.5)
-		if kind == "moss" and rng.randf() < 0.45:
-			mat.albedo_color = PALETTE_MOSS
-			sm.height = s * 0.6
-		mat.roughness = 1.0
-		m.material_override = mat
-		holder.add_child(m)
-		m.set_meta("grounded", true)
+		var role := "moss" if (kind == "moss" and rng.randf() < 0.45) else "pebble"
 		# pohja asetetaan lattian keskiarvoon jalanjäljen viidestä pisteestä (Placement), upotus muutama cm; maailmakoordinaatit
 		var hs := Placement.heights(ground, x, z, s * 0.7) if ground.is_valid() else [g.y]
 		if Placement.spread(hs) > 0.3:
-			m.queue_free()   # jyrkällä rinteellä kivi ei pysy paikallaan: hylätään
-			continue
+			continue   # jyrkällä rinteellä kivi ei pysy paikallaan: hylätään
+		var m := PropKit.make(role, rng, s * 2.0, "width")
+		holder.add_child(m)
+		m.set_meta("grounded", true)
 		var ry := Placement.rest_y(hs)
-		m.rotation = Vector3(rng.randf() * 0.5, rng.randf() * TAU, rng.randf() * 0.5)
+		m.rotation = Vector3(rng.randf() * 0.5, rng.randf() * TAU, rng.randf() * 0.5) if role == "pebble" else Vector3(0, rng.randf() * TAU, 0)
 		m.global_position = Vector3(x, 0.0, z)
-		var bb: AABB = m.global_transform * m.get_aabb()   # kierron jälkeinen todellinen pohja lattiaan
+		var bb := Placement.bounds_of(m)   # kierron jälkeinen todellinen pohja lattiaan
 		m.global_position = Vector3(x, (ry if ry != -INF else g.y) - bb.position.y, z)
 	return holder
 
