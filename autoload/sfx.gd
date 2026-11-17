@@ -6,6 +6,7 @@ var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _ambient: AudioStreamPlayer
 var _last_play: Dictionary = {}
+var drips_enabled := false   # luolissa (ei ulkona eikä valikoissa): kaukaiset pisarat satunnaisin välein
 
 
 func _ready() -> void:
@@ -23,15 +24,38 @@ func _ready() -> void:
 	_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 	# Ei jatkuvaa taustaääntä: vain varmasti sopivat tapahtumaäänet
 	_ambient.stop()
-	Events.attacked.connect(func(heavy: bool) -> void: play("swing_heavy" if heavy else "swing"))
+	Events.attacked.connect(func(heavy: bool) -> void: play("swing_heavy" if heavy else "swing_light"))
 	Events.dealt_damage.connect(func(_a: float) -> void: play("hit"))
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: play("hurt"))
 	Events.dodged.connect(func() -> void: play("dodge"))
 	Events.ate.connect(func() -> void: play("eat"))
 	Events.evolved.connect(func(_f: String) -> void: play("evolve"))
+	Events.enemy_killed.connect(func(_e: Node) -> void: play("kill", 0.2))
+	Events.player_died.connect(func(_c: String) -> void: play("death"))
+	Events.appraisal_report.connect(func(_l: Array) -> void: play("paper_rustle", 0.3))
+	Events.message.connect(_on_message)
+
+
+func _on_message(_text: String, kind: String) -> void:
+	match kind:
+		"levelup":
+			play("levelup", 0.5)
+		"skill":
+			play("skill", 0.3)
+		"highlight":
+			play("chime", 0.6)
+
+
+var _drip_t := 8.0
 
 
 func _process(_delta: float) -> void:
+	_drip_t -= _delta
+	if _drip_t <= 0.0:
+		var d: Dictionary = DataDB.audio["drip"]
+		_drip_t = randf_range(float(d["min_s"]), float(d["max_s"]))
+		if drips_enabled:
+			play("drip", 0.5, float(d["db"]) + randf_range(-4.0, 2.0))
 	if _mood != null and Time.get_ticks_msec() / 1000.0 > _mood_fade_until:
 		_mood.volume_db = _mood_target_db()
 	if _ambient != null:
@@ -48,9 +72,9 @@ func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0) -> void:
 	for p in _pool:
 		if not p.playing:
 			p.stream = _pick_stream(id)
-			var gain := float(GAIN.get(id, 0.0)) if _samples.has(id) else 0.0
+			var gain := gain_of(id) if _samples.has(id) else 0.0
 			p.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
-			p.pitch_scale = randf_range(0.94, 1.06)
+			p.pitch_scale = randf_range(0.92, 1.08)
 			p.play()
 			return
 
@@ -174,46 +198,100 @@ func _ambient_loop() -> AudioStreamWAV:
 	return _wav(out, true)
 
 
-# --- Äänitiedostot (CC0, assets/audio/sfx) ----------------------------------------
-# Jos tiedosto puuttuu tai lataus epäonnistuu, käytetään synteesiä (_streams).
+# --- Äänitiedostot (assets/audio/sfx, nimeämissääntö) --------------------------------------
+# Tiedostonimi: <tunnus>_<n>_<lisenssi>.<pääte> (esim. step_stone_2_cc0.ogg). Samalla tunnuksella olevat tiedostot ovat saman äänen
+# variaatioita; ne löytyvät kansiosta automaattisesti. Lisenssi: cc0 | by (nimeäminen) | nc (ei-kaupallinen, vaihdetaan ennen julkaisua).
+# Jos tunnukselle ei ole tiedostoa, käytetään synteesiä (_streams), jos sellainen on.
 
-const SAMPLES := {
-	"swing": ["swing1", "swing2"],
-	"swing_heavy": ["swing3"],
-	"hit": ["hit_01", "hit_02"],
-	"hurt": ["hit_03", "hit_04"],
-	"eat": ["plop_01", "plop_02"],
-	"dodge": ["cloth1", "cloth2"],
-	"evolve": ["gong_02"],
-	"chest": ["wooded_box_open"],
-	"step": ["footstep_01", "footstep_02"],
-}
+const SFX_DIR := "res://assets/audio/sfx/"
+const EXTS := ["wav", "ogg", "mp3"]
 var _samples: Dictionary = {}
+var _last_pick: Dictionary = {}
+var _fire_loops: Dictionary = {}
+
+
+## Jäsentää tiedostonimen: palauttaa {id, n, lic} tai tyhjän, jos nimi ei noudata sääntöä.
+static func parse_name(file: String) -> Dictionary:
+	var base := file
+	for suffix in [".import", ".remap"]:
+		if base.ends_with(suffix):
+			base = base.trim_suffix(suffix)
+	var ext := base.get_extension()
+	if not (ext in EXTS):
+		return {}
+	var parts := base.get_basename().split("_")
+	if parts.size() < 3 or not str(parts[-2]).is_valid_int() or not (str(parts[-1]) in ["cc0", "by", "nc"]):
+		return {}
+	return {"id": "_".join(parts.slice(0, parts.size() - 2)), "n": int(parts[-2]), "lic": str(parts[-1]), "file": base}
 
 
 func _load_samples() -> void:
-	for id in SAMPLES:
-		var list: Array = []
-		for n in SAMPLES[id]:
-			for ext in ["wav", "ogg"]:
-				var path := "res://assets/audio/sfx/%s.%s" % [n, ext]
-				if ResourceLoader.exists(path):
-					var s: Variant = load(path)
-					if s is AudioStream:
-						list.append(s)
-						break
-		if not list.is_empty():
-			_samples[id] = list
+	var seen := {}
+	for f in DirAccess.get_files_at(SFX_DIR):
+		var info := parse_name(f)
+		if info.is_empty() or seen.has(info["file"]):
+			continue
+		seen[info["file"]] = true
+		var s: Variant = load(SFX_DIR + str(info["file"]))
+		if s is AudioStream:
+			var id := str(info["id"])
+			if not _samples.has(id):
+				_samples[id] = []
+			(_samples[id] as Array).append(s)
 
 
+## Variaatio: satunnainen tiedosto, mutta ei samaa kahdesti peräkkäin.
 func _pick_stream(id: String) -> AudioStream:
 	if _samples.has(id):
-		return _samples[id][randi() % (_samples[id] as Array).size()]
+		var list: Array = _samples[id]
+		var i := randi() % list.size()
+		if list.size() > 1 and i == int(_last_pick.get(id, -1)):
+			i = (i + 1) % list.size()
+		_last_pick[id] = i
+		return list[i]
 	return _streams[id]
 
 
-## Tiedostokohtaiset tasokorjaukset (dB), jotta äänet ovat keskenään tasapainossa.
-const GAIN := {"evolve": -3.0, "eat": -6.0, "hurt": -2.0}
+func gain_of(id: String) -> float:
+	return float(DataDB.audio["gain_db"].get(id, 0.0))
+
+
+## Sijainnillinen ääni: vaimenee etäisyyden mukaan kuuntelijaan (kamera); liian kaukaa ei kuulu.
+func play_at(id: String, pos: Vector3, extra_db: float = 0.0, min_gap: float = 0.04) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var d := cam.global_position.distance_to(pos)
+	if d > float(DataDB.audio["voices"]["max_distance"]):
+		return
+	play(id, min_gap, extra_db - d * float(DataDB.audio["voices"]["db_per_m"]))
+
+
+## Silmukoitu 3D-ääni (esim. nuotio) kiinnitettynä solmuun. Kuuluu vain lähellä.
+func attach_loop(id: String, parent: Node3D, pos: Vector3) -> AudioStreamPlayer3D:
+	if not _samples.has(id):
+		return null
+	var src: AudioStream = (_samples[id] as Array)[0]
+	var key := id
+	if not _fire_loops.has(key):
+		var w := (src as AudioStreamWAV).duplicate() as AudioStreamWAV if src is AudioStreamWAV else null
+		if w == null:
+			return null
+		var bytes := 2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1
+		var frames := w.data.size() / (bytes * (2 if w.stereo else 1))
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = frames
+		_fire_loops[key] = w
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _fire_loops[key]
+	p.max_distance = float(DataDB.audio["fire"]["max_distance"])
+	p.unit_size = float(DataDB.audio["fire"]["unit_size"])
+	p.volume_db = float(DataDB.audio["fire"]["db"]) + gain_of(id)
+	p.autoplay = true
+	parent.add_child(p)
+	p.position = pos
+	return p
 
 
 # --- Tunnelmamusiikki (dark ambient, käyttäjän lisäämät tiedostot) -------------------------
@@ -257,7 +335,7 @@ func _mood_stream(mood_name: String) -> AudioStream:
 		return null
 	if _mood_cache.has(mood_name):
 		return _mood_cache[mood_name]
-	var path := "res://assets/audio/sfx/%s.wav" % mood_name
+	var path := "res://assets/audio/mood/%s_cc0.wav" % mood_name
 	if not ResourceLoader.exists(path):
 		return null
 	var s: Variant = load(path)

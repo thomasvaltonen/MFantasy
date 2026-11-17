@@ -17,7 +17,13 @@ Tekstuurit
 Äänet
 - 100 CC0 SFX ja 100 CC0 SFX #2 (rubberduck, OpenGameArt), CC0 1.0
 - RPG Sound Pack (OpenGameArt), CC0 1.0
-- Tunnelmaäänet: käyttäjän lisäämät, lähde ja lisenssi tuntemattomat
+- Freesound-äänet (CC0): jedg, szegvari, jsilversound, spaghetto87, vrymaa, steprock
+- Askeleet sorassa: TechspiredMinds (CC BY 4.0, freesound.org/s/729203)
+- Pisarat luolassa: lebaston100 (CC BY 4.0, freesound.org/s/240607)
+- Matala murina: djlprojects (CC BY 4.0, Freesound)
+- Raskas hengitys: ceberation (CC BY 3.0, Freesound)
+- Nuotio: boziav (CC BY-NC 4.0, Freesound; vaihdetaan ennen julkaisua)
+- Tunnelmaäänet: käyttäjän lisäämät, tekijä tuntematon (oletettu CC0)
 
 Fontit
 - IM Fell English ja Crimson Pro (Google Fonts), SIL Open Font License 1.1

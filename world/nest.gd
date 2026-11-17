@@ -160,6 +160,7 @@ func _build_camp() -> void:
 		log.set_meta("grounded", true)
 	_light(Color(1.0, 0.6, 0.25), 2.6, 11.0, 1.2)
 	_fire.position.x = 1.6
+	Sfx.attach_loop("fire_loop", self, Vector3(1.6, 0.6, 0.0))   # nuotion ääni kuuluu vain lähellä
 
 
 ## Seitit ja kotelot: kotelot ja lattialle levinnyt seitti.
@@ -420,12 +421,12 @@ func _emit_cue() -> void:
 			_dust(Color(0.8, 0.8, 0.75, 0.5))
 		"rumble":
 			Fx.shake.emit(0.04, 0.5)
-			Sfx.play("step")
+			Sfx.play("step_stone")
 			_dust(Color(0.45, 0.4, 0.35, 0.6))
 		"snore":
-			Sfx.play("eat")          # matala rahina
+			Sfx.play("breath_heavy", 0.5)   # matala rahina
 		"crackle":
-			Sfx.play("swing")        # nuotion rätinä, liikettä
+			Sfx.play("swing_light")        # nuotion rätinä, liikettä
 	if _fire != null and kind in ["crackle", "snore"]:
 		var tw := create_tween()
 		tw.tween_property(_fire, "light_energy", _fire.light_energy * 1.6, 0.15)

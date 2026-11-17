@@ -95,3 +95,6 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Kommunikointi
 - Vain harvat älykkäät, sosiaaliset lajit saavat `communicates: true` (`ecology.json`); kaikki muut ovat käytöstä (hyökkää, väistää, pakenee, jättää rauhaan). Älä lisää dialogia lajille ilman selvää syytä kommunikoida; pomot ja pedot eivät puhu. Lipun saava laji tarvitsee ryhmittymän.
+
+## Äänet
+- Uusi ääni: nimeä `<tunnus>_<n>_<lisenssi>.<pääte>`, lisää rivi CREDITS.md:hen (tekijä, ID, lisenssi, ✅/⚠️) ja tarvittaessa tapahtumakytkentä `data/audio.json`:iin. Toistuvalle äänelle vähintään 2 variaatiota.

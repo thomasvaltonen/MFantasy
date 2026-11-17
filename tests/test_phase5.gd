@@ -94,19 +94,19 @@ func test_sfx_streams_are_built() -> void:
 
 
 func test_sample_sounds_load_for_every_event() -> void:
-	for id in Sfx.SAMPLES:
+	for id in DataDB.audio["required"]:
 		assert_true(Sfx._samples.has(id), "äänitiedosto ladattu: %s" % id)
 		for s in Sfx._samples[id]:
 			assert_true(s is AudioStream)
 
 
 func test_mood_tracks_loop_and_switch() -> void:
-	Sfx.set_mood("dark-ambient", 0.1)
+	Sfx.set_mood("dark_1", 0.1)
 	assert_not_null(Sfx._mood)
 	assert_eq((Sfx._mood.stream as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_FORWARD)
-	Sfx.set_mood("dark-ambient-2", 0.1)
+	Sfx.set_mood("dark_2", 0.1)
 	await get_tree().create_timer(0.3).timeout
-	assert_eq(Sfx._mood_name, "dark-ambient-2")
+	assert_eq(Sfx._mood_name, "dark_2")
 	Sfx.stop_mood(0.1)
 	await get_tree().create_timer(0.3).timeout
 	assert_null(Sfx._mood)

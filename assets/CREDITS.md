@@ -27,8 +27,6 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä väliaikaisesti: vain alueilla r2–r6; poistetaan tyylin viennin yhteydessä | `assets/rock/` |
 | Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
 | Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | ei: ei tarvetta (kolme tekstuuria riittää lattialle, seinälle ja katolle) | `assets/rock/` |
-| Äänitehosteet (`*.ogg`, `*.wav`: isku, osuma, askel, kello, plop, arkku, kangas) | rubberduck "100 CC0 SFX" 1 ja 2, "RPG Sound Pack" (OpenGameArt) | CC0 1.0 | ✅ | kyllä (kaikki äänitiedostot käytössä) | `assets/audio/sfx/` |
-| `dark-ambient.wav`, `dark-ambient-2.wav` | Käyttäjän lisäämä; lähde ja lisenssi tuntemattomat | – | ❓ | kyllä | `assets/audio/sfx/` |
 | Goblin (`New-goblin.glb`, riggattu `tools/rig_goblin.py`:llä) | Käyttäjän lisäämä; lähde kirjaamatta, mahdollinen tekoälygenerointi ei tiedossa | – | ❓ | kyllä (`goblin.glb`); `goblin_Image_*.webp`, `monsters/New-goblin_*.webp` ja `_source/New-goblin.glb` ei: tuonnin jäänteitä ja lähdetiedosto | `assets/goblin/`, `assets/monsters/`, `assets/_source/` |
 | `Dungeon-assets.fbx` + `texture.png` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | kyllä (osittain: kirjaston ~100 osasta ladataan vain osa) | `assets/Dungeon-assets.fbx`, `assets/texture.png` |
 | `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: tyyli ei sovi (realistinen PBR-kivi); korvattu tyylitellyllä shaderilla ja luolatekstuureilla (ks. Tyyliluokitus) | `assets/stone.OBJ`, `assets/tex/` |
@@ -37,6 +35,39 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | Muut muunnetut mallit ja lähteet (`golem_clean.glb`, `_source/`) | Käyttäjän lisäämät; lähde kirjaamatta | – | ❓ | ei (ks. alla) | `assets/converted/`, `assets/_source/`, juuren `dragon*`, `wyvern.png` |
 | Laattasetti (`Dirt_*`, `Claimed_*`, `Water_*`, `Connect*`, `Stairs*` `.obj`/`.mtl`) | Käyttäjän lisäämä; polku viittaa OpenDungeons-tilesetteihin, lisenssiä ei varmistettu | – | ⚠️ | ei: tyyli ei sovi (valokuvamainen laattatekstuuri) eikä lisenssi ole selvä; korvattu SDF-generaattorilla (ks. Tyyliluokitus) | assets-juuri |
 | `Harpy.fbx` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: ei riggiä/animaatioita pelin luurankoon eikä mallimääritystä datassa | `assets/Harpy.fbx` |
+
+## Äänet (`assets/audio/sfx/`, `assets/audio/mood/`)
+
+Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella olevat tiedostot ovat saman äänen variaatioita, ja lisenssi on tiedostonimessä (`cc0`, `by` = nimeäminen vaaditaan, `nc` = ei-kaupallinen). Lisenssi merkitty ✅ (kaupallinen käyttö sallittu, `by`-äänien tekijät mainitaan `CREDITS_GAME.md`:ssä) tai ⚠️ (ei-kaupallinen: **vaihdetaan ennen julkaisua**). Tekijä tai lisenssi puuttui alkuperäisestä nimestä → merkitty CC0:ksi käyttäjän ohjeen mukaan (ei varmistettu lähteestä). Freesound-ID tiedostonimen alkuperäisestä muodosta.
+
+| Tiedosto | Tekijä | Freesound-ID | Lisenssi | Luokka | Käyttö |
+|---|---|---|---|---|---|
+| `mood/dark_1_cc0.wav` | tuntematon (nimessä ei tekijää) | – | CC0 (oletus) | ✅ | aloitusnäyttö, alueet r1, r5 |
+| `mood/dark_2_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | intro, alueet r2, r4 |
+| `mood/cave_1_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | alueet r3, r6 |
+| `sfx/swing_light_1_cc0.wav`, `swing_light_2_cc0.wav` | rubberduck / RPG Sound Pack (OpenGameArt), tarkka tekijä tiedostokohtaisesti tuntematon | – | CC0 1.0 | ✅ | kevyt isku |
+| `sfx/swing_heavy_1_cc0.wav` | sama | – | CC0 1.0 | ✅ | raskas isku |
+| `sfx/hit_1_cc0.ogg`, `hit_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | osuma viholliseen |
+| `sfx/hurt_1_cc0.ogg`, `hurt_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | pelaaja vahingoittuu |
+| `sfx/eat_1_cc0.ogg`, `eat_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | syönti |
+| `sfx/dodge_1_cc0.wav`, `dodge_2_cc0.wav` | sama | – | CC0 1.0 | ✅ | väistö, pesän kahina |
+| `sfx/evolve_1_cc0.ogg` | sama | – | CC0 1.0 | ✅ | evoluutio |
+| `sfx/chest_open_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | arkun avaus |
+| `sfx/step_stone_1_cc0.ogg`, `step_stone_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | askel (kivi) |
+| `sfx/chest_open_1_cc0.mp3` | steprock | 771164 | CC0 1.0 | ✅ | arkun avaus |
+| `sfx/step_dirt_1_cc0.wav` | jedg | 505831 | CC0 1.0 | ✅ | askel (multa, ulkoalue) |
+| `sfx/step_gravel_1_by.wav` | TechspiredMinds | 729203 | CC BY 4.0 | ✅ (nimeäminen) | askel (sora) |
+| `sfx/step_gravel_2_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | askel (sora) |
+| `sfx/growl_medium_1_cc0.wav` | szegvari | 546400 | CC0 1.0 | ✅ | vihollisen havaintoääni (keskikokoinen) |
+| `sfx/growl_low_1_by.wav` | djlprojects | tuntematon | CC BY 4.0 | ✅ (nimeäminen) | vihollisen havaintoääni (pieni) |
+| `sfx/roar_1_cc0.wav` | jsilversound | 620563 | CC0 (oletus, lisenssi puuttui nimestä) | ✅ | iso vihollinen ja pomot |
+| `sfx/paper_rustle_1_cc0.wav` | spaghetto87 | 731484 | CC0 1.0 | ✅ | Arvioinnin raportti |
+| `sfx/parchment_unroll_1_cc0.wav` | vrymaa | 753282 | CC0 1.0 | ✅ | kartan avaus |
+| `sfx/drip_1_by.wav` | lebaston100 | 240607 | CC BY 4.0 | ✅ (nimeäminen) | luolan pisarat, intro |
+| `sfx/breath_heavy_1_by.wav` | ceberation | tuntematon | CC BY 3.0 (nimessä "Attribute-3") | ✅ (nimeäminen) | väsynyt hengitys, lepo, intro |
+| `sfx/fire_loop_1_nc.wav` | boziav | tuntematon | CC BY-NC 4.0 | ⚠️ ei-kaupallinen: **vaihdettava ennen julkaisua** | leirin nuotio |
+
+Synteesillä tuotetut äänet (ei tiedostoja): kaatuminen, kuolema, tason nousu, taidon nousu, korostetun viestin kilahdus, pesän tunnelmaääni.
 
 ## Tyyliluokitus (docs/style.md, 17.11.2026)
 
@@ -94,7 +125,6 @@ Tällä hetkellä ei tiedossa vahvistettua tekoälyllä generoitua mallia. Jos m
 ## Tarkistettavaa (käyttäjälle)
 - Goblin-mallin alkuperä: onko se tekoälygeneroitu tai ladattu jostain, ja millä lisenssillä? Tämä on tärkein, koska se on pelin pääasset.
 - `Dungeon-assets.fbx`, `stone.OBJ`/`tex/`, golem, hämähäkki, patsaat, lohikäärme ja wyvern: mistä ne ovat ja millä lisenssillä?
-- `dark-ambient.wav` ja `dark-ambient-2.wav`: lähde ja lisenssi.
 - Käyttämättömät ❓/⚠️-assetit (laattasetti, kuvasarjat, Harpy, puut) voi poistaa repoista kokonaan, jos lisenssiä ei saa selvitettyä.
 
 ## Muuta

@@ -16,6 +16,7 @@ var presence: Dictionary = {}
 var rooms: Dictionary = {}
 var props: Dictionary = {}
 var survival: Dictionary = {}
+var audio: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -42,6 +43,7 @@ func _ready() -> void:
 	rooms = _load_json("res://data/rooms.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
+	audio = _load_json("res://data/audio.json")
 	_validate()
 	_validate_forms()
 	_validate_items()

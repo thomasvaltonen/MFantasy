@@ -264,6 +264,7 @@ func active_slots() -> Array:
 # --- Päivitys ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_tick_breath(delta)
 	_check_dodge_unlock()
 	_tick_visitor(delta)
 	_threat_cd = maxf(0.0, _threat_cd - delta)
@@ -784,6 +785,23 @@ func _dodge_cost() -> float:
 	return float(cfg["dodge_cost"]) * maxf(0.3, 1.0 + mod("dodge_cost_mult"))
 
 
+var _breath_cd := 0.0
+
+
+## Raskas hengitys, kun Stamina on lopussa; hidas hengitys levossa (data/audio.json -> breath).
+func _tick_breath(delta: float) -> void:
+	_breath_cd = maxf(0.0, _breath_cd - delta)
+	if _breath_cd > 0.0 or state == State.DEAD:
+		return
+	var b: Dictionary = DataDB.audio["breath"]
+	if resting:
+		_breath_cd = float(b["rest_interval_s"])
+		Sfx.play("breath_heavy", 0.0, float(b["rest_db"]))
+	elif vitals.stamina < vitals.max_stamina * float(b["stamina_frac"]):
+		_breath_cd = float(b["cooldown_s"])
+		Sfx.play("breath_heavy", 0.0, float(b["db"]))
+
+
 ## Väistö ei ole käytössä alusta asti: se ansaitaan (data/survival.json -> dodge).
 func dodge_known() -> bool:
 	var d: Dictionary = DataDB.survival["dodge"]
@@ -1109,7 +1127,7 @@ func _tick_footsteps(delta: float) -> void:
 	var stride := 1.2 if sneaking else (2.2 if sprinting else 1.6)
 	if _step_dist >= stride:
 		_step_dist = 0.0
-		Sfx.play("step", 0.1, -14.0 if sneaking else (-2.0 if sprinting else -7.0))
+		Sfx.play("step_" + Audio.surface_for(GameState.world.current_region if GameState.world != null else ""), 0.1, -14.0 if sneaking else (-2.0 if sprinting else -7.0))
 
 
 ## Pelaajan isku osuu lähellä olevaan pesään (tuhoutuvat kohteet).

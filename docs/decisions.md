@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Äänien järjestys ja kytkentä
+Päätös: äänitiedostot nimetään `<tunnus>_<n>_<lisenssi>.<pääte>` (lisenssi cc0, by tai nc); samalla tunnuksella olevat ovat variaatioita, ja `Sfx` lataa ne kansiosta automaattisesti (ei kovakoodattua listaa; variaatio ei toista samaa kahdesti peräkkäin, sävelkorkeus vaihtelee). Tunnelmat ovat `assets/audio/mood/`. Kytkennät ovat datassa (`data/audio.json`). Jokainen tiedosto on kirjattu CREDITS.md:hen (tekijä, Freesound-ID, lisenssi, luokka); tekijätön tai lisenssitön on merkitty CC0:ksi käyttäjän ohjeen mukaan (varmistamatta), ja ei-kaupallinen (nuotio) on ⚠️ ja vaihdetaan ennen julkaisua. Syy: käyttäjän lisäämät äänet. Vaikutus: `autoload/sfx.gd`, `core/audio.gd`, `data/audio.json`, `assets/audio/`, `assets/CREDITS*.md`, `tests/test_audio.gd`.
+
 ## 2026-11-18 – Koko näytön tila
 Päätös: peli käynnistyy koko näytössä (reunaton), F11 ja asetusten valintaruutu (aloitusvalikko ja hahmovalikko) vaihtavat ikkunatilan, valinta tallentuu `user://settings.json`:iin. Ei vaikuta headless-ajoon. Vaikutus: `core/settings.gd`, `autoload/input_setup.gd`, `ui/start_screen.gd`, `ui/character_menu.gd`, `tests/test_fullscreen.gd`.
 

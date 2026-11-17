@@ -36,7 +36,8 @@ func _ready() -> void:
 	_cam.current = true
 	_build_ui()
 	_update_camera(0.0)
-	Sfx.set_mood("dark-ambient", 4.0)
+	Sfx.set_mood(str(DataDB.audio["moods"]["start"]), 4.0)
+	Sfx.drips_enabled = false
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
 

@@ -555,6 +555,7 @@ func _toggle_map() -> void:
 	title.theme_type_variation = &"InkTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(title)
+	Sfx.play("parchment_unroll", 0.3)
 	var mv := MapView.new()
 	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mv.def = def

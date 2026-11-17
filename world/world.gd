@@ -56,7 +56,8 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 	region.player = player
 	GameState.world.current_region = region_id
 	hud.set_region_name(str(region.def["name"]))
-	Sfx.set_mood(str(region.def.get("mood", "dark-ambient")), 4.0)
+	Sfx.set_mood(Audio.mood_for(region_id), 4.0)
+	Sfx.drips_enabled = not region.def.has("outdoor")
 	for t in get_tree().get_nodes_in_group("transitions"):
 		(t as Transition).enabled_at = Time.get_ticks_msec() / 1000.0 + 2.0
 	_warm_neighbors()

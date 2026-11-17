@@ -1,0 +1,22 @@
+{
+ "moods": {
+  "start": "dark_1",
+  "intro": "dark_2",
+  "default": "dark_1",
+  "regions": {"r1": "dark_1", "r2": "dark_2", "r3": "cave_1", "r4": "dark_2", "r5": "dark_1", "r6": "cave_1"}
+ },
+ "surfaces": {"default": "stone", "regions": {"r1": "stone", "r2": "gravel", "r3": "stone", "r4": "gravel", "r5": "stone", "r6": "dirt"}},
+ "voices": {
+  "default": "growl_medium",
+  "boss": "roar",
+  "species": {"skirmisher": "growl_low", "slag_spider": "growl_low", "gloom_spider": "growl_low", "brute": "growl_medium", "stone_golem": "growl_medium", "magma_golem": "growl_medium", "wyvern": "roar"},
+  "cooldown_s": 3.0,
+  "max_distance": 38.0,
+  "db_per_m": 0.9
+ },
+ "drip": {"min_s": 6.0, "max_s": 18.0, "db": -14.0},
+ "breath": {"stamina_frac": 0.2, "cooldown_s": 6.0, "db": -8.0, "rest_interval_s": 7.0, "rest_db": -16.0},
+ "fire": {"max_distance": 16.0, "unit_size": 4.0, "db": -8.0},
+ "required": ["swing_light", "swing_heavy", "hit", "hurt", "eat", "dodge", "evolve", "chest_open", "step_stone", "step_dirt", "step_gravel", "growl_medium", "growl_low", "roar", "paper_rustle", "parchment_unroll", "drip", "fire_loop", "breath_heavy"],
+ "gain_db": {"evolve": -3.0, "eat": -6.0, "hurt": -2.0, "fire_loop": -6.0, "breath_heavy": -4.0, "growl_low": -3.0, "roar": -4.0}
+}

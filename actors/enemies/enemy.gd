@@ -283,11 +283,26 @@ func _face_player(delta: float, rate := -1.0) -> void:
 	_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, rate * delta))
 
 
+var _voice_cd := 0.0
+
+
+## Havaitessaan ääntelee lajin mukaan (data/audio.json -> voices); vaimenee etäisyyden mukaan.
+func _voice() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _voice_cd:
+		return
+	var v: Dictionary = DataDB.audio["voices"]
+	_voice_cd = now + float(v["cooldown_s"])
+	var id := str(v["boss"]) if is_boss else str(v["species"].get(monster_id, v["default"]))
+	Sfx.play_at(id, global_position, 0.0, 0.5)
+
+
 func _notice() -> void:
 	if _react() == "flee" and not is_boss:
 		_begin_flee(_player, 4.0, false)
 		return
 	sleeping = false
+	_voice()
 	_raise_alarm()
 	state = S.CHASE
 	_lost_t = 0.0
