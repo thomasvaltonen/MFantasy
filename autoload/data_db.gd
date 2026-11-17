@@ -12,6 +12,7 @@ var ecology: Dictionary = {}
 var equipment: Dictionary = {}
 var factions: Dictionary = {}
 var posture: Dictionary = {}
+var presence: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -34,6 +35,7 @@ func _ready() -> void:
 	equipment = _load_json("res://data/equipment.json")
 	factions = _load_json("res://data/factions.json")
 	posture = _load_json("res://data/posture.json")
+	presence = _load_json("res://data/presence.json")
 	_validate()
 	_validate_forms()
 	_validate_items()
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_validate_equipment()
 	_validate_factions()
 	_validate_posture()
+	_validate_presence()
 	for e in errors:
 		push_error(e)
 
@@ -239,6 +242,24 @@ func _validate_ecology() -> void:
 		for n in regions["regions"][rid].get("nests", []):
 			if not sp.has(n.get("species", "")):
 				errors.append("regions.%s: pesän lajilla '%s' ei ole ekologiatietoa" % [rid, n.get("species", "")])
+
+
+func _validate_presence() -> void:
+	_require(presence, ["max_roamers", "arrive_radius", "loiter_radius", "reasons", "events"], "presence")
+	var anchors := ["nest", "route", "prey_nest", "ruined_nest", "transition", "enemy_nest"]
+	var behaviors := ["loiter", "post", "route", "travel", "leave"]
+	for id in presence.get("reasons", {}):
+		var r: Dictionary = presence["reasons"][id]
+		_require(r, ["anchor", "behavior", "text"], "presence.reasons." + str(id))
+		if not (r.get("anchor", "") in anchors):
+			errors.append("presence.reasons.%s: tuntematon ankkuri" % id)
+		if not (r.get("behavior", "") in behaviors):
+			errors.append("presence.reasons.%s: tuntematon käytös" % id)
+	for ev in presence.get("events", []):
+		_require(ev, ["id", "reason", "when", "cooldown_hours", "ttl_hours"], "presence.events")
+		if not presence.get("reasons", {}).has(ev.get("reason", "")):
+			errors.append("presence.events.%s: tuntematon syy" % ev.get("id", "?"))
+		errors.append_array(Conditions.validate(ev.get("when", {}), "presence.events." + str(ev.get("id", "?"))))
 
 
 func _validate_equipment() -> void:

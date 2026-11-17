@@ -14,6 +14,7 @@ const STATIONS := [
 	["4  Pesän väijytys", "Väijytys varoittaa ennen laukeamista (ääni, pöly) ja laukeaa sisäänastuessa; paikkamerkkilaji", "_station_ambush"],
 	["5  Sijoittelu", "Esineet lepäävät lattialla rinteessä ja askelmalla (ei leijumista)", "_station_placement"],
 	["6  Vahinko ja hälytys", "Lyö nukkuvaa paikkamerkkiä: se herää ja aggroaa aina, lähellä olevat lajitoverit heräävät, kaukainen jää nukkumaan; tilat näkyvät kyltissä", "_station_damage"],
+	["7  Läsnäolon syy", "Jokaisella on syy ja ankkuri: vartija pysyy paikallaan, kulkija matkaa merkille ja oleilee, poistuja katoaa perille päästyään; tutki F:llä (Arviointi taso 3) näet syyn", "_station_presence"],
 ]
 
 var player: Player
@@ -154,6 +155,7 @@ func _enemy(pos: Vector3) -> Enemy:
 	var e := Enemy.new()
 	e.monster_id = "test_enemy"   # paikkamerkkivihollinen (perusmalli)
 	e.region_id = "testworld"
+	e.set_presence("home", pos)
 	add_child(e)
 	e.global_position = pos
 	return e
@@ -248,6 +250,25 @@ func _station_damage(o: Vector3) -> void:
 		for i in 3:
 			var e: Enemy = list[i]
 			parts.append("%s: %s" % [names[i], "kuollut" if e.is_dead else ("nukkuu" if e.sleeping else ("pakenee" if e.state == Enemy.S.FLEE else "valveilla"))])
+		return " | ".join(parts))
+
+
+func _station_presence(o: Vector3) -> void:
+	var spec := [["guarding", Vector3(-12, 0, -3), "", Vector3(-12, 0, -3)], ["hunting", Vector3(-12, 0, 6), "t_hunt", Vector3(10, 0, 6)], ["migration", Vector3(-12, 0, 12), "t_leave", Vector3(14, 0, 12)]]
+	var list: Array = []
+	for sp in spec:
+		var mark := _box(o + (sp[3] as Vector3) + Vector3(0, 0.1, 0), Vector3(1.2, 0.2, 1.2), Color(0.8, 0.6, 0.2))
+		var e := _enemy(o + (sp[1] as Vector3) + Vector3(0, 0.1, 0))
+		e.roamer_id = sp[2]
+		e.set_presence(sp[0], o + sp[3])
+		e.presence_done.connect(func(x: Enemy) -> void: x.queue_free())
+		if sp[2] == "":
+			e.is_guard = true
+		list.append(e)
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		var parts: Array = []
+		for e in list:
+			parts.append("%s: %s" % [e.presence_reason, "poistunut" if not is_instance_valid(e) else "%.0f m ankkuriin" % e.global_position.distance_to(e.presence_anchor)])
 		return " | ".join(parts))
 
 

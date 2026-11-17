@@ -67,6 +67,7 @@ static func catch_up(world: WorldState, region_id: String) -> int:
 	var steps := mini(hours, max_h)
 	for _i in steps:
 		step_hour(st["nests"])
+		Presence.roam_hour(world, region_id)
 	st["last_sim"] = float(st.get("last_sim", 0.0)) + float(hours)
 	return steps
 
@@ -84,4 +85,5 @@ static func step_other_regions(world: WorldState, except_region: String) -> void
 		var st: Dictionary = world.regions[rid]
 		if st.get("generated", false):
 			step_hour(st["nests"])
+			Presence.roam_hour(world, rid)
 			st["last_sim"] = float(st.get("last_sim", 0.0)) + 1.0

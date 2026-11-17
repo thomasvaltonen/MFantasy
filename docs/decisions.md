@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Läsnäolon syy
+Päätös: jokaisella viholliselle on pakollinen syy ja ankkuri (data: `data/presence.json`; 8 syytä; koodi `core/presence.gd`, `Enemy.set_presence`). Pesän asukkaat saavat syyn roolistaan (asuminen, vartiointi, ruokailu, partiointi). Pesän ulkopuoliset yksilöt syntyvät vain simulaation tapahtumista (ehdot ehtokielellä, 4 tapahtumaa, enintään 3 kulkijaa/alue): kulkija vähentää lähtöpesän populaatiota, matkaa ankkurille ja palaa kotiin tai poistuu aikarajan jälkeen. Kuolleen kulkijan paikkaa ei täytetä erikseen (populaatio pieneni jo lähtiessä). Syy: käyttäjän pyyntö; vihollisten käytöksen pitää olla luettavaa ja syyllistä. Vaikutus: `core/presence.gd`, `core/ecosystem.gd`, `autoload/data_db.gd`, `actors/enemies/enemy.gd`, `world/region.gd`, `tests/test_presence.gd`, bottiajojen raportit, testimaailman asema 7. Arviointi taso 3 näyttää syyn.
+
 ## 2026-11-17 – Vahinko aggroaa aina
 Päätös: jokainen vahinko herättää kohteen (myös nukkuvan, lepotilaisen ja väijyjän) ja antaa sille tiedon pelaajan paikasta 6 s ajaksi (`ecology.json` -> `nest.aggro_memory`), joten kohde ei koskaan jää välinpitämättömäksi. Luonne ratkaisee: passiiviset pakenevat, muut (ja pomot) taistelevat. Taistelun ääni hälyttää saman lajin yksilöt 14 m säteellä (`nest.combat_alert_radius`), ja nekin reagoivat luonteensa mukaan. Syy: käyttäjän bugiraportti (pesän asukkaat eivät aina reagoineet). Vaikutus: `actors/enemies/enemy.gd` (`take_hit`, `heard_combat`), `tests/test_damage_reaction.gd`, testimaailman asema 6.
 

@@ -14,6 +14,7 @@ var ambient_floor := 0.0     # pieni taustavalo (aloitusnäyttö)
 var allow_moon := true
 var player: Player
 var guardian: Enemy
+var _hour_t := 0.0
 var _nest_nodes: Dictionary = {}  # nest_id -> Nest
 var _live: Dictionary = {}        # nest_id -> Array[Enemy] (asukkaat)
 var _guardian_pos := Vector3.ZERO
@@ -45,6 +46,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_chests(st)
 	_spawn_landmarks()
 	_spawn_guardian(st)
+	_spawn_roamers(st)
 	_spawn_transitions()
 	_bake_navigation()
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -347,6 +349,7 @@ func _spawn_guardian(st: Dictionary) -> void:
 	guardian.dormant = true
 	guardian.region_id = id
 	guardian.position = p + Vector3(0, 0.1, 0)
+	guardian.set_presence("guarding", p)
 	add_child(guardian)
 	_guardian_pos = p
 
@@ -417,6 +420,8 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	if not guard:
 		e.route = _route_points(n)
 	e.position = spot + Vector3(0, 0.1, 0)
+	var predator := not (Ecology.species(e.monster_id).get("prey", []) as Array).is_empty()
+	e.set_presence(Presence.resident_reason(guard, false, not e.route.is_empty(), predator), (e.route[0] as Vector3) if not e.route.is_empty() else nest_p)
 	add_child(e)
 	(_live[str(n["id"])] as Array).append(e)
 	var nn: Nest = null
@@ -448,6 +453,7 @@ func _spawn_leader(n: Dictionary) -> void:
 	e.is_leader = true
 	e.region_id = id
 	e.position = nest_p + Vector3(2.0, 0.1, 0.0)
+	e.set_presence("guarding", nest_p)
 	add_child(e)
 	var nn: Nest = null
 	var raw: Variant = _nest_nodes.get(str(n["id"]))
@@ -518,6 +524,9 @@ func _on_enemy_died(e: Node) -> void:
 	if en == null or en.region_id != id or en.nest_id == "":
 		return
 	var world: WorldState = GameState.world
+	if en.roamer_id != "":
+		Presence.remove_roamer(world, id, en.roamer_id)   # pesän populaatio pieneni jo lähtiessä
+		return
 	if en.is_leader:
 		var n := world.nest(id, en.nest_id)
 		if not n.is_empty():
@@ -541,6 +550,57 @@ func _process(delta: float) -> void:
 				Fx.shake.emit(0.2, 0.5)
 		Events.activity.emit("dark", delta)
 	_live_population(world, delta)
+	_hour_t += delta
+	var sph := float(DataDB.ecology["clock"]["seconds_per_hour"])
+	if _hour_t >= sph:
+		_hour_t -= sph
+		for r in Presence.roam_hour(world, id):
+			_start_roamer(r, true)
+
+
+## Kulkijat: pesän ulkopuoliset yksilöt, joilla on simulaation tapahtumasta syntynyt syy ja ankkuri.
+func _spawn_roamers(st: Dictionary) -> void:
+	for r in st.get("roamers", []):
+		if not bool(r.get("away", false)):
+			_start_roamer(r, false)
+
+
+func _start_roamer(r: Dictionary, convert_resident: bool) -> void:
+	var src := GameState.world.nest(id, str(r["source"]))
+	if src.is_empty():
+		return
+	var nest_p := Vector3(src["pos"][0], src["pos"][1], src["pos"][2])
+	var e: Enemy = null
+	if convert_resident:
+		for c in _live.get(str(r["source"]), []):
+			var ce := c as Enemy
+			if is_instance_valid(ce) and not ce.is_dead and not ce.is_guard and not ce.is_leader:
+				e = ce
+				(_live[str(r["source"])] as Array).erase(c)
+				break
+	if e == null:
+		e = Enemy.new()
+		e.monster_id = str(r["species"])
+		e.power = float(def["power"])
+		e.region_id = id
+		e.position = nest_p + Vector3(1.5, 0.1, 0.0)
+		add_child(e)
+	e.nest_id = ""
+	e.route = []
+	e.roamer_id = str(r["id"])
+	e._home = e.global_position
+	e.set_presence(str(r["reason"]), Vector3(r["anchor"][0], r["anchor"][1], r["anchor"][2]))
+	e.state = Enemy.S.IDLE
+	e._t = 0.1
+	e.presence_done.connect(_on_roamer_done)
+
+
+func _on_roamer_done(e: Enemy) -> void:
+	for r in GameState.world.region(id).get("roamers", []):
+		if str(r["id"]) == e.roamer_id:
+			r["away"] = true
+	if is_instance_valid(e):
+		e.queue_free()
 
 
 ## Pesien populaatio elää tässä alueessa: syntymät ja uusien asukkaiden ilmestyminen pesille (kun pelaaja ei katso).

@@ -84,3 +84,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Sijoittelu
 - Uusi sijoitettava kohde (esine, pesän osa, rakennelma, maamerkki) merkitään `set_meta("grounded", true)`, jotta sijoittelutesti tarkistaa sen. Käytä `Placement.heights/rest_y/fits` ja korkeusvihjeellistä lattiakyselyä (`floor_near`); älä käytä yhden pisteen raycastia. Esineet eivät sijoitu pesäalustan reunalle (7,5 m pesästä), koska pinnan meshaus pyöristää jyrkän reunan.
+
+## Läsnäolon syy (data/presence.json)
+- Jokaisella viholliselle on syy ja ankkuri; ketään ei lisätä maailmaan ilman niitä. Uusi syy: rivi `reasons` (ankkurityyppi, käytös, Arvioinnin teksti). Uusi pesän ulkopuolinen tapahtuma: rivi `events` (ehto ehtokielellä, `stat`-lähteet pressure, hunger, at_war, ruined; viive ja kesto tunteina) ja syy, jonka ankkuri on olemassa maailmassa (muuten tapahtumaa ei synny). Pidä Arvioinnin tekstit lyhyinä ja järjestelmätasoisina.
+- Tarkista bottiajojen syyjakauma (`debug/bot_run.tscn`, `debug/eco_run.tscn`) ja `tests/test_presence.gd` jokaisen muutoksen jälkeen.

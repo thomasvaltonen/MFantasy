@@ -1,0 +1,21 @@
+{
+ "max_roamers": 3,
+ "arrive_radius": 2.5,
+ "loiter_radius": 5.0,
+ "reasons": {
+  "home": {"anchor": "nest", "behavior": "loiter", "text": "Elää tässä ja pysyy lähellä kotiaan."},
+  "guarding": {"anchor": "nest", "behavior": "post", "text": "Vartioi paikkaa eikä poistu sen luota."},
+  "feeding": {"anchor": "route", "behavior": "route", "text": "Kulkee kotiaan ja ruokapaikkaa väliä."},
+  "patrol": {"anchor": "route", "behavior": "route", "text": "Kiertää reviiriään samaa reittiä."},
+  "hunting": {"anchor": "prey_nest", "behavior": "travel", "text": "Etsii saalista nälkäisenä."},
+  "scavenging": {"anchor": "ruined_nest", "behavior": "travel", "text": "Etsii jäänteitä tuhoutuneen paikan ympäriltä."},
+  "migration": {"anchor": "transition", "behavior": "leave", "text": "Poistuu ahtaalta alueelta."},
+  "raid": {"anchor": "enemy_nest", "behavior": "travel", "text": "Hyökkäysretkellä vihollisryhmän luo."}
+ },
+ "events": [
+  {"id": "overcrowding", "reason": "migration", "when": {"all": [{"stat": "pressure", "gte": 0.85}]}, "cooldown_hours": 8, "ttl_hours": 6},
+  {"id": "famine", "reason": "hunting", "when": {"all": [{"stat": "hunger", "gte": 0.5}]}, "cooldown_hours": 8, "ttl_hours": 6},
+  {"id": "war", "reason": "raid", "when": {"all": [{"stat": "at_war", "gte": 1}, {"stat": "pressure", "gte": 0.5}]}, "cooldown_hours": 10, "ttl_hours": 5},
+  {"id": "carrion", "reason": "scavenging", "when": {"all": [{"stat": "ruined", "gte": 1}, {"stat": "pressure", "gte": 0.4}]}, "cooldown_hours": 10, "ttl_hours": 5}
+ ]
+}

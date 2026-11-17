@@ -7,6 +7,7 @@ func _ready() -> void:
 	var hours := int(args[0]) if args.size() > 0 else 500
 	var seed_v := int(args[1]) if args.size() > 1 else 7
 	var ok := true
+	var reasons := {}
 	for rid in DataDB.regions["regions"]:
 		var w := WorldState.create(seed_v, rid)
 		var def := DataDB.region_def(rid)
@@ -16,6 +17,8 @@ func _ready() -> void:
 		var hi := {}
 		for h in hours:
 			Ecosystem.step_hour(nests)
+			for r in Presence.roam_hour(w, rid):
+				reasons[r["reason"]] = int(reasons.get(r["reason"], 0)) + 1
 			if h >= 48:
 				for n in nests:
 					var k := str(n["id"])
@@ -29,5 +32,6 @@ func _ready() -> void:
 				ok = false
 			line += "%s(%s) %.1f–%.1f/%d%s  " % [k, n["species"], lo[k], hi[k], int(n["cap"]), "" if stable else " EPÄVAKAA"]
 		print(line)
+	print("LÄSNÄOLON SYYT (kulkijat %d h): %s" % [hours, str(reasons)])
 	print("EKOSYSTEEMI %d h: %s" % [hours, "vakaa" if ok else "EPÄVAKAA"])
 	get_tree().quit(0 if ok else 1)

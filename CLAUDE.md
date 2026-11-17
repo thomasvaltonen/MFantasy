@@ -107,6 +107,8 @@ Luolien pitää näyttää luonnon muovaamilta; modulaariset laatikkopalat vain 
 ### 5.9 Ekosysteemi, ryhmittymät, kuolema ja ulkomaailma
 **Ekosysteemi ja pesät.** Viholliset eivät synny tyhjästä: jokaisella lajilla on pesä ja reviiri, rutiinit (saalistus, partiointi, ruoanhaku, lepo yöllä pesässä, puolustus) ja ravintoketju (alussa pelaaja on saalis; pelaajan arvo ketjussa nousee muodon mukana ja näkyy vihollisten väistelynä, pakenemisena tai varovaisuutena). Populaatiot ovat dynaamisia, ja pelaajan teot näkyvät myöhemmin. **Pesät ovat tarinallisia kohtaamisia omissa tiloissaan** (kammio tai huone, ei avoin rakennelma salissa): jokainen pesätyyppi on kohtaus, joka sopii lajin käytökseen (väijytys, nukkuva johtaja, hälyttävä lauma, kivenä seisovat vartijat, munia vartioiva emo). Väijytykset ja heräämiset varoitetaan etukäteen vihjeillä (ääni, pöly, tärinä), jotta yllätys tuntuu jälkikäteen reilulta; hiipimällä pääsee pidemmälle, tuhottu pesä ei väijytä, ja tilasta näkee ympäristökerronnan avulla, kuka siellä asuu. Pesä on lisäksi isoja, rakennettuja kohteita, joista näkee heti, kuka siellä asuu (lajikohtainen visuaalinen kieli: leiri tulisijoineen, seitit ja kotelot, luut ja oljet, kivipiiri, oksa- ja luupesä). Jokaisella pesällä on kiinteä paikka datassa ja tasainen kaiverrettu alusta SDF:ssä (`cave.platforms`); mikään osa ei saa upota lattiaan tai leijua (testattu). Pesissä on vartijoita, johtaja ja aarre; pesän tulet ja hehkut ovat osa alueen valaistusta.
 
+**Läsnäolon syy (pakollinen).** Jokaisella viholliselle on syy ja ankkuri (`data/presence.json`, `core/presence.gd`, `Enemy.set_presence`): asuminen, vartiointi, ruokailu, partiointi, metsästys, raadonetsintä, muutto, ryöstöretki. Ketään ei synny ilman syytä. Pesän asukkaat ja vartijat saavat syyn pesästään; pesän ulkopuoliset yksilöt (kulkijat) syntyvät simulaation tapahtumista (ylikansoitus, nälkä, sota, tuhoutunut pesä), jotka on kirjoitettu ehtokielellä (`stat`-lähteet: pressure, hunger, at_war, ruined; vuorokohtainen `roam_hour`, myös abstrakti simulaatio ja `catch_up`). Kulkija irtoaa pesän populaatiosta, matkaa ankkurille, oleilee siellä ja palaa kotiin tai poistuu aikarajan jälkeen; poistuja katoaa alueelta perille päästyään. Käytös näkyy pelissä (matka ja oleilu ankkurilla), Arviointi taso 3 kertoo syyn. Testi `tests/test_presence.gd`; bottiajo (`debug/bot_run.tscn`, `debug/eco_run.tscn`) raportoi syyjakauman.
+
 **Harvinaisuus.** Vahvat ja erikoiset lajit ovat yksittäisiä kohtaamisia (pesässä enintään 1 yksilö, johtaja vain todennäköisyydellä), tavalliset lajit ovat yleisiä. Sama maailma ei tarjoa samaa vahvaa kohtaamista joka pelikerralla.
 
 **Vihollisten sijainti.** Viholliset ovat oletuksena pesässään tai sen välittömässä läheisyydessä (reviirin vaellussäde pieni, `ecology.json` -> `nest.territory`). Käytävillä liikutaan vain tarkoituksella ja luettavasti: asukkaat kulkevat kiinteää reittiä pesältä ruokapaikalle ja takaisin (`route`), ja saalistajat metsästävät saalislajien pesiltä. Ei satunnaista vaeltelua käytävillä. Populaatio ei levity satunnaisesti: asukkaat syntyvät pesän alustalle. Kaukana olevat alueet simuloidaan abstraktisti (1 pelitunti, `Ecosystem.catch_up`).
@@ -157,7 +159,7 @@ project.godot, export_presets.cfg
 autoload/   events, game_state, data_db, fx, sfx, input_setup
 core/       solmuton logiikka: skills/skill_set, progression, vitals, stats, conditions, run_state,
             equipment, posture, meta, save, settings, playtest_log, world_state, ecology, ecosystem,
-            factions, sim, cave_sdf, surface_nets, region_gen
+            factions, presence, sim, cave_sdf, surface_nets, region_gen
 data/       SISÄLTÖ (spoilereita): skills, evolutions, monsters, items, equipment, regions, factions,
             ecology, posture, models, cave_test, balance (.json), lore.md   [+ dialogue.json myöhemmin]
 actors/     player/, enemies/ (enemy, enemy_model, attack_zone), goblin_rig, pickup, posture_modifier
@@ -192,7 +194,8 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Maamerkit: leirit, kivet ja 2 patsasmallia (GLB, törmäys, F tutkii).
 - Ulkoalue: maasto, päivänvalo, metsä, ruoho ja 5 talon kylä (`world/outdoor.gd`); Tekijät-ruutu lukee erillistä pelin tekijäluetteloa (`assets/CREDITS_GAME.md`).
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
-- Testit: 206 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
+- Testit: 210 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.

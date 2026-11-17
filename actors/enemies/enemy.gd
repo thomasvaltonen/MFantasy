@@ -57,6 +57,12 @@ var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
 var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
 var ambusher := false  # väijyjä: piilossa (näkymätön, ei törmäystä) kunnes pesä laukaisee väijytyksen (spring)
+var presence_reason := ""   # läsnäolon syy (data/presence.json); jokaisella viholliselle pakollinen
+var presence_anchor := Vector3.ZERO
+var has_anchor := false
+var roamer_id := ""         # pesän ulkopuolinen kulkija (simulaation tapahtumasta); tyhjä = pesän asukas tai vartija
+var _arrived := false
+signal presence_done(e: Enemy)
 var _aggro_t := 0.0  # vahingon jälkeen tietää pelaajan paikan tämän ajan
 var _after_stagger_flee := false
 var sleeping := false  # nukkuja: huomaa huonosti (näkö ja kuulo heikentyneet) kunnes herää (huomio, isku tai hälytys)
@@ -580,6 +586,8 @@ func appraise_lines(level: int) -> Array:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
 	if level >= 3 and faction_id() != "":
 		lines.append("Ryhmittymä: %s   ·   asenne sinuun: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(attitude(), "?")])
+	if level >= 3 and presence_reason != "":
+		lines.append("Syy olla täällä: %s" % Presence.text(presence_reason))
 	if level >= 3 and nest_id != "" and not is_boss:
 		var info := Ecology.species(monster_id)
 		var rr := _react()
@@ -814,7 +822,39 @@ func _territory_radius() -> float:
 	return float(n["territory"])
 
 
+func set_presence(reason: String, anchor: Vector3) -> void:
+	presence_reason = reason
+	presence_anchor = anchor
+	has_anchor = true
+	_arrived = false
+
+
+## Kulkijan tehtävä: matka ankkurille, oleilu siellä; poistuja katoaa perille päästyään.
+func _mission_target() -> bool:
+	if roamer_id == "" or not has_anchor:
+		return false
+	var arrive := float(DataDB.presence["arrive_radius"])
+	if not _arrived and global_position.distance_to(presence_anchor) <= arrive + 1.0:
+		_arrived = true
+		if Presence.behavior(presence_reason) == "leave":
+			presence_done.emit(self)
+			return true
+	if not _arrived:
+		_wander_target = presence_anchor
+		state = S.WANDER
+		_t = 60.0
+		return true
+	var ang := GameState.rng.randf() * TAU
+	var r := GameState.rng.randf_range(1.5, float(DataDB.presence["loiter_radius"]))
+	_wander_target = presence_anchor + Vector3(cos(ang), 0, sin(ang)) * r
+	state = S.WANDER
+	_t = 6.0
+	return true
+
+
 func _pick_wander_target() -> void:
+	if _mission_target():
+		return
 	var center := _home
 	var rad := 5.0
 	if nest_id != "":
@@ -863,7 +903,7 @@ func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 
 ## Ekologinen tarkkailu 2 kertaa sekunnissa: väistä saalistajia, metsästä saalista.
 func _eco_scan() -> void:
-	if nest_id == "" or is_boss or dormant:
+	if (nest_id == "" and roamer_id == "") or is_boss or dormant:
 		return
 	if state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
 		return
