@@ -29,9 +29,11 @@ func _draw() -> void:
 	var off := (size - wr.size * sc) * 0.5
 	var tp := func(x: float, z: float) -> Vector2: return off + (Vector2(x, z) - wr.position) * sc
 	var cave: Dictionary = def["cave"]
-	var rock := Color(0.55, 0.5, 0.42, 0.9)
-	var hole := Color(0.04, 0.035, 0.03, 1.0)
-	draw_rect(Rect2(off, wr.size * sc), Color(0.06, 0.05, 0.04, 0.5), true)
+	# pergamenttikartta: käytävät ja salit musteena, kuilut vaaleina, kiinteät kalliot tummina
+	var rock := Color(0.30, 0.18, 0.09, 0.95)
+	var hole := Color(0.86, 0.76, 0.56, 1.0)
+	draw_rect(Rect2(off, wr.size * sc), Color(0.2, 0.12, 0.06, 0.12), true)
+	draw_rect(Rect2(off, wr.size * sc), Color(0.3, 0.18, 0.09, 0.6), false, 2.0)
 	if float(cave.get("ground_y", 1000.0)) < 900.0:
 		pass
 	for t in cave.get("tubes", []):
@@ -41,20 +43,23 @@ func _draw() -> void:
 			pts.append(tp.call(float(t["points"][i][0]), float(t["points"][i][2])))
 			rad = maxf(rad, float(t["radius"][i]))
 		draw_polyline(pts, rock, maxf(2.0, rad * 2.0 * sc), true)
+		for q in pts:
+			draw_circle(q, maxf(1.0, rad * sc), rock)   # pyöristetyt päät (ei suorakulmaisia päitä)
 	for h in cave.get("halls", []):
 		_ellipse(tp.call(float(h["center"][0]), float(h["center"][2])), Vector2(float(h["radii"][0]), float(h["radii"][2])) * sc, rock)
 	for p in cave.get("pits", []):
 		_ellipse(tp.call(float(p["center"][0]), float(p["center"][2])), Vector2(float(p["radii"][0]), float(p["radii"][2])) * sc, hole)
 	for s in cave.get("solids", []):
-		_ellipse(tp.call(float(s["center"][0]), float(s["center"][2])), Vector2(float(s["radii"][0]), float(s["radii"][2])) * sc, Color(0.3, 0.26, 0.22, 1.0))
+		_ellipse(tp.call(float(s["center"][0]), float(s["center"][2])), Vector2(float(s["radii"][0]), float(s["radii"][2])) * sc, Color(0.16, 0.09, 0.04, 1.0))
 	for g in gates:
 		var gp: Vector2 = tp.call(g["pos"].x, g["pos"].y)
-		draw_circle(gp, 6.0, Color(0.9, 0.8, 0.4) if g["open"] else Color(0.7, 0.3, 0.25))
+		draw_circle(gp, 6.0, Color(0.75, 0.55, 0.12) if g["open"] else Color(0.6, 0.12, 0.08))
 		draw_arc(gp, 9.0, 0.0, TAU, 20, Color(0, 0, 0, 0.7), 1.5)
 	var pp: Vector2 = tp.call(player_pos.x, player_pos.z)
 	var dir := Vector2(sin(player_yaw), cos(player_yaw))
 	var tri := PackedVector2Array([pp + dir * 10.0, pp + dir.rotated(2.5) * 7.0, pp + dir.rotated(-2.5) * 7.0])
-	draw_colored_polygon(tri, Color(0.5, 1.0, 0.6))
+	draw_colored_polygon(tri, Color(0.1, 0.45, 0.2))
+	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(0.05, 0.2, 0.08), 1.5)
 
 
 func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:

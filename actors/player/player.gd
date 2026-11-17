@@ -16,6 +16,10 @@ var run: RunState
 var vitals: Vitals
 var state: State = State.MOVE
 var sneaking := false
+var light_level := 0.0          # valotaso pelaajan kohdalla (oma valo + lähellä olevat valonlähteet); vihollisten havainto käyttää tätä
+var _own_light: OmniLight3D
+var _own_base := 0.0
+var _light_t := 0.0
 var sprinting := false
 
 var facing := 0.0  # kulma, jossa 0 = -Z
@@ -184,6 +188,8 @@ func _build_camera() -> void:
 		own.shadow_enabled = false
 		own.position = Vector3(0, 1.4, 0)
 		add_child(own)
+		_own_light = own
+		_own_base = float(pl["energy"])
 	_add_dust()
 	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
 
@@ -851,6 +857,7 @@ func _update_visuals(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_light(delta)
 	if _vision_light != null:
 		_vision_light.light_energy = maxf(0.0, mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0))) * float(DataDB.balance["world"].get("vision_light", 0.9))
 	# Kamera seuraa pehmeästi
@@ -1165,3 +1172,23 @@ func eat_from_pouch(item_id: String) -> void:
 	if not result.is_empty():
 		vitals.heal(float(result["heal"]))
 		Events.ate.emit()
+
+
+## Oma valo himmenee hiipiessä; valotaso päivitetään 5 kertaa sekunnissa (valonlähteet ryhmässä light_sources).
+func _update_light(delta: float) -> void:
+	var cfg: Dictionary = DataDB.balance["world"].get("detection", {})
+	if cfg.is_empty():
+		return
+	if _own_light != null:
+		var target := Detection.own_light_energy(_own_base, sneaking, cfg)
+		_own_light.light_energy = move_toward(_own_light.light_energy, target, float(cfg.get("own_light_dim_speed", 6.0)) * delta)
+	_light_t -= delta
+	if _light_t > 0.0:
+		return
+	_light_t = 0.2
+	var total := _own_light.light_energy if _own_light != null else 0.0
+	for n in get_tree().get_nodes_in_group("light_sources"):
+		var l := n as OmniLight3D
+		if l != null and l.visible and l.is_inside_tree():
+			total += Detection.source_contribution(l.light_energy, l.omni_range, l.global_position.distance_to(global_position))
+	light_level = total

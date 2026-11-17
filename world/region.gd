@@ -157,6 +157,7 @@ func _lights() -> void:
 		light.omni_attenuation = 1.4
 		light.shadow_enabled = true
 		light.light_volumetric_fog_energy = 1.5
+		light.add_to_group("light_sources")
 		add_child(light)
 		var pos := CaveSdf._v(l["pos"])
 		if l.get("crystal", false):

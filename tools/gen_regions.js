@@ -137,17 +137,17 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 {
   const c = new Cave(6612);
   const ring = (r, y, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return pts; };
-  c.tube(ring(17, 9), 3.0);           // alataso
-  c.tube(ring(12, 19), 2.8);          // keskitaso
+  c.tube(ring(17, 9), 3.5);           // alataso
+  c.tube(ring(12, 19), 3.5);          // keskitaso
   c.hall(0, 30, 0, 13, 6, 13, 4);     // yläsali
   c.tube([[0, 9, 0], [0, 20, 0], [0, 31, 0]], 3.6);     // keskikuilu
   c.tube([[0, 12, 0], [8, 12, 0], [15, 11, 0]], 2.4);   // alatason keskiyhteys
   // spiraalirampit: alataso -> keskitaso -> yläsali kaaria pitkin
   const spiral = (r, y0, y1, a0, a1, n = 9) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t; pts.push([Math.cos(a) * r, y0 + (y1 - y0) * t, Math.sin(a) * r]); } return pts; };
-  c.tube(spiral(15, 9, 19, 0, Math.PI), 2.6);
-  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 2.6);
+  c.tube(spiral(15, 9, 19, 0, Math.PI), 3.5);
+  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 3.5);
   // kammiot kehien varrella
-  c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5); c.hall(0, 10.5, 17, 5, 3.5, 5, 2.5);
+  c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5);   // (etelän puoleinen rengaskammio puuttuu: spiraaliramppi kulkee siitä)
   c.hall(12, 20.5, 0, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
   // sisääntulokammio etelässä
   c.hall(0, 10, -36, 7, 4, 7, 3);
@@ -198,7 +198,7 @@ const NEST_PLAN = {
   r2: { n1: [3, 0, 0, 1], n2: [1, 0, 0, 3], n3: [[-30, -2], 0, 0, 3] },
   r3: { n1: [3, 0, 0, 0], n2: [0, 0, -14, 0], n3: [0, 0, 8, 0] },
   r4: { n1: [4, 0, 0, 3], n2: [2, 0, 0, 1] },
-  r5: { n1: [1, 0, 0, 4], n2: [2, 0, 0, 4] },
+  r5: { n1: [1, 0, 0, 2], n2: [2, 0, 0, 1] },
 };
 for (const rid in NEST_PLAN) {
   const cave = R[rid].cave; cave.platforms = cave.platforms || [];
@@ -235,7 +235,7 @@ const ROOM_PLAN = [
   ["r3", 1, [-34, -62], 10, 10, "brick", 4, 3, false],
   ["r3", 2, [24, 52], 6, 6, "wood", 0, 1, false],
   ["r4", 5, [-8, -48], 6, 10, "brick", 2, 2, false],
-  ["r5", 7, [22, -50], 10, 6, "brick", 2, 2, false],
+  ["r5", 6, [22, -50], 10, 6, "brick", 2, 2, false],
 ];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {

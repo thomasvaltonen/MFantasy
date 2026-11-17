@@ -97,6 +97,7 @@ func _light(col: Color, energy: float, rng_m: float, y: float) -> void:
 	_fire.omni_range = rng_m
 	_fire.omni_attenuation = 1.3
 	_fire.shadow_enabled = false
+	_fire.add_to_group("light_sources")
 	_fire.position = Vector3(0, y, 0)
 	add_child(_fire)
 

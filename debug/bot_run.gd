@@ -11,6 +11,11 @@ func _ready() -> void:
 	for a in rep:
 		var r: Dictionary = rep[a]
 		print("%-7s 1. evoluutio min: %s   2.: %s   jumissa: %d   haarat1: %s   haarat2: %s" % [a, str(r["first_evo_min"]), str(r["second_evo_min"]), int(r["stuck_before_first"]), str(r["tier1_forms"]), str(r["tier2_forms"])])
+	var det := Detection.report(15.0, float(DataDB.balance["world"]["player_light"]["energy"]), 1.6, 9.0, DataDB.balance["world"]["detection"])
+	print("=== HAVAINTO (perusnäkökantama 15 m) ===")
+	for k in det:
+		print("%-42s %.1f m" % [k, float(det[k])])
+	rep["detection"] = det
 	var f := FileAccess.open("user://bot_report.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(rep, "  "))
 	get_tree().quit()

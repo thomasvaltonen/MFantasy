@@ -66,17 +66,17 @@ func _ready() -> void:
 	_root.add_child(plate)
 	_hp_ghost = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.55, 0.45, 0.1), true)
 	_hp_fill = _bar(Vector2(24, 24), Vector2(BAR_W, 26), Color(0.75, 0.12, 0.12), false)
-	_hp_text = _bar_text(Vector2(24, 24), Vector2(BAR_W, 26), 17)
+	_hp_text = _bar_text(Vector2(24, 24), Vector2(BAR_W, 26), 19)
 	_mp_fill = _bar(Vector2(24, 56), Vector2(BAR_W, 20), UiStyle.MANA, true)
-	_mp_text = _bar_text(Vector2(24, 56), Vector2(BAR_W, 20), 14)
+	_mp_text = _bar_text(Vector2(24, 56), Vector2(BAR_W, 20), 16)
 	_st_fill = _bar(Vector2(24, 82), Vector2(BAR_W, 20), Color(0.3, 0.75, 0.3), true)
-	_st_text = _bar_text(Vector2(24, 82), Vector2(BAR_W, 20), 14)
+	_st_text = _bar_text(Vector2(24, 82), Vector2(BAR_W, 20), 16)
 	_level_label = Label.new()
 	_level_label.position = Vector2(24, 108)
 	_root.add_child(_level_label)
 	_xp_fill = _bar(Vector2(24, 138), Vector2(BAR_W, 6), Color(0.85, 0.75, 0.3), true)
 	_hunger_fill = _bar(Vector2(24, 150), Vector2(BAR_W, 18), Color(0.85, 0.55, 0.15), true)
-	_hunger_text = _bar_text(Vector2(24, 150), Vector2(BAR_W, 18), 13)
+	_hunger_text = _bar_text(Vector2(24, 150), Vector2(BAR_W, 18), 15)
 	_prompt = Label.new()
 	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -240,9 +240,14 @@ func _ready() -> void:
 	_root.add_child(_death_panel)
 	_death_label = Label.new()
 	_death_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_death_label.offset_left = 360.0
+	_death_label.offset_right = -360.0
 	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_death_label.add_theme_font_size_override("font_size", 40)
+	_death_label.add_theme_font_size_override("font_size", 30)
+	_death_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_death_label.offset_left = 360.0
+	_death_label.offset_right = -360.0
 	_death_label.add_theme_color_override("font_color", UiStyle.BLOOD.lightened(0.3))
 	_death_panel.add_child(_death_label)
 
@@ -262,9 +267,10 @@ func _bar_text(pos: Vector2, size: Vector2, font_size: int) -> Label:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.88))
-	l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
-	l.add_theme_constant_override("outline_size", 2)
+	l.add_theme_color_override("font_color", Color(1.0, 1.0, 0.95))
+	l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_font_override("font", UiStyle.font())
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(l)
 	return l
@@ -352,7 +358,7 @@ func _process(delta: float) -> void:
 	_hunger_text.text = "Nälkä" if not run.is_hungry() else "NÄLKÄ!"
 	_hunger_fill.color = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
 	_prompt.text = player.interact_prompt()
-	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else prog.xp / prog.xp_needed())
+	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else clampf(prog.xp / prog.xp_needed(), 0.0, 1.0))
 	_update_hotbar()
 	_update_aim(delta)
 	_update_target(delta)
@@ -460,6 +466,7 @@ func _set_menu(open: bool) -> void:
 
 
 var _map: Control = null
+var debug_map_def: Dictionary = {}   # vain kehitystyökaluille: korvaa kartan sisällön paikkamerkillä
 
 
 func _toggle_map() -> void:
@@ -472,10 +479,10 @@ func _toggle_map() -> void:
 	if _menu.visible or _evo_menu.visible or (_loot != null and is_instance_valid(_loot)):
 		return
 	var w := GameState.world
-	if w == null or not w.flags.has("map"):
+	if debug_map_def.is_empty() and (w == null or not w.flags.has("map")):
 		Events.message.emit("[Sinulla ei ole karttaa.]", "warn")
 		return
-	var def := DataDB.region_def(w.current_region)
+	var def: Dictionary = debug_map_def if not debug_map_def.is_empty() else DataDB.region_def(w.current_region)
 	_map = Control.new()
 	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -484,17 +491,28 @@ func _toggle_map() -> void:
 	dim.color = Color(0, 0, 0, 0.78)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map.add_child(dim)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	card.custom_minimum_size = Vector2(920, 780)
+	_map.add_child(card)
+	var cv := VBoxContainer.new()
+	card.add_child(cv)
+	var title := Label.new()
+	title.text = "%s   ·   M tai Esc sulkee" % str(def["name"])
+	title.theme_type_variation = &"InkTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(title)
 	var mv := MapView.new()
-	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mv.def = def
 	mv.player_pos = player.global_position
 	mv.player_yaw = player._model.global_rotation.y
 	for t in get_tree().get_nodes_in_group("transitions"):
 		mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open()})
-	_map.add_child(mv)
-	var title := _text("%s   ·   M tai Esc sulkee" % str(def["name"]), 20, UiStyle.GOLD)
-	title.position = Vector2(24, 16)
-	_map.add_child(title)
+	cv.add_child(mv)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -942,7 +960,10 @@ func _rebuild_loot() -> void:
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(col)
-		if str(it["kind"]) == "equip":
+		if str(it["kind"]) == "key":
+			col.add_child(_text("Kartta", 19, UiStyle.GOLD))
+			col.add_child(_text("Näyttää alueen rakenteen. M avaa.", 14, UiStyle.TEXT, 420))
+		elif str(it["kind"]) == "equip":
 			var d: Dictionary = DataDB.equipment["items"][str(it["id"])]
 			col.add_child(_text("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 19, UiStyle.GOLD))
 			col.add_child(_text(eq.describe(str(it["id"])), 14, UiStyle.TEXT, 420))

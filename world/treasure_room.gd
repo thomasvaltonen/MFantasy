@@ -167,5 +167,6 @@ func _torch(p: Vector3) -> void:
 	l.omni_range = 9.0
 	l.omni_attenuation = 1.3
 	l.shadow_enabled = false
+	l.add_to_group("light_sources")
 	l.position.y = 0.6
 	holder.add_child(l)

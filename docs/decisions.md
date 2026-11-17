@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-17 – Valoon perustuva havainto
+Päätös: vihollisten näkökantama riippuu pelaajan valotasosta (`core/detection.gd`): oma valo (himmenee hiipiessä) + lähellä olevat soihdut, tulet ja hehkut. Pimeässä hiipien kantama lyhenee, tulen ääressä kasvaa. Arvot `balance.json` -> `world.detection`; bottiajo tulostaa kantamat tilanteittain.
+Syy: suunnitelmassa viholliset huomaavat pelaajan näön, äänen ja valon perusteella, mutta toteutus ei käyttänyt valoa.
+Vaikutus: `core/detection.gd`, `actors/player/player.gd`, `actors/enemies/enemy.gd`, `debug/bot_run.gd`, `tests/test_lighting.gd`. Samalla korjattiin loot-ikkunan kaatuminen avainesineellä (kartta) ja kartta sai pergamenttiulkoasun; UI-näkymien kuvat: `debug/ui_options/final/` (`debug/ui_final.tscn`).
+
 ## 2026-11-17 – UI-tyyli: nahka ja pergamentti
 Päätös: käyttäjä valitsi vaihtoehdon 2 (nahka ja pergamentti). Tyyli toteutettu yhtenä Theme-resurssina (`ui/rpg_theme.tres`), jonka tekstuurit (nahkapaneeli, pergamenttikortit, painikkeet, esinepaikka) ja teema generoidaan proseduraalisesti (`tools/gen_ui_theme.gd`); näkymäkohtaiset tyylit poistettu ja korvattu teeman tyyppivariaatioilla. Fontit: IM Fell English (otsikot), Crimson Pro (teksti). HP/MP/Stamina/Nälkä näytetään palkkeina numeroarvoineen, järjestelmäviestit pergamenttilaattoina.
 Syy: käyttäjän valinta ja palaute (ensimmäinen versio näytti huonolaatuiselta: lisätty rakeinen nahka, kullattu reunus, ompeleet, niitit, kuitumainen pergamentti ja palaneet reunat).

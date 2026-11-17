@@ -176,6 +176,9 @@ func _can_notice_player() -> bool:
 	var sight: float = cfg["sight_range"]
 	if _player.sneaking:
 		sight *= 0.5
+	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
+	if not dcfg.is_empty():
+		sight *= Detection.sight_mult(_player.light_level, dcfg)   # pimeässä pysyvä pelaaja näkyy lyhyemmälle, valossa kauemmas
 	if _is_resting():
 		sight *= 0.35  # nukkuvat huomaavat huonosti
 	if dist > sight:

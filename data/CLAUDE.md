@@ -44,7 +44,8 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - `NEST_PLAN`: pesän paikka on salin lattialla (tai ulkoalueen tasaisella maalla), alustan säde 5,5 m; `route` on ruokapaikka (toisen salin keskipiste). Lajin pesätyyli (`nest_style`: camp, web, bones, stones, roost) on `ecology.json`:ssa.
 - Pesillä ja huoneilla on oltava tilaa: aja `tests/test_region_layout.gd` ja `tests/test_connectivity.gd` muutosten jälkeen.
 
-## Valaistus
+## Valaistus ja havainto
+- Havainto: `balance.json` -> `world.detection` (`dark_mult`, `lit_mult`, `light_ref`, `sneak_own_light_mult`). Uudet valonlähteet (OmniLight3D) lisätään ryhmään `light_sources`, jotta ne vaikuttavat pelaajan valotasoon.
 - Kristalleja (`lights` + `crystal: true`) vain harkittuihin korostuksiin (nyt 2 aluetta). Muu valo: pesien tulet, aarrehuoneiden soihdut, maamerkit. Pelaajan oma valo: `balance.json` -> `world.player_light`.
 
 ## Tarina ja dialogi (suunniteltu, ei vielä toteutettu)
