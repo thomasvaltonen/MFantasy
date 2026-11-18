@@ -197,6 +197,15 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 			holder.add_child(_decal("foot", size, Color(0.08, 0.06, 0.05), 0.75))
 			holder.set_meta("radius", size * 0.5)
 			holder.set_meta("height", 0.03)
+		"web_sheet":
+			# pystysuora seittilevy: pohja lattiassa, korkeus 1,3 x leveys (size = leveys)
+			var sh := _decal("web", size, Color(0.92, 0.92, 0.88), 0.5)
+			sh.rotation.x = PI * 0.5
+			sh.scale = Vector3(1.0, 1.0, 1.3)
+			sh.position.y = size * 0.65
+			holder.add_child(sh)
+			holder.set_meta("radius", size * 0.5)
+			holder.set_meta("height", size * 1.3)
 		"web_mat":
 			holder.add_child(_decal("web", size, Color(0.92, 0.92, 0.88), 0.6))
 			holder.set_meta("radius", size * 0.5)

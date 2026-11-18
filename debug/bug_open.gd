@@ -36,3 +36,9 @@ func _ready() -> void:
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 6)
 	layer.add_child(l)
+	# valinnainen toinen argumentti: tallenna kuva tähän polkuun ja lopeta (agentin kuvatarkistus)
+	if args.size() > 1:
+		for _i in 30:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(args[1])
+		get_tree().quit()

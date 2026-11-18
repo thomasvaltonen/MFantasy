@@ -133,7 +133,8 @@ func base(p: Vector3) -> float:
 	for bs in basins:
 		# kuppi: lattia laskee kosinikäyrää pitkin (loivat kävelykelpoiset reunat), ilmaa vain pinnan ja lattian yläpuolen väliltä
 		var bc: Vector2 = bs["c"]
-		var rho := Vector2(p.x - bc.x, p.z - bc.y).length() / float(bs["r"])
+		var off := Vector2(p.x - bc.x, p.z - bc.y)
+		var rho := off.length() / (float(bs["r"]) * basin_wobble(bc, atan2(off.y, off.x)))
 		if rho < 1.2:
 			var yb := float(bs["y"]) - float(bs["depth"]) * (0.5 * (1.0 + cos(PI * minf(rho, 1.0))))
 			var dv := maxf(yb - p.y, p.y - (float(bs["y"]) + 0.3))
@@ -151,6 +152,12 @@ func base(p: Vector3) -> float:
 			continue
 		d = maxf(d, -ellipsoid(p, sc, s["r"]))
 	return d
+
+
+## Altaan reunan epäsäännöllisyys: säteen kerroin kulman mukaan (kolme sinikomponenttia, vaihe altaan keskipisteestä). Vesipinta käyttää samaa.
+static func basin_wobble(c: Vector2, ang: float) -> float:
+	var ph := c.x * 0.73 + c.y * 1.31
+	return 1.0 + 0.16 * sin(2.0 * ang + ph) + 0.11 * sin(3.0 * ang + ph * 1.7) + 0.06 * sin(5.0 * ang + ph * 2.3)
 
 
 func noise_amp() -> float:

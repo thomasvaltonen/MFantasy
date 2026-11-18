@@ -84,6 +84,7 @@
  "procedural": [
   "cocoon",
   "web_mat",
+  "web_sheet",
   "egg",
   "ember",
   "flame",

@@ -223,26 +223,61 @@ func _build_vestibule() -> void:
 			Seams.contact_shadow(self, to_local(g), 2.2, 0.5)
 
 
-## Kehys kivistä: pielet ja holvi kootaan päällekkäisistä luolan kivistä, jotka ovat samaa materiaalikieltä kuin ympäristö.
+## Kehys kivistä: pielet ovat päällekkäin pinottuja kiviä, jotka lepäävät lattian todellisella korkeudella (ei leijuvia), ja holvi nojaa pieliin.
+## Jokainen kivi menee edellisen sisään (porrasväli alle kiven korkeuden), joten pinossa ei ole rakoja eikä tukemattomia osia.
 func _collar_rocks(at: Vector3) -> void:
-	# muutama iso kivi, enemmän pieniä ja soraa: kasa ei näytä möhkälemäiseltä
 	for sgn in [-1.0, 1.0]:
-		for i in 9:
-			var big := i < 2
-			var r := PropKit.make("rock" if big else "pebble", _rng, _rng.randf_range(1.2, 1.6) if big else _rng.randf_range(0.35, 0.9), "width", Vector3(1.0, _rng.randf_range(0.8, 1.2), 1.0))
-			_tint_rock(r)
-			add_child(r)
-			var lat := 1.7 + _rng.randf_range(0.0, 1.0)
-			var h := (float(i) * 1.1 - 0.2) if big else _rng.randf_range(0.0, 3.6)
-			r.position = at + _perp * sgn * lat + _out * _rng.randf_range(-0.3, 0.6) + Vector3(0, h, 0)
-			r.rotation.y = _rng.randf() * TAU
-	for i in 8:
-		var big2 := i < 2
-		var rt := PropKit.make("rock" if big2 else "pebble", _rng, _rng.randf_range(1.1, 1.5) if big2 else _rng.randf_range(0.35, 0.8), "width", Vector3(1.0, 0.85, 1.0))
+		for col in 2:
+			var lat := 1.85 + float(col) * 0.75
+			var base := _ground_local(at + _perp * sgn * lat)
+			var h := -0.25
+			var k := 0
+			while h < 3.9:
+				var wdt := _rng.randf_range(1.3, 1.7) - float(k) * 0.05
+				var r := PropKit.make("rock", _rng, wdt, "width", Vector3(1.0, _rng.randf_range(0.8, 1.0), 1.0))
+				_tint_rock(r)
+				add_child(r)
+				r.position = Vector3(at.x, 0, at.z) + _perp * sgn * (lat + _rng.randf_range(-0.12, 0.12)) + _out * _rng.randf_range(-0.2, 0.4) + Vector3(0, base + h, 0)
+				r.rotation.y = _rng.randf() * TAU
+				h += wdt * 0.55
+				k += 1
+	# holvi: kiviä pielten päällä, päällekkäin, korkeus pielten yläpäähän
+	var tx := -2.5
+	while tx <= 2.5:
+		var wd := _rng.randf_range(1.2, 1.5)
+		var rt := PropKit.make("rock", _rng, wd, "width", Vector3(1.0, 0.8, 1.0))
 		_tint_rock(rt)
 		add_child(rt)
-		rt.position = at + _perp * _rng.randf_range(-2.2, 2.2) + _out * _rng.randf_range(-0.3, 0.5) + Vector3(0, 3.4 + _rng.randf_range(-0.1, 0.5), 0)
+		rt.position = Vector3(at.x, 0, at.z) + _perp * tx + _out * _rng.randf_range(-0.2, 0.3) + Vector3(0, _arch_y(at), 0)
 		rt.rotation.y = _rng.randf() * TAU
+		tx += wd * 0.6
+	# sora lattialla pielten juurella
+	for sgn2 in [-1.0, 1.0]:
+		for i in 5:
+			var pb := PropKit.make("pebble", _rng, _rng.randf_range(0.3, 0.7), "width")
+			_tint_rock(pb)
+			add_child(pb)
+			var pp: Vector3 = at + _perp * sgn2 * _rng.randf_range(1.5, 3.2) + _out * _rng.randf_range(-0.8, 1.0)
+			pb.position = Vector3(pp.x, _ground_local(pp), pp.z)
+			pb.rotation.y = _rng.randf() * TAU
+
+
+## Lattian paikallinen y-koordinaatti kohdassa p (huoneen koordinaatit); ilman ground-funktiota huoneen lattia.
+func _ground_local(p: Vector3) -> float:
+	if ground.is_valid():
+		var wp := to_global(p)
+		var g: Vector3 = ground.call(wp.x, wp.z)
+		if g.y != -INF:
+			return to_local(g).y
+	return 0.0
+
+
+## Holvin kivien korkeus: pielten yläpää (sama pino kuin pielissä).
+func _arch_y(at: Vector3) -> float:
+	var top := -INF
+	for sgn in [-1.0, 1.0]:
+		top = maxf(top, _ground_local(at + _perp * sgn * 1.85))
+	return maxf(top, 0.0) + 3.3
 
 
 ## Luolan kallion väri kivelle (ei sammalta): kehyksen kivet sulautuvat ympäröivään luolaan.

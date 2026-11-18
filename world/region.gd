@@ -73,17 +73,32 @@ func _spawn_space_features() -> void:
 		l.add_to_group("light_sources")
 		add_child(l)
 	for w in def["cave"].get("water", []):
+		var wc := Vector2(float(w["center"][0]), float(w["center"][1]))
+		var bc := wc
+		if w.has("basin") and def["cave"].has("basins"):
+			var bs: Dictionary = (def["cave"]["basins"] as Array)[int(w["basin"])]
+			bc = Vector2(float(bs["center"][0]), float(bs["center"][1]))
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n := 40
+		for i in n:
+			var a0 := TAU * float(i) / float(n)
+			var a1 := TAU * float(i + 1) / float(n)
+			var r0 := float(w["radius"]) * CaveSdf.basin_wobble(bc, a0)
+			var r1 := float(w["radius"]) * CaveSdf.basin_wobble(bc, a1)
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3.ZERO)
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(cos(a1) * r1, 0, sin(a1) * r1))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(cos(a0) * r0, 0, sin(a0) * r0))
 		var m := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = float(w["radius"])
-		cm.bottom_radius = float(w["radius"])
-		cm.height = 0.04
-		cm.radial_segments = 24
-		m.mesh = cm
+		m.mesh = st.commit()
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.08, 0.16, 0.24, 0.8)
 		mat.roughness = 0.35
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.material_override = mat
 		m.position = Vector3(w["center"][0], w["y"], w["center"][1])
 		m.add_to_group("water")

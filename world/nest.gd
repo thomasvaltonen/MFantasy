@@ -172,6 +172,17 @@ func _build_web() -> void:
 		var ang := TAU * i / 6.0 + _rng.randf() * 0.4
 		var rr := _rng.randf_range(2.0, 3.8)
 		_put(_decor, _prop("cocoon", _rng.randf_range(1.0, 1.7)), cos(ang) * rr, sin(ang) * rr)
+	# koko tila seittiä: pystysuoria seittilevyjä pesäalustan ympärillä ja reunalla, lisää lattiaseittiä
+	for i in 9:
+		var wa := TAU * float(i) / 9.0 + _rng.randf() * 0.5
+		var wr := _rng.randf_range(2.6, PLATFORM_R + 1.5)
+		var sheet := PropKit.make("web_sheet", _rng, _rng.randf_range(2.2, 3.4))
+		_put(_decor, sheet, cos(wa) * wr, sin(wa) * wr)
+		sheet.rotation.y = wa + PI * 0.5 + _rng.randf_range(-0.4, 0.4)
+	for i in 5:
+		var ma := _rng.randf() * TAU
+		var mr := _rng.randf_range(2.0, PLATFORM_R + 1.0)
+		_put(_decor, PropKit.make("web_mat", _rng, _rng.randf_range(2.0, 3.6)), cos(ma) * mr, sin(ma) * mr, 0.05 + float(i) * 0.01)
 	_light(Color(0.6, 0.8, 0.65), 0.35, 6.0, 1.4)
 
 
