@@ -73,7 +73,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
-- Testit: 270 testiä (fast 84, slow 186; ajo noin 30 min kuormituksesta riippuen), kaikki läpi (ajettu ennen vientiä ja pushia), kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 281 testiä (fast 86, slow 195; koko ajo noin 12 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 **Pelin kaari (docs/systems.md 5.12): I luolasta selviytyminen (nyt), II ulkomaailma ja ihmiset, III paluu luolaan ja suurimmat pomot.**
