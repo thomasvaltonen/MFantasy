@@ -176,6 +176,15 @@
   "give_up_s": 30.0,
   "scan_interval_s": 0.5,
   "eat_noise": 7.0,
-  "move_mult": 0.85
+  "move_mult": 0.85,
+  "hungry_below": 0.25,
+  "hungry_speed_mult": 1.1,
+  "hearing_path_mult": 1.15,
+  "hearing_cache_s": 0.4,
+  "wind_scent_gain": 0.6
+ },
+ "fear": {
+  "radius": 14.0,
+  "stay_s": 10.0
  }
 }

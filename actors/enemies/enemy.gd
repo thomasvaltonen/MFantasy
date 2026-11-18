@@ -159,6 +159,28 @@ func _has_line_of_sight() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+var _snd_t := 0.0
+var _snd_len := 0.0
+
+
+## Äänen kulkema matka vihollisen ja pelaajan välillä: navigointireitin pituus (ei kiven läpi); jos reittiä ei ole (ei navigointia), suora etäisyys.
+func _sound_path_len(straight: float) -> float:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _snd_t < float(DataDB.survival["hunt"]["hearing_cache_s"]):
+		return _snd_len
+	_snd_t = now
+	_snd_len = straight
+	var map := nav.get_navigation_map() if nav != null else RID()
+	if map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0:
+		var path := NavigationServer3D.map_get_path(map, global_position, _player.global_position, true)
+		if path.size() >= 2:
+			var len := 0.0
+			for i in path.size() - 1:
+				len += (path[i] as Vector3).distance_to(path[i + 1])
+			_snd_len = len
+	return _snd_len
+
+
 ## Reviirin raja: syyn raja plus reitin pituus (partioiva ja ruokaileva liikkuu reittinsä päässä ilman, että se lasketaan reviirin ylitykseksi).
 func _leash_limit(leash: float) -> float:
 	return leash + (nest_pos.distance_to(route[0]) if not route.is_empty() else 0.0)
@@ -196,13 +218,14 @@ func _can_notice_player() -> bool:
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
 			return to_p.length() < float(cfg.get("trigger_range", 4.5)) and _has_line_of_sight()
-	if _react() == "wary" and not provoked:
-		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä
+	if _react() == "wary" and not provoked and not is_hungry():
+		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
-	# Kuulo: pelaajan melu kantautuu myös seinien läpi.
-	if dist < _player.noise_radius() * (0.5 if _is_resting() else 1.0):
+	# Kuulo: ääni kulkee käytäviä pitkin, ei kiven läpi (reitin pituus), ja toimii valosta riippumatta.
+	var hear := _player.noise_radius() * (0.5 if _is_resting() else 1.0)
+	if dist < hear and _sound_path_len(dist) <= hear * float(DataDB.survival["hunt"]["hearing_path_mult"]):
 		return true
 	var sight: float = cfg["sight_range"]
 	if _player.sneaking:
@@ -314,6 +337,9 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 			next = np
 	var d := next - global_position
 	d.y = 0.0
+	if d.length() < 0.15 and Vector2(p.x - global_position.x, p.z - global_position.z).length() > 0.8:
+		d = p - global_position   # reitin seuraava piste on omassa kohdassa (navigointi jumissa): kuljetaan suoraan kohti
+		d.y = 0.0
 	if d.length() < 0.05:
 		_stop(delta)
 		return
@@ -805,6 +831,8 @@ func appraise_lines(level: int) -> Array:
 		lines.append("Vastus: %s" % threat_text())
 	if level >= 3 and faction_id() != "":
 		lines.append("Ryhmittymä: %s   ·   asenne sinuun: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(attitude(), "?")])
+	if level >= 3:
+		lines.append("Tila: %s" % ("nälkäinen" if is_hungry() else ("kylläinen" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "tyydytetty")))
 	if level >= 3 and presence_reason != "":
 		lines.append("Syy olla täällä: %s" % Presence.text(presence_reason))
 	if level >= 3 and nest_id != "" and not is_boss:
@@ -927,7 +955,12 @@ func xp_value() -> float:
 
 
 func _chase_speed() -> float:
-	return float(cfg["chase_speed"]) * _speed_mult
+	return float(cfg["chase_speed"]) * _speed_mult * (float(DataDB.survival["hunt"]["hungry_speed_mult"]) if is_hungry() else 1.0)
+
+
+## Nälkäinen ottaa riskejä: ei väistä vahvempaa pelaajaa, liikkuu nopeammin.
+func is_hungry() -> bool:
+	return satiety < float(DataDB.survival["hunt"]["hungry_below"]) and not is_boss
 
 
 func _tele() -> float:
@@ -1034,6 +1067,8 @@ func _hour() -> float:
 func _is_resting() -> bool:
 	if sleeping:
 		return true
+	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and nest_id != "" and not provoked and not is_boss and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
+		return true   # kylläinen saalistaja makaa pesällään
 	return nest_id != "" and not is_boss and not Ecology.is_active(monster_id, _hour())
 
 
@@ -1095,6 +1130,21 @@ func _mission_target() -> bool:
 	return true
 
 
+## Onko valveilla oleva saalistaja (laji, jonka saalis olen) lähellä pistettä tai reittiä pesältä pisteelle?
+func _predator_near(goal: Vector3) -> bool:
+	var r := float(DataDB.survival["fear"]["radius"])
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var other := o as Enemy
+		if other == null or other == self or other.is_dead or other._is_resting():
+			continue
+		if not Ecology.is_prey_of(monster_id, other.monster_id):
+			continue
+		var p := other.global_position
+		if p.distance_to(goal) < r or p.distance_to(nest_pos) < r * 0.6 or p.distance_to((goal + nest_pos) * 0.5) < r:
+			return true
+	return false
+
+
 func _pick_wander_target() -> void:
 	if _mission_target():
 		return
@@ -1125,6 +1175,12 @@ func _pick_wander_target() -> void:
 		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
 		_route_leg = 1 - _route_leg
 		var goal: Vector3 = (route[0] as Vector3) if _route_leg == 1 else nest_pos
+		if _route_leg == 1 and _predator_near(goal):
+			_route_leg = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
+			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
+			state = S.WANDER
+			_t = float(DataDB.survival["fear"]["stay_s"])
+			return
 		_wander_target = goal + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
 		state = S.WANDER
 		_t = 40.0
@@ -1191,6 +1247,8 @@ func _scent_target() -> Variant:
 	var h: Dictionary = DataDB.survival["hunt"]
 	var d := global_position.distance_to(_player.global_position)
 	var scent := float(h["scent_range"]) * (float(h["sneak_scent_mult"]) if _player.sneaking else 1.0)
+	var to_enemy := Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z)
+	scent *= Survival.scent_factor(Survival.wind_at(global_position), to_enemy)   # ilmavirta kantaa hajun myötätuuleen
 	if d <= maxf(scent, _player.noise_radius() * float(h["noise_mult"])):
 		return _player.global_position
 	return GameState.freshest_trail(global_position, float(h["trail_range"]), float(h["trail_age_s"]))

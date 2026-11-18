@@ -19,6 +19,8 @@ const STATIONS := [
 	["9  Lepopaikan turvallisuus", "Vasen paikka on turvallinen, oikea vaarallinen (valo, raato, pesä lähellä). Haavoita itsesi levyllä ja lepää Z:lla; kyltti näyttää riskin (vain testissä)", "_station_rest"],
 	["10  Lajien edut", "Astu levylle: ponnahtaja ja kaukohyökkääjä. Suoja (seinä) estää molemmat; ennakkovaroitus näkyy hehkuna", "_station_advantages"],
 	["11  Intro", "Astu levylle katsoaksesi intron uudelleen (ohitus: pidä näppäintä pohjassa); intron jälkeen palataan tähän", "_station_intro"],
+	["12  Kylläisyys", "Vasen saalistaja on kylläinen (makaa passiivisena), oikea nälkäinen (haistaa ja metsästää sinua); tilat näkyvät kyltissä, Arviointi (F) kertoo tilan", "_station_satiety"],
+	["13  Ilmavirta", "Levyt vaihtavat ilmavirran suuntaa: myötätuuleen haju kantaa kauemmas, vastatuuleen hiipiminen auttaa; nälkäinen saalistaja idässä, lukemat kyltissä", "_station_airflow"],
 ]
 
 var player: Player
@@ -63,6 +65,7 @@ func _on_rest_visitor(pos: Vector3, src: Dictionary, close: bool) -> void:
 
 
 func _exit_tree() -> void:
+	GameState.wind_override = Vector2.ZERO
 	if Events.rest_visitor_requested.is_connected(_on_rest_visitor):
 		Events.rest_visitor_requested.disconnect(_on_rest_visitor)
 	GameState.autosave_enabled = true
@@ -366,6 +369,49 @@ func _station_intro(o: Vector3) -> void:
 	_pad(o + Vector3(0, 0, 0), func() -> void:
 		Intro.return_scene = "res://testworld/test_world.tscn"
 		get_tree().change_scene_to_file("res://ui/intro.tscn"))
+
+
+func _station_satiety(o: Vector3) -> void:
+	var fed := Enemy.new()
+	fed.monster_id = "skirmisher"
+	fed.region_id = "testworld"
+	fed.roamer_id = "t_fed"
+	add_child(fed)
+	fed.global_position = o + Vector3(-9, 0.1, -10)
+	fed.set_presence("home", fed.global_position)
+	fed.satiety = 1.0
+	var hungry := Enemy.new()
+	hungry.monster_id = "skirmisher"
+	hungry.region_id = "testworld"
+	hungry.roamer_id = "t_hungry"
+	add_child(hungry)
+	hungry.global_position = o + Vector3(9, 0.1, -10)
+	hungry.set_presence("home", hungry.global_position)
+	hungry.satiety = 0.05
+	_sign(o + Vector3(-9, 2.2, -10), "kylläinen")
+	_sign(o + Vector3(9, 2.2, -10), "nälkäinen")
+	_readout(o + Vector3(0, 2.4, 2), func() -> String:
+		return "vasen: %s %.2f | oikea: %s %.2f" % [Enemy.S.keys()[fed.state], fed.satiety, Enemy.S.keys()[hungry.state], hungry.satiety])
+
+
+func _station_airflow(o: Vector3) -> void:
+	var hunter := Enemy.new()
+	hunter.monster_id = "skirmisher"
+	hunter.region_id = "testworld"
+	hunter.roamer_id = "t_wind"
+	add_child(hunter)
+	hunter.global_position = o + Vector3(20, 0.1, 0)
+	hunter.set_presence("home", hunter.global_position)
+	hunter.satiety = 0.05
+	_pad(o + Vector3(-8, 0, 4), func() -> void: GameState.wind_override = Vector2(1, 0))    # tuuli itään: haju kantaa saalistajalle
+	_pad(o + Vector3(0, 0, 4), func() -> void: GameState.wind_override = Vector2(-1, 0))   # tuuli länteen: haju poispäin
+	_pad(o + Vector3(8, 0, 4), func() -> void: GameState.wind_override = Vector2.ZERO)
+	_sign(o + Vector3(-8, 1.6, 4), "tuuli itään")
+	_sign(o + Vector3(0, 1.6, 4), "tuuli länteen")
+	_sign(o + Vector3(8, 1.6, 4), "ei tuulta")
+	_readout(o + Vector3(0, 2.4, 8), func() -> String:
+		var f := Survival.scent_factor(Survival.wind_at(hunter.global_position), Vector2(hunter.global_position.x - player.global_position.x, hunter.global_position.z - player.global_position.z))
+		return "tuuli %s | hajun kantama x%.2f | saalistaja %s" % [str(GameState.wind_override), f, Enemy.S.keys()[hunter.state]])
 
 
 func _station_placement(o: Vector3) -> void:

@@ -59,12 +59,14 @@ func test_fresh_trail_attracts_hunters_but_old_trail_does_not() -> void:
 	await _scene()
 	var e := _enemy("skirmisher", Vector3(-25, 0.1, 0))
 	e._find_player()
+	GameState.wind_override = Vector2(1, 0)   # sivutuuli: hajun kantama ei muutu
 	p.global_position = Vector3(-25, 0.3, 28)   # kaukana: ei hajua eikä ääntä
 	var now := Time.get_ticks_msec() / 1000.0
 	GameState.trail = [[Vector3(-25, 0, 8), now - 5.0]]
 	assert_not_null(e._scent_target(), "tuore jälki houkuttelee")
 	GameState.trail = [[Vector3(-25, 0, 8), now - 500.0]]
 	assert_null(e._scent_target(), "vanha jälki ei houkuttele")
+	GameState.wind_override = Vector2.ZERO
 
 
 func test_territorial_defender_does_not_follow_beyond_its_territory_but_a_hunter_does() -> void:

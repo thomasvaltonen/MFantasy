@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Realistisempi vihollisten käytös
+Päätös: (1) kylläisyys vaikuttaa käytökseen (kylläinen saalistaja lepää, nälkäinen ottaa riskejä ja on nopeampi); (2) kuulo kulkee navigointireittiä pitkin (reitin pituus enintään 1,15 x kantama), ei kiven läpi; (3) haju kulkee tilakohtaisen ilmavirran mukana (kerroin 0,3–1,6); (4) saalislaji vaihtaa reittiä, kun saalistaja on lähellä päämäärää (pelon maisema). Ilmavirta ja tilat ovat aloitusalueen datassa; muille alueille vasta hyväksynnän jälkeen. Ideapankki `docs/ideas.md` (yksilöiden vaihtelu ja pysyvät vammat, lajien muisti pelaajasta, ravintoketjun siirtymät liikametsästyksessä, lisääntymisaika) ei ole toteutettu. Vaikutus: `actors/enemies/enemy.gd`, `core/survival.gd`, `data/survival.json`, `testworld/test_world.gd`, `tests/test_behavior.gd`, `docs/ideas.md`.
+
 ## 2026-11-18 – Aloitusalueen pesät harvinaisiksi ja realistisiksi
 Päätös: aloitusalueella on 3 asuttua pesää ja 1 hylätty (8 tilassa), pesä on aina sivukammiossa (ei salin keskellä; kammion suunta haetaan generaattorissa kulmasta, jossa ei ole yhteyksiä, muita saleja eikä aarrehuonetta), pesäpaikka täyttää lajin tarpeet (datassa), vyöhykkeet (makuu, ruoka, jätökset, vartio) sijoittuvat kammion muodon mukaan, jäljet ja reviirin merkit seuraavat reittiä (tiheys laskee etäisyyden mukana), reitit päättyvät yhteiselle vesipaikalle. Elinkaari (uusi, vakiintunut, hylätty, tuhottu, vallattu) kulkee `Ecosystem.step_hour`:ssa. Pesäalusta kaivetaan jalanjäljen alimman lattian tasolle (ylämäen puoli kaivetaan sisään), koska alusta voi vain laskea lattiaa. Vaikutus: `data/spaces.json`, `data/ecology.json`, `tools/gen_regions.js`, `tools/bake_sites.gd`, `core/ecosystem.gd`, `core/survival.gd`, `world/region.gd`, `world/nest.gd`, `world/prop_kit.gd`, `tests/test_nests_r1.gd`.
 
