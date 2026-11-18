@@ -88,9 +88,11 @@ func test_everything_rests_on_the_real_collision_surface() -> void:
 	var bad: Array = []
 	var total := 0
 	for rid in DataDB.regions["regions"]:
+		print("FYSIIKKA alue %s: rakennetaan..." % rid)   # edistymistuloste: jumivalvonta erottaa hitauden jumista
 		var r := _build(rid)
 		for _i in 3:
 			await get_tree().physics_frame
+		print("FYSIIKKA alue %s: rakennettu, tarkistetaan (%d kohdetta tähän asti)" % [rid, total])
 		for p in get_tree().get_nodes_in_group("pickups"):
 			if r.is_ancestor_of(p):
 				_check(r, p, rid + " esine", bad)

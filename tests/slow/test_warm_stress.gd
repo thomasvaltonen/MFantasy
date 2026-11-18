@@ -5,6 +5,11 @@ extends GutTest
 const REGION := "r4"
 
 
+## Tavallisessa ajossa lyhyt versio (1 kierros); raskas (3 kierrosta) ajetaan erikseen, kun taustalämmitystä tai välimuistia muutetaan: `node tools/run_tests.js slow test_warm_stress.gd --heavy`.
+func _rounds() -> int:
+	return 3 if OS.get_environment("STRESS_HEAVY") == "1" else 1
+
+
 func _remove(data: Dictionary) -> void:
 	var path := CaveWorld.cache_path(data, "region_" + REGION)
 	if FileAccess.file_exists(path):
@@ -19,7 +24,7 @@ func test_reading_the_cache_while_a_background_thread_writes_it_is_safe() -> voi
 	ref.chunk_n = int(data.get("chunk", 16))
 	var expected := ref.generate_chunks().size()
 	ref.free()
-	for round in 2:
+	for round in _rounds():
 		_remove(data)
 		var th := Thread.new()
 		th.start(func() -> void: CaveWorld.warm(data, "region_" + REGION))
@@ -36,7 +41,7 @@ func test_reading_the_cache_while_a_background_thread_writes_it_is_safe() -> voi
 
 func test_repeated_transitions_with_background_warming_never_hang() -> void:
 	GameState.warm_neighbors = true
-	for round in 2:
+	for round in _rounds():
 		for rid in ["r2", "r3"]:
 			var data: Dictionary = DataDB.region_def(rid)["cave"]
 			var path := CaveWorld.cache_path(data, "region_" + rid)

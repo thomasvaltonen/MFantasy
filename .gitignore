@@ -9,3 +9,4 @@ build/
 
 mixamo_export/
 test_*.log
+test_*.xml

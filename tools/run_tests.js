@@ -4,7 +4,7 @@
 const { spawn, execSync } = require("child_process");
 const fs = require("fs");
 const GODOT = "C:/Users/thoma/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe";
-const LIMITS = { fast: 600, slow: 1800 };
+const LIMITS = { fast: 600, slow: 2700 };
 const IDLE_MS = 180000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const which = process.argv[2] || "all";
@@ -12,11 +12,12 @@ const one = process.argv[3];
 
 function run(group) {
   return new Promise((resolve) => {
-    const args = ["--headless", "--path", ".", "-s", "addons/gut/gut_cmdln.gd", "-gexit"];
+    const xml = process.cwd().split("\\").join("/") + "/test_" + group + ".xml";
+    const args = ["--headless", "--path", ".", "-s", "addons/gut/gut_cmdln.gd", "-gexit", "-gjunit_xml_file=" + xml];
     if (one) args.push("-gselect=" + one);
     else args.push("-gdir=res://tests/" + group, "-ginclude_subdirs");
     const t0 = Date.now();
-    const p = spawn(GODOT, args, { cwd: process.cwd() });
+    const p = spawn(GODOT, args, { cwd: process.cwd(), env: Object.assign({}, process.env, process.argv.includes("--heavy") ? { STRESS_HEAVY: "1" } : {}) });
     let out = "";
     let last = Date.now();
     const onData = (d) => { out += d; last = Date.now(); };
@@ -43,6 +44,12 @@ function run(group) {
       const timeout = /AIKAKATKAISU|AIKARAJA YLITTYI/.test(clean);
       console.log(`${group}: ${pass}/${total} läpi, ${fail} hylätty, kesto ${((Date.now() - t0) / 1000).toFixed(0)} s${timeout ? "  ** AIKAKATKAISU **" : ""}`);
       for (const l of clean.split("\n")) if (/AIKAKATKAISU|AIKARAJA|\[Failed\]/.test(l)) console.log("   " + l.trim().slice(0, 220));
+      // kolme hitainta tiedostoa (junit-aikojen perusteella)
+      try {
+        const x = fs.readFileSync(xml, "utf8");
+        const rows = [...x.matchAll(/<testsuite name="([^"]+)"[^>]*?time="([0-9.]+)"/g)].map((m) => [m[1].replace("res://tests/", ""), parseFloat(m[2])]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        console.log("   hitaimmat: " + rows.map((r) => `${r[0]} ${r[1].toFixed(0)} s`).join(", "));
+      } catch (e) { /* ei junit-tiedostoa */ }
       resolve(fail === "0" && !timeout && pass !== "?");
     });
   });

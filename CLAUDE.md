@@ -1,6 +1,6 @@
 # Goblin-evoluutiopeli (CLAUDE.md)
 
-Päivitetty 17.11.2026. Tämä tiedosto latautuu jokaisen session alussa ja on pelin arkkitehtuuri- ja suunnitteluohje.
+Päivitetty 18.11.2026. Tämä tiedosto latautuu jokaisen session alussa ja on pelin arkkitehtuuri- ja suunnitteluohje.
 Sisällön säännöt: `data/CLAUDE.md`. Päätösloki: `docs/decisions.md`. **Järjestelmäkuvaukset (visio, pelijärjestelmät kohta 5, tekninen arkkitehtuuri kohta 6, live-testaus kohta 7): `docs/systems.md`.** Ideapankki: `docs/ideas.md`. Vanha täysversio: `docs/archive/CLAUDE_2026-11-17.md`.
 
 ## 1. Ohje agentille
@@ -12,7 +12,7 @@ Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 - Agentti kirjoittaa kaiken sisällön datatiedostoihin kansiossa `data/`. Käyttäjä ei avaa sitä.
 - Sisältöpäätöksen kysymys muotoillaan niin, ettei se paljasta mitään ("tuntuiko alkuvaihe liian hitaalta?").
 
-**Pysyvä sääntö (testit):** pienten korjausten välissä ajetaan vain korjaukseen liittyvät testit (`node tools/run_tests.js fast <tiedosto.gd>` tai `tools\godot.cmd ... -gselect=`). Koko sarja (`node tools/run_tests.js all`: nopeat ja hitaat) ajetaan kerran ennen vientiä ja pushia, eli ennen kuin versio annetaan käyttäjän testattavaksi; jos sitä ei ehditä ajaa, se sanotaan raportin ensimmäisenä asiana. Testit on jaettu kansioihin `tests/fast/` (ei lataa maailmaa) ja `tests/slow/` (lataa maailman, aluetta tai testimaailman); ajajalla on ryhmäkohtainen aikaraja (fast 10 min, slow 30 min) ja jokaisella yksittäisellä testillä 120 s valvoja (`tests/pre_run.gd`, muutettavissa ympäristömuuttujalla `TEST_LIMIT_S`), joten jumittunut testi kaatuu virheeseen testin nimellä. Uusi testi sijoitetaan kansioon sen mukaan, lataako se maailman.
+**Pysyvä sääntö (testit):** työn aikana ajetaan vain korjaukseen liittyvät testit (`node tools/run_tests.js fast <tiedosto.gd>`) ja nopea ryhmä (`node tools/run_tests.js fast`). Koko sarja (`node tools/run_tests.js all`, kesto noin 30 min) ajetaan kerran jonon lopussa ennen vientiä ja pushia, ei jokaisen tehtävän jälkeen; käynnistä se taustalle heti, kun jono on tehty, ja jatka seuraavaa tehtävää samalla. Tarkista tulos ennen vientiä; jos sitä ei ehditä ajaa, se sanotaan raportin ensimmäisenä asiana. Raportoi myös sarjan kesto. Testit on jaettu kansioihin `tests/fast/` (ei lataa maailmaa) ja `tests/slow/` (lataa maailman, aluetta tai testimaailman); ajajalla on ryhmäkohtainen aikaraja (fast 10 min, slow 45 min), yksittäisellä testillä 120 s valvoja (`tests/pre_run.gd`, `TEST_LIMIT_S`) ja jumivalvonta, ja se tulostaa kolme hitainta tiedostoa. Uusi testi sijoitetaan kansioon sen mukaan, lataako se maailman. Taustalämmityksen stressitestistä (`tests/slow/test_warm_stress.gd`) ajetaan tavallisessa ajossa lyhyt versio; raskas versio (`node tools/run_tests.js slow test_warm_stress.gd --heavy`) ajetaan erikseen aina, kun taustalämmitystä tai luolan välimuistia (`world/cave_world.gd`, `world/world.gd`) muutetaan.
 
 **Rutiinit ilman lupaa:** commit, liittyvät testit muutosten välissä, koko sarja, vienti ja push lopuksi. Pysähdy vain, jos tarvitset assetin, päätöksen tai pelitestin.
 
@@ -52,7 +52,7 @@ Testitiedostojen nimen on oltava `test_*.gd`. Koko testisarja kestää useita mi
 ## 4. Visio (yhteenveto; täysi kuvaus `docs/systems.md`)
 Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen, toiston ja evoluutiovalintojen kautta; pysyvä maailma, sukupolvi-kuolema, ryhmittymät, tarina ja dialogi (vain kommunikoivilla lajeilla). Tyylitelty yhtenäinen ulkoasu (`docs/style.md`). Läpipeluu 4–8 h. Kohdat 5 (pelijärjestelmät), 6 (arkkitehtuuri) ja 7 (live-testaus) ovat `docs/systems.md`:ssä samoilla numeroilla.
 
-## 8. Nykytila (17.11.2026)
+## 8. Nykytila (18.11.2026)
 
 Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vaiheistus on arkistossa (`docs/archive/`). Järjestelmätasolla:
 - Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (13 lajia), 3 pomoa.
@@ -70,11 +70,11 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
-- Testit: 270 testiä (fast 88, slow 182; ajo noin 25 min), kaikki läpi (ajettu ennen vientiä ja pushia), kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 270 testiä (fast 84, slow 186; ajo noin 30 min kuormituksesta riippuen), kaikki läpi (ajettu ennen vientiä ja pushia), kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.
-00. **Tyylisuunnan jatko (odottaa käyttäjän hyväksyntää):** aloitusalue (r1) on viety tyylitellyksi (`debug/style_slice/`, `debug/style_slice.tscn`). Kun käyttäjä on testannut ja hyväksynyt, vie tyyli muille alueille (`cave.look` ja pehmeämpi `cave.noise` kullekin alueelle, alueen geologia sävyinä), päivitä ulkomaailman paletti ja valaistus, poista käyttämättä jäävät realistiset tekstuurit (`assets/rock/`: Rock030, Gravel021, dark_rock_02, aerial_grass_rock, coast_sand_01; kirjaa CREDITS.md:hen) ja vanha `cave_rock.gdshader`. Pesien telttojen ja muiden proseduraalisten rakennelmien viimeistely (nyt yksinkertaisia muotoja) sekä SDFGI:n harkinta suorituskyvyn mukaan ovat auki.
+00. **Tyylisuunnan jatko:** tyyli on hyväksytty aloitusalueella (r1; kuvat `debug/style_slice/`, `debug/space_shots.tscn`). Muille alueille (r2–r6) vienti odottaa aloitusalueen uusien tilojen ja pesien hyväksyntää; sen jälkeen: `cave.look` ja pehmeämpi `cave.noise` kullekin alueelle (alueen geologia sävyinä), tilat (`spaces.json`) ja pesät (kammiot, habitat) samalla tavalla, ulkomaailman paletti ja valaistus, käyttämättömien realististen tekstuurien (`assets/rock/`: Rock030, Gravel021, dark_rock_02, aerial_grass_rock, coast_sand_01; kirjaa CREDITS.md:hen) ja vanhan `cave_rock.gdshader`:n poisto. SDFGI:n harkinta suorituskyvyn mukaan on auki.
 0. **UI-tyylin viimeistely:** teema on käytössä HUD:ssa ja hahmovalikossa (tarkistettu kuvista); aloitusnäyttö, intro, evoluutioruutu, taukovalikko, loot-ikkuna, kartta ja kuolemaruutu käyttävät teemaa mutta niiden ulkoasua ei ole tarkistettu kuvista. Pelissä ei vielä tarkistettu: tekstien luettavuus liikkeessä ja viestilaattojen sijoittelu.
 0b. **Aarrehuoneiden lukitus/vartiointi ja pesien yöreitit:** huoneet eivät ole vielä lukittuja tai vartioituja; reitit ovat yksinkertainen pesä-ruokapaikka-kierto.
 1. **Tarina ja dialogi (laaja versio, kohta 5.10)**, vaiheittain: (a) dialogijärjestelmä + yksi hahmo (`data/dialogue.json`, `Events`-signaalit, dialogi-UI, ehdot/seuraukset ehtokielellä), (b) pääjuonen runko ja `lore.md`:n laajennus, (c) loput avainhahmot vain kommunikoiville lajeille (ei kaikille ryhmittymille). Pelattavuus säilyy joka vaiheessa.
