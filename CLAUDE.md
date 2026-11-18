@@ -41,7 +41,6 @@ node tools/run_tests.js all                                                     
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gdir=res://tests/fast   # yksi ryhmä suoraan
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
 python tools/import_generated.py [nimi]                                           # tekoälymallien tuonti: assets/generated glb models/ (+ <nimi>.txt: mikä, työkalu, ihmismäinen kyllä/ei) -> Blender-käsittely -> assets/generated/, data/generated.json
-git show HEAD:data/regions.json > data/regions.json                                # generaattori EI ole idempotentti: palauta ensin lähtötiedosto
 node tools/gen_regions.js                                                          # alueiden luolat -> data/regions.json
 tools\godot.cmd --headless --path . -s tools/bake_sites.gd                         # leipoo pesäalustojen ja aarrehuoneiden lattiakorkeudet (aja aina gen_regions.js:n jälkeen)
 tools\godot.cmd --path . debug/ui_options.tscn                                    # UI-tyylivaihtoehtojen kuvat -> debug/ui_options/

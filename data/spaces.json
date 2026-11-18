@@ -726,5 +726,446 @@
     "route_to": "B"
    }
   ]
+ },
+ "r2": {
+  "links": [
+   [
+    "R",
+    "W",
+    "normal"
+   ],
+   [
+    "R",
+    "E",
+    "normal"
+   ],
+   [
+    "R",
+    "N",
+    "climb"
+   ],
+   [
+    "R",
+    "L",
+    "normal"
+   ],
+   [
+    "W",
+    "L",
+    "normal"
+   ],
+   [
+    "N",
+    "E",
+    "crawl"
+   ]
+  ],
+  "spaces": {
+   "R": {
+    "name": "Rotko",
+    "one_liner": "Pitkä rotko, jonka halki kulkee kapea kivisilta tyhjän kuilun yli.",
+    "mission": "route",
+    "main": {
+     "kind": "chasm"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "punertavat, kerrokselliset seinät"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kuilusta nousee lämmin ilma ja punainen hehku"
+     }
+    ],
+    "entrance": {
+     "from": "W"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 2,
+     "hazards": [
+      "pudotus kuiluun"
+     ],
+     "escape_edges": [
+      "W",
+      "E",
+      "L"
+     ]
+    },
+    "senses": {
+     "sound": "syvä, tasainen humina kuilun pohjalta",
+     "light": "punertava hehku alhaalta",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Sillan kivi on kulunut sileäksi: moni on kulkenut tästä, ja jotkut ovat pudonneet.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "hehku kuilussa voimistuu, ja silta tuntuu kapeammalta"
+    },
+    "rhythm": {
+     "size": "huge",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": true,
+     "shelter": 0.1,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      1.0,
+      0.4,
+      0.2
+     ],
+     "energy": 3.0,
+     "range": 22
+    }
+   },
+   "W": {
+    "name": "Portaikko",
+    "one_liner": "Leveät, matalat kivitasanteet laskeutuvat kuin portaat pyöreään kuoppaan.",
+    "mission": "lookout",
+    "main": {
+     "kind": "terraces"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "tasanteille on kasattu vanhoja kiviä riviin"
+     },
+     {
+      "class": "geology",
+      "what": "sileäksi hioutuneet tasanteet"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "L"
+     ]
+    },
+    "senses": {
+     "sound": "hiekan kahina ja kaiku, joka kulkee tasanteelta toiselle",
+     "light": "himmeä, lämmin hohde syvältä",
+     "airflow": [
+      1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Tasanteilla on istuttu: jokaisella portaalla on kiviin kulunut kuoppa.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "alin tasanne hohtaa vahvemmin"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      1.0,
+      0.7,
+      0.4
+     ],
+     "energy": 2.0,
+     "range": 14
+    }
+   },
+   "E": {
+    "name": "Kristallikehä",
+    "one_liner": "Pyöreä kammio, jonka reunalla seisoo kehässä pitkiä, kimaltavia kristalleja.",
+    "mission": "rest",
+    "main": {
+     "kind": "geode",
+     "count": 9
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "kristallit humisevat hiljaa, kun lähestyt"
+     },
+     {
+      "class": "creatures",
+      "what": "pieniä hehkuvia tuhohyönteisiä kristallien juurella"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "N"
+     ]
+    },
+    "senses": {
+     "sound": "korkea, puhdas helinä",
+     "light": "kylmä violetti kimallus",
+     "airflow": [
+      -1.0,
+      0.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Kehän keskellä maa on tasaista ja puhdasta, ikään kuin jokin pitäisi paikkaa.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "kristallit hohtavat kirkkaammin"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.5,
+      1.0
+     ],
+     "energy": 6.0,
+     "range": 18
+    }
+   },
+   "N": {
+    "name": "Terävä sali",
+    "one_liner": "Matala sali, jota halkovat kapeat kallioterät, jotka pakottavat kiemurtelemaan.",
+    "mission": "stealth",
+    "main": {
+     "kind": "fins",
+     "count": 4
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "leikkaavan terävät kalliolevyt"
+     },
+     {
+      "class": "creatures",
+      "what": "seinällä sukeltavia jäkälänpeittämiä kolkkoja"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "E",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "vihellys terien välissä",
+     "light": "hämärä, ohut valo ylhäältä",
+     "airflow": [
+      0.0,
+      -1.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Terien välissä näkee vain muutaman metrin: sama pitää myös sinut piilossa.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "yhdestä terästä on lohjennut pala, ja uusi väylä aukeaa"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.7,
+      0.6
+     ],
+     "energy": 1.5,
+     "range": 12
+    }
+   },
+   "L": {
+    "name": "Harjanne",
+    "one_liner": "Valtava, avara kammio, jonka keskellä kohoaa pitkä, pehmeä harjanne.",
+    "mission": "fight",
+    "main": {
+     "kind": "mound"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "harjanteen juurella palaneita nuotion jälkiä"
+     },
+     {
+      "class": "phenomenon",
+      "what": "lattiasta nousee lämpöä"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "W"
+     ]
+    },
+    "senses": {
+     "sound": "ontto, matala kaiku",
+     "light": "himmeä oranssi hehku lattiasta",
+     "airflow": [
+      0.0,
+      -1.0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Harjanteen laella on tasainen paikka, jolta näkee koko kammion: joku on vartioinut täältä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "hehku lattiassa vaimenee"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": true,
+     "shelter": 0.6,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      1.0,
+      0.5,
+      0.25
+     ],
+     "energy": 3.5,
+     "range": 20
+    }
+   }
+  },
+  "nests": {
+   "n1": {
+    "space": "L",
+    "angle_deg": 90,
+    "radius": 5.0,
+    "species": "ember_goblin",
+    "type": "yhdyskunta",
+    "status": "established",
+    "route_to": "R",
+    "territory": 18,
+    "room": "ribs",
+    "style": "bones"
+   }
+  },
+  "wanderers": [
+   {
+    "id": "w1",
+    "species": "ember_goblin",
+    "space": "W",
+    "route_to": "R"
+   },
+   {
+    "id": "w2",
+    "species": "slag_spider",
+    "space": "N",
+    "route_to": "E"
+   },
+   {
+    "id": "w3",
+    "species": "ember_goblin",
+    "space": "E",
+    "route_to": "R"
+   },
+   {
+    "id": "w4",
+    "species": "ember_goblin",
+    "space": "R",
+    "route_to": "L"
+   }
+  ]
  }
 }

@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 		if drips_enabled:
 			play("drip", 0.5, float(d["db"]) + randf_range(-4.0, 2.0))
 	if _mood != null and Time.get_ticks_msec() / 1000.0 > _mood_fade_until:
-		_mood.volume_db = _mood_target_db()
+		_mood.volume_db = _mood_target_db() + (linear_to_db(1.0 - 0.6 * _edge_amount) if _edge_amount > 0.0 else 0.0)
 	if _ambient != null:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 
@@ -302,6 +302,33 @@ var _mood: AudioStreamPlayer
 var _mood_name := ""
 var _mood_cache: Dictionary = {}
 var _mood_fade_until := 0.0
+var _edge: AudioStreamPlayer
+var _edge_name := ""
+var _edge_amount := 0.0
+
+
+## Alueen rajan tuntumassa naapurialueen tunnelma sekoittuu vähitellen (amount 0..1); 0 lopettaa sekoituksen.
+func set_edge_mood(mood_name: String, amount: float) -> void:
+	_edge_amount = clampf(amount, 0.0, 1.0)
+	if _edge_amount < 0.02 or mood_name == "" or mood_name == _mood_name:
+		_edge_amount = 0.0
+		if _edge != null:
+			_edge.queue_free()
+			_edge = null
+			_edge_name = ""
+		return
+	if _edge == null or _edge_name != mood_name:
+		if _edge != null:
+			_edge.queue_free()
+		var stream := _mood_stream(mood_name)
+		if stream == null:
+			return
+		_edge = AudioStreamPlayer.new()
+		_edge.stream = stream
+		add_child(_edge)
+		_edge.play()
+		_edge_name = mood_name
+	_edge.volume_db = _mood_target_db() + linear_to_db(maxf(_edge_amount, 0.0001))
 
 
 func set_mood(mood_name: String, fade: float = 3.0) -> void:

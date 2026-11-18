@@ -34,6 +34,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_compute_arrivals()
 	_spawn_outdoor()
 	_spawn_space_features()
+	_setup_blends()
 	if decor_only:
 		return
 	var world: WorldState = GameState.world
@@ -60,6 +61,59 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 
 
 var outdoor: Outdoor
+var _blends: Array = []   # rajan tuntuma: {pos: Vector2, radius: float, mood: String}
+
+
+## Alueiden välinen raja tuntuu siirtymältä: lähellä rajaa kallion värit sekoittuvat naapurialueen geologiaan (shader), naapurin tunnelma
+## sekoittuu ääneen (`Sfx.set_edge_mood`) ja tunnelin suulla on naapurin valon sävy. Vain jos molemmilla alueilla on tyylitelty `cave.look`.
+func _setup_blends() -> void:
+	if not def["cave"].has("look"):
+		return
+	for t in def.get("transitions", []):
+		if not t.has("blend"):
+			continue
+		var nb: Dictionary = DataDB.region_def(str(t["to"]))
+		if not nb["cave"].has("look"):
+			continue
+		var look: Dictionary = nb["cave"]["look"]
+		var p := Vector2(float(t["pos"][0]), float(t["pos"][1]))
+		if _blends.is_empty() and cave.material != null:
+			cave.material.set_shader_parameter("edge_pos", p)
+			cave.material.set_shader_parameter("edge_radius", float(t["blend"]))
+			for k in ["floor", "wall", "ceil"]:
+				var a: Array = look[k]
+				cave.material.set_shader_parameter("edge_" + k, Color(a[0], a[1], a[2]))
+		_blends.append({"pos": p, "radius": float(t["blend"]), "mood": Audio.mood_for(str(t["to"]))})
+		var lights: Array = nb.get("lights", [])
+		if not lights.is_empty():
+			var c: Array = (lights[0] as Dictionary)["color"]
+			var l := OmniLight3D.new()
+			l.light_color = Color(c[0], c[1], c[2])
+			l.light_energy = 2.2
+			l.omni_range = 16.0
+			l.omni_attenuation = 1.4
+			l.shadow_enabled = false
+			var fp := floor_at(p.x, p.y)
+			l.position = Vector3(p.x, (fp.y if fp.y != -INF else 8.0) + 2.0, p.y) + Vector3(float((t["inward"] as Array)[0]), 0, float((t["inward"] as Array)[1])) * 4.0
+			l.add_to_group("light_sources")
+			add_child(l)
+
+
+func _update_blends() -> void:
+	if _blends.is_empty():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var best := 0.0
+	var mood := ""
+	for b in _blends:
+		var d := Vector2(player.global_position.x, player.global_position.z).distance_to(b["pos"])
+		var a := 1.0 - clampf(d / float(b["radius"]), 0.0, 1.0)
+		if a > best:
+			best = a
+			mood = str(b["mood"])
+	Sfx.set_edge_mood(mood, best)
 
 
 ## Tilojen valot (hehku pääpiirteen luona) ja vesialtaat (data: regions -> glows, cave.water).
@@ -285,8 +339,8 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.species = str(n["species"])
 		node.max_hp = float(DataDB.ecology["nest"]["hp"])
 		node.hp = float(n["hp"])
-		node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
 		var ndef := _nest_def(str(n["id"]))
+		node.style = str(ndef.get("style", DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp")))
 		node.zones = ndef.get("zones", [])
 		if ndef.has("room"):
 			for nr in def.get("nest_rooms", []):
@@ -666,6 +720,7 @@ func _on_enemy_died(e: Node) -> void:
 func _process(delta: float) -> void:
 	if decor_only:
 		return
+	_update_blends()
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
 	var world: WorldState = GameState.world

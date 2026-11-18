@@ -9,6 +9,12 @@ uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
 uniform float contrast = 0.55;
 uniform float strata = 0.10;          // seinien vaakaraitojen voimakkuus
 uniform float crack_amount = 0.5;
+// Siirtymä: lähellä alueen rajaa värit sekoittuvat vähitellen naapurialueen geologiaan (edge_radius 0 = pois)
+uniform vec2 edge_pos = vec2(0.0);
+uniform float edge_radius = 0.0;
+uniform vec3 edge_floor : source_color = vec3(0.2);
+uniform vec3 edge_wall : source_color = vec3(0.2);
+uniform vec3 edge_ceil : source_color = vec3(0.1);
 
 varying vec3 wpos;
 varying vec3 wnorm;
@@ -59,11 +65,12 @@ void fragment() {
 	vec3 n = normalize(wnorm);
 	float up = smoothstep(0.35, 0.75, n.y);
 	float down = smoothstep(0.35, 0.75, -n.y);
-	vec3 col_f = paint(floor_col, wpos, 1.0);
-	vec3 col_w = paint(wall_col, wpos * vec3(1.0, 1.6, 1.0), 5.0);
+	float ef = edge_radius > 0.0 ? (1.0 - smoothstep(0.0, edge_radius, distance(wpos.xz, edge_pos))) * 0.9 : 0.0;
+	vec3 col_f = paint(mix(floor_col, edge_floor, ef), wpos, 1.0);
+	vec3 col_w = paint(mix(wall_col, edge_wall, ef), wpos * vec3(1.0, 1.6, 1.0), 5.0);
 	// seinien vaakaraidat (kerroksellinen kallio)
 	col_w *= 1.0 + strata * (sin(wpos.y * 2.2 + fbm(wpos * 0.15) * 4.0) * 0.5);
-	vec3 col_c = paint(ceil_col, wpos, 9.0);
+	vec3 col_c = paint(mix(ceil_col, edge_ceil, ef), wpos, 9.0);
 	vec3 col = mix(col_w, col_f, up);
 	col = mix(col, col_c, down);
 	ALBEDO = col;

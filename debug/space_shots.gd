@@ -7,7 +7,8 @@ func _ready() -> void:
 	var r := Region.new()
 	r.ambient_floor = 0.3
 	add_child(r)
-	r.build("r1", false)
+	var rid: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "r1"
+	r.build(rid, false)
 	var cam := Camera3D.new()
 	cam.fov = 75.0
 	cam.far = 300.0
@@ -15,8 +16,8 @@ func _ready() -> void:
 	cam.current = true
 	var own := OmniLight3D.new()
 	own.light_color = Color(1.0, 0.85, 0.65)
-	own.light_energy = 0.9
-	own.omni_range = 7.0
+	own.light_energy = 2.2
+	own.omni_range = 16.0
 	add_child(own)
 	for _i in 6:
 		await get_tree().process_frame
@@ -30,5 +31,5 @@ func _ready() -> void:
 		own.global_position = cam.global_position
 		for _f in 8:
 			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/spaces/%s_%s.png" % [k, str(s["main"]["kind"])]))
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/spaces/%s_%s_%s.png" % [rid, k, str(s["main"]["kind"])]))
 	get_tree().quit()

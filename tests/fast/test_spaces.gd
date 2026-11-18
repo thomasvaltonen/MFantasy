@@ -7,13 +7,22 @@ const CLASSES := ["geology", "water", "creatures", "history", "phenomenon"]
 const FLOORS := ["stone", "gravel", "dirt"]
 
 
-func _spaces() -> Dictionary:
-	return DataDB.region_def("r1")["spaces"]
+const REGIONS := ["r1", "r2"]
+const EXPECTED := {"r1": 8, "r2": 5}
+
+
+func _spaces(rid: String = "r1") -> Dictionary:
+	return DataDB.region_def(rid)["spaces"]
 
 
 func test_every_space_defines_all_eight_layers() -> void:
-	var sp := _spaces()
-	assert_eq(sp.size(), 8, "8 avaintilaa")
+	for rid in REGIONS:
+		_check_layers(rid)
+
+
+func _check_layers(rid: String) -> void:
+	var sp := _spaces(rid)
+	assert_eq(sp.size(), int(EXPECTED[rid]), "%s: avaintilat" % rid)
 	for k in sp:
 		var s: Dictionary = sp[k]
 		assert_true(str(s["one_liner"]).length() > 20 and str(s["one_liner"]).ends_with("."), "%s: yhden lauseen muistettava kuvaus" % k)
@@ -29,41 +38,52 @@ func test_every_space_defines_all_eight_layers() -> void:
 		assert_true(str(s["senses"]["floor"]) in FLOORS, "%s: lattia vaikuttaa askelten ääneen" % k)
 		assert_eq((s["senses"]["airflow"] as Array).size(), 2, "%s: ilmavirran suunta" % k)
 		assert_true(str(s["story"]).length() > 10, "%s: tarina" % k)
-		assert_eq(Conditions.validate(s["change"]["when"], "r1.%s.change" % k).size(), 0, "%s: muutos ehtokielellä" % k)
+		assert_eq(Conditions.validate(s["change"]["when"], "%s.%s.change" % [rid, k]).size(), 0, "%s: muutos ehtokielellä" % k)
 		assert_true(s["rhythm"].has("size") and s["rhythm"].has("tone"))
 		assert_true(s["structure"].has("covers") and s["structure"].has("escape_edges"))
 
 
 func test_no_two_spaces_share_a_main_feature() -> void:
 	var kinds := {}
-	for k in _spaces():
-		var kind := str(_spaces()[k]["main"]["kind"])
-		assert_false(kinds.has(kind), "%s: pääpiirre %s on jo toisella tilalla" % [k, kind])
-		kinds[kind] = true
+	for rid in REGIONS:   # alueilla ei ole yhteisiä pääpiirteitä (naapurialueella oma luonne)
+		for k in _spaces(rid):
+			var kind := str(_spaces(rid)[k]["main"]["kind"])
+			assert_false(kinds.has(kind), "%s.%s: pääpiirre %s on jo toisella tilalla" % [rid, k, kind])
+			kinds[kind] = true
 
 
 func test_every_space_has_two_routes_and_neighbours_alternate_in_rhythm() -> void:
-	var links: Array = DataDB.region_def("r1")["space_links"]
+	for rid in REGIONS:
+		_check_routes(rid)
+
+
+func _check_routes(rid: String) -> void:
+	var links: Array = DataDB.region_def(rid)["space_links"]
 	var deg := {}
 	var types := {}
 	for l in links:
 		deg[l[0]] = int(deg.get(l[0], 0)) + 1
 		deg[l[1]] = int(deg.get(l[1], 0)) + 1
 		types[l[2]] = true
-		var a: Dictionary = _spaces()[l[0]]["rhythm"]
-		var b: Dictionary = _spaces()[l[1]]["rhythm"]
+		var a: Dictionary = _spaces(rid)[l[0]]["rhythm"]
+		var b: Dictionary = _spaces(rid)[l[1]]["rhythm"]
 		assert_true(a["size"] != b["size"] or a["tone"] != b["tone"], "%s-%s: naapurit eroavat rytmiltään" % [l[0], l[1]])
-	for k in _spaces():
+	for k in _spaces(rid):
 		assert_gte(int(deg.get(k, 0)), 2, "%s: vähintään 2 reittiä" % k)
-	for t in ["crawl", "climb", "wet", "normal"]:
+	for t in (["crawl", "climb", "wet", "normal"] if rid == "r1" else ["crawl", "climb", "normal"]):
 		assert_true(types.has(t), "yhteyksissä on tyyppi %s" % t)
 
 
 func test_main_feature_is_visible_from_the_main_entrance() -> void:
-	var def := DataDB.region_def("r1")
+	for rid in REGIONS:
+		_check_visible(rid)
+
+
+func _check_visible(rid: String) -> void:
+	var def := DataDB.region_def(rid)
 	var sdf := CaveSdf.new(def["cave"])
-	for k in _spaces():
-		var s: Dictionary = _spaces()[k]
+	for k in _spaces(rid):
+		var s: Dictionary = _spaces(rid)[k]
 		var e: Array = s["entrance"]["pos"]
 		var f: Array = s["main"]["focus"]
 		var from := Vector3(e[0], e[1] + 1.3, e[2])
@@ -73,7 +93,7 @@ func test_main_feature_is_visible_from_the_main_entrance() -> void:
 			var p := from.lerp(to, float(i) / 40.0)
 			if i < 33 and sdf.air(p) > 0.0:
 				blocked += 1
-		assert_eq(blocked, 0, "%s: pääpiirre näkyy sisäänkäynniltä (%d estettyä pistettä)" % [k, blocked])
+		assert_eq(blocked, 0, "%s.%s: pääpiirre näkyy sisäänkäynniltä (%d estettyä pistettä)" % [rid, k, blocked])
 
 
 func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
