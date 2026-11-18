@@ -97,13 +97,6 @@ static func on_nest_destroyed(world: WorldState, species_id: String) -> void:
 			change(world, str(other), 6.0)
 
 
-## Uusi goblin perii osan maineesta.
-static func carry_over(world: WorldState) -> void:
-	var k := float(cfg()["carry_on_death"])
-	for fid in world.reputation.keys():
-		world.reputation[fid] = float(world.reputation[fid]) * k
-
-
 ## Ryhmittymien omat toimet ilman pelaajaa: sotivat ryhmittymät ryöstävät toistensa pesiä alueella (yksi pelitunti).
 ## Vahvempi vie heikommalta; pesän populaatio ei laske alle lattian ryöstöllä.
 static func raid_hour(nests: Array) -> void:

@@ -861,7 +861,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 			Events.avoided_hit.emit()
 			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Väistö", "avoid")
 		return
-	if resting:
+	if resting and evolving == "":
 		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
 	GameState.note_noise(global_position)
 	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
@@ -1287,6 +1287,8 @@ func _update_light(delta: float) -> void:
 # lasketaan maailman tilasta (Survival.rest_risk), yllättäjällä on aina läsnäolon syy, ja ennen yllätystä kuuluu vihje.
 
 var resting := false
+var evolving := ""           # evoluutio on lepohetki: kohdemuodon tunnus, kun evoluutio on käynnissä (pelaaja puolustuskyvytön)
+var _evo_t := 0.0
 var _rest_pending := 0.0
 var _rest_check_t := 0.0
 var _visitor_t := -1.0
@@ -1315,7 +1317,43 @@ func _rest_hour() -> float:
 	return Ecology.hour_of(GameState.world.play_seconds) if GameState.world != null else 12.0
 
 
+## Evoluutio vaatii lepoa ja kestää aikaa: pelaaja on sen ajan puolustuskyvytön ja yllätyksen riski lasketaan samalla tavalla kuin levossa.
+## Huonossa paikassa (reitti, pesä, valo, melu) vierailija voi saapua kesken kaiken. Palauttaa false, jos evoluutiota ei voi aloittaa.
+func start_evolution(form_id: String) -> bool:
+	if resting or evolving != "":
+		return false
+	if not is_on_floor() or _danger_near():
+		Events.message.emit("[Et voi kehittyä, kun vaara on lähellä.]", "warn")
+		return false
+	var ev: Dictionary = DataDB.survival["evolution"]
+	rest_eval = Survival.rest_risk(rest_context())
+	Events.message.emit(str(ev["text_start"]), "system")
+	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje paikan turvallisuudesta
+	evolving = form_id
+	_evo_t = float(ev["duration_s"])
+	resting = true
+	sneaking = false
+	sprinting = false
+	_rest_pending = 0.0
+	_rest_check_t = float(DataDB.survival["rest"]["check_interval_s"])
+	velocity.x = 0.0
+	velocity.z = 0.0
+	return true
+
+
+func _finish_evolution() -> void:
+	var id := evolving
+	evolving = ""
+	resting = false
+	_visitor_t = -1.0
+	Events.message.emit(str(DataDB.survival["evolution"]["text_done"]), "system")
+	run.evolve(id)
+	GameState.autosave()   # lepo on tallennus
+
+
 func _try_rest() -> void:
+	if evolving != "":
+		return
 	if resting:
 		_end_rest(float(DataDB.survival["rest"]["stop_keep"]))
 		return
@@ -1340,17 +1378,24 @@ func _tick_rest(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
 	var r: Dictionary = DataDB.survival["rest"]
-	if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_just_pressed("attack_light") \
-			or Input.is_action_just_pressed("attack_heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("jump"):
-		_end_rest(float(r["stop_keep"]))
-		return
-	_rest_pending += vitals.max_hp * float(r["hp_frac_per_s"]) * delta
-	if vitals.hp + _rest_pending >= vitals.max_hp:
-		vitals.heal(_rest_pending)
-		resting = false
-		Events.counter.emit(str(r["vigilance"]["counter"]), 1.0)
-		Events.message.emit("[Lepo päättyi. Voimat palasivat.]", "system")
-		return
+	var evo := evolving != ""
+	if evo:
+		_evo_t -= delta   # puolustuskyvytön: syötteet eivät keskeytä
+		if _evo_t <= 0.0 and _visitor_t < 0.0:
+			_finish_evolution()
+			return
+	else:
+		if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_just_pressed("attack_light") 				or Input.is_action_just_pressed("attack_heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("jump"):
+			_end_rest(float(r["stop_keep"]))
+			return
+		_rest_pending += vitals.max_hp * float(r["hp_frac_per_s"]) * delta
+		if vitals.hp + _rest_pending >= vitals.max_hp:
+			vitals.heal(_rest_pending)
+			resting = false
+			Events.counter.emit(str(r["vigilance"]["counter"]), 1.0)
+			Events.message.emit("[Lepo päättyi. Voimat palasivat.]", "system")
+			GameState.autosave()   # lepo on tallennus
+			return
 	if _visitor_t >= 0.0:
 		return
 	_rest_check_t -= delta
@@ -1362,11 +1407,12 @@ func _tick_rest(delta: float) -> void:
 	if risk < float(r["min_risk_to_roll"]) or (rest_eval["source"] as Dictionary).is_empty():
 		return
 	# yllätyksen todennäköisyys tulee maailman tilasta (riski), ei vakiosta
-	if GameState.rng.randf() < clampf(risk * float(r["base_surprise_per_s"]) * float(r["check_interval_s"]), 0.0, 0.9):
+	var mult := float(DataDB.survival["evolution"]["surprise_mult"]) if evo else 1.0
+	if GameState.rng.randf() < clampf(risk * mult * float(r["base_surprise_per_s"]) * float(r["check_interval_s"]), 0.0, 0.9):
 		_visitor_src = (rest_eval["source"] as Dictionary).duplicate()
 		_visitor_t = Survival.cue_seconds(vigilance())
 		Events.message.emit("[Jokin liikahtaa pimeässä.]", "warn")
-		if Survival.wakes_on_cue(vigilance(), GameState.rng.randf()):
+		if not evo and Survival.wakes_on_cue(vigilance(), GameState.rng.randf()):
 			_end_rest(float(r["stop_keep"]))   # vihje herätti ennen hyökkäystä
 
 
@@ -1386,7 +1432,7 @@ func _tick_visitor(delta: float) -> void:
 		return
 	_visitor_t = -1.0
 	var close := resting
-	if resting:
+	if resting and evolving == "":
 		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
 	else:
 		Events.counter.emit(str(DataDB.survival["rest"]["vigilance"]["counter"]), 1.0)   # vihje ehti herättää: valppaus kasvaa

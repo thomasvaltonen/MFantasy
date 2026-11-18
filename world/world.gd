@@ -91,7 +91,6 @@ func _on_transition(t: Transition) -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.7)
 	await tw.finished
-	GameState.autosave()
 	# odota tarvittaessa taustagenerointia (musta ruutu)
 	var d: Dictionary = DataDB.region_def(target)
 	if _warm_thread != null and _warm_thread.is_alive() and not CaveWorld.is_cached(d["cave"], "region_" + target):
@@ -101,7 +100,6 @@ func _on_transition(t: Transition) -> void:
 	remove_child(old)
 	old.free()
 	_enter_region(target, arrive)
-	GameState.autosave()
 	var back := create_tween()
 	back.tween_property(_fade, "color:a", 0.0, 0.9)
 	await back.finished
@@ -116,10 +114,6 @@ func _process(delta: float) -> void:
 	# kerran pelimaailman tunnissa: muut alueet simuloidaan abstraktisti
 	for _h in int(floor(w.game_hours)) - prev_h:
 		Ecosystem.step_other_regions(w, w.current_region)
-	_autosave_t -= delta
-	if _autosave_t <= 0.0:
-		_autosave_t = AUTOSAVE_S
-		GameState.autosave()
 
 
 func _on_player_died(cause: String) -> void:
@@ -132,7 +126,6 @@ func _on_player_died(cause: String) -> void:
 		"skills": GameState.run.skills.owned.keys(),
 		"seed": GameState.seed_value,
 		"region": GameState.world.current_region,
-		"generation": GameState.world.generation,
 	})
 
 

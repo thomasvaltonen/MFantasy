@@ -645,6 +645,12 @@ var _menu_tab := "inv"
 
 
 func _rebuild_menu() -> void:
+	var st := _scroll_state(_menu_body)
+	_rebuild_menu_inner()
+	_restore_scroll(_menu_body, st)
+
+
+func _rebuild_menu_inner() -> void:
 	for c in _menu_body.get_children():
 		c.queue_free()
 	var cm := CharacterMenu.new()
@@ -695,6 +701,12 @@ func _try_open_evo() -> void:
 
 
 func _rebuild_evo() -> void:
+	var st := _scroll_state(_evo_body)
+	_rebuild_evo_inner()
+	_restore_scroll(_evo_body, st)
+
+
+func _rebuild_evo_inner() -> void:
 	for c in _evo_body.get_children():
 		c.queue_free()
 	var run := GameState.run
@@ -749,32 +761,13 @@ func _rebuild_evo() -> void:
 			if not (run.form_id in lf.get("from", [])) or id in run.available_forms():
 				continue
 			var is_hidden: bool = lf.get("hidden", false)
-			if is_hidden and appr < 5 and not Meta.remembered_forms().has(id):
+			if is_hidden and appr < 5:
 				continue
 			locked_row.add_child(_text("🔒 %s — %s" % [str(lf["name"]), str(lf.get("hint", "Ehdot eivät vielä täyty."))], 14, UiStyle.MUTED, 760))
 		if locked_row.get_child_count() > 0:
 			_evo_body.add_child(_rule())
 			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", 14, UiStyle.BRONZE))
 			_evo_body.add_child(locked_row)
-	# Muistot: aiemmilla kierroksilla avautuneet haarat näkyvät harmaina, vaikka ehdot eivät nyt täyty
-	var avail := run.available_forms()
-	var remembered := Meta.remembered_forms()
-	var memory_row := HBoxContainer.new()
-	memory_row.add_theme_constant_override("separation", 10)
-	memory_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for id in run.forms:
-		var mf: Dictionary = run.forms[id]
-		if run.form_id in mf.get("from", []) and remembered.has(id) and not id in avail:
-			var mpc := PanelContainer.new()
-			mpc.theme_type_variation = &"Card"
-			mpc.modulate = Color(1, 1, 1, 0.55)
-			var mv := VBoxContainer.new()
-			mpc.add_child(mv)
-			mv.add_child(_text("%s   (muisto)" % str(mf["name"]), 17, UiStyle.MUTED))
-			mv.add_child(_text("Ehdot eivät täyty tällä kierroksella.", 13, UiStyle.MUTED))
-			memory_row.add_child(mpc)
-	if memory_row.get_child_count() > 0:
-		_evo_body.add_child(memory_row)
 	_evo_body.add_child(_rule())
 	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", 14, UiStyle.MUTED))
 	UiStyle.inkify(_evo_body)
@@ -782,7 +775,9 @@ func _rebuild_evo() -> void:
 
 func _on_evolve_pressed(id: String) -> void:
 	_set_evo(false)
-	GameState.run.evolve(id)
+	# evoluutio on lepohetki: se kestää ja pelaaja on puolustuskyvytön (Player.start_evolution)
+	if player == null or not player.start_evolution(id):
+		Events.message.emit("[Evoluutiota ei voitu aloittaa tässä. Etsi rauhallinen paikka.]", "warn")
 
 
 # --- Kuolema ----------------------------------------------------------------
@@ -813,11 +808,6 @@ func _end_screen(text: String) -> void:
 	_death_label.text = text
 
 
-func _memory_lines() -> String:
-	var m := Meta.data()
-	return "Muistoihin jää: %d haaraa · kierroksia %d · goblineja tässä maailmassa %d" % [(m["forms"] as Dictionary).size(), int(m["runs"]), GameState.world.generation if GameState.world != null else 1]
-
-
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
@@ -826,16 +816,21 @@ func _on_player_died(cause: String) -> void:
 %s · taso %d · %s
 %s
 
-%s
+Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään.
 
-[R] tai [Enter] uusi goblin" % [run.form_name(), run.progression.level, _zone_label.text, cause, _memory_lines()])
+[R] tai [Enter] palaa lepopaikkaan" % [run.form_name(), run.progression.level, _zone_label.text, cause])
 
 
 func _on_victory() -> void:
 	_victory = true
 	await get_tree().create_timer(2.0).timeout
 	var run := GameState.run
-	_end_screen("Syvyys on valloitettu.\n\n%s · taso %d\nAika %d min\n%s\n\n[R] tai [Enter] uusi kierros" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0), _memory_lines()])
+	_end_screen("Syvyys on valloitettu.
+
+%s · taso %d
+Aika %d min
+
+[R] tai [Enter] jatka lepopaikasta" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)])
 
 
 func _input(event: InputEvent) -> void:
@@ -843,7 +838,7 @@ func _input(event: InputEvent) -> void:
 		return   # bugiraportin tekstikenttä on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
-		GameState.new_goblin()
+		GameState.respawn_at_checkpoint()
 		Fx.reset()
 		get_tree().paused = false
 		get_tree().reload_current_scene()
@@ -942,7 +937,6 @@ func _close_pause() -> void:
 
 
 func _to_main_menu() -> void:
-	GameState.autosave()
 	_close_pause()
 	Fx.reset()
 	get_tree().paused = false
@@ -951,7 +945,6 @@ func _to_main_menu() -> void:
 
 
 func _quit_game() -> void:
-	GameState.autosave()
 	get_tree().quit()
 
 
@@ -974,6 +967,12 @@ func _open_loot(box: Node) -> void:
 
 
 func _rebuild_loot() -> void:
+	var st := _scroll_state(_loot)
+	_rebuild_loot_inner()
+	_restore_scroll(_loot, st)
+
+
+func _rebuild_loot_inner() -> void:
 	if _loot != null and is_instance_valid(_loot):
 		_loot.queue_free()
 	_loot = Control.new()
@@ -1063,3 +1062,30 @@ func _close_loot() -> void:
 	_loot_box = null
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# --- Valikon tilan säilytys uudelleenrakennuksessa --------------------------------------------
+# Napin painallus rakentaa valikon uudelleen; vierityskohdat tallennetaan ja palautetaan, jotta näkymä ei hyppää alkuun.
+
+func _scroll_state(root: Node) -> Array:
+	var out: Array = []
+	if root == null or not is_instance_valid(root):
+		return out
+	for sc in root.find_children("*", "ScrollContainer", true, false):
+		out.append((sc as ScrollContainer).scroll_vertical)
+	return out
+
+
+func _restore_scroll(root: Node, state: Array) -> void:
+	if state.is_empty() or root == null:
+		return
+	# sisältö asettuu kehykseen vasta myöhemmin: palautetaan kahden kehyksen päästä, kunnes vierityskohta on mahdollinen
+	for _i in 2:
+		await get_tree().process_frame
+	if not is_instance_valid(root):
+		return
+	var i := 0
+	for sc in root.find_children("*", "ScrollContainer", true, false):
+		if i < state.size():
+			(sc as ScrollContainer).scroll_vertical = int(state[i])
+		i += 1

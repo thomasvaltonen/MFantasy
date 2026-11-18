@@ -119,33 +119,6 @@ func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
 	assert_eq(box.prompt(), "", "tyhjä arkku ei kehota enää")
 
 
-func test_previous_goblin_gear_returns_through_remains() -> void:
-	GameState.new_world(4321)
-	var w: World = load("res://world/world.tscn").instantiate()
-	add_child_autofree(w)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	var run := GameState.run
-	run.equipment.add_item("gauntlet_iron")
-	run.equipment.add_item("helm_bone")
-	GameState._on_player_died("testi")
-	assert_eq(GameState.world.traces.size(), 1)
-	var kept: Array = GameState.world.traces[0]["gear"]
-	assert_true("gauntlet_iron" in kept, "korkeimman tason varuste säilyi")
-	GameState.new_goblin()
-	assert_eq(GameState.run.equipment.all_ids().size(), 0, "uusi goblin aloittaa ilman varusteita")
-	w.remove_child(w.region)
-	w.region.free()
-	w._enter_region("r1", "")
-	var remains: Remains = null
-	for n in get_tree().get_nodes_in_group("interactables"):
-		if n is Remains:
-			remains = n
-	assert_not_null(remains)
-	remains.interact(w.player)
-	assert_true("gauntlet_iron" in GameState.run.equipment.all_ids(), "jäänteistä löytyy edellisen varuste")
-
-
 func test_equipped_gear_appears_on_the_character_model() -> void:
 	var m := GoblinRig.create(Color.WHITE)
 	add_child_autofree(m)

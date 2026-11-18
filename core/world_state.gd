@@ -12,9 +12,7 @@ var regions: Dictionary = {}   # id -> {visited, generated, enemies, items, ches
 var flags: Dictionary = {}
 var play_seconds := 0.0
 var game_hours := 0.0          # pelikello tunteina (ekosysteemin aika)
-var generation := 1            # kuinka mones goblin tässä maailmassa
 var reputation: Dictionary = {}   # ryhmittymä -> maine (-100..100)
-var traces: Array = []         # edellisten hahmojen jäljet: {region, pos, form, generation}
 var next_id := 1
 var name := ""                  # maailman nimi (maailmalista)
 var last_played := 0            # viimeksi pelattu (unix-aika)
@@ -80,14 +78,10 @@ func chest_opened(region_id: String, chest_id: int) -> void:
 			c["opened"] = true
 
 
-func add_trace(region_id: String, pos: Vector3, form: String) -> void:
-	traces.append({"region": region_id, "pos": [pos.x, pos.y, pos.z], "form": form, "generation": generation, "looted": false})
-
-
 func serialize() -> Dictionary:
 	return {
 		"version": VERSION, "seed": world_seed, "current_region": current_region, "regions": regions,
-		"flags": flags, "reputation": reputation, "play_seconds": play_seconds, "game_hours": game_hours, "generation": generation, "traces": traces, "next_id": next_id,
+		"flags": flags, "reputation": reputation, "play_seconds": play_seconds, "game_hours": game_hours, "next_id": next_id,
 		"name": name, "last_played": last_played,
 	}
 
@@ -101,8 +95,6 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.reputation = d.get("reputation", {})
 	w.play_seconds = float(d.get("play_seconds", 0.0))
 	w.game_hours = float(d.get("game_hours", 0.0))
-	w.generation = int(d.get("generation", 1))
-	w.traces = d.get("traces", [])
 	w.next_id = int(d.get("next_id", 1))
 	w.name = str(d.get("name", ""))
 	w.last_played = int(d.get("last_played", 0))

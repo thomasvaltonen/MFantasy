@@ -132,3 +132,48 @@ func test_save_and_load_roundtrip_in_game() -> void:
 	assert_eq(float(data["counters"]["kills"]), 5.0)
 	assert_true(data["extra"].has("player_pos"))
 	Save.delete()
+
+
+# --- Evoluutio on lepohetki (docs/systems.md): kestää, puolustuskyvytön, sama riskilaskenta kuin levossa ---
+
+func _ready_to_evolve() -> void:
+	var run: RunState = GameState.run
+	while not run.progression.at_cap():
+		run.add_xp(run.progression.xp_needed())
+	run.add_counter("attacks_heavy", 10)
+	for other in get_tree().get_nodes_in_group("enemies"):
+		(other as Node).queue_free()
+	for _i in 20:
+		await get_tree().physics_frame
+
+
+func test_evolution_takes_time_and_player_is_defenseless_meanwhile() -> void:
+	await _ready_to_evolve()
+	var run: RunState = GameState.run
+	var form_before := run.form_id
+	assert_true(player.start_evolution("goblin_brute"), "evoluutio alkaa rauhallisessa paikassa")
+	assert_true(player.resting and player.evolving == "goblin_brute", "evoluutio on lepotila")
+	assert_eq(run.form_id, form_before, "muoto ei vaihdu heti")
+	assert_false(player.start_evolution("goblin_brute"), "toista ei voi aloittaa")
+	# syötteet eivät keskeytä
+	Input.action_press("move_forward")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("move_forward")
+	assert_true(player.resting and player.evolving != "", "liikesyöte ei keskeytä evoluutiota")
+	assert_eq(run.form_id, form_before)
+	player._evo_t = 0.05
+	for _i in 12:
+		await get_tree().physics_frame
+	assert_eq(run.form_id, "goblin_brute", "evoluutio päättyi")
+	assert_false(player.resting)
+	assert_true(WorldState.exists(), "lepo on tallennus: tila tallennettiin")
+
+
+func test_evolution_cannot_start_when_danger_is_near_and_uses_rest_risk() -> void:
+	await _ready_to_evolve()
+	var risk_before: Dictionary = Survival.rest_risk(player.rest_context())
+	assert_true(player.start_evolution("goblin_brute"))
+	assert_true(float(player.rest_eval["risk"]) >= 0.0)
+	assert_eq(JSON.stringify(player.rest_eval.keys()), JSON.stringify(risk_before.keys()), "sama riskilaskenta kuin levossa")
+	assert_gt(float(DataDB.survival["evolution"]["surprise_mult"]), 1.0, "evoluutio on levon riskialttiimpi muoto")

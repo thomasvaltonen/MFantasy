@@ -31,11 +31,10 @@ func _menu_texts(s: StartScreen) -> Array:
 	return out
 
 
-func _make_world(id: String, world_name: String, gen: int) -> void:
+func _make_world(id: String, world_name: String, seed_v: int) -> void:
 	Worlds.select(id)
-	var w := WorldState.create(7, "r1")
+	var w := WorldState.create(seed_v, "r1")
 	w.name = world_name
-	w.generation = gen
 	w.write()
 	Worlds.clear_selection()
 
@@ -65,7 +64,7 @@ func test_play_lists_worlds_and_delete_asks_confirmation() -> void:
 	for l in s._panel.find_children("*", "Label", true, false):
 		text += (l as Label).text + "
 "
-	assert_true("Koemaailma A" in text and "Sukupolvi 3" in text, "nimi ja sukupolvi näkyvät")
+	assert_true("Koemaailma A" in text, "maailman nimi näkyy")
 	assert_true("Koemaailma B" in text)
 	var btns: Array = []
 	for b in s._panel.find_children("*", "Button", true, false):
@@ -84,9 +83,9 @@ func test_worlds_are_independent_saves() -> void:
 	_make_world("t_x", "X", 2)
 	_make_world("t_y", "Y", 5)
 	Worlds.select("t_x")
-	assert_eq(WorldState.read().generation, 2)
+	assert_eq(WorldState.read().world_seed, 2)
 	Worlds.select("t_y")
-	assert_eq(WorldState.read().generation, 5, "jokaisella maailmalla oma tallennus")
+	assert_eq(WorldState.read().world_seed, 5, "jokaisella maailmalla oma tallennus")
 	Worlds.clear_selection()
 
 

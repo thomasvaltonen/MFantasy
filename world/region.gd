@@ -57,7 +57,6 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)
-	_spawn_remains()
 
 
 var outdoor: Outdoor
@@ -835,21 +834,6 @@ func _live_population(world: WorldState, delta: float) -> void:
 				if not _live.has(nid):
 					_live[nid] = []
 				_spawn_resident(n, _live_count(nid) + int(n["guards"]))
-
-
-## Edellisten goblinien jäänteet kuolinpaikoilla (sukupolvi-kuolema).
-func _spawn_remains() -> void:
-	var traces: Array = GameState.world.traces
-	for i in traces.size():
-		var t: Dictionary = traces[i]
-		if str(t["region"]) != id or bool(t.get("looted", false)):
-			continue
-		var r := Remains.new()
-		r.trace_index = i
-		r.region_id = id
-		var p := floor_at(float(t["pos"][0]), float(t["pos"][2]))
-		r.position = Vector3(p.x, p.y, p.z)
-		add_child(r)
 
 
 

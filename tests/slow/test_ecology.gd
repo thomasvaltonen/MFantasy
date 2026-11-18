@@ -314,19 +314,3 @@ func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> 
 	assert_eq(GameState.run.progression.xp + GameState.run.progression.level * 1000, xp_before, "saalistajan tappama ei anna pelaajalle kokemusta")
 
 
-func test_previous_goblin_leaves_remains_that_can_be_looted_once() -> void:
-	await _enter_world()
-	GameState.world.add_trace("r1", world.player.global_position + Vector3(2, 0, 0), "goblin_weak")
-	GameState.autosave()
-	world.remove_child(world.region)
-	world.region.free()
-	world._enter_region("r1", "")
-	var remains: Remains = null
-	for n in get_tree().get_nodes_in_group("interactables"):
-		if n is Remains:
-			remains = n
-	assert_not_null(remains, "edellisen goblinin jäänteet kuolinpaikalla")
-	assert_eq(remains.prompt(), "[E] Tutki jäänteitä")
-	remains.interact(world.player)
-	assert_eq(remains.prompt(), "")
-	assert_true(bool(GameState.world.traces[0]["looted"]))

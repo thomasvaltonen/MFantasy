@@ -186,5 +186,11 @@
  "fear": {
   "radius": 14.0,
   "stay_s": 10.0
+ },
+ "evolution": {
+  "duration_s": 22.0,
+  "surprise_mult": 1.4,
+  "text_start": "[Evoluutio alkaa. Olet puolustuskyvytön, kunnes se päättyy.]",
+  "text_done": "[Evoluutio päättyi.]"
  }
 }

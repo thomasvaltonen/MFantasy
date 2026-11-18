@@ -99,23 +99,23 @@ func new_run(p_seed: int = -1) -> void:
 			player_start_override = Vector3(pos[0], pos[1], pos[2])
 		pending_load = {}
 		Events.message.emit("[Maailma ladattu.]", "info")
-	else:
-		Meta.apply_to_run(run)  # muistot: nähdyt haarat ja osa osaamisesta
 	rng.seed = seed_value
 
 
-## Kuoleman jälkeen: uusi goblin samassa maailmassa. Maailma muistaa edellisen hahmon.
-func new_goblin() -> void:
-	if world != null:
-		world.generation += 1
-		Factions.carry_over(world)
+## Kuoleman jälkeen: pelaaja palaa viimeiseen lepopaikkaan (lepo on tallennus). Lepopaikan jälkeinen eteneminen menetetään:
+## maailma ja hahmo ladataan viimeisimmästä tallenteesta, joka kirjoitetaan vain levon (ja evoluution) päätteeksi sekä uuden maailman alussa.
+func respawn_at_checkpoint() -> void:
 	pending_load = {}
-	Save.delete()
+	var w := WorldState.read()
+	if w != null:
+		world = w
+	var data := Save.read()
+	if not data.is_empty() and Save.validate(data, DataDB.forms, DataDB.skills) == "":
+		pending_load = data
 	new_run(world.world_seed if world != null else -1)
-	autosave()
 
 
-## Autosave: maailma ja hahmo. Vanhaa tallennusta ei voi ladata kuoleman kumoamiseksi (kuolema poistaa hahmotallenteen).
+## Tallenne (lepopaikka): maailma ja hahmo. Kirjoitetaan vain levon ja evoluution päätteeksi (`Player`) sekä uuden maailman alussa; kuolema palauttaa tähän.
 func autosave() -> bool:
 	if not autosave_enabled or world == null:
 		return false
@@ -142,7 +142,6 @@ func end_run(victory: bool) -> void:
 	if run == null:
 		return
 	won = victory
-	Meta.record_run_end(run, 0, victory)
 
 
 func run_seconds() -> float:
@@ -209,26 +208,6 @@ func _on_appraised(type_id: String) -> void:
 		run.discover(type_id)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		autosave()
-
-
 func _on_player_died(_cause: String) -> void:
 	_dead = true
-	Save.delete()
 	end_run(false)
-	if world != null:
-		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
-		if player != null and run != null:
-			world.add_trace(world.current_region, player.global_position, run.form_id)
-			var kept := _best_gear(run.equipment.all_ids(), 2)
-			world.traces[world.traces.size() - 1]["gear"] = kept
-		world.write()
-
-
-## Korkeimman tason varusteet (jäänteisiin jää enintään n kappaletta).
-func _best_gear(ids: Array, n: int) -> Array:
-	var sorted := ids.duplicate()
-	sorted.sort_custom(func(a, b) -> bool: return int(DataDB.equipment["items"][a]["tier"]) > int(DataDB.equipment["items"][b]["tier"]))
-	return sorted.slice(0, n)

@@ -9,10 +9,6 @@ var _current := ""
 
 func run() -> void:
 	_install_watchdog()
-	Meta.path_override = "user://test_meta.json"
-	Meta.reset_cache()
-	if FileAccess.file_exists("user://test_meta.json"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta.json"))
 	# Testit eivät saa koskea pelaajan oikeaan maailmaan tai tallennukseen
 	WorldState.path_override = "user://test_world.json"
 	Save.path_override = "user://test_save.json"

@@ -33,7 +33,6 @@ static func capture(tree: SceneTree, note: String = "", img: Image = null) -> St
 		"seed": w.world_seed if w != null else 0,
 		"play_seconds": w.play_seconds if w != null else 0.0,
 		"game_hours": w.game_hours if w != null else 0.0,
-		"generation": w.generation if w != null else 0,
 		"player_pos": _v(player.global_position) if player != null else [0, 0, 0],
 		"player_yaw": player._yaw if player != null else 0.0,
 		"player_pitch": player._pitch if player != null else 0.0,

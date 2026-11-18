@@ -100,17 +100,6 @@ func test_continue_restores_same_world() -> void:
 	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), enemies_before)
 
 
-func test_new_goblin_keeps_world_and_counts_generation() -> void:
-	var seed_before := GameState.world.world_seed
-	var gen_before := GameState.world.generation
-	var kills: Array = (GameState.world.region("r1")["nests"] as Array).duplicate()
-	GameState.new_goblin()
-	assert_eq(GameState.world.world_seed, seed_before)
-	assert_eq(GameState.world.generation, gen_before + 1)
-	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), kills.size(), "maailma ei nollaudu")
-	assert_eq(GameState.run.progression.level, 1, "uusi goblin aloittaa heikkona")
-
-
 func test_gated_transition_only_opens_when_conditions_are_met() -> void:
 	var tr := Transition.new()
 	tr.def = {"id": "x", "to": "r2", "to_id": "from_r1"}
@@ -137,3 +126,20 @@ func test_landmarks_are_placed_in_regions() -> void:
 		if c is Landmark:
 			n += 1
 	assert_gte(n, 1, "alueella on ympäristökerrontaa")
+
+
+func test_death_returns_to_the_last_rest_and_progress_after_it_is_lost() -> void:
+	# lepo on tallennus: levon päätteeksi kirjoitettu tila on se, johon kuolema palauttaa
+	GameState.run.progression.add_xp(1.0)
+	var level_at_rest := GameState.run.progression.level
+	assert_true(GameState.autosave(), "lepopaikka tallennettu")
+	var seed_before := GameState.world.world_seed
+	var nests_before := (GameState.world.region("r1")["nests"] as Array).size()
+	# lepopaikan jälkeinen eteneminen
+	GameState.run.add_counter("kills", 7.0)
+	GameState.world.play_seconds += 300.0
+	GameState.respawn_at_checkpoint()
+	assert_eq(GameState.world.world_seed, seed_before)
+	assert_eq((GameState.world.region("r1")["nests"] as Array).size(), nests_before, "maailma palautuu lepopaikan tilaan")
+	assert_eq(GameState.run.progression.level, level_at_rest, "hahmo palautuu lepopaikan tilaan")
+	assert_eq(float(GameState.run.counters.get("kills", 0.0)), 0.0, "levon jälkeinen eteneminen menetettiin")

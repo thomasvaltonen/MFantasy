@@ -45,15 +45,6 @@ func test_kills_and_nest_destruction_shift_reputation_through_wars() -> void:
 	assert_lt(w.reputation["hearth"], hearth_before - 10.0, "pesän tuho rangaistaan enemmän")
 
 
-func test_new_goblin_inherits_half_of_the_reputation() -> void:
-	var w := _world()
-	Factions.change(w, "hearth", 40.0)
-	Factions.change(w, "weavers", -60.0)
-	Factions.carry_over(w)
-	assert_eq(w.reputation["hearth"], 20.0)
-	assert_eq(w.reputation["weavers"], -30.0)
-
-
 func test_reputation_survives_world_save_roundtrip() -> void:
 	WorldState.path_override = "user://test_world_rep.json"
 	var w := _world()
@@ -232,13 +223,6 @@ func test_transition_is_a_clear_gate_used_with_e_and_shows_destination() -> void
 	assert_true(gate.prompt().begins_with("Suljettu:"))
 	gate.interact(world.player)
 	assert_eq(fired[0], 1, "suljettu portti ei avaudu")
-
-
-func test_new_goblin_halves_reputation_in_game() -> void:
-	await _enter()
-	GameState.world.reputation["hearth"] = 40.0
-	GameState.new_goblin()
-	assert_eq(GameState.world.reputation["hearth"], 20.0)
 
 
 func test_only_social_species_can_be_gifted_or_threatened() -> void:

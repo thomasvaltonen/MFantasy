@@ -70,16 +70,12 @@ func test_serialize_roundtrip_keeps_everything() -> void:
 	var w := WorldState.create(31, "r1")
 	RegionGen.populate(w, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	w.region("r1")["guardian_alive"] = false
-	w.add_trace("r1", Vector3(1, 2, 3), "goblin_weak")
-	w.generation = 3
 	assert_true(w.write())
 	var r := WorldState.read()
 	assert_not_null(r)
 	assert_eq(r.world_seed, 31)
-	assert_eq(r.generation, 3)
 	assert_eq(JSON.stringify(r.region("r1")["nests"]), JSON.stringify(w.region("r1")["nests"]))
 	assert_false(bool(r.region("r1")["guardian_alive"]))
-	assert_eq(r.traces.size(), 1)
 	WorldState.delete()
 	WorldState.path_override = "user://test_world.json"
 

@@ -140,17 +140,3 @@ func test_boon_is_new_skill_then_levels_up_and_effects_apply() -> void:
 	assert_gt(run.mod("max_hp_add") + run.mod("damage_mult") + run.mod("max_stamina_add") + run.mod("speed_mult"), hp_before)
 
 
-func test_boons_do_not_carry_to_the_next_goblin() -> void:
-	Meta.path_override = "user://test_meta_boon.json"
-	Meta.reset_cache()
-	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
-	var rng := RandomNumberGenerator.new()
-	run.grant_boon(rng)
-	Meta.record_run_end(run, 0, false)
-	var next := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
-	Meta.apply_to_run(next)
-	for id in next.boon_ids():
-		assert_false(next.skills.owns(id))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta_boon.json"))
-	Meta.path_override = "user://test_meta.json"
-	Meta.reset_cache()

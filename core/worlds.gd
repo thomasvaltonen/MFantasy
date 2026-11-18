@@ -1,7 +1,7 @@
 class_name Worlds
 extends RefCounted
 ## Useita tallennettuja maailmoja: jokaisella oma kansio user://worlds/<id>/ (world.json, save.json, meta.json).
-## Valittu maailma ohjaa WorldStaten, Saven ja Metan polut (path_override), joten muu koodi ei tiedä maailmoista.
+## Valittu maailma ohjaa WorldStaten ja Saven polut (path_override), joten muu koodi ei tiedä maailmoista.
 ## Sukupolvi-kuolema on maailmakohtainen: maailman tallennusta ei voi palauttaa kuoleman kumoamiseksi.
 
 const ROOT := "user://worlds/"
@@ -27,7 +27,7 @@ static func ids() -> Array[String]:
 	return out
 
 
-## Kaikki tallennetut maailmat: {id, name, generation, last_played}, viimeksi pelattu ensin.
+## Kaikki tallennetut maailmat: {id, name, last_played}, viimeksi pelattu ensin.
 static func list() -> Array[Dictionary]:
 	migrate_legacy()
 	var out: Array[Dictionary] = []
@@ -37,21 +37,19 @@ static func list() -> Array[Dictionary]:
 			continue
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary:
-			out.append({"id": id, "name": str(parsed.get("name", "")) if str(parsed.get("name", "")) != "" else "Tallennettu maailma", "generation": int(parsed.get("generation", 1)), "last_played": int(parsed.get("last_played", 0))})
+			out.append({"id": id, "name": str(parsed.get("name", "")) if str(parsed.get("name", "")) != "" else "Tallennettu maailma", "last_played": int(parsed.get("last_played", 0))})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["last_played"]) > int(b["last_played"]))
 	return out
 
 
-## Valitsee maailman: WorldStaten, Saven ja Metan tiedostot osoittavat sen kansioon.
+## Valitsee maailman: WorldStaten ja Saven tiedostot osoittavat sen kansioon.
 static func select(id: String) -> void:
 	if _base.is_empty():
-		_base = [WorldState.path_override, Save.path_override, Meta.path_override]
+		_base = [WorldState.path_override, Save.path_override]
 	current_id = id
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_of(id)))
 	WorldState.path_override = dir_of(id) + "world.json"
 	Save.path_override = dir_of(id) + "save.json"
-	Meta.path_override = dir_of(id) + "meta.json"
-	Meta.reset_cache()
 
 
 ## Luo uuden maailman (tyhjä kansio) ja valitsee sen. Nimi on "Maailma N", ellei toisin anneta.
@@ -79,8 +77,6 @@ static func clear_selection() -> void:
 	if not _base.is_empty():
 		WorldState.path_override = _base[0]
 		Save.path_override = _base[1]
-		Meta.path_override = _base[2]
-	Meta.reset_cache()
 
 
 ## Vanha yhden maailman tallennus (user://world.json ym.) siirretään ensimmäiseksi maailmaksi.

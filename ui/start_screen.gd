@@ -281,7 +281,7 @@ func _show_play() -> void:
 		row.add_theme_constant_override("separation", 10)
 		list.add_child(row)
 		var info := Label.new()
-		info.text = "%s   ·   Sukupolvi %d   ·   %s" % [str(w["name"]), int(w["generation"]), _date(int(w["last_played"]))]
+		info.text = "%s   ·   %s" % [str(w["name"]), _date(int(w["last_played"]))]
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(info)
