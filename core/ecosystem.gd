@@ -9,17 +9,20 @@ extends RefCounted
 static func step_hour(nests: Array) -> void:
 	var nest_cfg: Dictionary = DataDB.ecology["nest"]
 	var imm := float(nest_cfg["immigration_per_hour"])
+	_lifecycle(nests)
 	# saaliiden kokonaismäärä lajeittain
 	var totals := {}
 	var caps := {}
 	for n in nests:
-		if bool(n["destroyed"]):
+		if bool(n["destroyed"]) or str(n.get("status", "")) == "abandoned":
 			continue
 		var sp: String = n["species"]
 		totals[sp] = float(totals.get(sp, 0.0)) + float(n["pop"])
 		caps[sp] = float(caps.get(sp, 0.0)) + float(n["cap"])
 	var kills_by_species := {}
 	for n in nests:
+		if str(n.get("status", "")) == "abandoned":
+			continue
 		if bool(n["destroyed"]):
 			n["pop"] = maxf(0.0, float(n["pop"]) - 0.5)
 			continue
@@ -55,6 +58,35 @@ static func step_hour(nests: Array) -> void:
 			if str(n["species"]) == sp and not bool(n["destroyed"]) and total > 0.0:
 				var share := float(n["pop"]) / total
 				n["pop"] = maxf(0.0, float(n["pop"]) - float(kills_by_species[sp]) * share)
+
+
+## Pesän elinkaari: uusi -> vakiintunut (24 h), tyhjä vakiintunut -> hylätty (48 h), tuhottu -> vallattu (12 h jälkeen, jos naapuri on vahva) tai pysyy tuhottuna.
+static func _lifecycle(nests: Array) -> void:
+	for n in nests:
+		var st := str(n.get("status", "established"))
+		n["age_h"] = float(n.get("age_h", 0.0)) + 1.0
+		if st == "new" and float(n["age_h"]) >= 24.0:
+			n["status"] = "established"
+		elif st in ["established", "occupied"]:
+			if bool(n["destroyed"]):
+				n["destroyed_h"] = float(n.get("destroyed_h", 0.0)) + 1.0
+				if float(n["destroyed_h"]) >= 12.0:
+					for o in nests:
+						if o != n and not bool(o["destroyed"]) and str(o.get("status", "")) != "abandoned" and str(o["species"]) != str(n["species"]) and float(o["pop"]) >= 3.0:
+							n["species"] = o["species"]   # vallattu: vahvempi naapurilaji muuttaa tuhottuun pesään
+							n["destroyed"] = false
+							n["status"] = "occupied"
+							n["pop"] = 1.0
+							n["cap"] = maxf(float(n["cap"]), 3.0)
+							n["destroyed_h"] = 0.0
+							n["age_h"] = 0.0
+							break
+			elif float(n["pop"]) <= 0.01:
+				n["empty_h"] = float(n.get("empty_h", 0.0)) + 1.0
+				if float(n["empty_h"]) >= 48.0:
+					n["status"] = "abandoned"
+			else:
+				n["empty_h"] = 0.0
 
 
 ## Kuinka monta tuntia alueen tila on jäänyt jälkeen. Palauttaa kuinka monta askelta ajettiin.

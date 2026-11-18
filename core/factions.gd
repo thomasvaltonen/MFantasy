@@ -110,7 +110,7 @@ static func raid_hour(nests: Array) -> void:
 	var rcfg: Dictionary = cfg()["raid"]
 	var strength := {}
 	for n in nests:
-		if bool(n["destroyed"]):
+		if bool(n["destroyed"]) or str(n.get("status", "")) == "abandoned":
 			continue
 		var fid := of(str(n["species"]))
 		if fid != "":

@@ -193,6 +193,10 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 			holder.add_child(_decal("ash", size, Color(0.04, 0.035, 0.03), 0.8))
 			holder.set_meta("radius", size * 0.5)
 			holder.set_meta("height", 0.03)
+		"footprint":
+			holder.add_child(_decal("foot", size, Color(0.08, 0.06, 0.05), 0.75))
+			holder.set_meta("radius", size * 0.5)
+			holder.set_meta("height", 0.03)
 		"web_mat":
 			holder.add_child(_decal("web", size, Color(0.92, 0.92, 0.88), 0.6))
 			holder.set_meta("radius", size * 0.5)
@@ -224,6 +228,11 @@ static func _decal(kind: String, size: float, col: Color, alpha: float) -> MeshI
 				if kind == "ash":
 					a = clampf(1.0 - r, 0.0, 1.0)
 					a = a * a * (3.0 - 2.0 * a)
+				elif kind == "foot":
+					# kaksi soikeaa painaumaa (kärki ja kanta)
+					var e1 := (u * u) / 0.12 + ((v + 0.45) * (v + 0.45)) / 0.06
+					var e2 := (u * u) / 0.2 + ((v - 0.3) * (v - 0.3)) / 0.18
+					a = 1.0 if minf(e1, e2) < 1.0 else 0.0
 				elif r < 1.0:
 					var ang := atan2(v, u)
 					var spoke := 1.0 - clampf(absf(sin(ang * 4.0)) * 9.0, 0.0, 1.0)   # 8 sädettä

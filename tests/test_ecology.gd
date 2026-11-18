@@ -65,8 +65,10 @@ func test_ecosystem_stays_balanced_for_500_hours_without_player() -> void:
 				max_over_cap = maxf(max_over_cap, pop - float(n["cap"]))
 		assert_lte(max_over_cap, 0.001, "%s: populaatio ei ylitä pesän kapasiteettia" % rid)
 		for n in nests:
+			if str(n.get("status", "")) == "abandoned":
+				continue   # hylätty pesä on tyhjä tarkoituksella
 			assert_gt(float(n["pop"]), 0.5, "%s: pesä %s ei kuole sukupuuttoon ilman syytä" % [rid, n["id"]])
-			assert_gt(float(min_pop[str(n["id"])]), 0.2, "%s: pesä %s ei romahda lähelle nollaa" % [rid, n["id"]])
+			assert_gt(float(min_pop.get(str(n["id"]), 1.0)), 0.2, "%s: pesä %s ei romahda lähelle nollaa" % [rid, n["id"]])
 
 
 func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
@@ -94,12 +96,48 @@ func test_destroyed_nest_dies_out_and_stays_dead() -> void:
 	var nests := _nests("r1")
 	var target: Dictionary = nests[0]
 	target["destroyed"] = true
-	for _i in 30:
+	for _i in 8:
 		Ecosystem.step_hour(nests)
 	assert_eq(float(target["pop"]), 0.0, "tuhotun pesän populaatio on nolla")
-	for _i in 100:
+	assert_true(bool(target["destroyed"]), "pesä pysyy tuhottuna ennen vallausta")
+
+
+func test_nest_lifecycle_new_established_abandoned_destroyed_occupied() -> void:
+	var nests := _nests("r1")
+	var fresh: Dictionary = {}
+	var empty: Dictionary = {}
+	for n in nests:
+		if str(n.get("status", "")) == "new":
+			fresh = n
+	assert_false(fresh.is_empty(), "alueella on uusi pesä")
+	for _i in 30:
 		Ecosystem.step_hour(nests)
-	assert_eq(float(target["pop"]), 0.0, "eikä palaa")
+	assert_eq(str(fresh["status"]), "established", "uusi pesä vakiintuu")
+	# tyhjä vakiintunut pesä hylätään
+	empty = nests[2]
+	empty["pop"] = 0.0
+	empty["cap"] = 0.0
+	for _i in 60:
+		empty["pop"] = 0.0
+		Ecosystem.step_hour(nests)
+	assert_eq(str(empty["status"]), "abandoned", "tyhjä pesä hylätään")
+	# tuhottu pesä vallataan, kun vahva naapurilaji on lähellä
+	var victim: Dictionary = nests[0]
+	var rival_species := ""
+	for n in nests:
+		if str(n["species"]) != str(victim["species"]) and str(n.get("status", "")) != "abandoned":
+			rival_species = str(n["species"])
+			n["pop"] = 5.0
+	victim["destroyed"] = true
+	victim["pop"] = 0.0
+	for _i in 20:
+		for n in nests:
+			if str(n["species"]) == rival_species and n != victim:
+				n["pop"] = maxf(float(n["pop"]), 4.0)
+		Ecosystem.step_hour(nests)
+	if rival_species != "":
+		assert_eq(str(victim["status"]), "occupied", "tuhottu pesä vallataan")
+		assert_false(bool(victim["destroyed"]))
 
 
 func test_removing_the_predator_lets_prey_recover_to_capacity() -> void:
@@ -110,7 +148,7 @@ func test_removing_the_predator_lets_prey_recover_to_capacity() -> void:
 	for _i in 300:
 		Ecosystem.step_hour(nests)
 	for n in nests:
-		if str(n["species"]) == "test_enemy":
+		if str(n["species"]) == "test_enemy" and str(n.get("status", "")) != "abandoned":
 			assert_gt(float(n["pop"]), float(n["cap"]) * 0.8, "saalis kasvaa lähes täyteen kapasiteettiin")
 
 
@@ -185,7 +223,7 @@ func test_destroying_a_nest_gives_reward_and_stops_growth() -> void:
 			boons += 1
 	assert_eq(boons, 1, "pesä antaa pysyvän löydön")
 	assert_gte(GameState.run.progression.skill_points, 2, "ja taitopisteitä")
-	for _i in 30:
+	for _i in 8:
 		Ecosystem.step_hour(GameState.world.region("r1")["nests"])
 	assert_eq(float(st["pop"]), 0.0)
 

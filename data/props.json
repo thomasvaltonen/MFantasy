@@ -87,6 +87,7 @@
   "egg",
   "ember",
   "flame",
-  "ash"
+  "ash",
+  "footprint"
  ]
 }

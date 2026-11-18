@@ -10,6 +10,8 @@ var species := ""
 var hp := 45.0
 var max_hp := 45.0
 var is_destroyed := false
+var abandoned := false         # hylätty pesä: ei asukkaita, ei tulta; ympäristökerrontaa ja riskialtis lepopaikka
+var zones: Array = []          # vyöhykkeet pesän paikallisessa tasossa: [{kind, off: [dx, dz]}] (makuu, vartio, ruoka, jätökset)
 var style := "camp"            # lajikohtainen ulkoasu (data/ecology.json -> nest_style)
 var ground: Callable             # (x, z) -> lattiapiste maailmassa; osat asetetaan lattiaan sen avulla
 var _mound: Node3D               # pesän ydin: isku kohdistuu tähän ja se romahtaa tuhoutuessa
@@ -56,6 +58,9 @@ func _ready() -> void:
 			_build_camp()
 	_glow_base = _glow.emission_energy_multiplier
 	_remains()
+	_zone_props()
+	if abandoned:
+		_go_cold()
 	_settle()
 	_seams()
 
@@ -316,6 +321,45 @@ func hit(damage: float) -> void:
 		for e in residents:
 			if is_instance_valid(e) and (e as Enemy).ambusher:
 				(e as Enemy).spring()
+
+
+## Vyöhykkeiden esineet: makuupaikka, ruokavarasto ja tähteet, jätökset (sijoitus kammion muodon mukaan).
+func _zone_props() -> void:
+	for z in zones:
+		var o: Array = z["off"]
+		var lx := float(o[0])
+		var lz := float(o[1])
+		match str(z["kind"]):
+			"lying":
+				var beds := 2 if style == "camp" else 1
+				for i in beds:
+					var role := "straw_bed" if style in ["camp", "bones"] else ("cocoon" if style == "web" else "egg")
+					var b := _prop(role, 1.6 if role == "straw_bed" else 1.0, "width" if role == "straw_bed" else "height")
+					_put(_decor, b, lx + float(i) * 0.9, lz + float(i) * 0.6)
+					b.rotation.y = _rng.randf() * TAU
+			"food":
+				for i in 2:
+					_put(_decor, _prop("sack", 0.5), lx + float(i) * 0.5, lz)
+				var bn := _prop("bone", 0.6, "width")
+				_put(_decor, bn, lx - 0.4, lz + 0.5, 0.05)
+				bn.rotation.y = _rng.randf() * TAU
+			"waste":
+				_put(_decor, PropKit.make("ash", _rng, 1.0), lx, lz)
+				for i in 3:
+					var sk := _prop("pebble", 0.25, "width")
+					_put(_decor, sk, lx + _rng.randf_range(-0.8, 0.8), lz + _rng.randf_range(-0.8, 0.8))
+
+
+## Hylätty pesä: tuli sammunut, ääni pois, rakenne romahtanut osittain.
+func _go_cold() -> void:
+	if _fire != null:
+		_fire.light_energy = 0.0
+		_fire.remove_from_group("light_sources")
+	_glow.emission_energy_multiplier = 0.0
+	for p in find_children("*", "AudioStreamPlayer3D", true, false):
+		p.queue_free()
+	_mound.scale = Vector3(1.0, 0.6, 1.0)
+	(get_child(0) as CollisionShape3D).disabled = true   # hylättyä pesää ei tuhota (ei palkintoa)
 
 
 func show_destroyed() -> void:

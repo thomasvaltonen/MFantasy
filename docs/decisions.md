@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Aloitusalueen pesät harvinaisiksi ja realistisiksi
+Päätös: aloitusalueella on 3 asuttua pesää ja 1 hylätty (8 tilassa), pesä on aina sivukammiossa (ei salin keskellä; kammion suunta haetaan generaattorissa kulmasta, jossa ei ole yhteyksiä, muita saleja eikä aarrehuonetta), pesäpaikka täyttää lajin tarpeet (datassa), vyöhykkeet (makuu, ruoka, jätökset, vartio) sijoittuvat kammion muodon mukaan, jäljet ja reviirin merkit seuraavat reittiä (tiheys laskee etäisyyden mukana), reitit päättyvät yhteiselle vesipaikalle. Elinkaari (uusi, vakiintunut, hylätty, tuhottu, vallattu) kulkee `Ecosystem.step_hour`:ssa. Pesäalusta kaivetaan jalanjäljen alimman lattian tasolle (ylämäen puoli kaivetaan sisään), koska alusta voi vain laskea lattiaa. Vaikutus: `data/spaces.json`, `data/ecology.json`, `tools/gen_regions.js`, `tools/bake_sites.gd`, `core/ecosystem.gd`, `core/survival.gd`, `world/region.gd`, `world/nest.gd`, `world/prop_kit.gd`, `tests/test_nests_r1.gd`.
+
 ## 2026-11-18 – Aloitusalueen uniikit tilat
 Päätös: aloitusalueen 8 tilaa määritellään datassa kahdeksalla kerroksella (`data/spaces.json`) ja rakennetaan generaattorilla: jokaisella tilalla on oma pääpiirteensä geometriana (8 eri tyyppiä, ei kahta samaa), ≥2 reittiä (yhteyksiä lisättiin 9 -> 11, tyypit ryömintä/kiipeily/vesi/tavallinen), sisäänkäynti, josta pääpiirre näkyy (testattu SDF-näkölinjalla), tilojen valot ja vesialtaat (`glows`, `cave.water`). Generaattori palauttaa satunnaislukujen tilan r1-lohkon jälkeen entiseen arvoon, joten muut alueet pysyvät täsmälleen ennallaan. Muille alueille tyyli viedään vasta hyväksynnän jälkeen. Vaikutus: `data/spaces.json`, `tools/gen_regions.js`, `world/region.gd`, `debug/space_shots.*`, `tests/test_spaces.gd`.
 

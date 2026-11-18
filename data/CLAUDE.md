@@ -101,3 +101,6 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Tilat (data/spaces.json)
 - Uusi tila täyttää kaikki 8 kerrosta ja saa yhden lauseen kuvauksen; pääpiirre on geometriaa (ei pelkkiä propseja) ja eri kuin muilla alueen tiloilla; sisäänkäynniltä pääpiirteen on näytävä (`tests/test_spaces.gd`); naapuritilat eroavat koon tai sävyn mukaan. Kun generaattoriin lisätään satunnaisuutta, palauta `seed` blokin lopussa, jottei muiden alueiden luolat muutu.
+
+## Pesien sijoittelu (aloitusalue)
+- Uusi pesä: lisää `spaces.json` -> `nests` (tila, laji, tyyppi, tila-ase, reitin kohde) ja lajille `habitat` (`ecology.json`); paikan on täytettävä lajin tarpeet (`tests/test_nests_r1.gd`). Pesä ei koskaan ole salin keskellä. Hylätty pesä ei sisällä asukkaita.

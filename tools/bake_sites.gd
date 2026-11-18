@@ -24,6 +24,13 @@ func _initialize() -> void:
 		for ns in def["sites"]["nests"]:
 			var pf: Dictionary = cave["platforms"][int(ns["platform"])]
 			var y := _floor(sdf, float(pf["center"][0]), float(pf["center"][1]), float(pf["y"]))
+			if def.has("spaces"):
+				# rinteeseen kaiverrettu alusta: taso on jalanjäljen alin lattia (ylämäen puoli kaivetaan sisään, ei kuoppia alustan alle)
+				for k in 8:
+					var ang := TAU * float(k) / 8.0
+					var py := _floor(sdf, float(pf["center"][0]) + cos(ang) * 2.5, float(pf["center"][1]) + sin(ang) * 2.5, float(pf["y"]) + 1.0)
+					if py != -INF:
+						y = minf(y, py)
 			pf["y"] = snappedf(y, 0.01)
 			for n in def["nests"]:
 				if str(n["id"]) == str(ns["id"]):

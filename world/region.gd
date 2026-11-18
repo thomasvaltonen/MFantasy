@@ -42,6 +42,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	Ecosystem.catch_up(world, id)
 	st["visited"] = true
 	_spawn_nests(st)
+	_spawn_traces(st)
 	_spawn_items(st)
 	_spawn_treasure_rooms()
 	_spawn_chests(st)
@@ -268,6 +269,9 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.max_hp = float(DataDB.ecology["nest"]["hp"])
 		node.hp = float(n["hp"])
 		node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
+		var ndef := _nest_def(str(n["id"]))
+		node.zones = ndef.get("zones", [])
+		node.abandoned = str(n.get("status", "")) == "abandoned"
 		node.ground = Callable(self, "floor_near").bind(float(n["pos"][1]) + 3.0)   # oikea kerros korkeusvihjeellä
 		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
 		add_child(node)
@@ -282,6 +286,52 @@ func _spawn_nests(st: Dictionary) -> void:
 			_spawn_resident(n, i)
 		if bool(n["leader_alive"]) and str(n["leader"]) != "":
 			_spawn_leader(n)
+
+
+func _nest_def(nid: String) -> Dictionary:
+	for nd in def.get("nests", []):
+		if str(nd["id"]) == nid:
+			return nd
+	return {}
+
+
+## Jäljet pesältä reitin varrella (enemmän pesän lähellä) ja reviirin rajan merkit; sijoitus Placementilla.
+func _spawn_traces(st: Dictionary) -> void:
+	var holder := Node3D.new()
+	holder.name = "Traces"
+	add_child(holder)
+	var rng := RandomNumberGenerator.new()
+	for n in st["nests"]:
+		var nd := _nest_def(str(n["id"]))
+		if bool(n["destroyed"]):
+			continue
+		rng.seed = hash(str(n["id"]))
+		for t in nd.get("traces", []):
+			var x := float(t["pos"][0])
+			var z := float(t["pos"][1])
+			var g := floor_near(x, z, float(n["pos"][1]) + 8.0)
+			if g.y == -INF or absf(g.y - float(n["pos"][1])) > 9.0:
+				continue
+			var node: Node3D
+			if str(t["kind"]) == "marker":
+				node = Node3D.new()
+				node.add_child(PropKit.make("pebble", rng, 0.35, "width"))
+				var bone := PropKit.make("bone", rng, 0.5, "width")
+				bone.position = Vector3(0.3, 0.2, 0.1)
+				node.add_child(bone)
+				node.set_meta("radius", 0.4)
+			else:
+				node = PropKit.make("footprint", rng, 0.5)
+			node.set_meta("trace_s", float(t["s"]))
+			node.set_meta("trace_kind", str(t["kind"]))
+			node.set_meta("nest_id", str(n["id"]))
+			node.add_to_group("traces")
+			node.position = g
+			node.rotation.y = rng.randf() * TAU
+			holder.add_child(node)
+			node.set_meta("grounded", true)
+			if not Placement.settle_node(node, Callable(self, "floor_near").bind(g.y + 1.2), 0.3, 0.3):
+				node.queue_free()
 
 
 func _spawn_items(st: Dictionary) -> void:
@@ -438,6 +488,14 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 		if y != -INF and absf(y - nest_p.y) < 4.0:
 			spot = Vector3(x, y, z)
 			break
+	var zd: Array = _nest_def(str(n["id"])).get("zones", [])
+	for z in zd:
+		if str(z["kind"]) == ("guard" if guard else "lying"):
+			var zx := nest_p.x + float(z["off"][0]) + rng.randf_range(-0.8, 0.8)
+			var zz := nest_p.z + float(z["off"][1]) + rng.randf_range(-0.8, 0.8)
+			var zy := cave.sdf.floor_y(zx, zz, nest_p.y + 4.0, nest_p.y - 4.0, 0.15)
+			if zy != -INF and absf(zy - nest_p.y) < 2.5:
+				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])
 	e.power = float(def["power"])
@@ -637,7 +695,7 @@ func _live_population(world: WorldState, delta: float) -> void:
 	var cfg: Dictionary = DataDB.ecology
 	var sph := float(cfg["clock"]["seconds_per_hour"])
 	for n in world.region(id)["nests"]:
-		if bool(n["destroyed"]):
+		if bool(n["destroyed"]) or str(n.get("status", "")) == "abandoned":
 			continue
 		var info := Ecology.species(str(n["species"]))
 		var bph := float(info.get("birth_per_hour", 0.0))

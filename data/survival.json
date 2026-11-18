@@ -124,7 +124,8 @@
    "lure": 0.8,
    "light": 0.45,
    "noise": 0.7,
-   "roamer": 0.8
+   "roamer": 0.8,
+   "abandoned": 0.5
   },
   "route_radius": 9.0,
   "nest_radius": 24.0,
@@ -154,7 +155,8 @@
   "vigilance": {
    "counter": "rests_survived",
    "per_level": 3
-  }
+  },
+  "abandoned_radius": 12.0
  },
  "hunt": {
   "satiety_start_min": 0.3,

@@ -29,7 +29,13 @@
    "birth_per_hour": 0.35,
    "hunger_rate": 0,
    "social": true,
-   "nest_style": "camp"
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5,
+    "water_near": true,
+    "min_link_dist_from_predators": 2
+   }
   },
   "skirmisher": {
    "rank": 2.5,
@@ -45,7 +51,14 @@
    ],
    "birth_per_hour": 0.3,
    "hunt_rate": 0.012,
-   "nest_style": "web"
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.6,
+    "dark": true,
+    "rough_walls": true,
+    "water_near": true
+   }
   },
   "brute": {
    "rank": 4,
@@ -58,7 +71,11 @@
     24
    ],
    "birth_per_hour": 0,
-   "nest_style": "bones"
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5
+   }
   },
   "ember_goblin": {
    "rank": 3,
@@ -73,7 +90,12 @@
    "birth_per_hour": 0.35,
    "social": true,
    "communicates": true,
-   "nest_style": "camp"
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   }
   },
   "slag_spider": {
    "rank": 3,
@@ -89,7 +111,13 @@
    ],
    "birth_per_hour": 0.3,
    "hunt_rate": 0.012,
-   "nest_style": "web"
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.6,
+    "dark": true,
+    "rough_walls": true
+   }
   },
   "magma_golem": {
    "rank": 5,
@@ -102,7 +130,10 @@
     24
    ],
    "birth_per_hour": 0,
-   "nest_style": "stones"
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   }
   },
   "crystal_goblin": {
    "rank": 3,
@@ -117,7 +148,12 @@
    "birth_per_hour": 0.35,
    "social": true,
    "communicates": true,
-   "nest_style": "camp"
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "dark": true
+   }
   },
   "gloom_spider": {
    "rank": 3,
@@ -133,7 +169,13 @@
    ],
    "birth_per_hour": 0.3,
    "hunt_rate": 0.012,
-   "nest_style": "web"
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.6,
+    "dark": true,
+    "rough_walls": true
+   }
   },
   "stone_golem": {
    "rank": 5,
@@ -146,7 +188,10 @@
     24
    ],
    "birth_per_hour": 0,
-   "nest_style": "stones"
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   }
   },
   "wyvern": {
    "rank": 3.5,
@@ -162,7 +207,12 @@
    ],
    "birth_per_hour": 0.12,
    "hunt_rate": 0.01,
-   "nest_style": "roost"
+   "nest_style": "roost",
+   "habitat": {
+    "nest_type": "orsi",
+    "high_ledge": true,
+    "min_shelter": 0.3
+   }
   }
  },
  "nest": {

@@ -13,10 +13,13 @@ static func cfg() -> Dictionary:
 
 ## Kerää lepopaikan kontekstin kohtauksen ryhmistä (pesät, vihollisten reitit, raadot, valot, melu, kulkijat).
 static func scan(tree: SceneTree, pos: Vector3, hour: float, noise_age_s: float, noise_pos: Vector3) -> Dictionary:
-	var ctx := {"pos": pos, "hour": hour, "routes": [], "nests": [], "corpses": [], "lights": [], "roamers": [], "noise_age": noise_age_s, "noise_pos": noise_pos}
+	var ctx := {"pos": pos, "hour": hour, "abandoned": [], "routes": [], "nests": [], "corpses": [], "lights": [], "roamers": [], "noise_age": noise_age_s, "noise_pos": noise_pos}
 	for o in tree.get_nodes_in_group("nests"):
 		var n := o as Nest
 		if n == null or n.is_destroyed:
+			continue
+		if n.abandoned:
+			ctx["abandoned"].append(n.global_position)
 			continue
 		ctx["nests"].append({"pos": n.global_position, "species": n.species, "nest_id": n.nest_id, "active": Ecology.is_active(n.species, hour)})
 	for o in tree.get_nodes_in_group("enemies"):
@@ -51,8 +54,8 @@ static func rest_risk(ctx: Dictionary) -> Dictionary:
 	var r: Dictionary = cfg()["rest"]
 	var w: Dictionary = r["weights"]
 	var pos: Vector3 = ctx["pos"]
-	var parts := {"route": 0.0, "nest": 0.0, "lure": 0.0, "light": 0.0, "noise": 0.0, "roamer": 0.0}
-	var src := {"route": {}, "nest": {}, "lure": {}, "light": {}, "noise": {}, "roamer": {}}
+	var parts := {"route": 0.0, "nest": 0.0, "lure": 0.0, "light": 0.0, "noise": 0.0, "roamer": 0.0, "abandoned": 0.0}
+	var src := {"route": {}, "nest": {}, "lure": {}, "light": {}, "noise": {}, "roamer": {}, "abandoned": {}}
 	for rt in ctx["routes"]:
 		if not bool(rt["active"]):
 			continue
@@ -101,6 +104,13 @@ static func rest_risk(ctx: Dictionary) -> Dictionary:
 	if not predator_nest.is_empty():
 		src["light"] = predator_nest
 		src["noise"] = predator_nest
+	# hylätty pesä on riskialtis lepopaikka: sen uudeksi asukkaaksi voi ilmestyä läheinen laji
+	for ap in ctx.get("abandoned", []):
+		var ca := _near((ap as Vector3).distance_to(pos), float(r["abandoned_radius"]))
+		if ca > parts["abandoned"]:
+			parts["abandoned"] = ca
+			if not predator_nest.is_empty():
+				src["abandoned"] = {"reason": "scavenging", "species": predator_nest["species"], "nest_id": predator_nest["nest_id"]}
 	var age := float(ctx["noise_age"])
 	if age < float(r["noise_window_s"]):
 		parts["noise"] = (1.0 - age / float(r["noise_window_s"])) * _near((ctx["noise_pos"] as Vector3).distance_to(pos), float(r["noise_radius"]))
