@@ -285,46 +285,62 @@ for (const rid in NEST_PLAN) {
   const nbrs = (k) => links.filter(l => l[0] === k || l[1] === k).map(l => (l[0] === k ? l[1] : l[0]));
   const bfs = (a, b) => { const prev = { [a]: null }; const q = [a]; while (q.length) { const k = q.shift(); if (k === b) break; for (const n2 of nbrs(k)) if (!(n2 in prev)) { prev[n2] = k; q.push(n2); } } const path = []; for (let k = b; k !== null; k = prev[k]) path.unshift(k); return path; };
   const tubePts = (a, b) => { const t = lt[a + b] ? lt[a + b].pts : (lt[b + a] ? lt[b + a].pts.slice().reverse() : null); return t || []; };
+  const NEST_ROOMS = { palisade: { across: 14, along: 14, nest_off: 0.0 }, silk: { across: 12, along: 12, nest_off: 0.05 }, ribs: { across: 8, along: 18, nest_off: 0.2 } };
+  R.r1.nests = R.r1.nests.filter(x => SPN[x.id]);
   for (const id in SPN) {
     const np = SPN[id]; let n = R.r1.nests.find(x => x.id === id);
     if (!n) { n = { id, species: np.species, cap: 6, start: 0, guards: 0 }; R.r1.nests.push(n); }
     n.species = np.species; n.status = np.status; n.nest_type = np.type; n.space = np.space; n.territory = np.territory;
     if (np.status === "abandoned") { n.start = 0; n.cap = 1; n.guards = 0; delete n.leader; }
     const [hx, hy, hz, rx, rz] = sp[np.space].hall;
-    const ar = np.radius;
-    // kammion suunta: lähin kulma toivotusta, jossa ei ole yhteyksiä, muita saleja, aiempia kammioita eikä aarrehuonetta lähellä
-    const linkAngles = links.filter(l => l[0] === np.space || l[1] === np.space).map(l => { const o = sp[l[0] === np.space ? l[1] : l[0]].hall; return Math.atan2(o[2] - hz, o[0] - hx); });
-    const others = Object.keys(sp).filter(k => k !== np.space).map(k => ({ c: [sp[k].hall[0], sp[k].hall[2]], r: Math.max(sp[k].hall[3], sp[k].hall[4]) }));
-    const taken = (R.r1.nests.filter(x => x.alcove && x.id !== id).map(x => ({ c: [x.alcove[0], x.alcove[1]], r: x.alcove[2] })));
-    const roomsXZ = [[-48, 30, 8], [56, -22, 6]].map(r => ({ c: [r[0], r[1]], r: r[2] + 3 }));
+    // Pesä on oma suljettu huoneensa (kuten aarrehuone): suorakulmainen kaiverrus (SDF `rooms`), jonka sisään NestRoom rakentaa lajityypin oman rakenteen.
+    // Huone on salin ulkopuolella pitkän käytävän päässä (kynnys: käytävällä jäljet, merkit ja rakenteen ensimmäiset osat); suunta on jokin neljästä ilmansuunnasta.
+    const kd = NEST_ROOMS[np.room], MARGIN = 2.0, RH = 5.6;
+    const cards = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((u, v) => {
+      const df = (q) => { let x = Math.abs(Math.atan2(q[1], q[0]) - np.angle_deg * Math.PI / 180) % (2 * Math.PI); return x > Math.PI ? 2 * Math.PI - x : x; };
+      return df(u) - df(v);
+    });
+    const boxHit = (b1, b2, pad) => !(b1[1] + pad < b2[0] || b2[1] + pad < b1[0] || b1[3] + pad < b2[2] || b2[3] + pad < b1[2]);
     let best = null;
-    for (let off = 0; off <= 180 && !best; off += 10) for (const sg of off === 0 ? [1] : [1, -1]) {
-      const a0 = (np.angle_deg + sg * off) * Math.PI / 180;
-      const cx = hx + Math.cos(a0) * (rx * 0.8 + ar * 0.9), cz = hz + Math.sin(a0) * (rz * 0.8 + ar * 0.9);
-      const angOk = linkAngles.every(la => { let df = Math.abs(a0 - la) % (2 * Math.PI); if (df > Math.PI) df = 2 * Math.PI - df; return df > 0.9; });
-      const farOk = others.concat(taken, roomsXZ).every(o => Math.hypot(cx - o.c[0], cz - o.c[1]) > ar + o.r * 0.7 + 1.5);
-      const geomOk = cave.tubes.every(t => t.points.every((p, i) => { const rr = (Array.isArray(t.radius) ? t.radius[i] : t.radius) || 2; return Math.hypot(cx - p[0], cz - p[2]) > ar + rr + 1.0; }))
-        && cave.pits.every(p => Math.hypot(cx - p.center[0], cz - p.center[2]) > ar + Math.max(p.radii[0], p.radii[2]) + 1.0)
-        && cave.solids.every(q => Math.hypot(cx - q.center[0], cz - q.center[2]) > ar + Math.max(q.radii[0], q.radii[2]) + 0.5);
-      if (angOk && farOk && geomOk) best = a0;
+    for (const dir of cards) for (const tl of [12, 16, 20, 24]) {
+      if (best) break;
+      const xa = dir[0] !== 0, w = xa ? kd.along : kd.across, dd = xa ? kd.across : kd.along, half = xa ? w / 2 : dd / 2, ext = xa ? rx : rz;
+      const edge = ext * 0.7, cx = hx + dir[0] * (edge + tl + MARGIN + half), cz = hz + dir[1] * (edge + tl + MARGIN + half);
+      const box = [cx - w / 2 - MARGIN, cx + w / 2 + MARGIN, cz - dd / 2 - MARGIN, cz + dd / 2 + MARGIN];
+      let ok = true;
+      for (const h of cave.halls) { const hb = [h.center[0] - h.radii[0], h.center[0] + h.radii[0], h.center[2] - h.radii[2], h.center[2] + h.radii[2]]; if (boxHit(box, hb, 2.0)) ok = false; }
+      for (const r of cave.rooms || []) if (boxHit(box, [r.center[0] - r.half[0], r.center[0] + r.half[0], r.center[2] - r.half[2], r.center[2] + r.half[2]], 3.0)) ok = false;
+      for (const t of cave.tubes) t.points.forEach((q, i) => { const rr = (Array.isArray(t.radius) ? t.radius[i] : t.radius) || 2; if (boxHit(box, [q[0] - rr, q[0] + rr, q[2] - rr, q[2] + rr], 1.5)) ok = false; });
+      for (const q of cave.pits) if (boxHit(box, [q.center[0] - q.radii[0], q.center[0] + q.radii[0], q.center[2] - q.radii[2], q.center[2] + q.radii[2]], 1.5)) ok = false;
+      for (const q of cave.solids) if (boxHit(box, [q.center[0] - q.radii[0], q.center[0] + q.radii[0], q.center[2] - q.radii[2], q.center[2] + q.radii[2]], 0.5)) ok = false;
+      for (const q of cave.platforms) if (boxHit(box, [q.center[0] - q.radius, q.center[0] + q.radius, q.center[1] - q.radius, q.center[1] + q.radius], 1.0)) ok = false;
+      for (const r of [[-48, 30, 8], [56, -22, 6]]) if (boxHit(box, [r[0] - r[2] - 3, r[0] + r[2] + 3, r[1] - r[2] - 3, r[1] + r[2] + 3], 2.0)) ok = false;
+      for (const t of R.r1.nest_rooms || []) if (boxHit(box, [t.box[0], t.box[1], t.box[2], t.box[3]], 3.0)) ok = false;
+      // käytävä salin laidalta huoneelle ei saa osua muihin saleihin
+      for (let u = 0; u <= edge + tl && ok; u += 1.5) { const px = hx + dir[0] * (ext * 0.5 + u), pz = hz + dir[1] * (ext * 0.5 + u); for (const h of cave.halls) { if (Math.abs(h.center[0] - hx) < 0.01 && Math.abs(h.center[2] - hz) < 0.01) continue; if (u > ext * 0.3 && Math.abs(px - h.center[0]) < h.radii[0] + 1 && Math.abs(pz - h.center[2]) < h.radii[2] + 1) ok = false; } }
+      if (ok) best = { dir, tl, cx, cz, w, dd, half, edge, box };
     }
-    const a = best === null ? np.angle_deg * Math.PI / 180 : best, d = [Math.cos(a), Math.sin(a)], pr = [-d[1], d[0]];
-    const ax = hx + d[0] * (rx * 0.8 + ar * 0.9), az = hz + d[1] * (rz * 0.8 + ar * 0.9);
-    const ay = hy + 0.7;
-    cave.halls.push({ center: [ax, ay, az], radii: [ar, 3.2, ar * 0.85], radius_low: 2.6 });
-    cave.tubes.push({ points: [[hx + d[0] * rx * 0.55, hy - 0.68, hz + d[1] * rz * 0.55], [ax - d[0] * ar * 0.55, hy + 0.1, az - d[1] * ar * 0.55]], radius: [2.0, 2.0] });   // pohja samalla tasolla kuin alusta (ei kuoppaa alustan alle)
-    const floor = hy - 1.9;
-    const nx = ax + d[0] * 1.4, nz = az + d[1] * 1.4;   // pesä kammion perällä (alusta ei ulotu sisäänkäynnin sisäänajon alle)
-    n.pos = [+nx.toFixed(2), +floor.toFixed(2), +nz.toFixed(2)];
-    n.alcove = [+ax.toFixed(2), +az.toFixed(2), ar];
-    // vyöhykkeet kammion muodon mukaan: makuu perällä, vartio sisäänkäynnillä, ruoka ja jätökset sivuilla (ei kiinteää ympyrää)
-    const z = (k, f, g) => ({ kind: k, off: [+(d[0] * (ar * f - 1.4) + pr[0] * ar * g).toFixed(2), +(d[1] * (ar * f - 1.4) + pr[1] * ar * g).toFixed(2)] });
-    n.zones = [z("lying", 0.4, 0.0), z("guard", -0.65, 0.1), z("food", 0.05, 0.62), z("waste", 0.15, -0.62)];
+    if (!best) throw new Error("pesähuoneelle ei löydy paikkaa: " + id);
+    const { dir, tl, cx, cz, w, dd, half, edge } = best, pr = [-dir[1], dir[0]];
+    const fy0 = +(hy - 1.9).toFixed(2);
+    cave.rooms = cave.rooms || [];
+    cave.rooms.push({ center: [+cx.toFixed(2), fy0 + RH / 2, +cz.toFixed(2)], half: [w / 2 + MARGIN, RH / 2, dd / 2 + MARGIN] });
+    const dp = [cx - dir[0] * (half + MARGIN - 0.1), cz - dir[1] * (half + MARGIN - 0.1)], endp = [hx + dir[0] * edge, hz + dir[1] * edge];
+    cave.tubes.push({ points: [[dp[0], fy0 + 1.8, dp[1]], [endp[0], fy0 + 2.5, endp[1]]], radius: [1.8, 2.5] });
+    const b0 = cave.bounds; b0.min = [Math.min(b0.min[0], best.box[0] - 6), b0.min[1], Math.min(b0.min[2], best.box[2] - 6)]; b0.max = [Math.max(b0.max[0], best.box[1] + 6), b0.max[1], Math.max(b0.max[2], best.box[3] + 6)];
+    const door = dir[0] === 1 ? "-x" : dir[0] === -1 ? "+x" : dir[1] === 1 ? "-z" : "+z";
+    R.r1.nest_rooms = R.r1.nest_rooms || [];
+    R.r1.nest_rooms.push({ id: "m" + (R.r1.nest_rooms.length + 1), nest: id, kind: np.room, pos: [+cx.toFixed(2), fy0, +cz.toFixed(2)], across: kd.across, along: kd.along, door, height: RH, approach: tl, box: best.box.map(v => +v.toFixed(2)) });
+    R.r1.sites.rooms.push({ room: cave.rooms.length - 1, tube: cave.tubes.length - 1, nr: R.r1.nest_rooms.length - 1, nest: id, hall: [hx, hz], probe: [+endp[0].toFixed(2), +endp[1].toFixed(2)] });
+    const nx = cx + dir[0] * kd.along * kd.nest_off, nz = cz + dir[1] * kd.along * kd.nest_off;
+    n.pos = [+nx.toFixed(2), fy0, +nz.toFixed(2)];
+    n.room = R.r1.nest_rooms[R.r1.nest_rooms.length - 1].id;
+    // vyöhykkeet huoneen muodon mukaan: makuu perällä, vartio kynnyksellä, ruoka ja jätökset sivuilla
+    const zf = (k, f, g) => ({ kind: k, off: [+(dir[0] * kd.along * f + pr[0] * kd.across * g).toFixed(2), +(dir[1] * kd.along * f + pr[1] * kd.across * g).toFixed(2)] });
+    n.zones = [zf("lying", 0.0 + 0.12, 0.0), zf("guard", -0.38 - kd.nest_off, 0.08), zf("food", 0.0, 0.3), zf("waste", 0.1, -0.3)];
     const tgt = sp[np.route_to].hall; n.route = [[tgt[0], tgt[2]]];
-    cave.platforms.push({ center: [+nx.toFixed(2), +nz.toFixed(2)], y: +floor.toFixed(2), radius: 3.8, height: 4.0 });
-    R.r1.sites.nests.push({ id, platform: cave.platforms.length - 1 });
     // jäljet pesältä reitin varrella (tiheämmin pesän lähellä) ja reviirin rajan merkit
-    const route = bfs(np.space, np.route_to), poly = [[ax, az], [hx, hz]];
+    const route = bfs(np.space, np.route_to), poly = [[nx, nz], [dp[0], dp[1]], [endp[0], endp[1]], [hx, hz]];
     for (let i = 0; i + 1 < route.length; i++) { for (const p of tubePts(route[i], route[i + 1])) poly.push([p[0], p[2]]); const h2 = sp[route[i + 1]].hall; poly.push([h2[0], h2[2]]); }
     const traces = []; let dist = 0, next = 0.8; poly[0] = [nx, nz];
     for (let i = 0; i + 1 < poly.length; i++) {
@@ -342,6 +358,11 @@ for (const rid in NEST_PLAN) {
     for (let i = 0; i + 1 < poly.length; i++) { const A = poly[i], B = poly[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (acc + L >= np.territory) { const t = (np.territory - acc) / L; traces.push({ pos: [+(A[0] + (B[0] - A[0]) * t).toFixed(2), +(A[1] + (B[1] - A[1]) * t).toFixed(2)], kind: "marker", s: np.territory }); break; } acc += L; }
     n.traces = traces;
   }
+  // pesättömät yksilöt: kulkevat tilasta toiseen kiinteää reittiä (ei pesää, ei populaatiodynamiikkaa); pitävät käytävät elävinä
+  R.r1.wanderers = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r1.wanderers.map(w => {
+    const a = sp[w.space].hall, g = sp[w.route_to].hall;
+    return { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
+  });
   const b = cave.bounds; b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];
 }
 { // ulkoalue: pesät tasaisella maalla

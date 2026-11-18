@@ -673,17 +673,8 @@
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "H",
-    "territory": 18
-   },
-   "n2": {
-    "space": "B",
-    "angle_deg": 150,
-    "radius": 5.0,
-    "species": "test_enemy",
-    "type": "leiri",
-    "status": "new",
-    "route_to": "H",
-    "territory": 16
+    "territory": 18,
+    "room": "palisade"
    },
    "n3": {
     "space": "F",
@@ -691,20 +682,49 @@
     "radius": 5.0,
     "species": "skirmisher",
     "type": "kolo",
-    "status": "established",
+    "status": "new",
     "route_to": "B",
-    "territory": 16
-   },
-   "n4": {
-    "space": "E",
-    "angle_deg": -20,
-    "radius": 4.5,
-    "species": "test_enemy",
-    "type": "leiri",
-    "status": "abandoned",
-    "route_to": "F",
-    "territory": 12
+    "territory": 16,
+    "room": "silk"
    }
-  }
+  },
+  "wanderers": [
+   {
+    "id": "w1",
+    "species": "test_enemy",
+    "space": "B",
+    "route_to": "G"
+   },
+   {
+    "id": "w2",
+    "species": "skirmisher",
+    "space": "C",
+    "route_to": "E"
+   },
+   {
+    "id": "w3",
+    "species": "test_enemy",
+    "space": "E",
+    "route_to": "C"
+   },
+   {
+    "id": "w4",
+    "species": "test_enemy",
+    "space": "H",
+    "route_to": "D"
+   },
+   {
+    "id": "w5",
+    "species": "test_enemy",
+    "space": "D",
+    "route_to": "H"
+   },
+   {
+    "id": "w6",
+    "species": "skirmisher",
+    "space": "G",
+    "route_to": "B"
+   }
+  ]
  }
 }

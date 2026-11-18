@@ -36,15 +36,22 @@ func _initialize() -> void:
 				if str(n["id"]) == str(ns["id"]):
 					n["pos"][1] = pf["y"]
 		for rs in def["sites"]["rooms"]:
-			var fy := _floor(sdf, float(rs["hall"][0]), float(rs["hall"][1]), float((cave["rooms"][int(rs["room"])]["center"] as Array)[1]) - 2.6)
+			var pr: Array = rs["probe"] if rs.has("probe") else rs["hall"]   # pesähuoneilla näyte käytävän salinpuoleisesta päästä
+			var fy := _floor(sdf, float(pr[0]), float(pr[1]), float((cave["rooms"][int(rs["room"])]["center"] as Array)[1]) - float(cave["rooms"][int(rs["room"])]["half"][1]))
 			fy = snappedf(fy, 0.01)
 			var room: Dictionary = cave["rooms"][int(rs["room"])]
-			room["center"][1] = fy + 2.6
+			room["center"][1] = fy + float(room["half"][1])
 			var tube: Dictionary = cave["tubes"][int(rs["tube"])]
 			var tpts: Array = tube["points"]
 			for ti in tpts.size():
 				tpts[ti][1] = fy + float(tube["radius"][ti])
-			def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
+			if rs.has("nr"):
+				def["nest_rooms"][int(rs["nr"])]["pos"][1] = fy
+				for n in def["nests"]:
+					if str(n["id"]) == str(rs["nest"]):
+						n["pos"][1] = fy
+			else:
+				def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
 	# vesialtaat: altaan taso lattian korkeudesta (ilman allasta), vesipinta kuopan reunan tuntumaan (0,389 x syvyys pohjan yläpuolella), säde 0,57 x altaan säde
 	for rid in data["regions"]:
 		var d3: Dictionary = data["regions"][rid]

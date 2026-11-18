@@ -45,10 +45,12 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_traces(st)
 	_spawn_items(st)
 	_spawn_treasure_rooms()
+	_spawn_nest_rooms()
 	_spawn_chests(st)
 	_spawn_landmarks()
 	_spawn_guardian(st)
 	_spawn_roamers(st)
+	_spawn_wanderers(st)
 	_spawn_transitions()
 	_bake_navigation()
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -286,6 +288,10 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
 		var ndef := _nest_def(str(n["id"]))
 		node.zones = ndef.get("zones", [])
+		if ndef.has("room"):
+			for nr in def.get("nest_rooms", []):
+				if str(nr["id"]) == str(ndef["room"]):
+					node.bound_r = minf(float(nr["across"]), float(nr["along"])) * 0.5 - 0.8
 		node.abandoned = str(n.get("status", "")) == "abandoned"
 		node.ground = Callable(self, "floor_near").bind(float(n["pos"][1]) + 3.0)   # oikea kerros korkeusvihjeellä
 		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
@@ -369,6 +375,21 @@ func _spawn_treasure_rooms() -> void:
 		room.seed_v = hash(id + str(tr["id"]))
 		room.ground = Callable(self, "floor_near").bind(float(tr["pos"][1]) + 3.0)
 		room.position = Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
+		add_child(room)
+
+
+## Pesähuoneet (rakenne kiinteä datassa; pesä ja sen asukkaat luodaan _spawn_nests-vaiheessa huoneen sisään).
+func _spawn_nest_rooms() -> void:
+	for nr in def.get("nest_rooms", []):
+		var room := NestRoom.new()
+		room.kind = str(nr["kind"])
+		room.across = float(nr["across"])
+		room.along = float(nr["along"])
+		room.door = str(nr["door"])
+		room.approach = float(nr["approach"])
+		room.seed_v = hash(id + str(nr["id"]))
+		room.ground = Callable(self, "floor_near").bind(float(nr["pos"][1]) + 3.0)
+		room.position = Vector3(float(nr["pos"][0]), float(nr["pos"][1]), float(nr["pos"][2]))
 		add_child(room)
 
 
@@ -622,6 +643,12 @@ func _on_enemy_killed(e: Node) -> void:
 ## Kaikki kuolemat (myös saalistajien tappamat): pesän populaatio pienenee.
 func _on_enemy_died(e: Node) -> void:
 	var en := e as Enemy
+	if en != null and en.is_wanderer and en.region_id == id:
+		var wst: Dictionary = GameState.world.region(id)
+		var dl: Array = wst.get("wanderers_dead", [])
+		dl.append(en.wander_id)
+		wst["wanderers_dead"] = dl
+		return
 	if en == null or en.region_id != id or en.nest_id == "":
 		return
 	var world: WorldState = GameState.world
@@ -660,6 +687,29 @@ func _process(delta: float) -> void:
 
 
 ## Kulkijat: pesän ulkopuoliset yksilöt, joilla on simulaation tapahtumasta syntynyt syy ja ankkuri.
+## Pesättömät yksilöt (data: `wanderers`): ei pesää; kulkevat kotipisteestä reitin päähän ja takaisin. Kaatuneet muistetaan alueen tilassa.
+func _spawn_wanderers(st: Dictionary) -> void:
+	var dead: Array = st.get("wanderers_dead", [])
+	for w in def.get("wanderers", []):
+		if str(w["id"]) in dead:
+			continue
+		var home := floor_at(float(w["pos"][0]), float(w["pos"][1]))
+		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
+		if home.y == -INF or goal.y == -INF:
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(w["species"])
+		e.power = float(def["power"])
+		e.region_id = id
+		e.is_wanderer = true
+		e.wander_id = str(w["id"])
+		e.nest_pos = home
+		e.route = [goal]
+		e.set_presence("patrol", home)
+		e.position = home + Vector3(0, 0.1, 0)
+		add_child(e)
+
+
 func _spawn_roamers(st: Dictionary) -> void:
 	for r in st.get("roamers", []):
 		if not bool(r.get("away", false)):

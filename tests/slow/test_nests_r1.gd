@@ -36,7 +36,8 @@ func test_nests_are_rare_and_never_in_the_middle_of_a_hall() -> void:
 			var h: Array = d["spaces"][k]["hall"]
 			var dist := Vector2(float(n["pos"][0]) - float(h[0]), float(n["pos"][2]) - float(h[2])).length()
 			assert_gt(dist, 0.9 * minf(float(h[3]), float(h[4])), "%s: pesä ei ole salin %s keskellä (%.1f m)" % [n["id"], k, dist])
-	assert_lte(active, 3, "asuttuja pesiä vain muutama")
+	assert_lte(active, 2, "asuttuja pesiä enintään kaksi")
+	assert_gte(active, 1)
 	assert_lte(spaces_with_nest.size() * 2, (d["spaces"] as Dictionary).size(), "suurin osa tiloista on ilman pesää")
 
 
@@ -114,11 +115,11 @@ func test_lifecycle_states_are_present_and_abandoned_nest_has_no_residents() -> 
 		states[n["status"]] = true
 		if str(n["status"]) == "abandoned":
 			assert_eq(int(n["start"]), 0, "hylätyssä pesässä ei ole asukkaita")
-	for s in ["new", "established", "abandoned"]:
+	for s in ["new", "established"]:
 		assert_true(states.has(s), "tila %s" % s)
 
 
-func test_world_has_traces_and_an_abandoned_nest_in_the_scene() -> void:
+func test_world_has_traces_and_every_nest_has_its_own_room() -> void:
 	GameState.new_world(321)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
@@ -133,8 +134,8 @@ func test_world_has_traces_and_an_abandoned_nest_in_the_scene() -> void:
 		if r.is_ancestor_of(t):
 			traces += 1
 	assert_gt(traces, 15, "jälkiä syntyy (%d)" % traces)
-	var abandoned := 0
-	for nn in get_tree().get_nodes_in_group("nests"):
-		if r.is_ancestor_of(nn) and (nn as Nest).abandoned:
-			abandoned += 1
-	assert_eq(abandoned, 1, "hylätty pesä näkyy")
+	var rooms := 0
+	for nn in get_tree().get_nodes_in_group("nest_rooms"):
+		if r.is_ancestor_of(nn):
+			rooms += 1
+	assert_eq(rooms, (r.def["nests"] as Array).size(), "jokaisella pesällä on oma huone")

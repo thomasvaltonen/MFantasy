@@ -25,6 +25,7 @@ var triggered := false
 var _cue_t := 0.0
 var _enc: Dictionary = {}          # kohtaamisen asetukset (ecology.json -> nest_styles)
 const PLATFORM_R := 5.5
+var bound_r := 99.0                 # huoneen sisällä: pesän osat pysyvät tämän säteen sisällä
 
 
 func _ready() -> void:
@@ -172,6 +173,9 @@ func _build_web() -> void:
 		var ang := TAU * i / 6.0 + _rng.randf() * 0.4
 		var rr := _rng.randf_range(2.0, 3.8)
 		_put(_decor, _prop("cocoon", _rng.randf_range(1.0, 1.7)), cos(ang) * rr, sin(ang) * rr)
+	if bound_r < 90.0:
+		_light(Color(0.6, 0.8, 0.65), 0.35, 6.0, 1.4)
+		return   # huone (NestRoom) tekee seitit
 	# koko tila seittiä: pystysuoria seittilevyjä pesäalustan ympärillä ja reunalla, lisää lattiaseittiä
 	for i in 9:
 		var wa := TAU * float(i) / 9.0 + _rng.randf() * 0.5
@@ -261,7 +265,8 @@ func _seams() -> void:
 	var local := Vector3(0, floor_p.y - global_position.y, 0)
 	Seams.contact_shadow(_decor, local, 2.4, 0.45)
 	var kind := "moss" if style in ["web", "roost"] else ("debris" if style in ["camp", "bones"] else "rock")
-	Seams.scatter(_decor, floor_p, PLATFORM_R + 1.6, PLATFORM_R - 1.2, ground, hash(nest_id + style), kind, 26)
+	var sr := minf(PLATFORM_R + 1.6, bound_r)
+	Seams.scatter(_decor, floor_p, sr, minf(PLATFORM_R - 1.2, sr - 1.5), ground, hash(nest_id + style), kind, 26)
 
 
 ## Ympäristökerronta: tilasta näkee, kuka siellä asuu ja mitä se tekee (saaliin jäänteet, varastot, kääreet, kivenmurut).

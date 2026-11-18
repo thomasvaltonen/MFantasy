@@ -114,7 +114,9 @@ func test_nest_lifecycle_new_established_abandoned_destroyed_occupied() -> void:
 		Ecosystem.step_hour(nests)
 	assert_eq(str(fresh["status"]), "established", "uusi pesä vakiintuu")
 	# tyhjä vakiintunut pesä hylätään
-	empty = nests[2]
+	empty = (nests[1] as Dictionary).duplicate(true)   # kolmas, synteettinen pesä (alueella on vain kaksi)
+	empty["id"] = "x"
+	nests.append(empty)
 	empty["pop"] = 0.0
 	empty["cap"] = 0.0
 	for _i in 60:
@@ -187,7 +189,7 @@ func after_each() -> void:
 
 func test_nests_exist_in_world_with_residents_and_guards() -> void:
 	await _enter_world()
-	assert_gte(get_tree().get_nodes_in_group("nests").size(), 3)
+	assert_gte(get_tree().get_nodes_in_group("nests").size(), 2)
 	var guards := 0
 	var leaders := 0
 	for e in get_tree().get_nodes_in_group("enemies"):

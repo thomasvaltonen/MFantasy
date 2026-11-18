@@ -41,6 +41,8 @@ var rare := false
 var is_boss := false
 var nest_id := ""
 var nest_pos := Vector3.ZERO
+var is_wanderer := false      # pesätön yksilö: kulkee kiinteää reittiä kotipisteestä (nest_pos) reitin päähän ilman pesää
+var wander_id := ""
 var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector3-pisteet); asukas kulkee vuorotellen pesälle ja reitin päähän
 var _route_leg := 0
 var is_guard := false
@@ -1171,7 +1173,7 @@ func _pick_wander_target() -> void:
 			state = S.WANDER
 			_t = 3.0
 			return
-	if not route.is_empty() and not is_guard and not is_leader and nest_id != "":
+	if not route.is_empty() and not is_guard and not is_leader and (nest_id != "" or is_wanderer):
 		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
 		_route_leg = 1 - _route_leg
 		var goal: Vector3 = (route[0] as Vector3) if _route_leg == 1 else nest_pos

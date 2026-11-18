@@ -28,7 +28,7 @@ func test_population_is_deterministic_for_seed() -> void:
 	RegionGen.populate(a, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	RegionGen.populate(b, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	assert_eq(JSON.stringify(a.region("r1")["nests"]), JSON.stringify(b.region("r1")["nests"]))
-	assert_eq((a.region("r1")["nests"] as Array).size(), 4, "kaikki pesät sijoitettu (3 asuttua ja 1 hylätty)")
+	assert_eq((a.region("r1")["nests"] as Array).size(), 2, "kaikki pesät sijoitettu (harvinaisia: 2 omassa huoneessaan)")
 	assert_gt((a.region("r1")["items"] as Array).size(), 5)
 
 

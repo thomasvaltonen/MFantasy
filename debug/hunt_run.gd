@@ -6,6 +6,8 @@ var _player: Player
 var _region: Region
 var _targets: Array = []
 var _ti := 0
+var _last_pos := Vector3.ZERO
+var _skips := 0
 var _secs := 600.0
 var _frames := 0
 var _stats := {"hits": 0, "enemies": 0}
@@ -37,6 +39,9 @@ func _ready() -> void:
 	HuntLog.reset()
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: _stats["hits"] += 1)
 	Engine.max_fps = 0
+	var m0: RID = _region.get_world_3d().navigation_map
+	var pth := NavigationServer3D.map_get_path(m0, _player.global_position, NavigationServer3D.map_get_closest_point(m0, _targets[0]), true)
+	print("POLKU ", _player.global_position, " -> ", _targets[0], " pisteitä ", pth.size(), " ", pth.slice(0, 6))
 	set_physics_process(true)
 
 
@@ -44,8 +49,21 @@ func _physics_process(_delta: float) -> void:
 	if _player == null:
 		return
 	_frames += 1
-	_player.vitals.hp = _player.vitals.max_hp   # mitataan käytöstä: pelaaja ei kuole
-	_player.vitals.stamina = _player.vitals.max_stamina
+	# jumivalvonta (mittausavustus): jos paikka ei vaihdu 3 s aikana, bottia siirretään 5 m reittiä pitkin eteenpäin (ryömintäkäytävien ja jyrkkien kohtien yli)
+	if _frames % 180 == 0:
+		if _player.global_position.distance_to(_last_pos) < 1.0:
+			_skips += 1
+			var m1: RID = _region.get_world_3d().navigation_map
+			var pp := NavigationServer3D.map_get_path(m1, _player.global_position, NavigationServer3D.map_get_closest_point(m1, _targets[_ti % _targets.size()]), true)
+			var acc := 0.0
+			var prev := _player.global_position
+			for q in pp:
+				acc += (q as Vector3).distance_to(prev)
+				prev = q
+				if acc >= 5.0:
+					_player.global_position = (q as Vector3) + Vector3(0, 0.3, 0)
+					break
+		_last_pos = _player.global_position
 	var map: RID = _region.get_world_3d().navigation_map
 	var goal: Vector3 = _targets[_ti % _targets.size()]
 	var path := NavigationServer3D.map_get_path(map, _player.global_position, NavigationServer3D.map_get_closest_point(map, goal), true)
@@ -75,7 +93,10 @@ func _report() -> void:
 	Input.action_release("sprint")
 	var s := HuntLog.summary()
 	print("=== TAKAA-AJOMITTAUS (%.0f s, aloitusalue) ===" % _secs)
-	print("vihollisia alueella: %d" % int(_stats["enemies"]))
+	print("vihollisia alueella: %d, saleja käyty läpi: %d, jumisiirtoja %d, pelaaja %s, tavoite %s" % [int(_stats["enemies"]), _ti, _skips, str(_player.global_position), str(_targets[_ti % _targets.size()])])
+	for i in _player.get_slide_collision_count():
+		var cc := _player.get_slide_collision(i)
+		print("TÖRMÄYS ", cc.get_collider(), " ", cc.get_position(), " ", cc.get_normal())
 	print("huomasi pelaajan: %d" % int(s["noticed"]))
 	print("lähti perään: %d (jaksoja %d)" % [int(s["chased"]), int(s["episodes"])])
 	print("kesto mediaani %.1f s, pisin %.1f s" % [float(s["dur_median"]), float(s["dur_max"])])
