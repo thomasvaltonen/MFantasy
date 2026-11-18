@@ -5,10 +5,18 @@ var room: Node3D
 var player: Player
 
 
-func before_each() -> void:
+## Maailma rakennetaan kerran tiedostoa kohden (testit eivät muuta sitä pysyvästi).
+func after_all() -> void:
+	if room != null:
+		room.queue_free()
+		room = null
+	get_tree().paused = false
+
+
+func before_all() -> void:
 	GameState.new_world(1234)
 	room = load("res://world/world.tscn").instantiate()
-	add_child_autofree(room)
+	add_child(room)
 	for _i in 3:
 		await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")

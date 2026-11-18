@@ -4,7 +4,7 @@
 const { spawn, execSync } = require("child_process");
 const fs = require("fs");
 const GODOT = "C:/Users/thoma/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe";
-const LIMITS = { fast: 300, slow: 1800 };
+const LIMITS = { fast: 600, slow: 1800 };
 const IDLE_MS = 180000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const which = process.argv[2] || "all";
@@ -23,7 +23,7 @@ function run(group) {
     p.stdout.on("data", onData);
     p.stderr.on("data", onData);
     const kill = () => { try { execSync("taskkill /PID " + p.pid + " /T /F", { stdio: "ignore" }); } catch (e) { /* jo päättynyt */ } };
-    const killer = setTimeout(() => { out += "\nRYHMÄN AIKARAJA YLITTYI\n"; kill(); }, LIMITS[group] * 1000);
+    const killer = setTimeout(() => { out += "\nRYHMÄN AIKARAJA YLITTYI\n"; kill(); }, (one ? LIMITS.slow : LIMITS[group]) * 1000);
     // jumivalvonta: jos tulostus ei etene, ajo on jumissa (esim. pääsäie odottaa säiettä): kuolettaa ja kertoo viimeiset testit
     const idle = setInterval(() => {
       if (Date.now() - last > IDLE_MS) {

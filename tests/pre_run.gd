@@ -9,7 +9,6 @@ var _current := ""
 
 func run() -> void:
 	_install_watchdog()
-	GameState.warm_neighbors = false   # ei taustasäikeitä testeissä
 	Meta.path_override = "user://test_meta.json"
 	Meta.reset_cache()
 	if FileAccess.file_exists("user://test_meta.json"):

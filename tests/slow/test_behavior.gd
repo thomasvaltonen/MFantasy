@@ -22,13 +22,29 @@ func test_every_start_space_defines_a_wind_direction_and_wind_lookup_uses_it() -
 	GameState.wind_override = Vector2.ZERO
 
 
+var _room: Node
+
+
+func after_all() -> void:
+	if _room != null:
+		_room.queue_free()
+	get_tree().paused = false
+
+
+## Maailma rakennetaan kerran tiedostoa kohden; jokainen testi siivoaa viholliset ja pesät ja nollaa pelaajan tilan.
 func _scene() -> Array:
-	GameState.new_world(1234)
-	var room: Node = load("res://world/world.tscn").instantiate()
-	add_child_autofree(room)
-	for _i in 20:
-		await get_tree().physics_frame
+	if _room == null:
+		GameState.new_world(1234)
+		_room = load("res://world/world.tscn").instantiate()
+		add_child(_room)
+		for _i in 20:
+			await get_tree().physics_frame
+	var room: Node = _room
 	var p: Player = get_tree().get_first_node_in_group("player")
+	p.vitals.hp = p.vitals.max_hp
+	p.resting = false
+	GameState.wind_override = Vector2.ZERO
+	GameState.world.play_seconds = 0.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()
 	for n in get_tree().get_nodes_in_group("nests"):

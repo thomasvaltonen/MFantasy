@@ -98,13 +98,33 @@ var room: Node3D
 var player: Player
 
 
+## Jaettu maailma pois ennen testimaailma-testejä (kaksi pelaajaa ja viholliset sotkisivat ryhmiä).
+func _drop_world() -> void:
+	if room != null:
+		room.free()
+		room = null
+	await get_tree().process_frame
+
+
+func after_all() -> void:
+	if room != null:
+		room.queue_free()
+	get_tree().paused = false
+
+
+## Maailma rakennetaan kerran tiedostoa kohden; jokainen testi siivoaa viholliset ja pesät ja nollaa pelaajan tilan.
 func _world() -> void:
-	GameState.new_world(1234)
-	room = load("res://world/world.tscn").instantiate()
-	add_child_autofree(room)
-	for _i in 3:
-		await get_tree().physics_frame
+	if room == null:
+		GameState.new_world(1234)
+		room = load("res://world/world.tscn").instantiate()
+		add_child(room)
+		for _i in 3:
+			await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")
+	player.vitals.hp = player.vitals.max_hp
+	player.resting = false
+	player._visitor_t = -1.0
+	GameState.world.play_seconds = 0.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()
 	for n in get_tree().get_nodes_in_group("nests"):
@@ -164,6 +184,7 @@ func test_rest_visitor_has_a_valid_presence_reason() -> void:
 
 
 func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behind() -> void:
+	await _drop_world()
 	GameState.world = null
 	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
 	add_child_autofree(tw)
@@ -197,6 +218,7 @@ func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behi
 
 
 func _adv_run(with_wall: bool) -> Array:
+	await _drop_world()
 	GameState.world = null
 	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
 	add_child_autofree(tw)

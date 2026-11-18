@@ -59,14 +59,19 @@ func build(data: Dictionary, cache_name: String = "") -> void:
 	material = make_material(data.get("outdoor", {}), data.get("look", {}))
 	var chunks: Array = []
 	var path := ""
+	var lock: Mutex = null
 	if cache_name != "":
 		path = cache_path(data, cache_name)
+		lock = _lock_for(path)   # sama luola ei synny kahteen kertaan eikä tiedostoa lueta kesken kirjoituksen (taustalämmitys)
+		lock.lock()
 		chunks = _load_cache(path)
 		from_cache = not chunks.is_empty()
 	if chunks.is_empty():
 		chunks = generate_chunks()
 		if path != "":
 			_save_cache(path, chunks)
+	if lock != null:
+		lock.unlock()
 	for c in chunks:
 		_add_chunk(c)
 	build_ms = Time.get_ticks_msec() - t0
@@ -139,11 +144,30 @@ func _add_chunk(c: Dictionary) -> void:
 	tri_count += idx.size() / 3
 
 
+## Juurisyy aiempaan jumiin: tiedosto näkyi (is_cached) heti kun kirjoitus alkoi, ja pääsäie luki vajaan tiedoston (taustalämmityksen kirjoittaessa)
+## ja jäi jumiin tai sai rikkinäisen luolan. Nyt kirjoitetaan väliaikaiseen tiedostoon ja nimetään valmis tiedosto atomisesti.
 func _save_cache(path: String, chunks: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var f := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	if f != null:
-		f.store_var(chunks)
+	var tmp := "%s.%d.tmp" % [path, Time.get_ticks_usec()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_var(chunks)
+	f.close()
+	DirAccess.rename_absolute(tmp, path)
+
+
+static var _locks: Dictionary = {}
+static var _locks_guard := Mutex.new()
+
+
+static func _lock_for(path: String) -> Mutex:
+	_locks_guard.lock()
+	if not _locks.has(path):
+		_locks[path] = Mutex.new()
+	var m: Mutex = _locks[path]
+	_locks_guard.unlock()
+	return m
 
 
 func _load_cache(path: String) -> Array:
@@ -153,7 +177,10 @@ func _load_cache(path: String) -> Array:
 	if f == null:
 		return []
 	var v: Variant = f.get_var()
-	return v if v is Array else []
+	if v is Array:
+		return v
+	DirAccess.remove_absolute(path)   # rikkinäinen välimuisti poistetaan ja luola generoidaan uudelleen
+	return []
 
 
 static func cache_path(data: Dictionary, cache_name: String) -> String:
@@ -166,12 +193,17 @@ static func is_cached(data: Dictionary, cache_name: String) -> bool:
 
 ## Generoi ja tallentaa luolan cacheen ilman kohtauspuuta (sopii taustasäikeeseen).
 static func warm(data: Dictionary, cache_name: String) -> void:
+	var path := cache_path(data, cache_name)
+	var lock := _lock_for(path)
+	lock.lock()
 	if is_cached(data, cache_name):
+		lock.unlock()
 		return
 	var w := CaveWorld.new()
 	w.sdf = CaveSdf.new(data)
 	w.cell = float(data.get("cell", 0.7))
 	w.chunk_n = int(data.get("chunk", 16))
 	var chunks := w.generate_chunks()
-	w._save_cache(cache_path(data, cache_name), chunks)
+	w._save_cache(path, chunks)
 	w.free()
+	lock.unlock()

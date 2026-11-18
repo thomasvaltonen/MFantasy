@@ -18,3 +18,8 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 ## Lisääntymisaika
 - Lajeilla on lisääntymiskausi: pesissä on tiettyinä aikoina poikasia, jolloin emot ovat aggressiivisempia ja pesä on vartioidumpi.
 - Poikaset ovat helppoa saalista saalistajille ja houkuttelevat niitä pesälle.
+
+## Testien nopeutus (ehdotukset, ei toteutettu)
+- Hitaan ryhmän ajo 3–4 rinnakkaisessa prosessissa: vaatii erilliset `user://`-tiedostopolut (testit jakavat nykyään samat tallennustiedostot, esim. maailma-, tallennus- ja meta-tiedostot).
+- Pienempi testimaailma: testeille vain tarvittavat alueet ja pienempi luolaresoluutio, jolloin yhden maailman rakennus nopeutuu.
+- Maailma kerran tiedostoa kohden on toteutettu niissä tiedostoissa, jotka eivät muuta sitä pysyvästi; loput (taistelu-, ryöstö- ja siirtymätestit) rakentavat maailman testi kerrallaan.
