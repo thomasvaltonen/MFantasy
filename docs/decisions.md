@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – F8-bugiraportti tekstillä
+Päätös: F8 ottaa kuvakaappauksen ennen kenttää (kenttä ei näy kuvassa), pysäyttää pelin ja avaa tekstikentän; Enter tallentaa tekstin kanssa, Esc ilman. Teksti on samassa raporttikansiossa (`report.json` -> `note`), `bug_open` näyttää sen ja `debug/bug_list.tscn` listaa kaikki raportit. Vaikutus: `ui/bug_prompt.gd`, `core/bug_report.gd`, `autoload/input_setup.gd`, `debug/bug_*`, `tests/test_bugreport.gd`.
+
 ## 2026-11-18 – Pysyvä testisääntö, altaat, kivikehys, F8-bugiraportti
 Päätös: (1) koko testisarja ajetaan aina ennen valmiiksi raportointia ja vientiä (CLAUDE.md kohta 1); (2) vesialtaat kaiverretaan SDF:llä loivareunaisina kosinipainaumina (`cave.basins`, syvyys enintään 1 m, ei kuilua), vesipinta ja altaan taso leivotaan lattian korkeudesta; (3) tunnelin suun kivikasa koostuu muutamasta isosta ja monesta pienestä kivestä sekä soraa; (4) F8-bugiraportti ja `debug/bug_open.tscn` raportin avaamiseen. Vaikutus: `core/cave_sdf.gd`, `tools/gen_regions.js`, `tools/bake_sites.gd`, `world/treasure_room.gd`, `core/bug_report.gd`, `autoload/input_setup.gd`, `debug/bug_open.*`, `tests/test_bugreport.gd`, `tests/test_spaces.gd`.
 

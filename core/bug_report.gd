@@ -10,8 +10,16 @@ static func base_dir() -> String:
 	return dir_override if dir_override != "" else "user://bugreports"
 
 
-## Tallentaa raportin; palauttaa kansion polun (tyhjä, jos tallennus epäonnistui).
-static func capture(tree: SceneTree) -> String:
+## Kuvakaappaus ennen tekstikentän avaamista (kenttä ei näy kuvassa); null ilman ikkunaa.
+static func snapshot(tree: SceneTree) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var img := tree.root.get_viewport().get_texture().get_image()
+	return img if img != null and not img.is_empty() else null
+
+
+## Tallentaa raportin (valinnainen teksti ja etukäteen otettu kuva); palauttaa kansion polun (tyhjä, jos tallennus epäonnistui).
+static func capture(tree: SceneTree, note: String = "", img: Image = null) -> String:
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	var dir := "%s/%s" % [base_dir(), stamp]
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -19,6 +27,7 @@ static func capture(tree: SceneTree) -> String:
 	var cam := tree.root.get_viewport().get_camera_3d()
 	var w: WorldState = GameState.world
 	var report := {
+		"note": note,
 		"time": Time.get_datetime_string_from_system(),
 		"region": w.current_region if w != null else "",
 		"seed": w.world_seed if w != null else 0,
@@ -37,10 +46,7 @@ static func capture(tree: SceneTree) -> String:
 		return ""
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
-	if DisplayServer.get_name() == "headless":
-		return dir   # ei kuvaa ilman ikkunaa
-	var img := tree.root.get_viewport().get_texture().get_image()
-	if img != null and not img.is_empty():
+	if img != null:
 		img.save_png(dir + "/screenshot.png")
 	return dir
 
@@ -61,3 +67,16 @@ static func latest() -> String:
 		if d > best:
 			best = d
 	return "%s/%s" % [base_dir(), best] if best != "" else ""
+
+
+## Kaikki raportit vanhimmasta uusimpaan: [{dir, time, region, note}].
+static func list() -> Array:
+	var out: Array = []
+	var dirs := Array(DirAccess.get_directories_at(base_dir()))
+	dirs.sort()
+	for d in dirs:
+		var path := "%s/%s" % [base_dir(), d]
+		var r := read(path)
+		if not r.is_empty():
+			out.append({"dir": path, "time": str(r.get("time", "")), "region": str(r.get("region", "")), "note": str(r.get("note", ""))})
+	return out
