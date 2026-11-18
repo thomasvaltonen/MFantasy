@@ -375,7 +375,7 @@
    0
   ],
   "scene": "res://assets/generated/spider_queen.glb",
-  "scale": 0.55
+  "scale": 0.4
  },
  "hydra": {
   "kind": "scene",

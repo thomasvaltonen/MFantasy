@@ -3,6 +3,7 @@
 const fs = require("fs");
 const d = JSON.parse(fs.readFileSync("tools/regions_base.json", "utf8"));
 const R = d.regions;
+const SKIP = (process.env.SKIP || "").split(",");
 let seed = 12345;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 const jit = (a) => (rnd() - 0.5) * 2 * a;
@@ -122,7 +123,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const east = [[7, 14, 3], [16, 14, 10], [28, 14, 8], [40, 14, 0], [52, 14, -4]];
   c.tube(west, 5.8); c.tube(east, 5.8);
   c.pit(0, 6, 0, 12, 13.5, 9);               // kuilu (pohja samalla tasolla kuin alakammion lattia)
-  c.solid(0, 7.3, 0, 14, 1.7, 1.9);          // siltakivi kuilun yli
+  c.solid(0, 7.3, 0, 14, 1.7, 2.7);          // siltakivi kuilun yli
   c.solid(-7, 8, -9, 3, 3, 3); c.solid(8, 8.5, 9, 3.5, 3.5, 3);  // kallionlohkareita rotkon pohjalla
   // reunakielekkeet ja sivukammiot kahdella tasolla
   c.hall(-30, 17, 18, 6, 4, 6, 3, false); c.wind([-28, 14, -4], [-30, 17, 18], 3.0, 2, 3);
@@ -138,24 +139,25 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const sE = stub(c, [50, -4], 14, [1, 0]);
   const sS = stub(c, [24, -18], 16, [0, -1]);
   // Tyyli: oma geologia (lämmin, punertava ja voimakkaasti kerroksellinen kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
-  c.c.noise = { amp_big: 1.6, amp_small: 0.12, freq_big: 0.04, freq_small: 0.1 };
+  c.c.noise = SKIP.includes("noise") ? { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 } : { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.42, 0.30, 0.26], wall: [0.34, 0.26, 0.26], ceil: [0.20, 0.16, 0.19], accent: [0.80, 0.46, 0.30], pattern_scale: 0.09, contrast: 0.5, strata: 0.24, crack_amount: 0.3 };
   // lisäyhteydet: jokaisella tilalla vähintään kaksi reittiä
-  c.wind([-30, 17, 18], [-3, -4, 13], 3.0, 2, 3);     // länsikielekkeet -> alakammio
-  c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
+  if (!SKIP.includes("tubes")) c.wind([-30, 17, 18], [-3, -4, 13], 3.0, 2, 3);     // länsikielekkeet -> alakammio
+  if (!SKIP.includes("tubes")) c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
   const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5] };
   const spaces2 = {}, glows2 = [];
   for (const k in SP2.spaces) {
     const sp = JSON.parse(JSON.stringify(SP2.spaces[k])), m = sp.main;
+    if (SKIP.includes("feat")) { m.kind = "none"; }
     const [x, cy, z, rx, rz, low] = H2[k], fl = cy - low;
     let focus = [x, fl + 1.5, z];
     if (m.kind === "chasm") focus = [0, 10.8, 0];
     else if (m.kind === "terraces") { c.c.platforms = c.c.platforms || []; [[4.8, 0.6], [3.5, 1.2], [2.2, 1.8]].forEach(([r, d]) => c.c.platforms.push({ center: [x, z], y: +(fl - d).toFixed(2), radius: r, height: 4.0 })); focus = [x, fl - 1.8 + 1.6, z]; }
-    else if (m.kind === "geode") { for (let i = 0; i < m.count; i++) { const a = Math.PI * 2 * i / m.count + 0.2; c.solid(x + Math.cos(a) * 3.4, fl + 0.3, z + Math.sin(a) * 3.4, 0.8, 2.0 + 0.6 * (i % 3), 0.8); } focus = [x, fl + 1.8, z]; }
+    else if (m.kind === "geode") { for (let i = 0; i < m.count; i++) { const a = Math.PI * 2 * i / m.count + 0.2; c.solid(x + Math.cos(a) * 4.2, fl + 0.3, z + Math.sin(a) * 4.2, 0.7, 2.0 + 0.6 * (i % 3), 0.8); } focus = [x, fl + 1.8, z]; }
     else if (m.kind === "fins") { for (let i = 0; i < m.count; i++) c.solid(x - 2.4 + i * 2.4, fl + 1.2, z + (i % 2 ? 1.5 : -1.5), 0.35, 2.4, 2.6); focus = [x + 1.2, fl + 2.2, z]; }
-    else if (m.kind === "mound") { c.solid(x, fl - 0.5, z, 5.5, 1.9, 4.6); focus = [x, fl + 2.6, z]; }
+    else if (m.kind === "mound") { c.solid(x, fl - 0.5, z - 5.0, 6.0, 1.9, 3.6); focus = [x, fl + 2.6, z - 5.0]; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H2[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
@@ -165,7 +167,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces2[k] = sp;
   }
   R.r2.spaces = spaces2; R.r2.space_links = SP2.links; R.r2._lt = {}; R.r2.glows = glows2;
-  R.r2.cave = c.bounds({ ymin: -16, ymax: 36 });
+  const b2min = R.r2.cave.bounds.min;   // lähtötiedoston alaraja säilytetään: pintaverkon ruudukko ei saa siirtyä (ohut siltakivi)
+  R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min;
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
   R.r2.guardian.pos = [32, 4];
@@ -392,7 +395,7 @@ for (const RID of ["r1", "r2"]) { // pesät omissa huoneissaan (ei koskaan salin
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     return { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
   });
-  const b = cave.bounds; b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];
+  const b = cave.bounds; if (RID === "r1") b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];
 }
 { // ulkoalue: pesät tasaisella maalla
   const cave = R.r6.cave; cave.platforms = [];

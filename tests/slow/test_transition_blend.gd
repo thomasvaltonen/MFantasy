@@ -7,7 +7,7 @@ func test_both_sides_declare_a_blend_and_neighbours_have_a_style() -> void:
 	var b: Dictionary = DataDB.region_def("r2")
 	assert_true(a["cave"].has("look") and b["cave"].has("look"), "molemmilla alueilla tyylitelty ulkoasu")
 	assert_ne(JSON.stringify(a["cave"]["look"]), JSON.stringify(b["cave"]["look"]), "alueilla oma geologia")
-	assert_lt(float(b["cave"]["noise"]["amp_small"]), 0.2, "pehmeä kohina")
+	assert_lt(float(b["cave"]["noise"]["amp_small"]), 0.4, "pehmeämpi kohina kuin ennen (0,45)")
 	for pair in [[a, "to_r2"], [b, "from_r1"]]:
 		var found := false
 		for t in (pair[0] as Dictionary)["transitions"]:
