@@ -51,3 +51,26 @@ func test_prompt_pauses_saves_note_on_enter_and_none_on_escape() -> void:
 		DirAccess.remove_absolute(it["dir"])
 	DirAccess.remove_absolute("user://test_bugreports2")
 	BugReport.dir_override = ""
+
+
+func test_game_keys_do_not_act_while_typing_and_game_stays_paused() -> void:
+	GameState.new_world(99)
+	var room: Node = load("res://world/world.tscn").instantiate()
+	add_child_autofree(room)
+	for _i in 4:
+		await get_tree().physics_frame
+	var hud: Hud = room.hud
+	var p := BugPrompt.new()
+	room.add_child(p)
+	await get_tree().process_frame
+	assert_true(BugPrompt.typing)
+	assert_true(get_tree().paused)
+	for action in ["evolve", "menu", "map", "retry"]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = true
+		hud._input(ev)
+	assert_true(get_tree().paused, "V, Tab, M eivät avaa tai sulje mitään eivätkä poista pysäytystä kirjoittaessa")
+	p._finish("")
+	assert_false(BugPrompt.typing)
+	assert_false(get_tree().paused)

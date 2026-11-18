@@ -4,6 +4,7 @@ extends Node
 
 var seed_value: int = 0
 var rng := RandomNumberGenerator.new()
+var warm_neighbors := true   # naapurialueiden taustalämmitys (testit kytkevät pois: säikeet jumittivat ja hidastivat ajoa)
 var wind_override := Vector2.ZERO   # kehittäjän ilmavirta (testimaailma); nolla = käytetään tilan dataa
 var trail: Array = []          # pelaajan jäljet [paikka, aika]: saalistajat seuraavat tuoreita jälkiä
 var noise_pos := Vector3.ZERO   # viimeisin taistelun ääni (lepopaikan turvallisuus)

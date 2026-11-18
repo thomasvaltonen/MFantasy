@@ -2,6 +2,12 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Testien ryhmittely ja aikarajat
+Päätös: testisääntö tarkennettiin (pienten korjausten välissä vain liittyvät testit, koko sarja kerran ennen vientiä ja pushia). Testit jaettiin kansioihin `tests/fast` (ei lataa maailmaa, 88 testiä, noin 2,5 min) ja `tests/slow` (maailmaa lataavat, loput); ajaja `tools/run_tests.js` asettaa ryhmille aikarajan (5 / 30 min) ja `tests/pre_run.gd` valvoo yksittäisen testin 120 s rajaa (jumi kaatuu virheeseen, joka kertoo testin). Aiempi koko sarjan ajo (268 testiä) kesti 1237 s, eikä mikään testi ollut jumissa. Nopeutusehdotukset: ks. raportti. Vaikutus: `tests/`, `tools/run_tests.js`, `CLAUDE.md`.
+
+## 2026-11-18 – F8-kentän näppäinesto
+Syy: HUD käsittelee näppäimet myös pysäytettynä (process mode always), joten V, Tab, M ym. kirjoittaessa avasivat ja sulkivat valikoita ja poistivat pysäytyksen, jolloin hahmo liikkui. Päätös: `BugPrompt.typing` estää HUD:n näppäinkäsittelyn kentän ollessa auki, hiiri vapautetaan ja palautetaan. Vaikutus: `ui/bug_prompt.gd`, `ui/hud.gd`, `tests/test_bugreport.gd`.
+
 ## 2026-11-18 – F8-bugiraportti tekstillä
 Päätös: F8 ottaa kuvakaappauksen ennen kenttää (kenttä ei näy kuvassa), pysäyttää pelin ja avaa tekstikentän; Enter tallentaa tekstin kanssa, Esc ilman. Teksti on samassa raporttikansiossa (`report.json` -> `note`), `bug_open` näyttää sen ja `debug/bug_list.tscn` listaa kaikki raportit. Vaikutus: `ui/bug_prompt.gd`, `core/bug_report.gd`, `autoload/input_setup.gd`, `debug/bug_*`, `tests/test_bugreport.gd`.
 

@@ -839,6 +839,8 @@ func _on_victory() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if BugPrompt.typing:
+		return   # bugiraportin tekstikenttä on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
 		GameState.new_goblin()

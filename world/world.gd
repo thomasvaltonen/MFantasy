@@ -65,6 +65,8 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 
 ## Naapurialueiden luolat generoidaan taustasäikeessä valmiiksi, jotta siirtymä ei odota.
 func _warm_neighbors() -> void:
+	if not GameState.warm_neighbors:
+		return
 	var todo: Array = []
 	for t in region.def.get("transitions", []):
 		var d: Dictionary = DataDB.region_def(str(t["to"]))

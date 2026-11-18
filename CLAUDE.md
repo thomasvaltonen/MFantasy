@@ -12,7 +12,7 @@ Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 - Agentti kirjoittaa kaiken sisällön datatiedostoihin kansiossa `data/`. Käyttäjä ei avaa sitä.
 - Sisältöpäätöksen kysymys muotoillaan niin, ettei se paljasta mitään ("tuntuiko alkuvaihe liian hitaalta?").
 
-**Pysyvä sääntö: aja koko testisarja aina ennen kuin raportoit valmiiksi tai teet viennin.** Jos se ei ehdi, sano se raportin ensimmäisenä asiana.
+**Pysyvä sääntö (testit):** pienten korjausten välissä ajetaan vain korjaukseen liittyvät testit (`node tools/run_tests.js fast <tiedosto.gd>` tai `tools\godot.cmd ... -gselect=`). Koko sarja (`node tools/run_tests.js all`: nopeat ja hitaat) ajetaan kerran ennen vientiä ja pushia, eli ennen kuin versio annetaan käyttäjän testattavaksi; jos sitä ei ehditä ajaa, se sanotaan raportin ensimmäisenä asiana. Testit on jaettu kansioihin `tests/fast/` (ei lataa maailmaa) ja `tests/slow/` (lataa maailman, aluetta tai testimaailman); ajajalla on ryhmäkohtainen aikaraja (fast 5 min, slow 30 min) ja jokaisella yksittäisellä testillä 120 s valvoja (`tests/pre_run.gd`, muutettavissa ympäristömuuttujalla `TEST_LIMIT_S`), joten jumittunut testi kaatuu virheeseen testin nimellä. Uusi testi sijoitetaan kansioon sen mukaan, lataako se maailman.
 
 **Työtapa.** Yksi asia kerrallaan. Jokaisen työvaiheen lopussa pelin on oltava pelattava. Testaa itse (import + testit) ennen kuin pyydät käyttäjää pelaamaan, äläkä luovuta versiota, jos lokissa on virheitä.
 **Ristiriitasääntö.** Pelituntuman osalta käyttäjän palaute voittaa suunnitelman. Arkkitehtuurin osalta suunnitelma voittaa palautteen.
@@ -31,7 +31,8 @@ Godot 4.7.2 (tavallinen, ei .NET; GUT 9.6.1 kansiossa `addons/gut`). Windowsilla
 
 ```
 tools\godot.cmd --headless --path . --import                                        # tuonti
-tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit               # kaikki testit
+node tools/run_tests.js all                                                         # kaikki testit (fast + slow, aikarajat); tai fast / slow
+tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gdir=res://tests/fast   # yksi ryhmä suoraan
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
 node tools/gen_regions.js                                                          # alueiden luolat -> data/regions.json
 tools\godot.cmd --headless --path . -s tools/bake_sites.gd                         # leipoo pesäalustojen ja aarrehuoneiden lattiakorkeudet (aja aina gen_regions.js:n jälkeen)
@@ -211,7 +212,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
-- Testit: 267 testiä, kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 268 testiä (fast 88, slow 180; ajo noin 16 min), kaikki läpi (17.11.2026, ajettu `tools/godot.cmd`-kääreellä); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.

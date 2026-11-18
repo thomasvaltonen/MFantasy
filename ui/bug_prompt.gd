@@ -2,15 +2,20 @@ class_name BugPrompt
 extends CanvasLayer
 ## F8: peli pysähtyy ja lyhyt tekstikenttä aukeaa. Enter tallentaa raportin tekstin kanssa, Esc ilman tekstiä.
 
+static var typing := false   # kirjoitettaessa pelin näppäinkomennot (HUD:n valikot ym.) eivät reagoi
 var shot: Image
 var _edit: LineEdit
 var _was_paused := false
+var _mouse := Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_paused = get_tree().paused
+	typing = true
+	_mouse = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -53,5 +58,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _finish(text: String) -> void:
 	var dir := BugReport.capture(get_tree(), text.strip_edges(), shot)
 	Events.message.emit("[Bugiraportti tallennettu: %s]" % dir.get_file() if dir != "" else "[Bugiraportin tallennus epäonnistui.]", "system")
+	typing = false
+	Input.mouse_mode = _mouse
 	get_tree().paused = _was_paused
 	queue_free()
+
+
+func _exit_tree() -> void:
+	typing = false

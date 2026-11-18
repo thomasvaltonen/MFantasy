@@ -8,3 +8,4 @@ dist
 build/
 
 mixamo_export/
+test_*.log
