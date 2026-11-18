@@ -1,0 +1,60 @@
+class_name HuntLog
+extends RefCounted
+## Mittaus: kuinka moni vihollinen huomaa pelaajan, kuinka moni lähtee perään, kuinka pitkään takaa-ajo kestää ja miksi se päättyy.
+## Päällä vain mittausajoissa (debug/hunt_run.tscn); pelissä ei kirjaa mitään.
+
+static var enabled := false
+static var noticed: Dictionary = {}     # vihollisen id -> ensimmäinen huomioaika
+static var chased: Dictionary = {}      # vihollisen id -> takaa-ajojen määrä
+static var episodes: Array = []         # {id, species, reason (läsnäolon syy), start, dur, end}
+static var _open: Dictionary = {}
+
+
+static func reset() -> void:
+	noticed = {}
+	chased = {}
+	episodes = []
+	_open = {}
+
+
+static func now() -> float:
+	return float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
+
+
+static func on_notice(e: Node) -> void:
+	if enabled and not noticed.has(e.get_instance_id()):
+		noticed[e.get_instance_id()] = now()
+
+
+static func chase_start(e: Node, species: String, reason: String) -> void:
+	if not enabled or _open.has(e.get_instance_id()):
+		return
+	_open[e.get_instance_id()] = {"id": e.get_instance_id(), "species": species, "reason": reason, "start": now()}
+	chased[e.get_instance_id()] = int(chased.get(e.get_instance_id(), 0)) + 1
+	on_notice(e)
+
+
+static func chase_end(e: Node, why: String) -> void:
+	if not enabled or not _open.has(e.get_instance_id()):
+		return
+	var ep: Dictionary = _open[e.get_instance_id()]
+	_open.erase(e.get_instance_id())
+	ep["dur"] = now() - float(ep["start"])
+	ep["end"] = why
+	episodes.append(ep)
+
+
+static func summary() -> Dictionary:
+	var ends := {}
+	var durs: Array = []
+	var by_reason := {}
+	for ep in episodes:
+		ends[ep["end"]] = int(ends.get(ep["end"], 0)) + 1
+		durs.append(float(ep["dur"]))
+		by_reason[ep["reason"]] = int(by_reason.get(ep["reason"], 0)) + 1
+	durs.sort()
+	return {
+		"noticed": noticed.size(), "chased": chased.size(), "episodes": episodes.size(), "ends": ends, "by_reason": by_reason,
+		"dur_median": durs[durs.size() / 2] if not durs.is_empty() else 0.0,
+		"dur_max": durs[-1] if not durs.is_empty() else 0.0,
+	}

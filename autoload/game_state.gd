@@ -4,6 +4,7 @@ extends Node
 
 var seed_value: int = 0
 var rng := RandomNumberGenerator.new()
+var trail: Array = []          # pelaajan jäljet [paikka, aika]: saalistajat seuraavat tuoreita jälkiä
 var noise_pos := Vector3.ZERO   # viimeisin taistelun ääni (lepopaikan turvallisuus)
 var noise_t := -1.0e9
 var run_started_msec: int = 0
@@ -144,6 +145,28 @@ func end_run(victory: bool) -> void:
 
 func run_seconds() -> float:
 	return (Time.get_ticks_msec() - run_started_msec) / 1000.0
+
+
+func note_trail(pos: Vector3) -> void:
+	var h: Dictionary = DataDB.survival["hunt"]
+	var now := Time.get_ticks_msec() / 1000.0
+	if trail.is_empty() or (trail[-1][0] as Vector3).distance_to(pos) >= float(h["trail_step_m"]):
+		trail.append([pos, now])
+		if trail.size() > int(h["trail_max"]):
+			trail.pop_front()
+
+
+## Tuorein jälki enintään range metrin päässä pisteestä (null, jos ei ole).
+func freshest_trail(from: Vector3, range_m: float, max_age: float) -> Variant:
+	var now := Time.get_ticks_msec() / 1000.0
+	var best: Variant = null
+	var best_age := INF
+	for t in trail:
+		var age := now - float(t[1])
+		if age <= max_age and age < best_age and (t[0] as Vector3).distance_to(from) <= range_m:
+			best_age = age
+			best = t[0]
+	return best
 
 
 func note_noise(pos: Vector3) -> void:

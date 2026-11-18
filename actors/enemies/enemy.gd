@@ -80,6 +80,8 @@ func _ready() -> void:
 	is_boss = cfg.has("boss")
 	max_hp = float(cfg["max_hp"]) * power * (1.6 if rare else 1.0)
 	hp = max_hp
+	var hc: Dictionary = DataDB.survival["hunt"]
+	satiety = GameState.rng.randf_range(float(hc["satiety_start_min"]), float(hc["satiety_start_max"]))
 	if is_boss:
 		add_to_group("bosses")
 	add_to_group("enemies")
@@ -157,6 +159,16 @@ func _has_line_of_sight() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## Reviirin raja: syyn raja plus reitin pituus (partioiva ja ruokaileva liikkuu reittinsä päässä ilman, että se lasketaan reviirin ylitykseksi).
+func _leash_limit(leash: float) -> float:
+	return leash + (nest_pos.distance_to(route[0]) if not route.is_empty() else 0.0)
+
+
+## Reviirin keskus: pesän asukkaalla pesä, muilla läsnäolon ankkuri.
+func _leash_center() -> Vector3:
+	return nest_pos if nest_id != "" else presence_anchor
+
+
 func _can_notice_player() -> bool:
 	if not _player_alive():
 		return false
@@ -170,6 +182,14 @@ func _can_notice_player() -> bool:
 	var temper := temper_of()
 	var to_p := _player.global_position - global_position
 	to_p.y = 0.0
+	# Reviiriään puolustava ei lähde perään pelaajan perässä reviirin ulkopuolelle (ei edestakaista vilkuilua rajalla); metsästäjä ja nälkäinen eivät rajaa.
+	var lp := Survival.chase_params(monster_id, presence_reason)
+	if float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_boss:
+		if _player.global_position.distance_to(_leash_center()) > _leash_limit(float(lp["leash"])) + 3.0:
+			return false
+	# Kylläinen saalistaja on passiivinen: reagoi vain aivan läheltä.
+	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and not provoked and not is_boss and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
+		return to_p.length() < float(cfg["close_range"]) and _has_line_of_sight()
 	if not provoked and att != "hostile":
 		if temper == "passive":
 			return false
@@ -192,6 +212,8 @@ func _can_notice_player() -> bool:
 		sight *= Detection.sight_mult(_player.light_level, dcfg)   # pimeässä pysyvä pelaaja näkyy lyhyemmälle, valossa kauemmas
 	if _is_resting():
 		sight *= 0.35  # nukkuvat huomaavat huonosti
+	# Pimeys ei tee pelaajasta näkymätöntä: näkökantamalla on alaraja (kuulo ja lähihavainto ovat joka tapauksessa valosta riippumattomia)
+	sight = maxf(sight, float(cfg["sight_range"]) * float(dcfg.get("min_sight_frac", 0.0)) * (0.35 if _is_resting() else 1.0))
 	if dist > sight:
 		return false
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
@@ -201,12 +223,37 @@ func _can_notice_player() -> bool:
 
 # --- Päivitys ---------------------------------------------------------------
 
+var satiety := 1.0            # kylläisyys 0..1: syönyt saalistaja on passiivinen, nälkäinen ottaa riskejä (data/survival.json -> hunt)
+var _hunt_player := false
+var _hunt_goal := Vector3.ZERO
+var _hunt_scan_t := 0.0
+var _saved_presence: Array = []
+var _prev_state := S.IDLE
+var _end_reason := "muu"
+
+
+## Mittauskoukku (core/hunt_log.gd): takaa-ajojaksot ja niiden päättymissyyt.
+func _log_state() -> void:
+	if state == _prev_state:
+		return
+	if state == S.CHASE and _prev_state not in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV]:
+		HuntLog.chase_start(self, monster_id, presence_reason)
+	elif state in [S.SEARCH, S.IDLE, S.WANDER, S.FLEE, S.DEAD, S.HUNT] and _prev_state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV]:
+		HuntLog.chase_end(self, _end_reason)
+		_end_reason = "muu"
+	_prev_state = state
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
+	if HuntLog.enabled:
+		_log_state()
 	_find_player()
 	_disengage_t = maxf(0.0, _disengage_t - delta)
 	_aggro_t = maxf(0.0, _aggro_t - delta)
+	var hcfg: Dictionary = DataDB.survival["hunt"]
+	satiety = clampf(satiety - delta / 60.0 * float(hcfg["decay_per_min_predator"] if not (Ecology.species(monster_id).get("prey", []) as Array).is_empty() else hcfg["decay_per_min_default"]), 0.0, 1.0)
 	if _adv_cd > 0.0:
 		_adv_cd = maxf(0.0, _adv_cd - delta)
 	if not is_on_floor():
@@ -298,6 +345,7 @@ func _voice() -> void:
 
 
 func _notice() -> void:
+	HuntLog.on_notice(self)
 	if _react() == "flee" and not is_boss:
 		_begin_flee(_player, 4.0, false)
 		return
@@ -479,24 +527,29 @@ func _tick_chase(delta: float) -> void:
 	var cp := Survival.chase_params(monster_id, presence_reason)
 	var tenacity := float(cp["tenacity"])
 	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan (näköyhteyden katkaisu, pimeys, hiipiminen) -> etsintä viimeisestä paikasta.
-	if dist > float(cfg["lose_range"]) * tenacity or _lost_t > float(cfg["lose_time"]) * tenacity:
+	var lose_r := maxf(float(cfg["lose_range"]) * tenacity, float(cfg["sight_range"]) * 1.3)   # sitkeys ei saa pudottaa jahtia näkökantaman sisälle
+	if dist > lose_r or _lost_t > float(cfg["lose_time"]) * tenacity:
+		_end_reason = "etäisyys" if dist > lose_r else "näköyhteys"
 		_begin_search()
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if leash > 0.0 and has_anchor and global_position.distance_to(presence_anchor) > leash and not is_boss:
+	if leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_boss:
 		_disengage_t = 4.0
+		_end_reason = "reviirin raja"
 		_begin_search()
 		return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
 	if dist > 2.5 and not is_boss and not _fits_where_player_is():
 		_disengage_t = 4.0
+		_end_reason = "matala katto"
 		_begin_search()
 		return
 	# Väsyminen vain, jos takaa-ajaja on pelaajaa hitaampi: samannopeuksisesta ei pääse eroon pelkällä juoksemisella.
 	var player_speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	if _chase_speed() < player_speed * float(DataDB.survival["chase"]["give_up_slower_ratio"]) and _chase_t > float(cfg["chase_time"]) * tenacity and dist > 4.0:
 		_disengage_t = 4.0
+		_end_reason = "sitkeys"
 		_begin_search()
 		return
 	if dist <= cfg["attack_range"]:
@@ -508,6 +561,7 @@ func _tick_chase(delta: float) -> void:
 
 
 func _begin_search() -> void:
+	_end_player_hunt()
 	state = S.SEARCH
 	_t = 0.0
 
@@ -1106,6 +1160,10 @@ func _eco_scan() -> void:
 		if Ecology.is_prey_of(monster_id, other.monster_id) and global_position.distance_to(other.global_position) < 8.0 and not other._is_resting():
 			_begin_flee(other, 3.0, false)
 			return
+	# 1b) pelaaja on saalis: nälkäinen laji metsästää häntä (haju, ääni ja jäljet houkuttelevat)
+	_hunt_scan_t -= 0.5
+	if _try_hunt_player():
+		return
 	# 2) saalistaja etsii saalista
 	if (my_info.get("prey", []) as Array).is_empty() or _is_resting() or not (state == S.IDLE or state == S.WANDER):
 		return
@@ -1128,10 +1186,71 @@ func _eco_scan() -> void:
 		_bite_t = 0.0
 
 
+## Metsästys on läsnäolon syy: haju (kantama, hiipiessä puolet), pelaajan ääni ja tuoreet jäljet houkuttelevat nälkäistä.
+func _scent_target() -> Variant:
+	var h: Dictionary = DataDB.survival["hunt"]
+	var d := global_position.distance_to(_player.global_position)
+	var scent := float(h["scent_range"]) * (float(h["sneak_scent_mult"]) if _player.sneaking else 1.0)
+	if d <= maxf(scent, _player.noise_radius() * float(h["noise_mult"])):
+		return _player.global_position
+	return GameState.freshest_trail(global_position, float(h["trail_range"]), float(h["trail_age_s"]))
+
+
+func _try_hunt_player() -> bool:
+	if _hunt_player or _is_resting() or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or _react() != "normal" or is_friendly_to_player():
+		return false
+	var h: Dictionary = DataDB.survival["hunt"]
+	var predator := not (Ecology.species(monster_id).get("prey", []) as Array).is_empty()
+	if satiety >= float(h["hunt_below"] if predator else h["starving_below"]):
+		return false
+	var goal: Variant = _scent_target()
+	if goal == null:
+		return false
+	_hunt_player = true
+	_hunt_goal = goal
+	_saved_presence = [presence_reason, presence_anchor, has_anchor]
+	set_presence("hunting", _player.global_position)
+	_prey = null
+	state = S.HUNT
+	_t = 0.0
+	return true
+
+
+func _end_player_hunt() -> void:
+	if not _hunt_player:
+		return
+	_hunt_player = false
+	if not _saved_presence.is_empty():
+		presence_reason = str(_saved_presence[0])
+		presence_anchor = _saved_presence[1]
+		has_anchor = bool(_saved_presence[2])
+		_saved_presence = []
+
+
+func _tick_player_hunt(delta: float) -> void:
+	_hunt_scan_t -= delta
+	if _hunt_scan_t <= 0.0:
+		_hunt_scan_t = float(DataDB.survival["hunt"]["scan_interval_s"])
+		var g: Variant = _scent_target()
+		if g != null:
+			_hunt_goal = g
+			_t = minf(_t, float(DataDB.survival["hunt"]["give_up_s"]) * 0.5)   # tuore jälki pitää metsästyksen käynnissä
+	var tenacity := float(Survival.chase_params(monster_id, "hunting")["tenacity"])
+	if _t > float(DataDB.survival["hunt"]["give_up_s"]) * tenacity or _is_resting() or global_position.distance_to(_hunt_goal) < 1.5:
+		_end_player_hunt()
+		state = S.IDLE
+		_t = 2.0
+		return
+	_move_to(_hunt_goal, _chase_speed() * float(DataDB.survival["hunt"]["move_mult"]), delta)
+
+
 func _tick_hunt(delta: float) -> void:
 	_t += delta
 	if _can_notice_player():
 		_notice()
+		return
+	if _hunt_player:
+		_tick_player_hunt(delta)
 		return
 	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or _t > 14.0 or _is_resting():
 		state = S.IDLE
@@ -1151,6 +1270,8 @@ func _tick_hunt(delta: float) -> void:
 		if _bite_t >= 0.6:
 			_bite_t = 0.0
 			_prey.take_hit_by_enemy(damage_value() * 0.7, global_position, 3.0)
+			if _prey.is_dead:
+				satiety = 1.0   # saalis syöty: kylläinen
 	else:
 		_bite_t = 0.0
 		_move_to(_prey.global_position, _chase_speed() * 0.85, delta)

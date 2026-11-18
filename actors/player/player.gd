@@ -264,6 +264,8 @@ func active_slots() -> Array:
 # --- Päivitys ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if state != State.DEAD and is_on_floor():
+		GameState.note_trail(global_position)
 	_tick_breath(delta)
 	_check_dodge_unlock()
 	_tick_visitor(delta)
@@ -1006,6 +1008,8 @@ func _try_eat() -> void:
 		Events.message.emit("[Löysit varusteen: %s. Avaa Tab pukeaksesi.]" % pk.display_name(), "highlight")
 		pk.consume()
 		return
+	_noise_override = float(DataDB.survival["hunt"]["eat_noise"])   # syöminen kuuluu (valosta riippumatta)
+	_noise_override_t = float(pk.def["eat_time"]) + 0.4
 	_eat_target = pk
 	_eat_t = 0.0
 	_eat_time = float(pk.def["eat_time"])

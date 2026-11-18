@@ -301,7 +301,7 @@ func _validate_props() -> void:
 
 
 func _validate_survival() -> void:
-	_require(survival, ["dodge", "avoidance", "chase", "threat", "advantages", "species_advantages", "rest"], "survival")
+	_require(survival, ["dodge", "avoidance", "chase", "threat", "advantages", "species_advantages", "rest", "hunt"], "survival")
 	for sid in survival.get("species_advantages", {}):
 		if not monsters.has(sid):
 			errors.append("survival.species_advantages: tuntematon laji '%s'" % sid)
