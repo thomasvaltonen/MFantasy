@@ -45,6 +45,33 @@ func _initialize() -> void:
 			for ti in tpts.size():
 				tpts[ti][1] = fy + float(tube["radius"][ti])
 			def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
+	# vesialtaat: pinta lattian (altaan pohjan) yläpuolelle ja säde niin, että reuna on pinnan yläpuolella (ei leijuvaa pintaa)
+	for rid in data["regions"]:
+		var d3: Dictionary = data["regions"][rid]
+		var waters: Array = d3["cave"].get("water", [])
+		if waters.is_empty():
+			continue
+		var sdf3 := CaveSdf.new(d3["cave"])
+		for w in waters:
+			var cx := float(w["center"][0])
+			var cz := float(w["center"][1])
+			var cf := sdf3.floor_y(cx, cz, float(w["y"]) + 6.0, float(w["y"]) - 8.0, 0.05)
+			if cf == -INF:
+				continue
+			var wy := cf + 0.6
+			var rad := float(w["radius"])
+			# pinta on altaan pohjan yläpuolella; säde pienennetään, kunnes reunan lattia ei jää pinnan alle (ei leijuvaa pintaa)
+			for _i in 10:
+				var low := INF
+				for k in 12:
+					var a := TAU * float(k) / 12.0
+					var fy := sdf3.floor_y(cx + cos(a) * rad, cz + sin(a) * rad, wy + 4.0, wy - 8.0, 0.05)
+					low = minf(low, fy if fy != -INF else wy)
+				if low >= wy - 0.1:
+					break
+				rad *= 0.85
+			w["y"] = snappedf(wy, 0.01)
+			w["radius"] = snappedf(rad, 0.01)
 	# maamerkkien lattiakorkeus lähimmän salin tasolta (monikerroksiset tilat)
 	for rid in data["regions"]:
 		var d2: Dictionary = data["regions"][rid]

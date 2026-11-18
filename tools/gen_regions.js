@@ -59,7 +59,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     linkTubes[a + b] = { pts, rev: false };
     if (type === "wet") {
       const m = pts[2], rr = r0;
-      c.pit(m[0], m[1] - rr * 0.9, m[2], 2.4, 0.8, 2.4);
+      c.pit(m[0], m[1] - rr * 0.9 - 1.0, m[2], 2.6, 2.4, 2.6);
       water.push({ center: [m[0], m[2]], radius: 2.0, y: +(m[1] - rr - 0.1).toFixed(2) });
     }
   };
@@ -84,7 +84,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "rubble") { for (let i = 0; i < 5; i++) { c.solid(x + (m.dx || -0.5) * rx * 0.7 - i * 1.0, fl + 0.5 + i * 0.7, z + j2(0.5), 2.0, 1.4, 2.4); } focus = [x + (m.dx || -0.5) * rx * 0.7 - 2.0, fl + 2.4, z]; frad = 0.0; }
     else if (m.kind === "stalagmites") { for (let i = 0; i < m.count; i++) { const a = r2() * Math.PI * 2, rr = 0.35 + 0.4 * r2(); const px = x + Math.cos(a) * rx * rr, pz = z + Math.sin(a) * rz * rr; if (Math.abs(pz - z) < 1.6) continue; c.solid(px, fl + 0.3, pz, 0.6, 1.8, 0.6); if (i % 3 === 0) c.solid(px + j2(1), cy + 4.0, pz + j2(1), 0.5, 1.6, 0.5); cands.push([px, fl + 1.6, pz]); } focus = nearest(); frad = 0.6; }
     else if (m.kind === "ledges") { const sg = Math.sign(m.dz || -1); for (let i = 0; i < 4; i++) c.solid(x, fl + 0.4 + i * 0.55, z + sg * (rz * 0.25 + i * 1.2), 3.2, 0.9, 1.4); c.solid(x, fl + 2.0, z + sg * (rz * 0.25 + 4.8), 3.4, 0.8, 2.2); focus = [x, fl + 2.9, z + sg * (rz * 0.25 + 3.0)]; }
-    else if (m.kind === "pool") { const px = x + (m.dx || 0), pz = z + (m.dz || 0); c.pit(px, fl - 0.2, pz, rx * 0.45, 1.0, rz * 0.45); water.push({ center: [px, pz], radius: +(Math.min(rx, rz) * 0.4).toFixed(2), y: +(fl - 0.35).toFixed(2) }); focus = [px, fl - 0.3, pz]; }
+    else if (m.kind === "pool") { const px = x + (m.dx || 0), pz = z + (m.dz || 0); c.pit(px, fl - 1.4, pz, rx * 0.5, 3.0, rz * 0.5); water.push({ center: [px, pz], radius: +(Math.min(rx, rz) * 0.4).toFixed(2), y: +(fl - 0.35).toFixed(2) }); focus = [px, fl - 0.3, pz]; }
     if (frad > 0) { const fx = ent[0] - focus[0], fz = ent[1] - focus[2], fL = Math.hypot(fx, fz) || 1; focus = [focus[0] + fx / fL * (frad + 0.9), focus[1], focus[2] + fz / fL * (frad + 0.9)]; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = ch[sp.entrance.from]; const dx = from[0] - x, dz2 = from[2] - z, L = Math.hypot(dx, dz2) || 1;
@@ -356,11 +356,11 @@ for (const rid in NEST_PLAN) {
 // aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
 const ROOM_PLAN = [
   ["r1", 5, [-48, 30], 10, 6, "brick", 0, 2, false],
-  ["r1", 7, [56, -22], 6, 6, "wood", 0, 1, false],
-  ["r2", [28, 8], [44, 24], 6, 6, "wood", 0, 2, true],
+  ["r1", 7, [56, -22], 6, 6, "brick", 0, 1, false],
+  ["r2", [28, 8], [44, 24], 6, 6, "brick", 0, 2, true],
   ["r2", [-40, 6], [-56, 22], 10, 6, "brick", 2, 2, false],
   ["r3", 1, [-34, -62], 10, 10, "brick", 4, 3, false],
-  ["r3", 2, [24, 52], 6, 6, "wood", 0, 1, false],
+  ["r3", 2, [24, 52], 6, 6, "brick", 0, 1, false],
   ["r4", 5, [-8, -48], 6, 10, "brick", 2, 2, false],
   ["r5", 6, [22, -50], 10, 6, "brick", 2, 2, false],
 ];

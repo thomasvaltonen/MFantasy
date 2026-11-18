@@ -99,6 +99,11 @@ func test_everything_rests_on_the_real_collision_surface() -> void:
 			if c is LootChest:
 				_check(r, c, rid + " arkku", bad)
 				total += 1
+		# kaikki alueen alla olevat lattialla lepäävät (grounded) solmut, myös jäljet ja pesien vyöhykkeiden esineet
+		for node in r.find_children("*", "Node3D", true, false):
+			if node.has_meta("grounded") and not (node is Light3D) and not (node is CollisionObject3D) and not node.is_in_group("pickups"):
+				_check(r, node as Node3D, rid + " kaikki", bad)
+				total += 1
 		for group in ["landmarks", "nests"]:
 			for node in get_tree().get_nodes_in_group(group):
 				if r.is_ancestor_of(node):

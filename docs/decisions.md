@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Aarrehuoneet kiveksi ja sulautumaan, pomopalkki, vesipinta
+Päätös (pelitestipalaute): (1) pomopalkki näkyy vain, kun pomo on hereillä ja alle 30 m päässä pelaajasta. (2) Puinen tyyli poistettiin: kaikki aarrehuoneet ovat tiiltä, katto laattoja tai kivirivoja (ei puupalkkeja), seinäpalojen puiset yläpalkit peitetään kivisellä reunalistalla, laastiseinät pois. (3) Tunnelin suun litteä laatikkokehys korvattiin näkymättömillä törmäyspalkeilla ja epäsäännöllisellä, luolan väriin sävytetyllä kivikasalla sekä oven edessä irtokivillä ja soralla, jotta huone ei näytä liimatulta. (4) Vesialtaiden pinta lasketaan altaan pohjasta (`bake_sites.gd`), ettei se leijuisi lattian yläpuolella (aiemmin noin 1,8 m). Vaikutus: `ui/hud.gd`, `world/treasure_room.gd`, `data/rooms.json`, `tools/gen_regions.js`, `tools/bake_sites.gd`.
+
 ## 2026-11-18 – Realistisempi vihollisten käytös
 Päätös: (1) kylläisyys vaikuttaa käytökseen (kylläinen saalistaja lepää, nälkäinen ottaa riskejä ja on nopeampi); (2) kuulo kulkee navigointireittiä pitkin (reitin pituus enintään 1,15 x kantama), ei kiven läpi; (3) haju kulkee tilakohtaisen ilmavirran mukana (kerroin 0,3–1,6); (4) saalislaji vaihtaa reittiä, kun saalistaja on lähellä päämäärää (pelon maisema). Ilmavirta ja tilat ovat aloitusalueen datassa; muille alueille vasta hyväksynnän jälkeen. Ideapankki `docs/ideas.md` (yksilöiden vaihtelu ja pysyvät vammat, lajien muisti pelaajasta, ravintoketjun siirtymät liikametsästyksessä, lisääntymisaika) ei ole toteutettu. Vaikutus: `actors/enemies/enemy.gd`, `core/survival.gd`, `data/survival.json`, `testworld/test_world.gd`, `tests/test_behavior.gd`, `docs/ideas.md`.
 

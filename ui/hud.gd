@@ -791,7 +791,7 @@ func _update_boss() -> void:
 	var shown := false
 	for n in get_tree().get_nodes_in_group("bosses"):
 		var b := n as Enemy
-		if b != null and is_instance_valid(b) and not b.is_dead and not b.dormant:
+		if b != null and is_instance_valid(b) and not b.is_dead and not b.dormant and (player == null or b.global_position.distance_to(player.global_position) < 30.0):   # palkki näkyy vain, kun pomo on hereillä ja lähellä
 			_boss_panel.visible = true
 			_boss_name.text = str(b.cfg["name"]) + ("  ·  raivoissaan" if b.enraged else "")
 			_boss_bar.value = clampf(b.hp / b.max_hp, 0.0, 1.0)

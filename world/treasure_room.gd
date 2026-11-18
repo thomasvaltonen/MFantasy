@@ -69,6 +69,7 @@ func _ready() -> void:
 	_build_floor()
 	_build_walls()
 	_build_ceiling()
+	_cornice()
 	_build_vestibule()
 	_build_pillars()
 	var torch_spots: Array = [Vector3(-w * 0.5 + 0.35, 2.0, -d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, d * 0.25), Vector3(-w * 0.5 + 0.35, 2.0, d * 0.25), Vector3(w * 0.5 - 0.35, 2.0, -d * 0.25)]
@@ -129,10 +130,24 @@ func _wall(piece: String, at: Vector3, ry: float) -> void:
 
 
 ## Katto: laattoja, palkkeja tai molempia. Katolla on törmäys, jotta kamera ei pääse sen yläpuolelle.
+## Kivinen reunalista seinien yläreunassa: peittää kyläpalojen puiset yläpalkit (huoneet ovat kiveä, ei puuta).
+func _cornice() -> void:
+	var mat := mat_of("dark")
+	var top := _height() - 0.22
+	for side in [[Vector3(0, top, d * 0.5 - 0.2), Vector3(w, 0.45, 0.5)], [Vector3(0, top, -d * 0.5 + 0.2), Vector3(w, 0.45, 0.5)], [Vector3(w * 0.5 - 0.2, top, 0), Vector3(0.5, 0.45, d)], [Vector3(-w * 0.5 + 0.2, top, 0), Vector3(0.5, 0.45, d)]]:
+		var m := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = side[1]
+		m.mesh = bm
+		m.material_override = mat
+		m.position = side[0]
+		add_child(m)
+
+
 func _build_ceiling() -> void:
 	var kind: String = variant["ceiling"]
 	var top := _height()
-	if kind == "tiles" or kind == "beams_tiles":
+	if kind == "tiles" or kind == "ribs_tiles":
 		var floors: Array = variant["floors"]
 		for ix in int(w / 2.0):
 			for iz in int(d / 2.0):
@@ -140,8 +155,8 @@ func _build_ceiling() -> void:
 				t.position = Vector3(-w * 0.5 + 1.0 + ix * 2.0, top + CEIL_PIECE_THICK, -d * 0.5 + 1.0 + iz * 2.0)
 				t.rotation_degrees.x = 180.0
 				add_child(t)
-	if kind == "beams" or kind == "beams_tiles":
-		var wood := mat_of("wood")
+	if kind == "ribs" or kind == "ribs_tiles":
+		var wood := mat_of("dark")
 		var n := int(w / 2.0)
 		for i in n:
 			var b := MeshInstance3D.new()
@@ -151,7 +166,7 @@ func _build_ceiling() -> void:
 			b.material_override = wood
 			b.position = Vector3(-w * 0.5 + 1.0 + float(i) * 2.0, top - 0.15 + 0.01, 0)
 			add_child(b)
-		if kind == "beams":
+		if kind == "ribs":
 			var slab := MeshInstance3D.new()
 			var sm := BoxMesh.new()
 			sm.size = Vector3(w + 0.8, 0.2, d + 0.8)
@@ -184,24 +199,62 @@ func _build_vestibule() -> void:
 	for sgn in [-1.0, 1.0]:
 		var f: Vector3 = -_perp * sgn
 		_wall(str(variant["wall"]), mid + _perp * sgn * 1.5, atan2(f.x, f.z))
-	# kehys tunnelin suulla: kaksi pielta ja päällyspalkki, aukko 2,8 x 3 m (kävelyreitti vaatii leveyttä), ulkomitat peittävät tunnelin reiän (säde 1,8 m)
-	var frame_mat := mat_of(str(variant["frame"]))
+		var cm := MeshInstance3D.new()   # reunalista peittää seinäpalan puisen yläpalkin
+		var cb := BoxMesh.new()
+		cb.size = Vector3(0.5, 0.45, margin) if absf(_out.x) > 0.5 else Vector3(margin, 0.45, 0.5)
+		cb.size = Vector3(margin, 0.45, 0.5) if absf(_out.x) > 0.5 else Vector3(0.5, 0.45, margin)
+		cm.mesh = cb
+		cm.material_override = mat_of("dark")
+		cm.position = mid + _perp * sgn * 1.4 + Vector3(0, _height() - 0.22, 0)
+		add_child(cm)
+	# tunnelin suu: näkymättömät törmäyspalkit (aukko 2,8 x 3 m, kävelyreitti vaatii leveyttä) ja niiden päällä epäsäännöllinen kivikasa, joka
+	# peittää sauman luolan ja huoneen välillä (ei suoria laatikkoreunoja); kiviä ja soraa myös oven edessä
 	var at := _out * (_half_out + margin)
 	for sgn in [-1.0, 1.0]:
-		_frame_block(at + _perp * sgn * 2.3 + Vector3(0, 2.1, 0), 1.8, 4.2, 1.2, frame_mat)
-	_frame_block(at + Vector3(0, 3.6, 0), 6.4, 1.2, 1.2, frame_mat)
+		_frame_block(at + _perp * sgn * 2.3 + Vector3(0, 2.1, 0), 1.8, 4.2, 1.2)
+	_frame_block(at + Vector3(0, 3.6, 0), 6.4, 1.2, 1.2)
+	_collar_rocks(at)
+	if ground.is_valid():
+		var mouth := global_position + _out * (_half_out + margin + 1.6)
+		var g: Vector3 = ground.call(mouth.x, mouth.z)
+		if g.y != -INF:
+			Seams.scatter(self, g, 3.6, 1.0, ground, seed_v + 11, "rock", 20)
+			Seams.scatter(self, g, 2.6, 0.8, ground, seed_v + 12, "debris", 10)
+			Seams.contact_shadow(self, to_local(g), 2.2, 0.5)
 
 
-## Kehyksen palkki: leveys oven sivusuunnassa, korkeus, syvyys oven suunnassa.
-func _frame_block(center: Vector3, across: float, height: float, depth: float, mat: Material) -> void:
-	var m := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(depth, height, across) if absf(_out.x) > 0.5 else Vector3(across, height, depth)
-	m.mesh = bm
-	m.material_override = mat
+## Kehys kivistä: pielet ja holvi kootaan päällekkäisistä luolan kivistä, jotka ovat samaa materiaalikieltä kuin ympäristö.
+func _collar_rocks(at: Vector3) -> void:
+	for sgn in [-1.0, 1.0]:
+		for i in 5:
+			var r := PropKit.make("rock", _rng, _rng.randf_range(1.0, 1.5), "width", Vector3(1.0, _rng.randf_range(0.9, 1.3), 1.0))
+			_tint_rock(r)
+			add_child(r)
+			r.position = at + _perp * sgn * (1.7 + _rng.randf_range(0.0, 0.9)) + _out * _rng.randf_range(-0.2, 0.5) + Vector3(0, float(i) * 0.9 - 0.2, 0)
+			r.rotation.y = _rng.randf() * TAU
+	for i in 5:
+		var rt := PropKit.make("rock", _rng, _rng.randf_range(1.2, 1.6), "width", Vector3(1.0, 0.8, 1.0))
+		_tint_rock(rt)
+		add_child(rt)
+		rt.position = at + _perp * (float(i) - 2.0) * 0.95 + _out * _rng.randf_range(-0.2, 0.4) + Vector3(0, 3.5 + _rng.randf_range(-0.1, 0.3), 0)
+		rt.rotation.y = _rng.randf() * TAU
+
+
+## Luolan kallion väri kivelle (ei sammalta): kehyksen kivet sulautuvat ympäröivään luolaan.
+func _tint_rock(n: Node3D) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.38, 0.33, 0.30)
+	m.roughness = 1.0
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = m
+
+
+## Näkymätön törmäyspalkki: leveys oven sivusuunnassa, korkeus, syvyys oven suunnassa.
+func _frame_block(center: Vector3, across: float, height: float, depth: float) -> void:
+	var m := Node3D.new()
 	m.position = center
 	add_child(m)
-	_collider(m, bm.size, Vector3.ZERO)
+	_collider(m, Vector3(depth, height, across) if absf(_out.x) > 0.5 else Vector3(across, height, depth), Vector3.ZERO)
 
 
 func _build_pillars() -> void:
