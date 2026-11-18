@@ -10,6 +10,7 @@ const SMOOTH_K := 5.0
 var halls: Array = []    # {c: Vector3, r: Vector3(x, y_ylös, z), r_low: float}
 var flats: Array = []    # tasaiset vyöhykkeet maanpinnalla: {c: Vector2, r: float}; kohina vaimenee niiden sisällä (kylä)
 var rooms: Array = []    # rakennetut huoneet: suorakulmainen kaiverrus, tasainen lattia: {c: Vector3, h: Vector3 (puolikkaat mitat)}
+var basins: Array = []   # loivareunaiset painaumat lattiassa (altaat): {c: Vector2, y: lattia, r: säde, depth: syvyys}
 var platforms: Array = [] # pyöreät tasaiset alustat (pesät): {c: Vector2 (x, z), y: lattia, r: säde, h: korkeus}
 var areas: Array = []    # asutusalueet (soikiot), joihin populaatio sijoitetaan; tyhjä = käytetään saleja
 var tubes: Array = []    # {pts: Array[Vector3], radii: Array[float]}
@@ -35,6 +36,9 @@ func _init(d: Dictionary) -> void:
 		var rh := _v(rm["half"])
 		rooms.append({"c": _v(rm["center"]), "h": rh})
 		flats.append({"c": Vector2(float(rm["center"][0]), float(rm["center"][2])), "r": Vector2(rh.x, rh.z).length() + 3.0})
+	for bs in d.get("basins", []):
+		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 1.0)})
+		flats.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "r": float(bs["radius"]) + 1.0})
 	for pf in d.get("platforms", []):
 		platforms.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "y": float(pf["y"]), "r": float(pf["radius"]), "h": float(pf.get("height", 4.5))})
 		flats.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "r": float(pf["radius"]) + 3.0})
@@ -126,6 +130,14 @@ func base(p: Vector3) -> float:
 		var q: Vector3 = (p - rc).abs() - ((rm["h"] as Vector3) - Vector3(0.8, 0.8, 0.8))
 		var e := Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0) - 0.8
 		d = minf(d, e)
+	for bs in basins:
+		# kuppi: lattia laskee kosinikäyrää pitkin (loivat kävelykelpoiset reunat), ilmaa vain pinnan ja lattian yläpuolen väliltä
+		var bc: Vector2 = bs["c"]
+		var rho := Vector2(p.x - bc.x, p.z - bc.y).length() / float(bs["r"])
+		if rho < 1.2:
+			var yb := float(bs["y"]) - float(bs["depth"]) * (0.5 * (1.0 + cos(PI * minf(rho, 1.0))))
+			var dv := maxf(yb - p.y, p.y - (float(bs["y"]) + 0.3))
+			d = minf(d, maxf(dv, (rho - 1.0) * float(bs["r"]) * 0.5))
 	for pf in platforms:
 		var pc: Vector2 = pf["c"]
 		var dr := Vector2(p.x - pc.x, p.z - pc.y).length() - float(pf["r"])

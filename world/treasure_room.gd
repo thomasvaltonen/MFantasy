@@ -225,18 +225,23 @@ func _build_vestibule() -> void:
 
 ## Kehys kivistä: pielet ja holvi kootaan päällekkäisistä luolan kivistä, jotka ovat samaa materiaalikieltä kuin ympäristö.
 func _collar_rocks(at: Vector3) -> void:
+	# muutama iso kivi, enemmän pieniä ja soraa: kasa ei näytä möhkälemäiseltä
 	for sgn in [-1.0, 1.0]:
-		for i in 5:
-			var r := PropKit.make("rock", _rng, _rng.randf_range(1.0, 1.5), "width", Vector3(1.0, _rng.randf_range(0.9, 1.3), 1.0))
+		for i in 9:
+			var big := i < 2
+			var r := PropKit.make("rock" if big else "pebble", _rng, _rng.randf_range(1.2, 1.6) if big else _rng.randf_range(0.35, 0.9), "width", Vector3(1.0, _rng.randf_range(0.8, 1.2), 1.0))
 			_tint_rock(r)
 			add_child(r)
-			r.position = at + _perp * sgn * (1.7 + _rng.randf_range(0.0, 0.9)) + _out * _rng.randf_range(-0.2, 0.5) + Vector3(0, float(i) * 0.9 - 0.2, 0)
+			var lat := 1.7 + _rng.randf_range(0.0, 1.0)
+			var h := (float(i) * 1.1 - 0.2) if big else _rng.randf_range(0.0, 3.6)
+			r.position = at + _perp * sgn * lat + _out * _rng.randf_range(-0.3, 0.6) + Vector3(0, h, 0)
 			r.rotation.y = _rng.randf() * TAU
-	for i in 5:
-		var rt := PropKit.make("rock", _rng, _rng.randf_range(1.2, 1.6), "width", Vector3(1.0, 0.8, 1.0))
+	for i in 8:
+		var big2 := i < 2
+		var rt := PropKit.make("rock" if big2 else "pebble", _rng, _rng.randf_range(1.1, 1.5) if big2 else _rng.randf_range(0.35, 0.8), "width", Vector3(1.0, 0.85, 1.0))
 		_tint_rock(rt)
 		add_child(rt)
-		rt.position = at + _perp * (float(i) - 2.0) * 0.95 + _out * _rng.randf_range(-0.2, 0.4) + Vector3(0, 3.5 + _rng.randf_range(-0.1, 0.3), 0)
+		rt.position = at + _perp * _rng.randf_range(-2.2, 2.2) + _out * _rng.randf_range(-0.3, 0.5) + Vector3(0, 3.4 + _rng.randf_range(-0.1, 0.5), 0)
 		rt.rotation.y = _rng.randf() * TAU
 
 

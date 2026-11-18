@@ -45,33 +45,27 @@ func _initialize() -> void:
 			for ti in tpts.size():
 				tpts[ti][1] = fy + float(tube["radius"][ti])
 			def["treasure_rooms"][int(rs["tr"])]["pos"][1] = fy
-	# vesialtaat: pinta lattian (altaan pohjan) yläpuolelle ja säde niin, että reuna on pinnan yläpuolella (ei leijuvaa pintaa)
+	# vesialtaat: altaan taso lattian korkeudesta (ilman allasta), vesipinta kuopan reunan tuntumaan (0,389 x syvyys pohjan yläpuolella), säde 0,57 x altaan säde
 	for rid in data["regions"]:
 		var d3: Dictionary = data["regions"][rid]
-		var waters: Array = d3["cave"].get("water", [])
-		if waters.is_empty():
+		var basins: Array = d3["cave"].get("basins", [])
+		if basins.is_empty():
 			continue
-		var sdf3 := CaveSdf.new(d3["cave"])
-		for w in waters:
-			var cx := float(w["center"][0])
-			var cz := float(w["center"][1])
-			var cf := sdf3.floor_y(cx, cz, float(w["y"]) + 6.0, float(w["y"]) - 8.0, 0.05)
-			if cf == -INF:
+		var probe3: Dictionary = d3["cave"].duplicate(true)
+		probe3["basins"] = []
+		var sdf3 := CaveSdf.new(probe3)
+		for w in d3["cave"].get("water", []):
+			if not w.has("basin"):
 				continue
-			var wy := cf + 0.6
-			var rad := float(w["radius"])
-			# pinta on altaan pohjan yläpuolella; säde pienennetään, kunnes reunan lattia ei jää pinnan alle (ei leijuvaa pintaa)
-			for _i in 10:
-				var low := INF
-				for k in 12:
-					var a := TAU * float(k) / 12.0
-					var fy := sdf3.floor_y(cx + cos(a) * rad, cz + sin(a) * rad, wy + 4.0, wy - 8.0, 0.05)
-					low = minf(low, fy if fy != -INF else wy)
-				if low >= wy - 0.1:
-					break
-				rad *= 0.85
-			w["y"] = snappedf(wy, 0.01)
-			w["radius"] = snappedf(rad, 0.01)
+			var bs: Dictionary = basins[int(w["basin"])]
+			var cx := float(bs["center"][0])
+			var cz := float(bs["center"][1])
+			var fy := sdf3.floor_y(cx, cz, float(bs["y"]) + 5.0, float(bs["y"]) - 8.0, 0.05)
+			if fy == -INF:
+				continue
+			bs["y"] = snappedf(fy, 0.01)
+			w["y"] = snappedf(fy - 0.389 * float(bs["depth"]), 0.01)
+			w["radius"] = snappedf(0.57 * float(bs["radius"]), 0.01)
 	# maamerkkien lattiakorkeus lähimmän salin tasolta (monikerroksiset tilat)
 	for rid in data["regions"]:
 		var d2: Dictionary = data["regions"][rid]

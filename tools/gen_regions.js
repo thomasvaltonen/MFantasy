@@ -49,6 +49,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   let s2 = 777; const r2 = () => { s2 = (s2 * 1103515245 + 12345) & 0x7fffffff; return s2 / 0x7fffffff; };
   const j2 = (a) => (r2() - 0.5) * 2 * a;
   const water = [];
+  const basins = [];
   const linkTubes = {};
   const orig = ["AB", "BC", "CD", "DE", "EF", "FA", "BG", "DH", "CE"];
   const linkType = (a, b) => { const l = SPD.links.find(x => x[0] === a && x[1] === b); return l ? l[2] : "normal"; };
@@ -59,8 +60,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     linkTubes[a + b] = { pts, rev: false };
     if (type === "wet") {
       const m = pts[2], rr = r0;
-      c.pit(m[0], m[1] - rr * 0.9 - 1.0, m[2], 2.6, 2.4, 2.6);
-      water.push({ center: [m[0], m[2]], radius: 2.0, y: +(m[1] - rr - 0.1).toFixed(2) });
+      const bidx = basins.length; basins.push({ center: [+m[0].toFixed(2), +m[2].toFixed(2)], y: +(m[1] - rr).toFixed(2), radius: 2.6, depth: 0.6 });
+      water.push({ center: [m[0], m[2]], radius: 1.5, y: +(m[1] - rr - 0.2).toFixed(2), basin: bidx });
     }
   };
   for (const l of SPD.links) if (orig.includes(l[0] + l[1])) addLink(l[0], l[1], jit);
@@ -84,7 +85,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "rubble") { for (let i = 0; i < 5; i++) { c.solid(x + (m.dx || -0.5) * rx * 0.7 - i * 1.0, fl + 0.5 + i * 0.7, z + j2(0.5), 2.0, 1.4, 2.4); } focus = [x + (m.dx || -0.5) * rx * 0.7 - 2.0, fl + 2.4, z]; frad = 0.0; }
     else if (m.kind === "stalagmites") { for (let i = 0; i < m.count; i++) { const a = r2() * Math.PI * 2, rr = 0.35 + 0.4 * r2(); const px = x + Math.cos(a) * rx * rr, pz = z + Math.sin(a) * rz * rr; if (Math.abs(pz - z) < 1.6) continue; c.solid(px, fl + 0.3, pz, 0.6, 1.8, 0.6); if (i % 3 === 0) c.solid(px + j2(1), cy + 4.0, pz + j2(1), 0.5, 1.6, 0.5); cands.push([px, fl + 1.6, pz]); } focus = nearest(); frad = 0.6; }
     else if (m.kind === "ledges") { const sg = Math.sign(m.dz || -1); for (let i = 0; i < 4; i++) c.solid(x, fl + 0.4 + i * 0.55, z + sg * (rz * 0.25 + i * 1.2), 3.2, 0.9, 1.4); c.solid(x, fl + 2.0, z + sg * (rz * 0.25 + 4.8), 3.4, 0.8, 2.2); focus = [x, fl + 2.9, z + sg * (rz * 0.25 + 3.0)]; }
-    else if (m.kind === "pool") { const px = x + (m.dx || 0), pz = z + (m.dz || 0); c.pit(px, fl - 1.4, pz, rx * 0.5, 3.0, rz * 0.5); water.push({ center: [px, pz], radius: +(Math.min(rx, rz) * 0.4).toFixed(2), y: +(fl - 0.35).toFixed(2) }); focus = [px, fl - 0.3, pz]; }
+    else if (m.kind === "pool") { const px = x + (m.dx || 0), pz = z + (m.dz || 0); const bidx = basins.length; const br = +(Math.min(rx, rz) * 0.5).toFixed(2); basins.push({ center: [+px.toFixed(2), +pz.toFixed(2)], y: +fl.toFixed(2), radius: br, depth: 0.9 }); water.push({ center: [px, pz], radius: +(br * 0.57).toFixed(2), y: +(fl - 0.35).toFixed(2), basin: bidx }); focus = [px, fl - 0.3, pz]; }
     if (frad > 0) { const fx = ent[0] - focus[0], fz = ent[1] - focus[2], fL = Math.hypot(fx, fz) || 1; focus = [focus[0] + fx / fL * (frad + 0.9), focus[1], focus[2] + fz / fL * (frad + 0.9)]; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = ch[sp.entrance.from]; const dx = from[0] - x, dz2 = from[2] - z, L = Math.hypot(dx, dz2) || 1;
@@ -105,6 +106,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
   R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }];
   R.r1.cave.water = water;
+  R.r1.cave.basins = basins;
   R.r1.glows = glows;
   R.r1.spaces = spaces;
   R.r1.space_links = SPD.links;

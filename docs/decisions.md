@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-18 – Pysyvä testisääntö, altaat, kivikehys, F8-bugiraportti
+Päätös: (1) koko testisarja ajetaan aina ennen valmiiksi raportointia ja vientiä (CLAUDE.md kohta 1); (2) vesialtaat kaiverretaan SDF:llä loivareunaisina kosinipainaumina (`cave.basins`, syvyys enintään 1 m, ei kuilua), vesipinta ja altaan taso leivotaan lattian korkeudesta; (3) tunnelin suun kivikasa koostuu muutamasta isosta ja monesta pienestä kivestä sekä soraa; (4) F8-bugiraportti ja `debug/bug_open.tscn` raportin avaamiseen. Vaikutus: `core/cave_sdf.gd`, `tools/gen_regions.js`, `tools/bake_sites.gd`, `world/treasure_room.gd`, `core/bug_report.gd`, `autoload/input_setup.gd`, `debug/bug_open.*`, `tests/test_bugreport.gd`, `tests/test_spaces.gd`.
+
 ## 2026-11-18 – Aarrehuoneet kiveksi ja sulautumaan, pomopalkki, vesipinta
 Päätös (pelitestipalaute): (1) pomopalkki näkyy vain, kun pomo on hereillä ja alle 30 m päässä pelaajasta. (2) Puinen tyyli poistettiin: kaikki aarrehuoneet ovat tiiltä, katto laattoja tai kivirivoja (ei puupalkkeja), seinäpalojen puiset yläpalkit peitetään kivisellä reunalistalla, laastiseinät pois. (3) Tunnelin suun litteä laatikkokehys korvattiin näkymättömillä törmäyspalkeilla ja epäsäännöllisellä, luolan väriin sävytetyllä kivikasalla sekä oven edessä irtokivillä ja soralla, jotta huone ei näytä liimatulta. (4) Vesialtaiden pinta lasketaan altaan pohjasta (`bake_sites.gd`), ettei se leijuisi lattian yläpuolella (aiemmin noin 1,8 m). Vaikutus: `ui/hud.gd`, `world/treasure_room.gd`, `data/rooms.json`, `tools/gen_regions.js`, `tools/bake_sites.gd`.
 

@@ -74,3 +74,37 @@ func test_main_feature_is_visible_from_the_main_entrance() -> void:
 			if i < 33 and sdf.air(p) > 0.0:
 				blocked += 1
 		assert_eq(blocked, 0, "%s: pääpiirre näkyy sisäänkäynniltä (%d estettyä pistettä)" % [k, blocked])
+
+
+func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
+	var def := DataDB.region_def("r1")
+	var sdf := CaveSdf.new(def["cave"])
+	var probe: Dictionary = (def["cave"] as Dictionary).duplicate(true)
+	probe["basins"] = []
+	var flat := CaveSdf.new(probe)
+	assert_gt((def["cave"]["basins"] as Array).size(), 0)
+	for b in def["cave"]["basins"]:
+		var c: Array = b["center"]
+		var y := float(b["y"])
+		assert_lte(float(b["depth"]), 1.0, "syvyys rajattu (ei kuilua)")
+		var fc := sdf.floor_y(c[0], c[1], y + 3.0, y - 3.0, 0.05)
+		var f0 := flat.floor_y(c[0], c[1], y + 3.0, y - 3.0, 0.05)
+		assert_gt(f0 - fc, float(b["depth"]) * 0.7, "pohja on painunut (%.2f)" % (f0 - fc))
+		assert_lt(f0 - fc, 1.15)
+		# reunan kaltevuus kävelykelpoinen: lattian kaltevuus korkeintaan noin 35 astetta ainakin puolessa suunnista (muita rajaa luonnollinen seinä)
+		var r := float(b["radius"])
+		var walkable := 0
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			var worst := 0.0
+			var prev := fc
+			for s in range(1, 8):
+				var d := r * float(s) / 8.0
+				var yy := sdf.floor_y(c[0] + cos(a) * d, c[1] + sin(a) * d, y + 3.0, y - 3.0, 0.05)
+				worst = maxf(worst, absf(yy - prev) / (r / 8.0))
+				prev = yy
+			if worst < 0.7:
+				walkable += 1
+		assert_gte(walkable, 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa)" % walkable)
+	for w in def["cave"]["water"]:
+		assert_true(w.has("basin"))
