@@ -345,5 +345,67 @@
    0,
    180
   ]
+ },
+ "queen": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/spider_queen.glb",
+  "scale": 0.55
+ },
+ "hydra": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.4,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/hydra.glb",
+  "scale": 0.75
  }
 }

@@ -1,0 +1,48 @@
+{
+ "hydra": {
+  "file": "Hydra-.glb",
+  "what": "Hydra",
+  "tool": "TRELLIS.2",
+  "humanoid": false,
+  "type": "boss",
+  "id": "hydra",
+  "status": "valmis",
+  "tris": 20000,
+  "tris_before": 277237,
+  "dims": [
+   1.861,
+   4.0,
+   2.638
+  ],
+  "rig": "proceduraalinen selkärankaketju (6 luuta)",
+  "actions": [
+   "ATTACK",
+   "DIE",
+   "IDLE",
+   "WALK"
+  ]
+ },
+ "spider_queen": {
+  "file": "Spider Queen.glb",
+  "what": "Spider Queen",
+  "tool": "TRELLIS.2",
+  "humanoid": false,
+  "type": "boss",
+  "id": "spider_queen",
+  "status": "valmis",
+  "tris": 20000,
+  "tris_before": 287995,
+  "dims": [
+   4.0,
+   3.859,
+   2.66
+  ],
+  "rig": "proceduraalinen selkärankaketju (6 luuta)",
+  "actions": [
+   "ATTACK",
+   "DIE",
+   "IDLE",
+   "WALK"
+  ]
+ }
+}

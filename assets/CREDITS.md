@@ -122,7 +122,14 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 **Siivous 17.11.2026:** poistettu kaksoiskappaleet ja toisen moottorin viennit (Bestiary-kit-kansio, Kenney FBX/OBJ-versiot, Medieval-paketin FBX/OBJ, UAL Unity-kansio ja `_RM`-variantti, kasvillisuuden Unity-FBX:t, puupaketin FBX/OBJ, esikatselukuvat ja .url-tiedostot, 2D-kuvasarjat, `dragon-2_80.glb`). Poistetut tiedostot ovat git-historiassa. Dragon-lähdetiedostot siirrettiin kansioon `assets/_source/`. Goblinin WebP-tiedostot jäivät (tuonti vaatii ne). Koodista poistettiin kuollut viittaus puuttuvaan vesiääneen.
 
 ## Tekoälyllä generoidut mallit
-Tällä hetkellä ei tiedossa vahvistettua tekoälyllä generoitua mallia. Jos malli generoidaan (esim. Hugging Facen image-to-3D-työkalut), kirjaa tähän erikseen: työkalu ja versio, mallin lisenssi ja käyttöehdot (sallivatko kaupallisen käytön ja tuloksen omistuksen), lähdekuva ja sen oikeudet. Jos ehtoja ei voi varmistaa, merkitse ⚠️ ja lisää "tarkista ennen julkaisua" CLAUDE.md:n avoimiin tehtäviin. Tyylisääntö: tekoälymalleja ja valmiita assetteja saa käyttää rinnakkain vain, jos yhtenäinen tyyli säilyy (materiaali, värimaailma, mittakaava).
+Tuonti: `python tools/import_generated.py` (kansio `assets/generated glb models/`, sivutiedosto `<nimi>.txt`; alkuperäiset `assets/_source/generated/`, käsitellyt `assets/generated/`, tila `data/generated.json`).
+
+| Malli | Työkalu | Lisenssi / ehdot | Lähdekuva | Luokitus | Käyttö |
+|---|---|---|---|---|---|
+| Hydra (`Hydra-.glb` -> `generated/hydra.glb`) | TRELLIS.2 (image-to-3D) | Käyttäjän generoima; työkalun malli- ja tulosehdot varmistamatta, projekti ei-kaupallinen (ks. muisti) | käyttäjän oma, ei tallennettu | ⚠️ tarkista ennen julkaisua | proseduraalisesti riggattu, tyylioppaan mukainen matta materiaali |
+| Spider Queen (`Spider Queen.glb` -> `generated/spider_queen.glb`) | TRELLIS.2 (image-to-3D) | kuten yllä | käyttäjän oma, ei tallennettu | ⚠️ tarkista ennen julkaisua | proseduraalisesti riggattu, tyylioppaan mukainen matta materiaali |
+
+Entinen merkintä: tällä hetkellä ei tiedossa muuta tekoälyllä generoitua mallia. Jos malli generoidaan (esim. Hugging Facen image-to-3D-työkalut), kirjaa tähän erikseen: työkalu ja versio, mallin lisenssi ja käyttöehdot (sallivatko kaupallisen käytön ja tuloksen omistuksen), lähdekuva ja sen oikeudet. Jos ehtoja ei voi varmistaa, merkitse ⚠️ ja lisää "tarkista ennen julkaisua" CLAUDE.md:n avoimiin tehtäviin. Tyylisääntö: tekoälymalleja ja valmiita assetteja saa käyttää rinnakkain vain, jos yhtenäinen tyyli säilyy (materiaali, värimaailma, mittakaava).
 
 ## Tarkistettavaa (käyttäjälle)
 - Goblin-mallin alkuperä: onko se tekoälygeneroitu tai ladattu jostain, ja millä lisenssillä? Tämä on tärkein, koska se on pelin pääasset.

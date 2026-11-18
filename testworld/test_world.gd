@@ -21,6 +21,7 @@ const STATIONS := [
 	["11  Intro", "Astu levylle katsoaksesi intron uudelleen (ohitus: pidä näppäintä pohjassa); intron jälkeen palataan tähän", "_station_intro"],
 	["12  Kylläisyys", "Vasen saalistaja on kylläinen (makaa passiivisena), oikea nälkäinen (haistaa ja metsästää sinua); tilat näkyvät kyltissä, Arviointi (F) kertoo tilan", "_station_satiety"],
 	["13  Ilmavirta", "Levyt vaihtavat ilmavirran suuntaa: myötätuuleen haju kantaa kauemmas, vastatuuleen hiipiminen auttaa; nälkäinen saalistaja idässä, lukemat kyltissä", "_station_airflow"],
+	["14  Tekoälymallit", "Astu levylle: kaksi tuotua (tekoälygeneroitua, proseduraalisesti riggattua) vihollismallia ilmestyy eteesi ja liikkuu; näet kävelyn, hyökkäyksen ja kuoleman animaatiot", "_station_generated"],
 ]
 
 var player: Player
@@ -421,3 +422,17 @@ func _station_placement(o: Vector3) -> void:
 	_box(o + Vector3(6, 0.15, -4), Vector3(5, 0.3, 5))
 	for i in 5:
 		Pickup.spawn(self, "mineral" if i % 2 == 0 else "glow_mushroom", o + Vector3(-6.0 + float(i) * 3.0, 1.2, -4.0))
+
+
+func _station_generated(o: Vector3) -> void:
+	_pad(o + Vector3(0, 0, 0), func() -> void:
+		var k := 0
+		for id in ["boss_widow", "boss_dragon"]:
+			var e := Enemy.new()
+			e.monster_id = id
+			e.region_id = "testworld"
+			var p := o + Vector3(-5.0 + float(k) * 10.0, 0.3, -9.0)
+			e.set_presence("home", p)
+			add_child(e)
+			e.global_position = p
+			k += 1)

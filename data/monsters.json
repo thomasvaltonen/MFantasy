@@ -437,10 +437,10 @@
   "knockback_mult": 0
  },
  "boss_widow": {
-  "model": "spider",
+  "model": "queen",
   "corpse": "raw_meat",
-  "radius": 0.4,
-  "height": 0.5,
+  "radius": 1.0,
+  "height": 1.0,
   "turn_rate": 9,
   "accel": 30,
   "shake_on_strike": 0.2,
@@ -483,7 +483,7 @@
   "knockback_mult": 0
  },
  "boss_dragon": {
-  "model": "dragon",
+  "model": "hydra",
   "radius": 1,
   "height": 2,
   "turn_rate": 2.8,

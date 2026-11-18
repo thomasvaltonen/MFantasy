@@ -40,6 +40,8 @@ tools\godot.cmd --headless --path . --import                                    
 node tools/run_tests.js all                                                         # kaikki testit (fast + slow, aikarajat); tai fast / slow
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gdir=res://tests/fast   # yksi ryhmä suoraan
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
+python tools/import_generated.py [nimi]                                           # tekoälymallien tuonti: assets/generated glb models/ (+ <nimi>.txt: mikä, työkalu, ihmismäinen kyllä/ei) -> Blender-käsittely -> assets/generated/, data/generated.json
+git show HEAD:data/regions.json > data/regions.json                                # generaattori EI ole idempotentti: palauta ensin lähtötiedosto
 node tools/gen_regions.js                                                          # alueiden luolat -> data/regions.json
 tools\godot.cmd --headless --path . -s tools/bake_sites.gd                         # leipoo pesäalustojen ja aarrehuoneiden lattiakorkeudet (aja aina gen_regions.js:n jälkeen)
 tools\godot.cmd --path . debug/ui_options.tscn                                    # UI-tyylivaihtoehtojen kuvat -> debug/ui_options/
@@ -65,6 +67,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - UI: aloitusnäyttö, intro (taustalämmitys), taukovalikko, hahmovalikko, asetukset, äänet (CC0), asentokerros, Windows-vienti (`build/Goblin.exe`, päivitetty 17.11.2026; vie komennolla `--export-release "Windows" build/Goblin.exe` suoraan konsoli-exellä, ei `cmd //c`-kääreen kautta, jolloin lainausmerkit katoavat).
 - Äänet: tiedostot nimetty `<tunnus>_<n>_<lisenssi>` (`assets/audio/sfx/`, `assets/audio/mood/`; variaatiot kuuluvat samaan tunnukseen, automaattinen lataus `Sfx`), tapahtumakytkennät datassa (`data/audio.json`: tunnelmat alueittain, askelpinnat, lajien äänet, hengitys, pisarat, nuotio); jokainen tiedosto kirjattu CREDITS.md:hen (`tests/test_audio.gd`). Yksi ⚠️-ääni (ei-kaupallinen nuotioääni) vaihdetaan ennen julkaisua.
 - F8-bugiraportti ja avaustyökalu (ks. kohta 7). Vesialtaat ovat loivareunaisia SDF-painaumia (`cave.basins`, syvyys enintään 1 m).
+- Tekoälymallit: tuontiputki (`tools/import_generated.py`, `tools/blender_process.py`; kevennys polygonibudjettiin, tekstuurit, matta materiaali, origo pohjaan, proseduraalinen rigi ja liike ei-ihmismäisille, ihmismäisille Mixamo-valmistelu; tila `data/generated.json`, kirjaus CREDITS.md), 2 mallia valmiina ja käytössä; testi `tests/fast/test_generated.gd`, testimaailman asema 14.
 - Koko näyttö: oletuksena päällä, F11 ja valintaruutu asetuksissa (`core/settings.gd`, tallentuu).
 - Pelikamera (lähellä, matalalla, skaalautuu koon mukaan) ja uusi herätysintro (46 s, kameran reitti testattu).
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
