@@ -38,7 +38,7 @@ func test_tunnel_ends_at_the_door_frame_which_covers_the_seam() -> void:
 			var tr: Dictionary = d["treasure_rooms"][i]
 			var site: Dictionary = {}
 			for rs in d["sites"]["rooms"]:
-				if int(rs["tr"]) == i:
+				if rs.has("tr") and int(rs["tr"]) == i:
 					site = rs
 			var tube: Dictionary = d["cave"]["tubes"][int(site["tube"])]
 			var p0: Array = tube["points"][0]
