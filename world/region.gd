@@ -33,6 +33,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_lights()
 	_compute_arrivals()
 	_spawn_outdoor()
+	_spawn_space_features()
 	if decor_only:
 		return
 	var world: WorldState = GameState.world
@@ -56,6 +57,36 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 
 
 var outdoor: Outdoor
+
+
+## Tilojen valot (hehku pääpiirteen luona) ja vesialtaat (data: regions -> glows, cave.water).
+func _spawn_space_features() -> void:
+	for g in def.get("glows", []):
+		var l := OmniLight3D.new()
+		l.light_color = Color(g["color"][0], g["color"][1], g["color"][2])
+		l.light_energy = float(g["energy"])
+		l.omni_range = float(g["range"])
+		l.omni_attenuation = 1.4
+		l.shadow_enabled = false
+		l.position = Vector3(g["pos"][0], g["pos"][1], g["pos"][2])
+		l.add_to_group("light_sources")
+		add_child(l)
+	for w in def["cave"].get("water", []):
+		var m := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = float(w["radius"])
+		cm.bottom_radius = float(w["radius"])
+		cm.height = 0.04
+		cm.radial_segments = 24
+		m.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.08, 0.16, 0.24, 0.8)
+		mat.roughness = 0.35
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.material_override = mat
+		m.position = Vector3(w["center"][0], w["y"], w["center"][1])
+		m.add_to_group("water")
+		add_child(m)
 
 
 ## Ulkoalueen kasvillisuus ja kylä (vain alueilla, joilla on `outdoor`-data).

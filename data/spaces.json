@@ -1,0 +1,668 @@
+{
+ "r1": {
+  "links": [
+   [
+    "A",
+    "B",
+    "crawl"
+   ],
+   [
+    "B",
+    "C",
+    "normal"
+   ],
+   [
+    "C",
+    "D",
+    "climb"
+   ],
+   [
+    "D",
+    "E",
+    "wet"
+   ],
+   [
+    "E",
+    "F",
+    "crawl"
+   ],
+   [
+    "F",
+    "A",
+    "normal"
+   ],
+   [
+    "B",
+    "G",
+    "climb"
+   ],
+   [
+    "D",
+    "H",
+    "normal"
+   ],
+   [
+    "C",
+    "E",
+    "normal"
+   ],
+   [
+    "G",
+    "C",
+    "crawl"
+   ],
+   [
+    "H",
+    "C",
+    "wet"
+   ]
+  ],
+  "spaces": {
+   "A": {
+    "name": "Herääminen",
+    "one_liner": "Matala kammio, jonka katossa halkeama päästää alas ohuen, kylmän valonsäteen.",
+    "mission": "rest",
+    "main": {
+     "kind": "fissure",
+     "dx": 2.0,
+     "dz": 0.0
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "vanha leirin jäänne seinän vieressä"
+     },
+     {
+      "class": "geology",
+      "what": "kerroksellinen, vaalea kalliopinta"
+     }
+    ],
+    "entrance": {
+     "from": "F"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "F"
+     ]
+    },
+    "senses": {
+     "sound": "kaukainen tippuminen ja vetoinen humina halkeamasta",
+     "light": "kylmä sininen säde ylhäältä",
+     "airflow": [
+      0.0,
+      -1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Joku on levännyt tässä ennen sinua: tuhkaa, ja seinässä kynsillä raavittuja viivoja.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "halkeaman valo kirkastuu, kammio tuntuu turvallisemmalta"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.5,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.55,
+      0.7,
+      1.0
+     ],
+     "energy": 2.2,
+     "range": 12
+    }
+   },
+   "B": {
+    "name": "Pylväistö",
+    "one_liner": "Pylväiden metsä, jossa jokainen varjo voi olla joku.",
+    "mission": "stealth",
+    "main": {
+     "kind": "pillars",
+     "count": 6
+    },
+    "support": [
+     {
+      "class": "water",
+      "what": "matala vesilätäkkö pylväiden välissä"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kaiku, joka kantaa askeleet kauas"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 6,
+     "lookouts": 0,
+     "hazards": [
+      "märkä lattia kuuluu"
+     ],
+     "escape_edges": [
+      "C",
+      "G"
+     ]
+    },
+    "senses": {
+     "sound": "kaiku ja pisaroiden rytmi",
+     "light": "hämärää, valo vain pylväiden välistä",
+     "airflow": [
+      1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Pylväiden juurella on luita ja yksi kaatunut sotatarvike: täällä on käyty piilosille hengestä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "pisarat hiljenevät, tila tuntuu tutulta"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": true,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.7,
+      0.8
+     ],
+     "energy": 0.8,
+     "range": 10
+    }
+   },
+   "C": {
+    "name": "Kupoli",
+    "one_liner": "Valtava kupoli, jonka huipulta valuu kuun valoa alas kuin hidas sade.",
+    "mission": "lookout",
+    "main": {
+     "kind": "dome"
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "kuunvalo kattoaukosta"
+     },
+     {
+      "class": "geology",
+      "what": "korkeat kerrostuneet seinät"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [
+      "avoin lattia näkyy kaikkialle"
+     ],
+     "escape_edges": [
+      "B",
+      "D",
+      "E",
+      "G",
+      "H"
+     ]
+    },
+    "senses": {
+     "sound": "tuulen ulina kattoaukossa",
+     "light": "kuun hopeaa keskellä, reunat pimeät",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Keskellä on kasa vanhoja kivisiä merkkejä, joita joku on järjestänyt uudelleen.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "lattialla on enemmän jälkiä ja raatojen merkkejä"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.1,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.75,
+      0.85,
+      1.0
+     ],
+     "energy": 2.0,
+     "range": 16
+    }
+   },
+   "D": {
+    "name": "Areena",
+    "one_liner": "Kivipölkkyjen kehä muistuttaa areenaa, jossa joku on ennen taistellut yleisön edessä.",
+    "mission": "fight",
+    "main": {
+     "kind": "ring_arena",
+     "count": 8
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "vanhat taistelujäljet pölkkyjen kyljissä"
+     },
+     {
+      "class": "creatures",
+      "what": "valkoista sientä pölkkyjen juurilla"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 8,
+     "lookouts": 0,
+     "hazards": [
+      "ahdas kehä"
+     ],
+     "escape_edges": [
+      "C",
+      "E",
+      "H"
+     ]
+    },
+    "senses": {
+     "sound": "tiukka, vaimea kaiku",
+     "light": "lämmin hehku kehän reunalta",
+     "airflow": [
+      -1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Pölkkyjen välissä on murtuneita aseenvarsia ja palanutta puuta.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "uusia taistelujälkiä ilmestyy kehään"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": true,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      1.0,
+      0.6,
+      0.3
+     ],
+     "energy": 1.6,
+     "range": 11
+    }
+   },
+   "E": {
+    "name": "Sortuma",
+    "one_liner": "Sortunut rinne nousee seinää vasten, ja sen yläreunassa kuuluu jotain liikkuvan.",
+    "mission": "escape",
+    "main": {
+     "kind": "rubble",
+     "dx": -0.5,
+     "dz": 0.0
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "irtonaista kiveä ja pölyä"
+     },
+     {
+      "class": "phenomenon",
+      "what": "pölyvirta rinteen yläpäästä"
+     }
+    ],
+    "entrance": {
+     "from": "D"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [
+      "liukuva sora"
+     ],
+     "escape_edges": [
+      "D",
+      "F",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "kivien kolina ja pöly",
+     "light": "himmeä, tasainen",
+     "airflow": [
+      0.0,
+      -1.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Sortuman alla on jäänteitä: joku yritti kiivetä ylös ja jäi alle.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "strikes_evaded",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "rinteelle ilmestyy tuoreita kiviä"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": true,
+     "rough_walls": true
+    }
+   },
+   "F": {
+    "name": "Tippukivimetsä",
+    "one_liner": "Tippukivet kasvavat lattiasta kattoon kuin hampaat, ja niiden välissä kulkee vain kapeita uria.",
+    "mission": "route",
+    "main": {
+     "kind": "stalagmites",
+     "count": 14
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "hehkusieniä kivien tyvillä"
+     },
+     {
+      "class": "water",
+      "what": "pisaroiden rytmi kivissä"
+     },
+     {
+      "class": "geology",
+      "what": "kalkkikerrostumat"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 5,
+     "lookouts": 0,
+     "hazards": [
+      "terävät reunat"
+     ],
+     "escape_edges": [
+      "A",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "tasainen pisaroiden rummutus",
+     "light": "sienten vihertävä hehku",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Yhden tippukiven ympärillä on kiviä ympyrässä: joku on merkinnyt sen tarkoituksella.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "ate",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "sieniä kasvaa lisää"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": true,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.9,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.5,
+      1.0,
+      0.65
+     ],
+     "energy": 1.8,
+     "range": 12
+    }
+   },
+   "G": {
+    "name": "Kielekkeet",
+    "one_liner": "Kaksi tasoa kielekkeitä kiipeää seinää ylös, ja ylhäältä näkee alas kaiken liikkeen.",
+    "mission": "fight",
+    "main": {
+     "kind": "ledges",
+     "dx": 0.0,
+     "dz": -0.7
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "vartiopaikan jäänteet ylätasolla"
+     },
+     {
+      "class": "geology",
+      "what": "porrasmainen kerrostuma"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 2,
+     "hazards": [
+      "pudotus kielekkeen reunalta"
+     ],
+     "escape_edges": [
+      "B",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "raskas hiljaisuus",
+     "light": "tumma, hehku ylhäältä",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Ylätasolla on kivipenkki ja siinä vanha vartiotuli, joka sammui jo kauan sitten.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "ylätasolle ilmestyy tuoreita jälkiä"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": true,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.6,
+      0.35
+     ],
+     "energy": 1.0,
+     "range": 10
+    }
+   },
+   "H": {
+    "name": "Vesisali",
+    "one_liner": "Hiljainen musta allas täyttää salin, ja sen pinnassa väreilee jokin, mikä ei ole heijastus.",
+    "mission": "lookout",
+    "main": {
+     "kind": "pool",
+     "dx": 0.0,
+     "dz": 0.0
+    },
+    "support": [
+     {
+      "class": "water",
+      "what": "syvä allas ja reunat"
+     },
+     {
+      "class": "creatures",
+      "what": "vaaleita kaloja pinnassa"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kuiskaava ilmavirta veden yllä"
+     }
+    ],
+    "entrance": {
+     "from": "D"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [
+      "liukas reuna"
+     ],
+     "escape_edges": [
+      "D",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "veden loiske ja kaiku",
+     "light": "vedestä nouseva himmeä sini",
+     "airflow": [
+      -1.0,
+      0.0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Rannalla on juomapaikan jälkiä: monen lajin jäljet menevät veteen ja palaavat samaa tietä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "dark_seconds",
+        "gte": 120
+       }
+      ]
+     },
+     "effect": "veden pinta tyyntyy, valo kirkastuu"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": true,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.4,
+      0.65,
+      1.0
+     ],
+     "energy": 2.0,
+     "range": 14
+    }
+   }
+  }
+ }
+}

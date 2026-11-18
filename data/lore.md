@@ -13,3 +13,8 @@ Ympäristökerronta: hylätyt leirit ja kuolinpaikat (edellisten goblinien jää
 - Tiili- ja puuhuoneet (aarrehuoneet): rakennettu vanhan kaivostoiminnan aikaan, ennen kuin luolasto täyttyi asukkaista; sortuneet nurkat ovat ajan jälkiä. Kaikki samalla tiililajilla ja samanlaisilla soihtutelineillä.
 - Pesät: asukkaiden itse tekemiä, lajinsa materiaalista (seitti, luu, olki, kivi, oksa). Sijaitsevat kammioissa, joissa on vettä tai ruokaa lähellä.
 - Patsaat ja maamerkit: vanhempaa kuin huoneet; niiden ympärille on kasautunut luolan irtokiveä.
+
+
+## Aloitusalueen tilat (johdonmukaisuus)
+- Tilat ovat vanhan kaivoksen ja luonnon sekoitus: halkeama, pylväät ja kielekkeet ovat kaivajien jättämiä rakenteita, kupoli ja tippukivimetsä luonnon tekemiä, areena ja vesisali ovat vanhoja kokoontumispaikkoja.
+- Jäljet (tuhka, kynnenjäljet, murtuneet aseenvarret, vartiotuli) kertovat, että aiemmat asukkaat ja edelliset goblinit ovat käyttäneet samoja paikkoja; vesisali on kaikkien lajien yhteinen juomapaikka.

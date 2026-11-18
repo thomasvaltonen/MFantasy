@@ -98,3 +98,6 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Äänet
 - Uusi ääni: nimeä `<tunnus>_<n>_<lisenssi>.<pääte>`, lisää rivi CREDITS.md:hen (tekijä, ID, lisenssi, ✅/⚠️) ja tarvittaessa tapahtumakytkentä `data/audio.json`:iin. Toistuvalle äänelle vähintään 2 variaatiota.
+
+## Tilat (data/spaces.json)
+- Uusi tila täyttää kaikki 8 kerrosta ja saa yhden lauseen kuvauksen; pääpiirre on geometriaa (ei pelkkiä propseja) ja eri kuin muilla alueen tiloilla; sisäänkäynniltä pääpiirteen on näytävä (`tests/test_spaces.gd`); naapuritilat eroavat koon tai sävyn mukaan. Kun generaattoriin lisätään satunnaisuutta, palauta `seed` blokin lopussa, jottei muiden alueiden luolat muutu.

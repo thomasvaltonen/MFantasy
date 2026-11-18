@@ -12,10 +12,11 @@ class Cave {
   hall(x, y, z, rx, ry, rz, low, area = true) { this.c.halls.push({ center: [x, y, z], radii: [rx, ry, rz], radius_low: low }); if (area) this.c.areas.push({ center: [x, y, z], radii: [rx, ry, rz], radius_low: low }); this.pts.push([x - rx, z - rz], [x + rx, z + rz]); }
   tube(points, radius) { this.c.tubes.push({ points, radius: Array.isArray(radius) ? radius : points.map(() => radius) }); points.forEach(p => this.pts.push([p[0], p[2]])); }
   // mutkitteleva putki kahden pisteen välillä jitterillä ja korkeuseroilla
-  wind(a, b, r, wob = 3, steps = 3) {
+  wind(a, b, r, wob = 3, steps = 3, bulge = 0, jf = jit) {
     const pts = [a];
-    for (let i = 1; i <= steps; i++) { const t = i / (steps + 1); pts.push([a[0] + (b[0] - a[0]) * t + jit(wob), a[1] + (b[1] - a[1]) * t + jit(wob * 0.25), a[2] + (b[2] - a[2]) * t + jit(wob)]); }
+    for (let i = 1; i <= steps; i++) { const t = i / (steps + 1); pts.push([a[0] + (b[0] - a[0]) * t + jf(wob), a[1] + (b[1] - a[1]) * t + jf(wob * 0.25) + bulge * Math.sin(Math.PI * t), a[2] + (b[2] - a[2]) * t + jf(wob)]); }
     pts.push(b); this.tube(pts, r);
+    return pts;
   }
   pit(x, y, z, rx, ry, rz) { this.c.pits.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
   solid(x, y, z, rx, ry, rz) { this.c.solids.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
@@ -43,9 +44,54 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const ch = { A: [-30, 8, 0, 8, 7], B: [-12, 9, -16, 7, 7], C: [8, 10, -8, 9, 8], D: [18, 7, 10, 7, 8], E: [-2, 8, 16, 8, 7], F: [-26, 6, 18, 6, 6], G: [-10, 5, -36, 6, 6], H: [36, 8, 2, 7, 7] };
   for (const k in ch) { const [x, y, z, rx, rz] = ch[k]; c.hall(x, y + 1.5, z, rx, 4.5, rz, 3.2); }
   const P = (k) => [ch[k][0], ch[k][1] + 1.5, ch[k][2]];
-  const links = [["A", "B"], ["B", "C"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "A"], ["B", "G"], ["D", "H"], ["C", "E"]];
-  for (const [a, b] of links) c.wind(P(a), P(b), 2.3 + rnd() * 0.9, 3.5, 3);
+  // Tilat ja yhteydet (data/spaces.json): yhteyksillä on tyyppi (ryömintä, kiipeily, vesi), ja jokaisella tilalla on oma pääpiirteensä geometriana.
+  const SPD = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r1;
+  let s2 = 777; const r2 = () => { s2 = (s2 * 1103515245 + 12345) & 0x7fffffff; return s2 / 0x7fffffff; };
+  const j2 = (a) => (r2() - 0.5) * 2 * a;
+  const water = [];
+  const orig = ["AB", "BC", "CD", "DE", "EF", "FA", "BG", "DH", "CE"];
+  const linkType = (a, b) => { const l = SPD.links.find(x => x[0] === a && x[1] === b); return l ? l[2] : "normal"; };
+  const addLink = (a, b, jf) => {
+    const type = linkType(a, b);
+    const r0 = orig.includes(a + b) ? 2.3 + rnd() * 0.9 : 2.4 + r2() * 0.6;
+    const pts = c.wind(P(a), P(b), type === "crawl" ? 1.3 : r0, 3.5, 3, type === "climb" ? 2.5 : 0, jf);
+    if (type === "wet") {
+      const m = pts[2], rr = r0;
+      c.pit(m[0], m[1] - rr * 0.9, m[2], 2.4, 0.8, 2.4);
+      water.push({ center: [m[0], m[2]], radius: 2.0, y: +(m[1] - rr - 0.1).toFixed(2) });
+    }
+  };
+  for (const l of SPD.links) if (orig.includes(l[0] + l[1])) addLink(l[0], l[1], jit);
+  for (const l of SPD.links) if (!orig.includes(l[0] + l[1])) addLink(l[0], l[1], j2);
   c.solid(-4, 8, 4, 1.4, 9, 1.4);  // pylväs keskellä sokkelon risteystä
+  // pääpiirteet geometriana
+  const glows = [];
+  const spaces = {};
+  for (const k in SPD.spaces) {
+    const sp = JSON.parse(JSON.stringify(SPD.spaces[k]));
+    const [x, y, z, rx, rz] = ch[k]; const cy = y + 1.5, fl = cy - 3.2, m = sp.main;
+    let focus = [x, fl + 1.5, z];
+    const fromH = ch[sp.entrance.from]; const edx = fromH[0] - x, edz = fromH[2] - z, eL = Math.hypot(edx, edz) || 1;
+    const ent = [x + edx / eL * rx * 0.75, z + edz / eL * rz * 0.75];
+    const cands = []; let frad = 0;
+    const nearest = () => { const q = cands.slice().sort((p1, p2) => Math.hypot(p1[0] - ent[0], p1[2] - ent[1]) - Math.hypot(p2[0] - ent[0], p2[2] - ent[1])); return q[0]; };   // lähin pylväs: näkyy varmasti sisäänkäynniltä
+    if (m.kind === "fissure") { const fx = x + (m.dx || 0), fz = z + (m.dz || 0); c.tube([[fx, cy, fz], [fx, cy + 8, fz], [fx, cy + 16, fz]], [1.6, 1.2, 1.0]); focus = [fx, cy + 4.0, fz]; }
+    else if (m.kind === "pillars") { const r = 0.45 * Math.min(rx, rz); for (let i = 0; i < m.count; i++) { const a = Math.PI * 2 * i / m.count + 0.3; c.solid(x + Math.cos(a) * r, cy, z + Math.sin(a) * r, 0.9, 6, 0.9); cands.push([x + Math.cos(a) * r, fl + 2.0, z + Math.sin(a) * r]); } focus = nearest(); frad = 0.9; }
+    else if (m.kind === "dome") { c.hall(x, cy + 4.0, z, rx + 1, 8.5, rz + 1, 3.2, false); focus = [x, cy + 10.0, z]; }
+    else if (m.kind === "ring_arena") { const r = 0.5 * Math.min(rx, rz); for (let i = 0; i < m.count; i++) { if (i === 0) continue; const a = Math.PI * 2 * i / m.count; c.solid(x + Math.cos(a) * r, fl + 0.2, z + Math.sin(a) * r, 1.1, 2.3, 1.1); cands.push([x + Math.cos(a) * r, fl + 2.0, z + Math.sin(a) * r]); } focus = nearest(); frad = 1.1; }
+    else if (m.kind === "rubble") { for (let i = 0; i < 5; i++) { c.solid(x + (m.dx || -0.5) * rx * 0.7 - i * 1.0, fl + 0.5 + i * 0.7, z + j2(0.5), 2.0, 1.4, 2.4); } focus = [x + (m.dx || -0.5) * rx * 0.7 - 2.0, fl + 2.4, z]; frad = 0.0; }
+    else if (m.kind === "stalagmites") { for (let i = 0; i < m.count; i++) { const a = r2() * Math.PI * 2, rr = 0.35 + 0.4 * r2(); const px = x + Math.cos(a) * rx * rr, pz = z + Math.sin(a) * rz * rr; if (Math.abs(pz - z) < 1.6) continue; c.solid(px, fl + 0.3, pz, 0.6, 1.8, 0.6); if (i % 3 === 0) c.solid(px + j2(1), cy + 4.0, pz + j2(1), 0.5, 1.6, 0.5); cands.push([px, fl + 1.6, pz]); } focus = nearest(); frad = 0.6; }
+    else if (m.kind === "ledges") { const sg = Math.sign(m.dz || -1); for (let i = 0; i < 4; i++) c.solid(x, fl + 0.4 + i * 0.55, z + sg * (rz * 0.25 + i * 1.2), 3.2, 0.9, 1.4); c.solid(x, fl + 2.0, z + sg * (rz * 0.25 + 4.8), 3.4, 0.8, 2.2); focus = [x, fl + 2.9, z + sg * (rz * 0.25 + 3.0)]; }
+    else if (m.kind === "pool") { const px = x + (m.dx || 0), pz = z + (m.dz || 0); c.pit(px, fl - 0.2, pz, rx * 0.45, 1.0, rz * 0.45); water.push({ center: [px, pz], radius: +(Math.min(rx, rz) * 0.4).toFixed(2), y: +(fl - 0.35).toFixed(2) }); focus = [px, fl - 0.3, pz]; }
+    if (frad > 0) { const fx = ent[0] - focus[0], fz = ent[1] - focus[2], fL = Math.hypot(fx, fz) || 1; focus = [focus[0] + fx / fL * (frad + 0.9), focus[1], focus[2] + fz / fL * (frad + 0.9)]; }
+    m.focus = focus.map(v => +v.toFixed(2));
+    const from = ch[sp.entrance.from]; const dx = from[0] - x, dz2 = from[2] - z, L = Math.hypot(dx, dz2) || 1;
+    const ex = x + dx / L * rx * 0.75, ez = z + dz2 / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
+    sp.entrance.pos = [+ex.toFixed(2), +(cy - 3.2 * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
+    sp.hall = [x, cy, z, rx, rz];
+    if (sp.glow) glows.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
+    spaces[k] = sp;
+  }
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
   c.c.ground_y = 46; c.c.ground_amp = 2.0;
@@ -56,6 +102,11 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.guardian.pos = [-10, -36];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
   R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }];
+  R.r1.cave.water = water;
+  R.r1.glows = glows;
+  R.r1.spaces = spaces;
+  R.r1.space_links = SPD.links;
+  seed = 856871424;   // muiden alueiden satunnaisluvut pysyvät ennallaan
 }
 
 // ---------- r2: rotko ja kuilu (pitkä S-käyrä, valtava kuilu, kapea siltakivi, reunakielekkeet, alakammio) ----------
