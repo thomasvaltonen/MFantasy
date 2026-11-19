@@ -111,4 +111,4 @@ func test_dropped_pickup_snaps_to_the_floor() -> void:
 	var q := PhysicsRayQueryParameters3D.create(pk.global_position + Vector3(0, 0.5, 0), pk.global_position - Vector3(0, 2.0, 0), 1)
 	var hit: Dictionary = room.get_world_3d().direct_space_state.intersect_ray(q)
 	assert_false(hit.is_empty(), "alla on lattia")
-	assert_lt(absf(pk.global_position.y - (hit["position"] as Vector3).y), 0.06, "esine kiinni lattiassa, ei ilmassa")
+	assert_lt(absf(pk.global_position.y - (hit["position"] as Vector3).y), Placement.SINK + 0.04, "esine kiinni lattiassa (upotus SINK), ei ilmassa")
