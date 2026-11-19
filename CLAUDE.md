@@ -77,7 +77,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
 - Lajikartoitus (`docs/lajikartoitus.md`, agentin oma suunnitelma): vaihe 1 tehty aloitusalueella (pesän kasti ja johtaja, paikallaan seisova suuri kätköllä, laiduntaja, Arvioinnin lisääntymisrivi, siluettierot); muut alueet ja loput kohdat odottavat; sisällön tarkistus pelissä tekemättä.
-- Testit: 284 testiä (fast 88, slow 196; koko ajo noin 13 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 285 testiä (fast 88, slow 197; koko ajo noin 34 min kuormitettuna), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 - **Lajikartoitus:** vaihe 1 (aloitusalue) valmis ja pelitestaamatta; seuraavaksi naapurialue ja muut alueet käyttäjän hyväksynnän jälkeen.
