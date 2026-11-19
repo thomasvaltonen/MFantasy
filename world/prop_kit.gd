@@ -110,25 +110,32 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 	holder.set_meta("prop_role", role)
 	match role:
 		"cocoon":
-			# pitkänomainen silkkikotelo: kapseli ja kaksi tummempaa sidenauhaa
+			# silkkikäärö: epäsäännöllinen, kyhmyinen kääre (ei kapselia), jonka ympäri kiertävät säikeet; päästä riippuu lankoja
 			var body := MeshInstance3D.new()
-			var cm := CapsuleMesh.new()
-			cm.height = size
-			cm.radius = size * 0.24
-			body.mesh = cm
-			body.material_override = mat if mat != null else _matte(Color(0.74, 0.73, 0.68))
-			body.position.y = size * 0.5
+			body.mesh = _lumpy_mesh(size, rng)
+			body.material_override = mat if mat != null else _matte(Color(0.70, 0.69, 0.63))
 			holder.add_child(body)
-			for k in 2:
-				var band := MeshInstance3D.new()
-				var tm := TorusMesh.new()
-				tm.inner_radius = size * 0.235
-				tm.outer_radius = size * 0.265
-				band.mesh = tm
-				band.material_override = _matte(Color(0.52, 0.5, 0.46))
-				band.position.y = size * (0.35 + 0.3 * float(k))
-				holder.add_child(band)
-			holder.set_meta("radius", size * 0.26)
+			var strand_m := _matte(Color(0.88, 0.87, 0.82))
+			for k in 4:
+				var pts: Array = []
+				var ph := rng.randf() * TAU
+				var turns := rng.randf_range(1.6, 2.6)
+				for j in 13:
+					var t := float(j) / 12.0
+					var rr := size * 0.25 * pow(sin(PI * clampf(t * 0.9 + 0.05, 0.0, 1.0)), 0.7) * 1.04
+					var ang := ph + t * TAU * turns
+					pts.append(Vector3(cos(ang) * rr, size * (0.06 + 0.88 * t), sin(ang) * rr))
+				var line := MeshInstance3D.new()
+				line.mesh = _tube_mesh(pts, size * 0.006)
+				line.material_override = strand_m
+				holder.add_child(line)
+			for k in 3:
+				var tp := Vector3(rng.randf_range(-0.08, 0.08) * size, size * 0.97, rng.randf_range(-0.08, 0.08) * size)
+				var thread := MeshInstance3D.new()
+				thread.mesh = _tube_mesh([tp, tp + Vector3(rng.randf_range(-0.1, 0.1), size * 0.25, rng.randf_range(-0.1, 0.1)), tp + Vector3(rng.randf_range(-0.2, 0.2), size * 0.5, rng.randf_range(-0.2, 0.2))], size * 0.008)
+				thread.material_override = strand_m
+				holder.add_child(thread)
+			holder.set_meta("radius", size * 0.28)
 			holder.set_meta("height", size)
 		"egg":
 			var body2 := MeshInstance3D.new()
@@ -197,6 +204,50 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 			holder.add_child(_decal("foot", size, Color(0.08, 0.06, 0.05), 0.75))
 			holder.set_meta("radius", size * 0.5)
 			holder.set_meta("height", 0.03)
+		"hide_shelter":
+			# alkeellinen vinosuoja: kaksi ristikkäistä keppiä ja niiden päälle viritetty nahka (ei valmista telttaa)
+			var w := size
+			var hm := _matte(Color(0.33, 0.25, 0.18))
+			var skin := MeshInstance3D.new()
+			var pr := PrismMesh.new()
+			pr.size = Vector3(w, w * 0.55, w * 0.7)
+			skin.mesh = pr
+			skin.material_override = hm
+			skin.position.y = w * 0.275
+			skin.scale = Vector3(1.0, 1.0, 1.0)
+			holder.add_child(skin)
+			for sx in [-1.0, 1.0]:
+				var pole := MeshInstance3D.new()
+				var pc := CylinderMesh.new()
+				pc.top_radius = 0.025
+				pc.bottom_radius = 0.045
+				pc.height = w * 0.95
+				pole.mesh = pc
+				pole.material_override = _matte(Color(0.24, 0.17, 0.11))
+				pole.position = Vector3(sx * w * 0.22, w * 0.5, 0.0)
+				pole.rotation = Vector3(0.0, 0.0, -sx * 0.5)
+				holder.add_child(pole)
+			holder.set_meta("radius", w * 0.5)
+			holder.set_meta("height", w * 0.55)
+		"straw_pile":
+			# olkikasa: matalia, epäsäännöllisiä kasoja (kartiomaisia, ei skaalattuja palloja) ja muutama irtonainen korsi
+			var sm2 := _matte(Color(0.46, 0.37, 0.2))
+			for k in 4:
+				var blob := MeshInstance3D.new()
+				var bc := CylinderMesh.new()
+				var hh := size * rng.randf_range(0.14, 0.22)
+				bc.height = hh
+				bc.bottom_radius = size * rng.randf_range(0.22, 0.34)
+				bc.top_radius = bc.bottom_radius * rng.randf_range(0.25, 0.5)
+				bc.radial_segments = 7
+				bc.rings = 1
+				blob.mesh = bc
+				blob.material_override = sm2
+				blob.position = Vector3(rng.randf_range(-0.28, 0.28) * size, hh * 0.5, rng.randf_range(-0.2, 0.2) * size)
+				blob.rotation.y = rng.randf() * TAU
+				holder.add_child(blob)
+			holder.set_meta("radius", size * 0.45)
+			holder.set_meta("height", size * 0.22)
 		"web_sheet":
 			# pystysuora seittilevy: pohja lattiassa, korkeus 1,3 x leveys (size = leveys)
 			var sh := _decal("web", size, Color(0.92, 0.92, 0.88), 0.5)
@@ -213,6 +264,65 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 	return holder
 
 
+## Kyhmyinen pitkänomainen kääre: pyörähdyspinta, jonka säde vaihtelee (ei kapselia).
+static func _lumpy_mesh(size: float, rng: RandomNumberGenerator) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 14
+	var segs := 12
+	var ph1 := rng.randf() * TAU
+	var ph2 := rng.randf() * TAU
+	var tilt := rng.randf_range(-0.12, 0.12) * size
+	var grid: Array = []
+	for i in rings + 1:
+		var t := float(i) / float(rings)
+		var base := pow(sin(PI * clampf(t * 0.92 + 0.04, 0.0, 1.0)), 0.65)
+		var row: Array = []
+		for j in segs:
+			var a := TAU * float(j) / float(segs)
+			var lump := 1.0 + 0.14 * sin(a * 3.0 + t * 7.0 + ph1) + 0.10 * sin(a * 2.0 - t * 11.0 + ph2)
+			var r := size * 0.24 * base * lump
+			row.append(Vector3(cos(a) * r + tilt * t * (1.0 - t), size * t, sin(a) * r))
+		grid.append(row)
+	for i in rings:
+		for j in segs:
+			var j2 := (j + 1) % segs
+			var p00: Vector3 = grid[i][j]
+			var p01: Vector3 = grid[i][j2]
+			var p10: Vector3 = grid[i + 1][j]
+			var p11: Vector3 = grid[i + 1][j2]
+			for v in [p00, p10, p01, p01, p10, p11]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
+## Ohut putki pisteiden läpi (säikeet ja langat).
+static func _tube_mesh(pts: Array, radius: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 4
+	var rings: Array = []
+	var n := pts.size()
+	for i in n:
+		var t: Vector3 = ((pts[mini(i + 1, n - 1)] as Vector3) - (pts[maxi(i - 1, 0)] as Vector3)).normalized()
+		var ref := Vector3.UP if absf(t.y) < 0.9 else Vector3.RIGHT
+		var u := t.cross(ref).normalized()
+		var w := t.cross(u).normalized()
+		var ring: Array = []
+		for k in sides:
+			var ang := TAU * float(k) / float(sides)
+			ring.append((pts[i] as Vector3) + (u * cos(ang) + w * sin(ang)) * radius)
+		rings.append(ring)
+	for i in n - 1:
+		for k in sides:
+			var k2 := (k + 1) % sides
+			for v in [rings[i][k], rings[i + 1][k], rings[i][k2], rings[i][k2], rings[i + 1][k], rings[i + 1][k2]]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
 static func _ember_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(1.0, 0.45, 0.15)
@@ -223,10 +333,45 @@ static func _ember_mat() -> StandardMaterial3D:
 	return m
 
 
+## Epäsäännöllinen kehäseitti: säteet epätasaisin välein, kehälangat kaareutuvat säteiden välissä sisäänpäin ja niiden väli kasvaa ulospäin,
+## osa kehälangoista puuttuu (ei puhdasta ympyrää eikä kuviota, joka toistuu).
+static func _web_alpha(u: float, v: float, n: int) -> float:
+	var r := sqrt(u * u + v * v)
+	var ang := fposmod(atan2(v, u), TAU)
+	var spokes := [0.0, 0.52, 1.19, 1.71, 2.42, 2.95, 3.58, 4.1, 4.77, 5.4, 5.86]
+	var px := 2.0 / float(n)   # yhden pikselin leveys
+	# lähin säde (kulmaetäisyys kaarena)
+	var best := 9.0
+	var lo: float = spokes[spokes.size() - 1] - TAU
+	var hi: float = spokes[0]
+	for i in spokes.size():
+		var sa: float = spokes[i]
+		best = minf(best, absf(ang - sa) * r)
+		if sa <= ang:
+			lo = sa
+			hi = float(spokes[(i + 1) % spokes.size()]) + (TAU if i + 1 >= spokes.size() else 0.0)
+	var spoke_a := 1.0 - clampf(best / (px * 1.6), 0.0, 1.0)
+	# kehälangat: säde kaareutuu sisäänpäin sektorin keskellä
+	var frac := clampf((ang - lo) / maxf(hi - lo, 0.001), 0.0, 1.0)
+	var sag := 1.0 - 0.07 * sin(PI * frac)
+	var ring_a := 0.0
+	var k := 1
+	var rk := 0.12
+	while rk < 0.97:
+		var skip := (k * 7 + int(lo * 3.0)) % 5 == 0   # osa kehälangoista katkeaa sektoreittain
+		if not skip:
+			var d := absf(r / sag - rk)
+			ring_a = maxf(ring_a, 1.0 - clampf(d / (px * 1.2), 0.0, 1.0))
+		rk += 0.07 + 0.012 * float(k)
+		k += 1
+	var edge := clampf((1.0 - r) * 5.0, 0.0, 1.0)
+	return clampf(maxf(spoke_a, ring_a * 0.85), 0.0, 1.0) * edge * clampf(r * 9.0, 0.35, 1.0)
+
+
 ## Litteä läpikuultava levy proseduraalisella kuviolla (tuhka: pehmeä läiskä; seitti: säteet ja renkaat).
 static func _decal(kind: String, size: float, col: Color, alpha: float) -> MeshInstance3D:
 	if not _tex_cache.has(kind):
-		var n := 128
+		var n := 256 if kind == "web" else 128
 		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in n:
 			for x in n:
@@ -243,10 +388,7 @@ static func _decal(kind: String, size: float, col: Color, alpha: float) -> MeshI
 					var e2 := (u * u) / 0.2 + ((v - 0.3) * (v - 0.3)) / 0.18
 					a = 1.0 if minf(e1, e2) < 1.0 else 0.0
 				elif r < 1.0:
-					var ang := atan2(v, u)
-					var spoke := 1.0 - clampf(absf(sin(ang * 4.0)) * 9.0, 0.0, 1.0)   # 8 sädettä
-					var ring := 1.0 - clampf(absf(sin(r * 14.0)) * 7.0, 0.0, 1.0)
-					a = clampf(maxf(spoke, ring * 0.8), 0.0, 1.0) * clampf((1.0 - r) * 3.0, 0.0, 1.0)
+					a = _web_alpha(u, v, n)
 				img.set_pixel(x, y, Color(1, 1, 1, a))
 		_tex_cache[kind] = ImageTexture.create_from_image(img)
 	var m := MeshInstance3D.new()

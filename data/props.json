@@ -71,13 +71,6 @@
    "res://assets/glTF/Clover_1.gltf",
    "res://assets/glTF/Clover_2.gltf",
    "res://assets/glTF/Plant_1.gltf"
-  ],
-  "tent": [
-   "res://assets/props/kenney_tent.glb",
-   "res://assets/props/kenney_tent-canvas.glb"
-  ],
-  "straw_bed": [
-   "res://assets/props/kenney_bedroll.glb"
   ]
  },
  "missing": {},
@@ -89,6 +82,8 @@
   "ember",
   "flame",
   "ash",
-  "footprint"
+  "footprint",
+  "hide_shelter",
+  "straw_pile"
  ]
 }

@@ -71,6 +71,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Koko näyttö: oletuksena päällä, F11 ja valintaruutu asetuksissa (`core/settings.gd`, tallentuu).
 - Pelikamera (lähellä, matalalla, skaalautuu koon mukaan) ja uusi herätysintro (46 s, kameran reitti testattu).
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
+- Liikenopeudet: peruskävely 2,6 ja juoksu 4,6 m/s, juoksu lyhyt kestävyyspurske (lukkiutuu väsyneenä), saalistajat peruskävelyä nopeampia, lisänopeus evoluutioista (testi `tests/fast/test_chase_balance.gd`).
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
 - Testit: 281 testiä (fast 86, slow 195; koko ajo noin 12 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).

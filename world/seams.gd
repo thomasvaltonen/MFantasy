@@ -34,7 +34,7 @@ static func scatter(parent: Node3D, center: Vector3, radius: float, inner: float
 		holder.add_child(m)
 		m.set_meta("grounded", true)
 		var ry := Placement.rest_y(hs)
-		m.rotation = Vector3(rng.randf() * 0.5, rng.randf() * TAU, rng.randf() * 0.5) if role == "pebble" else Vector3(0, rng.randf() * TAU, 0)
+		m.rotation = Vector3(rng.randf() * 0.18, rng.randf() * TAU, rng.randf() * 0.18) if role == "pebble" else Vector3(0, rng.randf() * TAU, 0)
 		m.global_position = Vector3(x, 0.0, z)
 		var bb := Placement.bounds_of(m)   # kierron jälkeinen todellinen pohja lattiaan
 		m.global_position = Vector3(x, (ry if ry != -INF else g.y) - bb.position.y, z)

@@ -8,6 +8,7 @@ var _targets: Array = []
 var _ti := 0
 var _last_pos := Vector3.ZERO
 var _skips := 0
+var _stuck_here := 0
 var _secs := 600.0
 var _frames := 0
 var _stats := {"hits": 0, "enemies": 0}
@@ -24,9 +25,11 @@ func _ready() -> void:
 	for _i in 10:
 		await get_tree().physics_frame
 	_player = get_tree().get_first_node_in_group("player")
+	_player.immortal = true   # mitataan käytöstä: pelaaja ei kuole (vartijan isku tappoi botin ja se jäi paikoilleen = jumi)
 	_region = w.region
 	for a in _region.def["cave"]["areas"]:
-		_targets.append(Vector3(a["center"][0], 0.0, a["center"][2]))
+		var fp: Vector3 = _region.floor_at(float(a["center"][0]), float(a["center"][2]))   # tavoite salin todelliselle lattialle (y = 0 olisi toinen kerros)
+		_targets.append(fp if fp.y != -INF else Vector3(a["center"][0], 0.0, a["center"][2]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	for i in range(_targets.size() - 1, 0, -1):
@@ -38,6 +41,8 @@ func _ready() -> void:
 	HuntLog.enabled = true
 	HuntLog.reset()
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: _stats["hits"] += 1)
+	Events.player_died.connect(func(c: String) -> void: print("KUOLI syy: ", c, " paikka ", _player.global_position))
+	Events.took_damage.connect(func(_t: String, a: float) -> void: _stats["damage"] = float(_stats.get("damage", 0.0)) + a)
 	Engine.max_fps = 0
 	var m0: RID = _region.get_world_3d().navigation_map
 	var pth := NavigationServer3D.map_get_path(m0, _player.global_position, NavigationServer3D.map_get_closest_point(m0, _targets[0]), true)
@@ -53,6 +58,12 @@ func _physics_process(_delta: float) -> void:
 	if _frames % 180 == 0:
 		if _player.global_position.distance_to(_last_pos) < 1.0:
 			_skips += 1
+			if _skips <= 6:
+				if false: print("JUMI ", _player.global_position, " tila ", _player.state, " lattialla ", _player.is_on_floor(), " v ", _player.velocity, " lepo ", _player.resting, " kohde ", _targets[_ti % _targets.size()])
+			_stuck_here += 1
+			if _stuck_here >= 2:
+				_ti += 1   # sama tavoite jumittaa: siirrytään seuraavaan (tavoite voi olla saavuttamattomassa kohdassa)
+				_stuck_here = 0
 			var m1: RID = _region.get_world_3d().navigation_map
 			var pp := NavigationServer3D.map_get_path(m1, _player.global_position, NavigationServer3D.map_get_closest_point(m1, _targets[_ti % _targets.size()]), true)
 			var acc := 0.0
@@ -63,6 +74,8 @@ func _physics_process(_delta: float) -> void:
 				if acc >= 5.0:
 					_player.global_position = (q as Vector3) + Vector3(0, 0.3, 0)
 					break
+		else:
+			_stuck_here = 0
 		_last_pos = _player.global_position
 	var map: RID = _region.get_world_3d().navigation_map
 	var goal: Vector3 = _targets[_ti % _targets.size()]
@@ -73,7 +86,7 @@ func _physics_process(_delta: float) -> void:
 			dir = (p as Vector3) - _player.global_position
 			break
 	dir.y = 0.0
-	if dir == Vector3.ZERO or _player.global_position.distance_to(NavigationServer3D.map_get_closest_point(map, goal)) < 3.0:
+	if dir == Vector3.ZERO or _player.global_position.distance_to(NavigationServer3D.map_get_closest_point(map, goal)) < 5.0:
 		_ti += 1
 		Input.action_release("move_forward")
 	else:
@@ -102,5 +115,6 @@ func _report() -> void:
 	print("kesto mediaani %.1f s, pisin %.1f s" % [float(s["dur_median"]), float(s["dur_max"])])
 	print("päättymissyyt: %s" % str(s["ends"]))
 	print("jaksot läsnäolon syyn mukaan: %s" % str(s["by_reason"]))
+	print("vahinkoa yhteensä: %.0f" % float(_stats.get("damage", 0.0)))
 	print("osumia pelaajaan: %d" % int(_stats["hits"]))
 	get_tree().quit(0)

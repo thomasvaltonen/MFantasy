@@ -4,7 +4,7 @@ extends RefCounted
 ## ei yhdellä pisteellä. Jos korkeusero on liian suuri, paikka hylätään. Esine upotetaan muutama senttimetri lattiaan (SINK),
 ## ja sauma peitetään siirtymävyöhykkeellä (world/seams.gd), jotta pientä leijumista ei näy.
 
-const SINK := 0.03          # upotus lattiaan (m)
+const SINK := 0.07          # upotus lattiaan (m): syvempi upotus peittää epätasaisen kallion (kivet eivät leiju eikä niiden liitos maahan ole terävä)
 const MAX_SPREAD := 0.12    # suurin sallittu korkeusero esineen pohjan alueella (m)
 
 

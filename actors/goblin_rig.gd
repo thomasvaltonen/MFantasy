@@ -79,6 +79,8 @@ static func _prepare_materials(inst: Node, tint: Color) -> void:
 				var c: StandardMaterial3D = mat.duplicate()
 				c.roughness = maxf(c.roughness, Stylize.MIN_ROUGHNESS)   # tyyliopas: matta pinta, ei metallisuutta
 				c.metallic = 0.0
+				c.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED   # mallin tekstuurin alfa (hajautettu läpinäkyvyys) teki päähän pieniä reikiä, joista valo paistoi läpi
+				c.cull_mode = BaseMaterial3D.CULL_DISABLED   # mallin pään pinnassa on pieniä reikiä: kaksipuolinen pinta näyttää niistä sisäpinnan (ihon värin) eikä taustaa
 				c.set_meta("base_color", c.albedo_color * BRIGHTNESS)
 				c.albedo_color = c.albedo_color * tint * BRIGHTNESS
 				m.set_surface_override_material(s, c)

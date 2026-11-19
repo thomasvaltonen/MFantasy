@@ -123,15 +123,38 @@ func _add_shell(mesh: Mesh, mat: Material) -> void:
 
 
 ## Kaula: putki huoneen kuoren aukosta käytävän suulle (peittää kuoren ja kaiverruksen välisen taskun ja sauman luolan tunneliin).
-func _neck(mat: Material, y_c: float, r0: float, r1: float) -> void:
+## Sisäosa on kuoren materiaalia, ulko-osa luolan kallion väriä ja käytävän säteen kokoinen (1,8 m), joten liitos käytävään ei näy putkena.
+func _neck(mat: Material, y_c: float, r0: float, _r1: float) -> void:
 	var s0 := _half_out - 0.6
-	var s1 := _half_out + MARGIN + 0.7
-	var fn := func(a: float, b: float) -> Vector3:
-		var s := lerpf(s0, s1, b)
-		var r := lerpf(r0, r1, b)
-		var ang := a * TAU
-		return _out * s + _perp * (cos(ang) * r) + Vector3(0, y_c + sin(ang) * r, 0)
-	_add_shell(_surface(fn, 16, 4, Callable()), mat)
+	var s1 := _half_out + MARGIN + 0.45
+	var r_end := 1.82
+	var rock := _material(Color(0.36, 0.31, 0.28))
+	for part in 2:
+		var b0 := 0.0 if part == 0 else 0.5
+		var b1 := 0.5 if part == 0 else 1.0
+		var fn := func(a: float, b: float) -> Vector3:
+			var t := lerpf(b0, b1, b)
+			var s := lerpf(s0, s1, t)
+			var r := lerpf(r0, r_end, smoothstep(0.0, 1.0, t))
+			var ang := a * TAU
+			return _out * s + _perp * (cos(ang) * r) + Vector3(0, y_c + sin(ang) * r, 0)
+		_add_shell(_surface(fn, 20, 3, Callable()), mat if part == 0 else rock)
+	# kiviä ja soraa suulle: sauma luolaan pehmenee (kuten aarrehuoneissa)
+	if ground.is_valid():
+		var mouth := to_global(_out * (_half_out + MARGIN + 1.4))
+		var g: Vector3 = ground.call(mouth.x, mouth.z)
+		if g.y != -INF:
+			Seams.scatter(self, g, 3.0, 1.2, ground, seed_v + 21, "rock", 14)
+
+
+## Lattian paikallinen y kohdassa p (huoneen koordinaatit); ilman ground-funktiota 0.
+func _ground_local(p: Vector3) -> float:
+	if ground.is_valid():
+		var wp := to_global(p)
+		var g: Vector3 = ground.call(wp.x, wp.z)
+		if g.y != -INF:
+			return to_local(g).y
+	return 0.0
 
 
 ## Asettaa osan paikalliseen pisteeseen; grounded: pohja lattian todelliseen korkeuteen (Placement).
@@ -395,6 +418,9 @@ func _build_threshold() -> void:
 					_mark(PropKit.make("pebble", _rng, _rng.randf_range(0.3, 0.6), "width"), at + _perp * _rng.randf_range(-1.2, 1.2))
 			_:
 				for sgn in [-1.0, 1.0]:
+					var pole_at := at + _perp * float(sgn) * 0.95
+					if absf(_ground_local(pole_at) - _ground_local(at)) > 0.2:
+						continue   # lattia nousee seinää kohti: tolppa jäisi seinän sisään
 					if _rng.randf() < 0.3 + f * 0.7:
 						var pole := MeshInstance3D.new()
 						var pm := CylinderMesh.new()
@@ -403,7 +429,7 @@ func _build_threshold() -> void:
 						pm.height = 1.2 + f * 1.4
 						pole.mesh = pm
 						pole.material_override = _material(Color(0.3, 0.22, 0.15))
-						_mark(pole, at + _perp * float(sgn) * 1.45, true, pm.height * 0.5 - 0.05)
+						_mark(pole, pole_at, true, pm.height * 0.5 - 0.05)
 				if _rng.randf() < 0.4 + f * 0.5:
 					var bn := PropKit.make("bone", _rng, _rng.randf_range(0.4, 0.8), "width")
 					_mark(bn, at + _perp * _rng.randf_range(-1.1, 1.1), true, 0.05)

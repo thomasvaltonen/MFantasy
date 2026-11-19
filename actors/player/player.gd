@@ -21,6 +21,7 @@ var _own_light: OmniLight3D
 var _own_base := 0.0
 var _light_t := 0.0
 var sprinting := false
+var _sprint_locked := false   # väsynyt: juoksu ei onnistu ennen kuin kestävyys on palautunut
 
 var facing := 0.0  # kulma, jossa 0 = -Z
 var _yaw := 0.0
@@ -333,10 +334,15 @@ func _tick_move(delta: float) -> void:
 	var speed: float = cfg["walk_speed"]
 	if sneaking:
 		speed = float(cfg["sneak_speed"]) * (1.0 + mod("sneak_speed_mult"))
-	elif want_sprint and vitals.stamina > 0.5:
+	elif want_sprint and vitals.stamina > 0.5 and not _sprint_locked:
 		sprinting = true
 		speed = cfg["run_speed"]
 		vitals.drain_stamina(float(cfg["sprint_cost_per_s"]) * maxf(0.2, 1.0 + mod("sprint_cost_mult")) * delta)
+	# Juoksu on lyhyt purske: kun kestävyys loppuu, juoksu lukkiutuu kunnes kestävyys on palautunut (sprint_resume_frac)
+	if sprinting and vitals.stamina <= 0.5:
+		_sprint_locked = true
+	elif _sprint_locked and vitals.stamina >= vitals.max_stamina * float(cfg["sprint_resume_frac"]):
+		_sprint_locked = false
 	speed *= _speed_mult()
 
 	if dir != Vector3.ZERO:
@@ -855,7 +861,13 @@ func is_invulnerable() -> bool:
 
 # --- Vahinko ----------------------------------------------------------------
 
+var immortal := false   # vain mittaustyökaluille (debug/hunt_run): isku lasketaan, mutta pelaaja ei kuole
+
+
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:
+	if immortal:
+		Events.took_damage.emit(type, amount)
+		return
 	if is_invulnerable():
 		if state == State.DODGE:
 			Events.avoided_hit.emit()

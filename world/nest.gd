@@ -145,7 +145,7 @@ func _build_camp() -> void:
 	_put(_mound, _prop("skull", 0.4), 0.0, 0.0, 2.6)
 	for i in 3:
 		var ang := TAU * i / 3.0 + 0.4
-		var tent := _prop("tent", 2.6, "width")
+		var tent := _prop("hide_shelter", 2.0, "width")
 		_put(_decor, tent, cos(ang) * 3.4, sin(ang) * 3.4)
 		tent.rotation.y = ang + PI * 0.5   # aukko kohti nuotiota
 	# tulisija
@@ -202,7 +202,7 @@ func _build_bones() -> void:
 	_put(_mound, PropKit.make("ember", _rng, 0.4, "height", Vector3.ONE, _glow), 0.0, 0.0)
 	for i in 4:
 		var ang2 := TAU * i / 4.0 + 0.5
-		var bed := _prop("straw_bed", 2.0, "width")
+		var bed := _prop("straw_pile", 1.8, "width")
 		_put(_decor, bed, cos(ang2) * 3.1, sin(ang2) * 3.1)
 		bed.rotation.y = ang2
 	for i in 6:
@@ -273,15 +273,9 @@ func _seams() -> void:
 func _remains() -> void:
 	match style:
 		"camp":
-			# varasto: laatikoita ja säkkejä sekä teurastettu saalis
-			var crate := load("res://assets/village/Prop_Crate.gltf") as PackedScene
-			for i in 3:
-				var c := crate.instantiate() as Node3D
-				c.scale = Vector3.ONE * 0.7
-				_put(_decor, c, -3.8 + float(i) * 0.5, 2.2 - float(i) * 0.4, 0.0)
-				c.rotation.y = _rng.randf() * TAU
-			for i in 3:
-				_put(_decor, _prop("sack", 0.5), -2.6 + float(i) * 0.45, 3.2)
+			# varasto: säkkejä ja saviastioita (ei laatikoita: ne olivat liian hienoja ja menivät päällekkäin) sekä teurastettu saalis
+			for i in 5:
+				_put(_decor, _prop("sack", 0.5), -3.6 + float(i) * 0.85, 2.4 + float(i % 2) * 0.5)
 			for i in 4:
 				var b := _prop("bone", 0.7, "width")
 				_put(_decor, b, _rng.randf_range(-3.5, 0.5), _rng.randf_range(-3.5, -1.0), 0.05)
@@ -349,9 +343,13 @@ func _zone_props() -> void:
 			"lying":
 				var beds := 2 if style == "camp" else 1
 				for i in beds:
-					var role := "straw_bed" if style in ["camp", "bones"] else ("cocoon" if style == "web" else "egg")
-					var b := _prop(role, 1.6 if role == "straw_bed" else 1.0, "width" if role == "straw_bed" else "height")
-					_put(_decor, b, lx + float(i) * 0.9, lz + float(i) * 0.6)
+					var role := "straw_pile" if style in ["camp", "bones"] else ("cocoon" if style == "web" else "egg")
+					var b := _prop(role, 1.4 if role == "straw_pile" else 1.0, "width" if role == "straw_pile" else "height")
+					var bx := lx + float(i) * 0.9
+					var bz := lz + float(i) * 0.6
+					if style == "camp" and Vector2(bx - 1.6, bz).length() < 2.6:
+						bx = 1.6 + (bx - 1.6 if absf(bx - 1.6) > 0.1 else 1.0) * 2.8 / maxf(Vector2(bx - 1.6, bz).length(), 0.5)   # pois nuotiosta
+					_put(_decor, b, bx, bz)
 					b.rotation.y = _rng.randf() * TAU
 			"food":
 				for i in 2:
