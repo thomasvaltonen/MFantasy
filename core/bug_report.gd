@@ -77,5 +77,23 @@ static func list() -> Array:
 		var path := "%s/%s" % [base_dir(), d]
 		var r := read(path)
 		if not r.is_empty():
-			out.append({"dir": path, "time": str(r.get("time", "")), "region": str(r.get("region", "")), "note": str(r.get("note", ""))})
+			out.append({"dir": path, "time": str(r.get("time", "")), "region": str(r.get("region", "")), "note": str(r.get("note", "")), "status": str(r.get("status", "Avoin")), "summary": str(r.get("summary", ""))})
 	return out
+
+
+const STATUSES := ["Avoin", "Korjattu, tarkistettu", "Korjattu, tarkistamatta pelissä"]
+
+
+## Merkitsee raportin tilan ja ratkaisun tiivistelmän (CLAUDE.md, Bugiraportit); palauttaa false, jos raporttia ei löydy tai tila on tuntematon.
+static func mark(dir: String, status: String, summary: String = "") -> bool:
+	var r := read(dir)
+	if r.is_empty() or not status in STATUSES:
+		return false
+	r["status"] = status
+	r["summary"] = summary
+	var f := FileAccess.open(dir + "/report.json", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(r, "  "))
+	f.close()
+	return true

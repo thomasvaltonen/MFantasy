@@ -50,6 +50,10 @@ var _drip_t := 8.0
 
 
 func _process(_delta: float) -> void:
+	var tnow := Time.get_ticks_msec() / 1000.0
+	for pl in _pool:
+		if pl.playing and pl.has_meta("sfx_end") and float(pl.get_meta("sfx_end")) > 0.0 and tnow > float(pl.get_meta("sfx_end")):
+			pl.stop()   # liian pitkät näytteet katkaistaan (F-arvioinnin ääni jäi soimaan pitkäksi aikaa)
 	_drip_t -= _delta
 	if _drip_t <= 0.0:
 		var d: Dictionary = DataDB.audio["drip"]
@@ -62,21 +66,35 @@ func _process(_delta: float) -> void:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 
 
-func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0) -> void:
+func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0) -> void:
 	if not _streams.has(id) and not _samples.has(id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_play.get(id, -10.0)) < min_gap:
 		return
 	_last_play[id] = now
+	if max_len < 0.0:
+		max_len = float(DataDB.audio.get("max_len_s", {}).get(id, -1.0))
+	# sama ääni käynnistyy uudelleen samalta soittimelta: toistuva painallus ei kasaa päällekkäisiä ääniä
+	var target: AudioStreamPlayer = null
 	for p in _pool:
-		if not p.playing:
-			p.stream = _pick_stream(id)
-			var gain := gain_of(id) if _samples.has(id) else 0.0
-			p.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
-			p.pitch_scale = randf_range(0.92, 1.08)
-			p.play()
-			return
+		if p.playing and p.has_meta("sfx_id") and str(p.get_meta("sfx_id")) == id and max_len > 0.0:
+			target = p
+			break
+	if target == null:
+		for p in _pool:
+			if not p.playing:
+				target = p
+				break
+	if target == null:
+		return
+	target.stream = _pick_stream(id)
+	var gain := gain_of(id) if _samples.has(id) else 0.0
+	target.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
+	target.pitch_scale = randf_range(0.92, 1.08) * pitch
+	target.set_meta("sfx_id", id)
+	target.set_meta("sfx_end", now + max_len if max_len > 0.0 else -1.0)
+	target.play()
 
 
 # --- Synteesi ------------------------------------------------------------------
@@ -257,14 +275,14 @@ func gain_of(id: String) -> float:
 
 
 ## Sijainnillinen ääni: vaimenee etäisyyden mukaan kuuntelijaan (kamera); liian kaukaa ei kuulu.
-func play_at(id: String, pos: Vector3, extra_db: float = 0.0, min_gap: float = 0.04) -> void:
+func play_at(id: String, pos: Vector3, extra_db: float = 0.0, min_gap: float = 0.04, pitch: float = 1.0, max_len: float = -1.0) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
 	var d := cam.global_position.distance_to(pos)
 	if d > float(DataDB.audio["voices"]["max_distance"]):
 		return
-	play(id, min_gap, extra_db - d * float(DataDB.audio["voices"]["db_per_m"]))
+	play(id, min_gap, extra_db - d * float(DataDB.audio["voices"]["db_per_m"]), pitch, max_len)
 
 
 ## Silmukoitu 3D-ääni (esim. nuotio) kiinnitettynä solmuun. Kuuluu vain lähellä.

@@ -18,6 +18,8 @@ Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 
 **Kuvatarkistus:** jokaisen visuaalisen tai sijoittelumuutoksen jälkeen ota kuvat muuttuneista kohdista pelaajan kuvakulmasta (`debug/style_slice.tscn`, `debug/space_shots.tscn`) ja tarkista ne itse (leijuminen, leikkautuminen, tyyliopas); korjaa ennen raportointia ja kerro, mitä tarkistit. F8-raportista avaa kohta (`debug/bug_open.tscn`) ja ota omat kuvasi ennen korjausta.
 
+**Bugiraportit (F8).** Jokaisella raportilla (`report.json`, kentät `status` ja `summary`) on tila: *Avoin*, *Korjattu, tarkistettu* (todennettu testillä tai kuvalla) tai *Korjattu, tarkistamatta pelissä* (käyttäjän pitää katsoa itse). Kun korjaat bugin, merkitse tila raporttiin (`debug/bug_mark.tscn -- <kansio> <tila> "<tiivistelmä>"`) ja kirjoita 1–2 lauseen tiivistelmä ratkaisusta. Merkintä poistetaan vasta, kun käyttäjä on vahvistanut korjauksen tai kun se on ollut tilassa "Korjattu, tarkistettu" vähintään yhden viennin yli; "tarkistamatta pelissä" -merkintöjä agentti ei poista itse. Kun avaat bugikansion (`debug/bug_list.tscn` näyttää tilat), siivoa ensin poistettavat merkinnät ja käsittele sitten avoimet. Raportissa luetellaan lyhyesti, mitkä bugit odottavat käyttäjän vahvistusta.
+
 **Uudet asiat tehdään ensin aloitusalueelle**, ja muille alueille ne viedään vasta käyttäjän hyväksynnän jälkeen.
 
 **Työtapa.** Yksi asia kerrallaan. Jokaisen työvaiheen lopussa pelin on oltava pelattava. Testaa itse (import + testit) ennen kuin pyydät käyttäjää pelaamaan, äläkä luovuta versiota, jos lokissa on virheitä.
@@ -77,6 +79,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
 - Lajikartoitus (`docs/lajikartoitus.md`, agentin oma suunnitelma): vaihe 1 tehty aloitusalueella (pesän kasti ja johtaja, paikallaan seisova suuri kätköllä, laiduntaja, Arvioinnin lisääntymisrivi, siluettierot); muut alueet ja loput kohdat odottavat; sisällön tarkistus pelissä tekemättä.
+- F8-bugiraportit: tilamerkinnät (Avoin / Korjattu, tarkistettu / Korjattu, tarkistamatta pelissä) ja tiivistelmä raportissa; kierros 3 korjattu (14 raporttia), 13 odottaa käyttäjän vahvistusta pelissä, 1 avoin (maailmojen nimeäminen).
 - Testit: 285 testiä (fast 88, slow 197; koko ajo noin 34 min kuormitettuna), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)

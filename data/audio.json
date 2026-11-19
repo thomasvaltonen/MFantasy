@@ -32,12 +32,24 @@
    "brute": "growl_medium",
    "stone_golem": "growl_medium",
    "magma_golem": "growl_medium",
-   "wyvern": "roar"
+   "wyvern": "roar",
+   "test_enemy": "growl_low",
+   "ember_goblin": "growl_low",
+   "crystal_goblin": "growl_low",
+   "ork": "growl_medium"
   },
   "cooldown_s": 3.0,
   "max_distance": 38.0,
   "db_per_m": 0.9,
-  "giant": "roar"
+  "giant": "roar",
+  "pitch": {
+   "test_enemy": 1.7,
+   "ember_goblin": 1.45,
+   "crystal_goblin": 1.55,
+   "skirmisher": 1.2,
+   "ork": 1.0
+  },
+  "max_len_s": 0.9
  },
  "drip": {
   "min_s": 6.0,
@@ -85,5 +97,9 @@
   "breath_heavy": -4.0,
   "growl_low": -3.0,
   "roar": -4.0
+ },
+ "max_len_s": {
+  "paper_rustle": 0.45,
+  "parchment_unroll": 0.6
  }
 }

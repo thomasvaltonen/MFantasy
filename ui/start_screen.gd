@@ -286,6 +286,38 @@ func _show_play() -> void:
 		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(info)
 		var wid: String = w["id"]
+		var edit := LineEdit.new()   # nimeäminen: "Nimeä" vaihtaa rivin nimikentäksi, Enter tallentaa, Esc peruu
+		edit.text = str(w["name"])
+		edit.max_length = 40
+		edit.visible = false
+		edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		edit.custom_minimum_size = Vector2(0, 40)
+		row.add_child(edit)
+		var ren := Button.new()
+		ren.text = "Nimeä"
+		ren.custom_minimum_size = Vector2(110, 40)
+		row.add_child(ren)
+		var finish := func(save: bool) -> void:
+			if save and Worlds.rename(wid, edit.text):
+				info.text = "%s   ·   %s" % [edit.text.strip_edges().left(40), _date(int(w["last_played"]))]
+			edit.visible = false
+			info.visible = true
+			ren.text = "Nimeä"
+		ren.pressed.connect(func() -> void:
+			if edit.visible:
+				finish.call(true)
+			else:
+				edit.visible = true
+				info.visible = false
+				ren.text = "Tallenna"
+				edit.grab_focus()
+				edit.select_all())
+		edit.text_submitted.connect(func(_t: String) -> void: finish.call(true))
+		edit.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+				edit.text = str(w["name"])
+				finish.call(false)
+				edit.accept_event())
 		var cont := Button.new()
 		cont.text = "Jatka"
 		cont.custom_minimum_size = Vector2(110, 40)

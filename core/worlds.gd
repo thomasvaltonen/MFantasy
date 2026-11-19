@@ -61,6 +61,24 @@ static func create(world_name: String = "") -> String:
 	return id
 
 
+## Nimeää tallennetun maailman uudelleen (world.json:n nimikenttä); tyhjä nimi hylätään. Palauttaa true, jos nimi tallentui.
+static func rename(id: String, new_name: String) -> bool:
+	new_name = new_name.strip_edges().left(40)
+	var path := dir_of(id) + "world.json"
+	if new_name == "" or not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		return false
+	parsed["name"] = new_name
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(parsed))
+	f.close()
+	return true
+
+
 static func delete(id: String) -> void:
 	var path := ProjectSettings.globalize_path(dir_of(id))
 	var d := DirAccess.open(dir_of(id))

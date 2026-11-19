@@ -80,6 +80,9 @@ static func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
+const SOLID_K := 1.4
+
+
 static func smin(a: float, b: float, k: float) -> float:
 	var h := maxf(k - absf(a - b), 0.0) / k
 	return minf(a, b) - h * h * k * 0.25
@@ -148,9 +151,9 @@ func base(p: Vector3) -> float:
 		d = smin(d, ellipsoid(p, pit["c"], pit["r"]), 2.5)
 	for s in solids:
 		var sc: Vector3 = s["c"]
-		if float(s["maxr"]) - (p - sc).length() <= d:
+		if float(s["maxr"]) + SOLID_K - (p - sc).length() <= d:
 			continue
-		d = maxf(d, -ellipsoid(p, sc, s["r"]))
+		d = -smin(-d, ellipsoid(p, sc, s["r"]), SOLID_K)   # pehmeä vähennys: pilarin ja lattian/katon liitos ei jää terävään särmään eikä ohueksi rakoneulaksi (F8-raportit)
 	return d
 
 

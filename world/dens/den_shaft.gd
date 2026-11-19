@@ -19,12 +19,13 @@ func _build_den() -> void:
 	var top_y := to_local(Vector3(0, global_position.y, 0)).y   # pesän (ankkurin) taso = 0 paikallisesti
 	var shaft_h := global_position.y - base_y
 	var web := _mat(Color(0.88, 0.88, 0.84), 0.9)
-	# kuilun poikki viritetyt seittitasot (vaakasuorat) eri korkeuksilla: näkyvät alhaalta katsoessa
-	for k in 3:
-		var h := 4.0 + float(k) * (shaft_h - 6.0) / 3.0
-		var sheet := PropKit.make("web_mat", _rng, 4.2)
-		add_child(sheet)
-		sheet.position = to_local(Vector3(float(base[0]), base_y + h, float(base[1])))
+	# seitit viritetään kuilun seinästä seinään: kiinnityspisteet haetaan säteillä, kun luola on rakennettu (ei leijuvia tasoja)
+	var wt := Timer.new()   # Timer vapautuu solmun mukana (await jäisi roikkumaan vapautetun solmun jälkeen)
+	wt.wait_time = 0.15
+	wt.one_shot = true
+	add_child(wt)
+	wt.timeout.connect(_spin_webs.bind(Vector3(float(base[0]), base_y, float(base[1])), shaft_h, web))
+	wt.start()
 	# langat: kuilun yläpäästä alas eri pituisina, päässä kääröjä
 	for i in 10:
 		var ang := _rng.randf() * TAU
@@ -65,6 +66,44 @@ func _build_den() -> void:
 	l.position = Vector3(0, 0.8, 0)
 	l.add_to_group("light_sources")
 	add_child(l)
+
+
+## Seitti: napa kuilun keskellä, säikeet napasta seinän kiinnityspisteisiin ja kehäsäikeet vierekkäisten pisteiden välillä (kaikki kiinni kalliossa).
+func _spin_webs(axis: Vector3, shaft_h: float, web_mat: Material) -> void:
+	if not is_inside_tree():
+		return
+	var space := get_world_3d().direct_space_state
+	for k in 3:
+		var h := 4.0 + float(k) * (shaft_h - 6.0) / 3.0
+		var c := axis + Vector3(0, h, 0)
+		var pts: Array = []
+		var n := 11
+		for i in n:
+			var a := TAU * float(i) / float(n) + float(k) * 0.4
+			var q := PhysicsRayQueryParameters3D.create(c, c + Vector3(cos(a), 0, sin(a)) * 6.5, 1)
+			var hit := space.intersect_ray(q)
+			pts.append((hit["position"] as Vector3) + (hit["normal"] as Vector3) * 0.03 if not hit.is_empty() else Vector3.ZERO)
+		var good: Array = []
+		for p in pts:
+			if p != Vector3.ZERO:
+				good.append(p)
+		if good.size() < 5:
+			continue
+		for i in good.size():
+			var p0: Vector3 = good[i]
+			var p1: Vector3 = good[(i + 1) % good.size()]
+			var spoke := MeshInstance3D.new()
+			spoke.mesh = PropKit._tube_mesh([to_local(c), to_local(c.lerp(p0, 0.5)) + Vector3(0, -0.08, 0), to_local(p0)], 0.022)
+			spoke.material_override = web_mat
+			add_child(spoke)
+			if p0.distance_to(p1) < 7.0:
+				for t in [0.45, 0.75]:   # kehät: säikeet vierekkäisten kiinnityspisteiden välillä napaa kohti kaartuen
+					var a1 := c.lerp(p0, t)
+					var a2 := c.lerp(p1, t)
+					var ring := MeshInstance3D.new()
+					ring.mesh = PropKit._tube_mesh([to_local(a1), to_local(a1.lerp(a2, 0.5)) + Vector3(0, -0.06, 0), to_local(a2)], 0.017)
+					ring.material_override = web_mat
+					add_child(ring)
 
 
 ## Aarre putoaa kuilun juurelle (ylhäällä oleva pesä on ulottumattomissa).

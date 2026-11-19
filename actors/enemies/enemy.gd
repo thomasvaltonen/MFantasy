@@ -27,6 +27,7 @@ var _t := 0.0
 var _home := Vector3.ZERO
 var _wander_target := Vector3.ZERO
 var _lost_t := 0.0
+var _seen_now := true
 var _strike_hit_done := false
 var _strike_connected := false
 var _stagger_t := 0.0
@@ -89,6 +90,9 @@ func _ready() -> void:
 		add_to_group("giants")
 	add_to_group("enemies")
 	collision_layer = 4
+	floor_max_angle = deg_to_rad(52.0)   # sama rinnekulma kuin pelaajalla: rinne ei estä seuraamasta (F8)
+	floor_snap_length = 0.55
+	floor_stop_on_slope = true
 	collision_mask = 1 | 2 | 4
 	_home = nest_pos if nest_id != "" else global_position
 	_turn = float(cfg.get("turn_rate", 10.0))
@@ -329,7 +333,31 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	Separation.resolve(self, delta)
+	_check_unstuck(delta)
 	_update_visuals(delta)
+
+
+var _stuck_t := 0.0
+var _stuck_ref := Vector3.ZERO
+
+
+## Jumivalvonta: jos liikkeessä oleva olento ei etene 1,5 sekunnissa (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
+func _check_unstuck(delta: float) -> void:
+	var wants_move := (state == S.CHASE and _player != null and global_position.distance_to(_player.global_position) > 2.5) or (state == S.WANDER and global_position.distance_to(_wander_target) > 1.5)
+	if not wants_move or dormant:
+		_stuck_t = 0.0
+		_stuck_ref = global_position
+		return
+	_stuck_t += delta
+	if _stuck_t < 1.5:
+		return
+	if global_position.distance_to(_stuck_ref) < 0.15:
+		var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), global_position)
+		if cp != Vector3.ZERO and cp.distance_to(global_position) < 4.0 and cp.distance_to(global_position) > 0.05:
+			global_position = cp + Vector3(0, 0.1, 0)
+			velocity = Vector3.ZERO
+	_stuck_t = 0.0
+	_stuck_ref = global_position
 
 
 func _stop(delta: float) -> void:
@@ -380,7 +408,7 @@ func _voice() -> void:
 	var v: Dictionary = DataDB.audio["voices"]
 	_voice_cd = now + float(v["cooldown_s"])
 	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, v["default"]))
-	Sfx.play_at(id, global_position, 0.0, 0.5)
+	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else -1.0)
 
 
 func _notice() -> void:
@@ -557,17 +585,20 @@ func _tick_chase(delta: float) -> void:
 		return
 	var dist := global_position.distance_to(_player.global_position)
 	_chase_t += delta
-	if _can_notice_player() or _aggro_t > 0.0:
+	var near_sense := dist < 4.0   # aivan lähellä pelaaja tuntuu kuulolla ja hajulla, vaikka väliin tulisi este
+	if _can_notice_player() or _aggro_t > 0.0 or near_sense:
 		_lost_t = 0.0
 		_search_pos = _player.global_position
+		_seen_now = true
 	else:
 		_lost_t += delta
+		_seen_now = false
 	# Takaa-ajon sitkeys määräytyy lajista ja läsnäolon syystä (data/survival.json), ei pelaajan staminasta.
 	var cp := Survival.chase_params(monster_id, presence_reason)
 	var tenacity := float(cp["tenacity"])
 	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan (näköyhteyden katkaisu, pimeys, hiipiminen) -> etsintä viimeisestä paikasta.
 	var lose_r := maxf(float(cfg["lose_range"]) * tenacity, float(cfg["sight_range"]) * 1.3)   # sitkeys ei saa pudottaa jahtia näkökantaman sisälle
-	if dist > lose_r or _lost_t > float(cfg["lose_time"]) * tenacity:
+	if dist > lose_r or _lost_t > maxf(float(cfg["lose_time"]), 5.0) * tenacity:   # näköyhteyden katkeaminen ei heti pudota jahtia: etsintä jatkuu viimeisestä paikasta
 		_end_reason = "etäisyys" if dist > lose_r else "näköyhteys"
 		_begin_search()
 		return
@@ -596,7 +627,7 @@ func _tick_chase(delta: float) -> void:
 		return
 	if _try_advantage(dist):
 		return
-	_move_to(_player.global_position, _chase_speed(), delta)
+	_move_to(_player.global_position if _seen_now else _search_pos, _chase_speed(), delta)   # ilman havaintoa kuljetaan viimeiseen tunnettuun paikkaan (ei huijata)
 
 
 func _begin_search() -> void:
@@ -656,6 +687,13 @@ func _tick_telegraph(delta: float) -> void:
 		_em.set_speed(rest_len / (float(cfg["strike_time"]) + float(cfg["recover_time"])))
 
 
+## Isku ei osu kiven läpi: väli lyöjän rinnan ja pelaajan välillä on oltava vapaa (maailman törmäys).
+func _strike_clear() -> bool:
+	var from := global_position + Vector3(0, 0.7 * float(cfg.get("scale", 1.0)), 0)
+	var q := PhysicsRayQueryParameters3D.create(from, _player.global_position + Vector3(0, 0.7, 0), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 func _tick_strike(delta: float) -> void:
 	_t += delta
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
@@ -666,7 +704,7 @@ func _tick_strike(delta: float) -> void:
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var dist := to.length()
-		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3:
+		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
 			_strike_connected = true
 	if _t >= cfg["strike_time"]:
