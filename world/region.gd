@@ -186,6 +186,20 @@ func floor_near(x: float, z: float, hint: float) -> Vector3:
 	return Vector3(x, cave.sdf.floor_y(x, z, minf(hint, _top()), cave.sdf.bounds_min.y), z)
 
 
+## Lattia todellisesta törmäyspinnasta (ajonaikainen sijoittelu): verkko voi poiketa SDF:stä ohuissa piirteissä (pehmennys pyöristää ohuet kärjet).
+## Ilman fysiikkamaailmaa (ei puussa) palataan SDF:ään.
+func floor_physical(x: float, z: float, hint: float) -> Vector3:
+	var sdf_floor := floor_near(x, z, hint)
+	if not is_inside_tree() or sdf_floor.y == -INF:
+		return sdf_floor
+	# SDF kertoo likimääräisen lattian; todellinen pinta tarkistetaan säteellä sen kohdalta alaspäin (ohut kärki voi puuttua verkosta)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, sdf_floor.y + 0.8, z), Vector3(x, sdf_floor.y - 4.0, z), 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return sdf_floor
+	return Vector3(x, (hit["position"] as Vector3).y, z)
+
+
 func floor_at(x: float, z: float) -> Vector3:
 	return Vector3(x, cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), z)
 
@@ -453,7 +467,7 @@ func _make_container(c: Dictionary) -> LootChest:
 	add_child(box)
 	if box.kind == "chest":
 		# arkku: kitin Chest_Closed (tai Chest_Ingots, kun sisältöä on paljon), avattuna Chest_Open
-		var role := "chest_ingots" if (c.get("contents", []) as Array).size() >= 3 else "chest_closed"
+		var role := "chest_closed"   # suljettu arkku näyttää aina suljetulta (aiempi "ingots"-malli näytti avoimelta)
 		var prop := PropKit.make(role, RandomNumberGenerator.new(), 0.95, "width")
 		prop.set_meta("closed_model", true)
 		box.add_child(prop)
@@ -480,7 +494,7 @@ func _make_container(c: Dictionary) -> LootChest:
 ## Pesän tai vartijan aarre: tallennetaan alueen tilaan ja näytetään avattavana kasana.
 func spawn_cache(pos: Vector3, contents: Array, label: String) -> void:
 	# aarrekasa lepää lattialla (mitataan Placementilla; kuolinpaikka voi olla ilmassa)
-	var hs := Placement.heights(Callable(self, "floor_near").bind(pos.y + 1.0), pos.x, pos.z, 0.4)
+	var hs := Placement.heights(Callable(self, "floor_physical").bind(pos.y + 1.0), pos.x, pos.z, 0.4)
 	if not hs.is_empty():
 		pos.y = Placement.rest_y(hs) + Placement.SINK
 	var cid := GameState.world.add_container(id, pos, contents, "cache", label)

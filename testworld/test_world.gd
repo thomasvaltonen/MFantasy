@@ -300,7 +300,7 @@ func _station_presence(o: Vector3) -> void:
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
 		var parts: Array = []
 		for e in list:
-			parts.append("%s: %s" % [e.presence_reason, "poistunut" if not is_instance_valid(e) else "%.0f m ankkuriin" % e.global_position.distance_to(e.presence_anchor)])
+			parts.append("poistunut" if not is_instance_valid(e) else "%s: %.0f m ankkuriin" % [e.presence_reason, e.global_position.distance_to(e.presence_anchor)])
 		return " | ".join(parts))
 
 

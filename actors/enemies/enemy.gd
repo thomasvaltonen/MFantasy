@@ -90,7 +90,7 @@ func _ready() -> void:
 		add_to_group("giants")
 	add_to_group("enemies")
 	collision_layer = 4
-	floor_max_angle = deg_to_rad(52.0)   # sama rinnekulma kuin pelaajalla: rinne ei estä seuraamasta (F8)
+	floor_max_angle = deg_to_rad(62.0)   # jyrkempi kuin pelaajalla (52): navigointireitin jyrkimmät kohdat ovat noin 58 astetta, eikä rinne saa estää seuraamista (F8)
 	floor_snap_length = 0.55
 	floor_stop_on_slope = true
 	collision_mask = 1 | 2 | 4
@@ -341,7 +341,7 @@ var _stuck_t := 0.0
 var _stuck_ref := Vector3.ZERO
 
 
-## Jumivalvonta: jos liikkeessä oleva olento ei etene 1,5 sekunnissa (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
+## Jumivalvonta: jos liikkeessä oleva olento ei etene 2 sekunnissa (alle 0,5 m) (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
 func _check_unstuck(delta: float) -> void:
 	var wants_move := (state == S.CHASE and _player != null and global_position.distance_to(_player.global_position) > 2.5) or (state == S.WANDER and global_position.distance_to(_wander_target) > 1.5)
 	if not wants_move or dormant:
@@ -349,9 +349,9 @@ func _check_unstuck(delta: float) -> void:
 		_stuck_ref = global_position
 		return
 	_stuck_t += delta
-	if _stuck_t < 1.5:
+	if _stuck_t < 2.0:
 		return
-	if global_position.distance_to(_stuck_ref) < 0.15:
+	if global_position.distance_to(_stuck_ref) < 0.5:   # ei etene (jumissa tai edestakaista tärinää paikallaan)
 		var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), global_position)
 		if cp != Vector3.ZERO and cp.distance_to(global_position) < 4.0 and cp.distance_to(global_position) > 0.05:
 			global_position = cp + Vector3(0, 0.1, 0)
@@ -885,7 +885,7 @@ func appraise_lines(level: int) -> Array:
 	if level >= 3:
 		lines.append("Tila: %s" % ("nälkäinen" if is_hungry() else ("kylläinen" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "tyydytetty")))
 	if level >= 3 and presence_reason != "":
-		lines.append("Syy olla täällä: %s" % Presence.text(presence_reason))
+		lines.append("Havainto: %s" % Presence.hint(presence_reason))
 	if level >= 3 and nest_id != "" and not is_giant:
 		var info := Ecology.species(monster_id)
 		var rr := _react()

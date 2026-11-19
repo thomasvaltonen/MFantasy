@@ -3,6 +3,8 @@ extends RefCounted
 ## Surface nets -meshaus etäisyyskentästä paloittain (chunk). Vierekkäiset palat jakavat saman SDF:n,
 ## joten reunoilla pinta sulautuu saumattomasti. Ei solmuriippuvuuksia.
 
+const BLUR_W := 0.25   # naapurin paino (0,25 = [1 2 1]/4); pienempi säilyttää ohuet piirteet ja pitää verkon lähellä SDF:ää (sijoittelu mitataan SDF:stä)
+static var dropped := 0   # mittaus: pudotetut nelikulmiot (puuttuva ruutuverteksi)
 const EDGES := [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]
 
 
@@ -12,17 +14,25 @@ static func build(sampler: Callable, origin: Vector3, cell: float, n: int) -> Di
 	var P := n + 2
 	var vals := PackedFloat32Array()
 	vals.resize(P * P * P)
-	var any_neg := false
-	var any_pos := false
 	for z in P:
 		for y in P:
 			for x in P:
-				var v: float = sampler.call(origin + Vector3(x - 1, y - 1, z - 1) * cell)
-				vals[x + P * (y + P * z)] = v
-				if v < 0.0:
-					any_neg = true
-				else:
-					any_pos = true
+				vals[x + P * (y + P * z)] = sampler.call(origin + Vector3(x - 1, y - 1, z - 1) * cell)
+	return mesh_field(vals, origin, cell, n)
+
+
+## Verkottaa valmiin kentän (P = n + 2 näytettä sivulla, näyte x vastaa paikkaa origin + (x - 1) * cell).
+static func mesh_field(vals: PackedFloat32Array, origin: Vector3, cell: float, n: int) -> Dictionary:
+	var P := n + 2
+	var any_neg := false
+	var any_pos := false
+	for v in vals:
+		if v < 0.0:
+			any_neg = true
+		else:
+			any_pos = true
+		if any_neg and any_pos:
+			break
 	if not (any_neg and any_pos):
 		return {}
 	var C := n + 1
@@ -81,12 +91,37 @@ static func build(sampler: Callable, origin: Vector3, cell: float, n: int) -> Di
 						1: q = [_ci(vidx, C, px - 1, py, pz - 1), _ci(vidx, C, px, py, pz - 1), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
 						_: q = [_ci(vidx, C, px - 1, py - 1, pz), _ci(vidx, C, px, py - 1, pz), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
 					if q[0] < 0 or q[1] < 0 or q[2] < 0 or q[3] < 0:
+						dropped += 1
 						continue
-					_tri(idx, verts, norms, q[0], q[1], q[2])
-					_tri(idx, verts, norms, q[0], q[2], q[3])
+					# Suunta ratkaistaan kentän merkistä (ilma on negatiivinen puoli), ei gradientista: gradientista arvattu kiertosuunta
+					# käänsi viereisiä kolmioita eri tavoin, ja kääntöpuoli katoaa takapuolikarsinnassa (reikä, josta näkee läpi).
+					# Listatun järjestyksen oikeankäden normaali on akselille 0 ja 2 +akseli, akselille 1 -akseli; Godotin etupuoli on myötäpäivään.
+					var keep := (v0 < 0.0) if axis != 1 else (v0 >= 0.0)
+					if keep:
+						idx.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+					else:
+						idx.append_array([q[0], q[2], q[1], q[0], q[3], q[2]])
 	if idx.is_empty():
 		return {}
 	return {"v": verts, "n": norms, "i": idx}
+
+
+
+## Koko luolan kentän pehmennys kerralla ([1 2 1]/4 akseleittain): terävät 90 asteen taitteet pyöristyvät ruudun mittakaavassa, ja pinta siirtyy vain murto-osan ruudusta.
+## Palakohtainen näytteenotto laski reunakerrokset uudelleen joka palalle (3x aika); yhteinen ruudukko lasketaan kerran ja palat lukevat siitä.
+## Reunakerrokset (viisi näytettä) eivät ole kelvollisia. Ohuiden piirteiden "siivous" (yhden näytteen rakojen täyttö) kokeiltiin ja hylättiin: se sulki r3:n kapeat käytävät.
+static func smooth_field(raw: PackedFloat32Array, gx: int, gy: int, gz: int) -> PackedFloat32Array:
+	var sm := raw.duplicate()
+	for axis in 3:
+		var step := 1 if axis == 0 else (gx if axis == 1 else gx * gy)
+		var src := sm.duplicate()
+		for z in range(1, gz - 1):
+			for y in range(1, gy - 1):
+				var row := gx * (y + gy * z)
+				for x in range(1, gx - 1):
+					var i := row + x
+					sm[i] = BLUR_W * (src[i - step] + src[i + step]) + (1.0 - 2.0 * BLUR_W) * src[i]
+	return sm
 
 
 static func _ci(vidx: PackedInt32Array, C: int, x: int, y: int, z: int) -> int:

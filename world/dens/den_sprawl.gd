@@ -27,9 +27,21 @@ func _build_den() -> void:
 		var hut := PropKit.make("hide_shelter", _rng, _rng.randf_range(1.6, 2.2), "width")
 		nook.add_child(hut)
 		hut.position = Vector3(0, 0, 0.8)
+		var hw := float(hut.get_meta("radius")) * 2.0
+		var body := StaticBody3D.new()   # suoja on kiinteä: sen läpi ei kävellä eikä lyödä (F8)
+		body.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(hw * 0.85, float(hut.get_meta("height")), hw * 0.55)
+		cs.shape = bs
+		cs.position.y = bs.size.y * 0.5
+		body.add_child(cs)
+		hut.add_child(body)
+		settle_part(hut)
 		var bed := PropKit.make("straw_pile", _rng, 1.3, "width")
 		nook.add_child(bed)
 		bed.position = Vector3(0.0, 0.0, -0.1)
+		settle_part(bed)
 		var ember := PropKit.make("ember", _rng, 0.35, "height", Vector3.ONE, _glow)
 		nook.add_child(ember)
 		ember.position = Vector3(1.1, 0.0, -0.9)

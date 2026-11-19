@@ -83,7 +83,8 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Lajikartoitus (`docs/lajikartoitus.md`, agentin oma suunnitelma): vaihe 1 tehty aloitusalueella (pesän kasti ja johtaja, paikallaan seisova suuri kätköllä, laiduntaja, Arvioinnin lisääntymisrivi, siluettierot); muut alueet ja loput kohdat odottavat; sisällön tarkistus pelissä tekemättä.
 - F8-bugiraportit: tilamerkinnät (Avoin / Korjattu, tarkistettu / Korjattu, tarkistamatta pelissä) ja tiivistelmä raportissa; kierros 3 korjattu (14 raporttia), 13 odottaa käyttäjän vahvistusta pelissä, 1 avoin (maailmojen nimeäminen).
 - UI: lyhyet ilmoitukset kevyellä nauhalla (`BandLabel`), valikot pergamenttipaneelilla; pelaajavalikon otsikkolaatikko; maailmalaatikot paikallanimeämisellä; F ilman kohdetta ei avaa ikkunaa. Kuvista tarkistettu HUD, pelaajavalikko ja maailmalista; intro, loot ja evoluutioruutu tarkistamatta.
-- Testit: 285 testiä (fast 88, slow 197; koko ajo noin 34 min kuormitettuna), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Luolaverkko: kiertosuunta kentän merkistä, pehmennetty kenttä, yhteinen näyteruudukko (r1 noin 18 s), geometriatesti kaikille alueille (`tests/slow/test_cave_mesh.gd`; työkalu `debug/mesh_check.tscn`, kuvat `debug/mesh_shots.tscn`).
+- Testit: 292 testiä (fast 89, slow 203; koko ajo noin 12 min), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 - **Lajikartoitus:** vaihe 1 (aloitusalue) valmis ja pelitestaamatta; seuraavaksi naapurialue ja muut alueet käyttäjän hyväksynnän jälkeen.

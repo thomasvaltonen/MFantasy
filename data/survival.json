@@ -192,5 +192,12 @@
   "surprise_mult": 1.4,
   "text_start": "[Evoluutio alkaa. Olet puolustuskyvytön, kunnes se päättyy.]",
   "text_done": "[Evoluutio päättyi.]"
+ },
+ "appraise": {
+  "mp_cost": 2.0,
+  "alert_range": 7.0,
+  "alert_chance": 0.6,
+  "alert_sight_min": 12.0,
+  "no_mp_msg": "[MP ei riitä tarkkailuun.]"
  }
 }

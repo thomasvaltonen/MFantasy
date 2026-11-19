@@ -83,6 +83,12 @@ func hit_points() -> Array:
 	return [global_position]
 
 
+## Asettaa osan lattialle jalanjäljen mukaan (kalteva kohta: korkein piste, jolloin osa uppoaa matalammalta puolelta eikä leiju).
+func settle_part(n: Node3D) -> void:
+	if ground.is_valid() and n.is_inside_tree():
+		Placement.settle_node(n, ground, 1.0)
+
+
 ## Maailman xz-piste lattialle pesän paikallisessa koordinaatistossa (apu pesäluokille).
 func _floor_local(x: float, z: float) -> Vector3:
 	if ground.is_valid():

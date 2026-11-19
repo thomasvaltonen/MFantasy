@@ -39,10 +39,12 @@ func test_camera_stays_below_treasure_room_ceiling() -> void:
 	var fy := float(tr["pos"][1])
 	var center := Vector3(float(tr["pos"][0]), fy + 0.1, float(tr["pos"][2]))
 	var half := Vector2(float(tr["w"]), float(tr["d"])) * 0.5
+	# luolatyylisen huoneen katto on kaivetun tilan yläreuna (korkeus 5,2 m, kitissä ei ole omaa kattoa); tiilihuoneen katto 3,1 m
+	var limit := fy + (4.9 if str(tr["style"]) == "cave" else 3.5)
 	for yaw in [0.0, 1.6, 3.1, 4.7]:
 		for pitch in [-0.9, -0.4, 0.2, 0.6]:
 			var cam: Vector3 = await _cam_after(center, yaw, pitch)
-			assert_lt(cam.y, fy + 3.5, "kamera ei mene huoneen katon yläpuolelle (yaw %.1f pitch %.1f, y %.2f)" % [yaw, pitch, cam.y - fy])
+			assert_lt(cam.y, limit, "kamera ei mene huoneen katon yläpuolelle (yaw %.1f pitch %.1f, y %.2f)" % [yaw, pitch, cam.y - fy])
 
 
 func test_camera_at_door_and_corridor_stays_inside_space() -> void:

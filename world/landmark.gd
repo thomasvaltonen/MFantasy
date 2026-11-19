@@ -69,6 +69,17 @@ func _ready() -> void:
 			m.position = Vector3(float(i) * 1.1 - 1.1, 0.0, rng.randf_range(-0.3, 0.3))
 			m.rotation_degrees = Vector3(rng.randf_range(-6, 6), rng.randf() * 40.0, rng.randf_range(-6, 6))
 			add_child(m)
+			if m.has_meta("radius") and m.has_meta("height"):   # pystyyn nostetut kivet ovat kiinteitä (F8: propsien läpi käveli)
+				var body := StaticBody3D.new()
+				body.collision_layer = 1
+				var cs := CollisionShape3D.new()
+				var bs := BoxShape3D.new()
+				var rr := float(m.get_meta("radius")) * 0.6
+				bs.size = Vector3(rr, float(m.get_meta("height")), rr)
+				cs.shape = bs
+				cs.position.y = bs.size.y * 0.5
+				body.add_child(cs)
+				m.add_child(body)
 	_settle_parts()
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)

@@ -82,7 +82,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     if (m.kind === "fissure") { const fx = x + (m.dx || 0), fz = z + (m.dz || 0); c.tube([[fx, cy, fz], [fx, cy + 8, fz], [fx, cy + 16, fz]], [1.6, 1.2, 1.0]); focus = [fx, cy + 4.0, fz]; }
     else if (m.kind === "pillars") { const r = 0.62 * Math.min(rx, rz); const ea = Math.atan2(edz, edx); for (let i = 0; i < m.count; i++) { const a = Math.PI * 2 * i / m.count + 0.3; let dfa = Math.abs(a - ea) % (Math.PI * 2); if (dfa > Math.PI) dfa = Math.PI * 2 - dfa; if (dfa < 0.45) continue; c.solid(x + Math.cos(a) * r, cy, z + Math.sin(a) * r, 0.9, 6, 0.9); cands.push([x + Math.cos(a) * r, fl + 2.0, z + Math.sin(a) * r]); } focus = nearest(); frad = 0.9; }
     else if (m.kind === "dome") { c.hall(x, cy + 4.0, z, rx + 1, 8.5, rz + 1, 3.2, false); focus = [x, cy + 10.0, z]; }
-    else if (m.kind === "ring_arena") { const r = 0.5 * Math.min(rx, rz); for (let i = 0; i < m.count; i++) { if (i === 0) continue; const a = Math.PI * 2 * i / m.count; c.solid(x + Math.cos(a) * r, fl + 0.2, z + Math.sin(a) * r, 1.1, 2.3, 1.1); cands.push([x + Math.cos(a) * r, fl + 2.0, z + Math.sin(a) * r]); } focus = nearest(); frad = 1.1; }
+    else if (m.kind === "ring_arena") { const r = 0.62 * Math.min(rx, rz); for (let i = 0; i < m.count; i++) { if (i === 0) continue; const a = Math.PI * 2 * i / m.count; c.solid(x + Math.cos(a) * r, fl + 0.2, z + Math.sin(a) * r, 1.1, 2.3, 1.1); cands.push([x + Math.cos(a) * r, fl + 2.0, z + Math.sin(a) * r]); } focus = nearest(); frad = 1.1; }
     else if (m.kind === "rubble") { for (let i = 0; i < 5; i++) { c.solid(x + (m.dx || -0.5) * rx * 0.7 - i * 1.0, fl + 0.5 + i * 0.7, z + j2(0.5), 2.0, 1.4, 2.4); } focus = [x + (m.dx || -0.5) * rx * 0.7 - 2.0, fl + 2.4, z]; frad = 0.0; }
     else if (m.kind === "stalagmites") { for (let i = 0; i < m.count; i++) { const a = r2() * Math.PI * 2, rr = 0.35 + 0.4 * r2(); const px = x + Math.cos(a) * rx * rr, pz = z + Math.sin(a) * rz * rr; if (Math.abs(pz - z) < 1.6) continue; c.solid(px, fl + 0.3, pz, 0.6, 1.8, 0.6); if (i % 3 === 0) c.solid(px + j2(1), cy + 4.0, pz + j2(1), 0.5, 1.6, 0.5); cands.push([px, fl + 1.6, pz]); } focus = nearest(); frad = 0.6; }
     else if (m.kind === "ledges") { const sg = Math.sign(m.dz || -1); for (let i = 0; i < 4; i++) c.solid(x, fl + 0.4 + i * 0.55, z + sg * (rz * 0.25 + i * 1.2), 3.2, 0.9, 1.4); c.solid(x, fl + 2.0, z + sg * (rz * 0.25 + 4.8), 3.4, 0.8, 2.2); focus = [x, fl + 2.9, z + sg * (rz * 0.25 + 3.0)]; }
@@ -438,7 +438,7 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   const door = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "+x" : "-x") : (dz > 0 ? "+z" : "-z");
   // Huone on suljettu kohtaus: SDF kaivertaa sille huonetta isomman tyhjän tilan (reunus MARGIN joka sivulle, 2,6 m puolikorkeus),
   // jottei luolan pinta voi tulla seinien läpi. Huoneen palat (lattia, seinät, katto, oviaukko ja eteinen) rakennetaan tämän tyhjän tilan sisään.
-  const MARGIN = 2.0;
+  const MARGIN = 0.75;
   cave.rooms.push({ center: [c[0], fy + 2.6, c[1]], half: [w / 2 + MARGIN, 2.6, d / 2 + MARGIN] });
   const outv = { "+x": [1, 0], "-x": [-1, 0], "+z": [0, 1], "-z": [0, -1] }[door];
   // luolatunneli alkaa kaiverruksen reunalta ja päättyy oviaukon kehykseen (kehys peittää sauman)
@@ -461,5 +461,7 @@ for (const rid in R) {
   const keep = { r3: 1, r5: 3 }[rid] || 0;   // montako kristallivaloa alueella säilytetään
   R[rid].lights = (R[rid].lights || []).slice(0, keep).map(l => Object.assign({}, l, { crystal: true }));
 }
+// Verkotuksen palakoko 32 ruutua: pehmennys ja siivous laskevat reunan yli viisi näytekerrosta, joten isompi pala vähentää päällekkäistä laskentaa (aika noin puolet).
+for (const rid in R) R[rid].cave.chunk = 32;
 fs.writeFileSync("data/regions.json", JSON.stringify(d));
 console.log("regions.json päivitetty");

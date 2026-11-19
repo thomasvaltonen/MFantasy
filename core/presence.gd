@@ -21,6 +21,11 @@ static func text(reason: String) -> String:
 	return str(reasons().get(reason, {}).get("text", ""))
 
 
+## Havainto, ei suora tieto: miltä olennon käytös näyttää ulkopuolisen silmin (Arviointi).
+static func hint(reason: String) -> String:
+	return str(reasons().get(reason, {}).get("hint", ""))
+
+
 static func behavior(reason: String) -> String:
 	return str(reasons().get(reason, {}).get("behavior", ""))
 

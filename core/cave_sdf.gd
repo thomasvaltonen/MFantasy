@@ -58,7 +58,12 @@ func _init(d: Dictionary) -> void:
 		pits.append({"c": _v(p["center"]), "r": _v(p["radii"])})
 	for s in d.get("solids", []):
 		var sr := _v(s["radii"])
-		solids.append({"c": _v(s["center"]), "r": sr, "maxr": maxf(sr.x, maxf(sr.y, sr.z))})
+		var sc := _v(s["center"])
+		# Pilari on pystysuora kapseli (tarkka euklidinen etäisyys, vähintään MIN_SOLID_R): soikion likimääräinen etäisyys oli epätasainen ja ohuet kärjet (alle kaksi ruutua) taittuivat verkossa (F8, test_cave_mesh)
+		var pillar := sr.y >= 1.8 * maxf(sr.x, sr.z)   # tanakka pystypilari: kapseli; leveät ja matalat muodot (kasa, ulokkeet, harjanne) pysyvät soikioina
+		var rr := maxf(minf(sr.x, sr.z) * 0.85, MIN_SOLID_R)
+		var half := maxf(sr.y - rr, 0.0)
+		solids.append({"c": sc, "r": sr, "pillar": pillar, "maxr": (maxf(sr.y, rr) + rr) if pillar else maxf(sr.x, maxf(sr.y, sr.z)), "a": sc - Vector3(0, half, 0), "b": sc + Vector3(0, half, 0), "rr": rr})
 	ground_y = float(d.get("ground_y", 1000.0))
 	ground_amp = float(d.get("ground_amp", 2.5))
 	var nz: Dictionary = d.get("noise", {})
@@ -80,7 +85,12 @@ static func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
-const SOLID_K := 0.3
+const SOLID_K := 0.8
+const BLOB_K := 1.0
+const MIN_SOLID_R := 0.72
+const CALM_R := 2.0
+const CALM_MIN := 0.15
+const PLATFORM_K := 0.25
 
 
 static func smin(a: float, b: float, k: float) -> float:
@@ -132,7 +142,7 @@ func base(p: Vector3) -> float:
 		# pyöristetty laatikko (säde 0,8): lattia pysyy tasaisena, nurkat ja katon reunat pehmeitä
 		var q: Vector3 = (p - rc).abs() - ((rm["h"] as Vector3) - Vector3(0.8, 0.8, 0.8))
 		var e := Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0) - 0.8
-		d = minf(d, e)
+		d = minf(d, e)   # kova liitos: huoneen kaivettu tila ei saa kasvaa (kamera ja kitin katto sovitettu siihen)
 	for bs in basins:
 		# kuppi: lattia laskee kosinikäyrää pitkin (loivat kävelykelpoiset reunat), ilmaa vain pinnan ja lattian yläpuolen väliltä
 		var bc: Vector2 = bs["c"]
@@ -146,14 +156,15 @@ func base(p: Vector3) -> float:
 		var pc: Vector2 = pf["c"]
 		var dr := Vector2(p.x - pc.x, p.z - pc.y).length() - float(pf["r"])
 		var dv := maxf(float(pf["y"]) - p.y, p.y - (float(pf["y"]) + float(pf["h"])))
-		d = minf(d, maxf(dr, dv))
+		d = smin(d, maxf(dr, dv), PLATFORM_K)   # pehmeä liitos: alustan pystyreuna ei jää terävään särmään seinää vasten (F8)
 	for pit in pits:
 		d = smin(d, ellipsoid(p, pit["c"], pit["r"]), 2.5)
 	for s in solids:
 		var sc: Vector3 = s["c"]
-		if float(s["maxr"]) + SOLID_K - (p - sc).length() <= d:
+		if float(s["maxr"]) + BLOB_K - (p - sc).length() <= d:
 			continue
-		d = -smin(-d, ellipsoid(p, sc, s["r"]), SOLID_K)   # pehmeä vähennys: pilarin ja lattian/katon liitos ei jää terävään särmään eikä ohueksi rakoneulaksi (F8-raportit)
+		var sd: float = segment_dist(p, s["a"], s["b"], float(s["rr"]), float(s["rr"])) if bool(s["pillar"]) else ellipsoid(p, sc, s["r"])
+		d = -smin(-d, sd, SOLID_K if bool(s["pillar"]) else BLOB_K)   # kasat ja ulokkeet liitetään leveämmin: pinottujen soikioiden askelmat sulautuvat rinteeksi   # pehmeä vähennys: pilarin ja lattian/katon liitos ei jää terävään särmään eikä ohueksi rakoneulaksi (F8-raportit)
 	return d
 
 
@@ -170,7 +181,22 @@ func noise_amp() -> float:
 ## Etäisyys kohinan kanssa (varsinainen pinta).
 func air(p: Vector3) -> float:
 	var f := flat_factor(p) if not flats.is_empty() else 1.0
+	if not solids.is_empty():
+		f *= _solid_calm(p)
 	return base(p) + (_noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small) * f
+
+
+## Kohina vaimenee pilarin lähellä: muuten se voi kaventaa ohuen pilarin kaulaksi, joka on ruutua ohuempi ja taittuu verkossa (test_cave_mesh).
+func _solid_calm(p: Vector3) -> float:
+	var m := 99.0
+	for s in solids:
+		var sc: Vector3 = s["c"]
+		if (p - sc).length() > float(s["maxr"]) + CALM_R + 0.5:
+			continue
+		if not bool(s["pillar"]):
+			continue
+		m = minf(m, segment_dist(p, s["a"], s["b"], float(s["rr"]), float(s["rr"])))
+	return lerpf(CALM_MIN, 1.0, clampf(m / CALM_R, 0.0, 1.0)) if m < CALM_R else 1.0
 
 
 ## 0 tasaisen vyöhykkeen keskellä, 1 sen ulkopuolella (pehmeä reuna).

@@ -722,20 +722,28 @@ func _appraise() -> void:
 	if lvl <= 0:
 		return
 	var target := _appraise_target()
+	var obj0 := _aimed_inspectable() if target == null else null
+	if target == null and obj0 == null:
+		Sfx.play("step_dirt", 0.3, -16.0)   # ei kohdetta: ei ikkunaa eikä tekstiä, vain hiljainen ääni siitä, että näppäin painui (oma tila on pelaajavalikossa)
+		return
+	var ac: Dictionary = DataDB.survival["appraise"]   # tarkkailu maksaa MP:tä, ja läheiset herkät viholliset voivat huomata sen
+	if vitals.mp < float(ac["mp_cost"]):
+		Events.message.emit(str(ac["no_mp_msg"]), "warn")
+		return
+	vitals.spend_mp(float(ac["mp_cost"]))
 	if target != null:
+		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
 		Events.appraised.emit(target.monster_id)
 		_observed("m_" + str(target.monster_id))
 	else:
-		var obj := _aimed_inspectable()
+		var obj := obj0
 		if obj != null:
 			Events.appraisal_report.emit(obj.appraise_lines(lvl))
 			Events.counter.emit("appraisals", 1.0)
 			_observed("o_" + str(obj.get_instance_id()))
 			run.discover("obj_" + str(obj.get("inspect_kind")))
 			return
-		Events.appraisal_report.emit(_self_lines(lvl))
-		Events.counter.emit("appraisals", 1.0)
 
 
 var _observed_at: Dictionary = {}
@@ -774,6 +782,16 @@ func _aimed_inspectable() -> Node3D:
 			best_score = align
 			best = node
 	return best
+
+
+## Tarkkailu vie huomiota: lähellä olevat herkkänäköiset viholliset (kantama väh. alert_sight_min) voivat havahtua.
+func _alert_near_appraise(ac: Dictionary) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en == null or en.is_dead or en.dormant or en.global_position.distance_to(global_position) > float(ac["alert_range"]):
+			continue
+		if float(en.cfg["sight_range"]) >= float(ac["alert_sight_min"]) and GameState.rng.randf() < float(ac["alert_chance"]):
+			en.alarmed()
 
 
 func _self_lines(lvl: int) -> Array:
