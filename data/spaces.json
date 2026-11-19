@@ -674,18 +674,18 @@
     "status": "established",
     "route_to": "H",
     "territory": 18,
-    "room": "palisade"
+    "den": "sprawl"
    },
    "n3": {
     "space": "F",
-    "angle_deg": 120,
+    "angle_deg": 200,
     "radius": 5.0,
     "species": "skirmisher",
     "type": "kolo",
     "status": "new",
     "route_to": "B",
     "territory": 16,
-    "room": "silk"
+    "den": "shaft"
    }
   },
   "wanderers": [
@@ -1130,15 +1130,14 @@
   "nests": {
    "n1": {
     "space": "L",
-    "angle_deg": 90,
+    "angle_deg": 215,
     "radius": 5.0,
     "species": "ember_goblin",
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "R",
     "territory": 18,
-    "room": "ribs",
-    "style": "bones"
+    "den": "fissures"
    }
   },
   "wanderers": [

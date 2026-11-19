@@ -46,7 +46,6 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_traces(st)
 	_spawn_items(st)
 	_spawn_treasure_rooms()
-	_spawn_nest_rooms()
 	_spawn_chests(st)
 	_spawn_landmarks()
 	_spawn_guardian(st)
@@ -333,18 +332,25 @@ func _grad(p: Vector3) -> Vector3:
 
 func _spawn_nests(st: Dictionary) -> void:
 	for n in st["nests"]:
-		var node := Nest.new()
+		var ndef := _nest_def(str(n["id"]))
+		var den_kind := str(ndef.get("den", {}).get("kind", ""))
+		var node: Nest
+		match den_kind:   # jokainen pesämuoto on oma luokkansa (ei yhteistä tilapohjaa); vanhat alustapesät käyttävät Nest-oletusta
+			"sprawl":
+				node = DenSprawl.new()
+			"shaft":
+				node = DenShaft.new()
+			"fissures":
+				node = DenFissures.new()
+			_:
+				node = Nest.new()
 		node.nest_id = str(n["id"])
 		node.species = str(n["species"])
 		node.max_hp = float(DataDB.ecology["nest"]["hp"])
 		node.hp = float(n["hp"])
-		var ndef := _nest_def(str(n["id"]))
-		node.style = str(ndef.get("style", DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp")))
+		node.style = den_kind if den_kind != "" else str(ndef.get("style", DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp")))
+		node.den_data = ndef.get("den", {})
 		node.zones = ndef.get("zones", [])
-		if ndef.has("room"):
-			for nr in def.get("nest_rooms", []):
-				if str(nr["id"]) == str(ndef["room"]):
-					node.bound_r = minf(float(nr["across"]), float(nr["along"])) * 0.5 - 0.8
 		node.abandoned = str(n.get("status", "")) == "abandoned"
 		node.ground = Callable(self, "floor_near").bind(float(n["pos"][1]) + 3.0)   # oikea kerros korkeusvihjeellä
 		node.position = Vector3(n["pos"][0], n["pos"][1] - 0.03, n["pos"][2])
@@ -428,21 +434,6 @@ func _spawn_treasure_rooms() -> void:
 		room.seed_v = hash(id + str(tr["id"]))
 		room.ground = Callable(self, "floor_near").bind(float(tr["pos"][1]) + 3.0)
 		room.position = Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
-		add_child(room)
-
-
-## Pesähuoneet (rakenne kiinteä datassa; pesä ja sen asukkaat luodaan _spawn_nests-vaiheessa huoneen sisään).
-func _spawn_nest_rooms() -> void:
-	for nr in def.get("nest_rooms", []):
-		var room := NestRoom.new()
-		room.kind = str(nr["kind"])
-		room.across = float(nr["across"])
-		room.along = float(nr["along"])
-		room.door = str(nr["door"])
-		room.approach = float(nr["approach"])
-		room.seed_v = hash(id + str(nr["id"]))
-		room.ground = Callable(self, "floor_near").bind(float(nr["pos"][1]) + 3.0)
-		room.position = Vector3(float(nr["pos"][0]), float(nr["pos"][1]), float(nr["pos"][2]))
 		add_child(room)
 
 
@@ -578,12 +569,17 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 			spot = Vector3(x, y, z)
 			break
 	var zd: Array = _nest_def(str(n["id"])).get("zones", [])
-	for z in zd:
-		if str(z["kind"]) == ("guard" if guard else "lying"):
+	var matching: Array = []
+	for z0 in zd:
+		if str(z0["kind"]) == ("guard" if guard else "lying"):
+			matching.append(z0)
+	if not matching.is_empty():
+		var z: Dictionary = matching[rng.randi() % matching.size()]   # useita vyöhykkeitä (hajautettu pesä): asukas valitsee yhden
+		if true:
 			var zx := nest_p.x + float(z["off"][0]) + rng.randf_range(-0.8, 0.8)
 			var zz := nest_p.z + float(z["off"][1]) + rng.randf_range(-0.8, 0.8)
 			var zy := cave.sdf.floor_y(zx, zz, nest_p.y + 4.0, nest_p.y - 4.0, 0.15)
-			if zy != -INF and absf(zy - nest_p.y) < 2.5:
+			if zy != -INF and absf(zy - nest_p.y) < 4.5:
 				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])

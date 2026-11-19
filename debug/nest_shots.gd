@@ -1,5 +1,5 @@
 extends Node3D
-## Kehittäjätyökalu: kuvat jokaisen pesähuoneen kynnykseltä (kaukaa, keskimatkalta, ovelta) ja sisältä kansioon debug/nests/.
+## Kehittäjätyökalu: kuvat jokaisesta pesästä pelaajan kuvakulmasta: kaukaa (miten pelaaja sen huomaa) ja läheltä, kansioon debug/nests/.
 ## Käyttö: godot --path . debug/nest_shots.tscn -- [alue]   (oletus r1)
 
 func _ready() -> void:
@@ -17,33 +17,38 @@ func _ready() -> void:
 	cam.current = true
 	var own := OmniLight3D.new()
 	own.light_color = Color(1.0, 0.85, 0.65)
-	own.light_energy = 0.9
-	own.omni_range = 7.0
+	own.light_energy = 1.2
+	own.omni_range = 12.0
 	add_child(own)
 	for _i in 30:
 		await get_tree().process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://debug/nests"))
-	for nr in r.def.get("nest_rooms", []):
-		var c := Vector3(nr["pos"][0], nr["pos"][1], nr["pos"][2])
-		var out := {"+x": Vector3(1, 0, 0), "-x": Vector3(-1, 0, 0), "+z": Vector3(0, 0, 1), "-z": Vector3(0, 0, -1)}[str(nr["door"])] as Vector3
-		var half := float(nr["along"]) * 0.5 + 2.0
-		var door_p := c + out * half
-		var shots := {
-			"far": [door_p + out * float(nr["approach"]) * 0.95, door_p + out * 4.0],
-			"mid": [door_p + out * float(nr["approach"]) * 0.5, door_p],
-			"door": [door_p + out * 3.5, c],
-			"inside_a": [c + out * (half - 3.5), c - out * 3.0],
-			"inside_b": [c - out * 2.0, door_p],
-		}
+	for n in r.def["nests"]:
+		var den: Dictionary = n.get("den", {})
+		var kind := str(den.get("kind", "?"))
+		var a := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
+		var shots: Dictionary = {}
+		match kind:
+			"sprawl":
+				var sp: Array = den["spots"]
+				var s0 := Vector3(sp[0][0], a.y, sp[0][1])
+				shots = {"far": [a + Vector3(9, 1.5, 0), a], "nook": [s0 + (a - s0).normalized() * 4.0, s0], "across": [Vector3(sp[2][0], a.y, sp[2][1]), Vector3(sp[5][0], a.y + 1.0, sp[5][1])]}
+			"shaft":
+				var b: Array = den["base"]
+				var bp := Vector3(b[0], den["base_y"], b[1])
+				shots = {"below": [bp + Vector3(5, 1.5, 0), bp + Vector3(0, 12, 0)], "up": [bp + Vector3(0.5, 1.5, 0), bp + Vector3(0, 14, 0)], "base": [bp + Vector3(4, 1.5, 4), bp + Vector3(0, 0.5, 0)]}
+			"fissures":
+				var m: Array = den["mouths"]
+				var mp := Vector3(m[1][0], den["floor_y"], m[1][1])
+				shots = {"far": [a + Vector3(0, 1.5, 0), mp + Vector3(0, 1.0, 0)], "mouth": [mp + (a - mp).normalized() * 3.5, mp + Vector3(0, 1.0, 0)], "inside": [Vector3(den["pockets"][1][0], den["floor_y"], den["pockets"][1][1]) + Vector3(0, 1.4, 0), mp + Vector3(0, 1.0, 0)]}
 		for k in shots:
 			var s: Array = shots[k]
 			var p: Vector3 = s[0]
-			var fl: Vector3 = r.floor_near(p.x, p.z, c.y + 3.0)
-			cam.global_position = Vector3(p.x, fl.y + 1.5, p.z)
-			var t: Vector3 = s[1]
-			cam.look_at(Vector3(t.x, fl.y + 1.4, t.z))
+			var fl: Vector3 = r.floor_near(p.x, p.z, p.y + 2.0)
+			cam.global_position = Vector3(p.x, maxf(p.y, fl.y + 1.5) if fl.y != -INF else p.y, p.z)
+			cam.look_at(s[1])
 			own.global_position = cam.global_position
 			for _f in 8:
 				await get_tree().process_frame
-			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_%s.png" % [rid, str(nr["kind"]), k]))
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_%s_%s.png" % [rid, str(n["id"]), kind, k]))
 	get_tree().quit()

@@ -35,7 +35,12 @@
     "min_shelter": 0.5,
     "water_near": true,
     "min_link_dist_from_predators": 2
-   }
+   },
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ]
   },
   "skirmisher": {
    "rank": 2.5,
@@ -58,7 +63,13 @@
     "dark": true,
     "rough_walls": true,
     "water_near": true
-   }
+   },
+   "bio": [
+    "solitary",
+    "climbs",
+    "ambush",
+    "walks"
+   ]
   },
   "brute": {
    "rank": 4,
@@ -75,7 +86,11 @@
    "habitat": {
     "nest_type": "leiri",
     "min_shelter": 0.5
-   }
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
   },
   "ember_goblin": {
    "rank": 3,
@@ -95,7 +110,12 @@
     "nest_type": "yhdyskunta",
     "min_shelter": 0.5,
     "warm": true
-   }
+   },
+   "bio": [
+    "social",
+    "warm",
+    "walks"
+   ]
   },
   "slag_spider": {
    "rank": 3,
@@ -117,7 +137,12 @@
     "min_shelter": 0.6,
     "dark": true,
     "rough_walls": true
-   }
+   },
+   "bio": [
+    "climbs",
+    "ambush",
+    "warm"
+   ]
   },
   "magma_golem": {
    "rank": 5,
@@ -133,7 +158,11 @@
    "nest_style": "stones",
    "habitat": {
     "nest_type": "ei pysyvää pesää"
-   }
+   },
+   "bio": [
+    "warm",
+    "slow"
+   ]
   },
   "crystal_goblin": {
    "rank": 3,
@@ -153,7 +182,11 @@
     "nest_type": "yhdyskunta",
     "min_shelter": 0.5,
     "dark": true
-   }
+   },
+   "bio": [
+    "social",
+    "tools"
+   ]
   },
   "gloom_spider": {
    "rank": 3,
@@ -175,7 +208,11 @@
     "min_shelter": 0.6,
     "dark": true,
     "rough_walls": true
-   }
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
   },
   "stone_golem": {
    "rank": 5,
@@ -191,7 +228,10 @@
    "nest_style": "stones",
    "habitat": {
     "nest_type": "ei pysyvää pesää"
-   }
+   },
+   "bio": [
+    "slow"
+   ]
   },
   "wyvern": {
    "rank": 3.5,
@@ -212,7 +252,11 @@
     "nest_type": "orsi",
     "high_ledge": true,
     "min_shelter": 0.3
-   }
+   },
+   "bio": [
+    "flies",
+    "solitary"
+   ]
   }
  },
  "nest": {
@@ -275,6 +319,53 @@
    "ambush": false,
    "dormant": false,
    "cue": "rustle"
+  },
+  "sprawl": {
+   "warn_radius": 14,
+   "trigger_radius": 0,
+   "alarm": true,
+   "sleep": false,
+   "ambush": false,
+   "dormant": false,
+   "cue": "crackle"
+  },
+  "shaft": {
+   "warn_radius": 15,
+   "trigger_radius": 6.0,
+   "alarm": false,
+   "sleep": false,
+   "ambush": true,
+   "dormant": false,
+   "cue": "skitter"
+  },
+  "fissures": {
+   "warn_radius": 12,
+   "trigger_radius": 5.0,
+   "alarm": false,
+   "sleep": false,
+   "ambush": false,
+   "dormant": true,
+   "cue": "rumble"
+  }
+ },
+ "dens": {
+  "sprawl": {
+   "requires": [
+    "social",
+    "tools"
+   ]
+  },
+  "shaft": {
+   "requires": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "fissures": {
+   "requires": [
+    "social",
+    "warm"
+   ]
   }
  }
 }

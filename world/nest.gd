@@ -13,6 +13,7 @@ var is_destroyed := false
 var abandoned := false         # hylätty pesä: ei asukkaita, ei tulta; ympäristökerrontaa ja riskialtis lepopaikka
 var zones: Array = []          # vyöhykkeet pesän paikallisessa tasossa: [{kind, off: [dx, dz]}] (makuu, vartio, ruoka, jätökset)
 var style := "camp"            # lajikohtainen ulkoasu (data/ecology.json -> nest_style)
+var den_data: Dictionary = {}  # pesäkohtainen rakenne (data/regions.json -> nests[].den), vain pesäluokan itsensä käyttöön
 var ground: Callable             # (x, z) -> lattiapiste maailmassa; osat asetetaan lattiaan sen avulla
 var _mound: Node3D               # pesän ydin: isku kohdistuu tähän ja se romahtaa tuhoutuessa
 var _decor: Node3D
@@ -25,7 +26,6 @@ var triggered := false
 var _cue_t := 0.0
 var _enc: Dictionary = {}          # kohtaamisen asetukset (ecology.json -> nest_styles)
 const PLATFORM_R := 5.5
-var bound_r := 99.0                 # huoneen sisällä: pesän osat pysyvät tämän säteen sisällä
 
 
 func _ready() -> void:
@@ -46,6 +46,13 @@ func _ready() -> void:
 	_decor = Node3D.new()
 	add_child(_decor)
 	_glow = StandardMaterial3D.new()
+	_build_den()
+
+
+## Pesän ulkoasu ja rakenne. Perusluokka on vain koti-ankkuri (paikka, asukkaat, kestävyys, vihjeet); jokainen uusi pesä on oma luokkansa
+## (`world/dens/`), joka ylikirjoittaa tämän eikä jaa muiden pesien geometriaa tai scenea (docs/decisions.md: pesä on elämäntavan jälki).
+## Tämä oletus on vanhojen alueiden alustapesiä varten (lajikohtainen tyyli) ja uusitaan alue kerrallaan.
+func _build_den() -> void:
 	match style:
 		"web":
 			_build_web()
@@ -64,6 +71,20 @@ func _ready() -> void:
 		_go_cold()
 	_settle()
 	_seams()
+
+
+## Pisteet, joihin pelaajan isku voi osua tuhotakseen pesän (oletus: ankkuri). Hajautetut pesät palauttavat omat osansa.
+func hit_points() -> Array:
+	return [global_position]
+
+
+## Maailman xz-piste lattialle pesän paikallisessa koordinaatistossa (apu pesäluokille).
+func _floor_local(x: float, z: float) -> Vector3:
+	if ground.is_valid():
+		var g: Vector3 = ground.call(x, z)
+		if g.y != -INF:
+			return to_local(g)
+	return to_local(Vector3(x, global_position.y, z))
 
 
 # --- Rakennusosat ----------------------------------------------------------------------
@@ -173,9 +194,6 @@ func _build_web() -> void:
 		var ang := TAU * i / 6.0 + _rng.randf() * 0.4
 		var rr := _rng.randf_range(2.0, 3.8)
 		_put(_decor, _prop("cocoon", _rng.randf_range(1.0, 1.7)), cos(ang) * rr, sin(ang) * rr)
-	if bound_r < 90.0:
-		_light(Color(0.6, 0.8, 0.65), 0.35, 6.0, 1.4)
-		return   # huone (NestRoom) tekee seitit
 	# koko tila seittiä: pystysuoria seittilevyjä pesäalustan ympärillä ja reunalla, lisää lattiaseittiä
 	for i in 9:
 		var wa := TAU * float(i) / 9.0 + _rng.randf() * 0.5
@@ -265,8 +283,7 @@ func _seams() -> void:
 	var local := Vector3(0, floor_p.y - global_position.y, 0)
 	Seams.contact_shadow(_decor, local, 2.4, 0.45)
 	var kind := "moss" if style in ["web", "roost"] else ("debris" if style in ["camp", "bones"] else "rock")
-	var sr := minf(PLATFORM_R + 1.6, bound_r)
-	Seams.scatter(_decor, floor_p, sr, minf(PLATFORM_R - 1.2, sr - 1.5), ground, hash(nest_id + style), kind, 26)
+	Seams.scatter(_decor, floor_p, PLATFORM_R + 1.6, PLATFORM_R - 1.2, ground, hash(nest_id + style), kind, 26)
 
 
 ## Ympäristökerronta: tilasta näkee, kuka siellä asuu ja mitä se tekee (saaliin jäänteet, varastot, kääreet, kivenmurut).

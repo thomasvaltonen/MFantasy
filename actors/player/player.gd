@@ -1153,15 +1153,20 @@ func _hit_nests(reach: float, cos_arc: float, strong: bool) -> bool:
 	for n in get_tree().get_nodes_in_group("nests"):
 		if (n as Nest).is_destroyed:
 			continue
-		var to: Vector3 = n.global_position - global_position
-		to.y = 0.0
-		var dist := to.length()
-		if dist > reach + 1.0:
-			continue
-		if dist > 0.01 and f.dot(to / dist) < cos_arc - 0.1:
-			continue
-		(n as Nest).hit(_damage_roll(_atk["damage"], _atk_heavy) * (1.5 if strong else 1.0))
-		hit = true
+		var struck := false
+		for pt in (n as Nest).hit_points():
+			var to: Vector3 = (pt as Vector3) - global_position
+			to.y = 0.0
+			var dist := to.length()
+			if dist > reach + 1.0:
+				continue
+			if dist > 0.01 and f.dot(to / dist) < cos_arc - 0.1:
+				continue
+			struck = true
+			break
+		if struck:
+			(n as Nest).hit(_damage_roll(_atk["damage"], _atk_heavy) * (1.5 if strong else 1.0))
+			hit = true
 	return hit
 
 

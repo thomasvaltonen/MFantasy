@@ -19,6 +19,12 @@ func _check_region(rid: String) -> Array:
 	var start: Vector3 = NavigationServer3D.map_get_closest_point(map, r.spawn_point())
 	var targets: Array = []
 	for n in st["nests"]:
+		var nd: Dictionary = DataDB.region_def(rid)["nests"][0]
+		for cand in DataDB.region_def(rid)["nests"]:
+			if str(cand["id"]) == str(n["id"]):
+				nd = cand
+		if str(nd.get("den", {}).get("kind", "")) == "shaft":
+			continue   # kuilun pesä on tarkoituksella ulottumattomissa (väijytys ylhäältä)
 		targets.append(["nest", Vector3(n["pos"][0], n["pos"][1], n["pos"][2])])
 	for i in st["items"]:
 		targets.append(["item", Vector3(i["pos"][0], i["pos"][1], i["pos"][2])])
