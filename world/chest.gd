@@ -39,8 +39,8 @@ func show_opened() -> void:
 	for c in get_children():
 		if c is Node3D and not (c is StaticBody3D) and c.has_meta("closed_model"):
 			c.queue_free()
-	if kind == "chest" and Props.exists("ChestOpened"):
-		var o := Props.make("ChestOpened", 1.0)
+	if kind == "chest":
+		var o := PropKit.make("chest_open", RandomNumberGenerator.new(), 0.95, "width")
 		o.set_meta("opened_model", true)
 		add_child(o)
 

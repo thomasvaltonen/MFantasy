@@ -433,6 +433,7 @@ func _spawn_treasure_rooms() -> void:
 		room.torches = int(tr["torches"])
 		room.seed_v = hash(id + str(tr["id"]))
 		room.ground = Callable(self, "floor_near").bind(float(tr["pos"][1]) + 3.0)
+		room.look = def["cave"].get("look", {})
 		room.position = Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
 		add_child(room)
 
@@ -452,12 +453,15 @@ func _make_container(c: Dictionary) -> LootChest:
 	box.position = Vector3(c["pos"][0], c["pos"][1] - 0.03, c["pos"][2])
 	box.rotation.y = float(c.get("yaw", 0.0))
 	add_child(box)
-	if box.kind == "chest" and Props.exists("Chest"):
-		var prop := Props.make("Chest", 1.0)
+	if box.kind == "chest":
+		# arkku: kitin Chest_Closed (tai Chest_Ingots, kun sisältöä on paljon), avattuna Chest_Open
+		var role := "chest_ingots" if (c.get("contents", []) as Array).size() >= 3 else "chest_closed"
+		var prop := PropKit.make(role, RandomNumberGenerator.new(), 0.95, "width")
 		prop.set_meta("closed_model", true)
 		box.add_child(prop)
 		var holder := Node3D.new()
-		holder.set_meta("size", prop.get_meta("size"))
+		var r := float(prop.get_meta("radius")) * 2.0
+		holder.set_meta("size", Vector3(r, float(prop.get_meta("height")), r))
 		box.add_child(holder)
 		Props.add_box_collider(holder)
 	else:
@@ -663,7 +667,7 @@ func _on_nest_destroyed(node: Nest) -> void:
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:
 			loot.append({"kind": "item", "id": str(item_type), "count": int(reward[item_type])})
-		spawn_cache(node.global_position + Vector3(0.0, 0.0, 1.8), loot, "Pesän aarre")
+		spawn_cache(node.reward_point(), loot, "Pesän aarre")
 	Events.counter.emit("nests_destroyed", 1.0)
 	Events.nest_destroyed.emit(id, node.nest_id)
 	Events.message.emit("[Pesä tuhoutui. Sen asukkaat eivät enää lisäänny.]", "highlight")

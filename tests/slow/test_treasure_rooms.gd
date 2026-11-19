@@ -88,5 +88,7 @@ func test_no_cave_surface_inside_the_room() -> void:
 				if not hit.is_empty():
 					var col := hit["collider"] as Node
 					var terrain := col.get_parent() != null and col.get_parent().get_parent() is CaveWorld
+					if str(tr["style"]) == "cave":
+						continue   # luolakitin huoneessa kattona ja ritiläportin takana on tarkoituksella SDF:n kallio (tyylitelty luolashader)
 					assert_false(terrain, "%s %s: luolan pinta ei näy huoneessa (%s)" % [rid, tr["id"], str(dir)])
 		assert_gt(rooms, 0)

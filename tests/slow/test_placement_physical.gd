@@ -144,6 +144,10 @@ func test_runtime_spawned_caches_and_drops_rest_on_the_ground() -> void:
 	var st := GameState.world.region("r1")
 	for n in st["nests"]:
 		var p := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
+		for nd in DataDB.region_def("r1")["nests"]:
+			if str(nd["id"]) == str(n["id"]) and str(nd.get("den", {}).get("kind", "")) == "shaft":
+				var b: Array = nd["den"]["base"]   # kuilun pesä on ulottumattomissa: aarre putoaa kuilun juurelle (reward_point)
+				p = Vector3(float(b[0]), float(nd["den"]["base_y"]), float(b[1]))
 		r.spawn_cache(p + Vector3(0.0, 0.0, 1.8), [{"kind": "item", "id": "mineral", "count": 1}], "t")
 		r.spawn_cache(p + Vector3(2.5, 3.0, -2.0), [{"kind": "item", "id": "mineral", "count": 1}], "t")   # ilmassa (esim. pomo kuolee kesken hypyn)
 		Pickup.spawn_persistent(r, "r1", "mineral", p + Vector3(1.0, 2.2, 1.0))

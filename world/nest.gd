@@ -73,6 +73,11 @@ func _build_den() -> void:
 	_seams()
 
 
+## Pesän aarteen paikka (oletus: ankkurin vieressä).
+func reward_point() -> Vector3:
+	return global_position + Vector3(0.0, 0.0, 1.8)
+
+
 ## Pisteet, joihin pelaajan isku voi osua tuhotakseen pesän (oletus: ankkuri). Hajautetut pesät palauttavat omat osansa.
 func hit_points() -> Array:
 	return [global_position]

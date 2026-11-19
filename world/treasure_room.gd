@@ -15,6 +15,7 @@ var pillars := 0
 var torches := 2
 var seed_v := 1
 var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhykkeitä varten)
+var look: Dictionary = {}   # alueen tyylitelty kallioulkoasu (cave.look): luolakitin palat maalataan sillä
 var _rng := RandomNumberGenerator.new()
 
 
@@ -43,6 +44,8 @@ static func pick_variant(style_id: String, seed_value: int) -> Dictionary:
 	var st: Dictionary = DataDB.rooms["styles"][style_id]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	if st.has("kit"):   # luolakitin huone: variaatio on kitin huonepala
+		return {"kit": str((st["kit"] as Array)[rng.randi() % (st["kit"] as Array).size()])}
 	var v := {
 		"floors": st["floors"],
 		"wall": str((st["walls"] as Array)[rng.randi() % (st["walls"] as Array).size()]),
@@ -58,6 +61,9 @@ static func pick_variant(style_id: String, seed_value: int) -> Dictionary:
 func _ready() -> void:
 	add_to_group("treasure_rooms")
 	_rng.seed = seed_v
+	if style == "cave":
+		_ready_cave()
+		return
 	variant = pick_variant(style, seed_v)
 	match door:
 		"+x": _out = Vector3(1, 0, 0)
@@ -402,3 +408,129 @@ func _torch(p: Vector3) -> void:
 	l.add_to_group("light_sources")
 	l.position.y = 0.6
 	holder.add_child(l)
+
+
+# --- Luolakitin huone (style "cave") ------------------------------------------------------------------
+# Kenneyn luolastokitin palat (assets/Models/GLB format): huoneen kehä (room-small), kolme aukkoa tukitaan seinäpaloilla (template-wall, yksi ritiläportilla
+# gate-metal-bars) ja oven puolella on avoin kaari (gate). Kallion materiaali on alueen tyylitelty luolashader (cave.look), joten huone sulautuu luolaan;
+# kitin metalli- ja puuosat saavat tyylioppaan materiaalit (Stylize). Kattona ja kaiverruksena on SDF:n kallio. Keskellä arkku (Region), ympärillä aarteita.
+
+const KIT := "res://assets/Models/GLB format/"
+
+
+func _kit(piece: String) -> Node3D:
+	return (load(KIT + piece + ".glb") as PackedScene).instantiate() as Node3D
+
+
+func _rockify(n: Node3D, mat: Material) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = mat
+
+
+func _collide(n: Node3D) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).create_trimesh_collision()
+
+
+func _ready_cave() -> void:
+	_rng.seed = seed_v
+	match door:
+		"+x": _out = Vector3(1, 0, 0)
+		"-x": _out = Vector3(-1, 0, 0)
+		"+z": _out = Vector3(0, 0, 1)
+		"-z": _out = Vector3(0, 0, -1)
+	_perp = Vector3(-_out.z, 0, _out.x)
+	_half_out = 6.0
+	var kit_def: Array = DataDB.rooms["styles"]["cave"]["kit"]
+	var rock: Material = CaveWorld.make_material({}, look)
+	var room := _kit(str(kit_def[_rng.randi() % kit_def.size()]))
+	room.position = Vector3(0, 0.03, 0)
+	room.rotation.y = float(_rng.randi() % 4) * PI * 0.5
+	add_child(room)
+	_rockify(room, rock)
+	_collide(room)
+	var dirs: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
+	var barred := false
+	for d in dirs:
+		var dv: Vector3 = d
+		var yaw := atan2(dv.x, dv.z)
+		if dv.is_equal_approx(_out):
+			var gate := _kit("gate")
+			gate.position = dv * 5.5
+			gate.rotation.y = yaw
+			add_child(gate)
+			Stylize.apply(gate)
+			_collide(gate)
+		elif not barred and dv.dot(_out) == 0.0:
+			barred = true
+			var bars := _kit("gate-metal-bars")
+			bars.position = dv * 5.5
+			bars.rotation.y = yaw
+			add_child(bars)
+			Stylize.apply(bars)
+			_collide(bars)
+		else:
+			var wall := _kit("template-wall")
+			wall.position = dv * 5.55
+			wall.rotation.y = yaw
+			add_child(wall)
+			_rockify(wall, rock)
+			_collide(wall)
+	# tunnelin suun sauma: kivikasa ja irtokiviä (sama ratkaisu kuin muissa huoneissa)
+	var margin := float(DataDB.rooms["margin"])
+	var at := _out * (_half_out + margin)
+	_collar_rocks(at)
+	if ground.is_valid():
+		var mouth := global_position + _out * (_half_out + margin + 1.6)
+		var g: Vector3 = ground.call(mouth.x, mouth.z)
+		if g.y != -INF:
+			Seams.scatter(self, g, 3.2, 1.0, ground, seed_v + 11, "rock", 14)
+	_cave_treasure()
+	for sx in [-1.0, 1.0]:
+		_brazier(_perp * sx * 3.0 - _out * 2.6)
+	call_deferred("_settle")
+
+
+## Arkun ympärillä aarteita: harkkoja, kolikoita, kruunu ja pikari (Kenneyn/Quaterniuksen luolastoaarrepaketti, assets/props).
+func _cave_treasure() -> void:
+	for i in 3:
+		var ang := 0.5 + float(i) * 2.1
+		var ing := PropKit.make("ingots", _rng, 0.55, "width")
+		ing.position = Vector3(cos(ang) * 1.5, 0.0, sin(ang) * 1.5)
+		ing.rotation.y = _rng.randf() * TAU
+		add_child(ing)
+		ing.set_meta("grounded", true)
+	for i in 9:
+		var ca := _rng.randf() * TAU
+		var cr := _rng.randf_range(1.2, 2.6)
+		var coin := PropKit.make("coin", _rng, 0.2, "width")
+		coin.position = Vector3(cos(ca) * cr, 0.0, sin(ca) * cr)
+		coin.rotation.y = _rng.randf() * TAU
+		add_child(coin)
+		coin.set_meta("grounded", true)
+	var crown := PropKit.make("crown", _rng, 0.45, "width")
+	crown.position = Vector3(1.1, 0.0, -0.9)
+	crown.rotation.y = 0.7
+	add_child(crown)
+	crown.set_meta("grounded", true)
+	var cup := PropKit.make("chalice", _rng, 0.34, "height")
+	cup.position = Vector3(-1.2, 0.0, -0.7)
+	add_child(cup)
+	cup.set_meta("grounded", true)
+
+
+func _brazier(local: Vector3) -> void:
+	if Props.exists("Brazier"):
+		var b := Props.make("Brazier", 1.0)
+		b.position = local
+		add_child(b)
+		b.set_meta("grounded", true)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_energy = 1.8
+	l.omni_range = 9.0
+	l.omni_attenuation = 1.3
+	l.shadow_enabled = false
+	l.position = local + Vector3(0, 1.3, 0)
+	l.add_to_group("light_sources")
+	add_child(l)

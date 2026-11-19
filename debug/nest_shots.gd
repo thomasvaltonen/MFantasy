@@ -51,4 +51,18 @@ func _ready() -> void:
 			for _f in 8:
 				await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_%s_%s.png" % [rid, str(n["id"]), kind, k]))
+	for tr in r.def.get("treasure_rooms", []):
+		var c := Vector3(tr["pos"][0], tr["pos"][1], tr["pos"][2])
+		var out := {"+x": Vector3(1, 0, 0), "-x": Vector3(-1, 0, 0), "+z": Vector3(0, 0, 1), "-z": Vector3(0, 0, -1)}[str(tr["door"])] as Vector3
+		var views := {"door": [c + out * 11.0, c + out * 5.0], "inside": [c + out * 4.2, c - out * 2.0], "side": [c - out * 3.5 + Vector3(-out.z, 0, out.x) * 3.0, c]}
+		for k in views:
+			var v: Array = views[k]
+			var p: Vector3 = v[0]
+			var fl: Vector3 = r.floor_near(p.x, p.z, c.y + 3.0)
+			cam.global_position = Vector3(p.x, fl.y + 1.5, p.z)
+			cam.look_at(Vector3(v[1].x, fl.y + 1.2, v[1].z))
+			own.global_position = cam.global_position
+			for _f in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_room_%s.png" % [rid, str(tr["id"]), k]))
 	get_tree().quit()

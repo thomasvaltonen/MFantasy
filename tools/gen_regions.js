@@ -404,8 +404,8 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
 }
 // aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
 const ROOM_PLAN = [
-  ["r1", 5, [-48, 30], 10, 6, "brick", 0, 2, false],
-  ["r1", 7, [56, -22], 6, 6, "brick", 0, 1, false],
+  ["r1", 5, [-48, 30], 12, 12, "cave", 0, 2, false],
+  ["r1", 7, [56, -22], 12, 12, "cave", 0, 1, false],
   ["r2", [28, 8], [44, 24], 6, 6, "brick", 0, 2, true],
   ["r2", [-40, 6], [-56, 22], 10, 6, "brick", 2, 2, false],
   ["r3", 1, [-34, -62], 10, 10, "brick", 4, 3, false],

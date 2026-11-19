@@ -67,6 +67,12 @@ func _build_den() -> void:
 	add_child(l)
 
 
+## Aarre putoaa kuilun juurelle (ylhäällä oleva pesä on ulottumattomissa).
+func reward_point() -> Vector3:
+	var b: Array = den.get("base", [0, 0])
+	return Vector3(float(b[0]) + 1.8, float(den.get("base_y", 0.0)) + 0.5, float(b[1]))
+
+
 func hit_points() -> Array:
 	# pesä on ulottumattomissa; sitä ei voi tuhota lyömällä (kuilun alapäästä vain näkee sen)
 	return []

@@ -27,6 +27,18 @@
     "stone",
     "dark"
    ]
+  },
+  "cave": {
+   "kit": [
+    "room-small",
+    "room-small-variation"
+   ],
+   "floors": [],
+   "walls": [],
+   "wall_mix": [],
+   "ceilings": [],
+   "pillars": [],
+   "frames": []
   }
  },
  "materials": {

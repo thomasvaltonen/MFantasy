@@ -71,6 +71,24 @@
    "res://assets/glTF/Clover_1.gltf",
    "res://assets/glTF/Clover_2.gltf",
    "res://assets/glTF/Plant_1.gltf"
+  ],
+  "chest_closed": [
+   "res://assets/props/Chest_Closed.fbx"
+  ],
+  "chest_ingots": [
+   "res://assets/props/Chest_Ingots.fbx"
+  ],
+  "chest_open": [
+   "res://assets/props/Chest_Open.fbx"
+  ],
+  "coin": [
+   "res://assets/props/Coin.fbx"
+  ],
+  "ingots": [
+   "res://assets/props/Gold_Ingots.fbx"
+  ],
+  "chalice": [
+   "res://assets/props/Chalice.fbx"
   ]
  },
  "missing": {},
