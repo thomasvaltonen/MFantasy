@@ -19,7 +19,9 @@
    "species": [
     "test_enemy",
     "ember_goblin",
-    "crystal_goblin"
+    "crystal_goblin",
+    "ork",
+    "ork_chief"
    ],
    "goal": "laajentua",
    "desc": "Pienet, äänekkäät ja joukossa vahvat. Kasvattavat leirejään.",

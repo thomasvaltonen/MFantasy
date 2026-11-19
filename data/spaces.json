@@ -674,13 +674,20 @@
     "status": "established",
     "route_to": "H",
     "territory": 18,
-    "den": "sprawl"
+    "den": "sprawl",
+    "leader": "ork_chief",
+    "leader_chance": 0.25,
+    "cast": {
+     "guard": "ork",
+     "hearth": "ember_goblin",
+     "hearth_share": 0.25
+    }
    },
    "n3": {
     "space": "F",
     "angle_deg": 200,
     "radius": 5.0,
-    "species": "skirmisher",
+    "species": "gloom_spider",
     "type": "kolo",
     "status": "new",
     "route_to": "B",
@@ -727,10 +734,18 @@
    },
    {
     "id": "w7",
-    "species": "golem_large",
+    "species": "brute",
     "space": "G",
     "route_to": "C",
     "grazing": true
+   }
+  ],
+  "sentinels": [
+   {
+    "id": "s1",
+    "species": "golem_large",
+    "space": "G",
+    "angle_deg": 150
    }
   ]
  },

@@ -147,17 +147,22 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 						break
 	# jättiläisten kätkö: jättiläisen elintilassa on aarre (palkinto, jonka vuoksi sinne kannattaa palata); ei kuoleman pudotusta eikä areenaa
 	for g in def.get("giants", []):
-		var gx := float(g["pos"][0]) + 3.5
-		var gz := float(g["pos"][1]) + 2.0
-		var gy := sdf.floor_y(gx, gz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
-		if gy == -INF:
-			continue
-		var loot: Array = []
-		for _k in int((g.get("hoard", {}) as Dictionary).get("equipment", 2)):
-			loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
-		(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Kätkö", "contents": loot, "room": ""})
+		_add_cache(st, sdf, def, rng, g, world, float(g["pos"][0]) + 3.5, float(g["pos"][1]) + 2.0)
+	# vartijan takana olevan kammion kätkö
+	for sn in def.get("sentinels", []):
+		_add_cache(st, sdf, def, rng, sn, world, float(sn["hoard_pos"][0]), float(sn["hoard_pos"][1]))
 	st["last_sim"] = world.game_hours
 	st["generated"] = true
+
+
+static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: RandomNumberGenerator, g: Dictionary, world: WorldState, gx: float, gz: float) -> void:
+	var gy := sdf.floor_y(gx, gz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
+	if gy == -INF:
+		return
+	var loot: Array = []
+	for _k in int((g.get("hoard", {}) as Dictionary).get("equipment", 2)):
+		loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
+	(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Kätkö", "contents": loot, "room": ""})
 
 
 ## Satunnainen varuste alueen tasolle (tier tai sen alapuolelta); jo omistetut vältetään, jos mahdollista.

@@ -65,6 +65,23 @@ func _ready() -> void:
 				await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_grazing_%d.png" % [rid, str(w["id"]), gi]))
 			gi += 1
+	for sn in r.def.get("sentinels", []):
+		var sp2 := Vector3(sn["pos"][0], 0, sn["pos"][1])
+		var sf: Vector3 = r.floor_at(sp2.x, sp2.z)
+		var hp := Vector3(sn["hoard_pos"][0], 0, sn["hoard_pos"][1])
+		var hf: Vector3 = r.floor_at(hp.x, hp.z)
+		var dir := Vector3(sn["facing"][0], 0, sn["facing"][1])
+		var sviews := {"far": [sf + dir * 14.0, sf], "near": [sf + dir * 6.0 + Vector3(0, 0, 0), sf], "behind": [hf + Vector3(0, 0, 3.0), hf]}
+		for k in sviews:
+			var v: Array = sviews[k]
+			var p: Vector3 = v[0]
+			var fl: Vector3 = r.floor_near(p.x, p.z, sf.y + 3.0)
+			cam.global_position = Vector3(p.x, (fl.y if fl.y != -INF else sf.y) + 1.5, p.z)
+			cam.look_at(Vector3(v[1].x, v[1].y + 1.4, v[1].z))
+			own.global_position = cam.global_position
+			for _f in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_sentinel_%s.png" % [rid, str(sn["id"]), k]))
 	for tr in r.def.get("treasure_rooms", []):
 		var c := Vector3(tr["pos"][0], tr["pos"][1], tr["pos"][2])
 		var out := {"+x": Vector3(1, 0, 0), "-x": Vector3(-1, 0, 0), "+z": Vector3(0, 0, 1), "-z": Vector3(0, 0, -1)}[str(tr["door"])] as Vector3

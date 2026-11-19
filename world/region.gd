@@ -46,6 +46,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_chests(st)
 	_spawn_landmarks()
 	_spawn_giants(st)
+	_spawn_sentinels(st)
 	_spawn_roamers(st)
 	_spawn_wanderers(st)
 	_spawn_transitions()
@@ -516,6 +517,26 @@ func _spawn_giants(st: Dictionary) -> void:
 		add_child(e)
 
 
+## Paikallaan seisovat suuret (data: `sentinels`): vartioivat kammion suuta salin seinässä, eivät kierrä eivätkä jahtaa kauas;
+## kammiossa on kätkö (syy palata), ohi pääsee muuta reittiä. Kaatuneet muistetaan alueen tilassa.
+func _spawn_sentinels(st: Dictionary) -> void:
+	var dead: Array = st.get("sentinels_dead", [])
+	for sn in def.get("sentinels", []):
+		if str(sn["id"]) in dead:
+			continue
+		var p := floor_at(float(sn["pos"][0]), float(sn["pos"][1]))
+		if p.y == -INF:
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(sn["species"])
+		e.dormant = true
+		e.region_id = id
+		e.position = p + Vector3(0, 0.1, 0)
+		e.set_presence("guarding", p)
+		e.set_meta("sentinel_id", str(sn["id"]))
+		add_child(e)
+
+
 func _spawn_transitions() -> void:
 	for t in def.get("transitions", []):
 		var tr := Transition.new()
@@ -587,6 +608,11 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])
+	var cast: Dictionary = _nest_def(str(n["id"])).get("cast", {})   # heimon kasti: vartijat omaa lajia, osa asukkaista huoltajia
+	if guard and cast.has("guard"):
+		e.monster_id = str(cast["guard"])
+	elif not guard and cast.has("hearth") and rng.randf() < float(cast.get("hearth_share", 0.25)):
+		e.monster_id = str(cast["hearth"])
 	e.rare = (not guard) and rng.randf() < float(DataDB.balance["world"]["rare_chance"])   # harvinainen yksilö (erottuu ulkonäöltä)
 	e.nest_id = str(n["id"])
 	e.nest_pos = nest_p
@@ -681,6 +707,10 @@ func _on_nest_destroyed(node: Nest) -> void:
 func _on_enemy_killed(e: Node) -> void:
 	var world: WorldState = GameState.world
 	var en := e as Enemy
+	if en != null and en.has_meta("sentinel_id"):
+		var sl: Array = world.region(id).get("sentinels_dead", [])
+		sl.append(str(en.get_meta("sentinel_id")))
+		world.region(id)["sentinels_dead"] = sl
 	if en != null and en.is_giant and en.has_meta("giant_id"):
 		var gl: Array = world.region(id).get("giants_dead", [])
 		gl.append(str(en.get_meta("giant_id")))

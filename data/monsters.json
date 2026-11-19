@@ -5,7 +5,7 @@
   "radius": 0.4,
   "height": 1.3,
   "drops": [],
-  "name": "Luolaelukka",
+  "name": "Pikkugoblin",
   "max_hp": 20,
   "poise": 6,
   "xp": 20,
@@ -45,7 +45,7 @@
   "drops": [],
   "turn_rate": 14,
   "accel": 45,
-  "name": "Vikkelä raapija",
+  "name": "Raapija",
   "max_hp": 10,
   "poise": 4,
   "xp": 12,
@@ -72,7 +72,7 @@
    0.5,
    0.2
   ],
-  "scale": 0.75,
+  "scale": 0.7,
   "appraise_weakness": "Kärsimätön. Pakenee, kun käy huonosti.",
   "appraise_secret": "Palaa takaisin, kun on toipunut.",
   "temper": "aggressive"
@@ -91,7 +91,7 @@
   "turn_rate": 2.6,
   "accel": 7,
   "shake_on_strike": 0.2,
-  "name": "Jyrisevä möhkäle",
+  "name": "Möhkäle",
   "max_hp": 80,
   "poise": 20,
   "xp": 120,
@@ -205,7 +205,7 @@
    0.4,
    0.3
   ],
-  "scale": 0.95,
+  "scale": 0.9,
   "appraise_weakness": "Nopea mutta hauras.",
   "appraise_secret": "Hyökkää aina ensin lähintä.",
   "temper": "aggressive"
@@ -344,7 +344,7 @@
    0.5,
    0.75
   ],
-  "scale": 1,
+  "scale": 1.25,
   "appraise_weakness": "Hyvin nopea, mutta ei kestä.",
   "appraise_secret": "Ei näe hyvin hiipivää.",
   "temper": "aggressive"
@@ -417,7 +417,7 @@
     "count": 3
    }
   ],
-  "name": "Kivinen laiduntaja",
+  "name": "Ensimmäinen vartija",
   "max_hp": 420,
   "poise": 60,
   "xp": 400,
@@ -427,10 +427,10 @@
   "chase_speed": 3.2,
   "sight_range": 30,
   "close_range": 6,
-  "fov_deg": 360,
-  "lose_range": 60,
-  "lose_time": 60,
-  "chase_time": 999,
+  "fov_deg": 100,
+  "lose_range": 26,
+  "lose_time": 8,
+  "chase_time": 14,
   "search_time": 6,
   "attack_range": 3,
   "telegraph_time": 1.1,
@@ -451,9 +451,11 @@
   "presence": {
    "cue_radius": 40.0,
    "cue_interval_s": 7.0,
-   "wake_radius": 7.0
+   "wake_radius": 4.5
   },
-  "size": "large"
+  "size": "large",
+  "temper": "territorial",
+  "trigger_range": 4.5
  },
  "widow_giant": {
   "model": "queen",
@@ -464,7 +466,7 @@
   "accel": 30,
   "shake_on_strike": 0.2,
   "drops": [],
-  "name": "Seittijättiläinen",
+  "name": "Hehkuva leski",
   "max_hp": 520,
   "poise": 80,
   "xp": 700,
@@ -521,7 +523,7 @@
     "count": 3
    }
   ],
-  "name": "Jättiläinen",
+  "name": "Kuilun vartija",
   "max_hp": 1100,
   "poise": 120,
   "xp": 2000,
@@ -617,5 +619,89 @@
    "wake_radius": 0.0
   },
   "size": "large"
+ },
+ "ork": {
+  "model": "puglin",
+  "corpse": "raw_meat",
+  "radius": 0.55,
+  "height": 1.8,
+  "drops": [],
+  "name": "Örkki",
+  "max_hp": 70,
+  "poise": 8,
+  "xp": 60,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.5,
+  "chase_speed": 3.9,
+  "sight_range": 13,
+  "close_range": 3,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 12,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.55,
+  "strike_time": 0.18,
+  "strike_speed": 8,
+  "recover_time": 0.8,
+  "damage": 13,
+  "knockback": 5,
+  "color": [
+   0.35,
+   0.42,
+   0.3
+  ],
+  "scale": 1.45,
+  "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
+  "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
+  "temper": "territorial",
+  "trigger_range": 5.5
+ },
+ "ork_chief": {
+  "model": "puglin",
+  "corpse": "raw_meat",
+  "radius": 0.75,
+  "height": 2.3,
+  "drops": [],
+  "name": "Heimon päällikkö",
+  "max_hp": 170,
+  "poise": 50,
+  "xp": 220,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.3,
+  "chase_speed": 3.6,
+  "sight_range": 13,
+  "close_range": 3,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 12,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.55,
+  "strike_time": 0.18,
+  "strike_speed": 8,
+  "recover_time": 0.8,
+  "damage": 21,
+  "knockback": 5,
+  "color": [
+   0.42,
+   0.3,
+   0.26
+  ],
+  "scale": 1.9,
+  "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
+  "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
+  "temper": "territorial",
+  "trigger_range": 5.5,
+  "size": "large",
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
  }
 }

@@ -368,6 +368,7 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
   for (const id in SPN) {
     const np = SPN[id]; let n = R[RID].nests.find(x => x.id === id);
     if (!n) { n = { id, species: np.species, cap: 6, start: 0, guards: 0 }; R[RID].nests.push(n); }
+    if (np.cast) n.cast = np.cast; if (np.leader) { n.leader = np.leader; n.leader_chance = np.leader_chance; }
     n.species = np.species; n.status = np.status; n.nest_type = np.type; n.space = np.space; n.territory = np.territory;
     if (np.status === "abandoned") { n.start = 0; n.cap = 1; n.guards = 0; delete n.leader; }
     const [hx, hy, hz, rx, rz] = sp[np.space].hall;
@@ -383,6 +384,18 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
     const tgt = sp[np.route_to].hall; n.route = [[tgt[0], tgt[2]]];
     n.traces = [];   // jäljet ovat pesäkohtaisia (pesäluokka), ei yhteistä askelkuviota
   }
+  // paikallaan seisovat suuret (vartijat): seisoo kapean sivukäytävän suulla salin seinässä, käytävän päässä on kammio, jossa on kätkö (syy palata); ohi pääsee muuta reittiä
+  R[RID].sentinels = (JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].sentinels || []).map(sn => {
+    const [hx, hy, hz, rx, rz] = sp[sn.space].hall, fl = hy - 3.2;
+    const la = links.filter(l => l[0] === sn.space || l[1] === sn.space).map(l => { const o = sp[l[0] === sn.space ? l[1] : l[0]].hall; return Math.atan2(o[2] - hz, o[0] - hx); });
+    let a = sn.angle_deg * Math.PI / 180;
+    for (let k = 0; k < 24 && !la.every(q => angdiff(a, q) > 0.8); k++) a += 0.26;
+    const mx = hx + Math.cos(a) * rx * 0.62, mz = hz + Math.sin(a) * rz * 0.62;
+    const cx = hx + Math.cos(a) * (rx + 9), cz = hz + Math.sin(a) * (rz + 9);
+    cave.tubes.push({ points: [[mx, fl + 1.7, mz], [(mx + cx) / 2, fl + 1.7, (mz + cz) / 2], [cx, fl + 1.9, cz]], radius: [1.9, 1.6, 1.9] });
+    cave.halls.push({ center: [cx, fl + 2.2, cz], radii: [4.2, 3.0, 4.2], radius_low: 2.0 });
+    return { id: sn.id, species: sn.species, pos: [+(hx + Math.cos(a) * rx * 0.55).toFixed(2), +(hz + Math.sin(a) * rz * 0.55).toFixed(2)], hoard_pos: [+cx.toFixed(2), +cz.toFixed(2)], hoard: { equipment: 2 }, facing: [+(-Math.cos(a)).toFixed(2), +(-Math.sin(a)).toFixed(2)] };
+  });
   // pesättömät yksilöt: kulkevat tilasta toiseen kiinteää reittiä (ei pesää, ei populaatiodynamiikkaa); pitävät käytävät elävinä
   R[RID].wanderers = JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].wanderers.map(w => {
     const a = sp[w.space].hall, g = sp[w.route_to].hall;

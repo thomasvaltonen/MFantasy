@@ -165,3 +165,25 @@ func test_something_worth_returning_for_lies_in_the_creatures_territory() -> voi
 			assert_gt(near, 0, "laidunpaikalla on kivi-ainesta")
 			found += 1
 	assert_gt(found, 0)
+
+
+func test_sentinel_stands_still_guards_a_hoard_and_is_not_a_chase_arena() -> void:
+	var d := DataDB.region_def("r1")
+	assert_gt((d.get("sentinels", []) as Array).size(), 0, "aloitusalueella on paikallaan seisova suuri")
+	var w := WorldState.create(78, "r1")
+	RegionGen.populate(w, "r1", d, CaveSdf.new(d["cave"]))
+	for sn in d["sentinels"]:
+		var cfg: Dictionary = DataDB.monsters[str(sn["species"])]
+		assert_eq(str(cfg["size"]), "large")
+		assert_lt(float(cfg["chase_time"]), 30.0, "ei loputonta takaa-ajoa")
+		assert_lt(float(cfg["fov_deg"]), 180.0, "ei 360 asteen näköä")
+		var cache := 0
+		for c in w.region("r1")["chests"]:
+			if str(c.get("kind", "")) == "cache" and Vector2(float(c["pos"][0]) - float(sn["hoard_pos"][0]), float(c["pos"][2]) - float(sn["hoard_pos"][1])).length() < 1.0:
+				cache += 1
+		assert_eq(cache, 1, "kammiossa on kätkö")
+		var live := 0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if world.region.is_ancestor_of(e) and (e as Enemy).has_meta("sentinel_id"):
+				live += 1
+		assert_gt(live, 0, "vartija on paikallaan alueella")

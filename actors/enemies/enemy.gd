@@ -853,6 +853,8 @@ func appraise_lines(level: int) -> Array:
 		var rr := _react()
 		var standing := "Pelkää sinua" if rr == "flee" else (("Varoo sinua (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Pitää sinua uhkana tai saaliina")
 		lines.append("Asema: %s   ·   %s   ·   %s" % [standing, "lepää" if _is_resting() else "aktiivinen", "saalistaja" if not (info.get("prey", []) as Array).is_empty() else "saalis"])
+	if level >= 3 and not is_leader and float(Ecology.species(monster_id).get("birth_per_hour", 1.0)) <= 0.0:
+		lines.append("Ei lisäänny: laji ei synnytä uusia yksilöitä")
 	if level >= 3:
 		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
 	if level >= 4 and advantage() != "":

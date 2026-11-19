@@ -76,9 +76,11 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Liikenopeudet: peruskävely 2,6 ja juoksu 4,6 m/s, juoksu lyhyt kestävyyspurske (lukkiutuu väsyneenä), saalistajat peruskävelyä nopeampia, lisänopeus evoluutioista (testi `tests/fast/test_chase_balance.gd`).
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
+- Lajikartoitus (`docs/lajikartoitus.md`, agentin oma suunnitelma): vaihe 1 tehty aloitusalueella (pesän kasti ja johtaja, paikallaan seisova suuri kätköllä, laiduntaja, Arvioinnin lisääntymisrivi, siluettierot); muut alueet ja loput kohdat odottavat; sisällön tarkistus pelissä tekemättä.
 - Testit: 284 testiä (fast 88, slow 196; koko ajo noin 13 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+- **Lajikartoitus:** vaihe 1 (aloitusalue) valmis ja pelitestaamatta; seuraavaksi naapurialue ja muut alueet käyttäjän hyväksynnän jälkeen.
 **Pelin kaari (docs/systems.md 5.12): I luolasta selviytyminen (nyt), II ulkomaailma ja ihmiset, III paluu luolaan ja jättiläisten kaataminen.**
 - **Näytös I (toteutettu osittain):** evoluutio lepohetkenä, kuolema palauttaa lepopaikkaan (tehty); **seuraavaksi:** (a) pelottavuus: pelkkä vaarallisuus (muutama osuma tappaa, vihollinen kuuluu ennen näkyä, isot liikkuvat uhkaavasti ja nopeasti, ääni ja pimeys) ja pomojen läsnäolo jo luolassa kuuluvina ja näkyvinä jälkinä; (b) raskas syöminen (kesto, rauhallinen paikka, saaliin kantaminen ja raahaaminen, ääni ja jälki, syödyn lajin vaikutus taitoihin ja evoluutioehtoihin); (c) outoja ja yllättäviä taitoja (arvo selviää myöhemmin); (d) tutkimuksen palkinnot tasaisin välein (tieto, esineet, oikotiet, historia, salaisuudet).
 - **Näytös II:** ulkoalue, kylä ja ihmiset, dialogi (kohta 1 alla), ryhmittymien suhtautuminen muotoon.
