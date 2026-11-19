@@ -64,6 +64,9 @@ func test_play_lists_worlds_and_delete_asks_confirmation() -> void:
 	for l in s._panel.find_children("*", "Label", true, false):
 		text += (l as Label).text + "
 "
+	for b in s._panel.find_children("*", "Button", true, false):
+		text += (b as Button).text + "
+"   # maailman nimi on litteä nappi (klikkaus avaa muokkauksen)
 	assert_true("Koemaailma A" in text, "maailman nimi näkyy")
 	assert_true("Koemaailma B" in text)
 	var btns: Array = []

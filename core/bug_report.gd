@@ -81,7 +81,7 @@ static func list() -> Array:
 	return out
 
 
-const STATUSES := ["Avoin", "Korjattu, tarkistettu", "Korjattu, tarkistamatta pelissä"]
+const STATUSES := ["Avoin", "Korjattu, tarkistettu", "Korjattu, tarkistamatta pelissä", "Odottaa vahvistusta"]
 
 
 ## Merkitsee raportin tilan ja ratkaisun tiivistelmän (CLAUDE.md, Bugiraportit); palauttaa false, jos raporttia ei löydy tai tila on tuntematon.

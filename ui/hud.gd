@@ -8,7 +8,7 @@ const LOG_LIFETIME := 12.0
 
 var player: Player
 const HELP_BASE := "WASD · Shift juoksu · C hiipi · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
-var _help: Label
+var _help: BandLabel
 var _help_dodge := false
 var _root: Control
 var _hp_fill: ColorRect
@@ -30,7 +30,7 @@ var _hotbar_cells: Array = []
 var _menu: Control
 var _menu_body: VBoxContainer
 var _death_panel: ColorRect
-var _death_label: Label
+var _death_label: BandLabel
 var _dead := false
 var _crosshair: Crosshair
 var _aim_t := 0.0
@@ -44,9 +44,9 @@ var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: ColorRect
-var _zone_label: Label
+var _zone_label: BandLabel
 var _victory := false
-var _prompt: Label
+var _prompt: BandLabel
 var _evo_menu: Control
 var _evo_body: VBoxContainer
 
@@ -110,33 +110,26 @@ func _ready() -> void:
 	_top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.name = "TopCenter"
 	_root.add_child(_top_center)
-	_prompt = Label.new()
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.add_theme_font_size_override("font_size", 22)
-	_prompt.add_theme_color_override("font_color", UiStyle.GOLD)
-	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_prompt.add_theme_constant_override("outline_size", 4)
+	_prompt = BandLabel.new(22, UiStyle.GOLD)
+	_prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bottom_center.add_child(_prompt)
-	_zone_label = Label.new()
+	_zone_label = BandLabel.new(17, UiStyle.BRONZE.lightened(0.45))
 	_zone_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_zone_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_zone_label.offset_top = 22
-	_zone_label.offset_right = -24
-	_zone_label.add_theme_font_size_override("font_size", 17)
-	_zone_label.add_theme_color_override("font_color", UiStyle.BRONZE.lightened(0.25))
-	_zone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_zone_label.add_theme_constant_override("outline_size", 3)
-	_zone_label.text = ""
+	_zone_label.offset_top = 16
+	_zone_label.offset_right = -20
 	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
 
-	var help := Label.new()
+	var help := BandLabel.new(15, UiStyle.MUTED.lightened(0.2), 0.4)
+	help.hide_when_empty = false
 	help.text = HELP_BASE
 	_help = help
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	help.offset_top = -32
-	help.offset_left = 24
-	help.modulate = Color(1, 1, 1, 0.4)
+	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	help.offset_top = -10
+	help.offset_left = 16
+	help.offset_bottom = -10
 	help.name = "HelpLabel"
 	_root.add_child(help)
 
@@ -240,17 +233,10 @@ func _ready() -> void:
 	_death_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_death_panel.visible = false
 	_root.add_child(_death_panel)
-	_death_label = Label.new()
-	_death_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_death_label.offset_left = 360.0
-	_death_label.offset_right = -360.0
-	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_death_label.add_theme_font_size_override("font_size", 30)
-	_death_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_death_label.offset_left = 360.0
-	_death_label.offset_right = -360.0
-	_death_label.add_theme_color_override("font_color", UiStyle.BLOOD.lightened(0.3))
+	_death_label = BandLabel.new(30, UiStyle.BLOOD.lightened(0.45), 0.72, 640.0)
+	_death_label.set_anchors_preset(Control.PRESET_CENTER)
+	_death_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_death_label.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
@@ -320,26 +306,18 @@ func _stat_row(parent: Control, height: float, color: Color, font_size: int, gho
 func _on_message(text: String, kind: String) -> void:
 	# Järjestelmäviesti on pergamenttilaatta (ink-teksti); tärkeät viestit saavat punareunaisen laatan ja suuremman otsikkotekstin.
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill"
-	var plate := PanelContainer.new()
-	plate.theme_type_variation = &"PlaqueAlert" if important else &"Plaque"
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 340
-	if important:
-		l.add_theme_font_override("font", UiStyle.title_font())
-		l.add_theme_font_size_override("font_size", 21 if kind != "warn" else 19)
-	else:
-		l.add_theme_font_size_override("font_size", 17)
-	plate.add_child(l)
-	_log_box.add_child(plate)
-	UiStyle.inkify(plate)
+	var color := UiStyle.TEXT
 	if kind == "warn":
-		l.add_theme_color_override("font_color", Color(0.55, 0.08, 0.05))
-	elif kind == "highlight" or kind == "levelup":
-		l.add_theme_color_override("font_color", Color(0.42, 0.14, 0.04))
+		color = Color(1.0, 0.5, 0.42)
+	elif important:
+		color = UiStyle.GOLD
+	var plate := BandLabel.new(21 if important and kind != "warn" else (19 if important else 17), color, 0.62, 340.0)
+	plate.hide_when_empty = false
+	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if important:
+		plate.label.add_theme_font_override("font", UiStyle.title_font())
+	plate.text = text
+	_log_box.add_child(plate)
 	_log_items.append({"label": plate, "age": 0.0})
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()

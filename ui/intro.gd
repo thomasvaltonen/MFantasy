@@ -11,13 +11,13 @@ static var return_scene := ""   # esikatselu (testimaailma): palataan tähän in
 
 var _region: Region
 var _warm: Thread
-var _loading_label: Label
+var _loading_label: BandLabel
 var _cam: Camera3D
 var _goblin: Node3D
 var _t := 0.0
 var _hold := 0.0
-var _label: Label
-var _hint: Label
+var _label: BandLabel
+var _hint: BandLabel
 var _bar: ProgressBar
 var _fade: ColorRect
 var _veil: ColorRect
@@ -157,26 +157,21 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiStyle.make_theme()
 	layer.add_child(root)
-	_label = Label.new()
+	_label = BandLabel.new(28, UiStyle.GOLD, 0.6, 900.0)
+	_label.hide_when_empty = false
 	_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_label.offset_bottom = -150
-	_label.add_theme_font_size_override("font_size", 28)
-	_label.add_theme_color_override("font_color", UiStyle.GOLD)
-	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	_label.add_theme_constant_override("outline_size", 6)
 	_label.modulate.a = 0.0
 	root.add_child(_label)
-	_hint = Label.new()
+	_hint = BandLabel.new(14, UiStyle.MUTED.lightened(0.25), 0.5)
 	_hint.text = "Pidä mitä tahansa näppäintä pohjassa ohittaaksesi"
 	_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hint.offset_right = -24
 	_hint.offset_bottom = -40
-	_hint.add_theme_font_size_override("font_size", 14)
-	_hint.modulate = Color(1, 1, 1, 0.55)
 	root.add_child(_hint)
 	_bar = ProgressBar.new()
 	_bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -204,11 +199,9 @@ func _build_ui() -> void:
 	var fl := CanvasLayer.new()
 	fl.layer = 100
 	add_child(fl)
-	_loading_label = Label.new()
+	_loading_label = BandLabel.new(26, UiStyle.GOLD, 0.6)
 	_loading_label.set_anchors_preset(Control.PRESET_CENTER)
 	_loading_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_loading_label.add_theme_font_size_override("font_size", 26)
-	_loading_label.add_theme_color_override("font_color", UiStyle.GOLD)
 	_loading_label.modulate.a = 0.0
 	fl.add_child(_loading_label)
 	_fade = ColorRect.new()

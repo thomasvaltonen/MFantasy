@@ -268,7 +268,7 @@ func _show_play() -> void:
 		empty.add_theme_color_override("font_color", UiStyle.MUTED)
 		v.add_child(empty)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(720, minf(60.0 * worlds.size() + 10.0, 300.0))
+	sc.custom_minimum_size = Vector2(720, minf(66.0 * worlds.size() + 10.0, 300.0))
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(sc)
 	var list := VBoxContainer.new()
@@ -277,60 +277,17 @@ func _show_play() -> void:
 	sc.add_child(list)
 	var first: Button = null
 	for w in worlds:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		list.add_child(row)
-		var info := Label.new()
-		info.text = "%s   ·   %s" % [str(w["name"]), _date(int(w["last_played"]))]
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(info)
+		var wr := WorldRow.new()
+		wr.world_id = str(w["id"])
+		wr.world_name = str(w["name"])
+		wr.last_played = _date(int(w["last_played"]))
+		wr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(wr)
 		var wid: String = w["id"]
-		var edit := LineEdit.new()   # nimeäminen: "Nimeä" vaihtaa rivin nimikentäksi, Enter tallentaa, Esc peruu
-		edit.text = str(w["name"])
-		edit.max_length = 40
-		edit.visible = false
-		edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		edit.custom_minimum_size = Vector2(0, 40)
-		row.add_child(edit)
-		var ren := Button.new()
-		ren.text = "Nimeä"
-		ren.custom_minimum_size = Vector2(110, 40)
-		row.add_child(ren)
-		var finish := func(save: bool) -> void:
-			if save and Worlds.rename(wid, edit.text):
-				info.text = "%s   ·   %s" % [edit.text.strip_edges().left(40), _date(int(w["last_played"]))]
-			edit.visible = false
-			info.visible = true
-			ren.text = "Nimeä"
-		ren.pressed.connect(func() -> void:
-			if edit.visible:
-				finish.call(true)
-			else:
-				edit.visible = true
-				info.visible = false
-				ren.text = "Tallenna"
-				edit.grab_focus()
-				edit.select_all())
-		edit.text_submitted.connect(func(_t: String) -> void: finish.call(true))
-		edit.gui_input.connect(func(ev: InputEvent) -> void:
-			if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
-				edit.text = str(w["name"])
-				finish.call(false)
-				edit.accept_event())
-		var cont := Button.new()
-		cont.text = "Jatka"
-		cont.custom_minimum_size = Vector2(110, 40)
-		cont.pressed.connect(func() -> void: _on_continue(wid))
-		row.add_child(cont)
+		wr.continue_pressed.connect(func() -> void: _on_continue(wid))
+		wr.delete_pressed.connect(func() -> void: _confirm_delete(wid, wr.world_name))
 		if first == null:
-			first = cont
-		var del := Button.new()
-		del.text = "Poista"
-		del.custom_minimum_size = Vector2(110, 40)
-		var wname: String = w["name"]
-		del.pressed.connect(func() -> void: _confirm_delete(wid, wname))
-		row.add_child(del)
+			first = wr.continue_button()
 	var nw := Button.new()
 	nw.text = "Uusi maailma"
 	nw.custom_minimum_size = Vector2(300, 44)

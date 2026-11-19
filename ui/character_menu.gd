@@ -20,6 +20,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var run := GameState.run
+	add_child(_header(run))
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -36,9 +37,6 @@ func _build() -> void:
 		var id: String = t[0]
 		b.pressed.connect(func() -> void: tab_changed.emit(id))
 		bar.add_child(b)
-	var sub := _label("Taso %d   ·   Taitopisteitä %d   ·   %s" % [run.progression.level, run.progression.skill_points, run.form_name()], 16, UiStyle.TEXT)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(sub)
 	add_child(_rule())
 	match tab:
 		"inv":
@@ -50,6 +48,32 @@ func _build() -> void:
 	add_child(_rule())
 	add_child(_label("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
 	UiStyle.inkify(self)
+
+
+## Otsikkolaatikko valikon yläreunassa: olennon nimi, taso ja taitopisteet (valikon tärkein tieto, siksi oma laatikkonsa).
+func _header(run: RunState) -> Control:
+	var box := PanelContainer.new()
+	box.name = "Header"
+	box.theme_type_variation = &"Plaque"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	box.add_child(row)
+	var name_l := _label(run.form_name(), 32, UiStyle.GOLD)
+	name_l.add_theme_font_override("font", UiStyle.title_font())
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(name_l)
+	for pair in [["Taso", str(run.progression.level)], ["Taitopisteet", str(run.progression.skill_points)]]:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 0)
+		var cap := _label(pair[0], 14, UiStyle.MUTED)
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(cap)
+		var val := _label(pair[1], 30, UiStyle.TEXT)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(val)
+		row.add_child(col)
+	return box
 
 
 # --- Apuja ----------------------------------------------------------------------------------
