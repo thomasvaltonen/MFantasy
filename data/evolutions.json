@@ -78,7 +78,7 @@
     "name": "Sotapäällikkö", "tier": 3, "level_cap": 20, "from": ["goblin_crusher", "goblin_stone"],
     "desc": "Muut väistyvät. Se, joka kaatoi jättiläisen, johtaa.",
     "hint": "Jättiläisten kaataminen ja pitkä verinen taival.",
-    "conditions": {"all": [{"counter": "bosses_killed", "gte": 1}, {"counter": "kills", "gte": 45}]},
+    "conditions": {"all": [{"counter": "large_killed", "gte": 1}, {"counter": "kills", "gte": 45}]},
     "bonus": {"attack": 6, "defense": 4, "max_hp": 30, "max_stamina": 10},
     "growth": {"attack": 1.2, "defense": 0.7, "max_hp": 7.0},
     "skills": ["warlord_will"],

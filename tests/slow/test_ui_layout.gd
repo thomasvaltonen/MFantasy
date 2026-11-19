@@ -32,8 +32,6 @@ func after_each() -> void:
 
 ## Näytetään kaikki valinnaiset HUD-osat yhtä aikaa (pahin tapaus).
 func _show_everything() -> void:
-	hud._boss_panel.visible = true
-	hud._boss_name.text = "Paikkamerkki"
 	hud._target_panel.visible = true
 	hud._target_name.text = "Paikkamerkki"
 	hud._appraise_panel.visible = true

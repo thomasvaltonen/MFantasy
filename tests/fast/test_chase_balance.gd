@@ -35,7 +35,7 @@ func test_running_on_flat_ground_gets_you_caught() -> void:
 	var total := 0
 	for id in DataDB.monsters:
 		var m: Dictionary = DataDB.monsters[id]
-		if m.has("boss"):
+		if m.get("size", "") == "giant":
 			continue
 		total += 1
 		var c := float(m["chase_speed"])

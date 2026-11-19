@@ -724,6 +724,13 @@
     "species": "skirmisher",
     "space": "G",
     "route_to": "B"
+   },
+   {
+    "id": "w7",
+    "species": "golem_large",
+    "space": "G",
+    "route_to": "C",
+    "grazing": true
    }
   ]
  },

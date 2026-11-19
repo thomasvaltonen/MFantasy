@@ -31,7 +31,7 @@
     "skirmisher",
     "slag_spider",
     "gloom_spider",
-    "boss_widow"
+    "widow_giant"
    ],
    "goal": "saalistaa",
    "desc": "Hiljaisia metsästäjiä, jotka pitävät pimeää omanaan.",
@@ -43,7 +43,7 @@
     "brute",
     "magma_golem",
     "stone_golem",
-    "boss_golem"
+    "golem_large"
    ],
    "goal": "puolustaa",
    "desc": "Hitaita ja kärsivällisiä. Vartioivat paikkojaan ikuisesti.",
@@ -52,7 +52,7 @@
   "wyrm": {
    "name": "Syvyyden vartija",
    "species": [
-    "boss_dragon",
+    "hydra_giant",
     "wyvern"
    ],
    "goal": "kerätä",

@@ -64,7 +64,7 @@ func test_temper_decides_fight_or_flee() -> void:
 			continue
 		for _i in 25:
 			await get_tree().physics_frame
-		if e.is_boss or e.temper_of() != "passive":
+		if e.is_giant or e.temper_of() != "passive":
 			assert_true(e.state != Enemy.S.FLEE, "%s: taistelee" % sid)
 		e.queue_free()
 		await get_tree().physics_frame

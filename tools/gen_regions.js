@@ -104,7 +104,6 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r1", "to_r2", sA);
   R.r1.transitions.find(x => x.id === "to_r2").blend = 30;   // geologia, ääni ja valo vaihtuvat vähitellen rajan tuntumassa
   R.r1.spawn = [-28, 0];
-  R.r1.guardian.pos = [-10, -36];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
   R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }];
   R.r1.cave.water = water;
@@ -171,7 +170,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min;
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  R.r2.guardian.pos = [32, 4];
+  R.r2.giants[0].pos = [32, 4];
   R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
   R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }, { kind: "statue_b", pos: [-34, 1] }];
 }
@@ -204,7 +203,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.cave = c.bounds({ ymax: 38 });
   setTransition("r3", "from_r2", sN); setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
-  R.r3.guardian.pos = [0, -42];
+  R.r3.giants[0].pos = [0, -42];
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
   R.r3.landmarks = [{ kind: "camp", pos: [3, 22] }, { kind: "markers", pos: [0, 30] }, { kind: "statue_a", pos: [0, -10] }, { kind: "statue_b", pos: [0, 18] }];
 }
@@ -387,7 +386,10 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
   // pesättömät yksilöt: kulkevat tilasta toiseen kiinteää reittiä (ei pesää, ei populaatiodynamiikkaa); pitävät käytävät elävinä
   R[RID].wanderers = JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].wanderers.map(w => {
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
-    return { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
+    const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
+    // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
+    if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; }
+    return out;
   });
   const b = cave.bounds; if (RID === "r1") b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];
 }

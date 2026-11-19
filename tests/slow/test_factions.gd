@@ -160,7 +160,8 @@ func test_threat_scares_weaker_species_when_player_is_stronger() -> void:
 	assert_eq(weak.state, Enemy.S.IDLE if weak.state == Enemy.S.IDLE else weak.state)  # heikko goblin ei pelkää vielä
 	assert_true(weak.provoked, "yhtä vahva tai vahvempi suuttuu")
 	world.player._threat_cd = 0.0
-	GameState.run.form_id = "goblin_crusher"
+	while not GameState.run.progression.at_cap():   # vahvuus tulee tilastoista (taso ja evoluutio), ei pelkästä muodon tunnuksesta
+		GameState.run.add_xp(GameState.run.progression.xp_needed())
 	var weak2 := await _member("test_enemy")
 	world.player._try_threaten()
 	assert_eq(weak2.state, Enemy.S.FLEE, "selvästi vahvempi pelottaa heikon pakoon")
@@ -200,7 +201,7 @@ func test_big_slow_species_cannot_be_knocked_back_but_small_ones_can() -> void:
 	small.take_hit(5.0, small.global_position + Vector3(1, 0, 0), 20.0, true, false)
 	assert_eq(Vector2(big.velocity.x, big.velocity.z).length(), 0.0, "iso ja hidas ei sinkoudu")
 	assert_gt(Vector2(small.velocity.x, small.velocity.z).length(), 5.0, "pieni sinkoutuu")
-	for id in ["brute", "magma_golem", "stone_golem", "boss_golem", "boss_widow", "boss_dragon"]:
+	for id in ["brute", "magma_golem", "stone_golem", "golem_large", "widow_giant", "hydra_giant"]:
 		assert_eq(float(DataDB.monsters[id].get("knockback_mult", 1.0)), 0.0, id)
 
 

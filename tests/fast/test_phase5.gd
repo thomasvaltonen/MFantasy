@@ -67,7 +67,7 @@ func test_tier3_available_when_conditions_met() -> void:
 	run.form_id = "goblin_crusher"
 	run.progression.cap_override = 3
 	run.progression.level = 3
-	run.counters["bosses_killed"] = 1.0
+	run.counters["large_killed"] = 1.0
 	run.counters["kills"] = 50.0
 	assert_true("goblin_warlord" in run.available_forms())
 	assert_false("goblin_wraith" in run.available_forms())

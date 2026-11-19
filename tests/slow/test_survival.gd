@@ -11,7 +11,7 @@ func test_every_strike_is_dodgeable_by_moving() -> void:
 	var run_speed := float(DataDB.balance["player"]["run_speed"])
 	for sid in DataDB.monsters:
 		var m: Dictionary = DataDB.monsters[sid]
-		assert_gte(float(m["telegraph_time"]), 0.5 if m.has("boss") else 0.55, "%s: ennakkovaroitus riittävän pitkä" % sid)
+		assert_gte(float(m["telegraph_time"]), 0.5 if m.get("size", "") == "giant" else 0.55, "%s: ennakkovaroitus riittävän pitkä" % sid)
 		var lunge := float(m["strike_speed"]) * float(m["strike_time"])
 		assert_lte(lunge, run_speed * float(m["telegraph_time"]), "%s: isku on väistettävissä liikkumalla" % sid)
 

@@ -69,13 +69,13 @@ func test_serialize_roundtrip_keeps_everything() -> void:
 	WorldState.path_override = "user://test_world_rt.json"
 	var w := WorldState.create(31, "r1")
 	RegionGen.populate(w, "r1", DataDB.region_def("r1"), _sdf("r1"))
-	w.region("r1")["guardian_alive"] = false
+	w.region("r1")["giants_dead"] = ["g1"]
 	assert_true(w.write())
 	var r := WorldState.read()
 	assert_not_null(r)
 	assert_eq(r.world_seed, 31)
 	assert_eq(JSON.stringify(r.region("r1")["nests"]), JSON.stringify(w.region("r1")["nests"]))
-	assert_false(bool(r.region("r1")["guardian_alive"]))
+	assert_eq(r.region("r1")["giants_dead"], ["g1"])
 	WorldState.delete()
 	WorldState.path_override = "user://test_world.json"
 
@@ -116,11 +116,11 @@ func test_chests_only_in_treasure_rooms_with_contents() -> void:
 		var ws := WorldState.create(5, rid)
 		RegionGen.populate(ws, rid, def, CaveSdf.new(def["cave"]))
 		var chests: Array = ws.region(rid)["chests"]
-		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size(), "%s: arkkuja vain aarrehuoneiden verran (ei satunnaisia)" % rid)
+		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size() + (def.get("giants", []) as Array).size(), "%s: arkut vain aarrehuoneissa ja jättiläisten kätköissä (ei satunnaisia)" % rid)
 		for c in chests:
 			found += 1
 			assert_gt((c["contents"] as Array).size(), 0, "arkussa on sisältö")
-			assert_true(str(c.get("room", "")) != "", "arkku kuuluu aarrehuoneeseen")
+			assert_true(str(c.get("room", "")) != "" or str(c.get("label", "")) == "Kätkö", "arkku kuuluu aarrehuoneeseen tai jättiläisen kätkö")
 	assert_gt(found, 5, "arkkuja syntyi")
 
 

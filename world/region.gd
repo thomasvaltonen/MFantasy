@@ -13,12 +13,9 @@ var decor_only := false      # aloitusnäyttö/intro: ei vihollisia, esineitä e
 var ambient_floor := 0.0     # pieni taustavalo (aloitusnäyttö)
 var allow_moon := true
 var player: Player
-var guardian: Enemy
 var _hour_t := 0.0
 var _nest_nodes: Dictionary = {}  # nest_id -> Nest
 var _live: Dictionary = {}        # nest_id -> Array[Enemy] (asukkaat)
-var _guardian_pos := Vector3.ZERO
-var _final := false
 var arrival: Dictionary = {}   # siirtymän id -> saapumispiste (Vector3)
 
 
@@ -48,7 +45,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_treasure_rooms()
 	_spawn_chests(st)
 	_spawn_landmarks()
-	_spawn_guardian(st)
+	_spawn_giants(st)
 	_spawn_roamers(st)
 	_spawn_wanderers(st)
 	_spawn_transitions()
@@ -499,20 +496,24 @@ func _equipment_id(extra_tier: int = 0) -> String:
 	return RegionGen.pick_equipment(rng, int(def.get("equipment_tier", 1)) + extra_tier, owned)
 
 
-func _spawn_guardian(st: Dictionary) -> void:
-	if not def.has("guardian") or not bool(st["guardian_alive"]):
-		return
-	var g: Dictionary = def["guardian"]
-	var p := floor_at(float(g["pos"][0]), float(g["pos"][1]))
-	_final = bool(g.get("final", false))
-	guardian = Enemy.new()
-	guardian.monster_id = str(g["type"])
-	guardian.dormant = true
-	guardian.region_id = id
-	guardian.position = p + Vector3(0, 0.1, 0)
-	guardian.set_presence("guarding", p)
-	add_child(guardian)
-	_guardian_pos = p
+## Jättiläiset (data: `giants`): vain muutama koko luolassa; elävät maailmassa omassa elintilassaan (ei areenaa, ei pakollista pomoa alueella).
+## Ne lepäävät, kunnes pelaaja tulee aivan lähelle, mutta niiden läsnäolo tuntuu jo kaukaa (`monsters.presence`). Kaatuneet muistetaan alueen tilassa.
+func _spawn_giants(st: Dictionary) -> void:
+	var dead: Array = st.get("giants_dead", [])
+	for g in def.get("giants", []):
+		if str(g["id"]) in dead:
+			continue
+		var p := floor_at(float(g["pos"][0]), float(g["pos"][1]))
+		if p.y == -INF:
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(g["species"])
+		e.dormant = true
+		e.region_id = id
+		e.position = p + Vector3(0, 0.1, 0)
+		e.set_presence("home", p)
+		e.set_meta("giant_id", str(g["id"]))
+		add_child(e)
 
 
 func _spawn_transitions() -> void:
@@ -679,19 +680,25 @@ func _on_nest_destroyed(node: Nest) -> void:
 
 func _on_enemy_killed(e: Node) -> void:
 	var world: WorldState = GameState.world
-	if e == guardian and guardian != null:
-		world.region(id)["guardian_alive"] = false
-		if _final:
-			Events.message.emit("[%s kaatui. Syvyys on valloitettu.]" % str(guardian.cfg["name"]), "highlight")
+	var en := e as Enemy
+	if en != null and en.is_giant and en.has_meta("giant_id"):
+		var gl: Array = world.region(id).get("giants_dead", [])
+		gl.append(str(en.get_meta("giant_id")))
+		world.region(id)["giants_dead"] = gl
+		Events.message.emit("[%s kaatui.]" % str(en.cfg["name"]), "highlight")
+		if _all_giants_dead(world):
+			Events.message.emit("[Luolan jättiläiset ovat kaatuneet. Syvyys on valloitettu.]", "highlight")
 			GameState.end_run(true)
 			Events.run_won.emit()
-		else:
-			Events.message.emit("[%s kaatui.]" % str(guardian.cfg["name"]), "highlight")
-		var gloot: Array = []
-		for _k in int((def["guardian"] as Dictionary).get("reward", {}).get("equipment", 2)):
-			gloot.append({"kind": "equip", "id": _equipment_id(1)})
-		spawn_cache(guardian.global_position, gloot, "Vartijan aarre")
-		guardian = null
+
+
+## Loppukaaren tavoite: kaikki luolan jättiläiset (kaikilla alueilla) on kaadettu.
+static func _all_giants_dead(world: WorldState) -> bool:
+	for rid in DataDB.regions["regions"]:
+		for g in DataDB.region_def(rid).get("giants", []):
+			if not str(g["id"]) in (world.region(rid).get("giants_dead", []) as Array):
+				return false
+	return true
 
 
 ## Kaikki kuolemat (myös saalistajien tappamat): pesän populaatio pienenee.
@@ -744,18 +751,9 @@ func _process(delta: float) -> void:
 	var world: WorldState = GameState.world
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
-		if guardian != null and is_instance_valid(guardian) and guardian.dormant and not guardian.is_dead:
-			var pres: Dictionary = guardian.cfg.get("presence", {})
-			var gd := player.global_position.distance_to(_guardian_pos)
-			if gd < float(pres.get("wake_radius", 9.0)):
-				guardian.wake()
-				Events.message.emit("[%s herää.]" % str(guardian.cfg["name"]), "warn")
-				Fx.shake.emit(0.2, 0.5)
-			else:
-				_boss_presence(gd, float(pres.get("cue_radius", 46.0)), float(pres.get("cue_interval_s", 6.5)), delta)
 		Events.activity.emit("dark", delta)
-	if player != null and not (guardian != null and is_instance_valid(guardian) and guardian.dormant):
-		# muut vahvat yksilöt (esim. johtajat): läsnäolon vihje kuuluu ennen kontaktia samoin kuin pomoilla
+	if player != null:
+		# vahvojen yksilöiden läsnäolo tuntuu jo kaukaa (hengitys, värinä); lepäävä jättiläinen herää vasta aivan läheltä
 		var nearest := INF
 		var cue_r := 0.0
 		var cue_i := 7.0
@@ -763,11 +761,17 @@ func _process(delta: float) -> void:
 			var en := o as Enemy
 			if en == null or en.is_dead or not is_ancestor_of(en) or not en.cfg.has("presence"):
 				continue
+			var pres: Dictionary = en.cfg["presence"]
 			var d := en.global_position.distance_to(player.global_position)
+			if en.dormant and d < float(pres.get("wake_radius", 9.0)):
+				en.wake()
+				Events.message.emit("[%s herää.]" % str(en.cfg["name"]), "warn")
+				Fx.shake.emit(0.2, 0.5)
+				continue
 			if d < nearest:
 				nearest = d
-				cue_r = float(en.cfg["presence"]["cue_radius"])
-				cue_i = float(en.cfg["presence"]["cue_interval_s"])
+				cue_r = float(pres["cue_radius"])
+				cue_i = float(pres["cue_interval_s"])
 		if nearest < INF:
 			_boss_presence(nearest, cue_r, cue_i, delta)
 	_live_population(world, delta)
@@ -781,6 +785,29 @@ func _process(delta: float) -> void:
 
 ## Kulkijat: pesän ulkopuoliset yksilöt, joilla on simulaation tapahtumasta syntynyt syy ja ankkuri.
 ## Pesättömät yksilöt (data: `wanderers`): ei pesää; kulkevat kotipisteestä reitin päähän ja takaisin. Kaatuneet muistetaan alueen tilassa.
+## Laidunpaikka: seinässä kasvava kivi-aines (hohtava kristalliryhmä), purtuja kiven murusia ja pöly. Olento ruokailee täällä (läsnäolon syy), ja paikka kertoo sen jo ennen kuin sen näkee.
+func _grazing_site(pos: Vector3) -> void:
+	var lp := _crystal(pos, Color(0.45, 0.65, 1.0))
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.5, 0.7, 1.0)
+	l.light_energy = 1.2
+	l.omni_range = 7.0
+	l.shadow_enabled = false
+	l.position = lp
+	l.add_to_group("light_sources")
+	add_child(l)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(absf(pos.x * 13.0 + pos.z * 7.0))
+	for i in 7:
+		var f := floor_at(pos.x + rng.randf_range(-2.8, 2.8), pos.z + rng.randf_range(-2.8, 2.8))
+		if f.y == -INF:
+			continue
+		var m := PropKit.make("pebble", rng, rng.randf_range(0.25, 0.7), "width")
+		add_child(m)
+		m.position = f + Vector3(0, 0.02, 0)
+		m.rotation.y = rng.randf() * TAU
+
+
 func _spawn_wanderers(st: Dictionary) -> void:
 	var dead: Array = st.get("wanderers_dead", [])
 	for w in def.get("wanderers", []):
@@ -798,9 +825,11 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		e.wander_id = str(w["id"])
 		e.nest_pos = home
 		e.route = [goal]
-		e.set_presence("patrol", home)
+		e.set_presence(str(w.get("reason", "patrol")), home)
 		e.position = home + Vector3(0, 0.1, 0)
 		add_child(e)
+		for gs in w.get("grazing", []):
+			_grazing_site(Vector3(float(gs[0]), home.y + 1.2, float(gs[1])))
 
 
 func _spawn_roamers(st: Dictionary) -> void:

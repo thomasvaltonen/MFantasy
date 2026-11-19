@@ -198,12 +198,11 @@ func _validate_regions() -> void:
 				errors.append("%s: pesän laji '%s' puuttuu" % [ctx, n.get("species", "")])
 			if n.has("leader") and not monsters.has(n["leader"]):
 				errors.append("%s: pesän johtaja '%s' puuttuu" % [ctx, n["leader"]])
-		if r.has("guardian"):
-			var g: Dictionary = r["guardian"]
-			if not monsters.has(g["type"]):
-				errors.append("%s: tuntematon vartija '%s'" % [ctx, g["type"]])
-			elif not monsters[g["type"]].has("boss"):
-				errors.append("%s: vartija '%s' ei ole pomo" % [ctx, g["type"]])
+		for g in r.get("giants", []):
+			if not monsters.has(g.get("species", "")):
+				errors.append("%s: tuntematon jättiläinen '%s'" % [ctx, g.get("species", "")])
+			elif monsters[g["species"]].get("size", "") != "giant":
+				errors.append("%s: '%s' ei ole kokoluokaltaan jättiläinen" % [ctx, g["species"]])
 		for iid in r.get("items", {}):
 			if not items.has(iid):
 				errors.append("%s: tuntematon esine '%s'" % [ctx, iid])

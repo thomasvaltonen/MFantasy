@@ -56,7 +56,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 ## 8. Nykytila (18.11.2026)
 
 Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vaiheistus on arkistossa (`docs/archive/`). Järjestelmätasolla:
-- Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (13 lajia), 3 pomoa.
+- Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (13 lajia), kolme kokoluokkaa: tavalliset, suuret ja jättiläiset (ei aluepomoja).
 - Taso, osaaminen, 38 taitoa (4 piilotettua, 4 yhdistymistä), Arviointi, järjestelmäviestit, HUD, tallennus ja autosave.
 - Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, näkyvät hahmolla, ikonit, arkut/loot-ikkuna).
 - Pysyvä maailma: 6 aluetta, tunnelinpäätiin perustuvat siirtymät (3 portitettua), `WorldState`, alueiden lataus ja taustalämmitys, kartta, pesät/reviirit/rutiinit/populaatiot, abstrakti simulaatio, kuolema palauttaa viimeiseen lepopaikkaan (lepo on tallennus; sukupolvijärjestelmä poistettu 18.11.2026), 4 ryhmittymää (suhteet, maine, lahjat, uhkailu, ryöstöt).
@@ -72,16 +72,17 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Pelikamera (lähellä, matalalla, skaalautuu koon mukaan) ja uusi herätysintro (46 s, kameran reitti testattu).
 - Pelaaja saaliina: nälkä/kylläisyys, haju-, ääni- ja jälkimetsästys, reviirin raja ilman vilkuilua, pimeän näkökantaman alaraja; takaa-ajomittaus (aloitusalue, 10 min): ennen 97 jaksoa mediaani 0,0 s, jälkeen 16 jaksoa mediaani 15,7 s.
 - Ei tasoskaalausta: lajiarvot kiinteät, vaikeus jakautuu lajien ekologisella jakaumalla alueittain, reaktio on jatkuva ja tilastoihin sidottu (`Ecology.caution`), harvinaiset yksilöt erottuvat ulkonäöltä, aloitusalueen liian vahvat olennot täyttävät kolme ehtoa (testit `test_no_scaling`, `test_strong_creatures`).
+- Ei aluepomoja: kaksi kokoluokkaa ekologiassa: jättiläisiä vain muutama koko luolassa (omassa elintilassaan, kätkö, voitto kun kaikki kaadettu) ja suuria (tavallisia vahvempia, oma elintila tai pesä, epätasaisesti alueilla; testi `tests/slow/test_strong_creatures.gd`); pomopalkki, areenat ja `guardian` poistettu.
 - Liikenopeudet: peruskävely 2,6 ja juoksu 4,6 m/s, juoksu lyhyt kestävyyspurske (lukkiutuu väsyneenä), saalistajat peruskävelyä nopeampia, lisänopeus evoluutioista (testi `tests/fast/test_chase_balance.gd`).
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
 - Testit: 273 testiä (fast 88, slow 185; koko ajo noin 11 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
-**Pelin kaari (docs/systems.md 5.12): I luolasta selviytyminen (nyt), II ulkomaailma ja ihmiset, III paluu luolaan ja suurimmat pomot.**
+**Pelin kaari (docs/systems.md 5.12): I luolasta selviytyminen (nyt), II ulkomaailma ja ihmiset, III paluu luolaan ja jättiläisten kaataminen.**
 - **Näytös I (toteutettu osittain):** evoluutio lepohetkenä, kuolema palauttaa lepopaikkaan (tehty); **seuraavaksi:** (a) pelottavuus: pelkkä vaarallisuus (muutama osuma tappaa, vihollinen kuuluu ennen näkyä, isot liikkuvat uhkaavasti ja nopeasti, ääni ja pimeys) ja pomojen läsnäolo jo luolassa kuuluvina ja näkyvinä jälkinä; (b) raskas syöminen (kesto, rauhallinen paikka, saaliin kantaminen ja raahaaminen, ääni ja jälki, syödyn lajin vaikutus taitoihin ja evoluutioehtoihin); (c) outoja ja yllättäviä taitoja (arvo selviää myöhemmin); (d) tutkimuksen palkinnot tasaisin välein (tieto, esineet, oikotiet, historia, salaisuudet).
 - **Näytös II:** ulkoalue, kylä ja ihmiset, dialogi (kohta 1 alla), ryhmittymien suhtautuminen muotoon.
-- **Näytös III:** paluu luolaan uusin reitein ja oikoteinä, suurimmat pomot taisteltavissa evoluution jälkeen.
+- **Näytös III:** paluu luolaan uusin reitein ja oikoteinä, jättiläisten kaataminen (kaikki luolan jättiläiset) on loppukaaren tavoite ja voitto.
 000. **Assettien tyyliluokitus tehty (CREDITS.md, Tyyliluokitus):** testialueelle ei otettu uusia assetteja. Avoimet: arvioi pelissä, sopiiko goblinin tekstuuri tyyliin (muuten uudelleenvärjäys tai korvaaja; mallia ei poisteta ilman korvaajaa), ja tummennetaanko Medieval-laastiseinien vaalea sävy. Muiden alueiden assettivalinnat tehdään tyylin viennin yhteydessä.
 00. **Tyylisuunnan jatko:** tyyli on hyväksytty aloitusalueella (r1; kuvat `debug/style_slice/`, `debug/space_shots.tscn`). Muille alueille (r3–r6) vienti odottaa aloitusalueen ja naapurialueen (r2) hyväksyntää; sen jälkeen: `cave.look` ja pehmeämpi `cave.noise` kullekin alueelle (alueen geologia sävyinä), tilat (`spaces.json`) ja pesät (kammiot, habitat) samalla tavalla, ulkomaailman paletti ja valaistus, käyttämättömien realististen tekstuurien (`assets/rock/`: Rock030, Gravel021, dark_rock_02, aerial_grass_rock, coast_sand_01; kirjaa CREDITS.md:hen) ja vanhan `cave_rock.gdshader`:n poisto. SDFGI:n harkinta suorituskyvyn mukaan on auki.
 0. **UI-tyylin viimeistely:** teema on käytössä HUD:ssa ja hahmovalikossa (tarkistettu kuvista); aloitusnäyttö, intro, evoluutioruutu, taukovalikko, loot-ikkuna, kartta ja kuolemaruutu käyttävät teemaa mutta niiden ulkoasua ei ole tarkistettu kuvista. Pelissä ei vielä tarkistettu: tekstien luettavuus liikkeessä ja viestilaattojen sijoittelu.

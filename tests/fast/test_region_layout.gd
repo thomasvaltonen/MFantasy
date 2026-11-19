@@ -22,8 +22,11 @@ func test_key_points_standable() -> void:
 			assert_true(_standable(s, float(t["pos"][0]) + float(inw[0]) * a, float(t["pos"][1]) + float(inw[1]) * a), "%s saapuminen %s" % [rid, t["id"]])
 		for lm in d.get("landmarks", []):
 			assert_true(_standable(s, float(lm["pos"][0]), float(lm["pos"][1])), "%s maamerkki" % rid)
-		if d.has("guardian"):
-			assert_true(_standable(s, float(d["guardian"]["pos"][0]), float(d["guardian"]["pos"][1])), "%s vartija" % rid)
+		for g in d.get("giants", []):
+			assert_true(_standable(s, float(g["pos"][0]), float(g["pos"][1])), "%s jättiläisen elintila" % rid)
+		for w in d.get("wanderers", []):
+			for gs in w.get("grazing", []):
+				assert_true(_standable(s, float(gs[0]), float(gs[1])), "%s laidunpaikka" % rid)
 
 
 func test_areas_present() -> void:

@@ -8,7 +8,7 @@ const VERSION := 1
 
 var world_seed := 0
 var current_region := ""
-var regions: Dictionary = {}   # id -> {visited, generated, enemies, items, chests, guardian_alive, changes}
+var regions: Dictionary = {}   # id -> {visited, generated, enemies, items, chests, giants_dead, changes}
 var flags: Dictionary = {}
 var play_seconds := 0.0
 var game_hours := 0.0          # pelikello tunteina (ekosysteemin aika)
@@ -32,7 +32,7 @@ func new_id() -> int:
 
 func region(id: String) -> Dictionary:
 	if not regions.has(id):
-		regions[id] = {"visited": false, "generated": false, "nests": [], "last_sim": 0.0, "items": [], "chests": [], "guardian_alive": true, "changes": {}}
+		regions[id] = {"visited": false, "generated": false, "nests": [], "last_sim": 0.0, "items": [], "chests": [], "giants_dead": [], "changes": {}}
 	return regions[id]
 
 

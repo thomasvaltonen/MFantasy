@@ -134,7 +134,28 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"+z": yaw = 0.0
 			"-z": yaw = PI
 		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Arkku", "contents": contents, "room": str(tr["id"])})
-	st["guardian_alive"] = def.has("guardian")
+	# laiduntavien suurten olentojen laidunpaikoilla on kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
+	for w in def.get("wanderers", []):
+		for gs in w.get("grazing", []):
+			for _k in 2:
+				for _try in 80:
+					var mx := float(gs[0]) + rng.randf_range(-3.0, 3.0)
+					var mz := float(gs[1]) + rng.randf_range(-3.0, 3.0)
+					var my := sdf.floor_y(mx, mz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
+					if my != -INF and is_flat(sdf, Vector3(mx, my, mz)):
+						(st["items"] as Array).append({"id": world.new_id(), "type": "mineral", "pos": [mx, my - Placement.SINK, mz]})
+						break
+	# jättiläisten kätkö: jättiläisen elintilassa on aarre (palkinto, jonka vuoksi sinne kannattaa palata); ei kuoleman pudotusta eikä areenaa
+	for g in def.get("giants", []):
+		var gx := float(g["pos"][0]) + 3.5
+		var gz := float(g["pos"][1]) + 2.0
+		var gy := sdf.floor_y(gx, gz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
+		if gy == -INF:
+			continue
+		var loot: Array = []
+		for _k in int((g.get("hoard", {}) as Dictionary).get("equipment", 2)):
+			loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
+		(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Kätkö", "contents": loot, "room": ""})
 	st["last_sim"] = world.game_hours
 	st["generated"] = true
 

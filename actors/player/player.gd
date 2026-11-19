@@ -1185,7 +1185,7 @@ func _nearest_member(max_dist: float) -> Enemy:
 	var best_d := max_dist
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en == null or en.is_dead or en.is_boss or en.faction_id() == "" or not Ecology.is_social(en.monster_id):
+		if en == null or en.is_dead or en.is_giant or en.faction_id() == "" or not Ecology.is_social(en.monster_id):
 			continue
 		var d := global_position.distance_to(en.global_position)
 		if d < best_d:
@@ -1247,7 +1247,7 @@ func _try_threaten() -> void:
 	var scared := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en == null or en.is_dead or en.is_boss or not Ecology.is_social(en.monster_id):
+		if en == null or en.is_dead or en.is_giant or not Ecology.is_social(en.monster_id):
 			continue
 		if global_position.distance_to(en.global_position) > 6.0:
 			continue

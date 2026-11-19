@@ -427,7 +427,7 @@ func _station_placement(o: Vector3) -> void:
 func _station_generated(o: Vector3) -> void:
 	_pad(o + Vector3(0, 0, 0), func() -> void:
 		var k := 0
-		for id in ["boss_widow", "boss_dragon"]:
+		for id in ["widow_giant", "hydra_giant"]:
 			var e := Enemy.new()
 			e.monster_id = id
 			e.region_id = "testworld"

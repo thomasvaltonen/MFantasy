@@ -39,7 +39,7 @@ var _disengage_t := 0.0
 var rare := false
 var _caution := 0.0     # varovaisuus (Ecology.caution), päivittyy sekunnin välein
 var _nerve := 0.5       # yksilön rohkeus 0..1: varovainen yksilö jättää hyökkäämättä, kun varovaisuus ylittää sen
-var is_boss := false
+var is_giant := false
 var nest_id := ""
 var nest_pos := Vector3.ZERO
 var is_wanderer := false      # pesätön yksilö: kulkee kiinteää reittiä kotipisteestä (nest_pos) reitin päähän ilman pesää
@@ -80,13 +80,13 @@ var _accel := 30.0
 
 func _ready() -> void:
 	cfg = DataDB.monsters[monster_id]
-	is_boss = cfg.has("boss")
+	is_giant = cfg.get("size", "") == "giant"
 	max_hp = float(cfg["max_hp"]) * (1.6 if rare else 1.0)   # lajin kiinteä arvo; vain harvinainen yksilö poikkeaa
 	hp = max_hp
 	var hc: Dictionary = DataDB.survival["hunt"]
 	satiety = GameState.rng.randf_range(float(hc["satiety_start_min"]), float(hc["satiety_start_max"]))
-	if is_boss:
-		add_to_group("bosses")
+	if is_giant:
+		add_to_group("giants")
 	add_to_group("enemies")
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
@@ -219,11 +219,11 @@ func _can_notice_player() -> bool:
 	to_p.y = 0.0
 	# Reviiriään puolustava ei lähde perään pelaajan perässä reviirin ulkopuolelle (ei edestakaista vilkuilua rajalla); metsästäjä ja nälkäinen eivät rajaa.
 	var lp := Survival.chase_params(monster_id, presence_reason)
-	if float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_boss:
+	if float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_giant:
 		if _player.global_position.distance_to(_leash_center()) > _leash_limit(float(lp["leash"])) + 3.0:
 			return false
 	# Kylläinen saalistaja on passiivinen: reagoi vain aivan läheltä.
-	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and not provoked and not is_boss and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
+	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and not provoked and not is_giant and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
 		return to_p.length() < float(cfg["close_range"]) and _has_line_of_sight()
 	if not provoked and att != "hostile":
 		if temper == "passive":
@@ -379,13 +379,13 @@ func _voice() -> void:
 		return
 	var v: Dictionary = DataDB.audio["voices"]
 	_voice_cd = now + float(v["cooldown_s"])
-	var id := str(v["boss"]) if is_boss else str(v["species"].get(monster_id, v["default"]))
+	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, v["default"]))
 	Sfx.play_at(id, global_position, 0.0, 0.5)
 
 
 func _notice() -> void:
 	HuntLog.on_notice(self)
-	if _react() == "flee" and not is_boss:
+	if _react() == "flee" and not is_giant and not is_hungry():   # nälkäinen ottaa riskin
 		_begin_flee(_player, 4.0, false)
 		return
 	sleeping = false
@@ -399,7 +399,7 @@ func _notice() -> void:
 
 ## Pesän tyyli voi hälyttää muut asukkaat (laumalajit): ensimmäisen huomio kuuluu koko pesälle.
 func _raise_alarm() -> void:
-	if nest_id == "" or is_boss:
+	if nest_id == "" or is_giant:
 		return
 	var style := str(DataDB.ecology["species"].get(monster_id, {}).get("nest_style", ""))
 	if not bool(DataDB.ecology.get("nest_styles", {}).get(style, {}).get("alarm", false)):
@@ -416,7 +416,7 @@ var _pass_cd := 0.0
 ## Huomaamatta ohittaminen hiipien kasvattaa osaamista ja kokemusta, jotta varovainen pelityyli ei jää jälkeen.
 func _check_stealth_pass(delta: float) -> void:
 	_pass_cd = maxf(0.0, _pass_cd - delta)
-	if _pass_cd > 0.0 or is_boss or _player == null or not (_player is Player) or not _player_alive() or not (_player as Player).sneaking:
+	if _pass_cd > 0.0 or is_giant or _player == null or not (_player is Player) or not _player_alive() or not (_player as Player).sneaking:
 		return
 	var a: Dictionary = DataDB.survival["avoidance"]
 	if global_position.distance_to(_player.global_position) > float(a["sneak_range"]) or _can_notice_player():
@@ -490,7 +490,7 @@ func _has_los_to_player() -> bool:
 
 
 func _try_advantage(dist: float) -> bool:
-	if advantage() == "" or is_boss:
+	if advantage() == "" or is_giant:
 		return false
 	var a := _adv_cfg()
 	if _adv_cd < 0.0:
@@ -573,13 +573,13 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_boss:
+	if leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_giant:
 		_disengage_t = 4.0
 		_end_reason = "reviirin raja"
 		_begin_search()
 		return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
-	if dist > 2.5 and not is_boss and not _fits_where_player_is():
+	if dist > 2.5 and not is_giant and not _fits_where_player_is():
 		_disengage_t = 4.0
 		_end_reason = "matala katto"
 		_begin_search()
@@ -713,7 +713,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if is_dead:
 		return
 	hp -= amount
-	if is_boss and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["boss"]["enrage_hp_frac"]):
+	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
 	provoked = true
 	dormant = false
@@ -773,7 +773,7 @@ func _settle_after_damage() -> void:
 
 
 func _fights_when_hurt() -> bool:
-	return is_boss or temper_of() != "passive" or _flee_used
+	return is_giant or temper_of() != "passive" or _flee_used
 
 
 func _chase_after_damage() -> void:
@@ -848,7 +848,7 @@ func appraise_lines(level: int) -> Array:
 		lines.append("Tila: %s" % ("nälkäinen" if is_hungry() else ("kylläinen" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "tyydytetty")))
 	if level >= 3 and presence_reason != "":
 		lines.append("Syy olla täällä: %s" % Presence.text(presence_reason))
-	if level >= 3 and nest_id != "" and not is_boss:
+	if level >= 3 and nest_id != "" and not is_giant:
 		var info := Ecology.species(monster_id)
 		var rr := _react()
 		var standing := "Pelkää sinua" if rr == "flee" else (("Varoo sinua (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Pitää sinua uhkana tai saaliina")
@@ -973,7 +973,7 @@ func _chase_speed() -> float:
 
 ## Nälkäinen ottaa riskejä: ei väistä vahvempaa pelaajaa, liikkuu nopeammin.
 func is_hungry() -> bool:
-	return satiety < float(DataDB.survival["hunt"]["hungry_below"]) and not is_boss
+	return satiety < float(DataDB.survival["hunt"]["hungry_below"]) and not is_giant
 
 
 func _tele() -> float:
@@ -1021,7 +1021,7 @@ func alarmed() -> void:
 
 func _enrage() -> void:
 	enraged = true
-	var b: Dictionary = cfg["boss"]
+	var b: Dictionary = cfg["enrage"]
 	_speed_mult = float(b["enrage_speed"])
 	_tele_mult = float(b["enrage_telegraph"])
 	Events.message.emit("[%s raivostuu!]" % str(cfg["name"]), "warn")
@@ -1080,13 +1080,13 @@ func _hour() -> float:
 func _is_resting() -> bool:
 	if sleeping:
 		return true
-	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and nest_id != "" and not provoked and not is_boss and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
+	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and nest_id != "" and not provoked and not is_giant and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
 		return true   # kylläinen saalistaja makaa pesällään
-	return nest_id != "" and not is_boss and not Ecology.is_active(monster_id, _hour())
+	return nest_id != "" and not is_giant and not Ecology.is_active(monster_id, _hour())
 
 
 func _react() -> String:
-	if is_boss or GameState.run == null:
+	if is_giant or GameState.run == null:
 		return "normal"
 	_react_t -= get_physics_process_delta_time()
 	if _react_t <= 0.0:
@@ -1221,7 +1221,7 @@ func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 
 ## Ekologinen tarkkailu 2 kertaa sekunnissa: väistä saalistajia, metsästä saalista.
 func _eco_scan() -> void:
-	if (nest_id == "" and roamer_id == "") or is_boss or dormant:
+	if (nest_id == "" and roamer_id == "") or is_giant or dormant:
 		return
 	if state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
 		return
@@ -1274,7 +1274,7 @@ func _scent_target() -> Variant:
 
 
 func _try_hunt_player() -> bool:
-	if _hunt_player or _is_resting() or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or _react() != "normal" or is_friendly_to_player():
+	if _hunt_player or _is_resting() or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or (_react() != "normal" and not is_hungry()) or is_friendly_to_player():
 		return false
 	var h: Dictionary = DataDB.survival["hunt"]
 	var predator := not (Ecology.species(monster_id).get("prey", []) as Array).is_empty()
@@ -1376,7 +1376,7 @@ func faction_id() -> String:
 
 ## Pelaajan asenne tälle ryhmittymälle: allied | friendly | neutral | hostile.
 func attitude() -> String:
-	if is_boss or GameState.world == null or GameState.run == null:
+	if is_giant or GameState.world == null or GameState.run == null:
 		return "neutral"
 	return Factions.attitude(Factions.reputation(GameState.world, faction_id(), GameState.run.form_id))
 

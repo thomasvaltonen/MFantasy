@@ -45,9 +45,6 @@ var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: ColorRect
 var _zone_label: Label
-var _boss_panel: Control
-var _boss_name: Label
-var _boss_bar: ProgressBar
 var _victory := false
 var _prompt: Label
 var _evo_menu: Control
@@ -132,26 +129,6 @@ func _ready() -> void:
 	_zone_label.text = ""
 	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
-	_boss_panel = PanelContainer.new()
-	_boss_panel.theme_type_variation = &"HudPlate"
-	_boss_panel.custom_minimum_size = Vector2(620, 0)
-	_boss_panel.visible = false
-	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top_center.add_child(_boss_panel)
-	var bv := VBoxContainer.new()
-	_boss_panel.add_child(bv)
-	_boss_name = Label.new()
-	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boss_name.add_theme_font_override("font", UiStyle.title_font())
-	_boss_name.add_theme_font_size_override("font_size", 24)
-	_boss_name.add_theme_color_override("font_color", UiStyle.GOLD)
-	bv.add_child(_boss_name)
-	_boss_bar = ProgressBar.new()
-	_boss_bar.show_percentage = false
-	_boss_bar.custom_minimum_size = Vector2(0, 14)
-	_boss_bar.max_value = 1.0
-	_boss_bar.theme_type_variation = &"BloodBar"
-	bv.add_child(_boss_bar)
 
 	var help := Label.new()
 	help.text = HELP_BASE
@@ -413,7 +390,6 @@ func _process(delta: float) -> void:
 	_update_aim(delta)
 	_update_target(delta)
 	_update_appraise(delta)
-	_update_boss()
 	if _dead:
 		_death_panel.color.a = move_toward(_death_panel.color.a, 0.7, 0.8 * delta)
 
@@ -781,22 +757,6 @@ func _on_evolve_pressed(id: String) -> void:
 
 
 # --- Kuolema ----------------------------------------------------------------
-
-func _update_boss() -> void:
-	var shown := false
-	for n in get_tree().get_nodes_in_group("bosses"):
-		var b := n as Enemy
-		if b != null and is_instance_valid(b) and not b.is_dead and not b.dormant and (player == null or b.global_position.distance_to(player.global_position) < 30.0):   # palkki näkyy vain, kun pomo on hereillä ja lähellä
-			_boss_panel.visible = true
-			_boss_name.text = str(b.cfg["name"]) + ("  ·  raivoissaan" if b.enraged else "")
-			_boss_bar.value = clampf(b.hp / b.max_hp, 0.0, 1.0)
-			shown = true
-			break
-	if not shown:
-		_boss_panel.visible = false
-	if shown:
-		_target_panel.visible = false
-
 
 func _end_screen(text: String) -> void:
 	_dead = true

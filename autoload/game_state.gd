@@ -195,8 +195,11 @@ func _on_enemy_killed(enemy: Node) -> void:
 	_count("kills")
 	if world != null and enemy.get("monster_id") != null and not enemy.get("killed_by_enemy"):
 		Factions.on_member_killed(world, str(enemy.monster_id))
-	if enemy.is_in_group("bosses"):
-		_count("bosses_killed")
+	var sz := str(enemy.cfg.get("size", "")) if enemy.get("cfg") != null else ""
+	if sz == "giant":
+		_count("giants_killed")
+	elif sz == "large":
+		_count("large_killed")
 	if enemy.get("killed_unaware") == true:
 		_count("kills_while_hidden")
 	run.add_xp(enemy.xp_value())

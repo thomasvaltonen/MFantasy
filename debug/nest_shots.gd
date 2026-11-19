@@ -51,6 +51,20 @@ func _ready() -> void:
 			for _f in 8:
 				await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_%s_%s.png" % [rid, str(n["id"]), kind, k]))
+	for w in r.def.get("wanderers", []):
+		var gi := 0
+		for gs in w.get("grazing", []):
+			var gp := Vector3(gs[0], 0, gs[1])
+			var gf: Vector3 = r.floor_at(gp.x, gp.z)
+			if gf.y == -INF:
+				continue
+			cam.global_position = gf + Vector3(5.0, 1.6, 4.0)
+			cam.look_at(gf + Vector3(0, 1.4, 0))
+			own.global_position = cam.global_position
+			for _f in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/nests/%s_%s_grazing_%d.png" % [rid, str(w["id"]), gi]))
+			gi += 1
 	for tr in r.def.get("treasure_rooms", []):
 		var c := Vector3(tr["pos"][0], tr["pos"][1], tr["pos"][2])
 		var out := {"+x": Vector3(1, 0, 0), "-x": Vector3(-1, 0, 0), "+z": Vector3(0, 0, 1), "-z": Vector3(0, 0, -1)}[str(tr["door"])] as Vector3
