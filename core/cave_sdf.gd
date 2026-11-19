@@ -80,7 +80,7 @@ static func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
-const SOLID_K := 1.4
+const SOLID_K := 0.3
 
 
 static func smin(a: float, b: float, k: float) -> float:
