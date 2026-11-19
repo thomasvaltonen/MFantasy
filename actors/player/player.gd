@@ -1244,7 +1244,6 @@ func _try_threaten() -> void:
 	if _threat_cd > 0.0:
 		return
 	_threat_cd = 4.0
-	var rank: float = Ecology.player_rank(int(run.forms[run.form_id]["tier"]))
 	var scared := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
@@ -1253,7 +1252,7 @@ func _try_threaten() -> void:
 		if global_position.distance_to(en.global_position) > 6.0:
 			continue
 		Factions.change(GameState.world, en.faction_id(), float(DataDB.factions["threat_rep"]))
-		if rank >= Ecology.rank_of(en.monster_id) + 0.4:
+		if Ecology.caution(Ecology.strength_ratio(run, en.monster_id)) >= 0.4:
 			en._begin_flee(self, 4.0, false)
 			scared += 1
 		else:

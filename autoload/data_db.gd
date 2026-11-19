@@ -187,7 +187,7 @@ func _validate_regions() -> void:
 	for rid in rs:
 		var r: Dictionary = rs[rid]
 		var ctx: String = "regions." + str(rid)
-		_require(r, ["name", "power", "cave", "spawn", "theme", "monsters", "nests", "items", "transitions", "lights"], ctx)
+		_require(r, ["name", "cave", "spawn", "theme", "monsters", "nests", "items", "transitions", "lights"], ctx)
 		_require(r.get("cave", {}), ["seed", "cell", "chunk", "bounds", "halls"], ctx + ".cave")
 		for m in r.get("monsters", []):
 			if not monsters.has(m["type"]):
@@ -240,7 +240,7 @@ func regions_connected() -> bool:
 
 
 func _validate_ecology() -> void:
-	_require(ecology, ["clock", "player_rank", "reaction", "species", "nest"], "ecology")
+	_require(ecology, ["clock", "reaction", "species", "nest"], "ecology")
 	var sp: Dictionary = ecology.get("species", {})
 	for id in sp:
 		if not monsters.has(id):

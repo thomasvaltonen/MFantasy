@@ -231,7 +231,8 @@
       "sneak_own_light_mult": 0.15,
       "min_sight_frac": 0.35,
       "own_light_dim_speed": 6
-    }
+    },
+    "rare_chance": 0.06
   },
   "spawner": {
     "rooms": [

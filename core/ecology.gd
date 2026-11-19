@@ -39,19 +39,44 @@ static func rank_of(species_id: String) -> float:
 	return float(species(species_id).get("rank", 1.0))
 
 
-static func player_rank(form_tier: int) -> float:
-	return float(cfg()["player_rank"].get(str(form_tier), 1.0))
+## Lajin vahvuus: sqrt(HP x vahinko) lajin kiinteistä arvoista (ei alue- eikä tasoskaalausta).
+static func species_strength(species_id: String) -> float:
+	var m: Dictionary = DataDB.monsters[species_id]
+	return sqrt(float(m["max_hp"]) * float(m["damage"]))
 
 
-## "flee" = pelaaja on selvästi vahvempi, "wary" = vahvempi (varovainen), "normal" = muuten.
-static func reaction(p_rank: float, species_id: String) -> String:
-	var diff := p_rank - rank_of(species_id)
+## Pelaajan vahvuus tilastoista (HP, hyökkäys, puolustus, varusteet): jatkuva, ei portaita. Kasvaa tasoilla, evoluutioilla, taidoilla ja varusteilla.
+static func player_strength(run: RunState) -> float:
+	var bal: Dictionary = DataDB.balance
+	var atk := (1.0 + float(bal["combat"]["attack_stat_scale"]) * (run.stat("attack") - float(bal["combat"]["base_attack"]))) * (1.0 + run.mod("damage_mult"))
+	var dmg := 0.5 * (float(bal["player"]["light"]["damage"]) + float(bal["player"]["heavy"]["damage"])) * atk
+	var def := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.stat("defense") - float(bal["combat"]["base_defense"]))
+	var hp := (run.stat("max_hp") + run.mod("max_hp_add")) * def
+	return float(cfg()["reaction"]["strength_scale"]) * sqrt(maxf(hp * dmg, 0.0))
+
+
+static func strength_ratio(run: RunState, species_id: String) -> float:
+	return player_strength(run) / maxf(species_strength(species_id), 0.01)
+
+
+## Varovaisuus 0..2: 0 = ei varo, 0..1 = varoo yhä enemmän (ei aloita hyökkäystä todennäköisemmin, pitää etäisyyttä), >= 1 = pakenee.
+## Jatkuva voimasuhteen funktio: heikommat alkavat varoa jo ennen ensimmäistä evoluutioastetta ja pelko kasvaa tasaisesti.
+static func caution(ratio: float) -> float:
 	var r: Dictionary = cfg()["reaction"]
-	if diff >= float(r["flee_diff"]):
+	return clampf((ratio - float(r["start"])) / float(r["span"]), 0.0, 2.0)
+
+
+static func reaction_of(c: float) -> String:
+	if c >= float(cfg()["reaction"]["flee_at"]):
 		return "flee"
-	if diff >= float(r["wary_diff"]):
+	if c > 0.0:
 		return "wary"
 	return "normal"
+
+
+static func wary_distance(c: float) -> float:
+	var r: Dictionary = cfg()["reaction"]
+	return lerpf(float(r["wary_distance_min"]), float(r["wary_distance_max"]), clampf(c, 0.0, 1.0))
 
 
 static func prey_of(species_id: String) -> Array:

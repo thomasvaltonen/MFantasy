@@ -36,9 +36,8 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 		if rng.randf() < 0.12 and not leaders.is_empty():
 			type_id = leaders[rng.randi() % leaders.size()]
 		var m: Dictionary = DataDB.monsters[type_id]
-		var power := float(zone["power"])
-		var hp: float = float(m["max_hp"]) * power
-		var dmg: float = float(m["damage"]) * (1.0 + (power - 1.0) * 0.55)
+		var hp: float = float(m["max_hp"])   # lajin kiinteä arvo (ei alue- tai tasoskaalausta)
+		var dmg: float = float(m["damage"])
 		# Pelaajan teho
 		var atk_mult := 1.0 + float(bal["combat"]["attack_stat_scale"]) * (run.stat("attack") - float(bal["combat"]["base_attack"]))
 		atk_mult *= 1.0 + run.mod("damage_mult")
@@ -83,7 +82,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 			run.eat("glow_mushroom")
 		if rng.randf() < float(arch["minerals"]):
 			run.eat("mineral")
-		run.add_xp(float(m["xp"]) * power)
+		run.add_xp(float(m["xp"]))
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen
 		# evoluutio heti kun mahdollista; valinta arkkityypin mukaan

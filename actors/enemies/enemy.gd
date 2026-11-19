@@ -36,8 +36,9 @@ var _repath_t := 0.0
 var _chase_t := 0.0
 var _search_pos := Vector3.ZERO
 var _disengage_t := 0.0
-var power := 1.0  # syvyyden mukana kasvava voimakerroin (HP, vahinko, XP)
 var rare := false
+var _caution := 0.0     # varovaisuus (Ecology.caution), päivittyy sekunnin välein
+var _nerve := 0.5       # yksilön rohkeus 0..1: varovainen yksilö jättää hyökkäämättä, kun varovaisuus ylittää sen
 var is_boss := false
 var nest_id := ""
 var nest_pos := Vector3.ZERO
@@ -80,7 +81,7 @@ var _accel := 30.0
 func _ready() -> void:
 	cfg = DataDB.monsters[monster_id]
 	is_boss = cfg.has("boss")
-	max_hp = float(cfg["max_hp"]) * power * (1.6 if rare else 1.0)
+	max_hp = float(cfg["max_hp"]) * (1.6 if rare else 1.0)   # lajin kiinteä arvo; vain harvinainen yksilö poikkeaa
 	hp = max_hp
 	var hc: Dictionary = DataDB.survival["hunt"]
 	satiety = GameState.rng.randf_range(float(hc["satiety_start_min"]), float(hc["satiety_start_max"]))
@@ -100,10 +101,11 @@ func _ready() -> void:
 	nav.radius = 0.4
 	add_child(nav)
 	_t = GameState.rng.randf_range(0.5, 2.0)
+	_nerve = GameState.rng.randf()
 
 
 func _build_body() -> void:
-	var s: float = cfg["scale"]
+	var s: float = float(cfg["scale"]) * (1.22 if rare else 1.0)   # harvinainen yksilö on isompi
 	var col: Array = cfg["color"]
 	_base_color = Color(col[0], col[1], col[2])
 	var m := maxf(_base_color.r, maxf(_base_color.g, _base_color.b))
@@ -123,6 +125,15 @@ func _build_body() -> void:
 	body_radius = r
 
 	_em = EnemyModel.create(cfg["model"], tint, s)
+	if rare:
+		var halo := OmniLight3D.new()   # harvinaisen yksilön kultainen hehku näkyy jo kaukaa
+		halo.light_color = Color(1.0, 0.8, 0.3)
+		halo.light_energy = 0.9
+		halo.omni_range = 4.5
+		halo.shadow_enabled = false
+		halo.position.y = h * 0.6
+		halo.add_to_group("light_sources")
+		add_child(halo)
 	_em.set_posture(Posture.for_monster(monster_id))
 	_model = _em.root
 	_base_scale = _model.scale
@@ -220,7 +231,7 @@ func _can_notice_player() -> bool:
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
 			return to_p.length() < float(cfg.get("trigger_range", 4.5)) and _has_line_of_sight()
-	if _react() == "wary" and not provoked and not is_hungry():
+	if _holds_back() and not provoked and not is_hungry():
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	var to := _player.global_position - global_position
 	to.y = 0.0
@@ -827,7 +838,7 @@ func _tick_flee(delta: float) -> void:
 
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
 func appraise_lines(level: int) -> Array:
-	var lines: Array = [str(cfg["name"])]
+	var lines: Array = [str(cfg["name"]) + ("  (harvinainen yksilö)" if rare else "")]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
 		lines.append("Vastus: %s" % threat_text())
@@ -840,7 +851,7 @@ func appraise_lines(level: int) -> Array:
 	if level >= 3 and nest_id != "" and not is_boss:
 		var info := Ecology.species(monster_id)
 		var rr := _react()
-		var standing := "Pelkää sinua" if rr == "flee" else ("Varoo sinua" if rr == "wary" else "Pitää sinua uhkana tai saaliina")
+		var standing := "Pelkää sinua" if rr == "flee" else (("Varoo sinua (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Pitää sinua uhkana tai saaliina")
 		lines.append("Asema: %s   ·   %s   ·   %s" % [standing, "lepää" if _is_resting() else "aktiivinen", "saalistaja" if not (info.get("prey", []) as Array).is_empty() else "saalis"])
 	if level >= 3:
 		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
@@ -949,11 +960,11 @@ func _drop_items() -> void:
 # --- Voimakerroin, harvinaiset ja pomo -------------------------------------------
 
 func damage_value() -> float:
-	return float(cfg["damage"]) * (1.0 + (power - 1.0) * 0.55) * (1.15 if rare else 1.0)
+	return float(cfg["damage"]) * (1.15 if rare else 1.0)
 
 
 func xp_value() -> float:
-	return float(cfg["xp"]) * power * (float(DataDB.balance["world"].get("rare_xp_mult", 5.0)) if rare else 1.0)
+	return float(cfg["xp"]) * (float(DataDB.balance["world"].get("rare_xp_mult", 5.0)) if rare else 1.0)
 
 
 func _chase_speed() -> float:
@@ -1080,9 +1091,15 @@ func _react() -> String:
 	_react_t -= get_physics_process_delta_time()
 	if _react_t <= 0.0:
 		_react_t = 1.0
-		var tier := int(GameState.run.forms[GameState.run.form_id]["tier"])
-		_react_cache = Ecology.reaction(Ecology.player_rank(tier), monster_id)
+		_caution = Ecology.caution(Ecology.strength_ratio(GameState.run, monster_id))   # jatkuva: pelaajan tilastojen ja lajin kiinteän vahvuuden suhde
+		_react_cache = Ecology.reaction_of(_caution)
 	return _react_cache
+
+
+## Varovainen laji ei aloita hyökkäystä: mitä enemmän pelaaja ylittää lajin, sitä useampi yksilö (yksilön oma rohkeus `_nerve`) jättää hyökkäämättä.
+func _holds_back() -> bool:
+	_react()
+	return _caution > 0.0 and _caution < float(DataDB.ecology["reaction"]["flee_at"]) and _caution > _nerve
 
 
 func _territory_radius() -> float:
@@ -1165,10 +1182,10 @@ func _pick_wander_target() -> void:
 			_t = 3.0
 		return
 	# Vahvempi pelaaja lähellä: väistetään
-	if _react() == "wary" and not provoked and _player_alive():
+	if _react() == "wary" and _holds_back() and not provoked and _player_alive():
 		var away := global_position - _player.global_position
 		away.y = 0.0
-		if away.length() < float(DataDB.ecology["reaction"]["wary_distance"]):
+		if away.length() < Ecology.wary_distance(_caution):
 			_wander_target = global_position + away.normalized() * 4.0
 			state = S.WANDER
 			_t = 3.0

@@ -4,16 +4,13 @@
   "seconds_per_hour": 90,
   "start_hour": 8
  },
- "player_rank": {
-  "0": 1,
-  "1": 2.5,
-  "2": 4,
-  "3": 5.5
- },
  "reaction": {
-  "flee_diff": 2,
-  "wary_diff": 0.4,
-  "wary_distance": 7
+  "strength_scale": 0.75,
+  "start": 1.0,
+  "span": 1.2,
+  "wary_distance_min": 3.0,
+  "wary_distance_max": 8.0,
+  "flee_at": 1.0
  },
  "species": {
   "test_enemy": {

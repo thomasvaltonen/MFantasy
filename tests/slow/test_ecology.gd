@@ -22,15 +22,34 @@ func test_clock_wraps_and_activity_windows_cross_midnight() -> void:
 	assert_false(Ecology.is_active("test_enemy", 2.0))
 
 
-func test_player_rank_rises_with_form_tier_and_changes_reactions() -> void:
-	assert_lt(Ecology.player_rank(0), Ecology.player_rank(1))
-	assert_lt(Ecology.player_rank(1), Ecology.player_rank(2))
-	assert_eq(Ecology.reaction(Ecology.player_rank(0), "brute"), "normal", "alussa kaikki ovat vahvempia")
-	assert_eq(Ecology.reaction(Ecology.player_rank(0), "test_enemy"), "normal")
-	assert_eq(Ecology.reaction(Ecology.player_rank(2), "test_enemy"), "flee", "vahva pelaaja pelottaa heikon")
-	assert_eq(Ecology.reaction(Ecology.player_rank(1), "test_enemy"), "wary", "vähän vahvempi pelaaja saa varovaisuutta")
-	assert_eq(Ecology.reaction(Ecology.player_rank(2), "stone_golem"), "normal", "jättiläinen ei pelkää")
-
+func test_reaction_is_continuous_in_player_strength_and_weak_species_are_wary_early() -> void:
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	var start := Ecology.player_strength(run)
+	var weakest := ""
+	for sid in DataDB.ecology["species"]:
+		if weakest == "" or Ecology.species_strength(sid) < Ecology.species_strength(weakest):
+			weakest = sid
+	assert_gt(Ecology.caution(Ecology.strength_ratio(run, weakest)), 0.0, "heikoin laji alkaa varoa jo ennen ensimmäistä evoluutioastetta")
+	var strongest := ""
+	for sid in DataDB.ecology["species"]:
+		if strongest == "" or Ecology.species_strength(sid) > Ecology.species_strength(strongest):
+			strongest = sid
+	assert_eq(Ecology.caution(Ecology.strength_ratio(run, strongest)), 0.0, "vahvin laji ei varo heikkoa pelaajaa")
+	# jatkuvuus: voima kasvaa tasaisesti tasoilla (ei portaita) ja varovaisuus seuraa sitä
+	var prev_strength := start
+	var prev_caution := Ecology.caution(Ecology.strength_ratio(run, "test_enemy"))
+	for _i in 6:
+		run.add_xp(run.progression.xp_needed())
+		var st := Ecology.player_strength(run)
+		var c := Ecology.caution(Ecology.strength_ratio(run, "test_enemy"))
+		assert_gte(st, prev_strength, "pelaajan vahvuus ei laske tason noustessa")
+		assert_gte(c, prev_caution - 0.0001, "varovaisuus ei laske pelaajan vahvistuessa")
+		assert_lt(c - prev_caution, 0.4, "varovaisuus kasvaa tasaisesti, ei hyppäyksenä")
+		prev_strength = st
+		prev_caution = c
+	assert_eq(Ecology.reaction_of(0.0), "normal")
+	assert_eq(Ecology.reaction_of(0.5), "wary")
+	assert_eq(Ecology.reaction_of(1.0), "flee")
 
 func test_food_chain_is_consistent() -> void:
 	for sp in DataDB.ecology["species"]:
@@ -273,11 +292,13 @@ func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void
 	e.nest_id = "x"
 	e.global_position = world.player.global_position + Vector3(3, 0.2, 0)
 	await get_tree().physics_frame
-	assert_eq(e._react(), "normal", "heikko goblin ei pelota")
-	GameState.run.form_id = "goblin_crusher"  # toisen tason muoto
+	assert_eq(e._react(), "normal", "heikko goblin ei pelota tämän lajin silmissä")
+	var before := e._caution
+	while not GameState.run.progression.at_cap():
+		GameState.run.add_xp(GameState.run.progression.xp_needed())
 	e._react_t = 0.0
-	assert_eq(e._react(), "flee", "vahvan muodon pelko")
-	GameState.run.form_id = "goblin_weak"
+	assert_ne(e._react(), "normal", "vahvistunut pelaaja (tilastot) saa heikon varomaan")
+	assert_gt(e._caution, before + 0.3, "varovaisuus kasvoi tilastojen mukana")
 
 
 func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> void:

@@ -123,7 +123,12 @@
   "appraise_secret": "Ei hyökkää, ellei sitä häiritä.",
   "temper": "territorial",
   "trigger_range": 4.5,
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
  },
  "ember_goblin": {
   "model": "imp",
@@ -250,7 +255,12 @@
   "appraise_secret": "Kuumuus hellittää, kun se on väsynyt.",
   "temper": "territorial",
   "trigger_range": 5,
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
  },
  "crystal_goblin": {
   "model": "goblin",
@@ -383,7 +393,12 @@
   "appraise_secret": "Aiempi kohtaaminen on jättänyt jäljen.",
   "temper": "territorial",
   "trigger_range": 5,
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
  },
  "boss_golem": {
   "model": "golem",
@@ -434,7 +449,12 @@
   "scale": 1.7,
   "appraise_weakness": "Voimakas, mutta jokainen isku jättää aukon. Se raivostuu puolivälissä.",
   "appraise_secret": "Ei väsy. Odota sen iskua ja väistä.",
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 46.0,
+   "cue_interval_s": 6.5,
+   "wake_radius": 9.0
+  }
  },
  "boss_widow": {
   "model": "queen",
@@ -480,7 +500,12 @@
   "scale": 3,
   "appraise_weakness": "Nopea ja tarkka. Raivostuu puolivälissä.",
   "appraise_secret": "Hyppää pitkän matkan, mutta toipuu hitaasti.",
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 46.0,
+   "cue_interval_s": 6.5,
+   "wake_radius": 9.0
+  }
  },
  "boss_dragon": {
   "model": "hydra",
@@ -531,7 +556,12 @@
   "scale": 1,
   "appraise_weakness": "Aivan liian vahva, kunnes opit sen rytmin. Raivostuu puolivälissä.",
   "appraise_secret": "Isku kestää pitkään, ja sen aikana kylki on avoin.",
-  "knockback_mult": 0
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 46.0,
+   "cue_interval_s": 6.5,
+   "wake_radius": 9.0
+  }
  },
  "wyvern": {
   "model": "wyvern",
@@ -579,6 +609,11 @@
   "appraise_secret": "Selkä on suojaamaton.",
   "temper": "territorial",
   "trigger_range": 7,
-  "knockback_mult": 0.3
+  "knockback_mult": 0.3,
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
  }
 }

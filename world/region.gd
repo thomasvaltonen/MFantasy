@@ -507,7 +507,6 @@ func _spawn_guardian(st: Dictionary) -> void:
 	_final = bool(g.get("final", false))
 	guardian = Enemy.new()
 	guardian.monster_id = str(g["type"])
-	guardian.power = float(def["power"])
 	guardian.dormant = true
 	guardian.region_id = id
 	guardian.position = p + Vector3(0, 0.1, 0)
@@ -587,7 +586,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])
-	e.power = float(def["power"])
+	e.rare = (not guard) and rng.randf() < float(DataDB.balance["world"]["rare_chance"])   # harvinainen yksilö (erottuu ulkonäöltä)
 	e.nest_id = str(n["id"])
 	e.nest_pos = nest_p
 	e.is_guard = guard
@@ -622,7 +621,6 @@ func _spawn_leader(n: Dictionary) -> void:
 	var nest_p := Vector3(n["pos"][0], n["pos"][1], n["pos"][2])
 	var e := Enemy.new()
 	e.monster_id = str(n["leader"])
-	e.power = float(def["power"])
 	e.nest_id = str(n["id"])
 	e.nest_pos = nest_p
 	e.is_leader = true
@@ -689,7 +687,10 @@ func _on_enemy_killed(e: Node) -> void:
 			Events.run_won.emit()
 		else:
 			Events.message.emit("[%s kaatui.]" % str(guardian.cfg["name"]), "highlight")
-		spawn_cache(guardian.global_position, [{"kind": "equip", "id": _equipment_id(1)}, {"kind": "equip", "id": _equipment_id(1)}], "Vartijan aarre")
+		var gloot: Array = []
+		for _k in int((def["guardian"] as Dictionary).get("reward", {}).get("equipment", 2)):
+			gloot.append({"kind": "equip", "id": _equipment_id(1)})
+		spawn_cache(guardian.global_position, gloot, "Vartijan aarre")
 		guardian = null
 
 
@@ -716,6 +717,24 @@ func _on_enemy_died(e: Node) -> void:
 	world.nest_member_died(id, en.nest_id)
 
 
+var presence_cues := 0
+var _presence_t := 0.0
+
+
+## Pomon läsnäolo tuntuu jo kaukaa (ennen kontaktia): matala hengitys ja kallion värinä, voimakkaampana mitä lähempänä pelaaja on. Pomo ei näy eikä herää.
+func _boss_presence(dist: float, radius: float, interval: float, delta: float) -> void:
+	if dist > radius:
+		return
+	_presence_t -= delta
+	if _presence_t > 0.0:
+		return
+	var closeness := 1.0 - clampf(dist / radius, 0.0, 1.0)
+	_presence_t = interval * lerpf(1.3, 0.6, closeness)
+	presence_cues += 1
+	Sfx.play("breath_heavy", 0.3, lerpf(-16.0, -4.0, closeness))
+	Fx.shake.emit(lerpf(0.01, 0.05, closeness), 0.6)
+
+
 func _process(delta: float) -> void:
 	if decor_only:
 		return
@@ -726,11 +745,31 @@ func _process(delta: float) -> void:
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
 		if guardian != null and is_instance_valid(guardian) and guardian.dormant and not guardian.is_dead:
-			if player.global_position.distance_to(_guardian_pos) < 20.0:
+			var pres: Dictionary = guardian.cfg.get("presence", {})
+			var gd := player.global_position.distance_to(_guardian_pos)
+			if gd < float(pres.get("wake_radius", 9.0)):
 				guardian.wake()
 				Events.message.emit("[%s herää.]" % str(guardian.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
+			else:
+				_boss_presence(gd, float(pres.get("cue_radius", 46.0)), float(pres.get("cue_interval_s", 6.5)), delta)
 		Events.activity.emit("dark", delta)
+	if player != null and not (guardian != null and is_instance_valid(guardian) and guardian.dormant):
+		# muut vahvat yksilöt (esim. johtajat): läsnäolon vihje kuuluu ennen kontaktia samoin kuin pomoilla
+		var nearest := INF
+		var cue_r := 0.0
+		var cue_i := 7.0
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var en := o as Enemy
+			if en == null or en.is_dead or not is_ancestor_of(en) or not en.cfg.has("presence"):
+				continue
+			var d := en.global_position.distance_to(player.global_position)
+			if d < nearest:
+				nearest = d
+				cue_r = float(en.cfg["presence"]["cue_radius"])
+				cue_i = float(en.cfg["presence"]["cue_interval_s"])
+		if nearest < INF:
+			_boss_presence(nearest, cue_r, cue_i, delta)
 	_live_population(world, delta)
 	_hour_t += delta
 	var sph := float(DataDB.ecology["clock"]["seconds_per_hour"])
@@ -753,9 +792,9 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			continue
 		var e := Enemy.new()
 		e.monster_id = str(w["species"])
-		e.power = float(def["power"])
 		e.region_id = id
 		e.is_wanderer = true
+		e.rare = float(absi(hash(str(w["id"]) + id + str(GameState.world.world_seed if GameState.world != null else 0))) % 1000) / 1000.0 < float(DataDB.balance["world"]["rare_chance"])
 		e.wander_id = str(w["id"])
 		e.nest_pos = home
 		e.route = [goal]
@@ -786,7 +825,6 @@ func _start_roamer(r: Dictionary, convert_resident: bool, at: Variant = null) ->
 	if e == null:
 		e = Enemy.new()
 		e.monster_id = str(r["species"])
-		e.power = float(def["power"])
 		e.region_id = id
 		e.position = ((at as Vector3) if at != null else nest_p + Vector3(1.5, 0.0, 0.0)) + Vector3(0, 0.1, 0.0)
 		add_child(e)
