@@ -94,7 +94,7 @@ func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
 	var nests := _nests("r1")
 	var prey_alone := _nests("r1")
 	for n in prey_alone:
-		if str(n["species"]) == "skirmisher":
+		if str(n["species"]) == "gloom_spider":
 			n["destroyed"] = true
 	for _i in 300:
 		Ecosystem.step_hour(nests)
@@ -164,7 +164,7 @@ func test_nest_lifecycle_new_established_abandoned_destroyed_occupied() -> void:
 func test_removing_the_predator_lets_prey_recover_to_capacity() -> void:
 	var nests := _nests("r1")
 	for n in nests:
-		if str(n["species"]) == "skirmisher":
+		if str(n["species"]) == "gloom_spider":
 			n["destroyed"] = true
 	for _i in 300:
 		Ecosystem.step_hour(nests)

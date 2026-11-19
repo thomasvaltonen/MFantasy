@@ -191,7 +191,8 @@
     "corpse"
    ],
    "prey": [
-    "crystal_goblin"
+    "crystal_goblin",
+    "test_enemy"
    ],
    "active": [
     20,
