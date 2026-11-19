@@ -74,7 +74,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Liikenopeudet: peruskävely 2,6 ja juoksu 4,6 m/s, juoksu lyhyt kestävyyspurske (lukkiutuu väsyneenä), saalistajat peruskävelyä nopeampia, lisänopeus evoluutioista (testi `tests/fast/test_chase_balance.gd`).
 - Taistelun hinta ja välttely: väistö ansaittava, lepo ja yllätys, takaa-ajon sitkeys syystä, 2 lajietua vastakeinoineen, uhka-arvio Arvioinnissa (ks. 5.6).
 - Läsnäolon syy: 8 syytä, 4 simulaatiotapahtumaa, kulkijat pesän ulkopuolella (ks. 5.9).
-- Testit: 283 testiä (fast 88, slow 195; koko ajo noin 13 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
+- Testit: 273 testiä (fast 88, slow 185; koko ajo noin 11 min), kaikki läpi (18.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 **Pelin kaari (docs/systems.md 5.12): I luolasta selviytyminen (nyt), II ulkomaailma ja ihmiset, III paluu luolaan ja suurimmat pomot.**
