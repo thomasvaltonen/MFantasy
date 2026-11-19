@@ -17,7 +17,6 @@ signal nest_destroyed(region_id: String, nest_id: String)
 signal loot_opened(box: Node)
 signal evolved(form_id: String)
 signal run_won
-signal boss_state(enemy: Node)
 signal appraised(type_id: String)
 ## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)
 signal activity(kind: String, seconds: float)
