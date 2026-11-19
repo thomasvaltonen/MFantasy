@@ -1,8 +1,6 @@
-[gd_scene format=3 uid="uid://dwc6prg3swy3w"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://bvifwufmh7ln5" path="res://world/Authored/1.gd" id="1_s6cxg"]
+[ext_resource type="Script" path="res://ui/start_screen.gd" id="1"]
 
-[node name="StartScreen" type="Node3D" unique_id=207205729]
-script = ExtResource("1_s6cxg")
-
-[node name="Spidernest" type="Node3D" parent="." unique_id=1600987981]
+[node name="StartScreen" type="Node3D"]
+script = ExtResource("1")
