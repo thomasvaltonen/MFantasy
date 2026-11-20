@@ -283,7 +283,7 @@ func _validate_rooms() -> void:
 					errors.append("rooms.styles.%s: tuntematon materiaali '%s'" % [sid, m])
 		for k in ["floors", "walls", "wall_mix"]:
 			for piece in st.get(k, []):
-				if not FileAccess.file_exists("res://assets/village/%s.gltf" % piece):
+				if not ResourceLoader.exists("res://assets/village/%s.gltf" % piece):   # viennissä vain tuotu resurssi
 					errors.append("rooms.styles.%s: palaa '%s' ei löydy" % [sid, piece])
 	for rid in regions.get("regions", {}):
 		for tr in regions["regions"][rid].get("treasure_rooms", []):

@@ -84,6 +84,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - F8-bugiraportit: tilamerkinnät (Avoin / Korjattu, tarkistettu / Korjattu, tarkistamatta pelissä) ja tiivistelmä raportissa; kierros 3 korjattu (14 raporttia), 13 odottaa käyttäjän vahvistusta pelissä, 1 avoin (maailmojen nimeäminen).
 - UI: lyhyet ilmoitukset kevyellä nauhalla (`BandLabel`), valikot pergamenttipaneelilla; pelaajavalikon otsikkolaatikko; maailmalaatikot paikallanimeämisellä; F ilman kohdetta ei avaa ikkunaa. Kuvista tarkistettu HUD, pelaajavalikko ja maailmalista; intro, loot ja evoluutioruutu tarkistamatta.
 - Luolaverkko: kiertosuunta kentän merkistä, pehmennetty kenttä, yhteinen näyteruudukko (r1 noin 18 s), geometriatesti kaikille alueille (`tests/slow/test_cave_mesh.gd`; työkalu `debug/mesh_check.tscn`, kuvat `debug/mesh_shots.tscn`).
+- Kaatumisjälki: moottorin kaatumisia (julkaisuversio, c0000005/c0000374) ei ole saatu toistettua; `CrashTrail` (autoload) jättää jäljen (`user://logs/session_trail.json`, `crashes.log`), loki tyhjennetään jatkuvasti, pitkä kävelyajo `debug/soak_run.tscn` (ks. decisions.md 20.11.). Raportoi exen kaatumiset aina (myös omissa ajoissa).
 - Testit: 292 testiä (fast 89, slow 203; koko ajo noin 12 min), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)

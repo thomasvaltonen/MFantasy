@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Goblin"
 run/main_scene="res://ui/start_screen.tscn"
+run/flush_stdout_on_print=true
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
@@ -22,6 +23,7 @@ GameState="*res://autoload/game_state.gd"
 DataDB="*res://autoload/data_db.gd"
 Fx="*res://autoload/fx.gd"
 Sfx="*res://autoload/sfx.gd"
+CrashTrail="*res://autoload/crash_trail.gd"
 
 [display]
 

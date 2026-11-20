@@ -155,6 +155,8 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 		wanted[v] = true
 	for n in wanted:
 		if not uap.has_animation(n):
+			if (def.get("custom_anims", {}) as Dictionary).has(n):
+				continue   # mallin oma animaatio, rakennetaan datasta
 			push_warning("EnemyModel: UAL-animaatiota ei löydy: " + n)
 			continue
 		var a: Animation = uap.get_animation(n).duplicate()
