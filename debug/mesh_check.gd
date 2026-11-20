@@ -17,7 +17,6 @@ func _ready() -> void:
 		var chunks := cw.generate_chunks(OS.get_cmdline_user_args().size() < 2)
 		var r := MeshCheck.analyze(chunks, 60.0, cw.sdf.bounds_min, cw.sdf.bounds_max)
 		print("%s: kolmioita %d, reunoja yhdellä kolmiolla %d, yli 60° saumoja %d, suurin kulma %.0f°, %d ms" % [rid, r["tris"], (r["boundary"] as Array).size(), (r["sharp"] as Array).size(), r["max_deg"], Time.get_ticks_msec() - t0])
-		print("   pudotettuja nelikulmioita: ", SurfaceNets.dropped)
 		print("   ristiriitainen kiertosuunta: ", (r["flipped"] as Array).size())
 		_clusters("reikä", r["boundary"], 4.0)
 		var sev: Array = (r["sharp"] as Array).filter(func(x: Dictionary) -> bool: return float(x["deg"]) > 120.0)

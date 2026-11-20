@@ -71,7 +71,7 @@ func _warm_neighbors() -> void:
 	for t in region.def.get("transitions", []):
 		var d: Dictionary = DataDB.region_def(str(t["to"]))
 		if not CaveWorld.is_cached(d["cave"], "region_" + str(t["to"])):
-			todo.append([d["cave"], "region_" + str(t["to"])])
+			todo.append([(d["cave"] as Dictionary).duplicate(true), "region_" + str(t["to"])])   # kopio: säie ei jaa sanakirjaa pääsäikeen kanssa
 	if todo.is_empty() or (_warm_thread != null and _warm_thread.is_alive()):
 		return
 	if _warm_thread != null:
@@ -96,9 +96,15 @@ func _on_transition(t: Transition) -> void:
 	if _warm_thread != null and _warm_thread.is_alive() and not CaveWorld.is_cached(d["cave"], "region_" + target):
 		while _warm_thread.is_alive():
 			await get_tree().process_frame
+	# Vanha alue vapautetaan jonoon (queue_free), ei heti: heti vapautus voi osua kesken fysiikan, navigoinnin tai signaalin käsittelyn olevaan olioon.
+	# Poistettu solmu ei ole enää puussa, joten se on pois ryhmistä, fysiikasta ja navigoinnista; yhteydet ja viittaukset katkaistaan ennen jonoon laittoa.
 	var old := region
+	if old.transition_requested.is_connected(_on_transition):
+		old.transition_requested.disconnect(_on_transition)
+	old.player = null
 	remove_child(old)
-	old.free()
+	old.queue_free()
+	region = null
 	_enter_region(target, arrive)
 	var back := create_tween()
 	back.tween_property(_fade, "color:a", 0.0, 0.9)

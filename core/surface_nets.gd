@@ -4,7 +4,6 @@ extends RefCounted
 ## joten reunoilla pinta sulautuu saumattomasti. Ei solmuriippuvuuksia.
 
 const BLUR_W := 0.25   # naapurin paino (0,25 = [1 2 1]/4); pienempi säilyttää ohuet piirteet ja pitää verkon lähellä SDF:ää (sijoittelu mitataan SDF:stä)
-static var dropped := 0   # mittaus: pudotetut nelikulmiot (puuttuva ruutuverteksi)
 const EDGES := [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]
 
 
@@ -91,7 +90,6 @@ static func mesh_field(vals: PackedFloat32Array, origin: Vector3, cell: float, n
 						1: q = [_ci(vidx, C, px - 1, py, pz - 1), _ci(vidx, C, px, py, pz - 1), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
 						_: q = [_ci(vidx, C, px - 1, py - 1, pz), _ci(vidx, C, px, py - 1, pz), _ci(vidx, C, px, py, pz), _ci(vidx, C, px - 1, py, pz)]
 					if q[0] < 0 or q[1] < 0 or q[2] < 0 or q[3] < 0:
-						dropped += 1
 						continue
 					# Suunta ratkaistaan kentän merkistä (ilma on negatiivinen puoli), ei gradientista: gradientista arvattu kiertosuunta
 					# käänsi viereisiä kolmioita eri tavoin, ja kääntöpuoli katoaa takapuolikarsinnassa (reikä, josta näkee läpi).

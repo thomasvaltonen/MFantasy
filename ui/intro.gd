@@ -312,7 +312,7 @@ func _input(event: InputEvent) -> void:
 ## Maailman ensimmäinen alue generoidaan taustasäikeessä intron aikana (valmiit tulokset haetaan pääsäikeessä).
 func _start_warm() -> void:
 	var rid := str(DataDB.regions["start_region"])
-	var cave: Dictionary = DataDB.region_def(rid)["cave"]
+	var cave: Dictionary = (DataDB.region_def(rid)["cave"] as Dictionary).duplicate(true)   # kopio: säie ei jaa sanakirjaa pääsäikeen kanssa
 	if CaveWorld.is_cached(cave, "region_" + rid):
 		return
 	_warm = Thread.new()
