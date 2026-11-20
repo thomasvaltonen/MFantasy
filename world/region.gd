@@ -979,13 +979,38 @@ func _grazing_site(pos: Vector3) -> void:
 		m.rotation.y = rng.randf() * TAU
 
 
+var _wander_taken: Array = []
+
+
+## Kulkijan kotipiste: tilan oikea lattia (ei kuoppa tai syvempi taso): lattia saa poiketa tilan lattiakorkeudesta enintään 1,3 m, muuten kokeillaan viereisiä pisteitä.
+## (F8 13:48:04: kaksi kulkijaa syntyi kuoppaan eivätkä päässeet sieltä pois.)
+func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
+	var spaces: Dictionary = def.get("spaces", {})
+	if spaces.has(str(w.get("space", ""))):
+		var hall: Array = spaces[str(w["space"])]["hall"]
+		var expected := float(hall[1]) - 3.2
+		for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
+			var f := floor_near(x + o.x, z + o.y, expected + 3.0)
+			if f.y != -INF and absf(f.y - expected) < 1.3:
+				return f
+	return floor_at(x, z)
+
+
 func _spawn_wanderers(st: Dictionary) -> void:
 	var dead: Array = st.get("wanderers_dead", [])
 	for w in def.get("wanderers", []):
 		await _slice("kulkija")
 		if str(w["id"]) in dead:
 			continue
-		var home := floor_at(float(w["pos"][0]), float(w["pos"][1]))
+		var wx := float(w["pos"][0])
+		var wz := float(w["pos"][1])
+		var spread_n := 0
+		while spread_n < 8 and _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(wx, wz)) < 2.0):
+			spread_n += 1   # kaksi kulkijaa ei saa syntyä päällekkäin: päällekkäiset kapselit työnsivät pienemmän lattian läpi (F8 13:48:04)
+			wx = float(w["pos"][0]) + cos(float(spread_n) * 2.4) * 2.2 * float(spread_n)
+			wz = float(w["pos"][1]) + sin(float(spread_n) * 2.4) * 2.2 * float(spread_n)
+		_wander_taken.append(Vector2(wx, wz))
+		var home := _wander_floor(w, wx, wz)
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
 		if home.y == -INF or goal.y == -INF:
 			continue

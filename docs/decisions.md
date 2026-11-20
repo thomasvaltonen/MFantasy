@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-20 – F8-korjauskierros 5 (kuoppaan syntyneet kulkijat, arkun upotus)
+Kulkijat (13:48:04): kaksi kulkijaa syntyi samaan pisteeseen (sama tila, sama siirtymä), ja päällekkäiset kapselit työnsivät pienemmän olennon lattian läpi kallion sisään, jossa se putosi ja jäi kuoppaan. Nyt kulkijoiden kotipisteet erotetaan toisistaan (`Region._wander_taken`) ja piste haetaan tilan oikealta lattialta (`_wander_floor`: enintään 1,3 m poikkeama tilan lattiasta). Uusi testi `tests/slow/test_spawns.gd` (raportoitujen maailmojen siemenet) epäonnistuu vanhalla koodilla (olento -25 m lattian alla). Arkun upotus (07:51:12): huonearkut sijoitetaan fysiikkalattialle (edellinen kierros); mitattu upotus nyt korkeintaan 0,11 m, ja arkun raja tiukennettiin 0,15 m:iin (`prop_rules.json`). Ei tehty: kulmien ulkoasu (13:56:23) ja portin ja kiviseinän sulautuminen (13:56:45).
+
 ## 2026-11-20 – Aloitusalueen kammioiden suurennus
 Aloitusalueen kammioiden vaakasäteet 15 % suuremmiksi (`HALL_SCALE` `tools/gen_regions.js`) ja katto korkeammalle (säde 4,5 -> 5,3, lattian pohjasäde ennallaan 3,2, joten lattiakorkeudet pysyvät); vierekkäiset kammiot eivät sulaudu yhteen (välit tarkistettu). Muut alueet ennallaan (hyväksyntä ensin: uudet asiat aloitusalueelle). Seuraukset ja korjaukset: pilarin kärjessä oleva esine oli saavuttamaton (`RegionGen.pick_floor`: esine enintään 3 m salin lattian yläpuolella), kuilupesän ja hajautetun pesän luut hylätään, jos jalanjäljen alla on porras (yli 0,6 m). Tarkistettu: aluerakenne, tilat (pääpiirre näkyy sisäänkäynniltä), yhteydet, pesät, huoneet, vahvat olennot, luolaverkon eheys (reiät, kiertosuunta, taitteet, saumat 130 asteeseen asti), kamera matalan katon alla, sijoittelu ja proppitarkistus (r1: 0 löydöstä 6 siemenellä); kuvat `debug/spaces/`.
 

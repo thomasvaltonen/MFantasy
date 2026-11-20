@@ -1,1 +1,380 @@
-[]
+[
+ {
+  "depth": 0.11,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@Node3D@805",
+  "pos": [
+   -23.8,
+   2.5,
+   -28.0
+  ],
+  "region": "r1",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@Node3D@799",
+  "pos": [
+   56.0,
+   4.8,
+   -22.0
+  ],
+  "region": "r1",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.09,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1064/@Node3D@1065/@Node3D@1849",
+  "pos": [
+   -23.8,
+   2.5,
+   -28.0
+  ],
+  "region": "r1",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1064/@Node3D@1065/@Node3D@1843",
+  "pos": [
+   56.0,
+   4.8,
+   -22.0
+  ],
+  "region": "r1",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@2110/@Node3D@2111/@Node3D@2617",
+  "pos": [
+   -56.0,
+   7.0,
+   22.0
+  ],
+  "region": "r2",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@2872/@Node3D@2873/@Node3D@3379",
+  "pos": [
+   -56.0,
+   7.0,
+   22.0
+  ],
+  "region": "r2",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.07,
+  "group": "Region",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@3634/@Node3D@3635/@Node3D@4482",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.07,
+  "group": "Region",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@3634/@Node3D@3635/@Node3D@4482",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.09,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@3634/@Node3D@3635/@Node3D@4482",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.07,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@3634/@Node3D@3635/@Node3D@4478",
+  "pos": [
+   3.5,
+   7.7,
+   -40.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@3634/@Node3D@3635/@Node3D@4466",
+  "pos": [
+   -34.0,
+   6.8,
+   -62.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.06,
+  "group": "Region",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@4728/@Node3D@4729/@Node3D@5575",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.06,
+  "group": "Region",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@4728/@Node3D@4729/@Node3D@5575",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@4728/@Node3D@4729/@Node3D@5575",
+  "pos": [
+   0.5,
+   9.4,
+   4.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@4728/@Node3D@4729/@Node3D@5571",
+  "pos": [
+   3.5,
+   7.7,
+   -40.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@4728/@Node3D@4729/@Node3D@5559",
+  "pos": [
+   -34.0,
+   6.8,
+   -62.0
+  ],
+  "region": "r3",
+  "role": "chest",
+  "seed": 8919
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@6739/@Node3D@6740/@Node3D@7152",
+  "pos": [
+   22.0,
+   6.8,
+   -50.0
+  ],
+  "region": "r5",
+  "role": "chest",
+  "seed": 1000
+ },
+ {
+  "depth": 0.08,
+  "group": "Region",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@7312/@Node3D@7313/@Node3D@7733",
+  "pos": [
+   22.0,
+   6.8,
+   -50.0
+  ],
+  "region": "r5",
+  "role": "chest",
+  "seed": 8919
+ }
+]

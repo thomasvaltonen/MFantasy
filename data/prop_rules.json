@@ -69,10 +69,10 @@
    "why": "Pudotettu varuste lepää epätasaisella pinnalla."
   },
   "chest": {
-   "float_max": 0.3,
-   "sink_max": 0.3,
-   "embed_max": 0.3,
-   "why": "Arkku lepää huoneen epätasaisella lattialla (korkeintaan 0,3 m); sijoitus fysiikkalattialla."
+   "float_max": 0.15,
+   "sink_max": 0.15,
+   "embed_max": 0.15,
+   "why": "Arkku lepää huoneen lattialla fysiikkalattiaa vasten (mitattu: korkeintaan 0,11 m); raja tiukennettu F8 07:51:12 jälkeen."
   },
   "rock|TreasureRoom": {
    "rests": false,
