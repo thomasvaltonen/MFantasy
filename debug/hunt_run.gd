@@ -113,6 +113,7 @@ func _report() -> void:
 	print("huomasi pelaajan: %d" % int(s["noticed"]))
 	print("lähti perään: %d (jaksoja %d)" % [int(s["chased"]), int(s["episodes"])])
 	print("kesto mediaani %.1f s, pisin %.1f s" % [float(s["dur_median"]), float(s["dur_max"])])
+	print("jahdin aika %.0f s, josta jumissa/paikallaan vaikka reitti on: %.1f s = %.1f %%" % [float(s["chase_s"]), float(s["stuck_s"]), 100.0 * float(s["stuck_share"])])
 	print("päättymissyyt: %s" % str(s["ends"]))
 	print("jaksot läsnäolon syyn mukaan: %s" % str(s["by_reason"]))
 	print("vahinkoa yhteensä: %.0f" % float(_stats.get("damage", 0.0)))

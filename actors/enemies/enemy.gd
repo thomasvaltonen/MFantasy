@@ -14,6 +14,7 @@ var killed_unaware := false
 var provoked := false
 var _flee_used := false
 var body_radius := 0.4
+var _nav_class := 0   # navigointiverkon kokoluokka (Region.NAV_CLASSES): iso olento kulkee leveämmällä verkolla, jottei se tartu kulmiin
 var state: S = S.IDLE
 
 var _model: Node3D
@@ -104,6 +105,7 @@ func _ready() -> void:
 	nav.target_desired_distance = 0.8
 	nav.radius = 0.4
 	add_child(nav)
+	nav.set_navigation_map(Region.nav_map_for(self, _nav_class))   # oman kokoluokan kartta
 	_t = GameState.rng.randf_range(0.5, 2.0)
 	_nerve = GameState.rng.randf()
 
@@ -127,6 +129,7 @@ func _build_body() -> void:
 	shape.position.y = cap.height * 0.5
 	add_child(shape)
 	body_radius = r
+	_nav_class = Region.nav_class(r, cap.height)
 
 	_em = EnemyModel.create(cfg["model"], tint, s)
 	if rare:
@@ -365,24 +368,66 @@ func _stop(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, 0.0, _accel * 0.8 * delta)
 
 
+var _meas_pos := Vector3.ZERO
+var _meas_t := 0.0
+
+
+## Mittaus (vain hunt_run): ikkunamittaus 1 s välein: jos jahtaaja on edennyt alle 30 % tavoitevauhdista, kohde on yli 2,5 m päässä ja navigointiverkon reitti kohteeseen on olemassa, ikkuna lasketaan jumiksi.
+func _measure_chase(p: Vector3, speed: float, delta: float) -> void:
+	_meas_t += delta
+	if _meas_t < 1.0:
+		return
+	var moved := Vector2(global_position.x - _meas_pos.x, global_position.z - _meas_pos.z).length() / _meas_t
+	var win := _meas_t
+	_meas_t = 0.0
+	_meas_pos = global_position
+	var stuck := false
+	if moved < 0.3 * speed and global_position.distance_to(p) > 2.5:
+		var m := nav.get_navigation_map()
+		var path := NavigationServer3D.map_get_path(m, global_position, p, true)
+		stuck = path.size() > 1 and path[path.size() - 1].distance_to(p) < 1.5
+		if stuck and OS.get_environment("STUCK_DIAG") != "" and HuntLog.diag < 60:
+			HuntLog.diag += 1
+			var dd := nav.get_next_path_position() - global_position
+			dd.y = 0.0
+			var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.5, 0), global_position + Vector3(0, 0.5, 0) + dd.normalized() * (body_radius + 0.8), 1 | 2 | 4)
+			q.exclude = [get_rid()]
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			var col := ""
+			if not hit.is_empty():
+				var cn := hit["collider"] as Node
+				col = " ESTE=%s/%s" % [cn.get_class(), cn.get_parent().get_class() if cn.get_parent() != null else ""]
+			print("JUMI ", monster_id, " r=", snappedf(body_radius, 0.01), " pos ", global_position.snapped(Vector3(0.1, 0.1, 0.1)), " kohde ", p.snapped(Vector3(0.1, 0.1, 0.1)), " etäisyys ", snappedf(global_position.distance_to(p), 0.1), " reitti ", path.size(), " v ", velocity.snapped(Vector3(0.1, 0.1, 0.1)), " liike ", snappedf(moved, 0.01), col)
+	HuntLog.chase_tick(win, stuck)
+
+
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
+	if HuntLog.enabled and state == S.CHASE:
+		_measure_chase(p, speed, delta)
 	_repath_t -= delta
 	if _repath_t <= 0.0 or p.distance_to(nav.target_position) > 0.5:
 		nav.target_position = p
 		_repath_t = 0.25
-	var next := p
-	if not nav.is_navigation_finished():
-		var np := nav.get_next_path_position()
-		# Tyhjä tai alkupisteeseen jäävä reitti -> kulje suoraan kohti.
-		if np.distance_to(global_position) > 0.1:
-			next = np
-	var d := next - global_position
+	# Kuljetaan vain navigointiverkon reittiä. Suoraan kohti saa ohjata vain aivan lähellä (alle 1,2 m): muuten seinää vasten ajaminen jäisi jumiin.
+	# Jos reittiä ei ole tai se päättyy kauas kohteesta (kohde on verkon ulkopuolella, esim. jyrkällä rinteellä), kuljetaan reitin loppupisteeseen ja jäädään siihen.
+	var flat := Vector2(p.x - global_position.x, p.z - global_position.z).length()
+	var d := Vector3.ZERO
+	if flat < 1.2 or NavigationServer3D.map_get_iteration_id(nav.get_navigation_map()) == 0:   # ei vielä verkkoa (testimaailma, ensimmäinen kuva): suoraan
+		d = p - global_position
+	elif not nav.is_navigation_finished():
+		nav.get_next_path_position()   # päivittää agentin reittiindeksin
+		# Reitin pisteet ovat noin 0,5 m jalkojen yläpuolella, joten agentin 3D-etäisyys ei koskaan täyty pisteen kohdalla: valitaan seuraava piste vaakaetäisyyden mukaan.
+		var path := nav.get_current_navigation_path()
+		for i in range(nav.get_current_navigation_path_index(), path.size()):
+			var q: Vector3 = path[i]
+			if Vector2(q.x - global_position.x, q.z - global_position.z).length() > 0.4:
+				d = q - global_position
+				break
 	d.y = 0.0
-	if d.length() < 0.15 and Vector2(p.x - global_position.x, p.z - global_position.z).length() > 0.8:
-		d = p - global_position   # reitin seuraava piste on omassa kohdassa (navigointi jumissa): kuljetaan suoraan kohti
-		d.y = 0.0
 	if d.length() < 0.05:
 		_stop(delta)
+		var to := p - global_position   # reitti ei vie eteenpäin (perillä tai kohde verkon ulkopuolella): katse pysyy kohteessa
+		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
 		return
 	d = d.normalized()
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
@@ -1439,8 +1484,8 @@ func temper_of() -> String:
 
 ## Alin luu lasketaan lattian tasolle (hieman verkon paksuuden verran sen päälle), ettei ruumis leiju.
 func _ground_corpse() -> void:
-	if not is_dead or _model == null or not is_instance_valid(_model):
-		return
+	if not is_dead or _model == null or not is_instance_valid(_model) or not is_inside_tree():
+		return   # alue on voitu poistaa puusta ajastimen aikana
 	var sk := _model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if sk == null:
 		return

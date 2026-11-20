@@ -29,9 +29,10 @@ func test_player_camera_uses_the_rig_and_resizes_smoothly() -> void:
 		await get_tree().physics_frame
 	var p: Player = get_tree().get_first_node_in_group("player")
 	await get_tree().process_frame
-	assert_almost_eq(p._spring.spring_length, float(CameraRig.params(1.0)["distance"]), 0.05)
+	assert_almost_eq(p._cam_dist, float(CameraRig.params(1.0)["distance"]), 0.05)
+	assert_lte(p._spring.spring_length, p._cam_dist + 0.001, "jousen pituus on enintään nimellinen (kallio voi lyhentää sitä)")
 	assert_lt(p._camera.global_position.y - p.global_position.y, 1.4, "kamera on enintään olkapään korkeudella")
 	p.camera_mult = 1.8
 	for _i in 300:
 		await get_tree().process_frame
-	assert_almost_eq(p._spring.spring_length, float(CameraRig.params(1.0, 1.8)["distance"]), 0.1, "kertoimen vaihto näkyy (vertailuasema)")
+	assert_almost_eq(p._cam_dist, float(CameraRig.params(1.0, 1.8)["distance"]), 0.1, "kertoimen vaihto näkyy (nimellinen etäisyys; jousen pituus voi olla seinän rajaama)")

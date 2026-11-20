@@ -8,6 +8,9 @@ static var noticed: Dictionary = {}     # vihollisen id -> ensimmäinen huomioai
 static var chased: Dictionary = {}      # vihollisen id -> takaa-ajojen määrä
 static var episodes: Array = []         # {id, species, reason (läsnäolon syy), start, dur, end}
 static var _open: Dictionary = {}
+static var diag := 0   # mittauksen jumidiagnostiikan laskuri
+static var chase_s := 0.0     # takaa-ajon aika yhteensä (vihollisen aikaa, sekunteja)
+static var stuck_s := 0.0     # josta aikaa, jolloin vihollinen seisoo tai on jumissa vaikka navigointiverkon reitti pelaajalle on olemassa
 
 
 static func reset() -> void:
@@ -15,6 +18,8 @@ static func reset() -> void:
 	chased = {}
 	episodes = []
 	_open = {}
+	chase_s = 0.0
+	stuck_s = 0.0
 
 
 static func now() -> float:
@@ -44,6 +49,14 @@ static func chase_end(e: Node, why: String) -> void:
 	episodes.append(ep)
 
 
+static func chase_tick(delta: float, stuck: bool) -> void:
+	if not enabled:
+		return
+	chase_s += delta
+	if stuck:
+		stuck_s += delta
+
+
 static func summary() -> Dictionary:
 	var ends := {}
 	var durs: Array = []
@@ -54,6 +67,7 @@ static func summary() -> Dictionary:
 		by_reason[ep["reason"]] = int(by_reason.get(ep["reason"], 0)) + 1
 	durs.sort()
 	return {
+		"chase_s": chase_s, "stuck_s": stuck_s, "stuck_share": stuck_s / maxf(chase_s, 0.001),
 		"noticed": noticed.size(), "chased": chased.size(), "episodes": episodes.size(), "ends": ends, "by_reason": by_reason,
 		"dur_median": durs[durs.size() / 2] if not durs.is_empty() else 0.0,
 		"dur_max": durs[-1] if not durs.is_empty() else 0.0,

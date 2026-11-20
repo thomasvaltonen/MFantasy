@@ -976,10 +976,15 @@ func _process(delta: float) -> void:
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
 	_cam_dist = lerpf(_cam_dist, float(cp["distance"]), rs)
 	_cam_h = lerpf(_cam_h, float(cp["height"]), rs)
-	_spring.spring_length = _cam_dist
 	var target := global_position + Vector3(0, _cam_h, 0)
+	# pivot ei saa nousta matalan katon yläpuolelle kallion sisään: säde vyötäröltä pivotiin
+	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
+	var ph := get_world_3d().direct_space_state.intersect_ray(pq)
+	if not ph.is_empty():
+		target.y = minf(target.y, (ph["position"] as Vector3).y - 0.25)
 	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, float(DataDB.balance["camera"]["follow_speed"]) * delta))
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
+	_spring.spring_length = _clear_cam_dist()
 
 	if _shake_time > 0.0:
 		_shake_time -= delta
@@ -990,6 +995,21 @@ func _process(delta: float) -> void:
 			_shake_amount = 0.0
 			_camera.h_offset = 0.0
 			_camera.v_offset = 0.0
+
+
+## Kameran etäisyys ilman kallion sisään menoa: säde pivotista kameraan. Jousivarren pallonmuoto ei havaitse seinää, jos pivot on alle 0,3 m päässä
+## kalliosta (matala ulkoneva katto pään yllä): pallo alkaa törmäyksen sisältä eikä osu mihinkään, ja kamera päätyi kiven sisään (F8 18:29:19).
+func _clear_cam_dist() -> float:
+	var from := _cam_pivot.global_position
+	var dir := _cam_pivot.global_transform.basis.z.normalized()
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (_cam_dist + CAM_MARGIN), 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return _cam_dist
+	return clampf(from.distance_to(hit["position"] as Vector3) - CAM_MARGIN, 0.05, _cam_dist)
+
+
+const CAM_MARGIN := 0.4
 
 
 # --- Syöminen ---------------------------------------------------------------

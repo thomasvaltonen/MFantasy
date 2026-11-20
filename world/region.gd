@@ -23,6 +23,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	id = region_id
 	decor_only = p_decor_only
 	def = DataDB.region_def(id)
+	_make_nav_maps()
 	cave = CaveWorld.new()
 	add_child(cave)
 	cave.build(def["cave"], "region_" + id)
@@ -564,29 +565,92 @@ func _spawn_transitions() -> void:
 		tr.triggered.connect(func(x: Transition) -> void: transition_requested.emit(x))
 
 
+## Navigointiverkon kokoluokat (agentin säde ja korkeus): jokaiselle luokalle leivotaan oma verkko omalle kerrokselle (bitti = luokan indeksi).
+## Iso olento ei mahdu pienelle suunnitellulle reitille, vaan tarttuu kulmiin ja kallion reunoihin; leveämmältä verkolta pienet raot jäävät pois.
+const NAV_CLASSES := [{"r": 0.5, "h": 1.75}, {"r": 1.0, "h": 3.25, "cell": 1.0}, {"r": 2.0, "h": 4.5, "cell": 1.0}]   # moninkertoja verkon solukoosta (0,25), muuten moottori varoittaa
+
+
+## Jokaisella kokoluokalla on oma navigointikartta (luokka 0 käyttää maailman oletuskarttaa): päällekkäiset verkot samalla kartalla aiheuttaisivat reunojen yhdistämisvirheitä.
+var nav_maps: Array = []
+
+
+func _make_nav_maps() -> void:
+	nav_maps = [get_world_3d().navigation_map]
+	for i in range(1, NAV_CLASSES.size()):
+		var m := NavigationServer3D.map_create()
+		NavigationServer3D.map_set_active(m, true)
+		NavigationServer3D.map_set_cell_size(m, float(NAV_CLASSES[i].get("cell", NavigationServer3D.map_get_cell_size(nav_maps[0]))))
+		NavigationServer3D.map_set_cell_height(m, NavigationServer3D.map_get_cell_height(nav_maps[0]))
+		NavigationServer3D.map_set_up(m, NavigationServer3D.map_get_up(nav_maps[0]))
+		nav_maps.append(m)
+
+
+func _exit_tree() -> void:
+	for rr in _nav_server_regions:
+		NavigationServer3D.free_rid(rr)
+	_nav_server_regions = []
+	for i in range(1, nav_maps.size()):
+		NavigationServer3D.map_set_active(nav_maps[i], false)
+		NavigationServer3D.free_rid(nav_maps[i])
+	nav_maps = []
+
+
+## Navigointikartta olennolle, jolla on annettu kokoluokka: etsii solmun alueen; ilman aluetta (testimaailma) oletuskartta.
+static func nav_map_for(node: Node, cls: int) -> RID:
+	var n := node.get_parent()
+	while n != null and not (n is Region):
+		n = n.get_parent()
+	if n != null and cls < (n as Region).nav_maps.size():
+		return (n as Region).nav_maps[cls]
+	return node.get_world_3d().navigation_map
+
+
+static func nav_class(radius: float, height: float) -> int:
+	for i in NAV_CLASSES.size():
+		if radius <= float(NAV_CLASSES[i]["r"]) + 0.05 and height <= float(NAV_CLASSES[i]["h"]) + 0.05:
+			return i
+	return NAV_CLASSES.size() - 1
+
+
 func _bake_navigation() -> void:
-	var region := NavigationRegion3D.new()
-	var nm := NavigationMesh.new()
-	nm.agent_radius = 0.5
-	nm.agent_height = 1.75
-	nm.agent_max_slope = 50.0
-	nm.agent_max_climb = 0.75
-	nm.cell_size = 0.25
-	nm.filter_low_hanging_obstacles = false
-	nm.filter_ledge_spans = false
-	nm.filter_walkable_low_height_spans = true
-	nm.region_min_size = 4.0
-	nm.region_merge_size = 20.0
-	nm.cell_height = 0.25
-	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nm.geometry_collision_mask = 1
-	add_child(region)
 	var src := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(nm, src, self)
-	NavigationServer3D.bake_from_source_geometry_data(nm, src)
-	region.navigation_mesh = nm
-	if nm.get_polygon_count() == 0:
-		push_warning("Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
+	var probe := NavigationMesh.new()
+	probe.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	probe.geometry_collision_mask = 1
+	NavigationServer3D.parse_source_geometry_data(probe, src, self)   # geometria jäsennetään kerran, kaikki luokat leivotaan samasta
+	for i in NAV_CLASSES.size():
+		var nm := NavigationMesh.new()
+		nm.agent_radius = float(NAV_CLASSES[i]["r"])
+		nm.agent_height = float(NAV_CLASSES[i]["h"])
+		nm.agent_max_slope = 50.0
+		nm.agent_max_climb = 0.75
+		nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
+		nm.filter_low_hanging_obstacles = false
+		nm.filter_ledge_spans = false
+		nm.filter_walkable_low_height_spans = true
+		nm.region_min_size = 4.0
+		nm.region_merge_size = 20.0
+		nm.cell_height = 0.25
+		nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+		nm.geometry_collision_mask = 1
+		NavigationServer3D.bake_from_source_geometry_data(nm, src)
+		if i == 0:
+			var region := NavigationRegion3D.new()
+			add_child(region)
+			region.navigation_mesh = nm
+			if nm.get_polygon_count() == 0:
+				push_warning("Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
+		else:
+			# isommat luokat: palvelimen alue omalla kartallaan (ei solmua, jotta alue ei liity oletuskarttaan)
+			var rr := NavigationServer3D.region_create()
+			NavigationServer3D.region_set_map(rr, nav_maps[i])
+			NavigationServer3D.region_set_navigation_mesh(rr, nm)
+			NavigationServer3D.region_set_transform(rr, Transform3D.IDENTITY)
+			NavigationServer3D.region_set_enabled(rr, true)
+			_nav_server_regions.append(rr)
+
+
+var _nav_server_regions: Array = []
 
 
 # --- Pesien asukkaat -------------------------------------------------------------------

@@ -90,6 +90,38 @@ func test_transition_moves_player_to_next_region_and_back() -> void:
 	assert_eq(world.region.id, "r1")
 
 
+func test_old_region_is_fully_released_after_transition() -> void:
+	# Vanhaan alueeseen ei jää viittauksia: alue ja sen oliot vapautuvat, mikään ryhmä ei sisällä vanhoja olioita, signaaliyhteys on katkaistu ja navigointikartalla on vain uuden alueen alue.
+	var old: Region = world.region
+	var old_nodes: Array = [old]
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if old.is_ancestor_of(e):
+			old_nodes.append(e)
+	assert_gt(old_nodes.size(), 1, "vanhalla alueella on vihollisia")
+	var t: Transition
+	for x in get_tree().get_nodes_in_group("transitions"):
+		t = x
+		break
+	world._on_transition(t)
+	var guard := 0
+	while (world._traveling or world.region.id != "r2") and guard < 2000:
+		await get_tree().process_frame
+		guard += 1
+	for _i in 5:
+		await get_tree().process_frame
+	for n in old_nodes:
+		assert_false(is_instance_valid(n), "vanha olio on vapautettu")
+	for g in ["enemies", "transitions", "light_sources", "player"]:
+		for n in get_tree().get_nodes_in_group(g):
+			assert_true(world.region.is_ancestor_of(n) or n == world.player or world.is_ancestor_of(n) and not (n is Enemy), "%s-ryhmässä ei ole vanhan alueen olioita" % g)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		assert_true(world.region.is_ancestor_of(e), "kaikki viholliset kuuluvat uuteen alueeseen")
+	var regions := NavigationServer3D.map_get_regions(world.region.get_world_3d().navigation_map)
+	for r in regions:
+		var owner_id := NavigationServer3D.region_get_owner_id(r)
+		assert_true(owner_id == 0 or instance_from_id(owner_id) != null, "navigointialueen omistaja on olemassa")
+
+
 func test_continue_restores_same_world() -> void:
 	var seed_before := GameState.world.world_seed
 	var enemies_before := (GameState.world.region("r1")["nests"] as Array).size()
