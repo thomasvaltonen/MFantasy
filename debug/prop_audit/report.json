@@ -1,0 +1,2165 @@
+[
+ {
+  "depth": 0.82,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@498",
+  "pos": [
+   -28.6,
+   2.4,
+   15.8
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 0.83,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@498",
+  "pos": [
+   -28.6,
+   2.4,
+   15.8
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 0.8,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@489",
+  "pos": [
+   -28.4,
+   2.0,
+   17.3
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 0.8,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@489",
+  "pos": [
+   -28.4,
+   2.0,
+   17.3
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@480",
+  "pos": [
+   -30.0,
+   6.2,
+   16.0
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "ei lattiaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@478",
+  "pos": [
+   -26.3,
+   6.2,
+   15.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@476",
+  "pos": [
+   -26.8,
+   6.6,
+   15.0
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@472",
+  "pos": [
+   -29.9,
+   6.4,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 3.09,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@421",
+  "pos": [
+   -22.2,
+   20.7,
+   15.6
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 3.08,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@421",
+  "pos": [
+   -22.2,
+   20.7,
+   15.6
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 2.02,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@410",
+  "pos": [
+   -23.5,
+   19.3,
+   18.0
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 1.84,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@410",
+  "pos": [
+   -23.5,
+   19.3,
+   18.0
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 1.95,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@399",
+  "pos": [
+   -23.6,
+   18.7,
+   17.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 1.58,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@399",
+  "pos": [
+   -23.6,
+   18.7,
+   17.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 2.02,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@388",
+  "pos": [
+   -23.5,
+   17.9,
+   18.2
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 1.66,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@388",
+  "pos": [
+   -23.5,
+   17.9,
+   18.2
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 2.04,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@377",
+  "pos": [
+   -23.8,
+   20.7,
+   18.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@362/@Node3D@366/@Node3D@377",
+  "pos": [
+   -23.8,
+   20.7,
+   18.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 175176
+ },
+ {
+  "depth": 0.75,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@316/@Node3D@334",
+  "pos": [
+   19.8,
+   4.4,
+   3.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.74,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@316/@Node3D@334",
+  "pos": [
+   19.8,
+   4.4,
+   3.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.66,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@294/@Node3D@314",
+  "pos": [
+   15.3,
+   4.7,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.66,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@294/@Node3D@314",
+  "pos": [
+   15.3,
+   4.7,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.55,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@294/@Node3D@312",
+  "pos": [
+   14.8,
+   4.6,
+   15.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.55,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@294/@Node3D@312",
+  "pos": [
+   14.8,
+   4.6,
+   15.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.47,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@292",
+  "pos": [
+   17.1,
+   5.8,
+   15.3
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.26,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@290",
+  "pos": [
+   18.7,
+   5.9,
+   16.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.67,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@276",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 1.15,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@276",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.67,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@276",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.54,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@270",
+  "pos": [
+   20.1,
+   4.9,
+   15.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.54,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@270",
+  "pos": [
+   20.1,
+   4.9,
+   15.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.35,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@268",
+  "pos": [
+   21.1,
+   4.9,
+   14.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.35,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@268",
+  "pos": [
+   21.1,
+   4.9,
+   14.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 0.73,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@265",
+  "pos": [
+   19.2,
+   4.8,
+   16.1
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 0.73,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@265",
+  "pos": [
+   19.2,
+   4.8,
+   16.1
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 0.7,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@254",
+  "pos": [
+   19.6,
+   6.5,
+   14.1
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 1.75,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@248",
+  "pos": [
+   22.4,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 1.75,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@248",
+  "pos": [
+   22.4,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 1.44,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@246",
+  "pos": [
+   22.8,
+   3.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 1.44,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@246",
+  "pos": [
+   22.8,
+   3.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 175176
+ },
+ {
+  "depth": 1.55,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@243",
+  "pos": [
+   21.3,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 1.55,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@243",
+  "pos": [
+   21.3,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 0.68,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@239",
+  "pos": [
+   21.7,
+   5.7,
+   13.5
+  ],
+  "region": "r1",
+  "role": "straw_pile",
+  "seed": 175176
+ },
+ {
+  "depth": 0.63,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@232",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 1.03,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@232",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.63,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@232",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.71,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@206/@Node3D@221",
+  "pos": [
+   23.1,
+   4.0,
+   12.6
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 0.71,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@206/@Node3D@221",
+  "pos": [
+   23.1,
+   4.0,
+   12.6
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 175176
+ },
+ {
+  "depth": 0.53,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@254",
+  "other_pos": [
+   19.6,
+   6.5,
+   14.1
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@276",
+  "pos": [
+   18.8,
+   6.7,
+   14.3
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.4,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@228/@Node3D@232",
+  "other_pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@250/@Node3D@254",
+  "pos": [
+   20.3,
+   6.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.25,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@272/@Node3D@276",
+  "other_pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@13/@Node3D@14/@StaticBody3D@202/@Node3D@338/@Node3D@294/@Node3D@298",
+  "pos": [
+   17.1,
+   6.2,
+   14.2
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 175176
+ },
+ {
+  "depth": 0.82,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1587",
+  "pos": [
+   -28.6,
+   2.4,
+   15.8
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 0.83,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1587",
+  "pos": [
+   -28.6,
+   2.4,
+   15.8
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 0.8,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1578",
+  "pos": [
+   -28.4,
+   2.0,
+   17.3
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 0.8,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1578",
+  "pos": [
+   -28.4,
+   2.0,
+   17.3
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1569",
+  "pos": [
+   -30.0,
+   6.2,
+   16.0
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "ei lattiaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1567",
+  "pos": [
+   -26.3,
+   6.2,
+   15.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1565",
+  "pos": [
+   -26.8,
+   6.6,
+   15.0
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1561",
+  "pos": [
+   -29.9,
+   6.4,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 3.09,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1510",
+  "pos": [
+   -22.2,
+   20.7,
+   15.6
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 3.08,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1510",
+  "pos": [
+   -22.2,
+   20.7,
+   15.6
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 2.02,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1499",
+  "pos": [
+   -23.5,
+   19.3,
+   18.0
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 1.84,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1499",
+  "pos": [
+   -23.5,
+   19.3,
+   18.0
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 1.95,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1488",
+  "pos": [
+   -23.6,
+   18.7,
+   17.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 1.58,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1488",
+  "pos": [
+   -23.6,
+   18.7,
+   17.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 2.02,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1477",
+  "pos": [
+   -23.5,
+   17.9,
+   18.2
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 1.66,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1477",
+  "pos": [
+   -23.5,
+   17.9,
+   18.2
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 2.04,
+  "group": "DenShaft",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1466",
+  "pos": [
+   -23.8,
+   20.7,
+   18.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 2.0,
+  "group": "DenShaft",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1451/@Node3D@1455/@Node3D@1466",
+  "pos": [
+   -23.8,
+   20.7,
+   18.5
+  ],
+  "region": "r1",
+  "role": "cocoon",
+  "seed": 183095
+ },
+ {
+  "depth": 0.75,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1405/@Node3D@1423",
+  "pos": [
+   19.8,
+   4.4,
+   3.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.74,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1405/@Node3D@1423",
+  "pos": [
+   19.8,
+   4.4,
+   3.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.66,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1383/@Node3D@1403",
+  "pos": [
+   15.3,
+   4.7,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.66,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1383/@Node3D@1403",
+  "pos": [
+   15.3,
+   4.7,
+   16.1
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.55,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1383/@Node3D@1401",
+  "pos": [
+   14.8,
+   4.6,
+   15.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.55,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1383/@Node3D@1401",
+  "pos": [
+   14.8,
+   4.6,
+   15.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.47,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1381",
+  "pos": [
+   17.1,
+   5.8,
+   15.3
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.26,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1379",
+  "pos": [
+   18.7,
+   5.9,
+   16.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.67,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1365",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 1.15,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1365",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.67,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1365",
+  "pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.54,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1359",
+  "pos": [
+   20.1,
+   4.9,
+   15.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.54,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1359",
+  "pos": [
+   20.1,
+   4.9,
+   15.7
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.35,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1357",
+  "pos": [
+   21.1,
+   4.9,
+   14.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.35,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1357",
+  "pos": [
+   21.1,
+   4.9,
+   14.6
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 0.73,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1354",
+  "pos": [
+   19.2,
+   4.8,
+   16.1
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 0.73,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1354",
+  "pos": [
+   19.2,
+   4.8,
+   16.1
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 0.7,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1343",
+  "pos": [
+   19.6,
+   6.5,
+   14.1
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 1.75,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1337",
+  "pos": [
+   22.4,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 1.75,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1337",
+  "pos": [
+   22.4,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 1.44,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1335",
+  "pos": [
+   22.8,
+   3.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 1.44,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1335",
+  "pos": [
+   22.8,
+   3.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "bone",
+  "seed": 183095
+ },
+ {
+  "depth": 1.55,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1332",
+  "pos": [
+   21.3,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 1.55,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1332",
+  "pos": [
+   21.3,
+   3.3,
+   14.8
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 0.68,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1328",
+  "pos": [
+   21.7,
+   5.7,
+   13.5
+  ],
+  "region": "r1",
+  "role": "straw_pile",
+  "seed": 183095
+ },
+ {
+  "depth": 0.63,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1321",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 1.03,
+  "group": "DenSprawl",
+  "kind": "leijuu",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1321",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.63,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1321",
+  "pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.71,
+  "group": "DenSprawl",
+  "kind": "upotus",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1295/@Node3D@1310",
+  "pos": [
+   23.1,
+   4.0,
+   12.6
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 0.71,
+  "group": "DenSprawl",
+  "kind": "uppoaa",
+  "other": "",
+  "other_path": "",
+  "other_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1295/@Node3D@1310",
+  "pos": [
+   23.1,
+   4.0,
+   12.6
+  ],
+  "region": "r1",
+  "role": "ember",
+  "seed": 183095
+ },
+ {
+  "depth": 0.23,
+  "group": "Region",
+  "kind": "päällekkäin",
+  "other": "pickup:glow_mushroom",
+  "other_path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@Node3D@1622",
+  "other_pos": [
+   -11.9,
+   1.7,
+   -35.2
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@Node3D@1655",
+  "pos": [
+   -12.1,
+   1.7,
+   -35.2
+  ],
+  "region": "r1",
+  "role": "pickup:mineral",
+  "seed": 183095
+ },
+ {
+  "depth": 0.53,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1343",
+  "other_pos": [
+   19.6,
+   6.5,
+   14.1
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1365",
+  "pos": [
+   18.8,
+   6.7,
+   14.3
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.4,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1317/@Node3D@1321",
+  "other_pos": [
+   21.0,
+   6.2,
+   12.8
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1339/@Node3D@1343",
+  "pos": [
+   20.3,
+   6.3,
+   13.5
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ },
+ {
+  "depth": 0.25,
+  "group": "DenSprawl",
+  "kind": "päällekkäin",
+  "other": "hide_shelter",
+  "other_path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1361/@Node3D@1365",
+  "other_pos": [
+   17.9,
+   6.9,
+   14.5
+  ],
+  "path": "/root/PropAuditRun/@SubViewport@1102/@Node3D@1103/@StaticBody3D@1291/@Node3D@1427/@Node3D@1383/@Node3D@1387",
+  "pos": [
+   17.1,
+   6.2,
+   14.2
+  ],
+  "region": "r1",
+  "role": "hide_shelter",
+  "seed": 183095
+ }
+]

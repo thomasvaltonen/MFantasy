@@ -14,7 +14,8 @@ class Rec:
 	var basis := Basis.IDENTITY
 	var local_min := Vector3.ZERO   # OBB solmun omassa koordinaatistossa (skaalaamaton)
 	var local_max := Vector3.ZERO
-	var tangible := true            # rajalaatikko on luotettava (ei null-kokoa)
+	var group_name := ""
+	var group := 0                  # ryhmä: lähin Nest/Landmark/TreasureRoom/Seam-ryhmä (saman ryhmän osat saavat leikata enemmän: kasat, kivijoukot)
 
 
 static var _rules: Dictionary = {}
@@ -27,22 +28,50 @@ static func rules() -> Dictionary:
 	return _rules
 
 
-static func rule_for(role: String) -> Dictionary:
+## Sääntö roolille: oletus, sitten roolin poikkeus, sitten "rooli@ryhmä" (esim. "rock|TreasureRoom": huoneen kivipuvustus on rakenne, ei irtokivi).
+static func rule_for(role: String, group_name := "") -> Dictionary:
 	var d: Dictionary = (rules()["default"] as Dictionary).duplicate()
 	var r: Dictionary = rules()["roles"]
+	for k in r:
+		var ks := str(k)
+		if ks.ends_with("*") and role.begins_with(ks.trim_suffix("*")):
+			d.merge(r[k], true)   # joukkosääntö (esim. "pickup:*")
 	if r.has(role):
 		d.merge(r[role], true)
+	var gb := group_name.split("/")[0].split(" x ")[0]
+	if gb != "" and r.has(role + "|" + gb):
+		d.merge(r[role + "|" + gb], true)
 	return d
 
 
-static func overlap_allow(a: String, b: String) -> float:
+static func _ctx(r: Rec) -> String:
+	var gb := r.group_name.split("/")[0].split(" x ")[0]
+	var rr: Dictionary = rules()["roles"]
+	return (r.role + "|" + gb) if rr.has(r.role + "|" + gb) else r.role
+
+
+## Rooli täsmää kuvioon: täsmällinen nimi, ryhmätön nimi tai etuliite ("pickup:*").
+static func _pm(pat: String, full: String, base: String) -> bool:
+	if pat.ends_with("*") and pat != "*":
+		return full.begins_with(pat.trim_suffix("*")) or base.begins_with(pat.trim_suffix("*"))
+	return pat == full or pat == base
+
+
+## Sallittu tunkeuma kahden roolin välillä: eri ryhmien propeilla (pr[2]) ja saman ryhmän propeilla (pr[3], kasat ja joukot).
+static func overlap_allow(a: String, b: String, same_group: bool) -> float:
 	var o: Dictionary = rules()["overlap"]
-	var best := float(o["default"])
+	var best := float(o["same_group_default"]) if same_group else float(o["default"])
+	var ba := a.split("|")[0]
+	var bb := b.split("|")[0]
 	for pr in o["pairs"]:
 		var x := str(pr[0])
 		var y := str(pr[1])
-		if (x == a and (y == b or y == "*")) or (x == b and (y == a or y == "*")) or (x == "*" and (y == a or y == b)):
-			best = maxf(best, float(pr[2]))
+		var ma := _pm(x, a, ba)
+		var mb := _pm(y, b, bb)
+		var xa := _pm(y, a, ba)
+		var xb := _pm(x, b, bb)
+		if (ma and (mb or y == "*")) or (xb and (xa or y == "*")) or (x == "*" and (_pm(y, a, ba) or _pm(y, b, bb))):
+			best = maxf(best, float(pr[3]) if same_group else float(pr[2]))
 	return best
 
 
@@ -58,7 +87,7 @@ static func collect(region: Region) -> Array:
 			if rec != null:
 				out.append(rec)
 				continue   # alipuun solmuja ei käsitellä erikseen
-		if n is CaveWorld or n is Light3D or n is CollisionObject3D and not (n is LootChest):
+		if n is CaveWorld or n is Light3D:
 			continue
 		for c in n.get_children():
 			stack.append(c)
@@ -82,7 +111,7 @@ static func _record(nd: Node3D) -> Rec:
 	var inv := nd.global_transform.affine_inverse()
 	for mi in meshes:
 		var m := mi as MeshInstance3D
-		if m.mesh == null or not m.visible or m is MultiMeshInstance3D:
+		if m.mesh == null or not m.visible:
 			continue
 		var bb := m.get_aabb()
 		var t := inv * m.global_transform
@@ -107,6 +136,13 @@ static func _record(nd: Node3D) -> Rec:
 		r.role = "chest"
 	else:
 		r.role = "grounded:" + nd.name.rstrip("0123456789@")
+	var anc: Node = nd.get_parent()
+	while anc != null and not (anc is Nest or anc is Landmark or anc is TreasureRoom or anc is Outdoor or str(anc.name).begins_with("Seam_")):
+		anc = anc.get_parent()
+	r.group = anc.get_instance_id() if anc != null else nd.get_parent().get_instance_id()
+	var gn: Node = anc if anc != null else nd.get_parent()
+	var scr: Script = gn.get_script()
+	r.group_name = (str(scr.get_global_name()) if scr != null and str(scr.get_global_name()) != "" else gn.get_class()) + ("/" + str(gn.name) if str(gn.name).begins_with("Seam_") else "")
 	var gt := nd.global_transform
 	var sc := gt.basis.get_scale().abs()
 	r.basis = gt.basis.orthonormalized()
@@ -131,14 +167,25 @@ static func sample_points(r: Rec) -> Array:
 	return out
 
 
-## Pohjan näytepisteet: neljä kulmaa (sisään 15 %) ja keskipiste, pohjatason korkeudella.
+## Pohjan näytepisteet: neljä kulmaa (sisään 15 %) ja keskipiste maailman alimmalla sivulla (kierretyn propin pohja ei ole paikallinen -y: kyljellään oleva kääre tai luu).
 static func base_points(r: Rec) -> Array:
-	var out: Array = []
+	var best := 0
+	var bd := -1.0
+	for i in 3:
+		var d := absf(r.basis[i].y)
+		if d > bd:
+			bd = d
+			best = i
+	var sgn := 1.0 if r.basis[best].y > 0.0 else -1.0
+	var ax_a := (best + 1) % 3
+	var ax_b := (best + 2) % 3
 	var h := r.half
-	for sx in [-0.85, 0.85]:
-		for sz in [-0.85, 0.85]:
-			out.append(r.center + r.basis * Vector3(h.x * sx, -h.y, h.z * sz))
-	out.append(r.center + r.basis * Vector3(0, -h.y, 0))
+	var face_c := r.center - r.basis[best] * h[best] * sgn
+	var out: Array = []
+	for sa in [-0.85, 0.85]:
+		for sb in [-0.85, 0.85]:
+			out.append(face_c + r.basis[ax_a] * h[ax_a] * sa + r.basis[ax_b] * h[ax_b] * sb)
+	out.append(face_c)
 	return out
 
 
@@ -146,11 +193,11 @@ static func base_points(r: Rec) -> Array:
 static func penetration(a: Rec, b: Rec) -> float:
 	var axes: Array = []
 	for i in 3:
-		axes.append(a.basis.get_column(i))
-		axes.append(b.basis.get_column(i))
+		axes.append(a.basis[i])
+		axes.append(b.basis[i])
 	for i in 3:
 		for j in 3:
-			var c := a.basis.get_column(i).cross(b.basis.get_column(j))
+			var c := a.basis[i].cross(b.basis[j])
 			if c.length() > 0.001:
 				axes.append(c.normalized())
 	var d := b.center - a.center
@@ -167,11 +214,18 @@ static func penetration(a: Rec, b: Rec) -> float:
 
 
 static func _radius(r: Rec, v: Vector3) -> float:
-	return absf(r.basis.get_column(0).dot(v)) * r.half.x + absf(r.basis.get_column(1).dot(v)) * r.half.y + absf(r.basis.get_column(2).dot(v)) * r.half.z
+	return absf(r.basis[0].dot(v)) * r.half.x + absf(r.basis[1].dot(v)) * r.half.y + absf(r.basis[2].dot(v)) * r.half.z
 
 
 static func _is_ancestor_chain(a: Node, b: Node) -> bool:
 	return a.is_ancestor_of(b) or b.is_ancestor_of(a)
+
+
+## Onko löydös tunnettu avoin (vanha pesäluokka alueella, jonka pesät uusitaan aluetyössä)? Ks. data/prop_rules.json -> legacy_groups.
+static func is_legacy(f: Dictionary, region_id: String) -> bool:
+	var lg: Dictionary = rules().get("legacy_groups", {})
+	var g := str(f.get("group", "")).split(" x ")[0]
+	return lg.has(g) and region_id in (lg[g] as Array)
 
 
 ## Ajaa kaikki tarkistukset ja palauttaa löydökset: [{kind, role, other, depth, pos, path}].
@@ -181,19 +235,30 @@ static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 	var sdf: CaveSdf = region.cave.sdf
 	# 1. upotus ja 3. kiinnitys
 	for r in recs:
-		var rule := rule_for(r.role)
+		var rule := rule_for(r.role, r.group_name)
 		if bool(rule.get("skip", false)):
 			continue
 		var embed := -INF
-		for p in sample_points(r):
-			embed = maxf(embed, sdf.air(p))
-		if embed > float(rule["embed_max"]):
-			out.append({"kind": "upotus", "role": r.role, "other": "", "depth": embed, "pos": r.center, "path": str(r.node.get_path())})
-		if bool(rule.get("rests", true)):
+		var inside := 0
+		var pts := sample_points(r)
+		for p in pts:
+			var av := sdf.air(p)
+			embed = maxf(embed, av)
+			if av > 0.05:
+				inside += 1
+		var frac := float(inside) / float(pts.size())
+		if embed > float(rule["embed_max"]) and frac > float(rule.get("embed_frac_max", 0.0)):
+			out.append({"kind": "upotus", "role": r.role, "other": "", "depth": embed, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
+		if bool(rule.get("rests", true)) and not r.node.has_meta("stacked"):
 			var max_gap := -INF
 			var min_gap := INF
-			var missing := 0
+			var void_pts := 0
+			var rock_pts := 0
 			for p in base_points(r):
+				if sdf.air(p + Vector3(0, 0.05, 0)) > 0.02:
+					rock_pts += 1   # pohjapiste on kallion sisällä: upotettu, ei leijuva
+					min_gap = minf(min_gap, -maxf(sdf.air(p), 0.0))
+					continue
 				var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p + Vector3(0, -2.0, 0), 1)
 				var ex: Array[RID] = []
 				for c in r.node.find_children("*", "CollisionObject3D", true, false):
@@ -201,17 +266,17 @@ static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 				q.exclude = ex
 				var hit := space.intersect_ray(q)
 				if hit.is_empty():
-					missing += 1
+					void_pts += 1
 					continue
 				var gap: float = p.y - (hit["position"] as Vector3).y
 				max_gap = maxf(max_gap, gap)
 				min_gap = minf(min_gap, gap)
-			if missing >= 5:
-				out.append({"kind": "ei lattiaa", "role": r.role, "other": "", "depth": 0.0, "pos": r.center, "path": str(r.node.get_path())})
-			elif max_gap > float(rule["float_max"]):
-				out.append({"kind": "leijuu", "role": r.role, "other": "", "depth": max_gap, "pos": r.center, "path": str(r.node.get_path())})
+			if void_pts > 0 and rock_pts + void_pts == 5 and void_pts == 5:
+				out.append({"kind": "ei lattiaa", "role": r.role, "other": "", "depth": 2.0, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
+			elif void_pts > 0 or max_gap > float(rule["float_max"]):
+				out.append({"kind": "leijuu", "role": r.role, "other": "", "depth": maxf(max_gap, 2.0 if void_pts > 0 else 0.0), "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
 			if min_gap < -float(rule["sink_max"]) and min_gap != INF:
-				out.append({"kind": "uppoaa", "role": r.role, "other": "", "depth": -min_gap, "pos": r.center, "path": str(r.node.get_path())})
+				out.append({"kind": "uppoaa", "role": r.role, "other": "", "depth": -min_gap, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
 	# 2. päällekkäisyys toisten proppien kanssa (ruudukko 3 m)
 	var grid: Dictionary = {}
 	for i in recs.size():
@@ -239,9 +304,9 @@ static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 				seen[key] = true
 				var a: Rec = recs[ia]
 				var b: Rec = recs[ib]
-				if _is_ancestor_chain(a.node, b.node) or bool(rule_for(a.role).get("skip", false)) or bool(rule_for(b.role).get("skip", false)):
+				if _is_ancestor_chain(a.node, b.node) or bool(rule_for(a.role, a.group_name).get("skip", false)) or bool(rule_for(b.role, b.group_name).get("skip", false)):
 					continue
 				var pen := penetration(a, b)
-				if pen > overlap_allow(a.role, b.role):
-					out.append({"kind": "päällekkäin", "role": a.role, "other": b.role, "depth": pen, "pos": (a.center + b.center) * 0.5, "path": str(a.node.get_path())})
+				if pen > overlap_allow(_ctx(a), _ctx(b), a.group == b.group):
+					out.append({"kind": "päällekkäin", "role": a.role, "other": b.role, "depth": pen, "pos": (a.center + b.center) * 0.5, "path": str(a.node.get_path()), "other_path": str(b.node.get_path()), "other_pos": b.center, "group": a.group_name + (" x " + b.group_name if b.group_name != a.group_name else "")})
 	return out

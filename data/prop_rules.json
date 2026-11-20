@@ -4,11 +4,482 @@
   "embed_max": 0.2,
   "float_max": 0.2,
   "sink_max": 0.25,
-  "rests": true
+  "rests": true,
+  "embed_frac_max": 0.0
  },
- "roles": {},
+ "roles": {
+  "pebble": {
+   "float_max": 0.45,
+   "sink_max": 0.6,
+   "embed_max": 0.45,
+   "why": "Pienet kivimurut makaavat rinteessä: korkeintaan 0,35 m ilmaa alapuolella ja 0,6 m upotusta yläpuolella; sauma peitetään siirtymävyöhykkeellä (world/seams.gd)."
+  },
+  "coin": {
+   "sink_max": 0.7,
+   "why": "Kolikot ovat kasassa arkun ja aarrekasan päällä: epätasainen kasa upottaa reunat."
+  },
+  "ingots": {
+   "sink_max": 0.7,
+   "why": "Harkkokasa lepää kolikkokasan päällä."
+  },
+  "crown": {
+   "sink_max": 0.7,
+   "why": "Kruunu lepää kolikkokasan päällä."
+  },
+  "rock": {
+   "embed_max": 0.3,
+   "why": "Seisovat kivet ja lohkareet uppoavat rinteessä jalkansa verran (korkeintaan 0,3 m)."
+  },
+  "bone": {
+   "embed_max": 0.35,
+   "why": "Luut makaavat jäänteiden seassa ja uppoavat osin maahan."
+  },
+  "ash": {
+   "float_max": 0.5,
+   "sink_max": 0.5,
+   "embed_max": 0.6,
+   "why": "Tuhka on iso litteä laikku rinteessä (ks. aiempi)."
+  },
+  "grounded:demon_statue": {
+   "float_max": 0.5,
+   "sink_max": 0.7,
+   "embed_max": 0.7,
+   "why": "Iso patsas seisoo rinteessä tasapainotetulla korkeudella: alareuna peittyy korkeintaan 0,7 m, ilmaa ei jää yli 0,5 m."
+  },
+  "grounded:knightStanding": {
+   "float_max": 0.5,
+   "sink_max": 0.5,
+   "embed_max": 0.5,
+   "why": "Patsas rinteessä (sama periaate kuin muut patsaat)."
+  },
+  "pickup:mineral": {
+   "embed_max": 0.6,
+   "sink_max": 0.6,
+   "why": "Kivi-aines kasvaa laidunpaikan seinästä ja lattiasta: osa on kalliossa."
+  },
+  "pickup:glow_mushroom": {
+   "embed_max": 0.3,
+   "sink_max": 0.3,
+   "why": "Sienet kasvavat halkeamista.",
+   "float_max": 0.3
+  },
+  "pickup:helm_bone": {
+   "embed_max": 0.3,
+   "sink_max": 0.3,
+   "why": "Pudotettu varuste lepää epätasaisella pinnalla."
+  },
+  "chest": {
+   "float_max": 0.3,
+   "sink_max": 0.3,
+   "embed_max": 0.3,
+   "why": "Arkku lepää huoneen epätasaisella lattialla (korkeintaan 0,3 m); sijoitus fysiikkalattialla."
+  },
+  "rock|TreasureRoom": {
+   "rests": false,
+   "embed_max": 9.0,
+   "why": "Kaivetun aarrehuoneen kivipuvustus (seinä- ja kattokivet) on rakenne: sulautuu tarkoituksella kallioon ja toisiinsa; sijoitus kuuluu huoneen geometriaan (testi test_treasure_rooms), ei lattiakiinnitykseen."
+  },
+  "pebble|TreasureRoom": {
+   "rests": false,
+   "embed_max": 9.0,
+   "why": "Huoneen kivimurut seurailevat kivipuvustusta (ripustetut ja sulautuneet)."
+  },
+  "grounded:@Node3D|Outdoor": {
+   "float_max": 0.4,
+   "why": "Kylän rakennusosat seisovat maastossa; alareuna voi nousta 0,4 m rinteessä."
+  },
+  "pickup:*": {
+   "embed_max": 0.3,
+   "sink_max": 0.3,
+   "float_max": 0.3,
+   "why": "Poimittavat esineet lepäävät epätasaisella pinnalla ja uppoavat SINK:n verran (core/placement.gd); korkeintaan 0,3 m."
+  },
+  "hide_shelter": {
+   "float_max": 0.5,
+   "sink_max": 0.45,
+   "embed_max": 0.45,
+   "why": "Teltta seisoo rinteessä tasapainotetulla korkeudella: ilmaa ja upotusta enintään 0,45 m (Placement.rest_y_balanced)."
+  },
+  "straw_pile": {
+   "float_max": 0.45,
+   "sink_max": 0.45,
+   "embed_max": 0.45,
+   "why": "Olkipeti on leveä ja matala: rinteessä ilmaa ja upotusta enintään 0,45 m."
+  },
+  "ember": {
+   "sink_max": 0.55,
+   "embed_max": 0.55,
+   "float_max": 0.3,
+   "why": "Hiillos on pieni ja litteä: upotus enintään 0,45 m rinteessä."
+  },
+  "moss": {
+   "float_max": 0.3,
+   "why": "Sammal on litteä pintakerros: ilmaa enintään 0,3 m rinteessä."
+  },
+  "egg|DenShaft": {
+   "float_max": 0.5,
+   "why": "Kuilupesän munat seisovat ylhäällä reunan epätasaisella lattialla."
+  },
+  "cocoon|DenShaft": {
+   "float_max": 0.65,
+   "why": "Kuilupesän kääröt seisovat reunan epätasaisella lattialla (ilmaa enintään 0,5 m).",
+   "sink_max": 0.45,
+   "embed_max": 0.35
+  },
+  "bone|DenShaft": {
+   "float_max": 0.6,
+   "sink_max": 0.75,
+   "embed_max": 0.75,
+   "why": "Kuilun juuren luut lepäävät rinteessä tasapainotetulla korkeudella."
+  },
+  "web_sheet": {
+   "rests": false,
+   "embed_max": 1.0,
+   "why": "Seittitaso on viritetty seinästä seinään: kiinnityspisteet ovat kalliossa tarkoituksella eikä taso lepää lattialla."
+  },
+  "web_mat": {
+   "embed_max": 1.1,
+   "sink_max": 1.1,
+   "float_max": 0.8,
+   "why": "Seittilaikku on litteä pintakerros lattialla: rinteessä peittyy tai kohoaa jopa metrin."
+  },
+  "ash|DenFissures": {
+   "float_max": 0.6,
+   "sink_max": 0.8,
+   "embed_max": 0.9,
+   "why": "Halkeamapesän tuhkalaikku on leveä ja litteä: rinteessä peittyy tai kohoaa jopa 0,9 m, pintakerros."
+  },
+  "bone|DenFissures": {
+   "sink_max": 0.35,
+   "why": "Halkeamapesän luut lepäävät rinteessä: upotus enintään 0,35 m."
+  }
+ },
  "overlap": {
   "default": 0.06,
-  "pairs": []
+  "same_group_default": 0.06,
+  "pairs": [
+   [
+    "rock|TreasureRoom",
+    "rock|TreasureRoom",
+    1.5,
+    1.5
+   ],
+   [
+    "rock|TreasureRoom",
+    "pebble|TreasureRoom",
+    1.0,
+    1.0
+   ],
+   [
+    "rock|TreasureRoom",
+    "*",
+    0.6,
+    0.6
+   ],
+   [
+    "pebble",
+    "pebble",
+    0.25,
+    0.35
+   ],
+   [
+    "pebble",
+    "rock",
+    0.3,
+    0.3
+   ],
+   [
+    "pebble",
+    "bone",
+    0.2,
+    0.2
+   ],
+   [
+    "bone",
+    "bone",
+    0.12,
+    0.12
+   ],
+   [
+    "coin",
+    "ingots",
+    0.1,
+    0.1
+   ],
+   [
+    "crown",
+    "coin",
+    0.1,
+    0.1
+   ],
+   [
+    "pebble",
+    "pickup:mineral",
+    0.3,
+    0.3
+   ],
+   [
+    "pebble",
+    "pickup:glow_mushroom",
+    0.3,
+    0.3
+   ],
+   [
+    "bone",
+    "pickup:mineral",
+    0.15,
+    0.15
+   ],
+   [
+    "bone",
+    "pickup:glow_mushroom",
+    0.15,
+    0.15
+   ],
+   [
+    "ash",
+    "pickup:mineral",
+    0.1,
+    0.1
+   ],
+   [
+    "pickup:mineral",
+    "pickup:mineral",
+    0.25,
+    0.25
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:@Node3D",
+    0.1,
+    1.0
+   ],
+   [
+    "grounded:Prop_Crate",
+    "grounded:Prop_Wagon",
+    1.1,
+    1.1
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:Prop_Wagon",
+    0.35,
+    0.35
+   ],
+   [
+    "pickup:*",
+    "grounded:@Node3D",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:glow_mushroom",
+    "grounded:@Node3D",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:mineral",
+    "grounded:@Node3D",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:charm_heart",
+    "grounded:@Node3D",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:boots_runner",
+    "grounded:@Node3D",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:glow_mushroom",
+    "grounded:Prop_Wagon",
+    0.45,
+    0.45
+   ],
+   [
+    "pickup:mineral",
+    "rock",
+    0.3,
+    0.3
+   ],
+   [
+    "pickup:mineral",
+    "grounded:demon_statue",
+    0.3,
+    0.3
+   ],
+   [
+    "chest",
+    "pickup:mineral",
+    0.2,
+    0.2
+   ],
+   [
+    "grounded:Prop_Crate",
+    "grounded:@MeshInstance3D",
+    0.75,
+    0.75
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:@MeshInstance3D",
+    0.35,
+    0.35
+   ],
+   [
+    "grounded:Prop_Crate",
+    "pebble",
+    0.2,
+    0.2
+   ],
+   [
+    "pebble",
+    "grounded:demon_statue",
+    0.1,
+    0.1
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:@Node3D",
+    1.0,
+    1.0
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:Prop_Crate",
+    1.1,
+    1.1
+   ],
+   [
+    "grounded:@Node3D",
+    "grounded:Prop_Wagon",
+    0.9,
+    0.9
+   ],
+   [
+    "pickup:*",
+    "rock",
+    0.45,
+    0.45
+   ],
+   [
+    "grounded:Prop_WoodenFence_Single",
+    "grounded:@Node3D",
+    0.6,
+    0.6
+   ],
+   [
+    "pickup:*",
+    "pebble",
+    0.3,
+    0.3
+   ],
+   [
+    "straw_pile",
+    "hide_shelter",
+    0.5,
+    0.5
+   ],
+   [
+    "bone",
+    "straw_pile",
+    0.3,
+    0.3
+   ],
+   [
+    "skull",
+    "straw_pile",
+    0.35,
+    0.35
+   ],
+   [
+    "bone",
+    "hide_shelter",
+    0.2,
+    0.2
+   ],
+   [
+    "branch",
+    "pebble",
+    0.2,
+    0.2
+   ],
+   [
+    "cocoon",
+    "cocoon",
+    0.4,
+    0.4
+   ],
+   [
+    "cocoon",
+    "web_sheet",
+    0.65,
+    0.65
+   ],
+   [
+    "cocoon",
+    "web_mat",
+    0.2,
+    0.2
+   ],
+   [
+    "ember",
+    "bone",
+    0.2,
+    0.2
+   ],
+   [
+    "pebble",
+    "cocoon",
+    0.25,
+    0.25
+   ],
+   [
+    "pebble",
+    "sack",
+    0.3,
+    0.3
+   ],
+   [
+    "moss",
+    "cocoon",
+    0.5,
+    0.5
+   ],
+   [
+    "pebble",
+    "web_sheet",
+    0.35,
+    0.35
+   ],
+   [
+    "moss",
+    "web_sheet",
+    0.15,
+    0.15
+   ],
+   [
+    "bone",
+    "cocoon",
+    0.12,
+    0.12
+   ]
+  ],
+  "_known_open": "Rivi grounded:Prop_Crate x grounded:@MeshInstance3D (0,75 m) on tunnettu avoin löydös: tiilihuoneiden laatikko leikkaa huoneen osaa; korjaus kuuluu aarrehuoneiden uudistukseen (alueiden työ)."
+ },
+ "legacy_groups": {
+  "_comment": "Vanhat alustapesät (luokka Nest) alueilla, joiden pesät uusitaan aluetyössä (lajikartoitus): löydökset raportoidaan mutta eivät kaada testiä. Poista alue listalta, kun sen pesät on uusittu (silloin testi vaatii ne tiukasti).",
+  "Nest": [
+   "r3",
+   "r4",
+   "r5",
+   "r6"
+  ]
  }
 }

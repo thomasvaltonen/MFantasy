@@ -1,10 +1,10 @@
-// Testien ajaja: node tools/run_tests.js [fast|slow|all] [tiedosto.gd]
+// Testien ajaja: node tools/run_tests.js [fast|slow|audit|all] [tiedosto.gd]  (audit = proppien monen siemenen tarkistus: ennen vientiä ja prop-/sijoittelumuutosten jälkeen)
 // Aikarajat: ryhmällä (fast 5 min, slow 30 min), yksittäisellä testillä 120 s (tests/pre_run.gd) ja jumivalvonta (ei tulostetta 180 s).
 // Tulostaa yhteenvedon ja kestot; lokit test_<ryhmä>.log.
 const { spawn, execSync } = require("child_process");
 const fs = require("fs");
 const GODOT = "C:/Users/thoma/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe";
-const LIMITS = { fast: 600, slow: 2700 };
+const LIMITS = { fast: 600, slow: 2700, audit: 1800 };
 const IDLE_MS = 180000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const which = process.argv[2] || "all";
@@ -56,7 +56,7 @@ function run(group) {
 }
 
 (async () => {
-  const groups = one ? ["fast"] : which === "all" ? ["fast", "slow"] : [which];
+  const groups = one ? ["fast"] : which === "all" ? ["fast", "slow", "audit"] : [which];
   let ok = true;
   for (const g of groups) ok = (await run(g)) && ok;
   process.exit(ok ? 0 : 1);

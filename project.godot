@@ -43,3 +43,6 @@ lights_and_shadows/positional_shadow/soft_shadow_filter_quality=1
 environment/ssao/quality=0
 anti_aliasing/screen_space_roughness_limiter/enabled=false
 
+[navigation]
+
+3d/warnings/navmesh_edge_merge_errors=false

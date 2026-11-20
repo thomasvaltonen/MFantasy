@@ -494,7 +494,12 @@ func _make_container(c: Dictionary) -> LootChest:
 	box.kind = str(c.get("kind", "chest"))
 	box.set_meta("grounded", true)
 	box.label = str(c.get("label", "Arkku"))
-	box.position = Vector3(c["pos"][0], c["pos"][1] - 0.03, c["pos"][2])
+	var cy := float(c["pos"][1])
+	if is_inside_tree():
+		var pf := floor_physical(float(c["pos"][0]), float(c["pos"][2]), cy + 1.0)   # datassa leivottu lattia voi poiketa todellisesta törmäyspinnasta (arkku leijui 0,35 m)
+		if pf.y != -INF and absf(pf.y - cy) < 1.0:
+			cy = pf.y
+	box.position = Vector3(c["pos"][0], cy - 0.03, c["pos"][2])
 	box.rotation.y = float(c.get("yaw", 0.0))
 	add_child(box)
 	if box.kind == "chest":
@@ -940,6 +945,16 @@ func _process(delta: float) -> void:
 ## Kulkijat: pesän ulkopuoliset yksilöt, joilla on simulaation tapahtumasta syntynyt syy ja ankkuri.
 ## Pesättömät yksilöt (data: `wanderers`): ei pesää; kulkevat kotipisteestä reitin päähän ja takaisin. Kaatuneet muistetaan alueen tilassa.
 ## Laidunpaikka: seinässä kasvava kivi-aines (hohtava kristalliryhmä), purtuja kiven murusia ja pöly. Olento ruokailee täällä (läsnäolon syy), ja paikka kertoo sen jo ennen kuin sen näkee.
+## Onko pisteen ympärillä (säde r, neljä kulmaa ja keskipiste) törmäyspinta alle 0,6 m päässä: pieni osa ei saa jäädä reunan yli ilmaan.
+func _supported(f: Vector3, r: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	for o in [Vector2.ZERO, Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
+		var q := PhysicsRayQueryParameters3D.create(f + Vector3(o.x, 0.3, o.y), f + Vector3(o.x, -0.6, o.y), 1)
+		if space.intersect_ray(q).is_empty():
+			return false
+	return true
+
+
 func _grazing_site(pos: Vector3) -> void:
 	var lp := _crystal(pos, Color(0.45, 0.65, 1.0))
 	var l := OmniLight3D.new()
@@ -953,9 +968,11 @@ func _grazing_site(pos: Vector3) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(absf(pos.x * 13.0 + pos.z * 7.0))
 	for i in 7:
-		var f := floor_at(pos.x + rng.randf_range(-2.8, 2.8), pos.z + rng.randf_range(-2.8, 2.8))
-		if f.y == -INF:
+		var f := floor_physical(pos.x + rng.randf_range(-2.8, 2.8), pos.z + rng.randf_range(-2.8, 2.8), pos.y + 1.5)   # laidunpaikan korkeuden vihje: floor_at löysi ylemmän kerroksen (kivet leijuivat)
+		if f.y == -INF or absf(f.y - pos.y) > 3.0:
 			continue
+		if not _supported(f, 0.4):
+			continue   # reunalla tai ilman törmäyspintaa (SDF ja verkko eroavat ohuessa piirteessä): kivi jäisi osin ilmaan
 		var m := PropKit.make("pebble", rng, rng.randf_range(0.25, 0.7), "width")
 		add_child(m)
 		m.position = f + Vector3(0, 0.02, 0)

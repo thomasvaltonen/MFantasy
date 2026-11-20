@@ -83,7 +83,13 @@ func _ready() -> void:
 	_settle_parts()
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
-		Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
+		var sc := Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
+		if STATUES.has(kind):
+			# kivimurut eivät leikkaa patsasta (proppitarkistus): patsaan rajojen sisään (0,25 m reunus) osuvat poistetaan
+			var sb := Placement.bounds_of(get_child(0) as Node3D if get_child_count() > 0 and get_child(0) is Node3D else self).grow(0.25)
+			for pb in sc.get_children():
+				if sb.has_point((pb as Node3D).global_position):
+					pb.queue_free()
 
 
 ## Jokainen osa asetetaan omaan lattiakohtaansa (leiri ja kivet leviävät usean metrin alueelle: yhden pisteen korkeus ei riitä).
@@ -99,5 +105,5 @@ func _settle_parts() -> void:
 		if node == null or node.has_meta("grounded") or node is Light3D or node is CollisionObject3D:
 			continue
 		node.set_meta("grounded", true)
-		if not Placement.settle_node(node, local, 0.8):
+		if not Placement.settle_node(node, local, 1.2, INF, true):
 			node.queue_free()   # ei lattiaa alla (kuilun reuna): osaa ei jätetä leijumaan

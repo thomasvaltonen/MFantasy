@@ -86,7 +86,7 @@ func hit_points() -> Array:
 ## Asettaa osan lattialle jalanjäljen mukaan (kalteva kohta: korkein piste, jolloin osa uppoaa matalammalta puolelta eikä leiju).
 func settle_part(n: Node3D) -> void:
 	if ground.is_valid() and n.is_inside_tree():
-		Placement.settle_node(n, ground, 1.0)
+		Placement.settle_node(n, ground, 1.0, INF, true)   # tasapainotettu: rinteessä ilmaa ja upotusta enintään puolet korkeuserosta
 
 
 ## Maailman xz-piste lattialle pesän paikallisessa koordinaatistossa (apu pesäluokille).
@@ -126,6 +126,8 @@ func _put(parent: Node3D, mi: Node3D, lx: float, lz: float, lift := 0.0) -> void
 		var ry := Placement.rest_y(hs)
 		gy = (ry if ry != -INF else global_position.y) - global_position.y
 	mi.position = Vector3(lx, gy + lift, lz)
+	if lift > 0.15:
+		mi.set_meta("stacked", true)   # tarkoituksella päällekkäin (kasa, tukit): tukena ovat muut osat, ei lattia (proppitarkistus ei vaadi lattiakosketusta)
 	parent.add_child(mi)
 	# lattialla lepäävä osa (pohja alle 25 cm lattiasta) merkitään testattavaksi (tests/test_placement.gd)
 	var half_h := 0.0
@@ -303,7 +305,9 @@ func _remains() -> void:
 		"camp":
 			# varasto: säkkejä ja saviastioita (ei laatikoita: ne olivat liian hienoja ja menivät päällekkäin) sekä teurastettu saalis
 			for i in 5:
-				_put(_decor, _prop("sack", 0.5), -3.6 + float(i) * 0.85, 2.4 + float(i % 2) * 0.5)
+				var sa := 3.54 + (float(i) - 2.0) * 0.17   # säkit teltta-aukkojen välissä (teltat 0,4 / 2,5 / 4,6 rad): eivät leikkaa telttoja
+				var sr := 4.5 + float(i % 2) * 0.55
+				_put(_decor, _prop("sack", 0.5), cos(sa) * sr, sin(sa) * sr)
 			for i in 4:
 				var b := _prop("bone", 0.7, "width")
 				_put(_decor, b, _rng.randf_range(-3.5, 0.5), _rng.randf_range(-3.5, -1.0), 0.05)

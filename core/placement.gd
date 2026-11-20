@@ -42,6 +42,14 @@ static func rest_y(h: Array[float]) -> float:
 	return sum / float(h.size()) - SINK
 
 
+## Tasapainotettu lepokorkeus rinteessä: pohjan alueen korkeimman ja matalimman pisteen puoliväli. Leijuminen (matalalla puolella) ja upotus (ylhäällä) ovat kumpikin
+## enintään puolet korkeuserosta; isot, leveät osat (patsaat, tuhka, olkipedit) eivät leiju eivätkä uppoa pahasti.
+static func rest_y_balanced(h: Array[float]) -> float:
+	if h.is_empty():
+		return -INF
+	return (h.max() + h.min()) * 0.5 - SINK
+
+
 ## Sopiiko paikka esineelle (tasainen jalanjälki)?
 static func fits(ground: Callable, x: float, z: float, radius: float) -> bool:
 	var h := heights(ground, x, z, radius)
@@ -66,7 +74,7 @@ static func bounds_of(node: Node3D) -> AABB:
 
 ## Asettaa lattialla lepäävän solmun pohjan lattiaan (mitataan jalanjäljen viidestä pisteestä, upotus SINK). Kaikki ajonaikainen
 ## sijoittelu kulkee tämän tai `rest_y`:n kautta. Palauttaa false, jos lattiaa ei löytynyt.
-static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8, max_spread: float = INF) -> bool:
+static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8, max_spread: float = INF, balanced := false) -> bool:
 	if not ground.is_valid() or not node.is_inside_tree():
 		return false
 	var bb := bounds_of(node)
@@ -74,7 +82,7 @@ static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8,
 		return false
 	var c := bb.get_center()
 	var hs := heights(ground, c.x, c.z, clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, max_radius))
-	var ry := rest_y(hs)
+	var ry := rest_y_balanced(hs) if balanced else rest_y(hs)
 	if ry == -INF or spread(hs) > max_spread:
 		return false   # liian kalteva tai epätasainen paikka
 	node.global_position.y += ry - bb.position.y

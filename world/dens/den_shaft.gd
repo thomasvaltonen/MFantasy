@@ -31,7 +31,11 @@ func _build_den() -> void:
 		var ang := _rng.randf() * TAU
 		var rr := _rng.randf_range(0.3, 1.9)
 		var len := _rng.randf_range(2.0, 7.0)
-		var top := Vector3(cos(ang) * rr, -0.4, sin(ang) * rr)
+		len = minf(len, shaft_h - 2.6)   # lanka ja kääre mahtuvat kuiluun (pitkä lanka vei kääreen lattian ja kallion sisään; proppitarkistus)
+		if len < 1.0:
+			continue
+		var axis_l := to_local(Vector3(float(base[0]), global_position.y, float(base[1])))   # kuilun akseli (juuren x,z): langat riippuvat kuilussa, eivät pesän kohdalla kallion sisässä
+		var top := Vector3(axis_l.x + cos(ang) * rr, -0.4, axis_l.z + sin(ang) * rr)
 		var line := MeshInstance3D.new()
 		line.mesh = PropKit._tube_mesh([top, top + Vector3(_rng.randf_range(-0.1, 0.1), -len * 0.5, 0), top + Vector3(0, -len, 0)], 0.018)
 		line.material_override = web
@@ -40,12 +44,19 @@ func _build_den() -> void:
 			var c := PropKit.make("cocoon", _rng, _rng.randf_range(0.9, 1.6), "height")
 			_mound.add_child(c)
 			c.position = top + Vector3(0, -len - 1.1, 0)
+			c.set_meta("stacked", true)   # riippuu langassa: tukena on lanka, ei lattia
 	# pesän pohja ylhäällä: kääröjä ja munia reunalla
 	for i in 7:
 		var a2 := TAU * float(i) / 7.0
 		var e := PropKit.make("cocoon" if i % 3 else "egg", _rng, _rng.randf_range(0.9, 1.4), "height")
 		add_child(e)
-		e.position = _floor_local(float(base[0]) + cos(a2) * float(den.get("ring", 5.6)), float(base[1]) + sin(a2) * float(den.get("ring", 5.6)))
+		var ex := float(base[0]) + cos(a2) * float(den.get("ring", 5.6))
+		var ez := float(base[1]) + sin(a2) * float(den.get("ring", 5.6))
+		var eg: Vector3 = ground.call(ex, ez) if ground.is_valid() else Vector3(ex, -INF, ez)
+		if eg.y == -INF or absf(eg.y - global_position.y) > 2.0:
+			e.queue_free()   # ei lattiaa pesän tasolla: kääre jäisi kallion sisään (proppitarkistus)
+			continue
+		e.position = to_local(eg)
 	# saaliin jäänteet kuilun juurella (alla): luut ja tyhjät kääreet
 	for i in 8:
 		var b := PropKit.make("bone", _rng, _rng.randf_range(0.4, 0.9), "width")
@@ -53,12 +64,14 @@ func _build_den() -> void:
 		var p := _base_floor_local(float(base[0]) + _rng.randf_range(-2.2, 2.2), float(base[1]) + _rng.randf_range(-2.2, 2.2), base_y)
 		b.position = p + Vector3(0, 0.03, 0)
 		b.rotation.y = _rng.randf() * TAU
+		_settle_base(b, base_y)
 	for i in 2:
 		var husk := PropKit.make("cocoon", _rng, 1.3, "height")
 		add_child(husk)
 		var q := _base_floor_local(float(base[0]) + _rng.randf_range(-1.6, 1.6), float(base[1]) + _rng.randf_range(-1.6, 1.6), base_y)
 		husk.position = q
 		husk.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
+		_settle_base(husk, base_y)
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.6, 0.85, 0.7)
 	l.light_energy = 0.4
@@ -70,6 +83,13 @@ func _build_den() -> void:
 
 ## Kuilun juuren lattia: pesän oma lattiakysely (`ground`) on sidottu pesän (ylhäällä olevan) tason vihjeeseen ja löytäisi kuilun yläpään reunan, joten juuren osat
 ## (luut, kääreet) leijuivat 2-3 m lattian yläpuolella. Haetaan lattia juuren omalla korkeusvihjeellä.
+## Juuren osa lattialle jalanjäljen mukaan, tasapainotettuna (rinteessä ilmaa ja upotusta enintään puolet korkeuserosta); lattiakysely juuren omalla korkeusvihjeellä.
+func _settle_base(n: Node3D, base_y: float) -> void:
+	var reg: Object = ground.get_object() if ground.is_valid() else null
+	if reg != null and reg.has_method("floor_physical") and n.is_inside_tree():
+		Placement.settle_node(n, Callable(reg, "floor_physical").bind(base_y + 2.5), 1.0, INF, true)
+
+
 func _base_floor_local(x: float, z: float, base_y: float) -> Vector3:
 	var reg: Object = ground.get_object() if ground.is_valid() else null
 	if reg != null and reg.has_method("floor_physical"):

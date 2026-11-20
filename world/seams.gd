@@ -38,6 +38,13 @@ static func scatter(parent: Node3D, center: Vector3, radius: float, inner: float
 		m.global_position = Vector3(x, 0.0, z)
 		var bb := Placement.bounds_of(m)   # kierron jälkeinen todellinen pohja lattiaan
 		m.global_position = Vector3(x, (ry if ry != -INF else g.y) - bb.position.y, z)
+		# tukitarkistus: SDF-lattia voi poiketa verkosta ohuissa piirteissä (kivi jäisi ilmaan): kivi, jonka alla ei ole törmäyspintaa, poistetaan
+		if m.is_inside_tree():
+			var base := Placement.bounds_of(m).position.y
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x, base + 0.3, z), Vector3(x, base - 0.6, z), 1)
+			if m.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				holder.remove_child(m)
+				m.free()
 	return holder
 
 

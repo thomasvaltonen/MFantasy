@@ -89,6 +89,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Liike: yhteinen `Enemy._move_to` kulkee verkon reittiä (indeksistä 1; ei verkkoa tai verkon ulkopuolella: suoraan), askelnosto `_step_up`; mittarit `hunt_run`issa: jumiosuus ja pyöriminen syineen (vanha 19,9 % → 6,6 %, decisions.md 20.11.).
 - Intro: pelataan pelin omassa maailmassa (`Intro.host`, `World._boot_intro`), alue rakentuu kuvakohtaisesti (`Region.async_build`), siirtymä peliin ilman latausruutua; mittaus `debug/intro_run.tscn` (decisions.md 20.11.).
 - Evoluutio: peruuttamaton, vaiheet kaatuminen -> kotelo -> kaivautuminen ulos; vihollisen isku rikkoo kotelon (ei evoluutiota, HP puolet) (decisions.md 20.11.).
+- Proppitarkistus: tarkistusryhmä `tests/audit` (upotus, päällekkäisyys, kiinnitys; rajat proppityypeittäin `data/prop_rules.json`), mukana koko sarjassa ennen vientiä ja ajetaan prop- ja sijoittelumuutosten jälkeen (`node tools/run_tests.js audit`, noin 4 min); vanhat alustapesät r3–r6 ovat tunnettuja avoimia.
 - Testit: 292 testiä (fast 89, slow 203; koko ajo noin 12 min), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
