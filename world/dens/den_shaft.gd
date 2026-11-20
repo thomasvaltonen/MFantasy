@@ -50,13 +50,13 @@ func _build_den() -> void:
 	for i in 8:
 		var b := PropKit.make("bone", _rng, _rng.randf_range(0.4, 0.9), "width")
 		add_child(b)
-		var p := _floor_local(float(base[0]) + _rng.randf_range(-2.2, 2.2), float(base[1]) + _rng.randf_range(-2.2, 2.2))
+		var p := _base_floor_local(float(base[0]) + _rng.randf_range(-2.2, 2.2), float(base[1]) + _rng.randf_range(-2.2, 2.2), base_y)
 		b.position = p + Vector3(0, 0.03, 0)
 		b.rotation.y = _rng.randf() * TAU
 	for i in 2:
 		var husk := PropKit.make("cocoon", _rng, 1.3, "height")
 		add_child(husk)
-		var q := _floor_local(float(base[0]) + _rng.randf_range(-1.6, 1.6), float(base[1]) + _rng.randf_range(-1.6, 1.6))
+		var q := _base_floor_local(float(base[0]) + _rng.randf_range(-1.6, 1.6), float(base[1]) + _rng.randf_range(-1.6, 1.6), base_y)
 		husk.position = q
 		husk.rotation = Vector3(PI * 0.5, _rng.randf() * TAU, 0)
 	var l := OmniLight3D.new()
@@ -66,6 +66,17 @@ func _build_den() -> void:
 	l.position = Vector3(0, 0.8, 0)
 	l.add_to_group("light_sources")
 	add_child(l)
+
+
+## Kuilun juuren lattia: pesän oma lattiakysely (`ground`) on sidottu pesän (ylhäällä olevan) tason vihjeeseen ja löytäisi kuilun yläpään reunan, joten juuren osat
+## (luut, kääreet) leijuivat 2-3 m lattian yläpuolella. Haetaan lattia juuren omalla korkeusvihjeellä.
+func _base_floor_local(x: float, z: float, base_y: float) -> Vector3:
+	var reg: Object = ground.get_object() if ground.is_valid() else null
+	if reg != null and reg.has_method("floor_physical"):
+		var g: Vector3 = reg.call("floor_physical", x, z, base_y + 2.5)
+		if g.y != -INF:
+			return to_local(g)
+	return _floor_local(x, z)
 
 
 ## Seitti: napa kuilun keskellä, säikeet napasta seinän kiinnityspisteisiin ja kehäsäikeet vierekkäisten pisteiden välillä (kaikki kiinni kalliossa).

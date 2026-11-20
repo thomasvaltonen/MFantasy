@@ -7,6 +7,7 @@ extends Nest
 
 var den: Dictionary = {}
 var _spots: Array = []
+var _taken_spots: Array[Vector2] = []   # jo sijoitetut petipaikat (xz)
 var _alarm_sent := false
 var _calm_t := 0.0
 
@@ -18,7 +19,11 @@ func _build_den() -> void:
 	var spots: Array = den.get("spots", [])
 	for i in spots.size():
 		var sp: Array = spots[i]
-		var base := _floor_local(float(sp[0]), float(sp[1]))
+		var sp_xz := _clear_spot(float(sp[0]), float(sp[1]))
+		if sp_xz.x == INF:
+			continue
+		_taken_spots.append(sp_xz)
+		var base := _floor_local(sp_xz.x, sp_xz.y)
 		var nook := Node3D.new()
 		nook.position = base
 		nook.rotation.y = atan2(-base.x, -base.z)   # aukko salin keskustaa kohti
@@ -45,6 +50,7 @@ func _build_den() -> void:
 		var ember := PropKit.make("ember", _rng, 0.35, "height", Vector3.ONE, _glow)
 		nook.add_child(ember)
 		ember.position = Vector3(1.1, 0.0, -0.9)
+		settle_part(ember)
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.55, 0.25)
 		l.light_energy = 0.5
@@ -58,6 +64,7 @@ func _build_den() -> void:
 			nook.add_child(bn)
 			bn.position = Vector3(_rng.randf_range(-1.4, 1.4), 0.03, _rng.randf_range(-1.6, 0.2))
 			bn.rotation.y = _rng.randf() * TAU
+			settle_part(bn)   # luut leviävät 1,5 m petipaikan ympärille: jokainen omalle lattiakohdalleen (rinteessä muuten leijuu tai uppoaa)
 		# savu nousee petipaikan ja hiilloksen yli: näkyy salin toiselle laidalle
 		var smoke := CPUParticles3D.new()
 		smoke.amount = 10
@@ -87,6 +94,65 @@ func _build_den() -> void:
 		(nk as Node3D).reparent(_mound, true)
 	if abandoned:
 		_go_cold()
+
+
+## Petipaikka ei saa osua kallioon eikä muiden petipaikkojen tai esineiden päälle: salin pilarit (cave.solids) olivat telttojen kohdalla, ja teltat jäivät kiven sisään
+## (F8 13:53:26). Paikan lähin vapaa kohta haetaan renkailta (0,8 m välein 4,8 m asti, 12 suuntaa); suunnittelupaikka kelpaa sellaisenaan, jos se on vapaa.
+func _clear_spot(sx: float, sz: float) -> Vector2:
+	var reg: Object = ground.get_object() if ground.is_valid() else null
+	if reg == null or not ("cave" in reg) or reg.get("cave") == null:
+		return Vector2(sx, sz)
+	var sdf: CaveSdf = (reg.get("cave") as CaveWorld).sdf
+	var items: Array = []
+	if GameState.world != null and reg.get("id") != null:
+		items = GameState.world.region(str(reg.get("id"))).get("items", [])
+	var origin := Vector2(sx, sz)
+	var best := Vector2(INF, INF)   # ei vapaata paikkaa: petipaikkaa ei rakenneta (ei kiven sisään)
+	var best_score := INF
+	for ring in 7:
+		var rad := 0.8 * float(ring)
+		for k in (1 if ring == 0 else 12):
+			var p := origin + Vector2(cos(TAU * float(k) / 12.0), sin(TAU * float(k) / 12.0)) * rad
+			if _spot_blocked(sdf, p, items):
+				continue
+			var score := rad
+			if score < best_score:
+				best_score = score
+				best = p
+		if best_score < INF:
+			break
+	return best
+
+
+func _spot_blocked(sdf: CaveSdf, p: Vector2, items: Array) -> bool:
+	if Vector2(global_position.x, global_position.z).distance_to(p) < 4.0:
+		return true   # salin keskusta pidetään vapaana: petipaikat ovat laidoilla, ja keskelle putoavat esineet ja kohtaamiset tarvitsevat lattiaa
+	for so in sdf.solids:
+		var sc: Vector3 = so["c"]
+		var sr: Vector3 = so["r"]
+		var rad: float = float(so["rr"]) if bool(so["pillar"]) else maxf(sr.x, sr.z)
+		# pilari/lohkare ja petipaikka päällekkäin (vaakaetäisyys alle säde + hutun ala 1,8 m) samalla korkeudella (lattia noin pesän taso, ylös 3 m)
+		if Vector2(sc.x - p.x, sc.z - p.y).length() < rad + 1.8 and sc.y + sr.y > global_position.y - 1.0 and sc.y - sr.y < global_position.y + 3.0:
+			return true
+	# lattia ja tilaa hutun korkeudelle: seinän vieressä (sali kapenee) tai pilarin päällä ei ole kunnolla tilaa
+	var fy: float = ground.call(p.x, p.y).y
+	if fy == -INF or absf(fy - global_position.y) > 2.2:
+		return true
+	for dy in [1.0, 1.8]:
+		if sdf.air(Vector3(p.x, fy + float(dy), p.y)) > -0.4:
+			return true
+	for it in items:
+		var ip: Array = it["pos"]
+		if Vector2(float(ip[0]) - p.x, float(ip[2]) - p.y).length() < 2.4:
+			return true
+	for taken in _taken_spots:
+		if taken.distance_to(p) < 3.2:
+			return true
+	return false
+
+
+func _pulse_nodes() -> Array:
+	return _spots
 
 
 func hit_points() -> Array:

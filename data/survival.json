@@ -158,6 +158,11 @@
   },
   "abandoned_radius": 12.0
  },
+ "movement": {
+  "step_base": 0.05,
+  "step_per_radius": 0.16,
+  "step_max": 0.3
+ },
  "hunt": {
   "satiety_start_min": 0.3,
   "satiety_start_max": 1.0,
@@ -188,6 +193,12 @@
   "stay_s": 10.0
  },
  "evolution": {
+  "collapse_s": 1.8,
+  "emerge_s": 3.2,
+  "cocoon_size": 1.5,
+  "break_hp_frac": 0.5,
+  "break_throw": 9.0,
+  "text_break": "[Kotelo murtui. Evoluutio keskeytyi, ja sinut paiskattiin pois.]",
   "duration_s": 22.0,
   "surprise_mult": 1.4,
   "text_start": "[Evoluutio alkaa. Olet puolustuskyvytön, kunnes se päättyy.]",

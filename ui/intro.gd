@@ -9,6 +9,10 @@ const LENGTH := 46.0
 const CAM_RADIUS := 0.3
 static var return_scene := ""   # esikatselu (testimaailma): palataan tähän intron jälkeen peliin siirtymisen sijaan
 
+signal finished(skipped: bool)   ## upotettu tila: intro päättyi (World vie pelaajan peliin)
+var host: World   ## upotettu tila: intro pelataan pelin omassa maailmassa (ei omaa aluetta, ei latausruutua)
+var _saved_ambient := 0.0
+
 var _region: Region
 var _warm: Thread
 var _loading_label: BandLabel
@@ -89,10 +93,13 @@ static func camera_state(t: float, ground: Vector3) -> Dictionary:
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
-	_region = Region.new()
-	_region.allow_moon = false
-	add_child(_region)
-	_region.build(str(DataDB.regions["start_region"]), true)
+	if host != null:
+		_region = host.region   # pelin oma alue: ei toista rakennusta
+	else:
+		_region = Region.new()
+		_region.allow_moon = false
+		add_child(_region)
+		_region.build(str(DataDB.regions["start_region"]), true)
 	_ground = _region.spawn_point() - Vector3(0, 0.1, 0)
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
@@ -114,10 +121,12 @@ func _ready() -> void:
 	_fill.light_energy = 0.0
 	_fill.shadow_enabled = false
 	_cam.add_child(_fill)
+	_saved_ambient = _region.env.ambient_light_energy
 	_region.env.ambient_light_energy = maxf(_region.env.ambient_light_energy, 0.5)
 	_build_ui()
 	_place_camera(0.0)
-	_start_warm()
+	if host == null:
+		_start_warm()
 	Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
 	Sfx.drips_enabled = false
 
@@ -196,6 +205,8 @@ func _build_ui() -> void:
 	_veil_mat.shader = sh
 	_veil.material = _veil_mat
 	veil_layer.add_child(_veil)
+	if host != null:
+		return   # upotettu: pimennys ja silmien aukeaminen kuuluvat World:lle; ei latausruutua, -palkkia eikä -tekstiä
 	var fl := CanvasLayer.new()
 	fl.layer = 100
 	add_child(fl)
@@ -222,7 +233,7 @@ func _process(delta: float) -> void:
 	_update_goblin()
 	_update_skip(delta)
 	if _t >= LENGTH:
-		_finish()
+		_finish(false)
 
 
 func _update_sounds() -> void:
@@ -262,13 +273,16 @@ func _update_skip(delta: float) -> void:
 	_bar.value = _hold
 	_bar.modulate.a = clampf(_hold / 0.25, 0.0, 1.0)
 	if _hold >= SKIP_HOLD:
-		_finish()
+		_finish(true)
 
 
-func _finish() -> void:
+func _finish(skipped := false) -> void:
 	if _done:
 		return
 	_done = true
+	if host != null:
+		finished.emit(skipped)
+		return
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -307,6 +321,13 @@ func _input(event: InputEvent) -> void:
 		_held[key] = true
 	else:
 		_held.erase(key)
+
+
+## Upotettu intro loppuu: pelin ympäristö, ääni ja hahmo palautetaan ja intron solmut poistetaan (World kutsuu, kun alue on valmis).
+func end_embedded() -> void:
+	if _region != null and _region.env != null:
+		_region.env.ambient_light_energy = _saved_ambient
+	queue_free()
 
 
 ## Maailman ensimmäinen alue generoidaan taustasäikeessä intron aikana (valmiit tulokset haetaan pääsäikeessä).

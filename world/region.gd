@@ -4,6 +4,8 @@ extends Node3D
 ## Alueen pysyvä tila elää WorldStatessa; tämä solmu rakennetaan siitä ja vapautetaan, kun pelaaja siirtyy muualle.
 
 signal transition_requested(t: Transition)
+signal core_ready      ## luola, ympäristö ja maailman sisältö (data) valmiit: introa voi alkaa kuvata
+signal build_finished  ## kaikki solmut, viholliset ja navigointi valmiit
 
 var id := ""
 var def: Dictionary
@@ -12,6 +14,10 @@ var env: Environment
 var decor_only := false      # aloitusnäyttö/intro: ei vihollisia, esineitä eikä siirtymiä
 var ambient_floor := 0.0     # pieni taustavalo (aloitusnäyttö)
 var allow_moon := true
+## Kuvakohtainen rakennus: kun päällä, `build` luovuttaa vuoron kuville (`_slice`), jotta pääsäie ei jäädy intron aikana. Pois päältä `build` on synkroninen kuten ennen
+## (await ei keskeytä, jos `_slice` ei odota), joten testit ja siirtymät toimivat ennallaan.
+var async_build := false
+var _slice_ms := 0
 var player: Player
 var _hour_t := 0.0
 var _nest_nodes: Dictionary = {}  # nest_id -> Nest
@@ -19,7 +25,21 @@ var _live: Dictionary = {}        # nest_id -> Array[Enemy] (asukkaat)
 var arrival: Dictionary = {}   # siirtymän id -> saapumispiste (Vector3)
 
 
+## Antaa vuoron kuvalle, kun edellisestä vuorosta on kulunut yli 5 ms (vain kuvakohtaisessa rakennuksessa).
+func _slice(label := "") -> void:
+	if not async_build:
+		return
+	var gap := Time.get_ticks_msec() - _slice_ms
+	if gap > 40 and OS.get_environment("SLICE_LOG") != "":
+		print("SLICE ", gap, " ms ennen kohtaa: ", label)
+	if gap < 5:
+		return
+	await get_tree().process_frame
+	_slice_ms = Time.get_ticks_msec()
+
+
 func build(region_id: String, p_decor_only: bool = false) -> void:
+	_slice_ms = Time.get_ticks_msec()
 	id = region_id
 	decor_only = p_decor_only
 	def = DataDB.region_def(id)
@@ -40,21 +60,28 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	var st := world.region(id)
 	Ecosystem.catch_up(world, id)
 	st["visited"] = true
-	_spawn_nests(st)
+	core_ready.emit()
+	await _slice("core_ready jälkeen")
+	await _spawn_nests(st)
 	_spawn_traces(st)
+	await _slice("nests+traces")
 	_spawn_items(st)
-	_spawn_treasure_rooms()
+	await _spawn_treasure_rooms()
 	_spawn_chests(st)
-	_spawn_landmarks()
+	await _slice("items+rooms+chests")
+	await _spawn_landmarks()
 	_spawn_giants(st)
 	_spawn_sentinels(st)
 	_spawn_roamers(st)
-	_spawn_wanderers(st)
+	await _slice("landmarks+giants+sentinels+roamers")
+	await _spawn_wanderers(st)
 	_spawn_transitions()
-	_bake_navigation()
+	await _slice("wanderers+transitions")
+	await _bake_navigation()
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)
+	build_finished.emit()
 
 
 var outdoor: Outdoor
@@ -345,6 +372,7 @@ func _grad(p: Vector3) -> Vector3:
 
 func _spawn_nests(st: Dictionary) -> void:
 	for n in st["nests"]:
+		await _slice("pesä " + str(n["id"]))
 		var ndef := _nest_def(str(n["id"]))
 		var den_kind := str(ndef.get("den", {}).get("kind", ""))
 		var node: Nest
@@ -377,8 +405,10 @@ func _spawn_nests(st: Dictionary) -> void:
 		var count := int(floor(float(n["pop"])))
 		for i in count:
 			_spawn_resident(n, i)
+			await _slice("asukas " + str(n["id"]))
 		if bool(n["leader_alive"]) and str(n["leader"]) != "":
 			_spawn_leader(n)
+		await _slice()
 
 
 func _nest_def(nid: String) -> Dictionary:
@@ -437,6 +467,7 @@ func _spawn_items(st: Dictionary) -> void:
 ## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).
 func _spawn_treasure_rooms() -> void:
 	for tr in def.get("treasure_rooms", []):
+		await _slice("huone " + str(tr["id"]))
 		var room := TreasureRoom.new()
 		room.w = float(tr["w"])
 		room.d = float(tr["d"])
@@ -567,7 +598,7 @@ func _spawn_transitions() -> void:
 
 ## Navigointiverkon kokoluokat (agentin säde ja korkeus): jokaiselle luokalle leivotaan oma verkko omalle kerrokselle (bitti = luokan indeksi).
 ## Iso olento ei mahdu pienelle suunnitellulle reitille, vaan tarttuu kulmiin ja kallion reunoihin; leveämmältä verkolta pienet raot jäävät pois.
-const NAV_CLASSES := [{"r": 0.5, "h": 1.75}, {"r": 1.0, "h": 3.25, "cell": 1.0}, {"r": 2.0, "h": 4.5, "cell": 1.0}]   # moninkertoja verkon solukoosta (0,25), muuten moottori varoittaa
+const NAV_CLASSES := [{"r": 0.5, "h": 1.75}, {"r": 1.0, "h": 3.25, "cell": 1.0, "slope": 35.0}, {"r": 2.0, "h": 4.5, "cell": 1.0, "slope": 35.0}]   # moninkertoja verkon solukoosta (0,25), muuten moottori varoittaa
 
 
 ## Jokaisella kokoluokalla on oma navigointikartta (luokka 0 käyttää maailman oletuskarttaa): päällekkäiset verkot samalla kartalla aiheuttaisivat reunojen yhdistämisvirheitä.
@@ -618,11 +649,17 @@ func _bake_navigation() -> void:
 	probe.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	probe.geometry_collision_mask = 1
 	NavigationServer3D.parse_source_geometry_data(probe, src, self)   # geometria jäsennetään kerran, kaikki luokat leivotaan samasta
+	await _slice("navigointi: jäsennys")
 	for i in NAV_CLASSES.size():
+		await _slice("navigointi: luokka " + str(i))
 		var nm := NavigationMesh.new()
 		nm.agent_radius = float(NAV_CLASSES[i]["r"])
 		nm.agent_height = float(NAV_CLASSES[i]["h"])
-		nm.agent_max_slope = 50.0
+		var cell_i := float(NAV_CLASSES[i].get("cell", 0.25))
+		var slope_i := float(NAV_CLASSES[i].get("slope", 50.0))   # karkea 1 m ruudukko ei esitä jyrkkää rinnettä: matalampi rinneraja
+		nm.agent_max_slope = slope_i
+		# Askelkorkeus 0,75 kaikille luokille: sen laskeminen olennon nousukorkeuteen (0,5) katkaisi r3:n yhteyksiä (testi test_connectivity: pesiä ja esineitä jäi saavuttamattomiin),
+		# eli verkon pitää sallia pidemmät nousut kuin askelnosto; rinteet ja nousut hoitaa lattian kaltevuus (floor_max_angle) ja jatkuva liike.
 		nm.agent_max_climb = 0.75
 		nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
 		nm.filter_low_hanging_obstacles = false
@@ -633,7 +670,15 @@ func _bake_navigation() -> void:
 		nm.cell_height = 0.25
 		nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 		nm.geometry_collision_mask = 1
-		NavigationServer3D.bake_from_source_geometry_data(nm, src)
+		if async_build:
+			# leivonta palvelimen omassa säikeessä (tulos vain tähän nm:ään); verkko otetaan käyttöön pääsäikeessä, kun leivonta on valmis. Luokat leivotaan peräkkäin (sama lähdedata).
+			_bake_done = false
+			NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void: _bake_done = true)
+			while not _bake_done:
+				await get_tree().process_frame
+			_slice_ms = Time.get_ticks_msec()
+		else:
+			NavigationServer3D.bake_from_source_geometry_data(nm, src)
 		if i == 0:
 			var region := NavigationRegion3D.new()
 			add_child(region)
@@ -651,6 +696,7 @@ func _bake_navigation() -> void:
 
 
 var _nav_server_regions: Array = []
+var _bake_done := false
 
 
 # --- Pesien asukkaat -------------------------------------------------------------------
@@ -919,6 +965,7 @@ func _grazing_site(pos: Vector3) -> void:
 func _spawn_wanderers(st: Dictionary) -> void:
 	var dead: Array = st.get("wanderers_dead", [])
 	for w in def.get("wanderers", []):
+		await _slice("kulkija")
 		if str(w["id"]) in dead:
 			continue
 		var home := floor_at(float(w["pos"][0]), float(w["pos"][1]))
@@ -1015,6 +1062,7 @@ func _live_population(world: WorldState, delta: float) -> void:
 func _spawn_landmarks() -> void:
 	var i := 0
 	for lm in def.get("landmarks", []):
+		await _slice("maamerkki")
 		var node := Landmark.new()
 		node.kind = str(lm["kind"])
 		node.seed_v = hash(id) + i

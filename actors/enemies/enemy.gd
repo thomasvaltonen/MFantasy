@@ -334,6 +334,7 @@ func _physics_process(delta: float) -> void:
 		S.ADV:
 			_tick_adv(delta)
 
+	_step_up()
 	move_and_slide()
 	Separation.resolve(self, delta)
 	_check_unstuck(delta)
@@ -342,6 +343,32 @@ func _physics_process(delta: float) -> void:
 
 var _stuck_t := 0.0
 var _stuck_ref := Vector3.ZERO
+
+
+## Nousukorkeus koon mukaan (data/survival.json -> movement): pieni noin 5 cm, iso enemmän. Sama arvo ohjaa navigointiverkon askelkorkeutta (Region.step_height).
+static func step_height(radius: float) -> float:
+	var m: Dictionary = DataDB.survival["movement"]
+	return minf(float(m["step_base"]) + float(m["step_per_radius"]) * maxf(0.0, radius - 0.3), float(m["step_max"]))
+
+
+## Askelnosto: jos vaakaliike tyssää matalaan kohoumaan (kaltevuuden särmä, lattian epätasaisuus, verkon sauma), olento nostetaan askelkorkeuden verran ja liike jatkuu;
+## lattiaan kiinnitys (floor_snap) laskee sen takaisin maahan. Tämä vastaa jalkojen nostoa ilmaan, mutta origo pysyy jaloissa, joten sijoittelu, lattiakyselyt ja malli eivät muutu.
+func _step_up() -> void:
+	if not is_on_floor():
+		return
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if hv.length() < 0.2:
+		return
+	var motion := hv.normalized() * maxf(hv.length() * get_physics_process_delta_time(), body_radius * 0.5)
+	if not test_move(global_transform, motion):
+		return
+	var h := step_height(body_radius)
+	var up := Vector3.UP * h
+	if test_move(global_transform, up):
+		return   # katto estää nousun
+	if test_move(global_transform.translated(up), motion):
+		return   # este on korkeampi kuin askel
+	global_position.y += h
 
 
 ## Jumivalvonta: jos liikkeessä oleva olento ei etene 2 sekunnissa (alle 0,5 m) (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
@@ -359,6 +386,8 @@ func _check_unstuck(delta: float) -> void:
 		if cp != Vector3.ZERO and cp.distance_to(global_position) < 4.0 and cp.distance_to(global_position) > 0.05:
 			global_position = cp + Vector3(0, 0.1, 0)
 			velocity = Vector3.ZERO
+			if HuntLog.enabled:
+				HuntLog.unstuck_n += 1
 	_stuck_t = 0.0
 	_stuck_ref = global_position
 
@@ -401,9 +430,67 @@ func _measure_chase(p: Vector3, speed: float, delta: float) -> void:
 	HuntLog.chase_tick(win, stuck)
 
 
+var _blocked_t := 0.0   # kuinka kauan _move_to ei ole löytänyt liikesuuntaa (reitin loppu: kohde saavuttamaton)
+var _spin_t := 0.0
+var _spin_turn := 0.0
+var _spin_pos := Vector3.ZERO
+var _spin_prev_f := 0.0
+
+
+## Mittaus (vain hunt_run): pyöriminen = 1 s ikkunassa kääntymistä yli 2,5 rad mutta siirtymää alle 0,6 m, kun kohde on yli 1,5 m päässä. Syy luokitellaan ikkunan lopussa.
+func _measure_spin(p: Vector3, delta: float) -> void:
+	_spin_turn += absf(angle_difference(_spin_prev_f, _facing))
+	_spin_prev_f = _facing
+	_spin_t += delta
+	if _spin_t < 1.0:
+		return
+	var moved := Vector2(global_position.x - _spin_pos.x, global_position.z - _spin_pos.z).length()
+	var turned := _spin_turn
+	var win := _spin_t
+	_spin_t = 0.0
+	_spin_turn = 0.0
+	_spin_pos = global_position
+	var flat := Vector2(p.x - global_position.x, p.z - global_position.z).length()
+	if flat < 1.5:
+		return
+	var spinning := turned > 2.5 and moved < 0.6
+	var cause := ""
+	if spinning:
+		var m := nav.get_navigation_map()
+		var path := NavigationServer3D.map_get_path(m, global_position, p, true)
+		var steep := false
+		for i in get_slide_collision_count():
+			if get_slide_collision(i).get_normal().y < 0.7:
+				steep = true
+		if path.size() <= 1:
+			cause = "ei reittiä"
+		elif path[path.size() - 1].distance_to(p) > 1.5:
+			cause = "kohde ei saavutettavissa verkolla"
+		elif nav.is_navigation_finished():
+			cause = "agentti valmis mutta kohde kaukana"
+		elif steep:
+			cause = "kaltevuus/seinä (törmäys)"
+		else:
+			var nxt := Vector3.ZERO
+			for i in range(nav.get_current_navigation_path_index(), nav.get_current_navigation_path().size()):
+				var q: Vector3 = nav.get_current_navigation_path()[i]
+				if Vector2(q.x - global_position.x, q.z - global_position.z).length() > 0.4:
+					nxt = q
+					break
+			if nxt == Vector3.ZERO:
+				cause = "reitin pisteet omassa kohdassa"
+			elif absf(angle_difference(_facing, atan2(-(nxt.x - global_position.x), -(nxt.z - global_position.z)))) > 0.8:
+				cause = "kääntyminen (katse ei seuraa liikesuuntaa)"
+			else:
+				cause = "muu"
+	HuntLog.spin_tick(str(S.keys()[state]), win, spinning, cause)
+
+
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
-	if HuntLog.enabled and state == S.CHASE:
-		_measure_chase(p, speed, delta)
+	if HuntLog.enabled:
+		_measure_spin(p, delta)
+		if state == S.CHASE:
+			_measure_chase(p, speed, delta)
 	_repath_t -= delta
 	if _repath_t <= 0.0 or p.distance_to(nav.target_position) > 0.5:
 		nav.target_position = p
@@ -412,19 +499,30 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	# Jos reittiä ei ole tai se päättyy kauas kohteesta (kohde on verkon ulkopuolella, esim. jyrkällä rinteellä), kuljetaan reitin loppupisteeseen ja jäädään siihen.
 	var flat := Vector2(p.x - global_position.x, p.z - global_position.z).length()
 	var d := Vector3.ZERO
-	if flat < 1.2 or NavigationServer3D.map_get_iteration_id(nav.get_navigation_map()) == 0:   # ei vielä verkkoa (testimaailma, ensimmäinen kuva): suoraan
+	var nmap := nav.get_navigation_map()
+	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty()
+	if flat < 1.2 or not has_mesh:   # lähellä tai ei verkkoa lainkaan (testimaailma, ensimmäinen kuva): suoraan
 		d = p - global_position
 	elif not nav.is_navigation_finished():
 		nav.get_next_path_position()   # päivittää agentin reittiindeksin
 		# Reitin pisteet ovat noin 0,5 m jalkojen yläpuolella, joten agentin 3D-etäisyys ei koskaan täyty pisteen kohdalla: valitaan seuraava piste vaakaetäisyyden mukaan.
 		var path := nav.get_current_navigation_path()
-		for i in range(nav.get_current_navigation_path_index(), path.size()):
+		# Reitin ensimmäinen piste (indeksi 0) on lähtöpisteen projektio verkolle, ja se voi olla 0,3–0,5 m olennon takana: sen valitseminen vuoroin eteen ja taakse sai olennon pyörimään paikallaan.
+		for i in range(maxi(nav.get_current_navigation_path_index(), 1), path.size()):
 			var q: Vector3 = path[i]
 			if Vector2(q.x - global_position.x, q.z - global_position.z).length() > 0.4:
 				d = q - global_position
 				break
+	if d == Vector3.ZERO and has_mesh:
+		# ei reittiä: jos olento on verkon ulkopuolella (pesäalusta, huoneen reuna), astutaan takaisin verkolle; muuten kohde on saavuttamaton ja jäädään paikalleen
+		var cp := NavigationServer3D.map_get_closest_point(nmap, global_position)
+		if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 0.6:
+			d = cp - global_position
 	d.y = 0.0
+	if d.length() >= 0.05:
+		_blocked_t = 0.0
 	if d.length() < 0.05:
+		_blocked_t += delta
 		_stop(delta)
 		var to := p - global_position   # reitti ei vie eteenpäin (perillä tai kohde verkon ulkopuolella): katse pysyy kohteessa
 		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
@@ -517,8 +615,9 @@ func _tick_wander(delta: float) -> void:
 	_move_to(_wander_target, cfg["walk_speed"], delta)
 	if _can_notice_player():
 		_notice()
-	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9:
+	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
 		state = S.IDLE
+		_blocked_t = 0.0
 		_t = GameState.rng.randf_range(1.5, 4.0)
 
 

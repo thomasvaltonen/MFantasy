@@ -16,6 +16,7 @@ signal nest_destroyed(region_id: String, nest_id: String)
 ## Aarrearkku tai aarre avattiin: HUD näyttää sisällön omassa ruudussaan.
 signal loot_opened(box: Node)
 signal evolved(form_id: String)
+signal evolution_phase(phase: String)   # "collapse", "cocoon", "emerge", "end" tai "interrupted" (HUD pimentää ja piilottaa paneelit)
 signal run_won
 signal appraised(type_id: String)
 ## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)

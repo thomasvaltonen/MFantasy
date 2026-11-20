@@ -13,6 +13,17 @@ var _autosave_t := AUTOSAVE_S
 var _warm_thread: Thread
 
 
+signal intro_started
+signal intro_ended(skipped: bool)   ## intro päättyi (loppuun asti tai ohitettu): mittaus alkaa tästä
+signal play_started                 ## pelaaja sai ohjauksen
+
+var intro: Intro
+var _build_done := false
+var _intro_over := false
+var _handed_over := false
+var _eyes_closed := false
+
+
 func _ready() -> void:
 	Fx.reset()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -25,9 +36,133 @@ func _ready() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fl.add_child(_fade)
-	_enter_region(GameState.world.current_region, "")
-	create_tween().tween_property(_fade, "color:a", 0.0, 0.8)
 	Events.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
+	var with_intro := GameState.intro_pending
+	GameState.intro_pending = false
+	if with_intro:
+		_boot_intro()
+		return
+	await _ensure_cave(GameState.world.current_region)
+	_enter_region(GameState.world.current_region, "")
+	_open_eyes()
+
+
+## Luolan välimuisti generoidaan tarvittaessa taustasäikeessä (solmuton CaveGen), ja kuva pysyy pimeänä ("silmät kiinni"): ei latausruutua, -palkkia eikä -tekstiä.
+func _ensure_cave(region_id: String) -> void:
+	if not GameState.warm_neighbors:
+		return   # testit (taustasäikeet pois): luola generoidaan synkronisesti rakennuksessa, kuten ennen
+	var d: Dictionary = DataDB.region_def(region_id)
+	if CaveWorld.is_cached(d["cave"], "region_" + region_id):
+		return
+	var cave: Dictionary = (d["cave"] as Dictionary).duplicate(true)   # kopio: säie ei jaa sanakirjaa pääsäikeen kanssa
+	var th := Thread.new()
+	th.start(func() -> void: CaveWorld.warm(cave, "region_" + region_id))
+	while th.is_alive():
+		await get_tree().process_frame
+	th.wait_to_finish()
+
+
+## Silmät aukeavat: hidas aukeaminen, pieni räpäytys ja selkeä kuva. Käytetään, kun maailma avautuu ilman introa tai intron jälkeen, jos alue ei ollut valmis.
+func _open_eyes() -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 0.55, 0.55).from(1.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_fade, "color:a", 0.9, 0.18)
+	tw.tween_property(_fade, "color:a", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+func _close_eyes(t := 0.45) -> void:
+	create_tween().tween_property(_fade, "color:a", 1.0, t)
+
+
+## Uusi maailma: aloitusalue rakennetaan kuvakohtaisesti (Region.async_build) ja intro alkaa heti, kun luola ja maailman sisältö ovat valmiit. Loput solmuista,
+## viholliset ja navigointi syntyvät intron aikana ilman näkyvää jäätymistä.
+func _boot_intro() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	var rid: String = GameState.world.current_region
+	_prewarm_models()
+	await _ensure_cave(rid)
+	region = Region.new()
+	region.async_build = true
+	add_child(region)
+	region.core_ready.connect(_on_core_ready, CONNECT_ONE_SHOT)
+	region.build_finished.connect(_on_build_finished, CONNECT_ONE_SHOT)
+	region.build(rid)   # koroutiini: ajaa synkronisesti core_ready-signaaliin asti (pimeä kuva), jatkaa sitten kuvakohtaisesti
+
+
+## Vihollis- ja hahmomallit ladataan etukäteen ResourceLoaderin omissa taustasäikeissä (moottorin hallitsema; ei skriptejä eikä solmuja säikeessä), jotta ensimmäisen
+## vihollisen luonti ei jäädytä kuvaa intron aikana.
+func _prewarm_models() -> void:
+	var paths: Array = [GoblinRig.UAL_SCENE]
+	for mid in DataDB.models:
+		var md: Dictionary = DataDB.models[mid]
+		if md.has("scene"):
+			paths.append(str(md["scene"]))
+	for pth in paths:
+		if ResourceLoader.exists(pth):
+			ResourceLoader.load_threaded_request(pth)
+
+
+func _on_core_ready() -> void:
+	region.transition_requested.connect(_on_transition)
+	player = Player.new()
+	player.position = region.spawn_point()
+	player.immortal = true   # intron aikana alueen asukkaat eivät voi vahingoittaa nukkuvaa hahmoa
+	add_child(player)
+	player.visible = false
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	hud = Hud.new()
+	hud.player = player
+	add_child(hud)
+	hud.visible = false
+	region.player = player
+	GameState.world.current_region = region.id
+	hud.set_region_name(str(region.def["name"]))
+	intro = Intro.new()
+	intro.host = self
+	add_child(intro)
+	intro.finished.connect(_on_intro_finished)
+	create_tween().tween_property(_fade, "color:a", 0.0, 1.0)
+	intro_started.emit()
+
+
+func _on_build_finished() -> void:
+	_build_done = true
+	_try_hand_over()
+
+
+func _on_intro_finished(skipped: bool) -> void:
+	_intro_over = true
+	intro_ended.emit(skipped)
+	if skipped or not _build_done:
+		_eyes_closed = true
+		_close_eyes()   # ohitus tai alue kesken: silmät kiinni kunnes alue on valmis
+	_try_hand_over()
+
+
+func _try_hand_over() -> void:
+	if _handed_over or not _intro_over or not _build_done:
+		return
+	_handed_over = true
+	var was_dark := _eyes_closed
+	if was_dark:
+		await get_tree().create_timer(0.5).timeout   # silmät ehtivät sulkeutua ennen vaihtoa
+	intro.end_embedded()
+	intro = null
+	player.visible = true
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	player.immortal = false
+	player.velocity = Vector3.ZERO
+	player._camera.current = true
+	hud.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Sfx.set_mood(Audio.mood_for(region.id), 4.0)
+	Sfx.drips_enabled = not region.def.has("outdoor")
+	for t in get_tree().get_nodes_in_group("transitions"):
+		(t as Transition).enabled_at = Time.get_ticks_msec() / 1000.0 + 2.0
+	_warm_neighbors()
+	if was_dark:
+		_open_eyes()
+	play_started.emit()
 
 
 func _enter_region(region_id: String, arrive_id: String) -> void:

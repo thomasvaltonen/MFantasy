@@ -1,0 +1,14 @@
+{
+ "_comment": "Proppityyppien sallitut rajat (metriä) tarkistusryhmälle tests/audit. Oletus + roolikohtaiset poikkeukset; jokaisella poikkeuksella on perustelu (why). Roolia ei ole yleisrajaa: lisää poikkeus vain, jos se on fyysisesti perusteltu.",
+ "default": {
+  "embed_max": 0.2,
+  "float_max": 0.2,
+  "sink_max": 0.25,
+  "rests": true
+ },
+ "roles": {},
+ "overlap": {
+  "default": 0.06,
+  "pairs": []
+ }
+}

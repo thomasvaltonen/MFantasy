@@ -114,6 +114,17 @@ func _report() -> void:
 	print("lähti perään: %d (jaksoja %d)" % [int(s["chased"]), int(s["episodes"])])
 	print("kesto mediaani %.1f s, pisin %.1f s" % [float(s["dur_median"]), float(s["dur_max"])])
 	print("jahdin aika %.0f s, josta jumissa/paikallaan vaikka reitti on: %.1f s = %.1f %%" % [float(s["chase_s"]), float(s["stuck_s"]), 100.0 * float(s["stuck_share"])])
+	var ms: Dictionary = HuntLog.move_s
+	var ss: Dictionary = HuntLog.spin_s
+	var tot_m := 0.0
+	var tot_s := 0.0
+	for k in ms:
+		tot_m += float(ms[k])
+		tot_s += float(ss.get(k, 0.0))
+		print("  pyöriminen tilassa %s: %.1f s / %.0f s liikettä = %.1f %%" % [k, float(ss.get(k, 0.0)), float(ms[k]), 100.0 * float(ss.get(k, 0.0)) / maxf(float(ms[k]), 0.001)])
+	print("PYÖRIMINEN yhteensä: %.1f s / %.0f s liikettä = %.1f %%, jumivalvonnan siirtoja %d" % [tot_s, tot_m, 100.0 * tot_s / maxf(tot_m, 0.001), HuntLog.unstuck_n])
+	for k in HuntLog.spin_causes:
+		print("  syy %s: %.1f s" % [k, float(HuntLog.spin_causes[k])])
 	print("päättymissyyt: %s" % str(s["ends"]))
 	print("jaksot läsnäolon syyn mukaan: %s" % str(s["by_reason"]))
 	print("vahinkoa yhteensä: %.0f" % float(_stats.get("damage", 0.0)))

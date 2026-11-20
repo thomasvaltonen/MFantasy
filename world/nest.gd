@@ -338,20 +338,29 @@ func _remains() -> void:
 				rb.rotation.y = _rng.randf() * TAU
 
 
+## Solmut, joita isku ja tuhoutuminen skaalaavat. Oletus: pesän ydin. Hajautettu pesä (petipaikat salin laidoilla) skaalaa jokaisen paikan omassa pisteessään:
+## koko ytimen skaalaus veisi paikat kohti salin keskustaa (F8 13:54:17: teltat siirtyivät lyödessä).
+func _pulse_nodes() -> Array:
+	return [_mound]
+
+
 ## Pelaajan isku osuu pesään.
 func hit(damage: float) -> void:
 	if is_destroyed:
 		return
 	hp -= damage
 	Fx.shake.emit(0.05, 0.1)
-	_mound.scale = Vector3(1.08, 0.92, 1.08)
-	create_tween().tween_property(_mound, "scale", Vector3.ONE * clampf(0.4 + hp / max_hp * 0.6, 0.4, 1.0), 0.2)
+	var hit_s := Vector3.ONE * clampf(0.4 + hp / max_hp * 0.6, 0.4, 1.0)
+	for pn in _pulse_nodes():
+		pn.scale = Vector3(1.08, 0.92, 1.08)
+		create_tween().tween_property(pn, "scale", hit_s, 0.2)
 	_glow.emission_energy_multiplier = 2.0
 	create_tween().tween_property(_glow, "emission_energy_multiplier", _glow_base, 0.3)
 	if hp <= 0.0:
 		is_destroyed = true
 		var tw := create_tween()
-		tw.tween_property(_mound, "scale", Vector3(1.0, 0.15, 1.0), 0.6)
+		for pn in _pulse_nodes():
+			tw.parallel().tween_property(pn, "scale", Vector3(1.0, 0.15, 1.0), 0.6)
 		if _fire != null:
 			tw.tween_property(_fire, "light_energy", 0.0, 0.6)
 		(get_child(0) as CollisionShape3D).disabled = true
@@ -400,13 +409,15 @@ func _go_cold() -> void:
 	_glow.emission_energy_multiplier = 0.0
 	for p in find_children("*", "AudioStreamPlayer3D", true, false):
 		p.queue_free()
-	_mound.scale = Vector3(1.0, 0.6, 1.0)
+	for pn in _pulse_nodes():
+		pn.scale = Vector3(1.0, 0.6, 1.0)
 	(get_child(0) as CollisionShape3D).disabled = true   # hylättyä pesää ei tuhota (ei palkintoa)
 
 
 func show_destroyed() -> void:
 	is_destroyed = true
-	_mound.scale = Vector3(1.0, 0.15, 1.0)
+	for pn in _pulse_nodes():
+		pn.scale = Vector3(1.0, 0.15, 1.0)
 	_glow.emission_energy_multiplier = 0.0
 	if _fire != null:
 		_fire.light_energy = 0.0

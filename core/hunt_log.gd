@@ -8,6 +8,10 @@ static var noticed: Dictionary = {}     # vihollisen id -> ensimmäinen huomioai
 static var chased: Dictionary = {}      # vihollisen id -> takaa-ajojen määrä
 static var episodes: Array = []         # {id, species, reason (läsnäolon syy), start, dur, end}
 static var _open: Dictionary = {}
+static var move_s: Dictionary = {}     # tila -> liikkeessä (kohde yli 1,5 m päässä) oleva aika
+static var spin_s: Dictionary = {}     # tila -> pyörimisaika (suuri kääntyminen, pieni siirtymä)
+static var spin_causes: Dictionary = {}  # "tila / syy" -> sekunteja
+static var unstuck_n := 0              # jumivalvonnan siirrot
 static var diag := 0   # mittauksen jumidiagnostiikan laskuri
 static var chase_s := 0.0     # takaa-ajon aika yhteensä (vihollisen aikaa, sekunteja)
 static var stuck_s := 0.0     # josta aikaa, jolloin vihollinen seisoo tai on jumissa vaikka navigointiverkon reitti pelaajalle on olemassa
@@ -20,6 +24,10 @@ static func reset() -> void:
 	_open = {}
 	chase_s = 0.0
 	stuck_s = 0.0
+	move_s = {}
+	spin_s = {}
+	spin_causes = {}
+	unstuck_n = 0
 
 
 static func now() -> float:
@@ -47,6 +55,16 @@ static func chase_end(e: Node, why: String) -> void:
 	ep["dur"] = now() - float(ep["start"])
 	ep["end"] = why
 	episodes.append(ep)
+
+
+static func spin_tick(state_name: String, win: float, spinning: bool, cause: String) -> void:
+	if not enabled:
+		return
+	move_s[state_name] = float(move_s.get(state_name, 0.0)) + win
+	if spinning:
+		spin_s[state_name] = float(spin_s.get(state_name, 0.0)) + win
+		var k := "%s / %s" % [state_name, cause]
+		spin_causes[k] = float(spin_causes.get(k, 0.0)) + win
 
 
 static func chase_tick(delta: float, stuck: bool) -> void:

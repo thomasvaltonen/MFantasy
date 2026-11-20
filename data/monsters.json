@@ -114,9 +114,9 @@
   "damage": 16,
   "knockback": 9,
   "color": [
-   0.5,
-   0.5,
-   0.5
+   0.75,
+   0.42,
+   0.32
   ],
   "scale": 1.5,
   "appraise_weakness": "Hidas. Jokainen isku antaa sille aikaa vastata.",
@@ -417,7 +417,7 @@
     "count": 3
    }
   ],
-  "name": "Ensimmäinen vartija",
+  "name": "Kivenkantaja",
   "max_hp": 420,
   "poise": 60,
   "xp": 400,
@@ -440,9 +440,9 @@
   "damage": 26,
   "knockback": 12,
   "color": [
-   0.6,
-   0.55,
-   0.55
+   0.8,
+   0.75,
+   0.45
   ],
   "scale": 1.7,
   "appraise_weakness": "Voimakas, mutta jokainen isku jättää aukon. Se raivostuu puolivälissä.",

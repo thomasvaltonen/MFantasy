@@ -41,7 +41,9 @@ func _write(clean: bool) -> void:
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "version": Engine.get_version_info().get("string", "")}
 	if GameState != null and GameState.world != null:
 		d["region"] = GameState.world.current_region
-	var p := get_tree().get_first_node_in_group("player") as Node3D
+	var p: Node3D = null
+	if is_inside_tree():   # poistuttaessa (PREDELETE) puuta ei enää ole
+		p = get_tree().get_first_node_in_group("player") as Node3D
 	if p != null:
 		d["pos"] = [snappedf(p.global_position.x, 0.1), snappedf(p.global_position.y, 0.1), snappedf(p.global_position.z, 0.1)]
 	var f := FileAccess.open(TRAIL, FileAccess.WRITE)

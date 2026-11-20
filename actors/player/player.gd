@@ -891,6 +891,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 			Events.avoided_hit.emit()
 			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Väistö", "avoid")
 		return
+	if evo_phase == EvoPhase.COLLAPSE or evo_phase == EvoPhase.COCOON:
+		_evolution_interrupted(from_pos)   # isku rikkoo kotelon: ei vahinkoa, vaan keskeytys
+		return
 	if resting and evolving == "":
 		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
 	GameState.note_noise(global_position)
@@ -1341,6 +1344,11 @@ func _update_light(delta: float) -> void:
 # lasketaan maailman tilasta (Survival.rest_risk), yllättäjällä on aina läsnäolon syy, ja ennen yllätystä kuuluu vihje.
 
 var resting := false
+enum EvoPhase { NONE, COLLAPSE, COCOON, EMERGE }
+var evo_phase := EvoPhase.NONE   # evoluution vaihe: kaatuminen ja pimeys, kotelo, kaivautuminen ulos
+var _evo_phase_t := 0.0
+var _cocoon: Node3D
+var _model_y0 := 0.0
 var evolving := ""           # evoluutio on lepohetki: kohdemuodon tunnus, kun evoluutio on käynnissä (pelaaja puolustuskyvytön)
 var _evo_t := 0.0
 var _rest_pending := 0.0
@@ -1385,6 +1393,12 @@ func start_evolution(form_id: String) -> bool:
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje paikan turvallisuudesta
 	evolving = form_id
 	_evo_t = float(ev["duration_s"])
+	evo_phase = EvoPhase.COLLAPSE   # peruutus ei ole enää mahdollista: hahmo kaatuu ja näyttö pimenee
+	_evo_phase_t = float(ev["collapse_s"])
+	_model_y0 = _model.position.y
+	_anim_lock = _evo_phase_t
+	GoblinRig.play(_ap, "Death01", 1.3, 0.08, true)
+	Events.evolution_phase.emit("collapse")
 	resting = true
 	sneaking = false
 	sprinting = false
@@ -1395,14 +1409,119 @@ func start_evolution(form_id: String) -> bool:
 	return true
 
 
-func _finish_evolution() -> void:
+## Kotelon vaihe päättyy: muoto vaihtuu ja uusi hahmo kaivautuu ulos kotelosta (EMERGE). Evoluutio on tallennus.
+func _begin_emerge() -> void:
+	var ev: Dictionary = DataDB.survival["evolution"]
 	var id := evolving
+	_visitor_t = -1.0
+	evo_phase = EvoPhase.EMERGE
+	_evo_phase_t = float(ev["emerge_s"])
+	run.evolve(id)
+	_model.visible = true
+	_model.rotation.x = 0.0
+	_model.position.y = _model_y0 - 1.3   # uusi hahmo alkaa maan alta ja nousee ylös
+	_anim_lock = 0.0
+	GoblinRig.play(_ap, "Idle", 1.0, 0.2, false)
+	var rise := create_tween()
+	rise.tween_property(_model, "position:y", _model_y0, _evo_phase_t * 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_burst_cocoon(false)
+	Events.evolution_phase.emit("emerge")
+	Fx.shake.emit(0.12, _evo_phase_t * 0.6)
+	GameState.autosave()   # lepo on tallennus
+
+
+func _end_emerge() -> void:
+	evo_phase = EvoPhase.NONE
+	evolving = ""
+	resting = false
+	_model.position.y = _model_y0
+	Events.message.emit(str(DataDB.survival["evolution"]["text_done"]), "system")
+	Events.evolution_phase.emit("end")
+
+
+## Kaatunut hahmo piiloutuu: kuvassa on vain kotelo.
+func _begin_cocoon() -> void:
+	evo_phase = EvoPhase.COCOON
+	_model.visible = false
+	_model.rotation.x = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Time.get_ticks_usec())
+	_cocoon = PropKit.make("cocoon", rng, float(DataDB.survival["evolution"]["cocoon_size"]), "height")
+	get_parent().add_child(_cocoon)
+	_cocoon.global_position = global_position - Vector3(0, 0.05, 0)
+	var breathe := _cocoon.create_tween().set_loops()
+	breathe.tween_property(_cocoon, "scale", Vector3(1.03, 0.98, 1.03), 1.1).set_trans(Tween.TRANS_SINE)
+	breathe.tween_property(_cocoon, "scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
+	Events.evolution_phase.emit("cocoon")
+
+
+## Kotelo hajoaa (kaivautuminen ulos tai vihollisen isku): kuoren palasia lentää ja kotelo poistuu.
+func _burst_cocoon(violent: bool) -> void:
+	if _cocoon == null or not is_instance_valid(_cocoon):
+		_cocoon = null
+		return
+	var pos := _cocoon.global_position
+	var shards := CPUParticles3D.new()
+	shards.one_shot = true
+	shards.emitting = true
+	shards.amount = 40 if violent else 24
+	shards.lifetime = 1.6
+	shards.explosiveness = 0.95
+	shards.direction = Vector3.UP
+	shards.spread = 70.0
+	shards.initial_velocity_min = 2.5 if violent else 1.0
+	shards.initial_velocity_max = 6.0 if violent else 3.0
+	shards.gravity = Vector3(0, -9.0, 0)
+	shards.scale_amount_min = 0.05
+	shards.scale_amount_max = 0.16
+	var sm := BoxMesh.new()
+	sm.size = Vector3(1, 0.4, 1)
+	shards.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.74, 0.72, 0.65)
+	shards.material_override = mat
+	get_parent().add_child(shards)
+	shards.global_position = pos + Vector3(0, 0.7, 0)
+	get_tree().create_timer(2.2).timeout.connect(shards.queue_free)
+	var c := _cocoon
+	_cocoon = null
+	var tw := c.create_tween()
+	if violent:
+		tw.tween_property(c, "scale", Vector3(1.3, 0.2, 1.3), 0.12)
+		tw.tween_callback(c.queue_free)
+	else:
+		tw.tween_property(c, "scale", Vector3(1.12, 1.08, 1.12), 0.2)
+		tw.tween_property(c, "scale", Vector3(0.01, 0.01, 0.01), 0.9).set_trans(Tween.TRANS_QUAD)
+		tw.tween_callback(c.queue_free)
+
+
+## Vihollisen isku kesken evoluution (kaatuminen tai kotelo): kotelo rikkoutuu, hahmo lentää pois kehittymättömänä ja HP on puolet maksimista.
+func _evolution_interrupted(from_pos: Vector3) -> void:
+	var ev: Dictionary = DataDB.survival["evolution"]
+	evo_phase = EvoPhase.NONE
 	evolving = ""
 	resting = false
 	_visitor_t = -1.0
-	Events.message.emit(str(DataDB.survival["evolution"]["text_done"]), "system")
-	run.evolve(id)
-	GameState.autosave()   # lepo on tallennus
+	_evo_t = 0.0
+	_burst_cocoon(true)
+	_model.visible = true
+	_model.rotation.x = 0.0
+	_model.position.y = _model_y0
+	_anim_lock = 0.0
+	vitals.hp = vitals.max_hp * float(ev["break_hp_frac"])
+	var away := global_position - from_pos
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else -forward()
+	velocity = Vector3(away.x * float(ev["break_throw"]), 5.0, away.z * float(ev["break_throw"]))
+	floor_snap_length = 0.0
+	state = State.STAGGER
+	_stagger_t = -0.5
+	_buffered = ""
+	GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
+	_flash(Color(1, 0.3, 0.1), 0.5)
+	Fx.shake.emit(0.3, 0.5)
+	Events.message.emit(str(ev["text_break"]), "warn")
+	Events.evolution_phase.emit("interrupted")
 
 
 func _try_rest() -> void:
@@ -1434,10 +1553,22 @@ func _tick_rest(delta: float) -> void:
 	var r: Dictionary = DataDB.survival["rest"]
 	var evo := evolving != ""
 	if evo:
-		_evo_t -= delta   # puolustuskyvytön: syötteet eivät keskeytä
-		if _evo_t <= 0.0 and _visitor_t < 0.0:
-			_finish_evolution()
-			return
+		# puolustuskyvytön: syötteet eivät keskeytä, eikä evoluutiota voi perua (kaatuminen -> kotelo -> kaivautuminen ulos)
+		match evo_phase:
+			EvoPhase.COLLAPSE:
+				_evo_phase_t -= delta
+				if _evo_phase_t <= 0.0:
+					_begin_cocoon()
+			EvoPhase.COCOON:
+				_evo_t -= delta
+				if _evo_t <= 0.0 and _visitor_t < 0.0:
+					_begin_emerge()
+					return
+			EvoPhase.EMERGE:
+				_evo_phase_t -= delta
+				if _evo_phase_t <= 0.0:
+					_end_emerge()
+				return   # kaivautuessa ei tule uusia vierailijoita
 	else:
 		if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_just_pressed("attack_light") 				or Input.is_action_just_pressed("attack_heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("jump"):
 			_end_rest(float(r["stop_keep"]))

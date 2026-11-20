@@ -104,3 +104,80 @@ func test_dens_build_in_a_region_and_residents_follow_their_den_rules() -> void:
 			if r.is_ancestor_of(e) and (e as Enemy).is_wanderer:
 				wanderers += 1
 		assert_gte(wanderers, 4, "pesättömät kulkijat pitävät alueen elävänä")
+
+
+# --- Rakennettu pesä: sijoittelu pelaajan raporttien maailmoissa (F8 20.11.) -------------------
+
+const REPORT_SEEDS := [175176, 153746]
+
+
+func _build_world(seed_v: int) -> World:
+	GameState.new_world(seed_v)
+	var w: World = load("res://world/world.tscn").instantiate()
+	add_child(w)
+	for _i in 8:
+		await get_tree().physics_frame
+	return w
+
+
+func _free_world(w: World) -> void:
+	remove_child(w)
+	w.free()
+
+
+func test_den_parts_rest_on_the_floor_and_beds_stay_out_of_pillars() -> void:
+	for sd in REPORT_SEEDS:
+		var w: World = await _build_world(sd)
+		var reg: Region = w.region
+		var space := reg.get_world_3d().direct_space_state
+		var bad: Array = []
+		var checked := 0
+		var stack: Array = [reg]
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			for c in n.get_children():
+				stack.append(c)
+			var nd := n as Node3D
+			if nd == null or not nd.is_inside_tree() or str(nd.get_meta("prop_role", "")) != "bone":
+				continue
+			var bb := Placement.bounds_of(nd)
+			if bb.size == Vector3.ZERO:
+				continue
+			checked += 1
+			var q := PhysicsRayQueryParameters3D.create(Vector3(bb.get_center().x, bb.position.y + 0.6, bb.get_center().z), Vector3(bb.get_center().x, bb.position.y - 6.0, bb.get_center().z), 1)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				continue   # kokonaan maan sisässä (alkaa kiven sisältä): ei leiju
+			var gap: float = bb.position.y - (hit["position"] as Vector3).y
+			if gap > 0.45:   # rinteessä lepäävä luu nojaa ylempään reunaan (alle luun pituus); virhe oli 2-3 m
+				bad.append("luu %s rako %.2f" % [str(nd.global_position.snapped(Vector3(0.1, 0.1, 0.1))), gap])
+		assert_gt(checked, 0, "siemen %d: luita tarkistettiin" % sd)
+		assert_eq(bad.size(), 0, "siemen %d: luut eivät leiju: %s" % [sd, str(bad.slice(0, 5))])
+		# petipaikat (teltat) eivät ole pilareiden sisällä
+		var sdf: CaveSdf = reg.cave.sdf
+		for nest in get_tree().get_nodes_in_group("nests"):
+			if nest is DenSprawl and reg.is_ancestor_of(nest):
+				for nk in (nest as DenSprawl)._spots:
+					var p := (nk as Node3D).global_position
+					assert_lt(sdf.air(p + Vector3(0, 1.0, 0)), -0.4, "siemen %d: petipaikka %s ei ole kallion sisällä" % [sd, str(p.snapped(Vector3(0.1, 0.1, 0.1)))])
+		_free_world(w)
+
+
+func test_hitting_a_sprawl_den_does_not_move_its_beds() -> void:
+	# F8 13:54:17: isku skaalasi koko pesän ydintä pesän keskipisteen ympäri, jolloin teltat siirtyivät kohti salin keskustaa.
+	var w: World = await _build_world(175176)
+	var den: DenSprawl = null
+	for nest in get_tree().get_nodes_in_group("nests"):
+		if nest is DenSprawl and w.region.is_ancestor_of(nest):
+			den = nest
+			break
+	assert_not_null(den, "hajautettu pesä löytyi")
+	var before: Array = []
+	for nk in den._spots:
+		before.append((nk as Node3D).global_position)
+	den.hit(1.0)
+	for _i in 30:
+		await get_tree().physics_frame
+	for i in den._spots.size():
+		assert_lt(((den._spots[i] as Node3D).global_position - before[i]).length(), 0.05, "petipaikka %d pysyy paikallaan iskun jälkeen" % i)
+	_free_world(w)

@@ -71,3 +71,60 @@ func test_camera_never_enters_geometry_along_the_whole_path() -> void:
 			bad.append("t=%.1f kallion sisällä/rajalla (air %.2f)" % [t, r.cave.sdf.air(pos)])
 		t += 0.1
 	assert_eq(bad.size(), 0, "kamerareitti: %s" % str(bad.slice(0, 6)))
+
+
+# --- Intro pelin omassa maailmassa (ei erillistä latausruutua) ---------------------------------------
+
+func _boot_world_with_intro() -> World:
+	GameState.new_world(321)
+	GameState.intro_pending = true
+	var w: World = load("res://world/world.tscn").instantiate()
+	add_child_autofree(w)
+	return w
+
+
+func _wait_for(cond: Callable, max_frames := 1800) -> bool:
+	var n := 0
+	while not cond.call() and n < max_frames:
+		await get_tree().process_frame
+		n += 1
+	return cond.call()
+
+
+func test_intro_plays_in_the_game_world_and_hands_control_over_without_a_scene_change() -> void:
+	var w := _boot_world_with_intro()
+	var scene_before := get_tree().current_scene
+	assert_true(await _wait_for(func() -> bool: return w.intro != null), "intro alkaa maailman luonnin jälkeen")
+	assert_false(w.player.visible, "pelaaja on piilossa intron aikana (kuvassa on intron oma hahmo)")
+	assert_eq(w.player.process_mode, Node.PROCESS_MODE_DISABLED, "pelaaja ei toimi intron aikana")
+	assert_false(w.hud.visible, "HUD ei näy intron aikana")
+	assert_true(w.player.immortal, "asukkaat eivät vahingoita nukkuvaa hahmoa")
+	assert_true(w.intro._cam.current, "intron kamera on käytössä")
+	# alueen rakennus jatkuu kuvakohtaisesti intron aikana ja valmistuu
+	assert_true(await _wait_for(func() -> bool: return w._build_done, 3600), "alue valmistuu intron aikana")
+	# ohitus: silmät kiinni, sitten peli
+	w.intro._finish(true)
+	assert_true(await _wait_for(func() -> bool: return w._handed_over, 600), "ohjaus siirtyy pelaajalle")
+	assert_true(await _wait_for(func() -> bool: return w.player.visible, 120))
+	assert_true(w.hud.visible)
+	assert_ne(w.player.process_mode, Node.PROCESS_MODE_DISABLED)
+	assert_false(w.player.immortal)
+	assert_true(w.player._camera.current, "pelikamera on käytössä")
+	assert_null(w.intro, "intro on poistettu")
+	assert_eq(get_tree().current_scene, scene_before, "ei vaihdettu kohtausta")
+	for _i in 5:
+		await get_tree().process_frame
+	assert_eq(get_tree().get_nodes_in_group("player").size(), 1, "yksi pelaaja")
+
+
+func test_unfinished_area_keeps_eyes_closed_without_loading_text() -> void:
+	var w := _boot_world_with_intro()
+	assert_true(await _wait_for(func() -> bool: return w.intro != null))
+	w.intro._finish(false)   # intro päättyy heti, vaikka alue on kesken
+	assert_true(w._eyes_closed or w._build_done, "alue kesken: silmät kiinni")
+	# mikään ruudulla oleva ei ole latausteksti tai -palkki
+	for l in get_tree().get_nodes_in_group("loading"):
+		fail_test("latausnäkymä löytyi")
+	for n in w.find_children("*", "ProgressBar", true, false):
+		assert_false((n as ProgressBar).is_visible_in_tree() and (n as ProgressBar).modulate.a > 0.1, "ei latauspalkkia")
+	assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy, kun alue on valmis")

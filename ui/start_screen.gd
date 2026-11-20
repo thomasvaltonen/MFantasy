@@ -357,7 +357,8 @@ Tätä ei voi perua." % world_name
 func _start_new_world() -> void:
 	Worlds.create()
 	GameState.new_world()
-	_go(INTRO_SCENE)
+	GameState.intro_pending = true   # intro pelataan pelin maailmassa ja jatkuu suoraan peliksi (ei erillistä latausruutua)
+	_go(GAME_SCENE)
 
 
 func _go(scene: String) -> void:

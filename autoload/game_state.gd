@@ -13,6 +13,7 @@ var run_started_msec: int = 0
 var kills: int = 0
 var run: RunState
 var world: WorldState
+var intro_pending := false   # uusi maailma: intro pelataan pelin omassa maailmassa (World lukee ja nollaa tämän)
 
 func _ready() -> void:
 	Events.attacked.connect(func(heavy: bool) -> void: _count("attacks_heavy" if heavy else "attacks_light"))
