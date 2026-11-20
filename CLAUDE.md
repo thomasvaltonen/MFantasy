@@ -90,6 +90,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Intro: pelataan pelin omassa maailmassa (`Intro.host`, `World._boot_intro`), alue rakentuu kuvakohtaisesti (`Region.async_build`), siirtymä peliin ilman latausruutua; mittaus `debug/intro_run.tscn` (decisions.md 20.11.).
 - Evoluutio: peruuttamaton, vaiheet kaatuminen -> kotelo -> kaivautuminen ulos; vihollisen isku rikkoo kotelon (ei evoluutiota, HP puolet) (decisions.md 20.11.).
 - Proppitarkistus: tarkistusryhmä `tests/audit` (upotus, päällekkäisyys, kiinnitys; rajat proppityypeittäin `data/prop_rules.json`), mukana koko sarjassa ennen vientiä ja ajetaan prop- ja sijoittelumuutosten jälkeen (`node tools/run_tests.js audit`, noin 4 min); vanhat alustapesät r3–r6 ovat tunnettuja avoimia.
+- Luolan tasot: aloitusalueen kammiot 15 % suuremmat ja korkeammat (`HALL_SCALE`); muut alueet odottavat hyväksyntää.
 - Testit: 292 testiä (fast 89, slow 203; koko ajo noin 12 min), kaikki läpi (20.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)

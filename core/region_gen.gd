@@ -26,7 +26,7 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 		var z := c.z + sin(ang) * r.z * rad
 		var top := c.y + r.y
 		var y := sdf.floor_y(x, z, minf(top, sdf.bounds_max.y - 1.0), sdf.bounds_min.y)
-		if y == -INF or y > c.y + 2.0 or y < c.y - float(h["r_low"]) - 4.0:
+		if y == -INF or y > c.y - float(h["r_low"]) + 3.0 or y < c.y - float(h["r_low"]) - 4.0:   # enintään 3 m salin lattian yläpuolella (pilarin kärki tai korkea kieleke ei ole saavutettava paikka)
 			continue
 		var p := Vector3(x, y, z)
 		if _slope_ok(sdf, p) == false:

@@ -215,8 +215,8 @@
    [
     "pebble",
     "pickup:mineral",
-    0.3,
-    0.3
+    0.4,
+    0.4
    ],
    [
     "pebble",
@@ -469,6 +469,12 @@
     "cocoon",
     0.12,
     0.12
+   ],
+   [
+    "chest",
+    "pickup:glow_mushroom",
+    0.15,
+    0.15
    ]
   ],
   "_known_open": "Rivi grounded:Prop_Crate x grounded:@MeshInstance3D (0,75 m) on tunnettu avoin löydös: tiilihuoneiden laatikko leikkaa huoneen osaa; korjaus kuuluu aarrehuoneiden uudistukseen (alueiden työ)."

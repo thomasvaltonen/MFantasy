@@ -43,7 +43,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.c.noise = { amp_big: 1.5, amp_small: 0.1, freq_big: 0.04, freq_small: 0.09 };   // pehmeämpi, vähemmän rakeinen (tyylitelty)
   c.c.look = { floor: [0.46, 0.39, 0.33], wall: [0.38, 0.35, 0.36], ceil: [0.22, 0.22, 0.28], accent: [0.70, 0.62, 0.52], pattern_scale: 0.11, contrast: 0.45, strata: 0.1, crack_amount: 0.45 };
   const ch = { A: [-30, 8, 0, 8, 7], B: [-12, 9, -16, 7, 7], C: [8, 10, -8, 9, 8], D: [18, 7, 10, 7, 8], E: [-2, 8, 16, 8, 7], F: [-26, 6, 18, 6, 6], G: [-10, 5, -36, 6, 6], H: [36, 8, 2, 7, 7] };
-  for (const k in ch) { const [x, y, z, rx, rz] = ch[k]; c.hall(x, y + 1.5, z, rx, 4.5, rz, 3.2); }
+  // Luolan tasojen suurennus (20.11.): kammioiden säteet 15 % suuremmiksi ja katto korkeammalle (4,5 -> 5,3); kammioiden välit säilyvät (vierekkäiset eivät sulaudu yhteen)
+  const HALL_SCALE = 1.15;
+  for (const k in ch) { ch[k][3] = +(ch[k][3] * HALL_SCALE).toFixed(2); ch[k][4] = +(ch[k][4] * HALL_SCALE).toFixed(2); }
+  for (const k in ch) { const [x, y, z, rx, rz] = ch[k]; c.hall(x, y + 1.5, z, rx, 5.3, rz, 3.2); }
   const P = (k) => [ch[k][0], ch[k][1] + 1.5, ch[k][2]];
   // Tilat ja yhteydet (data/spaces.json): yhteyksillä on tyyppi (ryömintä, kiipeily, vesi), ja jokaisella tilalla on oma pääpiirteensä geometriana.
   const SPD = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r1;

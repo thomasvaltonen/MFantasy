@@ -87,7 +87,8 @@ func _build_den() -> void:
 func _settle_base(n: Node3D, base_y: float) -> void:
 	var reg: Object = ground.get_object() if ground.is_valid() else null
 	if reg != null and reg.has_method("floor_physical") and n.is_inside_tree():
-		Placement.settle_node(n, Callable(reg, "floor_physical").bind(base_y + 2.5), 1.0, INF, true)
+		if not Placement.settle_node(n, Callable(reg, "floor_physical").bind(base_y + 2.5), 1.0, 0.6, true):
+			n.queue_free()   # porras tai jyrkkä kohta jalanjäljen alla (yli 0,6 m): luu jäisi toiselta puolelta ilmaan (proppitarkistus)
 
 
 func _base_floor_local(x: float, z: float, base_y: float) -> Vector3:

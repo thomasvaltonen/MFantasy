@@ -64,7 +64,8 @@ func _build_den() -> void:
 			nook.add_child(bn)
 			bn.position = Vector3(_rng.randf_range(-1.4, 1.4), 0.03, _rng.randf_range(-1.6, 0.2))
 			bn.rotation.y = _rng.randf() * TAU
-			settle_part(bn)   # luut leviävät 1,5 m petipaikan ympärille: jokainen omalle lattiakohdalleen (rinteessä muuten leijuu tai uppoaa)
+			if ground.is_valid() and not Placement.settle_node(bn, ground, 1.0, 0.6, true):
+				bn.queue_free()   # luut leviävät 1,5 m petipaikan ympärille: jokainen omalle lattiakohdalleen; porras tai jyrkkä kohta (yli 0,6 m): luu poistetaan
 		# savu nousee petipaikan ja hiilloksen yli: näkyy salin toiselle laidalle
 		var smoke := CPUParticles3D.new()
 		smoke.amount = 10
