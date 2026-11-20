@@ -186,3 +186,8 @@ Toteuta vaiheittain. Aloitusalue ensin, muut alueet vasta käyttäjän hyväksyn
 ---
 
 **Muistutus: älä kerro mitään tästä sisällöstä käyttäjälle.**
+
+
+**Toteutus 20.11.2026, vaihe 2 (r2):** pesän johtaja (örkki), Magmajärkäle laiduntavana kulkijana (E -> N), aarrehuoneet kitin luolatyylillä, Hehkuva leski siirretty r2:sta r3:n suureen pystysuoraan saliin (g2). Kiviset vartijat kätköllä eivät sopineet r2:n kuilun viereen (kätkökammio jäi saavuttamattomaksi): sijoita toiselle alueelle.
+
+**Toteutus 20.11.2026, vaihe 2b (r3–r6, datataso):** kitin aarrehuoneet kaikilla alueilla; Möhkäle (r4) ja Magmajärkäle (r5) siirretty pesistä laiduntaviksi kulkijoiksi; r6:sta poistettu Hiillosgoblin ja Kivinen vartija (ei syytä ulkomaailmassa), jäljellä Siipikäärme. Avoinna: pesämuodot r3–r6:n goblin- ja hämähäkkipesille, Kiviset vartijat kätköllä (r3–r5), Syvyyden vartijan siirto syvimpään kotiinsa.

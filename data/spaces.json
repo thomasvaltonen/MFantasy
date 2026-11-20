@@ -1159,7 +1159,9 @@
     "status": "established",
     "route_to": "R",
     "territory": 18,
-    "den": "fissures"
+    "den": "fissures",
+    "leader": "ork",
+    "leader_chance": 0.3
    }
   },
   "wanderers": [
@@ -1186,6 +1188,13 @@
     "species": "ember_goblin",
     "space": "R",
     "route_to": "L"
+   },
+   {
+    "id": "w5",
+    "species": "magma_golem",
+    "space": "E",
+    "route_to": "N",
+    "grazing": true
    }
   ]
  }

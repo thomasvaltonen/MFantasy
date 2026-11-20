@@ -143,6 +143,13 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 					var mz := float(gs[1]) + rng.randf_range(-3.0, 3.0)
 					var my := sdf.floor_y(mx, mz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
 					if my != -INF and is_flat(sdf, Vector3(mx, my, mz)):
+						var too_close := false
+						for other in st["items"]:
+							if Vector2(float(other["pos"][0]) - mx, float(other["pos"][2]) - mz).length() < 1.0:
+								too_close = true   # kivi-ainekset eivät leikkaa toisiaan (proppitarkistus)
+								break
+						if too_close:
+							continue
 						(st["items"] as Array).append({"id": world.new_id(), "type": "mineral", "pos": [mx, my - Placement.SINK, mz]})
 						break
 	# jättiläisten kätkö: jättiläisen elintilassa on aarre (palkinto, jonka vuoksi sinne kannattaa palata); ei kuoleman pudotusta eikä areenaa

@@ -44,8 +44,10 @@ static func pick_variant(style_id: String, seed_value: int) -> Dictionary:
 	var st: Dictionary = DataDB.rooms["styles"][style_id]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	if st.has("kit"):   # luolakitin huone: variaatio on kitin huonepala
-		return {"kit": str((st["kit"] as Array)[rng.randi() % (st["kit"] as Array).size()])}
+	if st.has("kit"):   # luolakitin huone: variaatio on kitin huonepala, kierto, sivuportin puoli ja ruukkujen määrä (kit ja kierto arvotaan samassa järjestyksessä kuin ennen)
+		var kit := str((st["kit"] as Array)[rng.randi() % (st["kit"] as Array).size()])
+		var rot := rng.randi() % 4
+		return {"kit": kit, "rot": rot, "bars": rng.randi() % 2, "braziers": 1 + rng.randi() % 2, "brazier_side": rng.randi() % 2}
 	var v := {
 		"floors": st["floors"],
 		"wall": str((st["walls"] as Array)[rng.randi() % (st["walls"] as Array).size()]),
@@ -441,16 +443,19 @@ func _ready_cave() -> void:
 		"-z": _out = Vector3(0, 0, -1)
 	_perp = Vector3(-_out.z, 0, _out.x)
 	_half_out = 6.0
-	var kit_def: Array = DataDB.rooms["styles"]["cave"]["kit"]
+	variant = pick_variant("cave", seed_v)
+	_rng.randi()   # kitin ja kierron arvonta kuluttavat saman verran satunnaislukuja kuin ennen (muu sisustus ei muutu)
+	_rng.randi()
 	var rock: Material = CaveWorld.make_material({}, look)
-	var room := _kit(str(kit_def[_rng.randi() % kit_def.size()]))
+	var room := _kit(str(variant["kit"]))
 	room.position = Vector3(0, 0.03, 0)
-	room.rotation.y = float(_rng.randi() % 4) * PI * 0.5
+	room.rotation.y = float(int(variant["rot"])) * PI * 0.5
 	add_child(room)
 	_rockify(room, rock)
 	_collide(room)
 	var dirs: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
 	var barred := false
+	var perp_seen := 0
 	for d in dirs:
 		var dv: Vector3 = d
 		var yaw := atan2(dv.x, dv.z)
@@ -461,7 +466,7 @@ func _ready_cave() -> void:
 			add_child(gate)
 			Stylize.apply(gate)
 			_collide(gate)
-		elif not barred and dv.dot(_out) == 0.0:
+		elif not barred and dv.dot(_out) == 0.0 and perp_seen == int(variant["bars"]):
 			barred = true
 			var bars := _kit("gate-metal-bars")
 			bars.position = dv * 5.5
@@ -470,6 +475,8 @@ func _ready_cave() -> void:
 			Stylize.apply(bars)
 			_collide(bars)
 		else:
+			if dv.dot(_out) == 0.0:
+				perp_seen += 1
 			var wall := _kit("template-wall")
 			wall.position = dv * 5.55
 			wall.rotation.y = yaw
@@ -486,8 +493,9 @@ func _ready_cave() -> void:
 		if g.y != -INF:
 			Seams.scatter(self, g, 3.2, 1.0, ground, seed_v + 11, "rock", 14)
 	_cave_treasure()
-	for sx in [-1.0, 1.0]:
-		_brazier(_perp * sx * 3.0 - _out * 2.6)
+	var brazier_sides: Array = [-1.0, 1.0] if int(variant["braziers"]) >= 2 else [-1.0 if int(variant["brazier_side"]) == 0 else 1.0]
+	for sx in brazier_sides:
+		_brazier(_perp * float(sx) * 3.0 - _out * 2.6)
 	call_deferred("_settle")
 
 

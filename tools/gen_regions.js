@@ -204,6 +204,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r3", "from_r2", sN); setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
   R.r3.giants[0].pos = [0, -42];
+  { const wg = R.r2.giants.shift(); wg.id = "g2"; wg.pos = [-3, 2]; R.r3.giants.push(wg); }   // aluevartijaa ei ole: jättiläinen elää ekologisesti oikeassa paikassa (valtava pystysuora sali), ei r2:n reitillä
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
   R.r3.landmarks = [{ kind: "camp", pos: [3, 22] }, { kind: "markers", pos: [0, 30] }, { kind: "statue_a", pos: [0, -10] }, { kind: "statue_b", pos: [0, 18] }];
 }
@@ -287,9 +288,21 @@ for (const rid in R) delete R[rid].sites;
 const NEST_PLAN = {
   // alue: nest-id -> [salin indeksi, dx, dz, reitin kohteena olevan salin indeksi]
   r3: { n1: [3, 0, 0, 0], n2: [4, 0, 0, 0], n3: [5, 0, 0, 0] },
-  r4: { n1: [4, 0, 0, 3], n2: [2, 0, 0, 1] },
-  r5: { n1: [1, 0, 0, 2], n2: [2, 0, 0, 1] },
+  r4: { n2: [2, 0, 0, 1] },
+  r5: { n2: [2, 0, 0, 1] },
 };
+// Lajikartoitus: kivisukuiset työläiset ja lämmön kansa eivät pidä pysyvää pesää (ei pesäpopulaatiota): ne kulkevat reittiä ja laiduntavat (kivi-ainesta palkintona).
+R.r4.nests = R.r4.nests.filter(n => n.id !== "n1");
+R.r5.nests = R.r5.nests.filter(n => n.id !== "n1");
+const wander = (rid, id, species, ha, hb) => {
+  const a = R[rid].cave.halls[ha], g = R[rid].cave.halls[hb];
+  const fl = (h) => hallFloor(h, h.center[0], h.center[2]);
+  R[rid].wanderers = R[rid].wanderers || [];
+  R[rid].wanderers.push({ id, species, space: "h" + ha, pos: [a.center[0] + 2.0, a.center[2] + 1.5], route: [[g.center[0], g.center[2]]], reason: "feeding", route_to: "h" + hb,
+    grazing: [[+(a.center[0] - a.radii[0] * 0.25).toFixed(2), +(a.center[2] + a.radii[2] * 0.1).toFixed(2)], [+(g.center[0] + g.radii[0] * 0.25).toFixed(2), +(g.center[2] - g.radii[2] * 0.1).toFixed(2)]] });
+};
+wander("r4", "w1", "brute", 4, 3);
+wander("r5", "w1", "magma_golem", 1, 3);   // laidunpaikat eivät osu pesän saliin (2)
 for (const rid in NEST_PLAN) {
   const cave = R[rid].cave; cave.platforms = cave.platforms || [];
   for (const n of R[rid].nests) {
@@ -408,7 +421,8 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
 }
 { // ulkoalue: pesät tasaisella maalla
   const cave = R.r6.cave; cave.platforms = [];
-  const spots = { n1: [18, 32, 26, 40], n2: [-30, -46, -22, -34], n3: [30, -30, 20, -22] };
+  const spots = { n3: [30, -30, 20, -22] };   // ulkomaailmassa on lajeja vain, jos niillä on siellä syy: vain luolan suun kalliolla pesivä laji jää
+  R.r6.nests = R.r6.nests.filter(n => spots[n.id]);
   for (const n of R.r6.nests) {
     const p = spots[n.id]; if (!p) continue;
     n.pos = [p[0], 14, p[1]]; n.route = [[p[2], p[3]]];
@@ -421,12 +435,12 @@ for (const RID of ["r1", "r2"]) { // pesät: jokainen muoto omalla säännöllä
 const ROOM_PLAN = [
   ["r1", 5, [-48, 30], 12, 12, "cave", 0, 2, false],
   ["r1", 7, [56, -22], 12, 12, "cave", 0, 1, false],
-  ["r2", [28, 8], [44, 24], 6, 6, "brick", 0, 2, true],
-  ["r2", [-40, 6], [-56, 22], 10, 6, "brick", 2, 2, false],
-  ["r3", 1, [-34, -62], 10, 10, "brick", 4, 3, false],
-  ["r3", 2, [24, 52], 6, 6, "brick", 0, 1, false],
-  ["r4", 5, [-8, -48], 6, 10, "brick", 2, 2, false],
-  ["r5", 6, [22, -50], 10, 6, "brick", 2, 2, false],
+  ["r2", [28, 8], [44, 24], 12, 12, "cave", 0, 2, true],
+  ["r2", [-40, 6], [-56, 22], 12, 12, "cave", 0, 1, false],
+  ["r3", 1, [-34, -62], 12, 12, "cave", 0, 2, false],
+  ["r3", 2, [24, 52], 10, 10, "cave", 0, 1, false],
+  ["r4", 5, [-8, -48], 10, 12, "cave", 0, 2, false],
+  ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, false],
 ];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
