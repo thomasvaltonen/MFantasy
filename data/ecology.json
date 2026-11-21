@@ -413,6 +413,24 @@
    "ambush": false,
    "dormant": true,
    "cue": "rumble"
+  },
+  "adit": {
+   "warn_radius": 13,
+   "trigger_radius": 0,
+   "alarm": true,
+   "sleep": false,
+   "ambush": false,
+   "dormant": false,
+   "cue": "tapping"
+  },
+  "lattice": {
+   "warn_radius": 16,
+   "trigger_radius": 7.5,
+   "alarm": false,
+   "sleep": false,
+   "ambush": true,
+   "dormant": false,
+   "cue": "thrum"
   }
  },
  "dens": {
@@ -432,6 +450,18 @@
    "requires": [
     "social",
     "warm"
+   ]
+  },
+  "adit": {
+   "requires": [
+    "social",
+    "tools"
+   ]
+  },
+  "lattice": {
+   "requires": [
+    "climbs",
+    "ambush"
    ]
   }
  }

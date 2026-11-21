@@ -383,6 +383,10 @@ func _spawn_nests(st: Dictionary) -> void:
 				node = DenShaft.new()
 			"fissures":
 				node = DenFissures.new()
+			"adit":
+				node = DenAdit.new()
+			"lattice":
+				node = DenLattice.new()
 			_:
 				node = Nest.new()
 		node.nest_id = str(n["id"])
@@ -719,7 +723,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 		var x := nest_p.x + cos(ang) * r
 		var z := nest_p.z + sin(ang) * r
 		var y := cave.sdf.floor_y(x, z, nest_p.y + 6.0, nest_p.y - 6.0, 0.15)
-		if y != -INF and absf(y - nest_p.y) < 4.0:
+		if y != -INF and absf(y - nest_p.y) < 4.0 and cave.sdf.air(Vector3(x, y + 0.7, z)) < -0.4:   # tilaa pään päällä: ei kallion reunaan (kapea katto)
 			spot = Vector3(x, y, z)
 			break
 	var zd: Array = _nest_def(str(n["id"])).get("zones", [])
@@ -733,7 +737,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 			var zx := nest_p.x + float(z["off"][0]) + rng.randf_range(-0.8, 0.8)
 			var zz := nest_p.z + float(z["off"][1]) + rng.randf_range(-0.8, 0.8)
 			var zy := cave.sdf.floor_y(zx, zz, nest_p.y + 4.0, nest_p.y - 4.0, 0.15)
-			if zy != -INF and absf(zy - nest_p.y) < 4.5:
+			if zy != -INF and absf(zy - nest_p.y) < 4.5 and cave.sdf.air(Vector3(zx, zy + 0.7, zz)) < -0.4:
 				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])

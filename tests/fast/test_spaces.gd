@@ -7,8 +7,8 @@ const CLASSES := ["geology", "water", "creatures", "history", "phenomenon"]
 const FLOORS := ["stone", "gravel", "dirt"]
 
 
-const REGIONS := ["r1", "r2"]
-const EXPECTED := {"r1": 8, "r2": 5}
+const REGIONS := ["r1", "r2", "r3"]
+const EXPECTED := {"r1": 8, "r2": 5, "r3": 6}
 
 
 func _spaces(rid: String = "r1") -> Dictionary:

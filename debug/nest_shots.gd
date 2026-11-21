@@ -41,6 +41,16 @@ func _ready() -> void:
 				var m: Array = den["mouths"]
 				var mp := Vector3(m[1][0], den["floor_y"], m[1][1])
 				shots = {"far": [a + Vector3(0, 1.5, 0), mp + Vector3(0, 1.0, 0)], "mouth": [mp + (a - mp).normalized() * 3.5, mp + Vector3(0, 1.0, 0)], "inside": [Vector3(den["pockets"][1][0], den["floor_y"], den["pockets"][1][1]) + Vector3(0, 1.4, 0), mp + Vector3(0, 1.0, 0)]}
+			"adit":
+				var mo: Array = den["mouth"]
+				var mpv := Vector3(mo[0], den["floor_y"], mo[1])
+				var fc: Array = den["faces"][0]
+				shots = {"far": [a + Vector3(0, 1.5, 0), mpv + Vector3(0, 1.2, 0)], "mouth": [mpv + (a - mpv).normalized() * 4.0, mpv + Vector3(0, 1.2, 0)], "face": [mpv + Vector3(0, 1.4, 0), Vector3(fc[0], den["floor_y"] + 1.2, fc[1])]}
+			"lattice":
+				var an: Array = den["anchors"]
+				var a0 := Vector3(an[0][0], den["floor_y"], an[0][1])
+				var a2 := Vector3(an[2][0], den["floor_y"], an[2][1])
+				shots = {"across": [a0 + (a0 - a2).normalized() * 2.5, a2 + Vector3(0, 2.4, 0)], "side": [Vector3(an[1][0], den["floor_y"], an[1][1]) + Vector3(0, 1.5, 0), Vector3(an[3][0], den["floor_y"] + 2.4, an[3][1])]}
 		for k in shots:
 			var s: Array = shots[k]
 			var p: Vector3 = s[0]

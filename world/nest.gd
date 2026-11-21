@@ -500,6 +500,11 @@ func _emit_cue() -> void:
 			Fx.shake.emit(0.04, 0.5)
 			Sfx.play("step_stone")
 			_dust(Color(0.45, 0.4, 0.35, 0.6))
+		"tapping":
+			Sfx.play("hit", 0.15)            # tasainen naputus kalliosta (louhinta)
+		"thrum":
+			Sfx.play("dodge", 0.3)           # lankojen värinä
+			_dust(Color(0.85, 0.85, 0.8, 0.4))
 		"snore":
 			Sfx.play("breath_heavy", 0.5)   # matala rahina
 		"crackle":

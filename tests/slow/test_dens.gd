@@ -2,7 +2,7 @@ extends GutTest
 ## Pesät (docs/decisions.md 19.11.: pesä on asukkaan elämäntavan jälki ympäristössä, ei huonetyyppi): jokaisella pesällä on oma muoto, oma sijoittelusääntö,
 ## oma tapa tulla huomatuksi ja oma kohtaamisen rakenne; yhteistä on vain koti-ankkuri. Pesä ei toimi, jos asukkaan vaihtaa lajiin, jonka elämäntapa ei sovi.
 
-const REGIONS := ["r1", "r2"]
+const REGIONS := ["r1", "r2", "r3"]
 
 
 func _nests() -> Array:
@@ -35,7 +35,7 @@ func test_every_den_has_its_own_form_placement_notice_and_encounter() -> void:
 
 func test_den_classes_share_no_geometry_code() -> void:
 	# jokainen pesämuoto on oma luokkansa; Nest on vain ankkuri: muotojen rakennusfunktiot eivät ole yhteisiä
-	var kinds := {"sprawl": DenSprawl, "shaft": DenShaft, "fissures": DenFissures}
+	var kinds := {"sprawl": DenSprawl, "shaft": DenShaft, "fissures": DenFissures, "adit": DenAdit, "lattice": DenLattice}
 	for k in kinds:
 		var script: Script = kinds[k]
 		assert_true(script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_build_den"), "%s: oma _build_den" % k)
@@ -97,7 +97,7 @@ func test_dens_build_in_a_region_and_residents_follow_their_den_rules() -> void:
 				nodes += 1
 				var kind := str((nn as Nest).den_data.get("kind", ""))
 				assert_ne(kind, "", "pesällä on muoto")
-				assert_true(nn.get_script().get_global_name() in ["DenSprawl", "DenShaft", "DenFissures"], "oma pesäluokka (ei Nest-oletus)")
+				assert_true(nn.get_script().get_global_name() in ["DenSprawl", "DenShaft", "DenFissures", "DenAdit", "DenLattice"], "oma pesäluokka (ei Nest-oletus)")
 		assert_eq(nodes, (r.def["nests"] as Array).size())
 		var wanderers := 0
 		for e in get_tree().get_nodes_in_group("enemies"):
