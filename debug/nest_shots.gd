@@ -51,6 +51,10 @@ func _ready() -> void:
 				var a0 := Vector3(an[0][0], den["floor_y"], an[0][1])
 				var a2 := Vector3(an[2][0], den["floor_y"], an[2][1])
 				shots = {"across": [a0 + (a0 - a2).normalized() * 2.5, a2 + Vector3(0, 2.4, 0)], "side": [Vector3(an[1][0], den["floor_y"], an[1][1]) + Vector3(0, 1.5, 0), Vector3(an[3][0], den["floor_y"] + 2.4, an[3][1])]}
+			"burrow":
+				var mo2: Array = den["mounds"]
+				var m0 := Vector3(mo2[0][0], den["floor_y"], mo2[0][1])
+				shots = {"far": [a + Vector3(0, 1.5, 0) + (a - m0).normalized() * 4.0, m0 + Vector3(0, 0.8, 0)], "near": [m0 + (a - m0).normalized() * 3.2, m0 + Vector3(0, 0.6, 0)]}
 		for k in shots:
 			var s: Array = shots[k]
 			var p: Vector3 = s[0]

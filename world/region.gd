@@ -7,6 +7,9 @@ signal transition_requested(t: Transition)
 signal core_ready      ## luola, ympäristö ja maailman sisältö (data) valmiit: introa voi alkaa kuvata
 signal build_finished  ## kaikki solmut, viholliset ja navigointi valmiit
 
+## Testit asettavat tämän (>= 0): asukkaiden syntypaikat ovat silloin deterministiset (muuten kellonaikaan sidottu satunnaisuus).
+static var spawn_seed_override := -1
+
 var id := ""
 var def: Dictionary
 var cave: CaveWorld
@@ -387,6 +390,8 @@ func _spawn_nests(st: Dictionary) -> void:
 				node = DenAdit.new()
 			"lattice":
 				node = DenLattice.new()
+			"burrow":
+				node = DenBurrow.new()
 			_:
 				node = Nest.new()
 		node.nest_id = str(n["id"])
@@ -715,7 +720,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	var ncfg: Dictionary = DataDB.ecology["nest"]
 	var guard := index < int(n["guards"])
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(str(n["id"]) + str(index) + str(Time.get_ticks_usec()))
+	rng.seed = hash(str(n["id"]) + str(index) + (str(Time.get_ticks_usec()) if spawn_seed_override < 0 else str(spawn_seed_override)))   # testit kiinnittävät siemenen (deterministinen)
 	var spot := nest_p
 	for _t in 14:
 		var ang := rng.randf() * TAU

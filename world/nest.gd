@@ -502,6 +502,9 @@ func _emit_cue() -> void:
 			_dust(Color(0.45, 0.4, 0.35, 0.6))
 		"tapping":
 			Sfx.play("hit", 0.15)            # tasainen naputus kalliosta (louhinta)
+		"scrabble":
+			Sfx.play("dodge", 0.3)           # rapina kuonan alla
+			_dust(Color(0.35, 0.3, 0.28, 0.5))
 		"thrum":
 			Sfx.play("dodge", 0.3)           # lankojen värinä
 			_dust(Color(0.85, 0.85, 0.8, 0.4))

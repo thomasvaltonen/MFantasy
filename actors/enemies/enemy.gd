@@ -561,6 +561,8 @@ func _notice() -> void:
 		return
 	sleeping = false
 	_voice()
+	if not is_giant:
+		Sfx.play_at("notice", global_position, 0.0, 0.5)   # huomaamisen terävä ääni (lajiääni on erikseen)
 	_raise_alarm()
 	state = S.CHASE
 	_lost_t = 0.0
@@ -804,6 +806,7 @@ func _tick_search(delta: float) -> void:
 func _begin_telegraph() -> void:
 	state = S.TELEGRAPH
 	_t = 0.0
+	Sfx.play_at("telegraph", global_position, 0.0, 0.2)   # iskun ennakko kuuluu ennen iskua
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
 	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
 	_em.play("telegraph", _em.strike_at() / _tele(), 0.1, true)

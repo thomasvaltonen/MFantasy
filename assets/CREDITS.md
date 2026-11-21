@@ -54,6 +54,57 @@ Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella ole
 | `mood/dark_2_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | intro, alueet r2, r4 |
 | `mood/cave_1_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | alueet r3, r6 |
 | `sfx/swing_light_1_cc0.wav`, `swing_light_2_cc0.wav` | rubberduck / RPG Sound Pack (OpenGameArt), tarkka tekijä tiedostokohtaisesti tuntematon | – | CC0 1.0 | ✅ | kevyt isku |
+| `sfx/cocoon_1_cc0.wav` | RPG Sound Pack: NPC/slime (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution kotelo muodostuu |
+| `sfx/cocoon_2_cc0.wav` | RPG Sound Pack: NPC/slime (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution kotelo muodostuu |
+| `sfx/cocoon_3_cc0.wav` | RPG Sound Pack: NPC/slime (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution kotelo muodostuu |
+| `sfx/collapse_1_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution alku: hahmo kaatuu |
+| `sfx/collapse_2_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution alku: hahmo kaatuu |
+| `sfx/collapse_3_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | evoluution alku: hahmo kaatuu |
+| `sfx/dissolve_1_cc0.wav` | RPG Sound Pack: NPC/slime ja inventory/bubble (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kotelo hajoaa |
+| `sfx/dissolve_2_cc0.wav` | RPG Sound Pack: NPC/slime ja inventory/bubble (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kotelo hajoaa |
+| `sfx/dissolve_3_cc0.wav` | RPG Sound Pack: NPC/slime ja inventory/bubble (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kotelo hajoaa |
+| `sfx/dissolve_4_cc0.wav` | RPG Sound Pack: NPC/slime ja inventory/bubble (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kotelo hajoaa |
+| `sfx/growl_low_2_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_low_3_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_low_4_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_low_5_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_low_6_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_low_7_cc0.wav` | RPG Sound Pack: NPC/gutteral beast (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_medium_2_cc0.wav` | RPG Sound Pack: NPC/ogre (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_medium_3_cc0.wav` | RPG Sound Pack: NPC/ogre (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_medium_4_cc0.wav` | RPG Sound Pack: NPC/ogre (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_medium_5_cc0.wav` | RPG Sound Pack: NPC/ogre (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/growl_medium_6_cc0.wav` | RPG Sound Pack: NPC/ogre (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollisen ääni (variaatio) |
+| `sfx/notice_1_cc0.wav` | RPG Sound Pack: NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollinen huomaa pelaajan |
+| `sfx/notice_2_cc0.wav` | RPG Sound Pack: NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollinen huomaa pelaajan |
+| `sfx/notice_3_cc0.wav` | RPG Sound Pack: NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollinen huomaa pelaajan |
+| `sfx/notice_4_cc0.wav` | RPG Sound Pack: NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollinen huomaa pelaajan |
+| `sfx/notice_5_cc0.wav` | RPG Sound Pack: NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | vihollinen huomaa pelaajan |
+| `sfx/pickup_coin_1_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kolikko (varalla) |
+| `sfx/pickup_coin_2_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kolikko (varalla) |
+| `sfx/pickup_coin_3_cc0.wav` | RPG Sound Pack: inventory (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | kolikko (varalla) |
+| `sfx/roar_2_cc0.wav` | RPG Sound Pack: NPC/giant (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iso vihollinen (variaatio) |
+| `sfx/roar_3_cc0.wav` | RPG Sound Pack: NPC/giant (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iso vihollinen (variaatio) |
+| `sfx/roar_4_cc0.wav` | RPG Sound Pack: NPC/giant (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iso vihollinen (variaatio) |
+| `sfx/roar_5_cc0.wav` | RPG Sound Pack: NPC/giant (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iso vihollinen (variaatio) |
+| `sfx/roar_6_cc0.wav` | RPG Sound Pack: NPC/giant (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iso vihollinen (variaatio) |
+| `sfx/step_dirt_2_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa), variaatio |
+| `sfx/step_dirt_3_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa), variaatio |
+| `sfx/step_dirt_4_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa), variaatio |
+| `sfx/step_dirt_5_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa), variaatio |
+| `sfx/step_dirt_6_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa), variaatio |
+| `sfx/step_water_1_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
+| `sfx/step_water_2_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
+| `sfx/step_water_3_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
+| `sfx/step_water_4_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
+| `sfx/telegraph_1_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
+| `sfx/telegraph_2_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
+| `sfx/telegraph_3_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
+| `sfx/voice_goblin_1_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
+| `sfx/voice_goblin_2_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
+| `sfx/voice_goblin_3_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
+| `sfx/voice_goblin_4_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
+| `sfx/voice_goblin_5_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
 | `sfx/swing_heavy_1_cc0.wav` | sama | – | CC0 1.0 | ✅ | raskas isku |
 | `sfx/hit_1_cc0.ogg`, `hit_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | osuma viholliseen |
 | `sfx/hurt_1_cc0.ogg`, `hurt_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | pelaaja vahingoittuu |
@@ -146,3 +197,5 @@ Entinen merkintä: tällä hetkellä ei tiedossa muuta tekoälyllä generoitua m
 ## Muuta
 - Aloitusnäytössä ja introssa ei ole tippuvaa vettä (poistettu käyttäjän pyynnöstä). Äänet liitetään vain fyysisiin tapahtumiin (askel, isku, osuma, väistö, syöminen, arkku, evoluutio); järjestelmäviesteihin ei ole ääntä.
 - Muunnostyökalut: `tools/blend_to_glb.py` (Blender 4.5), `tools/rig_goblin.py`, `tools/export_for_mixamo.py`.
+
+**Äänipaketit 21.11.2026 (`assets/audio/sfx/owner/`, käyttäjän tuoma):** RPG Sound Pack (CC0 1.0; License.txt) ja Fantasy Sound Library (CC BY 3.0, Little Robot Sound Factory; License.txt vaatii nimeämisen, www.littlerobotsoundfactory.com). Valitut äänet tuotu skriptillä `tools/import_owner_sfx.py` (mono 16-bit, hiljaisuus leikattu, RMS tasattu -21 dBFS, huippu enintään -1,5 dBFS); olemassa olevista lyhyistä WAV-äänistä (väistö, iskut, sora-askeleet) tasattiin samoin, pitkiä ja ogg/mp3-ääniä ei ole mitattu eikä tasattu. Kansiossa `owner/` olevia ei käytetä sellaisenaan.

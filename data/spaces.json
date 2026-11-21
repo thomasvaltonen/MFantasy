@@ -1743,5 +1743,544 @@
     "angle_deg": 90
    }
   ]
+ },
+ "r4": {
+  "spaces": {
+   "A": {
+    "name": "Kapea suu",
+    "one_liner": "Käytävä kapenee kahden kallion väliin, joista jokainen on hiottu sileäksi liikkuvan kyljen kohdalta.",
+    "mission": "route",
+    "main": {
+     "kind": "narrows"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "kallio on sileä vain käytävän puolelta"
+     },
+     {
+      "class": "creatures",
+      "what": "kapeikon lattialla on harmaata, kuivunutta ainesta"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "vaimea kuiske, kun ilma pakkautuu kapeikosta",
+     "light": "lähes pimeä, himmeä harmaa hohde",
+     "airflow": [
+      1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Kapeikon seinät ovat kuluneet korkeudelta, jolle vain suuri olento yltää.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "kapeikko tuntuu leveämmältä"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.6,
+      0.7
+     ],
+     "energy": 0.8,
+     "range": 9
+    }
+   },
+   "B": {
+    "name": "Savupiippu",
+    "one_liner": "Kammion katossa on pystysuora halkeama, josta tihkuu vaaleaa valoa ja viileää ilmaa.",
+    "mission": "lookout",
+    "main": {
+     "kind": "chimney"
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "ilmavirta nousee halkeamaan ja vetää pölyn mukanaan"
+     },
+     {
+      "class": "history",
+      "what": "halkeaman reunaan on hakattu syviä koloja nousua varten"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [
+      "alapuolinen aukea lattia"
+     ],
+     "escape_edges": [
+      "A",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "hento viheltävä veto ylhäältä",
+     "light": "viileä, vaalea juova katosta",
+     "airflow": [
+      0.0,
+      -1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Koloista joku on kiivennyt ylös, mutta halkeaman yläpäähän ei ole kulunut jälkiä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "ate",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "valo juova kirkastuu"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.75,
+      0.8,
+      0.9
+     ],
+     "energy": 1.6,
+     "range": 14
+    }
+   },
+   "C": {
+    "name": "Lohkareet",
+    "one_liner": "Kammion lattialla lepää kolme pyöreää lohkaretta, jotka eivät kuulu kammion kallioon.",
+    "mission": "stealth",
+    "main": {
+     "kind": "boulders"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "lohkareet ovat toista kiveä kuin seinät"
+     },
+     {
+      "class": "history",
+      "what": "lohkareiden alla on vedon jälkiä"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 5,
+     "lookouts": 0,
+     "hazards": [
+      "lohkareiden väliin mahtuu piiloon"
+     ],
+     "escape_edges": [
+      "B",
+      "D"
+     ]
+    },
+    "senses": {
+     "sound": "kivi naksahtelee lämpötilan mukaan",
+     "light": "himmeä, kylmä, varjot lohkareiden takana",
+     "airflow": [
+      1.0,
+      0.0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Lohkareet on tuotu tänne ja jätetty sinne, mihin ne ovat pysähtyneet.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "varjot lohkareiden takana tuntuvat tutuilta"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.9,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.55,
+      0.55,
+      0.65
+     ],
+     "energy": 0.7,
+     "range": 9
+    }
+   },
+   "D": {
+    "name": "Urat",
+    "one_liner": "Kammion seinissä on pitkiä, syviä uria, joita jokin on vetänyt kovasta kivestä.",
+    "mission": "rest",
+    "main": {
+     "kind": "gouges"
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "urat ovat saman levyisiä ja yhtä syviä"
+     },
+     {
+      "class": "geology",
+      "what": "uran pohjalla kivi on kiillottunut"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "C",
+      "F"
+     ]
+    },
+    "senses": {
+     "sound": "tasainen, matala hum seinistä",
+     "light": "himmeä, ruskea hohde urista",
+     "airflow": [
+      -1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Uriin kertynyt pöly on koskematonta: kukaan ei ole käyttänyt niitä pitkään aikaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "urat tuntuvat kylmemmiltä"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.6,
+      0.5
+     ],
+     "energy": 1.2,
+     "range": 12
+    }
+   },
+   "E": {
+    "name": "Matala kynnys",
+    "one_liner": "Kammion läpi kulkee matala kivikynnys, jonka yli on kävelty niin monesti, että se on kulunut keskeltä.",
+    "mission": "escape",
+    "main": {
+     "kind": "sill"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "kynnyksen keskellä on kulunut ura"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kynnyksen kummallakin puolella ääni kuulostaa erilaiselta"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [
+      "kynnyksen takana on matala suoja"
+     ],
+     "escape_edges": [
+      "B",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "kaiku hyppää kynnyksen yli",
+     "light": "himmeä, lämmin valo toiselta puolelta",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Kynnyksen toisella puolella on pienempiä jälkiä, jotka kulkevat vain yhteen suuntaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "strikes_evaded",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "kynnys tuntuu helpommalta ylittää"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.65,
+      0.55,
+      0.5
+     ],
+     "energy": 1.0,
+     "range": 10
+    }
+   },
+   "F": {
+    "name": "Kallionkieli",
+    "one_liner": "Kammion keskellä seisoo yksi paksu kivipylväs, jonka ympäri kulkee pehmeä kaari lattiassa.",
+    "mission": "fight",
+    "main": {
+     "kind": "spire"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "pylväs on laskeutunut katosta ja saavuttanut lattian"
+     },
+     {
+      "class": "creatures",
+      "what": "pylvään juurella on jäljet, jotka kiertävät sen yhä uudelleen"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [
+      "pylvään taakse mahtuu"
+     ],
+     "escape_edges": [
+      "C",
+      "D"
+     ]
+    },
+    "senses": {
+     "sound": "kaiku kiertää pylvään ympäri",
+     "light": "tumma, himmeä hohde ylhäältä",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Pylväs on kulunut lattian kohdalta, mutta ylhäältä se on kuin ei olisi koskaan kosketettu.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "pylväs hohtaa kauempaa"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.6,
+      0.75
+     ],
+     "energy": 1.5,
+     "range": 14
+    }
+   }
+  },
+  "links": [
+   [
+    "A",
+    "B",
+    "crawl"
+   ],
+   [
+    "A",
+    "E",
+    "climb"
+   ],
+   [
+    "B",
+    "C",
+    "normal"
+   ],
+   [
+    "B",
+    "E",
+    "normal"
+   ],
+   [
+    "B",
+    "F",
+    "normal"
+   ],
+   [
+    "C",
+    "D",
+    "normal"
+   ],
+   [
+    "C",
+    "E",
+    "normal"
+   ],
+   [
+    "C",
+    "F",
+    "normal"
+   ],
+   [
+    "D",
+    "F",
+    "normal"
+   ]
+  ],
+  "nests": {
+   "n2": {
+    "space": "D",
+    "angle_deg": 100,
+    "radius": 5.0,
+    "species": "slag_spider",
+    "type": "kolo",
+    "status": "new",
+    "route_to": "C",
+    "territory": 15,
+    "den": "burrow"
+   }
+  },
+  "wanderers": [
+   {
+    "id": "w1",
+    "species": "brute",
+    "space": "D",
+    "route_to": "C",
+    "grazing": true
+   },
+   {
+    "id": "w2",
+    "species": "crystal_goblin",
+    "space": "A",
+    "route_to": "B"
+   },
+   {
+    "id": "w3",
+    "species": "crystal_goblin",
+    "space": "E",
+    "route_to": "C"
+   },
+   {
+    "id": "w4",
+    "species": "skirmisher",
+    "space": "F",
+    "route_to": "D"
+   }
+  ],
+  "sentinels": [
+   {
+    "id": "s1",
+    "species": "stone_golem",
+    "space": "D",
+    "angle_deg": 0
+   }
+  ]
  }
 }

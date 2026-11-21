@@ -16,6 +16,7 @@ var run: RunState
 var vitals: Vitals
 var state: State = State.MOVE
 var sneaking := false
+var _sneak_toggle := false   # hiipiminen pysyy päällä, kunnes Ctrl painetaan uudestaan
 var light_level := 0.0          # valotaso pelaajan kohdalla (oma valo + lähellä olevat valonlähteet); vihollisten havainto käyttää tätä
 var _own_light: OmniLight3D
 var _own_base := 0.0
@@ -328,7 +329,9 @@ func _tick_move(delta: float) -> void:
 		floor_snap_length = 0.0
 	elif is_on_floor() or velocity.y < 0.0:
 		floor_snap_length = 0.55
-	sneaking = Input.is_action_pressed("sneak")
+	if Input.is_action_just_pressed("sneak"):
+		_sneak_toggle = not _sneak_toggle
+	sneaking = _sneak_toggle
 	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking
 	sprinting = false
 	var speed: float = cfg["walk_speed"]
@@ -1398,9 +1401,11 @@ func start_evolution(form_id: String) -> bool:
 	_model_y0 = _model.position.y
 	_anim_lock = _evo_phase_t
 	GoblinRig.play(_ap, "Death01", 1.3, 0.08, true)
+	Sfx.play("collapse")
 	Events.evolution_phase.emit("collapse")
 	resting = true
 	sneaking = false
+	_sneak_toggle = false
 	sprinting = false
 	_rest_pending = 0.0
 	_rest_check_t = float(DataDB.survival["rest"]["check_interval_s"])
@@ -1452,6 +1457,7 @@ func _begin_cocoon() -> void:
 	var breathe := _cocoon.create_tween().set_loops()
 	breathe.tween_property(_cocoon, "scale", Vector3(1.03, 0.98, 1.03), 1.1).set_trans(Tween.TRANS_SINE)
 	breathe.tween_property(_cocoon, "scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
+	Sfx.play("cocoon")
 	Events.evolution_phase.emit("cocoon")
 
 
@@ -1461,6 +1467,7 @@ func _burst_cocoon(violent: bool) -> void:
 		_cocoon = null
 		return
 	var pos := _cocoon.global_position
+	Sfx.play("dissolve")   # kotelo hajoaa
 	var shards := CPUParticles3D.new()
 	shards.one_shot = true
 	shards.emitting = true
@@ -1540,6 +1547,7 @@ func _try_rest() -> void:
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje, ei lukua
 	resting = true
 	sneaking = false
+	_sneak_toggle = false
 	sprinting = false
 	_rest_pending = 0.0
 	_rest_check_t = float(DataDB.survival["rest"]["check_interval_s"])

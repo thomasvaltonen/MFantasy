@@ -7,7 +7,7 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-const HELP_BASE := "WASD · Shift juoksu · C hiipi · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
+const HELP_BASE := "WASD · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
 var _help: BandLabel
 var _help_dodge := false
 var _root: Control

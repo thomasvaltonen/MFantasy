@@ -21,6 +21,8 @@ func test_strong_species_are_rare_and_common_species_are_common() -> void:
 func test_leader_presence_depends_on_seed() -> void:
 	var present := 0
 	for seed_v in range(1, 41):
+		if seed_v % 5 == 0:
+			print("  johtajan läsnäolo: siemen %d / 40" % seed_v)   # edistymistuloste: jumivalvonta ei laukea hitaalla koneella
 		var ws := WorldState.create(seed_v, "r1")
 		var def := DataDB.region_def("r1")
 		RegionGen.populate(ws, "r1", def, CaveSdf.new(def["cave"]))

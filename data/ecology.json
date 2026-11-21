@@ -431,6 +431,15 @@
    "ambush": true,
    "dormant": false,
    "cue": "thrum"
+  },
+  "burrow": {
+   "warn_radius": 13,
+   "trigger_radius": 5.5,
+   "alarm": false,
+   "sleep": false,
+   "ambush": true,
+   "dormant": false,
+   "cue": "scrabble"
   }
  },
  "dens": {
@@ -462,6 +471,12 @@
    "requires": [
     "climbs",
     "ambush"
+   ]
+  },
+  "burrow": {
+   "requires": [
+    "ambush",
+    "warm"
    ]
   }
  }

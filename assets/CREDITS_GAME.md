@@ -17,6 +17,7 @@ Tekstuurit
 Äänet
 - 100 CC0 SFX ja 100 CC0 SFX #2 (rubberduck, OpenGameArt), CC0 1.0
 - RPG Sound Pack (OpenGameArt), CC0 1.0
+- Fantasy Sound Library (Little Robot Sound Factory, www.littlerobotsoundfactory.com), CC BY 3.0
 - Freesound-äänet (CC0): jedg, szegvari, jsilversound, spaghetto87, vrymaa, steprock
 - Askeleet sorassa: TechspiredMinds (CC BY 4.0, freesound.org/s/729203)
 - Pisarat luolassa: lebaston100 (CC BY 4.0, freesound.org/s/240607)

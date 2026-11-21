@@ -8,7 +8,7 @@ func _ready() -> void:
 	_key("move_left", KEY_A)
 	_key("move_right", KEY_D)
 	_key("sprint", KEY_SHIFT)
-	_key("sneak", KEY_C)
+	_key("sneak", KEY_CTRL)   # hiipiminen on vaihtonappi: Ctrl päälle, Ctrl uudestaan pois
 	_key("dodge", KEY_Q)
 	_key("jump", KEY_SPACE)
 	_key("stash", KEY_T)

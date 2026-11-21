@@ -7,6 +7,8 @@ const SEEDS := [175176, 153746, 321]
 
 func test_every_enemy_stands_on_the_floor_after_the_first_frames() -> void:
 	for sd in SEEDS:
+		Region.spawn_seed_override = sd   # deterministinen: syntypaikat ja satunnaisluvut sidotaan siemeneen, ei kellonaikaan
+		seed(sd)
 		GameState.new_world(sd)
 		var w: World = load("res://world/world.tscn").instantiate()
 		add_child(w)
@@ -29,3 +31,7 @@ func test_every_enemy_stands_on_the_floor_after_the_first_frames() -> void:
 		remove_child(w)
 		w.free()
 		await get_tree().physics_frame
+
+
+func after_all() -> void:
+	Region.spawn_seed_override = -1
