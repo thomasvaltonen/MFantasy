@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_apply_style()
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 12)
 	add_child(row)
 	var left := HBoxContainer.new()
 	left.add_theme_constant_override("separation", 8)
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_name_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_name_btn.focus_mode = Control.FOCUS_NONE
 	_name_btn.mouse_default_cursor_shape = Control.CURSOR_IBEAM
-	_name_btn.add_theme_font_size_override("font_size", 20)
+	_name_btn.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	_name_btn.add_theme_color_override("font_color", UiStyle.TEXT)
 	_name_btn.add_theme_color_override("font_hover_color", UiStyle.GOLD)
 	_name_btn.pressed.connect(begin_edit)
@@ -79,8 +79,7 @@ func _set_hover(v: bool) -> void:
 
 
 func _apply_style() -> void:
-	var s := UiStyle.box(Color(0.16, 0.12, 0.09, 1.0) if _hover or editing else Color(0.10, 0.08, 0.07, 1.0), UiStyle.GOLD if _hover or editing else UiStyle.CARD_BORDER, 2 if _hover or editing else 1, 6, 8)
-	add_theme_stylebox_override("panel", s)
+	theme_type_variation = &"RowHot" if _hover or editing else &"Row"
 
 
 func begin_edit() -> void:

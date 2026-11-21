@@ -7,8 +7,7 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-const HELP_BASE := "WASD liike · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri: vasen kevyt isku, oikea raskas isku · 1–4 taidot
-E syö / avaa · F arvioi · Z lepää · T kätke · G lahja · H uhkaile · V kehity · M kartta · Tab valikko · Esc tauko · F8 bugiraportti · F11 koko näyttö"
+const HELP_BASE := "WASD liike · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri: vasen kevyt isku, oikea raskas isku · 1–4 taidot · E syö / avaa · F arvioi · Z lepää · T kätke · G lahja · H uhkaile · V kehity · M kartta · Tab valikko · Esc tauko · F8 bugiraportti · F11 koko näyttö"
 var _help: BandLabel
 var _help_dodge := false
 var _root: Control
@@ -25,13 +24,15 @@ var _hp_text: Label
 var _mp_text: Label
 var _st_text: Label
 var _hunger_text: Label
+var _ghost_wait := 0.6
 var _log_items: Array = []  # {label, age}
 var _hotbar: HBoxContainer
 var _hotbar_cells: Array = []
 var _menu: Control
 var _menu_body: VBoxContainer
 var _death_panel: ColorRect
-var _death_label: BandLabel
+var _death_label: PanelContainer
+var _death_box: VBoxContainer
 var _dead := false
 var _crosshair: Crosshair
 var _aim_t := 0.0
@@ -61,6 +62,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UiStyle.make_theme()
 	add_child(_root)
+	UiFx.watch(_root)
 	_evo_veil = ColorRect.new()
 	_evo_veil.color = Color(0, 0, 0, 0)
 	_evo_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -77,26 +79,27 @@ func _ready() -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.name = "StatPlate"
 	_root.add_child(plate)
+	UiFx.shadow(plate)
 	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 5)
+	sv.add_theme_constant_override("separation", 4)
 	plate.add_child(sv)
-	var hp_row := _stat_row(sv, 26, Color(0.75, 0.12, 0.12), 19, Color(0.55, 0.45, 0.1))
+	var hp_row := _stat_row(sv, 28, Color(0.75, 0.12, 0.12), UiStyle.F_BODY, Color(0.55, 0.45, 0.1))
 	_hp_ghost = hp_row["ghost"]
 	_hp_fill = hp_row["fill"]
 	_hp_text = hp_row["text"]
-	var mp_row := _stat_row(sv, 20, UiStyle.MANA, 16)
+	var mp_row := _stat_row(sv, 20, UiStyle.MANA, UiStyle.F_SMALL)
 	_mp_fill = mp_row["fill"]
 	_mp_text = mp_row["text"]
-	var st_row := _stat_row(sv, 20, Color(0.3, 0.75, 0.3), 16)
+	var st_row := _stat_row(sv, 20, Color(0.3, 0.75, 0.3), UiStyle.F_SMALL)
 	_st_fill = st_row["fill"]
 	_st_text = st_row["text"]
 	_level_label = Label.new()
 	_level_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_level_label.custom_minimum_size.x = BAR_W
 	sv.add_child(_level_label)
-	var xp_row := _stat_row(sv, 6, Color(0.85, 0.75, 0.3), 0)
+	var xp_row := _stat_row(sv, 8, Color(0.85, 0.75, 0.3), 0)
 	_xp_fill = xp_row["fill"]
-	var hu_row := _stat_row(sv, 18, Color(0.85, 0.55, 0.15), 15)
+	var hu_row := _stat_row(sv, 20, Color(0.85, 0.55, 0.15), UiStyle.F_SMALL)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
@@ -105,7 +108,7 @@ func _ready() -> void:
 	_bottom_center.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bottom_center.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bottom_center.offset_bottom = -48
-	_bottom_center.add_theme_constant_override("separation", 10)
+	_bottom_center.add_theme_constant_override("separation", 12)
 	_bottom_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bottom_center.name = "BottomCenter"
 	_root.add_child(_bottom_center)
@@ -118,10 +121,10 @@ func _ready() -> void:
 	_top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.name = "TopCenter"
 	_root.add_child(_top_center)
-	_prompt = BandLabel.new(22, UiStyle.GOLD)
+	_prompt = BandLabel.new(UiStyle.F_SUB, UiStyle.GOLD)
 	_prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bottom_center.add_child(_prompt)
-	_zone_label = BandLabel.new(17, UiStyle.BRONZE.lightened(0.45))
+	_zone_label = BandLabel.new(UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.45))
 	_zone_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_zone_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_zone_label.offset_top = 16
@@ -129,7 +132,7 @@ func _ready() -> void:
 	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
 
-	var help := BandLabel.new(15, UiStyle.MUTED.lightened(0.2), 0.4)
+	var help := BandLabel.new(UiStyle.F_SMALL, UiStyle.MUTED.lightened(0.25), 0.5, 560.0)
 	help.hide_when_empty = false
 	help.text = HELP_BASE
 	help.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -169,11 +172,11 @@ func _ready() -> void:
 	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.add_child(_target_panel)
 	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 3)
+	tv.add_theme_constant_override("separation", 4)
 	_target_panel.add_child(tv)
 	_target_name = Label.new()
 	_target_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_target_name.add_theme_font_size_override("font_size", 18)
+	_target_name.add_theme_font_size_override("font_size", UiStyle.F_BODY)
 	_target_name.add_theme_color_override("font_color", UiStyle.GOLD)
 	tv.add_child(_target_name)
 	_target_bar = ProgressBar.new()
@@ -184,7 +187,7 @@ func _ready() -> void:
 	tv.add_child(_target_bar)
 	_target_hp = Label.new()
 	_target_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_target_hp.add_theme_font_size_override("font_size", 13)
+	_target_hp.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	_target_hp.add_theme_color_override("font_color", UiStyle.MUTED)
 	tv.add_child(_target_hp)
 
@@ -195,7 +198,7 @@ func _ready() -> void:
 	_appraise_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.add_child(_appraise_panel)
 	_appraise_box = VBoxContainer.new()
-	_appraise_box.add_theme_constant_override("separation", 5)
+	_appraise_box.add_theme_constant_override("separation", 4)
 	_appraise_panel.add_child(_appraise_box)
 
 	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
@@ -208,12 +211,16 @@ func _ready() -> void:
 	dim.color = Color(0, 0, 0, 0.66)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_menu.add_child(dim)
-	var panel := OrnatePanel.new()
+	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(1060, 660)
 	_menu.add_child(panel)
+	UiFx.shadow(panel)
+	_menu.visibility_changed.connect(func() -> void:
+		if _menu.visible:
+			UiFx.open(panel))
 	_menu_body = VBoxContainer.new()
 	_menu_body.add_theme_constant_override("separation", 8)
 	panel.add_child(_menu_body)
@@ -226,14 +233,18 @@ func _ready() -> void:
 	evo_dim.color = Color(0, 0, 0, 0.7)
 	evo_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_evo_menu.add_child(evo_dim)
-	var evo_panel := OrnatePanel.new()
+	var evo_panel := PanelContainer.new()
 	evo_panel.set_anchors_preset(Control.PRESET_CENTER)
 	evo_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	evo_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	evo_panel.custom_minimum_size = Vector2(1000, 560)
+	evo_panel.custom_minimum_size = Vector2(1000, 0)
 	_evo_menu.add_child(evo_panel)
+	UiFx.shadow(evo_panel)
+	_evo_menu.visibility_changed.connect(func() -> void:
+		if _evo_menu.visible:
+			UiFx.open(evo_panel))
 	_evo_body = VBoxContainer.new()
-	_evo_body.add_theme_constant_override("separation", 10)
+	_evo_body.add_theme_constant_override("separation", 12)
 	evo_panel.add_child(_evo_body)
 
 	_death_panel = ColorRect.new()
@@ -242,10 +253,14 @@ func _ready() -> void:
 	_death_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_death_panel.visible = false
 	_root.add_child(_death_panel)
-	_death_label = BandLabel.new(30, UiStyle.BLOOD.lightened(0.45), 0.72, 640.0)
+	_death_label = PanelContainer.new()
+	_death_label.custom_minimum_size = Vector2(640, 0)
 	_death_label.set_anchors_preset(Control.PRESET_CENTER)
 	_death_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_death_label.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_death_box = VBoxContainer.new()
+	_death_box.add_theme_constant_override("separation", UiStyle.SP3)
+	_death_label.add_child(_death_box)
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
@@ -273,8 +288,8 @@ func _apply_modal_visibility() -> void:
 static func _bar_fill(color: Color, height: float) -> NinePatchRect:
 	var small := height < 18.0
 	var np := NinePatchRect.new()
-	np.texture = load("res://assets/ui/kenney_bar_fill_small.png" if small else "res://assets/ui/kenney_bar_fill.png") as Texture2D
-	var m := 5 if small else 7
+	np.texture = load("res://assets/ui/bar_fill_small.png" if small else "res://assets/ui/bar_fill.png") as Texture2D
+	var m := 10 if small else 14
 	np.patch_margin_left = m
 	np.patch_margin_right = m
 	np.patch_margin_top = m
@@ -331,7 +346,7 @@ func _on_message(text: String, kind: String) -> void:
 		color = Color(1.0, 0.5, 0.42)
 	elif important:
 		color = UiStyle.GOLD
-	var plate := BandLabel.new(21 if important and kind != "warn" else (19 if important else 17), color, 0.62, 340.0)
+	var plate := BandLabel.new(UiStyle.F_SUB if important else UiStyle.F_BODY, color, 0.62, 340.0)
 	plate.hide_when_empty = false
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if important:
@@ -342,6 +357,8 @@ func _on_message(text: String, kind: String) -> void:
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()
+	if kind == "highlight" or kind == "levelup" or kind == "skill":
+		Sfx.play("ui_reward", 0.5)
 	if kind == "highlight" or kind == "levelup":
 		Fx.hitstop(0.5, 0.1)  # pieni tauko tärkeän viestin kohdalla
 
@@ -370,7 +387,13 @@ func _process(delta: float) -> void:
 	var run := GameState.run
 	var hp_w := BAR_W * v.hp / v.max_hp
 	_hp_fill.size.x = hp_w
-	_hp_ghost.size.x = move_toward(_hp_ghost.size.x, hp_w, 60.0 * delta)
+	if _hp_ghost.size.x > hp_w:
+		_ghost_wait = maxf(_ghost_wait - delta, 0.0)
+		if _ghost_wait <= 0.0:
+			_hp_ghost.size.x = lerpf(_hp_ghost.size.x, hp_w, 1.0 - exp(-5.0 * delta))
+	else:
+		_hp_ghost.size.x = hp_w
+		_ghost_wait = 0.6
 	_mp_fill.size.x = BAR_W * v.mp / maxf(v.max_mp, 0.01)
 	_st_fill.size.x = BAR_W * v.stamina / v.max_stamina
 	_st_fill.self_modulate = Color(0.3, 0.75, 0.3) if v.stamina > 10.0 else Color(0.8, 0.6, 0.2)
@@ -450,10 +473,10 @@ func _on_appraisal_report(lines: Array) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if i == 0:
 			l.add_theme_font_override("font", UiStyle.title_font())
-			l.add_theme_font_size_override("font_size", 26)
+			l.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 			l.add_theme_color_override("font_color", UiStyle.GOLD)
 		else:
-			l.add_theme_font_size_override("font_size", 17)
+			l.add_theme_font_size_override("font_size", UiStyle.F_BODY)
 			l.add_theme_color_override("font_color", UiStyle.TEXT if i < 3 else UiStyle.MUTED.lightened(0.25))
 			if i >= 3:
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -522,6 +545,8 @@ func _toggle_map() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	card.custom_minimum_size = Vector2(920, 780)
 	_map.add_child(card)
+	UiFx.shadow(card)
+	UiFx.open.call_deferred(card)
 	var cv := VBoxContainer.new()
 	card.add_child(cv)
 	var title := Label.new()
@@ -582,20 +607,14 @@ func _card() -> VBoxContainer:
 	return v
 
 
-## Koristeellinen erotinviiva keskellä salmiakki.
+## Erotinviiva: teeman jakaja (Fantasy Borders).
 func _rule() -> Control:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	h.add_child(_line())
-	h.add_child(_text("◆", 12, UiStyle.GOLD))
-	h.add_child(_line())
-	return h
+	return HSeparator.new()
 
 
-func _line() -> ColorRect:
-	var r := ColorRect.new()
-	r.color = UiStyle.BRONZE.darkened(0.2)
-	r.custom_minimum_size = Vector2(0, 1)
+## Otsikon perässä jatkuva jakaja.
+func _line() -> Control:
+	var r := HSeparator.new()
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return r
@@ -603,8 +622,8 @@ func _line() -> ColorRect:
 
 func _section(text: String) -> Control:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	var t := _text(text.to_upper(), 15, UiStyle.BRONZE.lightened(0.15))
+	h.add_theme_constant_override("separation", 12)
+	var t := _text(text.to_upper(), UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.15))
 	t.add_theme_font_override("font", UiStyle.title_font())
 	h.add_child(t)
 	h.add_child(_line())
@@ -704,16 +723,16 @@ func _rebuild_evo_inner() -> void:
 	for c in _evo_body.get_children():
 		c.queue_free()
 	var run := GameState.run
-	var title := _text("KEHITYS", 34, UiStyle.GOLD)
+	var title := _text("KEHITYS", UiStyle.F_TITLE, UiStyle.GOLD)
 	title.add_theme_font_override("font", UiStyle.title_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(title)
-	var sub := _text("%s   →   valitse seuraava muoto" % run.form_name(), 17, UiStyle.TEXT)
+	var sub := _text("%s   →   valitse seuraava muoto" % run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(sub)
 	_evo_body.add_child(_rule())
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_evo_body.add_child(row)
 	for id in run.available_forms():
@@ -723,22 +742,22 @@ func _rebuild_evo_inner() -> void:
 		pc.custom_minimum_size = Vector2(290, 0)
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 6)
+		v.add_theme_constant_override("separation", 8)
 		pc.add_child(v)
-		var nm := _text(str(f["name"]), 24, UiStyle.GOLD, 260)
+		var nm := _text(str(f["name"]), UiStyle.F_SUB, UiStyle.GOLD, 260)
 		nm.add_theme_font_override("font", UiStyle.title_font())
 		v.add_child(nm)
-		v.add_child(_text(str(f["desc"]), 15, UiStyle.MUTED, 260))
+		v.add_child(_text(str(f["desc"]), UiStyle.F_BODY, UiStyle.MUTED, 260))
 		v.add_child(_rule())
 		var bonus: Dictionary = f.get("bonus", {})
 		for k in bonus:
 			var amount := float(bonus[k])
 			if amount != 0.0:
 				var shown := ("%d" % int(absf(amount))) if is_equal_approx(absf(amount), roundf(absf(amount))) else ("%.1f" % absf(amount))
-				v.add_child(_text("%s  %s%s" % [STAT_LABELS.get(k, k), "+" if amount > 0 else "−", shown], 16, UiStyle.GREEN if amount > 0 else Color(0.9, 0.4, 0.3)))
+				v.add_child(_text("%s  %s%s" % [STAT_LABELS.get(k, k), "+" if amount > 0 else "−", shown], UiStyle.F_BODY, UiStyle.GREEN if amount > 0 else Color(0.9, 0.4, 0.3)))
 		for sid in f.get("skills", []):
-			v.add_child(_text("Taito: %s" % run.name_of(sid), 15, UiStyle.BRONZE.lightened(0.2)))
-		v.add_child(_text("Tasokatto %d" % int(f["level_cap"]), 14, UiStyle.MUTED))
+			v.add_child(_text("Taito: %s" % run.name_of(sid), UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
+		v.add_child(_text("Tasokatto %d" % int(f["level_cap"]), UiStyle.F_SMALL, UiStyle.MUTED))
 		var btn := Button.new()
 		btn.text = "Kehity"
 		btn.focus_mode = Control.FOCUS_NONE
@@ -757,13 +776,13 @@ func _rebuild_evo_inner() -> void:
 			var is_hidden: bool = lf.get("hidden", false)
 			if is_hidden and appr < 5:
 				continue
-			locked_row.add_child(_text("🔒 %s — %s" % [str(lf["name"]), str(lf.get("hint", "Ehdot eivät vielä täyty."))], 14, UiStyle.MUTED, 760))
+			locked_row.add_child(_text("🔒 %s — %s" % [str(lf["name"]), str(lf.get("hint", "Ehdot eivät vielä täyty."))], UiStyle.F_SMALL, UiStyle.MUTED, 760))
 		if locked_row.get_child_count() > 0:
 			_evo_body.add_child(_rule())
-			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", 14, UiStyle.BRONZE))
+			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", UiStyle.F_SMALL, UiStyle.BRONZE))
 			_evo_body.add_child(locked_row)
 	_evo_body.add_child(_rule())
-	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", 14, UiStyle.MUTED))
+	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", UiStyle.F_SMALL, UiStyle.MUTED))
 	UiStyle.inkify(_evo_body)
 
 
@@ -776,27 +795,35 @@ func _on_evolve_pressed(id: String) -> void:
 
 # --- Kuolema ----------------------------------------------------------------
 
-func _end_screen(text: String) -> void:
+func _end_screen(title: String, lines: Array, prompt: String) -> void:
 	_dead = true
 	_menu.visible = false
 	_evo_menu.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for c in _death_box.get_children():
+		c.queue_free()
+	var t := _text(title, UiStyle.F_TITLE, UiStyle.GOLD)
+	t.theme_type_variation = &"TitleLabel"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_box.add_child(t)
+	_death_box.add_child(HSeparator.new())
+	for i in lines.size():
+		var l := _text(str(lines[i]), UiStyle.F_BODY if i < 2 else UiStyle.F_SMALL, UiStyle.TEXT if i < 2 else UiStyle.MUTED, 560.0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_death_box.add_child(l)
+	var p := _text(prompt, UiStyle.F_SUB, UiStyle.GOLD)
+	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_box.add_child(p)
 	_death_panel.visible = true
-	_death_label.text = text
+	UiFx.shadow(_death_label)
+	UiFx.open.call_deferred(_death_label)
 
 
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.
-
-%s · taso %d · %s
-%s
-
-Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään.
-
-[R] tai [Enter] palaa lepopaikkaan" % [run.form_name(), run.progression.level, _zone_label.text, cause])
+	_end_screen("Kuolit.", ["%s · taso %d · %s" % [run.form_name(), run.progression.level, _zone_label.text], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
@@ -883,20 +910,22 @@ func _toggle_pause() -> void:
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_pause.add_child(panel)
+	UiFx.shadow(panel)
+	UiFx.open.call_deferred(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 12)
 	panel.add_child(v)
-	var title := _text("Tauko", 28, UiStyle.GOLD)
+	var title := _text("Tauko", UiStyle.F_TITLE, UiStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	for entry in [["Jatka peliä", _close_pause], ["Päävalikkoon", _to_main_menu], ["Lopeta peli", _quit_game]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(280, 44)
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 		b.pressed.connect(entry[1])
 		v.add_child(b)
-	v.add_child(_text("Peli tallentuu automaattisesti.", 13, UiStyle.MUTED))
+	v.add_child(_text("Peli tallentuu automaattisesti.", UiStyle.F_SMALL, UiStyle.MUTED))
 	(v.get_child(1) as Button).grab_focus.call_deferred()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -936,6 +965,9 @@ func _open_loot(box: Node) -> void:
 		return
 	_loot_box = box as LootChest
 	_rebuild_loot()
+	for ch in _loot.get_children():
+		if ch is PanelContainer:
+			UiFx.open.call_deferred(ch)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -957,23 +989,24 @@ func _rebuild_loot_inner() -> void:
 	dim.color = Color(0, 0, 0, 0.62)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_loot.add_child(dim)
-	var panel := OrnatePanel.new()
+	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(640, 460)
 	_loot.add_child(panel)
+	UiFx.shadow(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
-	var title := _text(_loot_box.label, 30, UiStyle.GOLD)
+	var title := _text(_loot_box.label, UiStyle.F_TITLE, UiStyle.GOLD)
 	title.add_theme_font_override("font", UiStyle.title_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	v.add_child(_rule())
 	var items: Array = _loot_box.contents()
 	if items.is_empty():
-		var empty := _text("Tyhjä.", 18, UiStyle.MUTED)
+		var empty := _text("Tyhjä.", UiStyle.F_BODY, UiStyle.MUTED)
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(empty)
 	var eq: Equipment = GameState.run.equipment
@@ -987,16 +1020,16 @@ func _rebuild_loot_inner() -> void:
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(col)
 		if str(it["kind"]) == "key":
-			col.add_child(_text("Kartta", 19, UiStyle.GOLD))
-			col.add_child(_text("Näyttää alueen rakenteen. M avaa.", 14, UiStyle.TEXT, 420))
+			col.add_child(_text("Kartta", UiStyle.F_SUB, UiStyle.GOLD))
+			col.add_child(_text("Näyttää alueen rakenteen. M avaa.", UiStyle.F_SMALL, UiStyle.TEXT, 420))
 		elif str(it["kind"]) == "equip":
 			var d: Dictionary = DataDB.equipment["items"][str(it["id"])]
-			col.add_child(_text("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 19, UiStyle.GOLD))
-			col.add_child(_text(eq.describe(str(it["id"])), 14, UiStyle.TEXT, 420))
+			col.add_child(_text("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], UiStyle.F_SUB, UiStyle.GOLD))
+			col.add_child(_text(eq.describe(str(it["id"])), UiStyle.F_SMALL, UiStyle.TEXT, 420))
 		else:
 			var d2: Dictionary = DataDB.items[str(it["id"])]
-			col.add_child(_text("%s  x%d" % [str(d2["name"]), int(it.get("count", 1))], 19, UiStyle.GOLD))
-			col.add_child(_text("Ravinto +%d   ·   voi antaa lahjaksi" % int(d2["hunger"]), 14, UiStyle.TEXT, 420))
+			col.add_child(_text("%s  x%d" % [str(d2["name"]), int(it.get("count", 1))], UiStyle.F_SUB, UiStyle.GOLD))
+			col.add_child(_text("Ravinto +%d   ·   voi antaa lahjaksi" % int(d2["hunger"]), UiStyle.F_SMALL, UiStyle.TEXT, 420))
 		var b := Button.new()
 		b.text = "Ota"
 		b.custom_minimum_size = Vector2(90, 40)
@@ -1026,7 +1059,7 @@ func _rebuild_loot_inner() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(_close_loot)
 	foot.add_child(close)
-	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan Tab-valikossa. E tai Esc sulkee.", 13, UiStyle.MUTED))
+	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan Tab-valikossa. E tai Esc sulkee.", UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 func _close_loot() -> void:

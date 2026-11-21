@@ -27,9 +27,10 @@ func _build() -> void:
 	add_child(bar)
 	for t in TABS:
 		var b := Button.new()
+		b.theme_type_variation = &"TabButtonOn" if t[0] == tab else &"TabButton"
 		b.text = t[1]
-		b.custom_minimum_size = Vector2(170, 38)
-		b.add_theme_font_size_override("font_size", 19)
+		b.custom_minimum_size = Vector2(176, 40)
+		b.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 		b.focus_mode = Control.FOCUS_NONE
 		if t[0] == tab:
 			b.toggle_mode = true
@@ -46,7 +47,7 @@ func _build() -> void:
 		_:
 			_build_settings()
 	add_child(_rule())
-	add_child(_label("Tab tai Esc sulkee valikon", 13, UiStyle.MUTED))
+	add_child(_label("Tab tai Esc sulkee valikon", UiStyle.F_SMALL, UiStyle.MUTED))
 	UiStyle.inkify(self)
 
 
@@ -58,19 +59,20 @@ func _header(run: RunState) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	box.add_child(row)
-	var name_l := _label(run.form_name(), 32, UiStyle.GOLD)
+	var name_l := _label(run.form_name(), UiStyle.F_TITLE, UiStyle.GOLD)
 	name_l.add_theme_font_override("font", UiStyle.title_font())
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_l)
 	for pair in [["Taso", str(run.progression.level)], ["Taitopisteet", str(run.progression.skill_points)]]:
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 0)
-		var cap := _label(pair[0], 14, UiStyle.MUTED)
-		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 4)
+		var cap := _label(pair[0], UiStyle.F_SMALL, UiStyle.MUTED)
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		col.add_child(cap)
-		var val := _label(pair[1], 30, UiStyle.TEXT)
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var val := _label(pair[1], UiStyle.F_TITLE, UiStyle.TEXT)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		val.custom_minimum_size.x = 96
 		col.add_child(val)
 		row.add_child(col)
 	return box
@@ -100,7 +102,7 @@ func _scroll(width: float, height: float) -> VBoxContainer:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 8)
 	sc.add_child(v)
 	_cols.add_child(sc)
 	return v
@@ -115,7 +117,7 @@ func _card(parent: Control, border: Color = UiStyle.CARD_BORDER) -> VBoxContaine
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(pc)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
+	v.add_theme_constant_override("separation", 4)
 	pc.add_child(v)
 	return v
 
@@ -134,7 +136,7 @@ func _build_inventory() -> void:
 	add_child(_cols)
 	# Vasen: tilastot
 	var stats := _scroll(290, 470)
-	stats.add_child(_label("Tilastot", 20, UiStyle.GOLD))
+	stats.add_child(_label("Tilastot", UiStyle.F_SUB, UiStyle.GOLD))
 	var rows := [
 		["HP", "%d" % int(player.vitals.max_hp)], ["Stamina", "%d" % int(player.vitals.max_stamina)], ["MP", "%d" % int(player.vitals.max_mp)],
 		["Hyökkäys", "%.1f" % run.stat("attack")], ["Puolustus", "%.1f" % run.stat("defense")],
@@ -142,35 +144,38 @@ func _build_inventory() -> void:
 	]
 	for r in rows:
 		var row := HBoxContainer.new()
-		var n := _label(r[0], 16, UiStyle.TEXT)
+		var n := _label(r[0], UiStyle.F_BODY, UiStyle.TEXT)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(n)
-		row.add_child(_label(r[1], 16, UiStyle.GOLD))
+		var rv := _label(r[1], UiStyle.F_BODY, UiStyle.GOLD)
+		rv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		rv.custom_minimum_size.x = 56
+		row.add_child(rv)
 		stats.add_child(row)
 	stats.add_child(_rule())
-	stats.add_child(_label("Varusteiden bonukset", 17, UiStyle.BRONZE.lightened(0.2)))
+	stats.add_child(_label("Varusteiden bonukset", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
 	var any := false
 	for k in DataDB.equipment["labels"]:
 		var total := eq.modifier(k)
 		if absf(total) < 0.0001:
 			continue
 		any = true
-		stats.add_child(_label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], 15, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3)))
+		stats.add_child(_label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], UiStyle.F_BODY, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3)))
 	if not any:
-		stats.add_child(_label("Ei varusteita päällä.", 14, UiStyle.MUTED))
+		stats.add_child(_label("Ei varusteita päällä.", UiStyle.F_SMALL, UiStyle.MUTED))
 	# Keski: hahmonukke
 	_cols.add_child(_doll())
 	# Oikea: reppu
 	var bag := _scroll(330, 470)
-	bag.add_child(_label("Reppu", 20, UiStyle.GOLD))
+	bag.add_child(_label("Reppu", UiStyle.F_SUB, UiStyle.GOLD))
 	if not run.pouch.is_empty():
-		bag.add_child(_label("Syötävää ja lahjoja", 15, UiStyle.BRONZE.lightened(0.2)))
+		bag.add_child(_label("Syötävää ja lahjoja", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
 		for pid in run.pouch:
 			var prow := HBoxContainer.new()
-			prow.add_theme_constant_override("separation", 10)
+			prow.add_theme_constant_override("separation", 12)
 			bag.add_child(prow)
 			prow.add_child(ItemIcon.new(str(pid), 44.0))
-			var pl := _label("%s  x%d" % [str(DataDB.items[str(pid)]["name"]), int(run.pouch[pid])], 15, UiStyle.TEXT)
+			var pl := _label("%s  x%d" % [str(DataDB.items[str(pid)]["name"]), int(run.pouch[pid])], UiStyle.F_BODY, UiStyle.TEXT)
 			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			prow.add_child(pl)
 			var eat := Button.new()
@@ -183,17 +188,17 @@ func _build_inventory() -> void:
 			prow.add_child(eat)
 		bag.add_child(_rule())
 	if eq.bag.is_empty():
-		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", 14, UiStyle.MUTED, 290))
+		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", UiStyle.F_SMALL, UiStyle.MUTED, 290))
 	for id in eq.bag:
 		var d: Dictionary = DataDB.equipment["items"][id]
 		var card := _card(bag, _tier_color(id))
 		var head_row := HBoxContainer.new()
-		head_row.add_theme_constant_override("separation", 10)
+		head_row.add_theme_constant_override("separation", 12)
 		card.add_child(head_row)
 		head_row.add_child(ItemIcon.new(id, 48.0))
-		head_row.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], 17, _tier_color(id)))
-		card.add_child(_label(eq.describe(id), 13, UiStyle.TEXT, 290))
-		card.add_child(_label(str(d["desc"]), 12, UiStyle.MUTED, 290))
+		head_row.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], UiStyle.F_BODY, _tier_color(id)))
+		card.add_child(_label(eq.describe(id), UiStyle.F_SMALL, UiStyle.TEXT, 290))
+		card.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 290))
 		var b := Button.new()
 		b.text = "Pue"
 		b.focus_mode = Control.FOCUS_NONE
@@ -226,8 +231,8 @@ func _doll() -> Control:
 	svc.add_child(_viewport)
 	_setup_preview(run)
 	var layout := {
-		"head": Vector2(167, 4), "hands": Vector2(8, 150), "body": Vector2(326, 150),
-		"charm": Vector2(8, 290), "feet": Vector2(167, 376),
+		"head": Vector2(157, 4), "hands": Vector2(8, 150), "body": Vector2(306, 150),
+		"charm": Vector2(8, 290), "feet": Vector2(157, 376),
 	}
 	for slot in DataDB.equipment["slots"]:
 		root.add_child(_slot_button(slot, layout.get(slot, Vector2.ZERO), eq))
@@ -236,11 +241,12 @@ func _doll() -> Control:
 
 func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 	var b := Button.new()
+	b.theme_type_variation = &"DarkButton"
 	b.position = pos
-	b.custom_minimum_size = Vector2(96, 90)
-	b.size = Vector2(96, 90)
+	b.custom_minimum_size = Vector2(116, 92)
+	b.size = Vector2(116, 92)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	b.clip_text = false
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var slot_name := str(DataDB.equipment["slot_names"][slot])
@@ -248,7 +254,7 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 		var id: String = eq.worn[slot]
 		b.text = "\n\n\n%s" % str(DataDB.equipment["items"][id]["name"])
 		var ic := ItemIcon.new(id, 44.0)
-		ic.position = Vector2(26, 6)
+		ic.position = Vector2(36, 6)
 		b.add_child(ic)
 		var col := _tier_color(id)
 		b.add_theme_color_override("font_color", col)
@@ -306,7 +312,7 @@ func _build_skills() -> void:
 	_cols.add_theme_constant_override("separation", 16)
 	add_child(_cols)
 	var left := _scroll(600, 470)
-	left.add_child(_label("Osaaminen", 20, UiStyle.GOLD))
+	left.add_child(_label("Osaaminen", UiStyle.F_SUB, UiStyle.GOLD))
 	for id in sk.owned:
 		var def: Dictionary = run.defs[id]
 		var lvl := sk.level(id)
@@ -314,22 +320,22 @@ func _build_skills() -> void:
 		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
 		var card := _card(left)
 		var top := HBoxContainer.new()
-		var nm := _label(str(def["name"]), 19, UiStyle.GOLD)
+		var nm := _label(str(def["name"]), UiStyle.F_SUB, UiStyle.GOLD)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(nm)
-		top.add_child(_label(("löytö · " if def.get("boon", false) else "") + type_fi, 13, UiStyle.MUTED))
+		top.add_child(_label(("löytö · " if def.get("boon", false) else "") + type_fi, UiStyle.F_SMALL, UiStyle.MUTED))
 		card.add_child(top)
-		card.add_child(_label("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], 14, UiStyle.BRONZE))
+		card.add_child(_label("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], UiStyle.F_SMALL, UiStyle.BRONZE))
 		var pb := ProgressBar.new()
 		pb.custom_minimum_size = Vector2(0, 7)
 		pb.show_percentage = false
 		pb.max_value = maxf(sk.mastery_needed(id), 1.0)
 		pb.value = 0.0 if lvl >= maxl else float(sk.owned[id]["mastery"])
 		card.add_child(pb)
-		card.add_child(_label(str(def["desc"]), 13, UiStyle.MUTED, 540))
+		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 540))
 		var eff := _effects_text(def, lvl)
 		if eff != "":
-			card.add_child(_label(eff, 13, UiStyle.GREEN, 540))
+			card.add_child(_label(eff, UiStyle.F_SMALL, UiStyle.GREEN, 540))
 		if not def.get("boon", false) and lvl < maxl:
 			var up := Button.new()
 			up.text = "Kehitä tasolle %d  ·  %d p" % [lvl + 1, run.upgrade_cost(id)]
@@ -340,16 +346,16 @@ func _build_skills() -> void:
 				refresh_requested.emit())
 			card.add_child(up)
 	var right := _scroll(380, 470)
-	right.add_child(_label("Opittavissa", 20, UiStyle.GOLD))
+	right.add_child(_label("Opittavissa", UiStyle.F_SUB, UiStyle.GOLD))
 	var buyable := sk.buyable(run.ctx())
 	if buyable.is_empty():
-		right.add_child(_label("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", 14, UiStyle.MUTED, 340))
+		right.add_child(_label("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", UiStyle.F_SMALL, UiStyle.MUTED, 340))
 	for id in buyable:
 		var def: Dictionary = run.defs[id]
 		var cost := int(def["buy"]["cost"])
 		var card := _card(right)
-		card.add_child(_label(str(def["name"]), 18, UiStyle.GOLD))
-		card.add_child(_label(str(def["desc"]), 13, UiStyle.MUTED, 330))
+		card.add_child(_label(str(def["name"]), UiStyle.F_BODY, UiStyle.GOLD))
+		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
 		var btn := Button.new()
 		btn.text = "Opi  ·  %d p" % cost
 		btn.focus_mode = Control.FOCUS_NONE
@@ -383,7 +389,7 @@ func _build_settings() -> void:
 	add_child(grid)
 	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
 		var key: String = entry[0]
-		grid.add_child(_label(entry[1], 17, UiStyle.TEXT))
+		grid.add_child(_label(entry[1], UiStyle.F_BODY, UiStyle.TEXT))
 		var sl := HSlider.new()
 		sl.min_value = 0.0
 		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
@@ -391,7 +397,6 @@ func _build_settings() -> void:
 		sl.value = Settings.get_value(key)
 		sl.custom_minimum_size = Vector2(320, 26)
 		sl.focus_mode = Control.FOCUS_NONE
-		UiStyle.style_slider(sl)
 		var val := _label("%d %%" % int(round(sl.value * (50.0 if key == "mouse_sens" else 100.0))), 15, UiStyle.GOLD)
 		sl.value_changed.connect(func(v: float) -> void: val.text = "%d %%" % int(round(v * (50.0 if key == "mouse_sens" else 100.0))))
 		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
@@ -400,7 +405,7 @@ func _build_settings() -> void:
 		holder.add_child(sl)
 		holder.add_child(val)
 		grid.add_child(holder)
-	var fs := CheckButton.new()
+	var fs := CheckBox.new()
 	fs.text = "Koko näyttö (F11)"
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))

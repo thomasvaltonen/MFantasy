@@ -21,6 +21,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = UiStyle.make_theme()
 	add_child(root)
+	UiFx.watch(root)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -32,13 +33,15 @@ func _ready() -> void:
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	root.add_child(panel)
+	UiFx.shadow(panel)
+	UiFx.open.call_deferred(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
 	var title := Label.new()
 	title.text = "Bugiraportti"
 	title.add_theme_font_override("font", UiStyle.title_font())
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(title)
 	_edit = LineEdit.new()

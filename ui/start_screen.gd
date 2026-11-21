@@ -85,6 +85,7 @@ func _build_ui() -> void:
 	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.theme = UiStyle.make_theme()
 	layer.add_child(_ui)
+	UiFx.watch(_ui)
 	var fade_layer := CanvasLayer.new()
 	fade_layer.layer = 100
 	add_child(fade_layer)
@@ -121,7 +122,7 @@ func _build_ui() -> void:
 	tt.tween_property(title, "modulate:a", 1.0, 2.4)
 
 	_menu = VBoxContainer.new()
-	_menu.add_theme_constant_override("separation", 10)
+	_menu.add_theme_constant_override("separation", 12)
 	_menu.set_anchors_preset(Control.PRESET_CENTER)
 	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -145,7 +146,7 @@ func _add_button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(300, 46)
-	b.add_theme_font_size_override("font_size", 22)
+	b.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	# näkyvä fokus (näppäimistö ja ohjain)
 	b.pressed.connect(func() -> void:
 		cb.call())
@@ -178,8 +179,10 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 	_panel.offset_top = 70
 	_panel.custom_minimum_size = Vector2(width, 0)
 	_ui.add_child(_panel)
+	UiFx.shadow(_panel)
+	UiFx.open.call_deferred(_panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 12)
 	_panel.add_child(v)
 	return v
 
@@ -196,7 +199,7 @@ func _show_settings() -> void:
 	var v := _new_panel()
 	var title := Label.new()
 	title.text = "Asetukset"
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(title)
 	var grid := GridContainer.new()
@@ -215,10 +218,9 @@ func _show_settings() -> void:
 		sl.step = 0.05
 		sl.value = Settings.get_value(key)
 		sl.custom_minimum_size = Vector2(260, 26)
-		UiStyle.style_slider(sl)
 		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
 		grid.add_child(sl)
-	var fs := CheckButton.new()
+	var fs := CheckBox.new()
 	fs.text = "Koko näyttö (F11)"
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
@@ -231,7 +233,7 @@ func _show_credits() -> void:
 	var v := _new_panel(760.0)
 	var title := Label.new()
 	title.text = "Tekijät"
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(title)
 	var sc := ScrollContainer.new()
@@ -240,7 +242,7 @@ func _show_credits() -> void:
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 680
-	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	var f := FileAccess.open("res://assets/CREDITS_GAME.md", FileAccess.READ)
 	l.text = f.get_as_text() if f != null else "Tekijätiedot puuttuvat."
 	sc.add_child(l)
@@ -258,7 +260,7 @@ func _show_play() -> void:
 	var v := _new_panel(780.0)
 	var title := Label.new()
 	title.text = "Pelaa"
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(title)
 	var worlds := Worlds.list()
@@ -330,7 +332,7 @@ func _confirm_delete(id: String, world_name: String) -> void:
 	l.text = "Poistetaanko maailma \"%s\"?
 Tätä ei voi perua." % world_name
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	v.add_child(l)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)

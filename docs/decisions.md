@@ -301,3 +301,9 @@ Vaikutus: commit abb1978; vanha kerrosgeneraattori ja portaat poistettu.
 Päätös: peli tehdään Godot 4:llä reaaliaikaisena 3D-pelinä (GDScript, Forward+), ei selaimen ruudukkopelinä.
 Syy: käyttäjän suunnanmuutos; Vite/TypeScript-prototyyppi oli käyttökelvoton pohjaksi. Godotin tekstimuotoiset kohtaustiedostot sopivat agentille.
 Vaikutus: commit 7c799d3. Suunnitelman mukainen siirto `_old_web_prototype/`-kansioon ohitettiin: käyttäjä päätti poistaa kaiken vanhan, joten prototyyppi on poistettu (ei arkistoitu repoon).
+
+
+## 2026-11-21 – UI uusittu Kenney-pohjille (Adventure + Fantasy UI Borders)
+Päätös: koko UI käyttää yhtä teemaa (`ui/rpg_theme.tres`), jonka 9-osaiset pohjat kootaan Kenneyn paketeista (`tools/compose_ui.py`, `tools/gen_ui_theme.gd`). Adventurelta vain ruskeat ja pergamenttiset variantit (täytteet, napit, palkit, vierityspalkki, valintaruutu, kahva); reunat, kulmakoristeet ja jakaja Fantasy UI Bordersilta. Valittu **Double**-resoluutio (96 px reunat; terävä 1,2x ja 0,8x skaalauksessa, lineaarinen suodatus) koko pelissä. Fontit: otsikot IM Fell English, leipäteksti Alegreya Sans (tasalevyiset lining-numerot, `tnum`+`lnum`); Crimson Pro poistui käytöstä.
+Mitat: kaikki välit 4 px:n kerrannaisia (`UiStyle.SP1..SP6`), typografia neljä kokoa (`F_SMALL 14`, `F_BODY 17`, `F_SUB 22`, `F_TITLE 32`). Koristereunus vain pääikkunoilla (`win`), pienemmät pohjat yksinkertaisia (`plate`, `band`, `slot`, `row`, `card` = suora viiva). Ääriviiva vain pelin päällä oleville teksteille. Poistettu: nahka/pergamentti-pohjat, `OrnatePanel`, koodin `StyleBoxFlat`-pohjat (`UiStyle.box`, `band_style`, liukusäätimen piirto). Uusi `ui/ui_fx.gd`: avausanimaatio (0,18 s), hover-vaalennus, varjo, äänikutsut. Korvaa avoimen 000b(b) ja kohdan 0.
+UI-äänet (`ui_hover`, `ui_click`, `ui_open`, `ui_close`, `ui_error`, `ui_reward`) kutsutaan koodista, mutta tiedostoja ei ole: lista `docs/ui_sounds.md`.
