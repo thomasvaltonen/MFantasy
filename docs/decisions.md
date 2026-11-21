@@ -330,3 +330,6 @@ Päätös: `assets/Medieval Village MegaKit[Standard]/`, `Blends/`, `FBX/` ja `O
 ## 2026-11-22 – UI noir: vaihe 2 (kaikki näkymät) ja vanhan teeman poisto
 Vaiheen 1 hyväksynnän jälkeen noir-teema laajennettiin kaikille ohjaintyypeille (painike-tekstirivi, välilehti, tumma painike, kortti, valintakortti, nauha, listalaatikko, palkki, liukusäädin, valintaruutu, vierityspalkki, tekstikenttä, jakaja, työkaluvihje) samoilla tyyppinimillä kuin vanhassa teemassa, joten näkymät vaihtuivat yhdellä `UiStyle.make_theme()`-muutoksella. Poistettu: Kenney-UI-assetit ja -lähdepaketit, `rpg_theme.tres`, `compose_ui.py`, `gen_ui_theme.gd`, fontit Alegreya Sans / IM Fell English / Crimson Pro / Jost, `debug/ui_options*` (68 Mt vanhoja tyylikuvia), pergamenttilogiikka (`inkify`) ja varjokoodi (`UiFx.shadow`); kirjattu CREDITS.md:hen.
 
+## 2026-11-22 – Ohjaintuki pelaamiseen
+Päätös: ohjaimella pelataan Input Map -toimintojen kautta (samat toiminnot kuin näppäimistöllä); kasvonappien (A, B, X, Y) ja Back-napin toinen kerros (LT pohjassa) toteutetaan käännöksellä `InputSetup._pad_layers` (InputEventAction), koska pelkät Input Map -tapahtumat laukaisisivat molemmat kerrokset; käännös ei merkitse tapahtumaa käsitellyksi, jotta Godotin valikkonavigointi (ui_accept = A) säilyy. Oikea tikku: `Player._pad_look` (pieni muutos A:n tiedostoon). Valikoiden fokusnavigointia ei muutettu.
+
