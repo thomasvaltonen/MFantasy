@@ -73,7 +73,7 @@ func _world_screens() -> void:
 	hud._target_name.text = "Testiolento"
 	hud._target_hp.text = "12 / 20"
 	hud._target_bar.value = 0.6
-	Events.appraisal_report.emit(["Arviointi: Testiolento", "Vaarallisuus: kohtalainen", "Nopeus: sinua nopeampi", "Testirivi pidemmällä selitteellä, joka rivittyy usealle riville kortin sisällä ja näyttää kuinka teksti sopii."])
+	Events.appraisal_report.emit(["Arviointi: Testiolento", "Vaarallisuus: kohtalainen", "Nopeus: sinua nopeampi", "Vahinko 6   ·   Vauhti 3.2   ·   Ennakkovaroitus 0.60 s", "Testirivi pidemmällä selitteellä, joka rivittyy usealle riville kortin sisällä ja näyttää kuinka teksti sopii."])
 	await get_tree().create_timer(0.8).timeout
 	await _shot("05_hud")
 	# vaalea tausta HUD:n alle (palkkien erottuvuus vaaleaa maastoa vasten)

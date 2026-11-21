@@ -330,3 +330,6 @@ Päätös: `assets/Medieval Village MegaKit[Standard]/`, `Blends/`, `FBX/` ja `O
 ## 2026-11-22 – UI noir: vaihe 2 (kaikki näkymät) ja vanhan teeman poisto
 Vaiheen 1 hyväksynnän jälkeen noir-teema laajennettiin kaikille ohjaintyypeille (painike-tekstirivi, välilehti, tumma painike, kortti, valintakortti, nauha, listalaatikko, palkki, liukusäädin, valintaruutu, vierityspalkki, tekstikenttä, jakaja, työkaluvihje) samoilla tyyppinimillä kuin vanhassa teemassa, joten näkymät vaihtuivat yhdellä `UiStyle.make_theme()`-muutoksella. Poistettu: Kenney-UI-assetit ja -lähdepaketit, `rpg_theme.tres`, `compose_ui.py`, `gen_ui_theme.gd`, fontit Alegreya Sans / IM Fell English / Crimson Pro / Jost, `debug/ui_options*` (68 Mt vanhoja tyylikuvia), pergamenttilogiikka (`inkify`) ja varjokoodi (`UiFx.shadow`); kirjattu CREDITS.md:hen.
 
+## 2026-11-22 – PC-peli, ei ohjaintukea
+Päätös: peli on PC-peli (hiiri ja näppäimistö); ohjaintukea ei kehitetä. Jo tehty ohjainkoodi (Input Map -sidonnat, `Player._pad_look`, ohjaimen ohjerivi, `test_gamepad`) poistettiin kokonaan (kevyempi vaihtoehto: ei ylläpidettävää). Poistettu myös tehtävä "välilehdet fokusoitaviksi ohjaimella" ja CLAUDE.md:n kohta Ohjaintuki.
+

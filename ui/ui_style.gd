@@ -65,3 +65,56 @@ static func make_cursor() -> ImageTexture:
 						if inside.has(Vector2i(x + dx, y + dy)):
 							img.set_pixelv(p, Color(0.08, 0.05, 0.03, 1.0))
 	return ImageTexture.create_from_image(img)
+
+
+## Sääntö (docs/style.md): kahta tekstiä ei erotella pelkällä pallo- tai pistemerkillä; jokaisella tekstillä on oma tilansa.
+## "a · b · c" -> erilliset tekstit omissa tiloissaan (rivittyvä rivi, 20 px väli, ei erotinmerkkiä).
+static func parts_row(text: String, size: int, color: Color, wrap_width := 0.0, centered := false) -> Control:
+	var flow := HFlowContainer.new()
+	if centered:
+		flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("h_separation", 20)
+	flow.add_theme_constant_override("v_separation", 2)
+	if wrap_width > 0.0:
+		flow.custom_minimum_size.x = wrap_width
+	for p in text.split("·"):
+		var s := p.strip_edges()
+		if s == "":
+			continue
+		var l := Label.new()
+		l.text = s
+		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_color_override("font_color", color)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		flow.add_child(l)
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return flow
+
+
+## Tekstirivi-painike, jossa vasen ja oikea teksti ovat omissa tiloissaan (esim. "Kehitä tasolle 2" vasemmalla, hinta oikealla).
+static func split_button(left: String, right: String, disabled := false) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 40)
+	b.disabled = disabled
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 16
+	row.offset_right = -16
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.modulate.a = 0.45 if disabled else 1.0
+	var l := Label.new()
+	l.text = left
+	l.theme_type_variation = &"Caps"
+	l.add_theme_color_override("font_color", Noir.TEXT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(l)
+	var r := Label.new()
+	r.text = right
+	r.theme_type_variation = &"Caps"
+	r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(r)
+	b.add_child(row)
+	return b

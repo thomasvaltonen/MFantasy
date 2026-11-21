@@ -9,8 +9,9 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-const HELP_BASE := "WASD liike · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri: vasen kevyt isku, oikea raskas isku · 1–4 taidot · E syö / avaa · F arvioi · Z lepää · T kätke · G lahja · H uhkaile · V kehity · M kartta · Tab valikko · Esc tauko · F8 bugiraportti · F11 koko näyttö"
-var _help: BandLabel
+const HELP_KEYS := [["WASD", "liike"], ["Shift", "juoksu"], ["Ctrl", "hiipi (vaihto)"], ["Väli", "hyppy"], ["Hiiri vas.", "kevyt isku"], ["Hiiri oik.", "raskas isku"], ["1–4", "taidot"], ["E", "syö / avaa"], ["F", "arvioi"], ["Z", "lepää"], ["T", "kätke"], ["G", "lahja"], ["H", "uhkaile"], ["V", "kehity"], ["M", "kartta"], ["Tab", "valikko"], ["Esc", "tauko"], ["F8", "bugiraportti"], ["F11", "koko näyttö"]]
+var _help: Control
+var _help_flow: HFlowContainer
 var _help_dodge := false
 var _root: Control
 var _hp_fill: Control
@@ -20,6 +21,8 @@ var _st_fill: Control
 var _xp_fill: Control
 var _level_label: Label
 var _level_num: Label
+var _points_label: Label
+var _cap_label: Label
 var _log_box: VBoxContainer
 var _bottom_center: VBoxContainer
 var _top_center: VBoxContainer
@@ -111,9 +114,17 @@ func _ready() -> void:
 	_level_num = Label.new()
 	_level_num.theme_type_variation = &"HudAccent"
 	lv.add_child(_level_num)
+	lv.add_theme_constant_override("separation", 16)
 	_level_label = Label.new()
 	_level_label.theme_type_variation = &"HudNum"
 	lv.add_child(_level_label)
+	_points_label = Label.new()
+	_points_label.theme_type_variation = &"HudNum"
+	lv.add_child(_points_label)
+	_cap_label = Label.new()
+	_cap_label.theme_type_variation = &"HudNum"
+	_cap_label.text = "katto (kokemus kertyy)"
+	lv.add_child(_cap_label)
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -144,11 +155,20 @@ func _ready() -> void:
 	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
 
-	var help := BandLabel.new(UiStyle.F_SMALL, UiStyle.MUTED.lightened(0.25), 0.5, 560.0)
-	help.hide_when_empty = false
-	help.text = HELP_BASE
-	help.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# Pikanäppäimet: jokainen avain ja sen toiminto omina teksteinään omissa tiloissaan (ei erotinmerkkejä)
+	var help := PanelContainer.new()
+	help.theme_type_variation = &"Band"
+	help.self_modulate = Color(1, 1, 1, 0.75)
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_help = help
+	_help_flow = HFlowContainer.new()
+	_help_flow.add_theme_constant_override("h_separation", 24)
+	_help_flow.add_theme_constant_override("v_separation", 2)
+	_help_flow.custom_minimum_size.x = 540.0
+	_help_flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	help.add_child(_help_flow)
+	for kv in HELP_KEYS:
+		_help_add(str(kv[0]), str(kv[1]))
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	help.offset_top = -10
@@ -378,11 +398,31 @@ func _on_message(text: String, kind: String) -> void:
 
 # --- Päivitys ---------------------------------------------------------------
 
+## Yksi pikanäppäinpari: avain ja toiminto kahtena tekstinä, joilla on oma tilansa.
+func _help_add(key: String, action: String) -> void:
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 6)
+	pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var k := Label.new()
+	k.text = key
+	k.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+	k.add_theme_color_override("font_color", Noir.TEXT)
+	pair.add_child(k)
+	var a := Label.new()
+	a.text = action
+	a.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+	a.add_theme_color_override("font_color", Noir.MUTED)
+	pair.add_child(a)
+	_help_flow.add_child(pair)
+
+
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
 	if _help != null and player != null and not _help_dodge and player.dodge_known():
 		_help_dodge = true   # väistön ohje näytetään vasta, kun väistö on ansaittu
-		_help.text = HELP_BASE + " · " + str(DataDB.survival["dodge"]["hint"])
+		var hint := str(DataDB.survival["dodge"]["hint"])
+		var sp := hint.find(" ")
+		_help_add(hint.left(sp) if sp > 0 else "Q", hint.substr(sp + 1) if sp > 0 else hint)
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0
@@ -412,7 +452,9 @@ func _process(delta: float) -> void:
 	_st_fill.self_modulate = Noir.ST_BAR if v.stamina > 10.0 else Color("8a5a1c")
 	var prog := run.progression
 	_level_num.text = "TASO %d" % prog.level
-	_level_label.text = "%s  ·  taitopisteet %d%s" % [run.form_name(), prog.skill_points, "  ·  katto (kokemus kertyy)" if prog.at_cap() else ""]
+	_level_label.text = run.form_name()
+	_points_label.text = "taitopisteet %d" % prog.skill_points
+	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
 	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
 	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
@@ -524,6 +566,10 @@ func _on_appraisal_report(lines: Array) -> void:
 	for c in _appraise_box.get_children():
 		c.queue_free()
 	for i in lines.size():
+		if i >= 1 and str(lines[i]).contains("·"):   # "a · b · c" -> erilliset tekstit omissa tiloissaan
+			var pr := UiStyle.parts_row(str(lines[i]), UiStyle.F_BODY, UiStyle.TEXT if i < 3 else UiStyle.MUTED, 420.0, true)
+			_appraise_box.add_child(pr)
+			continue
 		var l := Label.new()
 		l.text = str(lines[i])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -603,10 +649,15 @@ func _toggle_map() -> void:
 	var cv := VBoxContainer.new()
 	card.add_child(cv)
 	var title := Label.new()
-	title.text = "%s   ·   M tai Esc sulkee" % str(def["name"])
+	title.text = str(def["name"])
 	title.theme_type_variation = &"InkTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(title)
+	var close_hint := Label.new()
+	close_hint.text = "M tai Esc sulkee"
+	close_hint.theme_type_variation = &"Hint"
+	close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(close_hint)
 	Sfx.play("parchment_unroll", 0.3)
 	var mv := MapView.new()
 	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -820,7 +871,7 @@ func _rebuild_evo_inner() -> void:
 	var appr := int(run.mod("appraisal_level"))
 	if appr >= 3:
 		var locked_row := VBoxContainer.new()
-		locked_row.add_theme_constant_override("separation", 4)
+		locked_row.add_theme_constant_override("separation", 8)
 		for id in run.forms:
 			var lf: Dictionary = run.forms[id]
 			if not (run.form_id in lf.get("from", [])) or id in run.available_forms():
@@ -828,7 +879,11 @@ func _rebuild_evo_inner() -> void:
 			var is_hidden: bool = lf.get("hidden", false)
 			if is_hidden and appr < 5:
 				continue
-			locked_row.add_child(_text("🔒 %s — %s" % [str(lf["name"]), str(lf.get("hint", "Ehdot eivät vielä täyty."))], UiStyle.F_SMALL, UiStyle.MUTED, 760))
+			var lk := VBoxContainer.new()   # muodon nimi ja ehto omilla riveillään
+			lk.add_theme_constant_override("separation", 0)
+			lk.add_child(_text(str(lf["name"]), UiStyle.F_SMALL, UiStyle.TEXT, 760))
+			lk.add_child(_text(str(lf.get("hint", "Ehdot eivät vielä täyty.")), UiStyle.F_SMALL, UiStyle.MUTED, 760))
+			locked_row.add_child(lk)
 		if locked_row.get_child_count() > 0:
 			_evo_body.add_child(_rule())
 			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", UiStyle.F_SMALL, UiStyle.BRONZE))
@@ -860,7 +915,17 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 	_death_box.add_child(t)
 	_death_box.add_child(HSeparator.new())
 	for i in lines.size():
-		var l := _text(str(lines[i]), UiStyle.F_BODY if i < 2 else UiStyle.F_SMALL, UiStyle.TEXT if i < 2 else UiStyle.MUTED, 560.0)
+		var sz := UiStyle.F_BODY if i < 2 else UiStyle.F_SMALL
+		var col := UiStyle.TEXT if i < 2 else UiStyle.MUTED
+		if lines[i] is Array:   # useampi erillinen teksti samalla rivillä: jokaisella oma tila (ei erotinmerkkiä)
+			var hb := HBoxContainer.new()
+			hb.alignment = BoxContainer.ALIGNMENT_CENTER
+			hb.add_theme_constant_override("separation", 32)
+			for part in lines[i]:
+				hb.add_child(_text(str(part), sz, col))
+			_death_box.add_child(hb)
+			continue
+		var l := _text(str(lines[i]), sz, col, 560.0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_death_box.add_child(l)
 	var p := _text(prompt, UiStyle.F_SUB, UiStyle.GOLD)
@@ -873,7 +938,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.", ["%s · taso %d · %s" % [run.form_name(), run.progression.level, _zone_label.text], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
+	_end_screen("Kuolit.", [[run.form_name(), "taso %d" % run.progression.level, _region_name], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
@@ -881,7 +946,7 @@ func _on_victory() -> void:
 	_victory = true
 	await get_tree().create_timer(1.5).timeout
 	var run := GameState.run
-	Events.message.emit("[Syvyys on valloitettu. %s · taso %d · aika %d min. Peli jatkuu.]" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)], "highlight")
+	Events.message.emit("[Syvyys on valloitettu. Olet %s, taso %d. Aikaa on kulunut %d min. Peli jatkuu.]" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)], "highlight")
 
 
 func _input(event: InputEvent) -> void:
@@ -933,7 +998,7 @@ func _update_clock() -> void:
 		_zone_label.text = _region_name
 		return
 	var h := Ecology.hour_of(GameState.world.play_seconds)
-	_zone_label.text = "%s  ·  %s" % [_region_name, "yö" if Ecology.is_night(h) else ("aamu" if h < 11.0 else ("päivä" if h < 18.0 else "ilta"))]
+	_zone_label.text = "%s\n%s" % [_region_name, "yö" if Ecology.is_night(h) else ("aamu" if h < 11.0 else ("päivä" if h < 18.0 else "ilta"))]
 
 
 # --- Taukovalikko (Esc) ---------------------------------------------------------------------
@@ -980,7 +1045,7 @@ func _toggle_pause() -> void:
 		b.pressed.connect(entry[1])
 		v.add_child(b)
 	var hint := Label.new()
-	hint.text = "Esc palaa peliin · peli tallentuu automaattisesti"
+	hint.text = "Esc palaa peliin\nPeli tallentuu automaattisesti"
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1086,12 +1151,16 @@ func _rebuild_loot_inner() -> void:
 			col.add_child(_text("Näyttää alueen rakenteen. M avaa.", UiStyle.F_SMALL, UiStyle.TEXT, 420))
 		elif str(it["kind"]) == "equip":
 			var d: Dictionary = DataDB.equipment["items"][str(it["id"])]
-			col.add_child(_text("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], UiStyle.F_SUB, UiStyle.GOLD))
-			col.add_child(_text(eq.describe(str(it["id"])), UiStyle.F_SMALL, UiStyle.TEXT, 420))
+			var nh := HBoxContainer.new()   # nimi ja paikka omissa tiloissaan
+			nh.add_theme_constant_override("separation", 16)
+			nh.add_child(_text(str(d["name"]), UiStyle.F_SUB, UiStyle.GOLD))
+			nh.add_child(_text(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
+			col.add_child(nh)
+			col.add_child(UiStyle.parts_row(eq.describe(str(it["id"])), UiStyle.F_SMALL, UiStyle.TEXT, 420.0))
 		else:
 			var d2: Dictionary = DataDB.items[str(it["id"])]
 			col.add_child(_text("%s  x%d" % [str(d2["name"]), int(it.get("count", 1))], UiStyle.F_SUB, UiStyle.GOLD))
-			col.add_child(_text("Ravinto +%d   ·   voi antaa lahjaksi" % int(d2["hunger"]), UiStyle.F_SMALL, UiStyle.TEXT, 420))
+			col.add_child(UiStyle.parts_row("Ravinto +%d · voi antaa lahjaksi" % int(d2["hunger"]), UiStyle.F_SMALL, UiStyle.TEXT, 420.0))
 		var b := Button.new()
 		b.text = "Ota"
 		b.custom_minimum_size = Vector2(90, 40)

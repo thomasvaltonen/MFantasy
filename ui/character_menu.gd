@@ -195,8 +195,11 @@ func _build_inventory() -> void:
 		head_row.add_theme_constant_override("separation", 12)
 		card.add_child(head_row)
 		head_row.add_child(ItemIcon.new(id, 48.0))
-		head_row.add_child(_label("%s   ·   %s" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])], UiStyle.F_BODY, _tier_color(id)))
-		card.add_child(_label(eq.describe(id), UiStyle.F_SMALL, UiStyle.TEXT, 290))
+		var nm_l := _label(str(d["name"]), UiStyle.F_BODY, _tier_color(id))
+		nm_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head_row.add_child(nm_l)
+		head_row.add_child(_label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
+		card.add_child(UiStyle.parts_row(eq.describe(id), UiStyle.F_SMALL, UiStyle.TEXT, 290.0))
 		card.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 290))
 		var b := Button.new()
 		b.text = "Pue"
@@ -322,9 +325,16 @@ func _build_skills() -> void:
 		var nm := _label(str(def["name"]), UiStyle.F_SUB, UiStyle.GOLD)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(nm)
-		top.add_child(_label(("löytö · " if def.get("boon", false) else "") + type_fi, UiStyle.F_SMALL, UiStyle.MUTED))
+		top.add_theme_constant_override("separation", 16)
+		if def.get("boon", false):
+			top.add_child(_label("löytö", UiStyle.F_SMALL, UiStyle.MUTED))
+		top.add_child(_label(type_fi, UiStyle.F_SMALL, UiStyle.MUTED))
 		card.add_child(top)
-		card.add_child(_label("%s   %d / %d" % [UiStyle.pips(mini(lvl, maxl), maxl), lvl, maxl], UiStyle.F_SMALL, UiStyle.BRONZE))
+		var lv_row := HBoxContainer.new()
+		lv_row.add_theme_constant_override("separation", 16)
+		lv_row.add_child(_label(UiStyle.pips(mini(lvl, maxl), maxl), UiStyle.F_SMALL, UiStyle.BRONZE))
+		lv_row.add_child(_label("%d / %d" % [lvl, maxl], UiStyle.F_SMALL, UiStyle.BRONZE))
+		card.add_child(lv_row)
 		var pb := ProgressBar.new()
 		pb.custom_minimum_size = Vector2(0, 7)
 		pb.show_percentage = false
@@ -334,12 +344,10 @@ func _build_skills() -> void:
 		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 540))
 		var eff := _effects_text(def, lvl)
 		if eff != "":
-			card.add_child(_label(eff, UiStyle.F_SMALL, UiStyle.GREEN, 540))
+			card.add_child(UiStyle.parts_row(eff, UiStyle.F_SMALL, UiStyle.GREEN, 540.0))
 		if not def.get("boon", false) and lvl < maxl:
-			var up := Button.new()
-			up.text = "Kehitä tasolle %d  ·  %d p" % [lvl + 1, run.upgrade_cost(id)]
+			var up := UiStyle.split_button("Kehitä tasolle %d" % (lvl + 1), "%d p" % run.upgrade_cost(id), not run.can_upgrade(id))
 			up.focus_mode = Control.FOCUS_NONE
-			up.disabled = not run.can_upgrade(id)
 			up.pressed.connect(func() -> void:
 				run.try_upgrade(id)
 				refresh_requested.emit())
@@ -355,10 +363,8 @@ func _build_skills() -> void:
 		var card := _card(right)
 		card.add_child(_label(str(def["name"]), UiStyle.F_BODY, UiStyle.GOLD))
 		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
-		var btn := Button.new()
-		btn.text = "Opi  ·  %d p" % cost
+		var btn := UiStyle.split_button("Opi", "%d p" % cost, prog.skill_points < cost)
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.disabled = prog.skill_points < cost
 		btn.pressed.connect(func() -> void:
 			run.try_buy(id)
 			refresh_requested.emit())
