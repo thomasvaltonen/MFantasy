@@ -55,4 +55,4 @@ Mittapuu: `docs/ui_reference/ui_v3b_tausta.html`, variaatio B. Synkkä ja hillit
 - **Valintaruudut** (esim. tason nousu): kortit ylhäältä kehystettyjä ja alas häivyteviä; valitun kortin kehys hiillosvärillä.
 - **Valikkojen tausta** (aloitus, tauko, kuolema): lähes musta, hyvin hento laikukas kohina (matala taajuus) ja lämmin kajo alakulmasta; pehmeä yksityiskohta, ei saa erottua häiritsevästi.
 - Ohjaimen fokus säilytetään kaikissa näkymissä; avautumisanimaatiot lyhyitä (0,18 s) ja hillittyjä.
-Tila 22.11.: tehty taukovalikko ja HUD:n tilarivit ja taitoruudut; muut näkymät odottavat hyväksyntää (korvaavat Kenney-pohjaisen teeman, ks. decisions.md).
+Tila 22.11.: kaikki näkymät (HUD, tauko, aloitus, asetukset, Tekijät, hahmovalikko, evoluutio, loot, kartta, kuolema, ilmoitukset, F8, intron tekstit) käyttävät tätä; Kenney-pohjainen teema poistettu.
