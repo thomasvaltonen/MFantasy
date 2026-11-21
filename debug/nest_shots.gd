@@ -55,6 +55,11 @@ func _ready() -> void:
 				var mo2: Array = den["mounds"]
 				var m0 := Vector3(mo2[0][0], den["floor_y"], mo2[0][1])
 				shots = {"far": [a + Vector3(0, 1.5, 0) + (a - m0).normalized() * 4.0, m0 + Vector3(0, 0.8, 0)], "near": [m0 + (a - m0).normalized() * 3.2, m0 + Vector3(0, 0.6, 0)]}
+			"ossuary":
+				var he: Array = den["heaps"]
+				var bd: Array = den["bed"]
+				var bv := Vector3(bd[0], den["floor_y"], bd[1])
+				shots = {"far": [bv + Vector3(8, 1.6, 6), bv + Vector3(0, 0.8, 0)], "near": [Vector3(he[0][0], den["floor_y"], he[0][1]) + Vector3(0, 1.5, 0) + (Vector3(he[0][0], 0, he[0][1]) - bv).normalized() * 2.0, bv + Vector3(0, 0.6, 0)]}
 		for k in shots:
 			var s: Array = shots[k]
 			var p: Vector3 = s[0]

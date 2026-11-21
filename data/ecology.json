@@ -440,6 +440,15 @@
    "ambush": true,
    "dormant": false,
    "cue": "scrabble"
+  },
+  "ossuary": {
+   "warn_radius": 12,
+   "trigger_radius": 0,
+   "alarm": false,
+   "sleep": true,
+   "ambush": false,
+   "dormant": false,
+   "cue": "snore"
   }
  },
  "dens": {
@@ -477,6 +486,12 @@
    "requires": [
     "ambush",
     "warm"
+   ]
+  },
+  "ossuary": {
+   "requires": [
+    "solitary",
+    "walks"
    ]
   }
  }

@@ -392,6 +392,8 @@ func _spawn_nests(st: Dictionary) -> void:
 				node = DenLattice.new()
 			"burrow":
 				node = DenBurrow.new()
+			"ossuary":
+				node = DenOssuary.new()
 			_:
 				node = Nest.new()
 		node.nest_id = str(n["id"])

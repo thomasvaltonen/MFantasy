@@ -311,9 +311,37 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // sisääntulokammio etelässä
   c.hall(0, 10, -36, 7, 4, 7, 3);
   c.tube([[0, 9, -14], [0, 9, -26], [0, 9.5, -34]], 3.4);
+  // Tyyli (21.11.): oma geologia (violetti kristallikallio) ja pehmeämpi kohina
+  c.c.noise = { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
+  c.c.look = { floor: [0.30, 0.26, 0.38], wall: [0.24, 0.20, 0.34], ceil: [0.13, 0.11, 0.22], accent: [0.70, 0.55, 0.95], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.3 };
+  // Tilat (data/spaces.json r5): neljä alatason kammiota (yläkerrokset ovat tunnetusti navigoimattomia, ks. CLAUDE.md avoimet); kammiot c.c.halls: 6, 3, 1, 2
+  const SP5 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r5;
+  const hh5 = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
+  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2) };
+  let sj5 = 5151; const j5 = (a) => { sj5 = (sj5 * 1103515245 + 12345) & 0x7fffffff; return (sj5 / 0x7fffffff - 0.5) * 2 * a; };
+  c.wind([5, 10, -34], [14, 10.5, -3], 2.4, 2, 3, 0, j5);     // sisääntulokammio -> itäkammio
+  c.wind([-5, 10, -34], [-14, 10.5, -3], 2.4, 2, 3, 0, j5);   // sisääntulokammio -> länsikammio
+  const spaces5 = {}, glows5 = [];
+  for (const k in SP5.spaces) {
+    const sp = JSON.parse(JSON.stringify(SP5.spaces[k])), m = sp.main;
+    const [x, cy, z, rx, rz, low] = H5[k], fl = cy - low;
+    const from = H5[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, px = -uz, pz = ux;
+    let focus = [x, fl + 1.5, z];
+    if (m.kind === "cairn") { c.solid(x - ux * 1.5, fl + 0.5, z - uz * 1.5, 1.3, 0.7, 1.3); c.solid(x - ux * 1.5, fl + 1.2, z - uz * 1.5, 0.9, 0.6, 0.9); c.solid(x - ux * 1.5, fl + 1.8, z - uz * 1.5, 0.55, 0.5, 0.55); focus = [x, fl + 1.8, z]; }
+    else if (m.kind === "portal") { c.solid(x + px * 2.4, fl + 2.0, z + pz * 2.4, 0.7, 2.4, 0.7); c.solid(x - px * 2.4, fl + 2.0, z - pz * 2.4, 0.7, 2.4, 0.7); c.solid(x, fl + 4.0, z, 3.4, 0.5, 1.0); focus = [x, fl + 1.8, z]; }
+    else if (m.kind === "spikes") { for (let i = 0; i < 9; i++) { const side = i % 2 ? 1 : -1, lat = side * (1.7 + (i % 3) * 0.8), along = (i - 4) * 0.9; c.solid(x + px * lat + ux * along, fl + 1.2, z + pz * lat + uz * along, 0.35, 1.7 + 0.2 * (i % 3), 0.35); } focus = [x, fl + 2.0, z]; }   // piikit polun kummallakin puolella, kaita polku suunnassa
+    else if (m.kind === "buttresses") { c.solid(x + px * 3.2 - ux * 2.5, fl + 2.0, z + pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); c.solid(x - px * 3.2 - ux * 2.5, fl + 2.0, z - pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); focus = [x - ux * 1.0, fl + 1.8, z - uz * 1.0]; }
+    m.focus = focus.map(v => +v.toFixed(2));
+    const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
+    sp.entrance.pos = [+ex.toFixed(2), +(cy - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
+    sp.hall = [x, cy, z, rx, rz];
+    if (sp.glow) glows5.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
+    spaces5[k] = sp;
+  }
+  R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1]);
   R.r5.cave = c.bounds({ ymax: 40 });
-  setTransition("r5", "from_r3", sA);
+  setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];
   R.r5.lights = [{ pos: [0, 12, 0], color: [0.7, 0.5, 1.0], energy: 14, range: 50 }, { pos: [0, 24, 0], color: [0.4, 0.9, 1.0], energy: 12, range: 40 }, { pos: [17, 10, 0], color: [0.6, 0.6, 1.0], energy: 8, range: 28 }];
   R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] }, { kind: "statue_a", pos: [0, -24] }];
@@ -353,7 +381,6 @@ const hallFloor = (h, x, z) => {
 for (const rid in R) delete R[rid].sites;
 const NEST_PLAN = {
   // alue: nest-id -> [salin indeksi, dx, dz, reitin kohteena olevan salin indeksi]
-  r5: { n2: [2, 0, 0, 1] },
 };
 // Lajikartoitus: kivisukuiset työläiset ja lämmön kansa eivät pidä pysyvää pesää (ei pesäpopulaatiota): ne kulkevat reittiä ja laiduntavat (kivi-ainesta palkintona).
 R.r4.nests = R.r4.nests.filter(n => n.id !== "n1");
@@ -365,7 +392,6 @@ const wander = (rid, id, species, ha, hb) => {
   R[rid].wanderers.push({ id, species, space: "h" + ha, pos: [a.center[0] + 2.0, a.center[2] + 1.5], route: [[g.center[0], g.center[2]]], reason: "feeding", route_to: "h" + hb,
     grazing: [[+(a.center[0] - a.radii[0] * 0.25).toFixed(2), +(a.center[2] + a.radii[2] * 0.1).toFixed(2)], [+(g.center[0] + g.radii[0] * 0.25).toFixed(2), +(g.center[2] - g.radii[2] * 0.1).toFixed(2)]] });
 };
-wander("r5", "w1", "magma_golem", 1, 3);   // laidunpaikat eivät osu pesän saliin (2)
 for (const rid in NEST_PLAN) {
   const cave = R[rid].cave; cave.platforms = cave.platforms || [];
   for (const n of R[rid].nests) {
@@ -461,6 +487,17 @@ const DENS = {
     n.platform_r = 2.6;
     n.zones = mounds.map(q => ({ kind: "lying", off: [+(q[0] - ax).toFixed(2), +(q[1] - az).toFixed(2)] }));
   },
+  // luuluola: yksinäinen laji nukkuu kuopassa, jota ympäröi se itse kasaama luu- ja kivivalli; ei kaiverrettua tilaa (rakenne on pesäluokan oma)
+  ossuary({ np, n, sp }) {
+    const [hx, hy, hz, rx, rz] = sp[np.space].hall, fl = hy - (np.floor_low || 2.5);
+    const a0 = np.angle_deg * Math.PI / 180, r = 0.5 * Math.min(rx, rz);
+    const cx = +(hx + Math.cos(a0) * r).toFixed(2), cz = +(hz + Math.sin(a0) * r).toFixed(2), heaps = [];
+    for (let k = 0; k < 7; k++) { const a = a0 + Math.PI * 0.35 + k * (Math.PI * 1.3) / 6; heaps.push([+(cx + Math.cos(a) * 3.3).toFixed(2), +(cz + Math.sin(a) * 3.3).toFixed(2)]); }   // valli, aukko sisäänkäynnin puolella
+    n.pos = [cx, +fl.toFixed(2), cz];
+    n.den = { heaps, bed: [cx, cz], floor_y: +fl.toFixed(2), wall_r: 3.3 };
+    n.platform_r = 3.0;
+    n.zones = [{ kind: "lying", off: [0, 0] }, { kind: "lying", off: [1.3, 0.9] }, { kind: "lying", off: [-1.3, 0.9] }];
+  },
   // seittiristikko: neljä kapeaa pilaria salissa, joiden väliin virittyy seittilankoja eri korkeuksille; asukkaat väijyvät lankojen päissä
   lattice({ np, n, sp, cave }) {
     const [hx, hy, hz, rx, rz] = sp[np.space].hall, fl = hy - (np.floor_low || 3.5);
@@ -473,7 +510,7 @@ const DENS = {
     n.zones = anchors.map(q => { const dx = hx - q[0], dz = hz - q[1], L = Math.hypot(dx, dz) || 1; const lx = q[0] + dx / L * 1.9, lz = q[1] + dz / L * 1.9; return { kind: "lying", off: [+(lx - ax).toFixed(2), +(lz - az).toFixed(2)] }; });   // asukkaan paikka pilarin juurella salin puolella (ei kiven sisällä)
   },
 };
-for (const RID of ["r1", "r2", "r3", "r4"]) { // pesät: jokainen muoto omalla säännöllään (ei koskaan salin keskellä): sivukammio salin seinän vieressä, vyöhykkeet kammion muodon mukaan, jäljet reittiä pitkin
+for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto omalla säännöllään (ei koskaan salin keskellä): sivukammio salin seinän vieressä, vyöhykkeet kammion muodon mukaan, jäljet reittiä pitkin
   const SPN = JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].nests;
   const cave = R[RID].cave; cave.platforms = cave.platforms || [];
   const sp = R[RID].spaces, lt = R[RID]._lt; delete R[RID]._lt;
@@ -487,7 +524,7 @@ for (const RID of ["r1", "r2", "r3", "r4"]) { // pesät: jokainen muoto omalla s
   for (const id in SPN) {
     const np = SPN[id]; let n = R[RID].nests.find(x => x.id === id);
     if (!n) { n = { id, species: np.species, cap: 6, start: 0, guards: 0 }; R[RID].nests.push(n); }
-    if (RID === "r3" && !np.leader) { delete n.leader; delete n.leader_chance; }
+    if ((RID === "r3" || RID === "r5") && !np.leader) { delete n.leader; delete n.leader_chance; }
     if (np.cast) n.cast = np.cast; if (np.leader) { n.leader = np.leader; n.leader_chance = np.leader_chance; }
     n.species = np.species; n.status = np.status; n.nest_type = np.type; n.space = np.space; n.territory = np.territory;
     if (np.status === "abandoned") { n.start = 0; n.cap = 1; n.guards = 0; delete n.leader; }

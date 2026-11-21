@@ -2282,5 +2282,376 @@
     "angle_deg": 0
    }
   ]
+ },
+ "r5": {
+  "spaces": {
+   "A": {
+    "name": "Kynnyspiha",
+    "one_liner": "Alimmassa kammiossa on matala kivikasa, joka on pinottu suoraksi, vaikka kallio ympärillä on kaareva.",
+    "mission": "route",
+    "main": {
+     "kind": "cairn"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "kasan kivet ovat saman kokoisia ja sileitä"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kasan päällä kuulee oman askeleensa kaiun hetken myöhemmin"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "selkeä kaiku, joka toistaa askeleen",
+     "light": "himmeä sinipunainen hohde ylhäältä",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "stone"
+    },
+    "story": "Kasan alimmat kivet ovat painuneet lattiaan: se on seissyt täällä pitkään.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "kaiku hiljenee"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.5,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.5,
+      0.95
+     ],
+     "energy": 1.8,
+     "range": 12
+    }
+   },
+   "B": {
+    "name": "Holvi",
+    "one_liner": "Kaksi pilaria ja niiden päälle laskeutunut laatta muodostavat matalan holvin kammion keskelle.",
+    "mission": "stealth",
+    "main": {
+     "kind": "portal"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "laatta on samaa kiveä kuin pilarit, ei seinää"
+     },
+     {
+      "class": "creatures",
+      "what": "holvin alla on harmaata, ohutta nöyhtää"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 1,
+     "hazards": [
+      "holvin alla on pimeää, mutta ahdasta"
+     ],
+     "escape_edges": [
+      "A",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "vaimea hum, kun ilma kulkee holvin läpi",
+     "light": "kylmä violetti hohde holvin takaa",
+     "airflow": [
+      0.0,
+      1.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Holvin alapuolelta lattia on kulunut, mutta vain toiseen suuntaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "holvin alla on vähemmän varjoa"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.55,
+      0.45,
+      0.9
+     ],
+     "energy": 1.4,
+     "range": 13
+    }
+   },
+   "C": {
+    "name": "Piikkikenttä",
+    "one_liner": "Lattiasta nousee tiheässä kapeita kivipiikkejä, joiden välissä kulkee vain kaita polku.",
+    "mission": "rest",
+    "main": {
+     "kind": "spikes"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "piikit ovat kaikki saman suuntaisia"
+     },
+     {
+      "class": "phenomenon",
+      "what": "piikit helisevät, kun jokin kulkee niiden ohi"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 6,
+     "lookouts": 0,
+     "hazards": [
+      "piikkien välissä on koloja"
+     ],
+     "escape_edges": [
+      "B",
+      "D"
+     ]
+    },
+    "senses": {
+     "sound": "hento helinä, joka seuraa kulkijaa",
+     "light": "kirkas, lilaan taittava hohde piikkien kärjistä",
+     "airflow": [
+      -1.0,
+      0.0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Polun varrella piikit on katkottu ja korjattu; ne on pidetty kulkukelpoisina.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "ate",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "piikit hohtavat kirkkaammin"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.5,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.75,
+      0.55,
+      1.0
+     ],
+     "energy": 2.6,
+     "range": 16
+    }
+   },
+   "D": {
+    "name": "Tukimuuri",
+    "one_liner": "Seinästä työntyy kaksi paksua kiviruukkua, jotka tukevat kattoa kuin tukipylväät.",
+    "mission": "fight",
+    "main": {
+     "kind": "buttresses"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "tukien pinnassa on tasaisia, uurrettuja jälkiä"
+     },
+     {
+      "class": "creatures",
+      "what": "tukien välissä on tiivistä, tallattua maata"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [
+      "tukien takana on suoja"
+     ],
+     "escape_edges": [
+      "B",
+      "A"
+     ]
+    },
+    "senses": {
+     "sound": "matala kumina seinän takaa",
+     "light": "tumma, sinertävä hohde tukien välistä",
+     "airflow": [
+      1.0,
+      0.0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Toinen tuki on selvästi vanhempi kuin toinen: se on kulunut sileäksi.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "tukien välinen maa on levollisempi"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.45,
+      0.85
+     ],
+     "energy": 1.1,
+     "range": 11
+    }
+   }
+  },
+  "links": [
+   [
+    "A",
+    "B",
+    "normal"
+   ],
+   [
+    "A",
+    "C",
+    "crawl"
+   ],
+   [
+    "A",
+    "D",
+    "normal"
+   ],
+   [
+    "B",
+    "C",
+    "normal"
+   ],
+   [
+    "B",
+    "D",
+    "climb"
+   ],
+   [
+    "C",
+    "D",
+    "normal"
+   ]
+  ],
+  "nests": {
+   "n2": {
+    "space": "C",
+    "angle_deg": 160,
+    "radius": 5.0,
+    "species": "brute",
+    "type": "leiri",
+    "status": "established",
+    "route_to": "B",
+    "territory": 15,
+    "den": "ossuary"
+   }
+  },
+  "wanderers": [
+   {
+    "id": "w1",
+    "species": "magma_golem",
+    "space": "D",
+    "route_to": "B",
+    "grazing": true
+   },
+   {
+    "id": "w2",
+    "species": "skirmisher",
+    "space": "A",
+    "route_to": "C"
+   },
+   {
+    "id": "w3",
+    "species": "skirmisher",
+    "space": "A",
+    "route_to": "D"
+   },
+   {
+    "id": "w4",
+    "species": "gloom_spider",
+    "space": "B",
+    "route_to": "D"
+   }
+  ],
+  "sentinels": []
  }
 }
