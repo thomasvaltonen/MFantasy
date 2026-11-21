@@ -110,11 +110,13 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			var p: Variant = pick_floor(sdf, rng, nest_pos, 7.5, taken, MIN_SPACING, true)   # ei pesäalustan reunalla (pinnan meshaus pyöristää jyrkän reunan)
 			if p == null:
 				continue
+			if (p as Vector3).y > float(def.get("item_max_y", INF)):
+				continue   # korkeita kerroksia (tornin rampit) ei vielä yhdistetä navigointiin: esineitä vain alatasolle
 			taken.append(p)
 			(st["items"] as Array).append({"id": world.new_id(), "type": item_type, "pos": [p.x, p.y - Placement.SINK, p.z]})
 	for _i in int(def.get("loose_equipment", 1)):
 		var ep: Variant = pick_floor(sdf, rng, avoid + nest_pos, 7.5, taken, MIN_SPACING, true)
-		if ep != null:
+		if ep != null and (ep as Vector3).y <= float(def.get("item_max_y", INF)):
 			taken.append(ep)
 			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y - Placement.SINK, ep.z]})
 	# Arkut vain aarrehuoneissa (ei satunnaista sijoittelua): arkku huoneen keskellä, katse ovelle päin

@@ -7,7 +7,8 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-const HELP_BASE := "WASD · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri iskut · E syö · F arvioi · 1–4 taidot · V kehity · Esc tauko · Tab taidot"
+const HELP_BASE := "WASD liike · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri: vasen kevyt isku, oikea raskas isku · 1–4 taidot
+E syö / avaa · F arvioi · Z lepää · T kätke · G lahja · H uhkaile · V kehity · M kartta · Tab valikko · Esc tauko · F8 bugiraportti · F11 koko näyttö"
 var _help: BandLabel
 var _help_dodge := false
 var _root: Control
@@ -131,6 +132,7 @@ func _ready() -> void:
 	var help := BandLabel.new(15, UiStyle.MUTED.lightened(0.2), 0.4)
 	help.hide_when_empty = false
 	help.text = HELP_BASE
+	help.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_help = help
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	help.grow_vertical = Control.GROW_DIRECTION_BEGIN

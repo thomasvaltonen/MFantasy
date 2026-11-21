@@ -327,7 +327,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     const [x, cy, z, rx, rz, low] = H5[k], fl = cy - low;
     const from = H5[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, px = -uz, pz = ux;
     let focus = [x, fl + 1.5, z];
-    if (m.kind === "cairn") { c.solid(x - ux * 1.5, fl + 0.5, z - uz * 1.5, 1.3, 0.7, 1.3); c.solid(x - ux * 1.5, fl + 1.2, z - uz * 1.5, 0.9, 0.6, 0.9); c.solid(x - ux * 1.5, fl + 1.8, z - uz * 1.5, 0.55, 0.5, 0.55); focus = [x, fl + 1.8, z]; }
+    if (m.kind === "cairn") { const cxp = x + px * 2.8, czp = z + pz * 2.8; c.solid(cxp, fl + 0.5, czp, 1.3, 0.7, 1.3); c.solid(cxp, fl + 1.2, czp, 0.9, 0.6, 0.9); c.solid(cxp, fl + 1.8, czp, 0.55, 0.5, 0.55); focus = [cxp + ux * 0.0, fl + 2.6, czp]; }   // kasa sivussa (ei sisäänkäynnin ja siirtymän päälle)
     else if (m.kind === "portal") { c.solid(x + px * 2.4, fl + 2.0, z + pz * 2.4, 0.7, 2.4, 0.7); c.solid(x - px * 2.4, fl + 2.0, z - pz * 2.4, 0.7, 2.4, 0.7); c.solid(x, fl + 4.0, z, 3.4, 0.5, 1.0); focus = [x, fl + 1.8, z]; }
     else if (m.kind === "spikes") { for (let i = 0; i < 9; i++) { const side = i % 2 ? 1 : -1, lat = side * (1.7 + (i % 3) * 0.8), along = (i - 4) * 0.9; c.solid(x + px * lat + ux * along, fl + 1.2, z + pz * lat + uz * along, 0.35, 1.7 + 0.2 * (i % 3), 0.35); } focus = [x, fl + 2.0, z]; }   // piikit polun kummallakin puolella, kaita polku suunnassa
     else if (m.kind === "buttresses") { c.solid(x + px * 3.2 - ux * 2.5, fl + 2.0, z + pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); c.solid(x - px * 3.2 - ux * 2.5, fl + 2.0, z - pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); focus = [x - ux * 1.0, fl + 1.8, z - uz * 1.0]; }
@@ -338,6 +338,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     if (sp.glow) glows5.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces5[k] = sp;
   }
+  R.r5.item_max_y = 13.0;   // esineet vain tornin alatasolle (ylempien kerrosten navigointi tunnetusti vajaa)
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1]);
   R.r5.cave = c.bounds({ ymax: 40 });
@@ -493,6 +494,7 @@ const DENS = {
     const a0 = np.angle_deg * Math.PI / 180, r = 0.5 * Math.min(rx, rz);
     const cx = +(hx + Math.cos(a0) * r).toFixed(2), cz = +(hz + Math.sin(a0) * r).toFixed(2), heaps = [];
     for (let k = 0; k < 7; k++) { const a = a0 + Math.PI * 0.35 + k * (Math.PI * 1.3) / 6; heaps.push([+(cx + Math.cos(a) * 3.3).toFixed(2), +(cz + Math.sin(a) * 3.3).toFixed(2)]); }   // valli, aukko sisäänkäynnin puolella
+    n.cap = 1; n.start = 1; n.guards = 0;   // vahva yksinäinen laji: pesällä yksi asukas (data/CLAUDE.md Harvinaisuus)
     n.pos = [cx, +fl.toFixed(2), cz];
     n.den = { heaps, bed: [cx, cz], floor_y: +fl.toFixed(2), wall_r: 3.3 };
     n.platform_r = 3.0;

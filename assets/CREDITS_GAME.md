@@ -19,7 +19,6 @@ Tekstuurit
 - RPG Sound Pack (OpenGameArt), CC0 1.0
 - Fantasy Sound Library (Little Robot Sound Factory, www.littlerobotsoundfactory.com), CC BY 3.0
 - Freesound-äänet (CC0): jedg, szegvari, jsilversound, spaghetto87, vrymaa, steprock
-- Askeleet sorassa: TechspiredMinds (CC BY 4.0, freesound.org/s/729203)
 - Pisarat luolassa: lebaston100 (CC BY 4.0, freesound.org/s/240607)
 - Matala murina: djlprojects (CC BY 4.0, Freesound)
 - Raskas hengitys: ceberation (CC BY 3.0, Freesound)
