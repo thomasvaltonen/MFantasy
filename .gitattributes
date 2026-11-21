@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Godot kirjoittaa .import-tiedostot aina LF-rivinvaihdoilla: ilman tätä autocrlf=true näyttää ne muuttuneina jokaisen tuonnin jälkeen
+*.import text eol=lf
