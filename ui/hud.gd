@@ -899,22 +899,22 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("map") and not _dead:
 		get_viewport().set_input_as_handled()
 		_toggle_map()
-	elif _map != null and is_instance_valid(_map) and ((event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or event.is_action_pressed("ui_cancel")):   # ui_cancel = Esc ja ohjaimen B
+	elif _map != null and is_instance_valid(_map) and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_toggle_map()
 	elif event.is_action_pressed("evolve"):
 		get_viewport().set_input_as_handled()
 		_try_open_evo()
-	elif _evo_menu.visible and ((event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or event.is_action_pressed("ui_cancel")):   # ui_cancel = Esc ja ohjaimen B
+	elif _evo_menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_evo(false)
-	elif _menu.visible and ((event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or event.is_action_pressed("ui_cancel")):   # ui_cancel = Esc ja ohjaimen B
+	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
-	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_E)) or event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel")):
+	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_E)) or event.is_action_pressed("menu")):
 		get_viewport().set_input_as_handled()
 		_close_loot()
-	elif ((event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE) or event.is_action_pressed("pause")) and not _dead:   # pause = ohjaimen Start
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not _dead:
 		get_viewport().set_input_as_handled()
 		_toggle_pause()
 
