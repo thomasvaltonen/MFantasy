@@ -132,11 +132,13 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 14.2, -14], 3.0, 2, 3);
   c.hall(14, 24, 24, 5, 3, 5, 2, false); c.wind([16, 14, 10], [14, 24, 24], 3.0, 2, 3);   // yl√§reunan kololuola
   // alakammio kuilun pohjalla, polku it√§rotkosta
+  // l‰nsikielekkeen kammion sis‰‰nk‰ynti: aiempi tunneli alkoi rotkon sein‰st‰ korkealta (saareke); ramppi nousee oikopolun lattiasta. It‰inen yl‰kammio (matala linssi) on edelleen poissa asutuksesta: kolme ramppiyrityst‰ ei yhdist‰nyt sit‰ (ks. CLAUDE.md avoimet)
+  c.tube([[-26, 5.8, 18], [-22, 7.8, 22], [-26, 9.8, 27], [-32, 11.8, 25], [-33, 13.2, 20]], 2.8);
   c.hall(0, -4, 12, 11, 5, 10, 3.5);
   c.tube([[28, 14, 8], [34, 10, 16], [30, 5, 24], [20, 0, 26], [10, -3, 20], [3, -3, 14]], 3.0);   // loiva ramppi alakammioon (n. 23 astetta)
   // oikopolku l√§ntisest√§ rotkosta alakammioon
   c.tube([[-28, 14, -4], [-30, 10, 6], [-24, 5, 16], [-14, 1, 22], [-4, -2, 20], [0, -3, 14]], 3.0);   // loiva oikopolku alakammioon
-  c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
+  c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0]);
   const sE = stub(c, [50, -4], 14, [1, 0]);
   const sS = stub(c, [24, -18], 16, [0, -1]);

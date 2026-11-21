@@ -311,3 +311,6 @@ UI-äänet (`ui_hover`, `ui_click`, `ui_open`, `ui_close`, `ui_error`, `ui_rewar
 
 ## 2026-11-22 – Tornialueen (r5) yläkerrokset navigoitaviksi
 Syy löytyi mittaamalla (`debug/nav_probe.tscn`): ylempi spiraali ja keskikehä kulkivat päällekkäin, joten kehän ilma poisti rampin lattian (ei kävelypintaa, vaikka putki oli leveä). Korjaus vain r5:n datassa (generaattori): keskikehä puolikkaaksi, spiraaliputket 4,6 m, päätyosa salin kuoppaan, sivukammio siirretty pois rampin alta. Muiden alueiden luolat ennallaan (varmistettu vertaamalla). Kulkuyhteystestin ohitus poistettu.
+
+## 2026-11-22 – r2:n sivukammiot
+Länsinen sivukammio oli saareke: sen tunneli alkoi rotkon seinästä korkealta. Uusi ramppi nousee oikopolun lattiasta, ja kammio on asutuksen alueena (`areas`). Itäinen yläkammio on matala linssi 24,5 m korkeudella; kolme ramppiyritystä ei yhdistänyt sitä verkkoon, joten se jää pois asutuksesta (avoin). Vain r2:n data muuttui, rajat ennallaan.
