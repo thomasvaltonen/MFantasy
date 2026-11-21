@@ -69,6 +69,12 @@ func _build_den() -> void:
 		# leirin tavaraa petipaikan vieressä (Survival kit): oma satunnaislukugeneraattori, jotta muu pesä ei muutu
 		var grng := RandomNumberGenerator.new()
 		grng.seed = hash([i, int(global_position.x * 10.0), int(global_position.z * 10.0)])
+		var pile := PropKit.make("bone_pile", grng, 1.0, "width")   # saaliin jäänteitä petipaikan toisella sivulla
+		nook.add_child(pile)
+		pile.position = Vector3(-grng.randf_range(2.3, 2.7), 0.03, grng.randf_range(-0.8, 0.6))
+		pile.rotation.y = grng.randf() * TAU
+		if ground.is_valid() and not Placement.settle_node(pile, ground, 1.0, 0.2, true):
+			pile.queue_free()
 		for role in ["camp_goods"]:
 			if role == "camp_tool" and grng.randf() > 0.5:
 				continue

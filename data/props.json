@@ -20,7 +20,9 @@
   ],
   "bone": [
    "res://assets/props/Bone.fbx",
-   "res://assets/props/FishBone.fbx"
+   "res://assets/props/FishBone.fbx",
+   "res://assets/cemetery/bones_1.glb",
+   "res://assets/cemetery/bones_2.glb"
   ],
   "skull": [
    "res://assets/props/Skull.fbx",
@@ -100,7 +102,8 @@
    "res://assets/props/kenney_bottle-large.glb",
    "res://assets/props/kenney_resource-wood.glb",
    "res://assets/props/kenney_resource-stone.glb",
-   "res://assets/props/kenney_resource-planks.glb"
+   "res://assets/props/kenney_resource-planks.glb",
+   "res://assets/cemetery/crate.glb"
   ],
   "camp_tool": [
    "res://assets/props/kenney_tool-axe.glb",
@@ -134,6 +137,23 @@
    "res://assets/weapons/shield_A.gltf",
    "res://assets/weapons/shield_B.gltf",
    "res://assets/weapons/shield_C.gltf"
+  ],
+  "bone_pile": [
+   "res://assets/cemetery/bones_group.glb"
+  ],
+  "monster_weapon": [
+   "res://assets/weapons/monster_hammer_1.fbx",
+   "res://assets/weapons/monster_hammer_2.fbx",
+   "res://assets/weapons/monster_hammer_3.fbx",
+   "res://assets/weapons/monster_hammer_4.fbx",
+   "res://assets/weapons/monster_hammer_5.fbx",
+   "res://assets/weapons/monster_hammer_6.fbx",
+   "res://assets/weapons/monster_hammer_7.fbx",
+   "res://assets/weapons/monster_hammer_8.fbx",
+   "res://assets/weapons/monster_hammer_9.fbx",
+   "res://assets/weapons/monster_hammer_10.fbx",
+   "res://assets/weapons/monster_hammer_11.fbx",
+   "res://assets/weapons/monster_hammer_12.fbx"
   ]
  },
  "missing": {},

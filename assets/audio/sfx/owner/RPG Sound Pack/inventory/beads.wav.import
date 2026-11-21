@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ctmxjos5xk6os"
+path="res://.godot/imported/beads.wav-3b428f754c68447a688e5de44b9f82b6.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/inventory/beads.wav"
+dest_files=["res://.godot/imported/beads.wav-3b428f754c68447a688e5de44b9f82b6.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

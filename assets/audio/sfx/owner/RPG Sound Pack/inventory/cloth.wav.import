@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bl7d4gssvb4wb"
+path="res://.godot/imported/cloth.wav-ca79ac22e6eb045b4f7ff5410f7bfb97.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/inventory/cloth.wav"
+dest_files=["res://.godot/imported/cloth.wav-ca79ac22e6eb045b4f7ff5410f7bfb97.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

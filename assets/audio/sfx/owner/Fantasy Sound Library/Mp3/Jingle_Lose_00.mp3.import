@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dpmy5inifpjk8"
+path="res://.godot/imported/Jingle_Lose_00.mp3-c051c64ea32c6cdde5507c1afd283165.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Mp3/Jingle_Lose_00.mp3"
+dest_files=["res://.godot/imported/Jingle_Lose_00.mp3-c051c64ea32c6cdde5507c1afd283165.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

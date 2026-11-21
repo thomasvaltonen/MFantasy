@@ -114,6 +114,21 @@ Toteutetaan aloitusalueelle ensin; muille alueille hyväksynnän jälkeen.
 - **Intro (herääminen):** 46 s, ohitus pitämällä näppäintä pohjassa, tehty moottorilla, ei dialogia eikä kertojaa. Alkaa goblinin silmien tasolta hahmon vierestä: ensin vain äänet ja sumea, lähes pimeä kuva, aistit palaavat vähitellen (tarkkuus, valo), katse nousee valtavaan kattoon ja hahmo nousee; päättyy täsmälleen pelikameran asentoon (`Intro.camera_state`, `CameraRig`), jonka jälkeen peli alkaa lyhyellä häivytyksellä. Kameran reitti ei mene geometrian sisään (testi `tests/test_intro.gd` tarkistaa koko reitin pallokyselyillä). Intro valaistaan erikseen (viileä täytevalo kameran mukana + korotettu ympäristövalo), joten pimeä tunnelma säilyy mutta kuva on luettava. Testimaailman asemasta intron voi katsoa uudelleen. Intro peittää latauksen: luolat lämmitetään taustasäikeessä (`ui/intro.gd`); generointisäie ei koske kohtauspuuhun. Kontrollit opetetaan ensimmäisinä peliminuutteina vihjeillä, ei introssa.
 - **Paluu kuoleman jälkeen:** kuolemaruutu kertoo paluusta lepopaikkaan; lyhyt siirtymä on toteuttamatta (CLAUDE.md avoimet tehtävät).
 
+### 5.13 Raskaat olennot: edut ja oppiminen (suunniteltu 21.11.2026, EI toteutettu; aloitetaan vasta kun CLAUDE.md:n työjärjestys on tehty)
+- **Edut (raskaiden olentojen yhteiset):** kiertely ja välimatkan pitäminen eivät hyödytä (olento on hidas, mutta ulottuu pitkälle); pienet esineet ja kivet eivät suojaa, koska olento murskaa ne; suoralla avoimella maalla olento rynnistää. Edut eivät saa rikkoa ennakkovaroitus- ja väistettävyyssääntöjä (`survival.json`, `tests/test_survival.gd`).
+- **Vastakeinot:** raskaiden olentojen yleisistä vastakeinoista pidetään lista datassa (`data/survival.json`), ja jokaisella vastakeinolla on ehto, jolla olento voi oppia sen. Panssari on mahdollinen osa kokonaisuutta, mutta panssarin lisät (heikot kohdat yms.) jätetään toistaiseksi sivuun.
+- **Oppiminen:** käsikirjoitettu oppimispolku. Olento tunnistaa vastakeinon 1–2 käytön jälkeen ja vastaa siihen. Oppiminen on **yksilökohtaista**, ei lajin yhteistä (tila olennon omassa tilassa ja tallennuksessa, ei lajitasolla). Raskaiden olentojen suuri HP antaa niille aikaa oppia saman taistelun aikana.
+- **Ensimmäinen vastakeino:** olento houkutellaan kivimuodostelmaan, jonka raot ovat sille liian kapeita, ja sitä lyödään juuri oikealta etäisyydeltä. Opittu vastaus seuraavalla kohtaamisella: olento on kaivanut muodostelmaan oman reittinsä ja yllättää pelaajan sieltä (kaivettu reitti pysyy maailmassa; yllätyksellä on oltava ennakkovihje, ks. data/CLAUDE.md "Reilut yllätykset").
+
+### 5.14 Oveluus = opportunismi (ydinmekaniikka, suunniteltu 21.11.2026, EI toteutettu; aloitetaan vasta kun työjärjestys on tehty)
+Oveluus on sitä, että käytetään hyväksi sitä, mitä maailma tarjoaa. Ansojen valmistelu ja rakentaminen eivät ole oveluuden ydintä. Neljä ydinmekanismia:
+1. **Ympäristön laukaisimet**, jotka näyttävät luolan luonnollisilta osilta ja löytyvät tarkkailemalla (irtokivet, sortuvat kielekkeet, liukkaat pinnat, kapeat raot); ei erillisiä "ansaesineitä".
+2. **Lajien yllyttäminen toisiaan vastaan:** takaa-ajajan houkuttelu toisen lajin reviirille; veri tai raato saalistajan houkuttimena.
+3. **Aistien harhauttaminen:** heitetyn kiven ääni, valon sammuttaminen tai käyttäminen, hajun peittäminen (liittyy `Detection`- ja `Survival`-järjestelmiin).
+4. **Raadonsyönti:** saalistajan seuraaminen jämien perässä; taistelun voittajan iskeminen heikoimmillaan.
+- **Edellytys:** lajien välinen vuorovaikutus ja ekosysteemi, joka synnyttää nämä tilaisuudet. Lajien on vähintään reagoitava toisiinsa (nyt lajit reagoivat pääosin pelaajaan; lajienvälinen reagointi on rakennettava ensin).
+- **Rajaus:** pelaajan oma pesä tai suoja ja muut ideat (`docs/ideas.md`) jätetään toistaiseksi sivuun.
+
 ## 6. Tekninen arkkitehtuuri
 
 Godot 4.7.2, GDScript, Forward+. Tekstimuotoiset `.tscn`/`.tres` mahdollistavat kohtausten muokkauksen ilman editoria.

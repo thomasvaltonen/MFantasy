@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cnkcxfweq3cr2"
+path="res://.godot/imported/bite-small.wav-923e5bb99e0cb327f7ebab249d088730.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle/bite-small.wav"
+dest_files=["res://.godot/imported/bite-small.wav-923e5bb99e0cb327f7ebab249d088730.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

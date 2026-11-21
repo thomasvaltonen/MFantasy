@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://8t4xw5sa3sno"
+path="res://.godot/imported/Goblin_04.mp3-e0afd283a4918923c68103f02d6183a2.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Mp3/Goblin_04.mp3"
+dest_files=["res://.godot/imported/Goblin_04.mp3-e0afd283a4918923c68103f02d6183a2.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

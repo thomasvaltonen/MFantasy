@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dav6a1ktjsbmx"
+path="res://.godot/imported/shade2.wav-887c569038922feab53fafcf524b3bd2.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/NPC/shade/shade2.wav"
+dest_files=["res://.godot/imported/shade2.wav-887c569038922feab53fafcf524b3bd2.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

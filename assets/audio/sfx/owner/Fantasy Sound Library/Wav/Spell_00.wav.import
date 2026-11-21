@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bwu7wunxv3tgp"
+path="res://.godot/imported/Spell_00.wav-a0d4e84c2a6058baa2c0d1998e574317.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Wav/Spell_00.wav"
+dest_files=["res://.godot/imported/Spell_00.wav-a0d4e84c2a6058baa2c0d1998e574317.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

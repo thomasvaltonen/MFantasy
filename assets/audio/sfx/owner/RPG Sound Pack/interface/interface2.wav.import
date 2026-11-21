@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cjjd6ygpim1n4"
+path="res://.godot/imported/interface2.wav-da1a2c2b280208f739a39dff2af47069.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/interface/interface2.wav"
+dest_files=["res://.godot/imported/interface2.wav-da1a2c2b280208f739a39dff2af47069.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

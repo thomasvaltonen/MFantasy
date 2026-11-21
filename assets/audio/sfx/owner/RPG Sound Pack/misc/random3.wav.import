@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cveegmxuf5hiw"
+path="res://.godot/imported/random3.wav-9a33363c09ee1b41128f17164f21a02b.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/misc/random3.wav"
+dest_files=["res://.godot/imported/random3.wav-9a33363c09ee1b41128f17164f21a02b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://df8tl4f7unosd"
+path="res://.godot/imported/Footstep_Water_02.mp3-ee4cb8d74bd3ca943fd0601f79e0a2b3.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Mp3/Footsteps/Footstep_Water_02.mp3"
+dest_files=["res://.godot/imported/Footstep_Water_02.mp3-ee4cb8d74bd3ca943fd0601f79e0a2b3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

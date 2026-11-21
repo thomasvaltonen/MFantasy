@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://drql2fny2s10d"
+path="res://.godot/imported/Footstep_Water_01.wav-aa15ae860c2860b8b15c639c41d11ecb.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Wav/Footsteps/Footstep_Water_01.wav"
+dest_files=["res://.godot/imported/Footstep_Water_01.wav-aa15ae860c2860b8b15c639c41d11ecb.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

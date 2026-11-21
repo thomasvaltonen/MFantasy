@@ -548,7 +548,7 @@ func _cave_arms() -> void:
 	for i in 2:
 		if not _flat_at(spots[i]):
 			continue
-		var w := PropKit.make("weapon", arng, 0.8, "height")   # malli on pystyssä: korkeus = aseen pituus
+		var w := PropKit.make("weapon" if i == 0 else "monster_weapon", arng, 0.8, "height")   # malli on pystyssä: korkeus = aseen pituus
 		var lay := Node3D.new()
 		add_child(lay)
 		lay.name = "ArmsWeapon"

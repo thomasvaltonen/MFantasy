@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ba1i2mkbwse6b"
+path="res://.godot/imported/Goblin_00.wav-aa1e64a97c5f885d2b6a4c70f21c8429.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Wav/Goblin_00.wav"
+dest_files=["res://.godot/imported/Goblin_00.wav-aa1e64a97c5f885d2b6a4c70f21c8429.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

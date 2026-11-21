@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ccu1nnluq1bd1"
+path="res://.godot/imported/Footstep_Dirt_02.mp3-dcde08431b9e0cc70b9f643afb73862b.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/Fantasy Sound Library/Mp3/Footsteps/Footstep_Dirt_02.mp3"
+dest_files=["res://.godot/imported/Footstep_Dirt_02.mp3-dcde08431b9e0cc70b9f643afb73862b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

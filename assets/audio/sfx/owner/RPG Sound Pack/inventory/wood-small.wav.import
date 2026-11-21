@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cejeioxdqhsn4"
+path="res://.godot/imported/wood-small.wav-070af3f4af6ae6d429484f75e0d32d0c.sample"
+
+[deps]
+
+source_file="res://assets/audio/sfx/owner/RPG Sound Pack/inventory/wood-small.wav"
+dest_files=["res://.godot/imported/wood-small.wav-070af3f4af6ae6d429484f75e0d32d0c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
