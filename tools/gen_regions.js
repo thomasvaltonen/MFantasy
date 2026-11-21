@@ -339,7 +339,6 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     if (sp.glow) glows5.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces5[k] = sp;
   }
-  R.r5.item_max_y = 13.0;   // esineet vain tornin alatasolle (ylempien kerrosten navigointi tunnetusti vajaa)
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1]);
   R.r5.cave = c.bounds({ ymax: 40 });
