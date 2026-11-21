@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>UI v3: kolme muotokielen variaatiota</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--accent:#c8682e;--accentd:#7a3a16;--text:#cfc2a6;--muted:#7a6d59;--dim:#4f4536;--line:#5a4630;--lined:#2e2318}
+body{margin:0;background:#050403;color:var(--text);font-family:'EB Garamond',Georgia,serif;padding:26px}
+.head{text-align:center;font-family:Cinzel,Georgia,serif;letter-spacing:.2em;color:var(--accent);font-size:18px;margin-bottom:4px}
+.sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:22px}
+.variant{max-width:1240px;margin:0 auto 26px;border-radius:4px;overflow:hidden;position:relative;
+ background:radial-gradient(ellipse 45% 70% at 68% 85%,rgba(200,104,46,.16),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),radial-gradient(ellipse 60% 50% at 20% 20%,#1a140e,transparent 70%),linear-gradient(#0d0a07,#060504)}
+
+.vtitle{position:relative;padding:14px 22px 0;font-family:Cinzel,serif;letter-spacing:.18em;font-size:14px;color:var(--text)}
+.vtitle span{color:var(--muted);font-family:'EB Garamond',serif;letter-spacing:.02em;font-size:15px;margin-left:10px}
+.grid{position:relative;display:grid;grid-template-columns:300px 1fr 1.15fr;gap:22px;padding:18px 22px 24px;align-items:stretch}
+.cap{font-family:Cinzel,serif;letter-spacing:.2em;font-size:11px;color:var(--dim);margin-bottom:8px}
+.ornl{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--line);font-size:9px}
+.ornl::before,.ornl::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--line))}
+.ornl::after{transform:scaleX(-1)}
+.mh{font-family:Cinzel,serif;font-weight:700;letter-spacing:.28em;font-size:15px;text-align:center;color:var(--text);margin:6px 0 4px}
+
+.A .menu{height:100%;padding:22px 10px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 18%,rgba(0,0,0,.55) 82%,transparent)}
+.A .item{font-family:Cinzel,serif;letter-spacing:.22em;font-size:15px;text-align:center;color:var(--muted);padding:9px 0;position:relative}
+.A .item.sel{color:#ead9b8;background:radial-gradient(ellipse 55% 60% at 50% 50%,rgba(200,104,46,.18),transparent 75%)}
+.A .item.sel::before,.A .item.sel::after{content:"";position:absolute;top:50%;width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}
+.A .item.sel::before{left:22px}.A .item.sel::after{right:22px;transform:scaleX(-1)}
+.A .hint{margin-top:16px;text-align:center;font-size:13px;color:var(--dim);font-style:italic}
+
+.B .menu,.B .pane,.C .menu,.C .pane{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);background:var(--line);padding:1px;height:100%}
+.B .in,.C .in{clip-path:inherit;background:linear-gradient(#120e0a,#0a0806);height:100%;padding:18px 16px;position:relative}
+.B .in::before{content:"";position:absolute;left:30%;right:30%;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.7}
+.B .item{font-family:Cinzel,serif;letter-spacing:.22em;font-size:14px;text-align:center;color:var(--muted);padding:9px 0;margin:2px 0;position:relative}
+.B .item.sel{color:#ead9b8;background:linear-gradient(90deg,transparent,rgba(200,104,46,.16),transparent)}
+.B .item.sel::before,.B .item.sel::after{content:"";position:absolute;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--accentd),transparent)}
+.B .item.sel::before{top:0}.B .item.sel::after{bottom:0}
+
+.C .btn{height:36px;margin:8px 0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;letter-spacing:.2em;font-size:13px;color:var(--muted);
+ clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);background:var(--lined);position:relative}
+.C .btn::after{content:"";position:absolute;inset:1px;clip-path:inherit;background:linear-gradient(#17120d,#0d0a07);z-index:0}
+.C .btn span{position:relative;z-index:1}
+.C .btn.sel{background:var(--accent);color:#ead9b8}
+.C .btn.sel::after{background:linear-gradient(#2a170c,#130b06)}
+
+.hud{height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:6px 4px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.A .b{height:5px;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
+.A .b i{display:block;height:100%;background:linear-gradient(var(--c1),var(--c2))}
+.B .brow{display:flex;align-items:center;gap:8px}
+.B .b{flex:none;height:9px;padding:1px;background:var(--line)}
+.B .b>div{height:100%;background:#050403;box-shadow:inset 0 1px 2px #000}
+.B .b i{display:block;height:100%;background:linear-gradient(var(--c1),var(--c2))}
+.B .num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.C .brow{display:flex;align-items:center;gap:6px}
+.C .gem{width:12px;height:12px;flex:none;transform:rotate(45deg);background:var(--c1);box-shadow:0 0 0 1px var(--line),0 0 0 2px #000}
+.C .b{flex:none;height:12px;padding:1px;background:linear-gradient(var(--line),var(--lined));clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%)}
+.C .b>div{height:100%;background:#050403;clip-path:inherit;position:relative}
+.C .b i{display:block;height:100%;background:linear-gradient(var(--c1),var(--c2))}
+.C .b em{position:absolute;right:10px;top:-2px;font-style:normal;font-size:11px;color:#bfae8e}
+.skills{display:flex;gap:8px}
+.sk{position:relative;width:46px;height:46px}
+.sk .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:rgba(220,200,170,.65);background:radial-gradient(circle at 50% 40%,var(--g),#080604 78%)}
+.sk .cd{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text)}
+.sk .k{position:absolute;left:3px;top:1px;font-size:11px;color:var(--muted);font-family:Cinzel,serif}
+.A .sk{box-shadow:0 0 0 1px rgba(90,70,48,.6)}
+.A .sk .cd{height:60%;top:auto;font-size:0}
+.B .sk{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);background:var(--line);padding:1px}
+.B .sk .ic,.B .sk .cd{inset:1px;clip-path:inherit}
+.C .sk{border-radius:50%;padding:2px;background:conic-gradient(var(--line),var(--lined),var(--line),var(--lined),var(--line))}
+.C .sk .ic,.C .sk .cd{inset:2px;border-radius:50%}
+.C .sk .k{left:auto;right:-2px;top:auto;bottom:-4px;background:#0a0806;padding:0 3px;border:1px solid var(--lined)}
+.hudnote{font-size:13px;color:var(--dim);font-style:italic}
+
+.lv{height:100%;display:flex;flex-direction:column}
+.choices{flex:1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}
+.ch{text-align:center;padding:14px 10px;position:relative}
+.ch .sig{width:44px;height:44px;margin:4px auto 10px;transform:rotate(45deg);background:radial-gradient(circle at 40% 35%,var(--kg),#060403 80%);box-shadow:0 0 0 1px var(--line)}
+.ch .t{font-family:Cinzel,serif;letter-spacing:.16em;font-size:14px;color:var(--muted)}
+.ch .d{font-size:14px;color:var(--dim);margin-top:5px;line-height:1.35}
+.ch.sel .t{color:#ead9b8}.ch.sel .d{color:var(--muted)}
+.A .ch+.ch{box-shadow:-1px 0 0 rgba(90,70,48,.35)}
+.A .ch.sel{background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(200,104,46,.22),transparent 75%)}
+.A .ch.sel .sig{box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(200,104,46,.35)}
+.B .choices,.C .choices{gap:10px}
+.B .ch{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px);background:linear-gradient(var(--lined),transparent);}
+.B .ch::before{content:"";position:absolute;inset:1px;clip-path:inherit;background:linear-gradient(#110d09,#0a0806);z-index:-1}
+.B .ch{isolation:isolate}
+.B .ch.sel{background:linear-gradient(var(--accent),transparent 85%)}
+.B .ch.sel::before{background:linear-gradient(#1d120b,#0a0806)}
+.C .ch{background:var(--lined);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);isolation:isolate}
+.C .ch::before{content:"";position:absolute;inset:1px;clip-path:inherit;background:linear-gradient(#15100b,#0b0806);z-index:-1}
+.C .ch.sel{background:var(--accent)}
+.variant.A,.variant.C,.head,.sub{display:none}body{padding:10px}</style></head><body>
+<div class="head">LUOLAN NUOTIO · V3 (uusi tausta)</div>
+<div class="sub">Sama paletti, kolme muotokieltä. Taustalla jäljitelty pelinäkymä, koska kehyksetön UI elää pelin päällä.</div>
+<div id="root"></div>
+<script>
+const V=[
+ ["A","PUHDAS TYPOGRAFIA","ei nappeja, ei kehyksiä, HUD ilman numeroita"],
+ ["B","KAIVERRETTU KEHYS","tekstivalikko, yksi viistekulmainen kehys, numerot vain HP:ssä"],
+ ["C","HOIKKA HYBRIDI","ohuet viistotut napit, terävät kulmat, pienet numerot"]];
+const bars=[["#8a2216","#3e0b06",100,"92"],["#245450","#0d2624",62,""],["#565c26","#262a0e",80,""]];
+const widths=[340,240,240];
+const sk=[["#a04a1c","✦","1",0],["#7a2a14","❖","2",4],["#8a6a24","✸","3",0],["#4a5424","◆","4",12]];
+const ch=[["#8a3a16","VOIMA"],["#a07a2a","SUOJA"],["#4e5a28","VÄISTÖ"]];
+const items=["JATKA","ASETUKSET","TALLENNA","POISTU"];
+let h="";
+for(const [k,name,desc] of V){
+ let menu;
+ if(k=="A") menu=`<div class="menu"><div class="ornl">◆</div><div class="mh">TAUKO</div><div class="ornl" style="margin-bottom:14px">◆</div>${items.map((t,i)=>`<div class="item${i==0?' sel':''}">${t}</div>`).join('')}<div class="hint">Esc palaa peliin</div></div>`;
+ else if(k=="B") menu=`<div class="menu"><div class="in"><div class="mh">TAUKO</div><div class="ornl" style="margin-bottom:12px">◆</div>${items.map((t,i)=>`<div class="item${i==0?' sel':''}">${t}</div>`).join('')}</div></div>`;
+ else menu=`<div class="menu"><div class="in"><div class="mh">TAUKO</div><div class="ornl" style="margin-bottom:10px">◆</div>${items.map((t,i)=>`<div class="btn${i==0?' sel':''}"><span>${t}</span></div>`).join('')}</div></div>`;
+ let br;
+ if(k=="A") br=bars.map((b,i)=>`<div class="b" style="width:${widths[i]}px"><i style="--c1:${b[0]};--c2:${b[1]};width:${b[2]}%"></i></div>`).join('');
+ else if(k=="B") br=bars.map((b,i)=>`<div class="brow"><div class="b" style="width:${widths[i]}px"><div><i style="--c1:${b[0]};--c2:${b[1]};width:${b[2]}%"></i></div></div>${b[3]?`<span class="num">${b[3]}</span>`:''}</div>`).join('');
+ else br=bars.map((b,i)=>`<div class="brow"><div class="gem" style="--c1:${b[0]}"></div><div class="b" style="width:${widths[i]}px"><div><i style="--c1:${b[0]};--c2:${b[1]};width:${b[2]}%"></i><em>${["92 / 100","31 / 50","80 / 100"][i]}</em></div></div></div>`).join('');
+ const skills=sk.map(s=>`<div class="sk"><div class="ic" style="--g:${s[0]}">${s[1]}</div>${s[3]?`<div class="cd">${s[3]}</div>`:''}<span class="k">${s[2]}</span></div>`).join('');
+ const hudnote={A:"Tarkat arvot vasta hahmoruudussa",B:"Vain HP:n luku näkyy",C:"Kaikki luvut, mutta pieninä"}[k];
+ const choices=ch.map((c,i)=>`<div class="ch${i==1?' sel':''}" style="--kg:${c[0]}"><div class="sig"></div><div class="t">${c[1]}</div><div class="d">Lyhyt kuvaus<br>kahdella rivillä.</div></div>`).join('');
+ const lv=k=="A"?`<div class="lv"><div class="ornl">◆</div><div class="mh">TASO NOUSI</div><div class="ornl">◆</div><div class="choices">${choices}</div></div>`
+  :`<div class="${k=='B'?'pane':'pane'}"><div class="in"><div class="lv"><div class="mh">TASO NOUSI</div><div class="ornl">◆</div><div class="choices">${choices}</div></div></div></div>`;
+ h+=`<div class="variant ${k}"><div class="vtitle">${k} · ${name}<span>${desc}</span></div><div class="grid">
+  <div><div class="cap">TAUKOVALIKKO</div>${menu}</div>
+  <div><div class="cap">HUD</div><div class="hud"><div class="bars">${br}</div><div class="skills">${skills}</div><div class="hudnote">${hudnote}</div></div></div>
+  <div><div class="cap">VALINTA</div>${lv}</div></div></div>`;
+}
+document.getElementById('root').innerHTML=h;
+</script></body></html>

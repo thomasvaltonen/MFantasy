@@ -3,6 +3,7 @@ extends Node
 ## Käyttö: tools\godot.cmd --path . debug/ui_shots.tscn -- <leveys> <korkeus> <kansio>   (ikkunallinen, ei --headless)
 
 var _out := "res://debug/ui_shots/"
+var _only: PackedStringArray = []   # 4. argumentti: pilkulla erotetut nimen osat; vain nämä kuvat tallennetaan
 
 
 func _ready() -> void:
@@ -12,6 +13,8 @@ func _ready() -> void:
 	_out = (a[2] if a.size() > 2 else "res://debug/ui_shots/")
 	if not _out.ends_with("/"):
 		_out += "/"
+	if a.size() > 3:
+		_only = a[3].split(",")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = size
@@ -57,6 +60,9 @@ func _world_screens() -> void:
 	run.add_skill_points(4)
 	run.skills.grant("shadow_step", true)
 	run.skills.grant("crush", true)
+	for id in ["frenzy", "shockwave", "dash_strike", "spore_burst"]:
+		run.skills.grant(id, true)
+	w.player._cooldowns["dash_strike"] = 3.0
 	Events.message.emit("[Testiviesti: tavallinen ilmoitus.]", "info")
 	Events.message.emit("[Osaaminen saavutti rajan. Taito A nousi tasolle 3.]", "skill")
 	Events.message.emit("[UUSI TAITO: Taito B]", "highlight")
@@ -156,6 +162,12 @@ func _intro() -> void:
 
 
 func _shot(name_v: String) -> void:
+	if not _only.is_empty():
+		var hit := false
+		for o in _only:
+			hit = hit or name_v.contains(o)
+		if not hit:
+			return
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()

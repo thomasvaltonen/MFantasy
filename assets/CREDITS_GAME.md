@@ -31,3 +31,4 @@ Fontit
 
 Työkalut
 - Godot Engine 4 (MIT), GUT-testikehys (MIT)
+- Fontit: Cinzel, EB Garamond (SIL OFL 1.1, Google Fonts)

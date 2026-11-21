@@ -2,7 +2,8 @@ class_name Hud
 extends CanvasLayer
 ## HP/MP/Stamina-palkit, kokemus, järjestelmäviestiloki, taitopalkki, taitovalikko ja kuolemaruutu.
 
-const BAR_W := 280.0
+const BAR_W := 240.0   # palkin sisäleveys (noir-HUD)
+const BAR_H := 9.0
 const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
@@ -17,6 +18,7 @@ var _mp_fill: Control
 var _st_fill: Control
 var _xp_fill: Control
 var _level_label: Label
+var _level_num: Label
 var _log_box: VBoxContainer
 var _bottom_center: VBoxContainer
 var _top_center: VBoxContainer
@@ -24,6 +26,7 @@ var _hp_text: Label
 var _mp_text: Label
 var _st_text: Label
 var _hunger_text: Label
+var _xp_text: Label
 var _ghost_wait := 0.6
 var _log_items: Array = []  # {label, age}
 var _hotbar: HBoxContainer
@@ -72,36 +75,43 @@ func _ready() -> void:
 
 	# Tilalaatta: kaikki rivit ovat saman VBoxContainerin lapsia, joten ne eivät voi mennä päällekkäin
 	var plate := PanelContainer.new()
-	plate.theme_type_variation = &"HudPlate"
+	plate.theme = Noir.make_theme()
+	plate.theme_type_variation = &"HudBare"
 	plate.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	plate.offset_left = 8
-	plate.offset_top = 8
+	plate.offset_left = UiStyle.SP4
+	plate.offset_top = UiStyle.SP4
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.name = "StatPlate"
 	_root.add_child(plate)
-	UiFx.shadow(plate)
 	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 4)
+	sv.add_theme_constant_override("separation", 6)
 	plate.add_child(sv)
-	var hp_row := _stat_row(sv, 28, Color(0.75, 0.12, 0.12), UiStyle.F_BODY, Color(0.55, 0.45, 0.1))
+	var hp_row := _noir_row(sv, "HP", Noir.HP_LABEL, Noir.HP_BAR, true)
 	_hp_ghost = hp_row["ghost"]
 	_hp_fill = hp_row["fill"]
 	_hp_text = hp_row["text"]
-	var mp_row := _stat_row(sv, 20, UiStyle.MANA, UiStyle.F_SMALL)
+	var mp_row := _noir_row(sv, "MP", Noir.MP_LABEL, Noir.MP_BAR)
 	_mp_fill = mp_row["fill"]
 	_mp_text = mp_row["text"]
-	var st_row := _stat_row(sv, 20, Color(0.3, 0.75, 0.3), UiStyle.F_SMALL)
+	var st_row := _noir_row(sv, "ST", Noir.ST_LABEL, Noir.ST_BAR)
 	_st_fill = st_row["fill"]
 	_st_text = st_row["text"]
-	_level_label = Label.new()
-	_level_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_level_label.custom_minimum_size.x = BAR_W
-	sv.add_child(_level_label)
-	var xp_row := _stat_row(sv, 8, Color(0.85, 0.75, 0.3), 0)
+	var xp_row := _noir_row(sv, "XP", Noir.XP_LABEL, Noir.XP_BAR)
 	_xp_fill = xp_row["fill"]
-	var hu_row := _stat_row(sv, 20, Color(0.85, 0.55, 0.15), UiStyle.F_SMALL)
+	_xp_text = xp_row["text"]
+	var hu_row := _noir_row(sv, "RAV", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
+	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet
+	var lv := HBoxContainer.new()
+	lv.add_theme_constant_override("separation", 8)
+	sv.add_child(lv)
+	_level_num = Label.new()
+	_level_num.theme_type_variation = &"Accent"
+	lv.add_child(_level_num)
+	_level_label = Label.new()
+	_level_label.theme_type_variation = &"HudNum"
+	lv.add_child(_level_label)
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -157,6 +167,7 @@ func _ready() -> void:
 	_root.add_child(_log_box)
 
 	_hotbar = HBoxContainer.new()
+	_hotbar.theme = Noir.make_theme()
 	_hotbar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_hotbar.add_theme_constant_override("separation", 8)
 	_bottom_center.add_child(_hotbar)
@@ -284,55 +295,55 @@ func _apply_modal_visibility() -> void:
 			c.visible = show_hud
 
 
-## Palkin täyttö: Kenneyn UI-kitin pyöristetty palkki (9-osainen, väri self_modulate-värityksellä); leveyttä muutetaan `size.x`:llä.
-static func _bar_fill(color: Color, height: float) -> NinePatchRect:
-	var small := height < 18.0
-	var np := NinePatchRect.new()
-	np.texture = load("res://assets/ui/bar_fill_small.png" if small else "res://assets/ui/bar_fill.png") as Texture2D
-	var m := 10 if small else 14
-	np.patch_margin_left = m
-	np.patch_margin_right = m
-	np.patch_margin_top = m
-	np.patch_margin_bottom = m
-	np.self_modulate = color
-	np.size = Vector2(BAR_W, height)
-	np.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return np
+## Palkin täyttö: valkoinen liukuma-tekstuuri (ylhäältä tummuva), väri self_modulate-värityksellä; leveyttä muutetaan `size.x`:llä.
+static func _noir_fill(color: Color) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/ui/noir_bar.png") as Texture2D
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.self_modulate = color
+	t.size = Vector2(BAR_W, BAR_H - 2.0)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
 
 
-## Yksi tilapalkki: tausta, (haamu)täyttö, täyttö ja arvoteksti samassa Control-solmussa. Palauttaa solmut sanakirjassa.
-func _stat_row(parent: Control, height: float, color: Color, font_size: int, ghost_color := Color(0, 0, 0, 0)) -> Dictionary:
-	var row := Control.new()
-	row.custom_minimum_size = Vector2(BAR_W, height)
+## Yksi tilarivi: tunniste vasemmalla (oma väri), ohut palkki (1 px kehys, tumma ura), arvo oikealla ("92 / 100"). Palauttaa solmut sanakirjassa.
+func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Color, ghost := false) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(row)
-	var bg := PanelContainer.new()
-	bg.theme_type_variation = &"Slot"
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(bg)
+	var l := Label.new()
+	l.text = label
+	l.theme_type_variation = &"HudCaps"
+	l.add_theme_color_override("font_color", label_color)
+	l.custom_minimum_size.x = 32
+	row.add_child(l)
+	var track := PanelContainer.new()
+	track.theme_type_variation = &"BarTrack"
+	track.custom_minimum_size = Vector2(BAR_W + 2.0, BAR_H)
+	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(track)
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.custom_minimum_size = Vector2(BAR_W, BAR_H - 2.0)
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.add_child(clip)
 	var out := {}
-	if ghost_color.a > 0.0:
-		var g := _bar_fill(ghost_color, height)
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(g)
+	if ghost:
+		var g := _noir_fill(Color(0.78, 0.46, 0.3, 0.85))   # menetetty HP jää hetkeksi näkyviin
+		clip.add_child(g)
 		out["ghost"] = g
-	var f := _bar_fill(color, height)
-	row.add_child(f)
+	var f := _noir_fill(bar_color)
+	clip.add_child(f)
 	out["fill"] = f
-	if font_size > 0:
-		var l := Label.new()
-		l.set_anchors_preset(Control.PRESET_FULL_RECT)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", font_size)
-		l.add_theme_color_override("font_color", Color(1.0, 1.0, 0.95))
-		l.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
-		l.add_theme_constant_override("outline_size", 4)
-		l.add_theme_font_override("font", UiStyle.font())
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(l)
-		out["text"] = l
+	var v := Label.new()
+	v.theme_type_variation = &"HudNum"
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	v.custom_minimum_size.x = 72
+	row.add_child(v)
+	out["text"] = v
 	return out
 
 
@@ -396,15 +407,18 @@ func _process(delta: float) -> void:
 		_ghost_wait = 0.6
 	_mp_fill.size.x = BAR_W * v.mp / maxf(v.max_mp, 0.01)
 	_st_fill.size.x = BAR_W * v.stamina / v.max_stamina
-	_st_fill.self_modulate = Color(0.3, 0.75, 0.3) if v.stamina > 10.0 else Color(0.8, 0.6, 0.2)
+	_st_fill.self_modulate = Noir.ST_BAR if v.stamina > 10.0 else Color("8a5a1c")
 	var prog := run.progression
-	_level_label.text = "%s   ·   Taso %d   ·   Taitopisteet %d%s" % [run.form_name(), prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
+	_level_num.text = "TASO %d" % prog.level
+	_level_label.text = "%s  ·  taitopisteet %d%s" % [run.form_name(), prog.skill_points, "  ·  katto (kokemus kertyy)" if prog.at_cap() else ""]
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
-	_hp_text.text = "HP  %d / %d" % [ceili(v.hp), int(v.max_hp)]
-	_mp_text.text = "MP  %d / %d" % [int(v.mp), int(v.max_mp)]
-	_st_text.text = "Stamina  %d / %d" % [int(v.stamina), int(v.max_stamina)]
-	_hunger_text.text = "Nälkä" if not run.is_hungry() else "NÄLKÄ!"
-	_hunger_fill.self_modulate = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
+	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
+	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
+	_st_text.text = "%d / %d" % [int(v.stamina), int(v.max_stamina)]
+	_xp_text.text = "" if prog.at_cap() else "%d / %d" % [int(prog.xp), int(prog.xp_needed())]
+	_hunger_text.text = "" if not run.is_hungry() else "NÄLKÄ"
+	_hunger_text.add_theme_color_override("font_color", Noir.WARN)
+	_hunger_fill.self_modulate = Noir.FOOD_BAR if not run.is_hungry() else Color("a0402a")
 	_prompt.text = player.interact_prompt()
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else clampf(prog.xp / prog.xp_needed(), 0.0, 1.0))
 	_update_hotbar()
@@ -418,20 +432,58 @@ func _process(delta: float) -> void:
 func _update_hotbar() -> void:
 	var slots := player.active_slots()
 	while _hotbar_cells.size() < slots.size():
+		# Taitoruutu: viistetty neliö; näppäinnumero vasemmassa yläkulmassa, nimi keskellä, jäähtymisaika tummennuksen päällä
 		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(120, 44)
-		var l := Label.new()
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		p.add_child(l)
+		p.theme_type_variation = &"Slot"
+		p.custom_minimum_size = Vector2(56, 56)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var box := Control.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(box)
+		var name_l := Label.new()
+		name_l.theme_type_variation = &"HudNum"
+		name_l.add_theme_font_size_override("font_size", 12)
+		name_l.add_theme_color_override("font_color", Noir.TEXT)
+		name_l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(name_l)
+		var dim := ColorRect.new()
+		dim.color = Color(0, 0, 0, 0.65)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dim.visible = false
+		box.add_child(dim)
+		var cd_l := Label.new()
+		cd_l.theme_type_variation = &"HudNum"
+		cd_l.add_theme_font_size_override("font_size", 16)
+		cd_l.add_theme_color_override("font_color", Noir.TEXT)
+		cd_l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cd_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cd_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cd_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(cd_l)
+		var key_l := Label.new()
+		key_l.theme_type_variation = &"CapsDim"
+		key_l.position = Vector2(3, 0)
+		key_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(key_l)
 		_hotbar.add_child(p)
-		_hotbar_cells.append({"panel": p, "label": l})
+		_hotbar_cells.append({"panel": p, "label": name_l, "key": key_l, "dim": dim, "cd": cd_l})
 	for i in _hotbar_cells.size():
 		var cell: Dictionary = _hotbar_cells[i]
 		cell["panel"].visible = i < slots.size()
 		if i < slots.size():
 			var s: Dictionary = slots[i]
-			cell["label"].text = "%d  %s" % [s["key"], s["name"]]
-			cell["panel"].modulate = Color(1, 1, 1, 0.45) if s["cd"] > 0.0 else Color.WHITE
+			cell["label"].text = str(s["name"])
+			cell["key"].text = str(s["key"])
+			var frac := float(s["cd"])   # jäljellä oleva osuus 0..1
+			var secs := frac * float(GameState.run.defs[s["id"]]["active"]["cooldown"])
+			cell["dim"].visible = frac > 0.0
+			cell["label"].modulate.a = 0.3 if frac > 0.0 else 1.0
+			cell["cd"].text = str(ceili(secs)) if frac > 0.0 else ""
 
 
 # --- Tähtäin, kohdekehys ja Arviointi --------------------------------------
@@ -900,6 +952,7 @@ func _toggle_pause() -> void:
 	_pause = Control.new()
 	_pause.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pause.theme = Noir.make_theme()   # uusi ulkoasu (noir): tekstirivit, ei nappeja
 	_root.add_child(_pause)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
@@ -909,24 +962,38 @@ func _toggle_pause() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(300, 0)
 	_pause.add_child(panel)
-	UiFx.shadow(panel)
 	UiFx.open.call_deferred(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
-	var title := _text("Tauko", UiStyle.F_TITLE, UiStyle.GOLD)
+	var title := Label.new()
+	title.text = "TAUKO"
+	title.theme_type_variation = &"Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
-	for entry in [["Jatka peliä", _close_pause], ["Päävalikkoon", _to_main_menu], ["Lopeta peli", _quit_game]]:
+	var orn := Noir.ornament()
+	orn.custom_minimum_size.y = 20
+	v.add_child(orn)
+	for entry in [["JATKA", _close_pause], ["PÄÄVALIKKOON", _to_main_menu], ["LOPETA", _quit_game]]:
 		var b := Button.new()
 		b.text = entry[0]
-		b.custom_minimum_size = Vector2(280, 44)
-		b.add_theme_font_size_override("font_size", UiStyle.F_SUB)
+		b.focus_mode = Control.FOCUS_ALL
+		b.mouse_entered.connect(b.grab_focus)   # hiiri ja ohjain näyttävät valinnan samalla tavalla
 		b.pressed.connect(entry[1])
 		v.add_child(b)
-	v.add_child(_text("Peli tallentuu automaattisesti.", UiStyle.F_SMALL, UiStyle.MUTED))
-	(v.get_child(1) as Button).grab_focus.call_deferred()
+	var hint := Label.new()
+	hint.text = "Esc palaa peliin · peli tallentuu automaattisesti"
+	hint.theme_type_variation = &"Hint"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 260
+	var hs := MarginContainer.new()
+	hs.add_theme_constant_override("margin_top", 14)
+	hs.add_child(hint)
+	v.add_child(hs)
+	(v.get_child(2) as Button).grab_focus.call_deferred()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
