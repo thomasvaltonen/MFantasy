@@ -20,9 +20,7 @@
   ],
   "bone": [
    "res://assets/props/Bone.fbx",
-   "res://assets/props/FishBone.fbx",
-   "res://assets/cemetery/bones_1.glb",
-   "res://assets/cemetery/bones_2.glb"
+   "res://assets/props/FishBone.fbx"
   ],
   "skull": [
    "res://assets/props/Skull.fbx",
@@ -139,7 +137,9 @@
    "res://assets/weapons/shield_C.gltf"
   ],
   "bone_pile": [
-   "res://assets/cemetery/bones_group.glb"
+   "res://assets/cemetery/bones_group.glb",
+   "res://assets/cemetery/bones_1.glb",
+   "res://assets/cemetery/bones_2.glb"
   ],
   "monster_weapon": [
    "res://assets/weapons/monster_hammer_1.fbx",
