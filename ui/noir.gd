@@ -28,7 +28,8 @@ const THEME_PATH := "res://ui/theme_noir.tres"
 const BODY_FONT := "res://assets/fonts/EBGaramond.ttf"
 const CAPS_FONT := "res://assets/fonts/Cinzel.ttf"
 
-const F_NUM := 13       # pieni apuyksityiskohta, luvut
+const F_NUM := 14       # pieni apuyksityiskohta, luvut (HUD:n arvot, tasorivi)
+const F_HINT := 13      # vihjerivit
 const F_BODY := 15      # leipäteksti
 const F_CAPS := 14      # valikkorivit, tunnisteet (Cinzel, versaali)
 const F_TITLE := 16     # otsikko (Cinzel, lihavoitu)

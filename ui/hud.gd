@@ -3,7 +3,8 @@ extends CanvasLayer
 ## HP/MP/Stamina-palkit, kokemus, järjestelmäviestiloki, taitopalkki, taitovalikko ja kuolemaruutu.
 
 const BAR_W := 240.0   # palkin sisäleveys (noir-HUD)
-const BAR_H := 9.0
+const BAR_H := 12.0   # palkin korkeus kehyksineen (1 px musta + 2 px pronssi + 6 px ura + 2 + 1)
+const BAR_FRAME := 3.0
 const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
@@ -107,7 +108,7 @@ func _ready() -> void:
 	lv.add_theme_constant_override("separation", 8)
 	sv.add_child(lv)
 	_level_num = Label.new()
-	_level_num.theme_type_variation = &"Accent"
+	_level_num.theme_type_variation = &"HudAccent"
 	lv.add_child(_level_num)
 	_level_label = Label.new()
 	_level_label.theme_type_variation = &"HudNum"
@@ -302,7 +303,7 @@ static func _noir_fill(color: Color) -> TextureRect:
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_SCALE
 	t.self_modulate = color
-	t.size = Vector2(BAR_W, BAR_H - 2.0)
+	t.size = Vector2(BAR_W, BAR_H - 2.0 * BAR_FRAME)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
 
@@ -321,13 +322,13 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 	row.add_child(l)
 	var track := PanelContainer.new()
 	track.theme_type_variation = &"BarTrack"
-	track.custom_minimum_size = Vector2(BAR_W + 2.0, BAR_H)
+	track.custom_minimum_size = Vector2(BAR_W + 2.0 * BAR_FRAME, BAR_H)
 	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(track)
 	var clip := Control.new()
 	clip.clip_contents = true
-	clip.custom_minimum_size = Vector2(BAR_W, BAR_H - 2.0)
+	clip.custom_minimum_size = Vector2(BAR_W, BAR_H - 2.0 * BAR_FRAME)
 	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track.add_child(clip)
 	var out := {}
@@ -435,31 +436,33 @@ func _update_hotbar() -> void:
 		# Taitoruutu: viistetty neliö; näppäinnumero vasemmassa yläkulmassa, nimi keskellä, jäähtymisaika tummennuksen päällä
 		var p := PanelContainer.new()
 		p.theme_type_variation = &"Slot"
-		p.custom_minimum_size = Vector2(56, 56)
+		p.custom_minimum_size = Vector2(60, 60)
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var box := Control.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(box)
-		var name_l := Label.new()
-		name_l.theme_type_variation = &"HudNum"
-		name_l.add_theme_font_size_override("font_size", 12)
-		name_l.add_theme_color_override("font_color", Noir.TEXT)
-		name_l.set_anchors_preset(Control.PRESET_FULL_RECT)
-		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		name_l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-		name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(name_l)
 		var dim := ColorRect.new()
-		dim.color = Color(0, 0, 0, 0.65)
+		dim.color = Color(0, 0, 0, 0.6)
 		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dim.visible = false
 		box.add_child(dim)
-		var cd_l := Label.new()
+		var name_l := Label.new()   # taidon nimi himmeänä alalaidassa (ikoneita ei vielä ole)
+		name_l.theme_type_variation = &"HudNum"
+		name_l.add_theme_font_size_override("font_size", 11)
+		name_l.add_theme_color_override("font_color", Noir.MUTED)
+		name_l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		name_l.offset_top = -16
+		name_l.offset_bottom = -1
+		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(name_l)
+		var cd_l := Label.new()     # jäähtymisaika isona keskellä
 		cd_l.theme_type_variation = &"HudNum"
-		cd_l.add_theme_font_size_override("font_size", 16)
-		cd_l.add_theme_color_override("font_color", Noir.TEXT)
+		cd_l.add_theme_font_size_override("font_size", 22)
+		cd_l.add_theme_color_override("font_color", Noir.SEL)
 		cd_l.set_anchors_preset(Control.PRESET_FULL_RECT)
 		cd_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cd_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -467,7 +470,7 @@ func _update_hotbar() -> void:
 		box.add_child(cd_l)
 		var key_l := Label.new()
 		key_l.theme_type_variation = &"CapsDim"
-		key_l.position = Vector2(3, 0)
+		key_l.position = Vector2(4, 0)
 		key_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(key_l)
 		_hotbar.add_child(p)
@@ -482,7 +485,6 @@ func _update_hotbar() -> void:
 			var frac := float(s["cd"])   # jäljellä oleva osuus 0..1
 			var secs := frac * float(GameState.run.defs[s["id"]]["active"]["cooldown"])
 			cell["dim"].visible = frac > 0.0
-			cell["label"].modulate.a = 0.3 if frac > 0.0 else 1.0
 			cell["cd"].text = str(ceili(secs)) if frac > 0.0 else ""
 
 

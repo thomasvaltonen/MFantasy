@@ -64,15 +64,17 @@ func _build() -> void:
 	_lab(t, "Caps", _caps(3, 500), N.F_CAPS, N.MUTED)
 	_lab(t, "CapsDim", _caps(3, 500), 11, N.DIM)
 	_lab(t, "Num", null, N.F_NUM, N.MUTED)
-	_lab(t, "Hint", null, N.F_NUM, N.DIM)
+	_lab(t, "Hint", null, N.F_HINT, N.DIM)
 	_lab(t, "Accent", _caps(3, 500), N.F_CAPS, N.ACCENT)
 	# HUD-tekstit pelin päällä: ohut tumma ääriviiva luettavuuteen
 	for v in ["HudCaps", "HudNum"]:
 		t.set_type_variation(v, "Label")
-		t.set_constant("outline_size", v, 3)
+		t.set_constant("outline_size", v, 2)
 	t.set_font("font", "HudCaps", _caps(2, 600))
 	t.set_font_size("font_size", "HudCaps", 11)
 	t.set_font_size("font_size", "HudNum", N.F_NUM)
+	t.set_type_variation("HudAccent", "Accent")   # tasoluku pelin päällä: hiillosväri + ohut tumma ääriviiva
+	t.set_constant("outline_size", "HudAccent", 2)
 	t.set_color("font_color", "HudNum", N.MUTED)
 
 	# Paneelit: pääpaneeli viistetty 12 px, kortti 10 px (yläkulmat), taitoruutu 6 px
@@ -87,7 +89,10 @@ func _build() -> void:
 	t.set_type_variation("HudBare", "PanelContainer")
 	t.set_stylebox("panel", "HudBare", StyleBoxEmpty.new())
 	t.set_type_variation("BarTrack", "PanelContainer")                  # palkin ura: 1 px kehys ja tumma sisus
-	t.set_stylebox("panel", "BarTrack", _flat(N.TRACK, N.LINE, 1, 0))
+	var bf := _tex("noir_bar_frame", 4, 3, 3)
+	bf.texture_margin_top = 3
+	bf.texture_margin_bottom = 3
+	t.set_stylebox("panel", "BarTrack", bf)
 
 	# Valikkorivi (ei nappia): teksti himmeä; valittu/fokus/hover = vaalea teksti + hiillosliukuma + ohuet viivat; painettu kirkkaampi
 	var empty := StyleBoxEmpty.new()

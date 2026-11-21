@@ -118,6 +118,16 @@ def main():
     g = vgrad(4, 16, (255, 255, 255), (110, 110, 110))
     save(g, "noir_bar.png")
 
+    # Palkin kehys 24x12: 1 px musta reuna, 2 px vaaleampi pronssi (#7a6040), tumma ura (#050403); päissä pieni viiste (3 px)
+    w, h = 24, 12
+    bar = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for inset, col in ((0.0, (0, 0, 0)), (1.0, (122, 96, 64)), (3.0, (5, 4, 3))):
+        m = mask(w, h, poly(w, h, 3, 3, 3, 3, inset=inset))
+        layer = Image.new("RGBA", (w, h), col + (255,))
+        layer.putalpha(m)
+        bar.alpha_composite(layer)
+    save(bar, "noir_bar_frame.png")
+
     # Koriste: viiva - salmiakki - viiva (keskitetty), 200x11
     w, h = 200, 11
     o = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))

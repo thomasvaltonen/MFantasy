@@ -76,6 +76,17 @@ func _world_screens() -> void:
 	Events.appraisal_report.emit(["Arviointi: Testiolento", "Vaarallisuus: kohtalainen", "Nopeus: sinua nopeampi", "Testirivi pidemmällä selitteellä, joka rivittyy usealle riville kortin sisällä ja näyttää kuinka teksti sopii."])
 	await get_tree().create_timer(0.8).timeout
 	await _shot("05_hud")
+	# vaalea tausta HUD:n alle (palkkien erottuvuus vaaleaa maastoa vasten)
+	var light := CanvasLayer.new()
+	light.layer = hud.layer - 1
+	var lr := ColorRect.new()
+	lr.color = Color(0.78, 0.72, 0.58)
+	lr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	light.add_child(lr)
+	add_child(light)
+	await get_tree().process_frame
+	await _shot("05b_hud_vaalea")
+	light.queue_free()
 	hud._on_appraisal_report([])
 	hud._appraise_panel.visible = false
 	hud._target_panel.visible = false
