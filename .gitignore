@@ -14,3 +14,9 @@ test_*.xml
 # CC0-mallikirjasto (paikallinen varasto, ks. assets/_library/README.md)
 assets/_library/
 override.cfg
+
+# Varastokansiot (.gdignore, alkuperäiset paketit/vientimuodot; peli käyttää kopioita kansioissa village, glTF jne.). Pois gitistä 22.11.2026, jäävät levylle.
+assets/Medieval Village MegaKit\[Standard\]/
+assets/Blends/
+assets/FBX/
+assets/OBJ/

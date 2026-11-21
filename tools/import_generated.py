@@ -1,5 +1,5 @@
 """Tekoälymallien tuontiputki. Käyttö: python tools/import_generated.py [tiedostonimi_osa]
-Lukee kansion `assets/generated glb models/` GLB-tiedostot. Jokaisen vieressä on samanniminen .txt, jossa on kolme riviä:
+Lukee kansion `assets/_source/generated/` GLB-tiedostot. Jokaisen vieressä on samanniminen .txt, jossa on kolme riviä:
   1. mikä (esim. "Spider Queen")   2. työkalu (esim. "TRELLIS.2")   3. ihmismäinen: kyllä / ei
 Jos .txt puuttuu, se luodaan: mikä tiedostonimestä, työkalu TRELLIS.2, ihmismäisyys "ei" (tarkista malli ja korjaa tarvittaessa).
 Vaiheet: (1) alkuperäinen kopioidaan kansioon assets/_source/generated/, (2) Blender käsittelee (tools/blender_process.py: kevennys,
@@ -15,8 +15,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC_DIR = os.path.join(ROOT, "assets", "generated glb models")
 KEEP_DIR = os.path.join(ROOT, "assets", "_source", "generated")
+SRC_DIR = KEEP_DIR   # sisääntulokansio ja arkisto ovat sama (22.11.: erillinen "generated glb models" oli kaksoiskappale); lisää uusi <nimi>.glb ja <nimi>.txt tähän
 OUT_DIR = os.path.join(ROOT, "assets", "generated")
 REG = os.path.join(ROOT, "data", "generated.json")
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
@@ -68,7 +68,8 @@ def main():
         kind = classify(info)
         mid = slug(info["what"])
         entry = {"file": fn, "what": info["what"], "tool": info["tool"], "humanoid": info["humanoid"], "type": kind, "id": mid}
-        shutil.copy2(os.path.join(SRC_DIR, fn), os.path.join(KEEP_DIR, fn))
+        if os.path.abspath(SRC_DIR) != os.path.abspath(KEEP_DIR):
+            shutil.copy2(os.path.join(SRC_DIR, fn), os.path.join(KEEP_DIR, fn))
         out = os.path.join(OUT_DIR, mid + ".glb")
         rep_path = os.path.join(OUT_DIR, mid + ".report.json")
         if kind == "humanoid":

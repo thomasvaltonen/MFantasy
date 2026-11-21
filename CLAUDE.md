@@ -57,7 +57,7 @@ tools\godot.cmd --headless --path . --import                                    
 node tools/run_tests.js all                                                         # kaikki testit (fast + slow + audit, aikarajat); tai fast / slow; `all` ja `slow` ottavat koneen testilukon (alla)
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gdir=res://tests/fast   # yksi ryhmä suoraan
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
-python tools/import_generated.py [nimi]                                           # tekoälymallien tuonti: assets/generated glb models/ (+ <nimi>.txt: mikä, työkalu, ihmismäinen kyllä/ei) -> Blender-käsittely -> assets/generated/, data/generated.json
+python tools/import_generated.py [nimi]                                           # tekoälymallien tuonti: assets/_source/generated/ (+ <nimi>.txt: mikä, työkalu, ihmismäinen kyllä/ei) -> Blender-käsittely -> assets/generated/, data/generated.json
 node tools/gen_regions.js                                                          # alueiden luolat -> data/regions.json
 tools\godot.cmd --headless --path . -s tools/bake_sites.gd                         # leipoo pesäalustojen ja aarrehuoneiden lattiakorkeudet (aja aina gen_regions.js:n jälkeen)
 tools\godot.cmd --path . debug/ui_options.tscn                                    # UI-tyylivaihtoehtojen kuvat -> debug/ui_options/
@@ -142,5 +142,5 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 11. **Varusteiden istuvuus, luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
 12. **Torni-alue (r5), yläkerrokset (korjattu 22.11., pelitestaamatta):** syy oli ramppien ja kehän päällekkäisyys (kehän ilma söi rampin lattian). Kehä on nyt puolikas, spiraalit leveämmät, sivukammio siirretty, ja kulkuyhteystesti kattaa koko alueen ilman ohitusta. Esineet yläkerroksissa (`item_max_y` poistettu). Jäljellä: kammiot yläkerroksiin. R2:n länsinen sivukammio on asutuksessa (22.11., oma ramppi); itäinen matala yläkammio on edelleen poissa (3 ramppiyritystä ei yhdistänyt sitä; kammion lattia on y 24,5 ja reitti vaatisi yli 55 m pitkän loivan rampin; mittaustyökalu `debug/nav_probe2.tscn`).
 13. **Ulkoalue ja kylä:** kylässä ei ole vielä asukkaita eikä sisätiloja (talot ovat umpinaisia ulkoa katsottuina, ovi auki); lisää asukkaat ja dialogi (liittyy kohtaan 1). Ulkoalueen suorituskyky ja ulkoasu vaativat käyttäjän testauksen.
-14. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset, jäljelle jääneiden käyttämättömien assettien siivous (laattasetit; ks. CREDITS.md).
+14. **Viimeistely:** Windows-vienti uusilla muutoksilla, ääniasetukset. Assettisiivous tehty 22.11. (laattasetit, kopiot ja varastokansiot poistettu tai pois gitistä, ks. CREDITS.md); jäljellä: Kenney-UI-assettien ja vanhan teeman poisto, kun UI-pohjan vaihto (noir) on viety kaikkiin näkymiin.
 15. **Dokumentaation hygienia:** pidä CLAUDE.md ajan tasalla ylläpitosäännön mukaan; claude.ai-projektin kopio päivitetään käsin.

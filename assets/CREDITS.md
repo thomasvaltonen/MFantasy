@@ -202,7 +202,7 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 **Siivous 17.11.2026:** poistettu kaksoiskappaleet ja toisen moottorin viennit (Bestiary-kit-kansio, Kenney FBX/OBJ-versiot, Medieval-paketin FBX/OBJ, UAL Unity-kansio ja `_RM`-variantti, kasvillisuuden Unity-FBX:t, puupaketin FBX/OBJ, esikatselukuvat ja .url-tiedostot, 2D-kuvasarjat, `dragon-2_80.glb`). Poistetut tiedostot ovat git-historiassa. Dragon-lähdetiedostot siirrettiin kansioon `assets/_source/`. Goblinin WebP-tiedostot jäivät (tuonti vaatii ne). Koodista poistettiin kuollut viittaus puuttuvaan vesiääneen.
 
 ## Tekoälyllä generoidut mallit
-Tuonti: `python tools/import_generated.py` (kansio `assets/generated glb models/`, sivutiedosto `<nimi>.txt`; alkuperäiset `assets/_source/generated/`, käsitellyt `assets/generated/`, tila `data/generated.json`).
+Tuonti: `python tools/import_generated.py` (kansio `assets/_source/generated/`, sivutiedosto `<nimi>.txt`; alkuperäiset `assets/_source/generated/`, käsitellyt `assets/generated/`, tila `data/generated.json`).
 
 | Malli | Työkalu | Lisenssi / ehdot | Lähdekuva | Luokitus | Käyttö |
 |---|---|---|---|---|---|
@@ -227,3 +227,11 @@ Entinen merkintä: tällä hetkellä ei tiedossa muuta tekoälyllä generoitua m
 Käytössä Double-resoluutio; vain ruskeat/pergamenttivariantit. Kootut kuvat `assets/ui/` (`tools/compose_ui.py`, lista `assets/ui/kenney_used.txt`), teema `ui/rpg_theme.tres` (`tools/gen_ui_theme.gd`).
 - Adventure (`assets/_source/kenney_UI_kit2_owner/PNG/Double/`): button_brown.png, checkbox_brown_cross.png, checkbox_brown_empty.png, panel_brown.png, panel_brown_dark.png, progress_white.png, progress_white_small.png, round_brown.png, scrollbar_brown.png
 - Fantasy UI Borders (`assets/_source/kenney_UI_kit_owner/PNG/Double/`): Border/panel-border-001.png, Border/panel-border-010.png, Border/panel-border-015.png, Divider, Panel/panel-001.png, Panel/panel-010.png, Panel/panel-015.png
+
+## Siivous 22.11.2026 (assettien kaksoiskappaleet)
+Jokaisen poiston kohdalla varmistettu: ei viittauksia polulla, nimellä, `.import`-uid:llä, sceneissä, datassa eikä ajon aikana koottuina poluina.
+- **Poistettu repoista ja levyltä** (yhteensä 719 tiedostoa): `assets/textures/` (kaksoiskappaleita `glTF/`:n tekstuureista ja kuvasarjojen tekstuureja, ei käytössä), `assets/tex/` (kivi-PBR, ks. rivi `stone.OBJ`), `assets/Textured Stylized Trees - May 2020/` (lisenssi ❓), juuren laattasarjat `Claimed*`, `Dirt_*`, `Water_*`, `Connect*`, `Stairs2.*`, `Stairs_spiral_cyl.*` (lisenssi ⚠️, ~700 tiedostoa vähemmän tuotavaa), `assets/generated glb models/` (kaksoiskappale; GLB:t ja `.txt`-sivutiedostot ovat nyt vain `assets/_source/generated/`, `tools/import_generated.py` lukee sieltä).
+- **Pois gitistä, levylle jäävät** (`.gitignore`, kuten `_library`): `assets/Medieval Village MegaKit[Standard]/` (käytetyt palat `assets/village/`), `assets/Blends/`, `assets/FBX/`, `assets/OBJ/` (vientimuotoja `glTF/`:n malleista; `.gdignore`).
+- **Äänet:** `dodge_2_cc0.wav` palautettu alkuperäiseksi (collapse_1 oli ylikirjoittanut); `telegraph_1–3_cc0.wav` vaihdettu uusiin lähteisiin (RPG Sound Pack: NPC/gutteral beast mnstr8, mnstr6 ja NPC/shade shade1, CC0), koska ne olivat kopioita swing-äänistä.
+- **Odottaa UI-vaihdon valmistumista:** Kenney-UI-paketit `assets/_source/kenney_UI_kit_owner/` ja `kenney_UI_kit2_owner/` (sama paketti kahdesti), `assets/ui/` Kenney-pohjat, `rpg_theme.tres`.
+
