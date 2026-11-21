@@ -14,32 +14,7 @@ Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei 
 
 ## Uudet
 
-[KYSY](
-# Taistelun muutokset (pelitestipalaute)
-
-Pelitestissä taistelu tuntui riskittömältä. Se on ristiriidassa suunnan kanssa, jonka mukaan taisteluita pitäisi välttää, ellei pelaajalla ole selvää etua. Tee alla olevat kolme muutosta yhtenä kokonaisuutena, jotta voin testata uuden taistelutuntuman kerralla. Kaikki luvut ovat lähtöarvoja, joita säädetään testauksen perusteella, joten tallenna ne dataan (`balance.json` tai vastaava), älä koodiin.
-
-## 1. Alkulyöntien aluevahinko
-
-**Ongelma:** alkulyönnit (kevyt ja raskas) ovat aluevahingon takia liian tehokkaita joukkoa vastaan. Esimerkiksi viisi heikkoa vihollista kaatuu kahdella iskulla.
-
-**Muutos:**
-- Kevyt lyönti osuu vain yhteen kohteeseen (lähimpään tai tähdättyyn).
-- Raskas lyönti osuu kapeassa kaaressa enintään kolmeen kohteeseen. Lähin ottaa täyden vahingon, muut selvästi vähemmän (lähtöarvo noin 1/3).
-- Raskas lyönti voi keskeyttää vain päävihollisen iskun (ks. kohta 2). Sivukohteiden iskut jatkuvat normaalisti, ettei yksi isku pysäytä koko joukkoa.
-- Laajempi aluevahinko jätetään asiaksi, joka ansaitaan myöhemmin (evoluutio tai taidot), samalla periaatteella kuin väistö.
-
-**Tavoite:** joukko on heikolle goblinille oikeasti vaarallinen, ja vihollisten houkuttelu yksitellen esimerkiksi kapeaan paikkaan kannattaa.
-
-## 2. Keskeytykset
-
-**Ongelma:** pelaajan lyönnit keskeyttävät vihollisen iskun liian helposti. Oman kokoista vihollista vastaan riittää, että hakkaa hiiren vasenta nappia, jolloin vihollinen ei pääse lyömään koskaan.
-
-**Muutos (sitkeys- eli poise-järjestelmä):**
-- Kun vihollisen isku on alkanut latautua, oman kokoisen pelaajan kevyt lyönti ei keskeytä sitä. Raskas lyönti voi keskeyttää.
-- Keskeytyksen jälkeen vihollinen on hetken immuuni uudelle keskeytykselle, joten keskeytyksiä ei voi ketjuttaa.
-- Koko vaikuttaa: pelaajaa isommat viholliset eivät juuri keskeydy, ja pienemmät keskeytyvät helpommin.
-- Osa lajeista reagoi jatkuvaan hakkaamiseen lajille sopivalla tavalla (perääntyminen, väistö tai vastaisku), jotta hakkaaminen ei ole aina turvallista. Valitse lajit ja reaktiot itse lajien luonteen mukaan.
+[KYSY] **Taistelun muutokset, kohta 3 (jätetty myöhemmäksi käyttäjän ohjeella 21.11.).** Kohdat 1 ja 2 on tehty (ks. Tehty). Alkuperäinen teksti:
 
 ## 3. Hyökkäys takaa-ajossa
 
@@ -61,8 +36,6 @@ Pelitestissä taistelu tuntui riskittömältä. Se on ristiriidassa suunnan kans
 
 ---
 
-)
-
 ## Työn alla
 
 (agentti siirtää tähän tehtävän, kun aloittaa sen)
@@ -71,4 +44,4 @@ Pelitestissä taistelu tuntui riskittömältä. Se on ristiriidassa suunnan kans
 
 ## Tehty
 
-(agentti siirtää tähän valmiit tehtävät päivämäärän ja yhden rivin tiivistelmän kanssa; raportoi tehdystä järjestelmätasolla ilman sisältöspoilereita)
+- 21.11.2026 **Taistelun muutokset, kohdat 1 ja 2** (commit e24f7a9): kevyt isku yhteen kohteeseen, raskas enintään kolmeen kapeassa kaaressa (sivukohteet 1/3 vahinkoa, ei keskeytystä); sitkeys: immuniteetti keskeytyksen jälkeen, koko ratkaisee, jatkuva hakkaaminen laukaisee lajikohtaisen reaktion; luvut `balance.json` ja `survival.json` (`poise`); testi `test_poise`. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.
