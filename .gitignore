@@ -13,3 +13,4 @@ test_*.xml
 
 # CC0-mallikirjasto (paikallinen varasto, ks. assets/_library/README.md)
 assets/_library/
+override.cfg
