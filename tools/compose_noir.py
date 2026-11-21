@@ -128,6 +128,45 @@ def main():
         bar.alpha_composite(layer)
     save(bar, "noir_bar_frame.png")
 
+    # Ilmoitusnauha (kevyt, puoliläpinäkyvä): viiste vasemmassa ylä- ja oikeassa alakulmassa (6 px), ohut tumma viiva
+    w = h = 32
+    save(framed(w, h, (6, 0, 6, 0), solid(w, h, LINE_D), vgrad(w, h, (10, 8, 6), (6, 5, 4), 175, 175)), "noir_band.png")
+
+    # Listalaatikko (maailmarivit): suora, ohut viiva; kuuma = kuultava hiillos reunassa
+    w = h = 24
+    save(framed(w, h, (4, 0, 4, 0), solid(w, h, LINE_D), vgrad(w, h, (14, 11, 8), (9, 7, 5))), "noir_rowbox.png")
+    save(framed(w, h, (4, 0, 4, 0), solid(w, h, ACCENT_D), vgrad(w, h, (28, 17, 10), (12, 8, 5))), "noir_rowbox_hot.png")
+
+    # Liukusäätimen kahva (viistetty neliö 45°) ja valintaruudut 20x20
+    def diamond(rgb_fill, rgb_line, size=18):
+        o = Image.new("RGBA", (size * SS, size * SS), (0, 0, 0, 0))
+        d = ImageDraw.Draw(o)
+        c0 = size * SS / 2
+        r = (size / 2 - 1) * SS
+        d.polygon([(c0, c0 - r), (c0 + r, c0), (c0, c0 + r), (c0 - r, c0)], fill=rgb_line + (255,))
+        r2 = r - 1.6 * SS
+        d.polygon([(c0, c0 - r2), (c0 + r2, c0), (c0, c0 + r2), (c0 - r2, c0)], fill=rgb_fill + (255,))
+        return o.resize((size, size), Image.LANCZOS)
+    save(diamond((207, 194, 166), LINE), "noir_knob.png")
+    def box(checked):
+        w = h = 20
+        im = framed(w, h, (4, 0, 4, 0), solid(w, h, ACCENT if checked else LINE), vgrad(w, h, (10, 8, 6), (6, 5, 4)))
+        if checked:
+            m = mask(w, h, poly(w, h, 2, 0, 2, 0, inset=5.0))
+            lay = Image.new("RGBA", (w, h), ACCENT + (255,)); lay.putalpha(m); im.alpha_composite(lay)
+        return im
+    save(box(False), "noir_check_off.png")
+    save(box(True), "noir_check_on.png")
+
+    # Jakaja: ohut viiva, häipyy reunoille
+    w, h = 128, 13   # viiva keskirivillä; ylä- ja alareunat (6 px) eivät veny
+    dv = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = dv.load()
+    for x in range(w):
+        t = 1.0 - abs(x - (w - 1) / 2) / ((w - 1) / 2)
+        px[x, 6] = LINE + (int(255 * min(1.0, t * 1.6)),)
+    save(dv, "noir_divider.png")
+
     # Koriste: viiva - salmiakki - viiva (keskitetty), 200x11
     w, h = 200, 11
     o = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))

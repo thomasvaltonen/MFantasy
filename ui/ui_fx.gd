@@ -1,6 +1,6 @@
 class_name UiFx
 extends RefCounted
-## UI:n liike, ääni ja syvyys yhdessä paikassa: paneelin avaus/sulku (häivytys, 0,18 s ease-out), painikkeiden hover ja äänet, paneelin varjo.
+## UI:n liike, ääni ja syvyys yhdessä paikassa: paneelin avaus/sulku (häivytys, 0,18 s ease-out), painikkeiden hover ja äänet.
 ## Äänitunnukset (ui_hover, ui_click, ui_open, ui_close, ui_error, ui_reward) ovat tulossa: `Sfx.play` ohittaa puuttuvat tunnukset hiljaa (lista: docs/ui_sounds.md).
 
 const OPEN_T := 0.18
@@ -31,42 +31,6 @@ static func close(c: Control, free_after := true) -> void:
 		tw.tween_callback(c.queue_free)
 	else:
 		tw.tween_callback(func() -> void: c.visible = false)
-
-
-## Pehmeä varjo paneelin alle (sisarsolmuna, seuraa paneelia). Ei tehdä Containerin lapselle.
-static func shadow(panel: Control) -> void:
-	var parent := panel.get_parent()
-	if parent == null or parent is Container:
-		return
-	var sh := NinePatchRect.new()
-	sh.texture = load("res://assets/ui/shadow.png")
-	for m in ["left", "right", "top", "bottom"]:
-		sh.set("patch_margin_" + m, 36)
-	sh.modulate = Color(1, 1, 1, 0.55)
-	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(sh)
-	parent.move_child(sh, panel.get_index())
-	# heikot viittaukset: lambda ei saa pitää vapautettua solmua kiinni (muuten moottori tulostaa virheen)
-	var pw: WeakRef = weakref(panel)
-	var sw: WeakRef = weakref(sh)
-	var sync := func() -> void:
-		var p: Control = pw.get_ref() as Control
-		var sd: Control = sw.get_ref() as Control
-		if p == null or sd == null:
-			return
-		sd.position = p.position - Vector2(28, 20)
-		sd.size = p.size + Vector2(56, 56)
-		sd.visible = p.visible
-		sd.modulate.a = 0.55 * p.modulate.a
-		sd.scale = p.scale
-		sd.pivot_offset = p.pivot_offset + Vector2(28, 20)
-	panel.item_rect_changed.connect(sync)
-	panel.visibility_changed.connect(sync)
-	panel.tree_exiting.connect(func() -> void:
-		var sd: Node = sw.get_ref() as Node
-		if sd != null:
-			sd.queue_free())
-	sync.call_deferred()
 
 
 ## Painikkeiden hover/klikki/virhe-äänet ja hienovarainen hover-vaalennus kaikille `root`:n alla (myös myöhemmin lisättäville).

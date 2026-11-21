@@ -1,18 +1,18 @@
 class_name UiStyle
 extends RefCounted
-## Yhteiset värit, fontit ja apurit. Pohjat ja tyylit ovat teemassa (ui/rpg_theme.tres), ei täällä.
+## Yhteiset värit, fontit ja apurit. Pohjat ja tyylit ovat teemassa (ui/theme_noir.tres), ei täällä.
 
-const BG := Color(0.055, 0.043, 0.04, 0.96)
-const CARD := Color(0.10, 0.08, 0.07, 1.0)
-const CARD_BORDER := Color(0.27, 0.20, 0.14)
-const BRONZE := Color(0.62, 0.45, 0.22)
-const GOLD := Color(0.95, 0.78, 0.38)
-const TEXT := Color(0.93, 0.85, 0.68)       # kerma: teksti nahalla
-const MUTED := Color(0.68, 0.58, 0.42)
-const INK := Color(0.2, 0.12, 0.06)         # muste: teksti pergamentilla
-const INK_MUTED := Color(0.4, 0.28, 0.16)
-const INK_ACCENT := Color(0.45, 0.2, 0.05)
-## Mittajärjestelmä: kaikki välit ja sisätäytteet ovat 4 px:n kerrannaisia (peruskoordinaatisto 1600x900).
+## Vanhat nimet säilytetty (koodi viittaa niihin), arvot uudesta paletista (ui/noir.gd): väri vain merkityksellä.
+const BG := Color(0.03, 0.025, 0.02, 0.96)
+const CARD := Color(0.07, 0.055, 0.04, 1.0)
+const CARD_BORDER := Noir.LINE_D
+const BRONZE := Noir.MUTED
+const GOLD := Noir.SEL            # otsikot ja nimet: vaalea; hiillosoranssi vain valinnassa ja tasoluvussa (Noir.ACCENT)
+const TEXT := Noir.TEXT
+const MUTED := Noir.MUTED
+const BLOOD := Color("a3321f")
+const MANA := Noir.MP_BAR
+const GREEN := Color("8e9a4a")
 const SP1 := 4
 const SP2 := 8
 const SP3 := 12
@@ -21,22 +21,17 @@ const SP5 := 24
 const SP6 := 32
 ## Typografia: kiinteä asteikko (pieni apuyksityiskohta, leipäteksti, väliotsikko/painike, otsikko).
 const F_SMALL := 14
-const F_BODY := 17
-const F_SUB := 22
-const F_TITLE := 32
-const BODY_FONT := "res://assets/fonts/AlegreyaSans.ttf"
-const TITLE_FONT := "res://assets/fonts/IMFellEnglish.ttf"
-const THEME_PATH := "res://ui/rpg_theme.tres"
-const BLOOD := Color(0.65, 0.12, 0.1)
-const MANA := Color(0.28, 0.45, 0.85)
-const GREEN := Color(0.35, 0.7, 0.3)
+const F_BODY := 15
+const F_SUB := 18
+const F_TITLE := 26
+const THEME_PATH := Noir.THEME_PATH
 
 
 static func font() -> Font:
-	return load(BODY_FONT)
+	return load(Noir.BODY_FONT)
 
 
-## Yksi Theme-resurssi kaikille näkymille (Kenney-pohjat). Generoi: tools/compose_ui.py + tools/gen_ui_theme.gd
+## Yksi Theme-resurssi kaikille näkymille (noir). Generoi: tools/compose_noir.py + tools/gen_ui_theme_noir.gd
 static func make_theme() -> Theme:
 	return load(THEME_PATH) as Theme
 
@@ -47,7 +42,7 @@ static func pips(level: int, max_level: int) -> String:
 
 
 static func title_font() -> Font:
-	return load(TITLE_FONT)
+	return Noir.caps_font(3, 600)
 
 
 ## Keskiaikainen kultainen nuolikursori valikoihin.
@@ -70,36 +65,3 @@ static func make_cursor() -> ImageTexture:
 						if inside.has(Vector2i(x + dx, y + dy)):
 							img.set_pixelv(p, Color(0.08, 0.05, 0.03, 1.0))
 	return ImageTexture.create_from_image(img)
-
-
-## Pergamenttikorteilla (teeman "Card"/"Plaque") teksti on tummaa mustetta: kääntää nahalle tarkoitetut värit luettaviksi.
-static func ink(c: Color) -> Color:
-	if c.is_equal_approx(TEXT) or c.is_equal_approx(Color.WHITE):
-		return INK
-	if c.is_equal_approx(GOLD):
-		return INK_ACCENT
-	if c.is_equal_approx(MUTED):
-		return INK_MUTED
-	return c.darkened(0.5)
-
-
-## Käy läpi kaikki pergamenttikortit ja plakaatit solmun alla ja sovittaa tekstien värit.
-static func inkify(root: Node) -> void:
-	var cards: Array = root.find_children("*", "PanelContainer", true, false)
-	cards.push_front(root)
-	for pc in cards:
-		if not (pc is PanelContainer):
-			continue
-		var v := (pc as PanelContainer).theme_type_variation
-		if v != &"Card" and v != &"Plaque" and v != &"PlaqueAlert":
-			continue
-		for sep in pc.find_children("*", "HSeparator", true, false):
-			(sep as HSeparator).theme_type_variation = &"InkSeparator"
-		for bt in pc.find_children("*", "Button", true, false):
-			if (bt as Button).theme_type_variation == &"":
-				(bt as Button).theme_type_variation = &"DarkButton"   # kermanvärinen painike ei erotu pergamentilta
-		for l in pc.find_children("*", "Label", true, false):
-			var lab := l as Label
-			lab.add_theme_color_override("font_color", ink(lab.get_theme_color("font_color")))
-			lab.add_theme_constant_override("outline_size", 0)
-			lab.remove_theme_color_override("font_shadow_color")

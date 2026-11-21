@@ -37,6 +37,7 @@ var _menu_body: VBoxContainer
 var _death_panel: ColorRect
 var _death_label: PanelContainer
 var _death_box: VBoxContainer
+var _death_backdrop: ColorRect
 var _dead := false
 var _crosshair: Crosshair
 var _aim_t := 0.0
@@ -229,7 +230,6 @@ func _ready() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(1060, 660)
 	_menu.add_child(panel)
-	UiFx.shadow(panel)
 	_menu.visibility_changed.connect(func() -> void:
 		if _menu.visible:
 			UiFx.open(panel))
@@ -251,7 +251,6 @@ func _ready() -> void:
 	evo_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	evo_panel.custom_minimum_size = Vector2(1000, 0)
 	_evo_menu.add_child(evo_panel)
-	UiFx.shadow(evo_panel)
 	_evo_menu.visibility_changed.connect(func() -> void:
 		if _evo_menu.visible:
 			UiFx.open(evo_panel))
@@ -273,6 +272,10 @@ func _ready() -> void:
 	_death_box = VBoxContainer.new()
 	_death_box.add_theme_constant_override("separation", UiStyle.SP3)
 	_death_label.add_child(_death_box)
+	_death_backdrop = Noir.backdrop(0.94)
+	_death_backdrop.modulate.a = 0.0
+	_death_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_death_panel.add_child(_death_backdrop)
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
@@ -351,7 +354,7 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 # --- Järjestelmäviestit -----------------------------------------------------
 
 func _on_message(text: String, kind: String) -> void:
-	# Järjestelmäviesti on pergamenttilaatta (ink-teksti); tärkeät viestit saavat punareunaisen laatan ja suuremman otsikkotekstin.
+	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill"
 	var color := UiStyle.TEXT
 	if kind == "warn":
@@ -361,8 +364,6 @@ func _on_message(text: String, kind: String) -> void:
 	var plate := BandLabel.new(UiStyle.F_SUB if important else UiStyle.F_BODY, color, 0.62, 340.0)
 	plate.hide_when_empty = false
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if important:
-		plate.label.add_theme_font_override("font", UiStyle.title_font())
 	plate.text = text
 	_log_box.add_child(plate)
 	_log_items.append({"label": plate, "age": 0.0})
@@ -428,6 +429,7 @@ func _process(delta: float) -> void:
 	_update_appraise(delta)
 	if _dead:
 		_death_panel.color.a = move_toward(_death_panel.color.a, 0.7, 0.8 * delta)
+		_death_backdrop.modulate.a = clampf(_death_panel.color.a / 0.7, 0.0, 1.0)
 
 
 func _update_hotbar() -> void:
@@ -539,7 +541,6 @@ func _on_appraisal_report(lines: Array) -> void:
 		if i == 0 and lines.size() > 1:
 			var sep := HSeparator.new()
 			_appraise_box.add_child(sep)
-	UiStyle.inkify(_appraise_panel)
 	_appraise_panel.visible = true
 	_appraise_panel.modulate.a = 1.0
 	_appraise_t = 7.0
@@ -593,13 +594,11 @@ func _toggle_map() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map.add_child(dim)
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	card.custom_minimum_size = Vector2(920, 780)
 	_map.add_child(card)
-	UiFx.shadow(card)
 	UiFx.open.call_deferred(card)
 	var cv := VBoxContainer.new()
 	card.add_child(cv)
@@ -708,7 +707,6 @@ func _rebuild_menu_inner() -> void:
 		_rebuild_menu.call_deferred())
 	cm.refresh_requested.connect(func() -> void: _rebuild_menu.call_deferred())
 	_menu_body.add_child(cm)
-	UiStyle.inkify(_menu_body)
 
 
 func _on_buy_pressed(id: String) -> void:
@@ -837,7 +835,6 @@ func _rebuild_evo_inner() -> void:
 			_evo_body.add_child(locked_row)
 	_evo_body.add_child(_rule())
 	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", UiStyle.F_SMALL, UiStyle.MUTED))
-	UiStyle.inkify(_evo_body)
 
 
 func _on_evolve_pressed(id: String) -> void:
@@ -870,7 +867,6 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_box.add_child(p)
 	_death_panel.visible = true
-	UiFx.shadow(_death_label)
 	UiFx.open.call_deferred(_death_label)
 
 
@@ -956,9 +952,7 @@ func _toggle_pause() -> void:
 	_pause.process_mode = Node.PROCESS_MODE_ALWAYS
 	_pause.theme = Noir.make_theme()   # uusi ulkoasu (noir): tekstirivit, ei nappeja
 	_root.add_child(_pause)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dim := Noir.backdrop(0.86)   # tauko: lähes musta, hento kohina ja kajo
 	_pause.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -1064,7 +1058,6 @@ func _rebuild_loot_inner() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(640, 460)
 	_loot.add_child(panel)
-	UiFx.shadow(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)

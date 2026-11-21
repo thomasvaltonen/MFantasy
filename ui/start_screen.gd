@@ -94,24 +94,14 @@ func _build_ui() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_fade)
-	# Vinjetti: tummentaa reunat, jotta logo ja valikko erottuvat
-	var vig := ColorRect.new()
-	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sh := Shader.new()
-	sh.code = "shader_type canvas_item;\nvoid fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.25, 0.85, length(uv * vec2(1.1, 1.0))); COLOR = vec4(0.0, 0.0, 0.0, v * 0.78); }"
-	var sm := ShaderMaterial.new()
-	sm.shader = sh
-	vig.material = sm
-	_ui.add_child(vig)
+	# Tausta: lähes musta, hento kohina ja lämmin kajo (Noir.backdrop); 3D-lento jää vain häivänä sen alle
+	_ui.add_child(Noir.backdrop(0.93))
 
 	var title := Label.new()
 	title.text = str(DataDB.balance.get("ui", {}).get("title", "GOBLIN"))
-	title.add_theme_font_override("font", UiStyle.title_font())
-	title.add_theme_font_size_override("font_size", 92)
-	title.add_theme_color_override("font_color", UiStyle.GOLD)
-	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	title.add_theme_constant_override("outline_size", 10)
+	title.add_theme_font_override("font", Noir.caps_font(18, 700))
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Noir.SEL)
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	title.offset_top = 90
@@ -145,8 +135,8 @@ func _build_ui() -> void:
 func _add_button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(300, 46)
-	b.add_theme_font_size_override("font_size", UiStyle.F_SUB)
+	b.custom_minimum_size = Vector2(320, 44)
+	b.add_theme_font_size_override("font_size", 17)
 	# näkyvä fokus (näppäimistö ja ohjain)
 	b.pressed.connect(func() -> void:
 		cb.call())
@@ -179,7 +169,6 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 	_panel.offset_top = 70
 	_panel.custom_minimum_size = Vector2(width, 0)
 	_ui.add_child(_panel)
-	UiFx.shadow(_panel)
 	UiFx.open.call_deferred(_panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -199,8 +188,7 @@ func _show_settings() -> void:
 	var v := _new_panel()
 	var title := Label.new()
 	title.text = "Asetukset"
-	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
-	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -233,8 +221,7 @@ func _show_credits() -> void:
 	var v := _new_panel(760.0)
 	var title := Label.new()
 	title.text = "Tekijät"
-	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
-	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(700, 340)
@@ -260,8 +247,7 @@ func _show_play() -> void:
 	var v := _new_panel(780.0)
 	var title := Label.new()
 	title.text = "Pelaa"
-	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
-	title.add_theme_color_override("font_color", UiStyle.GOLD)
+	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var worlds := Worlds.list()
 	if worlds.is_empty():

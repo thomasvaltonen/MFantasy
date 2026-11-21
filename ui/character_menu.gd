@@ -48,7 +48,6 @@ func _build() -> void:
 			_build_settings()
 	add_child(_rule())
 	add_child(_label("Tab tai Esc sulkee valikon", UiStyle.F_SMALL, UiStyle.MUTED))
-	UiStyle.inkify(self)
 
 
 ## Otsikkolaatikko valikon yläreunassa: olennon nimi, taso ja taitopisteet (valikon tärkein tieto, siksi oma laatikkonsa).

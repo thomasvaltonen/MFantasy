@@ -29,11 +29,11 @@ func _draw() -> void:
 	var off := (size - wr.size * sc) * 0.5
 	var tp := func(x: float, z: float) -> Vector2: return off + (Vector2(x, z) - wr.position) * sc
 	var cave: Dictionary = def["cave"]
-	# pergamenttikartta: käytävät ja salit musteena, kuilut vaaleina, kiinteät kalliot tummina
-	var rock := Color(0.30, 0.18, 0.09, 0.95)
+	# kartta: käytävät ja salit pronssiviivan sävyllä tummalla pohjalla, pelaajan merkki hiillosvärillä
+	var rock := Color(Noir.LINE, 0.95)
 	var hole := Color(0.86, 0.76, 0.56, 1.0)
-	draw_rect(Rect2(off, wr.size * sc), Color(0.2, 0.12, 0.06, 0.12), true)
-	draw_rect(Rect2(off, wr.size * sc), Color(0.3, 0.18, 0.09, 0.6), false, 2.0)
+	draw_rect(Rect2(off, wr.size * sc), Color(1, 1, 1, 0.03), true)
+	draw_rect(Rect2(off, wr.size * sc), Color(Noir.LINE_D, 1.0), false, 1.0)
 	if float(cave.get("ground_y", 1000.0)) < 900.0:
 		pass
 	for t in cave.get("tubes", []):
@@ -58,8 +58,8 @@ func _draw() -> void:
 	var pp: Vector2 = tp.call(player_pos.x, player_pos.z)
 	var dir := Vector2(sin(player_yaw), cos(player_yaw))
 	var tri := PackedVector2Array([pp + dir * 10.0, pp + dir.rotated(2.5) * 7.0, pp + dir.rotated(-2.5) * 7.0])
-	draw_colored_polygon(tri, Color(0.1, 0.45, 0.2))
-	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(0.05, 0.2, 0.08), 1.5)
+	draw_colored_polygon(tri, Noir.ACCENT)
+	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Noir.ACCENT_D, 1.5)
 
 
 func _ellipse(c: Vector2, r: Vector2, col: Color) -> void:
