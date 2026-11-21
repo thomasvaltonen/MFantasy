@@ -123,9 +123,9 @@ Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella ole
 | `sfx/step_water_2_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
 | `sfx/step_water_3_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
 | `sfx/step_water_4_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel vedessä (varalla) |
-| `sfx/telegraph_1_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
-| `sfx/telegraph_2_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
-| `sfx/telegraph_3_cc0.wav` | RPG Sound Pack: battle (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko |
+| `sfx/telegraph_1_cc0.wav` | RPG Sound Pack: NPC/gutteral beast ja NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko (22.11.: vaihdettu uusiin lähteisiin; aiemmin kopioita swing-äänistä) |
+| `sfx/telegraph_2_cc0.wav` | RPG Sound Pack: NPC/gutteral beast ja NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko (22.11.: vaihdettu uusiin lähteisiin; aiemmin kopioita swing-äänistä) |
+| `sfx/telegraph_3_cc0.wav` | RPG Sound Pack: NPC/gutteral beast ja NPC/shade (OpenGameArt); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC0 1.0 | ✅ | iskun ennakko (22.11.: vaihdettu uusiin lähteisiin; aiemmin kopioita swing-äänistä) |
 | `sfx/voice_goblin_1_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
 | `sfx/voice_goblin_2_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
 | `sfx/voice_goblin_3_by.wav` | Fantasy Sound Library (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu (`tools/import_owner_sfx.py`) | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | goblinien ääni |
@@ -135,7 +135,7 @@ Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella ole
 | `sfx/hit_1_cc0.ogg`, `hit_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | osuma viholliseen |
 | `sfx/hurt_1_cc0.ogg`, `hurt_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | pelaaja vahingoittuu |
 | `sfx/eat_1_cc0.ogg`, `eat_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | syönti |
-| `sfx/dodge_1_cc0.wav`, `dodge_2_cc0.wav` | sama | – | CC0 1.0 | ✅ | väistö, pesän kahina |
+| `sfx/dodge_1_cc0.wav`, `dodge_2_cc0.wav` (dodge_2 palautettu 22.11.: oli ylikirjoitettu collapse_1:llä) | sama | – | CC0 1.0 | ✅ | väistö, pesän kahina |
 | `sfx/evolve_1_cc0.ogg` | sama | – | CC0 1.0 | ✅ | evoluutio |
 | `sfx/chest_open_2_cc0.ogg` | sama | – | CC0 1.0 | ✅ | arkun avaus |
 | `sfx/chest_open_1_cc0.mp3` | steprock | 771164 | CC0 1.0 | ✅ | arkun avaus |
