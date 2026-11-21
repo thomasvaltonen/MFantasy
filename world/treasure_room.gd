@@ -494,6 +494,7 @@ func _ready_cave() -> void:
 		if g.y != -INF:
 			Seams.scatter(self, g, 3.2, 1.0, ground, seed_v + 11, "rock", 14)
 	_cave_treasure()
+	_cave_arms()
 	var brazier_sides: Array = [-1.0, 1.0] if int(variant["braziers"]) >= 2 else [-1.0 if int(variant["brazier_side"]) == 0 else 1.0]
 	for sx in brazier_sides:
 		_brazier(_perp * float(sx) * 3.0 - _out * 2.6)
@@ -526,6 +527,55 @@ func _cave_treasure() -> void:
 	cup.position = Vector3(-1.2, 0.0, -0.7)
 	add_child(cup)
 	cup.set_meta("grounded", true)
+
+
+## Aarrekasan asevarusteet (KayKit-aseet): kaksi asetta makaa vaakasuorassa lattialla ja kilpi nojaa kasaa vasten. Oma satunnaislukugeneraattori, jotta muu huone ei muutu.
+## Lattia on tasainen pisteen ympärillä (huoneen koordinaatit): epätasaiselle kohdalle ei sijoiteta (esine upottaisi tai leijuisi).
+func _flat_at(p: Vector3) -> bool:
+	var y0 := _ground_local(p)
+	for k in 8:
+		var d := Vector3(cos(TAU * float(k) / 8.0), 0, sin(TAU * float(k) / 8.0)) * 0.8
+		if absf(_ground_local(p + d) - y0) > 0.1:
+			return false
+	return true
+
+
+func _cave_arms() -> void:
+	var arng := RandomNumberGenerator.new()
+	arng.seed = seed_v + 77
+	# paikka oven vastakkaisella sivulla: kolikot ja arkku ovat huoneen keskellä (säde enintään 2,6 m), soihtualustat ovat sivuilla oven puolella
+	var spots: Array = [_perp * -3.2 + _out * -1.2, _perp * -3.2 + _out * 0.9]
+	for i in 2:
+		if not _flat_at(spots[i]):
+			continue
+		var w := PropKit.make("weapon", arng, 0.8, "height")   # malli on pystyssä: korkeus = aseen pituus
+		var lay := Node3D.new()
+		add_child(lay)
+		lay.name = "ArmsWeapon"
+		lay.position = spots[i]
+		lay.rotation.y = arng.randf_range(0.0, PI)
+		w.rotation.x = -PI * 0.5   # pystyssä mallinnettu ase kaadetaan lattialle
+		lay.add_child(w)
+		var box: Array = []
+		PropKit._bounds(w, Transform3D.IDENTITY, box)
+		if not box.is_empty():
+			w.position.y = -(box[0] as AABB).position.y   # pohja lattiaan
+		lay.set_meta("grounded", true)
+	if not _flat_at(_perp * 3.2 + _out * -0.8):
+		return
+	var sh := PropKit.make("shield", arng, 0.7, "height")   # kilpi makaa lattialla kupera puoli ylöspäin
+	var holder := Node3D.new()
+	add_child(holder)
+	holder.name = "ArmsShield"
+	holder.position = _perp * 3.2 + _out * -0.8
+	holder.rotation.y = arng.randf_range(0.0, PI)
+	sh.rotation.x = -PI * 0.5
+	holder.add_child(sh)
+	var sbox: Array = []
+	PropKit._bounds(sh, Transform3D.IDENTITY, sbox)
+	if not sbox.is_empty():
+		sh.position.y = -(sbox[0] as AABB).position.y
+	holder.set_meta("grounded", true)
 
 
 func _brazier(local: Vector3) -> void:

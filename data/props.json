@@ -89,6 +89,51 @@
   ],
   "chalice": [
    "res://assets/props/Chalice.fbx"
+  ],
+  "camp_goods": [
+   "res://assets/props/kenney_barrel.glb",
+   "res://assets/props/kenney_barrel-open.glb",
+   "res://assets/props/kenney_box.glb",
+   "res://assets/props/kenney_box-large.glb",
+   "res://assets/props/kenney_bucket.glb",
+   "res://assets/props/kenney_bottle.glb",
+   "res://assets/props/kenney_bottle-large.glb",
+   "res://assets/props/kenney_resource-wood.glb",
+   "res://assets/props/kenney_resource-stone.glb",
+   "res://assets/props/kenney_resource-planks.glb"
+  ],
+  "camp_tool": [
+   "res://assets/props/kenney_tool-axe.glb",
+   "res://assets/props/kenney_tool-pickaxe.glb",
+   "res://assets/props/kenney_tool-hammer.glb",
+   "res://assets/props/kenney_tool-shovel.glb"
+  ],
+  "camp_work": [
+   "res://assets/props/kenney_workbench.glb",
+   "res://assets/props/kenney_workbench-anvil.glb",
+   "res://assets/props/kenney_campfire-pit.glb"
+  ],
+  "weapon": [
+   "res://assets/weapons/axe_A.gltf",
+   "res://assets/weapons/axe_B.gltf",
+   "res://assets/weapons/axe_C.gltf",
+   "res://assets/weapons/dagger_A.gltf",
+   "res://assets/weapons/dagger_B.gltf",
+   "res://assets/weapons/hammer_A.gltf",
+   "res://assets/weapons/hammer_B.gltf",
+   "res://assets/weapons/hammer_C.gltf",
+   "res://assets/weapons/spear_A.gltf",
+   "res://assets/weapons/sword_A.gltf",
+   "res://assets/weapons/sword_B.gltf",
+   "res://assets/weapons/sword_C.gltf",
+   "res://assets/weapons/sword_D.gltf",
+   "res://assets/weapons/sword_E.gltf",
+   "res://assets/weapons/halberd.gltf"
+  ],
+  "shield": [
+   "res://assets/weapons/shield_A.gltf",
+   "res://assets/weapons/shield_B.gltf",
+   "res://assets/weapons/shield_C.gltf"
   ]
  },
  "missing": {},

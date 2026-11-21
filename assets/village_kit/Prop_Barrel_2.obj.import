@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dr1rqkbfl5ny1"
+path="res://.godot/imported/Prop_Barrel_2.obj-4467efdd99618c3a9032367c849d7135.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Prop_Barrel_2.obj-4467efdd99618c3a9032367c849d7135.mesh"]
+
+source_file="res://assets/village_kit/Prop_Barrel_2.obj"
+dest_files=["res://.godot/imported/Prop_Barrel_2.obj-4467efdd99618c3a9032367c849d7135.mesh", "res://.godot/imported/Prop_Barrel_2.obj-4467efdd99618c3a9032367c849d7135.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

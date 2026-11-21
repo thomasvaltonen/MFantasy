@@ -11,11 +11,11 @@ const HELP_BASE := "WASD · Shift juoksu · C hiipi · Väli hyppy · Hiiri isku
 var _help: BandLabel
 var _help_dodge := false
 var _root: Control
-var _hp_fill: ColorRect
-var _hp_ghost: ColorRect
-var _mp_fill: ColorRect
-var _st_fill: ColorRect
-var _xp_fill: ColorRect
+var _hp_fill: Control
+var _hp_ghost: Control
+var _mp_fill: Control
+var _st_fill: Control
+var _xp_fill: Control
 var _level_label: Label
 var _log_box: VBoxContainer
 var _bottom_center: VBoxContainer
@@ -43,7 +43,7 @@ var _target_hp: Label
 var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
-var _hunger_fill: ColorRect
+var _hunger_fill: Control
 var _zone_label: BandLabel
 var _victory := false
 var _prompt: BandLabel
@@ -267,6 +267,22 @@ func _apply_modal_visibility() -> void:
 			c.visible = show_hud
 
 
+## Palkin täyttö: Kenneyn UI-kitin pyöristetty palkki (9-osainen, väri self_modulate-värityksellä); leveyttä muutetaan `size.x`:llä.
+static func _bar_fill(color: Color, height: float) -> NinePatchRect:
+	var small := height < 18.0
+	var np := NinePatchRect.new()
+	np.texture = load("res://assets/ui/kenney_bar_fill_small.png" if small else "res://assets/ui/kenney_bar_fill.png") as Texture2D
+	var m := 5 if small else 7
+	np.patch_margin_left = m
+	np.patch_margin_right = m
+	np.patch_margin_top = m
+	np.patch_margin_bottom = m
+	np.self_modulate = color
+	np.size = Vector2(BAR_W, height)
+	np.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return np
+
+
 ## Yksi tilapalkki: tausta, (haamu)täyttö, täyttö ja arvoteksti samassa Control-solmussa. Palauttaa solmut sanakirjassa.
 func _stat_row(parent: Control, height: float, color: Color, font_size: int, ghost_color := Color(0, 0, 0, 0)) -> Dictionary:
 	var row := Control.new()
@@ -280,16 +296,11 @@ func _stat_row(parent: Control, height: float, color: Color, font_size: int, gho
 	row.add_child(bg)
 	var out := {}
 	if ghost_color.a > 0.0:
-		var g := ColorRect.new()
-		g.color = ghost_color
-		g.size = Vector2(BAR_W, height)
+		var g := _bar_fill(ghost_color, height)
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(g)
 		out["ghost"] = g
-	var f := ColorRect.new()
-	f.color = color
-	f.size = Vector2(BAR_W, height)
-	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var f := _bar_fill(color, height)
 	row.add_child(f)
 	out["fill"] = f
 	if font_size > 0:
@@ -360,7 +371,7 @@ func _process(delta: float) -> void:
 	_hp_ghost.size.x = move_toward(_hp_ghost.size.x, hp_w, 60.0 * delta)
 	_mp_fill.size.x = BAR_W * v.mp / maxf(v.max_mp, 0.01)
 	_st_fill.size.x = BAR_W * v.stamina / v.max_stamina
-	_st_fill.color = Color(0.3, 0.75, 0.3) if v.stamina > 10.0 else Color(0.8, 0.6, 0.2)
+	_st_fill.self_modulate = Color(0.3, 0.75, 0.3) if v.stamina > 10.0 else Color(0.8, 0.6, 0.2)
 	var prog := run.progression
 	_level_label.text = "%s   ·   Taso %d   ·   Taitopisteet %d%s" % [run.form_name(), prog.level, prog.skill_points, "   ·   KATTO (kokemus kertyy)" if prog.at_cap() else ""]
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
@@ -368,7 +379,7 @@ func _process(delta: float) -> void:
 	_mp_text.text = "MP  %d / %d" % [int(v.mp), int(v.max_mp)]
 	_st_text.text = "Stamina  %d / %d" % [int(v.stamina), int(v.max_stamina)]
 	_hunger_text.text = "Nälkä" if not run.is_hungry() else "NÄLKÄ!"
-	_hunger_fill.color = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
+	_hunger_fill.self_modulate = Color(0.85, 0.55, 0.15) if not run.is_hungry() else Color(0.9, 0.25, 0.15)
 	_prompt.text = player.interact_prompt()
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else clampf(prog.xp / prog.xp_needed(), 0.0, 1.0))
 	_update_hotbar()

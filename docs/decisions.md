@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-21 – Käyttäjän omat assettipaketit (`*_owner`)
+Käyttäjä lisäsi kansioon `assets/_source` paketteja nimellä `*_owner` ja kertoi tarkistaneensa ne; päätös: kaikki otetaan käyttöön, eikä sopivuutta kysytä uudelleen. Ensimmäinen vaihe: rekvisiittaroolit (`data/props.json`: leirin tavara, työkalut, työpisteet, aseet, kilvet) pesiin (`DenSprawl`, oma satunnaislukugeneraattori) ja aarrehuoneisiin (`TreasureRoom._cave_arms`, vain tasaiselle lattialle); HUD-palkit UI-kitin 9-osaisilla kuvilla; kylän esineet OBJ-kitistä (`Outdoor._village_dressing`, törmäys esineen omana lapsena, jotta proppitarkistus ohittaa sen). Uudet esineet sijoitetaan vain, jos lattia on tasainen (audit: upotus ja leijuminen). Tekemättä: ks. CLAUDE.md 000b.
+
 ## 2026-11-21 – F8-korjauskierros 6 (kulmien normaalit, portin kehyskivet)
 Luolaverkon kärkinormaalit olivat yhden ruudun gradientteja (kohinaisia pilarien ja katon kulmissa: tumma viiru ja outo varjostus); ne pehmennetään nyt 3x3x3-naapuruston yli (`SurfaceNets.mesh_field`, riippuu vain kentästä, joten palojen sauma ei muutu; luolavälimuisti CACHE_VERSION 44). Geometria ennallaan (ei "uusia kulmia": raportin pyyntö toteutettiin yksinkertaisimmalla tavalla, normaalien pehmennyksellä). Aarrehuoneen (kitin luolatyyli) kehyskivet leikkasivat portin kehystä (portti 4,4 x 1,4 m, kivet 0,75 m huoneen reunan takana); ne siirretään `GATE_CLEAR` 0,8 m ulospäin. Leikkausta ei voitu varmistaa kuvasta (kohta on pimeä): tilat "Korjattu, tarkistamatta pelissä". Testit test_cave_mesh, test_treasure_rooms ja audit läpi. Vaikutus: `core/surface_nets.gd`, `world/cave_world.gd`, `world/treasure_room.gd`, `debug/bug_mark.gd` (jäsennysvirhe korjattu).
 

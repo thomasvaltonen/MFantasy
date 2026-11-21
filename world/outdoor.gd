@@ -6,6 +6,7 @@ extends Node3D
 
 const NATURE := "res://assets/glTF/"
 const VILLAGE := "res://assets/village/"
+const VILLAGE_KIT := "res://assets/village_kit/"   # Modular Village -kitin pienet esineet (OBJ, tasavärit)
 const TREES := ["CommonTree_1", "CommonTree_2", "CommonTree_3", "Pine_1", "Pine_2", "Pine_3", "TwistedTree_1", "DeadTree_1"]
 const GRASS := ["Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Common_Short", "Fern_1"]
 const SMALL := ["Bush_Common", "Bush_Common_Flowers", "Flower_3_Group", "Flower_4_Group", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
@@ -288,7 +289,90 @@ func _village(v: Dictionary) -> void:
 				add_child(cr)
 				_settle(cr, 0.5)
 				_trunk(cg, 0.55, 1.0)
+	_village_dressing(c)
 	_fence(c, village_radius * 0.95)
+
+
+## Kitin esine (OBJ-verkko tasaväreillä): origo mallin omassa pohjassa; mitat noin metreinä.
+func _kit_piece(name_v: String, size_mult: float = 1.0) -> Node3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = load(VILLAGE_KIT + name_v + ".obj") as Mesh
+	mi.scale = Vector3.ONE * size_mult
+	var holder := Node3D.new()
+	holder.add_child(mi)
+	return holder
+
+
+## Kylän koristeet: kaivo, kärryt keskustan lähellä sekä tynnyreitä, laatikoita ja heinää talojen ovien vieressä. Oma satunnaislukugeneraattori (ei siirrä kasvillisuutta).
+func _village_dressing(c: Vector2) -> void:
+	var drng := RandomNumberGenerator.new()
+	drng.seed = hash([int(c.x), int(c.y)])
+	var items: Array = []   # [kitin nimi, paikka xz, koko, törmäyssäde, törmäyskorkeus]
+	items.append(["Prop_Well_1", c + Vector2(-1.5, 5.8), 1.4, 1.2, 1.6])
+	items.append(["Prop_Cart_1_Barrels", c + Vector2(6.5, 3.0), 1.0, 1.0, 1.0])
+	items.append(["Prop_Cart_1_Hay", c + Vector2(-6.5, -3.0), 1.0, 1.0, 1.0])
+	for h in houses:
+		var pos: Vector3 = h["pos"]
+		var yaw: float = h["yaw"]
+		var fwd := Vector3(sin(yaw), 0, cos(yaw))   # talon etupuoli (ovi)
+		var side := Vector3(cos(yaw), 0, -sin(yaw))
+		var front := Vector2(pos.x, pos.z) + Vector2(fwd.x, fwd.z) * (float(h["d"]) * 0.5 + 1.4)
+		var sx := (1.0 if drng.randf() < 0.5 else -1.0) * (float(h["w"]) * 0.5 - 0.4)
+		var at := front + Vector2(side.x, side.z) * sx
+		var pick: Array = [["Prop_Barrel_1", 1.0, 0.35, 0.55], ["Prop_Barrel_2", 1.0, 0.35, 0.6], ["Prop_Barrel_1_Open", 1.0, 0.35, 0.5]]
+		var pk: Array = pick[drng.randi() % pick.size()]
+		items.append([pk[0], at, pk[1], pk[2], pk[3]])
+	var placed: Array[Vector2] = []
+	for it in items:
+		var xz: Vector2 = it[1]
+		var g: Variant = ground_at(xz.x, xz.y)
+		if g == null:
+			continue
+		var blocked := false
+		var cd := xz.distance_to(c)
+		var gc0: Variant = ground_at(c.x, c.y)
+		if gc0 != null and absf((g as Vector3).y - (gc0 as Vector3).y) > 1.0:
+			blocked = true   # kylän reunan kuoppa: maasto ja fysiikkalattia eroavat (audit: upotus)
+		if absf(cd - 4.0) < float(it[3]) + 0.9 or xz.distance_to(c + Vector2(2.0, -1.5)) < float(it[3]) + 2.2:
+			blocked = true   # keskusaukion laatikkorengas (säde 4 m) ja kärry (c + (2, -1,5)) ovat jo paikoillaan
+		var half := maxf(float(it[3]), 0.5) * 1.7   # jalanjäljen puolikas (kärryn pituus 3,4 m)
+		for dx in [-1.0, 1.0]:
+			for dz in [-1.0, 1.0]:
+				var gc: Variant = ground_at(xz.x + dx * half, xz.y + dz * half)
+				if gc == null or absf((gc as Vector3).y - (g as Vector3).y) > 0.2:
+					blocked = true   # rinne: esine upottaisi tai leijuisi
+		for q in placed:
+			if q.distance_to(xz) < float(it[3]) * 2.0 + 1.0:
+				blocked = true   # ei päällekkäin toisen kitin esineen kanssa
+		for h in houses:
+			var hp: Vector3 = h["pos"]
+			var hy: float = h["yaw"]
+			var rel := xz - Vector2(hp.x, hp.z)
+			var lx := rel.x * cos(hy) - rel.y * sin(hy)   # talon oma koordinaatisto (ovi +z)
+			var lz := rel.x * sin(hy) + rel.y * cos(hy)
+			var r := float(it[3]) * 1.7 + 0.3
+			if absf(lx) < float(h["w"]) * 0.5 + r + 0.6 and absf(lz) < float(h["d"]) * 0.5 + r + 0.6:   # +0,6 m: katon ulkonema
+				blocked = true   # ei talon sisään
+		if blocked:
+			continue
+		placed.append(xz)
+		var node := _kit_piece(str(it[0]), float(it[2]))
+		node.name = "Kit_" + str(it[0])
+		node.position = g
+		node.rotation.y = drng.randf() * TAU
+		add_child(node)
+		_settle(node, 1.2)
+		# törmäys esineen omana lapsena (proppitarkistus ohittaa esineen omat törmäykset lattiamittauksessa)
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = float(it[3])
+		cyl.height = float(it[4])
+		cs.shape = cyl
+		cs.position.y = float(it[4]) * 0.5
+		body.add_child(cs)
+		node.add_child(body)
 
 
 ## Yksinkertainen talo: lattia, seinät (ovi edessä +z, ikkunoita), kulmapylväät ja katto. Mitat seinämoduuleissa (2 m).
