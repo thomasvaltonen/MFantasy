@@ -135,7 +135,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 2. **Lisenssiauditointi:** päivitä `assets/CREDITS.md` luokituksella ✅/⚠️/❓ ja kirjaa tekoälymallien kohta. Selvitä ⚠️/❓-assettien lähteet ennen julkaisua.
 3. **Evoluutiopuun ja ryhmittymien tarkistus:** puun muotomäärä (10) ylittää alkuperäisen 6–8:n tavoitteen; päätä pidetäänkö se. Tarkista, onko jokin haara tai ryhmittymämekaniikka riippuvainen poistetusta seuraajamekaniikasta.
 4. **Kuoleman jälkeinen paluu lepopaikkaan:** lyhyt siirtymä ja viesti (toiminnallisuus on tehty, ulkoasu ei).
-5. **Ohjaintuki:** pelaaminen ohjaimella tehty 22.11. (liike, kamera, iskut, juoksu, hiipiminen, taidot, vuorovaikutus, kartta, tauko; asettelu `autoload/input_setup.gd`, testi `tests/fast/test_gamepad.gd`, ohjerivi `HELP_PAD`). Jäljellä: valikoiden fokusnavigointi ja tekstirivien ohjainkäyttö (välilehdet `focus_mode` NONE, ks. kohta 0), aloitusnäytön ohjainkäyttö; ohjainta ei ole testattu oikealla laitteella.
+5. **Ohjaintuki** (pelaaminen, valikot, aloitusnäyttö); nyt vain intron ohitus tunnistaa ohjaimen.
 6. **Tasapainotus:** bottiajo ja ensimmäisen evoluution ajoitus (8–12 min) palautteen perusteella; tarkista `balance.json`:n kattavuus.
 7. **Taitomäärä ja piilotetut:** 38 taitoa, joista 4 piilotettua (tavoite noin kolmasosa) — lisää piilotettuja tai päätä muuttaa tavoitetta.
 8. **Ryhmittymiä 4 → 4–6** ja ulkomaailman sisällön laajentaminen (pääjuonen yhteydessä); alueita 6 (tavoite 6–10).

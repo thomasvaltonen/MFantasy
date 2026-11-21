@@ -9,8 +9,6 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-## Ohjaimen ohjerivi (näytetään, kun ohjain on kytketty): kasvonapit ja Back ovat kaksikerroksiset (LT pohjassa vaihtoehtoiset toiminnot, ks. autoload/input_setup.gd)
-const HELP_PAD := "Vasen tikku liike · Oikea tikku kamera · RB kevyt isku · RT raskas isku · LB juoksu · L3 hiipi · A hyppy · B väistö · X avaa · Y arvioi · ristiohjain taidot 1–4 · R3 kartta · Back valikko · Start tauko · LT+A kätke · LT+B uhkaile · LT+X lepää · LT+Y lahja · LT+Back kehity"
 const HELP_BASE := "WASD liike · Shift juoksu · Ctrl hiipi (vaihto) · Väli hyppy · Hiiri: vasen kevyt isku, oikea raskas isku · 1–4 taidot · E syö / avaa · F arvioi · Z lepää · T kätke · G lahja · H uhkaile · V kehity · M kartta · Tab valikko · Esc tauko · F8 bugiraportti · F11 koko näyttö"
 var _help: BandLabel
 var _help_dodge := false
@@ -148,8 +146,7 @@ func _ready() -> void:
 
 	var help := BandLabel.new(UiStyle.F_SMALL, UiStyle.MUTED.lightened(0.25), 0.5, 560.0)
 	help.hide_when_empty = false
-	help.text = _help_base()
-	Input.joy_connection_changed.connect(func(_id: int, _on: bool) -> void: _help.text = _help_base() + (" · " + str(DataDB.survival["dodge"]["hint"]) if _help_dodge else ""))
+	help.text = HELP_BASE
 	help.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_help = help
 	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -289,10 +286,6 @@ func _ready() -> void:
 	Events.message.emit("[Herää. Olet heikoin.]", "info")
 
 
-func _help_base() -> String:
-	return HELP_PAD if not Input.get_connected_joypads().is_empty() else HELP_BASE
-
-
 ## Modaalin (valikko, kehitys, loot, kartta, tauko, kuolema) ollessa auki HUD:n lohkot piilotetaan, jotta ne eivät peitä valikkoa tai ole sen alla.
 func modal_open() -> bool:
 	return _menu.visible or _evo_menu.visible or _dead or (_loot != null and is_instance_valid(_loot)) or (_map != null and is_instance_valid(_map)) or (_pause != null and is_instance_valid(_pause))
@@ -389,7 +382,7 @@ func _process(delta: float) -> void:
 	_apply_modal_visibility()
 	if _help != null and player != null and not _help_dodge and player.dodge_known():
 		_help_dodge = true   # väistön ohje näytetään vasta, kun väistö on ansaittu
-		_help.text = _help_base() + " · " + str(DataDB.survival["dodge"]["hint"])
+		_help.text = HELP_BASE + " · " + str(DataDB.survival["dodge"]["hint"])
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0
