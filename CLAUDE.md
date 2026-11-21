@@ -16,6 +16,8 @@ Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 
 **Pysyvä sääntö (testit):** työn aikana ajetaan vain korjaukseen liittyvät testit (`node tools/run_tests.js fast <tiedosto.gd>`) ja nopea ryhmä (`node tools/run_tests.js fast`). Koko sarja (`node tools/run_tests.js all`, kesto noin 30 min) ajetaan kerran jonon lopussa ennen vientiä ja pushia, ei jokaisen tehtävän jälkeen; käynnistä se taustalle heti, kun jono on tehty, ja jatka seuraavaa tehtävää samalla. Tarkista tulos ennen vientiä; jos sitä ei ehditä ajaa, se sanotaan raportin ensimmäisenä asiana. Raportoi myös sarjan kesto. Testit on jaettu kansioihin `tests/fast/` (ei lataa maailmaa) ja `tests/slow/` (lataa maailman, aluetta tai testimaailman); ajajalla on ryhmäkohtainen aikaraja (fast 10 min, slow 45 min), yksittäisellä testillä 120 s valvoja (`tests/pre_run.gd`, `TEST_LIMIT_S`) ja jumivalvonta, ja se tulostaa kolme hitainta tiedostoa. Uusi testi sijoitetaan kansioon sen mukaan, lataako se maailman. Taustalämmityksen stressitestistä (`tests/slow/test_warm_stress.gd`) ajetaan tavallisessa ajossa lyhyt versio; raskas versio (`node tools/run_tests.js slow test_warm_stress.gd --heavy`) ajetaan erikseen aina, kun taustalämmitystä tai luolan välimuistia (`world/cave_world.gd`, `world/world.gd`) muutetaan.
 
+**Testilukko (`tools/test_lock.js`).** `node tools/run_tests.js all` ja `slow` ottavat koneen yhteisen lukon (`<git-common-dir>/mfantasy-test.lock`, kaikki worktreet jakavat sen) ja odottavat enintään 90 min, jos toinen ajaa sarjaa; `fast`, `audit` ja yksittäiset tiedostot (`fast <tiedosto.gd>`) eivät tarvitse lukkoa. Lukko vapautetaan lopussa, virheessä, aikarajassa ja Ctrl-C:ssä; kaatuneen prosessin (esim. `taskkill //F`) jäljelle jättämä lukko tunnistetaan ja vapautetaan automaattisesti, kun omistajaprosessia ei enää ole. Elävän prosessin lukkoa ei poisteta käsin. Tämä on eri lukko kuin mainiin integroinnin lukko (`mfantasy-integration.lock`).
+
 **Rutiinit ilman lupaa:** commit, liittyvät testit muutosten välissä, koko sarja, vienti ja push lopuksi. Pysähdy vain, jos tarvitset assetin, päätöksen tai pelitestin.
 
 **Kuvatarkistus:** jokaisen visuaalisen tai sijoittelumuutoksen jälkeen ota kuvat muuttuneista kohdista pelaajan kuvakulmasta (`debug/style_slice.tscn`, `debug/space_shots.tscn`) ja tarkista ne itse (leijuminen, leikkautuminen, tyyliopas); korjaa ennen raportointia ja kerro, mitä tarkistit. F8-raportista avaa kohta (`debug/bug_open.tscn`) ja ota omat kuvasi ennen korjausta.
@@ -52,7 +54,7 @@ Godot 4.7.2 (tavallinen, ei .NET; GUT 9.6.1 kansiossa `addons/gut`). Windowsilla
 
 ```
 tools\godot.cmd --headless --path . --import                                        # tuonti
-node tools/run_tests.js all                                                         # kaikki testit (fast + slow, aikarajat); tai fast / slow
+node tools/run_tests.js all                                                         # kaikki testit (fast + slow + audit, aikarajat); tai fast / slow; `all` ja `slow` ottavat koneen testilukon (alla)
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gdir=res://tests/fast   # yksi ryhmä suoraan
 tools\godot.cmd --headless --path . -s addons/gut/gut_cmdln.gd -gexit -gselect=test_region_layout.gd   # yksi tiedosto
 python tools/import_generated.py [nimi]                                           # tekoälymallien tuonti: assets/generated glb models/ (+ <nimi>.txt: mikä, työkalu, ihmismäinen kyllä/ei) -> Blender-käsittely -> assets/generated/, data/generated.json
