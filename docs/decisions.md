@@ -314,3 +314,7 @@ Syy löytyi mittaamalla (`debug/nav_probe.tscn`): ylempi spiraali ja keskikehä 
 
 ## 2026-11-22 – r2:n sivukammiot
 Länsinen sivukammio oli saareke: sen tunneli alkoi rotkon seinästä korkealta. Uusi ramppi nousee oikopolun lattiasta, ja kammio on asutuksen alueena (`areas`). Itäinen yläkammio on matala linssi 24,5 m korkeudella; kolme ramppiyritystä ei yhdistänyt sitä verkkoon, joten se jää pois asutuksesta (avoin). Vain r2:n data muuttui, rajat ennallaan.
+## 2026-11-22 – Tuonti ei enää muuta .import-tiedostoja worktreissä
+Päätös: `.gitattributes`: `*.import text eol=lf`; `project.godot`: `rendering/textures/vram_compression/import_s3tc_bptc=true`.
+Syy: (1) `core.autocrlf=true` + LF-indeksi + Godotin LF-kirjoitus teki jokaisesta tuonnista ~1250 "muuttunutta" `.import`-tiedostoa (sisältö identtinen). (2) Vientiasetus (`export_presets.cfg`) vaatii S3TC/BPTC-pakkauksen, mutta projektin tuonti-asetus puuttui, joten Godot pudotti VRAM-pakkausta käyttävän tekstuurin (`compress/mode=2`) lossless-tilaan ja kirjoitti `.import`-tiedoston uusiksi; samassa tuonnissa osalle tekstuureista arvottiin uusi uid. Oikea asetus: VRAM-pakkaus päälle (pienempi muisti ja nopeampi vienti), kuten viennissä.
+Vaikutus: tuore worktree (2522 tuotua tiedostoa) tuo ilman yhtäkään muutosta. Jo olemassa oleva worktree: `git rebase main` ja kerran `git add --renormalize '*.import'` (vain indeksi).
