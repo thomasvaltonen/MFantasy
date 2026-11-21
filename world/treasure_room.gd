@@ -418,6 +418,7 @@ func _torch(p: Vector3) -> void:
 # kitin metalli- ja puuosat saavat tyylioppaan materiaalit (Stylize). Kattona ja kaiverruksena on SDF:n kallio. Keskellä arkku (Region), ympärillä aarteita.
 
 const KIT := "res://assets/Models/GLB format/"
+const GATE_CLEAR := 0.8   # kehyskivien siirto ulospäin portin takaa (F8 13:56:45, 16:06:14, 19:13:51)
 
 
 func _kit(piece: String) -> Node3D:
@@ -486,7 +487,7 @@ func _ready_cave() -> void:
 	# tunnelin suun sauma: kivikasa ja irtokiviä (sama ratkaisu kuin muissa huoneissa)
 	var margin := float(DataDB.rooms["margin"])
 	var at := _out * (_half_out + margin)
-	_collar_rocks(at)
+	_collar_rocks(at + _out * GATE_CLEAR)   # kehyskivet portin ulkopuolelle: portti (1,4 m syvä, 4,4 m leveä) ei leikkaa niitä
 	if ground.is_valid():
 		var mouth := global_position + _out * (_half_out + margin + 1.6)
 		var g: Vector3 = ground.call(mouth.x, mouth.z)

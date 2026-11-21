@@ -42,6 +42,7 @@ static func mesh_field(vals: PackedFloat32Array, origin: Vector3, cell: float, n
 	var norms := PackedVector3Array()
 	var cv := PackedFloat32Array()
 	cv.resize(8)
+	var cell_of: Array[Vector3i] = []
 	for cz in C:
 		for cy in C:
 			for cx in C:
@@ -71,7 +72,28 @@ static func mesh_field(vals: PackedFloat32Array, origin: Vector3, cell: float, n
 				var g := Vector3(gx, gy, gz)
 				vidx[cx + C * (cy + C * cz)] = verts.size()
 				verts.append(origin + (Vector3(cx - 1, cy - 1, cz - 1) + lp) * cell)
-				norms.append((-g).normalized() if g.length() > 0.00001 else Vector3.UP)
+				var gn := (-g).normalized() if g.length() > 0.00001 else Vector3.UP
+				norms.append(gn)
+				cell_of.append(Vector3i(cx, cy, cz))
+	# Normaalit pehmennetään 3x3x3-naapuruston yli: yhden ruudun gradientti on kulmissa kohinainen (särmä, tumma viiru varjossa).
+	# Tulos riippuu vain kentästä, joten palojen sauma ei näy.
+	var raw := norms.duplicate()
+	for vi in verts.size():
+		var c3: Vector3i = cell_of[vi]
+		var acc := Vector3.ZERO
+		for dz in range(-1, 2):
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var x := c3.x + dx
+					var y := c3.y + dy
+					var z := c3.z + dz
+					if x < 0 or y < 0 or z < 0 or x >= C or y >= C or z >= C:
+						continue
+					var j := vidx[x + C * (y + C * z)]
+					if j >= 0:
+						acc += raw[j]
+		if acc.length() > 0.00001:
+			norms[vi] = acc.normalized()
 	var idx := PackedInt32Array()
 	for pz in range(1, n + 1):
 		for py in range(1, n + 1):

@@ -4,8 +4,8 @@ extends Node
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
-	var status := {"avoin": "Avoin", "tarkistettu": "Korjattu, tarkistettu", "tarkistamatta": "Korjattu, tarkistamatta pelissä"}.get(a[1] if a.size() > 1 else "", "")
+	var status: String = {"avoin": "Avoin", "tarkistettu": "Korjattu, tarkistettu", "tarkistamatta": "Korjattu, tarkistamatta pelissä"}.get(a[1] if a.size() > 1 else "", "") as String
 	for d in (a[0] if a.size() > 0 else "").split(","):
-		var ok := status != "" and BugReport.mark("%s/%s" % [BugReport.base_dir(), d], status, a[2] if a.size() > 2 else "")
+		var ok: bool = status != "" and BugReport.mark("%s/%s" % [BugReport.base_dir(), d], status, a[2] if a.size() > 2 else "")
 		print("%s: %s" % [d, "merkitty" if ok else "EPÄONNISTUI"])
 	get_tree().quit()

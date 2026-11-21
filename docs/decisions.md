@@ -2,6 +2,9 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-21 – F8-korjauskierros 6 (kulmien normaalit, portin kehyskivet)
+Luolaverkon kärkinormaalit olivat yhden ruudun gradientteja (kohinaisia pilarien ja katon kulmissa: tumma viiru ja outo varjostus); ne pehmennetään nyt 3x3x3-naapuruston yli (`SurfaceNets.mesh_field`, riippuu vain kentästä, joten palojen sauma ei muutu; luolavälimuisti CACHE_VERSION 44). Geometria ennallaan (ei "uusia kulmia": raportin pyyntö toteutettiin yksinkertaisimmalla tavalla, normaalien pehmennyksellä). Aarrehuoneen (kitin luolatyyli) kehyskivet leikkasivat portin kehystä (portti 4,4 x 1,4 m, kivet 0,75 m huoneen reunan takana); ne siirretään `GATE_CLEAR` 0,8 m ulospäin. Leikkausta ei voitu varmistaa kuvasta (kohta on pimeä): tilat "Korjattu, tarkistamatta pelissä". Testit test_cave_mesh, test_treasure_rooms ja audit läpi. Vaikutus: `core/surface_nets.gd`, `world/cave_world.gd`, `world/treasure_room.gd`, `debug/bug_mark.gd` (jäsennysvirhe korjattu).
+
 ## 2026-11-20 – F8-korjauskierros 5 (kuoppaan syntyneet kulkijat, arkun upotus)
 Kulkijat (13:48:04): kaksi kulkijaa syntyi samaan pisteeseen (sama tila, sama siirtymä), ja päällekkäiset kapselit työnsivät pienemmän olennon lattian läpi kallion sisään, jossa se putosi ja jäi kuoppaan. Nyt kulkijoiden kotipisteet erotetaan toisistaan (`Region._wander_taken`) ja piste haetaan tilan oikealta lattialta (`_wander_floor`: enintään 1,3 m poikkeama tilan lattiasta). Uusi testi `tests/slow/test_spawns.gd` (raportoitujen maailmojen siemenet) epäonnistuu vanhalla koodilla (olento -25 m lattian alla). Arkun upotus (07:51:12): huonearkut sijoitetaan fysiikkalattialle (edellinen kierros); mitattu upotus nyt korkeintaan 0,11 m, ja arkun raja tiukennettiin 0,15 m:iin (`prop_rules.json`). Ei tehty: kulmien ulkoasu (13:56:23) ja portin ja kiviseinän sulautuminen (13:56:45).
 

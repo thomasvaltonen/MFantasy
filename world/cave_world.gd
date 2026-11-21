@@ -2,7 +2,7 @@ class_name CaveWorld
 extends Node3D
 ## Rakentaa SDF-luolaston palasina: mesh + törmäysmuoto per pala. Tulos tallennetaan levylle (cache).
 
-const CACHE_VERSION := 43
+const CACHE_VERSION := 44
 
 var sdf: CaveSdf
 var cell := 0.7
