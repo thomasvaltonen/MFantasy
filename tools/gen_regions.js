@@ -297,17 +297,18 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const c = new Cave(6612);
   const ring = (r, y, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return pts; };
   c.tube(ring(17, 9), 3.5);           // alataso
-  c.tube(ring(12, 19), 3.5);          // keskitaso
+  c.tube(ring(12, 19).slice(2, 7), 3.5);   // keskitaso: vain puolikas (z>0); toinen puoli on spiraalin aluetta, ja täysi kehä söi spiraalin lattian (rampin lattia ei erottunut kehän ilmasta)
   c.hall(0, 30, 0, 13, 6, 13, 4);     // ylÃ¤sali
   c.tube([[0, 9, 0], [0, 20, 0], [0, 31, 0]], 3.6);     // keskikuilu
   c.tube([[0, 12, 0], [8, 12, 0], [15, 11, 0]], 2.4);   // alatason keskiyhteys
   // spiraalirampit: alataso -> keskitaso -> ylÃ¤sali kaaria pitkin
   const spiral = (r, y0, y1, a0, a1, n = 9) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t; pts.push([Math.cos(a) * r, y0 + (y1 - y0) * t, Math.sin(a) * r]); } return pts; };
-  c.tube(spiral(15, 9, 19, 0, Math.PI), 3.5);
-  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 3.5);
+  c.tube(spiral(15, 9, 19, 0, Math.PI), 4.6);
+  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 4.6);
+  c.tube([[11, 29.5, 0], [6, 29.8, 0], [0, 30, 0]], 4.4);   // rampin päätyosa avautuu salin kuoppaan (sali on kaareva: rampin lattia jäi sen reunan alapuolelle)
   // kammiot kehien varrella
   c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5);   // (etelÃ¤n puoleinen rengaskammio puuttuu: spiraaliramppi kulkee siitÃ¤)
-  c.hall(12, 20.5, 0, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
+  c.hall(11, 20.5, 8, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
   // sisÃ¤Ã¤ntulokammio etelÃ¤ssÃ¤
   c.hall(0, 10, -36, 7, 4, 7, 3);
   c.tube([[0, 9, -14], [0, 9, -26], [0, 9.5, -34]], 3.4);
