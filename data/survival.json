@@ -210,5 +210,29 @@
   "alert_chance": 0.6,
   "alert_sight_min": 12.0,
   "no_mp_msg": "[MP ei riitä tarkkailuun.]"
+ },
+ "poise": {
+  "_comment": "Sitkeys (poise): keskeytyksen jälkeen vihollinen on immuuni uudelle keskeytykselle; koko ratkaisee, kuka keskeytyy; jatkuva hakkaaminen laukaisee lajikohtaisen reaktion. Lähtöarvoja, säädetään pelitestin mukaan.",
+  "immunity_s": 1.2,
+  "light_stagger_max_ratio": 1.15,
+  "size_poise_exp": 1.0,
+  "min_ratio": 0.5,
+  "streak_window_s": 2.5,
+  "streak_hits": 3,
+  "reaction_cooldown_s": 6.0,
+  "retreat_s": 1.8,
+  "sidestep_speed": 6.5,
+  "sidestep_s": 0.25,
+  "reactions": {
+   "test_enemy": "retreat",
+   "skirmisher": "sidestep",
+   "crystal_goblin": "retreat",
+   "ember_goblin": "counter",
+   "ork": "counter",
+   "ork_chief": "counter",
+   "brute": "counter",
+   "gloom_spider": "sidestep",
+   "slag_spider": "sidestep"
+  }
  }
 }

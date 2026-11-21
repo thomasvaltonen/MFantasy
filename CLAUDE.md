@@ -100,6 +100,7 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 - Luolan tasot: aloitusalueen kammiot 15 % suuremmat ja korkeammat (`HALL_SCALE`); muut alueet odottavat hyväksyntää.
 - Käyttäjän omistamat assettipaketit (`assets/_source/*_owner`, käyttäjä on tarkistanut ne sopiviksi; kaikki käytettävissä, ks. Avoimet tehtävät 000b): käytössä 5 pakettia: rekvisiittakirjaston roolit pesiin ja aarrehuoneisiin (`data/props.json`), aseet aarrehuoneisiin, UI-kitin palkkikuvat HUD:iin (`ui/hud.gd` `_bar_fill`), pieniä kylän esineitä ulkoalueelle (`world/outdoor.gd` `_village_dressing`).
 - F8-kierros 6 (21.11.): luolaverkon kärkinormaalit pehmennetty (kulmat; CACHE_VERSION 44), aarrehuoneen portin kehyskivet siirretty ulos portin tieltä; 4 raporttia "Korjattu, tarkistamatta pelissä".
+- Taistelu (21.11., `TEHTAVAT.md`): kevyt isku yhteen kohteeseen, raskas enintään kolmeen (sivukohteet 1/3), sitkeys (immuniteetti keskeytyksen jälkeen, koko, lajikohtaiset reaktiot; `survival.json` `poise`); hyökkäys liikkeestä odottaa. Voitto (kaikki jättiläiset kaatuneet) ei enää lopeta peliä; ulkomaailman reitin ehto korjattu (`large_killed`).
 - Testit: 314 testiä (fast 91, slow 216, audit 7; koko ajo 44 min, kone oli poikkeuksellisen hidas, tavallisesti noin 19 min; hidas kone: aseta `TEST_LIMIT_S`-ympäristömuuttuja, jos 120 s yksittäisraja kaataa audit-testin), kaikki läpi (21.11.2026, ajettu ennen vientiä ja pushia); `lore.md` on olemassa mutta lyhyt (9 riviä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)

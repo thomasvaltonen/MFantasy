@@ -797,16 +797,12 @@ Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään.
 [R] tai [Enter] palaa lepopaikkaan" % [run.form_name(), run.progression.level, _zone_label.text, cause])
 
 
+## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
 func _on_victory() -> void:
 	_victory = true
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(1.5).timeout
 	var run := GameState.run
-	_end_screen("Syvyys on valloitettu.
-
-%s · taso %d
-Aika %d min
-
-[R] tai [Enter] jatka lepopaikasta" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)])
+	Events.message.emit("[Syvyys on valloitettu. %s · taso %d · aika %d min. Peli jatkuu.]" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)], "highlight")
 
 
 func _input(event: InputEvent) -> void:

@@ -541,6 +541,9 @@ func _face_player(delta: float, rate := -1.0) -> void:
 
 
 var _voice_cd := 0.0
+var _stagger_immune_until := 0.0   # keskeytyksen jälkeinen immuniteetti (sekunteja kellonajassa)
+var _hit_times: Array[float] = []   # viimeaikaiset osumat (jatkuvan hakkaamisen tunnistus)
+var _flurry_cd_until := 0.0
 
 
 ## Havaitessaan ääntelee lajin mukaan (data/audio.json -> voices); vaimenee etäisyyden mukaan.
@@ -894,7 +897,7 @@ func is_unaware() -> bool:
 	return state == S.IDLE or state == S.WANDER
 
 
-func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false) -> void:
+func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false) -> void:
 	if is_dead:
 		return
 	hp -= amount
@@ -930,19 +933,58 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_begin_flee(_player, 3.5, true)
 		_alert_kin()
 		return
-	# Horjahdus: raskas isku, jonka voima ylittää kestävyyden, keskeyttää hyökkäyksen.
-	var interrupts := heavy and amount >= float(cfg["poise"])
+	# Sitkeys (data/survival.json -> poise): koko ratkaisee, kuka keskeytyy; keskeytyksen jälkeen vihollinen on hetken immuuni uudelle keskeytykselle;
+	# sivukohde (raskaan iskun toissijainen osuma) ei horju eikä keskeydy.
+	var pz: Dictionary = DataDB.survival["poise"]
+	var now := Time.get_ticks_msec() / 1000.0
+	var ratio := maxf(float(cfg["scale"]) / maxf(_player.size_scale() if _player != null else 1.0, 0.1), float(pz["min_ratio"]))
+	var eff_poise := float(cfg["poise"]) * pow(ratio, float(pz["size_poise_exp"]))
 	var attacking := state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV
-	if not attacking or interrupts:
+	var immune := now < _stagger_immune_until
+	var interrupts := heavy and amount >= eff_poise
+	var light_ok := ratio <= float(pz["light_stagger_max_ratio"])   # kevyt isku horjauttaa vain oman kokoista tai pienempää
+	var staggers := (interrupts if attacking else (heavy or light_ok))
+	if staggers and not immune and not side:
 		if attacking:
 			_set_glow(Color.BLACK)
 		state = S.STAGGER
 		_stagger_t = 0.0
 		_stagger_len = 0.55 if heavy else 0.3
+		_stagger_immune_until = now + _stagger_len + float(pz["immunity_s"])
 		if not _em.play("hit", 1.0, 0.04, true):
 			_flinch(heavy)
+	if not side:
+		_note_flurry(now, attacking)
 	_alert_kin()
 	_settle_after_damage()
+
+
+## Jatkuva hakkaaminen: kun osumia tulee tiheään, laji reagoi omalla tavallaan (data/survival.json -> poise.reactions): perääntyy, väistää sivuun tai vastaiskee.
+func _note_flurry(now: float, attacking: bool) -> void:
+	var pz: Dictionary = DataDB.survival["poise"]
+	_hit_times.append(now)
+	while not _hit_times.is_empty() and now - _hit_times[0] > float(pz["streak_window_s"]):
+		_hit_times.pop_front()
+	var reaction := str(pz["reactions"].get(monster_id, ""))
+	if reaction == "" or is_giant or is_dead or _hit_times.size() < int(pz["streak_hits"]) or now < _flurry_cd_until or attacking:
+		return
+	_hit_times.clear()
+	_flurry_cd_until = now + float(pz["reaction_cooldown_s"])
+	match reaction:
+		"retreat":
+			_begin_flee(_player, float(pz["retreat_s"]), true)
+		"sidestep":
+			var away := (global_position - _player.global_position) if _player != null else Vector3.FORWARD
+			away.y = 0.0
+			var side_dir := Vector3(-away.z, 0.0, away.x).normalized() * (1.0 if randf() < 0.5 else -1.0)
+			state = S.STAGGER
+			_stagger_t = 0.0
+			_stagger_len = float(pz["sidestep_s"])
+			velocity.x = side_dir.x * float(pz["sidestep_speed"])
+			velocity.z = side_dir.z * float(pz["sidestep_speed"])
+			_stagger_immune_until = now + _stagger_len + float(pz["immunity_s"])
+		"counter":
+			_begin_telegraph()   # vastaisku: vihollinen lataa iskun heti
 
 
 ## Vahingon jälkeen ei koskaan välinpitämättömyyttä: luonne ratkaisee, taistellaanko vai paetaanko.

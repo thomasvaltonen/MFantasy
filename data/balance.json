@@ -34,7 +34,8 @@
       "finisher_windup": 0.2,
       "finisher_recovery": 0.34,
       "finisher_range_bonus": 0.4,
-      "finisher_shake": 0.12
+      "finisher_shake": 0.12,
+      "max_targets": 1
     },
     "heavy": {
       "cost": 22,
@@ -42,7 +43,7 @@
       "windup": 0.55,
       "recovery": 0.6,
       "range": 2.1,
-      "half_arc_deg": 95,
+      "half_arc_deg": 50,
       "lunge_speed": 5,
       "knockback": 8,
       "assist_range": 3.5,
@@ -50,7 +51,10 @@
       "shake": 0.18,
       "armor_windup": true,
       "armor_knockback_mult": 0.25,
-      "ring_radius": 2.3
+      "ring_radius": 2.3,
+      "max_targets": 3,
+      "side_damage_frac": 0.33,
+      "side_knockback_frac": 0.4
     },
     "sprint_resume_frac": 0.4
   },

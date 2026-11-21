@@ -163,6 +163,11 @@ func _build_body() -> void:
 	_ap.play("Idle")
 
 
+## Pelaajan muodon koko (vihollisen sitkeys vertaa tähän).
+func size_scale() -> float:
+	return _form_scale()
+
+
 ## Muodon koko (data: evolutions.json -> appearance.scale), jonka mukaan kamera skaalautuu.
 func _form_scale() -> float:
 	if run == null or not run.forms.has(run.form_id):
@@ -524,6 +529,8 @@ func _do_hit() -> void:
 	var cos_arc := cos(deg_to_rad(a["half_arc_deg"]))
 	var hit_any := false
 	var strong := _atk_heavy or _atk_finisher
+	# Kohteet: kevyt isku (ja päätösisku) osuu vain lähimpään; raskas isku enintään kolmeen kapeassa kaaressa (lähin täysi vahinko, muut murto-osa, ei keskeytystä).
+	var cands: Array = []
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_dead:
 			continue
@@ -534,13 +541,24 @@ func _do_hit() -> void:
 			continue
 		if dist > 0.01 and f.dot(to / dist) < cos_arc:
 			continue
+		cands.append({"e": e, "d": dist})
+	cands.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["d"]) < float(y["d"]))
+	var max_targets := int(a.get("max_targets", 99))
+	if _atk_finisher:
+		max_targets = 1
+	for i in mini(cands.size(), max_targets):
+		var e: Enemy = cands[i]["e"]
+		var side := i > 0
 		var dmg := _damage_roll(a["damage"], _atk_heavy)
 		var sneak := _is_sneak_attack(e)
-		if sneak:
+		if sneak and not side:
 			dmg *= float(combat["sneak_attack_mult"]) + mod("sneak_attack_mult")
 			Events.sneak_attack.emit()
 		var kb := float(a["knockback"]) * (1.0 + mod("knockback_mult"))
-		e.take_hit(dmg, global_position, kb, strong, sneak)
+		if side:
+			dmg *= float(a.get("side_damage_frac", 0.33))
+			kb *= float(a.get("side_knockback_frac", 0.4))
+		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side)
 		Events.dealt_damage.emit(dmg)
 		hit_any = true
 	hit_any = _hit_nests(float(a["range"]) + 1.3, cos_arc, strong) or hit_any
