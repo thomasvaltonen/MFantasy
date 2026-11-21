@@ -46,20 +46,26 @@ static func shadow(panel: Control) -> void:
 	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(sh)
 	parent.move_child(sh, panel.get_index())
+	# heikot viittaukset: lambda ei saa pitää vapautettua solmua kiinni (muuten moottori tulostaa virheen)
+	var pw: WeakRef = weakref(panel)
+	var sw: WeakRef = weakref(sh)
 	var sync := func() -> void:
-		if not is_instance_valid(panel):
+		var p: Control = pw.get_ref() as Control
+		var sd: Control = sw.get_ref() as Control
+		if p == null or sd == null:
 			return
-		sh.position = panel.position - Vector2(28, 20)
-		sh.size = panel.size + Vector2(56, 56)
-		sh.visible = panel.visible
-		sh.modulate.a = 0.55 * panel.modulate.a
-		sh.scale = panel.scale
-		sh.pivot_offset = panel.pivot_offset + Vector2(28, 20)
+		sd.position = p.position - Vector2(28, 20)
+		sd.size = p.size + Vector2(56, 56)
+		sd.visible = p.visible
+		sd.modulate.a = 0.55 * p.modulate.a
+		sd.scale = p.scale
+		sd.pivot_offset = p.pivot_offset + Vector2(28, 20)
 	panel.item_rect_changed.connect(sync)
 	panel.visibility_changed.connect(sync)
-	panel.tree_exiting.connect(sh.queue_free)
-	var tick := func() -> void: sync.call()
-	panel.get_tree().process_frame.connect(tick, CONNECT_ONE_SHOT)
+	panel.tree_exiting.connect(func() -> void:
+		var sd: Node = sw.get_ref() as Node
+		if sd != null:
+			sd.queue_free())
 	sync.call_deferred()
 
 
