@@ -7,6 +7,7 @@ extends Nest
 var den: Dictionary = {}
 var _lights: Array = []
 var _flicker_t := 0.0
+var _sites: Array[Vector2] = []   # toteutuneet kumpujen paikat (xz)
 
 
 func _build_den() -> void:
@@ -17,8 +18,13 @@ func _build_den() -> void:
 	add_child(_mound)
 	var crust := _mat(Color(0.16, 0.13, 0.12), 1.0)
 	var cracks := _mat(Color(1.0, 0.42, 0.12), 0.6, 1.2)
-	for m in den.get("mounds", []):
-		var base := _floor_local(float(m[0]), float(m[1]))
+	_sites.clear()
+	for m0 in den.get("mounds", []):
+		var m := _flat_site(float(m0[0]), float(m0[1]))
+		if m.x == INF:
+			continue   # ei tasaista paikkaa kummulle: kumpu jää rakentamatta (kuonakasa vaatii tasaisen alustan)
+		_sites.append(m)
+		var base := _floor_local(m.x, m.y)
 		var dome := MeshInstance3D.new()
 		var sm := SphereMesh.new()
 		sm.radius = 1.0
@@ -83,6 +89,20 @@ func _build_den() -> void:
 		_go_cold()
 
 
+## Lähin tasainen paikka suunnitellun kohdan ympäriltä (rengas 0–2,4 m): kumpu ja karsta tarvitsevat 1,3 m tasaisen jalanjäljen.
+func _flat_site(x: float, z: float) -> Vector2:
+	if not ground.is_valid():
+		return Vector2(x, z)
+	for r in [0.0, 0.8, 1.6, 2.4]:
+		for k in (1 if r == 0.0 else 8):
+			var a := TAU * float(k) / 8.0
+			var cx: float = x + cos(a) * float(r)
+			var cz: float = z + sin(a) * float(r)
+			if Placement.fits(ground, cx, cz, 1.3):
+				return Vector2(cx, cz)
+	return Vector2(INF, INF)
+
+
 func _settle_strict(n: Node3D) -> void:
 	if ground.is_valid() and n.is_inside_tree():
 		if not Placement.settle_node(n, ground, 1.0, 0.12, true):
@@ -91,8 +111,8 @@ func _settle_strict(n: Node3D) -> void:
 
 func hit_points() -> Array:
 	var out: Array = []
-	for m in den.get("mounds", []):
-		out.append(to_global(_floor_local(float(m[0]), float(m[1]))) + Vector3(0, 0.6, 0))
+	for m in _sites:
+		out.append(to_global(_floor_local(m.x, m.y)) + Vector3(0, 0.6, 0))
 	return out
 
 
