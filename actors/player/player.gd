@@ -268,24 +268,9 @@ func active_slots() -> Array:
 	return out
 
 
-## Ohjaimen oikea tikku kääntää kameraa (samat rajat ja herkkyysasetus kuin hiirellä); vain kun hiiri on kaapattu (ei valikoissa).
-const PAD_LOOK_SPEED := 2.6   # rad/s täydellä tikun poikkeamalla, kun herkkyysasetus on 1,0
-
-func _pad_look(delta: float) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		return
-	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	if look == Vector2.ZERO:
-		return
-	var k := PAD_LOOK_SPEED * Settings.get_value("mouse_sens") * delta
-	_yaw -= look.x * k
-	_pitch = clampf(_pitch - look.y * k, deg_to_rad(-60.0), deg_to_rad(25.0))
-
-
 # --- Päivitys ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	_pad_look(delta)
 	if state != State.DEAD and is_on_floor():
 		GameState.note_trail(global_position)
 	_tick_breath(delta)
