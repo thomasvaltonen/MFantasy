@@ -306,6 +306,27 @@
    ],
    "communicates": false
   },
+  "ape": {
+   "rank": 4.8,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
+  },
   "golem_large": {
    "rank": 5.5,
    "diet": [

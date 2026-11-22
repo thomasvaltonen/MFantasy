@@ -427,11 +427,11 @@ func _station_placement(o: Vector3) -> void:
 func _station_generated(o: Vector3) -> void:
 	_pad(o + Vector3(0, 0, 0), func() -> void:
 		var k := 0
-		for id in ["widow_giant", "hydra_giant"]:
+		for id in ["widow_giant", "hydra_giant", "ork_chief", "ape"]:
 			var e := Enemy.new()
 			e.monster_id = id
 			e.region_id = "testworld"
-			var p := o + Vector3(-5.0 + float(k) * 10.0, 0.3, -9.0)
+			var p := o + Vector3(-15.0 + float(k) * 10.0, 0.3, -9.0)
 			e.set_presence("home", p)
 			add_child(e)
 			e.global_position = p

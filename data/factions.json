@@ -55,7 +55,8 @@
    "name": "Syvyyden vartija",
    "species": [
     "hydra_giant",
-    "wyvern"
+    "wyvern",
+    "ape"
    ],
    "goal": "kerätä",
    "desc": "Yksinäinen, vanha ja vihamielinen kaikille.",

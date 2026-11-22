@@ -407,5 +407,67 @@
   ],
   "scene": "res://assets/generated/hydra.glb",
   "scale": 0.75
+ },
+ "orc": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.6,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/orc.glb",
+  "scale": 1.15
+ },
+ "ape": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/ape_monster.glb",
+  "scale": 1.0
  }
 }

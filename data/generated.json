@@ -44,5 +44,51 @@
    "IDLE",
    "WALK"
   ]
+ },
+ "orc": {
+  "file": "Orc.glb",
+  "what": "Orc",
+  "tool": "meshy AI + TRELLIS.2",
+  "humanoid": false,
+  "type": "creature",
+  "id": "orc",
+  "status": "valmis",
+  "tris": 12000,
+  "tris_before": 285209,
+  "dims": [
+   1.985,
+   0.845,
+   2.0
+  ],
+  "rig": "proceduraalinen selkärankaketju (6 luuta)",
+  "actions": [
+   "ATTACK",
+   "DIE",
+   "IDLE",
+   "WALK"
+  ]
+ },
+ "ape_monster": {
+  "file": "Ape_monster.glb",
+  "what": "Ape monster",
+  "tool": "meshy AI + TRELLIS.2",
+  "humanoid": false,
+  "type": "creature",
+  "id": "ape_monster",
+  "status": "valmis",
+  "tris": 12000,
+  "tris_before": 298238,
+  "dims": [
+   2.0,
+   1.093,
+   1.758
+  ],
+  "rig": "proceduraalinen selkärankaketju (6 luuta)",
+  "actions": [
+   "ATTACK",
+   "DIE",
+   "IDLE",
+   "WALK"
+  ]
  }
 }
