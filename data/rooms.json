@@ -57,5 +57,23 @@
    0.14,
    0.09
   ]
+ },
+ "security": {
+  "_note": "Aarrehuoneiden vartiointi ja lukitus alueittain ja huoneittain (uudet asiat ensin aloitusalueelle). guard: vartija huoneen oven edessä (laji, etäisyys ovesta); lock: arkun avausehto ehtokielellä, hint: Arvioinnin vihjeen laji (stat/skill/counter).",
+  "r1": {
+   "t1": {
+    "guard": {
+     "species": "skirmisher",
+     "distance": 3.5
+    }
+   },
+   "t2": {
+    "lock": {
+     "stat": "tier",
+     "gte": 1
+    },
+    "hint": "stat"
+   }
+  }
  }
 }
