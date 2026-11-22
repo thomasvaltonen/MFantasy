@@ -961,6 +961,7 @@ func _process(delta: float) -> void:
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
 	var cp := CameraRig.params(_form_scale(), camera_mult)
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
+	_update_rest_fade(delta)
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
 	_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
 	_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
@@ -1530,6 +1531,43 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	Events.evolution_phase.emit("interrupted")
 
 
+## Lepo näkyy: ruutu pimenee hitaasti unen tullessa ja kirkastuu herätessä (ei evoluutiossa, jolla on oma pimennyksensä).
+var _rest_fade: ColorRect
+var _rest_fade_a := 0.0
+var _rest_amb_t := 6.0
+
+
+func _update_rest_fade(delta: float) -> void:
+	var rc: Dictionary = DataDB.survival["rest"]
+	var target := float(rc["fade_alpha"]) if (resting and evolving == "") else 0.0
+	if _rest_fade == null:
+		if target <= 0.0:
+			return
+		var layer := CanvasLayer.new()
+		layer.layer = 55
+		add_child(layer)
+		_rest_fade = ColorRect.new()
+		_rest_fade.color = Color(0.0, 0.0, 0.02, 0.0)
+		_rest_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rest_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_rest_fade)
+	_rest_fade_a = move_toward(_rest_fade_a, target, delta * float(rc["fade_alpha"]) / maxf(float(rc["fade_s"]), 0.1))
+	_rest_fade.color.a = _rest_fade_a
+
+
+## Levossa ympäristö elää: riskin mukaan kuuluu kaukaa askelia (voimistuvat, kun paikka on vaarallinen), joten lepo ei ole hiljainen ja turvallinen.
+func _rest_ambient(delta: float, risk: float) -> void:
+	var r: Dictionary = DataDB.survival["rest"]
+	_rest_amb_t -= delta
+	if _rest_amb_t > 0.0:
+		return
+	_rest_amb_t = GameState.rng.randf_range(float(r["ambient_min_s"]), float(r["ambient_max_s"])) / (1.0 + risk * 2.0)
+	var dd: Array = r["ambient_distance"]
+	var ang := GameState.rng.randf() * TAU
+	var dist := GameState.rng.randf_range(float(dd[0]), float(dd[1]))
+	Sfx.play_at("step_stone", global_position + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist), float(r["ambient_db"]) + risk * float(r["ambient_db_per_risk"]), 0.0)
+
+
 func _try_rest() -> void:
 	if evolving != "":
 		return
@@ -1590,6 +1628,8 @@ func _tick_rest(delta: float) -> void:
 			return
 	if _visitor_t >= 0.0:
 		return
+	if not evo:
+		_rest_ambient(delta, float(rest_eval.get("risk", 0.0)))
 	_rest_check_t -= delta
 	if _rest_check_t > 0.0:
 		return
