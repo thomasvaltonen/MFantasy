@@ -46,21 +46,26 @@ func _process_modification() -> void:
 	var af := float(v.get("arm_fwd", 0.0))
 	var ao := float(v.get("arm_open", 0.0))
 	if af != 0.0 or ao != 0.0:
-		_apply(sk, "upperarm_l", _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, ao))
-		_apply(sk, "upperarm_r", _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, -ao))
+		_apply(sk, _limb("arm_l", "upperarm_l"), _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, ao))
+		_apply(sk, _limb("arm_r", "upperarm_r"), _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, -ao))
 	var kb := float(v.get("knee_bend", 0.0))
 	if kb != 0.0:
 		for side in ["l", "r"]:
-			_apply(sk, "thigh_" + side, _q(Vector3.RIGHT, -kb))
-			_apply(sk, "calf_" + side, _q(Vector3.RIGHT, kb * 1.8))
-			_apply(sk, "foot_" + side, _q(Vector3.RIGHT, -kb * 0.8))   # jalkaterä takaisin vaakaan
+			_apply(sk, _limb("thigh_" + side, "thigh_" + side), _q(Vector3.RIGHT, -kb))
+			_apply(sk, _limb("calf_" + side, "calf_" + side), _q(Vector3.RIGHT, kb * 1.8))
+			_apply(sk, _limb("foot_" + side, "foot_" + side), _q(Vector3.RIGHT, -kb * 0.8))   # jalkaterä takaisin vaakaan
 	var drop := float(v.get("stance_drop", 0.0))
 	if drop != 0.0:
-		var pi := sk.find_bone("pelvis")
+		var pi := sk.find_bone(str(bones.get("pelvis", "pelvis")))
 		if pi >= 0:
 			sk.set_bone_pose_position(pi, sk.get_bone_pose_position(pi) + Vector3(0, -drop, 0))
 	# pää: nyökkäys, kallistus ja kääntö (nyökkäys kompensoi osan kumarruksesta)
 	_apply(sk, str(bones.get("head", "")), _q(Vector3.RIGHT, v.get("head_pitch", 0.0)) * _q(Vector3.BACK, v.get("head_tilt", 0.0)) * _q(Vector3.UP, v.get("head_yaw", 0.0)))
+
+
+## Raajaluun nimi esiasetuksesta (goblin-luuranko) tai UAL-oletus.
+func _limb(key: String, default_name: String) -> String:
+	return str(bones.get(key, default_name))
 
 
 static func _q(axis: Vector3, deg: float) -> Quaternion:

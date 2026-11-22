@@ -18,10 +18,12 @@ var ap: AnimationPlayer
 var mats: Array[StandardMaterial3D] = []
 var is_goblin := false
 var base_scale := 1.0
+var style: Dictionary = {}   # lajikohtainen tyyli (monsters.json "style"): anims-korvaukset, strike_at, attack_len, step
 
 
-static func create(model_id: String, tint: Color, extra_scale: float) -> EnemyModel:
+static func create(model_id: String, tint: Color, extra_scale: float, species_style: Dictionary = {}) -> EnemyModel:
 	var em := EnemyModel.new()
+	em.style = species_style
 	em.def = DataDB.models[model_id]
 	em.is_goblin = em.def["kind"] == "goblin"
 	em.base_scale = float(em.def["scale"]) * extra_scale
@@ -85,25 +87,32 @@ func _build_scene(tint: Color) -> void:
 		ap.add_animation_library("", lib)
 	if ap != null:
 		ap.playback_default_blend_time = 0.12
-		for anim_name in def.get("loop", []):
+		for anim_name in def.get("loop", []) + style.get("loop", []):
 			if ap.has_animation(anim_name):
 				ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
 
 ## Hetki (s) alkuperäisessä hyökkäysanimaatiossa, jolloin isku osuu.
 func strike_at() -> float:
+	if style.has("strike_at"):
+		return float(style["strike_at"])
 	if is_goblin:
 		return float(GoblinRig.STRIKE_AT["Sword_Attack"])
 	return float(def.get("strike_at", 0.4))
 
 
 func attack_len() -> float:
+	if style.has("attack_len"):
+		return float(style["attack_len"])
 	if is_goblin:
 		return GoblinRig.anim_length("Sword_Attack")
 	return float(def.get("attack_len", 1.0))
 
 
 func _resolve(logical: String) -> String:
+	var over: Dictionary = style.get("anims", {})
+	if over.has(logical):
+		return str(over[logical])
 	if is_goblin:
 		return GOBLIN_NAMES.get(logical, "")
 	var anims: Dictionary = def["anims"]
@@ -158,6 +167,8 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 	var wanted := {}
 	for v in def["anims"].values():
 		wanted[v] = true
+	for v in (style.get("anims", {}) as Dictionary).values():
+		wanted[v] = true   # lajin omat animaatiovalinnat
 	for n in wanted:
 		var src_ap := uap
 		if not uap.has_animation(n):

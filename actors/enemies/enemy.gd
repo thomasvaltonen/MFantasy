@@ -131,7 +131,7 @@ func _build_body() -> void:
 	body_radius = r
 	_nav_class = Region.nav_class(r, cap.height)
 
-	_em = EnemyModel.create(cfg["model"], tint, s)
+	_em = EnemyModel.create(cfg["model"], tint, s, cfg.get("style", {}))
 	if rare:
 		var halo := OmniLight3D.new()   # harvinaisen yksilön kultainen hehku näkyy jo kaukaa
 		halo.light_color = Color(1.0, 0.8, 0.3)
@@ -1172,7 +1172,7 @@ var _step_half := -1
 
 ## Askeliskut: kun mallin määrittelyssä on "step" (ääni, taso, korkeus, tärinä, kantama), jokainen askel (kävely-, hölkkä- ja juoksuanimaation puolikas) kuuluu ja tuntuu kameran tärinänä.
 func _tick_steps() -> void:
-	var st: Dictionary = _em.def.get("step", {})
+	var st: Dictionary = _em.style.get("step", _em.def.get("step", {}))
 	if st.is_empty() or _em.ap == null or not _em.ap.is_playing():
 		return
 	var cur := _em.ap.current_animation

@@ -8,7 +8,15 @@
     "Spine1",
     "Spine2"
    ],
-   "head": "Head"
+   "head": "Head",
+   "arm_l": "UpperArm.L",
+   "arm_r": "UpperArm.R",
+   "thigh_l": "UpperLeg.L",
+   "thigh_r": "UpperLeg.R",
+   "calf_l": "LowerLeg.L",
+   "calf_r": "LowerLeg.R",
+   "foot_l": "Foot.L",
+   "foot_r": "Foot.R"
   },
   "ue": {
    "pelvis": "pelvis",
@@ -139,7 +147,11 @@
    "twist": -2,
    "pelvis_tilt": -4,
    "head_pitch": -10,
-   "head_tilt": -4
+   "head_tilt": -4,
+   "arm_fwd": 10,
+   "arm_open": -4,
+   "knee_bend": 12,
+   "stance_drop": 0.03
   },
   "skirmisher": {
    "hunch": 28,
@@ -151,18 +163,26 @@
   "ember_goblin": {
    "hunch": 12,
    "lean": -2,
-   "head_pitch": -7
+   "head_pitch": -7,
+   "arm_open": 8,
+   "knee_bend": 6,
+   "stance_drop": 0.02
   },
   "crystal_goblin": {
    "hunch": 6,
    "lean": 4,
    "head_pitch": -3,
-   "head_tilt": 4
+   "head_tilt": 4,
+   "arm_open": -2,
+   "knee_bend": -2
   },
   "brute": {
-   "hunch": 6,
+   "hunch": 14,
    "lean": 2,
-   "head_pitch": -4
+   "head_pitch": -8,
+   "arm_open": 14,
+   "knee_bend": 6,
+   "stance_drop": 0.03
   },
   "magma_golem": {
    "hunch": 4,

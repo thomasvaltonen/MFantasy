@@ -738,6 +738,12 @@
     "space": "G",
     "route_to": "C",
     "grazing": true
+   },
+   {
+    "id": "w8",
+    "species": "ape",
+    "space": "E",
+    "route_to": "C"
    }
   ],
   "sentinels": [

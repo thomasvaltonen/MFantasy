@@ -35,7 +35,23 @@
   "scale": 1,
   "appraise_weakness": "Hyökkäyksen jälkeen se on hetken avuton.",
   "appraise_secret": "Huomaa heikosti selän takaa.",
-  "temper": "aggressive"
+  "temper": "aggressive",
+  "style": {
+   "anims": {
+    "idle": "Crouch_Idle",
+    "walk": "Crouch_Fwd",
+    "telegraph": "Punch_Jab"
+   },
+   "strike_at": 0.38,
+   "attack_len": 0.87,
+   "step": {
+    "sound": "step_dirt",
+    "db": -9.0,
+    "pitch": 1.05,
+    "shake": 0,
+    "range": 8
+   }
+  }
  },
  "skirmisher": {
   "model": "spider",
@@ -129,7 +145,27 @@
    "cue_interval_s": 7.5,
    "wake_radius": 0.0
   },
-  "size": "large"
+  "size": "large",
+  "style": {
+   "anims": {
+    "idle": "Idle_FoldArms",
+    "walk": "Walk_Carry",
+    "telegraph": "Melee_Hook"
+   },
+   "loop": [
+    "Idle_FoldArms",
+    "Walk_Carry"
+   ],
+   "strike_at": 0.26,
+   "attack_len": 0.47,
+   "step": {
+    "sound": "step_stone",
+    "db": -1.0,
+    "pitch": 0.5,
+    "shake": 0.08,
+    "range": 18
+   }
+  }
  },
  "ember_goblin": {
   "model": "imp",
@@ -168,7 +204,22 @@
   "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
   "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
   "temper": "territorial",
-  "trigger_range": 5.5
+  "trigger_range": 5.5,
+  "style": {
+   "anims": {
+    "telegraph": "Sword_Regular_B",
+    "jog": "Sprint"
+   },
+   "strike_at": 0.25,
+   "attack_len": 0.53,
+   "step": {
+    "sound": "step_dirt",
+    "db": -6.0,
+    "pitch": 1.0,
+    "shake": 0,
+    "range": 10
+   }
+  }
  },
  "slag_spider": {
   "model": "spider",
@@ -307,7 +358,23 @@
   "appraise_weakness": "Kristallikuori kestää kevyet iskut.",
   "appraise_secret": "Raskas isku halkaisee kuoren.",
   "temper": "territorial",
-  "trigger_range": 6
+  "trigger_range": 6,
+  "style": {
+   "anims": {
+    "walk": "Walk_Formal",
+    "jog": "Walk_Formal",
+    "telegraph": "Punch_Cross"
+   },
+   "strike_at": 0.4,
+   "attack_len": 1.0,
+   "step": {
+    "sound": "step_stone",
+    "db": -7.0,
+    "pitch": 0.95,
+    "shake": 0,
+    "range": 9
+   }
+  }
  },
  "gloom_spider": {
   "model": "spider",

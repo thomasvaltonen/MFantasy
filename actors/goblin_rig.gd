@@ -12,6 +12,7 @@ const UNIT := 1.0
 const UAL_SCENE := "res://assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"
 const SKEL_PATH := "Armature/Skeleton3D"
 const FPS := 30.0
+const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
 
 ## UAL-luu -> goblinin luu
 const BONE_MAP := {
@@ -28,6 +29,9 @@ const BONE_MAP := {
 const ANIMS := [
 	"Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
 	"Sword_Attack", "Punch_Jab", "Punch_Cross", "Roll", "Hit_Chest", "Death01", "Interact",
+	# lajityylit (monsters.json style): UAL1 ja UAL2
+	"Walk_Formal", "Idle_Talking", "Hit_Head", "Spell_Simple_Shoot",
+	"Zombie_Idle", "Zombie_Walk_Fwd", "Idle_FoldArms", "Walk_Carry", "Melee_Hook", "Sword_Regular_A", "Sword_Regular_B", "Sword_Dash", "Hit_Knockback", "Slide",
 ]
 
 static var _library: AnimationLibrary
@@ -126,6 +130,8 @@ static func _build_library() -> AnimationLibrary:
 	var gsk: Skeleton3D = g_root.find_child("Skeleton3D", true, false)
 	var usk: Skeleton3D = u_root.find_child("Skeleton3D", true, false)
 	var uap: AnimationPlayer = u_root.find_child("AnimationPlayer", true, false)
+	var u2_root: Node = (load(UAL2_SCENE) as PackedScene).instantiate()
+	var uap2: AnimationPlayer = u2_root.find_child("AnimationPlayer", true, false)
 
 	# Koordinaatistomuunnos UAL-luurankoavaruudesta goblinin luurankoavaruuteen
 	var c := _to_root_rotation(gsk, g_root).inverse() * _to_root_rotation(usk, u_root)
@@ -154,10 +160,11 @@ static func _build_library() -> AnimationLibrary:
 		g_index[ub] = gsk.find_bone(BONE_MAP[ub])
 
 	for anim_name in ANIMS:
-		if not uap.has_animation(anim_name):
+		var src_player := uap if uap.has_animation(anim_name) else uap2
+		if not src_player.has_animation(anim_name):
 			push_warning("GoblinRig: UAL-animaatiota ei löydy: " + anim_name)
 			continue
-		var src: Animation = uap.get_animation(anim_name)
+		var src: Animation = src_player.get_animation(anim_name)
 		var rot_tracks := {}
 		var pos_tracks := {}
 		for ti in src.get_track_count():
@@ -219,6 +226,7 @@ static func _build_library() -> AnimationLibrary:
 
 	g_root.free()
 	u_root.free()
+	u2_root.free()
 	return lib
 
 
