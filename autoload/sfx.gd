@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 
 
-func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0) -> void:
+func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0, variant: int = -1) -> void:
 	if not _streams.has(id) and not _samples.has(id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -88,7 +88,7 @@ func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float
 				break
 	if target == null:
 		return
-	target.stream = _pick_stream(id)
+	target.stream = _pick_stream(id) if variant < 0 or not _samples.has(id) else (_samples[id] as Array)[variant % (_samples[id] as Array).size()]   # variant >= 0: kiinteä variaatio
 	var gain := gain_of(id) if _samples.has(id) else 0.0
 	target.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
 	target.pitch_scale = randf_range(0.92, 1.08) * pitch
@@ -256,6 +256,12 @@ func _load_samples() -> void:
 			if not _samples.has(id):
 				_samples[id] = []
 			(_samples[id] as Array).append(s)
+	# Vakaa järjestys (1, 2, ... 9, 10), jotta kiinteät variaatioindeksit (play: variant) osoittavat aina samaan tiedostoon
+	for id in _samples:
+		(_samples[id] as Array).sort_custom(func(x: Variant, y: Variant) -> bool:
+			var px := str((x as Resource).resource_path)
+			var py := str((y as Resource).resource_path)
+			return px.length() < py.length() or (px.length() == py.length() and px < py))
 
 
 ## Variaatio: satunnainen tiedosto, mutta ei samaa kahdesti peräkkäin.

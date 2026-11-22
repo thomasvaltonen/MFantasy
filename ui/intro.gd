@@ -38,10 +38,10 @@ const LINES := [
 	[30.0, 36.0, "[Tila: heikoin kaikista.]", "info"],
 ]
 
-## Äänet ajan mukaan (sekuntia, äänitunnus, voimakkuus dB): pisaroita ja kaukaisia askelia ennen kuin kuva tarkentuu.
+## Äänet ajan mukaan (sekuntia, äänitunnus, voimakkuus dB, valinnainen kiinteä variaatio): pisaroita ja kaukaisia askelia ennen kuin kuva tarkentuu. Sorasteissa kaksi kiinteää, pehmeintä variaatiota (1. ja 10.), ei satunnaista.
 const SOUNDS := [
-	[1.5, "drip", -12.0], [4.0, "step_gravel", -22.0], [6.5, "drip", -10.0], [9.0, "breath_heavy", -18.0], [11.0, "step_gravel", -20.0],
-	[15.0, "drip", -8.0], [19.0, "breath_heavy", -14.0], [24.0, "drip", -8.0], [31.0, "dodge", -6.0], [34.0, "step_dirt", -8.0],
+	[1.5, "drip", -12.0], [4.0, "step_gravel", -22.0, 0], [6.5, "drip", -10.0], [9.0, "breath_heavy", -18.0], [11.0, "step_gravel", -20.0, 9],
+	[15.0, "drip", -8.0], [19.0, "breath_heavy", -14.0], [24.0, "drip", -8.0], [34.0, "step_dirt", -8.0],
 ]
 
 ## Kameran avainkohdat hahmon alla olevaan lattiapisteeseen suhteutettuna: [aika, kameran siirtymä, katsepiste]. Aluksi silmien tasolla
@@ -239,7 +239,7 @@ func _process(delta: float) -> void:
 func _update_sounds() -> void:
 	while _next_sound < SOUNDS.size() and _t >= float((SOUNDS[_next_sound] as Array)[0]):
 		var snd: Array = SOUNDS[_next_sound]
-		Sfx.play(str(snd[1]), 0.0, float(snd[2]))
+		Sfx.play(str(snd[1]), 0.0, float(snd[2]), 1.0, -1.0, int(snd[3]) if snd.size() > 3 else -1)
 		_next_sound += 1
 
 
