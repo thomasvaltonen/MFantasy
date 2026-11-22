@@ -177,12 +177,12 @@
    "knee_bend": -2
   },
   "brute": {
-   "hunch": 14,
-   "lean": 2,
-   "head_pitch": -8,
+   "hunch": -4,
+   "lean": 0,
+   "head_pitch": 2,
    "arm_open": 14,
-   "knee_bend": 6,
-   "stance_drop": 0.03
+   "knee_bend": 4,
+   "stance_drop": 0.02
   },
   "magma_golem": {
    "hunch": 4,

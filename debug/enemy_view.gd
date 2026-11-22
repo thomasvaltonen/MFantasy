@@ -30,7 +30,11 @@ func _ready() -> void:
 	var x := -float(spec.size() - 1) * 2.2
 	for it in spec:
 		var parts := it.split(":")
-		var em := EnemyModel.create(model_id, Color.WHITE, 1.0)
+		var sty := {}
+		if args.size() > 6:
+			var mj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters.json"))
+			sty = (mj as Dictionary).get(args[6], {}).get("style", {})   # lajin tyyli
+		var em := EnemyModel.create(model_id, Color.WHITE, 1.0, sty)
 		add_child(em.root)
 		if args.size() > 6:
 			em.set_posture(Posture.for_monster(args[6]))   # lajin asentokerros
