@@ -110,32 +110,45 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 	holder.set_meta("prop_role", role)
 	match role:
 		"cocoon":
-			# silkkikäärö: epäsäännöllinen, kyhmyinen kääre (ei kapselia), jonka ympäri kiertävät säikeet; päästä riippuu lankoja
+			# silkkikotelo: suljettu, sileä muna (pohja kiinni, ei läpinäkyvä) ja sen ympäri muutama siisti, hieman vinoon kierretty nauha; yläpäässä lyhyt tupsu
+			var a := size * 0.27
+			var b := size * 0.5
 			var body := MeshInstance3D.new()
-			body.mesh = _lumpy_mesh(size, rng)
-			body.material_override = mat if mat != null else _matte(Color(0.70, 0.69, 0.63))
+			var cs := SphereMesh.new()
+			cs.radius = 1.0
+			cs.height = 2.0
+			cs.radial_segments = 20
+			cs.rings = 12
+			body.mesh = cs
+			body.scale = Vector3(a, b, a)
+			body.position.y = b
+			body.material_override = mat if mat != null else _matte(Color(0.74, 0.72, 0.66))
 			holder.add_child(body)
-			var strand_m := _matte(Color(0.88, 0.87, 0.82))
-			for k in 4:
-				var pts: Array = []
-				var ph := rng.randf() * TAU
-				var turns := rng.randf_range(1.6, 2.6)
-				for j in 13:
-					var t := float(j) / 12.0
-					var rr := size * 0.25 * pow(sin(PI * clampf(t * 0.9 + 0.05, 0.0, 1.0)), 0.7) * 1.04
-					var ang := ph + t * TAU * turns
-					pts.append(Vector3(cos(ang) * rr, size * (0.06 + 0.88 * t), sin(ang) * rr))
-				var line := MeshInstance3D.new()
-				line.mesh = _tube_mesh(pts, size * 0.006)
-				line.material_override = strand_m
-				holder.add_child(line)
-			for k in 3:
-				var tp := Vector3(rng.randf_range(-0.08, 0.08) * size, size * 0.97, rng.randf_range(-0.08, 0.08) * size)
-				var thread := MeshInstance3D.new()
-				thread.mesh = _tube_mesh([tp, tp + Vector3(rng.randf_range(-0.1, 0.1), size * 0.25, rng.randf_range(-0.1, 0.1)), tp + Vector3(rng.randf_range(-0.2, 0.2), size * 0.5, rng.randf_range(-0.2, 0.2))], size * 0.008)
-				thread.material_override = strand_m
-				holder.add_child(thread)
-			holder.set_meta("radius", size * 0.28)
+			var band_m := _matte(Color(0.9, 0.88, 0.82))
+			for k in 5:
+				var hy := b + b * lerpf(-0.62, 0.7, float(k) / 4.0)
+				var rr := a * sqrt(maxf(1.0 - pow((hy - b) / b, 2.0), 0.05)) * 1.02
+				var ring := MeshInstance3D.new()
+				var tm := TorusMesh.new()
+				tm.inner_radius = rr
+				tm.outer_radius = rr + size * 0.022
+				tm.rings = 20
+				tm.ring_segments = 6
+				ring.mesh = tm
+				ring.material_override = band_m
+				ring.position.y = hy
+				ring.rotation = Vector3(rng.randf_range(-0.16, 0.16), rng.randf() * TAU, rng.randf_range(-0.16, 0.16))
+				holder.add_child(ring)
+			var tuft := MeshInstance3D.new()
+			var tc := CylinderMesh.new()
+			tc.top_radius = size * 0.01
+			tc.bottom_radius = size * 0.07
+			tc.height = size * 0.14
+			tuft.mesh = tc
+			tuft.material_override = band_m
+			tuft.position.y = size * 1.02
+			holder.add_child(tuft)
+			holder.set_meta("radius", a)
 			holder.set_meta("height", size)
 		"egg":
 			var body2 := MeshInstance3D.new()

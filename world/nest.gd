@@ -367,6 +367,8 @@ func hit(damage: float) -> void:
 			tw.parallel().tween_property(pn, "scale", Vector3(1.0, 0.15, 1.0), 0.6)
 		if _fire != null:
 			tw.tween_property(_fire, "light_energy", 0.0, 0.6)
+		tw.tween_callback(_collapse_to_remains)
+		_glow.emission_energy_multiplier = 0.0
 		(get_child(0) as CollisionShape3D).disabled = true
 		destroyed.emit(self)
 		for e in residents:
@@ -418,10 +420,58 @@ func _go_cold() -> void:
 	(get_child(0) as CollisionShape3D).disabled = true   # hylättyä pesää ei tuhota (ei palkintoa)
 
 
+## Tuhoutuneen pesän jäänteet: rakenne piiloon ja tilalle palanut laikku ja muutama hajallaan oleva kappale (luu, kivi, oksa), ei litistettyjä paloja eikä hehkua.
+## Jäänteet ovat deterministiset pesän paikasta.
+var _ruins: Node3D
+
+
+func _collapse_to_remains() -> void:
+	if _ruins != null:
+		return
+	for pn in _pulse_nodes():
+		(pn as Node3D).visible = false
+	_ruins = Node3D.new()
+	_ruins.name = "Remains"
+	add_child(_ruins)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(global_position.x * 10.0), int(global_position.z * 10.0), "remains"])
+	var char_mat := StandardMaterial3D.new()
+	char_mat.albedo_color = Color(0.08, 0.07, 0.07)
+	char_mat.roughness = 1.0
+	var pts: Array = hit_points()
+	if pts.is_empty():
+		pts = [global_position]   # esim. kuilupesällä ei ole omia iskupisteitä
+	for hpt in pts:
+		var base := to_local(hpt as Vector3)
+		var fl := _floor_local(base.x, base.z)
+		var scorch := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = rng.randf_range(0.9, 1.4)
+		cm.bottom_radius = cm.top_radius
+		cm.height = 0.03
+		cm.radial_segments = 9
+		scorch.mesh = cm
+		scorch.material_override = char_mat
+		scorch.position = fl + Vector3(0, 0.02, 0)
+		scorch.scale = Vector3(rng.randf_range(0.85, 1.2), 1.0, rng.randf_range(0.85, 1.2))
+		scorch.rotation.y = rng.randf() * TAU
+		_ruins.add_child(scorch)
+		for i in rng.randi_range(3, 5):
+			var role: String = ["bone", "pebble", "branch", "rock", "bone"][rng.randi() % 5]
+			var piece := PropKit.make(role, rng, rng.randf_range(0.18, 0.4) if role != "rock" else 0.35, "width")
+			_ruins.add_child(piece)
+			var ang := rng.randf() * TAU
+			var rr := rng.randf_range(0.5, 1.5)
+			var wp := _floor_local(base.x + cos(ang) * rr, base.z + sin(ang) * rr)
+			piece.position = wp + Vector3(0, 0.03, 0)
+			piece.rotation.y = rng.randf() * TAU
+			if ground.is_valid() and is_inside_tree() and not Placement.settle_node(piece, ground, 1.0, 0.2, true):
+				piece.queue_free()
+
+
 func show_destroyed() -> void:
 	is_destroyed = true
-	for pn in _pulse_nodes():
-		pn.scale = Vector3(1.0, 0.15, 1.0)
+	_collapse_to_remains()
 	_glow.emission_energy_multiplier = 0.0
 	if _fire != null:
 		_fire.light_energy = 0.0
