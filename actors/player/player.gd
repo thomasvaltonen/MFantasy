@@ -18,7 +18,7 @@ var state: State = State.MOVE
 var sneaking := false
 var _sneak_toggle := false   # hiipiminen pysyy päällä, kunnes Ctrl painetaan uudestaan
 var light_level := 0.0          # valotaso pelaajan kohdalla (oma valo + lähellä olevat valonlähteet); vihollisten havainto käyttää tätä
-var _own_light: OmniLight3D
+var _own_energy := 0.0   # pelaajan oma valotaso (vain havaitsemislaskentaan; ei näkyvää valoa, pimeys on tarkoituksellista)
 var _own_base := 0.0
 var _light_t := 0.0
 var sprinting := false
@@ -201,18 +201,11 @@ func _build_camera() -> void:
 	_vision_light.light_energy = 0.0
 	_vision_light.shadow_enabled = false
 	_camera.add_child(_vision_light)
-	# Heikko oma valo: pimeässä luolassa lähiympäristö on aina riittävän näkyvissä (säätö balance.json -> world.player_light)
+	# Pelaajalla ei ole näkyvää valoa (pimeys on OK). Oma valotaso on vain havaitsemisen lukuarvo (balance.json -> world.player_light.energy).
 	var pl: Dictionary = DataDB.balance["world"].get("player_light", {})
 	if not pl.is_empty():
-		var own := OmniLight3D.new()
-		own.light_color = Color(pl["color"][0], pl["color"][1], pl["color"][2])
-		own.light_energy = float(pl["energy"])
-		own.omni_range = float(pl["range"])
-		own.shadow_enabled = false
-		own.position = Vector3(0, 1.4, 0)
-		add_child(own)
-		_own_light = own
 		_own_base = float(pl["energy"])
+		_own_energy = _own_base
 	_add_dust()
 	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
 
@@ -1343,14 +1336,13 @@ func _update_light(delta: float) -> void:
 	var cfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if cfg.is_empty():
 		return
-	if _own_light != null:
-		var target := Detection.own_light_energy(_own_base, sneaking, cfg)
-		_own_light.light_energy = move_toward(_own_light.light_energy, target, float(cfg.get("own_light_dim_speed", 6.0)) * delta)
+	var target := Detection.own_light_energy(_own_base, sneaking, cfg)
+	_own_energy = move_toward(_own_energy, target, float(cfg.get("own_light_dim_speed", 6.0)) * delta)
 	_light_t -= delta
 	if _light_t > 0.0:
 		return
 	_light_t = 0.2
-	var total := _own_light.light_energy if _own_light != null else 0.0
+	var total := _own_energy
 	for n in get_tree().get_nodes_in_group("light_sources"):
 		var l := n as OmniLight3D
 		if l != null and l.visible and l.is_inside_tree():

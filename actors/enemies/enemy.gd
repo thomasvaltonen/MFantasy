@@ -133,15 +133,6 @@ func _build_body() -> void:
 	_nav_class = Region.nav_class(r, cap.height)
 
 	_em = EnemyModel.create(cfg["model"], tint, s, cfg.get("style", {}))
-	if rare:
-		var halo := OmniLight3D.new()   # harvinaisen yksilön kultainen hehku näkyy jo kaukaa
-		halo.light_color = Color(1.0, 0.8, 0.3)
-		halo.light_energy = 0.9
-		halo.omni_range = 4.5
-		halo.shadow_enabled = false
-		halo.position.y = h * 0.6
-		halo.add_to_group("light_sources")
-		add_child(halo)
 	_em.set_posture(Posture.for_monster(monster_id))
 	_model = _em.root
 	_base_scale = _model.scale

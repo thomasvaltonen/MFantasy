@@ -42,11 +42,8 @@ func test_rare_individuals_are_the_only_exception_and_look_different() -> void:
 	var rare := _enemy("test_enemy", "r1", true)
 	assert_gt(rare.max_hp, common.max_hp, "harvinainen yksilö on vahvempi")
 	assert_gt(rare._em.root.scale.x, common._em.root.scale.x * 1.1, "harvinainen yksilö on isompi")
-	var halo := false
 	for c in rare.get_children():
-		if c is OmniLight3D:
-			halo = true
-	assert_true(halo, "harvinaisella yksilöllä on hehku")
+		assert_false(c is OmniLight3D, "harvinaisella yksilöllä ei ole valoa (pimeys on OK)")
 	assert_true((rare.appraise_lines(2)[0] as String).contains("harvinainen"), "Arviointi mainitsee harvinaisuuden")
 
 

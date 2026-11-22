@@ -361,3 +361,6 @@ Päätös: pesällä voi olla toinen reitti (`night_route`), jota yöllä aktiiv
 
 ## 2026-11-22 – Uuden suuren lajin sijoitus korjattu
 B oli lisännyt lajin `spaces.json`iin, mutta `regions.json` jäi luomatta (laji ei ollut pelissä). Laji sijoitettu laiduntavaksi kulkijaksi (kiviaines laidunpaikoilla, käsin annetut `grazing_spots`), generaattori ajettu; suurten jakauma-, reitti- ja vihjetestit läpi. Muistisääntö: `spaces.json`-muutoksen jälkeen aja aina `node tools/gen_regions.js` ja `bake_sites.gd`.
+
+## 2026-11-23 – Pelaajan ja harvinaisten yksilöiden näkyvä valo poistettu
+Käyttäjän päätös: pimeys on OK, eikä pelaajalla tai harvinaisilla yksilöillä saa olla valoa. Pelaajan `OmniLight3D` ja harvinaisen yksilön kultainen hehku poistettu; `balance.json` `world.player_light.energy` säilyy pelkkänä havaitsemisen lukuarvona (vihollisten näkökantama, hiipimisen himmennys), jotta pimeässä hiipimisen tasapaino ei muutu. Yövisio-taidon valo (`_vision_light`) on erillinen taitovaikutus ja jäi ennalleen. Testit: `test_lighting.gd`, `test_no_scaling.gd`.

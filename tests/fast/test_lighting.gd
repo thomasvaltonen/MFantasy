@@ -16,10 +16,13 @@ func test_crystals_are_rare_accents() -> void:
 	assert_lte(regions_with, 2, "kristalleja enintään kahdella alueella")
 
 
-func test_player_has_weak_own_light_from_balance() -> void:
+func test_player_light_level_is_only_a_detection_number() -> void:
 	var pl: Dictionary = DataDB.balance["world"]["player_light"]
 	assert_gt(float(pl["energy"]), 0.0)
-	assert_gt(float(pl["range"]), 3.0)
+	var src := FileAccess.get_file_as_string("res://actors/player/player.gd")
+	assert_false("OmniLight3D.new()" in src, "pelaajalla ei ole näkyvää valoa (pimeys on tarkoituksellista)")
+	var esrc := FileAccess.get_file_as_string("res://actors/enemies/enemy.gd")
+	assert_false("OmniLight3D.new()" in esrc, "viholliset eivät valaise (ei hehkua harvinaisille)")
 
 
 func test_detection_depends_on_light() -> void:
