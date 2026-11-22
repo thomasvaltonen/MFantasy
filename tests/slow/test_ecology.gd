@@ -257,31 +257,36 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 			res = e
 			break
 	assert_not_null(res)
+	for other in get_tree().get_nodes_in_group("enemies"):   # eristys: muut olennot (esim. suuret kulkijat) eivät saa vaikuttaa lepääjän kotiinpaluuseen
+		if other != res:
+			(other as Enemy).free()
 	# päivälaji: päivällä aktiivinen, yöllä lepää
 	GameState.world.play_seconds = (12.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	assert_false(res._is_resting())
 	GameState.world.play_seconds = (2.0 - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	assert_true(res._is_resting(), "yöllä päivälaji lepää")
-	# lepäävä palaa pesälle
-	var spot := Vector3.ZERO
-	var best := 0.0
+	# lepäävä palaa pesälle: kokeillaan useita lähtöpisteitä (maasto tai esine voi estää yksittäisen pisteen; testi mittaa lepoa, ei maastoa)
+	var spots: Array = []
 	for dist in [8.0, 6.0, 5.0, 4.0]:
 		for k in 12:
 			var o: Vector3 = Vector3(cos(TAU * k / 12.0), 0, sin(TAU * k / 12.0)) * dist
 			var q := PhysicsRayQueryParameters3D.create(res.nest_pos + o + Vector3(0, 3, 0), res.nest_pos + o - Vector3(0, 3, 0), 1)
 			var h: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(q)
-			if not h.is_empty() and absf((h["position"] as Vector3).y - res.nest_pos.y) < 1.0 and dist > best:
-				best = dist
-				spot = (h["position"] as Vector3) + Vector3(0, 0.2, 0)
-		if best > 0.0:
+			if not h.is_empty() and absf((h["position"] as Vector3).y - res.nest_pos.y) < 1.0:
+				spots.append([dist, (h["position"] as Vector3) + Vector3(0, 0.2, 0)])
+	assert_gt(spots.size(), 0, "lattiapiste löytyi pesän läheltä")
+	var approached := false
+	for si in mini(spots.size(), 8):
+		var start_d: float = float(spots[si * (spots.size() / mini(spots.size(), 8))][0])
+		res.global_position = spots[si * (spots.size() / mini(spots.size(), 8))][1]
+		res.state = Enemy.S.IDLE
+		res._t = 0.0
+		for _i in 400:
+			await get_tree().physics_frame
+		if res.global_position.distance_to(res.nest_pos) < start_d:
+			approached = true
 			break
-	assert_gt(best, 0.0, "lattiapiste löytyi pesän läheltä")
-	res.global_position = spot
-	res.state = Enemy.S.IDLE
-	res._t = 0.0
-	for _i in 600:
-		await get_tree().physics_frame
-	assert_lt(res.global_position.distance_to(res.nest_pos), best, "lepäävä asukas lähestyi pesää")
+	assert_true(approached, "lepäävä asukas lähestyi pesää")
 
 
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:

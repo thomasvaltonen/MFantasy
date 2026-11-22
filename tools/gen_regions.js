@@ -563,7 +563,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
-    if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; }
+    if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; if (w.grazing_spots) out.grazing = w.grazing_spots; }   // grazing_spots: käsin valitut laidunpaikat (tasaista lattiaa on vähän)
     return out;
   });
   const b = cave.bounds; if (RID === "r1") b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];

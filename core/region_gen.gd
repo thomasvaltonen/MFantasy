@@ -141,9 +141,9 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	for w in def.get("wanderers", []):
 		for gs in w.get("grazing", []):
 			for _k in 2:
-				for _try in 80:
-					var mx := float(gs[0]) + rng.randf_range(-3.0, 3.0)
-					var mz := float(gs[1]) + rng.randf_range(-3.0, 3.0)
+				for _try in 300:   # pilarisalin laidunpaikalla tasaista on vähän: enemmän yrityksiä
+					var mx := float(gs[0]) + rng.randf_range(-3.6, 3.6)
+					var mz := float(gs[1]) + rng.randf_range(-3.6, 3.6)
 					var my := sdf.floor_y(mx, mz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
 					if my != -INF and is_flat(sdf, Vector3(mx, my, mz)):
 						var too_close := false

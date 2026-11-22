@@ -748,6 +748,11 @@
     "species": "ape",
     "space": "E",
     "route_to": "C"
+
+    "space": "C",
+    "route_to": "G",
+    "grazing": true,
+    "grazing_spots": [[6.21, -0.68], [-12.28, -31.89]]
    }
   ],
   "sentinels": [
