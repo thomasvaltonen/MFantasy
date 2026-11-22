@@ -101,3 +101,33 @@ func test_tabs_build_and_skill_upgrade_costs_points() -> void:
 	assert_eq(run.progression.skill_points, 3 - lvl, "hinta = nykyinen taso")
 	run.progression.skill_points = 0
 	assert_false(run.try_upgrade("appraisal"), "ilman pisteitä ei kehity")
+
+
+func test_menu_rebuild_leaves_only_one_content_at_a_time() -> void:
+	hud._toggle_menu()
+	await get_tree().process_frame
+	hud._rebuild_menu_inner()
+	assert_eq(hud._menu_body.get_child_count(), 1, "uudelleenrakennuksen jälkeen vain uusi sisältö (ei venähdystä)")
+
+
+func test_inventory_hover_shows_item_details_with_tooltips() -> void:
+	var run := GameState.run
+	var id := str(DataDB.equipment["items"].keys()[0])
+	run.equipment.bag.append(id)
+	hud._toggle_menu()
+	await get_tree().process_frame
+	var cm := hud._menu_body.get_child(0) as CharacterMenu
+	cm._show_item(id)
+	assert_gt(cm._detail.get_child_count(), 2, "esineen tiedot sivulaatikossa")
+	var flows := cm._detail.find_children("*", "HFlowContainer", true, false)
+	assert_gt(flows.size(), 0)
+	for l in (flows[0] as Node).get_children():
+		assert_gt((l as Label).tooltip_text.length(), 0, "luvun vihje")
+
+
+func test_evolution_menu_opens_even_without_directions() -> void:
+	hud._try_open_evo()
+	await get_tree().process_frame
+	assert_true(hud._evo_menu.visible, "kehitysvalikko aukeaa aina")
+	assert_gt(hud._evo_body.get_child_count(), 2)
+	hud._set_evo(false)

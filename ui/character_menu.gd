@@ -150,18 +150,16 @@ func _build_inventory() -> void:
 		rv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		rv.custom_minimum_size.x = 56
 		row.add_child(rv)
+		var help := str(DataDB.equipment.get("stat_help", {}).get(r[0], ""))
+		for lab in [n, rv]:
+			lab.mouse_filter = Control.MOUSE_FILTER_STOP
+			lab.tooltip_text = help
 		stats.add_child(row)
 	stats.add_child(_rule())
-	stats.add_child(_label("Varusteiden bonukset", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
-	var any := false
-	for k in DataDB.equipment["labels"]:
-		var total := eq.modifier(k)
-		if absf(total) < 0.0001:
-			continue
-		any = true
-		stats.add_child(_label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], UiStyle.F_BODY, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3)))
-	if not any:
-		stats.add_child(_label("Ei varusteita päällä.", UiStyle.F_SMALL, UiStyle.MUTED))
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 6)
+	stats.add_child(_detail)
+	_show_bonuses()
 	# Keski: hahmonukke
 	_cols.add_child(_doll())
 	# Oikea: reppu
@@ -190,24 +188,81 @@ func _build_inventory() -> void:
 		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", UiStyle.F_SMALL, UiStyle.MUTED, 290))
 	for id in eq.bag:
 		var d: Dictionary = DataDB.equipment["items"][id]
-		var card := _card(bag, _tier_color(id))
-		var head_row := HBoxContainer.new()
-		head_row.add_theme_constant_override("separation", 12)
-		card.add_child(head_row)
-		head_row.add_child(ItemIcon.new(id, 48.0))
-		var nm_l := _label(str(d["name"]), UiStyle.F_BODY, _tier_color(id))
-		nm_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head_row.add_child(nm_l)
-		head_row.add_child(_label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
-		card.add_child(UiStyle.parts_row(eq.describe(id), UiStyle.F_SMALL, UiStyle.TEXT, 290.0))
-		card.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 290))
-		var b := Button.new()
-		b.text = "Pue"
-		b.focus_mode = Control.FOCUS_NONE
+		# Tiivis rivi (nimi ja paikka); tiedot näkyvät vasemmassa laatikossa, kun hiiri tai kohdistus on rivillä; napsautus pukee
+		var b := UiStyle.split_button(str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]]))
+		b.custom_minimum_size = Vector2(0, 34)
+		b.focus_mode = Control.FOCUS_ALL
+		(b.get_child(0).get_child(0) as Label).add_theme_color_override("font_color", _tier_color(id))
+		var item_id: String = id
+		b.mouse_entered.connect(func() -> void: _show_item(item_id))
+		b.focus_entered.connect(func() -> void: _show_item(item_id))
+		b.mouse_exited.connect(_show_bonuses)
 		b.pressed.connect(func() -> void:
-			eq.equip(id)
+			eq.equip(item_id)
 			refresh_requested.emit())
-		card.add_child(b)
+		bag.add_child(b)
+
+
+var _detail: VBoxContainer
+
+
+func _clear_detail() -> void:
+	for c in _detail.get_children():
+		_detail.remove_child(c)
+		c.queue_free()
+
+
+## Oletussisältö: varusteiden yhteenlasketut bonukset.
+func _show_bonuses() -> void:
+	if _detail == null or not is_instance_valid(_detail):
+		return
+	_clear_detail()
+	var eq := GameState.run.equipment
+	_detail.add_child(_label("Varusteiden bonukset", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
+	var helps: Dictionary = DataDB.equipment.get("label_help", {})
+	var any := false
+	for k in DataDB.equipment["labels"]:
+		var total := eq.modifier(k)
+		if absf(total) < 0.0001:
+			continue
+		any = true
+		var l := _label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], UiStyle.F_BODY, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3))
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.tooltip_text = str(helps.get(k, ""))
+		_detail.add_child(l)
+	if not any:
+		_detail.add_child(_label("Ei varusteita päällä.", UiStyle.F_SMALL, UiStyle.MUTED))
+	_detail.add_child(_label("Vie hiiri repun esineen päälle nähdäksesi sen tiedot.", UiStyle.F_SMALL, UiStyle.MUTED, 270))
+
+
+## Hiiren alla olevan esineen tiedot sivulaatikossa.
+func _show_item(id: String) -> void:
+	if _detail == null or not is_instance_valid(_detail):
+		return
+	_clear_detail()
+	var d: Dictionary = DataDB.equipment["items"][id]
+	_detail.add_child(_label(str(d["name"]), UiStyle.F_SUB, _tier_color(id), 270))
+	_detail.add_child(_label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
+	_detail.add_child(effects_flow(GameState.run.equipment, id, UiStyle.F_BODY, UiStyle.TEXT, 270.0))
+	_detail.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 270))
+	_detail.add_child(_label("Napsauta pukeaksesi.", UiStyle.F_SMALL, UiStyle.GOLD))
+
+
+## Esineen vaikutukset omina teksteinään; jokaisen päällä hiiren vihje, joka selittää luvun merkityksen.
+static func effects_flow(eq: Equipment, id: String, size: int, color: Color, width: float) -> Control:
+	var flow := HFlowContainer.new()
+	flow.custom_minimum_size.x = width
+	flow.add_theme_constant_override("h_separation", 18)
+	flow.add_theme_constant_override("v_separation", 2)
+	for p in eq.describe_parts(id):
+		var l := Label.new()
+		l.text = str(p["text"])
+		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_color_override("font_color", color)
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.tooltip_text = str(p["help"])
+		flow.add_child(l)
+	return flow
 
 
 ## Hahmonukke: 3D-esikatselu nykyisestä muodosta ja varustepaikat sen ympärillä.

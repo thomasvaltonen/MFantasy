@@ -782,12 +782,7 @@ func _try_open_evo() -> void:
 	if _evo_menu.visible:
 		_set_evo(false)
 		return
-	if not run.progression.at_cap():
-		Events.message.emit("[Taso ei ole vielä katossa. Kehitys ei ole mahdollinen.]", "warn")
-	elif run.available_forms().is_empty():
-		Events.message.emit("[Mikään kehityssuunta ei ole vielä avoinna.]", "warn")
-	else:
-		_set_evo(true)
+	_set_evo(true)   # aukeaa aina; ikkuna kertoo tilan (taso ei katossa / ei kehityssuuntia)
 
 
 func _rebuild_evo() -> void:
@@ -805,7 +800,7 @@ func _rebuild_evo_inner() -> void:
 	title.add_theme_font_override("font", UiStyle.title_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(title)
-	var sub := _text("%s   →   valitse seuraava muoto" % run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
+	var sub := _text(("%s   →   valitse seuraava muoto" % run.form_name()) if run.progression.at_cap() else run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(sub)
 	_evo_body.add_child(_rule())
@@ -813,7 +808,15 @@ func _rebuild_evo_inner() -> void:
 	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_evo_body.add_child(row)
-	for id in run.available_forms():
+	if not run.progression.at_cap():
+		var st := _text("Taso %d / %d: kehitys avautuu, kun taso on katossa." % [run.progression.level, run.progression.level_cap()], UiStyle.F_BODY, UiStyle.TEXT, 760)
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(st)
+	elif run.available_forms().is_empty():
+		var st2 := _text("Ei vielä kehityssuuntia: yksikään muoto ei ole avoinna.", UiStyle.F_BODY, UiStyle.TEXT, 760)
+		st2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(st2)
+	for id in (run.available_forms() if run.progression.at_cap() else []):
 		var f: Dictionary = run.forms[id]
 		var pc := PanelContainer.new()
 		pc.theme_type_variation = &"Card"
