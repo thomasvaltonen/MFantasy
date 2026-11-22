@@ -670,7 +670,7 @@ func _toggle_map() -> void:
 	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mv.def = def
 	mv.player_pos = player.global_position
-	mv.player_yaw = player._model.global_rotation.y
+	mv.player_dir = Vector2(player.forward().x, player.forward().z)   # sama suunta, johon hahmo liikkuu eteenpäin
 	for t in get_tree().get_nodes_in_group("transitions"):
 		mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open()})
 	cv.add_child(mv)

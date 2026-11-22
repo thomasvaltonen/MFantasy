@@ -4,7 +4,7 @@ extends Control
 
 var def: Dictionary = {}
 var player_pos := Vector3.ZERO
-var player_yaw := 0.0
+var player_dir := Vector2(0, -1)   # pelaajan katsomissuunta kartalla (x, z); Player.forward()
 var gates: Array = []   # {pos: Vector2, open: bool}
 
 
@@ -56,7 +56,7 @@ func _draw() -> void:
 		draw_circle(gp, 6.0, Color(0.75, 0.55, 0.12) if g["open"] else Color(0.6, 0.12, 0.08))
 		draw_arc(gp, 9.0, 0.0, TAU, 20, Color(0, 0, 0, 0.7), 1.5)
 	var pp: Vector2 = tp.call(player_pos.x, player_pos.z)
-	var dir := Vector2(sin(player_yaw), cos(player_yaw))
+	var dir := player_dir.normalized() if player_dir.length() > 0.001 else Vector2(0, -1)
 	var tri := PackedVector2Array([pp + dir * 10.0, pp + dir.rotated(2.5) * 7.0, pp + dir.rotated(-2.5) * 7.0])
 	draw_colored_polygon(tri, Noir.ACCENT)
 	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Noir.ACCENT_D, 1.5)

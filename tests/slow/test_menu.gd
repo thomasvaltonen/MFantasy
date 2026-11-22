@@ -139,3 +139,17 @@ func test_milestone_messages_show_a_big_banner() -> void:
 	Events.message.emit("[Tavallinen viesti.]", "info")
 	assert_not_null(hud._milestone_box, "virstanpylväsilmoituksen laatikko syntyy")
 	assert_eq(hud._milestone_box.get_child_count(), 2, "vain tason nousu ja uusi taito saavat ison ilmoituksen")
+
+
+func test_map_arrow_points_where_the_player_faces() -> void:
+	GameState.world.flags["map"] = true
+	for f in [0.0, 1.0, 2.5, -1.7]:
+		hud.player.facing = f
+		hud._toggle_map()
+		await get_tree().process_frame
+		var mv := hud._map.find_children("*", "MapView", true, false)[0] as MapView
+		var fw := hud.player.forward()
+		assert_almost_eq(mv.player_dir.x, fw.x, 0.001, "nuolen x, kulma %.1f" % f)
+		assert_almost_eq(mv.player_dir.y, fw.z, 0.001, "nuolen z, kulma %.1f" % f)
+		hud._toggle_map()
+		await get_tree().process_frame
