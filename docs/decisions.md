@@ -336,3 +336,6 @@ Päätös: peli on PC-peli (hiiri ja näppäimistö); ohjaintukea ei kehitetä. 
 ## 2026-11-22 – Näppäinasetukset pelissä, ohjerivi pois
 Päätös: HUD:n ohjerivi poistetaan; näppäimet näytetään ja vaihdetaan asetuksissa (`KeybindList`, `KeyBindings`). Yksi näppäin tai hiiren painike per toiminto; jos valittu on jo toisella toiminnolla, toiminnot vaihtavat paikkaa (ei jää sidonnatta toimintoa). Kiinteät: Esc, F8, F11 (varattu), R/Enter (kuolemaruutu). Tallennus `user://keybindings.json`, ladataan `InputSetup`issa toimintojen luonnin jälkeen. Väistön näppäin kerrotaan viestillä, kun väistö ansaitaan (ohjerivi kertoi sen ennen).
 
+## 2026-11-22 – Varusteet eivät näy hahmomallilla
+Päätös: varusteiden piirtäminen hahmon 3D-malliin (luihin kiinnitetyt osat, `GoblinRig.apply_equipment`) poistetaan kokonaan, myös pelaajavalikon hahmonukesta. Syy: niiden saaminen näyttämään oikealta on liian vaikeaa (istuvuus, mittasuhteet, animaatiot). Varusteet säilyvät pelissä: 5 paikkaa, ikonit, arkut ja loot, tilastovaikutukset ja valikon varustepaikat; vain malli pysyy paljaana. `debug/gear_view` ja kuvan istuvuustesti poistettu. Datan `visual`-kenttä jää kuvakkeiden (`ItemIcon`) käyttöön. Palautus mahdollinen git-historiasta (`apply_equipment`), jos hahmomalli tai kokonaiskuva muuttuu.
+

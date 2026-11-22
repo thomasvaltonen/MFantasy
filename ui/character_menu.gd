@@ -292,7 +292,6 @@ func _setup_preview(run: RunState) -> void:
 	var ap: Dictionary = run.forms[run.form_id]["appearance"]
 	GoblinRig.apply_appearance(model, ap, Player.MODEL_SCALE)
 	GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
-	GoblinRig.apply_equipment(model, run.equipment.worn)
 	model.rotation.y = PI + 0.35
 	var anim := GoblinRig.anim_player(model)
 	if anim != null:

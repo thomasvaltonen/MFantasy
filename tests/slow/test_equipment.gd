@@ -119,23 +119,6 @@ func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
 	assert_eq(box.prompt(), "", "tyhjä arkku ei kehota enää")
 
 
-func test_equipped_gear_appears_on_the_character_model() -> void:
-	var m := GoblinRig.create(Color.WHITE)
-	add_child_autofree(m)
-	var sk := GoblinRig.skeleton(m)
-	var count := func() -> int:
-		var n := 0
-		for c in sk.get_children():
-			if String(c.name).begins_with(GoblinRig.GEAR_NODE):
-				n += 1
-		return n
-	assert_eq(int(count.call()), 0)
-	GoblinRig.apply_equipment(m, {"head": "helm_crest", "body": "plate_scale", "hands": "gauntlet_iron", "feet": "boots_runner", "charm": "charm_heart"})
-	assert_gte(int(count.call()), 6, "varusteosat kiinnitetty luihin")
-	GoblinRig.apply_equipment(m, {})
-	assert_eq(int(count.call()), 0, "riisutut katoavat")
-
-
 func test_every_item_has_a_visual_and_an_icon_kind() -> void:
 	for id in DataDB.equipment["items"]:
 		assert_true(DataDB.equipment["items"][id].has("visual"), id)
