@@ -17,9 +17,9 @@
   "yaw": 180,
   "move_ref": 2,
   "anims": {
-   "idle": "Zombie_Idle",
-   "walk": "Zombie_Walk_Fwd",
-   "jog": "Zombie_Walk_Fwd",
+   "idle": "Idle_FoldArms",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "Jog_Fwd",
    "telegraph": "Smash",
    "hit": "Hit_Chest",
@@ -29,8 +29,8 @@
    "Idle",
    "Jog_Fwd",
    "Walk",
-   "Zombie_Idle",
-   "Zombie_Walk_Fwd"
+   "Idle_FoldArms",
+   "Walk"
   ],
   "strike_at": 0.8,
   "attack_len": 1.6,
@@ -474,8 +474,8 @@
   "yaw": 180,
   "move_ref": 2.4,
   "anims": {
-   "idle": "Zombie_Idle",
-   "walk": "Zombie_Walk_Fwd",
+   "idle": "Idle",
+   "walk": "Walk",
    "jog": "Jog_Fwd",
    "sprint": "Sprint",
    "telegraph": "Punch_Cross",
@@ -483,8 +483,8 @@
    "death": "Death01"
   },
   "loop": [
-   "Zombie_Idle",
-   "Zombie_Walk_Fwd",
+   "Idle",
+   "Walk",
    "Jog_Fwd",
    "Sprint"
   ],
