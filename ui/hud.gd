@@ -637,7 +637,6 @@ func _toggle_map() -> void:
 		Sfx.play("ui_error")
 		Events.message.emit("[Sinulla ei ole karttaa.]", "warn")
 		return
-	var def: Dictionary = debug_map_def if not debug_map_def.is_empty() else DataDB.region_def(w.current_region)
 	_map = Control.new()
 	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -650,30 +649,14 @@ func _toggle_map() -> void:
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
-	card.custom_minimum_size = Vector2(920, 780)
+	card.custom_minimum_size = Vector2(1000, 780)
 	_map.add_child(card)
 	UiFx.open.call_deferred(card)
-	var cv := VBoxContainer.new()
-	card.add_child(cv)
-	var title := Label.new()
-	title.text = str(def["name"])
-	title.theme_type_variation = &"InkTitle"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(title)
-	var close_hint := Label.new()
-	close_hint.text = "%s tai Esc sulkee" % KeyBindings.key_name("map")
-	close_hint.theme_type_variation = &"Hint"
-	close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cv.add_child(close_hint)
 	Sfx.play("parchment_unroll", 0.3)
-	var mv := MapView.new()
-	mv.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mv.def = def
-	mv.player_pos = player.global_position
-	mv.player_dir = Vector2(player.forward().x, player.forward().z)   # sama suunta, johon hahmo liikkuu eteenpäin
-	for t in get_tree().get_nodes_in_group("transitions"):
-		mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open()})
-	cv.add_child(mv)
+	var ms := MapScreen.new()
+	ms.player = player
+	ms.debug_def = debug_map_def
+	card.add_child(ms)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

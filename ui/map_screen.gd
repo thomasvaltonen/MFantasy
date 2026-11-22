@@ -1,0 +1,117 @@
+class_name MapScreen
+extends VBoxContainer
+## Karttaikkuna: välilehdet "Yleiskartta" ja jokaiselle tunnetulle alueelle oma kartta. Yleiskartta näyttää luolaston alueet ja niiden yhteydet,
+## ja alueen painaminen avaa sen oman kartan. Avautuu pelaajan nykyisen alueen kartalle.
+
+const TAB_OVERVIEW := "_overview"
+
+var player: Player
+var debug_def: Dictionary = {}   # kehitystyökalut: yksittäinen paikkamerkkikartta ilman välilehtiä
+var tab := ""
+var _body: Control
+var _tabs: HBoxContainer
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 8)
+	_tabs = HBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 8)
+	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_tabs)
+	_body = Control.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.clip_contents = true
+	add_child(_body)
+	var hint := Label.new()
+	hint.text = "%s tai Esc sulkee" % KeyBindings.key_name("map")
+	hint.theme_type_variation = &"Hint"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(hint)
+	if not debug_def.is_empty():
+		_tabs.visible = false
+		_show_region_def(debug_def, "", true)
+		return
+	select(_current_region())
+
+
+func _current_region() -> String:
+	var w := GameState.world
+	return w.current_region if w != null else "r1"
+
+
+## Tunnetut alueet: käydyt, sekä käytyjen naapurit (ne näkyvät "tuntemattomana").
+static func known_regions() -> Dictionary:
+	var out := {}   # id -> "visited" | "unknown"
+	var w := GameState.world
+	var ids: Array = DataDB.regions["regions"].keys()
+	for id in ids:
+		if w != null and bool(w.region(str(id)).get("visited", false)):
+			out[str(id)] = "visited"
+	if w != null and not out.has(w.current_region):
+		out[w.current_region] = "visited"
+	for id in out.keys().duplicate():
+		for t in DataDB.region_def(id).get("transitions", []):
+			var to := str(t["to"])
+			if not out.has(to):
+				out[to] = "unknown"
+	return out
+
+
+func select(id: String) -> void:
+	tab = id
+	_rebuild_tabs()
+	for c in _body.get_children():
+		_body.remove_child(c)
+		c.queue_free()
+	if id == TAB_OVERVIEW:
+		var ov := MapOverview.new()
+		ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ov.current_region = _current_region()
+		ov.known = known_regions()
+		ov.region_chosen.connect(func(rid: String) -> void: select.call_deferred(rid))
+		_body.add_child(ov)
+	else:
+		_show_region_def(DataDB.region_def(id), id, id == _current_region())
+
+
+func _rebuild_tabs() -> void:
+	for c in _tabs.get_children():
+		_tabs.remove_child(c)
+		c.queue_free()
+	var entries: Array = [[TAB_OVERVIEW, "Yleiskartta"]]
+	var known := known_regions()
+	for id in DataDB.regions["regions"]:
+		if known.get(str(id), "") == "visited":
+			entries.append([str(id), str(DataDB.region_def(str(id)).get("name", id))])
+	for e in entries:
+		var b := Button.new()
+		b.theme_type_variation = &"TabButtonOn" if e[0] == tab else &"TabButton"
+		b.text = e[1]
+		b.custom_minimum_size = Vector2(0, 36)
+		b.focus_mode = Control.FOCUS_NONE
+		var id: String = e[0]
+		b.pressed.connect(func() -> void: select.call_deferred(id))
+		_tabs.add_child(b)
+
+
+func _show_region_def(def: Dictionary, region_id: String, here: bool) -> void:
+	var mv := MapView.new()
+	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mv.def = def
+	mv.show_player = here and player != null
+	if mv.show_player:
+		mv.player_pos = player.global_position
+		mv.player_dir = Vector2(player.forward().x, player.forward().z)   # sama suunta, johon hahmo liikkuu eteenpäin
+	var open_by_target := {}
+	if here:
+		for t in get_tree().get_nodes_in_group("transitions"):
+			open_by_target[str(t.def["to"])] = t.is_open()
+	if region_id != "":
+		for t in def.get("transitions", []):
+			var to := str(t["to"])
+			mv.gates.append({"pos": Vector2(float(t["pos"][0]), float(t["pos"][1])), "open": bool(open_by_target.get(to, true)), "label": str(DataDB.region_def(to).get("name", to))})
+	else:
+		for t in get_tree().get_nodes_in_group("transitions"):
+			mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open(), "label": ""})
+	_body.add_child(mv)
