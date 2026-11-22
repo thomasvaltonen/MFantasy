@@ -25,3 +25,6 @@ assets/OBJ/
 assets/_source/character_outfits_owner/
 assets/_source/fantasy_races_owner/
 assets/_source/universal_animation_2_owner/
+
+# Meshy-lähteet (paikallinen varasto; käytössä olevat käsitellyt versiot ovat kansiossa assets/generated)
+assets/meshy_work/
