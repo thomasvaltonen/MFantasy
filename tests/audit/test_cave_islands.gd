@@ -14,12 +14,30 @@ func _check(rid: String, expect_raw_islands: bool) -> void:
 	var found := CaveIslands.find(raw)
 	if expect_raw_islands:
 		assert_gt(found.size(), 0, "%s: raakaverkossa on irrallisia paloja (haku toimii)" % rid)
-	var clean := CaveIslands.strip(raw)
-	var left := CaveIslands.find(clean)
+	var sdf0 := CaveSdf.new(DataDB.region_def(rid)["cave"])
+	var stripped := CaveIslands.strip(raw, CaveWorld._keep_boxes(DataDB.region_def(rid)["cave"]), sdf0.bounds_min, sdf0.bounds_max)
+	var left := CaveIslands.find(stripped["chunks"])
+	if expect_raw_islands:
+		assert_gt((stripped["voids"] as Array).size(), 0, "%s: poistetuista paloista kirjataan tyhjät laatikot" % rid)
+	var keep: Array = CaveWorld._keep_boxes(DataDB.region_def(rid)["cave"])
 	var desc := ""
+	var floating := 0
 	for f in left:
-		desc += " %s" % str((f["center"] as Vector3).snapped(Vector3.ONE * 0.1))
-	assert_eq(left.size(), 0, "%s: valmiissa verkossa ei irrallisia paloja:%s" % [rid, desc])
+		var c: Vector3 = f["center"]
+		var in_room := false
+		var lo: Vector3 = c - (f["size"] as Vector3) * 0.5
+		var hi: Vector3 = c + (f["size"] as Vector3) * 0.5
+		if lo.x < sdf0.bounds_min.x + 3.0 or lo.y < sdf0.bounds_min.y + 3.0 or lo.z < sdf0.bounds_min.z + 3.0 or hi.x > sdf0.bounds_max.x - 3.0 or hi.y > sdf0.bounds_max.y - 3.0 or hi.z > sdf0.bounds_max.z - 3.0:
+			in_room = true   # kenttälaatikon reunalla leikkautunut pala (tunnelin pää), ei leijuva
+		for kb in keep:
+			var kc: Vector3 = kb["center"]
+			var kh: Vector3 = kb["half"]
+			if absf(c.x - kc.x) <= kh.x + 1.5 and absf(c.y - kc.y) <= kh.y + 1.5 and absf(c.z - kc.z) <= kh.z + 1.5:
+				in_room = true
+		if not in_room:
+			floating += 1
+			desc += " %s" % str(c.snapped(Vector3.ONE * 0.1))
+	assert_eq(floating, 0, "%s: valmiissa verkossa ei irrallisia paloja (huoneiden omat pinnat sallitaan):%s" % [rid, desc])
 
 
 func test_r1_has_no_floating_rock() -> void:

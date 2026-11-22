@@ -17,15 +17,9 @@ static func _build(chunks: Array) -> Dictionary:
 		var map: PackedInt32Array = PackedInt32Array()
 		map.resize(v.size())
 		for k in v.size():
-			var key := Vector3i((v[k] * 50.0).round())
-			if ids.has(key):
-				map[k] = ids[key]
-			else:
-				var n := parent.size()
-				ids[key] = n
-				parent.append(n)
-				pos.append(v[k])
-				map[k] = n
+			map[k] = MeshCheck._weld(ids, pos, v[k])   # sama toleranssi kuin verkkotarkistuksessa (palojen rajoilla pisteet voivat poiketa hieman)
+			while parent.size() < pos.size():
+				parent.append(parent.size())
 		var t := 0
 		while t + 2 < idx.size():
 			_union(parent, map[idx[t]], map[idx[t + 1]])
@@ -72,25 +66,59 @@ static func find(chunks: Array, min_verts: int = 6) -> Array:
 	return out
 
 
-## Poistaa irralliset osat: kolmiot, jotka eivät kuulu pääverkkoon, jätetään pois (näkyvä pinta, törmäys ja navigointi syntyvät samasta verkosta). Palauttaa palat muokattuina.
-static func strip(chunks: Array) -> Array:
+## Poistaa irralliset osat: kolmiot, jotka eivät kuulu pääverkkoon, jätetään pois (näkyvä pinta, törmäys ja navigointi syntyvät samasta verkosta).
+## Palauttaa {chunks, voids}: voids on poistettujen osien laatikot (lo, hi, reunus 0,3 m), joiden sisällä kenttä on ilmaa (`CaveSdf.voids`), jotta sijoittelu ja kristallien kiinnitys
+## eivät näe poistettuja paloja. `keep` = laatikot ({center, half}, esim. aarrehuoneet), joiden sisällä olevia osia ei poisteta (huoneen oma pinta on tarkoituksella erillinen).
+static func strip(chunks: Array, keep: Array = [], bmin := Vector3(-INF, -INF, -INF), bmax := Vector3(INF, INF, INF)) -> Dictionary:
 	var b := _build(chunks)
 	var parent: Array[int] = b["parent"]
+	var pos: Array[Vector3] = b["pos"]
 	var maps: Array = b["maps"]
 	var main := _main_root(parent)
+	var boxes: Dictionary = {}   # juuri -> [min, max, määrä]
+	for i in parent.size():
+		var r := _find(parent, i)
+		if r == main:
+			continue
+		if not boxes.has(r):
+			boxes[r] = [pos[i], pos[i], 0]
+		var e: Array = boxes[r]
+		e[0] = (e[0] as Vector3).min(pos[i])
+		e[1] = (e[1] as Vector3).max(pos[i])
+		e[2] += 1
+	var voids: Array = []
+	var dropped: Dictionary = {}
+	for r in boxes:
+		var e: Array = boxes[r]
+		var mid := ((e[0] as Vector3) + (e[1] as Vector3)) * 0.5
+		var protected_part := false
+		var lo: Vector3 = e[0]
+		var hi: Vector3 = e[1]
+		if lo.x < bmin.x + 3.0 or lo.y < bmin.y + 3.0 or lo.z < bmin.z + 3.0 or hi.x > bmax.x - 3.0 or hi.y > bmax.y - 3.0 or hi.z > bmax.z - 3.0:
+			protected_part = true   # kenttälaatikon reunalla leikkautuneet palat (esim. tunnelin pää) eivät ole leijuvia
+		for kb in keep:
+			var kc: Vector3 = kb["center"]
+			var kh: Vector3 = kb["half"]
+			if absf(mid.x - kc.x) <= kh.x + 1.5 and absf(mid.y - kc.y) <= kh.y + 1.5 and absf(mid.z - kc.z) <= kh.z + 1.5:
+				protected_part = true
+		if protected_part:
+			continue
+		dropped[r] = true
+		voids.append({"lo": (e[0] as Vector3) - Vector3.ONE * 0.3, "hi": (e[1] as Vector3) + Vector3.ONE * 0.3})
 	for ci in chunks.size():
 		var idx: PackedInt32Array = chunks[ci]["i"]
 		var map: PackedInt32Array = maps[ci]
-		var keep := PackedInt32Array()
+		var kept := PackedInt32Array()
 		var t := 0
 		while t + 2 < idx.size():
-			if _find(parent, map[idx[t]]) == main:
-				keep.append(idx[t])
-				keep.append(idx[t + 1])
-				keep.append(idx[t + 2])
+			var rt := _find(parent, map[idx[t]])
+			if rt == main or not dropped.has(rt):
+				kept.append(idx[t])
+				kept.append(idx[t + 1])
+				kept.append(idx[t + 2])
 			t += 3
-		chunks[ci]["i"] = keep
-	return chunks
+		chunks[ci]["i"] = kept
+	return {"chunks": chunks, "voids": voids}
 
 
 static func _find(parent: Array[int], a: int) -> int:

@@ -18,6 +18,15 @@ func _ready() -> void:
 	add_child(w)
 	for _i in 6:
 		await get_tree().physics_frame
+	if args.size() > 1:   # kuvatarkistus: odota, että alue on rakennettu (luola, propit, viholliset), ennen kuin kuva otetaan
+		var reg: Variant = w.get("region")
+		var done := [false]
+		if reg != null:
+			(reg as Region).build_finished.connect(func() -> void: done[0] = true)
+		var guard := 0
+		while not done[0] and guard < 6000:
+			guard += 1
+			await get_tree().physics_frame
 	var p := get_tree().get_first_node_in_group("player") as Player
 	if p != null:
 		var pos: Array = r["player_pos"]

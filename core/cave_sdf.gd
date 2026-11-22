@@ -22,6 +22,7 @@ var amp_big := 3.0
 var amp_small := 0.5
 var _noise_big := FastNoiseLite.new()
 var _noise_small := FastNoiseLite.new()
+var voids: Array = []   # poistetut irralliset kallionpalat: {lo, hi} (CaveIslands.strip); laatikon sisällä ilmaa
 var bounds_min := Vector3(-40, -6, -40)
 var bounds_max := Vector3(40, 40, 60)
 
@@ -178,8 +179,13 @@ func noise_amp() -> float:
 	return amp_big + amp_small
 
 
-## Etäisyys kohinan kanssa (varsinainen pinta).
+## Etäisyys kohinan kanssa (varsinainen pinta). Poistettujen irrallisten kallionpalojen (`voids`) laatikoissa on aina ilmaa.
 func air(p: Vector3) -> float:
+	for v in voids:
+		var lo: Vector3 = v["lo"]
+		var hi: Vector3 = v["hi"]
+		if p.x >= lo.x and p.x <= hi.x and p.y >= lo.y and p.y <= hi.y and p.z >= lo.z and p.z <= hi.z:
+			return -1.0
 	var f := flat_factor(p) if not flats.is_empty() else 1.0
 	if not solids.is_empty():
 		f *= _solid_calm(p)
