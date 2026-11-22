@@ -364,3 +364,6 @@ B oli lisännyt lajin `spaces.json`iin, mutta `regions.json` jäi luomatta (laji
 
 ## 2026-11-23 – Pelaajan ja harvinaisten yksilöiden näkyvä valo poistettu
 Käyttäjän päätös: pimeys on OK, eikä pelaajalla tai harvinaisilla yksilöillä saa olla valoa. Pelaajan `OmniLight3D` ja harvinaisen yksilön kultainen hehku poistettu; `balance.json` `world.player_light.energy` säilyy pelkkänä havaitsemisen lukuarvona (vihollisten näkökantama, hiipimisen himmennys), jotta pimeässä hiipimisen tasapaino ei muutu. Yövisio-taidon valo (`_vision_light`) on erillinen taitovaikutus ja jäi ennalleen. Testit: `test_lighting.gd`, `test_no_scaling.gd`.
+
+## 2026-11-22 – MP:n ja taitojen hinta sekä nimisääntö
+Päätös (käyttäjä): (1) MP-taitojen hinta laskee osaamistason mukana (puolet huipulla), alku-MP vähäinen: tutkimista riittää alussa noin kolmeen kertaan (alkuhinta 6,5, MP 20, palautuminen 0,4/s). Arvot `balance.json`:ssa ja `survival.json`:ssa. Bottiajo (100 kierrosta/arkkityyppi): ensimmäinen evoluutio keskimäärin 11,2–12,4 min (tavoite 8–12; botti ei käytä MP-taitoja, joten MP-muutoksen vaikutus pelissä testataan käsin). (2) Nimisääntö: ei roolinimiä eikä pelimäisiä nimiä (`data/CLAUDE.md`). Käyty läpi nykyiset nimet: kolme roolinimistä lajia nimettiin uudelleen kuvaaviksi. Samalla jättiläisen kokoa kasvatettiin nelinkertaiseksi (bugiraportti: liian pieni).

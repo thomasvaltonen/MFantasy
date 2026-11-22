@@ -168,5 +168,241 @@
   "footprint",
   "hide_shelter",
   "straw_pile"
- ]
+ ],
+ "inspect": {
+  "rock": [
+   "Kivi",
+   "Painava kallionlohkare, joka on irronnut seinästä tai katosta.",
+   "Reunat ovat tuoreet: kivi on tippunut aikoja sitten, ei eilen.",
+   "Ei hyötyä, mutta sen taakse voi piiloutua."
+  ],
+  "pebble": [
+   "Pieni kivi",
+   "Kivenmurusia, jotka ovat vierineet rinteen alle.",
+   "Kuivaa soraa ja hienoa pölyä: täällä ei ole virtaavaa vettä.",
+   "Kaiken tämän ympärillä on kallio, joten murusista ei ole hyötyä."
+  ],
+  "bone": [
+   "Luu",
+   "Vanha luu, puhtaaksi kalututtu.",
+   "Hampaanjälkiä: joku on syönyt tämän paikalla eikä siirtänyt sitä.",
+   "Ei ravintoa, mutta kertoo, että täällä on syöty."
+  ],
+  "skull": [
+   "Kallo",
+   "Kallo, jonka leuka puuttuu.",
+   "Hammastus on pieni ja terävä: sen omistaja ei ollut iso.",
+   "Kertoo, että joku on kuollut tässä, ei kuljetettu."
+  ],
+  "branch": [
+   "Oksa",
+   "Kuiva oksa, kantautunut tänne ulkoa.",
+   "Kuori on kulunut: se on vedetty tai kannettu pitkä matka.",
+   "Ei syötävää. Polttoaineeksi kelpaisi, jos joku sytyttäisi."
+  ],
+  "pole": [
+   "Seiväs",
+   "Karsittu pitkä puu, pystyyn asetettu tai kaatunut.",
+   "Päässä on hakkausjälkiä: sen on kaivertanut joku, jolla on työkalu.",
+   "Kertoo työkaluja käyttävästä asukkaasta."
+  ],
+  "sack": [
+   "Säkki",
+   "Kokoon kudottu kantokassi.",
+   "Sisältö on valunut pois: pohjalla on vain pölyä.",
+   "Joku on kantanut tällä tavaraa. Kantaja osaa tehdä käsillään."
+  ],
+  "mineral": [
+   "Kiviaines",
+   "Kiinteä kiteinen kappale seinässä.",
+   "Hohtaa heikosti: sisässä on jotain, mikä syö valon.",
+   "Syötävää tietyille lajeille ja arvokasta kerätä."
+  ],
+  "fungus": [
+   "Sieni",
+   "Vaalea sieni, joka kasvaa kosteassa.",
+   "Kasvaa tiiviissä ryhmässä, sen alla maa on pehmeää.",
+   "Voi olla syötävä, mutta älä luota ulkonäköön."
+  ],
+  "meat": [
+   "Liha",
+   "Raakaa lihaa, jota ei ole vielä syöty.",
+   "Veri on vielä kosteaa: joku on tappanut tämän äsken.",
+   "Ravitsevaa, mutta tuoksu houkuttelee muita."
+  ],
+  "armor": [
+   "Panssarinpala",
+   "Rikkoutunut suojavarusteen osa.",
+   "Metalli on taottu: tämän on tehnyt joku, joka osaa käsitellä sulaa.",
+   "Entinen omistaja ei tarvitse sitä enää."
+  ],
+  "gloves": [
+   "Käsineet",
+   "Pari kulunutta käsineitä.",
+   "Sormenpäät ovat kuluneet puhki: ne ovat olleet pitkään käytössä.",
+   "Eivät istu goblinin käteen, mutta jäljet kertovat käyttäjästä."
+  ],
+  "charm": [
+   "Riipus",
+   "Pieni koriste, joka on tehty roikkumaan.",
+   "Se on kiinnitetty nauhaan eikä rikki: sitä on pidetty arvossa.",
+   "Merkitsee jotain omistajalleen, ei ehkä sinulle."
+  ],
+  "crown": [
+   "Kruunu",
+   "Metallinen pääkoriste.",
+   "Painavaa, mutta reunoilla on naarmuja: se on ollut maassa.",
+   "Arvokas jollekin, joka osaa arvostaa sellaista."
+  ],
+  "treasure": [
+   "Aarre",
+   "Kasa kimaltavaa esineistöä.",
+   "Kasassa on eri aikojen esineitä: joku on kerännyt sitä pitkään.",
+   "Arvokas, ja sen omistaja haluaa sen takaisin."
+  ],
+  "moss": [
+   "Sammal",
+   "Märkä sammalkerros kallion pinnalla.",
+   "Kasvaa vain paikoissa, joihin valo ei koskaan yllä.",
+   "Pehmeä, mutta ei syötävä."
+  ],
+  "chest_closed": [
+   "Arkku",
+   "Suljettu arkku.",
+   "Saranat on öljytty: joku on käyttänyt sitä.",
+   "Sisällä on jotain."
+  ],
+  "chest_ingots": [
+   "Arkku",
+   "Arkku, joka on täynnä harkkoja.",
+   "Reunat ovat painuneet sisältöä vasten.",
+   "Sisältö on painavaa."
+  ],
+  "chest_open": [
+   "Avattu arkku",
+   "Arkku, jonka kansi on auki.",
+   "Sisältö on tutkittu.",
+   "Tyhjä tai melkein tyhjä."
+  ],
+  "coin": [
+   "Kolikko",
+   "Pyöreä metallilevy.",
+   "Ohut ja kulunut: se on kiertänyt monien käsien kautta.",
+   "Vaihdon väline, jota täällä ei kaikilla ole."
+  ],
+  "ingots": [
+   "Harkko",
+   "Valettu metallikappale.",
+   "Muoto on tasainen: joku on valanut sen muotissa.",
+   "Arvokas niille, jotka osaavat työstää metallia."
+  ],
+  "chalice": [
+   "Pikari",
+   "Koristeltu juoma-astia.",
+   "Reuna on kulunut: sillä on juotu.",
+   "Arvo on enemmän sen tekijässä kuin sisällössä."
+  ],
+  "camp_goods": [
+   "Tavaroita",
+   "Leirin tavaroita: nippuja ja astioita.",
+   "Ne on pakattu nopeasti ja jätetty paikalleen.",
+   "Kertoo, että tässä asutaan tai on asuttu."
+  ],
+  "camp_tool": [
+   "Työkalu",
+   "Karkeasti tehty työkalu.",
+   "Terä on teroitettu hiomalla kivellä.",
+   "Tekijä osaa käyttää välineitä."
+  ],
+  "camp_work": [
+   "Työpöytä",
+   "Työskentelypaikka, jossa on keskeneräistä.",
+   "Puun lastut ovat vielä tuoreita.",
+   "Tämä on tekijän työpaikka, ja tekijä palaa tänne."
+  ],
+  "weapon": [
+   "Ase",
+   "Ase, joka on jätetty lojumaan.",
+   "Ura on kulunut: sitä on käytetty monta kertaa.",
+   "Taistelija, joka ei palannut."
+  ],
+  "shield": [
+   "Kilpi",
+   "Painuma ja halkeama pinnassa.",
+   "Kilpi on ottanut iskuja, joita sen kantaja ei kestänyt.",
+   "Suojaa vain sitä, joka sitä kantaa."
+  ],
+  "bone_pile": [
+   "Luukasa",
+   "Kasa luita, joita on kerätty yhteen.",
+   "Luut ovat eri eläimistä: saalis on tuotu tänne syötäväksi.",
+   "Kertoo, että tämä on ruokailupaikka."
+  ],
+  "monster_weapon": [
+   "Iso ase",
+   "Valtava ase, jota ihminen ei jaksaisi nostaa.",
+   "Kahva on tehty isolle kädelle.",
+   "Sen omistaja on suurempi kuin sinä."
+  ],
+  "cocoon": [
+   "Kotelo",
+   "Kova, kuivunut kotelo.",
+   "Sen sisältä on kaivauduttu ulos: reunat on murrettu sisältäpäin.",
+   "Joku on muuttunut tässä."
+  ],
+  "web_mat": [
+   "Seittimatto",
+   "Tiheä seittimatto lattialla.",
+   "Kuidut ovat tuoreita ja kimmoisia: jotain on liikkunut täällä äskettäin.",
+   "Hämähäkin pyydys: astuminen tärisyttää seittiä."
+  ],
+  "web_sheet": [
+   "Seittiverho",
+   "Ohut verho, joka on levitetty kulkuväylän yli.",
+   "Seitti on ehjä: kukaan ei ole kulkenut tästä.",
+   "Merkki hämähäkin reviiristä."
+  ],
+  "egg": [
+   "Muna",
+   "Kova kuorinen muna.",
+   "Se on lämmin: jokin on äskettäin ollut sen päällä.",
+   "Munan omistaja palaa tänne, ja se puolustaa sitä."
+  ],
+  "ember": [
+   "Hiillos",
+   "Hiipuva hiillos.",
+   "Sitä on ylläpidetty: tuhka on harjattu sivuun.",
+   "Lämpöä ja valoa, mutta se houkuttelee asukkaita."
+  ],
+  "flame": [
+   "Liekki",
+   "Pieni liekki.",
+   "Palaa tasaisesti: joku on syöttänyt sitä.",
+   "Valoa, joka näkyy kauas."
+  ],
+  "ash": [
+   "Tuhka",
+   "Pehmeä tuhkakerros.",
+   "Tuhka on kylmää: tuli on sammunut jo aikaa sitten.",
+   "Kertoo, että tässä on poltettu jotain."
+  ],
+  "footprint": [
+   "Jälki",
+   "Jalanjälki pehmeässä maassa.",
+   "Jälki on tuore: sen jättäjä on kulkenut tästä äsken.",
+   "Seuraamalla sitä näkee, minne se vei."
+  ],
+  "hide_shelter": [
+   "Nahkasuoja",
+   "Nahoista ja kepeistä tehty matala suoja.",
+   "Nahat on kiinnitetty huolella: sen tekijä on viettänyt täällä paljon aikaa.",
+   "Joku nukkuu täällä."
+  ],
+  "straw_pile": [
+   "Olkipatja",
+   "Kasa kuivaa olkea.",
+   "Olki on painunut kuopalle: sillä on nukuttu.",
+   "Pehmeä paikka levätä, jos sen omistaja ei ole paikalla."
+  ]
+ }
 }

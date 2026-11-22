@@ -205,7 +205,7 @@
   "text_done": "[Evoluutio päättyi.]"
  },
  "appraise": {
-  "mp_cost": 2.0,
+  "mp_cost": 6.5,
   "alert_range": 7.0,
   "alert_chance": 0.6,
   "alert_sight_min": 12.0,

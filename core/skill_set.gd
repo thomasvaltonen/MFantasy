@@ -27,6 +27,16 @@ func max_level(id: String) -> int:
 	return int(defs[id].get("max_level", mastery_cfg["max_level"]))
 
 
+## MP-taidon todellinen hinta: alkuhinta halpenee osaamistason mukana lineaarisesti tasolta 1 (koko hinta) huipputasolle (`mp_cost_min_frac` x hinta).
+## Koskee kaikkia MP:tä kuluttavia taitoja, myös tutkimista (Arviointi-taito).
+func mp_cost(id: String, base: float) -> float:
+	var top := max_level(id)
+	if top <= 1 or not owned.has(id):
+		return base
+	var frac := float(mastery_cfg.get("mp_cost_min_frac", 1.0))
+	return base * (1.0 - (1.0 - frac) * float(level(id) - 1) / float(top - 1))
+
+
 func mastery_needed(id: String) -> float:
 	var l := level(id)
 	return float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), maxi(l - 1, 0)) * float(defs[id].get("mastery_scale", 1.0))

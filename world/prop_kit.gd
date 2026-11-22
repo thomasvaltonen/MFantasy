@@ -59,7 +59,7 @@ static func make(role: String, rng: RandomNumberGenerator, size: float, mode: St
 	var model := _scene(path).instantiate() as Node3D
 	var acc: Array = []
 	_bounds(model, Transform3D.IDENTITY, acc)
-	var holder := Node3D.new()
+	var holder := PropHolder.new()
 	holder.set_meta("prop_role", role)
 	if acc.is_empty():
 		return holder
@@ -106,7 +106,7 @@ static func _wrap(node: Node3D, radius: float, height: float) -> Node3D:
 ## Pohjaorigoinen proseduraalinen osa. size = korkeus (cocoon, egg, flame, ember) tai halkaisija (web_mat, ash). mat = valinnainen pääpinta
 ## (pesä käyttää omaa hehkumateriaaliaan, jolloin sen pulssi näkyy osassa).
 static func procedural(role: String, rng: RandomNumberGenerator, size: float, mat: Material = null) -> Node3D:
-	var holder := Node3D.new()
+	var holder := PropHolder.new()
 	holder.set_meta("prop_role", role)
 	match role:
 		"cocoon":

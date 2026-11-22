@@ -2,7 +2,7 @@ class_name CaveWorld
 extends Node3D
 ## Rakentaa SDF-luolaston palasina: mesh + törmäysmuoto per pala. Tulos tallennetaan levylle (cache).
 
-const CACHE_VERSION := 44
+const CACHE_VERSION := 45
 
 var sdf: CaveSdf
 var cell := 0.7
@@ -79,7 +79,7 @@ func build(data: Dictionary, cache_name: String = "") -> void:
 
 ## Koko luolan kenttä lasketaan `CaveGen`issä (ei solmuja, taustasäiekelpoinen). `_cull` on jätetty vanhojen kutsujen vuoksi.
 func generate_chunks(_cull := true) -> Array:
-	return CaveGen.generate(sdf, cell, chunk_n)
+	return CaveIslands.strip(CaveGen.generate(sdf, cell, chunk_n))   # irralliset kallionpalaset pois (leijuvat kivet, F8 22.11.)
 
 
 func _add_chunk(c: Dictionary) -> void:

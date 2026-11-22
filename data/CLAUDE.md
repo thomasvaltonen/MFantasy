@@ -104,3 +104,6 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 
 ## Pesien sijoittelu (aloitusalue)
 - Uusi pesä: lisää `spaces.json` -> `nests` (tila, laji, tyyppi, tila-ase, reitin kohde) ja lajille `habitat` (`ecology.json`); paikan on täytettävä lajin tarpeet (`tests/test_nests_r1.gd`). Pesä ei koskaan ole salin keskellä. Hylätty pesä ei sisällä asukkaita.
+
+## Nimet (22.11.2026)
+- Lajeilla ja olennoilla ei ole roolinimiä eikä pelimäisiä nimiä (tyyppiä "vartija", "ensimmäinen ...", "päällikkö" pelkkänä asemana). Nimen pitää kuulostaa siltä, mitä olento on maailmassa (laji, ruumiinrakenne, tunnusomainen piirre). Tarkista nimi tällä säännöllä jokaisen uuden lajin ja jokaisen nimenmuutoksen yhteydessä.

@@ -30,6 +30,7 @@ var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
 var _cam_h := 1.0
+var _cam_extra := 0.0   # lisäetäisyys isoa olentoa vastaan (kamera siirtyy kauemmas, jotta olento mahtuu kuvaan)
 var _mouse_sens := 0.0028  # kerrotaan asetuksen herkkyydellä
 
 var _model: Node3D
@@ -597,14 +598,15 @@ func _use_active(slot: int) -> void:
 	var a: Dictionary = run.defs[id]["active"]
 	if float(_cooldowns.get(id, 0.0)) > 0.0:
 		return
-	if vitals.mp < float(a["mp"]):
+	var mp_need := run.skills.mp_cost(id, float(a["mp"]))   # hinta halpenee osaamisen myötä
+	if vitals.mp < mp_need:
 		Events.message.emit("[MP ei riitä.]", "warn")
 		return
 	if vitals.stamina < float(a["stamina"]):
 		return
-	if float(a["mp"]) > 0.0:
-		vitals.spend_mp(a["mp"])
-		Events.counter.emit("mp_spent", a["mp"])
+	if mp_need > 0.0:
+		vitals.spend_mp(mp_need)
+		Events.counter.emit("mp_spent", mp_need)
 	if float(a["stamina"]) > 0.0:
 		vitals.spend_stamina(a["stamina"])
 	_cooldowns[id] = a["cooldown"]
@@ -699,28 +701,11 @@ func _tick_skill(delta: float) -> void:
 # --- Arviointi --------------------------------------------------------------
 
 func _appraise_target() -> Enemy:
-	var cam_pos := _camera.global_position
-	var cam_fwd := -_camera.global_transform.basis.z
-	var best: Enemy = null
-	var best_score := -1.0
+	var cands: Array = []
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_dead:
-			continue
-		var chest: Vector3 = e.global_position + Vector3(0, 0.9, 0)
-		var to := chest - cam_pos
-		var dist := to.length()
-		if dist > 16.0:
-			continue
-		var align := cam_fwd.dot(to / dist)
-		if align < cos(deg_to_rad(28.0)):
-			continue
-		var q := PhysicsRayQueryParameters3D.create(cam_pos, chest, 1)
-		if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-			continue
-		if align > best_score:
-			best_score = align
-			best = e
-	return best
+		if not (e as Enemy).is_dead:
+			cands.append(e)
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 16.0, get_world_3d().direct_space_state, [get_rid()]) as Enemy
 
 
 func aimed_enemy() -> Enemy:
@@ -740,10 +725,11 @@ func _appraise() -> void:
 		Sfx.play("step_dirt", 0.3, -16.0)   # ei kohdetta: ei ikkunaa eikä tekstiä, vain hiljainen ääni siitä, että näppäin painui (oma tila on pelaajavalikossa)
 		return
 	var ac: Dictionary = DataDB.survival["appraise"]   # tarkkailu maksaa MP:tä, ja läheiset herkät viholliset voivat huomata sen
-	if vitals.mp < float(ac["mp_cost"]):
+	var look_cost := run.skills.mp_cost("appraisal", float(ac["mp_cost"]))   # tutkiminen halpenee Arviointi-taidon osaamisen myötä
+	if vitals.mp < look_cost:
 		Events.message.emit(str(ac["no_mp_msg"]), "warn")
 		return
-	vitals.spend_mp(float(ac["mp_cost"]))
+	vitals.spend_mp(look_cost)
 	if target != null:
 		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
@@ -775,26 +761,11 @@ func _observed(key: String) -> void:
 
 ## Kameran suuntaan osoitettu tutkittava kohde (esine, arkku, pesä, portti, jäänteet, maamerkki).
 func _aimed_inspectable() -> Node3D:
-	var cam_pos := _camera.global_position
-	var cam_fwd := -_camera.global_transform.basis.z
-	var best: Node3D = null
-	var best_score := -1.0
+	var cands: Array = []
 	for n in get_tree().get_nodes_in_group("inspectables"):
-		var node := n as Node3D
-		if node == null or not node.has_method("appraise_lines"):
-			continue
-		var target := node.global_position + Vector3(0, 0.8, 0)
-		var to := target - cam_pos
-		var dist := to.length()
-		if dist > 14.0 or dist < 0.2:
-			continue
-		var align := cam_fwd.dot(to / dist)
-		if align < cos(deg_to_rad(24.0)):
-			continue
-		if align > best_score:
-			best_score = align
-			best = node
-	return best
+		if n.has_method("appraise_lines"):
+			cands.append(n)
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 14.0, get_world_3d().direct_space_state, [get_rid()])
 
 
 ## Tarkkailu vie huomiota: lähellä olevat herkkänäköiset viholliset (kantama väh. alert_sight_min) voivat havahtua.
@@ -990,8 +961,9 @@ func _process(delta: float) -> void:
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
 	var cp := CameraRig.params(_form_scale(), camera_mult)
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
-	_cam_dist = lerpf(_cam_dist, float(cp["distance"]), rs)
-	_cam_h = lerpf(_cam_h, float(cp["height"]), rs)
+	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
+	_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
+	_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	var target := global_position + Vector3(0, _cam_h, 0)
 	# pivot ei saa nousta matalan katon yläpuolelle kallion sisään: säde vyötäröltä pivotiin
 	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
@@ -1026,6 +998,25 @@ func _clear_cam_dist() -> float:
 
 
 const CAM_MARGIN := 0.4
+
+
+## Kameran lisäetäisyys: iso olento lähellä (koko selvästi pelaajaa isompi) siirtää kameraa kauemmas, jotta olento ei peitä koko kuvaa. Kasvaa lähestyttäessä, ei portaittain.
+func _big_enemy_extra() -> float:
+	var bc: Dictionary = DataDB.balance["camera"]["big_enemy"]
+	var mine := maxf(1.4 * _form_scale(), 0.5)
+	var best := 0.0
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null or e.is_dead or e.dormant:
+			continue
+		var sz := maxf(float(e.cfg["height"]), 2.0 * float(e.cfg["radius"])) * float(e.cfg.get("scale", 1.0))
+		var ratio := sz / mine
+		if ratio <= float(bc["ratio_start"]):
+			continue
+		var d := global_position.distance_to(e.global_position)
+		var w := clampf(1.0 - (d - sz) / float(bc["radius"]), 0.0, 1.0)
+		best = maxf(best, minf((ratio - float(bc["ratio_start"])) * float(bc["dist_per_ratio"]), float(bc["max_extra_dist"])) * w)
+	return best
 
 
 # --- Syöminen ---------------------------------------------------------------
