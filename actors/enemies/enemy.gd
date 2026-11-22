@@ -1146,6 +1146,7 @@ func _flash(color: Color, time: float) -> void:
 func _update_visuals(delta: float) -> void:
 	if is_dead:
 		return
+	_tick_steps()
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, _turn * 1.6 * delta))
 	var hs := Vector2(velocity.x, velocity.z).length()
 	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
@@ -1164,6 +1165,33 @@ func _update_visuals(delta: float) -> void:
 				_em.play("jog", clampf(hs / ref, 0.6, 1.8), 0.15)
 			else:
 				_em.play("idle", 1.0, 0.2)
+
+
+var _step_half := -1
+
+
+## Askeliskut: kun mallin määrittelyssä on "step" (ääni, taso, korkeus, tärinä, kantama), jokainen askel (kävely-, hölkkä- ja juoksuanimaation puolikas) kuuluu ja tuntuu kameran tärinänä.
+func _tick_steps() -> void:
+	var st: Dictionary = _em.def.get("step", {})
+	if st.is_empty() or _em.ap == null or not _em.ap.is_playing():
+		return
+	var cur := _em.ap.current_animation
+	if cur == "" or not (cur == _em._resolve("walk") or cur == _em._resolve("jog") or cur == _em._resolve("sprint")):
+		_step_half = -1
+		return
+	var length := _em.ap.current_animation_length
+	if length <= 0.0:
+		return
+	var half := int(fposmod(_em.ap.current_animation_position / length, 1.0) * 2.0)
+	if half == _step_half:
+		return
+	_step_half = half
+	var reach := float(st.get("range", 16.0))
+	var dist := global_position.distance_to(_player.global_position) if _player_alive() else reach
+	Sfx.play_at(str(st.get("sound", "step_dirt")), global_position, float(st.get("db", 0.0)), 0.15, float(st.get("pitch", 0.6)))
+	var sh := float(st.get("shake", 0.0))
+	if sh > 0.0 and dist < reach:
+		Fx.shake.emit(sh * (1.0 - dist / reach), 0.15)
 
 
 ## Osuma-animaation puuttuessa: lyhyt horjahdus taaksepäin.
