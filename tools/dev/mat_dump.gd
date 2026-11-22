@@ -5,11 +5,8 @@ func _init() -> void:
 		for mi in inst.find_children("*", "MeshInstance3D", true, false):
 			var m := mi as MeshInstance3D
 			for s in m.mesh.get_surface_count():
-				var mat := m.mesh.surface_get_material(s)
-				if mat is StandardMaterial3D:
-					var sm := mat as StandardMaterial3D
-					print(p.get_file().left(40), " | ", m.name, " | albedo ", sm.albedo_color, " tex ", sm.albedo_texture, " normal ", sm.normal_texture != null, " metal ", sm.metallic, " rough ", sm.roughness)
-				else:
-					print(p.get_file().left(40), " | ", m.name, " | ", mat)
+				var sm := m.mesh.surface_get_material(s) as StandardMaterial3D
+				if sm:
+					print(p.get_file(), " | alb ", sm.albedo_texture != null, " norm ", sm.normal_texture != null, " emis ", sm.emission_enabled, " ", sm.emission_texture != null, " orm/rough ", sm.roughness_texture != null, " metal ", sm.metallic_texture != null, " sizes ", (sm.albedo_texture.get_size() if sm.albedo_texture else Vector2.ZERO))
 		inst.free()
 	quit()

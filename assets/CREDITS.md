@@ -265,3 +265,4 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 | `forest_guardian_owner/` (FBX ja tekstuurit, 3,7 Mt) | tekijä kirjaamatta (lisenssitiedostoa ei ole; käyttäjän vahvistus) | CC0 1.0 | ✅ ei käytössä | gitissä |
 | `lava_elemental_owner/` (FBX ja tekstuuri, 3,9 Mt) | tekijä kirjaamatta (lisenssitiedostoa ei ole; käyttäjän vahvistus) | CC0 1.0 | ✅ ei käytössä | gitissä |
 | `ui/skill_icons/*.png` (49 ikonia, leikattu `Generated_Owner`-arkeista `tools/slice_skill_icons.py`:llä) | tekoälygeneroitu (Meshy AI, käyttäjän tuottama) | käyttäjän tuotos | ✅ käytössä 22.11.: taitoikonit (kartoitus `data/skill_icons.json`) | gitissä |
+| `generated/meshy/*` (10 humanoidia ja 6 hämähäkkiä, lähteet `assets/meshy_work/` paikallisesti) | tekoälygeneroitu (Meshy AI, käyttäjän tuottama; animaatiot Mixamo) | käyttäjän tuotos / Mixamo-ehdot | ✅ käytössä 22.11. | gitissä (käsitelty) |

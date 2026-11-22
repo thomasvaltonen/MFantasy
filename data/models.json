@@ -497,5 +497,557 @@
    "shake": 0.05,
    "range": 14
   }
+ },
+ "goblin_magic_1": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_magic_1.scn",
+  "scale": 0.62,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Charged_Spell_Cast",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 1.0,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "goblin_magic_2": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_magic_2.scn",
+  "scale": 0.66,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "mage_soell_cast",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.9,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "goblin_shadow_1": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_shadow_1.scn",
+  "scale": 0.62,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Skill_01",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "goblin_shadow_2": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_shadow_2.scn",
+  "scale": 0.66,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Goblin_attack",
+   "hit": "Head_Hold_in_Pain",
+   "death": "dying_backwards"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.9,
+  "attack_len": 1.5,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "goblin_strength_1": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_strength_1.scn",
+  "scale": 0.68,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Attack",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.9,
+  "attack_len": 1.5,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "goblin_strength_2": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_strength_2.scn",
+  "scale": 0.95,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Left_Hook_from_Guard",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.75,
+   "shake": 0.04,
+   "range": 14
+  }
+ },
+ "goblin_strength_3": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_strength_3.scn",
+  "scale": 1.15,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Orc_attack",
+   "hit": "Head_Hold_in_Pain",
+   "death": "dying_backwards"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.95,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_dirt",
+   "db": -1.0,
+   "pitch": 0.6,
+   "shake": 0.07,
+   "range": 18
+  }
+ },
+ "lizard_1": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/lizard_1.scn",
+  "scale": 0.7,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Skill_01",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  }
+ },
+ "lizard_2": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/lizard_2.scn",
+  "scale": 1.05,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Right_Hand_Sword_Slash",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.5,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.75,
+   "shake": 0.04,
+   "range": 14
+  }
+ },
+ "lizard_3": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/lizard_3.scn",
+  "scale": 1.15,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Gorilla_Smash",
+   "hit": "Head_Hold_in_Pain",
+   "death": "dying_backwards"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 1.0,
+  "attack_len": 1.8,
+  "step": {
+   "sound": "step_dirt",
+   "db": -1.0,
+   "pitch": 0.6,
+   "shake": 0.07,
+   "range": 18
+  }
+ },
+ "spider_basic_0": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_basic_0.scn",
+  "scale": 0.3,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
+ },
+ "spider_basic_1": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_basic_1.scn",
+  "scale": 0.34,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
+ },
+ "spider_basic_2": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_basic_2.scn",
+  "scale": 0.4,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
+ },
+ "spider_basic_3": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_basic_3.scn",
+  "scale": 1.1,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
+ },
+ "spider_magic_1": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_magic_1.scn",
+  "scale": 0.36,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
+ },
+ "spider_magic_2": {
+  "kind": "scene",
+  "spider_proc": true,
+  "scene": "res://assets/generated/meshy/spider_magic_2.scn",
+  "scale": 0.32,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "walk",
+   "sprint": "walk",
+   "telegraph": "attack",
+   "hit": "hit"
+  },
+  "loop": [
+   "idle",
+   "walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.667,
+  "death_rot": [
+   0,
+   0,
+   180
+  ]
  }
 }

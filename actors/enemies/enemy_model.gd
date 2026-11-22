@@ -7,6 +7,9 @@ extends RefCounted
 ## Toinen animaatiokirjasto (sama 65 luun luuranko): animaatio haetaan ensin UAL1:stä, sitten UAL2:sta.
 const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
 
+## Mixamo-luurankoisten Meshy-hahmojen yhteinen animaatiokirjasto (tools/bake_meshy.gd): animaatiot haetaan nimellä, luunimet mixamorig_*.
+const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
+
 const GOBLIN_NAMES := {
 	"idle": "Idle", "walk": "Walk", "jog": "Jog_Fwd", "sprint": "Sprint",
 	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01",
@@ -50,7 +53,16 @@ func _build_scene(tint: Color) -> void:
 			bb = bb.merge(boxes[i])
 		inst.position.y = -bb.position.y
 	root.add_child(inst)
-	if def.get("ual", false):
+	if def.get("spider_proc", false):
+		ap = AnimationPlayer.new()
+		inst.add_child(ap)
+		var ssk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+		ap.add_animation_library("", SpiderGait.build(ssk, String(inst.get_path_to(ssk))))
+	elif def.get("mixamo", false):
+		ap = AnimationPlayer.new()
+		inst.add_child(ap)
+		ap.add_animation_library("", _mixamo_library(inst))
+	elif def.get("ual", false):
 		ap = AnimationPlayer.new()
 		inst.add_child(ap)
 		ap.add_animation_library("", _ual_library(inst))
@@ -148,6 +160,42 @@ func set_speed(speed: float) -> void:
 func death_rotation() -> Vector3:
 	var r: Array = def.get("death_rot", [-90, 0, 0])
 	return Vector3(r[0], r[1], r[2])
+
+
+## Mixamo-kirjaston animaatiot hahmon omalle luurangolle: raitojen polut korjataan, puuttuvat luut pudotetaan, lantion siirtymä skaalataan korkeussuhteella.
+func _mixamo_library(inst: Node3D) -> AnimationLibrary:
+	var sk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+	var sk_path := String(inst.get_path_to(sk))
+	var src := load(MIXAMO_ANIMS) as AnimationLibrary
+	var hips := sk.find_bone("mixamorig_Hips")
+	var own_hips: float = sk.get_bone_global_rest(hips).origin.y if hips >= 0 else 1.0
+	var lib := AnimationLibrary.new()
+	var wanted := {}
+	for v in def["anims"].values():
+		wanted[v] = true
+	for v in (style.get("anims", {}) as Dictionary).values():
+		wanted[v] = true
+	for n in wanted:
+		if not src.has_animation(n):
+			push_warning("EnemyModel: Mixamo-animaatiota ei löydy: " + str(n))
+			continue
+		var a: Animation = src.get_animation(n).duplicate()
+		var ratio := own_hips / maxf(float(a.get_meta("hips_y", own_hips)), 0.0001)
+		var drop := []
+		for ti in a.get_track_count():
+			var bone := String(a.track_get_path(ti)).get_slice(":", 1)
+			if sk.find_bone(bone) < 0:
+				drop.append(ti)
+				continue
+			a.track_set_path(ti, NodePath(sk_path + ":" + bone))
+			if a.track_get_type(ti) == Animation.TYPE_POSITION_3D:
+				for k in a.track_get_key_count(ti):
+					a.track_set_key_value(ti, k, (a.track_get_key_value(ti, k) as Vector3) * ratio)
+		drop.reverse()
+		for ti in drop:
+			a.remove_track(ti)
+		lib.add_animation(n, a)
+	return lib
 
 
 ## Sama luunimeäminen kuin UAL:ssa (Unreal-tyyli): animaatioraidat ohjataan mallin omalle luurangolle sellaisenaan.
