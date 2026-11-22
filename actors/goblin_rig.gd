@@ -34,6 +34,10 @@ const ANIMS := [
 	"Zombie_Idle", "Zombie_Walk_Fwd", "Idle_FoldArms", "Walk_Carry", "Melee_Hook", "Sword_Regular_A", "Sword_Regular_B", "Sword_Dash", "Hit_Knockback", "Slide",
 ]
 
+## Mixamo-kirjaston klipit goblinille (nimellä "mx_<klippi>"): hyödynnetään samoja liikkeitä kuin Meshy-hahmoilla.
+const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
+const MIXAMO_CLIPS := ["Idle", "Walking", "Running", "Left_Hook_from_Guard", "Right_Hand_Sword_Slash", "Goblin_attack", "Goblin_is_alert", "Wary_cry", "Dead", "dying_backwards", "Skill_01"]
+
 static var _library: AnimationLibrary
 static var _scene: PackedScene
 
@@ -159,12 +163,22 @@ static func _build_library() -> AnimationLibrary:
 	for ub in BONE_MAP:
 		g_index[ub] = gsk.find_bone(BONE_MAP[ub])
 
-	for anim_name in ANIMS:
-		var src_player := uap if uap.has_animation(anim_name) else uap2
-		if not src_player.has_animation(anim_name):
-			push_warning("GoblinRig: UAL-animaatiota ei löydy: " + anim_name)
-			continue
-		var src: Animation = src_player.get_animation(anim_name)
+	var mx_lib := load(MIXAMO_ANIMS) as AnimationLibrary
+	for anim_name: String in ANIMS + MIXAMO_CLIPS.map(func(n: String) -> String: return "mx_" + n):
+		var src: Animation
+		if anim_name.begins_with("mx_"):
+			# Mixamo-klippi: ensin UAL-luurangolle (MixamoRetarget), sitten sama goblin-retargetointi kuin UAL-klipeille
+			var mn: String = anim_name.substr(3)
+			if not mx_lib.has_animation(mn):
+				push_warning("GoblinRig: Mixamo-animaatiota ei löydy: " + mn)
+				continue
+			src = MixamoRetarget.retarget(mx_lib.get_animation(mn), usk, "Skeleton3D", "goblinrig/" + mn)
+		else:
+			var src_player := uap if uap.has_animation(anim_name) else uap2
+			if not src_player.has_animation(anim_name):
+				push_warning("GoblinRig: UAL-animaatiota ei löydy: " + anim_name)
+				continue
+			src = src_player.get_animation(anim_name)
 		var rot_tracks := {}
 		var pos_tracks := {}
 		for ti in src.get_track_count():

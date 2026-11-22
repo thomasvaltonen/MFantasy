@@ -11,8 +11,8 @@ const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal
 const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
 
 const GOBLIN_NAMES := {
-	"idle": "Idle", "walk": "Walk", "jog": "Jog_Fwd", "sprint": "Sprint",
-	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01",
+	"idle": "mx_Idle", "walk": "mx_Walking", "jog": "mx_Running", "sprint": "mx_Running",
+	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "mx_Dead",   # mx_ = Mixamo-kirjaston klippi (GoblinRig.MIXAMO_CLIPS)
 }
 
 var def: Dictionary
@@ -217,7 +217,17 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 		wanted[v] = true
 	for v in (style.get("anims", {}) as Dictionary).values():
 		wanted[v] = true   # lajin omat animaatiovalinnat
+	var mx_lib: AnimationLibrary = null
 	for n in wanted:
+		if String(n).begins_with("mx_"):   # Mixamo-kirjaston klippi käännettynä tämän luurangon luille (actors/mixamo_retarget.gd)
+			if mx_lib == null:
+				mx_lib = load(MIXAMO_ANIMS) as AnimationLibrary
+			var mn := String(n).substr(3)
+			if not mx_lib.has_animation(mn):
+				push_warning("EnemyModel: Mixamo-animaatiota ei löydy: " + mn)
+				continue
+			lib.add_animation(n, MixamoRetarget.retarget(mx_lib.get_animation(mn), sk, sk_path, String(def["scene"]) + "/" + mn))
+			continue
 		var src_ap := uap
 		if not uap.has_animation(n):
 			if (def.get("custom_anims", {}) as Dictionary).has(n):
