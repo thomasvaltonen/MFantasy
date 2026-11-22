@@ -67,6 +67,7 @@ func _world_screens() -> void:
 	Events.message.emit("[Osaaminen saavutti rajan. Taito A nousi tasolle 3.]", "skill")
 	Events.message.emit("[UUSI TAITO: Taito B]", "highlight")
 	Events.message.emit("[Varoitus: testi.]", "warn")
+	Events.message.emit("[Uusi taito saavutettu: Taito C.]", "milestone")
 	hud._zone_label.text = "Paikkamerkkialue"
 	hud._prompt.text = "F  Tutki"
 	hud._target_panel.visible = true

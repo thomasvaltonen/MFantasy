@@ -297,7 +297,7 @@ func modal_open() -> bool:
 
 func _apply_modal_visibility() -> void:
 	var show_hud := not modal_open()
-	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel"]:
+	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "MilestoneBox"]:
 		var c := _root.get_node_or_null(n) as Control
 		if c != null:
 			c.visible = show_hud
@@ -362,7 +362,9 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 
 func _on_message(text: String, kind: String) -> void:
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
-	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill"
+	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
+	if kind == "levelup" or kind == "milestone":
+		_show_milestone(text)
 	var color := UiStyle.TEXT
 	if kind == "warn":
 		color = Color(1.0, 0.5, 0.42)
@@ -377,10 +379,44 @@ func _on_message(text: String, kind: String) -> void:
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()
-	if kind == "highlight" or kind == "levelup" or kind == "skill":
+	if kind == "highlight" or kind == "levelup" or kind == "skill" or kind == "milestone":
 		Sfx.play("ui_reward", 0.5)
-	if kind == "highlight" or kind == "levelup":
+	if kind == "highlight" or kind == "levelup" or kind == "milestone":
 		Fx.hitstop(0.5, 0.1)  # pieni tauko tärkeän viestin kohdalla
+
+
+## Virstanpylväs (tason nousu, uusi taito, kartan löytyminen): iso ilmoitus ruudun yläkolmanneksessa, erottuu tavallisesta viestistä.
+func _show_milestone(text: String) -> void:
+	if _milestone_box == null:
+		_milestone_box = VBoxContainer.new()
+		_milestone_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_milestone_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_milestone_box.offset_top = 290
+		_milestone_box.add_theme_constant_override("separation", 6)
+		_milestone_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_milestone_box.name = "MilestoneBox"
+		_root.add_child(_milestone_box)
+	var plain := text.trim_prefix("[").trim_suffix("]").trim_suffix(".")
+	var plate := BandLabel.new(30, Noir.SEL, 0.78)
+	plate.hide_when_empty = false
+	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plate.label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	plate.label.add_theme_constant_override("outline_size", 4)
+	plate.text = plain
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.modulate.a = 0.0
+	_milestone_box.add_child(plate)
+	while _milestone_box.get_child_count() > 3:
+		_milestone_box.get_child(0).queue_free()
+		_milestone_box.remove_child(_milestone_box.get_child(0))
+	var tw := plate.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(plate, "modulate:a", 1.0, 0.25).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.6)
+	tw.tween_property(plate, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(plate.queue_free)
+
+
+var _milestone_box: VBoxContainer
 
 
 # --- Päivitys ---------------------------------------------------------------

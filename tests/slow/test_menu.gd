@@ -131,3 +131,11 @@ func test_evolution_menu_opens_even_without_directions() -> void:
 	assert_true(hud._evo_menu.visible, "kehitysvalikko aukeaa aina")
 	assert_gt(hud._evo_body.get_child_count(), 2)
 	hud._set_evo(false)
+
+
+func test_milestone_messages_show_a_big_banner() -> void:
+	Events.message.emit("[Taso nousi: 2. Taitopisteitä käytettävissä: 1.]", "levelup")
+	Events.message.emit("[Uusi taito saavutettu: Testi.]", "milestone")
+	Events.message.emit("[Tavallinen viesti.]", "info")
+	assert_not_null(hud._milestone_box, "virstanpylväsilmoituksen laatikko syntyy")
+	assert_eq(hud._milestone_box.get_child_count(), 2, "vain tason nousu ja uusi taito saavat ison ilmoituksen")
