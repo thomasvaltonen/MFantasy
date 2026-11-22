@@ -8,9 +8,16 @@ func test_mapped_item_icons_exist_and_belong_to_known_items() -> void:
 		assert_not_null(ItemIcon.texture_for(id), "%s: kuva latautuu" % id)
 
 
+func test_every_item_has_an_icon_image() -> void:
+	for id in DataDB.equipment["items"]:
+		assert_not_null(ItemIcon.texture_for(id), "%s: esineellä on kuva" % id)
+	for id in DataDB.equipment["consumables"]:
+		assert_not_null(ItemIcon.texture_for(id), "%s: kulutettavalla on kuva" % id)
+
+
 func test_icon_without_image_still_draws() -> void:
-	var ic := ItemIcon.new("helm_bone", 56.0)
+	var ic := ItemIcon.new("unknown_test_item", 56.0)
 	add_child_autofree(ic)
-	assert_null(ItemIcon.texture_for("helm_bone"))
+	assert_null(ItemIcon.texture_for("unknown_test_item"))
 	await get_tree().process_frame
 	assert_true(ic.visible)

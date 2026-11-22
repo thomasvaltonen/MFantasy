@@ -10,6 +10,13 @@
   "charm_spark": "Necklace2",
   "charm_heart": "Necklace3",
   "mineral": "Mineral",
-  "raw_meat": "ChickenLeg"
+  "raw_meat": "ChickenLeg",
+  "helm_bone": "Meshy_AI (22.11.)",
+  "helm_crest": "Meshy_AI (22.11.)",
+  "helm_night": "Meshy_AI (22.11.)",
+  "boots_soft": "Meshy_AI (22.11.)",
+  "boots_runner": "Meshy_AI (22.11.)",
+  "gauntlet_iron": "Meshy_AI (22.11.)",
+  "glow_mushroom": "Meshy_AI (22.11.)"
  }
 }
