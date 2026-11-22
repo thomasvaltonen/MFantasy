@@ -101,7 +101,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"destroyed": false, "pos": [p.x, p.y, p.z], "guards": int(nd["guards"]),
 			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader") and rng.randf() < float(nd.get("leader_chance", 1.0)),
 			"hp": float(ncfg["hp"]), "rewarded": false, "birth_accum": 0.0,
-			"route": nd.get("route", []),
+			"route": nd.get("route", []), "night_route": nd.get("night_route", []),
 				"status": str(nd.get("status", "established")), "age_h": 0.0, "empty_h": 0.0, "destroyed_h": 0.0,
 		})
 	var items: Dictionary = def.get("items", {})

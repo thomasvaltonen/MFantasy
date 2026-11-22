@@ -799,6 +799,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	e.region_id = id
 	if not guard:
 		e.route = _route_points(n)
+		e.night_route = _route_points(n, "night_route")
 	e.position = spot + Vector3(0, 0.1, 0)
 	var predator := not (Ecology.species(e.monster_id).get("prey", []) as Array).is_empty()
 	e.set_presence(Presence.resident_reason(guard, false, not e.route.is_empty(), predator), (e.route[0] as Vector3) if not e.route.is_empty() else nest_p)
@@ -814,9 +815,9 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 
 
 ## Pesän kiinteä reitti (ruokapaikka) lattiapisteinä.
-func _route_points(n: Dictionary) -> Array:
+func _route_points(n: Dictionary, key: String = "route") -> Array:
 	var out: Array = []
-	for p in n.get("route", []):
+	for p in n.get(key, []):
 		var g := floor_at(float(p[0]), float(p[1]))
 		if g.y != -INF:
 			out.append(g)

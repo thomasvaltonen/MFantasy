@@ -673,6 +673,8 @@
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "H",
+    "night_route_to": "C",
+    "night_route_to": "C",
     "territory": 18,
     "den": "sprawl",
     "leader": "ork_chief",
@@ -691,6 +693,8 @@
     "type": "kolo",
     "status": "new",
     "route_to": "B",
+    "night_route_to": "E",
+    "night_route_to": "E",
     "territory": 16,
     "den": "shaft"
    }

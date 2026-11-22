@@ -352,3 +352,6 @@ Päätös: kaksijalkaiset tekoälymallit (A-asennossa, riggaamattomat) saavat UA
 
 ## 2026-11-22 – Aarrehuoneiden vartiointi ja lukitus
 Päätös: turvajärjestelyt ovat dataa (`data/rooms.json` `security`), ei koodiin kovakoodattua. Vartija käyttää paikallaan seisovien suurten mallia (esiintymissyy 'vartioi', kaatuminen muistetaan `sentinels_dead`issä tunnuksella `tg_<alue>_<huone>`); lukitus käyttää ehtokieltä (`Conditions`) kuten siirtymien ehdot. Uudet asiat ensin aloitusalueelle: muilla alueilla ei turvajärjestelyjä (testi varmistaa). Avoinna: yöreitit.
+
+## 2026-11-22 – Yöreitit ja testien satunnaisriippuvuus
+Päätös: pesällä voi olla toinen reitti (`night_route`), jota yöllä aktiivinen asukas käyttää päivän reitin sijaan; reitin valinta on `Enemy.active_route` ja uhka-arvio (`Survival`) käyttää samaa. Aloitusalueella molemmilla pesillä; muille alueille hyväksynnän jälkeen. Samalla: `test_ecology` riippui saalistajan arvotusta kylläisyydestä (RNG-tila muuttui, kun uusi vartija kulutti satunnaislukuja), joten testi kiinnittää kylläisyyden. `tools/gen_regions.js`:n kolme kommenttia oli tallentunut väärällä merkistöllä (korjattu UTF-8:ksi).

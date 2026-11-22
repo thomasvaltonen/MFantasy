@@ -322,6 +322,7 @@ func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> 
 	pred.region_id = "r1"
 	world.region.add_child(pred)
 	pred.global_position = far + Vector3(3.0, 0.0, 0.0)
+	pred.satiety = 0.3   # nälkäinen: kylläisyys arvotaan GameState.rng:llä, ja kylläinen saalistaja lepää (testi riippui satunnaisluvuista)
 	var xp_before := GameState.run.progression.xp + GameState.run.progression.level * 1000
 	var hunted := false
 	for _i in 900:
