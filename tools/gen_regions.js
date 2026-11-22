@@ -177,7 +177,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.spawn = [-44, 9];
   R.r2.giants[0].pos = [32, 4];
   R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
-  R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }, { kind: "statue_b", pos: [-34, 1] }];
+  R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }];
 }
 
 // ---------- r3: katedraali (pitkä nave, kaksi pylväsriviä, sivukäytävät, kivikielekkeet, apsis) ----------
@@ -242,7 +242,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.giants[0].pos = [0, -42];
   { const wg = R.r2.giants.shift(); wg.id = "g2"; wg.pos = [-3, 2]; R.r3.giants.push(wg); }   // aluevartijaa ei ole: jättiläinen elää ekologisesti oikeassa paikassa (valtava pystysuora sali), ei r2:n reitillä
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
-  R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }, { kind: "statue_a", pos: [0, -10] }, { kind: "statue_b", pos: [0, 18] }];
+  R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }];
 }
 
 // ---------- r4: ryömintätilat (matalat mutkaiset putket, risteyskammiot, silmukoita ja umpikujia) ----------
@@ -347,7 +347,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];
   R.r5.lights = [{ pos: [0, 12, 0], color: [0.7, 0.5, 1.0], energy: 14, range: 50 }, { pos: [0, 24, 0], color: [0.4, 0.9, 1.0], energy: 12, range: 40 }, { pos: [17, 10, 0], color: [0.6, 0.6, 1.0], energy: 8, range: 28 }];
-  R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] }, { kind: "statue_a", pos: [0, -24] }];
+  R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] }];
 }
 
 // ---------- r6: ulkoalue (kumpuileva maasto, kalliotornit, rotko, luolansuu) ----------

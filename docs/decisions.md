@@ -367,3 +367,6 @@ Käyttäjän päätös: pimeys on OK, eikä pelaajalla tai harvinaisilla yksilö
 
 ## 2026-11-22 – MP:n ja taitojen hinta sekä nimisääntö
 Päätös (käyttäjä): (1) MP-taitojen hinta laskee osaamistason mukana (puolet huipulla), alku-MP vähäinen: tutkimista riittää alussa noin kolmeen kertaan (alkuhinta 6,5, MP 20, palautuminen 0,4/s). Arvot `balance.json`:ssa ja `survival.json`:ssa. Bottiajo (100 kierrosta/arkkityyppi): ensimmäinen evoluutio keskimäärin 11,2–12,4 min (tavoite 8–12; botti ei käytä MP-taitoja, joten MP-muutoksen vaikutus pelissä testataan käsin). (2) Nimisääntö: ei roolinimiä eikä pelimäisiä nimiä (`data/CLAUDE.md`). Käyty läpi nykyiset nimet: kolme roolinimistä lajia nimettiin uudelleen kuvaaviksi. Samalla jättiläisen kokoa kasvatettiin nelinkertaiseksi (bugiraportti: liian pieni).
+
+## 2026-11-23 – Irralliset patsaat pois
+Päätös (käyttäjä): yksinäinen patsas luolassa ei ole uskottava, joten kaikki kolmen alueen irralliset patsaat poistettiin datasta. Patsas palaa vain osaksi rakennettua kokonaisuutta (asumus, pyhäkkö, vartiopaikka), joka tehdään alueiden laajennuksen yhteydessä. Koodi säilyy.

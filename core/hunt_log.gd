@@ -17,7 +17,21 @@ static var chase_s := 0.0     # takaa-ajon aika yhteensä (vihollisen aikaa, sek
 static var stuck_s := 0.0     # josta aikaa, jolloin vihollinen seisoo tai on jumissa vaikka navigointiverkon reitti pelaajalle on olemassa
 
 
+static var spin_by_enemy: Dictionary = {}   # vihollisen id -> {laji, pesä, syy, sekunnit, paikat}
+
+
+static func spin_enemy(e: Node, cause: String) -> void:
+	var k := e.get_instance_id()
+	if not spin_by_enemy.has(k):
+		spin_by_enemy[k] = {"species": str(e.get("monster_id")), "nest": str(e.get("nest_id")), "reason": str(e.get("presence_reason")), "s": 0.0, "causes": {}, "pos": Vector3.ZERO}
+	var d: Dictionary = spin_by_enemy[k]
+	d["s"] = float(d["s"]) + 1.0
+	d["pos"] = (e as Node3D).global_position
+	(d["causes"] as Dictionary)[cause] = int((d["causes"] as Dictionary).get(cause, 0)) + 1
+
+
 static func reset() -> void:
+	spin_by_enemy = {}
 	noticed = {}
 	chased = {}
 	episodes = []
