@@ -57,3 +57,6 @@ Mittapuu: `docs/ui_reference/ui_v3b_tausta.html`, variaatio B. Synkkä ja hillit
 - **Valikkojen tausta** (aloitus, tauko, kuolema): lähes musta, hyvin hento laikukas kohina (matala taajuus) ja lämmin kajo alakulmasta; pehmeä yksityiskohta, ei saa erottua häiritsevästi.
 - Ohjaimen fokus säilytetään kaikissa näkymissä; avautumisanimaatiot lyhyitä (0,18 s) ja hillittyjä.
 Tila 22.11.: kaikki näkymät (HUD, tauko, aloitus, asetukset, Tekijät, hahmovalikko, evoluutio, loot, kartta, kuolema, ilmoitukset, F8, intron tekstit) käyttävät tätä; Kenney-pohjainen teema poistettu.
+
+### Tekstin alkukirjain (F8 22.11.)
+Mikään omana tietonaan näkyvä teksti (tunniste, tila, ajankohta, välilehti, rivin nimi) ei saa alkaa pienellä alkukirjaimella: "Taitopisteet 4", "Yö", "Katto (kokemus kertyy)". Pieni alkukirjain sallitaan vain lauseen keskellä. Koskee kaikkea UI:ta, myös koodista muodostettuja tekstejä (`"Taso %d"`, ajankohta, tila). Tunnisteiden (HP, Nälkä) pitää mahtua omalle paikalleen: leveys mitoitetaan pisimmän tunnisteen mukaan.

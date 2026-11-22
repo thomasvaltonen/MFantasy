@@ -3,7 +3,7 @@ extends CanvasLayer
 ## HP/MP/Stamina-palkit, kokemus, järjestelmäviestiloki, taitopalkki, taitovalikko ja kuolemaruutu.
 
 const BAR_W := 240.0   # palkin sisäleveys (noir-HUD)
-const BAR_H := 12.0   # palkin korkeus kehyksineen (1 px musta + 2 px pronssi + 6 px ura + 2 + 1)
+const BAR_H := 18.0   # palkin korkeus kehyksineen (paksu: täyttöväri erottuu kehyksestä)
 const BAR_FRAME := 3.0
 const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
@@ -101,27 +101,35 @@ func _ready() -> void:
 	var xp_row := _noir_row(sv, "XP", Noir.XP_LABEL, Noir.XP_BAR)
 	_xp_fill = xp_row["fill"]
 	_xp_text = xp_row["text"]
-	var hu_row := _noir_row(sv, "RAV", Noir.ST_LABEL, Noir.FOOD_BAR)
+	var hu_row := _noir_row(sv, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
-	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet
+	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
 	var lv := HBoxContainer.new()
-	lv.add_theme_constant_override("separation", 8)
+	lv.add_theme_constant_override("separation", 14)
 	sv.add_child(lv)
 	_level_num = Label.new()
 	_level_num.theme_type_variation = &"HudAccent"
+	_level_num.add_theme_font_size_override("font_size", 22)
 	lv.add_child(_level_num)
-	lv.add_theme_constant_override("separation", 16)
 	_level_label = Label.new()
 	_level_label.theme_type_variation = &"HudNum"
+	_level_label.add_theme_font_size_override("font_size", 19)
+	_level_label.add_theme_color_override("font_color", Noir.SEL)
 	lv.add_child(_level_label)
+	var lv2 := HBoxContainer.new()
+	lv2.add_theme_constant_override("separation", 14)
+	sv.add_child(lv2)
 	_points_label = Label.new()
 	_points_label.theme_type_variation = &"HudNum"
-	lv.add_child(_points_label)
+	_points_label.add_theme_font_size_override("font_size", 16)
+	_points_label.add_theme_color_override("font_color", Noir.TEXT)
+	lv2.add_child(_points_label)
 	_cap_label = Label.new()
 	_cap_label.theme_type_variation = &"HudNum"
-	_cap_label.text = "katto (kokemus kertyy)"
-	lv.add_child(_cap_label)
+	_cap_label.add_theme_font_size_override("font_size", 16)
+	_cap_label.text = "Katto (kokemus kertyy)"
+	lv2.add_child(_cap_label)
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -317,7 +325,8 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 	l.text = label
 	l.theme_type_variation = &"HudCaps"
 	l.add_theme_color_override("font_color", label_color)
-	l.custom_minimum_size.x = 32
+	l.custom_minimum_size.x = 64   # "Nälkä" mahtuu
+	l.add_theme_font_size_override("font_size", 13)
 	row.add_child(l)
 	var track := PanelContainer.new()
 	track.theme_type_variation = &"BarTrack"
@@ -341,7 +350,9 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 	var v := Label.new()
 	v.theme_type_variation = &"HudNum"
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	v.custom_minimum_size.x = 72
+	v.custom_minimum_size.x = 84
+	v.add_theme_font_size_override("font_size", 15)
+	v.add_theme_color_override("font_color", Noir.TEXT)
 	row.add_child(v)
 	out["text"] = v
 	return out
@@ -409,7 +420,7 @@ func _process(delta: float) -> void:
 	var prog := run.progression
 	_level_num.text = "TASO %d" % prog.level
 	_level_label.text = run.form_name()
-	_points_label.text = "taitopisteet %d" % prog.skill_points
+	_points_label.text = "Taitopisteet %d" % prog.skill_points
 	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
 	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
@@ -709,6 +720,7 @@ func _rebuild_menu() -> void:
 
 func _rebuild_menu_inner() -> void:
 	for c in _menu_body.get_children():
+		_menu_body.remove_child(c)   # heti pois: vanha ja uusi sisältö eivät ole yhtä aikaa (ei venähdystä eikä tärähdystä)
 		c.queue_free()
 	var cm := CharacterMenu.new()
 	cm.tab = _menu_tab
@@ -786,6 +798,7 @@ func _rebuild_evo() -> void:
 
 func _rebuild_evo_inner() -> void:
 	for c in _evo_body.get_children():
+		_evo_body.remove_child(c)   # heti pois: vanha ja uusi sisältö eivät ole yhtä aikaa (ei venähdystä eikä tärähdystä)
 		c.queue_free()
 	var run := GameState.run
 	var title := _text("KEHITYS", UiStyle.F_TITLE, UiStyle.GOLD)
@@ -900,7 +913,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.", [[run.form_name(), "taso %d" % run.progression.level, _region_name], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
+	_end_screen("Kuolit.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
@@ -960,7 +973,7 @@ func _update_clock() -> void:
 		_zone_label.text = _region_name
 		return
 	var h := Ecology.hour_of(GameState.world.play_seconds)
-	_zone_label.text = "%s\n%s" % [_region_name, "yö" if Ecology.is_night(h) else ("aamu" if h < 11.0 else ("päivä" if h < 18.0 else "ilta"))]
+	_zone_label.text = "%s\n%s" % [_region_name, "Yö" if Ecology.is_night(h) else ("Aamu" if h < 11.0 else ("Päivä" if h < 18.0 else "Ilta"))]
 
 
 # --- Taukovalikko (Esc) ---------------------------------------------------------------------

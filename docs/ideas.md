@@ -23,3 +23,6 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 - Hitaan ryhmän ajo 3–4 rinnakkaisessa prosessissa: vaatii erilliset `user://`-tiedostopolut (testit jakavat nykyään samat tallennustiedostot, esim. maailma-, tallennus- ja meta-tiedostot).
 - Pienempi testimaailma: testeille vain tarvittavat alueet ja pienempi luolaresoluutio, jolloin yhden maailman rakennus nopeutuu.
 - Maailma kerran tiedostoa kohden on toteutettu niissä tiedostoissa, jotka eivät muuta sitä pysyvästi; loput (taistelu-, ryöstö- ja siirtymätestit) rakentavat maailman testi kerrallaan.
+
+- (F8 19.11. 18:28) Lisää roikkuvia seittejä: nykyiset ovat hyvät, lisää kattoon roikkuvia.
+- (F8 20.11. 19:30) Patsaat voisi riggata ja tehdä hahmoiksi (ks. patsaiden sijoittelu ja tarina A:n kohta 9).
