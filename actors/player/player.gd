@@ -277,7 +277,7 @@ func _physics_process(delta: float) -> void:
 		Events.counter.emit("starved_seconds", delta)
 		if vitals.is_dead():
 			_die("Nälkä")
-	vitals.stamina_regen = _stamina_regen_base * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)
+	vitals.stamina_regen = _stamina_regen_base * (1.0 + mod("stamina_regen_mult")) * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)   # Kestävyys-taito nopeuttaa palautumista
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
 	_noise_override_t = maxf(0.0, _noise_override_t - delta)
 	_appraise_cd = maxf(0.0, _appraise_cd - delta)

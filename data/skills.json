@@ -100,7 +100,7 @@
   "name": "Kestävyys",
   "type": "passive",
   "max_level": 10,
-  "desc": "Juokseminen on vähemmän rasittavaa ja Staminaa on enemmän.",
+  "desc": "Juokseminen on vähemmän rasittavaa, Staminaa on enemmän ja se palautuu nopeammin.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 15
@@ -110,7 +110,8 @@
   },
   "effects": {
    "max_stamina_add": 3,
-   "sprint_cost_mult": -0.04
+   "sprint_cost_mult": -0.04,
+   "stamina_regen_mult": 0.06
   }
  },
  "pain_tolerance": {
