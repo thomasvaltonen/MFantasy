@@ -34,7 +34,7 @@ f = ImageFont.truetype("assets/fonts/Cinzel.ttf", 22 * S)
 d.text((20 * S, 8 * S), "ESINEET", font=f, fill=(214, 198, 166))
 for i, k in enumerate(ids):
     x, y = 20 + (i % 6) * 124, 44 + (i // 6) * 124
-    put(cv, II.icon(k), x, y, TIERC[II.TIERS[k] if k not in II.PACKED else 1], False, 12, True)
+    put(cv, II.icon(k, rich=True), x, y, TIERC[II.TIERS[k] if k not in II.PACKED else 1], False, 12, True)
 base_y = 44 + 3 * 124 + 14
 d.text((20 * S, base_y * S), "TAIDOT (vertailuksi)", font=f, fill=(214, 198, 166))
 for i, n in enumerate([83, 25, 15, 32, 96, 54]):
