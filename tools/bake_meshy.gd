@@ -144,7 +144,8 @@ func _scenes() -> void:
 				mat.metallic = 0.0
 				if old != null:
 					mat.cull_mode = old.cull_mode
-				m.set_surface_override_material(s, mat)
+				m.mesh.surface_set_material(s, mat)
+				m.set_surface_override_material(s, null)
 		var ps := PackedScene.new()
 		ps.pack(inst)
 		ResourceSaver.save(ps, OUT + id + ".scn")
