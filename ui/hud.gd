@@ -488,6 +488,9 @@ func _update_hotbar() -> void:
 		var box := Control.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(box)
+		var icon := SkillIcon.new("", 52.0)
+		icon.position = Vector2(2, 2)
+		box.add_child(icon)
 		var dim := ColorRect.new()
 		dim.color = Color(0, 0, 0, 0.6)
 		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -498,6 +501,7 @@ func _update_hotbar() -> void:
 		name_l.theme_type_variation = &"HudNum"
 		name_l.add_theme_font_size_override("font_size", 11)
 		name_l.add_theme_color_override("font_color", Noir.MUTED)
+		name_l.visible = false   # nimi vain vihjeenä (ikoni kertoo taidon)
 		name_l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		name_l.offset_top = -16
 		name_l.offset_bottom = -1
@@ -517,17 +521,25 @@ func _update_hotbar() -> void:
 		box.add_child(cd_l)
 		var key_l := Label.new()
 		key_l.theme_type_variation = &"CapsDim"
-		key_l.position = Vector2(4, 0)
+		key_l.position = Vector2(5, 1)
+		key_l.add_theme_color_override("font_color", Noir.SEL)
+		key_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		key_l.add_theme_constant_override("outline_size", 4)
 		key_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(key_l)
 		_hotbar.add_child(p)
-		_hotbar_cells.append({"panel": p, "label": name_l, "key": key_l, "dim": dim, "cd": cd_l})
+		_hotbar_cells.append({"panel": p, "label": name_l, "key": key_l, "dim": dim, "cd": cd_l, "icon": icon})
 	for i in _hotbar_cells.size():
 		var cell: Dictionary = _hotbar_cells[i]
 		cell["panel"].visible = i < slots.size()
 		if i < slots.size():
 			var s: Dictionary = slots[i]
 			cell["label"].text = str(s["name"])
+			cell["panel"].tooltip_text = str(s["name"])
+			cell["panel"].mouse_filter = Control.MOUSE_FILTER_PASS
+			if (cell["icon"] as SkillIcon).skill_id != str(s["id"]):
+				(cell["icon"] as SkillIcon).skill_id = str(s["id"])
+				(cell["icon"] as SkillIcon).queue_redraw()
 			cell["key"].text = str(s["key"])
 			var frac := float(s["cd"])   # jäljellä oleva osuus 0..1
 			var secs := frac * float(GameState.run.defs[s["id"]]["active"]["cooldown"])

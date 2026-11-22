@@ -376,7 +376,9 @@ func _build_skills() -> void:
 		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
 		var card := _card(left)
 		var top := HBoxContainer.new()
+		top.add_child(SkillIcon.new(id, 48.0))
 		var nm := _label(str(def["name"]), UiStyle.F_SUB, UiStyle.GOLD)
+		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(nm)
 		top.add_theme_constant_override("separation", 16)
@@ -415,7 +417,13 @@ func _build_skills() -> void:
 		var def: Dictionary = run.defs[id]
 		var cost := int(def["buy"]["cost"])
 		var card := _card(right)
-		card.add_child(_label(str(def["name"]), UiStyle.F_BODY, UiStyle.GOLD))
+		var brow := HBoxContainer.new()
+		brow.add_theme_constant_override("separation", 10)
+		brow.add_child(SkillIcon.new(id, 40.0))
+		var bn := _label(str(def["name"]), UiStyle.F_BODY, UiStyle.GOLD)
+		bn.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		brow.add_child(bn)
+		card.add_child(brow)
 		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
 		var btn := UiStyle.split_button("Opi", "%d p" % cost, prog.skill_points < cost)
 		btn.focus_mode = Control.FOCUS_NONE
