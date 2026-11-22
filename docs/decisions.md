@@ -355,6 +355,3 @@ Päätös: turvajärjestelyt ovat dataa (`data/rooms.json` `security`), ei koodi
 
 ## 2026-11-22 – Yöreitit ja testien satunnaisriippuvuus
 Päätös: pesällä voi olla toinen reitti (`night_route`), jota yöllä aktiivinen asukas käyttää päivän reitin sijaan; reitin valinta on `Enemy.active_route` ja uhka-arvio (`Survival`) käyttää samaa. Aloitusalueella molemmilla pesillä; muille alueille hyväksynnän jälkeen. Samalla: `test_ecology` riippui saalistajan arvotusta kylläisyydestä (RNG-tila muuttui, kun uusi vartija kulutti satunnaislukuja), joten testi kiinnittää kylläisyyden. `tools/gen_regions.js`:n kolme kommenttia oli tallentunut väärällä merkistöllä (korjattu UTF-8:ksi).
-
-## 2026-11-22 – Uusi suuri laji kulkijaksi aloitusalueelle
-Päätös: uusi suuri laji sijoitetaan aloitusalueelle laiduntavaksi kulkijaksi eikä pesälliseksi: laidunpaikoilla on kiviainesta (syy palata), eikä uutta pesäluokkaa tarvita. Laidunpaikat voi antaa käsin (`grazing_spots`), koska luolan tasaisia lattioita on vähän. `test_ecology`n kotiinpaluukohta kokeilee useampaa lähtöpistettä (yksittäinen piste voi olla esteen takana; testi mittaa lepoa, ei maastoa). Muille alueille hyväksynnän jälkeen.

@@ -674,7 +674,6 @@
     "status": "established",
     "route_to": "H",
     "night_route_to": "C",
-    "night_route_to": "C",
     "territory": 18,
     "den": "sprawl",
     "leader": "ork_chief",
@@ -693,7 +692,6 @@
     "type": "kolo",
     "status": "new",
     "route_to": "B",
-    "night_route_to": "E",
     "night_route_to": "E",
     "territory": 16,
     "den": "shaft"
@@ -748,11 +746,6 @@
     "species": "ape",
     "space": "E",
     "route_to": "C"
-
-    "space": "C",
-    "route_to": "G",
-    "grazing": true,
-    "grazing_spots": [[6.21, -0.68], [-12.28, -31.89]]
    }
   ],
   "sentinels": [
