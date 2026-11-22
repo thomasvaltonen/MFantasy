@@ -236,3 +236,29 @@ Jokaisen poiston kohdalla varmistettu: ei viittauksia polulla, nimellä, `.impor
 - **Äänet:** `dodge_2_cc0.wav` palautettu alkuperäiseksi (collapse_1 oli ylikirjoittanut); `telegraph_1–3_cc0.wav` vaihdettu uusiin lähteisiin (RPG Sound Pack: NPC/gutteral beast mnstr8, mnstr6 ja NPC/shade shade1, CC0), koska ne olivat kopioita swing-äänistä.
 - **Odottaa UI-vaihdon valmistumista:** Kenney-UI-paketit `assets/_source/kenney_UI_kit_owner/` ja `kenney_UI_kit2_owner/` (sama paketti kahdesti), `assets/ui/` Kenney-pohjat, `rpg_theme.tres`.
 
+## UI-äänet (22.11.2026)
+Käyttäjän paketit `assets/audio/sfx/owner/` (UI and system sounds: CC0; RPG Sound Pack: CC0; Fantasy Sound Library: CC BY 3.0, tekijät pelin tekijäluettelossa). Tuonti `tools/import_ui_sfx.py` (AIFF-lukija `tools/aiff_read.py`). Valinnat tehty äänen ominaisuuksista, ei kuuntelemalla.
+| `sfx/ui_click_1_cc0.wav` | RPG Sound Pack: interface/interface4 (OpenGameArt); leikattu ja tasattu | – | CC0 1.0 | ✅ | painikkeen painallus (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_click_2_cc0.wav` | RPG Sound Pack: interface/interface5 (OpenGameArt); leikattu ja tasattu | – | CC0 1.0 | ✅ | painikkeen painallus (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_click_3_cc0.wav` | RPG Sound Pack: interface/interface3 (OpenGameArt); leikattu ja tasattu | – | CC0 1.0 | ✅ | painikkeen painallus (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_close_1_by.wav` | Fantasy Sound Library: Inventory_Open_00 käännettynä (Little Robot Sound Factory); alipäästö 4,5 kHz, tasattu | – | CC BY 3.0 | ✅ | ikkunan sulku (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_close_2_cc0.wav` | RPG Sound Pack: inventory/cloth käännettynä (OpenGameArt); alipäästö 4,5 kHz, tasattu | – | CC0 1.0 | ✅ | ikkunan sulku (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_error_1_cc0.wav` | UI and system sounds: Downer01 (OpenGameArt); leikattu 0,35 s, alipäästö 3 kHz, tasattu | – | CC0 1.0 | ✅ | ei mahdollista (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_error_2_cc0.wav` | RPG Sound Pack: interface/interface6 (OpenGameArt); tasattu | – | CC0 1.0 | ✅ | ei mahdollista (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_hover_1_cc0.wav` | RPG Sound Pack: interface/interface1 (OpenGameArt); leikattu 70 ms, alipäästö 4,5 kHz, tasattu | – | CC0 1.0 | ✅ | napin hover (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_hover_2_cc0.wav` | RPG Sound Pack: inventory/wood-small (OpenGameArt); leikattu 70 ms, alipäästö 3,5 kHz, tasattu | – | CC0 1.0 | ✅ | napin hover (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_open_1_by.wav` | Fantasy Sound Library: Inventory_Open_00 (Little Robot Sound Factory, littlerobotsoundfactory.com); leikattu ja tasattu | – | CC BY 3.0 | ✅ | ikkunan avaus (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_open_2_cc0.wav` | RPG Sound Pack: inventory/cloth (OpenGameArt); leikattu, alipäästö 5 kHz, tasattu | – | CC0 1.0 | ✅ | ikkunan avaus (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_reward_1_cc0.wav` | UI and system sounds: Upper01 (OpenGameArt); leikattu 1,3 s, tasattu | – | CC0 1.0 | ✅ | palkinto, uusi taito, tason nousu (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+| `sfx/ui_reward_2_cc0.wav` | UI and system sounds: Rise05 (OpenGameArt); leikattu 1,2 s, tasattu | – | CC0 1.0 | ✅ | palkinto, uusi taito, tason nousu (UI-ääni, 22.11.; `tools/import_ui_sfx.py`) |
+
+## Uudet käyttäjän paketit 22.11.2026 (`assets/_source/*_owner`, ei vielä käytössä)
+Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus ja käyttöönotto tekemättä.
+| Paketti | Tekijä | Lisenssi | Tila | Git |
+|---|---|---|---|---|
+| `character_outfits_owner/` Modular Character Outfits - Fantasy [Standard] (299 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (modulaariset hahmovarusteet; ihmismäinen, sopii ulkomaailman ihmisille) | paikallinen varasto (`.gitignore`) |
+| `fantasy_races_owner/` Characters - Fantasy Races Kit [Standard] (99 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (ilmainen osa 12 hahmosta) | paikallinen varasto |
+| `universal_animation_2_owner/` Universal Animation Library 2 [Standard] (71 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (täydentää kirjastoa 1) | paikallinen varasto |
+| `forest_guardian_owner/` (FBX ja tekstuurit, 3,7 Mt) | tuntematon (lisenssitiedostoa ei ole) | ❓ | ei käytössä; käyttäjä on tarkistanut paketin | gitissä |
+| `lava_elemental_owner/` (FBX ja tekstuuri, 3,9 Mt) | tuntematon (lisenssitiedostoa ei ole) | ❓ | ei käytössä; käyttäjä on tarkistanut paketin | gitissä |
+

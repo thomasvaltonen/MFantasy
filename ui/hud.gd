@@ -562,6 +562,8 @@ func _update_appraise(delta: float) -> void:
 func _set_menu(open: bool) -> void:
 	if _dead:
 		return
+	if not open and _menu.visible:
+		Sfx.play("ui_close")
 	_menu.visible = open
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
@@ -575,6 +577,7 @@ var debug_map_def: Dictionary = {}   # vain kehitystyökaluille: korvaa kartan s
 
 func _toggle_map() -> void:
 	if _map != null and is_instance_valid(_map):
+		Sfx.play("ui_close")
 		_map.queue_free()
 		_map = null
 		get_tree().paused = false
@@ -584,6 +587,7 @@ func _toggle_map() -> void:
 		return
 	var w := GameState.world
 	if debug_map_def.is_empty() and (w == null or not w.flags.has("map")):
+		Sfx.play("ui_error")
 		Events.message.emit("[Sinulla ei ole karttaa.]", "warn")
 		return
 	var def: Dictionary = debug_map_def if not debug_map_def.is_empty() else DataDB.region_def(w.current_region)
@@ -730,6 +734,8 @@ const STAT_LABELS := {"attack": "Hyökkäys", "defense": "Puolustus", "speed": "
 func _set_evo(open: bool) -> void:
 	if _dead:
 		return
+	if not open and _evo_menu.visible:
+		Sfx.play("ui_close")
 	_evo_menu.visible = open
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
@@ -1017,6 +1023,8 @@ func _toggle_pause() -> void:
 
 func _close_pause() -> void:
 	if _pause != null and is_instance_valid(_pause):
+		Sfx.play("ui_close")
+	if _pause != null and is_instance_valid(_pause):
 		_pause.queue_free()
 	_pause = null
 	get_tree().paused = false
@@ -1150,6 +1158,8 @@ func _rebuild_loot_inner() -> void:
 
 
 func _close_loot() -> void:
+	if _loot != null and is_instance_valid(_loot):
+		Sfx.play("ui_close")
 	if _loot != null and is_instance_valid(_loot):
 		_loot.queue_free()
 	_loot = null

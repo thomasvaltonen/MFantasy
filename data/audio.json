@@ -93,7 +93,13 @@
   "cocoon",
   "dissolve",
   "collapse",
-  "voice_goblin"
+  "voice_goblin",
+  "ui_hover",
+  "ui_click",
+  "ui_open",
+  "ui_close",
+  "ui_error",
+  "ui_reward"
  ],
  "gain_db": {
   "evolve": -3.0,
@@ -113,10 +119,19 @@
   "collapse": -3.0,
   "voice_goblin": -2.0,
   "pickup_coin": -4.0,
-  "step_water": -4.0
+  "step_water": -4.0,
+  "ui_hover": -10.0,
+  "ui_click": -6.0,
+  "ui_open": -6.0,
+  "ui_close": -8.0,
+  "ui_error": -5.0,
+  "ui_reward": -6.0
  },
  "max_len_s": {
   "paper_rustle": 0.45,
-  "parchment_unroll": 0.6
+  "parchment_unroll": 0.6,
+  "ui_open": 0.35,
+  "ui_close": 0.25,
+  "ui_reward": 1.3
  }
 }

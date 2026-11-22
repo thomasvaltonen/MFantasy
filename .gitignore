@@ -20,3 +20,8 @@ assets/Medieval Village MegaKit\[Standard\]/
 assets/Blends/
 assets/FBX/
 assets/OBJ/
+
+# Isot käyttäjän paketit: paikallinen varasto (ei gitissä, koska yhteensä noin 470 Mt; .gdignore). Lisätty 22.11.2026.
+assets/_source/character_outfits_owner/
+assets/_source/fantasy_races_owner/
+assets/_source/universal_animation_2_owner/
