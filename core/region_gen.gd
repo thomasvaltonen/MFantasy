@@ -101,7 +101,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"destroyed": false, "pos": [p.x, p.y, p.z], "guards": int(nd["guards"]),
 			"leader": str(nd.get("leader", "")), "leader_alive": nd.has("leader") and rng.randf() < float(nd.get("leader_chance", 1.0)),
 			"hp": float(ncfg["hp"]), "rewarded": false, "birth_accum": 0.0,
-			"route": nd.get("route", []),
+			"route": nd.get("route", []), "night_route": nd.get("night_route", []),
 				"status": str(nd.get("status", "established")), "age_h": 0.0, "empty_h": 0.0, "destroyed_h": 0.0,
 		})
 	var items: Dictionary = def.get("items", {})
@@ -135,14 +135,15 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"-x": yaw = -PI * 0.5
 			"+z": yaw = 0.0
 			"-z": yaw = PI
-		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Arkku", "contents": contents, "room": str(tr["id"])})
+		var sec: Dictionary = (DataDB.rooms.get("security", {}) as Dictionary).get(region_id, {}).get(str(tr["id"]), {})   # lukitus (data/rooms.json security)
+		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Arkku", "contents": contents, "room": str(tr["id"]), "lock": sec.get("lock", {}), "lock_hint": str(sec.get("hint", ""))})
 	# laiduntavien suurten olentojen laidunpaikoilla on kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
 	for w in def.get("wanderers", []):
 		for gs in w.get("grazing", []):
 			for _k in 2:
-				for _try in 80:
-					var mx := float(gs[0]) + rng.randf_range(-3.0, 3.0)
-					var mz := float(gs[1]) + rng.randf_range(-3.0, 3.0)
+				for _try in 300:   # pilarisalin laidunpaikalla tasaista on vähän: enemmän yrityksiä
+					var mx := float(gs[0]) + rng.randf_range(-3.6, 3.6)
+					var mz := float(gs[1]) + rng.randf_range(-3.6, 3.6)
 					var my := sdf.floor_y(mx, mz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
 					if my != -INF and is_flat(sdf, Vector3(mx, my, mz)):
 						var too_close := false

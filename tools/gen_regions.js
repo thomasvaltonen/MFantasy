@@ -132,7 +132,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.hall(24, 16, -14, 7, 4, 6, 3); c.wind([28, 14, 8], [24, 14.2, -14], 3.0, 2, 3);
   c.hall(14, 24, 24, 5, 3, 5, 2, false); c.wind([16, 14, 10], [14, 24, 24], 3.0, 2, 3);   // yläreunan kololuola
   // alakammio kuilun pohjalla, polku itärotkosta
-  // l�nsikielekkeen kammion sis��nk�ynti: aiempi tunneli alkoi rotkon sein�st� korkealta (saareke); ramppi nousee oikopolun lattiasta. It�inen yl�kammio (matala linssi) on edelleen poissa asutuksesta: kolme ramppiyrityst� ei yhdist�nyt sit� (ks. CLAUDE.md avoimet)
+  // länsikielekkeen kammion sisäänkäynti: aiempi tunneli alkoi rotkon seinästä korkealta (saareke); ramppi nousee oikopolun lattiasta. Itäinen yläkammio (matala linssi) on edelleen poissa asutuksesta: kolme ramppiyritystä ei yhdistänyt sitä (ks. CLAUDE.md avoimet)
   c.tube([[-26, 5.8, 18], [-22, 7.8, 22], [-26, 9.8, 27], [-32, 11.8, 25], [-33, 13.2, 20]], 2.8);
   c.hall(0, -4, 12, 11, 5, 10, 3.5);
   c.tube([[28, 14, 8], [34, 10, 16], [30, 5, 24], [20, 0, 26], [10, -3, 20], [3, -3, 14]], 3.0);   // loiva ramppi alakammioon (n. 23 astetta)
@@ -299,7 +299,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const c = new Cave(6612);
   const ring = (r, y, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return pts; };
   c.tube(ring(17, 9), 3.5);           // alataso
-  c.tube(ring(12, 19).slice(2, 7), 3.5);   // keskitaso: vain puolikas (z>0); toinen puoli on spiraalin aluetta, ja t�ysi keh� s�i spiraalin lattian (rampin lattia ei erottunut keh�n ilmasta)
+  c.tube(ring(12, 19).slice(2, 7), 3.5);   // keskitaso: vain puolikas (z>0); toinen puoli on spiraalin aluetta, ja täysi kehä söi spiraalin lattian (rampin lattia ei erottunut kehän ilmasta)
   c.hall(0, 30, 0, 13, 6, 13, 4);     // yläsali
   c.tube([[0, 9, 0], [0, 20, 0], [0, 31, 0]], 3.6);     // keskikuilu
   c.tube([[0, 12, 0], [8, 12, 0], [15, 11, 0]], 2.4);   // alatason keskiyhteys
@@ -307,7 +307,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const spiral = (r, y0, y1, a0, a1, n = 9) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t; pts.push([Math.cos(a) * r, y0 + (y1 - y0) * t, Math.sin(a) * r]); } return pts; };
   c.tube(spiral(15, 9, 19, 0, Math.PI), 4.6);
   c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 4.6);
-  c.tube([[11, 29.5, 0], [6, 29.8, 0], [0, 30, 0]], 4.4);   // rampin p��tyosa avautuu salin kuoppaan (sali on kaareva: rampin lattia j�i sen reunan alapuolelle)
+  c.tube([[11, 29.5, 0], [6, 29.8, 0], [0, 30, 0]], 4.4);   // rampin päätyosa avautuu salin kuoppaan (sali on kaareva: rampin lattia jäi sen reunan alapuolelle)
   // kammiot kehien varrella
   c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5);   // (etelän puoleinen rengaskammio puuttuu: spiraaliramppi kulkee siitä)
   c.hall(11, 20.5, 8, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
@@ -543,6 +543,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     cave.platforms.push({ center: [n.pos[0], n.pos[2]], y: n.pos[1], radius: n.platform_r || 1.6, height: 3.0 });
     R[RID].sites.nests.push({ id, platform: cave.platforms.length - 1 });
     const tgt = sp[np.route_to].hall; n.route = [[tgt[0], tgt[2]]];
+    if (np.night_route_to) { const ntg = sp[np.night_route_to].hall; n.night_route = [[ntg[0], ntg[2]]]; }   // yöreitti: toinen ruokapaikka, jota aktiivinen asukas käyttää yöllä
     n.traces = [];   // jäljet ovat pesäkohtaisia (pesäluokka), ei yhteistä askelkuviota
   }
   // paikallaan seisovat suuret (vartijat): seisoo kapean sivukäytävän suulla salin seinässä, käytävän päässä on kammio, jossa on kätkö (syy palata); ohi pääsee muuta reittiä
@@ -562,7 +563,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
-    if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; }
+    if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; if (w.grazing_spots) out.grazing = w.grazing_spots; }   // grazing_spots: käsin valitut laidunpaikat (tasaista lattiaa on vähän)
     return out;
   });
   const b = cave.bounds; if (RID === "r1") b.min = [b.min[0] - 6, b.min[1], b.min[2] - 6]; b.max = [b.max[0] + 6, b.max[1], b.max[2] + 6];

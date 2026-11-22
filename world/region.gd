@@ -75,6 +75,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _spawn_landmarks()
 	_spawn_giants(st)
 	_spawn_sentinels(st)
+	_spawn_room_guards(st)
 	_spawn_roamers(st)
 	await _slice("landmarks+giants+sentinels+roamers")
 	await _spawn_wanderers(st)
@@ -579,6 +580,44 @@ func _spawn_giants(st: Dictionary) -> void:
 		add_child(e)
 
 
+## Aarrehuoneen vartija (data/rooms.json `security`): yksi olento seisoo huoneen oven edessä käytävässä ja vartioi (sama esiintymismalli kuin paikallaan seisovilla suurilla:
+## ei kierrä, ei jahtaa kauas). Kaatunut vartija muistetaan alueen tilassa (`sentinels_dead`, tunnus `tg_<alue>_<huone>`), eikä palaa.
+func _spawn_room_guards(st: Dictionary) -> void:
+	var sec: Dictionary = DataDB.rooms.get("security", {}).get(id, {})
+	if sec.is_empty():
+		return
+	var dead: Array = st.get("sentinels_dead", [])
+	for tr in def.get("treasure_rooms", []):
+		var cfg: Dictionary = sec.get(str(tr["id"]), {}).get("guard", {})
+		var gid := "tg_%s_%s" % [id, str(tr["id"])]
+		if cfg.is_empty() or gid in dead:
+			continue
+		# käytävä lähtee oviaukolta kohti salia (kaareva suunta ei ole aina oven akselilla): sijainti käytävän kehyksen alusta tunnelia pitkin
+		var site: Dictionary = {}
+		for rs in def.get("sites", {}).get("rooms", []):
+			if int(rs.get("tr", -1)) == (def["treasure_rooms"] as Array).find(tr):
+				site = rs
+		if site.is_empty():
+			continue
+		var pts: Array = def["cave"]["tubes"][int(site["tube"])]["points"]
+		var a := Vector3(pts[0][0], pts[0][1], pts[0][2])
+		var b := Vector3(pts[1][0], pts[1][1], pts[1][2])
+		var out := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+		var at := a + out * float(cfg.get("distance", 3.5))
+		var p := floor_near(at.x, at.z, a.y + 1.5)
+		if p.y == -INF:
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(cfg["species"])
+		e.dormant = true
+		e.region_id = id
+		e.position = p + Vector3(0, 0.1, 0)
+		e.rotation.y = atan2(out.x, out.z)   # katse salia kohti, poispäin huoneesta
+		e.set_presence("guarding", p)
+		e.set_meta("sentinel_id", gid)
+		add_child(e)
+
+
 ## Paikallaan seisovat suuret (data: `sentinels`): vartioivat kammion suuta salin seinässä, eivät kierrä eivätkä jahtaa kauas;
 ## kammiossa on kätkö (syy palata), ohi pääsee muuta reittiä. Kaatuneet muistetaan alueen tilassa.
 func _spawn_sentinels(st: Dictionary) -> void:
@@ -760,6 +799,7 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	e.region_id = id
 	if not guard:
 		e.route = _route_points(n)
+		e.night_route = _route_points(n, "night_route")
 	e.position = spot + Vector3(0, 0.1, 0)
 	var predator := not (Ecology.species(e.monster_id).get("prey", []) as Array).is_empty()
 	e.set_presence(Presence.resident_reason(guard, false, not e.route.is_empty(), predator), (e.route[0] as Vector3) if not e.route.is_empty() else nest_p)
@@ -775,9 +815,9 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 
 
 ## Pesän kiinteä reitti (ruokapaikka) lattiapisteinä.
-func _route_points(n: Dictionary) -> Array:
+func _route_points(n: Dictionary, key: String = "route") -> Array:
 	var out: Array = []
-	for p in n.get("route", []):
+	for p in n.get(key, []):
 		var g := floor_at(float(p[0]), float(p[1]))
 		if g.y != -INF:
 			out.append(g)

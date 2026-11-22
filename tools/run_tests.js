@@ -5,7 +5,8 @@
 const { spawn, execSync } = require("child_process");
 const fs = require("fs");
 const GODOT = "C:/Users/thoma/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe";
-const LIMITS = { fast: 600, slow: 2700, audit: 1800 };
+const GROUP_MULT = parseFloat(process.env.TEST_GROUP_MULT || "1");   // hidas kone: TEST_GROUP_MULT=2 kaksinkertaistaa ryhmien aikarajat
+const LIMITS = { fast: 600 * GROUP_MULT, slow: 2700 * GROUP_MULT, audit: 1800 * GROUP_MULT };
 const IDLE_MS = 180000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const which = process.argv[2] || "all";

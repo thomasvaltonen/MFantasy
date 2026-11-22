@@ -47,6 +47,7 @@ var nest_pos := Vector3.ZERO
 var is_wanderer := false      # pesätön yksilö: kulkee kiinteää reittiä kotipisteestä (nest_pos) reitin päähän ilman pesää
 var wander_id := ""
 var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector3-pisteet); asukas kulkee vuorotellen pesälle ja reitin päähän
+var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee pesältä tälle ruokapaikalle päivän reitin sijaan
 var _route_leg := 0
 var is_guard := false
 var is_leader := false
@@ -1330,6 +1331,13 @@ func eaten() -> void:
 
 # --- Ekologia: pesä, reviiri, rutiinit, ravintoketju ----------------------------------------
 
+## Käytössä oleva reitti: yöreitti yöllä (jos pesällä on), muuten päivän reitti.
+func active_route() -> Array:
+	if not night_route.is_empty() and Ecology.is_night(_hour()):
+		return night_route
+	return route
+
+
 func _hour() -> float:
 	return Ecology.hour_of(GameState.world.play_seconds) if GameState.world != null else 12.0
 
@@ -1451,7 +1459,7 @@ func _pick_wander_target() -> void:
 	if not route.is_empty() and not is_guard and not is_leader and (nest_id != "" or is_wanderer):
 		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
 		_route_leg = 1 - _route_leg
-		var goal: Vector3 = (route[0] as Vector3) if _route_leg == 1 else nest_pos
+		var goal: Vector3 = (active_route()[0] as Vector3) if _route_leg == 1 else nest_pos
 		if _route_leg == 1 and _predator_near(goal):
 			_route_leg = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
 			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))

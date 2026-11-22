@@ -45,9 +45,21 @@ func show_opened() -> void:
 		add_child(o)
 
 
+## Lukitus (arkun tilan `lock`, ehtokieli): lukittu arkku ei aukea ennen kuin ehto täyttyy; jo avattua ei lukita.
+func is_locked() -> bool:
+	if opened:
+		return false
+	var lock: Dictionary = _state().get("lock", {})
+	if lock.is_empty():
+		return false
+	return GameState.run == null or not Conditions.evaluate(lock, GameState.run.ctx())
+
+
 func prompt() -> String:
 	var n := contents().size()
 	if not opened:
+		if is_locked():
+			return "Lukittu: %s" % label
 		return "[E] Avaa: %s" % label
 	if n > 0:
 		return "[E] Tutki: %s (%d)" % [label, n]
@@ -55,6 +67,10 @@ func prompt() -> String:
 
 
 func interact(_player: Node) -> void:
+	if is_locked():
+		Events.message.emit("[Arkku on lukossa. Se ei aukea vielä sinulta.]", "warn")
+		Sfx.play("ui_error", 0.1)
+		return
 	if not opened:
 		var cfg: Dictionary = DataDB.balance["world"]["props"]["chest"]
 		show_opened()
@@ -104,4 +120,8 @@ func appraise_lines(level: int) -> Array:
 		lines.append("Sisällä: %d kohdetta" % n if n > 0 else "Tyhjä.")
 	if level >= 4 and not opened:
 		lines.append("Raskas. Sisällä on jotain arvokasta.")
+	if level >= 3 and is_locked():
+		var hint := str(_state().get("lock_hint", ""))
+		var q := "kehittyneempi muoto" if hint == "stat" else ("vahvempi taito" if hint == "skill" else ("saavutus" if hint == "counter" else "jokin, mitä sinulla ei vielä ole"))
+		lines.append("Lukossa. Avaamiseen tarvitaan: %s" % q)
 	return lines

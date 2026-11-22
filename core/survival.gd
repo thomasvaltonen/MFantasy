@@ -32,7 +32,7 @@ static func scan(tree: SceneTree, pos: Vector3, hour: float, noise_age_s: float,
 		if e.roamer_id != "":
 			ctx["roamers"].append({"pos": e.global_position, "reason": e.presence_reason, "species": e.monster_id})
 		elif not e.route.is_empty() and not e.is_guard and e.nest_id != "":
-			ctx["routes"].append({"from": e.nest_pos, "to": e.route[0], "species": e.monster_id, "reason": e.presence_reason, "nest_id": e.nest_id, "active": Ecology.is_active(e.monster_id, hour)})
+			ctx["routes"].append({"from": e.nest_pos, "to": e.active_route()[0], "species": e.monster_id, "reason": e.presence_reason, "nest_id": e.nest_id, "active": Ecology.is_active(e.monster_id, hour)})
 	for o in tree.get_nodes_in_group("light_sources"):
 		if o is Node3D and (o as Node3D).is_visible_in_tree():
 			ctx["lights"].append((o as Node3D).global_position)
