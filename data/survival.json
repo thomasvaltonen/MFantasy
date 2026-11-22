@@ -114,6 +114,13 @@
   "min_risk_to_roll": 0.12,
   "cue_s": 3.0,
   "cue_s_per_vigilance": 1.2,
+  "fade_alpha": 0.62,
+  "fade_s": 1.4,
+  "ambient_min_s": 5.0,
+  "ambient_max_s": 11.0,
+  "ambient_distance": [7.0, 15.0],
+  "ambient_db": -14.0,
+  "ambient_db_per_risk": 8.0,
   "stop_keep": 0.7,
   "ambush_keep": 0.35,
   "visitor_distance": 13.0,
@@ -205,7 +212,7 @@
   "text_done": "[Evoluutio päättyi.]"
  },
  "appraise": {
-  "mp_cost": 2.0,
+  "mp_cost": 6.5,
   "alert_range": 7.0,
   "alert_chance": 0.6,
   "alert_sight_min": 12.0,

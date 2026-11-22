@@ -18,9 +18,13 @@ const STATUES := {
 
 func appraise_lines(level: int) -> Array:
 	if STATUES.has(kind):
-		var sl: Array = ["Kivipatsas"]
+		var sl: Array = ["Kivisukuisten patsas"]
 		if level >= 2:
-			sl.append("Vanha ja kulunut. Joku on tehnyt sen tarkoituksella.")
+			sl.append("Vartija, joka on kaiverrettu kiveen luolan käytävän suulle. Katse on yhä käytävässä.")
+		if level >= 3:
+			sl.append("Jalustassa on kuluneita merkkejä: vartijat vaihtuivat täällä, kunnes joku lopetti vaihtamisen.")
+		if level >= 4:
+			sl.append("Irtokivet patsaan ympärillä ovat kasautuneet vuosien mittaan. Kukaan ei ole korjannut paikkaa.")
 		return sl
 	if kind == "camp":
 		var lines: Array = ["Hylätty leiri"]
@@ -35,6 +39,24 @@ func appraise_lines(level: int) -> Array:
 	return l2
 
 
+## Vartiopatsas katsoo lähimmän tunnelinsuun (siirtymän) suuntaan: patsaat ovat vanhojen vartijoiden paikkoja käytävien suulla (data/lore.md).
+func _facing_yaw(fallback: float) -> float:
+	var reg: Node = get_parent()
+	while reg != null and not (reg is Region):
+		reg = reg.get_parent()
+	if reg == null:
+		return fallback
+	var best := INF
+	var yaw := fallback
+	for t in (reg as Region).def.get("transitions", []):
+		var tp: Vector3 = (reg as Region).floor_at(float(t["pos"][0]), float(t["pos"][1]))
+		var d := Vector2(tp.x - global_position.x, tp.z - global_position.z)
+		if d.length() < best and d.length() > 0.1:
+			best = d.length()
+			yaw = atan2(d.x, d.y)
+	return yaw
+
+
 func lines2_hint(lines: Array) -> void:
 	lines.append("Joku on asettanut ne tarkoituksella. Merkki reviiristä tai muistomerkki.")
 
@@ -47,7 +69,7 @@ func _ready() -> void:
 	if STATUES.has(kind):
 		var cfg: Dictionary = STATUES[kind]
 		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))
-		st.rotation.y = rng.randf() * TAU
+		st.rotation.y = _facing_yaw(rng.randf() * TAU)   # patsas vartioi: katse käytävän (siirtymän) suuntaan
 		add_child(st)
 		Props.add_box_collider(st, 0.6)
 	elif kind == "camp":

@@ -123,6 +123,11 @@ func _report() -> void:
 		tot_s += float(ss.get(k, 0.0))
 		print("  pyöriminen tilassa %s: %.1f s / %.0f s liikettä = %.1f %%" % [k, float(ss.get(k, 0.0)), float(ms[k]), 100.0 * float(ss.get(k, 0.0)) / maxf(float(ms[k]), 0.001)])
 	print("PYÖRIMINEN yhteensä: %.1f s / %.0f s liikettä = %.1f %%, jumivalvonnan siirtoja %d" % [tot_s, tot_m, 100.0 * tot_s / maxf(tot_m, 0.001), HuntLog.unstuck_n])
+	var ranked: Array = HuntLog.spin_by_enemy.values()
+	ranked.sort_custom(func(x, y): return float(x["s"]) > float(y["s"]))
+	for k in mini(ranked.size(), 12):
+		var r: Dictionary = ranked[k]
+		print("  PYÖRIJÄ %s pesä %s syy %s: %.0f s, paikka %s, syyt %s" % [r["species"], r["nest"], r["reason"], r["s"], (r["pos"] as Vector3).snapped(Vector3.ONE * 0.1), str(r["causes"])])
 	for k in HuntLog.spin_causes:
 		print("  syy %s: %.1f s" % [k, float(HuntLog.spin_causes[k])])
 	print("päättymissyyt: %s" % str(s["ends"]))

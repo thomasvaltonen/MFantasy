@@ -1,7 +1,7 @@
 {
   "player": {
     "form_name": "Heikko goblin",
-    "mp_regen": 1.2,
+    "mp_regen": 0.4,
     "stamina_regen": 10,
     "stamina_regen_delay": 1.5,
     "walk_speed": 2.6,
@@ -64,7 +64,15 @@
     "pitch_deg": 5.0,
     "size_exponent": 0.9,
     "follow_speed": 14,
-    "resize_speed": 3
+    "resize_speed": 3,
+    "big_enemy": {
+      "radius": 20.0,
+      "ratio_start": 2.0,
+      "dist_per_ratio": 1.2,
+      "max_extra_dist": 7.0,
+      "height_frac": 0.25,
+      "speed": 1.6
+    }
   },
   "feel": {
     "hitstop": false
@@ -141,7 +149,8 @@
   "mastery": {
     "base": 10,
     "growth": 1.5,
-    "max_level": 10
+    "max_level": 10,
+    "mp_cost_min_frac": 0.5
   },
   "noise": {
     "idle": 1.5,

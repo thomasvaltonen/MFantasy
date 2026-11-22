@@ -39,6 +39,7 @@ Viestiloki ruudun reunassa, lyhyet ja muodolliset viestit (`[Osaaminen saavutti 
 - Evoluutio on avain maailmaan: osa reiteistä vaatii kyvyn, jonka vain tietyt muodot tai taidot antavat (lukitut siirtymät).
 
 ### 5.5 Arviointi
+- **MP ja taitojen hinta (22.11.2026):** MP:tä kuluttavat taidot (myös tutkiminen, F) ovat alussa kalliita ja halpenevat osaamistason noustessa lineaarisesti tasolta 1 huipputasolle: huipulla hinta on `balance.json` `mastery.mp_cost_min_frac` (0,5) x alkuhinta (`SkillSet.mp_cost`). MP:tä on alussa vähän ja se palautuu hitaasti: täydellä alkuMP:llä (20) heikko goblin tutkii noin kolme kertaa (tutkimisen alkuhinta 6,5, `survival.json` `appraise.mp_cost`), MP:n palautuminen 0,4/s (`player.mp_regen`). Herkkien vihollisten havahtuminen tutkimisesta ennallaan.
 Aloitustaito (F-näppäin): taso 1 näyttää nimen, korkeammat tasot statit, taidot, heikkoudet ja lopulta piilotetut haarat. F tutkii myös elottomia asioita (arkut, siirtymät, esineet). Arviointi kehittyy käyttämällä.
 
 ### 5.6 Taistelu ja liikkuminen

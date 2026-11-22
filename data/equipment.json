@@ -30,7 +30,8 @@
   "sneak_attack_mult": "Selustaisku",
   "sneak_speed_mult": "Hiipimisnopeus",
   "low_hp_damage_mult": "Vahinko vähillä HP:illa",
-  "low_hp_speed_mult": "Nopeus vähillä HP:illa"
+  "low_hp_speed_mult": "Nopeus vähillä HP:illa",
+  "stamina_regen_mult": "Kestävyyden palautuminen"
  },
  "pct": [
   "resist_physical",
@@ -44,7 +45,8 @@
   "noise_mult_sneak",
   "sneak_speed_mult",
   "low_hp_damage_mult",
-  "low_hp_speed_mult"
+  "low_hp_speed_mult",
+  "stamina_regen_mult"
  ],
  "items": {
   "helm_bone": {
@@ -308,6 +310,295 @@
      0.2
     ],
     "glow": true
+   }
+  },
+  "hood_moss": {
+   "name": "Sammalhuppu",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Sammalesta ja nahasta kyhätty huppu. Vaimentaa askelia.",
+   "effects": {
+    "max_hp_add": 4,
+    "noise_mult_sneak": -0.08
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.3,
+     0.4,
+     0.25
+    ]
+   }
+  },
+  "helm_horned": {
+   "name": "Sarvikypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Raskas kypärä, jossa on kaksi sarvea. Sarvet ottavat osumat vastaan.",
+   "effects": {
+    "resist_physical": 0.06,
+    "damage_mult": 0.04
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.55,
+     0.5,
+     0.42
+    ]
+   }
+  },
+  "hood_glass": {
+   "name": "Lasikidehuppu",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Huppu, johon on ommeltu hohtavia kidepalasia. Ajatus kulkee kirkkaampana.",
+   "effects": {
+    "max_mp_add": 8,
+    "mp_regen_mult": 0.15
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.45,
+     0.6,
+     0.85
+    ]
+   }
+  },
+  "vest_leather": {
+   "name": "Nahkaliivi",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Paksusta nahasta tehty liivi. Ei hidasta liikkeitä.",
+   "effects": {
+    "max_hp_add": 8,
+    "sneak_speed_mult": 0.03
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.5,
+     0.33,
+     0.2
+    ]
+   }
+  },
+  "plate_riveted": {
+   "name": "Niittilevyliivi",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Metallilevyjä nahkapohjalla. Suojaa, mutta painaa.",
+   "effects": {
+    "resist_physical": 0.08,
+    "speed_mult": -0.03
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.5,
+     0.5,
+     0.52
+    ]
+   }
+  },
+  "mail_copper": {
+   "name": "Kuparirengaspaita",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Tiheään kudottua kuparirengasta. Kestää hyviä iskuja.",
+   "effects": {
+    "resist_physical": 0.12,
+    "max_hp_add": 14
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.7,
+     0.45,
+     0.3
+    ]
+   }
+  },
+  "gloves_hide": {
+   "name": "Nahkahanskat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Kulutetut hanskat. Ote pysyy lujana.",
+   "effects": {
+    "damage_mult": 0.03
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "gloves_spiked": {
+   "name": "Piikkikäsineet",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Käsineen rystysissä on piikkejä. Iskut sinkoavat kauemmas.",
+   "effects": {
+    "damage_mult": 0.06,
+    "knockback_mult": 0.1
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "sandals_rope": {
+   "name": "Köysisandaalit",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kevyet sandaalit, jotka eivät narise.",
+   "effects": {
+    "speed_mult": 0.02,
+    "noise_mult_sneak": -0.06
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.6,
+     0.5,
+     0.35
+    ]
+   }
+  },
+  "boots_ironshod": {
+   "name": "Rautakärkikengät",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Jykevät kengät rautakärjillä. Askel on varma ja potku tuntuu.",
+   "effects": {
+    "resist_physical": 0.05,
+    "sprint_cost_mult": -0.08
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.4,
+     0.4,
+     0.45
+    ]
+   }
+  },
+  "charm_feather": {
+   "name": "Lintuluuriipus",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Kevyt luu nauhassa. Hengitys tasaantuu nopeammin.",
+   "effects": {
+    "stamina_regen_mult": 0.08
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.9,
+     0.88,
+     0.8
+    ]
+   }
+  },
+  "charm_ember_stone": {
+   "name": "Hohkakivi",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Kivi, joka säilyttää lämpöä pimeässäkin.",
+   "effects": {
+    "night_vision": 0.1,
+    "max_hp_add": 6
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.9,
+     0.5,
+     0.25
+    ],
+    "glow": true
+   }
+  },
+  "charm_cone": {
+   "name": "Käpyriipus",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Suuri kova käpy nauhassa. Raskaat iskut osuvat kovempaa.",
+   "effects": {
+    "heavy_damage_mult": 0.1,
+    "max_stamina_add": 10
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.45,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "belt_knots": {
+   "name": "Solmuvyö",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Solmuilla vahvistettu vyö, johon voi sitoa varusteita.",
+   "effects": {
+    "max_stamina_add": 6
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.55,
+     0.45,
+     0.3
+    ]
+   }
+  },
+  "wraps_thorn": {
+   "name": "Orjantappurasiteet",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Piikikkäällä oksalla kierretyt siteet.",
+   "effects": {
+    "damage_mult": 0.04,
+    "sneak_attack_mult": 0.15
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.35,
+     0.4,
+     0.25
+    ]
+   }
+  },
+  "boots_marsh": {
+   "name": "Suosaappaat",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Vedenpitävät saappaat. Askel on hiljainen mutta hidas.",
+   "effects": {
+    "noise_mult_sneak": -0.12,
+    "speed_mult": -0.02
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.3,
+     0.35,
+     0.3
+    ]
    }
   }
  },

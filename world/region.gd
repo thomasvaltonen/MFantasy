@@ -798,8 +798,8 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	e.is_guard = guard
 	e.region_id = id
 	if not guard:
-		e.route = _route_points(n)
-		e.night_route = _route_points(n, "night_route")
+		e.route = _route_points(n).map(func(g: Vector3) -> Vector3: return _reachable_goal(nest_p, g, e.monster_id))
+		e.night_route = _route_points(n, "night_route").map(func(g: Vector3) -> Vector3: return _reachable_goal(nest_p, g, e.monster_id))
 	e.position = spot + Vector3(0, 0.1, 0)
 	var predator := not (Ecology.species(e.monster_id).get("prey", []) as Array).is_empty()
 	e.set_presence(Presence.resident_reason(guard, false, not e.route.is_empty(), predator), (e.route[0] as Vector3) if not e.route.is_empty() else nest_p)
@@ -812,6 +812,24 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 	if nn != null:
 		nn.configure(e, guard)
 	return e
+
+
+## Reitin päämäärä, jonka lajin kokoluokan navigointiverkko tavoittaa: jos polku päättyy yli 1,5 m päähän, käytetään polun loppupistettä.
+## Ilman tätä iso laji jäi seisomaan reitin päähän kohti saavuttamatonta pistettä (hunt_run: yksittäiset olennot pyörivät minuutteja).
+func _reachable_goal(start: Vector3, goal: Vector3, species: String) -> Vector3:
+	var cfg: Dictionary = DataDB.monsters.get(species, {})
+	var sc := float(cfg.get("scale", 1.0))
+	var r := float(cfg.get("radius", 0.5)) * sc
+	var h := maxf(float(cfg.get("height", 1.75)) * sc, r * 2.0 + 0.01)
+	var cls := Region.nav_class(r, h)
+	if cls >= nav_maps.size():
+		return goal
+	var m: RID = nav_maps[cls]
+	var path := NavigationServer3D.map_get_path(m, start, goal, true)
+	if path.size() < 2:
+		return goal
+	var end: Vector3 = path[path.size() - 1]
+	return goal if end.distance_to(goal) <= 1.5 else end
 
 
 ## Pesän kiinteä reitti (ruokapaikka) lattiapisteinä.
@@ -1065,6 +1083,7 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
 		if home.y == -INF or goal.y == -INF:
 			continue
+		goal = _reachable_goal(home, goal, str(w["species"]))   # reittipiste, johon lajin kokoluokan verkko oikeasti vie (muuten olento jää seisomaan reitin päähän)
 		var e := Enemy.new()
 		e.monster_id = str(w["species"])
 		e.region_id = id

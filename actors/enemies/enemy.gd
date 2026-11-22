@@ -476,6 +476,8 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 			else:
 				cause = "muu"
 	HuntLog.spin_tick(str(S.keys()[state]), win, spinning, cause)
+	if spinning:
+		HuntLog.spin_enemy(self, cause)
 
 
 func _move_to(p: Vector3, speed: float, delta: float) -> void:

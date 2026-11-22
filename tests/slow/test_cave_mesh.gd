@@ -16,7 +16,7 @@ func _chunks(rid: String) -> Array:
 	if not CaveWorld.is_cached(def["cave"], name_v):
 		CaveWorld.warm(def["cave"], name_v)
 	var cw := CaveWorld.new()
-	var chunks := cw._load_cache(CaveWorld.cache_path(def["cave"], name_v))
+	var chunks: Array = cw._load_cache(CaveWorld.cache_path(def["cave"], name_v)).get("chunks", [])
 	cw.free()
 	return chunks
 

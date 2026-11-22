@@ -31,6 +31,7 @@ var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
 var _cam_h := 1.0
+var _cam_extra := 0.0   # lisäetäisyys isoa olentoa vastaan (kamera siirtyy kauemmas, jotta olento mahtuu kuvaan)
 var _mouse_sens := 0.0028  # kerrotaan asetuksen herkkyydellä
 
 var _model: Node3D
@@ -280,7 +281,7 @@ func _physics_process(delta: float) -> void:
 		Events.counter.emit("starved_seconds", delta)
 		if vitals.is_dead():
 			_die("Nälkä")
-	vitals.stamina_regen = _stamina_regen_base * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)
+	vitals.stamina_regen = _stamina_regen_base * (1.0 + mod("stamina_regen_mult")) * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)   # Kestävyys-taito nopeuttaa palautumista
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
 	_noise_override_t = maxf(0.0, _noise_override_t - delta)
 	_appraise_cd = maxf(0.0, _appraise_cd - delta)
@@ -601,14 +602,15 @@ func _use_active(slot: int) -> void:
 	var a: Dictionary = run.defs[id]["active"]
 	if float(_cooldowns.get(id, 0.0)) > 0.0:
 		return
-	if vitals.mp < float(a["mp"]):
+	var mp_need := run.skills.mp_cost(id, float(a["mp"]))   # hinta halpenee osaamisen myötä
+	if vitals.mp < mp_need:
 		Events.message.emit("[MP ei riitä.]", "warn")
 		return
 	if vitals.stamina < float(a["stamina"]):
 		return
-	if float(a["mp"]) > 0.0:
-		vitals.spend_mp(a["mp"])
-		Events.counter.emit("mp_spent", a["mp"])
+	if mp_need > 0.0:
+		vitals.spend_mp(mp_need)
+		Events.counter.emit("mp_spent", mp_need)
 	if float(a["stamina"]) > 0.0:
 		vitals.spend_stamina(a["stamina"])
 	_cooldowns[id] = a["cooldown"]
@@ -703,28 +705,11 @@ func _tick_skill(delta: float) -> void:
 # --- Arviointi --------------------------------------------------------------
 
 func _appraise_target() -> Enemy:
-	var cam_pos := _camera.global_position
-	var cam_fwd := -_camera.global_transform.basis.z
-	var best: Enemy = null
-	var best_score := -1.0
+	var cands: Array = []
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_dead:
-			continue
-		var chest: Vector3 = e.global_position + Vector3(0, 0.9, 0)
-		var to := chest - cam_pos
-		var dist := to.length()
-		if dist > 16.0:
-			continue
-		var align := cam_fwd.dot(to / dist)
-		if align < cos(deg_to_rad(28.0)):
-			continue
-		var q := PhysicsRayQueryParameters3D.create(cam_pos, chest, 1)
-		if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-			continue
-		if align > best_score:
-			best_score = align
-			best = e
-	return best
+		if not (e as Enemy).is_dead:
+			cands.append(e)
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 16.0, get_world_3d().direct_space_state, [get_rid()]) as Enemy
 
 
 func aimed_enemy() -> Enemy:
@@ -744,10 +729,11 @@ func _appraise() -> void:
 		Sfx.play("step_dirt", 0.3, -16.0)   # ei kohdetta: ei ikkunaa eikä tekstiä, vain hiljainen ääni siitä, että näppäin painui (oma tila on pelaajavalikossa)
 		return
 	var ac: Dictionary = DataDB.survival["appraise"]   # tarkkailu maksaa MP:tä, ja läheiset herkät viholliset voivat huomata sen
-	if vitals.mp < float(ac["mp_cost"]):
+	var look_cost := run.skills.mp_cost("appraisal", float(ac["mp_cost"]))   # tutkiminen halpenee Arviointi-taidon osaamisen myötä
+	if vitals.mp < look_cost:
 		Events.message.emit(str(ac["no_mp_msg"]), "warn")
 		return
-	vitals.spend_mp(float(ac["mp_cost"]))
+	vitals.spend_mp(look_cost)
 	if target != null:
 		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
@@ -779,26 +765,11 @@ func _observed(key: String) -> void:
 
 ## Kameran suuntaan osoitettu tutkittava kohde (esine, arkku, pesä, portti, jäänteet, maamerkki).
 func _aimed_inspectable() -> Node3D:
-	var cam_pos := _camera.global_position
-	var cam_fwd := -_camera.global_transform.basis.z
-	var best: Node3D = null
-	var best_score := -1.0
+	var cands: Array = []
 	for n in get_tree().get_nodes_in_group("inspectables"):
-		var node := n as Node3D
-		if node == null or not node.has_method("appraise_lines"):
-			continue
-		var target := node.global_position + Vector3(0, 0.8, 0)
-		var to := target - cam_pos
-		var dist := to.length()
-		if dist > 14.0 or dist < 0.2:
-			continue
-		var align := cam_fwd.dot(to / dist)
-		if align < cos(deg_to_rad(24.0)):
-			continue
-		if align > best_score:
-			best_score = align
-			best = node
-	return best
+		if n.has_method("appraise_lines"):
+			cands.append(n)
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 14.0, get_world_3d().direct_space_state, [get_rid()])
 
 
 ## Tarkkailu vie huomiota: lähellä olevat herkkänäköiset viholliset (kantama väh. alert_sight_min) voivat havahtua.
@@ -999,8 +970,10 @@ func _process(delta: float) -> void:
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
 	var cp := CameraRig.params(_form_scale(), camera_mult)
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
-	_cam_dist = lerpf(_cam_dist, float(cp["distance"]), rs)
-	_cam_h = lerpf(_cam_h, float(cp["height"]), rs)
+	_update_rest_fade(delta)
+	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
+	_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
+	_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	var target := global_position + Vector3(0, _cam_h, 0)
 	# pivot ei saa nousta matalan katon yläpuolelle kallion sisään: säde vyötäröltä pivotiin
 	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
@@ -1035,6 +1008,25 @@ func _clear_cam_dist() -> float:
 
 
 const CAM_MARGIN := 0.4
+
+
+## Kameran lisäetäisyys: iso olento lähellä (koko selvästi pelaajaa isompi) siirtää kameraa kauemmas, jotta olento ei peitä koko kuvaa. Kasvaa lähestyttäessä, ei portaittain.
+func _big_enemy_extra() -> float:
+	var bc: Dictionary = DataDB.balance["camera"]["big_enemy"]
+	var mine := maxf(1.4 * _form_scale(), 0.5)
+	var best := 0.0
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null or e.is_dead or e.dormant:
+			continue
+		var sz := maxf(float(e.cfg["height"]), 2.0 * float(e.cfg["radius"])) * float(e.cfg.get("scale", 1.0))
+		var ratio := sz / mine
+		if ratio <= float(bc["ratio_start"]):
+			continue
+		var d := global_position.distance_to(e.global_position)
+		var w := clampf(1.0 - (d - sz) / float(bc["radius"]), 0.0, 1.0)
+		best = maxf(best, minf((ratio - float(bc["ratio_start"])) * float(bc["dist_per_ratio"]), float(bc["max_extra_dist"])) * w)
+	return best
 
 
 # --- Syöminen ---------------------------------------------------------------
@@ -1556,6 +1548,43 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	Events.evolution_phase.emit("interrupted")
 
 
+## Lepo näkyy: ruutu pimenee hitaasti unen tullessa ja kirkastuu herätessä (ei evoluutiossa, jolla on oma pimennyksensä).
+var _rest_fade: ColorRect
+var _rest_fade_a := 0.0
+var _rest_amb_t := 6.0
+
+
+func _update_rest_fade(delta: float) -> void:
+	var rc: Dictionary = DataDB.survival["rest"]
+	var target := float(rc["fade_alpha"]) if (resting and evolving == "") else 0.0
+	if _rest_fade == null:
+		if target <= 0.0:
+			return
+		var layer := CanvasLayer.new()
+		layer.layer = 55
+		add_child(layer)
+		_rest_fade = ColorRect.new()
+		_rest_fade.color = Color(0.0, 0.0, 0.02, 0.0)
+		_rest_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rest_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_rest_fade)
+	_rest_fade_a = move_toward(_rest_fade_a, target, delta * float(rc["fade_alpha"]) / maxf(float(rc["fade_s"]), 0.1))
+	_rest_fade.color.a = _rest_fade_a
+
+
+## Levossa ympäristö elää: riskin mukaan kuuluu kaukaa askelia (voimistuvat, kun paikka on vaarallinen), joten lepo ei ole hiljainen ja turvallinen.
+func _rest_ambient(delta: float, risk: float) -> void:
+	var r: Dictionary = DataDB.survival["rest"]
+	_rest_amb_t -= delta
+	if _rest_amb_t > 0.0:
+		return
+	_rest_amb_t = GameState.rng.randf_range(float(r["ambient_min_s"]), float(r["ambient_max_s"])) / (1.0 + risk * 2.0)
+	var dd: Array = r["ambient_distance"]
+	var ang := GameState.rng.randf() * TAU
+	var dist := GameState.rng.randf_range(float(dd[0]), float(dd[1]))
+	Sfx.play_at("step_stone", global_position + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist), float(r["ambient_db"]) + risk * float(r["ambient_db_per_risk"]), 0.0)
+
+
 func _try_rest() -> void:
 	if evolving != "":
 		return
@@ -1616,6 +1645,8 @@ func _tick_rest(delta: float) -> void:
 			return
 	if _visitor_t >= 0.0:
 		return
+	if not evo:
+		_rest_ambient(delta, float(rest_eval.get("risk", 0.0)))
 	_rest_check_t -= delta
 	if _rest_check_t > 0.0:
 		return

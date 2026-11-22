@@ -23,7 +23,8 @@ func test_every_monster_builds_with_animations() -> void:
 			assert_true(e._em.has_anim(logical), "%s: animaatio '%s' puuttuu" % [id, logical])
 		if not e._em.is_goblin:
 			var ext := _max_extent(e._model) * e._model.scale.y
-			assert_between(ext, 0.5, 5.0, "%s: mallin suurin mitta %.2f m" % [id, ext])
+			var max_ext := 14.0 if str(DataDB.monsters[id].get("size", "")) == "giant" else 5.0   # jättiläiset ovat tarkoituksella moninkertaisia (bugiraportti: liian pieni)
+			assert_between(ext, 0.5, max_ext, "%s: mallin suurin mitta %.2f m" % [id, ext])
 		assert_gt(e._em.strike_at(), 0.0)
 		assert_lt(e._em.strike_at(), e._em.attack_len(), "%s: iskuhetken pitää olla animaation sisällä" % id)
 

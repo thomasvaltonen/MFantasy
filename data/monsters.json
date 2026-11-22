@@ -433,7 +433,7 @@
     "count": 3
    }
   ],
-  "name": "Kivinen vartija",
+  "name": "Kivijärkäle",
   "max_hp": 220,
   "poise": 30,
   "xp": 230,
@@ -593,7 +593,7 @@
     "count": 3
    }
   ],
-  "name": "Kuilun vartija",
+  "name": "Kuiluhydra",
   "max_hp": 1100,
   "poise": 120,
   "xp": 2000,
@@ -602,13 +602,13 @@
   "walk_speed": 1.2,
   "chase_speed": 3.4,
   "sight_range": 40,
-  "close_range": 8,
+  "close_range": 12,
   "fov_deg": 360,
   "lose_range": 70,
   "lose_time": 60,
   "chase_time": 999,
   "search_time": 6,
-  "attack_range": 3.6,
+  "attack_range": 6.0,
   "telegraph_time": 1,
   "strike_time": 0.3,
   "strike_speed": 2,
@@ -620,7 +620,7 @@
    1,
    1
   ],
-  "scale": 1,
+  "scale": 4,
   "appraise_weakness": "Aivan liian vahva, kunnes opit sen rytmin. Raivostuu puolivälissä.",
   "appraise_secret": "Isku kestää pitkään, ja sen aikana kylki on avoin.",
   "knockback_mult": 0,
@@ -735,7 +735,7 @@
   "radius": 0.75,
   "height": 2.3,
   "drops": [],
-  "name": "Heimon päällikkö",
+  "name": "Arpiörkki",
   "max_hp": 170,
   "poise": 50,
   "xp": 220,
