@@ -31,6 +31,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(150, 32)
 		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_color_override("font_color", Noir.TEXT)   # näppäin luettavana (valinta: hover/kuuntelu hiillosrivinä)
 		var a: String = id
 		b.pressed.connect(func() -> void: _start(a))
 		grid.add_child(b)

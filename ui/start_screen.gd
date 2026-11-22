@@ -213,9 +213,13 @@ func _show_settings() -> void:
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	v.add_child(fs)
+	var kh := Label.new()
+	kh.text = "Näppäimet"
+	kh.theme_type_variation = &"Caps"
+	v.add_child(kh)
 	var ksc := ScrollContainer.new()
 	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ksc.custom_minimum_size = Vector2(0, 300)
+	ksc.custom_minimum_size = Vector2(0, 220)
 	var kl := KeybindList.new(1)
 	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ksc.add_child(kl)
