@@ -12,6 +12,22 @@ func _init(p_id: String = "", p_size: float = 56.0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+static var _map: Dictionary = {}
+static var _tex: Dictionary = {}
+
+
+## Esineen valmis kuva (data/item_icons.json) tai null: silloin ikoni piirretään vektoreilla.
+static func texture_for(id: String) -> Texture2D:
+	if _map.is_empty():
+		_map = JSON.parse_string(FileAccess.get_file_as_string("res://data/item_icons.json"))["icons"]
+	if not _map.has(id):
+		return null
+	if not _tex.has(id):
+		var path := "res://assets/ui/item_icons/%s.png" % id
+		_tex[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _tex[id]
+
+
 static func visual_of(id: String) -> Dictionary:
 	if DataDB.equipment["items"].has(id):
 		return DataDB.equipment["items"][id]["visual"]
@@ -32,6 +48,11 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(s, s)), Color(0.06, 0.05, 0.04, 0.9))
 	if tier_border:
 		draw_rect(Rect2(Vector2(1, 1), Vector2(s - 2, s - 2)), tier_col, false, 2.0)
+	var tex := texture_for(item_id)
+	if tex != null:
+		var pad := s * 0.08
+		draw_texture_rect(tex, Rect2(Vector2(pad, pad), Vector2(s - 2.0 * pad, s - 2.0 * pad)), false)
+		return
 	var u := s / 56.0
 	var p := func(x: float, y: float) -> Vector2: return Vector2(x, y) * u
 	match str(vis["kind"]):

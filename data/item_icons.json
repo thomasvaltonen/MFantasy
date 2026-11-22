@@ -1,0 +1,15 @@
+{
+ "comment": "Esine -> kuva (assets/ui/item_icons/<tunnus>.png); puuttuvat esineet piirtyvät vektorikuvana (ItemIcon)",
+ "icons": {
+  "hide_scrap": "Armor_Leather",
+  "plate_scale": "Armor_Metal2",
+  "cloak_dusk": "Armor_Black",
+  "club_knob": "Hammer_Double",
+  "claw_wraps": "Glove",
+  "charm_tooth": "Necklace1",
+  "charm_spark": "Necklace2",
+  "charm_heart": "Necklace3",
+  "mineral": "Mineral",
+  "raw_meat": "ChickenLeg"
+ }
+}
