@@ -1,7 +1,7 @@
 extends GutTest
 ## Meshy-mallit (Mixamo-humanoidit ja proseduraalisesti animoidut hämähäkit): kaikki loogiset animaatiot löytyvät, hämähäkin jalat tunnistetaan ja nousevat kävelyssä.
 
-const HUMANOIDS := ["goblin_magic_1", "goblin_magic_2", "goblin_shadow_1", "goblin_shadow_2", "goblin_strength_1", "goblin_strength_2", "goblin_strength_3", "lizard_1", "lizard_2", "lizard_3"]
+const HUMANOIDS := ["goblin_magic_1", "goblin_magic_2", "goblin_shadow_1", "goblin_shadow_2", "goblin_strength_1", "goblin_strength_2", "goblin_strength_3", "lizard_1", "lizard_2", "lizard_3", "ape"]
 const SPIDERS := ["spider_basic_0", "spider_basic_1", "spider_basic_2", "spider_basic_3", "spider_magic_1", "spider_magic_2"]
 
 
