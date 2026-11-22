@@ -7,6 +7,18 @@ Sisällön säännöt: `data/CLAUDE.md`. Päätösloki: `docs/decisions.md`. **J
 
 Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
 
+**Spoilerisääntö (tärkein sääntö; päivitetty 22.11.2026).** Käyttäjä ei halua tietää pelin sisältöä etukäteen. **Käyttäjä ei lue md-tiedostoja** (CLAUDE.md, docs/, CREDITS.md), joten ne saavat sisältää sisältötietoa (lajien, taitojen, esineiden, alueiden ja hahmojen nimiä ja kuvauksia), kun se auttaa agentteja. Suodatus koskee sitä, mitä agentti sanoo käyttäjälle:
+- **Chat-vastauksissa ja raporteissa** ei kirjoiteta yhtään evoluution, taidon, vihollisen, esineen, ryhmittymän, alueen, hahmon, juonenkäänteen tai salaisuuden nimeä, kuvausta tai sijaintia. Käytä järjestelmätason kuvauksia ja lukumääriä ("6 aluetta", "3. tason muodot toteutettu"). Sama koskee `TEHTAVAT.md`:n Tehty-rivejä (käyttäjä lukee ne) ja varmuuden vuoksi commit-viestejä ja README:tä.
+- Agentti kirjoittaa kaiken sisällön datatiedostoihin kansiossa `data/`. Käyttäjä ei avaa sitä.
+- Sisältöpäätöksen kysymys muotoillaan niin, ettei se paljasta mitään ("tuntuiko alkuvaihe liian hitaalta?").
+- Kun md-tiedostoon kirjoitetaan sisältöä, älä silti lainaa sitä chatiin.
+
+**Käyttäjän tehtävälista: `TEHTAVAT.md` (ks. kohta 1).**
+
+## 1. Ohje agentille
+
+Käyttäjä on pelaaja ja live-testaaja, ei sisällön suunnittelija.
+
 **Spoilerisääntö (tärkein sääntö).** Käyttäjä ei halua tietää pelin sisältöä etukäteen. **Tämä tiedosto on käyttäjälle näkyvä:** hän lukee sen ja kopioi sen claude.ai-projektiin. Siksi:
 - Tähän tiedostoon, docs/decisions.md:hen, commit-viesteihin, README:hen tai chat-raportteihin ei kirjoiteta yhtään evoluution, taidon, vihollisen, esineen, ryhmittymän, alueen, hahmon, juonenkäänteen tai salaisuuden nimeä, kuvausta tai sijaintia. Käytä järjestelmätason kuvauksia ja lukumääriä ("6 aluetta", "3. tason muodot toteutettu").
 - Agentti kirjoittaa kaiken sisällön datatiedostoihin kansiossa `data/`. Käyttäjä ei avaa sitä.
