@@ -85,7 +85,6 @@ func _ready() -> void:
 	run = GameState.run
 	vitals = Vitals.new(run.stat("max_hp"), run.stat("max_stamina"), cfg["stamina_regen"], cfg["stamina_regen_delay"], run.stat("max_mp"), cfg["mp_regen"])
 	run.changed.connect(_refresh_derived)
-	run.equipment.changed.connect(func() -> void: GoblinRig.apply_equipment(_model, run.equipment.worn))
 	run.progression.leveled.connect(_on_leveled)
 	_refresh_derived()
 	add_to_group("player")
@@ -1119,7 +1118,6 @@ func _apply_form() -> void:
 	var ap: Dictionary = f["appearance"]
 	GoblinRig.set_posture(_model, Posture.for_form(run.form_id), _model_ready_once == false)
 	_model_ready_once = true
-	GoblinRig.apply_equipment(_model, run.equipment.worn)
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
 	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
