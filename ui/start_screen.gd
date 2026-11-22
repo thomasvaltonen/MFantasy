@@ -185,7 +185,7 @@ func _back_button(v: Control) -> void:
 
 
 func _show_settings() -> void:
-	var v := _new_panel()
+	var v := _new_panel(720.0)
 	var title := Label.new()
 	title.text = "Asetukset"
 	title.theme_type_variation = &"Title"
@@ -213,6 +213,13 @@ func _show_settings() -> void:
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	v.add_child(fs)
+	var ksc := ScrollContainer.new()
+	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ksc.custom_minimum_size = Vector2(0, 300)
+	var kl := KeybindList.new(1)
+	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ksc.add_child(kl)
+	v.add_child(ksc)
 	_back_button(v)
 	(grid.get_child(1) as Control).grab_focus.call_deferred()
 

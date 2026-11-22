@@ -9,7 +9,7 @@ const MARGIN := 1.0   # sallittu pieni päällekkäisyys/ylitys (px)
 ## HUD:n pysyvät lohkot (nimi -> ruutukoordinaattien suorakulmio); vain näkyvät ja ei-tyhjät.
 static func hud_blocks(hud: Hud) -> Dictionary:
 	var out := {}
-	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "HelpLabel"]:
+	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel"]:
 		var c := hud._root.get_node_or_null(n) as Control
 		if c != null and c.is_visible_in_tree():
 			var r := c.get_global_rect()

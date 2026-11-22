@@ -333,3 +333,6 @@ Vaiheen 1 hyväksynnän jälkeen noir-teema laajennettiin kaikille ohjaintyypeil
 ## 2026-11-22 – PC-peli, ei ohjaintukea
 Päätös: peli on PC-peli (hiiri ja näppäimistö); ohjaintukea ei kehitetä. Jo tehty ohjainkoodi (Input Map -sidonnat, `Player._pad_look`, ohjaimen ohjerivi, `test_gamepad`) poistettiin kokonaan (kevyempi vaihtoehto: ei ylläpidettävää). Poistettu myös tehtävä "välilehdet fokusoitaviksi ohjaimella" ja CLAUDE.md:n kohta Ohjaintuki.
 
+## 2026-11-22 – Näppäinasetukset pelissä, ohjerivi pois
+Päätös: HUD:n ohjerivi poistetaan; näppäimet näytetään ja vaihdetaan asetuksissa (`KeybindList`, `KeyBindings`). Yksi näppäin tai hiiren painike per toiminto; jos valittu on jo toisella toiminnolla, toiminnot vaihtavat paikkaa (ei jää sidonnatta toimintoa). Kiinteät: Esc, F8, F11 (varattu), R/Enter (kuolemaruutu). Tallennus `user://keybindings.json`, ladataan `InputSetup`issa toimintojen luonnin jälkeen. Väistön näppäin kerrotaan viestillä, kun väistö ansaitaan (ohjerivi kertoi sen ennen).
+

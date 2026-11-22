@@ -9,9 +9,6 @@ const LOG_MAX := 8
 const LOG_LIFETIME := 12.0
 
 var player: Player
-const HELP_KEYS := [["WASD", "liike"], ["Shift", "juoksu"], ["Ctrl", "hiipi (vaihto)"], ["Väli", "hyppy"], ["Hiiri vas.", "kevyt isku"], ["Hiiri oik.", "raskas isku"], ["1–4", "taidot"], ["E", "syö / avaa"], ["F", "arvioi"], ["Z", "lepää"], ["T", "kätke"], ["G", "lahja"], ["H", "uhkaile"], ["V", "kehity"], ["M", "kartta"], ["Tab", "valikko"], ["Esc", "tauko"], ["F8", "bugiraportti"], ["F11", "koko näyttö"]]
-var _help: Control
-var _help_flow: HFlowContainer
 var _help_dodge := false
 var _root: Control
 var _hp_fill: Control
@@ -155,27 +152,6 @@ func _ready() -> void:
 	_zone_label.name = "ZoneLabel"
 	_root.add_child(_zone_label)
 
-	# Pikanäppäimet: jokainen avain ja sen toiminto omina teksteinään omissa tiloissaan (ei erotinmerkkejä)
-	var help := PanelContainer.new()
-	help.theme_type_variation = &"Band"
-	help.self_modulate = Color(1, 1, 1, 0.75)
-	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_help = help
-	_help_flow = HFlowContainer.new()
-	_help_flow.add_theme_constant_override("h_separation", 24)
-	_help_flow.add_theme_constant_override("v_separation", 2)
-	_help_flow.custom_minimum_size.x = 540.0
-	_help_flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	help.add_child(_help_flow)
-	for kv in HELP_KEYS:
-		_help_add(str(kv[0]), str(kv[1]))
-	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	help.offset_top = -10
-	help.offset_left = 16
-	help.offset_bottom = -10
-	help.name = "HelpLabel"
-	_root.add_child(help)
 
 	_log_box = VBoxContainer.new()
 	_log_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -313,7 +289,7 @@ func modal_open() -> bool:
 
 func _apply_modal_visibility() -> void:
 	var show_hud := not modal_open()
-	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "HelpLabel"]:
+	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel"]:
 		var c := _root.get_node_or_null(n) as Control
 		if c != null:
 			c.visible = show_hud
@@ -398,31 +374,11 @@ func _on_message(text: String, kind: String) -> void:
 
 # --- Päivitys ---------------------------------------------------------------
 
-## Yksi pikanäppäinpari: avain ja toiminto kahtena tekstinä, joilla on oma tilansa.
-func _help_add(key: String, action: String) -> void:
-	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", 6)
-	pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var k := Label.new()
-	k.text = key
-	k.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
-	k.add_theme_color_override("font_color", Noir.TEXT)
-	pair.add_child(k)
-	var a := Label.new()
-	a.text = action
-	a.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
-	a.add_theme_color_override("font_color", Noir.MUTED)
-	pair.add_child(a)
-	_help_flow.add_child(pair)
-
-
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
-	if _help != null and player != null and not _help_dodge and player.dodge_known():
-		_help_dodge = true   # väistön ohje näytetään vasta, kun väistö on ansaittu
-		var hint := str(DataDB.survival["dodge"]["hint"])
-		var sp := hint.find(" ")
-		_help_add(hint.left(sp) if sp > 0 else "Q", hint.substr(sp + 1) if sp > 0 else hint)
+	if player != null and not _help_dodge and player.dodge_known():
+		_help_dodge = true   # väistön näppäin kerrotaan, kun väistö on ansaittu
+		Events.message.emit("[Väistö: %s]" % KeyBindings.key_name("dodge"), "info")
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0
@@ -463,7 +419,7 @@ func _process(delta: float) -> void:
 	_hunger_text.text = "" if not run.is_hungry() else "NÄLKÄ"
 	_hunger_text.add_theme_color_override("font_color", Noir.WARN)
 	_hunger_fill.self_modulate = Noir.FOOD_BAR if not run.is_hungry() else Color("a0402a")
-	_prompt.text = player.interact_prompt()
+	_prompt.text = KeyBindings.localize(player.interact_prompt())
 	_xp_fill.size.x = BAR_W * (1.0 if prog.at_cap() else clampf(prog.xp / prog.xp_needed(), 0.0, 1.0))
 	_update_hotbar()
 	_update_aim(delta)
@@ -654,7 +610,7 @@ func _toggle_map() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(title)
 	var close_hint := Label.new()
-	close_hint.text = "M tai Esc sulkee"
+	close_hint.text = "%s tai Esc sulkee" % KeyBindings.key_name("map")
 	close_hint.theme_type_variation = &"Hint"
 	close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(close_hint)
@@ -889,7 +845,7 @@ func _rebuild_evo_inner() -> void:
 			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", UiStyle.F_SMALL, UiStyle.BRONZE))
 			_evo_body.add_child(locked_row)
 	_evo_body.add_child(_rule())
-	_evo_body.add_child(_text("Voit myös lykätä (V tai Esc): kokemus kertyy talteen.", UiStyle.F_SMALL, UiStyle.MUTED))
+	_evo_body.add_child(_text("Voit myös lykätä (%s tai Esc): kokemus kertyy talteen." % KeyBindings.key_name("evolve"), UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 func _on_evolve_pressed(id: String) -> void:
@@ -950,8 +906,8 @@ func _on_victory() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if BugPrompt.typing:
-		return   # bugiraportin tekstikenttä on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
+	if BugPrompt.typing or KeybindList.capturing:
+		return   # bugiraportin tekstikenttä tai näppäimen uudelleenmääritys on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
 		GameState.respawn_at_checkpoint()
@@ -976,7 +932,7 @@ func _input(event: InputEvent) -> void:
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
-	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_E)) or event.is_action_pressed("menu")):
+	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("interact"))) or event.is_action_pressed("menu")):
 		get_viewport().set_input_as_handled()
 		_close_loot()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not _dead:
@@ -1190,7 +1146,7 @@ func _rebuild_loot_inner() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(_close_loot)
 	foot.add_child(close)
-	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan Tab-valikossa. E tai Esc sulkee.", UiStyle.F_SMALL, UiStyle.MUTED))
+	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan %s-valikossa. %s tai Esc sulkee." % [KeyBindings.key_name("menu"), KeyBindings.key_name("interact")], UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 func _close_loot() -> void:

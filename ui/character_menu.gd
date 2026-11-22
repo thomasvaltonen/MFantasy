@@ -47,7 +47,7 @@ func _build() -> void:
 		_:
 			_build_settings()
 	add_child(_rule())
-	add_child(_label("Tab tai Esc sulkee valikon", UiStyle.F_SMALL, UiStyle.MUTED))
+	add_child(_label("%s tai Esc sulkee valikon" % KeyBindings.key_name("menu"), UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 ## Otsikkolaatikko valikon yläreunassa: olennon nimi, taso ja taitopisteet (valikon tärkein tieto, siksi oma laatikkonsa).
@@ -415,6 +415,16 @@ func _build_settings() -> void:
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	add_child(fs)
+	add_child(_rule())
+	add_child(_label("Näppäimet", UiStyle.F_SUB, UiStyle.GOLD))
+	var ksc := ScrollContainer.new()
+	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ksc.custom_minimum_size = Vector2(0, 250)
+	ksc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var kl := KeybindList.new(2)
+	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ksc.add_child(kl)
+	add_child(ksc)
 
 
 ## Vaikutusluku sanoin: prosentteina tai kokonaislukuna (pienet arvot desimaalilla).
