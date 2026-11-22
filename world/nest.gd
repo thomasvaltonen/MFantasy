@@ -494,24 +494,21 @@ func _emit_cue() -> void:
 	cue_emitted.emit(kind)
 	match kind:
 		"skitter", "rustle":
-			Sfx.play("dodge")        # hento kahina seinillä
 			_dust(Color(0.8, 0.8, 0.75, 0.5))
 		"rumble":
 			Fx.shake.emit(0.04, 0.5)
 			Sfx.play("step_stone")
 			_dust(Color(0.45, 0.4, 0.35, 0.6))
 		"tapping":
-			Sfx.play("hit", 0.15)            # tasainen naputus kalliosta (louhinta)
+			pass   # äänimerkki poistettu 22.11.: taisteluäänet eivät saa soida ilman tekoa (F8)
 		"scrabble":
-			Sfx.play("dodge", 0.3)           # rapina kuonan alla
 			_dust(Color(0.35, 0.3, 0.28, 0.5))
 		"thrum":
-			Sfx.play("dodge", 0.3)           # lankojen värinä
 			_dust(Color(0.85, 0.85, 0.8, 0.4))
 		"snore":
 			Sfx.play("breath_heavy", 0.5)   # matala rahina
 		"crackle":
-			Sfx.play("swing_light")        # nuotion rätinä, liikettä
+			pass
 	if _fire != null and kind in ["crackle", "snore"]:
 		var tw := create_tween()
 		tw.tween_property(_fire, "light_energy", _fire.light_energy * 1.6, 0.15)

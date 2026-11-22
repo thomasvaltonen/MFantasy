@@ -222,7 +222,6 @@ func _raise_alarm() -> void:
 			break
 	if src == null:
 		return
-	Sfx.play("swing_light", 0.2)
 	for e in residents:
 		if not is_instance_valid(e):
 			continue
