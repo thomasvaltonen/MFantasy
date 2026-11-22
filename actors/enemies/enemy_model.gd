@@ -179,6 +179,10 @@ func _mixamo_library(inst: Node3D) -> AnimationLibrary:
 		if not src.has_animation(n):
 			push_warning("EnemyModel: Mixamo-animaatiota ei löydy: " + str(n))
 			continue
+		if not (def.get("mixamo_native", []) as Array).has(n):
+			# Meshyn mallien lepoasennot eroavat toisistaan (T-asento, käsi alhaalla, kyyry): klippi käännetään maailmanpyörähdyseron kautta (MixamoRetarget)
+			lib.add_animation(n, MixamoRetarget.retarget(src.get_animation(n), sk, sk_path, String(def["scene"]) + "/" + n, MixamoRetarget.identity_map()))
+			continue
 		var a: Animation = src.get_animation(n).duplicate()
 		var ratio := own_hips / maxf(float(a.get_meta("hips_y", own_hips)), 0.0001)
 		var drop := []

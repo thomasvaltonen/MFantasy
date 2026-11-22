@@ -22,6 +22,14 @@ static var _ref_root: Node = null
 static var _cache := {}
 
 
+## Mixamo-luurankoisten kohteiden (Meshy-mallit) luunimikartta: samat nimet, vain Mixamo-luut jotka UAL-kartassakin ovat.
+static func identity_map() -> Dictionary:
+	var m := {}
+	for k in BONE_MAP:
+		m[k] = k
+	return m
+
+
 static func _ref_skeleton() -> Skeleton3D:
 	if _ref == null:
 		_ref_root = (load(REF_SCENE) as PackedScene).instantiate()
@@ -40,7 +48,7 @@ static func _global_rests(sk: Skeleton3D) -> Array:
 
 
 ## `src`: Mixamo-animaatio kirjastosta; `dst`: kohdeluuranko; `sk_path`: sen polku AnimationPlayerin suhteen; `key`: välimuistiavain (esim. mallin tunnus + animaation nimi).
-static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: String) -> Animation:
+static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: String, bone_map: Dictionary = BONE_MAP) -> Animation:
 	if _cache.has(key):
 		return (_cache[key] as Animation).duplicate()
 	var ref := _ref_skeleton()
@@ -61,9 +69,9 @@ static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: Stri
 	out.length = src.length
 	out.loop_mode = src.loop_mode
 	var mapped := {}   # kohdeluu -> Mixamo-luu
-	for mname in BONE_MAP:
+	for mname in bone_map:
 		var mi := ref.find_bone(mname)
-		var ui := dst.find_bone(BONE_MAP[mname])
+		var ui := dst.find_bone(bone_map[mname])
 		if mi >= 0 and ui >= 0:
 			mapped[ui] = mi
 	var tracks := {}

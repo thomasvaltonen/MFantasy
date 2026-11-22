@@ -485,7 +485,7 @@
   "move_ref": 2.0,
   "anims": {
    "idle": "Idle",
-   "walk": "Gorilla_walk",
+   "walk": "Walking",
    "jog": "Running",
    "sprint": "Running",
    "telegraph": "Gorilla_Smash",
@@ -494,7 +494,7 @@
   },
   "loop": [
    "Idle",
-   "Gorilla_walk",
+   "Walking",
    "Running"
   ],
   "strike_at": 1.0,
@@ -505,7 +505,10 @@
    "pitch": 0.7,
    "shake": 0.05,
    "range": 14
-  }
+  },
+  "mixamo_native": [
+   "Gorilla_Smash"
+  ]
  },
  "goblin_magic_1": {
   "kind": "scene",
