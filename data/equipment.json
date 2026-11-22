@@ -336,5 +336,34 @@
     0.18
    ]
   }
+ },
+ "label_help": {
+  "max_hp_add": "Lisää enimmäisterveyttäsi.",
+  "resist_physical": "Vähentää saamaasi fyysistä vahinkoa tällä prosenttimäärällä.",
+  "damage_mult": "Muuttaa kaikkien iskujesi vahinkoa tällä prosenttimäärällä.",
+  "heavy_damage_mult": "Muuttaa raskaiden iskujen vahinkoa tällä prosenttimäärällä.",
+  "knockback_mult": "Muuttaa sitä, kuinka kauas iskusi sinkoavat kohteen.",
+  "speed_mult": "Muuttaa liikkumisnopeuttasi tällä prosenttimäärällä.",
+  "sprint_cost_mult": "Muuttaa juoksun kestävyyskulutusta; pienempi kulutus on parempi.",
+  "dodge_cost_mult": "Muuttaa väistön kestävyyskulutusta; pienempi kulutus on parempi.",
+  "max_stamina_add": "Lisää enimmäiskestävyyttäsi (Stamina).",
+  "max_mp_add": "Lisää enimmäistaikavoimaasi (MP).",
+  "mp_regen_mult": "Muuttaa sitä, kuinka nopeasti MP palautuu.",
+  "night_vision": "Pidentää sitä etäisyyttä, jolta näet pimeässä.",
+  "noise_mult_sneak": "Muuttaa hiipiessä aiheuttamaasi melua; pienempi melu on parempi.",
+  "sneak_attack_mult": "Muuttaa huomaamatta tehdyn iskun vahinkoa.",
+  "sneak_speed_mult": "Muuttaa hiipimisen nopeutta.",
+  "low_hp_damage_mult": "Muuttaa vahinkoasi, kun terveytesi on vähissä.",
+  "low_hp_speed_mult": "Muuttaa nopeuttasi, kun terveytesi on vähissä.",
+  "skill": "Nostaa kyseisen taidon tasoa niin kauan kuin esine on päällä."
+ },
+ "stat_help": {
+  "HP": "Terveys: kuolet, kun se loppuu.",
+  "Stamina": "Kestävyys: kuluu juostessa, väistäessä ja iskiessä; palautuu levossa.",
+  "MP": "Taikavoima: kuluu taitojen käytöstä.",
+  "Hyökkäys": "Kasvattaa iskujesi vahinkoa.",
+  "Puolustus": "Vähentää saamaasi vahinkoa.",
+  "Nopeus": "Liikkumisnopeutesi.",
+  "Taikavoima": "Kasvattaa taitojesi tehoa."
  }
 }

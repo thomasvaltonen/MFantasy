@@ -79,18 +79,27 @@ func modifier(key: String, skills: SkillSet = null) -> float:
 
 ## Ihmisluettava kuvaus vaikutuksista.
 func describe(id: String) -> String:
+	var texts: Array = []
+	for p in describe_parts(id):
+		texts.append(p["text"])
+	return "  ·  ".join(texts)
+
+
+## Esineen vaikutukset osina: {text: näkyvä teksti, help: selitys (hiiren vihje)}.
+func describe_parts(id: String) -> Array:
 	var d: Dictionary = defs[id]
 	var labels: Dictionary = cfg["labels"]
+	var helps: Dictionary = cfg.get("label_help", {})
 	var pct: Array = cfg["pct"]
 	var parts: Array = []
 	for k in d["effects"]:
 		var v := float(d["effects"][k])
 		var sign_s := "+" if v > 0.0 else "−"
 		var shown := ("%d %%" % int(round(absf(v) * 100.0))) if k in pct else ("%d" % int(round(absf(v))))
-		parts.append("%s %s%s" % [labels.get(k, k), sign_s, shown])
+		parts.append({"text": "%s %s%s" % [labels.get(k, k), sign_s, shown], "help": str(helps.get(k, ""))})
 	for sid in d.get("skill_levels", {}):
-		parts.append("Taito: %s +%d" % [str(skill_defs[sid]["name"]), int(d["skill_levels"][sid])])
-	return "  ·  ".join(parts)
+		parts.append({"text": "Taito: %s +%d" % [str(skill_defs[sid]["name"]), int(d["skill_levels"][sid])], "help": str(helps.get("skill", ""))})
+	return parts
 
 
 func serialize() -> Dictionary:
