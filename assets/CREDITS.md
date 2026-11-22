@@ -53,7 +53,8 @@ Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella ole
 |---|---|---|---|---|---|
 | `mood/dark_1_cc0.wav` | tuntematon (nimessä ei tekijää) | – | CC0 (oletus) | ✅ | aloitusnäyttö, alueet r1, r5 |
 | `mood/dark_2_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | intro, alueet r2, r4 |
-| `mood/cave_1_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | alueet r3, r6 |
+| `mood/outdoor_1_cc0.wav` | tuotettu projektissa (`tools/gen_outdoor_ambience.py`: suodatettu kohina, harvat synteettiset linnunviserrykset) | – | CC0 (oma tuotos) | ✅ | ulkoalue r6 (22.11.) |
+| `mood/cave_1_cc0.wav` | tuntematon | – | CC0 (oletus) | ✅ | alue r3 |
 | `sfx/swing_light_1_cc0.wav`, `swing_light_2_cc0.wav` | rubberduck / RPG Sound Pack (OpenGameArt), tarkka tekijä tiedostokohtaisesti tuntematon | – | CC0 1.0 | ✅ | kevyt isku |
 | `sfx/step_dirt_1_by.wav` | Fantasy Sound Library: Footsteps/Footstep_Dirt (Little Robot Sound Factory, littlerobotsoundfactory.com); muokattu `tools/import_owner_sfx.py`-työkalun tapaan | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa) |
 | `sfx/step_dirt_2_by.wav` | Fantasy Sound Library: Footsteps/Footstep_Dirt (Little Robot Sound Factory, littlerobotsoundfactory.com); muokattu `tools/import_owner_sfx.py`-työkalun tapaan | – | CC BY 3.0 | ✅ (nimeäminen pelin tekijöissä) | askel (multa) |
