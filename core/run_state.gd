@@ -208,7 +208,7 @@ func eat(item_id: String) -> Dictionary:
 
 
 func _on_unlocked(id: String) -> void:
-	message.emit("[Uusi taito saavutettu: %s.]" % name_of(id), "highlight")
+	message.emit("[Uusi taito saavutettu: %s.]" % name_of(id), "milestone")
 	changed.emit()
 
 

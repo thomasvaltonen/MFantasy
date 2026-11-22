@@ -79,7 +79,7 @@ func take(index: int) -> bool:
 	if str(it["kind"]) == "key":
 		if str(it["id"]) == "map" and GameState.world != null:
 			GameState.world.flags["map"] = true
-			Events.message.emit("[Löysit kartan. M avaa sen.]", "highlight")
+			Events.message.emit("[Löysit kartan. M avaa sen.]", "milestone")
 	elif str(it["kind"]) == "equip":
 		run.equipment.add_item(str(it["id"]))
 		Events.message.emit("[Otit: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "highlight")
