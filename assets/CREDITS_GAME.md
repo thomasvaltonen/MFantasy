@@ -3,7 +3,7 @@ Tekijät ja käytetyt aineistot
 Tämä lista näyttää vain pelissä käytössä olevat aineistot. Täydellinen lisenssi- ja käyttöluettelo on tiedostossa assets/CREDITS.md.
 
 3D-mallit ja animaatiot
-- Universal Animation Library (Quaternius), CC0 1.0
+- Universal Animation Library ja Universal Animation Library 2 (Quaternius), CC0 1.0
 - Bestiary - Dungeon Monsters Kit (Quaternius), Quaternius Asset License
 - Stylized Nature -kasvillisuus (Quaternius), CC0 1.0
 - Medieval Village MegaKit (Quaternius), CC0 1.0

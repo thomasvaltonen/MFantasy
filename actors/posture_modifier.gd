@@ -1,6 +1,6 @@
 class_name PostureModifier
 extends SkeletonModifier3D
-## Asentokerros: lisää selän kumarruksen, lantion kallistuksen ja pään asennon kaikkien animaatioiden päälle.
+## Asentokerros: lisää selän kumarruksen, lantion kallistuksen, pään asennon sekä lajityylin (kädet, polvet, lantion pudotus) kaikkien animaatioiden päälle.
 ## Ajetaan animaation jälkeen joka ruudulla, ja arvot häivytetään pehmeästi (esim. evoluutiossa).
 
 var bones: Dictionary = {}     # {pelvis, spine: [...], head}
@@ -42,6 +42,23 @@ func _process_modification() -> void:
 	for b in spine:
 		var q := _q(Vector3.RIGHT, float(v.get("hunch", 0.0)) / n) * _q(Vector3.BACK, float(v.get("lean", 0.0)) / n) * _q(Vector3.UP, float(v.get("twist", 0.0)) / n)
 		_apply(sk, str(b), q)
+	# lajityyli: kädet (arm_fwd = eteen, arm_open = sivulle), polvet (knee_bend) ja lantion pudotus (stance_drop, m)
+	var af := float(v.get("arm_fwd", 0.0))
+	var ao := float(v.get("arm_open", 0.0))
+	if af != 0.0 or ao != 0.0:
+		_apply(sk, "upperarm_l", _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, ao))
+		_apply(sk, "upperarm_r", _q(Vector3.RIGHT, -af) * _q(Vector3.BACK, -ao))
+	var kb := float(v.get("knee_bend", 0.0))
+	if kb != 0.0:
+		for side in ["l", "r"]:
+			_apply(sk, "thigh_" + side, _q(Vector3.RIGHT, -kb))
+			_apply(sk, "calf_" + side, _q(Vector3.RIGHT, kb * 1.8))
+			_apply(sk, "foot_" + side, _q(Vector3.RIGHT, -kb * 0.8))   # jalkaterä takaisin vaakaan
+	var drop := float(v.get("stance_drop", 0.0))
+	if drop != 0.0:
+		var pi := sk.find_bone("pelvis")
+		if pi >= 0:
+			sk.set_bone_pose_position(pi, sk.get_bone_pose_position(pi) + Vector3(0, -drop, 0))
 	# pää: nyökkäys, kallistus ja kääntö (nyökkäys kompensoi osan kumarruksesta)
 	_apply(sk, str(bones.get("head", "")), _q(Vector3.RIGHT, v.get("head_pitch", 0.0)) * _q(Vector3.BACK, v.get("head_tilt", 0.0)) * _q(Vector3.UP, v.get("head_yaw", 0.0)))
 

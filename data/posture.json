@@ -172,6 +172,35 @@
    "hunch": -3,
    "lean": 0,
    "head_pitch": 3
+  },
+  "ape": {
+   "hunch": 16,
+   "pelvis_pitch": -4,
+   "head_pitch": -12,
+   "arm_fwd": 8,
+   "arm_open": 6,
+   "knee_bend": 10,
+   "stance_drop": 0.045
+  },
+  "ork_chief": {
+   "hunch": 8,
+   "head_pitch": -6,
+   "arm_open": 10,
+   "knee_bend": 6,
+   "stance_drop": 0.02
+  },
+  "ork": {
+   "hunch": 14,
+   "head_pitch": -8,
+   "arm_open": 12,
+   "knee_bend": 8,
+   "stance_drop": 0.03
+  },
+  "golem_large": {
+   "hunch": -2,
+   "arm_open": 16,
+   "knee_bend": 4,
+   "stance_drop": 0.015
   }
  }
 }

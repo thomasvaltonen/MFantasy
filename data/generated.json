@@ -45,50 +45,40 @@
    "WALK"
   ]
  },
- "orc": {
+ "orc_static": {
   "file": "Orc.glb",
   "what": "Orc",
   "tool": "meshy AI + TRELLIS.2",
-  "humanoid": false,
-  "type": "creature",
-  "id": "orc",
+  "humanoid": true,
+  "type": "humanoid",
+  "id": "orc_static",
   "status": "valmis",
   "tris": 12000,
   "tris_before": 285209,
   "dims": [
-   1.985,
-   0.845,
-   2.0
+   1.688,
+   0.719,
+   1.7
   ],
-  "rig": "proceduraalinen selkärankaketju (6 luuta)",
-  "actions": [
-   "ATTACK",
-   "DIE",
-   "IDLE",
-   "WALK"
-  ]
+  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> orc_rigged.scn)",
+  "actions": []
  },
- "ape_monster": {
+ "ape_monster_static": {
   "file": "Ape_monster.glb",
   "what": "Ape monster",
   "tool": "meshy AI + TRELLIS.2",
-  "humanoid": false,
-  "type": "creature",
-  "id": "ape_monster",
+  "humanoid": true,
+  "type": "humanoid",
+  "id": "ape_monster_static",
   "status": "valmis",
   "tris": 12000,
   "tris_before": 298238,
   "dims": [
-   2.0,
-   1.093,
-   1.758
+   1.934,
+   1.057,
+   1.7
   ],
-  "rig": "proceduraalinen selkärankaketju (6 luuta)",
-  "actions": [
-   "ATTACK",
-   "DIE",
-   "IDLE",
-   "WALK"
-  ]
+  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> ape_monster_rigged.scn)",
+  "actions": []
  }
 }

@@ -260,7 +260,7 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 |---|---|---|---|---|
 | `character_outfits_owner/` Modular Character Outfits - Fantasy [Standard] (299 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (modulaariset hahmovarusteet; ihmismäinen, sopii ulkomaailman ihmisille) | paikallinen varasto (`.gitignore`) |
 | `fantasy_races_owner/` Characters - Fantasy Races Kit [Standard] (99 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (ilmainen osa 12 hahmosta) | paikallinen varasto |
-| `universal_animation_2_owner/` Universal Animation Library 2 [Standard] (71 Mt) | Quaternius | CC0 1.0 | ✅ ei käytössä (täydentää kirjastoa 1) | paikallinen varasto |
+| `universal_animation_2_owner/` Universal Animation Library 2 [Standard] (71 Mt) | Quaternius | CC0 1.0 | ✅ käytössä 22.11.: vain `UAL2_Standard.glb` kopioitu kansioon `assets/Universal Animation Library 2[Standard]/Unreal-Godot/` (lajien animaatiot, EnemyModel); loput paikallinen varasto | paikallinen varasto (käytetty tiedosto gitissä) |
 | `forest_guardian_owner/` (FBX ja tekstuurit, 3,7 Mt) | tekijä kirjaamatta (lisenssitiedostoa ei ole; käyttäjän vahvistus) | CC0 1.0 | ✅ ei käytössä | gitissä |
 | `lava_elemental_owner/` (FBX ja tekstuuri, 3,9 Mt) | tekijä kirjaamatta (lisenssitiedostoa ei ole; käyttäjän vahvistus) | CC0 1.0 | ✅ ei käytössä | gitissä |
 

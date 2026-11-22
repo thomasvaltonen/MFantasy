@@ -17,9 +17,9 @@
   "yaw": 180,
   "move_ref": 2,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walk",
-   "jog": "Walk",
+   "idle": "Zombie_Idle",
+   "walk": "Zombie_Walk_Fwd",
+   "jog": "Zombie_Walk_Fwd",
    "sprint": "Jog_Fwd",
    "telegraph": "Smash",
    "hit": "Hit_Chest",
@@ -27,8 +27,10 @@
   },
   "loop": [
    "Idle",
+   "Jog_Fwd",
    "Walk",
-   "Jog_Fwd"
+   "Zombie_Idle",
+   "Zombie_Walk_Fwd"
   ],
   "strike_at": 0.8,
   "attack_len": 1.6,
@@ -190,6 +192,13 @@
      }
     ]
    }
+  },
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
   }
  },
  "dragon": {
@@ -303,7 +312,7 @@
    "walk": "Walk",
    "jog": "Jog_Fwd",
    "sprint": "Sprint",
-   "telegraph": "Sword_Attack",
+   "telegraph": "Sword_Regular_A",
    "hit": "Hit_Chest",
    "death": "Death01"
   },
@@ -313,8 +322,15 @@
    "Jog_Fwd",
    "Sprint"
   ],
-  "strike_at": 0.45,
-  "attack_len": 1
+  "strike_at": 0.2,
+  "attack_len": 0.43,
+  "step": {
+   "sound": "step_dirt",
+   "db": -6.0,
+   "pitch": 0.9,
+   "shake": 0.0,
+   "range": 10
+  }
  },
  "wyvern": {
   "kind": "scene",
@@ -436,7 +452,14 @@
    "Sprint"
   ],
   "strike_at": 0.28,
-  "attack_len": 0.47
+  "attack_len": 0.47,
+  "step": {
+   "sound": "step_dirt",
+   "db": -2.0,
+   "pitch": 0.62,
+   "shake": 0.07,
+   "range": 16
+  }
  },
  "ape": {
   "kind": "scene",
@@ -466,6 +489,13 @@
    "Sprint"
   ],
   "strike_at": 0.4,
-  "attack_len": 1.0
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.7,
+   "shake": 0.05,
+   "range": 14
+  }
  }
 }

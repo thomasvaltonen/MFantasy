@@ -1,6 +1,6 @@
 extends Node3D
 ## Kehittäjätyökalu: näyttää vihollismallin loogisten animaatioiden hetkistä (EnemyModelin kautta).
-## Käyttö: godot --path . debug/enemy_view.tscn -- <kuva> <malli_id> <loogiset anim:aika,...> [kamera_z] [korkeus]
+## Käyttö: godot --path . debug/enemy_view.tscn -- <kuva> <malli_id> <loogiset anim:aika,...> [kamera_z] [korkeus] [katselukulma] [laji_id (asentokerros)]
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -32,6 +32,8 @@ func _ready() -> void:
 		var parts := it.split(":")
 		var em := EnemyModel.create(model_id, Color.WHITE, 1.0)
 		add_child(em.root)
+		if args.size() > 6:
+			em.set_posture(Posture.for_monster(args[6]))   # lajin asentokerros
 		em.root.position = Vector3(x, 0, 0)
 		em.root.rotation.y = view_yaw
 		if parts[0] != "-":
