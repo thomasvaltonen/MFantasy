@@ -4,6 +4,9 @@ extends RefCounted
 ## jonka animaatiot kuvataan datassa (data/models.json). Logiikka puhuu vain "loogisia" animaatioita:
 ## idle, walk, jog, sprint, telegraph, hit, death.
 
+## Toinen animaatiokirjasto (sama 65 luun luuranko): animaatio haetaan ensin UAL1:stä, sitten UAL2:sta.
+const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
+
 const GOBLIN_NAMES := {
 	"idle": "Idle", "walk": "Walk", "jog": "Jog_Fwd", "sprint": "Sprint",
 	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01",
@@ -144,6 +147,8 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 	var sk_path := String(inst.get_path_to(sk))
 	var u_root: Node = (load(GoblinRig.UAL_SCENE) as PackedScene).instantiate()
 	var uap := u_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var u2_root: Node = null
+	var uap2: AnimationPlayer = null
 	# Eri kokoinen hahmo: lantion ym. siirtymät skaalataan korkeussuhteella ja lasketaan hahmon omasta lepopaikasta
 	var usk := u_root.find_child("Skeleton3D", true, false) as Skeleton3D
 	var ratio := 1.0
@@ -154,12 +159,18 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 	for v in def["anims"].values():
 		wanted[v] = true
 	for n in wanted:
+		var src_ap := uap
 		if not uap.has_animation(n):
 			if (def.get("custom_anims", {}) as Dictionary).has(n):
 				continue   # mallin oma animaatio, rakennetaan datasta
-			push_warning("EnemyModel: UAL-animaatiota ei löydy: " + n)
-			continue
-		var a: Animation = uap.get_animation(n).duplicate()
+			if u2_root == null:
+				u2_root = (load(UAL2_SCENE) as PackedScene).instantiate()
+				uap2 = u2_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if uap2 == null or not uap2.has_animation(n):
+				push_warning("EnemyModel: UAL-animaatiota ei löydy: " + n)
+				continue
+			src_ap = uap2
+		var a: Animation = src_ap.get_animation(n).duplicate()
 		var drop := []
 		for ti in a.get_track_count():
 			var bone := String(a.track_get_path(ti)).get_slice(":", 1)
@@ -185,6 +196,8 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 	for cname in def.get("custom_anims", {}):
 		lib.add_animation(cname, _build_pose_anim(sk, sk_path, def["custom_anims"][cname]))
 	u_root.free()
+	if u2_root != null:
+		u2_root.free()
 	return lib
 
 

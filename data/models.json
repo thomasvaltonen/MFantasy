@@ -410,64 +410,62 @@
  },
  "orc": {
   "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/orc_rigged.scn",
+  "scale": 1.2,
   "tint": [
    1,
    1,
    1
   ],
   "yaw": 180,
-  "move_ref": 1.6,
+  "move_ref": 2.4,
   "anims": {
-   "idle": "IDLE",
-   "walk": "WALK",
-   "jog": "WALK",
-   "sprint": "WALK",
-   "telegraph": "ATTACK",
-   "death": "DIE"
+   "idle": "Idle_FoldArms",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Melee_Hook",
+   "hit": "Hit_Chest",
+   "death": "Death01"
   },
   "loop": [
-   "IDLE",
-   "WALK"
+   "Idle_FoldArms",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
   ],
-  "strike_at": 0.5,
-  "attack_len": 1.25,
-  "death_rot": [
-   0,
-   0,
-   0
-  ],
-  "scene": "res://assets/generated/orc.glb",
-  "scale": 1.15
+  "strike_at": 0.28,
+  "attack_len": 0.47
  },
  "ape": {
   "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/ape_monster_rigged.scn",
+  "scale": 1.2,
   "tint": [
    1,
    1,
    1
   ],
   "yaw": 180,
-  "move_ref": 1.8,
+  "move_ref": 2.4,
   "anims": {
-   "idle": "IDLE",
-   "walk": "WALK",
-   "jog": "WALK",
-   "sprint": "WALK",
-   "telegraph": "ATTACK",
-   "death": "DIE"
+   "idle": "Zombie_Idle",
+   "walk": "Zombie_Walk_Fwd",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01"
   },
   "loop": [
-   "IDLE",
-   "WALK"
+   "Zombie_Idle",
+   "Zombie_Walk_Fwd",
+   "Jog_Fwd",
+   "Sprint"
   ],
-  "strike_at": 0.5,
-  "attack_len": 1.25,
-  "death_rot": [
-   0,
-   0,
-   0
-  ],
-  "scene": "res://assets/generated/ape_monster.glb",
-  "scale": 1.0
+  "strike_at": 0.4,
+  "attack_len": 1.0
  }
 }
