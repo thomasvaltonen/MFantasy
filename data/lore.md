@@ -18,3 +18,6 @@ Ympäristökerronta: hylätyt leirit ja kuolinpaikat (edellisten goblinien jää
 ## Aloitusalueen tilat (johdonmukaisuus)
 - Tilat ovat vanhan kaivoksen ja luonnon sekoitus: halkeama, pylväät ja kielekkeet ovat kaivajien jättämiä rakenteita, kupoli ja tippukivimetsä luonnon tekemiä, areena ja vesisali ovat vanhoja kokoontumispaikkoja.
 - Jäljet (tuhka, kynnenjäljet, murtuneet aseenvarret, vartiotuli) kertovat, että aiemmat asukkaat ja edelliset goblinit ovat käyttäneet samoja paikkoja; vesisali on kaikkien lajien yhteinen juomapaikka.
+
+## Patsaat (22.11.)
+- Patsaat ovat Kivisukuisten vartiopatsaita: ne seisovat käytävien suulla ja katsovat käytävään päin (peli kääntää patsaan lähimmän tunnelinsuun suuntaan). Tarkkailun teksti kertoo, että vartijat vaihtuivat kunnes joku lopetti vaihtamisen; irtokivet ovat kasautuneet ajan myötä. Uusi patsas sijoitetaan vain käytävän suulle.
