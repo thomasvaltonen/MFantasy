@@ -1117,6 +1117,7 @@ func _die() -> void:
 		Events.enemy_killed.emit(self)
 	Events.enemy_died.emit(self)
 	_drop_items()
+	_em.set_posture({})   # lajin asento (polvet, lantio, kädet) pois: ruumis makaa kuolema-animaation mukaan
 	if not _em.play("death", 1.4, 0.08, true):
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

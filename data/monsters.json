@@ -38,7 +38,6 @@
   "temper": "aggressive",
   "style": {
    "anims": {
-    "idle": "Crouch_Idle",
     "walk": "Crouch_Fwd",
     "telegraph": "Punch_Jab"
    },
