@@ -57,14 +57,15 @@ const KEYS := [
 
 
 ## Kameran tila ajanhetkellä t: paikka, katsepiste, kuvakulma, sumeus (mip-taso), tummuus ja kuvan kirkkaus. Solmuista riippumaton (testattavissa).
-static func camera_state(t: float, ground: Vector3) -> Dictionary:
-	var end_pos := CameraRig.camera_position(ground, 1.0, 0.0)
+static func camera_state(t: float, ground: Vector3, yaw: float = 0.0) -> Dictionary:
+	var end_pos := CameraRig.camera_position(ground, 1.0, yaw)
 	var cp := CameraRig.params(1.0)
-	var fwd := Basis.from_euler(Vector3(float(cp["pitch"]), 0.0, 0.0)) * Vector3(0, 0, -1)
+	var fwd := Basis.from_euler(Vector3(float(cp["pitch"]), yaw, 0.0)) * Vector3(0, 0, -1)
+	var rot := Basis(Vector3.UP, yaw)
 	var end_look := end_pos + fwd * 6.0
 	var pts: Array = []
 	for k in KEYS:
-		pts.append([float(k[0]), ground + (k[1] as Vector3), ground + (k[2] as Vector3)])
+		pts.append([float(k[0]), ground + rot * (k[1] as Vector3), ground + rot * (k[2] as Vector3)])
 	pts.append([LENGTH - 2.0, end_pos, end_look])
 	pts.append([LENGTH, end_pos, end_look])
 	var pos: Vector3 = (pts[0][1] as Vector3)
@@ -85,9 +86,10 @@ static func camera_state(t: float, ground: Vector3) -> Dictionary:
 		"pos": pos + Vector3(0, sway, 0), "look": look,
 		"fov": lerpf(52.0, 70.0, smoothstep(0.0, 40.0, t)),
 		"blur": lerpf(5.5, 0.0, smoothstep(5.0, 34.0, t)),
-		"vignette": lerpf(0.95, 0.3, smoothstep(5.0, 34.0, t)),
+		"vignette": lerpf(0.95, 0.3, smoothstep(5.0, 34.0, t)) * (1.0 - smoothstep(LENGTH - 8.0, LENGTH - 1.0, t)),
 		"bright": lerpf(0.04, 1.0, smoothstep(0.5, 36.0, t)),
-		"fill": lerpf(0.0, 1.5, smoothstep(6.0, 34.0, t)),
+		"fill": lerpf(0.0, 1.5, smoothstep(6.0, 34.0, t)) * (1.0 - smoothstep(LENGTH - 8.0, LENGTH - 1.0, t)),
+		"amb": 1.0 - smoothstep(LENGTH - 8.0, LENGTH - 1.0, t),   # intron oma ympäristövalo (0 lopussa: kuva = pelin kuva)
 	}
 
 
@@ -101,12 +103,19 @@ func _ready() -> void:
 		add_child(_region)
 		_region.build(str(DataDB.regions["start_region"]), true)
 	_ground = _region.spawn_point() - Vector3(0, 0.1, 0)
+	if host != null and host.player != null:
+		_ground = host.player.global_position   # kamera ja hahmo lasketaan pelaajan todellisesta alkupaikasta
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
 	_goblin.position = _ground
+	if host != null and host.player != null:
+		host.player.apply_form_to(_goblin)   # pelaajan muodon asento ja ulkoasu
+	_goblin.rotation.y = Player.START_YAW
 	_goblin.rotation.x = deg_to_rad(-85.0)  # makaa maassa
 	_goblin.position.y += 0.15
 	add_child(_goblin)
+	if host != null and host.player != null:
+		GoblinRig.attach_club(_goblin, Vector3(0, 90, 0))   # sama nuija kädessä kuin pelaajalla
 	var ap := GoblinRig.anim_player(_goblin)
 	if ap != null:
 		ap.play("Idle")
@@ -132,7 +141,8 @@ func _ready() -> void:
 
 
 func _place_camera(_dt: float) -> void:
-	var st := camera_state(_t, _ground)
+	var st := camera_state(_t, _ground, Player.START_YAW)
+	_region.env.ambient_light_energy = lerpf(_saved_ambient, maxf(_saved_ambient, 0.5), float(st["amb"]))
 	_cam.global_position = st["pos"]
 	_cam.fov = float(st["fov"])
 	_cam.look_at(st["look"], Vector3.UP)
@@ -262,7 +272,15 @@ func _update_text() -> void:
 ## Goblin herää: nousee makuulta pystyyn viimeisen kolmanneksen aikana.
 func _update_goblin() -> void:
 	var k := smoothstep(0.0, 1.0, clampf((_t - 30.0) / 8.0, 0.0, 1.0))
+	_goblin.rotation.y = Player.START_YAW
 	_goblin.rotation.x = lerpf(deg_to_rad(-85.0), 0.0, k)
+	# Lopussa hahmo on täsmälleen pelaajan mallin paikassa (sama sijainti, katse ja koko)
+	var rest := _ground + Vector3(0, 0.15, 0)
+	if host != null and host.player != null:
+		rest = rest.lerp(host.player.global_position, k)
+	_goblin.position = rest
+	if host != null and host.player != null:
+		host.player.sync_vision_light()   # sama katsesuuntavalo kuin pelin ensimmäisessä kuvassa
 
 
 func _update_skip(delta: float) -> void:
@@ -325,6 +343,13 @@ func _input(event: InputEvent) -> void:
 
 ## Upotettu intro loppuu: pelin ympäristö, ääni ja hahmo palautetaan ja intron solmut poistetaan (World kutsuu, kun alue on valmis).
 func end_embedded() -> void:
+	# Pelaajan hahmo jatkaa samasta animaatiohetkestä kuin intron hahmo (ei hyppyä asennossa)
+	if host != null and host.player != null and _goblin != null:
+		var iap := GoblinRig.anim_player(_goblin)
+		var pap := GoblinRig.anim_player(host.player._model)
+		if iap != null and pap != null and iap.is_playing():
+			pap.play(iap.current_animation, 0.0)
+			pap.seek(iap.current_animation_position, true)
 	if _region != null and _region.env != null:
 		_region.env.ambient_light_energy = _saved_ambient
 	queue_free()

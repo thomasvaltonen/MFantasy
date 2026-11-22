@@ -26,26 +26,30 @@ func test_length_and_senses_return_gradually() -> void:
 	assert_almost_eq(float(last["bright"]), 1.0, 0.01)
 	assert_lt(float((Intro.SOUNDS[0] as Array)[0]), 3.0, "äänet tulevat ensin")
 	assert_gt(float(Intro.camera_state(3.0, g)["blur"]), 4.0, "kuva on vielä sumea, kun äänet alkavat")
-	assert_gt(float(last["fill"]), 0.5, "intron oma valo tekee kuvan luettavaksi")
+	assert_gt(float(Intro.camera_state(30.0, g)["fill"]), 0.5, "intron oma valo tekee kuvan luettavaksi")
+	assert_lt(float(last["fill"]), 0.01, "lopussa ei intron omaa valoa: kuva on pelin kuva")
+	assert_lt(float(last["vignette"]), 0.01, "lopussa ei vinjettiä")
+	assert_lt(float(last["amb"]), 0.01, "lopussa pelin oma ympäristövalo")
 
 
 func test_intro_ends_exactly_at_the_game_camera() -> void:
 	var r := _build()
 	await get_tree().physics_frame
 	var ground := r.spawn_point() - Vector3(0, 0.1, 0)
-	var last := Intro.camera_state(Intro.LENGTH, ground)
-	assert_lt((last["pos"] as Vector3).distance_to(CameraRig.camera_position(ground, 1.0, 0.0)), 0.02, "viimeinen kohta on pelikameran asento")
+	var last := Intro.camera_state(Intro.LENGTH, ground, Player.START_YAW)
+	assert_lt((last["pos"] as Vector3).distance_to(CameraRig.camera_position(ground, 1.0, Player.START_YAW)), 0.02, "viimeinen kohta on pelikameran asento")
 	# oikea pelaajakamera samasta paikasta (katse suuntaan yaw 0)
 	var w: Node = load("res://world/world.tscn").instantiate()
 	add_child_autofree(w)
 	for _i in 3:
 		await get_tree().physics_frame
 	var p: Player = get_tree().get_first_node_in_group("player")
-	p._yaw = 0.0
+	assert_almost_eq(p._yaw, Player.START_YAW, 0.001, "pelaajan alkukatse on intron loppukatse")
+	assert_almost_eq(p._model.rotation.y, Player.START_YAW, 0.001, "hahmo katsoo samaan suuntaan kuin kamera")
 	p._pitch = float(CameraRig.params(1.0)["pitch"])
 	for _i in 30:
 		await get_tree().physics_frame
-	var expected := CameraRig.camera_position(p.global_position - Vector3(0, 0.0, 0), 1.0, 0.0)
+	var expected := CameraRig.camera_position(p.global_position - Vector3(0, 0.0, 0), 1.0, Player.START_YAW)
 	assert_lt(p._camera.global_position.distance_to(expected), 0.6, "pelikamera vastaa intron loppua (%s vs %s)" % [str(p._camera.global_position), str(expected)])
 
 
@@ -95,7 +99,7 @@ func test_intro_plays_in_the_game_world_and_hands_control_over_without_a_scene_c
 	var w := _boot_world_with_intro()
 	var scene_before := get_tree().current_scene
 	assert_true(await _wait_for(func() -> bool: return w.intro != null), "intro alkaa maailman luonnin jälkeen")
-	assert_false(w.player.visible, "pelaaja on piilossa intron aikana (kuvassa on intron oma hahmo)")
+	assert_false(w.player._model.visible, "pelaajan malli on piilossa intron aikana (kuvassa on intron oma hahmo)")
 	assert_eq(w.player.process_mode, Node.PROCESS_MODE_DISABLED, "pelaaja ei toimi intron aikana")
 	assert_false(w.hud.visible, "HUD ei näy intron aikana")
 	assert_true(w.player.immortal, "asukkaat eivät vahingoita nukkuvaa hahmoa")
@@ -105,7 +109,7 @@ func test_intro_plays_in_the_game_world_and_hands_control_over_without_a_scene_c
 	# ohitus: silmät kiinni, sitten peli
 	w.intro._finish(true)
 	assert_true(await _wait_for(func() -> bool: return w._handed_over, 600), "ohjaus siirtyy pelaajalle")
-	assert_true(await _wait_for(func() -> bool: return w.player.visible, 120))
+	assert_true(await _wait_for(func() -> bool: return w.player._model.visible, 120))
 	assert_true(w.hud.visible)
 	assert_ne(w.player.process_mode, Node.PROCESS_MODE_DISABLED)
 	assert_false(w.player.immortal)
