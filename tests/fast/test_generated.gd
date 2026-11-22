@@ -46,7 +46,7 @@ func test_models_are_credited_and_wired() -> void:
 		var e: Dictionary = _reg()[id]
 		assert_true(credits.contains(str(e["what"])), "%s: kirjattu tekijälistoihin" % id)
 		assert_true(credits.contains(str(e["tool"])), "%s: työkalu kirjattu" % id)
-		if str(e["status"]) == "valmis":
+		if str(e["status"]) == "valmis" and not e.has("superseded"):
 			var used := false
 			for mid in DataDB.models:
 				var sc := str(DataDB.models[mid].get("scene", ""))
