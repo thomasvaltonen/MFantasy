@@ -105,10 +105,10 @@ func _prewarm_models() -> void:
 func _on_core_ready() -> void:
 	region.transition_requested.connect(_on_transition)
 	player = Player.new()
-	player.position = region.spawn_point()
+	player.position = region.spawn_point() - Vector3(0, 0.07, 0)   # lähes lattialla: intron loppukuva ja pelin ensimmäinen kuva täsmäävät (ei pudotusta)
 	player.immortal = true   # intron aikana alueen asukkaat eivät voi vahingoittaa nukkuvaa hahmoa
 	add_child(player)
-	player.visible = false
+	player._model.visible = false   # intron oma hahmo näkyy; pelaaja itse (valot, pöly) on mukana, jotta kuva on sama kuin pelin ensimmäinen kuva
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	hud = Hud.new()
 	hud.player = player
@@ -148,7 +148,7 @@ func _try_hand_over() -> void:
 		await get_tree().create_timer(0.5).timeout   # silmät ehtivät sulkeutua ennen vaihtoa
 	intro.end_embedded()
 	intro = null
-	player.visible = true
+	player._model.visible = true
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	player.immortal = false
 	player.velocity = Vector3.ZERO

@@ -8,6 +8,7 @@ enum State { MOVE, ATTACK, DODGE, STAGGER, SKILL, EAT, DEAD }
 const GRAVITY := 24.0
 const JUMP_SPEED := 8.0  # noin 1,3 m korkea hyppy
 const MODEL_SCALE := 0.62
+const START_YAW := PI   ## alkukatse (kamera ja hahmo): intro päättyy täsmälleen tähän kuvaan (ui/intro.gd)
 var _model_ready_once := false
 
 var cfg: Dictionary
@@ -207,7 +208,10 @@ func _build_camera() -> void:
 		_own_base = float(pl["energy"])
 		_own_energy = _own_base
 	_add_dust()
-	_yaw = PI  # katsoo aluksi huoneen keskelle (+Z → kamera takana)
+	_yaw = START_YAW  # katsoo aluksi huoneen keskelle (+Z → kamera takana); hahmo katsoo samaan suuntaan kuin kamera
+	facing = START_YAW
+	_model.rotation.y = facing
+	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)   # kameran suunta heti oikein (intro ei aja pelaajan _processia)
 
 
 # --- Syöte ------------------------------------------------------------------
@@ -983,10 +987,15 @@ func _update_visuals(delta: float) -> void:
 			GoblinRig.play(_ap, "Jog_Fwd", clampf(hs / 2.4, 0.6, 1.8), 0.15)
 
 
-func _process(delta: float) -> void:
-	_update_light(delta)
+## Pimeänäön katsesuuntavalo taidon mukaan (intro kutsuu tätä myös pelaajan ollessa pois käytöstä, jotta kuva on sama kuin pelin ensimmäinen kuva).
+func sync_vision_light() -> void:
 	if _vision_light != null:
 		_vision_light.light_energy = maxf(0.0, mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0))) * float(DataDB.balance["world"].get("vision_light", 0.9))
+
+
+func _process(delta: float) -> void:
+	_update_light(delta)
+	sync_vision_light()
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
 	var cp := CameraRig.params(_form_scale(), camera_mult)
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
@@ -1114,6 +1123,14 @@ func _apply_form() -> void:
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
 	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
+
+
+## Sama asento ja ulkoasu toiselle goblin-mallille (intron hahmo on täsmälleen pelaajan näköinen, kun intro päättyy).
+func apply_form_to(model: Node3D) -> void:
+	if run == null or not run.forms.has(run.form_id):
+		return
+	GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
+	GoblinRig.apply_appearance(model, run.forms[run.form_id]["appearance"], MODEL_SCALE)
 
 
 func _on_evolved(_form_id: String) -> void:
