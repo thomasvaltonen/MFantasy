@@ -26,6 +26,15 @@ static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> Sh
 	for k in ["pattern_scale", "contrast", "strata", "crack_amount"]:
 		if look.has(k):
 			m.set_shader_parameter(k, float(look[k]))
+	if outdoor.has("route"):
+		var pts: Array = outdoor["route"]["points"]
+		var arr := PackedVector2Array()
+		for i in 8:
+			var q: Array = pts[mini(i, pts.size() - 1)]
+			arr.append(Vector2(float(q[0]), float(q[1])))
+		m.set_shader_parameter("path_pts", arr)
+		m.set_shader_parameter("path_n", mini(pts.size(), 8))
+		m.set_shader_parameter("path_w", float(outdoor["route"].get("width", 1.6)))
 	if not outdoor.is_empty():
 		m.set_shader_parameter("sand_y", float(outdoor.get("sand_y", -1000.0)))   # alavan maan hiekka (maaston korkeus alle tämän)
 	return m

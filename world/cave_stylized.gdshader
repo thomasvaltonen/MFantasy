@@ -7,6 +7,10 @@ uniform vec3 ceil_col : source_color = vec3(0.10, 0.10, 0.13);
 uniform vec3 accent_col : source_color = vec3(0.34, 0.30, 0.26);
 uniform vec3 sand_col : source_color = vec3(0.6, 0.53, 0.38);   // ulkoalue: alavan maan lattia on hiekkaa
 uniform float sand_y = -1000.0;     // alle tämän lattia on hiekkaa (-1000 = pois)
+uniform vec2 path_pts[8];           // ulkoalueen reitin keskilinja (xz), path_n = pisteiden määrä (0 = ei reittiä)
+uniform int path_n = 0;
+uniform float path_w = 1.6;         // kulutetun maan puolileveys (m)
+uniform vec3 path_col : source_color = vec3(0.55, 0.47, 0.33);
 uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
 uniform float contrast = 0.55;
 uniform float strata = 0.10;          // seinien vaakaraitojen voimakkuus
@@ -72,6 +76,21 @@ void fragment() {
 	if (sand_y > -999.0) {
 		float sand = smoothstep(sand_y + 0.6, sand_y - 0.6, wpos.y + (fbm(wpos * 0.35) - 0.5) * 0.8);   // reuna laikukas, ei suora viiva
 		col_f = mix(col_f, paint(sand_col, wpos, 3.0), sand);
+	}
+	if (path_n > 1) {
+		// kulunut maa reitin keskilinjalla: laikukas reuna, vain loivalla lattialla
+		float dmin = 1e9;
+		for (int i = 0; i < 7; i++) {
+			if (i >= path_n - 1) break;
+			vec2 pa = path_pts[i];
+			vec2 pb = path_pts[i + 1];
+			vec2 ab = pb - pa;
+			float t = clamp(dot(wpos.xz - pa, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+			dmin = min(dmin, distance(wpos.xz, pa + ab * t));
+		}
+		float wob = (fbm(wpos * 0.45) - 0.5) * 1.0;
+		float k = smoothstep(path_w + wob, path_w * 0.4 + wob, dmin);
+		col_f = mix(col_f, paint(path_col, wpos, 6.0), k * 0.9);
 	}
 	vec3 col_w = paint(mix(wall_col, edge_wall, ef), wpos * vec3(1.0, 1.6, 1.0), 5.0);
 	// seinien vaakaraidat (kerroksellinen kallio)

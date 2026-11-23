@@ -424,11 +424,12 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.c.ground_y = 14; c.c.ground_amp = 3.2;
   c.c.noise = { amp_big: 0.9, amp_small: 0.25, freq_big: 0.03, freq_small: 0.12 };   // pehmeä, kumpuileva maasto
   c.pit(-30, 14.8, 22, 6, 2.2, 20);   // matala painanne (ei ansaa: syvyys alle hypyn ja loiva reuna)
-  for (const [x, z, h] of [[22, 12, 12], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [28, 30, 10]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
+  for (const [x, z, h] of [[21, 20, 13], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [1, 27, 12]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
   c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
+  for (const [x, z] of [[-60, -40], [-60, 22], [-58, 48], [-30, 60], [2, 62], [20, -58], [50, -52], [62, -20], [62, 8], [-62, -14]]) c.solid(x, 14 + 6, z, 4.5, 15, 4.5);   // reunavyöhykkeen kalliot (O2): alueen reunat eivät lopu tyhjään
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
   c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
-  c.c.outdoor = { sand_y: 11.5 };                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
+  c.c.outdoor = { sand_y: 11.5, route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 1.6 } };   // route: reitin sävy shaderissa (O3)                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
   c.c.ground_flat = [{ center: [44, 44], radius: 22 }];  // tasainen maa kylälle
   const sA = stub(c, [-9, 0], 11, [-1, 0]);
   R.r6.cave = c.bounds({ ymin: -4, ymax: 44 });
