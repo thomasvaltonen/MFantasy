@@ -110,3 +110,10 @@
 {"file": "tests/slow/test_props.gd", "test": "test_no_unmarked_primitives_in_nests_landmarks_pickups_and_chests", "date": "2026-11-23T21:31:12.990Z", "group": "slow", "class": "failure"}
 {"file": "tests/slow/test_warm_stress.gd", "test": "test_repeated_transitions_with_background_warming_never_hang", "date": "2026-11-23T21:31:12.990Z", "group": "slow", "class": "failure"}
 {"file": "res://tests/slow/test_nest_remains.gd", "test": "", "date": "2026-11-23T21:31:12.990Z", "group": "slow", "class": "timeout", "note": "ryhmän aikaraja"}
+{"file":"tests/slow/test_intro.gd","test":"test_intro_ends_exactly_at_the_game_camera","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_presence.gd","test":"test_roamers_come_from_simulation_events_and_have_reasons","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_world_flow.gd","test":"test_transition_moves_player_to_next_region_and_back","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_world_flow.gd","test":"test_old_region_is_fully_released_after_transition","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_camera_rig.gd","test":"test_player_camera_uses_the_rig_and_resizes_smoothly","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_world_state.gd","test":"test_floor_height_is_precise_and_loose_items_sit_on_flat_ground","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_behavior.gd","test":"test_sound_travels_along_corridors_not_through_rock","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}

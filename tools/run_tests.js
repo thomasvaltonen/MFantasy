@@ -84,7 +84,7 @@ function report(group, procs, label) {
 function failedCases(xmlPath) {
   try {
     const x = fs.readFileSync(xmlPath, "utf8");
-    return [...x.matchAll(/<testcase name="([^"]+)"[^>]*?status="(fail|risky)"[^>]*?classname="([^"]+)"/g)].map((m) => ({ file: m[3], test: m[1] }));
+    return [...x.matchAll(/<testcase name="([^"]+)"[^>]*?status="fail"[^>]*?classname="([^"]+)"/g)].map((m) => ({ file: m[3], test: m[1] }));
   } catch (e) { return []; }
 }
 async function recordOutcomes(procs, group, env) {

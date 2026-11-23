@@ -16,7 +16,7 @@ static func region_rng(world_seed: int, region_id: String, salt: int = 0) -> Ran
 ## Satunnainen pystysuora lattiapiste jonkin salin sisältä. Palauttaa null, jos sopivaa paikkaa ei löydy.
 static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = [], spacing: float = MIN_SPACING, flat: bool = false) -> Variant:
 	var halls: Array = sdf.areas if not sdf.areas.is_empty() else sdf.halls
-	for _try in 60:
+	for _try in (160 if flat else 60):   # tasaiselle paikalle (irtotavara) tarvitaan enemmän yrityksiä: tiukka jalanjälkitarkistus hylkää paljon
 		var h: Dictionary = halls[rng.randi() % halls.size()]
 		var c: Vector3 = h["c"]
 		var r: Vector3 = h["r"]
