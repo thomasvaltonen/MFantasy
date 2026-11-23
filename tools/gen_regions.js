@@ -436,7 +436,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r6", "from_r3", sA);
   R.r6.spawn = [-4, 0];
   R.r6.moon = false;
-  R.r6.outdoor = { village: { center: [44, 44], radius: 18, houses: 5 }, trees: 70, grass: 1800, sand_y: 11.5, sun_energy: 1.5 };
+  R.r6.outdoor = { village: { center: [44, 44], radius: 18, houses: 5 }, trees: 150, tree_spacing: 8, grass: 1800, sand_y: 11.5, sun_energy: 1.5,
+    // reitti luolansuulta kylän portille (ulkoalueen suunnitelma O1): keskilinja, leveys (m); metsä tiheä reitin reunoilla, reitti puuton
+    route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 9 } };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
 }

@@ -84,6 +84,40 @@ func ground_at(x: float, z: float) -> Variant:
 	return Vector3(x, y, z)
 
 
+## Piste reitin varrella: t (0..1) reitin pituuden suhteen, side = sivuttaissiirtymä (m, + vasen/ - oikea).
+func _route_point(t: float, side: float) -> Vector2:
+	var pts: Array = cfg["route"]["points"]
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += Vector2(float(pts[i + 1][0]) - float(pts[i][0]), float(pts[i + 1][1]) - float(pts[i][1])).length()
+	var d := t * total
+	for i in pts.size() - 1:
+		var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+		var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+		var l := a.distance_to(b)
+		if d <= l or i == pts.size() - 2:
+			var dir := (b - a).normalized()
+			return a + dir * minf(d, l) + Vector2(-dir.y, dir.x) * side
+		d -= l
+	return Vector2.ZERO
+
+
+## Etäisyys ulkoalueen reitin keskilinjaan (data: outdoor.route.points, suunnitelma O1); INF, jos reittiä ei ole.
+func _route_dist(x: float, z: float) -> float:
+	var pts: Array = cfg.get("route", {}).get("points", [])
+	if pts.size() < 2:
+		return INF
+	var p := Vector2(x, z)
+	var best := INF
+	for i in pts.size() - 1:
+		var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+		var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+		var ab := b - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + ab * t))
+	return best
+
+
 func _gentle(p: Vector3, min_up: float = 0.93) -> bool:
 	var e := 0.5
 	var q := p + Vector3(0, 0.3, 0)
@@ -168,6 +202,7 @@ func _forest() -> void:
 	var per: Dictionary = {}
 	var placed: Array = []
 	var trees := _ids("tree")
+	var has_route := (cfg.get("route", {}).get("points", []) as Array).size() >= 2
 	var b0 := sdf.bounds_min
 	var b1 := sdf.bounds_max
 	for _try in want * 14:
@@ -175,11 +210,20 @@ func _forest() -> void:
 			break
 		var x := rng.randf_range(b0.x + 4.0, b1.x - 4.0)
 		var z := rng.randf_range(b0.z + 4.0, b1.z - 4.0)
-		if noise.get_noise_2d(x, z) < -0.1 or _blocked(x, z, 6.0):
+		if has_route and _try % 5 < 3:
+			var rp := _route_point(rng.randf(), rng.randf_range(4.6, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))   # 60 % yrityksistä reitin reunametsään
+			x = rp.x
+			z = rp.y
+		var rd := _route_dist(x, z)
+		if rd < float(cfg.get("route", {}).get("width", 9.0)) * 0.5:
+			continue   # reitti on puuton
+		var dense := rd < 14.0   # reitin reunoilla tiheä metsä (väli 4 m), kauempana harva (väli spacing) ja kohinan mukaan laikuittain
+		if (not dense and noise.get_noise_2d(x, z) < -0.1) or _blocked(x, z, 6.0):
 			continue
+		var sp := 4.0 if dense else spacing
 		var ok := true
 		for q in placed:
-			if Vector2(x, z).distance_to(q) < spacing:
+			if Vector2(x, z).distance_to(q) < sp:
 				ok = false
 				break
 		if not ok:
