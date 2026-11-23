@@ -28,3 +28,7 @@ assets/_source/universal_animation_2_owner/
 
 # Meshy-lähteet (paikallinen varasto; käytössä olevat käsitellyt versiot ovat kansiossa assets/generated)
 assets/meshy_work/
+
+# Meshy-lähteet (23.11.2026): alkuperäiset 55 Mt:n mallit ja kuva-arkit pysyvät paikallisina; käytössä käsitellyt versiot (assets/props_meshy, assets/ui/loading, assets/ui/skill_icons)
+assets/_source/Meshy_AI/
+assets/Icons/Generated_Owner/
