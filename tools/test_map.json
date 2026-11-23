@@ -24,6 +24,14 @@
   "rules": [
     {
       "paths": [
+        "testworld/"
+      ],
+      "tests": [
+        "slow/test_testworld.gd"
+      ]
+    },
+    {
+      "paths": [
         "world/dens/",
         "data/props.json",
         "data/prop_rules.json",
