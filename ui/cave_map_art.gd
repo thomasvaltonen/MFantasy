@@ -3,11 +3,11 @@ extends ColorRect
 ## Luolan kartan kuva: aluemäärityksen salit, käytävät ja huoneet piirtää shaderi (ui/shaders/cave_map.gdshader), sävy kertoo korkeuden.
 ## Käytetään alueen kartassa ja yleiskartan pikkukuvissa. Kuvan voi asettaa mihin tahansa tilaan (`fit`), mittasuhteet säilyvät.
 
-const MAX_ELL := 24
-const MAX_SEG := 96
+const MAX_ELL := 48
+const MAX_SEG := 256
 const MAX_BOX := 8
 const MAX_PIT := 8
-const MAX_SOL := 48
+const MAX_SOL := 96
 
 var world_min := Vector2.ZERO
 var world_size := Vector2.ONE

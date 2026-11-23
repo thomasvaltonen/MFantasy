@@ -7,18 +7,18 @@ uniform float m_per_px = 0.2;
 uniform float y_min = 0.0;
 uniform float y_max = 30.0;
 uniform int n_ell = 0;
-uniform vec4 ell[24];       // cx, cz, rx, rz
-uniform float ell_y[24];
+uniform vec4 ell[48];       // cx, cz, rx, rz
+uniform float ell_y[48];
 uniform int n_seg = 0;
-uniform vec4 seg_a[96];     // x, z, säde, y
-uniform vec4 seg_b[96];
+uniform vec4 seg_a[256];     // x, z, säde, y
+uniform vec4 seg_b[256];
 uniform int n_box = 0;
 uniform vec4 box[8];        // cx, cz, puolileveys x, puolileveys z
 uniform float box_y[8];
 uniform int n_pit = 0;
 uniform vec4 pit[8];
 uniform int n_sol = 0;
-uniform vec4 sol[48];
+uniform vec4 sol[96];
 uniform vec4 col_lo : source_color = vec4(0.18, 0.11, 0.07, 1.0);
 uniform vec4 col_mid : source_color = vec4(0.48, 0.31, 0.16, 1.0);
 uniform vec4 col_hi : source_color = vec4(0.84, 0.74, 0.58, 1.0);
@@ -42,11 +42,11 @@ void fragment() {
 	vec2 p = world_rect.xy + UV * world_rect.zw;
 	float d = 1.0e4;
 	float y = y_min;
-	for (int i = 0; i < 24; i++) {
+	for (int i = 0; i < 48; i++) {
 		if (i >= n_ell) break;
 		merge(d, y, ell_d(p, ell[i]), ell_y[i]);
 	}
-	for (int i = 0; i < 96; i++) {
+	for (int i = 0; i < 256; i++) {
 		if (i >= n_seg) break;
 		vec2 a = seg_a[i].xy;
 		vec2 b = seg_b[i].xy;
@@ -79,7 +79,7 @@ void fragment() {
 		c = mix(c, vec3(0.78, 0.41, 0.18), rim * 0.8);
 		fill = max(fill, inside);
 	}
-	for (int i = 0; i < 48; i++) {
+	for (int i = 0; i < 96; i++) {
 		if (i >= n_sol) break;
 		float sd = ell_d(p, sol[i]);
 		c = mix(c, col_lo.rgb * 0.7, (1.0 - smoothstep(-px, px, sd)) * fill);
