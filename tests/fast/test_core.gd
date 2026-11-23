@@ -68,7 +68,7 @@ func test_repetition_unlocks_skill_and_emits_message() -> void:
 			break
 	assert_ne(found, "")
 	assert_true(run.skills.owns(found))
-	assert_true("highlight" in msgs)
+	assert_true("milestone" in msgs)   # uusi taito: virstanpylväsilmoitus
 
 
 func test_mastery_levels_skill() -> void:

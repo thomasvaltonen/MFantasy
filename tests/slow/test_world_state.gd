@@ -1,8 +1,13 @@
 extends GutTest
 ## Pysyvä maailma: WorldState (serialisointi, muutokset), alueiden generointi siemenestä, alueverkko.
 
+static var _sdf_cache: Dictionary = {}   # kenttä rakennetaan kerran aluetta kohden: populate vain lukee sitä (kentän rakennus oli suurin osa ajasta)
+
+
 func _sdf(rid: String) -> CaveSdf:
-	return CaveSdf.new(DataDB.region_def(rid)["cave"])
+	if not _sdf_cache.has(rid):
+		_sdf_cache[rid] = CaveSdf.new(DataDB.region_def(rid)["cave"])
+	return _sdf_cache[rid]
 
 
 func test_region_graph_is_valid_and_connected() -> void:
@@ -114,7 +119,7 @@ func test_chests_only_in_treasure_rooms_with_contents() -> void:
 	for rid in DataDB.regions["regions"]:
 		var def := DataDB.region_def(rid)
 		var ws := WorldState.create(5, rid)
-		RegionGen.populate(ws, rid, def, CaveSdf.new(def["cave"]))
+		RegionGen.populate(ws, rid, def, _sdf(rid))
 		var chests: Array = ws.region(rid)["chests"]
 		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size() + (def.get("giants", []) as Array).size() + (def.get("sentinels", []) as Array).size(), "%s: arkut vain aarrehuoneissa ja jättiläisten kätköissä (ei satunnaisia)" % rid)
 		for c in chests:
@@ -127,7 +132,7 @@ func test_chests_only_in_treasure_rooms_with_contents() -> void:
 func test_floor_height_is_precise_and_loose_items_sit_on_flat_ground() -> void:
 	for rid in ["r1", "r2", "r4"]:
 		var def := DataDB.region_def(rid)
-		var sdf := CaveSdf.new(def["cave"])
+		var sdf := _sdf(rid)
 		var w := WorldState.create(11, rid)
 		RegionGen.populate(w, rid, def, sdf)
 		var checked := 0
@@ -143,7 +148,7 @@ func test_floor_height_is_precise_and_loose_items_sit_on_flat_ground() -> void:
 
 
 func test_floor_y_refinement_matches_surface_within_two_centimeters() -> void:
-	var sdf := CaveSdf.new(DataDB.region_def("r1")["cave"])
+	var sdf := _sdf("r1")
 	for pt in [Vector2(-30, 0), Vector2(8, -8), Vector2(-2, 16), Vector2(36, 2)]:
 		var y := sdf.floor_y(pt.x, pt.y, 40.0, -6.0)
 		assert_ne(y, -INF)
