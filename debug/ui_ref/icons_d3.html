@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><title>Esineikonit: synkkä toimintaroolipelityyli</title>
+<style>
+:root{--bg:#0b0807;--ink:#cfc2a6;--muted:#7a6d59}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif;padding:26px 30px}
+h1{font:600 22px "Cinzel",Georgia,serif;letter-spacing:.08em;margin:0 0 4px}
+p.s{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,232px);gap:20px 24px}
+/* ruutu: kivinen tumma pohja, kulmaviisteet, hehku alhaalta tason värillä */
+.card{position:relative;width:232px;height:232px;background:
+  radial-gradient(ellipse at 50% 108%,var(--glow) 0%,transparent 62%),
+  radial-gradient(circle at 50% 38%,#2a2420 0%,#14100d 65%,#080605 100%);
+  border-radius:5px;box-shadow:0 0 0 2px var(--rim),0 8px 20px rgba(0,0,0,.6)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px rgba(0,0,0,.65),inset 0 0 44px rgba(0,0,0,.75);
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px)}
+.wrap{filter:drop-shadow(0 0 0 transparent)}
+.card svg{position:absolute;inset:6px;width:220px;height:220px}
+.sm{width:64px;height:64px;position:relative;background:radial-gradient(ellipse at 50% 108%,var(--glow),transparent 65%),radial-gradient(circle at 50% 38%,#2a2420,#0c0907);
+  border-radius:3px;box-shadow:0 0 0 2px var(--rim)}
+.sm svg{position:absolute;inset:2px;width:60px;height:60px}
+.t1{--rim:#6e6a60;--glow:rgba(190,180,150,.35)}      /* tavallinen */
+.t2{--rim:#3f7ed0;--glow:rgba(70,140,255,.55)}       /* harvinainen */
+.t3{--rim:#d9a63a;--glow:rgba(255,190,60,.55)}       /* erikoinen */
+.t4{--rim:#d9702a;--glow:rgba(255,110,30,.6)}        /* legendaarinen */
+.lab{color:var(--muted);font-size:14px;margin-top:6px;text-align:center}
+.row{display:flex;gap:12px;align-items:center;margin-top:26px}
+</style></head><body>
+<h1>Esineikonit, synkkä toimintaroolipelityyli</h1>
+<p class="s">Voimakas kontrasti, kaksoisvalaistus (kylmä kiilto ylhäältä, lämmin reunavalo alhaalta), naarmut ja kulumat, piikit ja kultakoristeet, tasovärinen hehku ruudun alaosassa.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <!-- Metallin ja nahan kaksoisvalo, naarmut ja reunan tummuminen -->
+ <filter id="d3" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/>
+  <feSpecularLighting in="b" surfaceScale="8" specularConstant="1.25" specularExponent="22" lighting-color="#fff2d0" result="sp1"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting>
+  <feSpecularLighting in="b" surfaceScale="6" specularConstant="0.9" specularExponent="14" lighting-color="#ff8a3c" result="sp2"><feDistantLight azimuth="40" elevation="22"/></feSpecularLighting>
+  <feComposite in="sp1" in2="SourceAlpha" operator="in" result="s1"/><feComposite in="sp2" in2="SourceAlpha" operator="in" result="s2"/>
+  <feDiffuseLighting in="b" surfaceScale="7" diffuseConstant="1.15" lighting-color="#fff" result="df"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting>
+  <feComposite in="df" in2="SourceAlpha" operator="in" result="dd"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.035 0.55" numOctaves="3" seed="12" result="sc"/>
+  <feColorMatrix in="sc" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.08" result="scr"/>
+  <feComposite in="scr" in2="SourceAlpha" operator="in" result="scrs"/>
+  <feMorphology in="SourceAlpha" operator="erode" radius="3.2" result="er"/>
+  <feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/>
+  <feColorMatrix in="edge" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .62 0" result="edgeDark"/>
+  <feBlend in="SourceGraphic" in2="dd" mode="multiply" result="m1"/>
+  <feBlend in="m1" in2="scrs" mode="multiply" result="m2"/>
+  <feComposite in="m2" in2="s1" operator="arithmetic" k1="0" k2="1" k3="0.95" k4="0" result="m3"/>
+  <feComposite in="m3" in2="s2" operator="arithmetic" k1="0" k2="1" k3="0.5" k4="0" result="m4"/>
+  <feMerge><feMergeNode in="m4"/><feMergeNode in="edgeDark"/></feMerge>
+ </filter>
+ <filter id="skin" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="5" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.0" result="g"/>
+  <feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/>
+ </filter>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="155%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="4" dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".85"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="ember" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter>
+ <linearGradient id="iron" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#b9bdc8"/><stop offset=".28" stop-color="#6d7384"/><stop offset=".62" stop-color="#3a3e4b"/><stop offset="1" stop-color="#15171d"/></linearGradient>
+ <linearGradient id="ironD" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#7d8292"/><stop offset=".5" stop-color="#3a3e4b"/><stop offset="1" stop-color="#101217"/></linearGradient>
+ <linearGradient id="bronze" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".35" stop-color="#d99a35"/><stop offset=".75" stop-color="#7d4c15"/><stop offset="1" stop-color="#3c230a"/></linearGradient>
+ <linearGradient id="hide" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset=".5" stop-color="#4f2f1b"/><stop offset="1" stop-color="#1e1109"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a86"/><stop offset=".6" stop-color="#2d1b4c"/><stop offset="1" stop-color="#120a21"/></linearGradient>
+ <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset=".5" stop-color="#b01b16"/><stop offset="1" stop-color="#3e0707"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+ <linearGradient id="blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#c3121b"/><stop offset="1" stop-color="#4a0610"/></linearGradient>
+ <linearGradient id="sapph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeeff"/><stop offset=".4" stop-color="#3b9be8"/><stop offset="1" stop-color="#0a2f78"/></linearGradient>
+ <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#8a2a05"/></linearGradient>
+ <radialGradient id="spark" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".4" stop-color="#ffd9a0" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ff9020"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<div class="grid">
+
+<!-- SARVIKYPÄRÄ -->
+<div><div class="card t2"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M50 120 C18 100 6 58 20 18 C34 52 52 66 70 70 Z" fill="url(#bronze)"/>
+  <path d="M206 120 C238 100 250 58 236 18 C222 52 204 66 186 70 Z" fill="url(#bronze)"/>
+  <path d="M52 154 C42 82 82 40 128 40 C174 40 214 82 204 154 L198 204 C186 220 160 226 128 226 C96 226 70 220 58 204 Z" fill="url(#iron)"/>
+  <path d="M112 40 H144 L140 150 H116 Z" fill="url(#ironD)"/>
+  <path d="M60 178 C86 194 170 194 196 178 L192 214 C172 226 84 226 64 214 Z" fill="url(#ironD)"/>
+  <path d="M76 128 L112 140 L112 156 L84 150 Z M180 128 L144 140 L144 156 L172 150 Z" fill="#090a0d"/>
+  <path d="M104 40 L128 8 L152 40 Z" fill="url(#bronze)"/>
+ </g>
+ <g fill="url(#bronze)" filter="url(#d3)"><path d="M58 122 L46 104 L66 114 Z M198 122 L210 104 L190 114 Z M128 84 l8 12 -8 12 -8 -12 z"/></g>
+ <ellipse cx="94" cy="142" rx="12" ry="5" fill="url(#eye)" filter="url(#ember)"/><ellipse cx="162" cy="142" rx="12" ry="5" fill="url(#eye)" filter="url(#ember)"/>
+</g></svg></div><div class="lab">Kypärä</div></div>
+
+<!-- PANSSARI HARTIAPIIKEILLÄ -->
+<div><div class="card t4"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M20 70 L52 40 L100 34 L156 34 L204 40 L236 70 L214 110 L184 100 L190 224 H66 L72 100 L42 110 Z" fill="url(#iron)"/>
+  <path d="M100 34 C116 52 140 52 156 34 L146 80 C136 90 120 90 110 80 Z" fill="url(#ironD)"/>
+  <path d="M66 224 H190 L196 250 H60 Z" fill="url(#ironD)"/>
+  <path d="M60 196 H196 V214 H60 Z" fill="url(#hide)"/>
+ </g>
+ <g filter="url(#d3)" fill="url(#bronze)">
+  <path d="M40 54 L18 12 L62 40 Z"/><path d="M216 54 L238 12 L194 40 Z"/>
+  <path d="M82 104 H174 L168 120 C150 130 106 130 88 120 Z"/>
+  <rect x="108" y="196" width="40" height="18" rx="3"/>
+ </g>
+ <g fill="none" stroke="#0b0c10" stroke-width="3" opacity=".7"><path d="M128 120 V196"/><path d="M92 140 C110 152 146 152 164 140"/><path d="M90 168 C110 180 146 180 166 168"/></g>
+ <g filter="url(#glow)"><circle cx="128" cy="150" r="13" fill="url(#amber)"/></g><circle cx="123" cy="145" r="4" fill="#fff" opacity=".8"/>
+</g></svg></div><div class="lab">Panssari</div></div>
+
+<!-- HUPPU / VIITTA -->
+<div><div class="card t3"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M128 12 C172 12 204 52 206 104 C208 146 232 182 242 238 C214 226 196 244 170 226 C150 238 138 244 128 244 C118 244 106 238 86 226 C60 244 42 226 14 238 C24 182 48 146 50 104 C52 52 84 12 128 12 Z" fill="url(#cloth)" filter="url(#skin)"/>
+ </g>
+ <path d="M128 52 C158 52 176 80 174 112 C172 138 152 150 128 150 C104 150 84 138 82 112 C80 80 98 52 128 52 Z" fill="#06040a"/>
+ <g filter="url(#d3)"><path d="M70 150 C90 168 108 176 128 176 C148 176 166 168 186 150 L180 168 C160 188 96 188 76 168 Z" fill="url(#cloth)"/></g>
+ <g fill="none" stroke="#0a0514" stroke-width="3.5" opacity=".7"><path d="M66 190 C72 210 60 226 52 238"/><path d="M190 190 C184 210 196 226 204 238"/><path d="M128 190 V240"/></g>
+ <ellipse cx="108" cy="104" rx="11" ry="5" fill="url(#eye)" filter="url(#ember)"/><ellipse cx="148" cy="104" rx="11" ry="5" fill="url(#eye)" filter="url(#ember)"/>
+ <g filter="url(#d3)"><circle cx="128" cy="180" r="12" fill="url(#bronze)"/></g><circle cx="128" cy="180" r="5" fill="#d83a1a"/>
+</g></svg></div><div class="lab">Huppu</div></div>
+
+<!-- SAAPPAAT -->
+<div><div class="card t2"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M98 30 H158 L160 126 C186 136 226 152 238 182 C244 200 232 212 214 212 H78 C62 212 56 198 64 184 L94 140 Z" fill="url(#hide)" filter="url(#skin)"/>
+  <path d="M84 10 H174 L166 46 H92 Z" fill="url(#iron)"/>
+  <path d="M96 52 H158 L160 108 H96 Z" fill="url(#ironD)"/>
+  <path d="M52 200 C52 192 60 188 70 188 H228 C238 188 244 196 240 206 L236 226 H58 C50 226 48 214 52 200 Z" fill="url(#ironD)"/>
+ </g>
+ <g filter="url(#d3)" fill="url(#bronze)"><rect x="92" y="118" width="72" height="12" rx="3"/><rect x="96" y="140" width="68" height="12" rx="3"/><path d="M214 168 l28 2 -18 18 z"/><path d="M52 192 l-22 -2 16 -16 z"/></g>
+ <g fill="url(#bronze)"><circle cx="104" cy="28" r="4"/><circle cx="148" cy="28" r="4"/><circle cx="106" cy="80" r="4"/><circle cx="148" cy="80" r="4"/></g>
+</g></svg></div><div class="lab">Saappaat</div></div>
+
+<!-- PIIKKIKÄSINE -->
+<div><div class="card t4"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M70 116 H196 L206 188 C188 208 82 208 62 188 Z" fill="url(#iron)"/>
+  <path d="M70 116 L64 54 C64 40 84 40 86 54 L92 108 Z" fill="url(#ironD)"/><path d="M96 108 L96 28 C96 14 118 14 120 28 L122 108 Z" fill="url(#iron)"/>
+  <path d="M126 108 L128 22 C128 8 150 8 152 22 L152 108 Z" fill="url(#iron)"/><path d="M156 108 L164 38 C166 24 186 28 186 42 L180 112 Z" fill="url(#ironD)"/>
+  <path d="M66 150 L28 116 C18 104 34 90 46 100 L82 126 Z" fill="url(#ironD)"/>
+  <path d="M58 188 H210 V236 H58 Z" fill="url(#hide)"/><rect x="58" y="192" width="152" height="12" fill="url(#bronze)"/>
+ </g>
+ <g filter="url(#d3)" fill="url(#bronze)">
+  <path d="M70 62 l-5 -18 15 12 z M101 36 l-2 -20 14 14 z M133 30 l-1 -22 14 16 z M166 44 l2 -18 12 18 z"/>
+  <rect x="104" y="122" width="68" height="40" rx="6"/>
+ </g>
+ <g filter="url(#glow)"><ellipse cx="138" cy="142" rx="14" ry="12" fill="url(#amber)"/></g>
+</g></svg></div><div class="lab">Piikkikäsine</div></div>
+
+<!-- RIIPUS -->
+<div><div class="card t4"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <path d="M30 14 C56 118 98 136 128 146 C158 136 200 118 226 14" fill="none" stroke="#1a1209" stroke-width="9" stroke-linecap="round"/>
+ <path d="M30 14 C56 118 98 136 128 146 C158 136 200 118 226 14" fill="none" stroke="url(#bronze)" stroke-width="4" stroke-dasharray="9 5" stroke-linecap="round"/>
+ <g filter="url(#d3)">
+  <path d="M128 112 C160 112 188 138 188 172 C188 206 160 238 128 244 C96 238 68 206 68 172 C68 138 96 112 128 112 Z" fill="url(#bronze)"/>
+  <path d="M128 112 l12 -22 12 24 z M188 172 l22 -8 -14 24 z M68 172 l-22 -8 14 24 z M128 244 l-10 16 20 0 z" fill="url(#bronze)"/>
+ </g>
+ <path d="M128 132 C150 132 170 150 170 172 C170 196 150 218 128 224 C106 218 86 196 86 172 C86 150 106 132 128 132 Z" fill="#150b05"/>
+ <g filter="url(#glow)"><path d="M128 140 L162 172 L128 214 L94 172 Z" fill="url(#amber)"/></g>
+ <path d="M128 140 L162 172 L128 176 L94 172 Z" fill="#fff3c0" opacity=".85"/>
+ <circle cx="128" cy="104" r="10" fill="none" stroke="url(#bronze)" stroke-width="6"/>
+</g></svg></div><div class="lab">Riipus</div></div>
+
+<!-- JUOMA -->
+<div><div class="card t3"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <path d="M104 36 H152 V86 C204 108 224 160 208 204 C196 232 162 240 128 240 C94 240 60 232 48 204 C32 160 52 108 104 86 Z" fill="url(#blood)"/>
+ <path d="M104 36 H152 V86 C204 108 224 160 208 204 C196 232 162 240 128 240 C94 240 60 232 48 204 C32 160 52 108 104 86 Z" fill="url(#glass)"/>
+ <path d="M52 168 C88 152 168 176 206 164 C210 186 208 198 206 204 C196 232 162 240 128 240 C94 240 60 232 50 204 C48 192 48 182 52 168 Z" fill="#ff8a60" opacity=".22"/>
+ <g fill="#ffb48a" opacity=".75"><circle cx="96" cy="196" r="5"/><circle cx="116" cy="178" r="3.5"/><circle cx="150" cy="208" r="4.5"/><circle cx="170" cy="188" r="3"/></g>
+ <path d="M90 148 C78 170 72 196 78 224" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+ <path d="M186 160 C196 176 198 196 194 214" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+ <g filter="url(#d3)"><rect x="98" y="84" width="60" height="14" rx="3" fill="url(#bronze)"/><rect x="100" y="28" width="56" height="16" rx="4" fill="url(#hide)"/><rect x="104" y="10" width="48" height="22" rx="6" fill="url(#bronze)"/></g>
+</g></svg></div><div class="lab">Juoma</div></div>
+
+<!-- ESIMERKKI: RUNOKIVI -->
+<div><div class="card t2"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#glow)"><path d="M128 14 L184 62 L178 196 L128 244 L78 196 L72 62 Z" fill="url(#sapph)"/></g>
+ <path d="M128 14 L184 62 L128 92 Z" fill="#fff" opacity=".6"/><path d="M128 14 L72 62 L128 92 Z" fill="#9bd8ff" opacity=".6"/>
+ <path d="M128 92 L184 62 L178 196 L128 164 Z" fill="#0a2f78" opacity=".55"/><path d="M128 92 L72 62 L78 196 L128 164 Z" fill="#3b9be8" opacity=".25"/>
+ <path d="M128 164 L178 196 L128 244 Z" fill="#06214f" opacity=".6"/><path d="M128 164 L78 196 L128 244 Z" fill="#7cc5f5" opacity=".2"/>
+ <g filter="url(#d3)"><path d="M128 6 L140 22 L128 30 L116 22 Z M128 250 L140 234 L128 226 L116 234 Z" fill="url(#bronze)"/></g>
+ <g fill="none" stroke="#b6f0ff" stroke-width="3" opacity=".85" filter="url(#glow)"><path d="M118 112 H138 M128 112 V150 M112 150 H144"/></g>
+ <circle cx="100" cy="62" r="11" fill="url(#spark)"/><circle cx="156" cy="190" r="8" fill="url(#spark)"/>
+</g></svg></div><div class="lab">Runokivi</div></div>
+
+<!-- ESIMERKKI: KAAPU/PAULDRONI -->
+<div><div class="card t1"><svg viewBox="0 0 256 256"><g filter="url(#shadow)">
+ <g filter="url(#d3)">
+  <path d="M22 168 C20 98 62 42 128 38 C194 42 236 98 234 168 C220 186 196 192 170 186 C150 160 106 160 86 186 C60 192 36 186 22 168 Z" fill="url(#hide)" filter="url(#skin)"/>
+  <path d="M40 150 C46 96 80 62 128 58 C176 62 210 96 216 150 C196 140 168 140 150 150 C140 160 116 160 106 150 C88 140 60 140 40 150 Z" fill="url(#hide)"/>
+  <path d="M22 168 C36 186 60 192 86 186 C106 160 150 160 170 186 C196 192 220 186 234 168 L238 190 C214 214 180 214 160 204 C142 192 114 192 96 204 C76 214 42 214 18 190 Z" fill="url(#ironD)"/>
+ </g>
+ <g fill="none" stroke="#e0c58a" stroke-width="3" stroke-dasharray="8 6" opacity=".8"><path d="M44 148 C50 100 84 68 128 64 C172 68 206 100 212 148"/></g>
+ <g filter="url(#d3)" fill="url(#bronze)"><circle cx="70" cy="196" r="7"/><circle cx="128" cy="204" r="7"/><circle cx="186" cy="196" r="7"/><path d="M60 62 l-14 -24 28 14 z M196 62 l14 -24 -28 14 z"/></g>
+</g></svg></div><div class="lab">Hartiasuoja</div></div>
+
+</div>
+
+<div class="row"><span style="color:var(--muted)">Pienenä (64 px):</span><div id="smalls" style="display:flex;gap:12px"></div></div>
+<script>
+const smalls=document.getElementById('smalls');
+document.querySelectorAll('.card').forEach(c=>{const d=document.createElement('div');d.className='sm '+[...c.classList].find(x=>/^t\d$/.test(x));d.innerHTML=c.querySelector('svg').outerHTML;smalls.appendChild(d)});
+</script>
+</body></html>
