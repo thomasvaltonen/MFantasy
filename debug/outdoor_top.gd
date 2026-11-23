@@ -19,6 +19,13 @@ func _ready() -> void:
 	for _i in 30:
 		await get_tree().physics_frame
 	print("OUTDOOR ", reg.outdoor.stats)
+	var roles := {}
+	for n in reg.outdoor.find_children("*", "Node3D", true, false):
+		if n.has_meta("prop_role"):
+			roles[str(n.get_meta("prop_role"))] = int(roles.get(str(n.get_meta("prop_role")), 0)) + 1
+	print("ROLES ", roles)
+	for k in ["mine_mouth", "camp", "view"]:
+		pass
 	var mode: String = a[1] if a.size() > 1 else "top"
 	var p := get_tree().get_first_node_in_group("player") as Player
 	if mode == "top":
@@ -59,6 +66,15 @@ func _ready() -> void:
 		p.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
 		p._yaw = yaw
 		p._pitch = -0.1
+	if a.size() > 2:
+		for zz in range(-24, 14, 3):
+			var line := ""
+			for xx in range(-26, 14, 3):
+				var gg: Variant = reg.outdoor.ground_at(float(xx), float(zz))
+				line += ("%4.1f " % (gg as Vector3).y) if gg != null else " --- "
+			print("GRID z=%d: %s" % [zz, line])
+	for st in reg.outdoor.cfg.get("sites", []):
+		print("SITE ", st["kind"], " ground ", reg.outdoor.ground_at(float(st["pos"][0]), float(st["pos"][1])))
 	for _i in 40:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(a[0])

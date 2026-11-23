@@ -1,5 +1,5 @@
 {
- "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä.",
+ "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä. path = poikkeava polku (esim. kivipaketti assets/props_meshy).",
  "assets": {
   "ancient_broad_oak": {
    "kind": "tree",
@@ -150,6 +150,24 @@
    "kind": "fence",
    "size": 1.7,
    "collider": "box"
+  },
+  "stone_door_frame": {
+   "kind": "prop",
+   "size": 3.4,
+   "collider": "none",
+   "path": "res://assets/props_meshy/dwarf_stone_door_frame.glb"
+  },
+  "stone_pillar": {
+   "kind": "prop",
+   "size": 1.7,
+   "collider": "cylinder",
+   "path": "res://assets/props_meshy/dwarf_broken_stone_pillar.glb"
+  },
+  "stone_bench": {
+   "kind": "prop",
+   "size": 1.9,
+   "collider": "box",
+   "path": "res://assets/props_meshy/dwarf_stone_bench.glb"
   }
  }
 }

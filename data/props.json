@@ -394,6 +394,54 @@
    "Kasa kuivaa olkea.",
    "Olki on painunut kuopalle: sillä on nukuttu.",
    "Pehmeä paikka levätä, jos sen omistaja ei ole paikalla."
+  ],
+  "mine_mouth": [
+   "Laudoitettu aukko",
+   "Paksut laudat on naulattu ristiin vanhan kivikehyksen yli.",
+   "Naulat ovat ruosteessa, mutta laudat ovat tuoreet: joku huoltaa tätä sulkua.",
+   "Aukon takaa tuulee kylmää ja multaista ilmaa, sinun tunteman luolan hajua."
+  ],
+  "mine_cart": [
+   "Vanha kaivoskärry",
+   "Kärry on kaatunut kyljelleen, ja sen pyörä on irronnut.",
+   "Maassa on kiskojen jäänteitä, jotka johtavat laudoitetulle aukolle.",
+   "Täältä on ajettu kuormia, ennen kuin joku lopetti."
+  ],
+  "offering": [
+   "Savipata",
+   "Pienen saviruukun ympärille on aseteltu kiviä.",
+   "Sisällä on kuivunutta ruokaa ja palanut kynttilänpätkä.",
+   "Tämä on jätetty jollekulle, joka ei tule noutamaan."
+  ],
+  "warning_stone": [
+   "Varoituskivi",
+   "Kiveen on hakattu risti ja sen alle kolme viivaa.",
+   "Samanlaisia kiviä on aukon ympärillä rengasmaisesti.",
+   "Ihmiset eivät halua, että mikään tulee ulos."
+  ],
+  "old_camp": [
+   "Hylätty leiri",
+   "Nuotion paikalla on kylmää tuhkaa, heinäpaaleja ja polttopuita.",
+   "Joku on yöpynyt täällä ja lähtenyt kiireellä: ruoka on jäänyt syömättä.",
+   "Jäljet johtavat kylää kohti, eivät sieltä pois."
+  ],
+  "view_stone": [
+   "Näköalakivi",
+   "Penkiksi muotoiltu kivi on käännetty metsän yli kylään päin.",
+   "Tältä kohtaa näkee piiput ja savun, joka nousee suoraan ylös.",
+   "Tuuli ei tule tänne asti, mutta kylän tulet tuoksuvat ruualta."
+  ],
+  "gate_sign": [
+   "Portin kyltti",
+   "Nuoli osoittaa kylään, toinen alas metsään.",
+   "Alimpaan lautaan on kaiverrettu: Ei pimeään. Ei yöllä.",
+   "Sen alle on raapaistu viiva, jonka jäljet muistuttavat kynsiä."
+  ],
+  "abandoned_door": [
+   "Suljettu ovi",
+   "Ovi on lyöty kiinni laudoilla ristiin.",
+   "Kynnyksellä on pölyä ja lehtiä, mutta ei jälkiä: täällä ei ole asuttu pitkään aikaan.",
+   "Ikkunaluukut ovat kiinni sisäpuolelta."
   ]
  }
 }

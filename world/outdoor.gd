@@ -38,6 +38,7 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 		village_center = Vector2(float(v["center"][0]), float(v["center"][1]))
 		village_radius = float(v.get("radius", 16.0))
 		_village(v)
+	_sites()
 	_forest()
 	_grass()
 	stats["ms"] = Time.get_ticks_msec() - t0
@@ -309,10 +310,14 @@ static func _ids(kind: String, flag: String = "") -> Array:
 
 
 ## Mallin rajalaatikko normalisoituna (pisin mitta 1 m, origo pohjassa).
+static func _asset_path(id: String) -> String:
+	return str(asset_defs()[id].get("path", MESHY + id + ".glb"))
+
+
 static func _aabb_of(id: String) -> AABB:
 	if _aabb_cache.has(id):
 		return _aabb_cache[id]
-	var res := load(MESHY + id + ".glb") as PackedScene
+	var res := load(_asset_path(id)) as PackedScene
 	var out := AABB()
 	if res != null:
 		var inst := res.instantiate() as Node3D
@@ -339,7 +344,7 @@ static func _foot_of(id: String) -> Rect2:
 	var sz := float(asset_defs()[id]["size"])
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	var res := load(MESHY + id + ".glb") as PackedScene
+	var res := load(_asset_path(id)) as PackedScene
 	if res != null:
 		var inst := res.instantiate() as Node3D
 		for mi in inst.find_children("*", "MeshInstance3D", true, false):
@@ -365,11 +370,13 @@ static func _foot_radius(id: String, mult: float = 1.0) -> float:
 
 
 ## Meshy-malli skaalattuna (pisin mitta = data.size x mult), törmäys mallin rajalaatikosta (data.collider; talot: laatikko).
-func _meshy_piece(id: String, mult: float = 1.0) -> Node3D:
+func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 	var d: Dictionary = asset_defs()[id]
 	var sz := float(d["size"]) * mult
-	var holder := Node3D.new()
-	var inst := (load(MESHY + id + ".glb") as PackedScene).instantiate() as Node3D
+	var holder: Node3D = PropHolder.new() if role != "" else Node3D.new()   # rooli = tutkittava (F), tekstit props.json inspect
+	if role != "":
+		holder.set_meta("prop_role", role)
+	var inst := (load(_asset_path(id)) as PackedScene).instantiate() as Node3D
 	inst.scale = Vector3.ONE * sz
 	holder.add_child(inst)
 	var bb := _aabb_of(id)
@@ -411,6 +418,64 @@ func _settle(node: Node3D, max_rad: float) -> void:
 		return (g as Vector3) if g != null else Vector3(x, -INF, z), max_rad)
 
 
+# --- Kohteet (suunnitelma O5, O6): luolansuun kerronta ja sivupoukamat ----------------------
+
+## Asettaa esineen maahan (xz), yaw ja kallistus (roll); rooli = tutkittava (props.json inspect). Palauttaa null, jos kohdassa ei ole maata.
+func _place(id: String, xz: Vector2, yaw: float, mult: float = 1.0, role: String = "", roll: float = 0.0) -> Node3D:
+	var g: Variant = ground_at(xz.x, xz.y)
+	if g == null:
+		return null
+	var n := _meshy_piece(id, mult, role)
+	n.position = g
+	n.rotation = Vector3(0, yaw, roll)
+	add_child(n)
+	_settle(n, 1.2)
+	return n
+
+
+func _sites() -> void:
+	for st in cfg.get("sites", []):
+		var c := Vector2(float(st["pos"][0]), float(st["pos"][1]))
+		avoid.append([c, float(st.get("clear", 7.0))])   # metsä ja ruoho väistävät kohdetta
+		match str(st["kind"]):
+			"mine_mouth":
+				_site_mine(c)
+			"camp":
+				_site_camp(c)
+			"view":
+				_site_view(c)
+
+
+## Laudoitettu vanha kaivoksen suu: kivikehys, ristiin naulatut laudat, kaatunut kärry, varoituskivet ja tarjoukset (tarina: kaivos suljettiin).
+func _site_mine(c: Vector2) -> void:
+	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1]))
+	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # kehyksen etupuoli kohti luolansuuta
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	_place("stone_door_frame", c, yaw)
+	_place("wooden_fence", c + fwd * 0.7 + side * 0.9, yaw, 0.9, "mine_mouth", 0.5)
+	_place("wooden_fence", c + fwd * 0.7 - side * 0.9, yaw, 0.9, "mine_mouth", -0.5)
+	_place("handcart", c + side * 4.8 + fwd * 2.2, yaw + 0.7, 1.0, "mine_cart", 1.1)
+	_place("stone_pillar", c + fwd * 5.5 + side * 4.2, yaw + 0.3, 1.0, "warning_stone")
+	_place("stone_pillar", c + fwd * 5.0 - side * 4.4, yaw - 0.4, 1.0, "warning_stone")
+	_place("clay_pot", c + fwd * 3.0 - side * 1.3, 0.0, 1.0, "offering")
+
+
+## Hylätty leiri (sivupoukama): nuotion paikka, heinäpaaleja ja polttopuita.
+func _site_camp(c: Vector2) -> void:
+	_place("firewood_stack", c, 0.4, 1.0, "old_camp")
+	_place("hay_bale", c + Vector2(2.4, 1.3), 1.2)
+	_place("hay_bale", c + Vector2(-2.1, 1.9), -0.5)
+	_place("clay_pot", c + Vector2(0.6, -2.2), 0.0)
+
+
+## Näköalapaikka (sivupoukama): kivipenkki käännettynä kylään päin.
+func _site_view(c: Vector2) -> void:
+	var vc := village_center
+	_place("stone_bench", c, atan2(vc.x - c.x, vc.y - c.y), 1.0, "view_stone")
+	_place("hay_bale", c + Vector2(2.6, -1.0), 0.3)
+
+
 # --- Kylä --------------------------------------------------------------------------------
 
 ## Savu piipusta: hidas hajoava pilvi (elämän merkki; ei opaste).
@@ -448,7 +513,7 @@ func _smoke(parent: Node3D, local_pos: Vector3) -> void:
 	parent.add_child(p)
 
 
-func _add_house(id: String, pos: Vector2, yaw: float, smoke: bool = false) -> bool:
+func _add_house(id: String, pos: Vector2, yaw: float, smoke: bool = false, boarded: bool = false) -> bool:
 	var g: Variant = ground_at(pos.x, pos.y)
 	if g == null:
 		return false
@@ -461,7 +526,15 @@ func _add_house(id: String, pos: Vector2, yaw: float, smoke: bool = false) -> bo
 	var sz := float(asset_defs()[id]["size"])
 	if smoke:
 		_smoke(h, Vector3(0, bb.size.y * sz * 0.98, 0))
-	houses.append({"pos": h.position, "w": bb.size.x * sz, "d": bb.size.z * sz, "yaw": yaw, "smoke": smoke})
+	if boarded:
+		# hylätty talo: ovi laudoitettu ristiin (O7)
+		var foot := _foot_of(id)
+		for sgn in [-1.0, 1.0]:
+			var bd := _meshy_piece("wooden_fence", 0.8, "abandoned_door")
+			bd.position = Vector3((foot.position.x + foot.size.x * 0.5) * sz, 0.9, (foot.position.y + foot.size.y) * sz + 0.2)
+			bd.rotation = Vector3(0, 0, sgn * 0.6)
+			h.add_child(bd)
+	houses.append({"pos": h.position, "w": bb.size.x * sz, "d": bb.size.z * sz, "yaw": yaw, "smoke": smoke, "boarded": boarded})
 	stats["houses"] += 1
 	return true
 
@@ -495,7 +568,7 @@ func _village(v: Dictionary) -> void:
 		var rad := village_radius * rng.randf_range(0.55, 0.72)
 		var pos := Vector2(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
 		var yaw := atan2(c.x - pos.x, c.y - pos.y)   # ovi kohti keskustaa
-		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0)   # parilliset talot asuttuja: savu piipusta (elämän merkki, O4)
+		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0, i % 2 == 1)   # parilliset talot asuttuja: savu piipusta (O4); parittomat hylättyjä: ovi laudoitettu (O7)
 	# reunarakennukset (aita ja kasvillisuus väistävät): yksi kutakin, ensimmäinen vapaa ja loiva paikka
 	var edge := _ids("house", "edge")
 	for k in edge.size():
@@ -553,6 +626,9 @@ func _village_dressing(c: Vector2) -> void:
 		var side := Vector3(cos(yaw), 0, -sin(yaw))
 		var front := Vector2(pos.x, pos.z) + Vector2(fwd.x, fwd.z) * (float(h["d"]) * 0.5 + 1.4)
 		var sx := (1.0 if drng.randf() < 0.5 else -1.0) * (float(h["w"]) * 0.5 - 0.4)
+		if bool(h.get("boarded", false)):
+			hi += 1
+			continue   # hylätyn talon edessä ei tavaroita
 		items.append([goods[drng.randi() % goods.size()], front + Vector2(side.x, side.z) * sx])
 		if hi % 2 == 0:
 			items.append(["hanging_lantern", front - Vector2(side.x, side.z) * sx])   # lyhty oven toisella puolella
@@ -602,10 +678,19 @@ func _village_dressing(c: Vector2) -> void:
 func _fence(c: Vector2, radius: float) -> void:
 	var seg := float(asset_defs()["wooden_fence"]["size"])
 	var n := int(radius * TAU / seg)
+	var rp: Array = cfg.get("route", {}).get("points", [])
+	var gate_ang := NAN
+	if rp.size() >= 2:
+		var ge := Vector2(float(rp[rp.size() - 1][0]), float(rp[rp.size() - 1][1]))
+		gate_ang = atan2(ge.y - c.y, ge.x - c.x)   # portti aidassa reitin päässä (O7)
+		var gdir := Vector2(cos(gate_ang), sin(gate_ang))
+		_place("wooden_signpost", c + gdir * (radius + 1.3) + Vector2(-gdir.y, gdir.x) * 3.2, atan2(gdir.x, gdir.y), 1.0, "gate_sign")
 	for i in n:
+		var a := TAU * float(i) / float(n)
+		if not is_nan(gate_ang) and absf(wrapf(a - gate_ang, -PI, PI)) < 2.8 / radius:
+			continue   # portti: reitin kohdalla aita on auki
 		if i % 3 == 0:
 			continue   # aukkoja kulkuväyliksi
-		var a := TAU * float(i) / float(n)
 		var p := Vector2(c.x + cos(a) * radius, c.y + sin(a) * radius)
 		var g: Variant = ground_at(p.x, p.y)
 		if g == null:
