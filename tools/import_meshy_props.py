@@ -1,6 +1,6 @@
 """Meshy-esinemallien eräkäsittely (puut, talot, kylän esineet): assets/_source/Meshy_AI/<kansio>/Meshy_AI_model.glb
 -> Blender (tools/blender_process.py, tyyppi object: kevennys, 512 px, matta, origo pohjaan, pisin mitta 1 m) -> assets/<ulos>/<tunnus>.glb.
-Käyttö: python tools/import_meshy_props.py [--out outdoor_meshy] [--match 10k_Low_Poly|Clean_Big] [--force]
+Käyttö: python tools/import_meshy_props.py [--out outdoor_meshy] [--match 10k_Low_Poly|Clean_Big] [--force] [--only tunnus1,tunnus2]
 Tunnus: kansion nimestä ilman etuliitettä Meshy_AI_(10k_Low_Poly_), päivämäärää ja hajautetta, pienellä. Mittakaava (metriä) ei ole tässä: se on datassa (data/outdoor_assets.json)."""
 import json
 import os
@@ -15,7 +15,9 @@ args = sys.argv[1:]
 out_name = args[args.index("--out") + 1] if "--out" in args else "outdoor_meshy"
 match = args[args.index("--match") + 1].split("|") if "--match" in args else ["10k_Low_Poly", "Clean_Big"]
 force = "--force" in args
+only = args[args.index("--only") + 1].split(",") if "--only" in args else None
 out_dir = os.path.join(ROOT, "assets", out_name)
+DEFS = json.load(open(os.path.join(ROOT, "data", "outdoor_assets.json"), encoding="utf-8"))["assets"]
 os.makedirs(out_dir, exist_ok=True)
 
 
@@ -31,12 +33,18 @@ for folder in sorted(os.listdir(SRC)):
     if not os.path.isfile(p) or not any(m in folder for m in match):
         continue
     tid = ident(folder)
+    if only and tid not in only:
+        continue
     dst = os.path.join(out_dir, tid + ".glb")
     if os.path.exists(dst) and not force:
         print("ohitetaan (valmis):", tid)
         continue
     rp = os.path.join(out_dir, "_" + tid + "_report.json")
-    r = subprocess.run([BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender_process.py"), "--", p, dst, "object", rp], capture_output=True, text=True, timeout=900)
+    # budjetti rooleittain (data/outdoor_assets.json): talot ja isot puut lähes alkuperäisinä (lähde 10k), pienet esineet kevyinä
+    d = DEFS.get(tid, {})
+    big = d.get("kind") == "house" or (d.get("kind") == "tree" and d.get("size", 0) >= 8)
+    env = dict(os.environ, OBJ_BUDGET=str(10000 if d.get("kind") == "house" else 7000 if big else 4000), OBJ_TEX=str(1024 if big else 512))
+    r = subprocess.run([BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender_process.py"), "--", p, dst, "object", rp], capture_output=True, text=True, timeout=900, env=env)
     ok = os.path.exists(dst)
     rep = json.load(open(rp)) if os.path.exists(rp) else {}
     if os.path.exists(rp):

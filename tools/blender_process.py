@@ -17,6 +17,9 @@ src, dst, kind, report_path = argv[0], argv[1], argv[2], argv[3]
 # polygonibudjetti (kolmiota), tekstuurin enimmäiskoko ja mallin pisin mitta metreinä tyypin mukaan
 BUDGET = {"humanoid": 12000, "creature": 12000, "boss": 20000, "object": 4000}
 TEX_MAX = {"humanoid": 1024, "creature": 1024, "boss": 2048, "object": 512}
+import os
+BUDGET["object"] = int(os.environ.get("OBJ_BUDGET", BUDGET["object"]))   # esineet: kolmiobudjetti ja tekstuurikoko voidaan ylittää eräajossa (tools/import_meshy_props.py)
+TEX_MAX["object"] = int(os.environ.get("OBJ_TEX", TEX_MAX["object"]))
 SIZE = {"humanoid": 1.7, "creature": 2.0, "boss": 4.0, "object": 1.0}   # humanoid: korkeus, muut: pisin mitta
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
