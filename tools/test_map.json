@@ -1,0 +1,21 @@
+{
+  "_ohje": "Kartoitus `node tools/run_tests.js changed` -komennolle: muuttunut polku (etuliite) -> ajettavat testit (tests/-suhteessa). Nopea ryhmä ajetaan aina. Polku, joka ei täsmää mihinkään sääntöön eikä ole ohitettavissa, ajaa koko slow-ryhmän. Pidä ajan tasalla, kun lisäät järjestelmän tai testin.",
+  "ignore": ["docs/", "assets/", "debug/", "bugreports/", "build/", "addons/", "TEHTAVAT.md", "CLAUDE.md", "README.md", "tools/", ".gitignore", ".gitattributes", "override.cfg", "test_", "tests/slow_times.json", "tests/outcomes.jsonl", "data/CLAUDE.md", "data/lore.md", "export_presets.cfg"],
+  "rules": [
+    {"paths": ["world/dens/", "data/props.json", "data/prop_rules.json", "core/prop_audit.gd", "core/placement.gd"], "tests": ["slow/test_dens.gd", "slow/test_placement.gd", "slow/test_placement_physical.gd", "slow/test_props.gd", "audit/test_prop_audit.gd"]},
+    {"paths": ["world/cave_world.gd", "core/cave_sdf.gd", "core/surface_nets.gd", "core/cave_islands.gd", "world/cave_"], "tests": ["slow/test_cave_mesh.gd", "slow/test_cave_sdf.gd", "slow/test_connectivity.gd", "audit/test_cave_islands.gd", "audit/test_prop_audit.gd"]},
+    {"paths": ["data/regions.json", "data/spaces.json", "world/region.gd", "core/region_gen.gd"], "tests": ["slow/test_connectivity.gd", "slow/test_spawns.gd", "slow/test_dens.gd", "slow/test_treasure_rooms.gd", "slow/test_world_state.gd", "slow/test_rarity_seeds.gd", "audit/test_prop_audit.gd"]},
+    {"paths": ["data/rooms.json", "world/loot_chest.gd"], "tests": ["slow/test_treasure_rooms.gd", "slow/test_room_security.gd", "slow/test_loot.gd"]},
+    {"paths": ["data/ecology.json", "data/monsters.json", "data/survival.json", "core/ecology.gd", "core/ecosystem.gd", "core/sim.gd", "core/presence.gd", "data/presence.json"], "tests": ["slow/test_ecology.gd", "slow/test_sim.gd", "slow/test_presence.gd", "slow/test_strong_creatures.gd", "slow/test_no_scaling.gd", "slow/test_survival.gd", "slow/test_nest_encounters.gd"]},
+    {"paths": ["world/enemy", "core/detection.gd", "core/hunt_log.gd"], "tests": ["slow/test_hunt.gd", "slow/test_enemy_slopes.gd", "slow/test_behavior.gd", "slow/test_damage_reaction.gd", "slow/test_poise.gd", "slow/test_nav_obstacles.gd"]},
+    {"paths": ["core/posture.gd", "data/posture.json", "data/models.json", "data/autorig.json", "core/aim.gd"], "tests": ["slow/test_posture.gd", "slow/test_meshy_models.gd", "slow/test_attack_zone.gd"]},
+    {"paths": ["world/player", "world/camera", "core/camera_rig.gd"], "tests": ["slow/test_camera.gd", "slow/test_camera_rig.gd", "slow/test_camera_big_enemy.gd", "slow/test_gameplay.gd"]},
+    {"paths": ["core/equipment.gd", "data/equipment.json", "data/items.json"], "tests": ["slow/test_equipment.gd", "slow/test_loot.gd"]},
+    {"paths": ["core/factions.gd", "data/factions.json"], "tests": ["slow/test_factions.gd"]},
+    {"paths": ["core/world_state.gd", "core/worlds.gd", "core/save.gd"], "tests": ["slow/test_world_state.gd", "slow/test_world_flow.gd"]},
+    {"paths": ["world/world.gd", "autoload/game_state.gd", "world/intro"], "tests": ["slow/test_world_flow.gd", "slow/test_intro.gd", "slow/test_gameplay.gd", "slow/test_warm_stress.gd"]},
+    {"paths": ["world/outdoor.gd"], "tests": ["slow/test_outdoor.gd"]},
+    {"paths": ["ui/"], "tests": ["slow/test_ui_layout.gd", "slow/test_menu.gd", "slow/test_start_screen.gd"]},
+    {"paths": ["core/", "autoload/", "world/", "data/"], "tests": ["slow/test_gameplay.gd", "slow/test_world_flow.gd", "slow/test_testworld.gd"]}
+  ]
+}

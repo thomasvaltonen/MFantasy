@@ -1,0 +1,25 @@
+{"file":"tests/slow/test_presence.gd","test":"test_roamers_come_from_simulation_events_and_have_reasons","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_behavior.gd","test":"test_sound_travels_along_corridors_not_through_rock","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_bugreport.gd","test":"test_prompt_pauses_saves_note_on_enter_and_none_on_escape","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_bugreport.gd","test":"test_game_keys_do_not_act_while_typing_and_game_stays_paused","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_camera_rig.gd","test":"test_player_camera_uses_the_rig_and_resizes_smoothly","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_hunt.gd","test":"test_hungry_predator_hunts_the_player_but_a_sated_one_does_not","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_hunt.gd","test":"test_only_starving_non_predators_hunt","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_hunt.gd","test":"test_territorial_defender_does_not_follow_beyond_its_territory_but_a_hunter_does","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_hunt.gd","test":"test_darkness_does_not_make_the_player_invisible","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"flaky"}
+{"file":"res://tests/slow/test_nest_remains.gd","test":"","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"res://tests/slow/test_camera.gd","test":"","date":"2026-11-23T12:44:02.801Z","group":"slow","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"tests/slow/test_presence.gd","test":"test_roamers_come_from_simulation_events_and_have_reasons","date":"2026-11-23T13:28:07.857Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T13:28:07.857Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_behavior.gd","test":"test_sound_travels_along_corridors_not_through_rock","date":"2026-11-23T13:28:07.857Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T13:28:07.857Z","group":"slow","class":"failure"}
+{"file":"res://tests/slow/test_nest_remains.gd","test":"","date":"2026-11-23T13:28:07.857Z","group":"slow","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"tests/slow/test_presence.gd","test":"test_roamers_come_from_simulation_events_and_have_reasons","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"failure"}
+{"file":"tests/slow/test_behavior.gd","test":"test_sound_travels_along_corridors_not_through_rock","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_rest_fade.gd","test":"test_screen_fades_during_rest_and_recovers","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_cave_sdf.gd","test":"test_test_hall_scene_spawns_player_on_floor_and_jump_works","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"flaky"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"failure"}
+{"file":"res://tests/slow/test_nest_remains.gd","test":"","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"res://tests/slow/test_world_state.gd","test":"","date":"2026-11-23T14:32:39.741Z","group":"changed","class":"timeout","note":"viimeiset: * test_world_has_six_regions_with_gated_routes_and_an_outdoor_area"}

@@ -373,3 +373,7 @@ Päätös (käyttäjä): yksinäinen patsas luolassa ei ole uskottava, joten kai
 
 ## 2026-11-23 – Meshy-mallit lajeiksi, muodoiksi ja kolmas jättiläinen
 Päätös: pelaajan muodot saavat oman mallin (evolutions.json model; voimahaara päättyy örkkiin), animaatiot kartoitetaan nimillä (Player.ANIM_MAP). Lajeja lisättiin kahdeksan kuvaavilla nimillä (nimisääntö). Kolmas jättiläinen asuu r5:n tornin ylimmässä salissa omassa kodissaan (ei aluepomo). Uudet lajit aloitusalueelle vain kahtena kulkijana ennen hyväksyntää. Intron aikana laskurit eivät kerry (GameState.counters_paused).
+
+
+## 2026-11-23 – Testien tehostus (yksi agentti)
+Päätös: populate-raskaat testit slow-ryhmään (fast 528 s -> noin 50 s); slow ajetaan oletuksena 4 rinnakkaisessa vaiheessa omilla user://-kansioilla (ajo 2900 s -> 1655 s); `changed`-komento ja `tools/test_map.json` rajaavat ajon muuttuneisiin polkuihin; tulokset kirjataan `tests/outcomes.jsonl`:iin ja kaatuneet uusitaan yksin (flaky vs failure). Perustelu: koko sarja oli liian hidas jokapäiväiseen käyttöön. Auki: `tests/measure/`-jako ja jaettu maailman lataus.
