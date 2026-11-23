@@ -49,7 +49,14 @@ func _sun(e: Environment) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.93, 0.8)
 	sun.light_energy = float(cfg.get("sun_energy", 1.5))
-	sun.rotation_degrees = Vector3(-52, 38, 0)
+	var sun_yaw := 38.0
+	var rp: Array = cfg.get("route", {}).get("points", [])
+	if rp.size() >= 2:
+		# aurinko paistaa reitin suuntaan (valo pelaajan takaa): reitti on valoisa ja puiden varjot lankeavat eteen (suunnitelma O4)
+		var dx := float(rp[rp.size() - 1][0]) - float(rp[0][0])
+		var dz := float(rp[rp.size() - 1][1]) - float(rp[0][1])
+		sun_yaw = rad_to_deg(atan2(-dx, -dz)) + 12.0
+	sun.rotation_degrees = Vector3(-50, sun_yaw, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 110.0
 	add_child(sun)
@@ -406,7 +413,42 @@ func _settle(node: Node3D, max_rad: float) -> void:
 
 # --- Kylä --------------------------------------------------------------------------------
 
-func _add_house(id: String, pos: Vector2, yaw: float) -> bool:
+## Savu piipusta: hidas hajoava pilvi (elämän merkki; ei opaste).
+func _smoke(parent: Node3D, local_pos: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.position = local_pos
+	p.amount = 16
+	p.lifetime = 7.0
+	p.direction = Vector3(0.25, 1, 0.1)
+	p.spread = 12.0
+	p.initial_velocity_min = 0.7
+	p.initial_velocity_max = 1.1
+	p.gravity = Vector3(0.35, 0.15, 0.0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.1
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.3))
+	curve.add_point(Vector2(1, 2.4))
+	p.scale_amount_curve = curve
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.82, 0.82, 0.84, 0.42))
+	grad.set_color(1, Color(0.82, 0.82, 0.84, 0.0))
+	p.color_ramp = grad
+	var sph := SphereMesh.new()
+	sph.radius = 0.45
+	sph.height = 0.9
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color(1, 1, 1)
+	sph.material = mat
+	p.mesh = sph
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+
+
+func _add_house(id: String, pos: Vector2, yaw: float, smoke: bool = false) -> bool:
 	var g: Variant = ground_at(pos.x, pos.y)
 	if g == null:
 		return false
@@ -417,7 +459,9 @@ func _add_house(id: String, pos: Vector2, yaw: float) -> bool:
 	_settle(h, 3.0)
 	var bb := _aabb_of(id)
 	var sz := float(asset_defs()[id]["size"])
-	houses.append({"pos": h.position, "w": bb.size.x * sz, "d": bb.size.z * sz, "yaw": yaw})
+	if smoke:
+		_smoke(h, Vector3(0, bb.size.y * sz * 0.98, 0))
+	houses.append({"pos": h.position, "w": bb.size.x * sz, "d": bb.size.z * sz, "yaw": yaw, "smoke": smoke})
 	stats["houses"] += 1
 	return true
 
@@ -451,7 +495,7 @@ func _village(v: Dictionary) -> void:
 		var rad := village_radius * rng.randf_range(0.55, 0.72)
 		var pos := Vector2(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
 		var yaw := atan2(c.x - pos.x, c.y - pos.y)   # ovi kohti keskustaa
-		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw)
+		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0)   # parilliset talot asuttuja: savu piipusta (elämän merkki, O4)
 	# reunarakennukset (aita ja kasvillisuus väistävät): yksi kutakin, ensimmäinen vapaa ja loiva paikka
 	var edge := _ids("house", "edge")
 	for k in edge.size():
