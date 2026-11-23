@@ -16,6 +16,7 @@ var ground_y := 14.0
 var village_center := Vector2(1e6, 1e6)
 var village_radius := 0.0
 var avoid: Array = []          # Vector2-pisteet, joiden ympäriltä kasvillisuus pidetään pois: [pos, säde]
+var tree_points: Array = []    # puiden paikat (Vector2), testit ja reittitarkistus
 var houses: Array = []         # kylän talojen jalanjäljet: {pos: Vector3, w: float, d: float, yaw: float}
 var stats := {"trees": 0, "grass": 0, "small": 0, "houses": 0, "ms": 0}
 static var _mesh_cache: Dictionary = {}
@@ -242,6 +243,7 @@ func _forest() -> void:
 		if g.y < float(cfg.get("sand_y", -1000.0)) + 1.0:
 			continue   # ei puita hiekalla
 		placed.append(Vector2(x, z))
+		tree_points.append(Vector2(x, z))
 		var name_v: String = trees[rng.randi() % trees.size()]
 		var size_v := float(asset_defs()[name_v]["size"]) * rng.randf_range(0.85, 1.2)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)

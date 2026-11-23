@@ -380,3 +380,7 @@ Päätös: populate-raskaat testit slow-ryhmään (fast 528 s -> noin 50 s); slo
 
 ## 2026-11-23 – Yhden agentin työtapa, worktreet yhdistetty
 Päätös: A/B-jako lopetetaan; yksi agentti työskentelee pääkansiossa `MFantasy` (haara `main`), ja ainoa toinen kansio on testikopio `MFantasy-TEST` koko sarjan ajoon kiinteästä commitista. Haarat `agent-a`, `agent-b`, `agent-b2` ja niiden worktreet poistettu vasta kun kaikki sisältö (myös B:n commitoimattomat työtiedostot) oli yhdistetty mainiin; B:n ignore-tiedostot ovat arkistossa `mfantasy-b-arkisto`. Integrointilukko poistettu, testilukko säilyy. Perustelu: koordinointi maksoi enemmän kuin rinnakkaisuus toi.
+
+## 2026-11-24 – Ulkoalueen uudelleensuunnittelu toteutettu
+Päätös: ulkoalue (r6) rakennetaan luettavaksi muodoltaan, ei merkeillä: datassa reitti luolansuulta kylän portille, jota reunustaa tiheä metsä (reitti puuton), kiviportti puolivälissä, kulunut maa reitillä (shaderin `path_pts`), aurinko paistaa reitin suuntaan, savu asuttujen talojen piipuista ja laudoitettu vanha kaivoksen suu kerrontana (tarina `docs/suunnitelma_ulkoalue.md`). Ei opasteita, tehtävämerkkejä eikä pakotettua reittiä (käyttäjän linja: pieni ohjaus). Pelitestaus: reitin luettavuus.
+

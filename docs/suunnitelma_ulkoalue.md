@@ -1,4 +1,4 @@
-# Ulkoalueen (r6) suunnitelma (23.11.2026, agentin ehdotus; ei toteutettu)
+# Ulkoalueen (r6) suunnitelma (23.11.2026; hyväksytty ja toteutettu 24.11.2026: O1-O8)
 
 Käyttäjän linja: tarvitaan **rakenne** (selkeä tarina, reitti, metsä, kylä) ja **pieni ohjaus**; ei opasteketjuja, pakollisia maamerkkejä tai tehtävämerkkejä. Pelaajalle ei saa tulla oloa, että "minne pitää mennä". Chatissa tästä kerrotaan vain järjestelmätasolla (docs/ ei ole käyttäjän luettavaa).
 

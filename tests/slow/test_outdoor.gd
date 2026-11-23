@@ -46,3 +46,59 @@ func test_game_credits_file_has_only_used_pack_names() -> void:
 	assert_not_null(f)
 	var t := f.get_as_text()
 	assert_true("Quaternius" in t and "Poly Haven" in t)
+
+
+# --- Uudelleensuunnittelu (docs/suunnitelma_ulkoalue.md, O1-O8) ---
+
+func test_route_is_free_of_trees_and_forest_lines_it() -> void:
+	var o: Outdoor = region.outdoor
+	var pts: Array = o.cfg["route"]["points"]
+	assert_gte(pts.size(), 2, "reitti on datassa")
+	var half := float(o.cfg["route"]["width"]) * 0.5
+	var near := 0
+	for p in o.tree_points:
+		var d := o._route_dist((p as Vector2).x, (p as Vector2).y)
+		assert_gte(d, half, "reitti on puuton (puu %s, etäisyys %.1f)" % [str(p), d])
+		if d < 14.0:
+			near += 1
+	assert_gte(near, 20, "reitin reunoilla on tiheä metsä (%d puuta 14 m:n sisällä)" % near)
+
+
+func test_route_ends_at_the_village_gate() -> void:
+	var o: Outdoor = region.outdoor
+	var pts: Array = o.cfg["route"]["points"]
+	var last := Vector2(float(pts[pts.size() - 1][0]), float(pts[pts.size() - 1][1]))
+	assert_lt(last.distance_to(o.village_center), o.village_radius + 2.0, "reitti päättyy kylän portille")
+	assert_gt(last.distance_to(o.village_center), o.village_radius * 0.7, "portti on kylän reunalla")
+
+
+func test_story_props_exist_and_have_inspect_texts() -> void:
+	var roles := {}
+	for n in region.outdoor.find_children("*", "Node3D", true, false):
+		if n.has_meta("prop_role"):
+			roles[str(n.get_meta("prop_role"))] = true
+	for r in ["mine_mouth", "mine_cart", "offering", "warning_stone", "old_camp", "view_stone", "gate_sign", "abandoned_door"]:
+		assert_true(roles.has(r), "kohde %s on ulkoalueella" % r)
+	for r in roles:
+		assert_true(DataDB.props["inspect"].has(r), "tutkittavalle %s on teksti (props.json inspect)" % r)
+		assert_gte((DataDB.props["inspect"][r] as Array).size(), 4, "%s: nimi ja kolme riviä" % r)
+
+
+func test_village_has_lived_in_and_abandoned_houses() -> void:
+	var lived := 0
+	var boarded := 0
+	for h in region.outdoor.houses:
+		if bool(h.get("smoke", false)):
+			lived += 1
+		if bool(h.get("boarded", false)):
+			boarded += 1
+	assert_gte(lived, 2, "asuttuja taloja (savu)")
+	assert_gte(boarded, 2, "hylättyjä taloja (laudoitettu ovi)")
+
+
+func test_site_clearings_are_forest_free() -> void:
+	var o: Outdoor = region.outdoor
+	for st in o.cfg.get("sites", []):
+		var c := Vector2(float(st["pos"][0]), float(st["pos"][1]))
+		for p in o.tree_points:
+			assert_gt((p as Vector2).distance_to(c), float(st.get("clear", 7.0)) - 0.01, "%s: aukio on puuton" % str(st["kind"]))
