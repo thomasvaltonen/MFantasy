@@ -91,17 +91,9 @@
    "res://assets/props/Chalice.fbx"
   ],
   "camp_goods": [
-   "res://assets/props/kenney_barrel.glb",
-   "res://assets/props/kenney_barrel-open.glb",
-   "res://assets/props/kenney_box.glb",
-   "res://assets/props/kenney_box-large.glb",
-   "res://assets/props/kenney_bucket.glb",
    "res://assets/props/kenney_bottle.glb",
    "res://assets/props/kenney_bottle-large.glb",
-   "res://assets/props/kenney_resource-wood.glb",
-   "res://assets/props/kenney_resource-stone.glb",
-   "res://assets/props/kenney_resource-planks.glb",
-   "res://assets/cemetery/crate.glb"
+   "res://assets/props/kenney_resource-stone.glb"
   ],
   "camp_tool": [
    "res://assets/props/kenney_tool-axe.glb",
@@ -110,7 +102,6 @@
    "res://assets/props/kenney_tool-shovel.glb"
   ],
   "camp_work": [
-   "res://assets/props/kenney_workbench.glb",
    "res://assets/props/kenney_workbench-anvil.glb",
    "res://assets/props/kenney_campfire-pit.glb"
   ],

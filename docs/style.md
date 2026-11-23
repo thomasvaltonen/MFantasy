@@ -60,3 +60,9 @@ Tila 22.11.: kaikki näkymät (HUD, tauko, aloitus, asetukset, Tekijät, hahmova
 
 ### Tekstin alkukirjain (F8 22.11.)
 Mikään omana tietonaan näkyvä teksti (tunniste, tila, ajankohta, välilehti, rivin nimi) ei saa alkaa pienellä alkukirjaimella: "Taitopisteet 4", "Yö", "Katto (kokemus kertyy)". Pieni alkukirjain sallitaan vain lauseen keskellä. Koskee kaikkea UI:ta, myös koodista muodostettuja tekstejä (`"Taso %d"`, ajankohta, tila). Tunnisteiden (HP, Nälkä) pitää mahtua omalle paikalleen: leveys mitoitetaan pisimmän tunnisteen mukaan.
+
+## Luolan rakennettu ympäristö: vain kivi (22.11.2026, käyttäjän linja)
+- Luolassa rakennuksissa ja rakennetussa rekvisiitassa käytetään vain kivitiiltä ja mukulakiveä: dwarf castle -tyyli (massiivinen, kulmikas, veistetty kivi, kaiverrukset, raskaat kaaret ja pylväät). Ei puuta. Koskee luolaa; ulkomaailman kylä ei kuulu tähän.
+- Toteutus 23.11.: aarrehuoneet ovat kivitiiltä (`rooms.json`: vain `brick`- ja `cave`-tyylit), leirirekvisiitasta poistettu puiset mallit (tynnyrit, laatikot, ämpäri, lankut, puutavara, työpöytä): `camp_goods` = pullot ja kiviaines, `camp_work` = alasin ja tulisija.
+- Poikkeukset perusteluineen: `branch`, `pole` (kuolleet puunrungot) ja nahkasuoja/olkipatja ovat olentojen omia tekeleitä tai luonnon jäänteitä, eivät rakennettua; tarkistetaan uudelleen, kun kivikitti (kivipenkit, kiviruukut, kiviarkut) on hankittu. Aseet ja työkalut (`weapon`, `camp_tool`) ovat metallia, puukahvat sallittu.
+- Avoin: sopivaa dwarf castle -kivipakettia ei ole `assets/_source`-paketeissa; ehdota 2–3 ilmaista pakettia käyttäjälle (lisenssit: CC0/CC-BY).
