@@ -94,8 +94,17 @@ func _build_ui() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_fade)
-	# Tausta: lähes musta, hento kohina ja lämmin kajo (Noir.backdrop); 3D-lento jää vain häivänä sen alle
-	_ui.add_child(Noir.backdrop(0.93))
+	# Tausta: pelin oma luola pyörii näkyvissä (kameralento); vinjetti tummentaa reunat ja pitää logon ja valikon luettavina
+	var vig := ColorRect.new()
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_STOP
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;
+void fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.2, 0.85, length(uv * vec2(1.1, 1.0))); COLOR = vec4(0.0, 0.0, 0.0, 0.06 + v * 0.72); }"
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	vig.material = sm
+	_ui.add_child(vig)
 
 	var title := Label.new()
 	title.text = str(DataDB.balance.get("ui", {}).get("title", "GOBLIN"))
