@@ -370,3 +370,6 @@ Päätös (käyttäjä): (1) MP-taitojen hinta laskee osaamistason mukana (puole
 
 ## 2026-11-23 – Irralliset patsaat pois
 Päätös (käyttäjä): yksinäinen patsas luolassa ei ole uskottava, joten kaikki kolmen alueen irralliset patsaat poistettiin datasta. Patsas palaa vain osaksi rakennettua kokonaisuutta (asumus, pyhäkkö, vartiopaikka), joka tehdään alueiden laajennuksen yhteydessä. Koodi säilyy.
+
+## 2026-11-23 – Meshy-mallit lajeiksi, muodoiksi ja kolmas jättiläinen
+Päätös: pelaajan muodot saavat oman mallin (evolutions.json model; voimahaara päättyy örkkiin), animaatiot kartoitetaan nimillä (Player.ANIM_MAP). Lajeja lisättiin kahdeksan kuvaavilla nimillä (nimisääntö). Kolmas jättiläinen asuu r5:n tornin ylimmässä salissa omassa kodissaan (ei aluepomo). Uudet lajit aloitusalueelle vain kahtena kulkijana ennen hyväksyntää. Intron aikana laskurit eivät kerry (GameState.counters_paused).

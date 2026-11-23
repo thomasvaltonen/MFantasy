@@ -345,6 +345,205 @@
    "bio": [
     "slow"
    ]
+  },
+  "cellar_spider": {
+   "rank": 1.6,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [],
+   "active": [
+    18,
+    8
+   ],
+   "birth_per_hour": 0.2,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.5,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "rock_spider": {
+   "rank": 2.4,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "test_enemy"
+   ],
+   "active": [
+    19,
+    7
+   ],
+   "birth_per_hour": 0.25,
+   "hunt_rate": 0.008,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.55,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "web_spider": {
+   "rank": 3.6,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "crystal_goblin",
+    "test_enemy"
+   ],
+   "active": [
+    20,
+    8
+   ],
+   "birth_per_hour": 0.2,
+   "hunt_rate": 0.012,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.65,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "glow_spider": {
+   "rank": 3.0,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "test_enemy"
+   ],
+   "active": [
+    20,
+    8
+   ],
+   "birth_per_hour": 0.2,
+   "hunt_rate": 0.01,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.6,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "shade_spider": {
+   "rank": 3.4,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "crystal_goblin",
+    "test_enemy"
+   ],
+   "active": [
+    21,
+    6
+   ],
+   "birth_per_hour": 0.2,
+   "hunt_rate": 0.011,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.65,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "rock_lizard": {
+   "rank": 2.6,
+   "diet": [
+    "raw_meat"
+   ],
+   "prey": [
+    "test_enemy"
+   ],
+   "active": [
+    8,
+    20
+   ],
+   "birth_per_hour": 0.2,
+   "hunt_rate": 0.008,
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.4
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
+  },
+  "crest_lizard": {
+   "rank": 4.2,
+   "diet": [
+    "raw_meat"
+   ],
+   "prey": [
+    "test_enemy",
+    "ember_goblin"
+   ],
+   "active": [
+    8,
+    20
+   ],
+   "birth_per_hour": 0.0,
+   "hunt_rate": 0.01,
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
+  },
+  "armored_lizard": {
+   "rank": 5.2,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    22
+   ],
+   "birth_per_hour": 0.0,
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
   }
  },
  "nest": {

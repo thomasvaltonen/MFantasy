@@ -724,13 +724,13 @@
    },
    {
     "id": "w5",
-    "species": "test_enemy",
+    "species": "rock_spider",
     "space": "D",
     "route_to": "H"
    },
    {
     "id": "w6",
-    "species": "skirmisher",
+    "species": "rock_lizard",
     "space": "G",
     "route_to": "B"
    },

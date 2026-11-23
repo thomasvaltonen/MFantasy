@@ -33,7 +33,12 @@
     "skirmisher",
     "slag_spider",
     "gloom_spider",
-    "widow_giant"
+    "widow_giant",
+    "cellar_spider",
+    "rock_spider",
+    "web_spider",
+    "glow_spider",
+    "shade_spider"
    ],
    "goal": "saalistaa",
    "desc": "Hiljaisia metsästäjiä, jotka pitävät pimeää omanaan.",
@@ -56,7 +61,10 @@
    "species": [
     "hydra_giant",
     "wyvern",
-    "ape"
+    "ape",
+    "rock_lizard",
+    "crest_lizard",
+    "armored_lizard"
    ],
    "goal": "kerätä",
    "desc": "Yksinäinen, vanha ja vihamielinen kaikille.",
