@@ -483,14 +483,16 @@
   "anims": {
    "idle": "IDLE",
    "walk": "WALK",
-   "jog": "WALK",
-   "sprint": "WALK",
+   "jog": "RUN",
+   "sprint": "RUN",
    "telegraph": "ATTACK",
+   "hit": "HIT",
    "death": "DIE"
   },
   "loop": [
    "IDLE",
-   "WALK"
+   "WALK",
+   "RUN"
   ],
   "strike_at": 0.5,
   "attack_len": 1.25,
