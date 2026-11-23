@@ -31,12 +31,21 @@ Alue luetaan kolmena vyöhykkeenä, jotka erottuvat muodoltaan (ei merkeillä):
 - **Esineet**: ajettu kärry reitin varrella, rikkoutunut aita reitin alussa; ei kylttejä tai nuolia. Portilla kyltti (ainoa teksti; sisältö datassa).
 - Ei tehtävämerkkejä, ei karttamerkintää, ei pakotettua reittiä: pelaaja voi poiketa mihin tahansa.
 
-## Toteutus (vaiheet, aloitus vasta käyttäjän hyväksynnän jälkeen)
-A. **Reittilogiikka datassa** (`gen_regions.js` r6: `outdoor.route` = pisteketju, leveys; `outdoor.pockets` = sivupoukamat): `Outdoor._forest` käyttää reitin etäisyyttä tiheyskertoimena (testi: reitti on puuton ja kuljettavissa navigoinnilla; kylän portti saavutettavissa luolansuulta). Kiviportin tornit siirretään tarvittaessa (`gen_regions.js`; r6 cave bounds säilyvät).
-B. **Reitin sävy** shaderissa (`cave_stylized.gdshader` `path_pts`, `Region` asettaa datasta), ei ulkoalueella käytetä muille alueille.
-C. **Luolansuun kerronta**: laudoitettu kaivoksen suu, kiskot, tarjoukset (propit Meshy-kivipaketista ja nykyisistä; `props.json` `inspect`-tekstit); sivupoukamien löydöt.
-D. **Kylä**: asukkaiden paikat valmiiksi (hylätyt talot: ikkunaluukut kiinni, kaivon ämpäri); asukkaiden ja dialogin toteutus kuuluu näytökseen II (ei nyt).
-E. **Tarkistus**: kuvat pelaajan kuvakulmasta reitin eri kohdista (aukio, käytävä, kiviportti, portti), `test_outdoor` laajennetaan (reitin kuljettavuus, puiden etäisyys reitistä, kylän saavutettavuus), proppitarkistus (audit).
+## Toteutus: 8 osaa (hyväksytty 24.11.2026; jokainen osa on oma commit ja oma tarkistus)
+Järjestys on sama kuin numerointi; jokaisen osan jälkeen peli on pelattava. Jokaisessa osassa: kuvat pelaajan kuvakulmasta (`debug/village_shot.tscn`, `debug/play_outdoor.tscn`), `test_outdoor`, proppitarkistus (audit) ja `changed`-testit.
+
+| Osa | Sisältö | Tiedostot | Tarkistus |
+|---|---|---|---|
+| O1 Reitti ja metsä | `outdoor.route` (pisteketju + leveys) ja `outdoor.pockets` datassa; metsän tiheys reitin etäisyyden mukaan (keskilinjan 4 m puuton, 4–14 m tiheä, ulompana harva); alkupiste (−4,0), loppu kylän portti (28,44) | `tools/gen_regions.js` (r6), `world/outdoor.gd` (`_forest`) | Uusi testi: reitti puuton, puut ≥4 m reitistä, portti saavutettavissa luolansuulta navigoinnilla; `test_connectivity` r6 |
+| O2 Maaston muoto | Laakso reitin ympärille: kiviportti (tornit (22,12), (28,30)), reunavyöhykkeen kalliot, kylälaakson loiva nousu; r6:n `bounds.min` ei muutu (vain max saa kasvaa) | `tools/gen_regions.js` (r6 `c.solid`, `c.area`), `bake_sites` | `test_cave_mesh`, `test_cave_islands` (audit), kuvat reitin kohdista (aukio, käytävä, portti) |
+| O3 Reitin sävy | Shaderin `path_pts` (enintään 8 pistettä): kulunut maa 1,5 m leveänä keskilinjalla, sama paletti (`sand`-sävy) | `world/cave_stylized.gdshader`, `world/cave_world.gd` | Kuva; shaderi toimii alueilla ilman reittiä (path_pts tyhjä) |
+| O4 Valo ja näkymä | Auringon suunta reitin mukaan; reitin päästä näkyy tornin latva ja kaksi savupiippua savuineen (elämän merkki, ei opaste) | `world/outdoor.gd` (`_sun`), kylän talot | Kuva reitin alusta ja puolivälistä |
+| O5 Luolansuun kerronta | Laudoitettu kaivoksen suu, kiskot, murtuneet kärryt, tarjoukset ja varoituskivet; tutkittavat tekstit (`props.json` `inspect`) | `data/props.json`, `world/outdoor.gd` tai oma kokonaisuus (`world/landmark.gd`) | Proppitarkistus; F-tutkinta toimii; kuva aukiolta |
+| O6 Sivupoukamat | 2–3 umpikujaa metsässä (esim. (14,−14), (34,10)): pieni aukio ja löydettävä (tutkittava esine, leirin jäänteet, näköalapaikka) | `tools/gen_regions.js`, `world/outdoor.gd` | Poukamat saavutettavissa; kuva jokaisesta |
+| O7 Kylä | Puolet taloista hylättyjä (luukut kiinni), kaivon kuiva ämpäri, portti ja kyltti (teksti datassa), asukkaiden paikat valmiiksi (dialogi kuuluu näytökseen II) | `world/outdoor.gd`, `data/outdoor_assets.json` | `test_outdoor` (talojen määrä, portin kohta), audit |
+| O8 Viimeistely | Kuvat kaikista kohdista, `test_outdoor` laajennus, CLAUDE.md ja decisions.md, `docs/suunnitelma_ulkoalue.md` merkitään toteutetuksi | testit, dokumentit | Koko `slow`/audit ennen vientiä |
+
+Riippuvuudet: O1 → O2 → O3; O4 vaatii O1:n; O5–O7 ovat toisistaan riippumattomia O1:n jälkeen. Pelitestaus (käyttäjä): reitin luettavuus (löytääkö kylään ilman ohjetta), mittakaava, metsän tiheys ja valon suunta; aloitetaan tarkistus O1–O3:n jälkeen.
 
 ## Mitä en voi tarkistaa ilman käyttäjää
 Reitin luettavuus (löytääkö pelaaja kylän ilman ohjeita), mittakaava, metsän tiheyden tuntuma ja valon suunta.
