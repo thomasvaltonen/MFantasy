@@ -6,13 +6,5 @@
   "shoulder_x": 0.0,
   "arm_min_x": 0.28,
   "arm_min_y": 0.12
- },
- "ape_monster": {
-  "static": "res://assets/generated/ape_monster_static.glb",
-  "out": "res://assets/generated/ape_monster_rigged.scn",
-  "shoulder_x": 0.0,
-  "hand_len": 0.16,
-  "arm_min_x": 0.38,
-  "arm_min_y": 0.0
  }
 }

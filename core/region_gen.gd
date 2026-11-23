@@ -248,4 +248,4 @@ static func is_flat(sdf: CaveSdf, p: Vector3) -> bool:
 	# jalanjälki: keskipiste ja neljä kulmaa (Placement), korkeusero enintään MAX_SPREAD
 	var ground := func(x: float, z: float) -> Vector3:
 		return Vector3(x, sdf.floor_y(x, z, p.y + 0.6, p.y - 0.6, 0.05), z)
-	return Placement.fits(ground, p.x, p.z, 0.5) and absf((ground.call(p.x, p.z) as Vector3).y - p.y) < 0.1
+	return Placement.fits(ground, p.x, p.z, 0.65) and absf((ground.call(p.x, p.z) as Vector3).y - p.y) < 0.1

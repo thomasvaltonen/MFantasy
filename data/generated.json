@@ -62,24 +62,5 @@
   ],
   "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> orc_rigged.scn)",
   "actions": []
- },
- "ape_monster_static": {
-  "file": "Ape_monster.glb",
-  "what": "Ape monster",
-  "tool": "meshy AI + TRELLIS.2",
-  "humanoid": true,
-  "type": "humanoid",
-  "id": "ape_monster_static",
-  "status": "valmis",
-  "tris": 12000,
-  "tris_before": 298238,
-  "dims": [
-   1.934,
-   1.057,
-   1.7
-  ],
-  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> ape_monster_rigged.scn)",
-  "actions": [],
-  "superseded": "korvattu Meshy-riggatulla mallilla ape_strength_2 (22.11.)"
  }
 }

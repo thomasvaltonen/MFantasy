@@ -3,7 +3,7 @@ extends Node
 ## Käyttö: tools\godot.cmd --path . debug/play_at_species.tscn -- <lajin tunnus>
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
-	var sp: String = a[0] if a.size() > 0 else "ape"
+	var sp: String = a[0] if a.size() > 0 else "skirmisher"
 	GameState.new_world(194454)
 	GameState.autosave_enabled = false
 	var w: Node = load("res://world/world.tscn").instantiate()

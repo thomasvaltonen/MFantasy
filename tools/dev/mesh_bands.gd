@@ -1,7 +1,7 @@
 extends SceneTree
 ## Kehittäjätyökalu: verkon leveys korkeuskaistoittain (max |x|, ja x-kaistat), käsien ja jalkojen erottamiseen.
 func _initialize() -> void:
-	for p in ["res://assets/generated/orc_static.glb", "res://assets/generated/ape_monster_static.glb"]:
+	for p in ["res://assets/generated/orc_static.glb"]:
 		var sc: Node3D = (load(p) as PackedScene).instantiate()
 		var pts: PackedVector3Array = []
 		for mi in sc.find_children("*", "MeshInstance3D", true, false):

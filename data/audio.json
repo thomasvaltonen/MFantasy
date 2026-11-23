@@ -36,8 +36,7 @@
    "test_enemy": "voice_goblin",
    "ember_goblin": "voice_goblin",
    "crystal_goblin": "voice_goblin",
-   "ork": "growl_medium",
-   "ape": "growl_medium"
+   "ork": "growl_medium"
   },
   "cooldown_s": 3.0,
   "max_distance": 38.0,
@@ -48,8 +47,7 @@
    "ember_goblin": 0.9,
    "crystal_goblin": 1.05,
    "skirmisher": 1.2,
-   "ork": 1.0,
-   "ape": 0.85
+   "ork": 1.0
   },
   "max_len_s": 0.9
  },

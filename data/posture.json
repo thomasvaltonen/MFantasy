@@ -193,15 +193,6 @@
    "lean": 0,
    "head_pitch": 3
   },
-  "ape": {
-   "hunch": 16,
-   "pelvis_pitch": -4,
-   "head_pitch": -12,
-   "arm_fwd": 8,
-   "arm_open": 6,
-   "knee_bend": 10,
-   "stance_drop": 0.045
-  },
   "ork_chief": {
    "hunch": 8,
    "head_pitch": -6,

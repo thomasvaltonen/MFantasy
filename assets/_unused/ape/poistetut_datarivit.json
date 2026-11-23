@@ -1,0 +1,241 @@
+{
+ "ecology.species.ape": {
+  "rank": 4.8,
+  "diet": [
+   "mineral"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   24
+  ],
+  "birth_per_hour": 0,
+  "nest_style": "bones",
+  "habitat": {
+   "nest_type": "leiri",
+   "min_shelter": 0.5
+  },
+  "bio": [
+   "solitary",
+   "walks"
+  ]
+ },
+ "monsters.ape": {
+  "model": "ape",
+  "corpse": "raw_meat",
+  "radius": 0.8,
+  "height": 1.9,
+  "drops": [],
+  "name": "Luolagorilla",
+  "max_hp": 300,
+  "poise": 60,
+  "xp": 320,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.6,
+  "chase_speed": 4.6,
+  "sight_range": 14,
+  "close_range": 3.5,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 12,
+  "search_time": 5,
+  "attack_range": 2.0,
+  "telegraph_time": 0.7,
+  "strike_time": 0.2,
+  "strike_speed": 9,
+  "recover_time": 0.9,
+  "damage": 24,
+  "knockback": 8,
+  "color": [
+   1,
+   1,
+   1
+  ],
+  "scale": 1,
+  "appraise_weakness": "Raskas ja nopea lyhyellä matkalla, mutta hengästyy pitkässä jahdissa.",
+  "appraise_secret": "Väistää raskaan iskun, mutta ei kevyiden sarjaa.",
+  "temper": "territorial",
+  "trigger_range": 5.5,
+  "size": "large",
+  "presence": {
+   "cue_radius": 34.0,
+   "cue_interval_s": 7.5,
+   "wake_radius": 0.0
+  }
+ },
+ "survival.poise.reactions.ape": "counter",
+ "survival.monsters.ape": {
+  "hunch": 16,
+  "pelvis_pitch": -4,
+  "head_pitch": -12,
+  "arm_fwd": 8,
+  "arm_open": 6,
+  "knee_bend": 10,
+  "stance_drop": 0.045
+ },
+ "survival.voices.species.ape": "growl_medium",
+ "survival.voices.pitch.ape": 0.85,
+ "factions.factions.wyrm.species.listasta": true,
+ "spaces.r1.wanderer.w8": {
+  "id": "w8",
+  "species": "ape",
+  "space": "C",
+  "route_to": "G",
+  "grazing": true,
+  "grazing_spots": [
+   [
+    6.21,
+    -0.68
+   ],
+   [
+    -12.28,
+    -31.89
+   ]
+  ]
+ },
+ "models.ape": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 3.4,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "RUN",
+   "sprint": "RUN",
+   "telegraph": "ATTACK",
+   "hit": "HIT",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK",
+   "RUN"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/ape_monster.glb",
+  "scale": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.7,
+   "shake": 0.05,
+   "range": 14
+  }
+ },
+ "models.ape_ual": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/ape_monster_rigged.scn",
+  "scale": 1.2,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.4,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.7,
+   "shake": 0.05,
+   "range": 14
+  }
+ },
+ "models.ape_meshy": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/ape_strength_2.scn",
+  "scale": 1.3,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Gorilla_Smash",
+   "hit": "Head_Hold_in_Pain",
+   "death": "dying_backwards"
+  },
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running"
+  ],
+  "strike_at": 1.0,
+  "attack_len": 1.8,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.7,
+   "shake": 0.05,
+   "range": 14
+  },
+  "mixamo_native": [
+   "Gorilla_Smash"
+  ]
+ },
+ "generated.ape_monster_static": {
+  "file": "Ape_monster.glb",
+  "what": "Ape monster",
+  "tool": "meshy AI + TRELLIS.2",
+  "humanoid": true,
+  "type": "humanoid",
+  "id": "ape_monster_static",
+  "status": "valmis",
+  "tris": 12000,
+  "tris_before": 298238,
+  "dims": [
+   1.934,
+   1.057,
+   1.7
+  ],
+  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> ape_monster_rigged.scn)",
+  "actions": [],
+  "superseded": "korvattu Meshy-riggatulla mallilla ape_strength_2 (22.11.)"
+ },
+ "autorig.ape_monster": {
+  "static": "res://assets/generated/ape_monster_static.glb",
+  "out": "res://assets/generated/ape_monster_rigged.scn",
+  "shoulder_x": 0.0,
+  "hand_len": 0.16,
+  "arm_min_x": 0.38,
+  "arm_min_y": 0.0
+ }
+}

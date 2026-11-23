@@ -52,7 +52,7 @@ func _check(r: Region, root: Node, rid: String, label: String) -> int:
 			continue
 		var gap := _gap(r, node as Node3D)
 		n += 1
-		assert_lt(gap, FLOAT_MAX, "%s %s: %s leijuu (%.2f m) %s" % [rid, label, str(node.name), gap, str(node.get_meta("item", ""))])
+		assert_lt(gap, FLOAT_MAX, "%s %s: %s leijuu (%.2f m) %s paikassa %s" % [rid, label, str(node.name), gap, str(node.get_meta("item", "")), str((node as Node3D).global_position)])
 		assert_gt(gap, -SINK_MAX, "%s %s: %s uppoaa liian syvälle (%.2f m)" % [rid, label, str(node.name), gap])
 	return n
 

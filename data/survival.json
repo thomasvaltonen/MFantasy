@@ -118,7 +118,10 @@
   "fade_s": 1.4,
   "ambient_min_s": 5.0,
   "ambient_max_s": 11.0,
-  "ambient_distance": [7.0, 15.0],
+  "ambient_distance": [
+   7.0,
+   15.0
+  ],
   "ambient_db": -14.0,
   "ambient_db_per_risk": 8.0,
   "stop_keep": 0.7,
@@ -239,8 +242,7 @@
    "ork_chief": "counter",
    "brute": "counter",
    "gloom_spider": "sidestep",
-   "slag_spider": "sidestep",
-   "ape": "counter"
+   "slag_spider": "sidestep"
   }
  }
 }

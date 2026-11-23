@@ -12,7 +12,7 @@ const MODELS := {
 	"goblin_magic_1": "Goblin_Magic_1", "goblin_magic_2": "Goblin_Magic_2",
 	"goblin_shadow_1": "Goblin_Shadow_1", "goblin_shadow_2": "Goblin_Shadow_2",
 	"goblin_strength_1": "Goblin_Strenght_1", "goblin_strength_2": "Goblin_Strenght_2", "goblin_strength_3": "Goblin_Strenght_3",
-	"ape_strength_2": "Ape_Strenght_2", "lizard_1": "Reptile_lizard_man_1", "lizard_2": "Reptile_lizard_man_2", "lizard_3": "Reptile_lizard_man_3",
+	"lizard_1": "Reptile_lizard_man_1", "lizard_2": "Reptile_lizard_man_2", "lizard_3": "Reptile_lizard_man_3",
 }
 ## Hämähäkit (GLB, oma luuranko; animaatiot tehdään ajonaikaisesti SpiderGait:lla)
 const SPIDERS := {

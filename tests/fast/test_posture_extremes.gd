@@ -3,7 +3,7 @@ extends GutTest
 ## Riggattujen UAL-mallien raajojen pitää pysyä järkevinä: polvi ei taivu taaksepäin eikä yli 100 astetta, kädet eivät mene vartalon sisään,
 ## jalat eivät uppoa lattiaan eivätkä nouse sen yli ja ruumis pysyy koossa (luut eivät karkaa).
 
-const MODELS := ["orc", "ape_monster"]
+const MODELS := ["orc"]
 
 
 ## Pienin ja suurin arvo jokaiselle asentoavaimelle lajien tiedoista.
