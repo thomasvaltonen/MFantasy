@@ -17,6 +17,22 @@
   "boots_soft": "Meshy_AI (22.11.)",
   "boots_runner": "Meshy_AI (22.11.)",
   "gauntlet_iron": "Meshy_AI (22.11.)",
-  "glow_mushroom": "Meshy_AI (22.11.)"
+  "glow_mushroom": "Meshy_AI (22.11.)",
+  "hood_moss": "Bag",
+  "helm_horned": "Skull2",
+  "hood_glass": "Crystal2",
+  "vest_leather": "Armor_Leather",
+  "plate_riveted": "Armor_Metal",
+  "mail_copper": "Armor_Golden",
+  "belt_knots": "Pouch",
+  "gloves_hide": "Glove",
+  "gloves_spiked": "Dart",
+  "wraps_thorn": "Fishbone",
+  "sandals_rope": "Bone",
+  "boots_ironshod": "Hammer_Double",
+  "boots_marsh": "Potion2_Filled",
+  "charm_feather": "Fishbone",
+  "charm_ember_stone": "Crystal5",
+  "charm_cone": "Necklace1"
  }
 }
