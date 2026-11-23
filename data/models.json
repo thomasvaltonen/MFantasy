@@ -473,33 +473,34 @@
  },
  "ape": {
   "kind": "scene",
-  "ual": true,
-  "scene": "res://assets/generated/ape_monster_rigged.scn",
-  "scale": 1.2,
   "tint": [
    1,
    1,
    1
   ],
   "yaw": 180,
-  "move_ref": 2.4,
+  "move_ref": 1.8,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walk",
-   "jog": "Jog_Fwd",
-   "sprint": "Sprint",
-   "telegraph": "Punch_Cross",
-   "hit": "Hit_Chest",
-   "death": "Death01"
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
   },
   "loop": [
-   "Idle",
-   "Walk",
-   "Jog_Fwd",
-   "Sprint"
+   "IDLE",
+   "WALK"
   ],
-  "strike_at": 0.4,
-  "attack_len": 1.0,
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/ape_monster.glb",
+  "scale": 1.0,
   "step": {
    "sound": "step_dirt",
    "db": -3.0,
@@ -1098,5 +1099,42 @@
   "mixamo_native": [
    "Gorilla_Smash"
   ]
+ },
+ "ape_ual": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/ape_monster_rigged.scn",
+  "scale": 1.2,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.4,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -3.0,
+   "pitch": 0.7,
+   "shake": 0.05,
+   "range": 14
+  }
  }
 }
