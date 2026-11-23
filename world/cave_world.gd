@@ -15,39 +15,19 @@ var build_ms := 0
 var from_cache := false
 
 
-## look: alueen tyylitelty ulkoasu (cave.look). Jos annettu, käytetään tyylitellyä shaderia (docs/style.md); muuten vanha tekstuuri-shader.
+## look: alueen tyylitelty ulkoasu (cave.look; docs/style.md). Kaikki alueet käyttävät tyyliteltyä shaderia, puuttuvat värit ovat shaderin oletuksia.
 static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	if not look.is_empty():
-		m.shader = load("res://world/cave_stylized.gdshader")
-		for k in ["floor", "wall", "ceil", "accent"]:
-			if look.has(k):
-				var a: Array = look[k]
-				m.set_shader_parameter(k + "_col", Color(a[0], a[1], a[2]))
-		for k in ["pattern_scale", "contrast", "strata", "crack_amount"]:
-			if look.has(k):
-				m.set_shader_parameter(k, float(look[k]))
-		return m
-	m.shader = load("res://world/cave_rock.gdshader")
+	m.shader = load("res://world/cave_stylized.gdshader")   # kaikki alueet (myös ulkoalue) käyttävät tyyliteltyä shaderia; ei valokuvatekstuureja
+	for k in ["floor", "wall", "ceil", "accent", "sand"]:
+		if look.has(k):
+			var a: Array = look[k]
+			m.set_shader_parameter(k + "_col", Color(a[0], a[1], a[2]))
+	for k in ["pattern_scale", "contrast", "strata", "crack_amount"]:
+		if look.has(k):
+			m.set_shader_parameter(k, float(look[k]))
 	if not outdoor.is_empty():
-		# ulkoalue: lattia on ruohoa ja alavilla mailla hiekkaa, seinät kalliota
-		m.set_shader_parameter("floor_color", load("res://assets/rock/aerial_grass_rock_diff.jpg"))
-		m.set_shader_parameter("floor_normal", load("res://assets/rock/aerial_grass_rock_nor_gl.jpg"))
-		m.set_shader_parameter("sand_color", load("res://assets/rock/coast_sand_01_diff.jpg"))
-		m.set_shader_parameter("sand_normal", load("res://assets/rock/coast_sand_01_nor_gl.jpg"))
-		m.set_shader_parameter("sand_y", float(outdoor.get("sand_y", -1000.0)))
-		m.set_shader_parameter("tex_scale", 0.14)
-		m.set_shader_parameter("wall_color", load("res://assets/rock/Rock030_color.jpg"))
-		m.set_shader_parameter("wall_normal", load("res://assets/rock/Rock030_normal.jpg"))
-		m.set_shader_parameter("ceil_color", load("res://assets/rock/dark_rock_02_diff.jpg"))
-		m.set_shader_parameter("ceil_normal", load("res://assets/rock/dark_rock_02_nor_gl.jpg"))
-		return m
-	m.set_shader_parameter("floor_color", load("res://assets/rock/Gravel021_color.jpg"))
-	m.set_shader_parameter("floor_normal", load("res://assets/rock/Gravel021_normal.jpg"))
-	m.set_shader_parameter("wall_color", load("res://assets/rock/Rock030_color.jpg"))
-	m.set_shader_parameter("wall_normal", load("res://assets/rock/Rock030_normal.jpg"))
-	m.set_shader_parameter("ceil_color", load("res://assets/rock/dark_rock_02_diff.jpg"))
-	m.set_shader_parameter("ceil_normal", load("res://assets/rock/dark_rock_02_nor_gl.jpg"))
+		m.set_shader_parameter("sand_y", float(outdoor.get("sand_y", -1000.0)))   # alavan maan hiekka (maaston korkeus alle tämän)
 	return m
 
 

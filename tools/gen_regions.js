@@ -427,6 +427,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   for (const [x, z, h] of [[22, 12, 12], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [28, 30, 10]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
   c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
+  c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
   c.c.outdoor = { sand_y: 11.5 };                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
   c.c.ground_flat = [{ center: [44, 44], radius: 22 }];  // tasainen maa kylälle
   const sA = stub(c, [-9, 0], 11, [-1, 0]);

@@ -32,10 +32,10 @@ Sarake "Käytössä" kertoo, ladataanko tiedosto pelin ajossa (koodi, data tai k
 | Fontit Cinzel (`assets/fonts/Cinzel.ttf`) ja EB Garamond (ks. rivi alla) | Google Fonts (github.com/google/fonts) | SIL Open Font License 1.1 (OFL) | ✅ | kyllä (uusi UI, 22.11.); Alegreya Sans, IM Fell English, Crimson Pro ja Jost poistettu 22.11.2026 | `assets/fonts/` |
 | Fontti EB Garamond (`assets/fonts/EBGaramond.ttf`, muuttuva paino; lisenssi `assets/fonts/OFL_EBGaramond.txt`) | The EB Garamond Project Authors (Google Fonts, github.com/google/fonts/tree/main/ofl/ebgaramond) | SIL Open Font License 1.1 (OFL) | ✅ | kyllä (uuden UI:n leipäteksti, 22.11.) | `assets/fonts/` |
 | UI-tekstuurit (nahka, pergamentti, painikkeet) | Generoitu proseduraalisesti (`tools/gen_ui_theme.gd`), oma työ | – (ei kolmannen osapuolen sisältöä) | ✅ | kyllä | `assets/ui/` |
-| Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | kyllä väliaikaisesti: vain alueilla r2–r6 (aloitusalue r1 käyttää tyylitellyä shaderia); poistetaan, kun tyyli on viety kaikille alueille (ks. Tyyliluokitus) | `assets/rock/` |
-| Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | kyllä väliaikaisesti: vain alueilla r2–r6; poistetaan tyylin viennin yhteydessä | `assets/rock/` |
-| Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | kyllä | `assets/rock/` |
-| Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | ei: ei tarvetta (kolme tekstuuria riittää lattialle, seinälle ja katolle) | `assets/rock/` |
+| Kivitekstuurit Rock030, Gravel021 | ambientCG | CC0 1.0 | ✅ | poistettu 23.11. (kaikki alueet käyttävät tyyliteltyä shaderia) | — |
+| Kivitekstuuri dark_rock_02 | Poly Haven | CC0 1.0 | ✅ | poistettu 23.11. | — |
+| Maasto: aerial_grass_rock (ruoho), coast_sand_01 (hiekka) | Poly Haven | CC0 1.0 | ✅ | poistettu 23.11. (ulkoalue käyttää tyyliteltyä shaderia, hiekka `sand_y`) | — |
+| Kivitekstuurit Rock022, dry_river_pebbles | ambientCG, Poly Haven | CC0 1.0 | ✅ | poistettu 23.11. (ei käytössä) | — |
 | Goblin (`New-goblin.glb`, riggattu `tools/rig_goblin.py`:llä) | Käyttäjän lisäämä; lähde kirjaamatta, mahdollinen tekoälygenerointi ei tiedossa | – | ❓ | kyllä (`goblin.glb`); `goblin_Image_*.webp`, `monsters/New-goblin_*.webp` ja `_source/New-goblin.glb` ei: tuonnin jäänteitä ja lähdetiedosto | `assets/goblin/`, `assets/monsters/`, `assets/_source/` |
 | `Dungeon-assets.fbx` + `texture.png` | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | kyllä (osittain: kirjaston ~100 osasta ladataan vain osa) | `assets/Dungeon-assets.fbx`, `assets/texture.png` |
 | `stone.OBJ` + `tex/` (kivi-PBR-tekstuurit) | Käyttäjän lisäämä; lähde kirjaamatta | – | ❓ | ei: tyyli ei sovi (realistinen PBR-kivi); korvattu tyylitellyllä shaderilla ja luolatekstuureilla (ks. Tyyliluokitus) | `assets/stone.OBJ`, `assets/tex/` |
@@ -196,7 +196,6 @@ Päivitetty 17.11.2026 hakemalla viittauksia koodista, datasta ja kohtauksista (
 | `assets/_source/dragon*.dae`, `dragon.obj/.mtl`, `dragon_black.png` | Alkuperäinen Collada/OBJ-lähde (siirretty `_source/`-kansioon 17.11.): korvattu GLB-muunnoksella; `dragon_black.png` on vaihtoehtoinen tekstuuri |
 | `assets/Harpy.fbx` | Ei animaatioita (vain luuranko, 27 luuta), tekstuuri puuttuu (viittaa tiedostoon `femaleBody.png`, jota ei ole), ei muunnosta GLB:ksi; käyttöön tarvittaisiin omat animaatiot ja tekstuuri |
 | `assets/stone.OBJ`, `assets/tex/` | Korvattu: luolashaderi käyttää ambientCG/Poly Haven -tekstuureja; lähde/lisenssi tuntematon |
-| `assets/rock/Rock022_*`, `dry_river_pebbles_*` | Ei vielä tarvetta: kolme tekstuuria riittää lattialle, seinälle ja katolle |
 | `assets/Preview*.png`, `Preview*.jpg`, `Sample.png`, `License*.txt`, `View Documentation.url`, `Visit Patreon.url` | Esikatselu- ja dokumentaatiotiedostoja, ei pelisisältöä |
 | `Dungeon-assets.fbx`: kirjaston muut kuin ladatut osat | Ei vielä tarvetta: kirjasto on kytketty vain osittain (`world/props.gd`) |
 

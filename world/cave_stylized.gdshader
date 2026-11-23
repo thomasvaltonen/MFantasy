@@ -5,6 +5,8 @@ uniform vec3 floor_col : source_color = vec3(0.20, 0.17, 0.15);
 uniform vec3 wall_col : source_color = vec3(0.17, 0.16, 0.17);
 uniform vec3 ceil_col : source_color = vec3(0.10, 0.10, 0.13);
 uniform vec3 accent_col : source_color = vec3(0.34, 0.30, 0.26);
+uniform vec3 sand_col : source_color = vec3(0.6, 0.53, 0.38);   // ulkoalue: alavan maan lattia on hiekkaa
+uniform float sand_y = -1000.0;     // alle tämän lattia on hiekkaa (-1000 = pois)
 uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
 uniform float contrast = 0.55;
 uniform float strata = 0.10;          // seinien vaakaraitojen voimakkuus
@@ -67,6 +69,10 @@ void fragment() {
 	float down = smoothstep(0.35, 0.75, -n.y);
 	float ef = edge_radius > 0.0 ? (1.0 - smoothstep(0.0, edge_radius, distance(wpos.xz, edge_pos))) * 0.9 : 0.0;
 	vec3 col_f = paint(mix(floor_col, edge_floor, ef), wpos, 1.0);
+	if (sand_y > -999.0) {
+		float sand = smoothstep(sand_y + 0.6, sand_y - 0.6, wpos.y + (fbm(wpos * 0.35) - 0.5) * 0.8);   // reuna laikukas, ei suora viiva
+		col_f = mix(col_f, paint(sand_col, wpos, 3.0), sand);
+	}
 	vec3 col_w = paint(mix(wall_col, edge_wall, ef), wpos * vec3(1.0, 1.6, 1.0), 5.0);
 	// seinien vaakaraidat (kerroksellinen kallio)
 	col_w *= 1.0 + strata * (sin(wpos.y * 2.2 + fbm(wpos * 0.15) * 4.0) * 0.5);

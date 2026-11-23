@@ -274,8 +274,9 @@ func _environment() -> void:
 		env.ssao_enabled = true
 		env.ssao_intensity = 2.0
 	if def["cave"].has("look"):
-		# tyylitelty valaistus (docs/style.md): pehmeä sumu, selvät kosketusvarjot
-		env.fog_density = 0.012
+		# tyylitelty valaistus (docs/style.md): pehmeä sumu (ulkoalueella ohut päiväsumu, Outdoor), selvät kosketusvarjot
+		if not def.has("outdoor"):
+			env.fog_density = 0.012
 		env.ssao_enabled = true
 		env.ssao_radius = 1.6
 		env.ssao_intensity = 2.8
