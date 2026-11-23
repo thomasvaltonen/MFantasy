@@ -241,9 +241,9 @@ for f in range(0, n + 1):
         {"Spine1": (2.0 * br, 0, 0), "Spine2": (2.5 * br, 0, 1.0 * math.sin(t * 0.5)), "Neck": (-1.5 * br, 0, 0), "Head": (1.0 * br, 2.0 * math.sin(t * 0.5), 0)},
         lr({"UpperArm": swing(3.0 * br), "ForeArm": swing(-10.0 - 2.0 * br)}),
     ), (0, 0, 0.01 * br))
-# WALK: nelinkäynti, vuorottaiset kädet ja jalat (1,0 s)
+# WALK: nelinkäynti, vuorottaiset kädet ja jalat (1,5 s: lyhyet jalat, rauhallinen sykli)
 new_action("WALK", True)
-n = 24
+n = 36
 for f in range(0, n + 1):
     t = 2 * math.pi * f / n
     s = math.sin(t)
@@ -263,9 +263,9 @@ for f in range(0, n + 1):
     for k, v in A_R.items():
         d[k + ".R"] = v
     pose(f, merge(sp, d), (0.02 * math.sin(t * 2) * 0.5, 0, 0.02 * abs(c)))
-# RUN: nopeampi, suuremmat liikkeet (0,6 s)
+# RUN: nopeampi, suuremmat liikkeet (0,9 s)
 new_action("RUN", True)
-n = 14
+n = 22
 for f in range(0, n + 1):
     t = 2 * math.pi * f / n
     s = math.sin(t)

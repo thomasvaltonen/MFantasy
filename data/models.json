@@ -479,7 +479,7 @@
    1
   ],
   "yaw": 180,
-  "move_ref": 1.8,
+  "move_ref": 3.4,
   "anims": {
    "idle": "IDLE",
    "walk": "WALK",
