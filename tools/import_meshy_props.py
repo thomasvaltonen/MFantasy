@@ -1,0 +1,46 @@
+"""Meshy-esinemallien eräkäsittely (puut, talot, kylän esineet): assets/_source/Meshy_AI/<kansio>/Meshy_AI_model.glb
+-> Blender (tools/blender_process.py, tyyppi object: kevennys, 512 px, matta, origo pohjaan, pisin mitta 1 m) -> assets/<ulos>/<tunnus>.glb.
+Käyttö: python tools/import_meshy_props.py [--out outdoor_meshy] [--match 10k_Low_Poly|Clean_Big] [--force]
+Tunnus: kansion nimestä ilman etuliitettä Meshy_AI_(10k_Low_Poly_), päivämäärää ja hajautetta, pienellä. Mittakaava (metriä) ei ole tässä: se on datassa (data/outdoor_assets.json)."""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "assets", "_source", "Meshy_AI")
+BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
+args = sys.argv[1:]
+out_name = args[args.index("--out") + 1] if "--out" in args else "outdoor_meshy"
+match = args[args.index("--match") + 1].split("|") if "--match" in args else ["10k_Low_Poly", "Clean_Big"]
+force = "--force" in args
+out_dir = os.path.join(ROOT, "assets", out_name)
+os.makedirs(out_dir, exist_ok=True)
+
+
+def ident(folder):
+    s = re.sub(r"^Meshy_AI_(10k_Low_Poly_)?", "", folder)
+    s = re.sub(r"_2026\d{4}_.*$", "", s)
+    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+report = {}
+for folder in sorted(os.listdir(SRC)):
+    p = os.path.join(SRC, folder, "Meshy_AI_model.glb")
+    if not os.path.isfile(p) or not any(m in folder for m in match):
+        continue
+    tid = ident(folder)
+    dst = os.path.join(out_dir, tid + ".glb")
+    if os.path.exists(dst) and not force:
+        print("ohitetaan (valmis):", tid)
+        continue
+    rp = os.path.join(out_dir, "_" + tid + "_report.json")
+    r = subprocess.run([BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender_process.py"), "--", p, dst, "object", rp], capture_output=True, text=True, timeout=900)
+    ok = os.path.exists(dst)
+    rep = json.load(open(rp)) if os.path.exists(rp) else {}
+    if os.path.exists(rp):
+        os.remove(rp)
+    report[tid] = {"ok": ok, "kolmiot": rep.get("tris_after", rep.get("triangles")), "alkup_kolmiot": rep.get("tris_before")}
+    print(tid, "OK" if ok else "VIRHE " + r.stderr[-300:], report[tid], flush=True)
+json.dump(report, open(os.path.join(out_dir, "_tuontiraportti.json"), "w"), indent=1)

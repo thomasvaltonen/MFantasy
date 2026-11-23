@@ -1,0 +1,155 @@
+{
+ "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä.",
+ "assets": {
+  "ancient_broad_oak": {
+   "kind": "tree",
+   "size": 11.0
+  },
+  "spreading_oak": {
+   "kind": "tree",
+   "size": 10.0
+  },
+  "upright_oak": {
+   "kind": "tree",
+   "size": 8.0
+  },
+  "bushy_layered_pine": {
+   "kind": "tree",
+   "size": 8.0
+  },
+  "compact_pine_sapling": {
+   "kind": "tree",
+   "size": 3.5
+  },
+  "tall_slender_pine": {
+   "kind": "tree",
+   "size": 11.0
+  },
+  "curved_birch": {
+   "kind": "tree",
+   "size": 8.0
+  },
+  "tall_birch": {
+   "kind": "tree",
+   "size": 9.0
+  },
+  "twin_trunk_birch": {
+   "kind": "tree",
+   "size": 8.0
+  },
+  "dead_leafless_tree": {
+   "kind": "tree",
+   "size": 6.5
+  },
+  "gnarled_windbent_tree": {
+   "kind": "tree",
+   "size": 6.0
+  },
+  "fallen_tree_trunk": {
+   "kind": "clutter",
+   "size": 4.0,
+   "collider": "box"
+  },
+  "small_village_house": {
+   "kind": "house",
+   "size": 6.5,
+   "ring": true
+  },
+  "medium_village_house": {
+   "kind": "house",
+   "size": 7.5,
+   "ring": true
+  },
+  "corner_village_house": {
+   "kind": "house",
+   "size": 8.0,
+   "ring": true
+  },
+  "thatched_village_house": {
+   "kind": "house",
+   "size": 6.5,
+   "ring": true
+  },
+  "low_stone_cottage": {
+   "kind": "house",
+   "size": 5.5,
+   "ring": true
+  },
+  "clean_big_village_house_multi_view": {
+   "kind": "house",
+   "size": 9.0,
+   "enabled": false,
+   "why": "Lähdemalli 2,3 M kolmiota hajosi kevennyksessä (4000 kolmiota, kuva tarkistettu 23.11.): ei käytössä, kunnes saadaan 10k-versio."
+  },
+  "wooden_timber_barn": {
+   "kind": "house",
+   "size": 10.0,
+   "edge": true
+  },
+  "stone_watchtower": {
+   "kind": "house",
+   "size": 11.0,
+   "edge": true
+  },
+  "stone_well": {
+   "kind": "prop",
+   "size": 2.3,
+   "collider": "cylinder"
+  },
+  "handcart": {
+   "kind": "prop",
+   "size": 2.8,
+   "collider": "box"
+  },
+  "market_stall": {
+   "kind": "prop",
+   "size": 3.2,
+   "collider": "box"
+  },
+  "hay_bale": {
+   "kind": "prop",
+   "size": 1.4,
+   "collider": "box"
+  },
+  "wooden_barrel": {
+   "kind": "prop",
+   "size": 1.0,
+   "collider": "cylinder"
+  },
+  "wooden_crate": {
+   "kind": "prop",
+   "size": 0.9,
+   "collider": "box"
+  },
+  "wooden_bench": {
+   "kind": "prop",
+   "size": 1.8,
+   "collider": "box"
+  },
+  "wooden_signpost": {
+   "kind": "prop",
+   "size": 2.2,
+   "collider": "cylinder"
+  },
+  "hanging_lantern": {
+   "kind": "prop",
+   "size": 1.5,
+   "collider": "none"
+  },
+  "firewood_stack": {
+   "kind": "prop",
+   "size": 1.6,
+   "collider": "box"
+  },
+  "clay_pot": {
+   "kind": "prop",
+   "size": 0.9,
+   "collider": "cylinder"
+  },
+  "wooden_fence": {
+   "kind": "fence",
+   "size": 1.7,
+   "collider": "box"
+  }
+ }
+}

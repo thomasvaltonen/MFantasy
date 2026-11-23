@@ -7,6 +7,10 @@ func _ready() -> void:
 	GameState.autosave_enabled = false
 	var w: Node = load("res://world/world.tscn").instantiate()
 	add_child(w)
+	var waited := 0
+	while waited < 20000 and not _region_ready(w):   # alueen rakennus (luolan generointi) voi kestää, jos välimuisti puuttuu
+		await get_tree().physics_frame
+		waited += 1
 	for _i in 8:
 		await get_tree().physics_frame
 	var reg: Region = null
@@ -32,3 +36,13 @@ func _ready() -> void:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(a[0])
 	get_tree().quit()
+
+
+func _region_ready(w: Node) -> bool:
+	for n in w.get_children():
+		if n is Region and (n as Region).outdoor != null:
+			return true
+	for n in get_tree().get_nodes_in_group("regions"):
+		if (n as Region).outdoor != null:
+			return true
+	return false
