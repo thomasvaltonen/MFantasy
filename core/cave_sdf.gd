@@ -217,11 +217,11 @@ func flat_factor(p: Vector3) -> float:
 ## Lattian korkeus pisteen (x, z) kohdalla ylhäältä alas etsien; karkea askel tarkennetaan puolitushaulla (virhe alle 2 cm). -INF, jos ei löydy.
 func floor_y(x: float, z: float, y_from: float, y_to: float, step: float = 0.25) -> float:
 	# Kuten floor_y_ref, mutta harppaa kentän etäisyysarvon verran (kenttä on likimain etäisyys, joten 0,1 x |d| on turvallinen);
-	# kallion ja ilman sisällä ei kuljeta 0,25 m askelin (r1:llä floor_y oli 14 ms, populate noin 15 s)
+	# kallion ja ilman sisällä ei kuljeta 0,25 m askelin (r1:llä floor_y oli 14 ms, populate noin 15 s). Hakuikkunan alareuna (y_to) tutkitaan aina.
 	var y := y_from
 	var prev := y_from
 	var was_air := false
-	while y >= y_to:
+	while true:
 		var d := air(Vector3(x, y, z))
 		if d < 0.0:
 			was_air = true
@@ -239,7 +239,9 @@ func floor_y(x: float, z: float, y_from: float, y_to: float, step: float = 0.25)
 			return (lo + hi) * 0.5
 		else:
 			prev = y
-		y -= maxf(step, absf(d) * 0.1)
+		if y <= y_to:
+			break
+		y = maxf(y - maxf(step, absf(d) * 0.1), y_to)
 	return -INF
 
 
