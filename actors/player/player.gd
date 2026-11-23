@@ -457,7 +457,7 @@ func _start_attack(kind: String) -> void:
 	if not _atk_heavy and not _atk_finisher:
 		start = 0.2 if _light_idx == 0 else 0.27
 	var strike_at: float = GoblinRig.STRIKE_AT["Sword_Attack"]
-	GoblinRig.play(_ap, "Sword_Attack", (strike_at - start) / float(a["windup"]), 0.05, true, start)
+	_play("Sword_Attack", (strike_at - start) / float(a["windup"]), 0.05, true, start)
 	if _atk_heavy:
 		_flash(Color(1.0, 0.55, 0.15), float(a["windup"]) + 0.1)
 	elif _atk_finisher:
@@ -628,7 +628,7 @@ func _use_active(slot: int) -> void:
 
 func _effect_burst(eff: Dictionary, scale: float) -> void:
 	var radius: float = eff["radius"]
-	GoblinRig.play(_ap, "Sword_Attack", 3.0, 0.05, true)
+	_play("Sword_Attack", 3.0, 0.05, true)
 	_anim_lock = 0.45
 	var any := false
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -648,7 +648,7 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
 	var mods := {}
-	GoblinRig.play(_ap, "Punch_Cross", 1.6, 0.05, true)
+	_play("Punch_Cross", 1.6, 0.05, true)
 	_anim_lock = 0.4
 	for k in eff["mods"]:
 		mods[k] = float(eff["mods"][k]) * scale
@@ -672,7 +672,7 @@ func _effect_lunge(eff: Dictionary, scale: float) -> void:
 	_skill_t = 0.0
 	_skill_hit = false
 	state = State.SKILL
-	GoblinRig.play(_ap, "Sword_Attack", 0.45 / 0.12, 0.05, true)
+	_play("Sword_Attack", 0.45 / 0.12, 0.05, true)
 	_noise_override = DataDB.balance["noise"]["combat"]
 	_noise_override_t = 0.5
 
@@ -848,7 +848,7 @@ func _start_dodge() -> void:
 	Events.dodged.emit()
 	_noise_override = DataDB.balance["noise"]["combat"]
 	_noise_override_t = 0.4
-	GoblinRig.play(_ap, "Roll", GoblinRig.anim_length("Roll") / (float(cfg["dodge_time"]) * 1.25), 0.05, true)
+	_play("Roll", GoblinRig.anim_length("Roll") / (float(cfg["dodge_time"]) * 1.25), 0.05, true)
 
 
 func _tick_dodge(delta: float) -> void:
@@ -908,7 +908,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	if armored:
 		return
 	state = State.STAGGER
-	GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
+	_play("Hit_Chest", 1.0, 0.04, true)
 	_stagger_t = 0.0
 	_buffered = ""
 
@@ -923,7 +923,7 @@ func _tick_stagger(delta: float) -> void:
 
 func _die(source: String) -> void:
 	state = State.DEAD
-	GoblinRig.play(_ap, "Death01", 1.3, 0.08, true)
+	_play("Death01", 1.3, 0.08, true)
 	Events.player_died.emit(source)
 
 
@@ -949,13 +949,13 @@ func _update_visuals(delta: float) -> void:
 	if state == State.MOVE and _anim_lock <= 0.0:
 		var hs := Vector2(velocity.x, velocity.z).length()
 		if hs < 0.3:
-			GoblinRig.play(_ap, "Crouch_Idle" if sneaking else "Idle", 1.0, 0.2)
+			_play("Crouch_Idle" if sneaking else "Idle", 1.0, 0.2)
 		elif sneaking:
-			GoblinRig.play(_ap, "Crouch_Fwd", clampf(hs / (1.1 * MODEL_SCALE / 0.62), 0.5, 2.0), 0.2)
+			_play("Crouch_Fwd", clampf(hs / (1.1 * MODEL_SCALE / 0.62), 0.5, 2.0), 0.2)
 		elif sprinting:
-			GoblinRig.play(_ap, "Sprint", clampf(hs / 3.9, 0.6, 1.8), 0.15)
+			_play("Sprint", clampf(hs / 3.9, 0.6, 1.8), 0.15)
 		else:
-			GoblinRig.play(_ap, "Jog_Fwd", clampf(hs / 2.4, 0.6, 1.8), 0.15)
+			_play("Jog_Fwd", clampf(hs / 2.4, 0.6, 1.8), 0.15)
 
 
 ## Pimeänäön katsesuuntavalo taidon mukaan (intro kutsuu tätä myös pelaajan ollessa pois käytöstä, jotta kuva on sama kuin pelin ensimmäinen kuva).
@@ -1085,7 +1085,7 @@ func _try_eat() -> void:
 	to.y = 0.0
 	if to.length() > 0.05:
 		facing = atan2(-to.x, -to.z)
-	GoblinRig.play(_ap, "Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
+	_play("Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
 
 
 func _tick_eat(delta: float) -> void:
@@ -1115,6 +1115,57 @@ func _apply_form() -> void:
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
 	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
+	_apply_form_model(f)
+
+
+## Muodon oma 3D-malli (evolutions.json `model`, models.json): vaihtaa goblin-rigin tilalle Meshy-mallin; animaatiot kulkevat `_play`n kautta.
+var _em: EnemyModel
+var _em_id := ""
+var _hidden_goblin: Array = []
+
+const ANIM_MAP := {"Idle": "idle", "Crouch_Idle": "idle", "Crouch_Fwd": "walk", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "telegraph", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
+
+
+func _apply_form_model(f: Dictionary) -> void:
+	var mid := str(f.get("model", ""))
+	if mid != "" and not DataDB.models.has(mid):
+		mid = ""
+	if mid != _em_id:
+		_em_id = mid
+		if _em != null:
+			_em.root.queue_free()
+			_em = null
+		if mid != "":
+			_em = EnemyModel.create(mid, Color.WHITE, 1.0)
+			_model.add_child(_em.root)
+			if not _em.mats.is_empty():
+				_mats = _em.mats
+		else:
+			_mats = GoblinRig.materials(_model)
+	if _em != null:
+		_em.root.scale = Vector3.ONE * (_em.base_scale / maxf(_model.scale.x, 0.001))   # goblin-rigin juuren skaala (koko x muoto) kumotaan: mallin oma koko ratkaisee
+		_em.play("idle")
+	# goblin-rigin omat meshit piiloon vain muodon mallin ajaksi (palautetaan vain ne, jotka piilotettiin)
+	for mi in _hidden_goblin:
+		if is_instance_valid(mi):
+			(mi as Node3D).visible = true
+	_hidden_goblin.clear()
+	if _em != null:
+		for mi in _model.find_children("*", "MeshInstance3D", true, false):
+			if not _em.root.is_ancestor_of(mi) and (mi as Node3D).visible:
+				(mi as Node3D).visible = false
+				_hidden_goblin.append(mi)
+
+
+## Animaatio: goblin-rigin nimillä; muodon oma malli saa vastaavan loogisen animaation (puuttuva animaatio jää väliin).
+func _play(anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = false, start: float = 0.0) -> void:
+	if _em == null:
+		GoblinRig.play(_ap, anim, speed, blend, force, start)
+		return
+	var logical: String = ANIM_MAP.get(anim, "idle")
+	if logical == "hit" and not _em.has_anim("hit"):
+		return
+	_em.play(logical, speed, blend, force)
 
 
 ## Sama asento ja ulkoasu toiselle goblin-mallille (intron hahmo on täsmälleen pelaajan näköinen, kun intro päättyy).
@@ -1417,7 +1468,7 @@ func start_evolution(form_id: String) -> bool:
 	_evo_phase_t = float(ev["collapse_s"])
 	_model_y0 = _model.position.y
 	_anim_lock = _evo_phase_t
-	GoblinRig.play(_ap, "Death01", 1.3, 0.08, true)
+	_play("Death01", 1.3, 0.08, true)
 	Sfx.play("collapse")
 	Events.evolution_phase.emit("collapse")
 	resting = true
@@ -1443,7 +1494,7 @@ func _begin_emerge() -> void:
 	_model.rotation.x = 0.0
 	_model.position.y = _model_y0 - 1.3   # uusi hahmo alkaa maan alta ja nousee ylös
 	_anim_lock = 0.0
-	GoblinRig.play(_ap, "Idle", 1.0, 0.2, false)
+	_play("Idle", 1.0, 0.2, false)
 	var rise := create_tween()
 	rise.tween_property(_model, "position:y", _model_y0, _evo_phase_t * 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_burst_cocoon(false)
@@ -1541,7 +1592,7 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	state = State.STAGGER
 	_stagger_t = -0.5
 	_buffered = ""
-	GoblinRig.play(_ap, "Hit_Chest", 1.0, 0.04, true)
+	_play("Hit_Chest", 1.0, 0.04, true)
 	_flash(Color(1, 0.3, 0.1), 0.5)
 	Fx.shake.emit(0.3, 0.5)
 	Events.message.emit(str(ev["text_break"]), "warn")

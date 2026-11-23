@@ -132,3 +132,23 @@ func test_unfinished_area_keeps_eyes_closed_without_loading_text() -> void:
 	for n in w.find_children("*", "ProgressBar", true, false):
 		assert_false((n as ProgressBar).is_visible_in_tree() and (n as ProgressBar).modulate.a > 0.1, "ei latauspalkkia")
 	assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy, kun alue on valmis")
+
+
+func test_counters_pause_during_intro_and_resume_after() -> void:
+	GameState.new_world(321)
+	GameState.intro_pending = true
+	var w: Node = load("res://world/world.tscn").instantiate()
+	add_child_autofree(w)
+	for _i in 6:
+		await get_tree().physics_frame
+	assert_true(GameState.counters_paused, "laskurit odottavat intron aikana")
+	Events.activity.emit("dark", 20.0)
+	assert_eq(float(GameState.run.counters.get("dark_seconds", 0.0)), 0.0, "pimeänäkö ei kehity intron aikana")
+	var guard := 0
+	while GameState.counters_paused and guard < 4000:
+		guard += 1
+		if w.get("intro") != null:
+			(w.get("intro") as Intro)._finish(true)   # ohitus
+		await get_tree().physics_frame
+	assert_false(GameState.counters_paused, "laskurit alkavat intron jälkeen")
+	GameState.counters_paused = false

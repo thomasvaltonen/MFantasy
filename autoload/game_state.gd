@@ -180,8 +180,12 @@ func noise_age() -> float:
 	return Time.get_ticks_msec() / 1000.0 - noise_t
 
 
+## Laskurit (taitojen osaaminen, evoluutioehdot) eivät kerry intron aikana: kaikki alkaa vasta, kun intro on ohi (`World._try_hand_over`).
+var counters_paused := false
+
+
 func _count(counter_name: String, amount: float = 1.0) -> void:
-	if run != null:
+	if run != null and not counters_paused:
 		run.add_counter(counter_name, amount)
 
 

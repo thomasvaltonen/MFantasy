@@ -41,6 +41,7 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
 	var with_intro := GameState.intro_pending
 	GameState.intro_pending = false
+	GameState.counters_paused = with_intro   # intron aikana mikään ei kerry (osaaminen, ehdot)
 	if with_intro:
 		_boot_intro()
 		return
@@ -160,6 +161,7 @@ func _try_hand_over() -> void:
 	intro.end_embedded()
 	intro = null
 	player._model.visible = true
+	GameState.counters_paused = false   # intro ohi: laskurit alkavat kerryttää
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	player.immortal = false
 	player.velocity = Vector3.ZERO
