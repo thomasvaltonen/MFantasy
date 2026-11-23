@@ -22,6 +22,7 @@ var _build_done := false
 var _intro_over := false
 var _handed_over := false
 var _eyes_closed := false
+var _loading: LoadingScreen   # latausnäyttö (ui/loading_screen.gd), kunnes alue on valmis
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fl.add_child(_fade)
+	_loading = LoadingScreen.show_on(self)
 	Events.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
 	var with_intro := GameState.intro_pending
 	GameState.intro_pending = false
@@ -64,6 +66,7 @@ func _ensure_cave(region_id: String) -> void:
 
 ## Silmät aukeavat: hidas aukeaminen, pieni räpäytys ja selkeä kuva. Käytetään, kun maailma avautuu ilman introa tai intron jälkeen, jos alue ei ollut valmis.
 func _open_eyes() -> void:
+	_dismiss_loading()
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.55, 0.55).from(1.0).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(_fade, "color:a", 0.9, 0.18)
@@ -72,6 +75,12 @@ func _open_eyes() -> void:
 
 func _close_eyes(t := 0.45) -> void:
 	create_tween().tween_property(_fade, "color:a", 1.0, t)
+
+
+func _dismiss_loading() -> void:
+	if _loading != null and is_instance_valid(_loading):
+		_loading.dismiss()
+	_loading = null
 
 
 ## Uusi maailma: aloitusalue rakennetaan kuvakohtaisesti (Region.async_build) ja intro alkaa heti, kun luola ja maailman sisältö ovat valmiit. Loput solmuista,
@@ -122,6 +131,7 @@ func _on_core_ready() -> void:
 	add_child(intro)
 	intro.finished.connect(_on_intro_finished)
 	create_tween().tween_property(_fade, "color:a", 0.0, 1.0)
+	_dismiss_loading()
 	intro_started.emit()
 
 
@@ -136,6 +146,7 @@ func _on_intro_finished(skipped: bool) -> void:
 	if skipped or not _build_done:
 		_eyes_closed = true
 		_close_eyes()   # ohitus tai alue kesken: silmät kiinni kunnes alue on valmis
+		_loading = LoadingScreen.show_on(self)
 	_try_hand_over()
 
 
