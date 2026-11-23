@@ -590,7 +590,7 @@
     "main": {
      "kind": "pool",
      "dx": 0.0,
-     "dz": 0.0
+     "dz": 1.5
     },
     "support": [
      {

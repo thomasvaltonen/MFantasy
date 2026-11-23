@@ -101,9 +101,74 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   }
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
+  // ---- Laajennus (23.11.): 16 uutta kammiota (10 maatasolla, 6 yläkerroksessa); suunnitelma docs/ehdotus_aloitusalue_laajennus.md ----
+  // Oma satunnaisgeneraattori (r3) ja lisäys vasta vanhan geometrian jälkeen: vanhat kammiot ja käytävät pysyvät samoina (luolan `min` lukitaan alla).
+  {
+    let s3 = 31337; const r3 = () => { s3 = (s3 * 1103515245 + 12345) & 0x7fffffff; return s3 / 0x7fffffff; };
+    const j3 = (a) => (r3() - 0.5) * 2 * a;
+    // [x, y, z, rx, rz]; y: lattia noin y + 1,5 - 3,2 (maataso 8 -> lattia 6,3; yläkerros 20,7 -> lattia 19)
+    const NEW = {
+      I: [-48, 8, -16, 6.5, 6.5], J: [-46, 8, 32, 3.6, 10], K: [-22, 8, 44, 7, 6], L: [14, 9, 38, 7, 6.5], M: [46, 9, 26, 6.5, 6.5],
+      N: [60, 9, -8, 6, 6], O: [34, 9, -30, 7, 6.5], P: [12, 8, -48, 6.5, 6], Q: [-36, 7, -42, 6.5, 6.5], R: [-47, 8, 10, 5.5, 5.5],
+      S: [-30, 8, -20, 6, 6], T: [28, 9, 28, 6.5, 6], U: [-48, 8, -32, 6, 6], V: [44, 9, -16, 6.5, 6.5], W: [6, 8, -30, 6, 6], X: [60, 9, 16, 6, 6],
+    };
+    const NP = (k) => [NEW[k][0], NEW[k][1] + 1.5, NEW[k][2]];
+    for (const k in NEW) { const [x, y, z, rx, rz] = NEW[k]; c.hall(x, y + 1.5, z, rx, 5.3, rz, 3.2); }
+    // yhteydet: [a, b, tyyppi]; jokaisessa kammiossa vähintään kaksi reittiä, yläkerrokseen kiipeily tai ryömintä
+    const NEWLINKS = [["A", "I", "normal"], ["I", "Q", "crawl"], ["F", "J", "normal"], ["J", "R", "crawl"], ["R", "A", "normal"], ["E", "K", "normal"], ["K", "L", "crawl"], ["E", "L", "normal"],
+      ["L", "M", "normal"], ["D", "M", "normal"], ["M", "N", "normal"], ["H", "N", "normal"], ["N", "O", "crawl"], ["C", "O", "normal"], ["O", "P", "normal"], ["G", "P", "crawl"],
+      ["G", "Q", "normal"], ["Q", "I", "normal"],
+      ["B", "S", "normal"], ["I", "S", "crawl"], ["S", "U", "normal"], ["Q", "U", "normal"], ["I", "U", "crawl"], ["L", "T", "normal"], ["M", "T", "crawl"], ["O", "V", "normal"], ["N", "V", "crawl"], ["V", "X", "normal"], ["G", "W", "normal"], ["P", "W", "crawl"], ["M", "X", "normal"], ["H", "X", "crawl"]];
+    const PT = (k) => (NEW[k] ? NP(k) : P(k));
+    // käytävän pää kammion reunalla (ei keskellä): keskikohta on usein altaan tai pesän paikka, ja käytävä siinä muuttaisi lattiaa (test_spaces: altaan reunat)
+    const PTO = (k, toward) => {
+      const h = NEW[k] || ch[k], base = PT(k), t = PT(toward);
+      const dx = t[0] - base[0], dz = t[2] - base[2], L = Math.hypot(dx, dz) || 1, rr = 1.0 * Math.min(h[3], h[4]);
+      return [base[0] + dx / L * rr, base[1], base[2] + dz / L * rr];
+    };
+    // Nousu (kiipeily tai ryömintä ylös): jyrkkyys enintään noin 25 astetta, joten polku mutkittelee sivulle, jos suora matka olisi liian lyhyt (navigointi ei nouse jyrkkää)
+    const ramp = (pa, pb, r0) => {
+      const dxz = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]) || 1, dy = Math.abs(pb[1] - pa[1]);
+      const target = dy * 2.3;
+      const nx = -(pb[2] - pa[2]) / dxz, nz = (pb[0] - pa[0]) / dxz;
+      let amp = 0; if (target > dxz * 1.02) { amp = Math.sqrt(Math.max((target / dxz - 1) * 2, 0)) * dxz * 0.4; }
+      const sg = r3() < 0.5 ? -1 : 1, N = 9, pts = [];
+      for (let i = 0; i <= N; i++) { const t = i / N, sw = Math.sin(Math.PI * t) * amp * sg; pts.push([pa[0] + (pb[0] - pa[0]) * t + nx * sw, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t + nz * sw]); }
+      c.tube(pts, r0); return pts;
+    };
+    for (const [a, b, type] of NEWLINKS) {
+      const up0 = Math.abs(PT(a)[1] - PT(b)[1]) > 3;
+      const r0 = type === "crawl" ? 1.3 : (up0 ? 3.1 + r3() * 0.3 : 2.2 + r3() * 0.6);   // nousut leveämpiä: kapea kohinan kaventama putki ei päästä navigointia ylös
+      const up = Math.abs(PT(a)[1] - PT(b)[1]) > 3;
+      const pa = PTO(a, b), pb = PTO(b, a);
+      const pts = up ? ramp(pa, pb, r0) : c.wind(pa, pb, r0, 3.0, 3, 0, j3);
+      if (type === "wet") { const m = pts[2]; basins.push({ center: [+m[0].toFixed(2), +m[2].toFixed(2)], y: +(m[1] - r0).toFixed(2), radius: 2.6, depth: 0.6 }); water.push({ center: [m[0], m[2]], radius: 1.5, y: +(m[1] - r0 - 0.2).toFixed(2), basin: basins.length - 1 }); }
+    }
+    // pääpiirteet geometriana (kullakin oma, erilainen kuin vanhoilla): lattia fl = hallin keskikorkeus - 3,2
+    for (const k in NEW) {
+      const [x, y, z, rx, rz] = NEW[k]; const cy = y + 1.5, fl = cy - 3.2;
+      if (k === "I") { for (let i = 0; i < 4; i++) c.solid(x - 4.5 + i * 2.4, fl + 0.3 + i * 0.5, z, 1.5, 0.8, 5.0); }                      // porrastetut terassit
+      else if (k === "J") { c.solid(x + 1.8, fl + 0.4, z - 4, 0.9, 1.6, 1.6); c.solid(x - 1.8, fl + 0.4, z + 2, 0.9, 1.6, 1.6); }              // pitkä kaikukäytävä (kapea, kaksi pilaria)
+      else if (k === "K") { c.pit(x, fl - 0.4, z, 3.2, 2.6, 3.2); }                                                                           // upotettu kuoppa
+      else if (k === "L") { c.tube([[x - 2.6, cy + 1, z], [x - 2.6, cy + 9, z], [x - 2.6, cy + 17, z]], [1.3, 1.1, 1.0]); c.tube([[x + 2.6, cy + 1, z + 1], [x + 2.6, cy + 9, z + 1], [x + 2.6, cy + 16, z + 1]], [1.2, 1.0, 0.9]); }   // kaksi savupiippua
+      else if (k === "M") { for (let i = 0; i < 5; i++) c.solid(x - 4.2 + i * 1.8, fl + 0.3 + i * 0.5, z + j3(0.3), 1.1, 0.7, rz * 0.7); }       // vinolattia: rinne kammion läpi
+      else if (k === "N") { }   // tavallinen sali (rinnerakenteet aiheuttivat proppilöydöksiä)
+      else if (k === "O") { for (let i = 0; i < 6; i++) c.solid(x - 4 + i * 1.6, fl + 1.2, z + j3(2.5), 0.45, 1.5, 1.8); }                         // pystyyn nojaavat laatat
+      else if (k === "P") { c.pit(x, fl - 1.2, z, rx * 0.8, 3.5, 1.8); c.solid(x, fl + 0.5, z, rx * 0.85, 0.45, 0.8); }                          // kuilu ja siltakivi
+      else if (k === "Q") { for (let i = 0; i < 4; i++) { c.solid(x - 3.9 + i * 2.6, fl + 0.3, z - 2.8, 0.55, 2.6, 0.55); c.solid(x - 3.9 + i * 2.6, fl + 0.3, z + 2.8, 0.55, 2.6, 0.55); } }   // pylväsrivi
+      else if (k === "R") { c.tube([[x, cy + 2, z], [x + 0.4, cy + 9, z + 0.3], [x + 0.8, cy + 15, z + 0.4]], [0.9, 0.6, 0.5]); }                   // katossa halkeama
+      else if (k === "S") { }   // tavallinen sali
+      else if (k === "T") { c.solid(x - 3.2, fl + 1.2, z, 0.9, 2.6, 0.9); c.solid(x + 3.2, fl + 1.2, z, 0.9, 2.6, 0.9); c.solid(x, fl + 3.1, z, 3.3, 0.5, 0.9); }   // sortunut kaari (kaksi pylvästä ja poikkipalkki)
+      else if (k === "U") { c.pit(x - 2.8, fl - 0.4, z, 2.4, 1.6, 2.4); c.pit(x + 2.8, fl - 0.4, z + 1.0, 2.2, 1.5, 2.2); }                      // kaksi kuvetta
+      else if (k === "V") { for (let i = 0; i < 4; i++) c.solid(x, fl + 0.3 + i * 0.5, z - 3.4 + i * 1.7, rx * 0.6, 0.6, 0.7); }                    // penkkirivi (porrastus)
+      else if (k === "W") { c.tube([[x, cy + 2, z], [x, cy + 9, z], [x, cy + 16, z]], [0.7, 0.5, 0.5]); c.pit(x, fl - 0.4, z, 1.8, 1.4, 1.8); }    // vuotava katto ja kuoppa
+      else if (k === "X") { }                                                                                                                      // matala ryömintäkammio (ei lisäpiirteitä; paikka piilotetulle huoneelle)
+    }
+  }
   c.c.ground_y = 46; c.c.ground_amp = 2.0;
   const sA = stub(c, [ch.H[0] + 4, ch.H[2]], 9.5, [1, 0]);
   R.r1.cave = c.bounds({ ymax: 54 });
+  R.r1.cave.bounds.min = [-56, -8, -57];   // alaraja lukitaan (vain max kasvaa): lopullinen [-62,-8,-63] (huoneiden käsittely vähentää 6 m); pintaverkon ruudukko ja vanhat kammiot pysyvät samoina
   setTransition("r1", "to_r2", sA);
   R.r1.transitions.find(x => x.id === "to_r2").blend = 30;   // geologia, ääni ja valo vaihtuvat vähitellen rajan tuntumassa
   R.r1.spawn = [-28, 0];
@@ -583,8 +648,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
 }
 // aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
 const ROOM_PLAN = [
-  ["r1", 5, [-48, 30], 12, 12, "cave", 0, 2, false],
-  ["r1", 7, [56, -22], 12, 12, "cave", 0, 1, false],
+  ["r1", 24, [76, 32], 12, 12, "cave", 0, 2, false],   // aloitusalueen ainoa huone (23.11.): piilotettu, kammion X takana (hall-indeksi 24 = X)
   ["r2", [28, 8], [44, 24], 12, 12, "cave", 0, 2, true],
   ["r2", [-40, 6], [-56, 22], 12, 12, "cave", 0, 1, false],
   ["r3", 1, [-34, -62], 12, 12, "cave", 0, 2, false],

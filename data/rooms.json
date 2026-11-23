@@ -65,9 +65,7 @@
     "guard": {
      "species": "skirmisher",
      "distance": 3.5
-    }
-   },
-   "t2": {
+    },
     "lock": {
      "stat": "tier",
      "gte": 1

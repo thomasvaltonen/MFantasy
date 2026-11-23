@@ -125,6 +125,6 @@ func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
 				prev = yy
 			if worst < 0.7:
 				walkable += 1
-		assert_gte(walkable, 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa)" % walkable)
+		assert_gte(walkable, 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa, allas %s r %.1f y %.2f)" % [walkable, str(c), r, y])
 	for w in def["cave"]["water"]:
 		assert_true(w.has("basin"))

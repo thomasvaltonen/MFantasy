@@ -80,7 +80,7 @@ func _build_den() -> void:
 				continue
 			var gp := PropKit.make(role, grng, grng.randf_range(0.4, 0.6) if role == "camp_goods" else 0.7, "height")
 			nook.add_child(gp)
-			gp.position = Vector3((1.0 if role == "camp_goods" else -1.0) * grng.randf_range(2.3, 2.7), 0.03, grng.randf_range(-0.8, 0.6))   # petipaikan sivuille, luiden (enintään 1,75 m) ja hutun (enintään 1,1 m) ulkopuolelle
+			gp.position = Vector3((1.0 if role == "camp_goods" else -1.0) * grng.randf_range(3.0, 3.4), 0.03, grng.randf_range(-0.8, 0.6))   # petipaikan sivuille, luiden (enintään 1,75 m) ja hutun (enintään 1,1 m) ulkopuolelle
 			gp.rotation.y = grng.randf() * TAU
 			if ground.is_valid() and not Placement.settle_node(gp, ground, 1.0, 0.2, true):
 				gp.queue_free()
