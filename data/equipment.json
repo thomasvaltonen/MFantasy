@@ -646,7 +646,8 @@
   "sneak_speed_mult": "Muuttaa hiipimisen nopeutta.",
   "low_hp_damage_mult": "Muuttaa vahinkoasi, kun terveytesi on vähissä.",
   "low_hp_speed_mult": "Muuttaa nopeuttasi, kun terveytesi on vähissä.",
-  "skill": "Nostaa kyseisen taidon tasoa niin kauan kuin esine on päällä."
+  "skill": "Nostaa kyseisen taidon tasoa niin kauan kuin esine on päällä.",
+  "stamina_regen_mult": "Muuttaa sitä, kuinka nopeasti kestävyytesi palautuu, tällä prosenttimäärällä."
  },
  "stat_help": {
   "HP": "Terveys: kuolet, kun se loppuu.",
