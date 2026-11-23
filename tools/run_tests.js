@@ -177,7 +177,7 @@ async function run(group) {
   const args = ["--headless", "--path", ".", "-s", "addons/gut/gut_cmdln.gd", "-gexit", "-gjunit_xml_file=" + xml];
   if (one) args.push("-gselect=" + one);
   else args.push("-gdir=res://tests/" + group, "-ginclude_subdirs");
-  const r = Object.assign(await runProc(group, args, one ? LIMITS.slow : LIMITS[group]), { xml });
+  const r = Object.assign(await runProc(group, args, one ? LIMITS.slow : LIMITS[group], group === "audit" ? { TEST_LIMIT_S: "400" } : {}), { xml });   // proppitarkistuksen alueajo (r1 noin 125 s) ylittää 120 s:n oletusrajan
   fs.writeFileSync("test_" + group + ".log", r.out);
   const okG = report(group, [r]);
   if (!okG) await recordOutcomes([r], group);
@@ -216,7 +216,7 @@ async function runChanged() {
   if (!sel.length) return ok;
   const xml = process.cwd().split("\\").join("/") + "/test_changed.xml";
   const args = gutFileArgs(sel.map((t) => "tests/" + t), xml);
-  const r = Object.assign(await runProc("changed", args, LIMITS.slow, {}, 600000), { xml });
+  const r = Object.assign(await runProc("changed", args, LIMITS.slow, sel.some((t) => t.startsWith("audit/")) ? { TEST_LIMIT_S: "400" } : {}, 600000), { xml });
   fs.writeFileSync("test_changed.log", r.out);
   console.log("   ajetut: " + sel.join(", "));
   const okC = report("changed", [r]);

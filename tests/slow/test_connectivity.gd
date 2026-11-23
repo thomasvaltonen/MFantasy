@@ -43,7 +43,35 @@ func _check_region(rid: String) -> Array:
 	return bad
 
 
-func test_all_important_points_reachable_in_every_region() -> void:
-	for rid in DataDB.regions["regions"]:
-		var bad: Array = await _check_region(rid)
-		assert_eq(bad.size(), 0, "%s: saavuttamattomat pisteet: %s" % [rid, str(bad)])
+func _assert_reachable(rid: String) -> void:
+	var bad: Array = await _check_region(rid)
+	assert_eq(bad.size(), 0, "%s: saavuttamattomat pisteet: %s" % [rid, str(bad)])
+
+
+# yksi testi aluetta kohden: alueen rakennus on noin 20 s, ja 120 s:n testikohtainen raja koskee yhtä aluetta
+func test_r1_important_points_reachable() -> void:
+	await _assert_reachable("r1")
+
+
+func test_r2_important_points_reachable() -> void:
+	await _assert_reachable("r2")
+
+
+func test_r3_important_points_reachable() -> void:
+	await _assert_reachable("r3")
+
+
+func test_r4_important_points_reachable() -> void:
+	await _assert_reachable("r4")
+
+
+func test_r5_important_points_reachable() -> void:
+	await _assert_reachable("r5")
+
+
+func test_r6_important_points_reachable() -> void:
+	await _assert_reachable("r6")
+
+
+func test_every_region_has_a_connectivity_test() -> void:
+	assert_eq(DataDB.regions["regions"].size(), 6, "alueita on 6: lisää uudelle alueelle oma testi yllä")

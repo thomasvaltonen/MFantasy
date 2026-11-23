@@ -23,3 +23,8 @@
 {"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"failure"}
 {"file":"res://tests/slow/test_nest_remains.gd","test":"","date":"2026-11-23T13:54:09.197Z","group":"slow","class":"timeout","note":"ryhmän aikaraja"}
 {"file":"res://tests/slow/test_world_state.gd","test":"","date":"2026-11-23T14:32:39.741Z","group":"changed","class":"timeout","note":"viimeiset: * test_world_has_six_regions_with_gated_routes_and_an_outdoor_area"}
+{"file":"res://tests/slow/test_connectivity.gd","test":"","date":"2026-11-23T14:55:21.468Z","group":"changed","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"res://tests/audit/test_prop_audit.gd","test":"","date":"2026-11-23T15:11:41.731Z","group":"changed","class":"timeout","note":"ryhmän aikaraja"}
+{"file":"res://tests/fast/test_region_layout.gd","test":"","date":"2026-11-23T15:27:22.616Z","group":"fast","class":"timeout","note":"viimeiset: * test_nest_platforms_are_flat_and_open"}
+{"file":"tests/audit/test_prop_audit.gd","test":"test_r2_props","date":"2026-11-23T15:42:08.688Z","group":"changed","class":"failure"}
+{"file":"tests/slow/test_placement.gd","test":"test_loose_items_chests_nests_and_structures_are_grounded","date":"2026-11-23T15:42:08.688Z","group":"changed","class":"failure"}
