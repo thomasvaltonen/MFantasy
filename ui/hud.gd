@@ -30,6 +30,8 @@ var _hunger_text: Label
 var _xp_text: Label
 var _ghost_wait := 0.6
 var _log_items: Array = []  # {label, age}
+const CORNER_X := 48   # palkkien etäisyys näytön reunasta
+const CORNER_Y := 40
 var _hotbar: HBoxContainer
 var _hotbar_cells: Array = []
 var _menu: Control
@@ -80,28 +82,39 @@ func _ready() -> void:
 	plate.theme = Noir.make_theme()
 	plate.theme_type_variation = &"HudBare"
 	plate.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	plate.offset_left = UiStyle.SP4
-	plate.offset_top = UiStyle.SP4
+	plate.offset_left = CORNER_X   # ilmaa näytön kulmiin
+	plate.offset_top = CORNER_Y
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.name = "StatPlate"
 	_root.add_child(plate)
-	var sv := VBoxContainer.new()
+	# Yläkulma: taso, titteli (muoto), taitopisteet ja XP-palkki. Alakulma: HP, MP, ST ja Nälkä (käyttäjän linja 24.11.).
+	var sv := VBoxContainer.new()   # yläplaatta
 	sv.add_theme_constant_override("separation", 6)
 	plate.add_child(sv)
-	var hp_row := _noir_row(sv, "HP", Noir.HP_LABEL, Noir.HP_BAR, true)
+	var plate_b := PanelContainer.new()
+	plate_b.theme = Noir.make_theme()
+	plate_b.theme_type_variation = &"HudBare"
+	plate_b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	plate_b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	plate_b.offset_left = CORNER_X
+	plate_b.offset_bottom = -CORNER_Y
+	plate_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate_b.name = "VitalsPlate"
+	_root.add_child(plate_b)
+	var sb := VBoxContainer.new()   # alaplaatta
+	sb.add_theme_constant_override("separation", 6)
+	plate_b.add_child(sb)
+	var hp_row := _noir_row(sb, "HP", Noir.HP_LABEL, Noir.HP_BAR, true)
 	_hp_ghost = hp_row["ghost"]
 	_hp_fill = hp_row["fill"]
 	_hp_text = hp_row["text"]
-	var mp_row := _noir_row(sv, "MP", Noir.MP_LABEL, Noir.MP_BAR)
+	var mp_row := _noir_row(sb, "MP", Noir.MP_LABEL, Noir.MP_BAR)
 	_mp_fill = mp_row["fill"]
 	_mp_text = mp_row["text"]
-	var st_row := _noir_row(sv, "ST", Noir.ST_LABEL, Noir.ST_BAR)
+	var st_row := _noir_row(sb, "ST", Noir.ST_LABEL, Noir.ST_BAR)
 	_st_fill = st_row["fill"]
 	_st_text = st_row["text"]
-	var xp_row := _noir_row(sv, "XP", Noir.XP_LABEL, Noir.XP_BAR)
-	_xp_fill = xp_row["fill"]
-	_xp_text = xp_row["text"]
-	var hu_row := _noir_row(sv, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
+	var hu_row := _noir_row(sb, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
 	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
@@ -130,6 +143,9 @@ func _ready() -> void:
 	_cap_label.add_theme_font_size_override("font_size", 16)
 	_cap_label.text = "Katto (kokemus kertyy)"
 	lv2.add_child(_cap_label)
+	var xp_row := _noir_row(sv, "XP", Noir.XP_LABEL, Noir.XP_BAR)
+	_xp_fill = xp_row["fill"]
+	_xp_text = xp_row["text"]
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
