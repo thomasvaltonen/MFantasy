@@ -620,6 +620,2312 @@
      0.3
     ]
    }
+  },
+  "hood_iron": {
+   "name": "Rautainen huppu",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Peittää kasvot ja vaimentaa äänet. Karkeaa rautaa.",
+   "effects": {
+    "night_vision": 0.09,
+    "noise_mult_sneak": -0.086,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "mask_copper": {
+   "name": "Kuparinen naamio",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Peittää ilmeen: vihollinen ei näe, mihin isket. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "crit_chance": 0.022,
+    "sneak_attack_mult": 0.173,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "crown_ember": {
+   "name": "Tulikivinen kruunu",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Painaa päässä mutta terävöittää mielen. Hehkuu himmeästi.",
+   "effects": {
+    "mastery_gain_mult": 0.084,
+    "max_mp_add": 13,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ]
+   }
+  },
+  "crown_silk": {
+   "name": "Silkkinen kruunu",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Painaa päässä mutta terävöittää mielen. Hämähäkinseittiä muistuttava silkki.",
+   "effects": {
+    "mastery_gain_mult": 0.084,
+    "max_mp_add": 13,
+    "noise_mult_walk": -0.112
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.28,
+     0.25,
+     0.4
+    ]
+   }
+  },
+  "hood_bone": {
+   "name": "Luinen huppu",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Peittää kasvot ja vaimentaa äänet. Koottu luista.",
+   "effects": {
+    "night_vision": 0.05,
+    "noise_mult_sneak": -0.048,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "crown_bone": {
+   "name": "Luinen kruunu",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Painaa päässä mutta terävöittää mielen. Koottu luista.",
+   "effects": {
+    "mastery_gain_mult": 0.03,
+    "max_mp_add": 5,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "helm_copper": {
+   "name": "Kuparinen kypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Suojaa päätä iskuilta. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "max_hp_add": 9,
+    "resist_physical": 0.036,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "cap_rope": {
+   "name": "Köysinen lakki",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Pieni mutta sitkeä lakki. Punottua köyttä.",
+   "effects": {
+    "max_hp_add": 4,
+    "eat_heal_mult": 0.06,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "mask_bark": {
+   "name": "Kaarnainen naamio",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Peittää ilmeen: vihollinen ei näe, mihin isket. Kovaa kaarnaa.",
+   "effects": {
+    "crit_chance": 0.012,
+    "sneak_attack_mult": 0.096,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "cap_lichen": {
+   "name": "Jäkäläinen lakki",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Pieni mutta sitkeä lakki. Kitkerää jäkälää.",
+   "effects": {
+    "max_hp_add": 7,
+    "eat_heal_mult": 0.108,
+    "poison_duration": 0.54
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.55,
+     0.62,
+     0.4
+    ]
+   }
+  },
+  "helm_spiked": {
+   "name": "Piikikäs kypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Suojaa päätä iskuilta. Piikkejä joka puolella.",
+   "effects": {
+    "max_hp_add": 9,
+    "resist_physical": 0.036,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "crown_leather": {
+   "name": "Nahkainen kruunu",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Painaa päässä mutta terävöittää mielen. Kulunutta nahkaa.",
+   "effects": {
+    "mastery_gain_mult": 0.03,
+    "max_mp_add": 5,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "mask_obsidian": {
+   "name": "Obsidiaaninen naamio",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Peittää ilmeen: vihollinen ei näe, mihin isket. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "crit_chance": 0.034,
+    "sneak_attack_mult": 0.269,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "hood_ember": {
+   "name": "Tulikivinen huppu",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Peittää kasvot ja vaimentaa äänet. Hehkuu himmeästi.",
+   "effects": {
+    "night_vision": 0.14,
+    "noise_mult_sneak": -0.134,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ]
+   }
+  },
+  "band_copper": {
+   "name": "Kuparinen otsapanta",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Pitää hien pois silmistä. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "stamina_regen_mult": 0.108,
+    "max_stamina_add": 9,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "band_obsidian": {
+   "name": "Obsidiaaninen otsapanta",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Pitää hien pois silmistä. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "stamina_regen_mult": 0.168,
+    "max_stamina_add": 13,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "cap_moss": {
+   "name": "Sammaleinen lakki",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Pieni mutta sitkeä lakki. Elävää sammalta.",
+   "effects": {
+    "max_hp_add": 4,
+    "eat_heal_mult": 0.06,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "helm_iron": {
+   "name": "Rautainen kypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Suojaa päätä iskuilta. Karkeaa rautaa.",
+   "effects": {
+    "max_hp_add": 9,
+    "resist_physical": 0.068
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "helm_ember": {
+   "name": "Tulikivinen kypärä",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Suojaa päätä iskuilta. Hehkuu himmeästi.",
+   "effects": {
+    "max_hp_add": 14,
+    "resist_physical": 0.056,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ]
+   }
+  },
+  "helm_lichen": {
+   "name": "Jäkäläinen kypärä",
+   "slot": "head",
+   "tier": 2,
+   "desc": "Suojaa päätä iskuilta. Kitkerää jäkälää.",
+   "effects": {
+    "max_hp_add": 9,
+    "resist_physical": 0.036,
+    "poison_duration": 0.54
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.55,
+     0.62,
+     0.4
+    ]
+   }
+  },
+  "band_moss": {
+   "name": "Sammaleinen otsapanta",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Pitää hien pois silmistä. Elävää sammalta.",
+   "effects": {
+    "stamina_regen_mult": 0.06,
+    "max_stamina_add": 5,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "band_bark": {
+   "name": "Kaarnainen otsapanta",
+   "slot": "head",
+   "tier": 1,
+   "desc": "Pitää hien pois silmistä. Kovaa kaarnaa.",
+   "effects": {
+    "stamina_regen_mult": 0.06,
+    "max_stamina_add": 5,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "hood_crystal": {
+   "name": "Kristallinen huppu",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Peittää kasvot ja vaimentaa äänet. Kirkasta kristallia.",
+   "effects": {
+    "night_vision": 0.14,
+    "noise_mult_sneak": -0.134,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "hood",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "cap_obsidian": {
+   "name": "Obsidiaaninen lakki",
+   "slot": "head",
+   "tier": 3,
+   "desc": "Pieni mutta sitkeä lakki. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "max_hp_add": 11,
+    "eat_heal_mult": 0.168,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "helm",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "pauldrons_bark": {
+   "name": "Kaarnainen olkapanssari",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Leveät olkasuojat iskujen varalle. Kovaa kaarnaa.",
+   "effects": {
+    "resist_physical": 0.033,
+    "knockback_mult": 0.05
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "vest_dusk": {
+   "name": "Hämäränvärinen liivi",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Kevyt ja joustava. Imee valoa itseensä.",
+   "effects": {
+    "max_hp_add": 11,
+    "hp_regen": 0.072,
+    "noise_mult_sneak": -0.086
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.22,
+     0.24,
+     0.4
+    ]
+   }
+  },
+  "robe_crystal": {
+   "name": "Kristallinen kaapu",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Taikojen kuljettajan vaate. Kirkasta kristallia.",
+   "effects": {
+    "max_mp_add": 20,
+    "mp_regen_mult": 0.224,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "cloak_crystal": {
+   "name": "Kristallinen viitta",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Hulmuaa hiljaa varjoissa. Kirkasta kristallia.",
+   "effects": {
+    "noise_mult_walk": -0.14,
+    "noise_mult_sneak": -0.134,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "armor_crystal": {
+   "name": "Kristallinen haarniska",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Raskas suoja: hidastaa mutta kestää. Kirkasta kristallia.",
+   "effects": {
+    "resist_physical": 0.084,
+    "speed_mult": -0.034,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "vest_rope": {
+   "name": "Köysinen liivi",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Kevyt ja joustava. Punottua köyttä.",
+   "effects": {
+    "max_hp_add": 6,
+    "hp_regen": 0.04,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "robe_obsidian": {
+   "name": "Obsidiaaninen kaapu",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Taikojen kuljettajan vaate. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "max_mp_add": 20,
+    "mp_regen_mult": 0.224,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "scarf_bone": {
+   "name": "Luinen kaulavaate",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Lämmittää ja säästää voimia. Koottu luista.",
+   "effects": {
+    "hunger_rate_mult": -0.03,
+    "max_hp_add": 3,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "robe_dusk": {
+   "name": "Hämäränvärinen kaapu",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Taikojen kuljettajan vaate. Imee valoa itseensä.",
+   "effects": {
+    "max_mp_add": 13,
+    "mp_regen_mult": 0.144,
+    "noise_mult_sneak": -0.086
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.22,
+     0.24,
+     0.4
+    ]
+   }
+  },
+  "robe_steel": {
+   "name": "Teräksinen kaapu",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Taikojen kuljettajan vaate. Taottua terästä.",
+   "effects": {
+    "max_mp_add": 20,
+    "mp_regen_mult": 0.224,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "armor_moss": {
+   "name": "Sammaleinen haarniska",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Raskas suoja: hidastaa mutta kestää. Elävää sammalta.",
+   "effects": {
+    "resist_physical": 0.03,
+    "speed_mult": -0.012,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "scarf_silk": {
+   "name": "Silkkinen kaulavaate",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Lämmittää ja säästää voimia. Hämähäkinseittiä muistuttava silkki.",
+   "effects": {
+    "hunger_rate_mult": -0.084,
+    "max_hp_add": 8,
+    "noise_mult_walk": -0.112
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.28,
+     0.25,
+     0.4
+    ]
+   }
+  },
+  "robe_bone": {
+   "name": "Luinen kaapu",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Taikojen kuljettajan vaate. Koottu luista.",
+   "effects": {
+    "max_mp_add": 7,
+    "mp_regen_mult": 0.08,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "robe_copper": {
+   "name": "Kuparinen kaapu",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Taikojen kuljettajan vaate. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "max_mp_add": 19,
+    "mp_regen_mult": 0.144
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "robe_spiked": {
+   "name": "Piikikäs kaapu",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Taikojen kuljettajan vaate. Piikkejä joka puolella.",
+   "effects": {
+    "max_mp_add": 13,
+    "mp_regen_mult": 0.144,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "robe_leather": {
+   "name": "Nahkainen kaapu",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Taikojen kuljettajan vaate. Kulunutta nahkaa.",
+   "effects": {
+    "max_mp_add": 7,
+    "mp_regen_mult": 0.08,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "scarf_obsidian": {
+   "name": "Obsidiaaninen kaulavaate",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Lämmittää ja säästää voimia. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "hunger_rate_mult": -0.084,
+    "max_hp_add": 8,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "robe_scale": {
+   "name": "Suomuinen kaapu",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Taikojen kuljettajan vaate. Suomuja päällekkäin.",
+   "effects": {
+    "max_mp_add": 13,
+    "mp_regen_mult": 0.144,
+    "resist_physical": 0.027
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  "vest_steel": {
+   "name": "Teräksinen liivi",
+   "slot": "body",
+   "tier": 3,
+   "desc": "Kevyt ja joustava. Taottua terästä.",
+   "effects": {
+    "max_hp_add": 28,
+    "hp_regen": 0.112
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "cloak_rope": {
+   "name": "Köysinen viitta",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Hulmuaa hiljaa varjoissa. Punottua köyttä.",
+   "effects": {
+    "noise_mult_walk": -0.05,
+    "noise_mult_sneak": -0.048,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "pauldrons_spiked": {
+   "name": "Piikikäs olkapanssari",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Leveät olkasuojat iskujen varalle. Piikkejä joka puolella.",
+   "effects": {
+    "resist_physical": 0.036,
+    "knockback_mult": 0.09,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "scarf_bark": {
+   "name": "Kaarnainen kaulavaate",
+   "slot": "body",
+   "tier": 1,
+   "desc": "Lämmittää ja säästää voimia. Kovaa kaarnaa.",
+   "effects": {
+    "hunger_rate_mult": -0.03,
+    "max_hp_add": 3,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "vest_spiked": {
+   "name": "Piikikäs liivi",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Kevyt ja joustava. Piikkejä joka puolella.",
+   "effects": {
+    "max_hp_add": 11,
+    "hp_regen": 0.072,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "plate",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "robe_lichen": {
+   "name": "Jäkäläinen kaapu",
+   "slot": "body",
+   "tier": 2,
+   "desc": "Taikojen kuljettajan vaate. Kitkerää jäkälää.",
+   "effects": {
+    "max_mp_add": 13,
+    "mp_regen_mult": 0.144,
+    "poison_duration": 0.54
+   },
+   "visual": {
+    "kind": "cloak",
+    "color": [
+     0.55,
+     0.62,
+     0.4
+    ]
+   }
+  },
+  "bracers_scale": {
+   "name": "Suomuinen rannekkeet",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Kevyet ja nopeat. Suomuja päällekkäin.",
+   "effects": {
+    "dodge_cost_mult": -0.09,
+    "damage_mult": 0.032,
+    "resist_physical": 0.027
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  "gauntlets_iron": {
+   "name": "Rautainen kourat",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Panssaroidut kädet. Karkeaa rautaa.",
+   "effects": {
+    "damage_mult": 0.054,
+    "resist_physical": 0.055
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "gauntlets_spiked": {
+   "name": "Piikikäs kourat",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Panssaroidut kädet. Piikkejä joka puolella.",
+   "effects": {
+    "damage_mult": 0.054,
+    "resist_physical": 0.023,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "claws_copper": {
+   "name": "Kuparinen kynsikäsineet",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Kynnet repivät hiljaisen uhrin. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "sneak_attack_mult": 0.259,
+    "bleed_on_heavy": 0.58,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "gauntlets_crystal": {
+   "name": "Kristallinen kourat",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Panssaroidut kädet. Kirkasta kristallia.",
+   "effects": {
+    "damage_mult": 0.084,
+    "resist_physical": 0.035,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "claws_lichen": {
+   "name": "Jäkäläinen kynsikäsineet",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Kynnet repivät hiljaisen uhrin. Kitkerää jäkälää.",
+   "effects": {
+    "sneak_attack_mult": 0.259,
+    "bleed_on_heavy": 0.58,
+    "poison_duration": 0.54
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.55,
+     0.62,
+     0.4
+    ]
+   }
+  },
+  "club_scale": {
+   "name": "Suomuinen nuija",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Painava ase: raskaat iskut painavat. Suomuja päällekkäin.",
+   "effects": {
+    "heavy_damage_mult": 0.108,
+    "knockback_mult": 0.09,
+    "resist_physical": 0.027
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  "fists_leather": {
+   "name": "Nahkainen nyrkkirenkaat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Pienet mutta tuhoisat. Kulunutta nahkaa.",
+   "effects": {
+    "crit_mult": 0.072,
+    "damage_mult": 0.021,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "gauntlets_bone": {
+   "name": "Luinen kourat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Panssaroidut kädet. Koottu luista.",
+   "effects": {
+    "damage_mult": 0.048,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "fists_bone": {
+   "name": "Luinen nyrkkirenkaat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Pienet mutta tuhoisat. Koottu luista.",
+   "effects": {
+    "crit_mult": 0.072,
+    "damage_mult": 0.039
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "bracers_iron": {
+   "name": "Rautainen rannekkeet",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Kevyet ja nopeat. Karkeaa rautaa.",
+   "effects": {
+    "dodge_cost_mult": -0.09,
+    "damage_mult": 0.032,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "bracers_steel": {
+   "name": "Teräksinen rannekkeet",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Kevyet ja nopeat. Taottua terästä.",
+   "effects": {
+    "dodge_cost_mult": -0.14,
+    "damage_mult": 0.05,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "gauntlets_obsidian": {
+   "name": "Obsidiaaninen kourat",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Panssaroidut kädet. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "damage_mult": 0.143,
+    "resist_physical": 0.035
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "claws_crystal": {
+   "name": "Kristallinen kynsikäsineet",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Kynnet repivät hiljaisen uhrin. Kirkasta kristallia.",
+   "effects": {
+    "sneak_attack_mult": 0.403,
+    "bleed_on_heavy": 0.9,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "gloves_steel": {
+   "name": "Teräksinen hanskat",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Pitävä ote ja terävä isku. Taottua terästä.",
+   "effects": {
+    "damage_mult": 0.084,
+    "crit_chance": 0.02,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "club_iron": {
+   "name": "Rautainen nuija",
+   "slot": "hands",
+   "tier": 2,
+   "desc": "Painava ase: raskaat iskut painavat. Karkeaa rautaa.",
+   "effects": {
+    "heavy_damage_mult": 0.108,
+    "knockback_mult": 0.09,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "fists_moss": {
+   "name": "Sammaleinen nyrkkirenkaat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Pienet mutta tuhoisat. Elävää sammalta.",
+   "effects": {
+    "crit_mult": 0.072,
+    "damage_mult": 0.021,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "claws_obsidian": {
+   "name": "Obsidiaaninen kynsikäsineet",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Kynnet repivät hiljaisen uhrin. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "sneak_attack_mult": 0.403,
+    "bleed_on_heavy": 0.9,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "club_bark": {
+   "name": "Kaarnainen nuija",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Painava ase: raskaat iskut painavat. Kovaa kaarnaa.",
+   "effects": {
+    "heavy_damage_mult": 0.06,
+    "knockback_mult": 0.05,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "gloves_leather": {
+   "name": "Nahkainen hanskat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Pitävä ote ja terävä isku. Kulunutta nahkaa.",
+   "effects": {
+    "damage_mult": 0.03,
+    "crit_chance": 0.007,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "fists_rope": {
+   "name": "Köysinen nyrkkirenkaat",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Pienet mutta tuhoisat. Punottua köyttä.",
+   "effects": {
+    "crit_mult": 0.072,
+    "damage_mult": 0.021,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "gauntlets",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "bracers_obsidian": {
+   "name": "Obsidiaaninen rannekkeet",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Kevyet ja nopeat. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "dodge_cost_mult": -0.14,
+    "damage_mult": 0.109
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ]
+   }
+  },
+  "club_bone": {
+   "name": "Luinen nuija",
+   "slot": "hands",
+   "tier": 1,
+   "desc": "Painava ase: raskaat iskut painavat. Koottu luista.",
+   "effects": {
+    "heavy_damage_mult": 0.06,
+    "knockback_mult": 0.05,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "bracers_silk": {
+   "name": "Silkkinen rannekkeet",
+   "slot": "hands",
+   "tier": 3,
+   "desc": "Kevyet ja nopeat. Hämähäkinseittiä muistuttava silkki.",
+   "effects": {
+    "dodge_cost_mult": -0.14,
+    "damage_mult": 0.05,
+    "noise_mult_walk": -0.112
+   },
+   "visual": {
+    "kind": "wraps",
+    "color": [
+     0.28,
+     0.25,
+     0.4
+    ]
+   }
+  },
+  "greaves_rope": {
+   "name": "Köysinen sääripanssarit",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Punottua köyttä.",
+   "effects": {
+    "resist_physical": 0.02,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "wraps_copper": {
+   "name": "Kuparinen jalkasiteet",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Vaimentavat askeleen. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "stamina_regen_mult": 0.108,
+    "noise_mult_sneak": -0.086,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "wraps_dusk": {
+   "name": "Hämäränvärinen jalkasiteet",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Vaimentavat askeleen. Imee valoa itseensä.",
+   "effects": {
+    "stamina_regen_mult": 0.108,
+    "noise_mult_sneak": -0.172
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.22,
+     0.24,
+     0.4
+    ]
+   }
+  },
+  "greaves_copper": {
+   "name": "Kuparinen sääripanssarit",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "resist_physical": 0.036,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ]
+   }
+  },
+  "greaves_spiked": {
+   "name": "Piikikäs sääripanssarit",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Piikkejä joka puolella.",
+   "effects": {
+    "resist_physical": 0.036,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ]
+   }
+  },
+  "boots_scale": {
+   "name": "Suomuinen saappaat",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Kestävät pitkän marssin. Suomuja päällekkäin.",
+   "effects": {
+    "max_stamina_add": 11,
+    "speed_mult": 0.029,
+    "resist_physical": 0.027
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  "boots_lichen": {
+   "name": "Jäkäläinen saappaat",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Kestävät pitkän marssin. Kitkerää jäkälää.",
+   "effects": {
+    "max_stamina_add": 11,
+    "speed_mult": 0.029,
+    "poison_duration": 0.54
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.55,
+     0.62,
+     0.4
+    ]
+   }
+  },
+  "boots_rope": {
+   "name": "Köysinen saappaat",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kestävät pitkän marssin. Punottua köyttä.",
+   "effects": {
+    "max_stamina_add": 6,
+    "speed_mult": 0.028
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ]
+   }
+  },
+  "wraps_iron": {
+   "name": "Rautainen jalkasiteet",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Vaimentavat askeleen. Karkeaa rautaa.",
+   "effects": {
+    "stamina_regen_mult": 0.108,
+    "noise_mult_sneak": -0.086,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ]
+   }
+  },
+  "spurs_ember": {
+   "name": "Tulikivinen kannukset",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Antavat vauhtia juoksuun. Hehkuu himmeästi.",
+   "effects": {
+    "speed_mult": 0.067,
+    "sprint_cost_mult": -0.14,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ]
+   }
+  },
+  "greaves_scale": {
+   "name": "Suomuinen sääripanssarit",
+   "slot": "feet",
+   "tier": 2,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Suomuja päällekkäin.",
+   "effects": {
+    "resist_physical": 0.063
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  "greaves_steel": {
+   "name": "Teräksinen sääripanssarit",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Taottua terästä.",
+   "effects": {
+    "resist_physical": 0.056,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "boots_bone": {
+   "name": "Luinen saappaat",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kestävät pitkän marssin. Koottu luista.",
+   "effects": {
+    "max_stamina_add": 6,
+    "speed_mult": 0.016,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ]
+   }
+  },
+  "wraps_silk": {
+   "name": "Silkkinen jalkasiteet",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Vaimentavat askeleen. Hämähäkinseittiä muistuttava silkki.",
+   "effects": {
+    "stamina_regen_mult": 0.168,
+    "noise_mult_sneak": -0.134,
+    "noise_mult_walk": -0.112
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.28,
+     0.25,
+     0.4
+    ]
+   }
+  },
+  "sandals_moss": {
+   "name": "Sammaleinen sandaalit",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kevyet ja hiljaiset. Elävää sammalta.",
+   "effects": {
+    "noise_mult_walk": -0.05,
+    "sprint_cost_mult": -0.04,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "boots_ember": {
+   "name": "Tulikivinen saappaat",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Kestävät pitkän marssin. Hehkuu himmeästi.",
+   "effects": {
+    "max_stamina_add": 17,
+    "speed_mult": 0.045,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ]
+   }
+  },
+  "greaves_leather": {
+   "name": "Nahkainen sääripanssarit",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Kulunutta nahkaa.",
+   "effects": {
+    "resist_physical": 0.02,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "wraps_crystal": {
+   "name": "Kristallinen jalkasiteet",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Vaimentavat askeleen. Kirkasta kristallia.",
+   "effects": {
+    "stamina_regen_mult": 0.168,
+    "noise_mult_sneak": -0.134,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "spurs_bark": {
+   "name": "Kaarnainen kannukset",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Antavat vauhtia juoksuun. Kovaa kaarnaa.",
+   "effects": {
+    "speed_mult": 0.024,
+    "sprint_cost_mult": -0.05,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ]
+   }
+  },
+  "boots_leather": {
+   "name": "Nahkainen saappaat",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Kestävät pitkän marssin. Kulunutta nahkaa.",
+   "effects": {
+    "max_stamina_add": 10,
+    "speed_mult": 0.016
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ]
+   }
+  },
+  "wraps_steel": {
+   "name": "Teräksinen jalkasiteet",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Vaimentavat askeleen. Taottua terästä.",
+   "effects": {
+    "stamina_regen_mult": 0.168,
+    "noise_mult_sneak": -0.134,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "spurs_moss": {
+   "name": "Sammaleinen kannukset",
+   "slot": "feet",
+   "tier": 1,
+   "desc": "Antavat vauhtia juoksuun. Elävää sammalta.",
+   "effects": {
+    "speed_mult": 0.024,
+    "sprint_cost_mult": -0.05,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ]
+   }
+  },
+  "greaves_crystal": {
+   "name": "Kristallinen sääripanssarit",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Suojaavat säärtä ja pitävät pystyssä. Kirkasta kristallia.",
+   "effects": {
+    "resist_physical": 0.056,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "boots",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "sandals_steel": {
+   "name": "Teräksinen sandaalit",
+   "slot": "feet",
+   "tier": 3,
+   "desc": "Kevyet ja hiljaiset. Taottua terästä.",
+   "effects": {
+    "noise_mult_walk": -0.14,
+    "sprint_cost_mult": -0.112,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "wraps_feet",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ]
+   }
+  },
+  "amulet_copper": {
+   "name": "Kuparinen amuletti",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Suojaa ja parantaa. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "heal_on_kill": 0.009,
+    "hp_regen": 0.072,
+    "max_mp_add": 6
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ],
+    "glow": false
+   }
+  },
+  "talisman_silk": {
+   "name": "Silkkinen talismaani",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Katkera hajuinen talismaani. Hämähäkinseittiä muistuttava silkki.",
+   "effects": {
+    "poison_on_hit": 1.4,
+    "poison_duration": 1.12,
+    "noise_mult_walk": -0.112
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.28,
+     0.25,
+     0.4
+    ],
+    "glow": true
+   }
+  },
+  "charm_crystal": {
+   "name": "Kristallinen onnenkalu",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Kirkasta kristallia.",
+   "effects": {
+    "mastery_gain_mult": 0.101,
+    "eat_heal_mult": 0.134,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ],
+    "glow": true
+   }
+  },
+  "charm_spiked": {
+   "name": "Piikikäs onnenkalu",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Piikkejä joka puolella.",
+   "effects": {
+    "mastery_gain_mult": 0.065,
+    "eat_heal_mult": 0.086,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ],
+    "glow": false
+   }
+  },
+  "amulet_scale": {
+   "name": "Suomuinen amuletti",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Suojaa ja parantaa. Suomuja päällekkäin.",
+   "effects": {
+    "heal_on_kill": 0.009,
+    "hp_regen": 0.072,
+    "resist_physical": 0.027
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.4,
+     0.55,
+     0.5
+    ],
+    "glow": false
+   }
+  },
+  "tooth_dusk": {
+   "name": "Hämäränvärinen hammaskoru",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Saaliin hammas, joka janoaa lisää. Imee valoa itseensä.",
+   "effects": {
+    "life_steal": 0.014,
+    "damage_mult": 0.032,
+    "noise_mult_sneak": -0.086
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.22,
+     0.24,
+     0.4
+    ],
+    "glow": false
+   }
+  },
+  "pendant_moss": {
+   "name": "Sammaleinen riipus",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Pieni hohtava korukivi. Elävää sammalta.",
+   "effects": {
+    "max_mp_add": 6,
+    "mp_regen_mult": 0.064,
+    "hp_regen": 0.03
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.3,
+     0.45,
+     0.25
+    ],
+    "glow": false
+   }
+  },
+  "ring_steel": {
+   "name": "Teräksinen sormus",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Kapea rengas, joka tuntuu sormessa. Taottua terästä.",
+   "effects": {
+    "crit_mult": 0.168,
+    "crit_chance": 0.027,
+    "max_hp_add": 11
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.7,
+     0.72,
+     0.78
+    ],
+    "glow": true
+   }
+  },
+  "talisman_ember": {
+   "name": "Tulikivinen talismaani",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Katkera hajuinen talismaani. Hehkuu himmeästi.",
+   "effects": {
+    "poison_on_hit": 1.4,
+    "poison_duration": 1.12,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ],
+    "glow": true
+   }
+  },
+  "ring_leather": {
+   "name": "Nahkainen sormus",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Kapea rengas, joka tuntuu sormessa. Kulunutta nahkaa.",
+   "effects": {
+    "crit_mult": 0.06,
+    "crit_chance": 0.01,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ],
+    "glow": false
+   }
+  },
+  "tooth_bone": {
+   "name": "Luinen hammaskoru",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Saaliin hammas, joka janoaa lisää. Koottu luista.",
+   "effects": {
+    "life_steal": 0.008,
+    "damage_mult": 0.036
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ],
+    "glow": false
+   }
+  },
+  "pendant_bark": {
+   "name": "Kaarnainen riipus",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Pieni hohtava korukivi. Kovaa kaarnaa.",
+   "effects": {
+    "max_mp_add": 6,
+    "mp_regen_mult": 0.064,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ],
+    "glow": false
+   }
+  },
+  "talisman_rope": {
+   "name": "Köysinen talismaani",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Katkera hajuinen talismaani. Punottua köyttä.",
+   "effects": {
+    "poison_on_hit": 0.5,
+    "poison_duration": 0.4,
+    "speed_mult": 0.012
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.62,
+     0.5,
+     0.32
+    ],
+    "glow": false
+   }
+  },
+  "charm_iron": {
+   "name": "Rautainen onnenkalu",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Karkeaa rautaa.",
+   "effects": {
+    "mastery_gain_mult": 0.065,
+    "eat_heal_mult": 0.086,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ],
+    "glow": false
+   }
+  },
+  "tooth_bark": {
+   "name": "Kaarnainen hammaskoru",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Saaliin hammas, joka janoaa lisää. Kovaa kaarnaa.",
+   "effects": {
+    "life_steal": 0.008,
+    "damage_mult": 0.018,
+    "resist_physical": 0.013
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.4,
+     0.3,
+     0.2
+    ],
+    "glow": false
+   }
+  },
+  "tooth_crystal": {
+   "name": "Kristallinen hammaskoru",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Saaliin hammas, joka janoaa lisää. Kirkasta kristallia.",
+   "effects": {
+    "life_steal": 0.022,
+    "damage_mult": 0.05,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ],
+    "glow": true
+   }
+  },
+  "talisman_leather": {
+   "name": "Nahkainen talismaani",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Katkera hajuinen talismaani. Kulunutta nahkaa.",
+   "effects": {
+    "poison_on_hit": 0.5,
+    "poison_duration": 0.4,
+    "max_stamina_add": 4
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.45,
+     0.32,
+     0.22
+    ],
+    "glow": false
+   }
+  },
+  "ring_ember": {
+   "name": "Tulikivinen sormus",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Kapea rengas, joka tuntuu sormessa. Hehkuu himmeästi.",
+   "effects": {
+    "crit_mult": 0.168,
+    "crit_chance": 0.027,
+    "bleed_on_heavy": 0.78
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.95,
+     0.5,
+     0.2
+    ],
+    "glow": true
+   }
+  },
+  "amulet_obsidian": {
+   "name": "Obsidiaaninen amuletti",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Suojaa ja parantaa. Teräviä lasimaisia särmiä.",
+   "effects": {
+    "heal_on_kill": 0.013,
+    "hp_regen": 0.112,
+    "damage_mult": 0.059
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.12,
+     0.12,
+     0.15
+    ],
+    "glow": true
+   }
+  },
+  "pendant_crystal": {
+   "name": "Kristallinen riipus",
+   "slot": "charm",
+   "tier": 3,
+   "desc": "Pieni hohtava korukivi. Kirkasta kristallia.",
+   "effects": {
+    "max_mp_add": 17,
+    "mp_regen_mult": 0.179,
+    "crit_mult": 0.118
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.5,
+     0.8,
+     1.0
+    ],
+    "glow": true
+   }
+  },
+  "talisman_bone": {
+   "name": "Luinen talismaani",
+   "slot": "charm",
+   "tier": 1,
+   "desc": "Katkera hajuinen talismaani. Koottu luista.",
+   "effects": {
+    "poison_on_hit": 0.5,
+    "poison_duration": 0.4,
+    "damage_mult": 0.018
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.82,
+     0.78,
+     0.65
+    ],
+    "glow": false
+   }
+  },
+  "pendant_copper": {
+   "name": "Kuparinen riipus",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Pieni hohtava korukivi. Kuparia, jossa on vihreää patinaa.",
+   "effects": {
+    "max_mp_add": 17,
+    "mp_regen_mult": 0.115
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.72,
+     0.45,
+     0.28
+    ],
+    "glow": false
+   }
+  },
+  "amulet_spiked": {
+   "name": "Piikikäs amuletti",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Suojaa ja parantaa. Piikkejä joka puolella.",
+   "effects": {
+    "heal_on_kill": 0.009,
+    "hp_regen": 0.072,
+    "crit_chance": 0.015
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.5,
+     0.5,
+     0.55
+    ],
+    "glow": false
+   }
+  },
+  "ring_iron": {
+   "name": "Rautainen sormus",
+   "slot": "charm",
+   "tier": 2,
+   "desc": "Kapea rengas, joka tuntuu sormessa. Karkeaa rautaa.",
+   "effects": {
+    "crit_mult": 0.108,
+    "crit_chance": 0.017,
+    "resist_physical": 0.032
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "gem",
+    "color": [
+     0.55,
+     0.58,
+     0.64
+    ],
+    "glow": false
+   }
   }
  },
  "consumables": {

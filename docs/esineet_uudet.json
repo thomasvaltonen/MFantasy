@@ -1,0 +1,602 @@
+{
+ "hood_iron": {
+  "name": "Rautainen huppu",
+  "slot": "head",
+  "tier": 2
+ },
+ "mask_copper": {
+  "name": "Kuparinen naamio",
+  "slot": "head",
+  "tier": 2
+ },
+ "crown_ember": {
+  "name": "Tulikivinen kruunu",
+  "slot": "head",
+  "tier": 3
+ },
+ "crown_silk": {
+  "name": "Silkkinen kruunu",
+  "slot": "head",
+  "tier": 3
+ },
+ "hood_bone": {
+  "name": "Luinen huppu",
+  "slot": "head",
+  "tier": 1
+ },
+ "crown_bone": {
+  "name": "Luinen kruunu",
+  "slot": "head",
+  "tier": 1
+ },
+ "helm_copper": {
+  "name": "Kuparinen kypärä",
+  "slot": "head",
+  "tier": 2
+ },
+ "cap_rope": {
+  "name": "Köysinen lakki",
+  "slot": "head",
+  "tier": 1
+ },
+ "mask_bark": {
+  "name": "Kaarnainen naamio",
+  "slot": "head",
+  "tier": 1
+ },
+ "cap_lichen": {
+  "name": "Jäkäläinen lakki",
+  "slot": "head",
+  "tier": 2
+ },
+ "helm_spiked": {
+  "name": "Piikikäs kypärä",
+  "slot": "head",
+  "tier": 2
+ },
+ "crown_leather": {
+  "name": "Nahkainen kruunu",
+  "slot": "head",
+  "tier": 1
+ },
+ "mask_obsidian": {
+  "name": "Obsidiaaninen naamio",
+  "slot": "head",
+  "tier": 3
+ },
+ "hood_ember": {
+  "name": "Tulikivinen huppu",
+  "slot": "head",
+  "tier": 3
+ },
+ "band_copper": {
+  "name": "Kuparinen otsapanta",
+  "slot": "head",
+  "tier": 2
+ },
+ "band_obsidian": {
+  "name": "Obsidiaaninen otsapanta",
+  "slot": "head",
+  "tier": 3
+ },
+ "cap_moss": {
+  "name": "Sammaleinen lakki",
+  "slot": "head",
+  "tier": 1
+ },
+ "helm_iron": {
+  "name": "Rautainen kypärä",
+  "slot": "head",
+  "tier": 2
+ },
+ "helm_ember": {
+  "name": "Tulikivinen kypärä",
+  "slot": "head",
+  "tier": 3
+ },
+ "helm_lichen": {
+  "name": "Jäkäläinen kypärä",
+  "slot": "head",
+  "tier": 2
+ },
+ "band_moss": {
+  "name": "Sammaleinen otsapanta",
+  "slot": "head",
+  "tier": 1
+ },
+ "band_bark": {
+  "name": "Kaarnainen otsapanta",
+  "slot": "head",
+  "tier": 1
+ },
+ "hood_crystal": {
+  "name": "Kristallinen huppu",
+  "slot": "head",
+  "tier": 3
+ },
+ "cap_obsidian": {
+  "name": "Obsidiaaninen lakki",
+  "slot": "head",
+  "tier": 3
+ },
+ "pauldrons_bark": {
+  "name": "Kaarnainen olkapanssari",
+  "slot": "body",
+  "tier": 1
+ },
+ "vest_dusk": {
+  "name": "Hämäränvärinen liivi",
+  "slot": "body",
+  "tier": 2
+ },
+ "robe_crystal": {
+  "name": "Kristallinen kaapu",
+  "slot": "body",
+  "tier": 3
+ },
+ "cloak_crystal": {
+  "name": "Kristallinen viitta",
+  "slot": "body",
+  "tier": 3
+ },
+ "armor_crystal": {
+  "name": "Kristallinen haarniska",
+  "slot": "body",
+  "tier": 3
+ },
+ "vest_rope": {
+  "name": "Köysinen liivi",
+  "slot": "body",
+  "tier": 1
+ },
+ "robe_obsidian": {
+  "name": "Obsidiaaninen kaapu",
+  "slot": "body",
+  "tier": 3
+ },
+ "scarf_bone": {
+  "name": "Luinen kaulavaate",
+  "slot": "body",
+  "tier": 1
+ },
+ "robe_dusk": {
+  "name": "Hämäränvärinen kaapu",
+  "slot": "body",
+  "tier": 2
+ },
+ "robe_steel": {
+  "name": "Teräksinen kaapu",
+  "slot": "body",
+  "tier": 3
+ },
+ "armor_moss": {
+  "name": "Sammaleinen haarniska",
+  "slot": "body",
+  "tier": 1
+ },
+ "scarf_silk": {
+  "name": "Silkkinen kaulavaate",
+  "slot": "body",
+  "tier": 3
+ },
+ "robe_bone": {
+  "name": "Luinen kaapu",
+  "slot": "body",
+  "tier": 1
+ },
+ "robe_copper": {
+  "name": "Kuparinen kaapu",
+  "slot": "body",
+  "tier": 2
+ },
+ "robe_spiked": {
+  "name": "Piikikäs kaapu",
+  "slot": "body",
+  "tier": 2
+ },
+ "robe_leather": {
+  "name": "Nahkainen kaapu",
+  "slot": "body",
+  "tier": 1
+ },
+ "scarf_obsidian": {
+  "name": "Obsidiaaninen kaulavaate",
+  "slot": "body",
+  "tier": 3
+ },
+ "robe_scale": {
+  "name": "Suomuinen kaapu",
+  "slot": "body",
+  "tier": 2
+ },
+ "vest_steel": {
+  "name": "Teräksinen liivi",
+  "slot": "body",
+  "tier": 3
+ },
+ "cloak_rope": {
+  "name": "Köysinen viitta",
+  "slot": "body",
+  "tier": 1
+ },
+ "pauldrons_spiked": {
+  "name": "Piikikäs olkapanssari",
+  "slot": "body",
+  "tier": 2
+ },
+ "scarf_bark": {
+  "name": "Kaarnainen kaulavaate",
+  "slot": "body",
+  "tier": 1
+ },
+ "vest_spiked": {
+  "name": "Piikikäs liivi",
+  "slot": "body",
+  "tier": 2
+ },
+ "robe_lichen": {
+  "name": "Jäkäläinen kaapu",
+  "slot": "body",
+  "tier": 2
+ },
+ "bracers_scale": {
+  "name": "Suomuinen rannekkeet",
+  "slot": "hands",
+  "tier": 2
+ },
+ "gauntlets_iron": {
+  "name": "Rautainen kourat",
+  "slot": "hands",
+  "tier": 2
+ },
+ "gauntlets_spiked": {
+  "name": "Piikikäs kourat",
+  "slot": "hands",
+  "tier": 2
+ },
+ "claws_copper": {
+  "name": "Kuparinen kynsikäsineet",
+  "slot": "hands",
+  "tier": 2
+ },
+ "gauntlets_crystal": {
+  "name": "Kristallinen kourat",
+  "slot": "hands",
+  "tier": 3
+ },
+ "claws_lichen": {
+  "name": "Jäkäläinen kynsikäsineet",
+  "slot": "hands",
+  "tier": 2
+ },
+ "club_scale": {
+  "name": "Suomuinen nuija",
+  "slot": "hands",
+  "tier": 2
+ },
+ "fists_leather": {
+  "name": "Nahkainen nyrkkirenkaat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "gauntlets_bone": {
+  "name": "Luinen kourat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "fists_bone": {
+  "name": "Luinen nyrkkirenkaat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "bracers_iron": {
+  "name": "Rautainen rannekkeet",
+  "slot": "hands",
+  "tier": 2
+ },
+ "bracers_steel": {
+  "name": "Teräksinen rannekkeet",
+  "slot": "hands",
+  "tier": 3
+ },
+ "gauntlets_obsidian": {
+  "name": "Obsidiaaninen kourat",
+  "slot": "hands",
+  "tier": 3
+ },
+ "claws_crystal": {
+  "name": "Kristallinen kynsikäsineet",
+  "slot": "hands",
+  "tier": 3
+ },
+ "gloves_steel": {
+  "name": "Teräksinen hanskat",
+  "slot": "hands",
+  "tier": 3
+ },
+ "club_iron": {
+  "name": "Rautainen nuija",
+  "slot": "hands",
+  "tier": 2
+ },
+ "fists_moss": {
+  "name": "Sammaleinen nyrkkirenkaat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "claws_obsidian": {
+  "name": "Obsidiaaninen kynsikäsineet",
+  "slot": "hands",
+  "tier": 3
+ },
+ "club_bark": {
+  "name": "Kaarnainen nuija",
+  "slot": "hands",
+  "tier": 1
+ },
+ "gloves_leather": {
+  "name": "Nahkainen hanskat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "fists_rope": {
+  "name": "Köysinen nyrkkirenkaat",
+  "slot": "hands",
+  "tier": 1
+ },
+ "bracers_obsidian": {
+  "name": "Obsidiaaninen rannekkeet",
+  "slot": "hands",
+  "tier": 3
+ },
+ "club_bone": {
+  "name": "Luinen nuija",
+  "slot": "hands",
+  "tier": 1
+ },
+ "bracers_silk": {
+  "name": "Silkkinen rannekkeet",
+  "slot": "hands",
+  "tier": 3
+ },
+ "greaves_rope": {
+  "name": "Köysinen sääripanssarit",
+  "slot": "feet",
+  "tier": 1
+ },
+ "wraps_copper": {
+  "name": "Kuparinen jalkasiteet",
+  "slot": "feet",
+  "tier": 2
+ },
+ "wraps_dusk": {
+  "name": "Hämäränvärinen jalkasiteet",
+  "slot": "feet",
+  "tier": 2
+ },
+ "greaves_copper": {
+  "name": "Kuparinen sääripanssarit",
+  "slot": "feet",
+  "tier": 2
+ },
+ "greaves_spiked": {
+  "name": "Piikikäs sääripanssarit",
+  "slot": "feet",
+  "tier": 2
+ },
+ "boots_scale": {
+  "name": "Suomuinen saappaat",
+  "slot": "feet",
+  "tier": 2
+ },
+ "boots_lichen": {
+  "name": "Jäkäläinen saappaat",
+  "slot": "feet",
+  "tier": 2
+ },
+ "boots_rope": {
+  "name": "Köysinen saappaat",
+  "slot": "feet",
+  "tier": 1
+ },
+ "wraps_iron": {
+  "name": "Rautainen jalkasiteet",
+  "slot": "feet",
+  "tier": 2
+ },
+ "spurs_ember": {
+  "name": "Tulikivinen kannukset",
+  "slot": "feet",
+  "tier": 3
+ },
+ "greaves_scale": {
+  "name": "Suomuinen sääripanssarit",
+  "slot": "feet",
+  "tier": 2
+ },
+ "greaves_steel": {
+  "name": "Teräksinen sääripanssarit",
+  "slot": "feet",
+  "tier": 3
+ },
+ "boots_bone": {
+  "name": "Luinen saappaat",
+  "slot": "feet",
+  "tier": 1
+ },
+ "wraps_silk": {
+  "name": "Silkkinen jalkasiteet",
+  "slot": "feet",
+  "tier": 3
+ },
+ "sandals_moss": {
+  "name": "Sammaleinen sandaalit",
+  "slot": "feet",
+  "tier": 1
+ },
+ "boots_ember": {
+  "name": "Tulikivinen saappaat",
+  "slot": "feet",
+  "tier": 3
+ },
+ "greaves_leather": {
+  "name": "Nahkainen sääripanssarit",
+  "slot": "feet",
+  "tier": 1
+ },
+ "wraps_crystal": {
+  "name": "Kristallinen jalkasiteet",
+  "slot": "feet",
+  "tier": 3
+ },
+ "spurs_bark": {
+  "name": "Kaarnainen kannukset",
+  "slot": "feet",
+  "tier": 1
+ },
+ "boots_leather": {
+  "name": "Nahkainen saappaat",
+  "slot": "feet",
+  "tier": 1
+ },
+ "wraps_steel": {
+  "name": "Teräksinen jalkasiteet",
+  "slot": "feet",
+  "tier": 3
+ },
+ "spurs_moss": {
+  "name": "Sammaleinen kannukset",
+  "slot": "feet",
+  "tier": 1
+ },
+ "greaves_crystal": {
+  "name": "Kristallinen sääripanssarit",
+  "slot": "feet",
+  "tier": 3
+ },
+ "sandals_steel": {
+  "name": "Teräksinen sandaalit",
+  "slot": "feet",
+  "tier": 3
+ },
+ "amulet_copper": {
+  "name": "Kuparinen amuletti",
+  "slot": "charm",
+  "tier": 2
+ },
+ "talisman_silk": {
+  "name": "Silkkinen talismaani",
+  "slot": "charm",
+  "tier": 3
+ },
+ "charm_crystal": {
+  "name": "Kristallinen onnenkalu",
+  "slot": "charm",
+  "tier": 3
+ },
+ "charm_spiked": {
+  "name": "Piikikäs onnenkalu",
+  "slot": "charm",
+  "tier": 2
+ },
+ "amulet_scale": {
+  "name": "Suomuinen amuletti",
+  "slot": "charm",
+  "tier": 2
+ },
+ "tooth_dusk": {
+  "name": "Hämäränvärinen hammaskoru",
+  "slot": "charm",
+  "tier": 2
+ },
+ "pendant_moss": {
+  "name": "Sammaleinen riipus",
+  "slot": "charm",
+  "tier": 1
+ },
+ "ring_steel": {
+  "name": "Teräksinen sormus",
+  "slot": "charm",
+  "tier": 3
+ },
+ "talisman_ember": {
+  "name": "Tulikivinen talismaani",
+  "slot": "charm",
+  "tier": 3
+ },
+ "ring_leather": {
+  "name": "Nahkainen sormus",
+  "slot": "charm",
+  "tier": 1
+ },
+ "tooth_bone": {
+  "name": "Luinen hammaskoru",
+  "slot": "charm",
+  "tier": 1
+ },
+ "pendant_bark": {
+  "name": "Kaarnainen riipus",
+  "slot": "charm",
+  "tier": 1
+ },
+ "talisman_rope": {
+  "name": "Köysinen talismaani",
+  "slot": "charm",
+  "tier": 1
+ },
+ "charm_iron": {
+  "name": "Rautainen onnenkalu",
+  "slot": "charm",
+  "tier": 2
+ },
+ "tooth_bark": {
+  "name": "Kaarnainen hammaskoru",
+  "slot": "charm",
+  "tier": 1
+ },
+ "tooth_crystal": {
+  "name": "Kristallinen hammaskoru",
+  "slot": "charm",
+  "tier": 3
+ },
+ "talisman_leather": {
+  "name": "Nahkainen talismaani",
+  "slot": "charm",
+  "tier": 1
+ },
+ "ring_ember": {
+  "name": "Tulikivinen sormus",
+  "slot": "charm",
+  "tier": 3
+ },
+ "amulet_obsidian": {
+  "name": "Obsidiaaninen amuletti",
+  "slot": "charm",
+  "tier": 3
+ },
+ "pendant_crystal": {
+  "name": "Kristallinen riipus",
+  "slot": "charm",
+  "tier": 3
+ },
+ "talisman_bone": {
+  "name": "Luinen talismaani",
+  "slot": "charm",
+  "tier": 1
+ },
+ "pendant_copper": {
+  "name": "Kuparinen riipus",
+  "slot": "charm",
+  "tier": 2
+ },
+ "amulet_spiked": {
+  "name": "Piikikäs amuletti",
+  "slot": "charm",
+  "tier": 2
+ },
+ "ring_iron": {
+  "name": "Rautainen sormus",
+  "slot": "charm",
+  "tier": 2
+ }
+}

@@ -20,10 +20,8 @@ static var _tex: Dictionary = {}
 static func texture_for(id: String) -> Texture2D:
 	if _map.is_empty():
 		_map = JSON.parse_string(FileAccess.get_file_as_string("res://data/item_icons.json"))["icons"]
-	if not _map.has(id):
-		return null
 	if not _tex.has(id):
-		var path := "res://assets/ui/item_icons/%s.png" % id
+		var path := "res://assets/ui/item_icons/%s.png" % id   # kuva haetaan tunnuksella (kartoitus ei pakollinen: uudet esineet piirtyvät vektoreilla, kunnes kuva tulee)
 		_tex[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	return _tex[id]
 
