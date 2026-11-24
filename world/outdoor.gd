@@ -526,6 +526,7 @@ func _site_ember_camp(c: Vector2) -> void:
 	tw.tween_property(light, "light_energy", 2.6, 0.31)
 	tw.tween_property(light, "light_energy", 3.3, 0.19)
 	_smoke(fire, Vector3(0, 1.6, 0))
+	_flames(fire)
 	var em := CPUParticles3D.new()
 	em.position = Vector3(0, 0.9, 0)
 	em.amount = 18
@@ -576,6 +577,59 @@ func _site_ember_camp(c: Vector2) -> void:
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
 const EMBER_FACE := {}   ## mallin oma aukon suunta: id -> kierto (rad) tulta kohti käännön päälle
+
+## Liekit: pehmeät, lisäävästi sekoittuvat hiukkaset (keltainen -> oranssi -> punainen -> savu), nousevat hiillosten päältä.
+func _flames(parent: Node3D) -> void:
+	var tex := GradientTexture2D.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.particles_anim_h_frames = 1
+	m.particles_anim_v_frames = 1
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = tex
+	m.disable_receive_shadows = true
+	var q := QuadMesh.new()
+	q.size = Vector2(0.26, 0.5)
+	q.material = m
+	var p := CPUParticles3D.new()
+	p.name = "Flames"
+	p.position = Vector3(0, 0.25, 0)
+	p.amount = 40
+	p.lifetime = 0.7
+	p.preprocess = 1.0
+	p.direction = Vector3.UP
+	p.spread = 14.0
+	p.initial_velocity_min = 1.1
+	p.initial_velocity_max = 2.0
+	p.gravity = Vector3(0, 0.6, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.38
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.9))
+	sc.add_point(Vector2(0.5, 1.0))
+	sc.add_point(Vector2(1, 0.15))
+	p.scale_amount_curve = sc
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.85, 0.4, 0.7))
+	ramp.add_point(0.35, Color(1.0, 0.45, 0.08, 0.6))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.35, 0.06, 0.02, 0.0))
+	p.color_ramp = ramp
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+
 
 ## Leirin Meshy-rakennelma, käännettynä tulta kohti. Jos paikka on epätasainen (rinne, kuopan reuna), etsitään lähin tasainen paikka kiertämällä leirin keskipisteen ympäri;
 ## ellei sellaista löydy, rakennelmaa ei aseteta (ei leijuvia teltteja).

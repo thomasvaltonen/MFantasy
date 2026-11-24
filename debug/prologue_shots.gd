@@ -4,6 +4,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var times: PackedStringArray = (a[1] if a.size() > 1 else "3,8,12,16,20,22,24.6,27,29.6,30.3,32,35,38.6,39.4").split(",")
 	var pro := IntroPrologue.new()
+	pro.muted = true
 	add_child(pro)
 	var last := 0.0
 	for ts in times:

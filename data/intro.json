@@ -1,13 +1,7 @@
 {
-  "_comment": "Intron alkuosa (ui/intro_prologue.gd): tekstit [alku s, loppu s, teksti]. Tarina: docs/story.md. Ajat sidottu vaiheisiin (leiri 0-18, kanto 18-24, heitto ja putoaminen 24-30, vesi 30-38, herääminen 38-42).",
-  "length": 42.0,
+  "_comment": "Intron alkuosa (ui/intro_prologue.gd): ruututeksti [alku s, loppu s, teksti]. Vain yksi sana. Otoslista: docs/intro-shotlist.md.",
+  "length": 70.0,
   "lines": [
-    [1.0, 5.0, "Kekäleen heimo. Tulen lapset."],
-    [5.5, 9.5, "Synnyit väärän värisenä."],
-    [10.0, 14.0, "Ennustus puhuu merkistä. Kirous puhuu samasta väristä."],
-    [14.5, 18.0, "Päällikkö katsoo. Hän pelkää."],
-    [18.5, 23.0, "Shamaani julistaa sinut kirotuksi."],
-    [24.0, 28.0, "Heimolaisen verta ei vuodateta. Kuilu ei vuodata."],
-    [33.0, 37.0, "Pohjalla on jo muitakin."]
+    [28.4, 31.2, "Kirottu"]
   ]
 }
