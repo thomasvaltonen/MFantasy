@@ -158,7 +158,7 @@ async function runSlow(nPhases) {
   const mk = (name, files, env) => {
     const xml = process.cwd().split("\\").join("/") + "/test_slow_" + name + ".xml";
     const args = gutFileArgs(files.map((f) => "tests/slow/" + f), xml);
-    return runProc(name, args, LIMITS.slow, env).then((r) => Object.assign(r, { xml }));
+    return runProc(name, args, LIMITS.slow, Object.assign({ TEST_LIMIT_S: nPhases > 1 ? "200" : "120" }, env || {})).then((r) => Object.assign(r, { xml }));
   };
   const procs = await Promise.all(phases.map((ph, i) => mk("p" + (i + 1), ph.files, nPhases > 1 ? phaseEnv(i + 1) : {})));
   if (solo.length) procs.push(await mk("solo", solo, nPhases > 1 ? phaseEnv(0) : {}));
