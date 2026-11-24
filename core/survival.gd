@@ -169,6 +169,35 @@ static func chase_params(monster_id: String, reason: String) -> Dictionary:
 	return {"tenacity": sp * float(rs["tenacity"]), "leash": float(rs["leash"])}
 
 
+static var _ref_cycle := 0.0
+
+
+## Hyökkäyksen kierto (ennakko + isku + toipuminen) sekunteina lajin tiedoista.
+static func attack_cycle(def: Dictionary, telegraph_mult: float = 1.0) -> float:
+	return float(def["telegraph_time"]) * telegraph_mult + float(def["strike_time"]) + float(def["recover_time"])
+
+
+## Kaikkien lajien keskimääräinen hyökkäyskierto (uhka-arvion vertailukohta).
+static func reference_cycle() -> float:
+	if _ref_cycle <= 0.0:
+		var sum := 0.0
+		var n := 0
+		for id in DataDB.monsters:
+			var d: Dictionary = DataDB.monsters[id]
+			if d.has("telegraph_time") and d.has("strike_time") and d.has("recover_time"):
+				sum += attack_cycle(d)
+				n += 1
+		_ref_cycle = sum / float(n) if n > 0 else 1.4
+	return _ref_cycle
+
+
+## Uhka-arvion kerroin lyöntinopeudesta: keskiarvoa nopeampi hyökkäys (lyhyt kierto) kasvattaa arviota, hitaampi pienentää.
+static func attack_speed_factor(cycle: float) -> float:
+	var t: Dictionary = cfg()["threat"]
+	var f := pow(reference_cycle() / maxf(cycle, 0.1), float(t["speed_exponent"]))
+	return clampf(f, float(t["speed_factor_min"]), float(t["speed_factor_max"]))
+
+
 ## Uhka-arvio Arviointia varten: vastuksen vahvuus suhteessa pelaajaan.
 static func threat_label(ratio: float) -> String:
 	var t: Dictionary = cfg()["threat"]
@@ -176,7 +205,7 @@ static func threat_label(ratio: float) -> String:
 		return "ylivoimainen"
 	if ratio >= float(t["dangerous_ratio"]):
 		return "vaarallinen"
-	if ratio >= 0.5:
+	if ratio >= float(t["even_ratio"]):
 		return "tasaväkinen"
 	return "heikompi"
 
