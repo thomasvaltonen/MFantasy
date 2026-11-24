@@ -396,3 +396,6 @@ Päätös: A/B-jako lopetetaan; yksi agentti työskentelee pääkansiossa `MFant
 ## 2026-11-24 – Ulkoalueen uudelleensuunnittelu toteutettu
 Päätös: ulkoalue (r6) rakennetaan luettavaksi muodoltaan, ei merkeillä: datassa reitti luolansuulta kylän portille, jota reunustaa tiheä metsä (reitti puuton), kiviportti puolivälissä, kulunut maa reitillä (shaderin `path_pts`), aurinko paistaa reitin suuntaan, savu asuttujen talojen piipuista ja laudoitettu vanha kaivoksen suu kerrontana (tarina `docs/suunnitelma_ulkoalue.md`). Ei opasteita, tehtävämerkkejä eikä pakotettua reittiä (käyttäjän linja: pieni ohjaus). Pelitestaus: reitin luettavuus.
 
+
+## 2026-11-24 – Uusi tarina kirjattu (Gorbave)
+Päätös: käyttäjän käsikirjoittama tarina (kekäleiden heimo, kirottu pelaaja heitetty luolaan, päällikkö Demon Kingiksi, kosto helvettimaailmassa) kirjattu tiedostoon `docs/story.md`. Vain kirjaus: ei toteutusta eikä kehittelyä ennen käyttäjän pyyntöä. Ristiriidat nykytilan kanssa listattu tiedoston lopussa.

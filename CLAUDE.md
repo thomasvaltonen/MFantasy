@@ -1,7 +1,7 @@
 # Goblin-evoluutiopeli (CLAUDE.md)
 
 Päivitetty 21.11.2026. Tämä tiedosto latautuu jokaisen session alussa ja on pelin arkkitehtuuri- ja suunnitteluohje.
-Sisällön säännöt: `data/CLAUDE.md`. Päätösloki: `docs/decisions.md`. **Järjestelmäkuvaukset (visio, pelijärjestelmät kohta 5, tekninen arkkitehtuuri kohta 6, live-testaus kohta 7): `docs/systems.md`.** Ideapankki: `docs/ideas.md`. Vanha täysversio: `docs/archive/CLAUDE_2026-11-17.md`. **Käyttäjän tehtävälista: `TEHTAVAT.md` (ks. kohta 1).**
+Sisällön säännöt: `data/CLAUDE.md`. Tarina (käyttäjän käsikirjoitus, vain kirjattu): `docs/story.md`. Päätösloki: `docs/decisions.md`. **Järjestelmäkuvaukset (visio, pelijärjestelmät kohta 5, tekninen arkkitehtuuri kohta 6, live-testaus kohta 7): `docs/systems.md`.** Ideapankki: `docs/ideas.md`. Vanha täysversio: `docs/archive/CLAUDE_2026-11-17.md`. **Käyttäjän tehtävälista: `TEHTAVAT.md` (ks. kohta 1).**
 
 ## 1. Ohje agentille
 
