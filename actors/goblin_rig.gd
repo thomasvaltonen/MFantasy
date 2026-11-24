@@ -289,7 +289,7 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 	club.set_meta("sneak", {"basis": Basis(Quaternion(Vector3.UP, up_dir)), "pos": (up_dir * 0.2 + Vector3(0, 0.04, 0)) * UNIT})
 
 
-## Nuijan kantoasento: hiipiessä pystyssä (ei jalkojen läpi), muuten edessä.
+## Nuija: hiipiessä kokonaan piilossa, muuten edessä kädessä.
 static func set_club_carry(model: Node3D, sneaking: bool) -> void:
 	var sk := skeleton(model)
 	var ba := sk.get_node_or_null("ClubAttach")
@@ -301,6 +301,7 @@ static func set_club_carry(model: Node3D, sneaking: bool) -> void:
 	var d: Dictionary = club.get_meta("sneak" if sneaking else "normal")
 	club.basis = d["basis"]
 	club.position = d["pos"]
+	club.visible = not sneaking   # hiipiessä nuija on kokonaan piilossa (käyttäjän toive 24.11.)
 
 
 ## Soita animaatio. force = aloita alusta (esim. peräkkäiset iskut). speed on toistonopeus.
