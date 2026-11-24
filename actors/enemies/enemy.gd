@@ -418,7 +418,7 @@ func _measure_chase(p: Vector3, speed: float, delta: float) -> void:
 		stuck = path.size() > 1 and path[path.size() - 1].distance_to(p) < 1.5
 		if stuck and OS.get_environment("STUCK_DIAG") != "" and HuntLog.diag < 60:
 			HuntLog.diag += 1
-			var dd := nav.get_next_path_position() - global_position
+			var dd := _follow_path(_nav_path)
 			dd.y = 0.0
 			var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.5, 0), global_position + Vector3(0, 0.5, 0) + dd.normalized() * (body_radius + 0.8), 1 | 2 | 4)
 			q.exclude = [get_rid()]
@@ -439,6 +439,81 @@ var _spin_prev_f := 0.0
 
 
 ## Mittaus (vain hunt_run): pyöriminen = 1 s ikkunassa kääntymistä yli 2,5 rad mutta siirtymää alle 0,6 m, kun kohde on yli 1,5 m päässä. Syy luokitellaan ikkunan lopussa.
+## Olennon paikan projektio reittiin (vaakatasossa): lähin segmentti, projektiopiste ja etäisyys reitistä. i = -1, jos reittiä ei ole.
+func _path_progress(path: PackedVector3Array) -> Dictionary:
+	var best := {"i": -1, "pt": Vector3.ZERO, "dist": INF}
+	var pos := Vector2(global_position.x, global_position.z)
+	for i in range(path.size() - 1):
+		var a := Vector2(path[i].x, path[i].z)
+		var b := Vector2(path[i + 1].x, path[i + 1].z)
+		var ab := b - a
+		var t := clampf((pos - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var dist := pos.distance_to(a + ab * t)
+		if dist < float(best["dist"]):
+			best = {"i": i, "pt": (path[i] as Vector3).lerp(path[i + 1], t), "dist": dist}
+	return best
+
+
+## Suunta reitin pisteeseen 1 m edetyn kohdan edessä. Vector3.ZERO, jos reittiä ei ole tai se on vanhentunut (olento yli 3 m reitistä).
+func _follow_path(path: PackedVector3Array) -> Vector3:
+	var prog := _path_progress(path)
+	if int(prog["i"]) < 0 or float(prog["dist"]) > 3.0:
+		return Vector3.ZERO
+	var cur: Vector3 = prog["pt"]
+	var i: int = int(prog["i"])
+	var remaining := 1.0
+	var target: Vector3 = path[path.size() - 1]
+	while i < path.size() - 1:
+		var seg_end: Vector3 = path[i + 1]
+		var seg := Vector2(seg_end.x - cur.x, seg_end.z - cur.z).length()
+		if seg >= remaining:
+			target = cur.lerp(seg_end, remaining / maxf(seg, 0.0001))
+			break
+		remaining -= seg
+		cur = seg_end
+		i += 1
+	var out := target - global_position
+	if Vector2(out.x, out.z).length() < 0.05:
+		return Vector3.ZERO   # perillä reitin päässä
+	return out
+
+
+## Reittipysyvyys: hyväksytäänkö uusi reitti nykyisen tilalle. Aina, jos nykyistä ei ole tai se on vanhentunut (olento yli 3 m reitistä); muuten vain, jos uuden alkusuunta ei ole
+## vastakkainen nykyiselle (yli 90 astetta) tai uusi on yli 2 m lyhyempi kuin nykyisen jäljellä oleva osuus. Estää reitin vaihdon edestakaisin silmukoissa.
+var _nav_path: PackedVector3Array = PackedVector3Array()
+var _nav_goal := Vector3(1e9, 1e9, 1e9)
+
+
+func _accept_path(new_path: PackedVector3Array) -> bool:
+	if new_path.size() < 2:
+		return false
+	var prog := _path_progress(_nav_path)
+	if int(prog["i"]) < 0 or float(prog["dist"]) > 3.0:
+		return true
+	var oi: int = int(prog["i"]) + 1
+	var old_rem := global_position.distance_to(_nav_path[oi])
+	for i in range(oi, _nav_path.size() - 1):
+		old_rem += (_nav_path[i] as Vector3).distance_to(_nav_path[i + 1])
+	var new_len := 0.0
+	for i in new_path.size() - 1:
+		new_len += (new_path[i] as Vector3).distance_to(new_path[i + 1])
+	var d_old := (_nav_path[oi] as Vector3) - global_position
+	var j := 1
+	while j < new_path.size() - 1 and Vector2(new_path[j].x - global_position.x, new_path[j].z - global_position.z).length() < 0.4:
+		j += 1
+	var d_new := (new_path[j] as Vector3) - global_position
+	d_old.y = 0.0
+	d_new.y = 0.0
+	if d_old.length() < 0.05 or d_new.length() < 0.05 or d_old.normalized().dot(d_new.normalized()) >= 0.0:
+		return true
+	return new_len < old_rem - 2.0
+
+
+var _spin_streak := 0
+var _dbg_trace: Array = []
+static var _dbg_printed := 0
+
+
 func _measure_spin(p: Vector3, delta: float) -> void:
 	_spin_turn += absf(angle_difference(_spin_prev_f, _facing))
 	_spin_prev_f = _facing
@@ -454,7 +529,10 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 	var flat := Vector2(p.x - global_position.x, p.z - global_position.z).length()
 	if flat < 1.5:
 		return
-	var spinning := turned > 2.5 and moved < 0.6
+	# Pyöriminen = jatkuva kääntely paikallaan (vähintään kaksi peräkkäistä sekuntia): yksittäinen 180 asteen käännös uuden kohteen suuntaan on normaalia ja jää laskematta.
+	var raw_spin := turned > 2.5 and moved < 0.6
+	_spin_streak = _spin_streak + 1 if raw_spin else 0
+	var spinning := _spin_streak >= 2
 	var cause := ""
 	if spinning:
 		var m := nav.get_navigation_map()
@@ -467,17 +545,15 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 			cause = "ei reittiä"
 		elif path[path.size() - 1].distance_to(p) > 1.5:
 			cause = "kohde ei saavutettavissa verkolla"
-		elif nav.is_navigation_finished():
+		elif _follow_path(_nav_path) == Vector3.ZERO:
 			cause = "agentti valmis mutta kohde kaukana"
 		elif steep:
 			cause = "kaltevuus/seinä (törmäys)"
 		else:
 			var nxt := Vector3.ZERO
-			for i in range(nav.get_current_navigation_path_index(), nav.get_current_navigation_path().size()):
-				var q: Vector3 = nav.get_current_navigation_path()[i]
-				if Vector2(q.x - global_position.x, q.z - global_position.z).length() > 0.4:
-					nxt = q
-					break
+			var fp := _follow_path(_nav_path)
+			if fp != Vector3.ZERO:
+				nxt = global_position + fp
 			if nxt == Vector3.ZERO:
 				cause = "reitin pisteet omassa kohdassa"
 			elif absf(angle_difference(_facing, atan2(-(nxt.x - global_position.x), -(nxt.z - global_position.z)))) > 0.8:
@@ -487,6 +563,11 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 	HuntLog.spin_tick(str(S.keys()[state]), win, spinning, cause)
 	if spinning:
 		HuntLog.spin_enemy(self, cause)
+		if _dbg_printed < 8 and OS.get_environment("SPIN_TRACE") != "":
+			_dbg_printed += 1
+			print("SPINTRACE %s %s syy=%s pos=%s kohde=%s" % [monster_id, str(S.keys()[state]), cause, global_position.snapped(Vector3.ONE * 0.1), p.snapped(Vector3.ONE * 0.1)])
+			for e in _dbg_trace.slice(maxi(0, _dbg_trace.size() - 16)):
+				print("   ", e)
 
 
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
@@ -494,34 +575,51 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		_measure_spin(p, delta)
 		if state == S.CHASE:
 			_measure_chase(p, speed, delta)
+	# Reitin vaihto vaatii perusteen (reittipysyvyys): jaksottainen uudelleenreititys vaihtoi silmukoissa kahden yhtä pitkän reitin välillä edestakaisin
+	# (mittaus: kulkusuunta kääntyi vuoroin eteen ja taakse, ja olento pyöri paikallaan). Uusi reitti hyväksytään vain, jos se kulkee suunnilleen samaan suuntaan
+	# kuin nykyinen tai on selvästi lyhyempi.
 	_repath_t -= delta
-	if _repath_t <= 0.0 or p.distance_to(nav.target_position) > 0.5:
-		nav.target_position = p
-		_repath_t = 0.25
+	var nmap0 := nav.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(nmap0) > 0:
+		if _nav_goal.distance_to(p) > 0.5:
+			_nav_path = NavigationServer3D.map_get_path(nmap0, global_position, p, true)   # uusi kohde: uusi reitti heti
+			_nav_goal = p
+			_repath_t = 0.25
+		elif _repath_t <= 0.0:
+			_repath_t = 0.25
+			var np := NavigationServer3D.map_get_path(nmap0, global_position, p, true)
+			if _accept_path(np):
+				_nav_path = np
 	# Kuljetaan vain navigointiverkon reittiä. Suoraan kohti saa ohjata vain aivan lähellä (alle 1,2 m): muuten seinää vasten ajaminen jäisi jumiin.
 	# Jos reittiä ei ole tai se päättyy kauas kohteesta (kohde on verkon ulkopuolella, esim. jyrkällä rinteellä), kuljetaan reitin loppupisteeseen ja jäädään siihen.
 	var flat := Vector2(p.x - global_position.x, p.z - global_position.z).length()
 	var d := Vector3.ZERO
-	var nmap := nav.get_navigation_map()
+	var branch := "none"
+	var nmap := nmap0
 	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty()
 	if flat < 1.2 or not has_mesh:   # lähellä tai ei verkkoa lainkaan (testimaailma, ensimmäinen kuva): suoraan
 		d = p - global_position
-	elif not nav.is_navigation_finished():
-		nav.get_next_path_position()   # päivittää agentin reittiindeksin
-		# Reitin pisteet ovat noin 0,5 m jalkojen yläpuolella, joten agentin 3D-etäisyys ei koskaan täyty pisteen kohdalla: valitaan seuraava piste vaakaetäisyyden mukaan.
-		var path := nav.get_current_navigation_path()
-		# Reitin ensimmäinen piste (indeksi 0) on lähtöpisteen projektio verkolle, ja se voi olla 0,3–0,5 m olennon takana: sen valitseminen vuoroin eteen ja taakse sai olennon pyörimään paikallaan.
-		for i in range(maxi(nav.get_current_navigation_path_index(), 1), path.size()):
-			var q: Vector3 = path[i]
-			if Vector2(q.x - global_position.x, q.z - global_position.z).length() > 0.4:
-				d = q - global_position
-				break
+		branch = "direct"
+	else:
+		branch = "path"
+		# Oma reitti ja reitinseuranta (ei agentin reittiä): edetty matka lasketaan projisoimalla olennon paikka reittiin ja tähdätään reitillä 1 m eteenpäin,
+		# joten kulkusuunta ei voi kääntyä taaksepäin jääneisiin pisteisiin; yksi reittikysely 0,25 s välein (agentin oma reititys poistettu).
+		d = _follow_path(_nav_path)
+		if d == Vector3.ZERO:
+			branch = "finished"
+			if _nav_path.size() >= 2 and float(_path_progress(_nav_path)["dist"]) > 3.0:
+				_repath_t = 0.0   # vanhentunut reitti: haetaan uusi heti
 	if d == Vector3.ZERO and has_mesh:
 		# ei reittiä: jos olento on verkon ulkopuolella (pesäalusta, huoneen reuna), astutaan takaisin verkolle; muuten kohde on saavuttamaton ja jäädään paikalleen
 		var cp := NavigationServer3D.map_get_closest_point(nmap, global_position)
 		if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 0.6:
 			d = cp - global_position
+			branch = "closest"
 	d.y = 0.0
+	if HuntLog.enabled:
+		_dbg_trace.append({"b": branch, "da": snappedf(atan2(-d.x, -d.z), 0.01) if d.length() > 0.05 else 99.0, "f": snappedf(_facing, 0.01), "v": snappedf(Vector2(velocity.x, velocity.z).length(), 0.01), "flat": snappedf(flat, 0.1), "fin": d == Vector3.ZERO, "st": str(S.keys()[state])})
+		if _dbg_trace.size() > 40:
+			_dbg_trace.pop_front()
 	if d.length() >= 0.05:
 		_blocked_t = 0.0
 	if d.length() < 0.05:
