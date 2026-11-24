@@ -684,6 +684,32 @@ func _update_alert(delta: float) -> bool:
 	return false
 
 
+## Reviirin varoitusvyöhyke: reviiriään puolustava laji (temper territorial) ei hyökkää heti, vaan varoittaa: kun pelaaja tulee vyöhykkeelle (trigger_range x zone_mult),
+## se seisahtuu, katsoo pelaajaa ja murisee. Hyökkäys alkaa vasta trigger_range-etäisyydellä; pelaaja ehtii vetäytyä.
+var _warn_growl_t := 0.0
+
+
+func _territorial_warning(delta: float) -> bool:
+	if provoked or temper_of() != "territorial" or attitude() == "hostile" or not _player_alive() or is_giant:
+		return false
+	var tw: Dictionary = DataDB.balance["world"]["territory_warning"]
+	var trig := float(cfg.get("trigger_range", 4.5))
+	var to := _player.global_position - global_position
+	to.y = 0.0
+	var d := to.length()
+	if d >= trig * float(tw["zone_mult"]) or d < trig or not _has_line_of_sight():
+		_warn_growl_t = 0.0
+		return false
+	_stop(delta)
+	_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
+	_warn_growl_t -= delta
+	if _warn_growl_t <= 0.0:
+		_warn_growl_t = float(tw["growl_every_s"])
+		_voice()   # muristen: pelaaja kuulee varoituksen
+		_flash(Color(1.0, 0.6, 0.3), 0.2)
+	return true
+
+
 ## Epäilevä vihollinen seisahtuu ja katsoo pelaajan suuntaan.
 func _suspicious_look(delta: float) -> void:
 	_stop(delta)
@@ -697,6 +723,9 @@ func _tick_idle(delta: float) -> void:
 	_t -= delta
 	if _update_alert(delta):
 		return
+	if _territorial_warning(delta):
+		_t = maxf(_t, 1.0)
+		return
 	if _suspicious:
 		_suspicious_look(delta)
 		_t = maxf(_t, 1.0)
@@ -708,6 +737,8 @@ func _tick_wander(delta: float) -> void:
 	_check_stealth_pass(delta)
 	_t -= delta
 	if _update_alert(delta):
+		return
+	if _territorial_warning(delta):
 		return
 	if _suspicious:
 		_suspicious_look(delta)   # seisahtuu katsomaan

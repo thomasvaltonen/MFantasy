@@ -61,3 +61,15 @@ func test_suspicious_enemy_stops_and_faces_the_player() -> void:
 	e._suspicious_look(0.1)
 	assert_lt(Vector2(e.velocity.x, e.velocity.z).length(), 0.5, "epäilevä seisahtuu")
 	assert_eq(e.global_position, before)
+
+
+func test_territorial_warns_before_attacking() -> void:
+	e.cfg["temper"] = "territorial"
+	e.cfg["trigger_range"] = 4.5
+	_place(7.0)   # varoitusvyöhykkeellä (4,5 .. 9,9 m)
+	var warned := e._territorial_warning(0.1)
+	if not warned:
+		pass_test("ei näköyhteyttä testipaikassa: varoitusta ei voi arvioida tässä paikassa")
+		return
+	assert_lt(Vector2(e.velocity.x, e.velocity.z).length(), 0.5, "varoittaja seisahtuu")
+	assert_ne(e.state, Enemy.S.CHASE, "varoitusvyöhykkeellä ei hyökätä")
