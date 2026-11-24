@@ -101,6 +101,9 @@ Päätös: seitti (epäsäännöllinen kehäseitti, ei puhtaita ympyröitä) ja 
 ## 2026-11-18 – Evoluutio lepohetkenä, sukupolvijärjestelmä pois, pelin kaari
 Päätös: (1) evoluutio on lepohetki (kestää 22 s, pelaaja puolustuskyvytön, `Survival.rest_risk`-riski kertoimella 1,4); (2) **sukupolvi-kuolema poistettu**: perintö (Meta, maineen puolitus), ruumiin talteenotto (Remains, `traces`), muistot ja sukupolvilaskuri sekä niiden testit; kuollessa pelaaja palaa viimeiseen lepopaikkaan ja levon jälkeinen eteneminen menetetään, lepo (ja evoluution päättyminen) on tallennus, jatkuva autosave pois; (3) pelin kaari kolmessa näytöksessä ja suunnitteluperiaatteet kirjattu docs/systems.md kohtaan 5.12 (syöminen, taidot, pelottavuus, tutkiminen suunniteltu, ei vielä toteutettu); (4) valikon vierityskohta säilyy uudelleenrakennuksessa. Syy: kuoleman rangaistus on ymmärrettävä ja reilu, evoluutiosta tulee riskin ja valmistautumisen hetki. Vaikutus: `autoload/game_state.gd`, `actors/player/player.gd`, `ui/hud.gd`, `core/world_state.gd`, `core/worlds.gd`, `world/region.gd`, `data/survival.json`; poistettu `core/meta.gd`, `world/remains.gd`.
 
+## 2026-11-24 – Havainto: haju jätetty pois
+Havaintokokonaisuus (valppausmittari, altistus, kolmen säteen suoja, reviirin varoitusvyöhyke, jahdin sitoutuminen) on toteutettu ilman uutta hajujärjestelmää. Käyttäjä päätti jättää hajujäljen pois (24.11.); olemassa oleva nälkäisen saalistajan haju-, ääni- ja jälkimetsästys (`survival.json` `hunt`, ilmavirran vaikutus) säilyy ennallaan. Näkyvyyttä ei näytetä HUD:ssa (päätös 24.11.).
+
 ## 2026-11-24 – Mallilliset muodot ilman goblin-rigin ulkoasua; animaatiovalinta
 Muodolla, jolla on oma malli, ei sovelleta goblin-rigin sävyä, hehkua, lisäosia eikä skaalaa (käyttäjän linja). Pelin koko (kamera, vihollisen suhtautuminen) on erillinen `size`. Animaatioissa UAL on ensisijainen, Meshy-klipit kelpaavat, kun ne sopivat tarkoitukseen (ei huutoklippiä tavalliseen iskuun).
 
