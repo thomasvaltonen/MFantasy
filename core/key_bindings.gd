@@ -26,6 +26,7 @@ const ACTIONS := [
 	["interact", "Syö / avaa", {"key": KEY_E}],
 	["appraise", "Arvioi", {"key": KEY_F}],
 	["rest", "Lepää", {"key": KEY_Z}],
+	["zoom", "Tarkka katselu (pidä)", {"key": KEY_C}],
 	["stash", "Kätke", {"key": KEY_T}],
 	["gift", "Lahja", {"key": KEY_G}],
 	["threaten", "Uhkaile", {"key": KEY_H}],

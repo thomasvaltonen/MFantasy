@@ -59,6 +59,8 @@
     "sprint_resume_frac": 0.4
   },
   "camera": {
+    "fov": 70.0,
+    "zoom": {"fov": 34.0, "forward": 0.5, "shoulder": 0.55, "lerp_speed": 7.0, "speed_mult": 0.5, "aim_range": 26.0, "aware_states_lock": true},
     "distance": 2.5,
     "height": 1.0,
     "pitch_deg": 5.0,

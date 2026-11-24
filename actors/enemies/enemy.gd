@@ -886,6 +886,11 @@ func forward() -> Vector3:
 	return Vector3(-sin(_facing), 0, -cos(_facing))
 
 
+## Vihollinen on huomannut pelaajan tai takaa-ajo on käynnissä (jahti, etsintä, hyökkäysvaiheet): zoom-tila lukitaan.
+func is_aware_of_player() -> bool:
+	return not is_dead and state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT]
+
+
 ## Ei ole huomannut pelaajaa: vaeltaa tai seisoo. Hyökkäys silloin on "huomaamaton".
 func is_unaware() -> bool:
 	return state == S.IDLE or state == S.WANDER

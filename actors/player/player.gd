@@ -30,6 +30,10 @@ var _yaw := 0.0
 var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
+var _zoom_s := 0.0   # pehmennetty zoom
+var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
+var _hunted_cache := false
+var _hunted_timer := 0.0
 var _cam_h := 1.0
 var _cam_extra := 0.0   # lisäetäisyys isoa olentoa vastaan (kamera siirtyy kauemmas, jotta olento mahtuu kuvaan)
 var _mouse_sens := 0.0028  # kerrotaan asetuksen herkkyydellä
@@ -197,7 +201,7 @@ func _build_camera() -> void:
 	_spring.shape = cam_shape
 	_cam_pivot.add_child(_spring)
 	_camera = Camera3D.new()
-	_camera.fov = 70.0
+	_camera.fov = float(DataDB.balance["camera"]["fov"])
 	_camera.current = true
 	_spring.add_child(_camera)
 	# Pimeänäön katsesuuntavalo: antaa muodoille varjostuksen vasta kun näkö on kehittynyt
@@ -222,8 +226,9 @@ func _build_camera() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_yaw -= event.relative.x * _mouse_sens * Settings.get_value("mouse_sens")
-		_pitch = clampf(_pitch - event.relative.y * _mouse_sens * Settings.get_value("mouse_sens"), deg_to_rad(-60.0), deg_to_rad(25.0))
+		var sens: float = _mouse_sens * float(Settings.get_value("mouse_sens")) * _zoom_sens_factor()   # herkkyys skaalautuu zoomin (fov-suhteen) mukana
+		_yaw -= event.relative.x * sens
+		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(25.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -337,7 +342,7 @@ func _tick_move(delta: float) -> void:
 	if Input.is_action_just_pressed("sneak"):
 		_sneak_toggle = not _sneak_toggle
 	sneaking = _sneak_toggle
-	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking
+	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking and _zoom_t < 0.05   # zoomatessa ei juosta
 	sprinting = false
 	var speed: float = cfg["walk_speed"]
 	if sneaking:
@@ -346,6 +351,7 @@ func _tick_move(delta: float) -> void:
 		sprinting = true
 		speed = cfg["run_speed"]
 		vitals.drain_stamina(float(cfg["sprint_cost_per_s"]) * maxf(0.2, 1.0 + mod("sprint_cost_mult")) * delta)
+	speed *= lerpf(1.0, float(DataDB.balance["camera"]["zoom"]["speed_mult"]), _zoom_t)   # zoomatessa liike on hitaampaa
 	# Juoksu on lyhyt purske: kun kestävyys loppuu, juoksu lukkiutuu kunnes kestävyys on palautunut (sprint_resume_frac)
 	if sprinting and vitals.stamina <= 0.5:
 		_sprint_locked = true
@@ -712,7 +718,7 @@ func _appraise_target() -> Enemy:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).is_dead:
 			cands.append(e)
-	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 16.0, get_world_3d().direct_space_state, [get_rid()]) as Enemy
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, _aim_range(16.0), get_world_3d().direct_space_state, [get_rid()]) as Enemy
 
 
 func aimed_enemy() -> Enemy:
@@ -772,7 +778,7 @@ func _aimed_inspectable() -> Node3D:
 	for n in get_tree().get_nodes_in_group("inspectables"):
 		if n.has_method("appraise_lines"):
 			cands.append(n)
-	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, 14.0, get_world_3d().direct_space_state, [get_rid()])
+	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, _aim_range(14.0), get_world_3d().direct_space_state, [get_rid()])
 
 
 ## Tarkkailu vie huomiota: lähellä olevat herkkänäköiset viholliset (kantama väh. alert_sight_min) voivat havahtua.
@@ -975,6 +981,7 @@ func _process(delta: float) -> void:
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
 	_update_rest_fade(delta)
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
+	_update_zoom(delta)
 	_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
 	_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	var target := global_position + Vector3(0, _cam_h, 0)
@@ -1000,14 +1007,59 @@ func _process(delta: float) -> void:
 
 ## Kameran etäisyys ilman kallion sisään menoa: säde pivotista kameraan. Jousivarren pallonmuoto ei havaitse seinää, jos pivot on alle 0,3 m päässä
 ## kalliosta (matala ulkoneva katto pään yllä): pallo alkaa törmäyksen sisältä eikä osu mihinkään, ja kamera päätyi kiven sisään (F8 18:29:19).
+## Zoom-tila (tarkka katselu): pidettävä näppäin, kiinteä fov ja kameran siirto eteenpäin; ei taistelussa eikä kun vihollinen on huomannut pelaajan.
+func zoom_allowed() -> bool:
+	if state != State.MOVE or run == null:
+		return false
+	return not _is_hunted()
+
+
+func _is_hunted() -> bool:
+	return _hunted_cache
+
+
+func _refresh_hunted() -> void:
+	_hunted_cache = false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if (e as Enemy).is_aware_of_player():
+			_hunted_cache = true
+			return
+
+
+func _update_zoom(delta: float) -> void:
+	_hunted_timer -= delta
+	if _hunted_timer <= 0.0:
+		_hunted_timer = 0.15
+		_refresh_hunted()
+	var zc: Dictionary = DataDB.balance["camera"]["zoom"]
+	var want := Input.is_action_pressed("zoom") and zoom_allowed()
+	_zoom_t = move_toward(_zoom_t, 1.0 if want else 0.0, float(zc["lerp_speed"]) * delta)   # lukitus kesken zoomin: kuva palaa pehmeästi
+	_zoom_s = _zoom_t * _zoom_t * (3.0 - 2.0 * _zoom_t)
+	_camera.fov = lerpf(float(DataDB.balance["camera"]["fov"]), float(zc["fov"]), _zoom_s)
+	_camera.position.x = float(zc["shoulder"]) * _zoom_s   # olan yli: kamera siirtyy sivuun, ettei hahmon pää peitä kuvaa
+
+
+## Hiiren herkkyyden kerroin: nykyinen fov suhteessa normaaliin.
+func _zoom_sens_factor() -> float:
+	if _camera == null:
+		return 1.0
+	return _camera.fov / maxf(float(DataDB.balance["camera"]["fov"]), 1.0)
+
+
+## Tähtäyksen kantama: zoomatessa kauemmas.
+func _aim_range(base: float) -> float:
+	return maxf(base, float(DataDB.balance["camera"]["zoom"]["aim_range"])) if _zoom_t > 0.5 else base
+
+
 func _clear_cam_dist() -> float:
 	var from := _cam_pivot.global_position
 	var dir := _cam_pivot.global_transform.basis.z.normalized()
-	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (_cam_dist + CAM_MARGIN), 1)
+	var dist := maxf(_cam_dist - float(DataDB.balance["camera"]["zoom"]["forward"]) * _zoom_s, 0.6)   # zoom siirtää kameraa eteenpäin
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (dist + CAM_MARGIN), 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
-		return _cam_dist
-	return clampf(from.distance_to(hit["position"] as Vector3) - CAM_MARGIN, 0.05, _cam_dist)
+		return dist
+	return clampf(from.distance_to(hit["position"] as Vector3) - CAM_MARGIN, 0.05, dist)
 
 
 const CAM_MARGIN := 0.4
