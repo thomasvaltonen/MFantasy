@@ -1,162 +1,37 @@
 {
- "ancient_broad_oak": {
+ "common_dwelling_tent_a": {
   "ok": true,
-  "kolmiot": 10074,
-  "alkup_kolmiot": 10074
+  "kolmiot": 5213,
+  "alkup_kolmiot": 5213
  },
- "bushy_layered_pine": {
+ "common_dwelling_tent_b": {
   "ok": true,
-  "kolmiot": 10163,
-  "alkup_kolmiot": 10163
+  "kolmiot": 5220,
+  "alkup_kolmiot": 5220
  },
- "clay_pot": {
+ "orc_campfire": {
   "ok": true,
-  "kolmiot": 9999,
-  "alkup_kolmiot": 10438
+  "kolmiot": 5020,
+  "alkup_kolmiot": 5020
  },
- "compact_pine_sapling": {
-  "ok": true,
-  "kolmiot": 9922,
-  "alkup_kolmiot": 9922
- },
- "corner_village_house": {
-  "ok": true,
-  "kolmiot": 9477,
-  "alkup_kolmiot": 9477
- },
- "curved_birch": {
-  "ok": true,
-  "kolmiot": 7011,
-  "alkup_kolmiot": 7011
- },
- "dead_leafless_tree": {
+ "small_chieftains_tent": {
   "ok": true,
   "kolmiot": 10000,
-  "alkup_kolmiot": 10413
+  "alkup_kolmiot": 10484
  },
- "fallen_tree_trunk": {
+ "low_poly_chieftains_throne": {
   "ok": true,
-  "kolmiot": 9999,
-  "alkup_kolmiot": 10342
+  "kolmiot": 8253,
+  "alkup_kolmiot": 8253
  },
- "firewood_stack": {
+ "low_poly_horned_grand_pavilion": {
   "ok": true,
-  "kolmiot": 9999,
-  "alkup_kolmiot": 10326
+  "kolmiot": 9388,
+  "alkup_kolmiot": 9388
  },
- "gnarled_windbent_tree": {
+ "low_poly_tribal_banner": {
   "ok": true,
-  "kolmiot": 9999,
-  "alkup_kolmiot": 10419
- },
- "handcart": {
-  "ok": true,
-  "kolmiot": 9831,
-  "alkup_kolmiot": 9831
- },
- "hanging_lantern": {
-  "ok": true,
-  "kolmiot": 9847,
-  "alkup_kolmiot": 9847
- },
- "hay_bale": {
-  "ok": true,
-  "kolmiot": 10000,
-  "alkup_kolmiot": 10418
- },
- "low_stone_cottage": {
-  "ok": true,
-  "kolmiot": 10424,
-  "alkup_kolmiot": 10424
- },
- "market_stall": {
-  "ok": true,
-  "kolmiot": 9794,
-  "alkup_kolmiot": 9794
- },
- "medium_village_house": {
-  "ok": true,
-  "kolmiot": 9596,
-  "alkup_kolmiot": 9596
- },
- "small_village_house": {
-  "ok": true,
-  "kolmiot": 9161,
-  "alkup_kolmiot": 9161
- },
- "spreading_oak": {
-  "ok": true,
-  "kolmiot": 9978,
-  "alkup_kolmiot": 9978
- },
- "stone_watchtower": {
-  "ok": true,
-  "kolmiot": 9668,
-  "alkup_kolmiot": 9668
- },
- "stone_well": {
-  "ok": true,
-  "kolmiot": 9906,
-  "alkup_kolmiot": 9906
- },
- "tall_birch": {
-  "ok": true,
-  "kolmiot": 7828,
-  "alkup_kolmiot": 7828
- },
- "tall_slender_pine": {
-  "ok": true,
-  "kolmiot": 10794,
-  "alkup_kolmiot": 10794
- },
- "thatched_village_house": {
-  "ok": true,
-  "kolmiot": 10165,
-  "alkup_kolmiot": 10165
- },
- "twin_trunk_birch": {
-  "ok": true,
-  "kolmiot": 8839,
-  "alkup_kolmiot": 8839
- },
- "upright_oak": {
-  "ok": true,
-  "kolmiot": 9774,
-  "alkup_kolmiot": 9774
- },
- "wooden_barrel": {
-  "ok": true,
-  "kolmiot": 9087,
-  "alkup_kolmiot": 9087
- },
- "wooden_bench": {
-  "ok": true,
-  "kolmiot": 10000,
-  "alkup_kolmiot": 10453
- },
- "wooden_crate": {
-  "ok": true,
-  "kolmiot": 9475,
-  "alkup_kolmiot": 9475
- },
- "wooden_fence": {
-  "ok": true,
-  "kolmiot": 10000,
-  "alkup_kolmiot": 10408
- },
- "wooden_signpost": {
-  "ok": true,
-  "kolmiot": 10000,
-  "alkup_kolmiot": 10312
- },
- "wooden_timber_barn": {
-  "ok": true,
-  "kolmiot": 9513,
-  "alkup_kolmiot": 9513
- },
- "clean_big_village_house_multi_view": {
-  "ok": true,
-  "kolmiot": 20000,
-  "alkup_kolmiot": 2308956
+  "kolmiot": 5225,
+  "alkup_kolmiot": 5225
  }
 }

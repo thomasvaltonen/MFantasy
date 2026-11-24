@@ -168,6 +168,41 @@
    "size": 1.9,
    "collider": "box",
    "path": "res://assets/props_meshy/dwarf_stone_bench.glb"
+  },
+  "common_dwelling_tent_a": {
+   "kind": "prop",
+   "size": 3.8,
+   "collider": "box"
+  },
+  "common_dwelling_tent_b": {
+   "kind": "prop",
+   "size": 3.8,
+   "collider": "box"
+  },
+  "small_chieftains_tent": {
+   "kind": "prop",
+   "size": 4.8,
+   "collider": "box"
+  },
+  "low_poly_horned_grand_pavilion": {
+   "kind": "prop",
+   "size": 7.5,
+   "collider": "box"
+  },
+  "low_poly_chieftains_throne": {
+   "kind": "prop",
+   "size": 2.0,
+   "collider": "box"
+  },
+  "low_poly_tribal_banner": {
+   "kind": "prop",
+   "size": 4.2,
+   "collider": "cylinder"
+  },
+  "orc_campfire": {
+   "kind": "prop",
+   "size": 2.4,
+   "collider": "none"
   }
  }
 }

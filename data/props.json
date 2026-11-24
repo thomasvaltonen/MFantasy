@@ -484,6 +484,12 @@
    "Goblin lämmittelee tulen ääressä.",
    "Hän ei huomaa sinua, tai ei halua huomata.",
    "Heimon jäsenet eivät vahingoita toisiaan. Se on lain ensimmäinen sääntö."
+  ],
+  "ember_throne": [
+   "Päällikön istuin",
+   "Nahoista, luista ja puusta kyhätty istuin.",
+   "Istuin on tehty suuremmalle kuin kenellekään heimossa. Nahkoihin on painunut paikka.",
+   "Se on tyhjä, vaikka päällikkö on lähellä: hän ei istu, hän seisoo."
   ]
  }
 }

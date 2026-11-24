@@ -497,40 +497,17 @@ func _site_ember_camp(c: Vector2) -> void:
 	fire.set_meta("prop_role", "ember_fire")
 	add_child(fire)
 	fire.position = to_local(fire_pos) if is_inside_tree() else fire_pos
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.2, 0.19, 0.19)
-	stone.roughness = 1.0
-	for i in 10:
-		var a := TAU * float(i) / 10.0
-		var sm := MeshInstance3D.new()
-		var sph := SphereMesh.new()
-		sph.radius = 0.26
-		sph.height = 0.38
-		sm.mesh = sph
-		sm.material_override = stone
-		sm.position = Vector3(cos(a) * 0.95, 0.1, sin(a) * 0.95)
-		fire.add_child(sm)
+	fire.add_child(_meshy_piece("orc_campfire", 1.0))   # kivikehä, puut ja hiillos (Meshy)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.45, 0.12)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.4, 0.1)
 	glow.emission_energy_multiplier = 1.6
-	for i in 3:
-		var fm := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.3 - float(i) * 0.07
-		cone.height = 0.8 + float(i) * 0.3
-		cone.radial_segments = 8
-		fm.mesh = cone
-		fm.material_override = glow
-		fm.position = Vector3((float(i) - 1.0) * 0.14, 0.3 + float(i) * 0.1, 0.0)
-		fire.add_child(fm)
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.1
+	cyl.radius = 1.2
 	cyl.height = 0.6
 	cs.shape = cyl
 	cs.position = Vector3(0, 0.3, 0)
@@ -567,89 +544,16 @@ func _site_ember_camp(c: Vector2) -> void:
 	em.mesh = dot
 	em.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fire.add_child(em)
-	# teltat (nahkaa, kolme tulen ympärillä, aukko tulelle päin) ja liput
-	var hide := StandardMaterial3D.new()
-	hide.albedo_color = Color(0.3, 0.2, 0.13)
-	hide.roughness = 1.0
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.5, 0.1, 0.07)
-	cloth.roughness = 0.9
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var tent_spots := [[-fwd * 6.5 + side * 5.5, 0.0], [-fwd * 8.5 - side * 2.0, 0.0], [fwd * 1.0 - side * 8.0, 0.0]]
-	for ts in tent_spots:
-		var tp: Vector2 = c + (ts[0] as Vector2)
-		var tg: Variant = ground_at(tp.x, tp.y)
-		if tg == null:
-			continue
-		var tent := PropHolder.new()
-		tent.set_meta("prop_role", "ember_tent")
-		tent.position = (tg as Vector3) - Vector3(0, 0.15, 0)
-		tent.rotation.y = atan2(c.x - tp.x, c.y - tp.y)
-		add_child(tent)
-		var pm := PrismMesh.new()
-		pm.size = Vector3(3.2, 2.3, 3.4)
-		var tm := MeshInstance3D.new()
-		tm.mesh = pm
-		tm.material_override = hide
-		tm.position = Vector3(0, 1.15, 0)
-		tent.add_child(tm)
-		var door := MeshInstance3D.new()
-		var dq := QuadMesh.new()
-		dq.size = Vector2(0.9, 1.5)
-		door.mesh = dq
-		var dark := StandardMaterial3D.new()
-		dark.albedo_color = Color(0.03, 0.02, 0.02)
-		dq.material = dark
-		door.position = Vector3(0, 0.75, 1.72)
-		tent.add_child(door)
-		var tb := StaticBody3D.new()
-		tb.collision_layer = 1
-		var tcs := CollisionShape3D.new()
-		var tbx := BoxShape3D.new()
-		tbx.size = Vector3(2.6, 1.8, 2.9)
-		tcs.shape = tbx
-		tcs.position = Vector3(0, 0.9, 0)
-		tb.add_child(tcs)
-		tent.add_child(tb)
-		_settle(tent, 1.2)
-	for bs in [[fwd * 8.5 + side * 3.0, 0.2], [-fwd * 9.5 + side * 0.5, -0.2]]:
-		var bp: Vector2 = c + (bs[0] as Vector2)
-		var bg: Variant = ground_at(bp.x, bp.y)
-		if bg == null:
-			continue
-		var banner := PropHolder.new()
-		banner.set_meta("prop_role", "ember_banner")
-		banner.position = bg
-		banner.rotation.y = yaw + float(bs[1])
-		add_child(banner)
-		var pole := MeshInstance3D.new()
-		var pc := CylinderMesh.new()
-		pc.top_radius = 0.04
-		pc.bottom_radius = 0.06
-		pc.height = 3.6
-		pole.mesh = pc
-		pole.material_override = hide
-		pole.position = Vector3(0, 1.8, 0)
-		banner.add_child(pole)
-		var flag := MeshInstance3D.new()
-		var fq := QuadMesh.new()
-		fq.size = Vector2(0.9, 1.5)
-		flag.mesh = fq
-		flag.material_override = cloth
-		flag.position = Vector3(0.48, 2.8, 0)
-		flag.rotation.y = PI / 2.0
-		banner.add_child(flag)
-		var bb2 := StaticBody3D.new()
-		bb2.collision_layer = 1
-		var bcs := CollisionShape3D.new()
-		var bcy := CylinderShape3D.new()
-		bcy.radius = 0.12
-		bcy.height = 3.0
-		bcs.shape = bcy
-		bcs.position = Vector3(0, 1.5, 0)
-		bb2.add_child(bcs)
-		banner.add_child(bb2)
-		_settle(banner, 1.2)
+	# teltat (Meshy): päällikön paviljonki takana, valtaistuin, pieni päällikön teltta ja kaksi asumustelttaa; liput portilla ja paviljongin vierellä.
+	# Kaikki käännetään tulta kohti; EMBER_FACE korjaa mallin oman aukon suunnan (rad).
+	_ember_piece("low_poly_horned_grand_pavilion", c - fwd * 11.0 - side * 1.0, c, "ember_tent")
+	_ember_piece("low_poly_chieftains_throne", c - fwd * 6.2 + side * 3.2, c, "ember_throne")
+	_ember_piece("small_chieftains_tent", c - fwd * 7.0 - side * 8.0, c, "ember_tent")
+	_ember_piece("common_dwelling_tent_a", c - fwd * 1.5 - side * 9.0, c, "ember_tent")
+	_ember_piece("common_dwelling_tent_b", c + fwd * 3.5 - side * 8.5, c, "ember_tent")
+	_ember_piece("low_poly_tribal_banner", c + fwd * 9.0 + side * 4.6, c, "ember_banner")
+	_ember_piece("low_poly_tribal_banner", c + fwd * 9.0 - side * 4.6, c, "ember_banner")
+	_ember_piece("low_poly_tribal_banner", c - fwd * 8.5 + side * 5.0, c, "ember_banner")
 	# portti: kaksi kivipilaria reitin puolella
 	_place("stone_pillar", c + fwd * 9.5 + side * 2.6, 0.2, 1.0, "ember_gate")
 	_place("stone_pillar", c + fwd * 9.5 - side * 2.6, -0.3, 1.0, "ember_gate")
@@ -662,9 +566,8 @@ func _site_ember_camp(c: Vector2) -> void:
 	_place("wooden_crate", c - fwd * 3.0 + side * 7.2, 0.6, 1.0)
 	_place("hay_bale", c + fwd * 5.5 - side * 5.5, 1.1, 1.0)
 	_place("clay_pot", c + side * 1.8 - fwd * 2.4, 0.0, 1.0)
-	_place("market_stall", c - fwd * 4.2 + side * 2.2, yaw, 0.9)
 	# asukkaat: päällikkö ja shamaani omin mallein, muut tavallisia goblineja; kaikki katsovat tuleen
-	ember_figures["ember_chief"] = _ember_figure(EMBER_CHIEF_MODEL, c - fwd * 3.4 + side * 4.0, fire_pos, "ember_chief", 1.0)
+	ember_figures["ember_chief"] = _ember_figure(EMBER_CHIEF_MODEL, c - fwd * 4.0 + side * 3.0, fire_pos, "ember_chief", 1.0)
 	ember_figures["ember_shaman"] = _ember_figure(EMBER_SHAMAN_MODEL, c + fwd * 1.0 + side * 3.6, fire_pos, "ember_shaman", 1.0)
 	var kin: Array = [[-fwd * 2.0 - side * 3.2], [fwd * 3.2 - side * 2.0], [fwd * 2.4 + side * 4.4], [-fwd * 1.0 + side * 3.8]]
 	for i in kin.size():
@@ -672,6 +575,33 @@ func _site_ember_camp(c: Vector2) -> void:
 
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
+const EMBER_FACE := {}   ## mallin oma aukon suunta: id -> kierto (rad) tulta kohti käännön päälle
+
+## Leirin Meshy-rakennelma, käännettynä tulta kohti. Jos paikka on epätasainen (rinne, kuopan reuna), etsitään lähin tasainen paikka kiertämällä leirin keskipisteen ympäri;
+## ellei sellaista löydy, rakennelmaa ei aseteta (ei leijuvia teltteja).
+func _ember_piece(id: String, xz: Vector2, look: Vector2, role: String) -> Node3D:
+	var base: Variant = ground_at(look.x, look.y)
+	if base == null:
+		return null
+	var r := _foot_radius(id, 1.0) * 0.8
+	var off := xz - look
+	for da in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6]:
+		for dr in [1.0, 0.85, 1.15, 0.7]:
+			var p: Vector2 = look + off.rotated(float(da)) * float(dr)
+			if _ember_flat(p, r, (base as Vector3).y):
+				var yaw := atan2(look.x - p.x, look.y - p.y) + float(EMBER_FACE.get(id, 0.0))
+				return _place(id, p, yaw, 1.0, role)
+	return null
+
+
+func _ember_flat(p: Vector2, r: float, base_y: float) -> bool:
+	for o in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		var g: Variant = ground_at(p.x + o.x, p.y + o.y)
+		if g == null or absf((g as Vector3).y - base_y) > 0.7:
+			return false
+	return true
+
+
 func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: String, kin_scale: float, variant: int = 0) -> Node3D:
 	var g: Variant = ground_at(xz.x, xz.y)
 	if g == null:
