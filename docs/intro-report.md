@@ -1,0 +1,10 @@
+**Tila: osittain valmis.** Intro on uusittu elokuvamaiseksi (85,6 s, ei selostusta, yksi sana ruudulla), mutta hyväksymiskriteerit eivät täyty: karkotus ja pudotus (otokset 7–8) eivät vielä lue kuvasta, ja käden lähikuva puuttuu.
+
+1. **Kierroksia:** 2 (+ yksi hylätty kokeilu 2b, palautettu). Paras: `3e51c84` (haara `intro-cinematic`, ei yhdistetty mainiin).
+2. **Tehtiin:** otoslista `docs/intro-shotlist.md`; alkuosa 70 s (hiillos, siluettitanssi, vastasyntyneen kasvot, rinki, varjoteatteri + "Kirottu", päällikön silmät, reuna, pudotus, vesi luiden keskellä, herääminen, nousu); synteettiset äänet (rummut, laulu, kuiskaus, tuuli, veden alla, isku); lyhennetty vanha herätys perään; leiri oikeilla Meshy-malleilla.
+3. **Arvioija (2. kierros, vain kuvat):** parhaat: varjoteatteri 4/5, hiillos 3/5. Huonoimmat 1/5: karkotus (ei kuilun reunaa, oranssi kiekko = auringonlasku, sylinteri), pudotus (liian tumma, laatikko), käden lähikuva puuttuu, heräämisen kasvot ja rigi vääristyneet. Lisäksi tasainen täytevalo siluettiotoksissa ja tyylisekoitus.
+4. **Avoimet:** otokset 7–8 uusiksi (profiilinäkymä reunasta, kallioseinät, kapeneva aukko), otos 3 (kasvokuva käden tilalla), otos 10 (silmät, rigi), nousun loppu tummuu; **ääniä ei ole kuultu** (generoitu ja ajettu virheittä, mutta luonne ja tasapaino tarkistettava korvalla); uinti ohjattuna jätetty pois (vaatisi vesifysiikkaa pelilogiikkaan: nousu on automaattinen).
+5. **Kuvat:** `docs/intro-shots/` (6 parasta otosjärjestyksessä); edistymisloki `docs/intro-progress.md`.
+6. **Käynnistys Testaa-tilassa (ei koske Pelaa-tallennuksiin):** `godot --path . debug/play_intro.tscn` (uusi maailma, autosave pois, koko intro ääniä myöten; ohitus: pidä näppäintä). Kuvat otoksista: `godot --path . debug/prologue_shots.tscn -- debug/prologue/x 6,14,29` + `python debug/prologue_montage.py x`. Kesto- ja virhemittaus: `debug/intro_run.tscn -- full 3`.
+
+**Testit:** introtestit (7/7) ja ulkoalue läpi; koko sarja ajetaan testikopiossa commitista `3e51c84` (tulos alla, jos ehti valmistua).
