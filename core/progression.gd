@@ -22,7 +22,32 @@ func level_cap() -> int:
 
 func xp_needed(for_level: int = -1) -> float:
 	var l := level if for_level < 0 else for_level
-	return roundf(float(cfg["xp_base"]) * pow(float(cfg["xp_growth"]), l - 1) * pow(float(cfg["xp_tier_mult"]), tier))
+	var tiers: Array = cfg["xp_tiers"]
+	if tier < tiers.size():
+		var t: Dictionary = tiers[tier]
+		return roundf(float(t["first"]) * pow(growth_for(float(t["total"]), float(t["first"]), maxi(level_cap() - 1, 1)), l - 1))
+	return roundf(float(cfg["xp_base"]) * pow(float(cfg["xp_growth"]), l - 1))
+
+
+static var _growth_cache := {}
+
+
+## Tason kasvukerroin g, jolla n tason XP-summa on total, kun ensimmäinen taso maksaa first: first * (g^n - 1) / (g - 1) = total (jakoväli).
+static func growth_for(total: float, first: float, n: int) -> float:
+	var key := "%s_%s_%d" % [total, first, n]
+	if _growth_cache.has(key):
+		return _growth_cache[key]
+	var lo := 0.5
+	var hi := 3.0
+	for _i in 80:
+		var g := (lo + hi) * 0.5
+		var s := first * float(n) if absf(g - 1.0) < 0.000001 else first * (pow(g, n) - 1.0) / (g - 1.0)
+		if s < total:
+			lo = g
+		else:
+			hi = g
+	_growth_cache[key] = (lo + hi) * 0.5
+	return _growth_cache[key]
 
 
 ## Taitopisteitä num/den per taso (balance.json skill_points_num / skill_points_den; nyt 1/1 eli yksi piste joka tasolla).

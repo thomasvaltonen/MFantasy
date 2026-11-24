@@ -144,7 +144,14 @@
     "skill_points_num": 1,
     "skill_points_den": 1,
     "stat_level_scale": 0.4737,
-    "xp_tier_mult": 5,
+    "xp_tiers": [
+      {"total": 2000, "first": 20},
+      {"total": 4000, "first": 100},
+      {"total": 8000, "first": 150},
+      {"total": 13000, "first": 200},
+      {"total": 18000, "first": 250},
+      {"total": 30000, "first": 300}
+    ],
     "heal_fraction": 0.4,
     "discovery_xp": 15
   },

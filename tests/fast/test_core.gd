@@ -42,12 +42,23 @@ func test_xp_levels_up_and_grants_points() -> void:
 	assert_eq(run.progression.skill_points, 3, "yksi piste joka tasolla")
 
 
-func test_xp_curve_gets_steeper_with_each_evolution() -> void:
+func test_each_evolution_tier_needs_its_target_xp_total() -> void:
+	# koko katolle tarvittava XP evoluutiotasoittain (datassa xp_tiers): 2000, 4000, 8000, 13000 ...; taso 1 -> 2 on evoluution jälkeen kalliimpi
+	var targets := [2000.0, 4000.0, 8000.0]
+	var caps := [20, 24, 32]
+	for t in targets.size():
+		run.progression.tier = t
+		run.progression.cap_override = int(caps[t])
+		var total := 0.0
+		for l in range(1, int(caps[t])):
+			total += run.progression.xp_needed(l)
+		assert_almost_eq(total, float(targets[t]), float(targets[t]) * 0.03, "evoluutiotaso %d: katolle tarvittava XP" % t)
+	run.progression.tier = 0
+	run.progression.cap_override = 20
 	var first := run.progression.xp_needed(1)
 	run.progression.tier = 1
-	assert_almost_eq(run.progression.xp_needed(1), first * float(DataDB.balance["progression"]["xp_tier_mult"]), 1.0, "evoluution jälkeen taso 1 -> 2 maksaa moninkertaisesti")
-	run.progression.tier = 2
-	assert_gt(run.progression.xp_needed(1), first * 10.0)
+	run.progression.cap_override = 24
+	assert_gt(run.progression.xp_needed(1), first * 3.0, "evoluution jälkeen taso 1 -> 2 maksaa selvästi enemmän")
 
 
 func test_progression_is_slow_and_stats_scale_down() -> void:
