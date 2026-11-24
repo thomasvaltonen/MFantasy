@@ -42,6 +42,14 @@ func test_xp_levels_up_and_grants_points() -> void:
 	assert_eq(run.progression.skill_points, 3, "yksi piste joka tasolla")
 
 
+func test_xp_curve_gets_steeper_with_each_evolution() -> void:
+	var first := run.progression.xp_needed(1)
+	run.progression.tier = 1
+	assert_almost_eq(run.progression.xp_needed(1), first * float(DataDB.balance["progression"]["xp_tier_mult"]), 1.0, "evoluution jälkeen taso 1 -> 2 maksaa moninkertaisesti")
+	run.progression.tier = 2
+	assert_gt(run.progression.xp_needed(1), first * 10.0)
+
+
 func test_progression_is_slow_and_stats_scale_down() -> void:
 	# ensimmäiseen evoluutioon tarvitaan taso 20 ja noin 2000 XP; taso 20:n statit vastaavat entistä tasoa 10 (kasvu 9/19)
 	assert_eq(run.progression.level_cap(), 20)

@@ -51,6 +51,7 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.progression.xp = float(data["xp"])
 	run.progression.skill_points = int(data["skill_points"])
 	run.progression.cap_override = int(run.forms[run.form_id]["level_cap"])
+	run.progression.tier = int(run.forms[run.form_id]["tier"])
 	run.stat_table = (data["stat_table"] as Dictionary).duplicate(true)
 	run.skills.owned.clear()
 	for id in data["skills"]:

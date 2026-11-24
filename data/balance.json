@@ -144,6 +144,7 @@
     "skill_points_num": 1,
     "skill_points_den": 1,
     "stat_level_scale": 0.4737,
+    "xp_tier_mult": 5,
     "heal_fraction": 0.4,
     "discovery_xp": 15
   },

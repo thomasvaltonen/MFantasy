@@ -8,6 +8,7 @@ var level: int = 1
 var xp: float = 0.0
 var skill_points: int = 0
 var cap_override: int = 0  # muodon oma tasokatto (0 = balance.json)
+var tier: int = 0          # muodon taso evoluutiopuussa: XP-käyrä vaikeutuu joka evoluutiolla (xp_tier_mult)
 var cfg: Dictionary
 
 
@@ -21,7 +22,7 @@ func level_cap() -> int:
 
 func xp_needed(for_level: int = -1) -> float:
 	var l := level if for_level < 0 else for_level
-	return roundf(float(cfg["xp_base"]) * pow(float(cfg["xp_growth"]), l - 1))
+	return roundf(float(cfg["xp_base"]) * pow(float(cfg["xp_growth"]), l - 1) * pow(float(cfg["xp_tier_mult"]), tier))
 
 
 ## Taitopisteitä num/den per taso (balance.json skill_points_num / skill_points_den; nyt 1/1 eli yksi piste joka tasolla).

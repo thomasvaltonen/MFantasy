@@ -33,6 +33,7 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary 
 	progression = Progression.new(balance["progression"])
 	if forms.has(form_id):
 		progression.cap_override = int(forms[form_id]["level_cap"])
+		progression.tier = int(forms[form_id]["tier"])
 	skills = SkillSet.new(defs, balance["mastery"])
 	equipment = Equipment.new(DataDB.equipment, defs)
 	equipment.changed.connect(func() -> void: changed.emit())
@@ -142,6 +143,7 @@ func evolve(id: String) -> bool:
 	form_history.append(id)
 	progression.level = 1
 	progression.cap_override = int(f["level_cap"])
+	progression.tier = int(f["tier"])   # XP-käyrä vaikeutuu joka evoluutiolla (taso 1 -> 2 maksaa xp_tier_mult-kertaisesti)
 	for sid in f.get("skills", []):
 		skills.grant(sid, true)
 	_hunger_warned = 0
