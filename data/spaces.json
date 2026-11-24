@@ -1767,7 +1767,10 @@
      "guard": "ork",
      "hearth": "ember_goblin",
      "hearth_share": 0.25
-    }
+    },
+    "ignore_nbrs": [
+     "M"
+    ]
    },
    "n3": {
     "space": "F",

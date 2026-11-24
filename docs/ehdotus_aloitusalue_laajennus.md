@@ -1,6 +1,6 @@
 # Ehdotus: aloitusalueen laajennus noin kolminkertaiseksi (23.11.2026, A)
 
-Vaihe 1 / 4 (suunnitelma). Mitään ei ole rakennettu. Vaiheet: (1) tämä suunnitelma ja sijoittelun tarkistus, (2) geometria: 16 uutta kammiota, yhteydet ja testit (data tyhjänä), (3) tilojen sisältö (8 kerrosta, pääpiirre, löydettävät), (4) reviirit ja välimatkat, aarrehuoneen siirto, rauniokokonaisuus (patsas osana). Muut alueet vasta kun käyttäjä on pelannut aloitusalueen.
+Tila 24.11.2026: vaihe 2 (geometria, 16 kammiota ja yhteydet) ja vaihe 3 (24 tilaa datassa, 8 kerrosta, sisäänkäynnit ja näkymäkohteet, `test_spaces`) tehty; vaihe 4 (kulkijat, kätköt, rauniokokonaisuus) työn alla. Alkuperäinen teksti: Vaihe 1 / 4 (suunnitelma). Vaiheet: (1) tämä suunnitelma ja sijoittelun tarkistus, (2) geometria: 16 uutta kammiota, yhteydet ja testit (data tyhjänä), (3) tilojen sisältö (8 kerrosta, pääpiirre, löydettävät), (4) reviirit ja välimatkat, aarrehuoneen siirto, rauniokokonaisuus (patsas osana). Muut alueet vasta kun käyttäjä on pelannut aloitusalueen.
 
 ## Lähtötilanne ja rajaukset
 - Nyt 8 kammiota (A–H), noin 130 x 110 m ala, kerrosta yksi (lattia y 5–11); luolan alaraja on lukittu (`min` ei saa siirtyä: pintaverkon ruudukko), vain `max` saa kasvaa.

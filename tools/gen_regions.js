@@ -504,9 +504,9 @@ const DENS = {
   // laaja keskustaton asutus: vuodepaikkoja salin reunoilla eri puolilla, vartio sisäänkäyntien suilla (ei kaiverrettua tilaa)
   sprawl({ np, n, sp, links }) {
     const [hx, hy, hz, rx, rz] = sp[np.space].hall, fl = hy - 3.2;
-    const la = links.filter(l => l[0] === np.space || l[1] === np.space).map(l => { const o = sp[l[0] === np.space ? l[1] : l[0]].hall; return Math.atan2(o[2] - hz, o[0] - hx); });
+    const la = links.filter(l => (l[0] === np.space || l[1] === np.space) && !(np.ignore_nbrs || []).includes(l[0] === np.space ? l[1] : l[0])).map(l => { const o = sp[l[0] === np.space ? l[1] : l[0]].hall; return Math.atan2(o[2] - hz, o[0] - hx); });   // ignore_nbrs: laajennuksen uudet naapurit eivät siirrä vanhoja petipaikkoja
     const spots = [];
-    for (let k = 0; k < 14 && spots.length < 6; k++) { const a = k * 2 * Math.PI / 14 + 0.25; if (!la.every(q => angdiff(a, q) > 0.55)) continue; spots.push([+(hx + Math.cos(a) * rx * 0.66).toFixed(2), +(hz + Math.sin(a) * rz * 0.66).toFixed(2)]); }
+    for (let k = 0; k < 14 && spots.length < 6; k++) { const a = k * 2 * Math.PI / 14 + 0.25; if (!la.every(q => angdiff(a, q) > 0.55)) continue; spots.push([+(hx + Math.cos(a) * rx * (np.spot_r || 0.66)).toFixed(2), +(hz + Math.sin(a) * rz * (np.spot_r || 0.66)).toFixed(2)]); }
     const posts = la.slice(0, 2).map(a => [+(hx + Math.cos(a) * rx * 0.55).toFixed(2), +(hz + Math.sin(a) * rz * 0.55).toFixed(2)]);
     n.pos = [hx, +fl.toFixed(2), hz];
     n.den = { spots, posts };
