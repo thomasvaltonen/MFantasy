@@ -48,30 +48,78 @@ func _ready() -> void:
 	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
 
 
-## Hidas kamerareitti salin läpi. Pisteet nostetaan tarvittaessa ilmaan, ettei kamera jää kiven sisään.
-func _make_camera_path() -> void:
-	_path = Curve3D.new()
-	var pts := [Vector3(-24, 11, -18), Vector3(-8, 10, -10), Vector3(6, 13, -6), Vector3(16, 11, 4), Vector3(4, 15, 14), Vector3(-12, 13, 10), Vector3(-22, 12, -2)]
-	for p in pts:
-		var v: Vector3 = p
-		var best := v
-		var best_air := INF
-		for _i in 40:
-			var a: float = _region.cave.sdf.air(v)
-			if a < best_air:
-				best_air = a
-				best = v
-			if a < -2.5:
+## Alkunäytön kameran reitti halleja ja niitä yhdistäviä tunneleita pitkin: reitti seuraa luolan omia tunnelien keskilinjoja ja salien keskipisteitä,
+## joten se on auki koko matkalta (ei kulje seinien läpi). Edestakainen kierros: C-D-H-D-C-E (vain leveät yhteydet; pylväshalli jätetty pois, koska pylväät ahtauttavat sen reitin).
+const CAMERA_ROUTE := ["C", "D", "H", "D", "C", "E"]
+
+
+## Kameran reitin pisteet (maailmakoordinaatit) aluedatasta; julkinen testattavuutta varten.
+static func camera_route_points(def: Dictionary) -> Array:
+	var spaces: Dictionary = def["spaces"]
+	var tubes: Array = def["cave"]["tubes"]
+	var out: Array = []
+	for i in CAMERA_ROUTE.size():
+		var a := str(CAMERA_ROUTE[i])
+		var b := str(CAMERA_ROUTE[(i + 1) % CAMERA_ROUTE.size()])
+		var ha: Array = spaces[a]["hall"]
+		var hb: Array = spaces[b]["hall"]
+		var pa := Vector3(float(ha[0]), float(ha[1]), float(ha[2]))
+		var pb := Vector3(float(hb[0]), float(hb[1]), float(hb[2]))
+		out.append(pa)
+		for tb in tubes:
+			var pts: Array = tb["points"]
+			if pts.size() < 3:
+				continue
+			var f := Vector3(float(pts[0][0]), float(pts[0][1]), float(pts[0][2]))
+			var l := Vector3(float(pts[pts.size() - 1][0]), float(pts[pts.size() - 1][1]), float(pts[pts.size() - 1][2]))
+			if f.distance_to(pa) < 0.5 and l.distance_to(pb) < 0.5:
+				for k in range(1, pts.size() - 1):
+					out.append(Vector3(float(pts[k][0]), float(pts[k][1]), float(pts[k][2])))
 				break
-			v.y += 0.6
-		_path.add_point(best)   # syvimmin ilmassa oleva korkeus (ei kiven sisään nostettua pistettä)
-	_path.add_point(_path.get_point_position(0))
-	for i in _path.point_count:
-		var prev := _path.get_point_position((i - 1 + _path.point_count) % _path.point_count)
-		var nxt := _path.get_point_position((i + 1) % _path.point_count)
-		var tang := (nxt - prev) * 0.25
-		_path.set_point_in(i, -tang)
-		_path.set_point_out(i, tang)
+			if f.distance_to(pb) < 0.5 and l.distance_to(pa) < 0.5:
+				for k in range(pts.size() - 2, 0, -1):
+					out.append(Vector3(float(pts[k][0]), float(pts[k][1]), float(pts[k][2])))
+				break
+	return out
+
+
+## Pienin etäisyys kiveen reitin varrella (metriä; positiivinen = ilmaa).
+func camera_path_clearance() -> float:
+	var worst := INF
+	var len := _path.get_baked_length()
+	var d := 0.0
+	while d < len:
+		worst = minf(worst, -float(_region.cave.sdf.air(_path.sample_baked(d, true))))
+		d += 0.5
+	return worst
+
+
+func _make_camera_path() -> void:
+	_path = make_curve(refine_points(camera_route_points(_region.def), _region.cave.sdf))
+
+
+## Reitin pisteet pidetään tunnelien keskilinjalla ja salien keskipisteissä (siirrot kohti avointa tilaa osoittautuivat huonommiksi: murtoviiva leikkasi kiveä).
+static func refine_points(points: Array, _sdf: CaveSdf) -> Array:
+	return points
+
+
+## Suljettu murtoviiva pisteiden läpi, kulmat pyöristetty Chaikin-leikkauksella (kaksi kierrosta): kamera ei leikkaa mutkia seinän läpi,
+## koska pyöristys pysyy tunnelin keskilinjan lähellä.
+static func make_curve(points: Array) -> Curve3D:
+	var pts: Array = points.duplicate()
+	for _r in 2:
+		var nxt: Array = []
+		for i in pts.size():
+			var p0: Vector3 = pts[i]
+			var p1: Vector3 = pts[(i + 1) % pts.size()]
+			nxt.append(p0.lerp(p1, 0.25))
+			nxt.append(p0.lerp(p1, 0.75))
+		pts = nxt
+	var c := Curve3D.new()
+	for p in pts:
+		c.add_point(p)
+	c.add_point(c.get_point_position(0))
+	return c
 
 
 func _update_camera(delta: float) -> void:

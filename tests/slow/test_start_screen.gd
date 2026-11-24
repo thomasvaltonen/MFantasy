@@ -123,3 +123,18 @@ func test_intro_requires_holding_to_skip() -> void:
 	assert_false(i._done, "lyhyt painallus ei ohita introa")
 	assert_lt(i._hold, i.SKIP_HOLD)
 	assert_eq(i._label.modulate.a, 0.0)
+
+
+func test_start_camera_route_stays_in_open_air() -> void:
+	var def := DataDB.region_def(str(DataDB.regions["start_region"]))
+	var pts := StartScreen.camera_route_points(def)
+	assert_gt(pts.size(), 12, "reitti kulkee halleja ja tunneleita pitkin")
+	var sdf := CaveSdf.new(def["cave"])
+	var c := StartScreen.make_curve(StartScreen.refine_points(pts, sdf))
+	var worst := INF
+	var d := 0.0
+	while d < c.get_baked_length():
+		var p := c.sample_baked(d, true)
+		worst = minf(worst, -float(sdf.air(p)))
+		d += 0.5
+	assert_gt(worst, 0.9, "kamera pysyy vähintään 0,9 m:n päässä kivestä koko reitin (pienin etäisyys %.2f m)" % worst)
