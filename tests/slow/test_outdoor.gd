@@ -77,7 +77,7 @@ func test_story_props_exist_and_have_inspect_texts() -> void:
 	for n in region.outdoor.find_children("*", "Node3D", true, false):
 		if n.has_meta("prop_role"):
 			roles[str(n.get_meta("prop_role"))] = true
-	for r in ["mine_mouth", "mine_cart", "offering", "warning_stone", "old_camp", "view_stone", "gate_sign", "abandoned_door"]:
+	for r in ["mine_mouth", "mine_cart", "offering", "warning_stone", "ember_fire", "ember_tent", "ember_chief", "ember_shaman", "view_stone", "gate_sign", "abandoned_door"]:
 		assert_true(roles.has(r), "kohde %s on ulkoalueella" % r)
 	for r in roles:
 		assert_true(DataDB.props["inspect"].has(r), "tutkittavalle %s on teksti (props.json inspect)" % r)

@@ -458,7 +458,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     // reitti luolansuulta kylän portille (ulkoalueen suunnitelma O1): keskilinja, leveys (m); metsä tiheä reitin reunoilla, reitti puuton
     route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 9 },
     // kohteet (O5 luolansuun kerronta, O6 sivupoukamat): kind, pos [x, z], tyhjä aukio (säde) metsälle
-    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "camp", pos: [14, -14], clear: 7 }, { kind: "view", pos: [36, 8], clear: 7 }] };
+    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
 }

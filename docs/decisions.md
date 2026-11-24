@@ -402,3 +402,6 @@ Päätös: käyttäjän käsikirjoittama tarina (kekäleiden heimo, kirottu pela
 
 ## 2026-11-24 – Intron alkuosa ja ilmoitusten pisteet
 Päätös: intro alkaa nyt tarinan alkuosalla (`ui/intro_prologue.gd`), joka päättyy heräämiseen veden pohjalla ja jatkuu vanhaan heräämisintroon; uinti pinnalle odottaa. Peli-ilmoituksista poistetaan pisteet (käyttäjän pyyntö), toteutus `UiStyle.no_stops` näyttöhetkellä.
+
+## 2026-11-25 – Kekäleen leiri ulkoalueelle
+Päätös: r6:n hylätty sivuleiri korvattiin Kekäleen heimon leirillä (`ember_camp`): päällikkönä voimahaaran myöhäisin muoto ja shamaanina taikahaaran toinen muoto (käyttäjän linja). Hahmot ovat toistaiseksi paikallaan seisovia tutkittavia; tarinan aikajana (päällikkö lähtee Demon Kingiksi) ratkaistaan dialogin yhteydessä. Ilmoitusten pisteenpoisto: lauseiden väli ". " -> " – ".

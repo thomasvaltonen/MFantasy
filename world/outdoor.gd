@@ -444,6 +444,8 @@ func _sites() -> void:
 				_site_mine(c)
 			"camp":
 				_site_camp(c)
+			"ember_camp":
+				_site_ember_camp(c)
 			"view":
 				_site_view(c)
 
@@ -469,6 +471,240 @@ func _site_camp(c: Vector2) -> void:
 	_place("hay_bale", c + Vector2(2.4, 1.3), 1.2)
 	_place("hay_bale", c + Vector2(-2.1, 1.9), -0.5)
 	_place("clay_pot", c + Vector2(0.6, -2.2), 0.0)
+
+
+## Kekäleen heimon leiri (tarina: docs/story.md): nuotio kivikehällä, teltat ja liput, penkit ja tarvikkeet, portti reitin puolella sekä asukkaat:
+## päällikkö (heimon myöhäinen voimahaaran muoto), shamaani (taikahaaran toinen muoto) ja heimolaisia. Hahmot ovat paikallaan seisovia ja tutkittavia (F), ei vihollisia.
+## Tekstit: props.json inspect (ember_*). Hahmot ja niiden roolit: `data/outdoor_assets.json` ei tarvita, mallit ovat `models.json`issa.
+const EMBER_CHIEF_MODEL := "goblin_strength_3"
+const EMBER_SHAMAN_MODEL := "goblin_magic_2"
+
+func _site_ember_camp(c: Vector2) -> void:
+	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1]))
+	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # sisäänkäynti kohti luolansuuta
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	var gy: Variant = ground_at(c.x, c.y)
+	if gy == null:
+		return
+	var fire_pos: Vector3 = gy
+	# nuotio: kivikehä, hehkuvat liekit, valo, savu ja kipinät
+	var fire := PropHolder.new()
+	fire.set_meta("prop_role", "ember_fire")
+	fire.position = fire_pos
+	add_child(fire)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.2, 0.19, 0.19)
+	stone.roughness = 1.0
+	for i in 10:
+		var a := TAU * float(i) / 10.0
+		var sm := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.26
+		sph.height = 0.38
+		sm.mesh = sph
+		sm.material_override = stone
+		sm.position = Vector3(cos(a) * 0.95, 0.1, sin(a) * 0.95)
+		fire.add_child(sm)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.45, 0.12)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.4, 0.1)
+	glow.emission_energy_multiplier = 1.6
+	for i in 3:
+		var fm := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.3 - float(i) * 0.07
+		cone.height = 0.8 + float(i) * 0.3
+		cone.radial_segments = 8
+		fm.mesh = cone
+		fm.material_override = glow
+		fm.position = Vector3((float(i) - 1.0) * 0.14, 0.3 + float(i) * 0.1, 0.0)
+		fire.add_child(fm)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 1.1
+	cyl.height = 0.6
+	cs.shape = cyl
+	cs.position = Vector3(0, 0.3, 0)
+	body.add_child(cs)
+	fire.add_child(body)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.22)
+	light.omni_range = 16.0
+	light.light_energy = 3.0
+	light.shadow_enabled = false
+	light.position = Vector3(0, 1.3, 0)
+	fire.add_child(light)
+	var tw := light.create_tween().set_loops()
+	tw.tween_property(light, "light_energy", 3.6, 0.23)
+	tw.tween_property(light, "light_energy", 2.6, 0.31)
+	tw.tween_property(light, "light_energy", 3.3, 0.19)
+	_smoke(fire, Vector3(0, 1.6, 0))
+	var em := CPUParticles3D.new()
+	em.position = Vector3(0, 0.9, 0)
+	em.amount = 18
+	em.lifetime = 2.4
+	em.direction = Vector3.UP
+	em.spread = 28.0
+	em.initial_velocity_min = 0.7
+	em.initial_velocity_max = 1.6
+	em.gravity = Vector3(0.2, 0.3, 0)
+	var dot := SphereMesh.new()
+	dot.radius = 0.015
+	dot.height = 0.03
+	dot.radial_segments = 6
+	dot.rings = 3
+	dot.material = glow
+	em.mesh = dot
+	em.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fire.add_child(em)
+	# teltat (nahkaa, kolme tulen ympärillä, aukko tulelle päin) ja liput
+	var hide := StandardMaterial3D.new()
+	hide.albedo_color = Color(0.3, 0.2, 0.13)
+	hide.roughness = 1.0
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.5, 0.1, 0.07)
+	cloth.roughness = 0.9
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var tent_spots := [[-fwd * 6.5 + side * 5.5, 0.0], [-fwd * 8.5 - side * 2.0, 0.0], [fwd * 1.0 - side * 8.0, 0.0]]
+	for ts in tent_spots:
+		var tp: Vector2 = c + (ts[0] as Vector2)
+		var tg: Variant = ground_at(tp.x, tp.y)
+		if tg == null:
+			continue
+		var tent := PropHolder.new()
+		tent.set_meta("prop_role", "ember_tent")
+		tent.position = (tg as Vector3) - Vector3(0, 0.15, 0)
+		tent.rotation.y = atan2(c.x - tp.x, c.y - tp.y)
+		add_child(tent)
+		var pm := PrismMesh.new()
+		pm.size = Vector3(3.2, 2.3, 3.4)
+		var tm := MeshInstance3D.new()
+		tm.mesh = pm
+		tm.material_override = hide
+		tm.position = Vector3(0, 1.15, 0)
+		tent.add_child(tm)
+		var door := MeshInstance3D.new()
+		var dq := QuadMesh.new()
+		dq.size = Vector2(0.9, 1.5)
+		door.mesh = dq
+		var dark := StandardMaterial3D.new()
+		dark.albedo_color = Color(0.03, 0.02, 0.02)
+		dq.material = dark
+		door.position = Vector3(0, 0.75, 1.72)
+		tent.add_child(door)
+		var tb := StaticBody3D.new()
+		tb.collision_layer = 1
+		var tcs := CollisionShape3D.new()
+		var tbx := BoxShape3D.new()
+		tbx.size = Vector3(2.6, 1.8, 2.9)
+		tcs.shape = tbx
+		tcs.position = Vector3(0, 0.9, 0)
+		tb.add_child(tcs)
+		tent.add_child(tb)
+		_settle(tent, 1.2)
+	for bs in [[fwd * 8.5 + side * 3.0, 0.2], [-fwd * 9.5 + side * 0.5, -0.2]]:
+		var bp: Vector2 = c + (bs[0] as Vector2)
+		var bg: Variant = ground_at(bp.x, bp.y)
+		if bg == null:
+			continue
+		var banner := PropHolder.new()
+		banner.set_meta("prop_role", "ember_banner")
+		banner.position = bg
+		banner.rotation.y = yaw + float(bs[1])
+		add_child(banner)
+		var pole := MeshInstance3D.new()
+		var pc := CylinderMesh.new()
+		pc.top_radius = 0.04
+		pc.bottom_radius = 0.06
+		pc.height = 3.6
+		pole.mesh = pc
+		pole.material_override = hide
+		pole.position = Vector3(0, 1.8, 0)
+		banner.add_child(pole)
+		var flag := MeshInstance3D.new()
+		var fq := QuadMesh.new()
+		fq.size = Vector2(0.9, 1.5)
+		flag.mesh = fq
+		flag.material_override = cloth
+		flag.position = Vector3(0.48, 2.8, 0)
+		flag.rotation.y = PI / 2.0
+		banner.add_child(flag)
+		var bb2 := StaticBody3D.new()
+		bb2.collision_layer = 1
+		var bcs := CollisionShape3D.new()
+		var bcy := CylinderShape3D.new()
+		bcy.radius = 0.12
+		bcy.height = 3.0
+		bcs.shape = bcy
+		bcs.position = Vector3(0, 1.5, 0)
+		bb2.add_child(bcs)
+		banner.add_child(bb2)
+		_settle(banner, 1.2)
+	# portti: kaksi kivipilaria reitin puolella
+	_place("stone_pillar", c + fwd * 9.5 + side * 2.6, 0.2, 1.0, "ember_gate")
+	_place("stone_pillar", c + fwd * 9.5 - side * 2.6, -0.3, 1.0, "ember_gate")
+	# istuimet tulen ympärillä, tarvikkeet ja päällikön pöytä
+	_place("wooden_bench", c + side * 2.6 + fwd * 0.6, yaw + PI / 2.0 + 0.1, 1.0)
+	_place("wooden_bench", c - side * 2.6 - fwd * 0.4, yaw - PI / 2.0 - 0.1, 1.0)
+	_place("firewood_stack", c - fwd * 4.2 - side * 3.6, 0.5, 1.0)
+	_place("wooden_barrel", c + fwd * 3.8 + side * 6.0, 0.0, 1.0)
+	_place("wooden_barrel", c + fwd * 4.5 + side * 6.8, 0.0, 1.0)
+	_place("wooden_crate", c - fwd * 3.0 + side * 7.2, 0.6, 1.0)
+	_place("hay_bale", c + fwd * 5.5 - side * 5.5, 1.1, 1.0)
+	_place("clay_pot", c + side * 1.8 - fwd * 2.4, 0.0, 1.0)
+	_place("market_stall", c - fwd * 4.2 + side * 2.2, yaw, 0.9)
+	# asukkaat: päällikkö ja shamaani omin mallein, muut tavallisia goblineja; kaikki katsovat tuleen
+	_ember_figure(EMBER_CHIEF_MODEL, c - fwd * 3.4 + side * 4.0, fire_pos, "ember_chief", 1.0)
+	_ember_figure(EMBER_SHAMAN_MODEL, c + fwd * 1.0 + side * 3.6, fire_pos, "ember_shaman", 1.0)
+	var kin: Array = [[-fwd * 2.0 - side * 3.2], [fwd * 3.2 - side * 2.0], [fwd * 2.4 + side * 4.4], [-fwd * 1.0 + side * 3.8]]
+	for i in kin.size():
+		_ember_figure("", c + (kin[i][0] as Vector2), fire_pos, "ember_goblin", 0.62, i)
+
+
+## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
+func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: String, kin_scale: float, variant: int = 0) -> void:
+	var g: Variant = ground_at(xz.x, xz.y)
+	if g == null:
+		return
+	var holder := PropHolder.new()
+	holder.set_meta("prop_role", role)
+	holder.position = g
+	var dir := look_at_pos - (g as Vector3)
+	holder.rotation.y = atan2(-dir.x, -dir.z)
+	add_child(holder)
+	var radius := 0.4
+	if model_id == "":
+		var tints := [Color(0.62, 0.55, 0.34), Color(0.55, 0.5, 0.34), Color(0.6, 0.5, 0.38), Color(0.5, 0.52, 0.34)]
+		var rig := GoblinRig.create(tints[variant % tints.size()])
+		rig.scale = Vector3.ONE * kin_scale
+		holder.add_child(rig)
+		var ap := GoblinRig.anim_player(rig)
+		if ap != null and ap.has_animation("Idle"):
+			ap.play("Idle")
+			ap.seek(float(variant) * 0.37, true)
+	else:
+		var em := EnemyModel.create(model_id, Color.WHITE, 1.0)
+		holder.add_child(em.root)
+		em.play("idle")
+		holder.set_meta("model", em)   # pitää mallin elossa
+		radius = 0.55
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = radius
+	cap.height = 1.5
+	cs.shape = cap
+	cs.position = Vector3(0, 0.8, 0)
+	sb.add_child(cs)
+	holder.add_child(sb)
+	_settle(holder, 1.2)
+
 
 
 ## Näköalapaikka (sivupoukama): kivipenkki käännettynä kylään päin.

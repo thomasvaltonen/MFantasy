@@ -125,6 +125,18 @@ func _goblin(tint: Color, scale_: float, pos: Vector3, face: Vector3, anim := "I
 	return g
 
 
+## Heimon hahmo omalla mallillaan (models.json), paikallaan ja katse tuleen.
+func _figure(model_id: String, pos: Vector3, face: Vector3) -> Node3D:
+	var em := EnemyModel.create(model_id, Color.WHITE, 1.0)
+	em.root.position = pos
+	var dir := face - pos
+	em.root.rotation.y = atan2(-dir.x, -dir.z)
+	add_child(em.root)
+	em.play("idle")
+	em.root.set_meta("model", em)
+	return em.root
+
+
 func _build_camp() -> void:
 	var rock := _mat(Color(0.14, 0.12, 0.12), 1.0)
 	_mesh(self, _box(Vector3(46, 1, 46)), rock, Vector3(0, -0.5, 12))
@@ -179,17 +191,17 @@ func _build_camp() -> void:
 		if absf(a) < 0.45:
 			continue   # edessä kamerapuolella jätetään tilaa
 		_goblin(tribe_tint.darkened(randf() * 0.2), 0.62, p, fire_pos)
-	_goblin(Color(0.55, 0.22, 0.16), 1.15, Vector3(-3.4, 0, 1.4), fire_pos)   # päällikkö
-	_shaman = _goblin(Color(0.42, 0.3, 0.5), 0.64, Vector3(3.2, 0, 1.6), fire_pos)
-	var staff := _mesh(_shaman, _cyl(0.025, 1.7), _mat(Color(0.25, 0.16, 0.1)), Vector3(0.42, 0.85, -0.1))
-	staff.scale = Vector3.ONE / 0.64
+	_figure("goblin_strength_3", Vector3(-3.4, 0, 1.4), fire_pos)   # päällikkö (heimon myöhäinen muoto)
+	_shaman = _figure("goblin_magic_2", Vector3(3.2, 0, 1.6), fire_pos)   # shamaani (taikahaaran toinen muoto)
+	var staff := _mesh(self, _cyl(0.025, 1.7), _mat(Color(0.25, 0.16, 0.1)), Vector3(3.55, 0.85, 1.5))
 	_staff_glow = OmniLight3D.new()
 	_staff_glow.light_color = Color(0.6, 0.35, 1.0)
 	_staff_glow.omni_range = 5.0
 	_staff_glow.light_energy = 0.6
-	_staff_glow.position = Vector3(0.42, 1.75, -0.1) / 0.64
-	_shaman.add_child(_staff_glow)
-	_mesh(_shaman, _sphere(0.05), _mat(Color(0.7, 0.45, 1.0), 0.4, 4.0), _staff_glow.position)
+	_staff_glow.position = Vector3(3.55, 1.75, 1.5)
+	add_child(_staff_glow)
+	_mesh(self, _sphere(0.05), _mat(Color(0.7, 0.45, 1.0), 0.4, 4.0), _staff_glow.position)
+	staff.name = "Staff"
 	# vastasyntynyt: väärän värinen (vaalea, kylmä sävy), pieni
 	_newborn = _goblin(Color(0.55, 0.7, 0.95), 0.4, Vector3(-0.4, 0, 2.0), Vector3(-3.4, 0, 1.4))
 	# saattajat kantovaiheessa

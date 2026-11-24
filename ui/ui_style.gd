@@ -31,7 +31,9 @@ const THEME_PATH := Noir.THEME_PATH
 static func no_stops(text: String) -> String:
 	var re := RegEx.new()
 	re.compile("(?<![.\\d])\\.(?![.\\d])")
-	return re.sub(text, "", true)
+	var mid := RegEx.new()
+	mid.compile("(?<![.\\d])\\.\\s+(?=\\S)")   # lauseiden väli: ". " -> " – "
+	return re.sub(mid.sub(text, " – ", true), "", true)
 
 
 static func font() -> Font:

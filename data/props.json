@@ -442,6 +442,48 @@
    "Ovi on lyöty kiinni laudoilla ristiin.",
    "Kynnyksellä on pölyä ja lehtiä, mutta ei jälkiä: täällä ei ole asuttu pitkään aikaan.",
    "Ikkunaluukut ovat kiinni sisäpuolelta."
+  ],
+  "ember_fire": [
+   "Leirin nuotio",
+   "Kivikehän sisällä palaa tuli, jota on hoidettu pitkään.",
+   "Hiillos on tuhkan alla vuorokausia vanhaa: tuli ei ole sammunut kertaakaan.",
+   "Heimon sanotaan olevan tulen lapsia. Tämä on heidän sydämensä."
+  ],
+  "ember_tent": [
+   "Heimon teltta",
+   "Nahkoista ommeltu teltta, ovi tulelle päin.",
+   "Sisällä on makuusijoja ja kaluja: täällä asuu useampi kuin yksi.",
+   "Reunaan on poltettu pieni liekin merkki."
+  ],
+  "ember_banner": [
+   "Heimon lippu",
+   "Punainen kangas pitkän seipään päässä.",
+   "Kankaaseen on ommeltu liekin merkki, kulunut ja tumma.",
+   "Lippu kertoo, kenen maa tämä on."
+  ],
+  "ember_gate": [
+   "Leirin porttipilari",
+   "Kivipilari leirin sisäänkäynnillä.",
+   "Pilariin on kaiverrettu liekkejä. Jotkut on hakattu rikki.",
+   "Portti on tehty pitämään katsojat kohteliaina, ei ulkopuolisia loitolla."
+  ],
+  "ember_chief": [
+   "Päällikkö",
+   "Valtava goblin istuu tulen ääressä liikkumatta.",
+   "Hänen ihonsa hehkuu himmeästi kuin hiillos. Hän ei ole vihainen, hän odottaa.",
+   "Hän on vahvempi kuin mikään, minkä olet nähnyt. Hän ei katso sinua."
+  ],
+  "ember_shaman": [
+   "Shamaani",
+   "Hoikka goblin seisoo hiljaa tulen vieressä.",
+   "Hän mumisee jotain itselleen ja katsoo liekkeihin.",
+   "Hänen katseensa vetäytyy sinusta pois liian nopeasti."
+  ],
+  "ember_goblin": [
+   "Heimolainen",
+   "Goblin lämmittelee tulen ääressä.",
+   "Hän ei huomaa sinua, tai ei halua huomata.",
+   "Heimon jäsenet eivät vahingoita toisiaan. Se on lain ensimmäinen sääntö."
   ]
  }
 }
