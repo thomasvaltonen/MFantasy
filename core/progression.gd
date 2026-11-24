@@ -24,6 +24,13 @@ func xp_needed(for_level: int = -1) -> float:
 	return roundf(float(cfg["xp_base"]) * pow(float(cfg["xp_growth"]), l - 1))
 
 
+## Taitopisteitä num/den per taso (balance.json skill_points_num / skill_points_den; nyt 1/1 eli yksi piste joka tasolla).
+func _points_for_level(l: int) -> int:
+	var num := int(cfg["skill_points_num"])
+	var den := int(cfg["skill_points_den"])
+	return (l * num) / den - ((l - 1) * num) / den
+
+
 func at_cap() -> bool:
 	return level >= level_cap()
 
@@ -35,8 +42,7 @@ func add_xp(amount: float) -> int:
 	while not at_cap() and xp >= xp_needed():
 		xp -= xp_needed()
 		level += 1
-		if level % int(cfg.get("skill_points_every", 1)) == 0:
-			skill_points += int(cfg["skill_points_per_level"])   # taitopisteitä vähemmän: pisteet vain joka n. tasolla
+		skill_points += _points_for_level(level)
 		gained += 1
 		leveled.emit(level)
 	return gained

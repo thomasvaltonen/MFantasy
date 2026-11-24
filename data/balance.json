@@ -141,8 +141,8 @@
     "xp_base": 23,
     "xp_growth": 1.15,
     "level_cap": 20,
-    "skill_points_per_level": 1,
-    "skill_points_every": 3,
+    "skill_points_num": 1,
+    "skill_points_den": 1,
     "stat_level_scale": 0.4737,
     "heal_fraction": 0.4,
     "discovery_xp": 15

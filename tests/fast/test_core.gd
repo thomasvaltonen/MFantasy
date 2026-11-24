@@ -35,9 +35,11 @@ func _level_to(level: int) -> void:
 func test_xp_levels_up_and_grants_points() -> void:
 	run.add_xp(run.progression.xp_needed())
 	assert_eq(run.progression.level, 2)
-	assert_eq(run.progression.skill_points, 0, "taitopisteitä vähemmän: pisteet vasta joka kolmannella tasolla")
-	_level_to(3)
 	assert_eq(run.progression.skill_points, 1)
+	_level_to(3)
+	assert_eq(run.progression.skill_points, 2)
+	_level_to(4)
+	assert_eq(run.progression.skill_points, 3, "yksi piste joka tasolla")
 
 
 func test_progression_is_slow_and_stats_scale_down() -> void:
@@ -51,7 +53,7 @@ func test_progression_is_slow_and_stats_scale_down() -> void:
 	var t: Dictionary = DataDB.balance["stats"]
 	assert_almost_eq(run.stat("attack"), float(t["attack"]["base"]) + float(t["attack"]["growth"]) * 9.0, 0.1, "taso 20 = vanha taso 10")
 	assert_almost_eq(run.stat("max_hp"), float(t["max_hp"]["base"]) + float(t["max_hp"]["growth"]) * 9.0, 0.5)
-	assert_lte(run.progression.skill_points, 7, "taitopisteitä selvästi vähemmän (alle puolet tasoista)")
+	assert_eq(run.progression.skill_points, 19, "yksi taitopiste per taso: tasolle 20 mennessä 19")
 
 
 func test_xp_banks_at_cap() -> void:
@@ -113,7 +115,7 @@ func test_modifier_scales_with_level() -> void:
 
 func test_buying_requires_points_and_condition() -> void:
 	assert_false(run.try_buy("inner_spark"))  # taso 1: ehto ei täyty
-	_level_to(3)  # taso 3, 1 piste
+	_level_to(2)  # taso 2, 1 piste
 	assert_true(run.try_buy("inner_spark"))
 	assert_eq(run.progression.skill_points, 0)
 	assert_false(run.try_buy("inner_spark"))  # omistettu jo
