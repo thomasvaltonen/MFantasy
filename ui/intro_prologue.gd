@@ -12,7 +12,7 @@ const FIRE := Vector3(0, 0, 4)
 const NEWBORN_REST := Vector3(-0.4, 0, 2.0)
 const SHADOW_X := 80.0
 const EX := 16.0   ## kuilun reunan kohtauksen x-siirto: pois paviljongin edestä
-const NEWBORN_TINT := Color(0.42, 0.45, 1.5)   ## väärä väri: kylmä sinivioletti (muut ovat vihertävän ruskeita)
+const NEWBORN_TINT := Color(0.5, 0.6, 1.15)   ## väärä väri: kylmä sinivioletti (muut ovat vihertävän ruskeita)
 ## Otosten alkuajat (s): 1 hiillos, 2 tanssi, 3 käsi, 4 rinki, 5 varjo, 6 päällikkö, 7 reuna, 8 pudotus, 9 vesi, 10 herääminen, 11 nousu
 const SHOTS := [0.0, 4.0, 13.0, 19.0, 24.0, 31.0, 36.0, 42.0, 50.0, 58.0, 63.0]
 const T_CHANT_STOP := 17.0
@@ -29,13 +29,14 @@ var done := false
 var muted := false   ## kuvaustyökalu: ei ääniä
 var cam: Camera3D
 var _lines: Array = []
-var _label: BandLabel
+var _label: Label
 var _fade: ColorRect
 var _flash: ColorRect
 var _line_idx := -1
 var _env_camp: Environment
 var _env_shadow: Environment
 var _env_fall: Environment
+var _env_edge: Environment
 var _env_water: Environment
 var _stage := -1
 var _fire_light: OmniLight3D
@@ -55,6 +56,7 @@ var _staff_push: MeshInstance3D
 var _staff_pivot: Node3D
 var _staff_light: OmniLight3D
 var _shadow_newborn: Node3D
+var _shaman_fig: Node3D
 var _shadow_light: OmniLight3D
 var _bubbles: CPUParticles3D
 var _sea_goblin: Node3D
@@ -144,6 +146,7 @@ func _env(bg_sky: bool, ambient: Color, amb: float, fog_col: Color, fog_dens: fl
 func _build_envs() -> void:
 	_env_camp = _env(true, Color(0.3, 0.24, 0.26), 0.12, Color(0.04, 0.03, 0.04), 0.008)
 	_env_shadow = _env(false, Color(0.1, 0.07, 0.05), 0.15, Color(0.03, 0.02, 0.02), 0.0, false)
+	_env_edge = _env(true, Color(0.25, 0.22, 0.3), 0.18, Color(0.01, 0.02, 0.05), 0.0035)
 	_env_fall = _env(true, Color(0.16, 0.2, 0.36), 0.25, Color(0.005, 0.01, 0.03), 0.02)
 	_env_water = _env(false, Color(0.12, 0.3, 0.38), 0.75, Color(0.02, 0.1, 0.13), 0.08)
 
@@ -311,7 +314,7 @@ func _build_camp() -> void:
 		var rad: float = [2.2, 2.4, 2.9, 2.8, 2.4, 2.6, 2.9, 3.0, 2.6, 2.7, 3.2][i % 11]
 		_ring.append(NEWBORN_REST + Vector3(sin(ang) * rad, 0, cos(ang) * rad))
 	# vastasyntynyt (vaaleansininen) ja viereinen aikuinen (käsien vertailu otoksessa 3)
-	_newborn = _goblin(NEWBORN_TINT, 0.4, NEWBORN_REST, FIRE)
+	_newborn = _goblin(NEWBORN_TINT, 0.32, NEWBORN_REST, FIRE)
 	_parent_gob = _goblin(Color(0.5, 0.45, 0.25), 0.66, NEWBORN_REST + Vector3(0.5, 0, 0.0), FIRE)
 
 
@@ -322,6 +325,26 @@ func _bone_pos(g: Node3D, bone: String) -> Vector3:
 	if sk == null or i < 0:
 		return g.position + Vector3(0, 0.25, 0)
 	return (sk.global_transform * sk.get_bone_global_pose(i)).origin - global_position
+
+
+## Shamaanin oikea käsi (luun nimestä): sauva kiinnitetään tähän, jotta varjossa sauva lähtee kädestä.
+func _hand_world(g: Node3D) -> Vector3:
+	var sk := GoblinRig.skeleton(g)
+	if sk == null:
+		sk = _find_skeleton(g)
+	if sk == null:
+		return Vector3.ZERO
+	for i in sk.get_bone_count():
+		var bn := sk.get_bone_name(i).to_lower()
+		if bn.contains("righthand") or bn.contains("hand.r") or bn.contains("hand_r"):
+			return (sk.global_transform * sk.get_bone_global_pose(i)).origin - global_position
+	return Vector3.ZERO
+
+
+func _find_skeleton(n: Node) -> Skeleton3D:
+	for c in n.find_children("*", "Skeleton3D", true, false):
+		return c as Skeleton3D
+	return null
 
 
 func _first_particles(n: Node) -> CPUParticles3D:
@@ -371,6 +394,10 @@ func _build_edge_set() -> void:
 	dust.multimesh = mm
 	dust.material_override = _mat(Color(0.6, 0.7, 1.0), 0.5, 1.6)
 	add_child(dust)
+	var lake := _mat(Color(0.45, 0.75, 1.0), 0.2, 2.4)
+	var lq := QuadMesh.new()
+	lq.size = Vector2(60, 60)
+	_mesh(self, lq, lake, Vector3(EX, -150.0, -30.0), Vector3(-90, 0, 0))
 	_fall_light = OmniLight3D.new()
 	_fall_light.light_color = Color(0.5, 0.6, 1.0)
 	_fall_light.omni_range = 16.0
@@ -417,6 +444,7 @@ func _build_shadow_set() -> void:
 	var sh := _figure("goblin_magic_2", Vector3(-0.2, 0, 3.2), Vector3(-9.0, 0, 3.2), root)
 	sh.rotation.y = PI / 2.0   # katsoo vasemmalle (-x), profiilisiluetti
 	sh.scale *= 1.9
+	_shaman_fig = sh
 	_staff_pivot = Node3D.new()
 	_staff_pivot.position = Vector3(-0.75, 1.45, 3.2)
 	_staff_pivot.scale = Vector3.ONE * 1.3
@@ -539,12 +567,17 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UiStyle.make_theme()
 	tl.add_child(root)
-	_label = BandLabel.new(34, UiStyle.GOLD, 0.0, 900.0)
-	_label.hide_when_empty = false
+	_label = Label.new()
+	_label.add_theme_font_override("font", UiStyle.title_font())
+	_label.add_theme_font_size_override("font_size", 46)
+	_label.add_theme_color_override("font_color", Color(0.93, 0.86, 0.72))
+	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_label.add_theme_constant_override("outline_size", 10)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_label.offset_bottom = -140
+	_label.offset_bottom = -120
 	_label.modulate.a = 0.0
 	root.add_child(_label)
 
@@ -710,14 +743,14 @@ func _update(_delta: float) -> void:
 		st = 1
 	if st != _stage:
 		_stage = st
-		cam.environment = [_env_camp, _env_shadow, _env_fall, _env_water][st]
+		cam.environment = [_env_camp, _env_shadow, _env_fall, _env_water, _env_edge][st]
 	# nuotio ja ympäristö
 	_fire_light.light_color = _fire_base * smoothstep(2.4, 4.4, t)
 	if _embers != null:
 		_embers.emitting = t > 3.2 and t < T_IMPACT
 	if _flames != null:
-		_flames.emitting = t > 2.8 and t < T_IMPACT
-		_flames.visible = t > 2.8
+		_flames.emitting = t > 3.6 and t < T_IMPACT
+		_flames.visible = t > 3.6
 	_spark.visible = t < 5.0
 	_spark.scale = Vector3.ONE * (0.4 + 1.8 * smoothstep(0.8, 3.0, t))
 	_spark_light.light_energy = 0.0 if t < 0.6 else 0.8 * smoothstep(0.6, 3.0, t) * (1.0 - smoothstep(3.0, 5.0, t))
@@ -766,7 +799,7 @@ func _update_actors() -> void:
 		nb_pos = Vector3(EX, _fall_y(t), -11.0)
 		nb_rot = Vector3(-deg_to_rad(105.0) - (t - T_FALL) * 1.4, 0.4 * (t - T_FALL), 0.3 * sin((t - T_FALL) * 2.0))
 	_newborn.visible = t < SHOTS[8]
-	_newborn.scale = Vector3.ONE * (0.55 if t >= T_FALL else 0.4)
+	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else 0.32)
 	_newborn.position = nb_pos
 	_newborn.rotation = nb_rot
 	_parent_gob.visible = t < 24.0
@@ -785,7 +818,8 @@ func _update_actors() -> void:
 	var up := smoothstep(0.0, 1.0, (lt - 1.6) / 1.6)
 	var point := smoothstep(0.0, 1.0, (lt - 3.6) / 1.2)
 	_staff_pivot.rotation = Vector3(0, 0, deg_to_rad(lerpf(4.0, 16.0, up) + point * 95.0))
-	_staff_pivot.position.y = lerpf(1.35, 1.5, up)
+	var hand := _hand_world(_shaman_fig)
+	_staff_pivot.position = Vector3(hand.x - SHADOW_X, hand.y, 3.2) if hand != Vector3.ZERO else Vector3(-0.75, lerpf(1.35, 1.5, up), 3.2)
 	_staff_light.light_energy = point * 1.6
 	_update_sea_goblin()
 
@@ -808,8 +842,8 @@ func _update_sea_goblin() -> void:
 	if t >= SHOTS[10]:
 		var a := t - SHOTS[10]
 		var lift := smoothstep(0.0, 1.0, a / 1.2)
-		var rise := (a * a * 0.3 + a * 1.4)
-		pos = Vector3(0.1 + sin(a * 1.2) * 0.12, bottom + minf(rise * lift, (WATER_Y - 0.5) - bottom), 0.2)
+		var rise := (WATER_Y - 0.4 - bottom) * pow(clampf(a / (T_SURFACE - SHOTS[10]), 0.0, 1.0), 1.5)
+		pos = Vector3(0.1 + sin(a * 1.2) * 0.12, bottom + rise * minf(lift + 0.0, 1.0), 0.2)
 		rot = Vector3(lerpf(deg_to_rad(88.0), deg_to_rad(-12.0), smoothstep(0.0, 1.0, a / 2.0)), 0.6 + a * 0.3, sin(a * 1.6) * 0.15)
 	_sea_goblin.position = pos
 	_sea_goblin.rotation = rot

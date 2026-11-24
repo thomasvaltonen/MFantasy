@@ -14,3 +14,18 @@ Lue tämä ennen jokaista kierrosta. Otoslista: `docs/intro-shotlist.md`. Kuvat:
 - Leiri: `Outdoor._site_ember_camp` (`FlatOutdoor` intron tasaiselle näyttämölle).
 
 ## Kierrokset
+### Kierros 1 (commit 0a2903d)
+Muutokset: 11 otosta (siluetit, kasvo, rinki, varjoteatteri, päällikkö, reuna, pudotus, vesi, herääminen, nousu), synteettiset äänet, lyhennetty herätys (alkuosa 70 s + 14 s = 85,6 s mitattu).
+Arvioijan (kuvat + otoslista) löydökset: karkotus ei välity (reunaa/kuilua ei näy, vain oranssi kiekko), pudotus kuin avaruudessa (ei seinää), vastasyntynyt ei näytä vauvalta, sininen neonhehku, kasvot otoksessa 10 epäselvät, "Kirottu" ilmoitusnauhassa, sauva irti kädestä, nousu: valoisuus väärin päin, 1.5 s otos tukkeja ja hehkupallo. Hyvää: varjoteatteri (4/5).
+Suunta kierrokselle 2: reunan sivukuva (kuilu ja tähdet näkyviin), pudotukseen kalliosein ja lämmin aukko, pienempi vauva ja viileä sävy ilman hehkua, sauva käteen luusta, elokuvallinen teksti ilman nauhaa, nousun valo kohti pintaa.
+
+### Kierros 2 (commit alla)
+Muutokset: sauva kiinnitetty shamaanin käteen (luusta), teksti ilman ilmoitusnauhaa (iso ääriviivoitettu otsikko), pienempi vauva ja viileä sävy ilman neonhehkua, kasvolisävalo otoksessa 3, nousun ajoitus pintaan asti (T_SURFACE), liekit syttyvät vasta 3,6 s.
+Kokeiltu ja hylätty: reunan yläkuva ja kallioseinä pudotuksessa (kierros 2b): kuva oli huonompi (lattia täytti ruudun, seinä muistutti pilveä), joten otokset 7–8 palautettiin kierroksen 1 versioon (vertailu: commit 0a2903d).
+Arvioijan 2. löydökset (kuvat): otokset 5 (4/5) ja 1 (3/5) toimivat; otokset 7 ja 8 (1/5): karkotus ja pudotus eivät lue (ei kuilun reunaa profiilissa, oranssi kiekko = auringonlasku, sylinteri, 41,3 s laatikko, 44,5 s liian tumma); otokset 2–4 ja 6: liian tasainen valaistus (siluetit eivät tule esiin stilleissä), otos 3 ei näytä kättä, otos 10: kasvot ja rigi vääristyneet, silmät eivät aukea näkyvästi; nousun lopussa kuva tummuu; tyylisekoitus (leiriproput vs. low-poly goblinit vs. varjoteatteri).
+### Avoimet ongelmat (kriteerit eivät täyty)
+1. Otokset 7–8 (karkotus ja pudotus) uudelleen: profiilinäkymä reunasta (vauva ja kädet siluettina kylmää taivasta vasten), oikeat kalliomuodot, kapeneva lämmin aukko. Vaatii joko kalliorekvisiittaa tai erillisen kuilusetin.
+2. Otos 3: oikea käden lähikuva (luukiinnitys epäonnistui; nyt kasvokuva).
+3. Otos 10: silmien aukeaminen ja rigin vääristymät lähikuvassa (matalan polygonimäärän malli kestää huonosti).
+4. Siluettiotokset 2 ja 4 stilleinä tasaisemmat kuin liikkeessä; täytevalo pois tarkistettava.
+5. Ääniä ei ole kuultu (vain syntetisoitu ja ajettu virheittä); tasapaino ja rummun/laulun luonne tarkistettava korvalla.
