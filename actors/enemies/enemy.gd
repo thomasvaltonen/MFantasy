@@ -601,12 +601,76 @@ func _check_stealth_pass(delta: float) -> void:
 		GameState.run.add_xp(float(a["xp_per_pass"]))
 
 
+## Valppausmittari (0..1): havainto ei muuta vihollista heti jahtaajaksi. Kaukana avoimessa valppaus nousee hitaasti ja vihollinen muuttuu epäileväksi (seisahtuu, katsoo kohti, ei hyökkää);
+## lähellä valppaus nousee lähes heti. Kun havaintoa ei ole, valppaus laskee. Luvut: balance.json world.alert.
+var _alert := 0.0
+var _suspicious := false
+var _suspect_t := 0.0
+
+
+func alertness() -> float:
+	return _alert
+
+
+## Päivittää valppauden; palauttaa true, kun se ylittää rajan ja vihollinen aloittaa jahdin (_notice kutsuttu).
+func _update_alert(delta: float) -> bool:
+	var ac: Dictionary = DataDB.balance["world"]["alert"]
+	var perceived := false
+	if provoked or _aggro_t > 0.0:
+		_alert = 1.0
+	elif _can_notice_player():
+		perceived = true
+		var to := _player.global_position - global_position
+		to.y = 0.0
+		var close := float(cfg["close_range"])
+		var sight := maxf(float(cfg["sight_range"]), close + 1.0)
+		var near_f := 1.0 - clampf((to.length() - close) / (sight - close), 0.0, 1.0)   # 1 = lähellä, 0 = näkökantaman reunalla
+		var react := lerpf(float(ac["react_far_s"]), float(ac["react_near_s"]), near_f)
+		var cap := 1.0 if near_f >= float(ac["near_frac"]) else float(ac["far_cap"])   # kaukana avoimessa valppaus ei yksin riitä jahtiin
+		_alert = clampf(_alert + delta / maxf(react, 0.05), 0.0, maxf(cap, _alert))
+		if _alert > cap:
+			_alert = maxf(cap, _alert - delta * 0.1)
+	else:
+		_alert = maxf(0.0, _alert - float(ac["decay_per_s"]) * delta)
+	if _alert >= 1.0:
+		_alert = 0.0
+		_suspicious = false
+		_notice()
+		return true
+	var sus := _alert >= float(ac["suspicious_at"])
+	if sus and not _suspicious:
+		_suspicious = true   # epäilevä: huomaa jotain, mutta ei hyökkää
+		_suspect_t = float(ac["suspicious_hold_s"])
+		_flash(Color(1.0, 0.85, 0.3), 0.25)
+		Sfx.play_at("notice", global_position, -14.0, 0.5)
+	elif not sus:
+		_suspicious = false
+	elif perceived:
+		_suspect_t -= delta   # pitkään näkyvissä epäilyksen alla: vihollinen tutkii asian (huomaa)
+		if _suspect_t <= 0.0:
+			_alert = 0.0
+			_suspicious = false
+			_notice()
+			return true
+	return false
+
+
+## Epäilevä vihollinen seisahtuu ja katsoo pelaajan suuntaan.
+func _suspicious_look(delta: float) -> void:
+	_stop(delta)
+	var to := _player.global_position - global_position
+	_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
+
+
 func _tick_idle(delta: float) -> void:
 	_check_stealth_pass(delta)
 	_stop(delta)
 	_t -= delta
-	if _can_notice_player():
-		_notice()
+	if _update_alert(delta):
+		return
+	if _suspicious:
+		_suspicious_look(delta)
+		_t = maxf(_t, 1.0)
 	elif _t <= 0.0:
 		_pick_wander_target()
 
@@ -614,10 +678,13 @@ func _tick_idle(delta: float) -> void:
 func _tick_wander(delta: float) -> void:
 	_check_stealth_pass(delta)
 	_t -= delta
+	if _update_alert(delta):
+		return
+	if _suspicious:
+		_suspicious_look(delta)   # seisahtuu katsomaan
+		return
 	_move_to(_wander_target, cfg["walk_speed"], delta)
-	if _can_notice_player():
-		_notice()
-	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
+	if _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
 		state = S.IDLE
 		_blocked_t = 0.0
 		_t = GameState.rng.randf_range(1.5, 4.0)

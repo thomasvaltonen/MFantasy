@@ -233,6 +233,15 @@
     "player_light": {
       "energy": 0.9
     },
+    "alert": {
+      "react_far_s": 2.6,
+      "react_near_s": 0.35,
+      "decay_per_s": 0.25,
+      "suspicious_at": 0.3,
+      "suspicious_hold_s": 6.0,
+      "far_cap": 0.8,
+      "near_frac": 0.4
+    },
     "detection": {
       "dark_mult": 0.5,
       "lit_mult": 1.7,
