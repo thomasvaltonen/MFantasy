@@ -48,10 +48,10 @@ static func _global_rests(sk: Skeleton3D) -> Array:
 
 
 ## `src`: Mixamo-animaatio kirjastosta; `dst`: kohdeluuranko; `sk_path`: sen polku AnimationPlayerin suhteen; `key`: välimuistiavain (esim. mallin tunnus + animaation nimi).
-static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: String, bone_map: Dictionary = BONE_MAP) -> Animation:
+static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: String, bone_map: Dictionary = BONE_MAP, ref_sk: Skeleton3D = null, ref_hips_name := "mixamorig_Hips", dst_hips_name := "pelvis") -> Animation:
 	if _cache.has(key):
 		return (_cache[key] as Animation).duplicate()
-	var ref := _ref_skeleton()
+	var ref := ref_sk if ref_sk != null else _ref_skeleton()   # lähdeluuranko: oletuksena Mixamo; UAL-klipeille UAL-luuranko (bone_map: UAL-luu -> kohteen luu)
 	var ref_g := _global_rests(ref)
 	var dst_g := _global_rests(dst)
 	# Mixamo-raidat luuindeksin mukaan
@@ -79,13 +79,13 @@ static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: Stri
 		var t := out.add_track(Animation.TYPE_ROTATION_3D)
 		out.track_set_path(t, NodePath(sk_path + ":" + dst.get_bone_name(ui)))
 		tracks[ui] = t
-	var hips_u := dst.find_bone("pelvis")
-	var hips_m := ref.find_bone("mixamorig_Hips")
+	var hips_u := dst.find_bone(dst_hips_name)
+	var hips_m := ref.find_bone(ref_hips_name)
 	var pos_t := -1
 	var ratio := 1.0
 	if hips_u >= 0 and hips_m >= 0 and pos_tr.has(hips_m):
 		pos_t = out.add_track(Animation.TYPE_POSITION_3D)
-		out.track_set_path(pos_t, NodePath(sk_path + ":pelvis"))
+		out.track_set_path(pos_t, NodePath(sk_path + ":" + dst_hips_name))
 		ratio = dst.get_bone_global_rest(hips_u).origin.y / maxf(float(src.get_meta("hips_y", ref.get_bone_global_rest(hips_m).origin.y)), 0.0001)
 	var n := maxi(int(ceil(src.length * FPS)), 1)
 	var nb := ref.get_bone_count()

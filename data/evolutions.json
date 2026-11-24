@@ -24,7 +24,7 @@
     "bonus": {"speed": 2, "attack": 1, "max_stamina": 10, "max_hp": 3},
     "growth": {"speed": 0.5, "max_stamina": 4.0},
     "skills": ["shadow_kin"],
-    "size": 0.89, "appearance": {}
+    "size": 0.88, "appearance": {}
   },
   "goblin_spore": {
 
@@ -57,7 +57,7 @@
     "bonus": {"speed": 3, "attack": 2, "max_stamina": 12},
     "growth": {"speed": 0.6, "attack": 0.6},
     "skills": ["silent_death"],
-    "size": 0.9, "appearance": {}
+    "size": 0.88, "appearance": {}
   },
   "goblin_myco": {
 
@@ -101,6 +101,6 @@
     "bonus": {"speed": 4, "magic": 5, "attack": 3, "max_mp": 25, "max_stamina": 15},
     "growth": {"speed": 0.7, "magic": 1.0, "attack": 0.6},
     "skills": ["veil_walk"],
-    "size": 0.9, "appearance": {}
+    "size": 0.88, "appearance": {}
   }
 }

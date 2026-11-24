@@ -1159,7 +1159,8 @@ func threat_text() -> String:
 	var dmg_p := float(DataDB.balance["player"]["light"]["damage"]) * maxf(0.2, 1.0 + pl.mod("damage_mult"))
 	var hits_to_die := maxf(pl.vitals.hp, 1.0) / maxf(damage_value(), 0.1)
 	var hits_to_kill := maxf(hp, 1.0) / maxf(dmg_p, 0.1)
-	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1))
+	var speed := Survival.attack_speed_factor(Survival.attack_cycle(cfg, _tele_mult))
+	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
 
 
 func _die() -> void:

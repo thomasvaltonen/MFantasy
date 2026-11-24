@@ -394,7 +394,8 @@
    "mp": 10,
    "stamina": 0,
    "effect": {
-    "type": "buff",
+    "glow": [1.0, 0.45, 0.15],
+     "type": "buff",
     "time": 8,
     "mods": {
      "speed_mult": 0.25,

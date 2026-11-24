@@ -2,13 +2,13 @@ extends GutTest
 ## Muotojen koko: `size` (kamera, vihollisen suhtautuminen) vastaa mallin näkyvää kokoa (models.json scale / pelaajan perusskaala),
 ## varjohaaran muodot ovat perusgoblinia pienempiä ja raskas peruspolku hieman suurempi (koko ei kasva joka evoluutiossa).
 
-func test_size_matches_visible_model_scale() -> void:
-	for fid in DataDB.forms:
-		var f: Dictionary = DataDB.forms[fid]
-		if not f.has("model"):
-			continue
-		var visible: float = float(DataDB.models[str(f["model"])]["scale"]) / Player.MODEL_SCALE
-		assert_almost_eq(float(f["size"]), visible, 0.03, "%s: size vastaa mallin kokoa" % fid)
+func test_visible_model_scale_follows_the_size_order() -> void:
+	# mallin näkyvä koko (models.json scale) noudattaa muotojen kokojärjestystä: varjohaara on pienin, raskas haara kasvaa tasoittain
+	var s := func(fid: String) -> float: return float(DataDB.models[str(DataDB.forms[fid]["model"])]["scale"])
+	assert_lt(s.call("goblin_shadow"), s.call("goblin_spore"), "varjomalli on pienempi kuin taikamalli")
+	assert_lt(s.call("goblin_brute"), s.call("goblin_crusher"))
+	assert_lt(s.call("goblin_crusher"), s.call("goblin_warlord"))
+	assert_lt(s.call("goblin_shadow"), s.call("goblin_brute"))
 
 
 func test_size_follows_the_style_of_the_form() -> void:

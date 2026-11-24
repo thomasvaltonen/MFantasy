@@ -66,8 +66,12 @@
   }
  },
  "threat": {
-  "overwhelming_ratio": 3.0,
-  "dangerous_ratio": 1.2
+  "overwhelming_ratio": 3.5,
+  "dangerous_ratio": 2.0,
+  "even_ratio": 1.5,
+  "speed_exponent": 1.0,
+  "speed_factor_min": 0.6,
+  "speed_factor_max": 1.6
  },
  "advantages": {
   "leap": {

@@ -175,7 +175,25 @@ func _mixamo_library(inst: Node3D) -> AnimationLibrary:
 		wanted[v] = true
 	for v in (style.get("anims", {}) as Dictionary).values():
 		wanted[v] = true
+	var ual_root: Node = null
+	var ual_ap: AnimationPlayer = null
+	var ual_sk: Skeleton3D = null
 	for n in wanted:
+		if String(n).begins_with("ual_"):
+			# UAL-klippi (sama liike kuin normaalilla goblinilla) käännettynä tämän Mixamo-luurangon luille
+			if ual_root == null:
+				ual_root = (load(GoblinRig.UAL_SCENE) as PackedScene).instantiate()
+				ual_ap = ual_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+				ual_sk = ual_root.find_child("Skeleton3D", true, false) as Skeleton3D
+			var un := String(n).substr(4)
+			if ual_ap == null or not ual_ap.has_animation(un):
+				push_warning("EnemyModel: UAL-animaatiota ei löydy: " + un)
+				continue
+			var inv := {}
+			for mk in MixamoRetarget.BONE_MAP:
+				inv[MixamoRetarget.BONE_MAP[mk]] = mk
+			lib.add_animation(n, MixamoRetarget.retarget(ual_ap.get_animation(un), sk, sk_path, String(def["scene"]) + "/ual/" + un, inv, ual_sk, "pelvis", "mixamorig_Hips"))
+			continue
 		if not src.has_animation(n):
 			push_warning("EnemyModel: Mixamo-animaatiota ei löydy: " + str(n))
 			continue

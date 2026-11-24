@@ -283,6 +283,24 @@ static func attach_club(model: Node3D, rot_deg: Vector3 = Vector3.ZERO) -> void:
 	club.scale = Vector3.ONE * UNIT
 	club.position = (local_dir * 0.20 + Vector3(0, 0.04, 0)) * UNIT  # kahva kämmenen kohdalla
 	ba.add_child(club)
+	# hiipiessä käsi on alhaalla ja vaakasuora nuija työntyisi jalkojen läpi: nuija nostetaan pystyyn olkaa vasten (set_club_carry)
+	var up_dir := (hand_basis.inverse() * Vector3(0.0, 0.95, -0.3)).normalized()
+	club.set_meta("normal", {"basis": club.basis, "pos": club.position})
+	club.set_meta("sneak", {"basis": Basis(Quaternion(Vector3.UP, up_dir)), "pos": (up_dir * 0.2 + Vector3(0, 0.04, 0)) * UNIT})
+
+
+## Nuijan kantoasento: hiipiessä pystyssä (ei jalkojen läpi), muuten edessä.
+static func set_club_carry(model: Node3D, sneaking: bool) -> void:
+	var sk := skeleton(model)
+	var ba := sk.get_node_or_null("ClubAttach")
+	if ba == null or ba.get_child_count() == 0:
+		return
+	var club := ba.get_child(0) as MeshInstance3D
+	if club == null or not club.has_meta("normal"):
+		return
+	var d: Dictionary = club.get_meta("sneak" if sneaking else "normal")
+	club.basis = d["basis"]
+	club.position = d["pos"]
 
 
 ## Soita animaatio. force = aloita alusta (esim. peräkkäiset iskut). speed on toistonopeus.

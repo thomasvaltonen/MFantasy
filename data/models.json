@@ -547,7 +547,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_shadow_1.scn",
-  "scale": 0.55,
+  "scale": 0.29,
   "tint": [
    1,
    1,
@@ -556,10 +556,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Right_Hand_Sword_Slash",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
@@ -567,7 +567,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.5,
   "attack_len": 1.0,
@@ -583,7 +587,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_shadow_2.scn",
-  "scale": 0.56,
+  "scale": 0.31,
   "tint": [
    1,
    1,
@@ -592,10 +596,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Goblin_attack",
    "hit": "Head_Hold_in_Pain",
    "death": "dying_backwards"
@@ -603,7 +607,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.9,
   "attack_len": 1.5,

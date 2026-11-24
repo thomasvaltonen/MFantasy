@@ -30,6 +30,8 @@ var _yaw := 0.0
 var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
+var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
+var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
 var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
 var _hunted_cache := false
@@ -299,6 +301,7 @@ func _physics_process(delta: float) -> void:
 	_buffs = _buffs.filter(func(b: Dictionary) -> bool: return b["until"] > _clock)
 	if _buffs.size() != expired:
 		_refresh_derived()
+		_refresh_buff_glow()
 	if state != State.DEAD and _low_hp():
 		Events.activity.emit("low_hp", delta)
 	if not is_on_floor():
@@ -342,6 +345,9 @@ func _tick_move(delta: float) -> void:
 	if Input.is_action_just_pressed("sneak"):
 		_sneak_toggle = not _sneak_toggle
 	sneaking = _sneak_toggle
+	if sneaking != _club_sneak and _em == null:
+		_club_sneak = sneaking
+		GoblinRig.set_club_carry(_model, sneaking)
 	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking and _zoom_t < 0.05   # zoomatessa ei juosta
 	sprinting = false
 	var speed: float = cfg["walk_speed"]
@@ -657,13 +663,17 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
 	var mods := {}
-	_play("Punch_Cross", 1.6, 0.05, true)
-	_anim_lock = 0.4
 	for k in eff["mods"]:
 		mods[k] = float(eff["mods"][k]) * scale
-	_buffs.append({"mods": mods, "until": _clock + float(eff["time"])})
+	# Vahvistuksella ei ole omaa pelaajan animaatiota: päällä olevan vahvistuksen näkee hahmon värihohteesta (effect.glow) ja alkusalamasta
+	var b := {"mods": mods, "until": _clock + float(eff["time"])}
+	if eff.has("glow"):
+		var g: Array = eff["glow"]
+		b["glow"] = Color(g[0], g[1], g[2])
+	_buffs.append(b)
 	_refresh_derived()
-	_flash(Color(1.0, 0.7, 0.2))
+	_refresh_buff_glow()
+	_flash(Color(1.0, 0.7, 0.2), 0.45)
 
 
 func _effect_lunge(eff: Dictionary, scale: float) -> void:
@@ -936,6 +946,19 @@ func _die(source: String) -> void:
 	Events.player_died.emit(source)
 
 
+## Päällä olevan vahvistuksen hohde: hahmon materiaalien emissio pysyy värillisenä, kunnes vahvistus päättyy.
+func _refresh_buff_glow() -> void:
+	var c := _form_glow
+	for b in _buffs:
+		if b.has("glow"):
+			c = (b["glow"] as Color) * 0.45
+	_glow_emission = c
+	for m in _mats:
+		m.emission_enabled = c != Color.BLACK
+		m.emission = c
+		m.emission_energy_multiplier = 0.9 if c != _form_glow else 0.12
+
+
 func _flash(color: Color, dur: float = 0.25) -> void:
 	for m in _mats:
 		m.emission_enabled = true
@@ -1170,7 +1193,9 @@ func _apply_form() -> void:
 	_model_ready_once = true
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
 	var g: Variant = ap.get("glow")
-	_glow_emission = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
+	_form_glow = Color(g[0], g[1], g[2]) if g is Array else Color.BLACK
+	_glow_emission = _form_glow
+	_refresh_buff_glow()
 	_apply_form_model(f)
 
 
