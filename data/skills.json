@@ -394,8 +394,12 @@
    "mp": 10,
    "stamina": 0,
    "effect": {
-    "glow": [1.0, 0.45, 0.15],
-     "type": "buff",
+    "glow": [
+     1.0,
+     0.45,
+     0.15
+    ],
+    "type": "buff",
     "time": 8,
     "mods": {
      "speed_mult": 0.25,
@@ -646,6 +650,954 @@
   "effects": {
    "max_mp_add": 6,
    "mp_regen_mult": 0.1
+  }
+ },
+ "venom_glands": {
+  "name": "Myrkkyrauhaset",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hämähäkkien syöminen on muuttanut kehoa: iskusi myrkyttävät kohteen.",
+  "unlock": {
+   "counter": "ate_from_spider",
+   "gte": 6
+  },
+  "mastery": {
+   "poison_hits": 1,
+   "kills_spider": 1
+  },
+  "effects": {
+   "poison_on_hit": 0.7
+  }
+ },
+ "venom_breath": {
+  "name": "Myrkkyhengitys",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Puhallat myrkyllisen pilven: lähellä olevat viholliset myrkyttyvät. Maksaa MP:tä.",
+  "unlock": {
+   "counter": "ate_from_spider",
+   "gte": 12
+  },
+  "mastery": {
+   "use_venom_breath": 3,
+   "poison_hits": 0.5
+  },
+  "active": {
+   "cooldown": 16,
+   "mp": 12,
+   "stamina": 0,
+   "effect": {
+    "type": "poison_burst",
+    "radius": 3.6,
+    "dps": 3.0,
+    "duration": 5.0
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "spider_silk_step": {
+  "name": "Seittiaskel",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hämähäkin lihasta saatu kevyt askel: kävely on hiljaisempaa.",
+  "unlock": {
+   "counter": "ate_from_spider",
+   "gte": 3
+  },
+  "mastery": {
+   "ate_from_spider": 2,
+   "unnoticed_passes": 2
+  },
+  "effects": {
+   "noise_mult_walk": -0.045
+  }
+ },
+ "lizard_scales": {
+  "name": "Hilseinen iho",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Lisko-ruoka kovettaa ihoa: iskut tuntuvat vähemmän.",
+  "unlock": {
+   "counter": "ate_from_lizard",
+   "gte": 4
+  },
+  "mastery": {
+   "ate_from_lizard": 2,
+   "damage_taken_physical": 0.05
+  },
+  "effects": {
+   "resist_physical": 0.012,
+   "max_hp_add": 2
+  }
+ },
+ "tough_flesh": {
+  "name": "Sitkeä liha",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Liskojen liha vahvistaa: terveys palautuu hitaasti itsestään.",
+  "unlock": {
+   "counter": "ate_from_lizard",
+   "gte": 8
+  },
+  "mastery": {
+   "ate_from_lizard": 2,
+   "kills_lizard": 1
+  },
+  "effects": {
+   "hp_regen": 0.05
+  }
+ },
+ "slow_burn": {
+  "name": "Hidas palo",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Lohikäärmeiden syöminen hidastaa nälän kasvua ja tehostaa ruokaa.",
+  "unlock": {
+   "counter": "ate_from_drake",
+   "gte": 2
+  },
+  "mastery": {
+   "ate_from_drake": 3,
+   "ate": 0.3
+  },
+  "effects": {
+   "hunger_rate_mult": -0.035,
+   "eat_heal_mult": 0.06
+  },
+  "hidden": true
+ },
+ "stone_gut": {
+  "name": "Kivimaha",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Mineraalien syöminen tekee vatsasta rautaisen: kestävyys ja vastus kasvavat.",
+  "unlock": {
+   "counter": "ate_mineral",
+   "gte": 8
+  },
+  "mastery": {
+   "ate_mineral": 2
+  },
+  "effects": {
+   "resist_physical": 0.01,
+   "max_hp_add": 2.5
+  }
+ },
+ "carrion_stomach": {
+  "name": "Raadonsyöjän vatsa",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raa'an lihan syöminen ei enää väsytä: nälkä kasvaa hitaammin.",
+  "unlock": {
+   "counter": "ate_raw_meat",
+   "gte": 15
+  },
+  "mastery": {
+   "ate_raw_meat": 1.5
+  },
+  "effects": {
+   "hunger_rate_mult": -0.03
+  }
+ },
+ "mushroom_taste": {
+  "name": "Sienien maku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hehkusienet ravitsevat taikaa: MP ja sen palautuminen kasvavat.",
+  "unlock": {
+   "counter": "ate_glow_mushroom",
+   "gte": 10
+  },
+  "mastery": {
+   "ate_glow_mushroom": 2
+  },
+  "effects": {
+   "max_mp_add": 2,
+   "mp_regen_mult": 0.03
+  }
+ },
+ "kin_eater": {
+  "name": "Sukulaisten maku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Omien kaltaisten syöminen kovettaa: iskut tekevät enemmän vahinkoa ja osuvat kriittisesti.",
+  "unlock": {
+   "counter": "ate_from_goblin",
+   "gte": 5
+  },
+  "mastery": {
+   "ate_from_goblin": 3,
+   "kills_goblin": 1
+  },
+  "effects": {
+   "damage_mult": 0.025,
+   "crit_chance": 0.008
+  },
+  "hidden": true
+ },
+ "spider_hunter": {
+  "name": "Hämähäkinmetsästäjä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kaadettuasi monta hämähäkkiä tiedät, mihin iskeä: kriittiset osumat yleistyvät.",
+  "unlock": {
+   "counter": "kills_spider",
+   "gte": 8
+  },
+  "mastery": {
+   "kills_spider": 1.2
+  },
+  "effects": {
+   "crit_chance": 0.01
+  }
+ },
+ "lizard_hunter": {
+  "name": "Liskonmetsästäjä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Liskojen kaataminen opettaa väistämään niiden hännän iskuja.",
+  "unlock": {
+   "counter": "kills_lizard",
+   "gte": 6
+  },
+  "mastery": {
+   "kills_lizard": 1.2
+  },
+  "effects": {
+   "dodge_cost_mult": -0.02,
+   "speed_mult": 0.008
+  }
+ },
+ "golem_breaker": {
+  "name": "Kivimurskaaja",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kivihahmojen kaataminen opettaa raskaita iskuja.",
+  "unlock": {
+   "counter": "kills_golem",
+   "gte": 4
+  },
+  "mastery": {
+   "kills_golem": 2
+  },
+  "effects": {
+   "heavy_damage_mult": 0.05,
+   "knockback_mult": 0.05
+  }
+ },
+ "goblin_hunter": {
+  "name": "Heimon vihollinen",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Goblinien ja örkkien kaataminen terävöittää iskuja.",
+  "unlock": {
+   "counter": "kills_goblin",
+   "gte": 10
+  },
+  "mastery": {
+   "kills_goblin": 1
+  },
+  "effects": {
+   "damage_mult": 0.02,
+   "sneak_attack_mult": 0.04
+  }
+ },
+ "drake_slayer": {
+  "name": "Käärmeen kaataja",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Lohikäärmeen kaataminen kasvattaa terveyttä pysyvästi.",
+  "unlock": {
+   "counter": "kills_drake",
+   "gte": 1
+  },
+  "mastery": {
+   "kills_drake": 5
+  },
+  "effects": {
+   "max_hp_add": 6,
+   "resist_physical": 0.01
+  },
+  "hidden": true
+ },
+ "giant_slayer": {
+  "name": "Jättiläisen kaataja",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Jättiläisen kaataminen antaa voimaa, jota ei unohdu.",
+  "unlock": {
+   "counter": "giants_killed",
+   "gte": 1
+  },
+  "mastery": {
+   "giants_killed": 6
+  },
+  "effects": {
+   "max_hp_add": 8,
+   "damage_mult": 0.025
+  },
+  "hidden": true
+ },
+ "blood_memory": {
+  "name": "Verenmaku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Jokaisesta kaadosta palautuu osa terveyttä.",
+  "unlock": {
+   "counter": "kills",
+   "gte": 25
+  },
+  "mastery": {
+   "kills": 0.5
+  },
+  "effects": {
+   "heal_on_kill": 0.004
+  }
+ },
+ "bloodthirst": {
+  "name": "Verenhimo",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Osuminen tekee sinut elinvoimaisemmaksi: osa vahingosta palautuu terveytenä.",
+  "unlock": {
+   "counter": "hits_landed",
+   "gte": 60
+  },
+  "mastery": {
+   "hits_landed": 0.4
+  },
+  "effects": {
+   "life_steal": 0.01
+  }
+ },
+ "keen_edge": {
+  "name": "Terävä katse",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kevyet iskut löytävät heikon kohdan: kriittisten osumien todennäköisyys kasvaa.",
+  "unlock": {
+   "counter": "attacks_light",
+   "gte": 40
+  },
+  "mastery": {
+   "attacks_light": 0.7
+  },
+  "effects": {
+   "crit_chance": 0.012
+  }
+ },
+ "precision_strike": {
+  "name": "Tarkka isku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raskaat iskut osuvat kriittisesti yhä tuhoisammin.",
+  "unlock": {
+   "counter": "attacks_heavy",
+   "gte": 20
+  },
+  "mastery": {
+   "attacks_heavy": 1.2
+  },
+  "effects": {
+   "crit_mult": 0.05
+  }
+ },
+ "bleeding_blows": {
+  "name": "Repivät iskut",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raskaat iskut jättävät vuotavan haavan.",
+  "unlock": {
+   "counter": "attacks_heavy",
+   "gte": 15
+  },
+  "mastery": {
+   "attacks_heavy": 1.2
+  },
+  "effects": {
+   "bleed_on_heavy": 0.5
+  }
+ },
+ "patient_hunter": {
+  "name": "Kärsivällinen metsästäjä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Hiljaiset kaadot ovat kohtalokkaampia.",
+  "unlock": {
+   "counter": "kills_while_hidden",
+   "gte": 5
+  },
+  "mastery": {
+   "kills_while_hidden": 3,
+   "sneak_attacks": 1
+  },
+  "effects": {
+   "sneak_attack_mult": 0.1
+  }
+ },
+ "nest_breaker": {
+  "name": "Pesänmurtaja",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Pesän tuhoaminen opettaa iskemään rakenteisiin ja kaikkeen, joka puolustaa kotiaan.",
+  "unlock": {
+   "counter": "nests_destroyed",
+   "gte": 1
+  },
+  "mastery": {
+   "nests_destroyed": 8
+  },
+  "effects": {
+   "damage_mult": 0.02,
+   "heavy_damage_mult": 0.03
+  }
+ },
+ "light_feet": {
+  "name": "Kevyt astunta",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Huomaamatta ohi kulkeminen tekee kävelystäkin hiljaisempaa.",
+  "unlock": {
+   "counter": "unnoticed_passes",
+   "gte": 12
+  },
+  "mastery": {
+   "unnoticed_passes": 1.5
+  },
+  "effects": {
+   "noise_mult_walk": -0.04
+  }
+ },
+ "quick_learner": {
+  "name": "Nopea oppija",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kohteiden tutkiminen nopeuttaa kaikkien taitojesi kehittymistä.",
+  "unlock": {
+   "counter": "appraisals",
+   "gte": 6
+  },
+  "mastery": {
+   "appraisals": 2
+  },
+  "effects": {
+   "mastery_gain_mult": 0.04
+  }
+ },
+ "deep_breath": {
+  "name": "Syvä henkäys",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Pitkät juoksut kasvattavat kestävyyttä ja nopeuttavat sen palautumista.",
+  "unlock": {
+   "counter": "sprint_seconds",
+   "gte": 60
+  },
+  "mastery": {
+   "sprint_seconds": 0.5
+  },
+  "effects": {
+   "stamina_regen_mult": 0.03,
+   "max_stamina_add": 2
+  }
+ },
+ "pathfinder": {
+  "name": "Reitinhaku",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Pitkä juokseminen parantaa liikkumisnopeutta.",
+  "unlock": {
+   "counter": "sprint_seconds",
+   "gte": 120
+  },
+  "mastery": {
+   "sprint_seconds": 0.4
+  },
+  "effects": {
+   "speed_mult": 0.012
+  }
+ },
+ "night_stalker": {
+  "name": "Pimeän kulkija",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Pitkään pimeässä kulkeminen tekee hiipimisestä hiljaisempaa ja näkemisestä tarkempaa.",
+  "unlock": {
+   "counter": "dark_seconds",
+   "gte": 300
+  },
+  "mastery": {
+   "dark_seconds": 0.5
+  },
+  "effects": {
+   "noise_mult_sneak": -0.04,
+   "night_vision": 0.03
+  },
+  "hidden": true
+ },
+ "thick_skull": {
+  "name": "Paksu kallo",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Iskujen vastaanottaminen opettaa kestämään niitä.",
+  "unlock": {
+   "counter": "damage_taken_physical",
+   "gte": 120
+  },
+  "mastery": {
+   "damage_taken_physical": 0.08
+  },
+  "effects": {
+   "resist_physical": 0.01,
+   "max_hp_add": 2
+  }
+ },
+ "adrenaline": {
+  "name": "Adrenaliini",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Väistäminen terävöittää refleksejä: väistö kuluttaa vähemmän ja liike on nopeampaa.",
+  "unlock": {
+   "counter": "dodges",
+   "gte": 25
+  },
+  "mastery": {
+   "dodges": 1
+  },
+  "effects": {
+   "dodge_cost_mult": -0.03,
+   "speed_mult": 0.01
+  }
+ },
+ "hardy": {
+  "name": "Sinnikkyys",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Nälässä selviäminen opettaa säästämään voimia: nälkä kasvaa hitaammin.",
+  "unlock": {
+   "counter": "starved_seconds",
+   "gte": 30
+  },
+  "mastery": {
+   "starved_seconds": 0.4
+  },
+  "effects": {
+   "hunger_rate_mult": -0.04
+  },
+  "hidden": true
+ },
+ "calm_mind": {
+  "name": "Tyyni mieli",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Tarkkaileminen rauhoittaa mielen: MP palautuu nopeammin.",
+  "unlock": {
+   "counter": "observations",
+   "gte": 8
+  },
+  "mastery": {
+   "observations": 1.5
+  },
+  "effects": {
+   "mp_regen_mult": 0.04,
+   "max_mp_add": 1
+  }
+ },
+ "reckless": {
+  "name": "Uhkarohkea",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kun terveys on vähissä, iskut ovat tuhoisampia.",
+  "unlock": {
+   "counter": "damage_taken",
+   "gte": 60
+  },
+  "mastery": {
+   "damage_taken": 0.1
+  },
+  "effects": {
+   "low_hp_damage_mult": 0.04
+  }
+ },
+ "treasure_hunter": {
+  "name": "Aarteenetsijän vaisto",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Arkkujen avaaminen kehittää kaikkea oppimista ja parantaa ruoan vaikutusta.",
+  "unlock": {
+   "counter": "chests_opened",
+   "gte": 3
+  },
+  "mastery": {
+   "chests_opened": 6
+  },
+  "effects": {
+   "mastery_gain_mult": 0.02,
+   "eat_heal_mult": 0.03
+  }
+ },
+ "toxin_lore": {
+  "name": "Myrkkytietous",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Myrkytysten käyttö pidentää niiden kestoa.",
+  "unlock": {
+   "counter": "poison_hits",
+   "gte": 40
+  },
+  "mastery": {
+   "poison_hits": 0.6
+  },
+  "effects": {
+   "poison_duration": 0.4
+  },
+  "hidden": true
+ },
+ "blood_rush": {
+  "name": "Verenpaine",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Hetkeksi tuhoisampi ja osa vahingosta palautuu terveytenä. Maksaa MP:tä.",
+  "unlock": {
+   "counter": "hits_landed",
+   "gte": 120
+  },
+  "mastery": {
+   "use_blood_rush": 3,
+   "hits_landed": 0.1
+  },
+  "active": {
+   "cooldown": 22,
+   "mp": 12,
+   "stamina": 0,
+   "effect": {
+    "type": "buff",
+    "time": 8,
+    "glow": [
+     0.9,
+     0.1,
+     0.15
+    ],
+    "mods": {
+     "damage_mult": 0.22,
+     "life_steal": 0.1
+    }
+   },
+   "scale_per_level": 0.1
+  },
+  "hidden": true
+ },
+ "battle_howl": {
+  "name": "Taisteluhuuto",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Ärjäisy pelottaa lähellä olevat viholliset pakenemaan hetkeksi (ei jättiläisiä). Maksaa MP:tä.",
+  "unlock": {
+   "counter": "kills",
+   "gte": 40
+  },
+  "mastery": {
+   "use_battle_howl": 3,
+   "kills": 0.1
+  },
+  "active": {
+   "cooldown": 25,
+   "mp": 14,
+   "stamina": 0,
+   "effect": {
+    "type": "scare",
+    "radius": 7.5,
+    "seconds": 4.0
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "rapid_mend": {
+  "name": "Nopea paraneminen",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Parantaa osan enimmäisterveydestä. Maksaa MP:tä.",
+  "unlock": {
+   "counter": "ate",
+   "gte": 20
+  },
+  "mastery": {
+   "use_rapid_mend": 3,
+   "ate": 0.1
+  },
+  "active": {
+   "cooldown": 40,
+   "mp": 16,
+   "stamina": 0,
+   "effect": {
+    "type": "heal",
+    "frac": 0.25
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "shadow_veil": {
+  "name": "Varjoharso",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Hetkeksi lähes äänetön ja nopeampi. Maksaa MP:tä.",
+  "unlock": {
+   "counter": "unnoticed_passes",
+   "gte": 20
+  },
+  "mastery": {
+   "use_shadow_veil": 3,
+   "unnoticed_passes": 0.3
+  },
+  "active": {
+   "cooldown": 28,
+   "mp": 12,
+   "stamina": 0,
+   "effect": {
+    "type": "buff",
+    "time": 10,
+    "glow": [
+     0.3,
+     0.35,
+     0.8
+    ],
+    "mods": {
+     "noise_mult_sneak": -0.5,
+     "noise_mult_walk": -0.5,
+     "speed_mult": 0.1
+    }
+   },
+   "scale_per_level": 0.1
+  },
+  "hidden": true
+ },
+ "stone_skin": {
+  "name": "Kivinahka",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Hetkeksi vahva suoja fyysistä vahinkoa vastaan. Maksaa MP:tä.",
+  "unlock": {
+   "counter": "damage_taken_physical",
+   "gte": 200
+  },
+  "mastery": {
+   "use_stone_skin": 3,
+   "damage_taken_physical": 0.04
+  },
+  "active": {
+   "cooldown": 30,
+   "mp": 10,
+   "stamina": 0,
+   "effect": {
+    "type": "buff",
+    "time": 9,
+    "glow": [
+     0.6,
+     0.6,
+     0.65
+    ],
+    "mods": {
+     "resist_physical": 0.35
+    }
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "rending_fury": {
+  "name": "Raastava raivo",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Verenvuoto ja kriittinen voima sulautuvat tuhoisaksi. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "bleeding_blows",
+    "precision_strike"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "attacks_heavy": 0.8
+  },
+  "effects": {
+   "bleed_on_heavy": 0.6,
+   "crit_mult": 0.06,
+   "heavy_damage_mult": 0.05
+  }
+ },
+ "vampiric_edge": {
+  "name": "Elämänterä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Elämänvarkaus ja terävä katse yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "bloodthirst",
+    "keen_edge"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "hits_landed": 0.4
+  },
+  "effects": {
+   "life_steal": 0.012,
+   "crit_chance": 0.012,
+   "damage_mult": 0.02
+  }
+ },
+ "venom_lore": {
+  "name": "Myrkkymestaruus",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Myrkkyrauhaset ja myrkkytietous yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "venom_glands",
+    "toxin_lore"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "poison_hits": 0.6
+  },
+  "effects": {
+   "poison_on_hit": 0.8,
+   "poison_duration": 0.3
+  }
+ },
+ "omnivore": {
+  "name": "Kaikkiruokainen",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raadonsyöjän vatsa ja kivimaha yhdessä: ruoka ravitsee ja kestää. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "carrion_stomach",
+    "stone_gut"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "ate": 0.4
+  },
+  "effects": {
+   "hunger_rate_mult": -0.04,
+   "resist_physical": 0.01,
+   "eat_heal_mult": 0.05
+  }
+ },
+ "giant_hide": {
+  "name": "Jättiläisen nahka",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Paksu kallo ja sinnikkyys yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "thick_skull",
+    "hardy"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "damage_taken_physical": 0.06
+  },
+  "effects": {
+   "resist_physical": 0.012,
+   "max_hp_add": 3,
+   "hunger_rate_mult": -0.03
+  }
+ },
+ "night_hunter": {
+  "name": "Yön metsästäjä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Pimeän kulkija ja kevyt astunta yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "night_stalker",
+    "light_feet"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "sneak_seconds": 0.8
+  },
+  "effects": {
+   "noise_mult_sneak": -0.05,
+   "noise_mult_walk": -0.05,
+   "night_vision": 0.04
+  }
+ },
+ "plague_howl": {
+  "name": "Ruttohuuto",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Myrkkyhengitys ja taisteluhuuto yhdessä: myrkyllinen pilvi, joka sulattaa vastustajat. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "venom_breath",
+    "battle_howl"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "poison_hits": 0.5
+  },
+  "active": {
+   "cooldown": 24,
+   "mp": 20,
+   "stamina": 0,
+   "effect": {
+    "type": "poison_burst",
+    "radius": 6.0,
+    "dps": 4.5,
+    "duration": 6.0
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "crimson_surge": {
+  "name": "Karmiininousu",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Verenpaine ja nopea paraneminen yhdessä. Yhdistetty taito.",
+  "merge": {
+   "from": [
+    "blood_rush",
+    "rapid_mend"
+   ],
+   "level": 10,
+   "start_level": 6
+  },
+  "mastery": {
+   "hits_landed": 0.3
+  },
+  "active": {
+   "cooldown": 30,
+   "mp": 20,
+   "stamina": 0,
+   "effect": {
+    "type": "buff",
+    "time": 12,
+    "glow": [
+     0.95,
+     0.15,
+     0.2
+    ],
+    "mods": {
+     "damage_mult": 0.3,
+     "life_steal": 0.14,
+     "hp_regen": 1.5
+    }
+   },
+   "scale_per_level": 0.1
   }
  }
 }

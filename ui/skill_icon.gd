@@ -20,10 +20,8 @@ func _init(p_id: String = "", p_size: float = 56.0) -> void:
 static func texture_for(id: String) -> Texture2D:
 	if _map.is_empty():
 		_map = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_icons.json"))["icons"]
-	if not _map.has(id):
-		return null
 	if not _tex.has(id):
-		var path := "res://assets/ui/skill_icons/%s.png" % str(_map[id])
+		var path := "res://assets/ui/skill_icons/%s.png" % (str(_map[id]) if _map.has(id) else id)   # ilman kartoitusta kuva haetaan tunnuksella (uudet taidot)
 		_tex[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	return _tex[id]
 

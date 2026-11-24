@@ -184,7 +184,7 @@ func is_starving() -> bool:
 ## Päivittää nälän. Palauttaa nälkiintymisen vahingon per sekunti (0 jos ei nälkiinny).
 func tick_hunger(delta: float) -> float:
 	var h: Dictionary = balance["hunger"]
-	hunger = maxf(0.0, hunger - float(h["rate"]) * delta)
+	hunger = maxf(0.0, hunger - float(h["rate"]) * maxf(0.2, 1.0 + mod("hunger_rate_mult")) * delta)
 	var level := 0
 	if hunger <= 0.0:
 		level = 2
@@ -199,13 +199,15 @@ func tick_hunger(delta: float) -> float:
 
 
 ## Syö esineen. Palauttaa {hunger, heal} tai tyhjän, jos esinettä ei ole.
-func eat(item_id: String) -> Dictionary:
+func eat(item_id: String, family: String = "") -> Dictionary:
 	if not items.has(item_id):
 		return {}
 	var it: Dictionary = items[item_id]
 	hunger = minf(hunger_max(), hunger + float(it["hunger"]))
 	add_counter("ate", 1.0)
 	add_counter("ate_" + item_id, 1.0)
+	if family != "":
+		add_counter("ate_from_" + family, 1.0)   # syöty tietyn lajiryhmän ruumista (taitojen avautuminen)
 	message.emit("[Söit: %s.]" % str(it["name"]), "info")
 	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
 

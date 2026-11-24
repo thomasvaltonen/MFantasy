@@ -207,6 +207,8 @@ func _on_enemy_killed(enemy: Node) -> void:
 		_count("large_killed")
 	if enemy.get("killed_unaware") == true:
 		_count("kills_while_hidden")
+	if enemy.get("cfg") != null and str(enemy.cfg.get("family", "")) != "":
+		_count("kills_" + str(enemy.cfg["family"]))   # lajiryhmäkohtainen kaato (taitojen avautuminen)
 	run.add_xp(enemy.xp_value())
 
 

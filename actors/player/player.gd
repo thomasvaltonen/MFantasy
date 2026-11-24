@@ -86,6 +86,7 @@ var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
+	Events.enemy_killed.connect(_on_enemy_killed_heal)
 	Events.dealt_damage.connect(_note_combat)
 	Events.took_damage.connect(_note_combat)
 	# Epätasainen maasto: rinteet kävellään, alamäessä pysytään kiinni maassa
@@ -267,7 +268,7 @@ func noise_radius() -> float:
 		return float(n["sneak"]) * clampf(1.0 + mod("noise_mult_sneak"), 0.2, 1.5)
 	if sprinting:
 		return n["sprint"]
-	return n["walk"]
+	return float(n["walk"]) * clampf(1.0 + mod("noise_mult_walk"), 0.2, 1.5)
 
 
 func active_slots() -> Array:
@@ -298,6 +299,8 @@ func _physics_process(delta: float) -> void:
 			_die("Nälkä")
 	vitals.stamina_regen = _stamina_regen_base * (1.0 + mod("stamina_regen_mult")) * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)   # Kestävyys-taito nopeuttaa palautumista
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
+	if state != State.DEAD and mod("hp_regen") > 0.0:
+		vitals.heal(mod("hp_regen") * delta)   # taito: hidas HP:n palautuminen
 	_noise_override_t = maxf(0.0, _noise_override_t - delta)
 	_appraise_cd = maxf(0.0, _appraise_cd - delta)
 	for id in _cooldowns.keys():
@@ -540,6 +543,20 @@ func _damage_roll(base: float, heavy: bool) -> float:
 	return d
 
 
+## Osumavaikutukset (taidot): myrkytys, verenvuoto raskaasta iskusta, elämänvarkaus.
+func _on_hit_effects(e: Enemy, dmg: float, heavy: bool) -> void:
+	var pd := mod("poison_on_hit")
+	if pd > 0.0 and not e.is_dead:
+		e.apply_poison(pd, 4.0 + mod("poison_duration"))
+		Events.counter.emit("poison_hits", 1.0)
+	var bd := mod("bleed_on_heavy")
+	if heavy and bd > 0.0 and not e.is_dead:
+		e.apply_poison(bd, 3.0)   # verenvuoto käyttää samaa jatkuvan vahingon mekaniikkaa
+	var ls := mod("life_steal")
+	if ls > 0.0:
+		vitals.heal(dmg * ls)
+
+
 func _do_hit() -> void:
 	var a := _atk
 	var f := forward()
@@ -575,8 +592,12 @@ func _do_hit() -> void:
 		if side:
 			dmg *= float(a.get("side_damage_frac", 0.33))
 			kb *= float(a.get("side_knockback_frac", 0.4))
+		if randf() < mod("crit_chance"):
+			dmg *= 1.75 + mod("crit_mult")   # kriittinen osuma
+			_flash(Color(1.0, 0.95, 0.6), 0.15)
 		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side)
 		Events.dealt_damage.emit(dmg)
+		_on_hit_effects(e, dmg, strong and not side)
 		hit_any = true
 	hit_any = _hit_nests(float(a["range"]) + 1.3, cos_arc, strong) or hit_any
 	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
@@ -644,6 +665,12 @@ func _use_active(slot: int) -> void:
 			_effect_buff(eff, scale)
 		"lunge":
 			_effect_lunge(eff, scale)
+		"poison_burst":
+			_effect_poison_burst(eff, scale)
+		"heal":
+			_effect_heal(eff, scale)
+		"scare":
+			_effect_scare(eff, scale)
 
 
 func _effect_burst(eff: Dictionary, scale: float) -> void:
@@ -664,6 +691,41 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 	_noise_override_t = 0.8
 	Fx.shake.emit(0.16, 0.3)
 	_spawn_ring(global_position + Vector3(0, 0.1, 0), radius, Color(1, 0.6, 0.2))
+
+
+## Myrkkypurske: lähellä olevat viholliset myrkyttyvät (jatkuva vahinko) ja saavat pienen alkuvahingon.
+func _effect_poison_burst(eff: Dictionary, scale: float) -> void:
+	var radius: float = eff["radius"]
+	_spawn_ring(global_position + Vector3(0, 0.1, 0), radius, Color(0.4, 1.0, 0.4))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_dead:
+			continue
+		if global_position.distance_to(e.global_position) <= radius + e.body_radius:
+			(e as Enemy).apply_poison(float(eff["dps"]) * scale, float(eff["duration"]))
+			Events.counter.emit("poison_hits", 1.0)
+	_noise_override = DataDB.balance["noise"]["combat"] * 0.6
+	_noise_override_t = 0.6
+
+
+## Parantava taito: palauttaa HP:ta (osuus enimmäis-HP:sta).
+func _effect_heal(eff: Dictionary, scale: float) -> void:
+	vitals.heal(vitals.max_hp * float(eff["frac"]) * scale)
+	_flash(Color(0.5, 1.0, 0.6), 0.5)
+
+
+## Pelotus: lähellä olevat tavalliset viholliset pakenevat hetken (jättiläiset eivät).
+func _effect_scare(eff: Dictionary, scale: float) -> void:
+	var radius: float = eff["radius"]
+	_spawn_ring(global_position + Vector3(0, 0.1, 0), radius, Color(0.9, 0.5, 0.2))
+	Fx.shake.emit(0.12, 0.3)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en.is_dead or en.is_giant:
+			continue
+		if global_position.distance_to(en.global_position) <= radius + en.body_radius:
+			en.scare_from(self, float(eff["seconds"]) * scale)
+	_noise_override = DataDB.balance["noise"]["combat"] * 1.4
+	_noise_override_t = 0.8
 
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
@@ -985,6 +1047,12 @@ func _update_exposure(delta: float) -> void:
 	exposure = Detection.exposure(lens, ec)
 
 
+func _on_enemy_killed_heal(_e: Node) -> void:
+	var h := mod("heal_on_kill")
+	if h > 0.0 and state != State.DEAD:
+		vitals.heal(vitals.max_hp * h)   # taito: kaadosta palautuu osuus enimmäis-HP:sta
+
+
 func _note_combat(_a = null, _b = null) -> void:
 	Player.last_combat_s = Time.get_ticks_msec() / 1000.0
 
@@ -1205,9 +1273,12 @@ func _tick_eat(delta: float) -> void:
 		state = State.MOVE
 		return
 	if _eat_t >= _eat_time:
-		var result := run.eat(_eat_target.item_id)
+		var fam := ""
+		if _eat_target.source != null and is_instance_valid(_eat_target.source) and _eat_target.source.has_method("family"):
+			fam = _eat_target.source.family()   # ruumiin lajiryhmä (esim. hämähäkki): avaa ryhmäkohtaisia taitoja
+		var result := run.eat(_eat_target.item_id, fam)
 		if not result.is_empty():
-			vitals.heal(float(result["heal"]))
+			vitals.heal(float(result["heal"]) * (1.0 + mod("eat_heal_mult")))
 			Events.ate.emit()
 		_eat_target.consume()
 		_eat_target = null

@@ -31,7 +31,19 @@
   "sneak_speed_mult": "Hiipimisnopeus",
   "low_hp_damage_mult": "Vahinko vähillä HP:illa",
   "low_hp_speed_mult": "Nopeus vähillä HP:illa",
-  "stamina_regen_mult": "Kestävyyden palautuminen"
+  "stamina_regen_mult": "Kestävyyden palautuminen",
+  "poison_on_hit": "Myrkytys",
+  "poison_duration": "Myrkytyksen kesto",
+  "bleed_on_heavy": "Verenvuoto",
+  "life_steal": "Elämänvarkaus",
+  "crit_chance": "Kriittisen todennäköisyys",
+  "crit_mult": "Kriittisen voima",
+  "heal_on_kill": "Parantuminen kaadosta",
+  "hp_regen": "Terveyden palautuminen",
+  "hunger_rate_mult": "Nälän kasvu",
+  "eat_heal_mult": "Syömisen parannus",
+  "noise_mult_walk": "Kävelyn melu",
+  "mastery_gain_mult": "Osaamisen kertyminen"
  },
  "pct": [
   "resist_physical",
@@ -46,7 +58,15 @@
   "sneak_speed_mult",
   "low_hp_damage_mult",
   "low_hp_speed_mult",
-  "stamina_regen_mult"
+  "stamina_regen_mult",
+  "life_steal",
+  "crit_chance",
+  "crit_mult",
+  "heal_on_kill",
+  "hunger_rate_mult",
+  "eat_heal_mult",
+  "noise_mult_walk",
+  "mastery_gain_mult"
  ],
  "items": {
   "helm_bone": {
@@ -647,7 +667,19 @@
   "low_hp_damage_mult": "Muuttaa vahinkoasi, kun terveytesi on vähissä.",
   "low_hp_speed_mult": "Muuttaa nopeuttasi, kun terveytesi on vähissä.",
   "skill": "Nostaa kyseisen taidon tasoa niin kauan kuin esine on päällä.",
-  "stamina_regen_mult": "Muuttaa sitä, kuinka nopeasti kestävyytesi palautuu, tällä prosenttimäärällä."
+  "stamina_regen_mult": "Muuttaa sitä, kuinka nopeasti kestävyytesi palautuu, tällä prosenttimäärällä.",
+  "poison_on_hit": "Iskusi myrkyttävät kohteen: tämä määrä vahinkoa sekunnissa jonkin aikaa.",
+  "poison_duration": "Pidentää myrkytyksen kestoa sekunneissa.",
+  "bleed_on_heavy": "Raskaat iskut aiheuttavat vuotoa: tämä määrä vahinkoa sekunnissa muutaman sekunnin ajan.",
+  "life_steal": "Palauttaa tämän osuuden aiheuttamastasi vahingosta terveytenä.",
+  "crit_chance": "Todennäköisyys, että isku osuu kriittisesti ja tekee selvästi enemmän vahinkoa.",
+  "crit_mult": "Lisää kriittisten iskujen vahinkoa.",
+  "heal_on_kill": "Kaatamisesta palautuu tämä osuus enimmäisterveydestä.",
+  "hp_regen": "Terveys palautuu hitaasti tämän verran sekunnissa.",
+  "hunger_rate_mult": "Muuttaa sitä, kuinka nopeasti nälkä kasvaa; pienempi on parempi.",
+  "eat_heal_mult": "Syöminen parantaa tämän prosenttimäärän enemmän.",
+  "noise_mult_walk": "Muuttaa kävelyn melua; pienempi on hiljaisempi.",
+  "mastery_gain_mult": "Taitosi kehittyvät käytöstä tämän prosenttimäärän nopeammin."
  },
  "stat_help": {
   "HP": "Terveys: kuolet, kun se loppuu.",

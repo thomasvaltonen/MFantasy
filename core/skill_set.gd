@@ -102,7 +102,7 @@ func grant(id: String, silent: bool = false) -> bool:
 func add_mastery(id: String, amount: float) -> void:
 	if not owned.has(id) or level(id) >= max_level(id):
 		return
-	owned[id]["mastery"] += amount
+	owned[id]["mastery"] += amount * maxf(0.2, 1.0 + modifier("mastery_gain_mult"))
 	while level(id) < max_level(id) and owned[id]["mastery"] >= mastery_needed(id):
 		owned[id]["mastery"] -= mastery_needed(id)
 		owned[id]["level"] += 1

@@ -312,6 +312,9 @@ func _lod_skip() -> bool:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
+	_tick_poison(delta)
+	if is_dead:
+		return
 	if HuntLog.enabled:
 		_log_state()
 	_find_player()
@@ -1553,6 +1556,47 @@ func _drop_items() -> void:
 
 func damage_value() -> float:
 	return float(cfg["damage"]) * (1.15 if rare else 1.0)
+
+
+func family() -> String:
+	return str(cfg.get("family", ""))
+
+
+## Jatkuva vahinko (myrkytys): dps sekunnissa dur sekunnin ajan; uusi myrkytys korvaa vain jos se on voimakkaampi tai pidempi.
+var _poison_dps := 0.0
+var _poison_left := 0.0
+
+
+func apply_poison(dps: float, dur: float) -> void:
+	if is_dead:
+		return
+	if dps >= _poison_dps or dur > _poison_left:
+		_poison_dps = maxf(dps, _poison_dps if _poison_left > 0.0 else 0.0)
+		_poison_left = maxf(dur, _poison_left)
+	_flash(Color(0.4, 1.0, 0.4), 0.3)
+
+
+## Pelotus: pakenee hetken annetusta lähteestä (ei nurkassa taistelevaa jättiläistä).
+func scare_from(src: Node3D, secs: float) -> void:
+	if is_dead or is_giant:
+		return
+	_begin_flee(src, secs, false)
+
+
+func is_poisoned() -> bool:
+	return _poison_left > 0.0
+
+
+func _tick_poison(delta: float) -> void:
+	if _poison_left <= 0.0:
+		return
+	_poison_left = maxf(0.0, _poison_left - delta)
+	hp -= _poison_dps * delta
+	if hp <= 0.0 and not is_dead:
+		hp = 0.0
+		_die()
+	if _poison_left <= 0.0:
+		_poison_dps = 0.0
 
 
 func xp_value() -> float:

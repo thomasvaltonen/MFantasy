@@ -1,0 +1,194 @@
+{
+ "venom_glands": {
+  "name": "Myrkkyrauhaset",
+  "type": "passive"
+ },
+ "venom_breath": {
+  "name": "Myrkkyhengitys",
+  "type": "active"
+ },
+ "spider_silk_step": {
+  "name": "Seittiaskel",
+  "type": "passive"
+ },
+ "lizard_scales": {
+  "name": "Hilseinen iho",
+  "type": "passive"
+ },
+ "tough_flesh": {
+  "name": "Sitkeä liha",
+  "type": "passive"
+ },
+ "slow_burn": {
+  "name": "Hidas palo",
+  "type": "passive"
+ },
+ "stone_gut": {
+  "name": "Kivimaha",
+  "type": "passive"
+ },
+ "carrion_stomach": {
+  "name": "Raadonsyöjän vatsa",
+  "type": "passive"
+ },
+ "mushroom_taste": {
+  "name": "Sienien maku",
+  "type": "passive"
+ },
+ "kin_eater": {
+  "name": "Sukulaisten maku",
+  "type": "passive"
+ },
+ "spider_hunter": {
+  "name": "Hämähäkinmetsästäjä",
+  "type": "passive"
+ },
+ "lizard_hunter": {
+  "name": "Liskonmetsästäjä",
+  "type": "passive"
+ },
+ "golem_breaker": {
+  "name": "Kivimurskaaja",
+  "type": "passive"
+ },
+ "goblin_hunter": {
+  "name": "Heimon vihollinen",
+  "type": "passive"
+ },
+ "drake_slayer": {
+  "name": "Käärmeen kaataja",
+  "type": "passive"
+ },
+ "giant_slayer": {
+  "name": "Jättiläisen kaataja",
+  "type": "passive"
+ },
+ "blood_memory": {
+  "name": "Verenmaku",
+  "type": "passive"
+ },
+ "bloodthirst": {
+  "name": "Verenhimo",
+  "type": "passive"
+ },
+ "keen_edge": {
+  "name": "Terävä katse",
+  "type": "passive"
+ },
+ "precision_strike": {
+  "name": "Tarkka isku",
+  "type": "passive"
+ },
+ "bleeding_blows": {
+  "name": "Repivät iskut",
+  "type": "passive"
+ },
+ "patient_hunter": {
+  "name": "Kärsivällinen metsästäjä",
+  "type": "passive"
+ },
+ "nest_breaker": {
+  "name": "Pesänmurtaja",
+  "type": "passive"
+ },
+ "light_feet": {
+  "name": "Kevyt astunta",
+  "type": "passive"
+ },
+ "quick_learner": {
+  "name": "Nopea oppija",
+  "type": "passive"
+ },
+ "deep_breath": {
+  "name": "Syvä henkäys",
+  "type": "passive"
+ },
+ "pathfinder": {
+  "name": "Reitinhaku",
+  "type": "passive"
+ },
+ "night_stalker": {
+  "name": "Pimeän kulkija",
+  "type": "passive"
+ },
+ "thick_skull": {
+  "name": "Paksu kallo",
+  "type": "passive"
+ },
+ "adrenaline": {
+  "name": "Adrenaliini",
+  "type": "passive"
+ },
+ "hardy": {
+  "name": "Sinnikkyys",
+  "type": "passive"
+ },
+ "calm_mind": {
+  "name": "Tyyni mieli",
+  "type": "passive"
+ },
+ "reckless": {
+  "name": "Uhkarohkea",
+  "type": "passive"
+ },
+ "treasure_hunter": {
+  "name": "Aarteenetsijän vaisto",
+  "type": "passive"
+ },
+ "toxin_lore": {
+  "name": "Myrkkytietous",
+  "type": "passive"
+ },
+ "blood_rush": {
+  "name": "Verenpaine",
+  "type": "active"
+ },
+ "battle_howl": {
+  "name": "Taisteluhuuto",
+  "type": "active"
+ },
+ "rapid_mend": {
+  "name": "Nopea paraneminen",
+  "type": "active"
+ },
+ "shadow_veil": {
+  "name": "Varjoharso",
+  "type": "active"
+ },
+ "stone_skin": {
+  "name": "Kivinahka",
+  "type": "active"
+ },
+ "rending_fury": {
+  "name": "Raastava raivo",
+  "type": "passive"
+ },
+ "vampiric_edge": {
+  "name": "Elämänterä",
+  "type": "passive"
+ },
+ "venom_lore": {
+  "name": "Myrkkymestaruus",
+  "type": "passive"
+ },
+ "omnivore": {
+  "name": "Kaikkiruokainen",
+  "type": "passive"
+ },
+ "giant_hide": {
+  "name": "Jättiläisen nahka",
+  "type": "passive"
+ },
+ "night_hunter": {
+  "name": "Yön metsästäjä",
+  "type": "passive"
+ },
+ "plague_howl": {
+  "name": "Ruttohuuto",
+  "type": "active"
+ },
+ "crimson_surge": {
+  "name": "Karmiininousu",
+  "type": "active"
+ }
+}

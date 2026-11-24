@@ -24,7 +24,7 @@ const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc
 const LIGHT_KEYS := ["combo_len", "combo_window", "finisher_damage_mult", "finisher_knockback_mult", "finisher_windup", "finisher_recovery", "finisher_range_bonus", "finisher_shake"]
 const HEAVY_KEYS := ["armor_windup", "armor_knockback_mult", "ring_radius"]
 const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
-const ACTIVE_EFFECTS := ["burst", "lunge", "buff"]
+const ACTIVE_EFFECTS := ["burst", "lunge", "buff", "poison_burst", "heal", "scare"]
 
 
 func _ready() -> void:
