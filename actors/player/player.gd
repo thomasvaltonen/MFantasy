@@ -30,6 +30,8 @@ var _yaw := 0.0
 var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
+var exposure := 1.0   # altistus 0..1 (Detection.exposure): avoimessa kasvaa, ahtaassa ja seinää vasten laskee
+var _exposure_t := 0.0
 var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
 static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
@@ -962,6 +964,36 @@ func _refresh_buff_glow() -> void:
 		m.emission_energy_multiplier = 0.9 if c != _form_glow else 0.12
 
 
+## Altistuksen mittaus (4 kertaa sekunnissa): vaakasäteet ympäri vyötärön korkeudelta.
+func _update_exposure(delta: float) -> void:
+	_exposure_t -= delta
+	if _exposure_t > 0.0:
+		return
+	var ec: Dictionary = DataDB.balance["world"]["exposure"]
+	_exposure_t = float(ec["update_s"])
+	var n := int(ec["rays"])
+	var len := float(ec["ray_len"])
+	var from := global_position + Vector3(0, 0.6, 0)
+	var space := get_world_3d().direct_space_state
+	var lens: Array = []
+	for i in n:
+		var a := TAU * float(i) / float(n)
+		var to := from + Vector3(cos(a), 0, sin(a)) * len
+		var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+		var hit := space.intersect_ray(q)
+		lens.append(len if hit.is_empty() else from.distance_to(hit["position"] as Vector3))
+	exposure = Detection.exposure(lens, ec)
+
+
+## Näkyvyys 0..1 HUD:ia varten: altistus, valo ja hiipiminen yhdessä suhteessa suurimpaan mahdolliseen.
+func visibility_level() -> float:
+	var w: Dictionary = DataDB.balance["world"]
+	var ec: Dictionary = w["exposure"]
+	var dc: Dictionary = w["detection"]
+	var m := Detection.exposure_mult(exposure, ec) * Detection.sight_mult(light_level, dc) * (0.5 if sneaking else 1.0)
+	return clampf(m / (float(ec["open_mult"]) * float(dc["lit_mult"])), 0.0, 1.0)
+
+
 func _note_combat(_a = null, _b = null) -> void:
 	Player.last_combat_s = Time.get_ticks_msec() / 1000.0
 
@@ -1012,6 +1044,7 @@ func _process(delta: float) -> void:
 	_update_rest_fade(delta)
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
 	_update_zoom(delta)
+	_update_exposure(delta)
 	_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
 	_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	var target := global_position + Vector3(0, _cam_h, 0)

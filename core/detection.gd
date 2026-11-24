@@ -18,6 +18,44 @@ static func sight_mult(light_level: float, cfg: Dictionary) -> float:
 	return lerpf(float(cfg["dark_mult"]), float(cfg["lit_mult"]), t)
 
 
+## Altistus 0..1 (kuinka paljon pelaaja erottuu ympäristöstään): avoimuus (säteiden pituudet vaakatasossa) ja tausta (lähin seinä vasten vähentää).
+## ray_lens: matkat lähimpään esteeseen (m, ray_len = ei estettä).
+static func exposure(ray_lens: Array, cfg: Dictionary) -> float:
+	if ray_lens.is_empty():
+		return 1.0
+	var sum := 0.0
+	var mn := INF
+	for l in ray_lens:
+		sum += clampf(float(l) / float(cfg["open_ref"]), 0.0, 1.0)
+		mn = minf(mn, float(l))
+	var openness := sum / ray_lens.size()
+	var against := clampf(1.0 - mn / float(cfg["wall_ref"]), 0.0, 1.0)   # seinää vasten: erottuu huonommin
+	return clampf(openness * (1.0 - float(cfg["back_reduction"]) * against), 0.0, 1.0)
+
+
+## Näkökantaman kerroin altistuksesta: ahtaassa ja suojaisessa closed_mult, avoimessa open_mult.
+static func exposure_mult(exposure_v: float, cfg: Dictionary) -> float:
+	return lerpf(float(cfg["closed_mult"]), float(cfg["open_mult"]), clampf(exposure_v, 0.0, 1.0))
+
+
+## Näkyvä osuus kolmesta säteestä (pää, vartalo, jalat): hits = [true, ...] jos säde pääsee perille. 0, 1/3, 2/3 tai 1.
+static func visible_fraction(clear: Array) -> float:
+	if clear.is_empty():
+		return 0.0
+	var n := 0
+	for c in clear:
+		if bool(c):
+			n += 1
+	return float(n) / float(clear.size())
+
+
+## Suojan vaikutus näkökantamaan: täysin näkyvä 1, osittain peitossa min_mult..1, kokonaan peitossa 0 (ei näe).
+static func cover_mult(frac: float, cfg: Dictionary) -> float:
+	if frac <= 0.0:
+		return 0.0
+	return lerpf(float(cfg["min_mult"]), 1.0, frac)
+
+
 ## Oman valon energia: hiipiessä himmennetty.
 static func own_light_energy(base_energy: float, sneaking: bool, cfg: Dictionary) -> float:
 	return base_energy * (float(cfg["sneak_own_light_mult"]) if sneaking else 1.0)

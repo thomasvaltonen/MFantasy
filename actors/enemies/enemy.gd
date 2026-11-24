@@ -245,6 +245,7 @@ func _can_notice_player() -> bool:
 	var sight: float = cfg["sight_range"]
 	if _player.sneaking:
 		sight *= 0.5
+	sight *= Detection.exposure_mult(_player.exposure, DataDB.balance["world"]["exposure"])   # avoimessa erottuu kauemmas, ahtaassa ja seinää vasten huonommin
 	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if not dcfg.is_empty():
 		sight *= Detection.sight_mult(_player.light_level, dcfg)   # pimeässä pysyvä pelaaja näkyy lyhyemmälle, valossa kauemmas
@@ -256,7 +257,12 @@ func _can_notice_player() -> bool:
 		return false
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
 	var in_fov := dist < float(cfg["close_range"]) or fwd.dot(to / maxf(dist, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
-	return in_fov and _has_line_of_sight()
+	if not in_fov:
+		return false
+	var frac := _cover_fraction()
+	if frac <= 0.0:
+		return false   # täysi suoja: ei näe
+	return dist <= sight * Detection.cover_mult(frac, DataDB.balance["world"]["cover"])   # osittainen suoja lyhentää näkökantamaa
 
 
 # --- Päivitys ---------------------------------------------------------------
@@ -603,6 +609,28 @@ func _check_stealth_pass(delta: float) -> void:
 
 ## Valppausmittari (0..1): havainto ei muuta vihollista heti jahtaajaksi. Kaukana avoimessa valppaus nousee hitaasti ja vihollinen muuttuu epäileväksi (seisahtuu, katsoo kohti, ei hyökkää);
 ## lähellä valppaus nousee lähes heti. Kun havaintoa ei ole, valppaus laskee. Luvut: balance.json world.alert.
+var _cover_t := 0.0
+var _cover_frac := 1.0
+
+
+## Kolmen säteen suoja: pää, vartalo ja jalat; hiipivän pää on matalammalla, joten matala kivi peittää hänet kokonaan. Välimuisti 0,15 s.
+func _cover_fraction() -> float:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _cover_t < 0.15:
+		return _cover_frac
+	_cover_t = now
+	var cc: Dictionary = DataDB.balance["world"]["cover"]
+	var hs := [float(cc["sneak_head_h"]) if _player.sneaking else float(cc["head_h"]), float(cc["sneak_body_h"]) if _player.sneaking else float(cc["body_h"]), float(cc["feet_h"])]
+	var from := _eye_pos()
+	var space := get_world_3d().direct_space_state
+	var clear: Array = []
+	for h in hs:
+		var q := PhysicsRayQueryParameters3D.create(from, _player.global_position + Vector3(0, h, 0), 1)
+		clear.append(space.intersect_ray(q).is_empty())
+	_cover_frac = Detection.visible_fraction(clear)
+	return _cover_frac
+
+
 var _alert := 0.0
 var _suspicious := false
 var _suspect_t := 0.0
@@ -627,7 +655,8 @@ func _update_alert(delta: float) -> bool:
 		var near_f := 1.0 - clampf((to.length() - close) / (sight - close), 0.0, 1.0)   # 1 = lähellä, 0 = näkökantaman reunalla
 		var react := lerpf(float(ac["react_far_s"]), float(ac["react_near_s"]), near_f)
 		var cap := 1.0 if near_f >= float(ac["near_frac"]) else float(ac["far_cap"])   # kaukana avoimessa valppaus ei yksin riitä jahtiin
-		_alert = clampf(_alert + delta / maxf(react, 0.05), 0.0, maxf(cap, _alert))
+		var seen_k := lerpf(float(DataDB.balance["world"]["cover"]["alert_min"]), 1.0, _cover_frac)   # osittain suojassa valppaus nousee hitaammin
+		_alert = clampf(_alert + delta * seen_k / maxf(react, 0.05), 0.0, maxf(cap, _alert))
 		if _alert > cap:
 			_alert = maxf(cap, _alert - delta * 0.1)
 	else:

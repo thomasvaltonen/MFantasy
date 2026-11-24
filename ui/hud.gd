@@ -51,6 +51,8 @@ var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: Control
+var _vis_fill: Control
+var _vis_text: Label
 var _zone_label: BandLabel
 var _victory := false
 var _prompt: BandLabel
@@ -104,6 +106,9 @@ func _ready() -> void:
 	var hu_row := _noir_row(sv, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
+	var vis_row := _noir_row(sv, "Näky", Noir.ST_LABEL, Color("8a8f9a"))   # kuinka kauas vihollinen erottaa pelaajan (altistus, valo, hiipiminen)
+	_vis_fill = vis_row["fill"]
+	_vis_text = vis_row["text"]
 	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
 	var lv := HBoxContainer.new()
 	lv.add_theme_constant_override("separation", 14)
@@ -459,6 +464,9 @@ func _process(delta: float) -> void:
 	_points_label.text = "Taitopisteet %d" % prog.skill_points
 	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
+	var vis := player.visibility_level()
+	_vis_fill.size.x = BAR_W * vis
+	_vis_text.text = ""
 	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
 	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
 	_st_text.text = "%d / %d" % [int(v.stamina), int(v.max_stamina)]

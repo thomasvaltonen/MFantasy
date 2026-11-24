@@ -233,6 +233,25 @@
     "player_light": {
       "energy": 0.9
     },
+    "exposure": {
+      "rays": 8,
+      "ray_len": 14.0,
+      "open_ref": 10.0,
+      "wall_ref": 2.0,
+      "back_reduction": 0.35,
+      "open_mult": 1.6,
+      "closed_mult": 0.55,
+      "update_s": 0.25
+    },
+    "cover": {
+      "head_h": 0.95,
+      "body_h": 0.55,
+      "feet_h": 0.1,
+      "sneak_head_h": 0.6,
+      "sneak_body_h": 0.4,
+      "min_mult": 0.5,
+      "alert_min": 0.5
+    },
     "alert": {
       "react_far_s": 2.6,
       "react_near_s": 0.35,
