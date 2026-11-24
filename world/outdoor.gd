@@ -457,7 +457,7 @@ func _site_mine(c: Vector2) -> void:
 	_place("stone_door_frame", c, yaw)
 	_place("wooden_fence", c + fwd * 0.7 + side * 0.9, yaw, 0.9, "mine_mouth", 0.5)
 	_place("wooden_fence", c + fwd * 0.7 - side * 0.9, yaw, 0.9, "mine_mouth", -0.5)
-	_place("handcart", c + side * 4.8 + fwd * 2.2, yaw + 0.7, 1.0, "mine_cart", 1.1)
+	_place("handcart", c + side * 4.8 + fwd * 2.2, yaw + 0.7, 1.0, "mine_cart")
 	_place("stone_pillar", c + fwd * 5.5 + side * 4.2, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c + fwd * 5.0 - side * 4.4, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 3.0 - side * 1.3, 0.0, 1.0, "offering")
