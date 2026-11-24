@@ -103,7 +103,7 @@ func test_intro_plays_in_the_game_world_and_hands_control_over_without_a_scene_c
 	assert_eq(w.player.process_mode, Node.PROCESS_MODE_DISABLED, "pelaaja ei toimi intron aikana")
 	assert_false(w.hud.visible, "HUD ei näy intron aikana")
 	assert_true(w.player.immortal, "asukkaat eivät vahingoita nukkuvaa hahmoa")
-	assert_true(w.intro._cam.current, "intron kamera on käytössä")
+	assert_true(w.intro._cam.current or (w.intro._pro != null and w.intro._pro.cam.current), "intron kamera (tai alkuosan kamera) on käytössä")
 	# alueen rakennus jatkuu kuvakohtaisesti intron aikana ja valmistuu
 	assert_true(await _wait_for(func() -> bool: return w._build_done, 3600), "alue valmistuu intron aikana")
 	# ohitus: silmät kiinni, sitten peli
@@ -152,3 +152,25 @@ func test_counters_pause_during_intro_and_resume_after() -> void:
 		await get_tree().physics_frame
 	assert_false(GameState.counters_paused, "laskurit alkavat intron jälkeen")
 	GameState.counters_paused = false
+
+
+func test_prologue_hands_over_to_the_waking_intro() -> void:
+	var w := _boot_world_with_intro()
+	assert_true(await _wait_for(func() -> bool: return w.intro != null))
+	var intro: Intro = w.intro
+	assert_not_null(intro._pro, "alkuosa alkaa ensin")
+	assert_false(intro._veil.visible, "alkuosan aikana ei herätyssumennusta")
+	var pro: IntroPrologue = intro._pro
+	assert_gte(pro.length, 30.0)
+	assert_lte(pro.length, 60.0)
+	for l in pro._lines:
+		assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
+	assert_gt(pro.cam.environment.fog_density, 0.0)
+	pro.t = pro.length - 0.1
+	assert_true(await _wait_for(func() -> bool: return intro._pro == null, 120), "alkuosa päättyy")
+	assert_true(intro._cam.current, "tavallinen herääminen jatkuu intron kamerasta")
+	assert_true(intro._veil.visible)
+	assert_true(intro._goblin.visible)
+	assert_lt(intro._t, 1.0, "herääminen alkaa alusta")
+	intro._finish(true)
+	assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy pelaajalle")

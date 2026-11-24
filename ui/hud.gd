@@ -377,6 +377,7 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 # --- Järjestelmäviestit -----------------------------------------------------
 
 func _on_message(text: String, kind: String) -> void:
+	text = UiStyle.no_stops(text)
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
 	if kind == "levelup" or kind == "milestone":
@@ -403,6 +404,7 @@ func _on_message(text: String, kind: String) -> void:
 
 ## Virstanpylväs (tason nousu, uusi taito, kartan löytyminen): iso ilmoitus ruudun yläkolmanneksessa, erottuu tavallisesta viestistä.
 func _show_milestone(text: String) -> void:
+	text = UiStyle.no_stops(text)
 	if _milestone_box == null:
 		_milestone_box = VBoxContainer.new()
 		_milestone_box.set_anchors_preset(Control.PRESET_CENTER_TOP)

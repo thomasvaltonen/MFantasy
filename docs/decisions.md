@@ -399,3 +399,6 @@ Päätös: ulkoalue (r6) rakennetaan luettavaksi muodoltaan, ei merkeillä: data
 
 ## 2026-11-24 – Uusi tarina kirjattu (Gorbave)
 Päätös: käyttäjän käsikirjoittama tarina (kekäleiden heimo, kirottu pelaaja heitetty luolaan, päällikkö Demon Kingiksi, kosto helvettimaailmassa) kirjattu tiedostoon `docs/story.md`. Vain kirjaus: ei toteutusta eikä kehittelyä ennen käyttäjän pyyntöä. Ristiriidat nykytilan kanssa listattu tiedoston lopussa.
+
+## 2026-11-24 – Intron alkuosa ja ilmoitusten pisteet
+Päätös: intro alkaa nyt tarinan alkuosalla (`ui/intro_prologue.gd`), joka päättyy heräämiseen veden pohjalla ja jatkuu vanhaan heräämisintroon; uinti pinnalle odottaa. Peli-ilmoituksista poistetaan pisteet (käyttäjän pyyntö), toteutus `UiStyle.no_stops` näyttöhetkellä.

@@ -27,6 +27,13 @@ const F_TITLE := 26
 const THEME_PATH := Noir.THEME_PATH
 
 
+## Peli-ilmoituksissa ei käytetä pisteitä: poistaa lauseiden loppupisteet (ei desimaalipisteitä eikä kolmea pistettä).
+static func no_stops(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("(?<![.\\d])\\.(?![.\\d])")
+	return re.sub(text, "", true)
+
+
 static func font() -> Font:
 	return load(Noir.BODY_FONT)
 

@@ -31,6 +31,8 @@ var _ground := Vector3.ZERO
 var _done := false
 var _stage := 0
 var _next_sound := 0
+static var prologue_enabled := true   ## intron alkuosa (heimo, heitto, vesi); testit voivat ohittaa
+var _pro: IntroPrologue
 
 ## Aistit palaavat vähitellen: ensin äänet, sumea kuva, sitten tarkkuus ja valo. Ei dialogia eikä kertojaa; vain pari järjestelmäviestiä.
 const LINES := [
@@ -134,6 +136,12 @@ func _ready() -> void:
 	_region.env.ambient_light_energy = maxf(_region.env.ambient_light_energy, 0.5)
 	_build_ui()
 	_place_camera(0.0)
+	if host != null and prologue_enabled:
+		_pro = IntroPrologue.new()
+		add_child(_pro)
+		_pro.finished.connect(_on_prologue_finished)
+		_veil.visible = false
+		_goblin.visible = false
 	if host == null:
 		_start_warm()
 	Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
@@ -236,6 +244,9 @@ func _build_ui() -> void:
 func _process(delta: float) -> void:
 	if _done:
 		return
+	if _pro != null:
+		_update_skip(delta)   # ohitus toimii alkuosassakin; alkuosa etenee omalla ajallaan
+		return
 	_t += delta
 	_place_camera(delta)
 	_update_text()
@@ -244,6 +255,19 @@ func _process(delta: float) -> void:
 	_update_skip(delta)
 	if _t >= LENGTH:
 		_finish(false)
+
+
+## Alkuosa päättyi mustaan: jatketaan tavalliseen heräämiseen (oma kamera, hahmo ja sumu palaavat).
+func _on_prologue_finished() -> void:
+	if _pro == null:
+		return
+	_pro.queue_free()
+	_pro = null
+	_cam.current = true
+	_veil.visible = true
+	_goblin.visible = true
+	_t = 0.0
+	_place_camera(0.0)
 
 
 func _update_sounds() -> void:
@@ -260,7 +284,7 @@ func _update_text() -> void:
 		if _t >= float(l[0]) and _t <= float(l[1]):
 			if _stage != i + 1:
 				_stage = i + 1
-				_label.text = str(l[2])
+				_label.text = UiStyle.no_stops(str(l[2]))
 			var fin := smoothstep(0.0, 1.0, (_t - float(l[0])) / 1.0)
 			var fout := smoothstep(0.0, 1.0, (float(l[1]) - _t) / 1.0)
 			_label.modulate.a = minf(fin, fout)
