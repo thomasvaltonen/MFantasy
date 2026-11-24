@@ -531,9 +531,33 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
 		return
 	d = d.normalized()
+	d = Separation.steer(global_position, d, body_radius, _near_enemies(delta))   # kierretään edessä olevat toiset viholliset
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
+
+
+var _nbr_t := 0.0
+var _nbrs: Array = []
+
+
+## Lähellä olevat toiset viholliset väistämistä varten (päivitys 0,3 s välein, ei jokaisessa ruudussa).
+func _near_enemies(delta: float) -> Array:
+	_nbr_t -= delta
+	if _nbr_t <= 0.0:
+		_nbr_t = 0.3
+		_nbrs.clear()
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var en := o as Enemy
+			if en == null or en == self or en.is_dead:
+				continue
+			if en.global_position.distance_squared_to(global_position) < 36.0:
+				_nbrs.append(en)
+	var out: Array = []
+	for en in _nbrs:
+		if is_instance_valid(en) and not (en as Enemy).is_dead:
+			out.append({"pos": (en as Enemy).global_position, "r": (en as Enemy).body_radius})
+	return out
 
 
 func _face_player(delta: float, rate := -1.0) -> void:

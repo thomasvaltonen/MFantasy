@@ -24,6 +24,35 @@ static func resolve(body: CharacterBody3D, delta: float) -> void:
 	body.move_and_collide(away.normalized() * PUSH_SPEED * delta)
 
 
+## Väistäminen liikkeessä: kulkusuunta kääntyy sivuun edessä olevan toisen hahmon ohi (ei törmäillä toisiinsa eikä jonoteta käytävässä).
+## others: [{pos: Vector3, r: float}]; päällekkäinen kohtaaminen väistetään aina oikealle (ei umpikujaa, kun kaksi tulee vastakkain).
+static func steer(pos: Vector3, dir: Vector3, my_r: float, others: Array, lookahead := 1.6, strength := 1.2) -> Vector3:
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length() < 0.01:
+		return dir
+	d = d.normalized()
+	var right := Vector3(-d.z, 0.0, d.x)   # oikea käsi kulkusuunnasta (Godotin -Z eteen: oikea = (-z, x))
+	var push := Vector3.ZERO
+	for o in others:
+		var to: Vector3 = (o["pos"] as Vector3) - pos
+		to.y = 0.0
+		var dist := to.length()
+		var reach := my_r + float(o["r"]) + lookahead
+		if dist < 0.01 or dist > reach:
+			continue
+		var fwd := to.dot(d)
+		if fwd < -0.1:
+			continue   # takana
+		var side := to.dot(right)
+		var weight := 1.0 - dist / reach
+		# toinen on oikealla -> väistä vasemmalle, vasemmalla -> oikealle; suoraan edessä -> oikealle
+		var dir_side := -1.0 if side > 0.15 else 1.0
+		push += right * dir_side * weight * strength
+	if push == Vector3.ZERO:
+		return dir
+	return (d + push).normalized()
+
+
 static func _below(body: CharacterBody3D) -> CharacterBody3D:
 	var space := body.get_world_3d().direct_space_state
 	var from := body.global_position + Vector3(0, 0.25, 0)
