@@ -148,4 +148,7 @@ Raportoi järjestelmätasolla ja kerro, mitä testaan pelissä.
 
 ## Tehty
 
+- 24.11.2026 **Vihollisten pakeneminen, tilannetaju ja uudelleenasutus** (commitit 9ab2d85, 74c9c08 ja uudelleenasutuksen commit): pako kulkee navigointireittiä päämäärään ja nurkassa taistelee, toverin kuolema ja pesän tuho leviävät aistien kautta säteellä lajikohtaisin reaktioin, tyhjennettyyn alueeseen palaa asukkaita siirtymän kautta (ainutkertaiset eivät). Tarkistamatta pelissä: tuntuma ja tasapaino; vihollisten väistäminen toisiaan ja yhteinen ärsykejärjestelmä laajemmin (haju, ääni) jäävät jatkoon.
+- 24.11.2026 **Aloitusalueen laajennus, vaiheet 2–4** (commitit 2036302, vaihe 3 ja e6c5162): 24 kammiota ja tilaa, 2 uutta kulkijaa, 2 kätköä, rauniokokonaisuus. Muut alueet vasta hyväksynnän jälkeen.
+
 - 21.11.2026 **Taistelun muutokset, kohdat 1 ja 2** (commit e24f7a9): kevyt isku yhteen kohteeseen, raskas enintään kolmeen kapeassa kaaressa (sivukohteet 1/3 vahinkoa, ei keskeytystä); sitkeys: immuniteetti keskeytyksen jälkeen, koko ratkaisee, jatkuva hakkaaminen laukaisee lajikohtaisen reaktion; luvut `balance.json` ja `survival.json` (`poise`); testi `test_poise`. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.

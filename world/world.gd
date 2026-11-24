@@ -268,6 +268,10 @@ func _process(delta: float) -> void:
 	# kerran pelimaailman tunnissa: muut alueet simuloidaan abstraktisti
 	for _h in int(floor(w.game_hours)) - prev_h:
 		Ecosystem.step_other_regions(w, w.current_region)
+		Ecosystem.resettle_hour(w, w.current_region, DataDB.region_def(w.current_region).get("wanderers", []))
+		var cur := get_tree().get_first_node_in_group("regions")
+		if cur != null and cur.has_method("arrive_wanderers"):
+			cur.arrive_wanderers()
 
 
 func _on_player_died(cause: String) -> void:

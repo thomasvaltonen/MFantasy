@@ -1,4 +1,5 @@
 {
+  "resettle": {"after_h": 30.0, "min_dist_from_player": 28.0},
   "awareness": {"death_radius": 14.0, "nest_destroyed_radius": 24.0, "cooldown_s": 6.0, "enrage_player_radius": 26.0},
  "clock": {
   "day_hours": 24,

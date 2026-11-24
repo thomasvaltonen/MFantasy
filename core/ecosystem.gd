@@ -109,6 +109,36 @@ static func mark_now(world: WorldState, region_id: String) -> void:
 	world.region(region_id)["last_sim"] = world.game_hours
 
 
+## Uudelleenasutus: kuolleen kulkijan tilalle tulee aikanaan uusi yksilö muualta (muutto), kun `resettle.after_h` tuntia on kulunut. Ainutkertaiset (laji ei lisäänny: birth_per_hour <= 0) eivät palaa.
+## Palauttaa tulijoiden tunnukset; ne siirretään `wanderers_arriving`-listaan, ja ladattu alue päästää ne sisään siirtymän kautta (Region.arrive_wanderers), lataamaton alue asuttaa ne latauksessa.
+static func resettle_hour(world: WorldState, region_id: String, wanderer_defs: Array) -> Array:
+	var st := world.region(region_id)
+	var dead: Array = st.get("wanderers_dead", [])
+	if dead.is_empty():
+		return []
+	var at: Dictionary = st.get("wanderers_dead_at", {})
+	var after := float(DataDB.ecology["resettle"]["after_h"])
+	var arriving: Array = st.get("wanderers_arriving", [])
+	var back: Array = []
+	for wid in dead.duplicate():
+		var def := {}
+		for w in wanderer_defs:
+			if str(w["id"]) == str(wid):
+				def = w
+		if def.is_empty() or float(Ecology.species(str(def["species"])).get("birth_per_hour", 0.0)) <= 0.0:
+			continue   # ainutkertainen: ei palaa
+		if world.game_hours - float(at.get(wid, -INF)) < after:
+			continue
+		dead.erase(wid)
+		at.erase(wid)
+		arriving.append(wid)
+		back.append(wid)
+	st["wanderers_dead"] = dead
+	st["wanderers_dead_at"] = at
+	st["wanderers_arriving"] = arriving
+	return back
+
+
 ## Kaikki alueet paitsi ladattu: yksi tunti kerrallaan (kutsutaan pelikellon tuntirajoilla).
 static func step_other_regions(world: WorldState, except_region: String) -> void:
 	for rid in world.regions:
@@ -118,4 +148,5 @@ static func step_other_regions(world: WorldState, except_region: String) -> void
 		if st.get("generated", false):
 			step_hour(st["nests"])
 			Presence.roam_hour(world, rid)
+			resettle_hour(world, rid, DataDB.region_def(rid).get("wanderers", []))
 			st["last_sim"] = float(st.get("last_sim", 0.0)) + 1.0

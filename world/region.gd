@@ -45,6 +45,8 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_slice_ms = Time.get_ticks_msec()
 	id = region_id
 	decor_only = p_decor_only
+	if not p_decor_only:
+		add_to_group("regions")   # uudelleenasutus: World kutsuu arrive_wanderers tunnin vaihtuessa
 	def = DataDB.region_def(id)
 	_make_nav_maps()
 	cave = CaveWorld.new()
@@ -939,6 +941,9 @@ func _on_enemy_died(e: Node) -> void:
 		var dl: Array = wst.get("wanderers_dead", [])
 		dl.append(en.wander_id)
 		wst["wanderers_dead"] = dl
+		var dat: Dictionary = wst.get("wanderers_dead_at", {})
+		dat[en.wander_id] = GameState.world.game_hours   # uudelleenasutus (Ecosystem.resettle_hour)
+		wst["wanderers_dead_at"] = dat
 		return
 	if en == null or en.region_id != id or en.nest_id == "":
 		return
@@ -1069,10 +1074,11 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 
 func _spawn_wanderers(st: Dictionary) -> void:
 	var dead: Array = st.get("wanderers_dead", [])
+	var arriving: Array = st.get("wanderers_arriving", [])
 	for w in def.get("wanderers", []):
 		await _slice("kulkija")
-		if str(w["id"]) in dead:
-			continue
+		if str(w["id"]) in dead or str(w["id"]) in arriving:
+			continue   # kuollut tai vasta saapumassa (tulee siirtymän kautta, ks. arrive_wanderers)
 		var wx := float(w["pos"][0])
 		var wz := float(w["pos"][1])
 		var spread_n := 0
@@ -1099,6 +1105,50 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		add_child(e)
 		for gs in w.get("grazing", []):
 			_grazing_site(Vector3(float(gs[0]), home.y + 1.2, float(gs[1])))
+
+
+## Uudelleenasutus: odottavat tulijat astuvat alueelle siirtymän kautta, kun pelaaja on kaukana eikä näe paikkaa. Jos sopivaa hetkeä ei ole, tulija odottaa seuraavaan tuntiin.
+func arrive_wanderers() -> void:
+	var st: Dictionary = GameState.world.region(id)
+	var arr: Array = st.get("wanderers_arriving", [])
+	if arr.is_empty() or arrival.is_empty():
+		return
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	var min_d := float(DataDB.ecology["resettle"]["min_dist_from_player"])
+	for wid in arr.duplicate():
+		var w := {}
+		for x in def.get("wanderers", []):
+			if str(x["id"]) == str(wid):
+				w = x
+		if w.is_empty():
+			arr.erase(wid)
+			continue
+		var best := Vector3.INF
+		var best_d := -1.0
+		for tid in arrival:
+			var p: Vector3 = arrival[tid]
+			var d := p.distance_to(pl.global_position) if pl != null else 999.0
+			if d > best_d:
+				best_d = d
+				best = p
+		if best == Vector3.INF or best_d < min_d:
+			continue   # pelaaja liian lähellä: ei ilmesty näkökenttään
+		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
+		if goal.y == -INF:
+			arr.erase(wid)
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(w["species"])
+		e.region_id = id
+		e.is_wanderer = true
+		e.wander_id = str(w["id"])
+		e.nest_pos = best
+		e.route = [goal]
+		e.set_presence("migration", best)
+		e.position = best + Vector3(0, 0.1, 0)
+		add_child(e)
+		arr.erase(wid)
+	st["wanderers_arriving"] = arr
 
 
 func _spawn_roamers(st: Dictionary) -> void:
