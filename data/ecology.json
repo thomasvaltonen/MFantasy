@@ -14,6 +14,7 @@
  },
  "species": {
   "test_enemy": {
+   "flee_home": true,
    "rank": 2,
    "diet": [
     "glow_mushroom"
@@ -90,6 +91,7 @@
    ]
   },
   "ember_goblin": {
+   "flee_home": true,
    "rank": 3,
    "diet": [
     "glow_mushroom"
@@ -162,6 +164,7 @@
    ]
   },
   "crystal_goblin": {
+   "flee_home": true,
    "rank": 3,
    "diet": [
     "glow_mushroom"

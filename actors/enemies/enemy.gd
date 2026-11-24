@@ -55,6 +55,9 @@ var killed_by_enemy := false
 var _prey: Enemy
 var _threat: Node3D
 var _flee_len := 3.5
+var _flee_goal := Vector3.INF   # pakenemisen päämäärä navigointiverkolla
+var _flee_goal_t := 0.0
+var _flee_cornered_t := 0.0
 var _flee_to_chase := true
 var _eco_t := 0.0
 var _react_cache := "normal"
@@ -1046,13 +1049,28 @@ func _tick_flee(delta: float) -> void:
 		state = S.IDLE
 		_t = 1.0
 		return
-	var away := global_position - _threat.global_position
-	away.y = 0.0
-	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
-	var d := away * _chase_speed() * 0.9
-	velocity.x = move_toward(velocity.x, d.x, 30.0 * delta)
-	velocity.z = move_toward(velocity.z, d.z, 30.0 * delta)
-	_facing = lerp_angle(_facing, atan2(-away.x, -away.z), minf(1.0, 10.0 * delta))
+	# Pako kulkee navigointireittiä päämäärään (oma pesä tai suojaisa verkon piste, joka on reittiä pitkin kauempana uhkasta), ei suoraan poispäin seinää päin.
+	_flee_goal_t -= delta
+	if _flee_goal == Vector3.INF or _flee_goal_t <= 0.0 or global_position.distance_to(_flee_goal) < 1.5:
+		_flee_goal = _pick_flee_goal()
+		_flee_goal_t = 1.2
+	var spd := _chase_speed() * 0.9
+	if _flee_goal == Vector3.INF:
+		# nurkkaan ajettu: ei reittiä poispäin, joten kääntyy ja taistelee (pelaajaa vastaan) tai jää paikalleen uhkaa kohti
+		_flee_cornered_t += delta
+		var to := _threat.global_position - global_position
+		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, 10.0 * delta))
+		_stop(delta)
+		if _flee_cornered_t > 0.4 and _threat is Player:
+			_flee_cornered_t = 0.0
+			state = S.CHASE
+			_lost_t = 0.0
+			return
+	else:
+		_flee_cornered_t = 0.0
+		if _threat is Player and global_position.distance_to(_threat.global_position) > 6.0 and not _has_los_to_player():
+			spd *= 0.6   # näköyhteys katkesi: hidastaa, täysi juoksu vain jos uhka seuraa
+		_move_to(_flee_goal, spd, delta)
 	if _t >= _flee_len:
 		if _flee_to_chase:
 			state = S.CHASE
@@ -1060,6 +1078,46 @@ func _tick_flee(delta: float) -> void:
 		else:
 			state = S.IDLE
 			_t = 2.0
+		_flee_goal = Vector3.INF
+
+
+## Pakenemisen päämäärä: oma pesä (pelokkaat lajit, `flee_home`) tai verkon piste, jonne reitti ei kulje uhkan läpi ja joka on uhkasta kauempana kuin nykyinen paikka. Vector3.INF = ei reittiä (nurkassa).
+func _pick_flee_goal() -> Vector3:
+	var nmap := nav.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(nmap) <= 0 or NavigationServer3D.map_get_regions(nmap).is_empty():
+		return global_position + (global_position - _threat.global_position).normalized() * 8.0   # ei verkkoa (testimaailma): suoraan poispäin
+	var tp := _threat.global_position
+	var cands: Array = []
+	var homeward := nest_id != "" and bool(Ecology.species(monster_id).get("flee_home", false))
+	if homeward:
+		cands.append(nest_pos)
+	var a0 := randf() * TAU
+	for k in 12:
+		var a := a0 + TAU * float(k) / 12.0
+		var r := 7.0 + float(k % 3) * 4.0
+		cands.append(NavigationServer3D.map_get_closest_point(nmap, global_position + Vector3(cos(a), 0, sin(a)) * r))
+	var best := Vector3.INF
+	var best_score := -INF
+	var here := Vector2(global_position.x - tp.x, global_position.z - tp.z).length()
+	for i in cands.size():
+		var c: Vector3 = cands[i]
+		var path := NavigationServer3D.map_get_path(nmap, global_position, c, true)
+		if path.size() < 2 or Vector2(path[path.size() - 1].x - c.x, path[path.size() - 1].z - c.z).length() > 1.5:
+			continue
+		var plen := 0.0
+		var closest := INF
+		for j in path.size():
+			if j > 0:
+				plen += path[j].distance_to(path[j - 1])
+			closest = minf(closest, Vector2(path[j].x - tp.x, path[j].z - tp.z).length())
+		var dist := Vector2(c.x - tp.x, c.z - tp.z).length()
+		if closest < 2.5 or dist < here + 2.0:
+			continue   # reitti kulkee uhkan ohi tai päämäärä ei ole kauempana
+		var score := dist - 0.3 * plen + (8.0 if (homeward and i == 0) else 0.0)
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
 
 
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
@@ -1477,6 +1535,8 @@ func _pick_wander_target() -> void:
 
 func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 	_threat = threat
+	_flee_goal = Vector3.INF
+	_flee_cornered_t = 0.0
 	_flee_len = secs
 	_flee_to_chase = to_chase
 	state = S.FLEE
