@@ -27,6 +27,19 @@ func _ready() -> void:
 	if OS.get_environment("FPS_NO_ENEMIES") != "":
 		for e in get_tree().get_nodes_in_group("enemies"):
 			e.queue_free()
+	if OS.get_environment("FPS_NAVTIME") != "":
+		var sp := reg.spawn_point()
+		for ci in reg.nav_maps.size():
+			var m: RID = reg.nav_maps[ci]
+			var t0q := Time.get_ticks_usec()
+			var cnt := 0
+			for k in 20:
+				var to := sp + Vector3(cos(float(k)) * 30.0, 0, sin(float(k)) * 30.0)
+				var a2 := NavigationServer3D.map_get_closest_point(m, sp)
+				var b2 := NavigationServer3D.map_get_closest_point(m, to)
+				NavigationServer3D.map_get_path(m, a2, b2, true)
+				cnt += 1
+			print("NAVTIME luokka ", ci, ": ", snappedf(float(Time.get_ticks_usec() - t0q) / 1000.0 / float(cnt), 0.01), " ms / kysely")
 	await get_tree().create_timer(4.0).timeout
 	var n := 0
 	var sum := 0.0
@@ -35,6 +48,11 @@ func _ready() -> void:
 		await get_tree().process_frame
 		n += 1
 	print("FPSPROBE_CPU prosessi_ms=", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01), " fysiikka_ms=", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01), " navi_ms=", snappedf(Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0, 0.01))
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en.is_giant or en.body_radius > 0.9:
+			print("FPSPROBE_GIANT ", en.monster_id, " etäisyys=", snappedf(en.global_position.distance_to(pl.global_position), 0.1), " jäädytetty=", en._lod_frozen, " tila=", Enemy.S.keys()[en.state], " säde=", snappedf(en.body_radius, 0.01))
 	var lights := get_tree().get_nodes_in_group("light_sources").size()
 	var rid := get_viewport().get_viewport_rid()
 	print("FPSPROBE fps=", snappedf(float(n) / 5.0, 0.1), " valoja(light_sources)=", lights,

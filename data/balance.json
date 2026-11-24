@@ -233,6 +233,10 @@
     "player_light": {
       "energy": 0.9
     },
+    "enemy_lod": {
+      "giant_freeze_dist": 70.0,
+      "giant_resume_dist": 60.0
+    },
     "exposure": {
       "rays": 8,
       "ray_len": 14.0,

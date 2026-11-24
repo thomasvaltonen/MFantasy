@@ -127,13 +127,14 @@ func _build_body() -> void:
 	var h: float = float(cfg["height"]) * s
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = r
-	cap.height = maxf(h, r * 2.0 + 0.01)
+	body_radius = r
+	_nav_class = Region.nav_class(r, maxf(h, r * 2.0 + 0.01))
+	# Törmäyskapseli ei saa olla leveämpi kuin oman kokoluokan navigointiverkon agentti (leveä kapseli osui seiniin jatkuvasti verkon reitilläkin: kallis fysiikassa ja jumitti).
+	cap.radius = minf(r, float(Region.NAV_CLASSES[_nav_class]["r"]))
+	cap.height = maxf(h, cap.radius * 2.0 + 0.01)
 	shape.shape = cap
 	shape.position.y = cap.height * 0.5
 	add_child(shape)
-	body_radius = r
-	_nav_class = Region.nav_class(r, cap.height)
 
 	_em = EnemyModel.create(cfg["model"], tint, s, cfg.get("style", {}))
 	_em.set_posture(Posture.for_monster(monster_id))
@@ -288,12 +289,35 @@ func _log_state() -> void:
 	_prev_state = state
 
 
+var _lod_frozen := false
+
+
+## Suorituskyky: kaukana oleva jättiläinen (iso törmäyskapseli luolan kolmioverkkoa vasten maksaa fysiikassa paljon) ei päivity, kun pelaaja on kaukana eikä se ole jahdissa.
+## Hystereesi: jäätyy kauempana kuin `giant_freeze_dist` ja jatkaa lähempänä kuin `giant_resume_dist`. Jättiläiset elävät omassa elintilassaan, joten paikallaan pysyminen ei näy pelaajalle.
+func _lod_skip() -> bool:
+	if not is_giant or _player == null or not is_instance_valid(_player):
+		return false
+	if state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT, S.FLEE]:
+		_lod_frozen = false
+		return false
+	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
+	var d := global_position.distance_to(_player.global_position)
+	if _lod_frozen:
+		_lod_frozen = d > float(lc["giant_resume_dist"])
+	else:
+		_lod_frozen = d > float(lc["giant_freeze_dist"])
+	return _lod_frozen
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if HuntLog.enabled:
 		_log_state()
 	_find_player()
+	if _lod_skip():
+		velocity = Vector3.ZERO
+		return
 	_disengage_t = maxf(0.0, _disengage_t - delta)
 	_aggro_t = maxf(0.0, _aggro_t - delta)
 	var hcfg: Dictionary = DataDB.survival["hunt"]
