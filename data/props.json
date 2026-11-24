@@ -73,13 +73,13 @@
    "res://assets/glTF/Plant_1.gltf"
   ],
   "chest_closed": [
-   "res://assets/props/Chest_Closed.fbx"
+   "res://assets/props_meshy/dwarf_stone_chest.glb"
   ],
   "chest_ingots": [
-   "res://assets/props/Chest_Ingots.fbx"
+   "res://assets/props_meshy/dwarf_stone_chest.glb"
   ],
   "chest_open": [
-   "res://assets/props/Chest_Open.fbx"
+   "res://assets/props_meshy/dwarf_open_stone_chest.glb"
   ],
   "coin": [
    "res://assets/props/Coin.fbx"

@@ -169,11 +169,14 @@ func size_scale() -> float:
 	return _form_scale()
 
 
-## Muodon koko (data: evolutions.json -> appearance.scale), jonka mukaan kamera skaalautuu.
+## Muodon koko (data: evolutions.json -> size tai appearance.scale), jonka mukaan kamera skaalautuu.
 func _form_scale() -> float:
 	if run == null or not run.forms.has(run.form_id):
 		return 1.0
-	return float(run.forms[run.form_id].get("appearance", {}).get("scale", 1.0))
+	var f: Dictionary = run.forms[run.form_id]
+	if f.has("size"):
+		return float(f["size"])   # muodon mallilla on oma koko; `size` on vain pelin koko (kamera, vihollisen suhtautuminen), ei ulkoasun skaala
+	return float(f.get("appearance", {}).get("scale", 1.0))
 
 
 func _build_camera() -> void:
@@ -1109,7 +1112,8 @@ func _tick_eat(delta: float) -> void:
 
 func _apply_form() -> void:
 	var f: Dictionary = run.forms[run.form_id]
-	var ap: Dictionary = f["appearance"]
+	# muodolla on oma malli: se on sellaisenaan valmis, eikä vanhan goblin-rigin sävyä, hehkua, lisäosia tai skaalaa sovelleta
+	var ap: Dictionary = {} if f.has("model") else f["appearance"]
 	GoblinRig.set_posture(_model, Posture.for_form(run.form_id), _model_ready_once == false)
 	_model_ready_once = true
 	GoblinRig.apply_appearance(_model, ap, MODEL_SCALE)
@@ -1173,7 +1177,8 @@ func apply_form_to(model: Node3D) -> void:
 	if run == null or not run.forms.has(run.form_id):
 		return
 	GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
-	GoblinRig.apply_appearance(model, run.forms[run.form_id]["appearance"], MODEL_SCALE)
+	var f: Dictionary = run.forms[run.form_id]
+	GoblinRig.apply_appearance(model, {} if f.has("model") else f["appearance"], MODEL_SCALE)
 
 
 func _on_evolved(_form_id: String) -> void:

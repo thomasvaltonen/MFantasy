@@ -51,6 +51,13 @@ func _build(text: String) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# kuvat ovat hyvin tummia (keskiarvo 17-41 / 255): gamma ja nosto tuovat muodot näkyviin
+		var sh := Shader.new()
+		sh.code = "shader_type canvas_item;
+void fragment() { vec4 c = texture(TEXTURE, UV); COLOR = vec4(pow(c.rgb, vec3(0.5)) * 1.15, c.a); }"
+		var smat := ShaderMaterial.new()
+		smat.shader = sh
+		tr.material = smat
 		_root.add_child(tr)
 	var band := BandLabel.new(UiStyle.F_BODY, UiStyle.TEXT, 0.5)
 	band.text = text

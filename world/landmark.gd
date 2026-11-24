@@ -16,7 +16,25 @@ const STATUES := {
 }
 
 
+## Rauniosali: rakennettu kokonaisuus (dwarf castle -kivikitti); patsas on osa kokonaisuutta. [malli, korkeus, x, z, kierto (rad), törmäys]
+const RUIN_PARTS := [
+	["dwarf_guardian_statue", 2.4, 0.0, 3.6, PI, true],
+	["dwarf_stone_altar", 1.45, 0.0, -3.2, 0.0, true],
+	["dwarf_fallen_ruins", 0.65, 2.0, -3.4, 0.6, true],
+	["dwarf_broken_stone_pillar", 2.2, 4.4, -2.8, 0.0, true],
+	["dwarf_stone_bowl", 1.05, 3.6, 2.8, 0.0, false],
+	["dwarf_stone_bench", 0.6, -2.4, -3.2, 0.0, true],
+]
+
+
 func appraise_lines(level: int) -> Array:
+	if kind == "ruin":
+		var rl: Array = ["Rauniosali"]
+		if level >= 2:
+			rl.append("Kivinen kaari on sortunut, mutta kynnys ja penkit ovat paikoillaan: tämä oli joskus käytetty tila.")
+		if level >= 3:
+			rl.append("Patsas katsoo kynnykselle. Alttarin kivi on kulunut keskeltä: sen ääressä on seisottu monta kertaa.")
+		return rl
 	if STATUES.has(kind):
 		var sl: Array = ["Kivisukuisten patsas"]
 		if level >= 2:
@@ -66,7 +84,15 @@ func _ready() -> void:
 	add_to_group("landmarks")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	if STATUES.has(kind):
+	if kind == "ruin":
+		for rp in RUIN_PARTS:
+			var part := Props.make_scene("res://assets/props_meshy/%s.glb" % rp[0], float(rp[1]), Color(0.6, 0.6, 0.62))
+			part.position = Vector3(float(rp[2]), 0.0, float(rp[3]))
+			part.rotation.y = float(rp[4])
+			add_child(part)
+			if bool(rp[5]):
+				Props.add_box_collider(part, 0.7)
+	elif STATUES.has(kind):
 		var cfg: Dictionary = STATUES[kind]
 		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))
 		st.rotation.y = _facing_yaw(rng.randf() * TAU)   # patsas vartioi: katse käytävän (siirtymän) suuntaan
@@ -105,8 +131,16 @@ func _ready() -> void:
 	_settle_parts()
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
-		var sc := Seams.scatter(self, global_position, 3.2 if not STATUES.has(kind) else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
-		if STATUES.has(kind):
+		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
+		if kind == "ruin":
+			# kivimurut eivät leikkaa kokonaisuuden osia: osien rajojen sisään (0,25 m reunus) osuvat poistetaan
+			for part in get_children():
+				if part is Node3D and not (part is Light3D) and part != sc:
+					var pbx := Placement.bounds_of(part as Node3D).grow(0.25)
+					for pb in sc.get_children():
+						if pbx.has_point((pb as Node3D).global_position):
+							pb.queue_free()
+		elif STATUES.has(kind):
 			# kivimurut eivät leikkaa patsasta (proppitarkistus): patsaan rajojen sisään (0,25 m reunus) osuvat poistetaan
 			var sb := Placement.bounds_of(get_child(0) as Node3D if get_child_count() > 0 and get_child(0) is Node3D else self).grow(0.25)
 			for pb in sc.get_children():

@@ -189,7 +189,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.transitions.find(x => x.id === "to_r2").blend = 30;   // geologia, ääni ja valo vaihtuvat vähitellen rajan tuntumassa
   R.r1.spawn = [-28, 0];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
-  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }];
+  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }, { kind: "ruin", pos: [28, 28], y: 7.3 }];   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
   R.r1.cave.water = water;
   R.r1.cave.basins = basins;
   R.r1.glows = glows;

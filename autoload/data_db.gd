@@ -165,7 +165,12 @@ func _validate_forms() -> void:
 			if not balance.get("stats", {}).has(k):
 				errors.append("evolutions.%s: tuntematon stat '%s'" % [id, k])
 		var ap: Dictionary = f.get("appearance", {})
-		_require(ap, ["scale", "tint", "parts"], "evolutions.%s.appearance" % id)
+		if f.has("model"):
+			_require(f, ["size"], "evolutions." + id)   # oma malli: ulkoasu tulee mallista (appearance on tyhjä), size on pelin koko
+			if not ap.is_empty():
+				errors.append("evolutions.%s: mallillisella muodolla ei saa olla appearance-arvoja (sävy, hehku, osat, skaala)" % id)
+		else:
+			_require(ap, ["scale", "tint", "parts"], "evolutions.%s.appearance" % id)
 
 
 func _validate_items() -> void:

@@ -31,29 +31,24 @@ func _ready() -> void:
 	rock.roughness = 1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(def.get("id", "")) + region_id)
-	# aukon kehys: epäsäännöllisiä kivenlohkareita
-	for i in 11:
-		var t := float(i) / 10.0
-		var ang := PI * t
-		var rb := MeshInstance3D.new()
-		var m := BoxMesh.new()
-		m.size = Vector3(rng.randf_range(0.5, 0.9), rng.randf_range(0.5, 0.8), rng.randf_range(0.6, 1.0))
-		rb.mesh = m
-		rb.material_override = rock
-		rb.position = Vector3(cos(ang) * 1.55, 0.3 + sin(ang) * 1.9, rng.randf_range(-0.3, 0.1))
-		rb.rotation = Vector3(rng.randf() * 0.6, rng.randf() * 3.0, rng.randf() * 0.6)
-		add_child(rb)
-	# pimeä aukko
+	# aukon kehys: veistetty kiviportti (kivikitti), jonka takana tunneli jatkuu pimeään; ei irrallisia lohkareita eikä suorakulmaista levyä
+	var frame := Props.make_scene("res://assets/props_meshy/dwarf_stone_door_frame.glb", 3.4, Color(0.62, 0.62, 0.65))
+	frame.position = Vector3(0, 0, 0.1)
+	add_child(frame)
+	# pimeä aukko: pyöreä levy portin takana (sopii tunnelin pyöreään läpileikkaukseen)
 	_veil_mat = StandardMaterial3D.new()
 	_veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_veil_mat.albedo_color = Color(0.0, 0.0, 0.0)
 	_veil = MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(2.6, 2.6)
-	_veil.mesh = qm
+	var dm := CylinderMesh.new()
+	dm.top_radius = 2.1
+	dm.bottom_radius = 2.1
+	dm.height = 0.05
+	dm.radial_segments = 24
+	_veil.mesh = dm
 	_veil.material_override = _veil_mat
-	_veil.position = Vector3(0, 1.3, -0.15)
-	_veil.rotation.y = PI
+	_veil.position = Vector3(0, 1.6, -0.35)
+	_veil.rotation.x = PI * 0.5
 	add_child(_veil)
 	# sortunut kivikasa sulkee tien, kun ehto ei täyty
 	_rubble = Node3D.new()

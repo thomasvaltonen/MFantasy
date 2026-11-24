@@ -24,7 +24,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
 	_region = Region.new()
-	_region.ambient_floor = 0.07
+	_region.ambient_floor = 0.5   # aloitusruudun tausta näkyy selvästi (käyttäjä: liian pimeä)
 	_region.allow_moon = false
 	add_child(_region)
 	_region.build(str(DataDB.regions["start_region"]), true)
@@ -34,6 +34,12 @@ func _ready() -> void:
 	_cam.far = 250.0
 	add_child(_cam)
 	_cam.current = true
+	var lamp := OmniLight3D.new()   # kameran mukana kulkeva valo: tausta näkyy selvästi
+	lamp.light_color = Color(1.0, 0.86, 0.7)
+	lamp.light_energy = 2.0
+	lamp.omni_range = 20.0
+	lamp.shadow_enabled = false
+	_cam.add_child(lamp)
 	_build_ui()
 	_update_camera(0.0)
 	Sfx.set_mood(str(DataDB.audio["moods"]["start"]), 4.0)
@@ -48,11 +54,17 @@ func _make_camera_path() -> void:
 	var pts := [Vector3(-24, 11, -18), Vector3(-8, 10, -10), Vector3(6, 13, -6), Vector3(16, 11, 4), Vector3(4, 15, 14), Vector3(-12, 13, 10), Vector3(-22, 12, -2)]
 	for p in pts:
 		var v: Vector3 = p
+		var best := v
+		var best_air := INF
 		for _i in 40:
-			if _region.cave.sdf.air(v) < -2.5:
+			var a: float = _region.cave.sdf.air(v)
+			if a < best_air:
+				best_air = a
+				best = v
+			if a < -2.5:
 				break
 			v.y += 0.6
-		_path.add_point(v)
+		_path.add_point(best)   # syvimmin ilmassa oleva korkeus (ei kiven sisään nostettua pistettä)
 	_path.add_point(_path.get_point_position(0))
 	for i in _path.point_count:
 		var prev := _path.get_point_position((i - 1 + _path.point_count) % _path.point_count)
@@ -100,7 +112,7 @@ func _build_ui() -> void:
 	vig.mouse_filter = Control.MOUSE_FILTER_STOP
 	var sh := Shader.new()
 	sh.code = "shader_type canvas_item;
-void fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.2, 0.85, length(uv * vec2(1.1, 1.0))); COLOR = vec4(0.0, 0.0, 0.0, 0.06 + v * 0.72); }"
+void fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.2, 0.85, length(uv * vec2(1.1, 1.0))); COLOR = vec4(0.0, 0.0, 0.0, 0.24 + v * 0.5); }"
 	var sm := ShaderMaterial.new()
 	sm.shader = sh
 	vig.material = sm

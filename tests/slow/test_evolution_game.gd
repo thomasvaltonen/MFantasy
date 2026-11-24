@@ -107,19 +107,18 @@ func test_two_styles_look_different() -> void:
 		run.add_xp(run.progression.xp_needed())
 	run.add_counter("attacks_heavy", 10)
 	run.add_counter("sneak_attacks", 3)
-	var base_tint: Color = (GoblinRig.materials(player._model)[0] as StandardMaterial3D).albedo_color
 	run.evolve("goblin_brute")
 	await get_tree().process_frame
-	var brute_tint: Color = (GoblinRig.materials(player._model)[0] as StandardMaterial3D).albedo_color
-	assert_ne(base_tint, brute_tint)
-	var brute_scale := player._model.scale
-	# toinen tyyli: samaan lähtömuotoon uudelleen ei voi, joten verrataan datan ulkoasuja
-	var a: Dictionary = DataDB.forms["goblin_brute"]["appearance"]
-	var b: Dictionary = DataDB.forms["goblin_shadow"]["appearance"]
-	assert_ne(a["tint"], b["tint"])
-	assert_ne(a["scale"], b["scale"])
-	assert_ne(a["parts"], b["parts"])
-	assert_gt(brute_scale.x, 0.0)
+	# muodolla on oma malli: se vaihtuu, ja vanhan goblin-rigin ulkoasua (sävy, hehku, osat) ei sovelleta
+	assert_not_null(player._em, "muodon oma malli on käytössä")
+	assert_eq(player._em_id, str(DataDB.forms["goblin_brute"]["model"]))
+	for m in GoblinRig.materials(player._model):
+		assert_eq((m as StandardMaterial3D).albedo_color, (m as StandardMaterial3D).get_meta("base_color", Color.WHITE), "goblin-rigin sävy pysyy neutraalina")
+		assert_false((m as StandardMaterial3D).emission_enabled, "ei hehkua")
+	assert_eq(DataDB.forms["goblin_brute"]["appearance"], {}, "mallillisella muodolla ei ulkoasuarvoja")
+	assert_ne(DataDB.forms["goblin_brute"]["model"], DataDB.forms["goblin_shadow"]["model"])
+	assert_ne(DataDB.forms["goblin_brute"]["size"], DataDB.forms["goblin_shadow"]["size"])
+	assert_gt(player._model.scale.x, 0.0)
 
 
 func test_save_and_load_roundtrip_in_game() -> void:

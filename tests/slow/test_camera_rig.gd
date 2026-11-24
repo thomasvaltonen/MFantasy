@@ -16,7 +16,7 @@ func test_camera_scales_with_form_size_from_data() -> void:
 	assert_gt(float(big["height"]), float(small["height"]))
 	var max_scale := 1.0
 	for fid in DataDB.forms:
-		max_scale = maxf(max_scale, float(DataDB.forms[fid]["appearance"]["scale"]))
+		max_scale = maxf(max_scale, float(DataDB.forms[fid].get("size", DataDB.forms[fid]["appearance"].get("scale", 1.0))))
 	assert_gt(max_scale, 1.3, "evoluutiot kasvattavat hahmoa")
 	assert_lt(float(CameraRig.params(max_scale)["distance"]), 5.0, "suurimmallakin muodolla kamera pysyy kohtuullisena")
 

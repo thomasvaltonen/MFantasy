@@ -560,7 +560,7 @@
    "walk": "Walking",
    "jog": "Running",
    "sprint": "Running",
-   "telegraph": "Skill_01",
+   "telegraph": "Right_Hand_Sword_Slash",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
   },
@@ -740,7 +740,7 @@
    "walk": "Walking",
    "jog": "Running",
    "sprint": "Running",
-   "telegraph": "Skill_01",
+   "telegraph": "Left_Hook_from_Guard",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
   },

@@ -342,15 +342,23 @@ func _setup_preview(run: RunState) -> void:
 	sun.rotation_degrees = Vector3(-35, 30, 0)
 	sun.light_energy = 1.2
 	_viewport.add_child(sun)
-	var model := GoblinRig.create(Color.WHITE)
-	_viewport.add_child(model)
-	var ap: Dictionary = run.forms[run.form_id]["appearance"]
-	GoblinRig.apply_appearance(model, ap, Player.MODEL_SCALE)
-	GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
-	model.rotation.y = PI + 0.35
-	var anim := GoblinRig.anim_player(model)
-	if anim != null:
-		anim.play("Idle")
+	var form: Dictionary = run.forms[run.form_id]
+	var mid := str(form.get("model", ""))
+	if mid != "" and DataDB.models.has(mid):
+		# muodon oma malli sellaisenaan (ei goblin-rigin sävyä, hehkua tai osia)
+		var em := EnemyModel.create(mid, Color.WHITE, 1.0)
+		_viewport.add_child(em.root)
+		em.root.rotation.y = PI + 0.35
+		em.play("idle")
+	else:
+		var model := GoblinRig.create(Color.WHITE)
+		_viewport.add_child(model)
+		GoblinRig.apply_appearance(model, form["appearance"], Player.MODEL_SCALE)
+		GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
+		model.rotation.y = PI + 0.35
+		var anim := GoblinRig.anim_player(model)
+		if anim != null:
+			anim.play("Idle")
 	var cam := Camera3D.new()
 	cam.fov = 34.0
 	_viewport.add_child(cam)
