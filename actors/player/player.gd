@@ -985,15 +985,6 @@ func _update_exposure(delta: float) -> void:
 	exposure = Detection.exposure(lens, ec)
 
 
-## Näkyvyys 0..1 HUD:ia varten: altistus, valo ja hiipiminen yhdessä suhteessa suurimpaan mahdolliseen.
-func visibility_level() -> float:
-	var w: Dictionary = DataDB.balance["world"]
-	var ec: Dictionary = w["exposure"]
-	var dc: Dictionary = w["detection"]
-	var m := Detection.exposure_mult(exposure, ec) * Detection.sight_mult(light_level, dc) * (0.5 if sneaking else 1.0)
-	return clampf(m / (float(ec["open_mult"]) * float(dc["lit_mult"])), 0.0, 1.0)
-
-
 func _note_combat(_a = null, _b = null) -> void:
 	Player.last_combat_s = Time.get_ticks_msec() / 1000.0
 
