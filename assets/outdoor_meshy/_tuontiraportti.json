@@ -1,13 +1,23 @@
 {
  "ancient_broad_oak": {
   "ok": true,
-  "kolmiot": 7000,
+  "kolmiot": 10074,
   "alkup_kolmiot": 10074
  },
  "bushy_layered_pine": {
   "ok": true,
-  "kolmiot": 7000,
+  "kolmiot": 10163,
   "alkup_kolmiot": 10163
+ },
+ "clay_pot": {
+  "ok": true,
+  "kolmiot": 9999,
+  "alkup_kolmiot": 10438
+ },
+ "compact_pine_sapling": {
+  "ok": true,
+  "kolmiot": 9922,
+  "alkup_kolmiot": 9922
  },
  "corner_village_house": {
   "ok": true,
@@ -16,13 +26,53 @@
  },
  "curved_birch": {
   "ok": true,
-  "kolmiot": 6999,
+  "kolmiot": 7011,
   "alkup_kolmiot": 7011
+ },
+ "dead_leafless_tree": {
+  "ok": true,
+  "kolmiot": 10000,
+  "alkup_kolmiot": 10413
+ },
+ "fallen_tree_trunk": {
+  "ok": true,
+  "kolmiot": 9999,
+  "alkup_kolmiot": 10342
+ },
+ "firewood_stack": {
+  "ok": true,
+  "kolmiot": 9999,
+  "alkup_kolmiot": 10326
+ },
+ "gnarled_windbent_tree": {
+  "ok": true,
+  "kolmiot": 9999,
+  "alkup_kolmiot": 10419
+ },
+ "handcart": {
+  "ok": true,
+  "kolmiot": 9831,
+  "alkup_kolmiot": 9831
+ },
+ "hanging_lantern": {
+  "ok": true,
+  "kolmiot": 9847,
+  "alkup_kolmiot": 9847
+ },
+ "hay_bale": {
+  "ok": true,
+  "kolmiot": 10000,
+  "alkup_kolmiot": 10418
  },
  "low_stone_cottage": {
   "ok": true,
-  "kolmiot": 10000,
+  "kolmiot": 10424,
   "alkup_kolmiot": 10424
+ },
+ "market_stall": {
+  "ok": true,
+  "kolmiot": 9794,
+  "alkup_kolmiot": 9794
  },
  "medium_village_house": {
   "ok": true,
@@ -36,7 +86,7 @@
  },
  "spreading_oak": {
   "ok": true,
-  "kolmiot": 7000,
+  "kolmiot": 9978,
   "alkup_kolmiot": 9978
  },
  "stone_watchtower": {
@@ -44,34 +94,69 @@
   "kolmiot": 9668,
   "alkup_kolmiot": 9668
  },
+ "stone_well": {
+  "ok": true,
+  "kolmiot": 9906,
+  "alkup_kolmiot": 9906
+ },
  "tall_birch": {
   "ok": true,
-  "kolmiot": 7000,
+  "kolmiot": 7828,
   "alkup_kolmiot": 7828
  },
  "tall_slender_pine": {
   "ok": true,
-  "kolmiot": 6999,
+  "kolmiot": 10794,
   "alkup_kolmiot": 10794
  },
  "thatched_village_house": {
   "ok": true,
-  "kolmiot": 10000,
+  "kolmiot": 10165,
   "alkup_kolmiot": 10165
  },
  "twin_trunk_birch": {
   "ok": true,
-  "kolmiot": 6999,
+  "kolmiot": 8839,
   "alkup_kolmiot": 8839
  },
  "upright_oak": {
   "ok": true,
-  "kolmiot": 7000,
+  "kolmiot": 9774,
   "alkup_kolmiot": 9774
+ },
+ "wooden_barrel": {
+  "ok": true,
+  "kolmiot": 9087,
+  "alkup_kolmiot": 9087
+ },
+ "wooden_bench": {
+  "ok": true,
+  "kolmiot": 10000,
+  "alkup_kolmiot": 10453
+ },
+ "wooden_crate": {
+  "ok": true,
+  "kolmiot": 9475,
+  "alkup_kolmiot": 9475
+ },
+ "wooden_fence": {
+  "ok": true,
+  "kolmiot": 10000,
+  "alkup_kolmiot": 10408
+ },
+ "wooden_signpost": {
+  "ok": true,
+  "kolmiot": 10000,
+  "alkup_kolmiot": 10312
  },
  "wooden_timber_barn": {
   "ok": true,
   "kolmiot": 9513,
   "alkup_kolmiot": 9513
+ },
+ "clean_big_village_house_multi_view": {
+  "ok": true,
+  "kolmiot": 20000,
+  "alkup_kolmiot": 2308956
  }
 }

@@ -1,0 +1,122 @@
+{
+ "dwarf_broken_stone_pillar": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 370324
+ },
+ "dwarf_cobblestone_floor_tile": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 431656
+ },
+ "dwarf_fallen_ruins": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1135038
+ },
+ "dwarf_guardian_statue": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1032426
+ },
+ "dwarf_open_stone_chest": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1205490
+ },
+ "dwarf_stone_altar": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 998290
+ },
+ "dwarf_stone_arch": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 321860
+ },
+ "dwarf_stone_barrel": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1326766
+ },
+ "dwarf_stone_bench": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 628342
+ },
+ "dwarf_stone_bowl": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1056648
+ },
+ "dwarf_stone_brazier": {
+  "ok": true,
+  "kolmiot": 39999,
+  "alkup_kolmiot": 1082048
+ },
+ "dwarf_stone_chest": {
+  "ok": true,
+  "kolmiot": 39999,
+  "alkup_kolmiot": 1235632
+ },
+ "dwarf_stone_door_frame": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 577342
+ },
+ "dwarf_stone_fire_pit": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 1200858
+ },
+ "dwarf_stone_jar": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 788558
+ },
+ "dwarf_stone_pedestal": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 764706
+ },
+ "dwarf_stone_pillar": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 322504
+ },
+ "dwarf_stone_sarcophagus": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 953016
+ },
+ "dwarf_stone_staircase": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 559352
+ },
+ "dwarf_stone_table": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 935944
+ },
+ "dwarf_stone_torch_bracket": {
+  "ok": true,
+  "kolmiot": 39999,
+  "alkup_kolmiot": 262592
+ },
+ "dwarf_stone_urn": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 881186
+ },
+ "dwarf_stone_wall": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 791990
+ },
+ "dwarf_stone_workbench_anvil": {
+  "ok": true,
+  "kolmiot": 40000,
+  "alkup_kolmiot": 842724
+ }
+}

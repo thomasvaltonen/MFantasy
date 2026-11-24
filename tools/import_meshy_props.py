@@ -40,10 +40,13 @@ for folder in sorted(os.listdir(SRC)):
         print("ohitetaan (valmis):", tid)
         continue
     rp = os.path.join(out_dir, "_" + tid + "_report.json")
-    # budjetti rooleittain (data/outdoor_assets.json): talot ja isot puut lähes alkuperäisinä (lähde 10k), pienet esineet kevyinä
+    # budjetti rooleittain (24.11.: kevennys rikkoi kolmiot, joten budjetit nostettu lähelle lähteitä): talot 20000, isot puut 12000, kivikitti 40000 (lähteet 370 000-1 100 000 kolmiota), muut 10000.
+    # Lähteet ovat 10k-malleja, joten 10000+ ei kevennä niitä lainkaan; ympäristömuuttuja OBJ_BUDGET ohittaa kaiken.
     d = DEFS.get(tid, {})
     big = d.get("kind") == "house" or (d.get("kind") == "tree" and d.get("size", 0) >= 8)
-    env = dict(os.environ, OBJ_BUDGET=str(10000 if d.get("kind") == "house" else 7000 if big else 4000), OBJ_TEX=str(1024 if big else 512))
+    dwarf = folder.startswith("Meshy_AI_Dwarf")
+    budget = 20000 if d.get("kind") == "house" else 12000 if big else 40000 if dwarf else 10000
+    env = dict(os.environ, OBJ_BUDGET=os.environ.get("OBJ_BUDGET", str(budget)), OBJ_TEX=str(1024 if (big or dwarf) else 512))
     r = subprocess.run([BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender_process.py"), "--", p, dst, "object", rp], capture_output=True, text=True, timeout=900, env=env)
     ok = os.path.exists(dst)
     rep = json.load(open(rp)) if os.path.exists(rp) else {}
