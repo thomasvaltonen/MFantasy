@@ -38,7 +38,7 @@
   "temper": "aggressive",
   "style": {
    "anims": {
-    "walk": "Crouch_Fwd",
+    "walk": "Walk",
     "telegraph": "Punch_Jab"
    },
    "strike_at": 0.38,
@@ -147,14 +147,14 @@
   "size": "large",
   "style": {
    "anims": {
-    "idle": "Idle_FoldArms",
+    "idle": "Idle",
     "walk": "Walk",
     "jog": "Jog_Fwd",
     "sprint": "Sprint",
     "telegraph": "Melee_Hook"
    },
    "loop": [
-    "Idle_FoldArms",
+    "Idle",
     "Walk",
     "Jog_Fwd",
     "Sprint"
@@ -210,7 +210,7 @@
   "trigger_range": 5.5,
   "style": {
    "anims": {
-    "telegraph": "Sword_Regular_B",
+    "telegraph": "Punch_Cross",
     "jog": "Sprint"
    },
    "strike_at": 0.25,
