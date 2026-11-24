@@ -39,6 +39,20 @@ static func scan(tree: SceneTree, pos: Vector3, hour: float, noise_age_s: float,
 	return ctx
 
 
+## Takaa-ajon sitoutuminen ja pako (käyttäjän linja 24.11.): lähellä oleva tai äskettäin taistellut jahtaaja ei kadota pelaajaa; pako vaatii useita ehtoja yhtä aikaa
+## (kaukana, näköyhteys poikki pitkään, pelaaja hiljaa), tai erittäin suuren etäisyyden. Palauttaa päättymissyyn ("" = jahti jatkuu).
+## dist: etäisyys; lost_t: aika ilman havaintoa; quiet: pelaaja ei juokse; since_combat: aika viime iskusta; lose_r: lajin menetysetäisyys (sitkeydellä kerrottu).
+static func chase_escape(dist: float, lost_t: float, quiet: bool, since_combat: float, lose_r: float, tenacity: float) -> String:
+	var c: Dictionary = cfg()["chase"]
+	if dist < float(c["commit_range"]) or since_combat < float(c["commit_after_combat_s"]):
+		return ""   # kiinni: lähihavainto ja kuulo pitävät jäljillä
+	if dist > lose_r * float(c["escape_far_mult"]):
+		return "etäisyys"   # aivan toisessa päässä: jälki on kylmä
+	if dist > maxf(float(c["escape_dist"]), lose_r) and lost_t > float(c["escape_lost_s"]) * tenacity and quiet:
+		return "pako"   # kaukana, näköyhteys poikki pitkään ja pelaaja hiljaa
+	return ""
+
+
 static func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
 	var ab := b - a
 	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)

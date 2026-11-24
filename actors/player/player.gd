@@ -31,6 +31,7 @@ var _pitch := 0.087   # hieman ylöspäin katsova oletuskulma (CameraRig)
 var camera_mult := 1.0   # kehittäjän vertailukerroin (testimaailman kameraasema)
 var _cam_dist := 2.5
 var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
+static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
 var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
@@ -83,6 +84,8 @@ var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
+	Events.dealt_damage.connect(_note_combat)
+	Events.took_damage.connect(_note_combat)
 	# Epätasainen maasto: rinteet kävellään, alamäessä pysytään kiinni maassa
 	floor_max_angle = deg_to_rad(52.0)
 	floor_snap_length = 0.55
@@ -957,6 +960,10 @@ func _refresh_buff_glow() -> void:
 		m.emission_enabled = c != Color.BLACK
 		m.emission = c
 		m.emission_energy_multiplier = 0.9 if c != _form_glow else 0.12
+
+
+func _note_combat(_a = null, _b = null) -> void:
+	Player.last_combat_s = Time.get_ticks_msec() / 1000.0
 
 
 func _flash(color: Color, dur: float = 0.25) -> void:

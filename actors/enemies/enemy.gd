@@ -744,8 +744,10 @@ func _tick_chase(delta: float) -> void:
 	var tenacity := float(cp["tenacity"])
 	# Jäljen menetys: liian kaukana tai ei havaintoa pitkään aikaan (näköyhteyden katkaisu, pimeys, hiipiminen) -> etsintä viimeisestä paikasta.
 	var lose_r := maxf(float(cfg["lose_range"]) * tenacity, float(cfg["sight_range"]) * 1.3)   # sitkeys ei saa pudottaa jahtia näkökantaman sisälle
-	if dist > lose_r or _lost_t > maxf(float(cfg["lose_time"]), 5.0) * tenacity:   # näköyhteyden katkeaminen ei heti pudota jahtia: etsintä jatkuu viimeisestä paikasta
-		_end_reason = "etäisyys" if dist > lose_r else "näköyhteys"
+	var since_combat := Time.get_ticks_msec() / 1000.0 - Player.last_combat_s
+	var esc := Survival.chase_escape(dist, _lost_t, not _player.sprinting, since_combat, lose_r, tenacity)
+	if esc != "":   # jahti sitoutuu: lähellä tai taistelun jälkeen ei kadoteta; pako vaatii etäisyyden, pitkän näköyhteyden katkon ja hiljaisuuden
+		_end_reason = esc
 		_begin_search()
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
