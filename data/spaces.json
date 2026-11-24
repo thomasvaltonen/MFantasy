@@ -64,8 +64,8 @@
     "mission": "rest",
     "main": {
      "kind": "fissure",
-     "dx": 2.0,
-     "dz": 0.0
+     "dx": 2,
+     "dz": 0
     },
     "support": [
      {
@@ -93,8 +93,8 @@
      "sound": "kaukainen tippuminen ja vetoinen humina halkeamasta",
      "light": "kylmä sininen säde ylhäältä",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "stone"
     },
@@ -126,7 +126,7 @@
      "color": [
       0.55,
       0.7,
-      1.0
+      1
      ],
      "energy": 2.2,
      "range": 12
@@ -168,8 +168,8 @@
      "sound": "kaiku ja pisaroiden rytmi",
      "light": "hämärää, valo vain pylväiden välistä",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "gravel"
     },
@@ -245,8 +245,8 @@
      "sound": "tuulen ulina kattoaukossa",
      "light": "kuun hopeaa keskellä, reunat pimeät",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "dirt"
     },
@@ -278,9 +278,9 @@
      "color": [
       0.75,
       0.85,
-      1.0
+      1
      ],
-     "energy": 2.0,
+     "energy": 2,
      "range": 16
     }
    },
@@ -321,8 +321,8 @@
      "sound": "tiukka, vaimea kaiku",
      "light": "lämmin hehku kehän reunalta",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "gravel"
     },
@@ -352,7 +352,7 @@
     },
     "glow": {
      "color": [
-      1.0,
+      1,
       0.6,
       0.3
      ],
@@ -367,7 +367,7 @@
     "main": {
      "kind": "rubble",
      "dx": -0.5,
-     "dz": 0.0
+     "dz": 0
     },
     "support": [
      {
@@ -398,8 +398,8 @@
      "sound": "kivien kolina ja pöly",
      "light": "himmeä, tasainen",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "gravel"
     },
@@ -468,8 +468,8 @@
      "sound": "tasainen pisaroiden rummutus",
      "light": "sienten vihertävä hehku",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -500,7 +500,7 @@
     "glow": {
      "color": [
       0.5,
-      1.0,
+      1,
       0.65
      ],
      "energy": 1.8,
@@ -513,7 +513,7 @@
     "mission": "fight",
     "main": {
      "kind": "ledges",
-     "dx": 0.0,
+     "dx": 0,
      "dz": -0.7
     },
     "support": [
@@ -544,8 +544,8 @@
      "sound": "raskas hiljaisuus",
      "light": "tumma, hehku ylhäältä",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -579,7 +579,7 @@
       0.6,
       0.35
      ],
-     "energy": 1.0,
+     "energy": 1,
      "range": 10
     }
    },
@@ -589,7 +589,7 @@
     "mission": "lookout",
     "main": {
      "kind": "pool",
-     "dx": 0.0,
+     "dx": 0,
      "dz": 1.5
     },
     "support": [
@@ -624,8 +624,8 @@
      "sound": "veden loiske ja kaiku",
      "light": "vedestä nouseva himmeä sini",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "dirt"
     },
@@ -657,10 +657,1095 @@
      "color": [
       0.4,
       0.65,
-      1.0
+      1
      ],
-     "energy": 2.0,
+     "energy": 2,
      "range": 14
+    }
+   },
+   "I": {
+    "name": "Terassit",
+    "one_liner": "Kolme leveää porrasta johtaa alas, ja jokaisella tasolla on joku istunut ennen sinua.",
+    "mission": "route",
+    "main": {
+     "kind": "stepped_terraces"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "sammunut vartiotuli ylimmällä tasolla"
+     },
+     {
+      "class": "geology",
+      "what": "tasaiset, veistetyn näköiset reunat"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [
+      "porrasreunat"
+     ],
+     "escape_edges": [
+      "A",
+      "S"
+     ]
+    },
+    "senses": {
+     "sound": "askelten kaiku portailta",
+     "light": "himmeä, ylhäältä alas heikkenevä",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Vartiotulen hiillos on kylmää; jäljistä päätellen paikka on ollut reviirin raja, jota kukaan ei enää pidä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "ylimmälle tasolle on ilmestynyt tuoreita raatoja"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.6,
+      0.35
+     ],
+     "energy": 1.4,
+     "range": 10
+    }
+   },
+   "J": {
+    "name": "Kaikukäytävä",
+    "one_liner": "Pitkä, kapea sali, jossa jokainen askel palaa takaisin hieman myöhemmin.",
+    "mission": "stealth",
+    "main": {
+     "kind": "echo_gallery"
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "tuore raato salin päässä"
+     },
+     {
+      "class": "phenomenon",
+      "what": "kaiku, joka johdattaa"
+     }
+    ],
+    "entrance": {
+     "from": "F"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [
+      "kaiku paljastaa kulkijan"
+     ],
+     "escape_edges": [
+      "F",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "oma askel palaa kaikuna",
+     "light": "lähes pimeä",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Raadon luut on kaluttu puhtaiksi, mutta sen vierestä löytyy teroitettu kivi: joku on ruokaillut täällä rauhassa.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "kaiku vaimenee, kun osaat kulkea hiljaa"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": false
+    }
+   },
+   "K": {
+    "name": "Kuoppa",
+    "one_liner": "Salin keskellä aukeaa jyrkkäreunainen kuoppa, jonka pohjalla on jotain pudonnutta.",
+    "mission": "escape",
+    "main": {
+     "kind": "sink_pit"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "romahtanut lattia, jyrkät reunat"
+     },
+     {
+      "class": "history",
+      "what": "pudonnutta tavaraa kuopan pohjalla"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [
+      "jyrkkä pudotus"
+     ],
+     "escape_edges": [
+      "E",
+      "L"
+     ]
+    },
+    "senses": {
+     "sound": "kivenpalat vierivät kuoppaan",
+     "light": "hämärä",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Joku on kiivennyt tästä ylös ja jättänyt köyden tilalle kynnenjälkiä seinään.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "ate",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "kuopan reunalla on tuoreita syömisen jälkiä"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "danger"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.2,
+     "high_ledge": false,
+     "rough_walls": true
+    }
+   },
+   "L": {
+    "name": "Savupiiput",
+    "one_liner": "Katossa on kaksi kapeaa aukkoa, joista nousee lämmin ilmavirta.",
+    "mission": "rest",
+    "main": {
+     "kind": "twin_chimneys"
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "lämmin ilmavirta kattoaukoista"
+     },
+     {
+      "class": "creatures",
+      "what": "pieniä nukkuvia otuksia lämpimällä seinustalla"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "E",
+      "K",
+      "M"
+     ]
+    },
+    "senses": {
+     "sound": "pehmeä humina katosta",
+     "light": "heikko, lämmin hohde",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Lämpö houkuttelee: seinustalla on useiden lajien makuukuoppia, jotka ovat tyhjinä päivän aikaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "makuukuopat ovat jääneet tyhjiksi, ilma tuntuu rauhallisemmalta"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": true,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      1,
+      0.7,
+      0.4
+     ],
+     "energy": 1.6,
+     "range": 12
+    }
+   },
+   "M": {
+    "name": "Rinne",
+    "one_liner": "Lattia kallistuu koko salin läpi, ja alhaalla maa on täynnä jälkiä.",
+    "mission": "route",
+    "main": {
+     "kind": "sloped_floor"
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "monen lajin jäljet pesien rajalla"
+     },
+     {
+      "class": "geology",
+      "what": "irtokiviä rinteellä"
+     }
+    ],
+    "entrance": {
+     "from": "L"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 2,
+     "hazards": [
+      "irtokivet vierivät rinteellä"
+     ],
+     "escape_edges": [
+      "L",
+      "D",
+      "N"
+     ]
+    },
+    "senses": {
+     "sound": "pienet kivet vierivät",
+     "light": "hämärä",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Kaksi pesää rajoittuu tähän rinteeseen; maassa on raatoja ja naarmuja, joita kumpikaan ei myönnä.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "uusia raatoja rinteen alapäässä"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.1,
+     "high_ledge": false,
+     "rough_walls": true
+    }
+   },
+   "N": {
+    "name": "Tulvasali",
+    "one_liner": "Vesi seisoo salin pohjalla polvea myöten, ja matalat portaat laskeutuvat siihen.",
+    "mission": "lookout",
+    "main": {
+     "kind": "flooded_hall"
+    },
+    "support": [
+     {
+      "class": "water",
+      "what": "juomapaikka, jota kaikki lajit käyttävät"
+     },
+     {
+      "class": "creatures",
+      "what": "monen lajin jäljet rannalla"
+     }
+    ],
+    "entrance": {
+     "from": "M"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [
+      "liukas reuna"
+     ],
+     "escape_edges": [
+      "M",
+      "H",
+      "O"
+     ]
+    },
+    "senses": {
+     "sound": "veden hidas loiske",
+     "light": "heijastuu vedestä",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Ranta on tallattu tasaiseksi: tänne tullaan juomaan vuorotellen, eikä kukaan jää tappelemaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "dark_seconds",
+        "gte": 120
+       }
+      ]
+     },
+     "effect": "veden pinta tyyntyy ja jälkiä näkyy selvemmin"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": true,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.2,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.4,
+      0.6,
+      0.9
+     ],
+     "energy": 1.6,
+     "range": 12
+    }
+   },
+   "O": {
+    "name": "Laattasortuma",
+    "one_liner": "Suuret kivilaatit nojaavat toisiinsa kuin pystyyn jääneet kortit.",
+    "mission": "escape",
+    "main": {
+     "kind": "leaning_slabs"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "pystyyn nojaavat laatat, joiden välissä on rakoja"
+     },
+     {
+      "class": "creatures",
+      "what": "piilopaikkoja pienille olennoille"
+     }
+    ],
+    "entrance": {
+     "from": "N"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [
+      "laatat voivat liukua"
+     ],
+     "escape_edges": [
+      "N",
+      "C",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "kivi kolahtaa kiveen",
+     "light": "hämärä, varjoja laattojen välissä",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Yksi rako on juuri sinun kokoisesi, ja sen seinät on kulutettu sileiksi: joku on piiloutunut täällä usein.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "strikes_evaded",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "laattojen välistä löytyy uusi kapea rako"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    }
+   },
+   "P": {
+    "name": "Siltakivi",
+    "one_liner": "Kuilun yli kulkee yksi leveä kivi, ja sen reunoilla on vanhoja merkkejä.",
+    "mission": "lookout",
+    "main": {
+     "kind": "bridge_stone"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "kaiverrettuja merkkejä sillan reunalla"
+     },
+     {
+      "class": "geology",
+      "what": "kuilu, jonka pohjaa ei näe"
+     }
+    ],
+    "entrance": {
+     "from": "O"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 2,
+     "hazards": [
+      "pudotus kuiluun"
+     ],
+     "escape_edges": [
+      "O",
+      "G",
+      "W"
+     ]
+    },
+    "senses": {
+     "sound": "tuulen ääni kuilusta",
+     "light": "hämärä, pohja pimeä",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Merkit ovat samoja kuin muualla reviirin rajoilla; joku halusi, että tämä silta muistetaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "sillalla on tuoreita jälkiä taistelusta"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.1,
+     "high_ledge": true,
+     "rough_walls": false
+    }
+   },
+   "Q": {
+    "name": "Pylväsrivi",
+    "one_liner": "Kaksi riviä pylväitä muodostaa käytävän salin läpi, ja niiden väliin on jäänyt tavaroita.",
+    "mission": "stealth",
+    "main": {
+     "kind": "pillar_row"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "rikkoutuneita aseenvarsia lattialla"
+     },
+     {
+      "class": "geology",
+      "what": "veistettyjä pylväitä, joiden kärjet ovat murtuneet"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "G",
+      "I",
+      "U"
+     ]
+    },
+    "senses": {
+     "sound": "vaimea kaiku pylväiden välistä",
+     "light": "hämärä",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Edellisten kulkijoiden jäänteitä: aseenvarsia ja nahanriekaleita, kaikki taitettuja saman kohdan taakse.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "pylväiden varjossa tuntuu turvallisemmalta"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": false
+    }
+   },
+   "R": {
+    "name": "Halkeamakammio",
+    "one_liner": "Pieni pyöreä kammio, jonka katossa on kapea halkeama, josta tuuli vinkuu.",
+    "mission": "rest",
+    "main": {
+     "kind": "ceiling_crack"
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "halkeamasta puhaltava tuuli"
+     },
+     {
+      "class": "history",
+      "what": "kätkö seinäkolossa"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "A",
+      "J"
+     ]
+    },
+    "senses": {
+     "sound": "ohut vinkuna halkeamasta",
+     "light": "ohut valonkaistale",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Seinäkolon kätkö on ollut piilossa kauan; tuuli kertoo, että halkeama johtaa jonnekin avoimempaan.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "ate",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "tuuli kuljettaa mukanaan ruoan hajua"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.75,
+      1
+     ],
+     "energy": 1.2,
+     "range": 8
+    }
+   },
+   "S": {
+    "name": "Reunakäytävä",
+    "one_liner": "Kaareva kallioreunus kiertää salin yläreunaa, ja sieltä näkee alas sokkelon ylle.",
+    "mission": "lookout",
+    "main": {
+     "kind": "arched_walkway"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "kaareva reunus, jonka alla on avoin tila"
+     },
+     {
+      "class": "creatures",
+      "what": "katselijan paikka: alla liikkuvat varjot"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 3,
+     "hazards": [
+      "reuna"
+     ],
+     "escape_edges": [
+      "B",
+      "I",
+      "U"
+     ]
+    },
+    "senses": {
+     "sound": "kaukaista liikettä alhaalta",
+     "light": "himmeä, ylhäältä valuva",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Tänne on tultu katsomaan: lattialla on pieniä kiviä järjestettynä riviin, kuin laskentaa varten.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "alhaalla näkyy enemmän raatoja kuin ennen"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.2,
+     "high_ledge": true,
+     "rough_walls": false
+    }
+   },
+   "T": {
+    "name": "Rauniosali",
+    "one_liner": "Sortunut kaari ja matala kynnys kertovat, että tämä on joskus ollut rakennettu.",
+    "mission": "lookout",
+    "main": {
+     "kind": "ruin_arch"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "sortunut kaari ja kulunut kynnys"
+     },
+     {
+      "class": "geology",
+      "what": "tasaiset kivilaatat lattiassa"
+     }
+    ],
+    "entrance": {
+     "from": "L"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [
+      "romahtavia kivenpaloja"
+     ],
+     "escape_edges": [
+      "L",
+      "M"
+     ]
+    },
+    "senses": {
+     "sound": "pölyn laskeutuminen, etäinen tippuminen",
+     "light": "hämärä",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Kynnyksen kivi on kulunut keskeltä: tästä on kuljettu sukupolvien ajan, kunnes joku lakkasi tulemasta.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "nests_destroyed",
+        "gte": 1
+       }
+      ]
+     },
+     "effect": "kynnyksen vierestä paljastuu lisää vanhaa kiveä"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    }
+   },
+   "U": {
+    "name": "Kuvetsali",
+    "one_liner": "Kaksi matalaa kuvetta aukeaa toisiinsa, ja niiden välissä on tasainen, kuiva reuna.",
+    "mission": "rest",
+    "main": {
+     "kind": "twin_basins"
+    },
+    "support": [
+     {
+      "class": "water",
+      "what": "kaksi matalaa kuvetta"
+     },
+     {
+      "class": "phenomenon",
+      "what": "pehmeä ilmavirta kuvetten välissä"
+     }
+    ],
+    "entrance": {
+     "from": "S"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "S",
+      "Q",
+      "I"
+     ]
+    },
+    "senses": {
+     "sound": "tihkuva vesi",
+     "light": "rauhallinen, heikko",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Kuiva reuna on pidetty puhtaana: täällä on levätty monta kertaa, eikä kukaan ole jättänyt jälkiä itsestään.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "dark_seconds",
+        "gte": 120
+       }
+      ]
+     },
+     "effect": "kuvetten pinta tyyntyy, ilma tuntuu raikkaammalta"
+    },
+    "rhythm": {
+     "size": "vast",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": true,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.8,
+      0.9
+     ],
+     "energy": 1.4,
+     "range": 10
+    }
+   },
+   "V": {
+    "name": "Penkkisali",
+    "one_liner": "Matalat kiviportaat nousevat kerros kerrokselta kuin penkit, ja ylhäältä näkee koko salin.",
+    "mission": "escape",
+    "main": {
+     "kind": "bench_tiers"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "porrastetut kiviset penkit"
+     },
+     {
+      "class": "creatures",
+      "what": "vanhoja makuupaikkoja penkkien raoissa"
+     }
+    ],
+    "entrance": {
+     "from": "O"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [],
+     "escape_edges": [
+      "O",
+      "N",
+      "X"
+     ]
+    },
+    "senses": {
+     "sound": "kivi raapii kiveä",
+     "light": "hämärä",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Ylimmältä penkiltä pääsee reunan yli takaisin alas: oikotie, jonka vain kokenut huomaa.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "strikes_evaded",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "ylin penkki tuntuu helpommalta saavuttaa"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.5,
+     "high_ledge": true,
+     "rough_walls": false
+    }
+   },
+   "W": {
+    "name": "Vuotava katto",
+    "one_liner": "Katosta tippuu hidasta vettä keskellä salia olevaan kuoppaan.",
+    "mission": "route",
+    "main": {
+     "kind": "dripping_roof"
+    },
+    "support": [
+     {
+      "class": "water",
+      "what": "kuoppa, jota katon vesi täyttää"
+     },
+     {
+      "class": "creatures",
+      "what": "tuoreet jäljet juomapaikalla"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [
+      "liukas lattia kuopan ympärillä"
+     ],
+     "escape_edges": [
+      "G",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "yksittäiset pisarat kaikuvat",
+     "light": "himmeä",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Pisarat ovat kuluttaneet kuopan pitkän ajan kuluessa; hiljaisuudessa niiden tahti toimii kellona.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "kuopan reunalla on lisää jälkiä"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": true,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": false,
+     "rough_walls": false
+    }
+   },
+   "X": {
+    "name": "Ryömintäsali",
+    "one_liner": "Matala, leveä sali, jossa katto on niin alhaalla, että kuljet kumarassa.",
+    "mission": "stealth",
+    "main": {
+     "kind": "low_crawl_hall"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "matala, tasainen katto"
+     },
+     {
+      "class": "history",
+      "what": "kuluneet jäljet johtavat seinää kohti"
+     }
+    ],
+    "entrance": {
+     "from": "V"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [
+      "ahtaus"
+     ],
+     "escape_edges": [
+      "V",
+      "M",
+      "H"
+     ]
+    },
+    "senses": {
+     "sound": "oma hengitys kaikuu",
+     "light": "pimeä",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Seinässä on kohta, jossa jäljet loppuvat kesken: jotakin on kuljettu tästä, eikä se ole jättänyt ovea.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "unnoticed_passes",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "seinän vierestä löytyy uusi kapea käytävä"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.9,
+     "high_ledge": false,
+     "rough_walls": false
     }
    }
   },
@@ -668,7 +1753,7 @@
    "n1": {
     "space": "D",
     "angle_deg": -70,
-    "radius": 5.0,
+    "radius": 5,
     "species": "test_enemy",
     "type": "yhdyskunta",
     "status": "established",
@@ -687,7 +1772,7 @@
    "n3": {
     "space": "F",
     "angle_deg": 200,
-    "radius": 5.0,
+    "radius": 5,
     "species": "gloom_spider",
     "type": "kolo",
     "status": "new",
@@ -821,8 +1906,8 @@
      "sound": "syvä, tasainen humina kuilun pohjalta",
      "light": "punertava hehku alhaalta",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -852,11 +1937,11 @@
     },
     "glow": {
      "color": [
-      1.0,
+      1,
       0.4,
       0.2
      ],
-     "energy": 3.0,
+     "energy": 3,
      "range": 22
     }
    },
@@ -893,8 +1978,8 @@
      "sound": "hiekan kahina ja kaiku, joka kulkee tasanteelta toiselle",
      "light": "himmeä, lämmin hohde syvältä",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "gravel"
     },
@@ -924,11 +2009,11 @@
     },
     "glow": {
      "color": [
-      1.0,
+      1,
       0.7,
       0.4
      ],
-     "energy": 2.0,
+     "energy": 2,
      "range": 14
     }
    },
@@ -966,8 +2051,8 @@
      "sound": "korkea, puhdas helinä",
      "light": "kylmä violetti kimallus",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "stone"
     },
@@ -999,9 +2084,9 @@
      "color": [
       0.7,
       0.5,
-      1.0
+      1
      ],
-     "energy": 6.0,
+     "energy": 6,
      "range": 18
     }
    },
@@ -1039,8 +2124,8 @@
      "sound": "vihellys terien välissä",
      "light": "hämärä, ohut valo ylhäältä",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "gravel"
     },
@@ -1111,8 +2196,8 @@
      "sound": "ontto, matala kaiku",
      "light": "himmeä oranssi hehku lattiasta",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "dirt"
     },
@@ -1142,7 +2227,7 @@
     },
     "glow": {
      "color": [
-      1.0,
+      1,
       0.5,
       0.25
      ],
@@ -1155,7 +2240,7 @@
    "n1": {
     "space": "L",
     "angle_deg": 215,
-    "radius": 5.0,
+    "radius": 5,
     "species": "ember_goblin",
     "type": "yhdyskunta",
     "status": "established",
@@ -1237,8 +2322,8 @@
      "sound": "pitkä kaiku ja pylväiden välissä kulkeva vetoisa humina",
      "light": "kylmä sininen hohde korkealta",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "stone"
     },
@@ -1270,7 +2355,7 @@
      "color": [
       0.45,
       0.65,
-      1.0
+      1
      ],
      "energy": 2.5,
      "range": 22
@@ -1309,8 +2394,8 @@
      "sound": "ohut helinä ja oma hengitys",
      "light": "himmeä, jäänsininen häive seinistä",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "gravel"
     },
@@ -1342,9 +2427,9 @@
      "color": [
       0.55,
       0.8,
-      1.0
+      1
      ],
-     "energy": 2.0,
+     "energy": 2,
      "range": 12
     }
    },
@@ -1383,8 +2468,8 @@
      "sound": "vaimea, tasainen jyrinä kaukaa",
      "light": "tumma sininen, valoa vain pohjan reunalla",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "stone"
     },
@@ -1416,7 +2501,7 @@
      "color": [
       0.5,
       0.55,
-      1.0
+      1
      ],
      "energy": 2.2,
      "range": 18
@@ -1457,8 +2542,8 @@
      "sound": "pisarat laattojen alta ja kivi, joka naksahtelee",
      "light": "kylmä, vaimea hohde laattojen välistä",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "dirt"
     },
@@ -1492,7 +2577,7 @@
       0.6,
       0.9
      ],
-     "energy": 1.0,
+     "energy": 1,
      "range": 10
     }
    },
@@ -1531,8 +2616,8 @@
      "sound": "kilke, kun kivi luisuu kasalla",
      "light": "lämpimämpi sininen hohde kasan sisältä",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "gravel"
     },
@@ -1564,7 +2649,7 @@
      "color": [
       0.5,
       0.7,
-      1.0
+      1
      ],
      "energy": 2.4,
      "range": 14
@@ -1605,8 +2690,8 @@
      "sound": "hyvin hiljainen, vain jokin hento rahina katosta",
      "light": "lähes pimeä, kylmän harmaa",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "stone"
     },
@@ -1691,7 +2776,7 @@
    "n2": {
     "space": "P",
     "angle_deg": 150,
-    "radius": 5.0,
+    "radius": 5,
     "species": "crystal_goblin",
     "type": "yhdyskunta",
     "status": "established",
@@ -1702,7 +2787,7 @@
    "n3": {
     "space": "Q",
     "angle_deg": 20,
-    "radius": 5.0,
+    "radius": 5,
     "species": "gloom_spider",
     "type": "kolo",
     "status": "new",
@@ -1781,8 +2866,8 @@
      "sound": "vaimea kuiske, kun ilma pakkautuu kapeikosta",
      "light": "lähes pimeä, himmeä harmaa hohde",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "gravel"
     },
@@ -1855,8 +2940,8 @@
      "sound": "hento viheltävä veto ylhäältä",
      "light": "viileä, vaalea juova katosta",
      "airflow": [
-      0.0,
-      -1.0
+      0,
+      -1
      ],
      "floor": "stone"
     },
@@ -1929,8 +3014,8 @@
      "sound": "kivi naksahtelee lämpötilan mukaan",
      "light": "himmeä, kylmä, varjot lohkareiden takana",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "dirt"
     },
@@ -2001,8 +3086,8 @@
      "sound": "tasainen, matala hum seinistä",
      "light": "himmeä, ruskea hohde urista",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "gravel"
     },
@@ -2075,8 +3160,8 @@
      "sound": "kaiku hyppää kynnyksen yli",
      "light": "himmeä, lämmin valo toiselta puolelta",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -2110,7 +3195,7 @@
       0.55,
       0.5
      ],
-     "energy": 1.0,
+     "energy": 1,
      "range": 10
     }
    },
@@ -2149,8 +3234,8 @@
      "sound": "kaiku kiertää pylvään ympäri",
      "light": "tumma, himmeä hohde ylhäältä",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -2240,7 +3325,7 @@
    "n2": {
     "space": "D",
     "angle_deg": 100,
-    "radius": 5.0,
+    "radius": 5,
     "species": "slag_spider",
     "type": "kolo",
     "status": "new",
@@ -2320,8 +3405,8 @@
      "sound": "selkeä kaiku, joka toistaa askeleen",
      "light": "himmeä sinipunainen hohde ylhäältä",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "stone"
     },
@@ -2394,8 +3479,8 @@
      "sound": "vaimea hum, kun ilma kulkee holvin läpi",
      "light": "kylmä violetti hohde holvin takaa",
      "airflow": [
-      0.0,
-      1.0
+      0,
+      1
      ],
      "floor": "gravel"
     },
@@ -2468,8 +3553,8 @@
      "sound": "hento helinä, joka seuraa kulkijaa",
      "light": "kirkas, lilaan taittava hohde piikkien kärjistä",
      "airflow": [
-      -1.0,
-      0.0
+      -1,
+      0
      ],
      "floor": "gravel"
     },
@@ -2501,7 +3586,7 @@
      "color": [
       0.75,
       0.55,
-      1.0
+      1
      ],
      "energy": 2.6,
      "range": 16
@@ -2542,8 +3627,8 @@
      "sound": "matala kumina seinän takaa",
      "light": "tumma, sinertävä hohde tukien välistä",
      "airflow": [
-      1.0,
-      0.0
+      1,
+      0
      ],
      "floor": "dirt"
     },
@@ -2618,7 +3703,7 @@
    "n2": {
     "space": "C",
     "angle_deg": 160,
-    "radius": 5.0,
+    "radius": 5,
     "species": "brute",
     "type": "leiri",
     "status": "established",

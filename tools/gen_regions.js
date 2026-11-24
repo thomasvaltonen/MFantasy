@@ -39,6 +39,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 
 // ---------- r1: käytäväsokkelo (ei isoa salia: monta pientä kammiota, mutkaisia silmukoita) ----------
 {
+  let SPACE_LINKS_EXTRA = [];
   const c = new Cave(4242);
   c.c.noise = { amp_big: 1.5, amp_small: 0.1, freq_big: 0.04, freq_small: 0.09 };   // pehmeämpi, vähemmän rakeinen (tyylitelty)
   c.c.look = { floor: [0.46, 0.39, 0.33], wall: [0.38, 0.35, 0.36], ceil: [0.22, 0.22, 0.28], accent: [0.70, 0.62, 0.52], pattern_scale: 0.11, contrast: 0.45, strata: 0.1, crack_amount: 0.45 };
@@ -75,6 +76,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const glows = [];
   const spaces = {};
   for (const k in SPD.spaces) {
+    if (!ch[k]) continue;   // uudet tilat (I-X) käsitellään laajennuslohkossa
     const sp = JSON.parse(JSON.stringify(SPD.spaces[k]));
     const [x, y, z, rx, rz] = ch[k]; const cy = y + 1.5, fl = cy - 3.2, m = sp.main;
     let focus = [x, fl + 1.5, z];
@@ -153,7 +155,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
       else if (k === "L") { c.tube([[x - 2.6, cy + 1, z], [x - 2.6, cy + 9, z], [x - 2.6, cy + 17, z]], [1.3, 1.1, 1.0]); c.tube([[x + 2.6, cy + 1, z + 1], [x + 2.6, cy + 9, z + 1], [x + 2.6, cy + 16, z + 1]], [1.2, 1.0, 0.9]); }   // kaksi savupiippua
       else if (k === "M") { for (let i = 0; i < 5; i++) c.solid(x - 4.2 + i * 1.8, fl + 0.3 + i * 0.5, z + j3(0.3), 1.1, 0.7, rz * 0.7); }       // vinolattia: rinne kammion läpi
       else if (k === "N") { }   // tavallinen sali (rinnerakenteet aiheuttivat proppilöydöksiä)
-      else if (k === "O") { for (let i = 0; i < 6; i++) c.solid(x - 4 + i * 1.6, fl + 1.2, z + j3(2.5), 0.45, 1.5, 1.8); }                         // pystyyn nojaavat laatat
+      else if (k === "O") { for (let i = 0; i < 6; i++) c.solid(x - 5.2 + i * 1.5, fl + 1.2, z + j3(2.5), 0.45, 1.5, 1.8); }                         // pystyyn nojaavat laatat
       else if (k === "P") { c.pit(x, fl - 1.2, z, rx * 0.8, 3.5, 1.8); c.solid(x, fl + 0.5, z, rx * 0.85, 0.45, 0.8); }                          // kuilu ja siltakivi
       else if (k === "Q") { for (let i = 0; i < 4; i++) { c.solid(x - 3.9 + i * 2.6, fl + 0.3, z - 2.8, 0.55, 2.6, 0.55); c.solid(x - 3.9 + i * 2.6, fl + 0.3, z + 2.8, 0.55, 2.6, 0.55); } }   // pylväsrivi
       else if (k === "R") { c.tube([[x, cy + 2, z], [x + 0.4, cy + 9, z + 0.3], [x + 0.8, cy + 15, z + 0.4]], [0.9, 0.6, 0.5]); }                   // katossa halkeama
@@ -163,6 +165,20 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
       else if (k === "V") { for (let i = 0; i < 4; i++) c.solid(x, fl + 0.3 + i * 0.5, z - 3.4 + i * 1.7, rx * 0.6, 0.6, 0.7); }                    // penkkirivi (porrastus)
       else if (k === "W") { c.tube([[x, cy + 2, z], [x, cy + 9, z], [x, cy + 16, z]], [0.7, 0.5, 0.5]); c.pit(x, fl - 0.4, z, 1.8, 1.4, 1.8); }    // vuotava katto ja kuoppa
       else if (k === "X") { }                                                                                                                      // matala ryömintäkammio (ei lisäpiirteitä; paikka piilotetulle huoneelle)
+    // uusien tilojen tiedot (data/spaces.json I-X): sisäänkäynti, näkymäkohde ja sali kuten vanhoilla tiloilla
+    const FOCUS = { I: (x, fl, z) => [x + 2, fl + 3.6, z], J: (x, fl, z) => [x, fl + 3.4, z], M: (x, fl, z) => [x, fl + 3.8, z], O: (x, fl, z) => [x, fl + 5.0, z], V: (x, fl, z) => [x, fl + 4.2, z], L: (x, fl, z) => [x - 2.6, fl + 3.0, z], R: (x, fl, z) => [x + 0.4, fl + 3.0, z], T: (x, fl, z) => [x, fl + 2.0, z + 1.5] };   // muut: salin keskipiste
+    for (const k in NEW) {
+      const sp = JSON.parse(JSON.stringify(SPD.spaces[k])); const [x, y, z, rx, rz] = NEW[k]; const cy = y + 1.5, fl = cy - 3.2;
+      const from = PT(sp.entrance.from), dx = from[0] - x, dz2 = from[2] - z, L = Math.hypot(dx, dz2) || 1;
+      const ef = k === "J" ? 0.4 : 0.75;
+      const ex = x + dx / L * rx * ef, ez = z + dz2 / L * rz * ef, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
+      sp.entrance.pos = [+ex.toFixed(2), +(cy - 3.2 * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
+      sp.main.focus = (FOCUS[k] ? FOCUS[k](x, fl, z) : [x, fl + 1.6, z]).map(v => +v.toFixed(2));
+      sp.hall = [x, cy, z, rx, rz];
+      if (sp.glow) glows.push({ space: k, pos: [sp.main.focus[0], Math.max(sp.main.focus[1], fl + 2.5), sp.main.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
+      spaces[k] = sp;
+    }
+    SPACE_LINKS_EXTRA = NEWLINKS;
     }
   }
   c.c.ground_y = 46; c.c.ground_amp = 2.0;
@@ -178,7 +194,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.basins = basins;
   R.r1.glows = glows;
   R.r1.spaces = spaces;
-  R.r1.space_links = SPD.links;
+  R.r1.space_links = SPD.links.concat(SPACE_LINKS_EXTRA);
   R.r1._lt = linkTubes;
   seed = 856871424;   // muiden alueiden satunnaisluvut pysyvät ennallaan
 }

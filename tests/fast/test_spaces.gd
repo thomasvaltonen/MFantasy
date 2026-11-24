@@ -1,5 +1,5 @@
 extends GutTest
-## Aloitusalueen uniikit tilat (data/spaces.json, 8 kerrosta): jokaisella tilalla on pääpiirre geometriana, ≥2 reittiä, ensivaikutelma
+## Aloitusalueen uniikit tilat (data/spaces.json, 24 tilaa, 8 kerrosta): jokaisella tilalla on pääpiirre geometriana, ≥2 reittiä, ensivaikutelma
 ## sisäänkäynniltä, ja alueella ei ole kahta samaa pääpiirrettä. Rytmi: naapuritilat eroavat kooltaan tai sävyltään.
 
 const MISSIONS := ["rest", "stealth", "fight", "route", "lookout", "escape"]
@@ -8,7 +8,7 @@ const FLOORS := ["stone", "gravel", "dirt"]
 
 
 const REGIONS := ["r1", "r2", "r3", "r4", "r5"]
-const EXPECTED := {"r1": 8, "r2": 5, "r3": 6, "r4": 6, "r5": 4}
+const EXPECTED := {"r1": 24, "r2": 5, "r3": 6, "r4": 6, "r5": 4}
 
 
 func _spaces(rid: String = "r1") -> Dictionary:
