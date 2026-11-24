@@ -1556,7 +1556,11 @@ func damage_value() -> float:
 
 
 func xp_value() -> float:
-	return float(cfg["xp"]) * (float(DataDB.balance["world"].get("rare_xp_mult", 5.0)) if rare else 1.0)
+	# Harvinaisen yksilön XP-kerroin: pienillä 5x, isoilla ja jättiläisillä pienempi (rare_xp_mult_big), ettei yksi kaato ylitä kokonaista evoluutiotasoa.
+	var w: Dictionary = DataDB.balance["world"]
+	var big := str(cfg.get("size", "")) in ["large", "giant"]
+	var mult := float(w.get("rare_xp_mult_big", 1.5)) if big else float(w.get("rare_xp_mult", 5.0))
+	return float(cfg["xp"]) * (mult if rare else 1.0)
 
 
 func _chase_speed() -> float:

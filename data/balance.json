@@ -287,7 +287,9 @@
       "min_sight_frac": 0.35,
       "own_light_dim_speed": 6
     },
-    "rare_chance": 0.06
+    "rare_chance": 0.06,
+    "rare_xp_mult": 5.0,
+    "rare_xp_mult_big": 1.5
   },
   "spawner": {
     "rooms": [
