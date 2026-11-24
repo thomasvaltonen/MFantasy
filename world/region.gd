@@ -656,7 +656,7 @@ func _spawn_transitions() -> void:
 
 ## Navigointiverkon kokoluokat (agentin säde ja korkeus): jokaiselle luokalle leivotaan oma verkko omalle kerrokselle (bitti = luokan indeksi).
 ## Iso olento ei mahdu pienelle suunnitellulle reitille, vaan tarttuu kulmiin ja kallion reunoihin; leveämmältä verkolta pienet raot jäävät pois.
-const NAV_CLASSES := [{"r": 0.5, "h": 1.75}, {"r": 1.0, "h": 3.25, "cell": 1.0, "slope": 35.0}, {"r": 2.0, "h": 4.5, "cell": 1.0, "slope": 35.0}]   # moninkertoja verkon solukoosta (0,25), muuten moottori varoittaa
+const NAV_CLASSES := [{"r": 0.5, "h": 1.75}, {"r": 1.0, "h": 3.25, "cell": 0.5, "slope": 35.0}, {"r": 2.0, "h": 4.5, "cell": 1.0, "slope": 35.0}]   # moninkertoja verkon solukoosta (0,25), muuten moottori varoittaa
 
 
 ## Jokaisella kokoluokalla on oma navigointikartta (luokka 0 käyttää maailman oletuskarttaa): päällekkäiset verkot samalla kartalla aiheuttaisivat reunojen yhdistämisvirheitä.
