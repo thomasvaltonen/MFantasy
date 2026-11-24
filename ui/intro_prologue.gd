@@ -26,6 +26,7 @@ var _flash: ColorRect
 var _newborn: Node3D
 var _escorts: Array = []
 var _shaman: Node3D
+var _chief: Node3D
 var _staff_glow: OmniLight3D
 var _fire_light: OmniLight3D
 var _bubbles: CPUParticles3D
@@ -155,58 +156,29 @@ func _build_camp() -> void:
 	for i in 9:
 		var x := -9.0 + i * 2.2
 		_mesh(self, _sphere(0.18 + rng.randf() * 0.15), rock, Vector3(x * 1.8, 0.05, -10.0 + rng.randf() * 0.4))
-	# nuotio
+	# oikea rakennettu leiri (sama kuin ulkoalueella: Outdoor._site_ember_camp), sisäänkäynti kohti kameraa (+z)
+	var od := FlatOutdoor.new()
+	od.cfg = {"route": {"points": [[0.0, 40.0]]}}
+	add_child(od)
+	od.build_ember_camp(Vector2(0, 4))
+	_fire_light = od.ember_light
+	_shaman = od.ember_figures.get("ember_shaman")
+	_chief = od.ember_figures.get("ember_chief")
 	var fire_pos := Vector3(0, 0, 4)
-	var ember := _mat(Color(1.0, 0.4, 0.1), 0.6, 1.1)
-	for i in 3:
-		_mesh(self, _cone(0.16 - i * 0.04, 0.45 + i * 0.18), ember, fire_pos + Vector3((i - 1) * 0.12, 0.35 + i * 0.1, 0))
-	_mesh(self, _box(Vector3(0.9, 0.12, 0.12)), _mat(Color(0.2, 0.12, 0.07)), fire_pos + Vector3(0, 0.07, 0.25), Vector3(0, 20, 0))
-	_mesh(self, _box(Vector3(0.9, 0.12, 0.12)), _mat(Color(0.2, 0.12, 0.07)), fire_pos + Vector3(0, 0.07, -0.25), Vector3(0, -25, 0))
-	_fire_light = OmniLight3D.new()
-	_fire_light.light_color = Color(1.0, 0.55, 0.2)
-	_fire_light.omni_range = 18.0
-	_fire_light.light_energy = 3.2
-	_fire_light.shadow_enabled = true
-	_fire_light.position = fire_pos + Vector3(0, 1.0, 0)
-	add_child(_fire_light)
-	var em := CPUParticles3D.new()
-	em.position = fire_pos + Vector3(0, 0.8, 0)
-	em.amount = 28
-	em.lifetime = 2.6
-	em.direction = Vector3.UP
-	em.spread = 30.0
-	em.initial_velocity_min = 0.8
-	em.initial_velocity_max = 1.8
-	em.gravity = Vector3(0, 0.3, 0)
-	em.mesh = _sphere(0.012)
-	em.material_override = _mat(Color(1.0, 0.55, 0.2), 0.5, 2.0)
-	em.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	em.emission_sphere_radius = 0.3
-	add_child(em)
-	# heimo: puoliympyrä tulen ympärillä (kasvot tuleen), päällikkö suurena, shamaani sauvalla
-	var tribe_tint := Color(0.62, 0.55, 0.34)
-	for i in 9:
-		var a := lerpf(-1.9, 1.9, float(i) / 8.0)
-		var p := fire_pos + Vector3(sin(a) * 4.6, 0.0, cos(a) * 3.6 - 0.2)
-		if absf(a) < 0.45:
-			continue   # edessä kamerapuolella jätetään tilaa
-		_goblin(tribe_tint.darkened(randf() * 0.2), 0.62, p, fire_pos)
-	_figure("goblin_strength_3", Vector3(-3.4, 0, 1.4), fire_pos)   # päällikkö (heimon myöhäinen muoto)
-	_shaman = _figure("goblin_magic_2", Vector3(3.2, 0, 1.6), fire_pos)   # shamaani (taikahaaran toinen muoto)
-	var staff := _mesh(self, _cyl(0.025, 1.7), _mat(Color(0.25, 0.16, 0.1)), Vector3(3.55, 0.85, 1.5))
+	# lisää heimolaisia sisäänkäynnin puolella (kaikki katsovat tuleen)
+	for sp in [Vector3(-5.5, 0, 9.0), Vector3(-2.0, 0, 10.5), Vector3(2.5, 0, 10.5), Vector3(6.0, 0, 8.5), Vector3(-6.5, 0, 6.0)]:
+		_goblin(Color(0.62, 0.55, 0.34).darkened(randf() * 0.2), 0.62, sp, fire_pos)
 	_staff_glow = OmniLight3D.new()
 	_staff_glow.light_color = Color(0.6, 0.35, 1.0)
 	_staff_glow.omni_range = 5.0
 	_staff_glow.light_energy = 0.6
-	_staff_glow.position = Vector3(3.55, 1.75, 1.5)
+	_staff_glow.position = (_shaman.position if _shaman != null else Vector3(3.6, 0, 5)) + Vector3(0.0, 1.9, 0.0)
 	add_child(_staff_glow)
-	_mesh(self, _sphere(0.05), _mat(Color(0.7, 0.45, 1.0), 0.4, 4.0), _staff_glow.position)
-	staff.name = "Staff"
 	# vastasyntynyt: väärän värinen (vaalea, kylmä sävy), pieni
 	_newborn = _goblin(Color(0.55, 0.7, 0.95), 0.4, Vector3(-0.4, 0, 2.0), Vector3(-3.4, 0, 1.4))
 	# saattajat kantovaiheessa
 	for sx in [-0.55, 0.55]:
-		var e := _goblin(tribe_tint.darkened(0.15), 0.62, Vector3(sx, 0, 6.5) + Vector3(0, 0, 0), Vector3(0, 0, -10))
+		var e := _goblin(Color(0.62, 0.55, 0.34).darkened(0.15), 0.62, Vector3(sx, 0, 6.5) + Vector3(0, 0, 0), Vector3(0, 0, -10))
 		_escorts.append(e)
 
 
@@ -341,16 +313,15 @@ func _build_ui() -> void:
 
 ## Kameran avainkohdat: [aika, paikka, katsepiste] (paikallisessa tilassa). Välit pehmennetään.
 func _keys() -> Array:
-	# putoamisvaiheen ja veden kamerat lasketaan erikseen
 	return [
-		[0.0, Vector3(1.5, 1.1, 13.0), Vector3(0, 0.9, 4.0)],
+		[0.0, Vector3(1.5, 1.3, 15.0), Vector3(0, 0.9, 4.0)],
 		[7.0, Vector3(0.9, 0.55, 0.2), Vector3(-0.4, 0.4, 2.0)],
 		[10.0, Vector3(0.4, 0.5, 0.9), Vector3(-0.4, 0.4, 2.0)],
-		[14.0, Vector3(-1.2, 1.2, 5.5), Vector3(-3.4, 1.5, 1.4)],
-		[18.0, Vector3(1.5, 1.1, 5.2), Vector3(3.2, 1.1, 1.6)],
-		[20.0, Vector3(-3.5, 1.3, 1.0), Vector3(0, 1.0, -2.0)],
-		[24.0, Vector3(4.0, 1.7, -4.0), Vector3(0, 1.1, -9.0)],
-		[24.8, Vector3(3.2, 2.0, -7.0), Vector3(0, 0.6, -10.5)],
+		[14.0, Vector3(6.2, 1.3, 3.6), Vector3(4.0, 1.5, 0.6)],
+		[18.0, Vector3(1.4, 1.2, 7.8), Vector3(3.6, 1.1, 5.0)],
+		[20.0, Vector3(-1.5, 1.3, 3.0), Vector3(2.0, 1.0, -2.0)],
+		[24.0, Vector3(2.0, 1.9, 3.5), Vector3(2.0, 1.0, -9.0)],
+		[24.8, Vector3(2.0, 2.2, -3.0), Vector3(2.0, 0.5, -10.5)],
 	]
 
 
@@ -373,14 +344,15 @@ func _body_state(tt: float) -> Array:
 		return [rest, 0.0]
 	if tt < T_THROW:
 		var k := smoothstep(0.0, 1.0, (tt - T_CARRY) / (T_THROW - T_CARRY))
-		var p := rest.lerp(Vector3(0, 0, -9.0), k)
+		var p := rest.lerp(Vector3(2.0, 0, -9.0), k)
+		p.x = lerpf(rest.x, 2.0, smoothstep(0.0, 0.5, k))
 		p.y = lerpf(0.0, 1.0, minf(k * 4.0, 1.0))
 		return [p, -85.0 * minf(k * 4.0, 1.0)]
 	var s := tt - T_THROW
 	var fall_t := maxf(s - 0.6, 0.0)
 	var arc := minf(s / 0.6, 1.0)
 	var y := 1.0 + sin(arc * PI) * 0.6 - 0.5 * 11.0 * fall_t * fall_t
-	return [Vector3(0, y, -9.0 - minf(s, 1.6) * 1.2), -85.0 + s * 160.0]
+	return [Vector3(2.0, y, -9.0 - minf(s, 1.6) * 1.2), -85.0 + s * 160.0]
 
 
 func _process(delta: float) -> void:
@@ -409,7 +381,6 @@ func _update(_delta: float) -> void:
 			_flash.color.a = 1.0
 			_newborn.rotation = Vector3(deg_to_rad(-60.0), 0.6, 0.0)
 	# nuotion lepatus ja sauvan hehku
-	_fire_light.light_energy = 3.0 + sin(t * 17.0) * 0.4 + sin(t * 7.3) * 0.3
 	_staff_glow.light_energy = 0.5 + 0.4 * (0.5 + 0.5 * sin(t * 3.0)) + (1.5 if t > 18.5 and t < 23.0 else 0.0)
 	# kamera ja vastasyntynyt
 	if t < T_THROW + 1.5:

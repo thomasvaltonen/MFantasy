@@ -479,6 +479,10 @@ func _site_camp(c: Vector2) -> void:
 const EMBER_CHIEF_MODEL := "goblin_strength_3"
 const EMBER_SHAMAN_MODEL := "goblin_magic_2"
 
+var ember_light: OmniLight3D   ## leirin nuotion valo (intro käyttää)
+var ember_figures := {}        ## rooli -> hahmo (päällikkö, shamaani)
+
+
 func _site_ember_camp(c: Vector2) -> void:
 	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1]))
 	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # sisäänkäynti kohti luolansuuta
@@ -491,8 +495,8 @@ func _site_ember_camp(c: Vector2) -> void:
 	# nuotio: kivikehä, hehkuvat liekit, valo, savu ja kipinät
 	var fire := PropHolder.new()
 	fire.set_meta("prop_role", "ember_fire")
-	fire.position = fire_pos
 	add_child(fire)
+	fire.position = to_local(fire_pos) if is_inside_tree() else fire_pos
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.2, 0.19, 0.19)
 	stone.roughness = 1.0
@@ -539,6 +543,7 @@ func _site_ember_camp(c: Vector2) -> void:
 	light.shadow_enabled = false
 	light.position = Vector3(0, 1.3, 0)
 	fire.add_child(light)
+	ember_light = light
 	var tw := light.create_tween().set_loops()
 	tw.tween_property(light, "light_energy", 3.6, 0.23)
 	tw.tween_property(light, "light_energy", 2.6, 0.31)
@@ -659,18 +664,18 @@ func _site_ember_camp(c: Vector2) -> void:
 	_place("clay_pot", c + side * 1.8 - fwd * 2.4, 0.0, 1.0)
 	_place("market_stall", c - fwd * 4.2 + side * 2.2, yaw, 0.9)
 	# asukkaat: päällikkö ja shamaani omin mallein, muut tavallisia goblineja; kaikki katsovat tuleen
-	_ember_figure(EMBER_CHIEF_MODEL, c - fwd * 3.4 + side * 4.0, fire_pos, "ember_chief", 1.0)
-	_ember_figure(EMBER_SHAMAN_MODEL, c + fwd * 1.0 + side * 3.6, fire_pos, "ember_shaman", 1.0)
+	ember_figures["ember_chief"] = _ember_figure(EMBER_CHIEF_MODEL, c - fwd * 3.4 + side * 4.0, fire_pos, "ember_chief", 1.0)
+	ember_figures["ember_shaman"] = _ember_figure(EMBER_SHAMAN_MODEL, c + fwd * 1.0 + side * 3.6, fire_pos, "ember_shaman", 1.0)
 	var kin: Array = [[-fwd * 2.0 - side * 3.2], [fwd * 3.2 - side * 2.0], [fwd * 2.4 + side * 4.4], [-fwd * 1.0 + side * 3.8]]
 	for i in kin.size():
 		_ember_figure("", c + (kin[i][0] as Vector2), fire_pos, "ember_goblin", 0.62, i)
 
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
-func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: String, kin_scale: float, variant: int = 0) -> void:
+func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: String, kin_scale: float, variant: int = 0) -> Node3D:
 	var g: Variant = ground_at(xz.x, xz.y)
 	if g == null:
-		return
+		return null
 	var holder := PropHolder.new()
 	holder.set_meta("prop_role", role)
 	holder.position = g
@@ -704,6 +709,7 @@ func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: St
 	sb.add_child(cs)
 	holder.add_child(sb)
 	_settle(holder, 1.2)
+	return holder
 
 
 
