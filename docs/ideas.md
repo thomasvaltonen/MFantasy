@@ -26,3 +26,10 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 
 - (F8 19.11. 18:28) Lisää roikkuvia seittejä: nykyiset ovat hyvät, lisää kattoon roikkuvia.
 - (F8 20.11. 19:30) Patsaat voisi riggata ja tehdä hahmoiksi (ks. patsaiden sijoittelu ja tarina A:n kohta 9).
+
+## Ulkoalueen suunta (käyttäjän ehdotus 24.11.2026, ei vielä toteutettu; luonnos kuvana käyttäjällä)
+- **Luolan suu:** pyöreä musta aukko harmaalla kivikehyksellä, ympärillä pyöreistä jättikivistä kasattu vuori; edessä leveä hiekkapolku, nurmi reunoilla.
+- **Vuori ja lohikäärme:** lohikäärme on yksi ulkomaailman jäteistä. Sen löytää vain kiipeämällä vuoren huipulle (ei näy muualta; mahdollisesti tarinakohtaus, jossa se hyökkää kylän kimppuun). Ristiriita: päätöslogi 19.11. "Aluepomo pois" ja voitto = luolan jättiläiset; ulkomaailman jätti on uusi asia, joten päätöslokiin ennen toteutusta.
+- **Reitti:** noin 1 km pitkä polku kylään kulkee oikean metsän läpi (nyt avoin pelto, jossa muutama puu).
+- **Metsä:** kohtaamisia: Kekäleen heimon suuri leiri (kekäleloordi) ja seikkailijat, jotka kulkevat polkua hevoskärryillä; heitä pitää väistää, ettei joudu tappamaan heitä (väistämismekaniikka, uusi).
+- **Avoimet kysymykset:** metsän suorituskyky 1 km:llä (instanssointi, alueen pilkkominen), oma ryhmittymä Kekäleen heimolle (`factions.json`), seikkailijoiden/kärryjen liike (reittiseuraaja, ei vihollinen), tapon seuraukset (maine).
