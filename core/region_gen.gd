@@ -145,8 +145,9 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		for gs in w.get("grazing", []):
 			for _k in 2:
 				for _try in 300:   # pilarisalin laidunpaikalla tasaista on vähän: enemmän yrityksiä
-					var mx := float(gs[0]) + rng.randf_range(-3.6, 3.6)
-					var mz := float(gs[1]) + rng.randf_range(-3.6, 3.6)
+					var rad := 3.6 + 2.0 * float(_try) / 300.0   # etsintäalue laajenee, jos tasaista ei löydy
+					var mx := float(gs[0]) + rng.randf_range(-rad, rad)
+					var mz := float(gs[1]) + rng.randf_range(-rad, rad)
 					var my := sdf.floor_y(mx, mz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
 					if my != -INF and is_flat(sdf, Vector3(mx, my, mz)):
 						var too_close := false
@@ -164,6 +165,9 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	# vartijan takana olevan kammion kätkö
 	for sn in def.get("sentinels", []):
 		_add_cache(st, sdf, def, rng, sn, world, float(sn["hoard_pos"][0]), float(sn["hoard_pos"][1]))
+	# kätköt (esim. kuopan pohja, seinäkolo): käsin sijoitetut löydöt, joiden vuoksi tutkiminen palkitaan
+	for cc in def.get("caches", []):
+		_add_cache(st, sdf, def, rng, cc, world, float(cc["pos"][0]), float(cc["pos"][1]))
 	st["last_sim"] = world.game_hours
 	st["generated"] = true
 

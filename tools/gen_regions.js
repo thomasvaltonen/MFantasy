@@ -193,6 +193,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.water = water;
   R.r1.cave.basins = basins;
   R.r1.glows = glows;
+  R.r1.caches = [{ pos: [-22, 44], hoard: { equipment: 1 } }, { pos: [-44.5, 10], hoard: { equipment: 1 } }];   // kuopan pohja (K) ja seinäkolo (R): aarrehuoneen tilalle löydettävää
   R.r1.spaces = spaces;
   R.r1.space_links = SPD.links.concat(SPACE_LINKS_EXTRA);
   R.r1._lt = linkTubes;

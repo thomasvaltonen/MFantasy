@@ -1827,7 +1827,29 @@
     "species": "brute",
     "space": "G",
     "route_to": "C",
-    "grazing": true
+    "grazing": true,
+    "grazing_spots": [
+     [
+      -7.7,
+      -32
+     ],
+     [
+      10.59,
+      -8.92
+     ]
+    ]
+   },
+   {
+    "id": "w8",
+    "species": "rock_lizard",
+    "space": "T",
+    "route_to": "L"
+   },
+   {
+    "id": "w9",
+    "species": "skirmisher",
+    "space": "N",
+    "route_to": "O"
    }
   ],
   "sentinels": [

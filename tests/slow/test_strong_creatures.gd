@@ -162,7 +162,7 @@ func test_something_worth_returning_for_lies_in_the_creatures_territory() -> voi
 			for it in w.region("r1")["items"]:
 				if str(it["type"]) == "mineral" and Vector2(float(it["pos"][0]) - float(gs[0]), float(it["pos"][2]) - float(gs[1])).length() < 4.0:
 					near += 1
-			assert_gt(near, 0, "laidunpaikalla on kivi-ainesta")
+			assert_gt(near, 0, "laidunpaikalla on kivi-ainesta %s" % str(gs))
 			found += 1
 	assert_gt(found, 0)
 

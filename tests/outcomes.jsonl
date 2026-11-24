@@ -117,3 +117,13 @@
 {"file":"tests/slow/test_camera_rig.gd","test":"test_player_camera_uses_the_rig_and_resizes_smoothly","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
 {"file":"tests/slow/test_world_state.gd","test":"test_floor_height_is_precise_and_loose_items_sit_on_flat_ground","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"failure"}
 {"file":"tests/slow/test_behavior.gd","test":"test_sound_travels_along_corridors_not_through_rock","date":"2026-11-23T22:23:16.916Z","group":"slow","class":"flaky"}
+{"test":"test_every_space_defines_all_eight_layers","date":"2026-11-24T07:21:27.589Z","group":"fast","class":"flaky"}
+{"test":"test_main_feature_is_visible_from_the_main_entrance","date":"2026-11-24T07:21:27.589Z","group":"fast","class":"flaky"}
+{"test":"test_main_feature_is_visible_from_the_main_entrance","date":"2026-11-24T07:21:42.796Z","group":"fast","class":"flaky"}
+{"test":"test_main_feature_is_visible_from_the_main_entrance","date":"2026-11-24T07:22:14.631Z","group":"fast","class":"flaky"}
+{"test":"test_r1_props","date":"2026-11-24T07:48:15.195Z","group":"changed","class":"flaky"}
+{"file":"res://tests/audit/test_prop_audit.gd","test":"","date":"2026-11-24T07:50:37.584Z","group":"fast","class":"timeout","note":"ryhmän aikaraja"}
+{"test":"test_something_worth_returning_for_lies_in_the_creatures_territory","date":"2026-11-24T08:09:59.962Z","group":"fast","class":"flaky"}
+{"test":"test_something_worth_returning_for_lies_in_the_creatures_territory","date":"2026-11-24T08:14:33.271Z","group":"fast","class":"flaky"}
+{"test":"test_something_worth_returning_for_lies_in_the_creatures_territory","date":"2026-11-24T08:14:45.514Z","group":"fast","class":"flaky"}
+{"test":"test_something_worth_returning_for_lies_in_the_creatures_territory","date":"2026-11-24T08:18:22.871Z","group":"fast","class":"flaky"}
