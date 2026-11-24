@@ -484,10 +484,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Charged_Spell_Cast",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
@@ -495,7 +495,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 1.0,
   "attack_len": 1.6,
@@ -520,10 +524,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "mage_soell_cast",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
@@ -531,7 +535,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.9,
   "attack_len": 1.6,
@@ -636,10 +644,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Attack",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
@@ -647,7 +655,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.9,
   "attack_len": 1.5,
@@ -672,10 +684,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Left_Hook_from_Guard",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
@@ -683,7 +695,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.45,
   "attack_len": 1.0,
@@ -708,10 +724,10 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
    "telegraph": "Orc_attack",
    "hit": "Head_Hold_in_Pain",
    "death": "dying_backwards"
@@ -719,7 +735,11 @@
   "loop": [
    "Idle",
    "Walking",
-   "Running"
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.95,
   "attack_len": 1.6,
