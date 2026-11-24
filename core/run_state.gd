@@ -141,7 +141,6 @@ func evolve(id: String) -> bool:
 	form_id = id
 	form_history.append(id)
 	progression.level = 1
-	progression.xp = 0.0   # katon jälkeen kertynyt (lykätty) kokemus ei siirry uuteen muotoon: kaikki uuden muodon tasot ansaitaan evoluution jälkeen (käyttäjän linja 24.11.)
 	progression.cap_override = int(f["level_cap"])
 	for sid in f.get("skills", []):
 		skills.grant(sid, true)
@@ -149,6 +148,7 @@ func evolve(id: String) -> bool:
 	message.emit("[Kehitys: %s.]" % str(f["name"]), "highlight")
 	evolved.emit(id)
 	changed.emit()
+	progression.add_xp(0.0)  # lykätty kokemus voi nostaa tasoa heti
 	return true
 
 

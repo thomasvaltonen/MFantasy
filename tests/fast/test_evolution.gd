@@ -67,15 +67,14 @@ func test_evolution_resets_level_keeps_stats_and_grants_skills() -> void:
 	assert_gt(run.progression.level_cap(), cap_level)
 
 
-func test_deferring_evolution_banks_xp_but_it_is_discarded_at_evolution() -> void:
+func test_deferring_evolution_banks_xp() -> void:
 	_to_cap()
 	var banked := run.progression.xp
 	run.add_xp(500.0)
 	assert_gt(run.progression.xp, banked, "kokemus kertyy talteen katossa")
 	run.add_counter("attacks_heavy", 10)
 	run.evolve("goblin_brute")
-	assert_eq(run.progression.level, 1, "lykätty kokemus ei nosta uuden muodon tasoa: tasot ansaitaan evoluution jälkeen")
-	assert_eq(run.progression.xp, 0.0, "talteen jäänyt kokemus nollataan evoluutiossa")
+	assert_gt(run.progression.level, 1, "lykätty kokemus nostaa tasoa heti")
 
 
 func test_second_tier_requires_first() -> void:
