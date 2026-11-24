@@ -20,6 +20,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 		"skill_points": run.progression.skill_points,
 		"stat_table": run.stat_table,
 		"skills": owned,
+		"equipped": run.skills.equipped.duplicate(),
 		"counters": run.counters,
 		"discovered": run.discovered,
 		"hunger": run.hunger,
@@ -54,8 +55,16 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.progression.tier = int(run.forms[run.form_id]["tier"])
 	run.stat_table = (data["stat_table"] as Dictionary).duplicate(true)
 	run.skills.owned.clear()
+	run.skills.equipped.clear()
 	for id in data["skills"]:
 		run.skills.owned[id] = {"level": int(data["skills"][id]["level"]), "mastery": float(data["skills"][id]["mastery"])}
+	if data.has("equipped"):
+		for id in data["equipped"]:
+			if run.skills.owned.has(id):
+				run.skills.equipped.append(str(id))
+	else:
+		for id in run.skills.owned:
+			run.skills.equip(id)   # vanha tallennus: kaikki otetaan käyttöön paikkarajoihin asti
 	run.counters = (data["counters"] as Dictionary).duplicate(true)
 	run.discovered = (data.get("discovered", {}) as Dictionary).duplicate(true)
 	run.hunger = float(data["hunger"])

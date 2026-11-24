@@ -8,6 +8,9 @@ signal leveled(id: String, level: int)
 var defs: Dictionary
 var mastery_cfg: Dictionary
 var owned: Dictionary = {}  # id -> {"level": int, "mastery": float}
+var equipped: Array = []    # käytössä olevat taidot (passiivisia enintään max_passive, aktiivisia enintään max_active); järjestys = pikapalkin järjestys
+signal merge_ready(id: String)
+var _merge_notified: Dictionary = {}
 
 
 func _init(p_defs: Dictionary, p_mastery_cfg: Dictionary) -> void:
@@ -42,10 +45,55 @@ func mastery_needed(id: String) -> float:
 	return float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), maxi(l - 1, 0)) * float(defs[id].get("mastery_scale", 1.0))
 
 
+## Taidon laji: "active" (aktiivinen) tai "passive" (passiivinen ja vastustus).
+func kind_of(id: String) -> String:
+	return "active" if defs[id].has("active") else "passive"
+
+
+## Aloitustaidot (start) ovat aina käytössä eivätkä vie paikkaa.
+func is_permanent(id: String) -> bool:
+	return bool(defs[id].get("start", false))
+
+
+func slot_limit(kind: String) -> int:
+	return int(mastery_cfg.get("max_active", 4)) if kind == "active" else int(mastery_cfg.get("max_passive", 10))
+
+
+func slots_used(kind: String) -> int:
+	var n := 0
+	for id in equipped:
+		if owned.has(id) and kind_of(id) == kind:
+			n += 1
+	return n
+
+
+func is_equipped(id: String) -> bool:
+	return owned.has(id) and (is_permanent(id) or id in equipped)
+
+
+func can_equip(id: String) -> bool:
+	return owned.has(id) and not is_permanent(id) and not id in equipped and slots_used(kind_of(id)) < slot_limit(kind_of(id))
+
+
+func equip(id: String) -> bool:
+	if not can_equip(id):
+		return false
+	equipped.append(id)
+	return true
+
+
+func unequip(id: String) -> bool:
+	if not id in equipped:
+		return false
+	equipped.erase(id)
+	return true
+
+
 func grant(id: String, silent: bool = false) -> bool:
 	if owned.has(id) or not defs.has(id):
 		return false
 	owned[id] = {"level": 1, "mastery": 0.0}
+	equip(id)   # uusi taito otetaan automaattisesti käyttöön, jos paikkoja on vapaana
 	if not silent:
 		unlocked.emit(id)
 	return true
@@ -86,6 +134,8 @@ func check_unlocks(ctx: Dictionary) -> void:
 func modifier(key: String) -> float:
 	var total := 0.0
 	for id in owned:
+		if not is_equipped(id):
+			continue   # vain käytössä olevat taidot vaikuttavat
 		var eff: Dictionary = defs[id].get("effects", {})
 		if eff.has(key):
 			total += float(eff[key]) * level(id)
@@ -94,8 +144,8 @@ func modifier(key: String) -> float:
 
 func active_ids() -> Array:
 	var out := []
-	for id in owned:
-		if defs[id].has("active"):
+	for id in equipped:
+		if owned.has(id) and defs[id].has("active"):
 			out.append(id)
 	return out
 
@@ -126,7 +176,9 @@ func total_mastery(id: String) -> float:
 signal merged(id: String, sources: Array)
 
 
-func check_merges() -> void:
+## Yhdistettävissä olevat taidot: kaikki lähdetaidot ovat vaadittavalla tasolla (yleensä 10). Yhdistäminen on pelaajan valinta (merge()).
+func merge_options() -> Array:
+	var out := []
 	for id in defs:
 		if owned.has(id):
 			continue
@@ -138,13 +190,32 @@ func check_merges() -> void:
 			if level(src) < int(m["level"]):
 				ok = false
 				break
-		if not ok:
-			continue
-		for src in m["from"]:
-			owned.erase(src)
-		owned[id] = {"level": clampi(int(m.get("start_level", 1)), 1, max_level(id)), "mastery": 0.0}
-		merged.emit(id, m["from"])
-		unlocked.emit(id)
+		if ok:
+			out.append(id)
+	return out
+
+
+## Ilmoittaa (kerran), kun jokin yhdistäminen on tullut mahdolliseksi.
+func check_merges() -> void:
+	for id in merge_options():
+		if not _merge_notified.has(id):
+			_merge_notified[id] = true
+			merge_ready.emit(id)
+
+
+## Yhdistää lähdetaidot uudeksi taidoksi: lähteet korvautuvat, uusi taito otetaan käyttöön vapautuneeseen paikkaan.
+func merge(id: String) -> bool:
+	if not id in merge_options():
+		return false
+	var m: Dictionary = defs[id]["merge"]
+	for src in m["from"]:
+		owned.erase(src)
+		equipped.erase(src)
+	owned[id] = {"level": clampi(int(m.get("start_level", 1)), 1, max_level(id)), "mastery": 0.0}
+	equip(id)
+	merged.emit(id, m["from"])
+	unlocked.emit(id)
+	return true
 
 
 ## Onko taito sulautunut omistettuun yhdistettyyn taitoon (ei avaudu uudelleen).

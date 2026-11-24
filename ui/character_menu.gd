@@ -377,6 +377,7 @@ func _build_skills() -> void:
 	add_child(_cols)
 	var left := _scroll(600, 470)
 	left.add_child(_label("Osaaminen", UiStyle.F_SUB, UiStyle.GOLD))
+	left.add_child(_label("Passiiviset käytössä %d / %d   ·   Aktiiviset käytössä %d / %d" % [sk.slots_used("passive"), sk.slot_limit("passive"), sk.slots_used("active"), sk.slot_limit("active")], UiStyle.F_SMALL, UiStyle.BRONZE))
 	for id in sk.owned:
 		var def: Dictionary = run.defs[id]
 		var lvl := sk.level(id)
@@ -394,6 +395,20 @@ func _build_skills() -> void:
 			top.add_child(_label("löytö", UiStyle.F_SMALL, UiStyle.MUTED))
 		top.add_child(_label(type_fi, UiStyle.F_SMALL, UiStyle.MUTED))
 		card.add_child(top)
+		if not sk.is_permanent(id):
+			var on := sk.is_equipped(id)
+			var tog := Button.new()
+			tog.text = "Käytössä – poista käytöstä" if on else "Ota käyttöön"
+			tog.disabled = not on and not sk.can_equip(id)
+			tog.focus_mode = Control.FOCUS_NONE
+			tog.pressed.connect(func() -> void:
+				if on:
+					sk.unequip(id)
+				else:
+					sk.equip(id)
+				run.changed.emit()
+				refresh_requested.emit())
+			card.add_child(tog)
 		var lv_row := HBoxContainer.new()
 		lv_row.add_theme_constant_override("separation", 16)
 		lv_row.add_child(_label(UiStyle.pips(mini(lvl, maxl), maxl), UiStyle.F_SMALL, UiStyle.BRONZE))
@@ -417,6 +432,25 @@ func _build_skills() -> void:
 				refresh_requested.emit())
 			card.add_child(up)
 	var right := _scroll(380, 470)
+	var merges := sk.merge_options()
+	if not merges.is_empty():
+		right.add_child(_label("Yhdistettävissä", UiStyle.F_SUB, UiStyle.GOLD))
+		for mid in merges:
+			var mdef: Dictionary = run.defs[mid]
+			var mcard := _card(right)
+			var srcs: Array = []
+			for s in mdef["merge"]["from"]:
+				srcs.append(str(run.defs[s]["name"]))
+			mcard.add_child(_label("%s  (%s)" % [str(mdef["name"]), " + ".join(srcs)], UiStyle.F_BODY, UiStyle.GOLD, 340))
+			mcard.add_child(_label(str(mdef["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
+			var mb := Button.new()
+			mb.text = "Yhdistä"
+			mb.focus_mode = Control.FOCUS_NONE
+			mb.pressed.connect(func() -> void:
+				sk.merge(mid)
+				run.changed.emit()
+				refresh_requested.emit())
+			mcard.add_child(mb)
 	right.add_child(_label("Opittavissa", UiStyle.F_SUB, UiStyle.GOLD))
 	var buyable := sk.buyable(run.ctx())
 	if buyable.is_empty():

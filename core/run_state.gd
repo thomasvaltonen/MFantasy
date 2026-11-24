@@ -43,6 +43,7 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary 
 	skills.unlocked.connect(_on_unlocked)
 	skills.leveled.connect(_on_skill_leveled)
 	skills.merged.connect(_on_merged)
+	skills.merge_ready.connect(_on_merge_ready)
 	progression.leveled.connect(_on_leveled)
 	hunger = float(balance.get("hunger", {}).get("start", 80.0))
 
@@ -223,6 +224,11 @@ func _on_leveled(lvl: int) -> void:
 	message.emit("[Taso nousi: %d. Taitopisteitä käytettävissä: %d.]" % [lvl, progression.skill_points], "levelup")
 	changed.emit()
 	_check_evolution_ready()
+
+
+func _on_merge_ready(id: String) -> void:
+	message.emit("[Taidot voi yhdistää: %s. Avaa Taidot-välilehti.]" % name_of(id), "milestone")
+	changed.emit()
 
 
 func _on_merged(id: String, sources: Array) -> void:

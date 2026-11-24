@@ -159,6 +159,8 @@
     "mastery_carry": 0.15
   },
   "mastery": {
+    "max_passive": 10,
+    "max_active": 4,
     "base": 10,
     "growth": 1.5,
     "max_level": 10,

@@ -15,6 +15,9 @@ func test_skills_merge_when_all_sources_at_level() -> void:
 	_max_out(run, "club_sense")
 	_max_out(run, "crush")
 	run.add_counter("attacks_light", 1.0)
+	assert_false(run.skills.owns("titan_blow"), "yhdistäminen on pelaajan valinta, ei automaattinen")
+	assert_true("titan_blow" in run.skills.merge_options())
+	assert_true(run.skills.merge("titan_blow"))
 	assert_true(run.skills.owns("titan_blow"))
 	assert_false(run.skills.owns("club_sense"))
 	assert_false(run.skills.owns("crush"))
@@ -36,6 +39,8 @@ func test_merged_sources_do_not_unlock_again() -> void:
 	_max_out(run, "crush")
 	run.add_counter("attacks_light", 20.0)
 	run.add_counter("attacks_heavy", 20.0)
+	run.skills.merge("titan_blow")
+	run.add_counter("attacks_light", 20.0)
 	assert_false(run.skills.owns("club_sense"))
 	assert_false(run.skills.owns("crush"))
 
@@ -46,6 +51,7 @@ func test_merge_effects_stack_stronger_than_one_parent() -> void:
 	_max_out(run, "ambush")
 	var before := run.mod("noise_mult_sneak")
 	run.add_counter("sneak_seconds", 1.0)
+	assert_true(run.skills.merge("phantom"))
 	assert_true(run.skills.owns("phantom"))
 	assert_lte(run.mod("noise_mult_sneak"), before, "yhdistetty taito ei ole heikompi kuin lähdetaito")
 
@@ -140,3 +146,44 @@ func test_boon_is_new_skill_then_levels_up_and_effects_apply() -> void:
 	assert_gt(run.mod("max_hp_add") + run.mod("damage_mult") + run.mod("max_stamina_add") + run.mod("speed_mult"), hp_before)
 
 
+
+
+func test_equip_slots_limit_passives_and_actives() -> void:
+	var run := _run()
+	var sk := run.skills
+	var passives: Array = []
+	var actives: Array = []
+	for id in DataDB.skills:
+		if sk.is_permanent(id):
+			continue
+		if DataDB.skills[id].has("active"):
+			actives.append(id)
+		else:
+			passives.append(id)
+	for id in passives:
+		sk.grant(id, true)
+	for id in actives:
+		sk.grant(id, true)
+	assert_lte(sk.slots_used("passive"), sk.slot_limit("passive"), "passiivisia enintään 10 käytössä")
+	assert_lte(sk.slots_used("active"), sk.slot_limit("active"), "aktiivisia enintään 4 käytössä")
+	assert_eq(sk.slot_limit("passive"), 10)
+	assert_eq(sk.slot_limit("active"), 4)
+	# ylimääräinen ei ole käytössä eikä vaikuta; poiston jälkeen se voidaan ottaa käyttöön
+	var extra := ""
+	for id in passives:
+		if not sk.is_equipped(id):
+			extra = id
+			break
+	if extra != "":
+		assert_false(sk.can_equip(extra))
+		sk.unequip(sk.equipped[0] if sk.kind_of(str(sk.equipped[0])) == "passive" else "")
+	assert_true(sk.active_ids().size() <= 4)
+
+
+func test_unequipped_passive_gives_no_effect() -> void:
+	var run := _run()
+	run.skills.grant("evasion", true)
+	run.skills.owned["evasion"]["level"] = 5
+	var with_it := run.mod("dodge_cost_mult")
+	run.skills.unequip("evasion")
+	assert_ne(run.mod("dodge_cost_mult"), with_it, "käytöstä poistettu taito ei vaikuta")
