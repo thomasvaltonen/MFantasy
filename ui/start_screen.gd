@@ -435,7 +435,12 @@ func _go(scene: String) -> void:
 	_busy = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.9)
-	tw.tween_callback(func() -> void: get_tree().change_scene_to_file(scene))
+	await tw.finished
+	# Latausnäyttö näytetään ennen raskasta scenen latausta ja lisätään juureen, jotta se säilyy scenen vaihdon yli (ei harmaata väliruutua)
+	var ls := LoadingScreen.show_on(get_tree().root)
+	if ls != null:
+		await get_tree().create_timer(0.5).timeout   # kuva ehtii tulla kokonaan näkyviin ennen kuin pääsäie jumittuu lataukseen
+	get_tree().change_scene_to_file(scene)
 
 
 func _quit() -> void:

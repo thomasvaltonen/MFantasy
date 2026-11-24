@@ -12,12 +12,16 @@ const FADE_OUT := 0.9
 var _root: Control
 var _gone := false
 static var _last := 0
+static var active: LoadingScreen   # näkyvissä oleva latausnäyttö (säilyy sceneraidan vaihdon yli, kun se on lisätty juureen)
 
 
 static func show_on(parent: Node, text := "Maailmaa ladataan") -> LoadingScreen:
 	if DisplayServer.get_name() == "headless":
 		return null   # testit: ei kuvaa
+	if active != null and is_instance_valid(active) and not active._gone:
+		return active   # jo näkyvissä (aloitusnäytön valmiiksi näyttämä): ei harmaata väliruutua eikä toista kuvaa
 	var ls := LoadingScreen.new()
+	active = ls
 	ls.layer = LAYER
 	parent.add_child(ls)
 	ls._build(text)
