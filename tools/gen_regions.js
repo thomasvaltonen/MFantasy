@@ -175,7 +175,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
       sp.entrance.pos = [+ex.toFixed(2), +(cy - 3.2 * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
       sp.main.focus = (FOCUS[k] ? FOCUS[k](x, fl, z) : [x, fl + 1.6, z]).map(v => +v.toFixed(2));
       sp.hall = [x, cy, z, rx, rz];
-      if (sp.glow) glows.push({ space: k, pos: [sp.main.focus[0], Math.max(sp.main.focus[1], fl + 2.5), sp.main.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
+      if (sp.glow && !glows.some(g => g.space === k)) glows.push({ space: k, pos: [sp.main.focus[0], Math.max(sp.main.focus[1], fl + 2.5), sp.main.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
       spaces[k] = sp;
     }
     SPACE_LINKS_EXTRA = NEWLINKS;
