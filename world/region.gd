@@ -877,6 +877,7 @@ func _on_nest_destroyed(node: Nest) -> void:
 	if n.is_empty() or bool(n["destroyed"]):
 		return
 	n["destroyed"] = true
+	Awareness.broadcast(get_tree(), "nest_destroyed", node.global_position, null, node.nest_id)   # asukkaat huomaavat pesän tuhon
 	var ncfg: Dictionary = DataDB.ecology["nest"]
 	Factions.on_nest_destroyed(world, str(n["species"]))
 	if not bool(n["rewarded"]):

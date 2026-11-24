@@ -1173,6 +1173,7 @@ func _die() -> void:
 		GameState.kills += 1
 		Events.enemy_killed.emit(self)
 	Events.enemy_died.emit(self)
+	Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville
 	_drop_items()
 	_em.set_posture({})   # lajin asento (polvet, lantio, kädet) pois: ruumis makaa kuolema-animaation mukaan
 	if not _em.play("death", 1.4, 0.08, true):
@@ -1541,6 +1542,56 @@ func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 	_flee_to_chase = to_chase
 	state = S.FLEE
 	_t = 0.0
+
+
+## Ärsyke (Awareness): toverin kuolema tai pesän tuho. Reaktio riippuu lajista: saman pesän ja lajin yksilöt tutkivat tai pakenevat, raadonsyöjät hakeutuvat raadolle,
+## pesän asukkaat raivostuvat pelaajalle (tai pakenevat, jos laji on pelokas). Palauttaa true, jos yksilö reagoi.
+var _aware_cd_until := 0.0
+
+func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
+		return false
+	var info := Ecology.species(monster_id)
+	var kin := (ev_nest != "" and nest_id == ev_nest) or (source is Enemy and (source as Enemy).monster_id == monster_id)
+	var timid := bool(info.get("flee_home", false))
+	var scavenger := (info.get("diet", []) as Array).has("corpse") or (info.get("diet", []) as Array).has("raw_meat")
+	_find_player()
+	var pl_near := _player != null and _player_alive() and global_position.distance_to(_player.global_position) < float(Awareness.cfg()["enrage_player_radius"])
+	var reacted := true
+	if kind == "nest_destroyed":
+		if not kin:
+			return false
+		sleeping = false
+		if pl_near and timid:
+			_begin_flee(_player, 5.0, false)   # pelokas hylkää pesän
+		elif pl_near:
+			_notice()                          # asukkaat raivoihinsa: hyökkäävät pelaajaa kohti
+		else:
+			_search_pos = pos
+			state = S.SEARCH
+			_t = 0.0
+	elif kind == "death":
+		if kin:
+			sleeping = false
+			if timid and pl_near:
+				_begin_flee(_player, 3.5, false)   # pelokas pakenee toverin kuoltua
+			else:
+				_search_pos = pos                  # muut tutkivat paikan varoen
+				state = S.SEARCH
+				_t = 0.0
+		elif scavenger and (state == S.IDLE or state == S.WANDER):
+			_search_pos = pos                      # raadonsyöjä hakeutuu raadolle
+			state = S.SEARCH
+			_t = 0.0
+		else:
+			reacted = false
+	else:
+		reacted = false
+	if reacted:
+		_aware_cd_until = now + float(Awareness.cfg()["cooldown_s"])
+		_voice()
+	return reacted
 
 
 ## Ekologinen tarkkailu 2 kertaa sekunnissa: väistä saalistajia, metsästä saalista.
