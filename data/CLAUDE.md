@@ -56,7 +56,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Pääjuoni ei saa estää vapaata tutkimista eikä sukupolvi-kuolemaa.
 
 ## Tasapainotus
-- Ensimmäisen evoluution pitäisi tapahtua noin 8–12 minuutin pelaamisen jälkeen.
+- Edistymistä on hidastettu (24.11.2026, käyttäjän linja): ensimmäiseen evoluutioon tarvitaan taso 20 ja noin 2000 XP (`balance.json` `progression`: `xp_base` 23, `xp_growth` 1,15), tasokohtainen statikasvu on 9/19 vanhasta (`stat_level_scale`, taso 20 = vanha taso 10) ja taitopisteitä tulee vain joka kolmannella tasolla (`skill_points_every`). Evoluutioiden tasokatot ovat 20, 24, 32 ja 40. Ensimmäisen evoluution ajoitus on siis selvästi pidempi kuin aiempi 8–12 min; säädä käyrää `xp_base`/`xp_growth`-arvoilla.
 - Kaikki säädöt `balance.json`:iin; tarkista bottiajolla, ettei muutos rikkonut muuta.
 
 ## Ulkoalue (`outdoor`)

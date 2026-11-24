@@ -35,7 +35,8 @@ func add_xp(amount: float) -> int:
 	while not at_cap() and xp >= xp_needed():
 		xp -= xp_needed()
 		level += 1
-		skill_points += int(cfg["skill_points_per_level"])
+		if level % int(cfg.get("skill_points_every", 1)) == 0:
+			skill_points += int(cfg["skill_points_per_level"])   # taitopisteitä vähemmän: pisteet vain joka n. tasolla
 		gained += 1
 		leveled.emit(level)
 	return gained

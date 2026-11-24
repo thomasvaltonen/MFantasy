@@ -85,7 +85,7 @@ func _validate() -> void:
 		for s in balance["stats"]:
 			_require(balance["stats"][s], ["base", "growth"], "balance.stats." + s)
 	if balance.has("progression"):
-		_require(balance["progression"], ["xp_base", "xp_growth", "level_cap", "skill_points_per_level", "heal_fraction", "discovery_xp"], "balance.progression")
+		_require(balance["progression"], ["xp_base", "xp_growth", "level_cap", "skill_points_per_level", "skill_points_every", "stat_level_scale", "heal_fraction", "discovery_xp"], "balance.progression")
 	if balance.has("mastery"):
 		_require(balance["mastery"], ["base", "growth", "max_level"], "balance.mastery")
 	if balance.has("combat"):
