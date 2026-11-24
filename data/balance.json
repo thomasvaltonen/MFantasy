@@ -62,7 +62,7 @@
     "distance": 2.5,
     "height": 1.0,
     "pitch_deg": 5.0,
-    "size_exponent": 0.9,
+    "size_exponent": 1.05,
     "follow_speed": 14,
     "resize_speed": 3,
     "big_enemy": {

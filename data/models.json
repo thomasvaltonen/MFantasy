@@ -547,7 +547,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_shadow_1.scn",
-  "scale": 0.62,
+  "scale": 0.55,
   "tint": [
    1,
    1,
@@ -583,7 +583,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_shadow_2.scn",
-  "scale": 0.66,
+  "scale": 0.56,
   "tint": [
    1,
    1,
@@ -619,7 +619,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_strength_1.scn",
-  "scale": 0.68,
+  "scale": 0.74,
   "tint": [
    1,
    1,

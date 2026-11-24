@@ -121,7 +121,7 @@ func test_chests_only_in_treasure_rooms_with_contents() -> void:
 		var ws := WorldState.create(5, rid)
 		RegionGen.populate(ws, rid, def, _sdf(rid))
 		var chests: Array = ws.region(rid)["chests"]
-		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size() + (def.get("giants", []) as Array).size() + (def.get("sentinels", []) as Array).size(), "%s: arkut vain aarrehuoneissa ja jättiläisten kätköissä (ei satunnaisia)" % rid)
+		assert_eq(chests.size(), (def["treasure_rooms"] as Array).size() + (def.get("giants", []) as Array).size() + (def.get("sentinels", []) as Array).size() + (def.get("caches", []) as Array).size(), "%s: arkut vain aarrehuoneissa ja käsin sijoitetuissa kätköissä (ei satunnaisia)" % rid)
 		for c in chests:
 			found += 1
 			assert_gt((c["contents"] as Array).size(), 0, "arkussa on sisältö")

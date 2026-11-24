@@ -91,7 +91,8 @@ func test_evolution_changes_appearance_and_stats() -> void:
 	assert_true(run.evolve("goblin_brute"))
 	await get_tree().process_frame
 	await get_tree().create_timer(0.7).timeout
-	assert_ne(player._model.scale, scale_before, "koko muuttui")
+	assert_eq(player._em_id, str(DataDB.forms["goblin_brute"]["model"]), "muodon oma malli vaihtui")
+	assert_eq(player._model.scale, scale_before, "goblin-rigin skaalaa ei muuteta mallillisella muodolla")
 	assert_gt(run.stat("attack"), attack_before)
 	var sk := GoblinRig.skeleton(player._model)
 	var parts := 0
@@ -114,7 +115,7 @@ func test_two_styles_look_different() -> void:
 	assert_eq(player._em_id, str(DataDB.forms["goblin_brute"]["model"]))
 	for m in GoblinRig.materials(player._model):
 		assert_eq((m as StandardMaterial3D).albedo_color, (m as StandardMaterial3D).get_meta("base_color", Color.WHITE), "goblin-rigin sävy pysyy neutraalina")
-		assert_false((m as StandardMaterial3D).emission_enabled, "ei hehkua")
+		assert_eq(player._glow_emission, Color.BLACK, "ei hehkua")
 	assert_eq(DataDB.forms["goblin_brute"]["appearance"], {}, "mallillisella muodolla ei ulkoasuarvoja")
 	assert_ne(DataDB.forms["goblin_brute"]["model"], DataDB.forms["goblin_shadow"]["model"])
 	assert_ne(DataDB.forms["goblin_brute"]["size"], DataDB.forms["goblin_shadow"]["size"])
