@@ -24,15 +24,9 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `
 
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
-## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-23)
+## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-25)
 
-Yhteensä 415 tiedostoa, 124 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
-
-### assets (1 tiedostoa)
-
-| Tiedosto | Koko | Perustelu |
-|---|---|---|
-| `assets/Harpy.fbx` | 0.3 Mt | Käyttämätön FBX-malli: tekstuurit puuttuvat eikä lajia ole kytketty. |
+Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
 
 ### assets/Icons (83 tiedostoa)
 
@@ -143,6 +137,12 @@ Yhteensä 415 tiedostoa, 124 Mt. Perustelut tulevat säännöistä tiedostossa `
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb` | 7.6 Mt | Animaatiokirjaston muu tiedostomuoto/versio; käytössä on Godot-versio (`UAL1_Standard.glb`, `UAL2_Standard.glb`). |
+
+### assets/audio/intro (1 tiedostoa)
+
+| Tiedosto | Koko | Perustelu |
+|---|---|---|
+| `assets/audio/intro/bubble_3.wav` | 0.0 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
 
 ### assets/audio/sfx/owner/Fantasy Sound Library (1 tiedostoa)
 
@@ -461,6 +461,12 @@ Yhteensä 415 tiedostoa, 124 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/glTF/Leaves_GiantPine_C.png` | 0.1 Mt | Luonnonpaketin tekstuuri, joka ei kuulu käytössä oleviin malleihin (ulkoalueen puut ovat nykyään Meshy-malleja). |
 | `assets/glTF/Rocks_Desert_Diffuse.png` | 2.1 Mt | Luonnonpaketin tekstuuri, joka ei kuulu käytössä oleviin malleihin (ulkoalueen puut ovat nykyään Meshy-malleja). |
 
+### assets/intro/panels (1 tiedostoa)
+
+| Tiedosto | Koko | Perustelu |
+|---|---|---|
+| `assets/intro/panels/p10.png` | 0.4 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
+
 ### assets/monsters (8 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
@@ -474,98 +480,30 @@ Yhteensä 415 tiedostoa, 124 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/monsters/puglin_T_Puglin_Normal.png` | 3.7 Mt | Mallin lisätekstuuri (normaali-, ORM- tai emissiivinen kartta), jota käytössä oleva materiaali ei käytä (tyylioppaan mukaan mattapinta ilman kuvakarttoja). |
 | `assets/monsters/puglin_T_Puglin_ORM.png` | 2.7 Mt | Mallin lisätekstuuri (normaali-, ORM- tai emissiivinen kartta), jota käytössä oleva materiaali ei käytä (tyylioppaan mukaan mattapinta ilman kuvakarttoja). |
 
-### assets/props (11 tiedostoa)
+### assets/props (20 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/props/kenney_barrel-open.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_barrel.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_bedroll.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_bottle-large.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_bottle.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_box-large.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_box.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_bucket.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_campfire-pit.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_resource-planks.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_resource-stone.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_resource-wood.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_tent-canvas.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_tent.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_tool-axe.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_tool-hammer.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_tool-pickaxe.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_tool-shovel.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/props/kenney_workbench-anvil.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_workbench.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
-
-### assets/props_meshy (72 tiedostoa)
-
-| Tiedosto | Koko | Perustelu |
-|---|---|---|
-| `assets/props_meshy/dwarf_broken_stone_pillar.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_broken_stone_pillar_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_broken_stone_pillar_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_cobblestone_floor_tile.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_cobblestone_floor_tile_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_cobblestone_floor_tile_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_fallen_ruins.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_fallen_ruins_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_fallen_ruins_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_guardian_statue.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_guardian_statue_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_guardian_statue_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_open_stone_chest.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_open_stone_chest_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_open_stone_chest_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_altar.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_altar_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_altar_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_arch.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_arch_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_arch_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_barrel.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_barrel_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_barrel_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bench.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bench_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bench_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bowl.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bowl_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_bowl_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_brazier.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_brazier_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_brazier_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_chest.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_chest_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_chest_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_door_frame.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_door_frame_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_door_frame_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_fire_pit.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_fire_pit_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_fire_pit_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_jar.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_jar_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_jar_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pedestal.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pedestal_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pedestal_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pillar.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pillar_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_pillar_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_sarcophagus.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_sarcophagus_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_sarcophagus_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_staircase.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_staircase_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_staircase_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_table.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_table_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_table_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_torch_bracket.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_torch_bracket_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_torch_bracket_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_urn.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_urn_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_urn_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_wall.glb` | 0.2 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_wall_Image_0.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_wall_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_workbench_anvil.glb` | 0.3 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_workbench_anvil_Image_0.jpg` | 0.1 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
-| `assets/props_meshy/dwarf_stone_workbench_anvil_Image_2.jpg` | 0.0 Mt | Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4). |
 
 ### assets/ui/skill_icons (11 tiedostoa)
 
