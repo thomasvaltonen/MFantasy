@@ -18,6 +18,11 @@ const SHOTS := [0.0, 4.0, 13.0, 19.0, 24.0, 31.0, 36.0, 42.0, 50.0, 58.0, 63.0]
 const T_CHANT_STOP := 17.0
 const LIP_Z := -10.2
 var _moon: DirectionalLight3D
+var _cliff_scenes: Array = []
+var _cliff_col: Array = []
+const CLIFF_W := 8.0
+const CLIFF_H := 7.8
+const CLIFF_YAW := 3.14159
 var _mound: MeshInstance3D
 var _baby_model: Node3D
 var _hands_cam_pos := Vector3.ZERO
@@ -439,6 +444,13 @@ func _set_layers(n: Node, mask: int) -> void:
 		_set_layers(c, mask)
 
 
+func _cliff_tile(i: int) -> Node3D:
+	var n: Node3D = (_cliff_scenes[i % _cliff_scenes.size()] as PackedScene).instantiate()
+	n.scale = Vector3.ONE * CLIFF_W
+	n.rotation.y = CLIFF_YAW + (PI if i % 2 == 1 else 0.0) * 0.0
+	return n
+
+
 func _rock_mat(tint_a: Color, tint_b: Color, seed_v: int) -> StandardMaterial3D:
 	var m := _mat(Color.WHITE, 1.0)
 	m.albedo_texture = _noise_tex(0.05, seed_v, tint_a, tint_b)
@@ -453,13 +465,18 @@ func _build_ledge() -> void:
 	var root := Node3D.new()
 	add_child(root)
 	_mesh(root, _box(Vector3(60, 60, 40)), rock, Vector3(EX, -30.0, LIP_Z + 20.0))
-	# reunan epätasaisuus: kallionkappaleita lipan edessä ja seinämällä
-	var rr := RandomNumberGenerator.new()
-	rr.seed = 21
-	for i in 14:
-		var sz := Vector3(rr.randf_range(1.0, 3.0), rr.randf_range(1.2, 4.0), rr.randf_range(0.8, 2.2))
-		var pos := Vector3(EX + rr.randf_range(-16.0, 16.0), -rr.randf_range(0.5, 14.0), LIP_Z - sz.z * 0.3 + rr.randf_range(-0.2, 0.6))
-		_mesh(root, _box(sz), rock, pos, Vector3(rr.randf_range(-8, 8), rr.randf_range(-12, 12), rr.randf_range(-6, 6)))
+	# reunan seinä: Meshy-kalliokielekkeet (3 muotoa) riviin lipan alle ja pystysuunnassa toistuva pylväs putoamisen ajaksi
+	_cliff_scenes.clear()
+	for nm in ["modular", "split", "stepped"]:
+		_cliff_scenes.append(load("res://assets/intro_meshy/low_poly_%s_cliff_ledge.glb" % nm))
+	for i in 6:
+		var tile := _cliff_tile(i)
+		tile.position = Vector3(EX + (float(i) - 2.5) * CLIFF_W * 0.92, -CLIFF_H, LIP_Z - 2.0)
+		root.add_child(tile)
+	for j in 4:
+		var tile2 := _cliff_tile(j + 1)
+		root.add_child(tile2)
+		_cliff_col.append(tile2)
 	# vastakkainen kuilunseinä ja sen kapea kallioreuna kaukana
 	var far := _rock_mat(Color(0.03, 0.05, 0.1), Color(0.12, 0.17, 0.3), 5)
 	far.emission_enabled = true
@@ -475,7 +492,7 @@ func _build_ledge() -> void:
 	add_child(_moon)
 	_baby_light = OmniLight3D.new()
 	_baby_light.light_color = Color(0.55, 0.7, 1.0)
-	_baby_light.omni_range = 3.0
+	_baby_light.omni_range = 5.0
 	_baby_light.light_energy = 1.2
 	_baby_light.position = Vector3(EX + 0.9, 1.0, -8.6)
 	add_child(_baby_light)
@@ -915,8 +932,13 @@ func _update_actors() -> void:
 	_staff_push.visible = false
 	_staff_push.position = Vector3(EX, 0.42, lerpf(-5.5, -8.9, push) + retract * 2.4)
 	(get_node("Halo") as Node3D).visible = t >= 34.0 and t < SHOTS[8]
+	var fy := _fall_y(t) if t >= T_FALL else 0.0
+	var k0 := int(floor(-fy / CLIFF_H))
+	for j in _cliff_col.size():
+		var lvl := maxi(k0 - 1, 0) + j + 1
+		(_cliff_col[j] as Node3D).position = Vector3(EX, -float(lvl + 1) * CLIFF_H, LIP_Z - 2.0)
 	_baby_light.position = Vector3(EX + 0.9, _fall_y(t) + 0.9, -10.6) if t >= T_FALL else Vector3(EX + 0.9, 1.0, -8.6)
-	_baby_light.light_energy = 2.2 if t >= T_FALL else 1.2
+	_baby_light.light_energy = 5.0 if t >= T_FALL else 1.2
 	_fall_light.position = Vector3(EX, _fall_y(t) + 1.0, -8.0) if t >= T_FALL else Vector3(EX, 1.0, -8.0)
 	# varjoteatteri: sauva nousee ja osoittaa vastasyntynyttä (otos 5)
 	var lt := t - SHOTS[4]

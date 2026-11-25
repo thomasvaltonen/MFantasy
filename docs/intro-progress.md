@@ -34,3 +34,7 @@ Arvioijan 2. löydökset (kuvat): otokset 5 (4/5) ja 1 (3/5) toimivat; otokset 7
 Muutokset: kuilun reunalle oma näyttämö (`EX` = 800, kaukana leiristä): kalliolaatta, jonka reuna päättyy kuiluun, vastakkainen seinä ja tähtitaivas; kylmä kuunvalo vain tasolla 4; oranssi kiekko ja sylinterisauva pois; reunan kolmen neljänneksen kamera, vauva isommaksi ja viileä valo seuraa sitä; pudotus kulkee kallioseinää pitkin kameran ollessa alhaalla sivulla.
 Arvioitu omin silmin (ei vielä erillistä arvioijaa): reuna ja kuilu lukevat nyt, pudotus lukee; reunan lattia on yhä tasaisen sininen eikä kallionnäköinen, kalliokappaleet ovat laatikoita, ja "työntö" puuttuu (sauva piilotettu).
 Seuraavaksi: otos 3 (käsi), otos 10 (silmät), nousun loppu, täytevalot; sitten arvioija.
+
+### Kierros 4–6
+Kierros 4: avaus kertoo syntymän (kamera vauvassa, hengitys, ensimmäinen henkäys ja itku). Kierros 5: kapaloitu vauva (Meshy) otoksissa 1–6 ja käsien lähikuva otoksen 3 lopussa (16 s). Kierros 6: kuilun reunan seinä Meshy-kalliokielekkeistä, pystysuunnassa toistuva seinäpylväs pudotuksessa, vauvan valo seuraa putoamista. Luolan sisäänkäynti ja vuori ulkoalueelle (ei introon).
+Avoimet: reunan lattia (tasainen sininen), työntö puuttuu, otos 10 silmät, nousun loppu tummuu; arvioija ajamatta kierrosten 4–6 jälkeen. Dialogi aloitettu: tekstitason ideointi kohtauksista käyttäjän kanssa (ks. keskustelu).
