@@ -160,11 +160,12 @@ func test_prologue_hands_over_to_the_waking_intro() -> void:
 	var intro: Intro = w.intro
 	assert_not_null(intro._pro, "alkuosa alkaa ensin")
 	assert_false(intro._veil.visible, "alkuosan aikana ei herätyssumennusta")
-	var pro: IntroPrologue = intro._pro
+	var pro = intro._pro   # IntroPanels (oletus) tai IntroPrologue
 	assert_gte(pro.length, 50.0)
 	assert_lte(pro.length, 75.0)
-	for l in pro._lines:
-		assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
+	if pro is IntroPrologue:
+		for l in pro._lines:
+			assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
 	pro.t = pro.length - 0.1
 	assert_true(await _wait_for(func() -> bool: return intro._pro == null, 120), "alkuosa päättyy")
 	assert_true(intro._cam.current, "tavallinen herääminen jatkuu intron kamerasta")

@@ -32,8 +32,9 @@ var _ground := Vector3.ZERO
 var _done := false
 var _stage := 0
 var _next_sound := 0
+static var panels_enabled := true   ## alkuosa still-kuvina (data/intro_panels.json); false = 3D-alkuosa
 static var prologue_enabled := true   ## intron alkuosa (heimo, heitto, vesi); testit voivat ohittaa
-var _pro: IntroPrologue
+var _pro: Node   # IntroPanels (still-kuvat) tai IntroPrologue (3D, varalla); molemmilla `finished`
 
 ## Aistit palaavat vähitellen: ensin äänet, sumea kuva, sitten tarkkuus ja valo. Ei dialogia eikä kertojaa; vain pari järjestelmäviestiä.
 const LINES := [
@@ -138,7 +139,7 @@ func _ready() -> void:
 	_build_ui()
 	_place_camera(0.0)
 	if host != null and prologue_enabled:
-		_pro = IntroPrologue.new()
+		_pro = IntroPanels.new() if (panels_enabled and IntroPanels.available()) else IntroPrologue.new()
 		add_child(_pro)
 		_pro.finished.connect(_on_prologue_finished)
 		_veil.visible = false
