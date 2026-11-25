@@ -102,6 +102,13 @@ func setup(def: Dictionary) -> void:
 	_mat.set_shader_parameter("sol", _pad4(sols, MAX_SOL))
 
 
+## Piirto vain tutkitulla alueella (Exploration); ilman tätä kutsua koko alue piirtyy.
+func set_explored(region_id: String) -> void:
+	_mat.set_shader_parameter("use_explore", true)
+	_mat.set_shader_parameter("explore_tex", Exploration.texture(region_id))
+	_mat.set_shader_parameter("explore_rect", Exploration.rect(region_id))
+
+
 static func _pad4(a: PackedVector4Array, n: int) -> PackedVector4Array:
 	var out := a.duplicate()
 	out.resize(n)

@@ -4,6 +4,7 @@ extends Control
 ## Sama näkymä toimii kaikille alueille; yleiskartta (MapOverview) avaa alueen oman kartan.
 
 var def: Dictionary = {}
+var region_id := ""   # kartta piirtyy vain tutkitulta alueelta (Exploration), jos tunnus on annettu
 var player_pos := Vector3.ZERO
 var player_dir := Vector2(0, -1)   # pelaajan katsomissuunta kartalla (x, z); Player.forward()
 var show_player := true
@@ -18,6 +19,8 @@ func _ready() -> void:
 	_art = CaveMapArt.new()
 	add_child(_art)
 	_art.setup(def)
+	if region_id != "":
+		_art.set_explored(region_id)
 	_marks = Control.new()
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)

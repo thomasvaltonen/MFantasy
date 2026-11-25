@@ -53,8 +53,8 @@ static func known_regions() -> Dictionary:
 	for id in out.keys().duplicate():
 		for t in DataDB.region_def(id).get("transitions", []):
 			var to := str(t["to"])
-			if not out.has(to):
-				out[to] = "unknown"
+			if not out.has(to) and Exploration.is_explored(id, Vector2(float(t["pos"][0]), float(t["pos"][1]))):
+				out[to] = "unknown"   # naapuri näkyy vasta, kun siirtymän luona on käyty
 	return out
 
 
@@ -99,6 +99,7 @@ func _show_region_def(def: Dictionary, region_id: String, here: bool) -> void:
 	var mv := MapView.new()
 	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mv.def = def
+	mv.region_id = region_id
 	mv.show_player = here and player != null
 	if mv.show_player:
 		mv.player_pos = player.global_position
@@ -110,7 +111,9 @@ func _show_region_def(def: Dictionary, region_id: String, here: bool) -> void:
 	if region_id != "":
 		for t in def.get("transitions", []):
 			var to := str(t["to"])
-			mv.gates.append({"pos": Vector2(float(t["pos"][0]), float(t["pos"][1])), "open": bool(open_by_target.get(to, true)), "label": str(DataDB.region_def(to).get("name", to))})
+			var gp := Vector2(float(t["pos"][0]), float(t["pos"][1]))
+			if Exploration.is_explored(region_id, gp):   # siirtymä näkyy vasta, kun sen luona on käyty
+				mv.gates.append({"pos": gp, "open": bool(open_by_target.get(to, true)), "label": str(DataDB.region_def(to).get("name", to))})
 	else:
 		for t in get_tree().get_nodes_in_group("transitions"):
 			mv.gates.append({"pos": Vector2(t.global_position.x, t.global_position.z), "open": t.is_open(), "label": ""})

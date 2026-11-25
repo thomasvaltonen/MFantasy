@@ -23,6 +23,9 @@ uniform vec4 col_lo : source_color = vec4(0.18, 0.11, 0.07, 1.0);
 uniform vec4 col_mid : source_color = vec4(0.48, 0.31, 0.16, 1.0);
 uniform vec4 col_hi : source_color = vec4(0.84, 0.74, 0.58, 1.0);
 uniform vec4 col_line : source_color = vec4(0.35, 0.27, 0.17, 1.0);
+uniform bool use_explore = false;   // kartta vain kerää tietoa: piirto vain tutkitulla alueella (core/exploration.gd)
+uniform sampler2D explore_tex : filter_linear, repeat_disable;
+uniform vec4 explore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float soft = 1.6;   // pehmeän liitoksen koko metreinä
 
 void merge(inout float d, inout float y, float d2, float y2) {
@@ -86,5 +89,9 @@ void fragment() {
 	}
 	float line = 1.0 - smoothstep(0.8 * px, 2.4 * px, abs(d));
 	c = mix(c, col_line.rgb, line);
-	COLOR = vec4(c, max(fill, line * 0.9));
+	float ex = 1.0;
+	if (use_explore) {
+		ex = smoothstep(0.3, 0.7, texture(explore_tex, (p - explore_rect.xy) / explore_rect.zw).r);
+	}
+	COLOR = vec4(c, max(fill, line * 0.9) * ex);
 }

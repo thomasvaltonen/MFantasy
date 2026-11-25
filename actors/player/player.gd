@@ -290,7 +290,14 @@ func active_slots() -> Array:
 
 # --- Päivitys ---------------------------------------------------------------
 
+var _explore_t := 0.0
+
+
 func _physics_process(delta: float) -> void:
+	_explore_t -= delta
+	if _explore_t <= 0.0 and state != State.DEAD and GameState.world != null:
+		_explore_t = 0.4
+		Exploration.reveal(GameState.world.current_region, global_position)   # kartta kerää tietoa kuljetusta alueesta
 	if state != State.DEAD and is_on_floor():
 		GameState.note_trail(global_position)
 	_tick_breath(delta)

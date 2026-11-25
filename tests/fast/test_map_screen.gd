@@ -1,10 +1,17 @@
 extends GutTest
 ## Karttaikkuna: jokaisen alueen kartta piirtyy muodoista, yleiskartta näyttää käydyt alueet ja niiden tuntemattomat naapurit, ja kortin painaminen avaa alueen kartan.
 
+## Kartta vain kerää tietoa: siirtymät ja naapurit näkyvät vasta, kun niiden luona on käyty.
+func _explore_gates(rid: String) -> void:
+	for t in DataDB.region_def(rid).get("transitions", []):
+		Exploration.reveal(rid, Vector3(float(t["pos"][0]), 0.0, float(t["pos"][1])))
+
+
 func before_each() -> void:
 	GameState.new_world(77)
 	GameState.world.current_region = "r1"
 	GameState.world.region("r1")["visited"] = true
+	_explore_gates("r1")
 
 
 func test_every_region_map_builds_with_shapes_within_shader_limits() -> void:
@@ -34,6 +41,7 @@ func test_known_regions_are_visited_plus_unknown_neighbours() -> void:
 	assert_eq(k.get("r2"), "unknown", "käymätön naapuri näkyy tuntemattomana")
 	assert_false(k.has("r5"), "kaukaiset alueet pysyvät piilossa")
 	GameState.world.region("r2")["visited"] = true
+	_explore_gates("r2")
 	k = MapScreen.known_regions()
 	assert_eq(k.get("r2"), "visited")
 	assert_eq(k.get("r3"), "unknown")
@@ -41,6 +49,7 @@ func test_known_regions_are_visited_plus_unknown_neighbours() -> void:
 
 func test_overview_card_opens_the_region_map() -> void:
 	GameState.world.region("r2")["visited"] = true
+	_explore_gates("r2")
 	var ms := MapScreen.new()
 	ms.size = Vector2(1000, 700)
 	add_child_autofree(ms)
@@ -62,3 +71,11 @@ func test_overview_card_opens_the_region_map() -> void:
 	assert_eq(ms.tab, "r2")
 	var mv := ms.find_children("*", "MapView", true, false)[0] as MapView
 	assert_false(mv.show_player, "pelaajan nuoli vain nykyisellä alueella")
+
+
+func test_map_shows_only_explored_cells() -> void:
+	Exploration.reset()
+	assert_false(Exploration.is_explored("r1", Vector2(0, 0)))
+	Exploration.reveal("r1", Vector3(0, 0, 0), 9.0)
+	assert_true(Exploration.is_explored("r1", Vector2(2, 2)), "lähellä paljastuu")
+	assert_false(Exploration.is_explored("r1", Vector2(40, 40)), "kaukana ei")

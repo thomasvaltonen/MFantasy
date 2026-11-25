@@ -100,6 +100,7 @@ func _make_card(id: String) -> Control:
 		var art := CaveMapArt.new()
 		thumb.add_child(art)
 		art.setup(def)
+		art.set_explored(id)
 		art.fit(THUMB, 2.0)
 	else:
 		var q := Label.new()
