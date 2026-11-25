@@ -111,31 +111,6 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, ja kerro, mitä testaan pelissä.
 
 
-[ENNEN F8-bugit] **Ei irrallisia kivipatsaita: patsas vain rakennetun kokonaisuuden osana (22.11.).** Tehdään alueiden laajennuksen yhteydessä (lisätyt tilat antavat paikkoja raunioille).
-
-**Ongelma:** kivipatsaat (`Landmark`, `statue_a` / `statue_b`; nyt r2:lla 1, r3:lla 2, r5:llä 1) seisovat keskellä ei mitään. Yksinäinen patsas luolassa ei ole uskottava.
-
-**Muutos:**
-- Patsas sijoitetaan vain osaksi rakennettua ympäristöä, jolla on syy olla siellä: esim. hylätty asumus tai huoneisto, pyhäkkö, raunioitunut eteinen, vanha vartiopaikka. Ympärillä muitakin rakennettuja jälkiä (seinänjäänteitä, kynnys, romahtanut kaari, esineitä), ja niiden kunto kertoo iän ja sen, mitä tapahtui.
-- Kokonaisuudet ovat harvinaisia ja erilaisia keskenään (ei yhtä mallia monistettuna), ja ne ovat tutkimisen palkintoja: historiaa, vihjeitä, mahdollisesti kätkö.
-- Sama periaate muille rakennetuille maamerkeille ja rekvisiitalle: rakennettu esine ei seiso yksin ilman yhteyttä. Tarkista nykyiset (myös `camp`, `markers`) ja kirjaa poikkeukset perusteluineen.
-- Kunnes kokonaisuudet ovat valmiit, poista irralliset patsaat.
-
-Raportoi järjestelmätasolla paljastamatta paikkoja tai tarinaa, ja kerro, mitä testaan pelissä.
-
-
-[ENNEN F8-bugit] **Luolan rakennettu ympäristö: vain kivi, dwarf castle -tyyli (22.11.).** Tehdään alueiden laajennuksen yhteydessä; koskee kaikkea luolan rakennettua (aarrehuoneet, rauniot ja asumukset, patsaskokonaisuudet, portit, kehykset, rekvisiitta).
-
-**Linja (käyttäjä):** luolassa käytetään rakennuksissa vain kivitiiltä ja mukulakiveä. Ei mitään puista. Kaikki rakennettu on dwarf castle -tyyliä (massiivinen, kulmikas, veistetty kivi, kaiverrukset ja kuviot kiveen, raskaat kaaret ja pylväät). Koskee luolaa; ulkomaailman kylä ei kuulu tähän.
-
-**Muutos:**
-- Poista luolasta puiset rakenteet ja rekvisiitta (esim. `props.json`: tynnyrit, laatikot, lankut ja puutavara; `rooms.json`: puumateriaali) tai korvaa ne kivisillä vastineilla (kiviarkut, kiviruukut, kivipenkit).
-- Aarrehuoneet ja muut rakennelmat yhteen dwarf castle -tyyliin: yhtenäinen kivi, ei sekoitusta muihin rakennustyyleihin (esim. temppelikitin osat vain jos ne sopivat tähän ilmeeseen).
-- Assetit: sopivaa dwarf castle -pakettia ei löytynyt nykyisistä `assets/_source`-paketeista. Kartoita ensin, mitä olemassa olevista kivikiteistä voi käyttää; jos ei riitä, ehdota käyttäjälle 2–3 ilmaista pakettia lisenssineen (käyttäjä lataa ne itse), lisenssisäännöt kuten aiemmin.
-- Lisää linja `docs/style.md`:hen pysyväksi säännöksi.
-
-Raportoi järjestelmätasolla ja kerro, mitä testaan pelissä.
-
 ---
 
 ## Työn alla
@@ -147,6 +122,9 @@ Raportoi järjestelmätasolla ja kerro, mitä testaan pelissä.
 ---
 
 ## Tehty
+
+- 25.11.2026 **Luolan rakennettu ympäristö: vain kivi** (kaikki luolan rekvisiitta kivisiksi vastineiksi: pylväät, kivenpalat ja työ- ja tulipaikka; tutkittavat tekstit päivitetty; aarrehuoneet ovat jo kivisiä). Tarkistamatta pelissä: sopivuus ilmeeseen; nahkasuojat ja olkivuoteet jäivät (eivät puuta).
+- 23.11.2026 **Ei irrallisia patsaita:** irralliset patsaat poistettu kaikilta alueilta, patsaskoodi säilyy kokonaisuuksia varten.
 
 - 24.11.2026 **Vihollisten pakeneminen, tilannetaju ja uudelleenasutus** (commitit 9ab2d85, 74c9c08 ja uudelleenasutuksen commit): pako kulkee navigointireittiä päämäärään ja nurkassa taistelee, toverin kuolema ja pesän tuho leviävät aistien kautta säteellä lajikohtaisin reaktioin, tyhjennettyyn alueeseen palaa asukkaita siirtymän kautta (ainutkertaiset eivät). Tarkistamatta pelissä: tuntuma ja tasapaino; vihollisten väistäminen toisiaan ja yhteinen ärsykejärjestelmä laajemmin (haju, ääni) jäävät jatkoon.
 - 24.11.2026 **Aloitusalueen laajennus, vaiheet 2–4** (commitit 2036302, vaihe 3 ja e6c5162): 24 kammiota ja tilaa, 2 uutta kulkijaa, 2 kätköä, rauniokokonaisuus. Muut alueet vasta hyväksynnän jälkeen.

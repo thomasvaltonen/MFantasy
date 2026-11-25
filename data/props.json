@@ -27,11 +27,10 @@
    "res://assets/props/Skull2.fbx"
   ],
   "branch": [
-   "res://assets/glTF/DeadTree_4.gltf",
-   "res://assets/glTF/DeadTree_5.gltf"
+   "res://assets/props_meshy/dwarf_broken_stone_pillar.glb"
   ],
   "pole": [
-   "res://assets/glTF/DeadTree_3.gltf"
+   "res://assets/props_meshy/dwarf_stone_pillar.glb"
   ],
   "sack": [
    "res://assets/props/Bag.fbx",
@@ -102,8 +101,8 @@
    "res://assets/props/kenney_tool-shovel.glb"
   ],
   "camp_work": [
-   "res://assets/props/kenney_workbench-anvil.glb",
-   "res://assets/props/kenney_campfire-pit.glb"
+   "res://assets/props_meshy/dwarf_stone_workbench_anvil.glb",
+   "res://assets/props_meshy/dwarf_stone_fire_pit.glb"
   ],
   "weapon": [
    "res://assets/weapons/axe_A.gltf",
@@ -186,16 +185,16 @@
    "Kertoo, että joku on kuollut tässä, ei kuljetettu."
   ],
   "branch": [
-   "Oksa",
-   "Kuiva oksa, kantautunut tänne ulkoa.",
-   "Kuori on kulunut: se on vedetty tai kannettu pitkä matka.",
-   "Ei syötävää. Polttoaineeksi kelpaisi, jos joku sytyttäisi."
+   "Kivenpala",
+   "Veistetty kivenpala, irronnut vanhasta rakenteesta.",
+   "Reunat ovat tasaiset: pala on lohkottu tarkoituksella.",
+   "Kertoo, että täällä on joskus ollut jotain rakennettua."
   ],
   "pole": [
-   "Seiväs",
-   "Karsittu pitkä puu, pystyyn asetettu tai kaatunut.",
-   "Päässä on hakkausjälkiä: sen on kaivertanut joku, jolla on työkalu.",
-   "Kertoo työkaluja käyttävästä asukkaasta."
+   "Kivipylväs",
+   "Pystyyn asetettu tai kaatunut veistetty pylväs.",
+   "Pinnassa on kaiverrettu kuvio: sen on tehnyt joku, jolla on työkalu.",
+   "Kertoo kiveä veistävästä asukkaasta."
   ],
   "sack": [
    "Säkki",
@@ -306,9 +305,9 @@
    "Tekijä osaa käyttää välineitä."
   ],
   "camp_work": [
-   "Työpöytä",
+   "Kivityöpöytä",
    "Työskentelypaikka, jossa on keskeneräistä.",
-   "Puun lastut ovat vielä tuoreita.",
+   "Kiven lastut ovat vielä tuoreita.",
    "Tämä on tekijän työpaikka, ja tekijä palaa tänne."
   ],
   "weapon": [

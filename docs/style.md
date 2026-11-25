@@ -66,3 +66,6 @@ Mikään omana tietonaan näkyvä teksti (tunniste, tila, ajankohta, välilehti,
 - Toteutus 23.11.: aarrehuoneet ovat kivitiiltä (`rooms.json`: vain `brick`- ja `cave`-tyylit), leirirekvisiitasta poistettu puiset mallit (tynnyrit, laatikot, ämpäri, lankut, puutavara, työpöytä): `camp_goods` = pullot ja kiviaines, `camp_work` = alasin ja tulisija.
 - Poikkeukset perusteluineen: `branch`, `pole` (kuolleet puunrungot) ja nahkasuoja/olkipatja ovat olentojen omia tekeleitä tai luonnon jäänteitä, eivät rakennettua; tarkistetaan uudelleen, kun kivikitti (kivipenkit, kiviruukut, kiviarkut) on hankittu. Aseet ja työkalut (`weapon`, `camp_tool`) ovat metallia, puukahvat sallittu.
 - Avoin: sopivaa dwarf castle -kivipakettia ei ole `assets/_source`-paketeissa; ehdota 2–3 ilmaista pakettia käyttäjälle (lisenssit: CC0/CC-BY).
+
+## Luolan rakennettu ympäristö: vain kivi (25.11.2026)
+Luolassa rakennetaan vain kivitiilestä ja mukulakivestä (dwarf castle -tyyli: massiivinen, veistetty kivi, raskaat kaaret ja pylväät). Ei puisia rakenteita tai rekvisiittaa luolassa; ulkomaailman kylä ei kuulu tähän. Rekvisiittaroolit `branch`, `pole` ja `camp_work` käyttävät kivimalleja (`data/props.json`).
