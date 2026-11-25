@@ -13,7 +13,7 @@ var enabled_at := 0.0
 var reach := 3.4  # kuinka läheltä E toimii
 
 var _veil: MeshInstance3D
-var _veil_mat: StandardMaterial3D
+var _veil_mat: Material
 var _rubble: Node3D
 
 
@@ -45,20 +45,26 @@ func _ready() -> void:
 			disc_r = 2.2
 			disc_y = 0.8
 			squash = 0.42
-	_veil_mat = StandardMaterial3D.new()
-	_veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_veil_mat.albedo_color = Color(0.0, 0.0, 0.0)   # fully dark: that is what marks the way on
+	# Darkness fading to nothing at its edge (no hard black cut-out): the opening reads as depth, not as a sticker on the rock
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float d = length(p);
+	ALBEDO = vec3(0.0);
+	ALPHA = 1.0 - smoothstep(0.55, 1.0, d);
+}
+"
+	var vm := ShaderMaterial.new()
+	vm.shader = sh
+	_veil_mat = vm
 	_veil = MeshInstance3D.new()
-	var dm := CylinderMesh.new()
-	dm.top_radius = disc_r
-	dm.bottom_radius = disc_r
-	dm.height = 0.05
-	dm.radial_segments = 24
-	_veil.mesh = dm
+	var qm := QuadMesh.new()
+	qm.size = Vector2(disc_r * 2.3, disc_r * 2.3 * squash)
+	_veil.mesh = qm
 	_veil.material_override = _veil_mat
 	_veil.position = Vector3(0, disc_y, -0.35)
-	_veil.rotation.x = PI * 0.5
-	_veil.scale = Vector3(1, 1, squash)
 	add_child(_veil)
 	# sortunut kivikasa sulkee tien, kun ehto ei täyty
 	_rubble = Node3D.new()

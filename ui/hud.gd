@@ -485,7 +485,7 @@ func _process(delta: float) -> void:
 	_points_label.text = "Skill points %d" % prog.skill_points
 	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
-	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
+	_hp_text.text = "%d / %d" % [ceili(v.hp), ceili(v.max_hp)]   # same rounding for both numbers: hp never reads above max, and 0 means dead
 	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
 	_st_text.text = "%d / %d" % [int(v.stamina), int(v.max_stamina)]
 	_xp_text.text = "" if prog.at_cap() else "%d / %d" % [int(prog.xp), int(prog.xp_needed())]
@@ -599,7 +599,7 @@ func _update_target(delta: float) -> void:
 	_target_panel.modulate.a = clampf(_target_t / 1.0, 0.0, 1.0)
 	_target_name.text = str(_target.cfg["name"]) if known else "???"
 	_target_bar.value = clampf(_target.hp / _target.max_hp, 0.0, 1.0)
-	_target_hp.text = "%d / %d" % [maxf(_target.hp, 0.0), _target.max_hp] if player.mod("appraisal_level") >= 2.0 and known else ""
+	_target_hp.text = "%d / %d" % [ceili(maxf(_target.hp, 0.0)), ceili(_target.max_hp)] if player.mod("appraisal_level") >= 2.0 and known else ""
 	_target_hp.visible = _target_hp.text != ""
 
 
