@@ -58,6 +58,12 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 26.11.2026 **Alueiden r2–r5 työ aloitusalueen mallilla (osa):** r2 10 kammiota (+5), r3 ja r4 kumpikin 8 (+2), uudet kulkijat, pesien yöreitit kaikilla alueilla; aarrehuoneita koko luolassa 2 (muiden alueiden huoneet muutettu piilotetuiksi kätköiksi), r5:n huoneelle vihjejäljet, ahdas rako ja vartija. Tekemättä: r5:n uudet kammiot (torni), r6:n oma osuus.
+- 26.11.2026 **Kiviheimon ohijuoksu estetty:** reviirin laukaisuetäisyys kasvaa pelaajan nopeuden mukana, välitön valppaus reviirin sisällä, pitkä ennakoiva syöksy ja heimon varoitusketju (kaikki kivisukuiset); uusi testi. Pelitestaamatta: tuntuma.
+- 26.11.2026 **Siirtymäaukot luonnollisiksi:** ei porttia eikä kehystä, kallioon leikkautuva epäsäännöllinen musta rako; kolme tyyliä (kolo, tunnelin pää, matala rako).
+- 26.11.2026 **Dialogijärjestelmä:** data (`data/dialogue.json`), ehdot ja vaikutukset, noir-dialogi-ikkuna (valinnat 1–9, Esc), E-laukaisin; 3 puhuvaa hahmoa ja ensimmäisen ulospääsyn kohtaus; testit. Pelitestaamatta: ikkunan ulkoasu ja tuntuma.
+- 26.11.2026 **Ulkoalue:** reitinseuraaja (kärryt ja kulkijat tiellä, väistävät pelaajaa) ja 1 km metsäreitin suorituskykyprototyyppi ja luokka (`ForestRoute`, noin 107 fps); metsä ei vielä alueena (suunnitelma `docs/forest_proto.md`).
+- 26.11.2026 **Bugiraportit:** 7 raporttia merkitty "Korjattu, tarkistamatta pelissä" (HP-luvut, nimenmuutokset, siirtymäaukko, kitin esineet, ?-näppäin).
 - 25.11.2026 **Taistelun muutokset, kohta 3 (hyökkäys takaa-ajossa):** vihollinen lataa iskun jo syöksyetäisyydeltä liikkeessä, tähtää pelaajan ennakoituun paikkaan, syöksy on pidempi ja osuma hidastaa pelaajaa; lajikohtainen säätö datassa. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.
 - 25.11.2026 **Aarrehuoneet harvinaisiksi (aloitusalue):** vihjejäljet, arvokkaampi palkinto ja fyysinen piilotus (ahdas rako, johon mahtuu vain pieni muoto). Muut alueet odottavat hyväksyntää.
 
