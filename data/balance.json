@@ -17,7 +17,7 @@
     "stagger_time": 0.28,
     "light": {
       "cost": 6,
-      "damage": 4,
+      "damage": 2.5,
       "windup": 0.1,
       "recovery": 0.2,
       "range": 1.7,
@@ -39,7 +39,7 @@
     },
     "heavy": {
       "cost": 22,
-      "damage": 12,
+      "damage": 7,
       "windup": 0.55,
       "recovery": 0.6,
       "range": 2.1,
@@ -113,7 +113,7 @@
       "growth": 0.5
     },
     "max_hp": {
-      "base": 30,
+      "base": 24,
       "growth": 4
     },
     "max_stamina": {
@@ -132,7 +132,7 @@
     "attack_stat_scale": 0.1,
     "defense_stat_scale": 0.05,
     "speed_stat_scale": 0.05,
-    "sneak_attack_mult": 3,
+    "sneak_attack_mult": 5,
     "sneak_behind_dot": 0.2,
     "low_hp_frac": 0.3,
     "min_damage_taken_mult": 0.2
