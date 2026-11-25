@@ -456,13 +456,36 @@ func _site_mine(c: Vector2) -> void:
 	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # kehyksen etupuoli kohti luolansuuta
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
-	_place("stone_door_frame", c, yaw)
-	_place("wooden_fence", c + fwd * 0.8 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
-	_place("wooden_fence", c + fwd * 0.8 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
+	_place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
+	_mountain(c, fwd, side)
+	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
+	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
 	_place("handcart", c - fwd * 5.8 + side * 1.5, yaw + 0.7, 1.0, "mine_cart")   # aukon takaosa: kuopan reuna on edessä (fwd)
 	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")
+
+
+## Vuori kaivoksen suun takana: kivikasat nousevat portaittain (isommat ja korkeammat takana), luola on vuoren juurella.
+## Rivit: [syvyys suuntaan -fwd (m), sivusiirto (m), mittakaava (x 7 m), kierto].
+const MOUNTAIN := [[5.0, 0.0, 1.9, 0.4], [5.5, 8.5, 1.5, 2.0], [5.5, -8.5, 1.6, 4.1],
+	[12.5, 0.0, 3.0, 1.1], [12.0, 12.0, 2.3, 3.0], [12.0, -12.0, 2.4, 5.2],
+	[22.0, 0.0, 4.4, 2.3], [21.0, 15.0, 3.3, 0.7], [21.0, -15.0, 3.4, 3.6],
+	[33.0, 0.0, 5.2, 5.0], [32.0, 17.0, 4.0, 1.6], [32.0, -17.0, 4.0, 4.4]]
+
+
+func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
+	avoid.append([c - fwd * 18.0, 26.0])   # metsä ja ruoho väistävät vuorta
+	for m in MOUNTAIN:
+		var q: Vector2 = c - fwd * float(m[0]) + side * float(m[1])
+		var g: Variant = ground_at(q.x, q.y)
+		if g == null:
+			continue
+		var mult := float(m[2])
+		var n := _meshy_piece("mountain_rock", mult)
+		n.position = (g as Vector3) - Vector3(0, 0.5 * mult, 0)   # osittain maahan: nurmilaikku ei jää näkyviin
+		n.rotation.y = float(m[3])
+		add_child(n)
 
 
 ## Hylätty leiri (sivupoukama): nuotion paikka, heinäpaaleja ja polttopuita.
@@ -526,6 +549,7 @@ func _site_ember_camp(c: Vector2) -> void:
 	tw.tween_property(light, "light_energy", 2.6, 0.31)
 	tw.tween_property(light, "light_energy", 3.3, 0.19)
 	_smoke(fire, Vector3(0, 1.6, 0))
+	_flames(fire)
 	var em := CPUParticles3D.new()
 	em.position = Vector3(0, 0.9, 0)
 	em.amount = 18
@@ -576,6 +600,59 @@ func _site_ember_camp(c: Vector2) -> void:
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
 const EMBER_FACE := {}   ## mallin oma aukon suunta: id -> kierto (rad) tulta kohti käännön päälle
+
+## Liekit: pehmeät, lisäävästi sekoittuvat hiukkaset (keltainen -> oranssi -> punainen -> savu), nousevat hiillosten päältä.
+func _flames(parent: Node3D) -> void:
+	var tex := GradientTexture2D.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.particles_anim_h_frames = 1
+	m.particles_anim_v_frames = 1
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = tex
+	m.disable_receive_shadows = true
+	var q := QuadMesh.new()
+	q.size = Vector2(0.26, 0.5)
+	q.material = m
+	var p := CPUParticles3D.new()
+	p.name = "Flames"
+	p.position = Vector3(0, 0.25, 0)
+	p.amount = 40
+	p.lifetime = 0.7
+	p.preprocess = 1.0
+	p.direction = Vector3.UP
+	p.spread = 14.0
+	p.initial_velocity_min = 1.1
+	p.initial_velocity_max = 2.0
+	p.gravity = Vector3(0, 0.6, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.38
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.9))
+	sc.add_point(Vector2(0.5, 1.0))
+	sc.add_point(Vector2(1, 0.15))
+	p.scale_amount_curve = sc
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.85, 0.4, 0.7))
+	ramp.add_point(0.35, Color(1.0, 0.45, 0.08, 0.6))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.35, 0.06, 0.02, 0.0))
+	p.color_ramp = ramp
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+
 
 ## Leirin Meshy-rakennelma, käännettynä tulta kohti. Jos paikka on epätasainen (rinne, kuopan reuna), etsitään lähin tasainen paikka kiertämällä leirin keskipisteen ympäri;
 ## ellei sellaista löydy, rakennelmaa ei aseteta (ei leijuvia teltteja).

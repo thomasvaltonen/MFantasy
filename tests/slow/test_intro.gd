@@ -160,17 +160,18 @@ func test_prologue_hands_over_to_the_waking_intro() -> void:
 	var intro: Intro = w.intro
 	assert_not_null(intro._pro, "alkuosa alkaa ensin")
 	assert_false(intro._veil.visible, "alkuosan aikana ei herätyssumennusta")
-	var pro: IntroPrologue = intro._pro
-	assert_gte(pro.length, 30.0)
-	assert_lte(pro.length, 60.0)
-	for l in pro._lines:
-		assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
-	assert_gt(pro.cam.environment.fog_density, 0.0)
+	var pro = intro._pro   # IntroPanels (oletus) tai IntroPrologue
+	assert_gte(pro.length, 50.0)
+	assert_lte(pro.length, 75.0)
+	if pro is IntroPrologue:
+		for l in pro._lines:
+			assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
 	pro.t = pro.length - 0.1
 	assert_true(await _wait_for(func() -> bool: return intro._pro == null, 120), "alkuosa päättyy")
 	assert_true(intro._cam.current, "tavallinen herääminen jatkuu intron kamerasta")
 	assert_true(intro._veil.visible)
 	assert_true(intro._goblin.visible)
-	assert_lt(intro._t, 1.0, "herääminen alkaa alusta")
+	assert_gte(intro._t, Intro.SEAM_T, "herääminen jatkuu lyhennettynä")
+	assert_lt(Intro.LENGTH - Intro.SEAM_T, 20.0, "lyhennetty herätys on alle 20 s")
 	intro._finish(true)
 	assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy pelaajalle")

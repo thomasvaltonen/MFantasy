@@ -5,6 +5,7 @@ extends Node3D
 
 const GAME_SCENE := "res://world/world.tscn"
 const SKIP_HOLD := 1.3
+const SEAM_T := 32.0   ## alkuosan jälkeen herätys alkaa tästä hetkestä (lyhennetty versio)
 const LENGTH := 46.0
 const CAM_RADIUS := 0.3
 static var return_scene := ""   # esikatselu (testimaailma): palataan tähän intron jälkeen peliin siirtymisen sijaan
@@ -31,8 +32,9 @@ var _ground := Vector3.ZERO
 var _done := false
 var _stage := 0
 var _next_sound := 0
+static var panels_enabled := true   ## alkuosa still-kuvina (data/intro_panels.json); false = 3D-alkuosa
 static var prologue_enabled := true   ## intron alkuosa (heimo, heitto, vesi); testit voivat ohittaa
-var _pro: IntroPrologue
+var _pro: Node   # IntroPanels (still-kuvat) tai IntroPrologue (3D, varalla); molemmilla `finished`
 
 ## Aistit palaavat vähitellen: ensin äänet, sumea kuva, sitten tarkkuus ja valo. Ei dialogia eikä kertojaa; vain pari järjestelmäviestiä.
 const LINES := [
@@ -137,14 +139,17 @@ func _ready() -> void:
 	_build_ui()
 	_place_camera(0.0)
 	if host != null and prologue_enabled:
-		_pro = IntroPrologue.new()
+		_pro = IntroPanels.new() if (panels_enabled and IntroPanels.available()) else IntroPrologue.new()
 		add_child(_pro)
 		_pro.finished.connect(_on_prologue_finished)
 		_veil.visible = false
 		_goblin.visible = false
 	if host == null:
 		_start_warm()
-	Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
+	if _pro != null:
+		Sfx.set_mood("", 0.5)   # alkuosassa oma äänimaailma
+	else:
+		Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
 	Sfx.drips_enabled = false
 
 
@@ -266,8 +271,23 @@ func _on_prologue_finished() -> void:
 	_cam.current = true
 	_veil.visible = true
 	_goblin.visible = true
-	_t = 0.0
+	_t = SEAM_T   # pinnan murtumisen jälkeen herätys jatkuu lyhennettynä (hahmo nousee ja kamera asettuu pelikameraan)
+	while _next_sound < SOUNDS.size() and float((SOUNDS[_next_sound] as Array)[0]) < _t:
+		_next_sound += 1
+	Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 3.0)
 	_place_camera(0.0)
+	# valkoinen häivytys: jatkuu suoraan alkuosan päätöskuvasta
+	var wl := CanvasLayer.new()
+	wl.layer = 20
+	add_child(wl)
+	var wr := ColorRect.new()
+	wr.color = Color(1, 1, 1, 1)
+	wr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wl.add_child(wr)
+	var wt := create_tween()
+	wt.tween_property(wr, "color:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
+	wt.tween_callback(wl.queue_free)
 
 
 func _update_sounds() -> void:

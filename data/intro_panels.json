@@ -1,0 +1,415 @@
+{
+ "_comment": "Intron alkuosa still-kuvina (ui/intro_panels.gd). Kuvat assets/intro/panels/p01..p14.png (korvaa samannimisillä). zoom [alku, loppu], pan [x0,y0,x1,y1] kuvan osuuksina; text: enintään kaksi virkettä (loppupisteet poistetaan näytössä); sfx [aika, ääni, dB, sävelkorkeus]; loops/stops: [aika, ääni, dB].",
+ "panels": [
+  {
+   "image": "res://assets/intro/panels/p01.png",
+   "dur": 5.0,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "pan": [
+    0,
+    0,
+    -0.01,
+    0
+   ],
+   "text": "Yön keskellä Ember-heimo kokoontui nuotion ympärille.",
+   "loops": [
+    [
+     0,
+     "wind",
+     -30
+    ]
+   ],
+   "sfx": [
+    [
+     0.8,
+     "drum_low",
+     -14
+    ],
+    [
+     2.6,
+     "drum_low",
+     -16
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p02.png",
+   "dur": 4.6,
+   "zoom": [
+    1.08,
+    1.0
+   ],
+   "pan": [
+    0.01,
+    0,
+    0,
+    0
+   ],
+   "text": "Sinä yönä heimoon syntyi uusi elämä.",
+   "sfx": [
+    [
+     0.5,
+     "newborn_cry",
+     -8
+    ],
+    [
+     3.0,
+     "heartbeat",
+     -16
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p03.png",
+   "dur": 4.4,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    0,
+    0,
+    0,
+    0.01
+   ],
+   "text": "Mutta lapsi oli erilainen.",
+   "sfx": [
+    [
+     0.3,
+     "newborn_gasp",
+     -12
+    ],
+    [
+     1.2,
+     "heartbeat",
+     -14
+    ],
+    [
+     2.8,
+     "heartbeat",
+     -14
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p04.png",
+   "dur": 4.2,
+   "zoom": [
+    1.1,
+    1.0
+   ],
+   "pan": [
+    -0.01,
+    0,
+    0,
+    0
+   ],
+   "text": "Päällikkö huomasi sen heti.",
+   "sfx": [
+    [
+     0.4,
+     "heartbeat",
+     -12,
+     0.9
+    ],
+    [
+     1.8,
+     "heartbeat",
+     -12,
+     0.9
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p05.png",
+   "dur": 4.4,
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "pan": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "text": "Hän näki lapsessa jotakin, mitä muut eivät nähneet.",
+   "sfx": [
+    [
+     0.4,
+     "heartbeat",
+     -9
+    ],
+    [
+     1.5,
+     "heartbeat",
+     -9
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p06.png",
+   "dur": 4.2,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "pan": [
+    0.012,
+    0,
+    -0.012,
+    0
+   ],
+   "text": "Päällikön mielessä heräsi pelko.",
+   "sfx": [
+    [
+     0.7,
+     "whisper_1",
+     -15
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p07.png",
+   "dur": 4.6,
+   "zoom": [
+    1.07,
+    1.0
+   ],
+   "pan": [
+    0,
+    0,
+    0.01,
+    0
+   ],
+   "text": "Tietäjä kutsuttiin tutkimaan lasta.",
+   "sfx": [
+    [
+     0.5,
+     "mutter",
+     -12
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p08.png",
+   "dur": 4.4,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "text": "Kristalli reagoi lapseen.",
+   "sfx": [
+    [
+     0.4,
+     "whisper_2",
+     -14
+    ],
+    [
+     2.2,
+     "drum_high",
+     -16
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p09.png",
+   "dur": 4.8,
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "pan": [
+    -0.01,
+    0,
+    0.01,
+    0
+   ],
+   "text": "Tietäjä julisti lapsen kirotuksi.",
+   "sfx": [
+    [
+     0.5,
+     "drum_low",
+     -6
+    ],
+    [
+     1.8,
+     "heartbeat",
+     -9
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p10.png",
+   "dur": 4.4,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    0,
+    0,
+    0,
+    0.01
+   ],
+   "text": "Päällikkö tiesi, mitä oli tehtävä.",
+   "sfx": [
+    [
+     0.5,
+     "heartbeat",
+     -8,
+     1.1
+    ],
+    [
+     1.4,
+     "heartbeat",
+     -8,
+     1.1
+    ],
+    [
+     2.3,
+     "heartbeat",
+     -8,
+     1.1
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p11.png",
+   "dur": 5.0,
+   "zoom": [
+    1.1,
+    1.0
+   ],
+   "pan": [
+    0.01,
+    0,
+    0,
+    0
+   ],
+   "text": "Äiti ymmärsi, ettei hän voisi suojella lastaan.",
+   "sfx": [
+    [
+     1.0,
+     "whisper_1",
+     -18,
+     0.8
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p12.png",
+   "dur": 4.8,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "pan": [
+    -0.012,
+    0,
+    0.012,
+    0
+   ],
+   "text": "Yön turvin lapsi vietiin kauas leiristä.",
+   "sfx": [
+    [
+     0.5,
+     "drum_low",
+     -12,
+     0.8
+    ],
+    [
+     2.8,
+     "drum_low",
+     -12,
+     0.8
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p13.png",
+   "dur": 5.0,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    0,
+    -0.01,
+    0,
+    0.01
+   ],
+   "text": "Pieni elämä putosi pimeyteen.",
+   "sfx": [
+    [
+     0.0,
+     "drum_low",
+     -14,
+     0.7
+    ]
+   ],
+   "loops": [
+    [
+     1.0,
+     "wind",
+     -18
+    ]
+   ]
+  },
+  {
+   "image": "res://assets/intro/panels/p14.png",
+   "dur": 6.0,
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "pan": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "text": "Mutta lapsi ei kuollut.",
+   "stops": [
+    [
+     0.4,
+     "wind"
+    ]
+   ],
+   "sfx": [
+    [
+     0.2,
+     "impact_water",
+     -6
+    ],
+    [
+     2.0,
+     "bubble_1",
+     -14
+    ],
+    [
+     3.4,
+     "bubble_2",
+     -14
+    ]
+   ],
+   "loops": [
+    [
+     0.8,
+     "underwater",
+     -20
+    ]
+   ],
+   "fade_out": 1.4
+  }
+ ]
+}

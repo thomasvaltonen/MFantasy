@@ -1,0 +1,32 @@
+{
+ "intro_cave_entrance": {
+  "ok": true,
+  "kolmiot": 9650,
+  "alkup_kolmiot": 9650
+ },
+ "intro_gripping_hands": {
+  "ok": true,
+  "kolmiot": 10363,
+  "alkup_kolmiot": 10363
+ },
+ "intro_swaddled_goblin": {
+  "ok": true,
+  "kolmiot": 8206,
+  "alkup_kolmiot": 8206
+ },
+ "low_poly_modular_cliff_ledge": {
+  "ok": true,
+  "kolmiot": 10310,
+  "alkup_kolmiot": 10310
+ },
+ "low_poly_split_cliff_ledge": {
+  "ok": true,
+  "kolmiot": 10538,
+  "alkup_kolmiot": 10538
+ },
+ "low_poly_stepped_cliff_ledge": {
+  "ok": true,
+  "kolmiot": 10555,
+  "alkup_kolmiot": 10555
+ }
+}

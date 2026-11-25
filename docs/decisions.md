@@ -405,3 +405,6 @@ Päätös: intro alkaa nyt tarinan alkuosalla (`ui/intro_prologue.gd`), joka pä
 
 ## 2026-11-25 – Kekäleen leiri ulkoalueelle
 Päätös: r6:n hylätty sivuleiri korvattiin Kekäleen heimon leirillä (`ember_camp`): päällikkönä voimahaaran myöhäisin muoto ja shamaanina taikahaaran toinen muoto (käyttäjän linja). Hahmot ovat toistaiseksi paikallaan seisovia tutkittavia; tarinan aikajana (päällikkö lähtee Demon Kingiksi) ratkaistaan dialogin yhteydessä. Ilmoitusten pisteenpoisto: lauseiden väli ". " -> " – ".
+
+## 2026-11-25 – Intron elokuvamainen uudelleensuunnittelu (haara intro-cinematic)
+Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänellä ilman selostusta; ruututekstinä vain sana "Kirottu". Äänet syntetisoitu (`tools/gen_intro_audio.py`, CC0). Ohjattu uinti jätetty pois (pelilogiikan ulkopuolinen muutos); nousu on automaattinen. Osittain valmis: ks. `docs/intro-report.md`. Ei yhdistetty mainiin.
