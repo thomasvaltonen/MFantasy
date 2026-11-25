@@ -243,7 +243,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = _mouse_sens * float(Settings.get_value("mouse_sens")) * _zoom_sens_factor()   # herkkyys skaalautuu zoomin (fov-suhteen) mukana
 		_yaw -= event.relative.x * sens
-		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(25.0))
+		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(80.0))
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -321,7 +321,7 @@ func _physics_process(delta: float) -> void:
 		Events.activity.emit("low_hp", delta)
 	_update_swim()
 	if swimming:
-		velocity.y = clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 2.0)   # kelluu pinnalla
+		velocity.y = clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 1.6)   # kelluu pinnalla
 	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -348,6 +348,13 @@ func _physics_process(delta: float) -> void:
 	Separation.resolve(self, delta)
 	_tick_footsteps(delta)
 	_update_visuals(delta)
+
+
+## Kameran kallistus asteina (positiivinen = ylös); käytetään esim. uintialoituksessa.
+func look_pitch(deg: float) -> void:
+	_pitch = deg_to_rad(deg)
+	if _cam_pivot != null:
+		_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
 
 
 var swimming := false   ## syvässä vedessä (uimaallas): kelluu pinnalla, hidas, ei hyökkäystä, väistöä, taitoja eikä lepoa

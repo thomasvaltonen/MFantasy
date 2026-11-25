@@ -167,6 +167,10 @@ func test_prologue_hands_over_to_the_waking_intro() -> void:
 		for l in pro._lines:
 			assert_lt(float((l as Array)[1]), pro.length, "teksti mahtuu alkuosaan")
 	pro.t = pro.length - 0.1
+	if pro is IntroPanels:
+		# sarjakuvan jälkeen ei herätyskohtausta: ohjaus siirtyy pelaajalle heti (uintialoitus)
+		assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy pelaajalle sarjakuvan jälkeen")
+		return
 	assert_true(await _wait_for(func() -> bool: return intro._pro == null, 120), "alkuosa päättyy")
 	assert_true(intro._cam.current, "tavallinen herääminen jatkuu intron kamerasta")
 	assert_true(intro._veil.visible)

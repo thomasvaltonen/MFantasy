@@ -38,7 +38,7 @@ func _init(d: Dictionary) -> void:
 		rooms.append({"c": _v(rm["center"]), "h": rh})
 		flats.append({"c": Vector2(float(rm["center"][0]), float(rm["center"][2])), "r": Vector2(rh.x, rh.z).length() + 3.0})
 	for bs in d.get("basins", []):
-		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 3.0)})
+		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 4.5)})
 		flats.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "r": float(bs["radius"]) + 1.0})
 	for pf in d.get("platforms", []):
 		platforms.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "y": float(pf["y"]), "r": float(pf["radius"]), "h": float(pf.get("height", 4.5))})

@@ -21,6 +21,7 @@ var intro: Intro
 var _build_done := false
 var _intro_over := false
 var _handed_over := false
+var open_eyes_on_start := false   ## intron jälkeen kuva aukeaa mustasta ja pelaaja saa ohjauksen heti (sarjakuvan jälkeinen uinti)
 var _eyes_closed := false
 var _loading: LoadingScreen   # latausnäyttö (ui/loading_screen.gd), kunnes alue on valmis
 
@@ -141,6 +142,12 @@ func _on_build_finished() -> void:
 	_try_hand_over()
 
 
+## Sarjakuvan päätyttyä: kuva pysyy mustana, kunnes pelaaja on vedessä ja ohjaus on hänellä; silmät aukeavat heti.
+func begin_swim_start() -> void:
+	_fade.color.a = 1.0
+	open_eyes_on_start = true
+
+
 func _on_intro_finished(skipped: bool) -> void:
 	_intro_over = true
 	intro_ended.emit(skipped)
@@ -173,8 +180,13 @@ func _try_hand_over() -> void:
 	for t in get_tree().get_nodes_in_group("transitions"):
 		(t as Transition).enabled_at = Time.get_ticks_msec() / 1000.0 + 2.0
 	_warm_neighbors()
-	if was_dark:
+	if was_dark or open_eyes_on_start:
 		_open_eyes()
+	if open_eyes_on_start:
+		open_eyes_on_start = false
+		if Region.water_level_at(get_tree(), player.global_position) > -INF:
+			player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
+			get_tree().create_timer(1.2).timeout.connect(func() -> void: Events.message.emit("[Ui pois vedestä!]", "info"))
 	play_started.emit()
 
 

@@ -118,10 +118,6 @@ func _ready() -> void:
 		if wc.distance_to(Vector2(_ground.x, _ground.z)) < float(w["radius"]):
 			# aloitus uimaaltaassa: herääminen altaan pohjalla, nousu pinnalle ja pelaaja jatkaa uimalla rannalle
 			_water_y = float(w["y"])
-			_pool_pos = _ground
-			_ground = Vector3(_ground.x, _water_y - Player.SWIM_DEPTH, _ground.z)
-			if host != null and host.player != null:
-				host.player.global_position = _ground
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
 	_goblin.position = _anchor()
@@ -160,7 +156,7 @@ func _ready() -> void:
 	if host == null:
 		_start_warm()
 	if _pro != null:
-		Sfx.set_mood("", 0.5)   # alkuosassa oma äänimaailma
+		Sfx.set_mood("", 0.5)   # alkuosassa hiljaisuus (käyttäjä tuo sopivat äänet myöhemmin)
 	else:
 		Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
 	Sfx.drips_enabled = false
@@ -288,6 +284,11 @@ func _on_prologue_finished() -> void:
 	var from_panels := _pro is IntroPanels
 	_pro.queue_free()
 	_pro = null
+	if from_panels and host != null:
+		# sarjakuvan jälkeen ei herätyskohtausta: pelaaja saa ohjauksen heti altaan pohjalla (silmät aukeavat mustasta) ja uipi itse pintaan
+		host.begin_swim_start()
+		_finish(false)
+		return
 	_cam.current = true
 	_veil.visible = true
 	_goblin.visible = true

@@ -94,7 +94,6 @@ func _ready() -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.name = "StatPlate"
 	_root.add_child(plate)
-	# Yläkulma: taso, titteli (muoto), taitopisteet ja HP-palkki. Alakulma: XP, MP, ST ja Nälkä (HP ja XP vaihdettu 25.11., käyttäjän linja).
 	var sv := VBoxContainer.new()   # yläplaatta
 	sv.add_theme_constant_override("separation", 6)
 	plate.add_child(sv)
@@ -111,22 +110,24 @@ func _ready() -> void:
 	var sb := VBoxContainer.new()   # alaplaatta
 	sb.add_theme_constant_override("separation", 6)
 	plate_b.add_child(sb)
-	var xp_row := _noir_row(sb, "XP", Noir.XP_LABEL, Noir.XP_BAR)
-	_xp_fill = xp_row["fill"]
-	_xp_text = xp_row["text"]
-	var mp_row := _noir_row(sb, "MP", Noir.MP_LABEL, Noir.MP_BAR)
+	# Yläkulma: HP, MP, ST ja Nälkä; alakulma: taso, titteli, taitopisteet ja XP (käyttäjän linja 25.11.)
+	var hp_row := _noir_row(sv, "HP", Noir.HP_LABEL, Noir.HP_BAR, true)
+	_hp_ghost = hp_row["ghost"]
+	_hp_fill = hp_row["fill"]
+	_hp_text = hp_row["text"]
+	var mp_row := _noir_row(sv, "MP", Noir.MP_LABEL, Noir.MP_BAR)
 	_mp_fill = mp_row["fill"]
 	_mp_text = mp_row["text"]
-	var st_row := _noir_row(sb, "ST", Noir.ST_LABEL, Noir.ST_BAR)
+	var st_row := _noir_row(sv, "ST", Noir.ST_LABEL, Noir.ST_BAR)
 	_st_fill = st_row["fill"]
 	_st_text = st_row["text"]
-	var hu_row := _noir_row(sb, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
+	var hu_row := _noir_row(sv, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
 	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
 	var lv := HBoxContainer.new()
 	lv.add_theme_constant_override("separation", 14)
-	sv.add_child(lv)
+	sb.add_child(lv)
 	_level_num = Label.new()
 	_level_num.theme_type_variation = &"HudAccent"
 	_level_num.add_theme_font_size_override("font_size", 22)
@@ -138,7 +139,7 @@ func _ready() -> void:
 	lv.add_child(_level_label)
 	var lv2 := HBoxContainer.new()
 	lv2.add_theme_constant_override("separation", 14)
-	sv.add_child(lv2)
+	sb.add_child(lv2)
 	_points_label = Label.new()
 	_points_label.theme_type_variation = &"HudNum"
 	_points_label.add_theme_font_size_override("font_size", 16)
@@ -149,10 +150,9 @@ func _ready() -> void:
 	_cap_label.add_theme_font_size_override("font_size", 16)
 	_cap_label.text = "Katto (kokemus kertyy)"
 	lv2.add_child(_cap_label)
-	var hp_row := _noir_row(sv, "HP", Noir.HP_LABEL, Noir.HP_BAR, true)
-	_hp_ghost = hp_row["ghost"]
-	_hp_fill = hp_row["fill"]
-	_hp_text = hp_row["text"]
+	var xp_row := _noir_row(sb, "XP", Noir.XP_LABEL, Noir.XP_BAR)
+	_xp_fill = xp_row["fill"]
+	_xp_text = xp_row["text"]
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -310,7 +310,6 @@ func _ready() -> void:
 	Events.message.connect(_on_message)
 	Events.enemy_hit.connect(_on_enemy_hit)
 	Events.appraisal_report.connect(_on_appraisal_report)
-	Events.message.emit("[Herää. Olet heikoin.]", "info")
 
 
 ## Modaalin (valikko, kehitys, loot, kartta, tauko, kuolema) ollessa auki HUD:n lohkot piilotetaan, jotta ne eivät peitä valikkoa tai ole sen alla.
