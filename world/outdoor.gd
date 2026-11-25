@@ -457,12 +457,35 @@ func _site_mine(c: Vector2) -> void:
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
 	_place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
+	_mountain(c, fwd, side)
 	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
 	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
 	_place("handcart", c - fwd * 5.8 + side * 1.5, yaw + 0.7, 1.0, "mine_cart")   # aukon takaosa: kuopan reuna on edessä (fwd)
 	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")
+
+
+## Vuori kaivoksen suun takana: kivikasat nousevat portaittain (isommat ja korkeammat takana), luola on vuoren juurella.
+## Rivit: [syvyys suuntaan -fwd (m), sivusiirto (m), mittakaava (x 7 m), kierto].
+const MOUNTAIN := [[5.0, 0.0, 1.9, 0.4], [5.5, 8.5, 1.5, 2.0], [5.5, -8.5, 1.6, 4.1],
+	[12.5, 0.0, 3.0, 1.1], [12.0, 12.0, 2.3, 3.0], [12.0, -12.0, 2.4, 5.2],
+	[22.0, 0.0, 4.4, 2.3], [21.0, 15.0, 3.3, 0.7], [21.0, -15.0, 3.4, 3.6],
+	[33.0, 0.0, 5.2, 5.0], [32.0, 17.0, 4.0, 1.6], [32.0, -17.0, 4.0, 4.4]]
+
+
+func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
+	avoid.append([c - fwd * 18.0, 26.0])   # metsä ja ruoho väistävät vuorta
+	for m in MOUNTAIN:
+		var q: Vector2 = c - fwd * float(m[0]) + side * float(m[1])
+		var g: Variant = ground_at(q.x, q.y)
+		if g == null:
+			continue
+		var mult := float(m[2])
+		var n := _meshy_piece("mountain_rock", mult)
+		n.position = (g as Vector3) - Vector3(0, 0.5 * mult, 0)   # osittain maahan: nurmilaikku ei jää näkyviin
+		n.rotation.y = float(m[3])
+		add_child(n)
 
 
 ## Hylätty leiri (sivupoukama): nuotion paikka, heinäpaaleja ja polttopuita.
