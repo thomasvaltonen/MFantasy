@@ -1,6 +1,6 @@
 class_name BugPrompt
 extends CanvasLayer
-## F8: peli pysähtyy ja lyhyt tekstikenttä aukeaa. Enter tallentaa raportin tekstin kanssa, Esc ilman tekstiä.
+## ?-näppäin: peli pysähtyy ja lyhyt tekstikenttä aukeaa. Enter tallentaa raportin tekstin kanssa, Esc ilman tekstiä.
 
 static var typing := false   # kirjoitettaessa pelin näppäinkomennot (HUD:n valikot ym.) eivät reagoi
 var shot: Image

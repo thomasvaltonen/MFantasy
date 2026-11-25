@@ -1,7 +1,7 @@
 class_name KeybindList
 extends VBoxContainer
 ## Näppäinasetukset: lista toiminnoista ja niiden näppäimistä. Napsauta näppäintä ja paina uutta näppäintä tai hiiren painiketta; Esc peruu.
-## Kiinteät näppäimet (Esc, F8, F11) näytetään vain luettavina. Sama lista on aloitusnäytön ja pelin asetuksissa.
+## Kiinteät näppäimet (Esc, ?, F11) näytetään vain luettavina. Sama lista on aloitusnäytön ja pelin asetuksissa.
 
 static var capturing := false   # kuuntelun aikana pelin pikanäppäimet (HUD) eivät reagoi
 
@@ -109,7 +109,7 @@ func _input(event: InputEvent) -> void:
 	var b := KeyBindings.binding_from_event(event)
 	if b.is_empty():
 		if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed):
-			get_viewport().set_input_as_handled()   # varattu näppäin (F8, F11) tai tuntematon painike: ei muuteta
+			get_viewport().set_input_as_handled()   # varattu näppäin (?, F11) tai tuntematon painike: ei muuteta
 		return
 	get_viewport().set_input_as_handled()
 	var swapped := KeyBindings.rebind(_listening, b)

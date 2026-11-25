@@ -2,7 +2,7 @@ class_name KeyBindings
 extends RefCounted
 ## Pelaajan muutettavat näppäinsidonnat (asetukset): oletukset, tallennus (user://keybindings.json) ja Input Mapin päivitys.
 ## Jokaisella toiminnolla on yksi näppäin tai hiiren painike. Jos valittu näppäin on jo toisella toiminnolla, toiminnot vaihtavat paikkaa.
-## Kiinteät (ei muutettavissa): Esc (tauko, peruu), F8 (bugiraportti), F11 (koko näyttö), R / Enter (kuolemaruudusta palaaminen).
+## Kiinteät (ei muutettavissa): Esc (tauko, peruu), ? (bugiraportti), F11 (koko näyttö), R / Enter (kuolemaruudusta palaaminen).
 
 const PATH := "user://keybindings.json"
 static var path_override := ""
@@ -35,8 +35,8 @@ const ACTIONS := [
 	["menu", "Valikko", {"key": KEY_TAB}],
 ]
 ## Kiinteät näppäimet (näytetään asetuksissa vain luettavina): [näppäin, toiminto]
-const FIXED := [["Esc", "Tauko ja peruminen"], ["F8", "Bugiraportti"], ["F11", "Koko näyttö"], ["R / Enter", "Paluu lepopaikkaan kuoleman jälkeen"]]
-const RESERVED := [KEY_ESCAPE, KEY_F8, KEY_F11]
+const FIXED := [["Esc", "Tauko ja peruminen"], ["?", "Bugiraportti"], ["F11", "Koko näyttö"], ["R / Enter", "Paluu lepopaikkaan kuoleman jälkeen"]]
+const RESERVED := [KEY_ESCAPE, KEY_QUESTION, KEY_F11]
 
 static var _custom: Dictionary = {}   # toiminto -> {"key": int} | {"mouse": int}
 static var _loaded := false

@@ -52,7 +52,7 @@ func test_conflict_swaps_the_two_actions() -> void:
 
 func test_reserved_keys_and_releases_are_not_bindable() -> void:
 	assert_true(KeyBindings.binding_from_event(_key_event(KEY_ESCAPE)).is_empty())
-	assert_true(KeyBindings.binding_from_event(_key_event(KEY_F8)).is_empty())
+	assert_true(KeyBindings.binding_from_event(_key_event(KEY_QUESTION)).is_empty())
 	var up := _key_event(KEY_X)
 	up.pressed = false
 	assert_true(KeyBindings.binding_from_event(up).is_empty(), "vapautus ei kelpaa")
