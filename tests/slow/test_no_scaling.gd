@@ -44,7 +44,7 @@ func test_rare_individuals_are_the_only_exception_and_look_different() -> void:
 	assert_gt(rare._em.root.scale.x, common._em.root.scale.x * 1.1, "harvinainen yksilö on isompi")
 	for c in rare.get_children():
 		assert_false(c is OmniLight3D, "harvinaisella yksilöllä ei ole valoa (pimeys on OK)")
-	assert_true((rare.appraise_lines(2)[0] as String).contains("harvinainen"), "Arviointi mainitsee harvinaisuuden")
+	assert_true((rare.appraise_lines(2)[0] as String).contains("rare"), "Arviointi mainitsee harvinaisuuden")
 
 
 func test_difficulty_grows_with_depth_through_species_not_multipliers() -> void:

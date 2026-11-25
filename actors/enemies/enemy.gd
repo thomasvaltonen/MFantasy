@@ -1467,23 +1467,12 @@ func appraise_lines(level: int) -> Array:
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
 		lines.append("Resistance: %s" % threat_text())
-	if level >= 3 and faction_id() != "":
-		lines.append("Faction: %s   ·   attitude toward you: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "ally", "friendly": "friendly", "neutral": "indifferent", "hostile": "hostile"}.get(attitude(), "?")])
 	if level >= 3:
-		lines.append("State: %s" % ("hungry" if is_hungry() else ("sated" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "satisfied")))
-	if level >= 3 and presence_reason != "":
-		lines.append("Sign: %s" % Presence.hint(presence_reason))
-	if level >= 3 and nest_id != "" and not is_giant:
-		var info := Ecology.species(monster_id)
-		var rr := _react()
-		var standing := "Fears you" if rr == "flee" else (("Wary of you (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Sees you as a threat or prey")
-		lines.append("Standing: %s   ·   %s   ·   %s" % [standing, "resting" if _is_resting() else "active", "predator" if not (info.get("prey", []) as Array).is_empty() else "prey"])
-	if level >= 3 and not is_leader and float(Ecology.species(monster_id).get("birth_per_hour", 1.0)) <= 0.0:
-		lines.append("Does not breed: the species produces no new individuals")
-	if level >= 3:
-		lines.append("Damage %d   ·   Speed %.1f   ·   Telegraph %.2f s" % [damage_value(), _chase_speed(), _tele()])
+		lines.append("Damage %d   ·   Speed %.1f" % [damage_value(), _chase_speed()])
+	if level >= 3 and is_hungry():
+		lines.append("Hungry")
 	if level >= 4 and advantage() != "":
-		lines.append("Edge: %s   ·   counter: %s" % [{"leap": "short leap", "ranged": "ranged attack"}.get(advantage(), "?"), ", ".join(_adv_cfg()["counters"])])
+		lines.append("Edge: %s" % {"leap": "short leap", "ranged": "ranged attack"}.get(advantage(), "?"))
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:

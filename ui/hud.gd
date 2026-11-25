@@ -40,6 +40,7 @@ var _menu_body: VBoxContainer
 var _death_panel: ColorRect
 var _death_label: PanelContainer
 var _death_box: VBoxContainer
+var _restarting := false
 var _death_backdrop: ColorRect
 var _dead := false
 var _crosshair: Crosshair
@@ -233,7 +234,6 @@ func _ready() -> void:
 
 	# Arvioinnin tulos: läpinäkyvä laatikko ylhäällä, hieman keskustan yläpuolella
 	_appraise_panel = PanelContainer.new()
-	_appraise_panel.theme_type_variation = &"Plaque"
 	_appraise_panel.visible = false
 	_appraise_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.add_child(_appraise_panel)
@@ -966,8 +966,33 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 	var p := _text(prompt, UiStyle.F_SUB, UiStyle.GOLD)
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_box.add_child(p)
+	if title == "You died.":
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 24)
+		for it in [["Start over", _restart_now], ["Main menu", _to_main_menu], ["Quit", _quit_game]]:
+			var b := Button.new()
+			b.text = it[0]
+			b.pressed.connect(it[1])
+			row.add_child(b)
+		_death_box.add_child(row)
 	_death_panel.visible = true
 	UiFx.open.call_deferred(_death_label)
+
+
+## Aloittaa alusta heti: latausnäyttö näytetään ennen raskasta scenen vaihtoa (odotetaan kaksi kehystä, jotta se ehtii ruudulle).
+func _restart_now() -> void:
+	if _restarting:
+		return
+	_restarting = true
+	_death_panel.visible = false
+	GameState.restart_after_death()
+	Fx.reset()
+	LoadingScreen.show_on(get_tree().root)   # peittää scenen vaihdon; world.gd häivyttää sen, kun alue on valmis
+	get_tree().paused = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().reload_current_scene()
 
 
 func _on_player_died(cause: String) -> void:
@@ -989,11 +1014,7 @@ func _input(event: InputEvent) -> void:
 		return   # bugiraportin tekstikenttä tai näppäimen uudelleenmääritys on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
-		GameState.restart_after_death()
-		Fx.reset()
-		LoadingScreen.show_on(get_tree().root)   # latausnäyttö kuolemasta palatessa (peittää sceneraidan vaihdon; world.gd häivyttää sen, kun alue on valmis)
-		get_tree().paused = false
-		get_tree().reload_current_scene()
+		_restart_now()
 	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		_toggle_menu()

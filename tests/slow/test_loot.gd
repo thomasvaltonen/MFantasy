@@ -62,7 +62,7 @@ func test_chest_opens_to_its_own_window_once_and_keeps_contents() -> void:
 	box.region_id = "r1"
 	room.add_child(box)
 	box.global_position = player.global_position + Vector3(0, 0, 1.0)
-	assert_eq(box.prompt(), "[E] Avaa: Arkku")
+	assert_eq(box.prompt(), "[E] Open: Chest")
 	var pts_before := GameState.run.progression.skill_points
 	var opened_signal := [0]
 	Events.loot_opened.connect(func(_b: Node) -> void: opened_signal[0] += 1)

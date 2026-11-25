@@ -162,8 +162,15 @@ func test_threat_scares_weaker_species_when_player_is_stronger() -> void:
 	world.player._threat_cd = 0.0
 	while not GameState.run.progression.at_cap():   # vahvuus tulee tilastoista (taso ja evoluutio), ei pelkästä muodon tunnuksesta
 		GameState.run.add_xp(GameState.run.progression.xp_needed())
+	# the weakened starting goblin deals little damage: scale it so a capped player is clearly stronger
+	var _pl: Dictionary = DataDB.balance["player"]
+	var _old := [_pl["light"]["damage"], _pl["heavy"]["damage"]]
+	_pl["light"]["damage"] = float(_old[0]) * 3.0
+	_pl["heavy"]["damage"] = float(_old[1]) * 3.0
 	var weak2 := await _member("test_enemy")
 	world.player._try_threaten()
+	_pl["light"]["damage"] = _old[0]
+	_pl["heavy"]["damage"] = _old[1]
 	assert_eq(weak2.state, Enemy.S.FLEE, "selvästi vahvempi pelottaa heikon pakoon")
 	GameState.run.form_id = "goblin_weak"
 
@@ -185,6 +192,8 @@ func test_aggression_levels_differ_between_species() -> void:
 	terr.global_position = world.player.global_position + Vector3(2.5, 0.2, 0.0)
 	assert_true(terr._can_notice_player(), "alueellinen hyökkää, kun tulet liian lähelle")
 	terr.global_position = world.player.global_position + Vector3(7.0, 0.2, 0.0)
+	terr.cfg = terr.cfg.duplicate()
+	terr.cfg["sight_range"] = 40.0   # the pool start is cramped (low exposure): isolate the provoked rule from sight range
 	terr.provoked = true
 	assert_true(terr._can_notice_player(), "provosoitu hyökkää aina")
 
@@ -213,7 +222,7 @@ func test_transition_is_a_clear_gate_used_with_e_and_shows_destination() -> void
 		break
 	assert_not_null(gate)
 	gate.global_position = world.player.global_position + Vector3(0, 0, -2.0)
-	assert_true(gate.prompt().begins_with("[E] Siirry:"), gate.prompt())
+	assert_true(gate.prompt().begins_with("[E] Travel:"), gate.prompt())
 	assert_eq(world.player.interact_prompt(), gate.prompt(), "kehote näkyy portin edessä")
 	var fired := [0]
 	gate.triggered.connect(func(_t: Transition) -> void: fired[0] += 1)
@@ -221,7 +230,7 @@ func test_transition_is_a_clear_gate_used_with_e_and_shows_destination() -> void
 	gate.interact(world.player)
 	assert_eq(fired[0], 1)
 	gate.requires = {"stat": "tier", "gte": 3}
-	assert_true(gate.prompt().begins_with("Suljettu:"))
+	assert_true(gate.prompt().begins_with("Closed:"))
 	gate.interact(world.player)
 	assert_eq(fired[0], 1, "suljettu portti ei avaudu")
 
@@ -244,7 +253,7 @@ func test_only_social_species_can_be_gifted_or_threatened() -> void:
 	assert_eq(Factions.reputation(GameState.world, "stone_kin"), rep_before, "uhkailu ei vaikuta ei-sosiaaliseen")
 	assert_false(golem.provoked)
 	var gob := await _member("test_enemy")
-	assert_true(world.player.interact_prompt().contains("[G] Lahja"), world.player.interact_prompt())
+	assert_true(world.player.interact_prompt().contains("[G] Gift"), world.player.interact_prompt())
 
 
 func test_corpse_can_be_stashed_and_gifted_to_a_carnivore_faction_member() -> void:
@@ -257,7 +266,7 @@ func test_corpse_can_be_stashed_and_gifted_to_a_carnivore_faction_member() -> vo
 	victim.global_position = world.player.global_position + Vector3(0.8, 0.2, 0.0)
 	victim._die()
 	await get_tree().physics_frame
-	assert_true(world.player.interact_prompt().contains("[T] Ota talteen"), "ruumiille tarjotaan talteenottoa")
+	assert_true(world.player.interact_prompt().contains("[T] Keep"), "ruumiille tarjotaan talteenottoa")
 	world.player._try_stash()
 	assert_eq(int(GameState.run.pouch.get("raw_meat", 0)), 1, "liha tuli reppuun")
 	await get_tree().create_timer(0.8).timeout

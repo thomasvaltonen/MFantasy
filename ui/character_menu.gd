@@ -8,12 +8,54 @@ signal refresh_requested
 const TABS := [["inv", "Inventory"], ["skills", "Skills"], ["settings", "Settings"]]
 const TIER_COLORS := [Color(0.72, 0.68, 0.6), Color(0.45, 0.78, 1.0), Color(1.0, 0.75, 0.3)]
 
+## Button whose hover tooltip is a game-style item card that pops up next to the mouse.
+class TipButton extends Button:
+	var item_id := ""
+	var hint := ""
+
+	func _make_custom_tooltip(_for_text: String) -> Object:
+		if item_id == "" or not DataDB.equipment["items"].has(item_id):
+			return null
+		var d: Dictionary = DataDB.equipment["items"][item_id]
+		var panel := PanelContainer.new()
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 4)
+		panel.add_child(box)
+		var tier_col: Color = CharacterMenu.TIER_COLORS[clampi(int(d.get("tier", 1)) - 1, 0, 2)]
+		var t := Label.new()
+		t.text = str(d["name"])
+		t.add_theme_font_size_override("font_size", UiStyle.F_SUB)
+		t.add_theme_color_override("font_color", tier_col)
+		box.add_child(t)
+		var sl := Label.new()
+		sl.text = str(DataDB.equipment["slot_names"][d["slot"]])
+		sl.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+		sl.add_theme_color_override("font_color", UiStyle.MUTED)
+		box.add_child(sl)
+		box.add_child(CharacterMenu.effects_flow(GameState.run.equipment, item_id, UiStyle.F_BODY, UiStyle.TEXT, 260.0))
+		var ds := Label.new()
+		ds.text = str(d["desc"])
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ds.custom_minimum_size.x = 260
+		ds.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+		ds.add_theme_color_override("font_color", UiStyle.MUTED)
+		box.add_child(ds)
+		if hint != "":
+			var h := Label.new()
+			h.text = hint
+			h.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+			h.add_theme_color_override("font_color", UiStyle.GOLD)
+			box.add_child(h)
+		return panel
+
+
 var tab := "inv"
 var player: Player
 var _viewport: SubViewport
 
 
 func _ready() -> void:
+	ProjectSettings.set_setting("gui/timers/tooltip_delay_sec", 0.12)   # item cards appear quickly
 	add_theme_constant_override("separation", 8)
 	_build()
 
@@ -194,7 +236,9 @@ func _build_inventory() -> void:
 	bag.add_child(grid)
 	for id in eq.bag:
 		var d: Dictionary = DataDB.equipment["items"][id]
-		var tile := Button.new()
+		var tile := TipButton.new()
+		tile.item_id = id
+		tile.hint = "Click to equip"
 		tile.theme_type_variation = &"DarkButton"
 		tile.custom_minimum_size = Vector2(72, 72)
 		tile.focus_mode = Control.FOCUS_ALL
@@ -307,7 +351,7 @@ func _doll() -> Control:
 
 
 func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
-	var b := Button.new()
+	var b := TipButton.new()
 	b.theme_type_variation = &"DarkButton"
 	b.position = pos
 	b.custom_minimum_size = Vector2(116, 92)
@@ -325,7 +369,9 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 		b.add_child(ic)
 		var col := _tier_color(id)
 		b.add_theme_color_override("font_color", col)
-		b.tooltip_text = "%s\n%s\n(Click to unequip)" % [str(DataDB.equipment["items"][id]["name"]), eq.describe(id)]
+		b.item_id = id
+		b.hint = "Click to unequip"
+		b.tooltip_text = str(DataDB.equipment["items"][id]["name"])
 		b.pressed.connect(func() -> void:
 			eq.unequip(slot)
 			refresh_requested.emit())

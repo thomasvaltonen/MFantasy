@@ -110,8 +110,7 @@ func new_run(p_seed: int = -1) -> void:
 ## maailma ja hahmo ladataan viimeisimmästä tallenteesta, joka kirjoitetaan vain levon (ja evoluution) päätteeksi sekä uuden maailman alussa.
 ## Kuolema (25.11., käyttäjän linja): kaikki alkaa alusta uudessa maailmassa; syntymäpaikka on eri kohdassa aloitusaluetta, ja mitään ei tallenneta.
 func restart_after_death() -> void:
-	new_world()
-	spawn_random = true
+	new_world()   # spawn is always the bottom of the pool (default spawn point)
 
 
 func respawn_at_checkpoint() -> void:

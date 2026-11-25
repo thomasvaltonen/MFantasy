@@ -14,7 +14,7 @@ func test_nothing_is_saved_and_death_restarts_from_the_beginning() -> void:
 	var old_seed := GameState.world.world_seed
 	GameState.run.add_xp(500.0)
 	GameState.restart_after_death()
-	assert_true(GameState.spawn_random, "syntymä toisaalla")
+	assert_false(GameState.spawn_random, "spawn stays at the default point")
 	assert_eq(GameState.run.progression.level, 1, "hahmo alkaa alusta")
 	assert_not_null(GameState.world)
 	assert_ne(GameState.world.world_seed, old_seed, "maailma vaihtuu")

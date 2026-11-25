@@ -68,7 +68,7 @@ func test_save_roundtrip_keeps_equipment() -> void:
 func test_describe_shows_effects_in_words() -> void:
 	var run := _run()
 	var text := run.equipment.describe("plate_scale")
-	assert_true("Fyysinen vastus" in text and "HP" in text and "−3 %" in text, text)
+	assert_true("Physical resistance" in text and "HP" in text and "−3 %" in text, text)
 
 
 func test_all_equipment_ids_valid_for_every_slot() -> void:
@@ -94,7 +94,7 @@ func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
 			other.free()
 	var pk := Pickup.spawn(w.region, "helm_bone", w.player.global_position + Vector3(0.6, 0, 0))
 	assert_true(pk.is_equipment())
-	assert_eq(w.player.interact_prompt(), "[E] Poimi: Luukypärä")
+	assert_eq(w.player.interact_prompt(), "[E] Pick up: Bone Helm")
 	Input.action_press("interact")
 	await get_tree().physics_frame
 	await get_tree().physics_frame

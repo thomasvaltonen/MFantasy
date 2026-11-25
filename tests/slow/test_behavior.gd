@@ -104,7 +104,7 @@ func test_fed_predator_rests_and_hungry_one_takes_risks() -> void:
 	assert_true(e.is_hungry())
 	var base := float(e.cfg["chase_speed"])
 	assert_gt(e._chase_speed(), base, "nälkäinen liikkuu nopeammin")
-	assert_true("hungry" in str(e.appraise_lines(3)), "Arviointi kertoo tilan")
+	assert_true("Hungry" in str(e.appraise_lines(3)), "Arviointi kertoo tilan")
 
 
 func test_prey_avoids_the_route_when_a_predator_is_near() -> void:
