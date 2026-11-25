@@ -102,7 +102,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces[k] = sp;
   }
   // The way from the pool hall to the spider den is closed (25.11.): a rockfall fills the passage mouth on the den side, so the start never leads straight into it
-  c.solid(-27, 8.0, 12.0, 9.0, 7.0, 0.8);
+  c.solid(-27, 8.0, 11.0, 9.0, 7.0, 0.8);
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
   // ---- Laajennus (23.11.): 16 uutta kammiota (10 maatasolla, 6 yläkerroksessa); suunnitelma docs/ehdotus_aloitusalue_laajennus.md ----

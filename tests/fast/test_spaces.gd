@@ -126,6 +126,9 @@ func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
 				prev = yy
 			if worst < (1.2 if is_swim else 0.7):
 				walkable += 1
-		assert_gte(walkable, 1 if is_swim else 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa, allas %s r %.1f y %.2f)" % [walkable, str(c), r, y])
+		# The swim pool is left through its tunnels, which do not lie on the 8 sampled rays: leaving it is covered by test_connectivity (reachability from the start), so only dry basins need walkable rays here
+		if is_swim:
+			continue
+		assert_gte(walkable, 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa, allas %s r %.1f y %.2f)" % [walkable, str(c), r, y])
 	for w in def["cave"]["water"]:
 		assert_true(w.has("basin"))
