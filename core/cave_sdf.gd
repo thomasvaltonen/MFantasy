@@ -38,7 +38,7 @@ func _init(d: Dictionary) -> void:
 		rooms.append({"c": _v(rm["center"]), "h": rh})
 		flats.append({"c": Vector2(float(rm["center"][0]), float(rm["center"][2])), "r": Vector2(rh.x, rh.z).length() + 3.0})
 	for bs in d.get("basins", []):
-		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 7.0)})
+		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 10.0), "bucket": float(bs.get("bucket", 1.0))})
 		flats.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "r": float(bs["radius"]) + 1.0})
 	for pf in d.get("platforms", []):
 		platforms.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "y": float(pf["y"]), "r": float(pf["radius"]), "h": float(pf.get("height", 4.5))})
@@ -150,7 +150,7 @@ func base(p: Vector3) -> float:
 		var off := Vector2(p.x - bc.x, p.z - bc.y)
 		var rho := off.length() / (float(bs["r"]) * basin_wobble(bc, atan2(off.y, off.x)))
 		if rho < 1.2:
-			var yb := float(bs["y"]) - float(bs["depth"]) * (0.5 * (1.0 + cos(PI * minf(rho, 1.0))))
+			var yb := float(bs["y"]) - float(bs["depth"]) * pow(0.5 * (1.0 + cos(PI * minf(rho, 1.0))), float(bs["bucket"]))   # bucket < 1: tasaisempi pohja ja jyrkempi reuna (uimaallas)
 			var dv := maxf(yb - p.y, p.y - (float(bs["y"]) + 0.3))
 			d = minf(d, maxf(dv, (rho - 1.0) * float(bs["r"]) * 0.5))
 	for pf in platforms:

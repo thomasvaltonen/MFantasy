@@ -186,7 +186,9 @@ func _try_hand_over() -> void:
 		open_eyes_on_start = false
 		if Region.water_level_at(get_tree(), player.global_position) > -INF:
 			player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
-			get_tree().create_timer(1.2).timeout.connect(func() -> void: Events.message.emit("[Ui pois vedestä!]", "info"))
+			get_tree().create_timer(1.2).timeout.connect(func() -> void:
+				Events.message.emit("[Ui pois vedestä!]", "info")
+				Events.message.emit("[Ylös: %s, alas: %s, tai uidessa katseen suuntaan]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
 	play_started.emit()
 
 

@@ -31,7 +31,7 @@ func test_player_floats_at_the_surface_in_deep_water() -> void:
 	for _i in 90:
 		await get_tree().physics_frame
 	assert_true(player.swimming, "uimassa")
-	assert_almost_eq(player.global_position.y, float(w["y"]) - Player.SWIM_DEPTH, 0.25, "kelluu pinnalla")
+	assert_lt(player.global_position.y, float(w["y"]) - Player.SWIM_DEPTH + 0.3, "ei nouse veden yläpuolelle")
 	player._start_attack("light")
 	assert_ne(player.state, Player.State.ATTACK, "ei hyökkäystä uidessa")
 
@@ -57,3 +57,26 @@ func test_player_can_leave_the_pool_on_foot() -> void:
 			best_out = true
 			break
 	assert_true(best_out, "rannalle pääsee")
+
+
+func test_player_controls_depth_while_swimming() -> void:
+	var w := _pool()
+	var c := Vector2(float(w["center"][0]), float(w["center"][1]))
+	player.global_position = Vector3(c.x, float(w["y"]) - 3.0, c.y)
+	for _i in 20:
+		await get_tree().physics_frame
+	var y0 := player.global_position.y
+	for _i in 30:
+		await get_tree().physics_frame
+	assert_almost_eq(player.global_position.y, y0, 0.3, "ei nouse itsestään")
+	Input.action_press("jump")
+	for _i in 60:
+		await get_tree().physics_frame
+	Input.action_release("jump")
+	assert_gt(player.global_position.y, y0 + 0.8, "hyppy nostaa")
+	var y1 := player.global_position.y
+	Input.action_press("sprint")
+	for _i in 60:
+		await get_tree().physics_frame
+	Input.action_release("sprint")
+	assert_lt(player.global_position.y, y1 - 0.8, "juoksu painaa alas")

@@ -72,7 +72,10 @@ func _initialize() -> void:
 				continue
 			bs["y"] = snappedf(fy, 0.01)
 			w["y"] = snappedf(fy - 0.389 * float(bs["depth"]), 0.01)
-			w["radius"] = snappedf(0.57 * float(bs["radius"]), 0.01)
+			# rantaviiva: syvyys x f^bucket = 0,389 x syvyys -> rho = acos(2f - 1) / PI (bucket 1: 0,571)
+			var bk := float(bs.get("bucket", 1.0))
+			var fr := pow(0.389, 1.0 / bk)
+			w["radius"] = snappedf(acos(clampf(2.0 * fr - 1.0, -1.0, 1.0)) / PI * float(bs["radius"]), 0.01)
 	# maamerkkien lattiakorkeus lähimmän salin tasolta (monikerroksiset tilat)
 	for rid in data["regions"]:
 		var d2: Dictionary = data["regions"][rid]

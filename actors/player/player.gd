@@ -324,8 +324,14 @@ func _physics_process(delta: float) -> void:
 	if swimming:
 		if not was_swimming and velocity.y < -2.5:
 			Sfx.play("step_water", 0.0, -2.0)   # veteen hyppäys: roiske
-		# veteen sujahdetaan vauhdilla (vauhti hidastuu vähitellen), minkä jälkeen noste vie pintaan; ei jyrkkää pysäytystä
-		var want := clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 1.0)
+		# veteen sujahdetaan vauhdilla (vauhti hidastuu vähitellen); sen jälkeen pystyliike on pelaajan: hyppy = ylös, juoksu = alas, ja eteenpäin uidessa katseen kallistus kallistaa liikettä
+		var surf := _water_y - SWIM_DEPTH
+		var cam_fwd := Vector2(-sin(_yaw), -cos(_yaw))
+		var fwd_speed := Vector2(velocity.x, velocity.z).dot(cam_fwd)
+		var want := (1.6 if Input.is_action_pressed("jump") else 0.0) - (1.6 if Input.is_action_pressed("sprint") else 0.0) + fwd_speed * sin(_pitch) * 1.6
+		want = clampf(want, -1.8, 1.8)
+		if global_position.y >= surf - 0.02:
+			want = minf(want, (surf - global_position.y) * 5.0)   # pinnalla ei nousta vedestä
 		velocity.y = move_toward(velocity.y, want, 14.0 * delta)
 	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
