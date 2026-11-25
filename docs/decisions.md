@@ -408,3 +408,5 @@ Päätös: r6:n hylätty sivuleiri korvattiin Kekäleen heimon leirillä (`ember
 
 ## 2026-11-25 – Intron elokuvamainen uudelleensuunnittelu (haara intro-cinematic)
 Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänellä ilman selostusta; ruututekstinä vain sana "Kirottu". Äänet syntetisoitu (`tools/gen_intro_audio.py`, CC0). Ohjattu uinti jätetty pois (pelilogiikan ulkopuolinen muutos); nousu on automaattinen. Osittain valmis: ks. `docs/intro-report.md`. Ei yhdistetty mainiin.
+
+25.11.2026: intron alkuosa vaihdettu 3D-kohtauksista still-kuvasarjaksi (sarjakuvamainen, yksi kuva kerrallaan, enintään kaksi virkettä tekstiä), koska 3D-animaatio ei yltänyt elokuvamaiseen laatuun resursseilla. 3D-alkuosa säilyy varalla (`Intro.panels_enabled`). Haara `intro-cinematic` yhdistettiin mainiin käyttäjän pyynnöstä.
