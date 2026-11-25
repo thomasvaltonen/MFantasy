@@ -991,6 +991,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		GameState.respawn_at_checkpoint()
 		Fx.reset()
+		LoadingScreen.show_on(get_tree().root)   # latausnäyttö kuolemasta palatessa (peittää sceneraidan vaihdon; world.gd häivyttää sen, kun alue on valmis)
 		get_tree().paused = false
 		get_tree().reload_current_scene()
 	elif event.is_action_pressed("menu"):

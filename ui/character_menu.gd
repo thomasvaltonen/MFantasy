@@ -163,7 +163,7 @@ func _build_inventory() -> void:
 	# Keski: hahmonukke
 	_cols.add_child(_doll())
 	# Oikea: reppu
-	var bag := _scroll(330, 470)
+	var bag := _scroll(430, 470)
 	bag.add_child(_label("Reppu", UiStyle.F_SUB, UiStyle.GOLD))
 	if not run.pouch.is_empty():
 		bag.add_child(_label("Syötävää ja lahjoja", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
@@ -186,21 +186,30 @@ func _build_inventory() -> void:
 		bag.add_child(_rule())
 	if eq.bag.is_empty():
 		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", UiStyle.F_SMALL, UiStyle.MUTED, 290))
+	# Repun varusteet ovat kuvakkeita ruudukossa (kuvake näkyy aina: valmis kuva tai vektoripiirto); tiedot sivulaatikossa hiiren tai kohdistuksen alla, napsautus pukee
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	bag.add_child(grid)
 	for id in eq.bag:
 		var d: Dictionary = DataDB.equipment["items"][id]
-		# Tiivis rivi (nimi ja paikka); tiedot näkyvät vasemmassa laatikossa, kun hiiri tai kohdistus on rivillä; napsautus pukee
-		var b := UiStyle.split_button(str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]]))
-		b.custom_minimum_size = Vector2(0, 34)
-		b.focus_mode = Control.FOCUS_ALL
-		(b.get_child(0).get_child(0) as Label).add_theme_color_override("font_color", _tier_color(id))
+		var tile := Button.new()
+		tile.theme_type_variation = &"DarkButton"
+		tile.custom_minimum_size = Vector2(72, 72)
+		tile.focus_mode = Control.FOCUS_ALL
+		tile.tooltip_text = "%s (%s)" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])]
+		var ic := ItemIcon.new(id, 60.0)
+		ic.position = Vector2(6, 6)
+		tile.add_child(ic)
 		var item_id: String = id
-		b.mouse_entered.connect(func() -> void: _show_item(item_id))
-		b.focus_entered.connect(func() -> void: _show_item(item_id))
-		b.mouse_exited.connect(_show_bonuses)
-		b.pressed.connect(func() -> void:
+		tile.mouse_entered.connect(func() -> void: _show_item(item_id))
+		tile.focus_entered.connect(func() -> void: _show_item(item_id))
+		tile.mouse_exited.connect(_show_bonuses)
+		tile.pressed.connect(func() -> void:
 			eq.equip(item_id)
 			refresh_requested.emit())
-		bag.add_child(b)
+		grid.add_child(tile)
 
 
 var _detail: VBoxContainer

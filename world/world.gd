@@ -253,6 +253,11 @@ func _on_transition(t: Transition) -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.7)
 	await tw.finished
+	# latausnäyttö kaikissa alueiden välisissä siirtymissä (vähintään 1,6 s, ettei kuva vilahda)
+	var shown_at := Time.get_ticks_msec()
+	var ls := LoadingScreen.show_on(self, "Alue latautuu")
+	await get_tree().process_frame
+	await get_tree().process_frame
 	# odota tarvittaessa taustagenerointia (musta ruutu)
 	var d: Dictionary = DataDB.region_def(target)
 	if _warm_thread != null and _warm_thread.is_alive() and not CaveWorld.is_cached(d["cave"], "region_" + target):
@@ -268,9 +273,17 @@ func _on_transition(t: Transition) -> void:
 	old.queue_free()
 	region = null
 	_enter_region(target, arrive)
-	var back := create_tween()
-	back.tween_property(_fade, "color:a", 0.0, 0.9)
-	await back.finished
+	if ls != null:
+		var rest := 1.6 - float(Time.get_ticks_msec() - shown_at) / 1000.0
+		if rest > 0.0:
+			await get_tree().create_timer(rest).timeout
+		_fade.color.a = 0.0   # latausnäyttö häipyy suoraan peliin
+		ls.dismiss()
+		await get_tree().create_timer(0.9).timeout
+	else:
+		var back := create_tween()
+		back.tween_property(_fade, "color:a", 0.0, 0.9)
+		await back.finished
 	_traveling = false
 
 
