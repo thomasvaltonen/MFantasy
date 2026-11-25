@@ -872,6 +872,10 @@ func _appraise() -> void:
 		Events.message.emit(str(ac["no_mp_msg"]), "warn")
 		return
 	vitals.spend_mp(look_cost)
+	if not run.discovered.has("first_inspect"):
+		run.discovered["first_inspect"] = true   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
+		vitals.mp = 0.0
+		Events.message.emit("[Ensimmäinen tarkkailu vei kaikki voimasi]", "info")
 	if target != null:
 		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
@@ -1027,6 +1031,11 @@ func _slow_factor() -> float:
 	if left <= 0.0:
 		return 1.0
 	return lerpf(1.0, _slow_mult, clampf(left / (_slow_len * 0.4), 0.0, 1.0))
+
+
+## Vihollisen iskun odotettu vahinko tähän pelaajaan (puolustus ja vähimmäisvahinko huomioiden): iskun vaara-alue näytetään vain, jos se on yli 5 % enimmäis-HP:stä.
+func expected_damage(amount: float) -> float:
+	return maxf(amount / _defense_mult(), amount * float(combat["min_damage_taken_mult"]))
 
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:

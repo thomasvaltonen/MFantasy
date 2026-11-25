@@ -224,6 +224,7 @@
   "text_done": "[Evoluutio päättyi.]"
  },
  "appraise": {
+  "zone_min_hp_frac": 0.05,
   "mp_cost": 6.5,
   "alert_range": 7.0,
   "alert_chance": 0.6,

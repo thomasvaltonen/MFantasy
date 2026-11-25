@@ -1743,6 +1743,8 @@ func _show_zone() -> void:
 	var sense: float = _player.mod("danger_sense") if _player != null and _player.has_method("mod") else 0.0
 	if sense <= 0.0:
 		return  # Iskun alueen näkeminen on opittava taito (Iskunlukija)
+	if _player != null and _player.has_method("expected_damage") and _player.expected_damage(damage_value()) < float(DataDB.survival["appraise"].get("zone_min_hp_frac", 0.05)) * _player.vitals.max_hp:
+		return  # pieni isku (alle 5 % enimmäis-HP:stä): ei vaara-aluetta
 	var reach := float(cfg["attack_range"]) + 0.5
 	_zone = AttackZone.create(reach, acos(0.3))
 	get_parent().add_child(_zone)

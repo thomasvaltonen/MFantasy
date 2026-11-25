@@ -14,6 +14,8 @@ Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei 
 
 ## Uudet
 
+[KYSY] **Mekanismit (25.11., käyttäjän lista).** (1) Goblinin pitää olla heikompi (jokainen tappo on ihme, opportunismin tärkeys), eikä goblin saa pystyä tappamaan kaikkia ekassa paikassa ennen siirtymistä seuraavaan alueeseen: heikoimmat saa yllättämällä ja sitten siirrytään eteenpäin (muita alueita ei heikennetä). (2) Ensimmäinen tarkkailu vie kaikki MP. [TEHTY 25.11.] (3) Kuolemasta joutuu kokonaan alkuun (paitsi että syntyy eri kohtaan luolaa). [ristiriidassa päätöslokin 18.11. kanssa: kysytty] (4) Pelaajalle varustepaikat: kädet, torso, pää, amuletti, kaksi sormusta, vyö, saappaat, ase. (5) Hyökkäyksen visualisointi vain, kun isku tekisi yli 5 % vahinkoa. [TEHTY 25.11.] (6) Kartta vain kerää tietoa eikä kartoita kaikkia alueita valmiiksi.
+
 [ENNEN F8-bugit] **Alueiden laajennus: noin 3 kertaa enemmän huoneita (22.11.).** Korvaa työjärjestyksen kohdan "luolan tasojen suurentaminen" (15 % suurempi kammio) tällä; tehdään siinä kohdassa, eli alueiden r2–r6 työn jälkeen ja ennen F8-bugeja. Tee ensin aloitusalueelle; muille alueille vasta kun käyttäjä on pelannut sen ja hyväksynyt.
 
 **Tavoite:** alueella noin 3 kertaa nykyistä enemmän kammioita, tiloja ja käytäviä (ei isompia huoneita, vaan enemmän huoneita). Vihollismäärä ei kasva samassa suhteessa, joten viholliset eivät kuhise vieri vieressä.
