@@ -2676,7 +2676,8 @@
     "territory": 18,
     "den": "fissures",
     "leader": "ork",
-    "leader_chance": 0.3
+    "leader_chance": 0.3,
+    "night_route_to": "W"
    }
   },
   "wanderers": [
@@ -3168,6 +3169,150 @@
      "energy": 0.8,
      "range": 10
     }
+   },
+   "R": {
+    "name": "Ridge Row",
+    "one_liner": "A low ridge of broken stone runs across the chamber in short stretches, like a spine.",
+    "mission": "route",
+    "main": {
+     "kind": "ridge_line"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "bluish crust has split along the ridge"
+     },
+     {
+      "class": "history",
+      "what": "something once dragged along the ridge and left a groove"
+     }
+    ],
+    "entrance": {
+     "from": "N"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "N",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "a thin ringing when stone shifts",
+     "light": "cold blue, from the cracks",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "The ridge forces a path, and whatever walks it can be seen from a long way off.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "a stretch of ridge has slid, opening a short cut"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.65,
+      1.0
+     ],
+     "energy": 1.5,
+     "range": 12
+    }
+   },
+   "S": {
+    "name": "Obelisk Ring",
+    "one_liner": "Five thin stone needles stand in a ring in the middle of a quiet chamber.",
+    "mission": "lookout",
+    "main": {
+     "kind": "obelisks"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the needles were set here, not grown"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the needles hum when the air moves between them"
+     }
+    ],
+    "entrance": {
+     "from": "W"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "W",
+      "Q"
+     ]
+    },
+    "senses": {
+     "sound": "a low note between the needles",
+     "light": "dim, silver on the tips",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Nobody built a ring this tidy by accident, and nobody who passes can say why.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "the note drops lower and a side crack breathes cold air"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.75,
+      0.8,
+      1.0
+     ],
+     "energy": 1.4,
+     "range": 11
+    }
    }
   },
   "links": [
@@ -3210,6 +3355,26 @@
     "W",
     "A",
     "normal"
+   ],
+   [
+    "N",
+    "R",
+    "normal"
+   ],
+   [
+    "E",
+    "R",
+    "crawl"
+   ],
+   [
+    "W",
+    "S",
+    "normal"
+   ],
+   [
+    "Q",
+    "S",
+    "crawl"
    ]
   ],
   "nests": {
@@ -3222,7 +3387,8 @@
     "status": "established",
     "route_to": "N",
     "territory": 18,
-    "den": "adit"
+    "den": "adit",
+    "night_route_to": "A"
    },
    "n3": {
     "space": "Q",
@@ -3233,7 +3399,8 @@
     "status": "new",
     "route_to": "E",
     "territory": 16,
-    "den": "lattice"
+    "den": "lattice",
+    "night_route_to": "N"
    }
   },
   "wanderers": [
@@ -3260,6 +3427,12 @@
     "species": "skirmisher",
     "space": "P",
     "route_to": "N"
+   },
+   {
+    "id": "w5",
+    "species": "crystal_goblin",
+    "space": "S",
+    "route_to": "W"
    }
   ],
   "sentinels": [
@@ -3712,6 +3885,150 @@
      "energy": 1.5,
      "range": 14
     }
+   },
+   "G": {
+    "name": "Stepping Stones",
+    "one_liner": "Flat stones lie in a staggered line across a damp floor, each a short hop from the last.",
+    "mission": "stealth",
+    "main": {
+     "kind": "stepping_stones"
+    },
+    "support": [
+     {
+      "class": "phenomenon",
+      "what": "a thin film of water makes the floor shine"
+     },
+     {
+      "class": "creatures",
+      "what": "pale grubs cling to the underside of the stones"
+     }
+    ],
+    "entrance": {
+     "from": "D"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "D",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "drips between the stones",
+     "light": "grey, reflected from the wet floor",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "The stones are the dry way through, which makes them the way everything else comes too.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "one stone has tilted, revealing a gap beneath"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "wild"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.7,
+      0.8
+     ],
+     "energy": 1.3,
+     "range": 10
+    }
+   },
+   "H": {
+    "name": "Low Slab",
+    "one_liner": "A single huge slab hangs just over head height, so the chamber must be crossed bent low.",
+    "mission": "stealth",
+    "main": {
+     "kind": "hanging_slab"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the slab is wedged between two walls"
+     },
+     {
+      "class": "creatures",
+      "what": "small bones are tucked into the gap above"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "A",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "dust ticking down from the slab",
+     "light": "dim, slanting under the slab",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Anything taller than a goblin has to go around, and goblins know it.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "the slab has settled, narrowing the way under it"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.9,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.6,
+      0.8
+     ],
+     "energy": 1.2,
+     "range": 9
+    }
    }
   },
   "links": [
@@ -3759,6 +4076,26 @@
     "D",
     "F",
     "normal"
+   ],
+   [
+    "D",
+    "G",
+    "normal"
+   ],
+   [
+    "C",
+    "G",
+    "crawl"
+   ],
+   [
+    "A",
+    "H",
+    "normal"
+   ],
+   [
+    "E",
+    "H",
+    "crawl"
    ]
   ],
   "nests": {
@@ -3771,7 +4108,8 @@
     "status": "new",
     "route_to": "C",
     "territory": 15,
-    "den": "burrow"
+    "den": "burrow",
+    "night_route_to": "F"
    }
   },
   "wanderers": [
@@ -3798,6 +4136,12 @@
     "id": "w4",
     "species": "skirmisher",
     "space": "F",
+    "route_to": "D"
+   },
+   {
+    "id": "w5",
+    "species": "skirmisher",
+    "space": "G",
     "route_to": "D"
    }
   ],
@@ -4149,7 +4493,8 @@
     "status": "established",
     "route_to": "B",
     "territory": 15,
-    "den": "ossuary"
+    "den": "ossuary",
+    "night_route_to": "A"
    }
   },
   "wanderers": [

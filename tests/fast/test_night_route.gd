@@ -32,4 +32,6 @@ func test_start_region_nests_have_night_routes_that_differ() -> void:
 	assert_gt(with_night, 0, "aloitusalueella on yöreittejä")
 	for rid in ["r2", "r3", "r4", "r5"]:
 		for n in DataDB.region_def(rid)["nests"]:
-			assert_true((n.get("night_route", []) as Array).is_empty(), "uudet asiat vain aloitusalueelle: " + rid)
+			var nr2: Array = n.get("night_route", [])   # 26.11.: night routes carried over to every region
+			assert_false(nr2.is_empty(), "night route present: %s %s" % [rid, str(n["id"])])
+			assert_ne(nr2, n["route"], "night route differs from the day route: %s %s" % [rid, str(n["id"])])

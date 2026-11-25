@@ -29,6 +29,15 @@ class Cave {
     return this.c;
   }
 }
+// Shared geometry for the main features of the chambers added in the 26.11. expansion (r3, r4); returns the focus point or null if the kind is not handled here
+function expKind(c, m, x, cy, z, rx, rz, low, ux = 0, uz = 0) {
+  const fl = cy - low;
+  if (m.kind === "ridge_line") { for (let i = 0; i < 4; i++) c.solid(x - 4.5 + i * 3.0, fl + 0.3, z + (i % 2 ? 1.2 : -1.2), 2.0, 0.8, 1.1); return [x, fl + 1.6, z + 4.5]; }
+  if (m.kind === "obelisks") { for (let i = 0; i < 5; i++) { const a = Math.PI * 2 * i / 5 + 0.5; if (Math.cos(a) * ux + Math.sin(a) * uz > 0.6) continue; c.solid(x + Math.cos(a) * 3.6, cy, z + Math.sin(a) * 3.6, 0.45, 4.0, 0.45); } return [x, fl + 1.8, z]; }
+  if (m.kind === "stepping_stones") { for (let i = 0; i < 6; i++) c.solid(x - 5 + i * 2.0, fl + 0.2, z + Math.sin(i * 1.3) * 2.2, 0.9, 0.5, 0.9); return [x, fl + 1.6, z]; }
+  if (m.kind === "hanging_slab") { c.solid(x, cy + 1.6, z, 3.6, 0.7, 2.6); return [x, fl + 1.4, z - 4.0]; }
+  return null;
+}
 // Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
 function stub(cave, m, y, dir, L = 10) {
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
@@ -308,6 +317,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // pesäkammiot sivukäytävien takana (oma tila: pesä ei ole avoimessa salissa)
   c.hall(34, 13, -14, 8, 5, 8, 3.5, false); c.tube([[18, 12, -14], [26, 12.5, -14], [34, 13, -14]], 3.2);
   c.hall(-34, 13, 14, 8, 5, 8, 3.5, false); c.tube([[-18, 12, 14], [-26, 12.5, 14], [-34, 13, 14]], 3.2);
+  // Expansion 26.11.: two more chambers off the side tunnels (own rng)
+  { let sx = 9191; const jx = (a) => { sx = (sx * 1103515245 + 12345) & 0x7fffffff; return (sx / 0x7fffffff - 0.5) * 2 * a; };
+    c.hall(40, 12, 22, 6, 4, 6, 3); c.wind([18, 12, 24], [40, 12, 22], 2.8, 2, 3, 0, jx);
+    c.hall(-42, 12, -6, 6, 4, 6, 3); c.wind([-18, 12, -4], [-42, 12, -6], 2.8, 2, 3, 0, jx); }
   // Tyyli (21.11.): oma geologia (kylmä, sinertävä kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
   c.c.noise = { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.30, 0.30, 0.38], wall: [0.24, 0.25, 0.34], ceil: [0.13, 0.14, 0.22], accent: [0.55, 0.62, 0.90], pattern_scale: 0.08, contrast: 0.45, strata: 0.14, crack_amount: 0.35 };
@@ -318,7 +331,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.wind([-28, 10, -24], [-6, 13, -42], 2.8, 2, 3, 0, j3);     // kaatuneet laatat -> korotettu pohja
   // Tilat (data/spaces.json r3): jokaisella oma pääpiirre geometriana, eri kuin muilla alueilla
   const SP3 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r3;
-  const H3 = { N: [0, 19, 0, 14, 30, 10], A: [0, 13, -46, 13, 12, 8], E: [0, 10, 44, 8, 7, 3], W: [-28, 10, -24, 6, 6, 3], P: [34, 13, -14, 8, 8, 3.5], Q: [-34, 13, 14, 8, 8, 3.5] };
+  const H3 = { N: [0, 19, 0, 14, 30, 10], A: [0, 13, -46, 13, 12, 8], E: [0, 10, 44, 8, 7, 3], W: [-28, 10, -24, 6, 6, 3], P: [34, 13, -14, 8, 8, 3.5], Q: [-34, 13, 14, 8, 8, 3.5], R: [40, 12, 22, 6, 6, 3], S: [-42, 12, -6, 6, 6, 3] };
   const spaces3 = {}, glows3 = [];
   for (const k in SP3.spaces) {
     const sp = JSON.parse(JSON.stringify(SP3.spaces[k])), m = sp.main;
@@ -330,6 +343,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "slabs") { c.solid(x - 3.4, fl + 1.4, z + 1.6, 0.4, 1.4, 1.6); c.solid(x - 1.8, fl + 1.4, z - 0.3, 0.4, 1.4, 1.6); c.solid(x - 3.2, fl + 1.4, z - 2.2, 0.4, 1.4, 1.5); focus = [x - 2.6, fl + 3.6, z - 0.2]; }   // pystyssä nojaavat laatat, joiden välissä on kapeita koloja
     else if (m.kind === "tailings") { c.solid(x + 3.0, fl + 0.4, z + 2.5, 2.4, 0.9, 2.0); c.solid(x + 4.4, fl + 0.3, z + 1.4, 1.5, 0.6, 1.3); c.solid(x + 2.0, fl + 0.25, z + 3.9, 1.3, 0.5, 1.0); focus = [x + 3.0, fl + 2.4, z + 2.5]; }
     else if (m.kind === "shelf") { c.solid(x - 6.0, fl + 2.2, z - 1, 1.6, 0.5, 4.2); focus = [x - 4.2, fl + 3.1, z - 1]; }
+    else { const f0 = H3[sp.entrance.from], q0 = Math.hypot(f0[0] - x, f0[2] - z) || 1; const ek = expKind(c, m, x, cy, z, rx, rz, low, (f0[0] - x) / q0, (f0[2] - z) / q0); if (ek) focus = ek; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H3[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
@@ -366,10 +380,16 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Tilat (data/spaces.json r4): kuusi kammiota; kammiot J1, J2, J3, J5, J6 ja keskuskammio (c.c.halls: 0, 1, 2, 4, 5, 8)
   const SP4 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r4;
   const hh = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
-  const H4 = { A: hh(0), B: hh(1), C: hh(2), D: hh(4), E: hh(5), F: hh(8) };
+  // Expansion 26.11.: two more chambers (appended after the old halls so the old indices stay put)
+  c.hall(40, 6.2, 8, 5, 3.2, 5, 2.4); c.hall(-42, 9.2, -8, 5, 3.2, 5, 2.4);
+  const H4 = { A: hh(0), B: hh(1), C: hh(2), D: hh(4), E: hh(5), F: hh(8), G: hh(9), H: hh(10) };
   let sj4 = 4141; const j4 = (a) => { sj4 = (sj4 * 1103515245 + 12345) & 0x7fffffff; return (sj4 / 0x7fffffff - 0.5) * 2 * a; };   // oma satunnaisluku: muiden alueiden luvut eivät siirry
   c.wind([2, 7, 4], [-12, 8.2, 8], 1.7, 2, 3, 0, j4);       // keskuskammio -> J2
   c.wind([2, 7, 4], [26, 5.2, -8], 1.7, 2, 3, 0, j4);       // keskuskammio -> J5
+  c.wind([16, 6.2, 8], [40, 6.2, 8], 1.8, 2, 3, 0, j4);      // J4 -> east chamber (G)
+  c.wind([28, 5.2, -10], [40, 6.2, 8], 1.8, 2, 3, 0, j4);     // J5 -> east chamber (second route)
+  c.wind([-30, 9.2, 0], [-42, 9.2, -8], 1.8, 2, 3, 0, j4);   // J1 -> west chamber (H)
+  c.wind([-26, 8.2, -20], [-42, 9.2, -8], 1.8, 2, 3, 0, j4); // J8 -> west chamber (second route)
   const spaces4 = {}, glows4 = [];
   for (const k in SP4.spaces) {
     const sp = JSON.parse(JSON.stringify(SP4.spaces[k])), m = sp.main;
@@ -383,6 +403,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "gouges") { for (const dg of [-110, -80, -50]) { const a = dg * Math.PI / 180, mx = x + Math.cos(a) * rx * 0.9, mz = z + Math.sin(a) * rz * 0.9; c.tube([[mx, fl + 1.3, mz], [mx + Math.cos(a) * 2.2, fl + 1.3, mz + Math.sin(a) * 2.2], [mx + Math.cos(a) * 4.0, fl + 1.3, mz + Math.sin(a) * 4.0]], [1.1, 1.0, 1.0]); } focus = [x + Math.cos(-80 * Math.PI / 180) * rx * 0.62, fl + 1.5, z + Math.sin(-80 * Math.PI / 180) * rz * 0.62]; }
     else if (m.kind === "sill") { c.solid(x, fl + 0.3, z, rx * 0.8, 0.3, 1.5); focus = front(x, z, 0.0); focus[1] = fl + 1.3; }
     else if (m.kind === "spire") { c.solid(x, fl + 3.5, z, 1.3, 3.6, 1.3); focus = front(x, z, 1.3); }
+    else { const ek = expKind(c, m, x, cy, z, rx, rz, low, ux, uz); if (ek) focus = ek; }
     m.focus = focus.map(v => +v.toFixed(2));
     const ddx0 = from[0] - x, ddz0 = from[2] - z, L0 = Math.hypot(ddx0, ddz0) || 1;
     const ex = x + ddx0 / L0 * rx * 0.75, ez = z + ddz0 / L0 * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
