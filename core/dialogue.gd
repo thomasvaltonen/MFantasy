@@ -1,0 +1,131 @@
+class_name Dialogue
+extends RefCounted
+## Dialogue runner (data/dialogue.json). A dialogue is a graph of nodes; each node has the speaker's text and choices. Choices can carry a condition
+## ("when", the same condition language as skills and evolutions) and effects ("do"), and lead to another node ("goto") or end the talk (no goto).
+## Effects: {"counter": name, "add": n} (also used as flags: a counter >= 1), {"rep": faction, "delta": n}, {"give": item, "count": n},
+## {"message": text}. A node may have its own "do" effects, run when the node is entered.
+
+const EFFECT_KEYS := ["counter", "rep", "give", "message"]
+
+var id := ""
+var def: Dictionary = {}
+var node_id := "start"
+var ended := false
+var _ctx_fn: Callable
+
+
+## `ctx_fn` returns the condition context (run.ctx()); a Callable keeps the runner testable without a running game.
+func _init(p_id: String, ctx_fn: Callable = Callable()) -> void:
+	id = p_id
+	def = (DataDB.dialogue.get("dialogues", {}) as Dictionary).get(p_id, {})
+	_ctx_fn = ctx_fn if ctx_fn.is_valid() else func() -> Dictionary: return GameState.run.ctx() if GameState.run != null else {}
+	ended = def.is_empty()
+	if not ended:
+		_enter("start")
+
+
+static func exists(p_id: String) -> bool:
+	return (DataDB.dialogue.get("dialogues", {}) as Dictionary).has(p_id)
+
+
+func speaker() -> String:
+	return str(def.get("speaker", ""))
+
+
+func _node() -> Dictionary:
+	return (def.get("nodes", {}) as Dictionary).get(node_id, {})
+
+
+func text() -> String:
+	return str(_node().get("text", ""))
+
+
+func _enter(nid: String) -> void:
+	node_id = nid
+	for e in _node().get("do", []):
+		apply_effect(e)
+
+
+## Visible choices: [{"text": String, "index": int}] where index is the position in the node's own list.
+func choices() -> Array:
+	var out: Array = []
+	if ended:
+		return out
+	var ch: Array = _node().get("choices", [])
+	var ctx: Dictionary = _ctx_fn.call()
+	for i in ch.size():
+		var c: Dictionary = ch[i]
+		if Conditions.evaluate(c.get("when", {}), ctx):
+			out.append({"text": str(c["text"]), "index": i})
+	return out
+
+
+## Pick the n-th visible choice (0-based). Applies its effects, then moves on or ends the talk.
+func choose(visible_index: int) -> void:
+	var vis := choices()
+	if ended or visible_index < 0 or visible_index >= vis.size():
+		return
+	var c: Dictionary = (_node().get("choices", []) as Array)[int(vis[visible_index]["index"])]
+	for e in c.get("do", []):
+		apply_effect(e)
+	var go := str(c.get("goto", ""))
+	if go == "":
+		ended = true
+	else:
+		_enter(go)
+		if choices().is_empty() and _node().get("choices", []).is_empty():
+			pass   # a node without choices is shown until the player closes it
+
+
+func apply_effect(e: Dictionary) -> void:
+	if e.has("counter"):
+		Events.counter.emit(str(e["counter"]), float(e.get("add", 1.0)))
+	if e.has("rep"):
+		Factions.change(GameState.world, str(e["rep"]), float(e.get("delta", 0.0)))
+	if e.has("give") and GameState.run != null:
+		var item := str(e["give"])
+		GameState.run.pouch[item] = int(GameState.run.pouch.get(item, 0)) + int(e.get("count", 1))
+	if e.has("message"):
+		Events.message.emit(str(e["message"]), "info")
+
+
+## Data check used by DataDB: every goto exists, every condition and effect is valid, every dialogue has a start node.
+static func validate_all(data: Dictionary) -> Array[String]:
+	var errs: Array[String] = []
+	var dl: Dictionary = data.get("dialogues", {})
+	for did in dl:
+		var d: Dictionary = dl[did]
+		var nodes: Dictionary = d.get("nodes", {})
+		if not nodes.has("start"):
+			errs.append("dialogue %s: no start node" % did)
+		for nid in nodes:
+			var n: Dictionary = nodes[nid]
+			if str(n.get("text", "")) == "":
+				errs.append("dialogue %s.%s: empty text" % [did, nid])
+			for e in n.get("do", []):
+				errs.append_array(_check_effect(e, "%s.%s" % [did, nid]))
+			for i in (n.get("choices", []) as Array).size():
+				var c: Dictionary = (n["choices"] as Array)[i]
+				var where := "%s.%s.choice%d" % [did, nid, i]
+				if str(c.get("text", "")) == "":
+					errs.append("dialogue %s: empty choice text" % where)
+				if c.has("goto") and str(c["goto"]) != "" and not nodes.has(str(c["goto"])):
+					errs.append("dialogue %s: goto %s does not exist" % [where, str(c["goto"])])
+				errs.append_array(Conditions.validate(c.get("when", {}), where))
+				for e in c.get("do", []):
+					errs.append_array(_check_effect(e, where))
+	return errs
+
+
+static func _check_effect(e: Variant, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	if not (e is Dictionary):
+		errs.append("%s: effect is not an object" % where)
+		return errs
+	var known := false
+	for k in EFFECT_KEYS:
+		if (e as Dictionary).has(k):
+			known = true
+	if not known:
+		errs.append("%s: unknown effect %s" % [where, str(e)])
+	return errs

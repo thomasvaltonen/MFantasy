@@ -596,7 +596,13 @@ func _site_ember_camp(c: Vector2) -> void:
 	ember_figures["ember_shaman"] = _ember_figure(EMBER_SHAMAN_MODEL, c + fwd * 1.0 + side * 3.6, fire_pos, "ember_shaman", 1.0)
 	var kin: Array = [[-fwd * 2.0 - side * 3.2], [fwd * 3.2 - side * 2.0], [fwd * 2.4 + side * 4.4], [-fwd * 1.0 + side * 3.8]]
 	for i in kin.size():
-		_ember_figure("", c + (kin[i][0] as Vector2), fire_pos, "ember_goblin", 0.62, i)
+		var kin_fig := _ember_figure("", c + (kin[i][0] as Vector2), fire_pos, "ember_goblin", 0.62, i)
+		if i == 0 and kin_fig != null:   # the first camp member keeps watch on the road and can be talked to
+			var talk := DialogueTrigger.new()
+			talk.dialogue_id = "ember_scout"
+			talk.speaker = "Ember Scout"
+			talk.position = Vector3(0, 0.8, 0)
+			kin_fig.add_child(talk)
 
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
@@ -856,6 +862,44 @@ func _village(v: Dictionary) -> void:
 				_settle(cr, 0.5)
 	_village_dressing(c)
 	_fence(c, village_radius * 0.95)
+	_villagers(c)
+
+
+## Villagers (talkable figures, stand-in rigs): the gate guard and the well keeper stand in the square and talk (data/dialogue.json).
+func _villagers(c: Vector2) -> void:
+	var who := [["village_guard", "Gate Guard", Vector2(-3.0, 2.0), Color(0.55, 0.5, 0.45)], ["village_keeper", "Well Keeper", Vector2(1.0, 6.6), Color(0.5, 0.45, 0.55)]]
+	for w in who:
+		var xz: Vector2 = c + (w[2] as Vector2)
+		var g: Variant = ground_at(xz.x, xz.y)
+		if g == null:
+			continue
+		var holder := PropHolder.new()
+		holder.set_meta("prop_role", "ember_goblin")   # reuse the generic inspect text until villagers get their own
+		holder.position = g
+		holder.rotation.y = atan2(c.x - xz.x, c.y - xz.y)
+		add_child(holder)
+		var rig := GoblinRig.create(w[3] as Color)
+		rig.scale = Vector3.ONE * 1.05
+		holder.add_child(rig)
+		var ap := GoblinRig.anim_player(rig)
+		if ap != null and ap.has_animation("Idle"):
+			ap.play("Idle")
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.4
+		cap.height = 1.7
+		cs.shape = cap
+		cs.position = Vector3(0, 0.9, 0)
+		sb.add_child(cs)
+		holder.add_child(sb)
+		var talk := DialogueTrigger.new()
+		talk.dialogue_id = str(w[0])
+		talk.speaker = str(w[1])
+		talk.position = Vector3(0, 0.9, 0)
+		holder.add_child(talk)
+		_settle(holder, 1.2)
 
 
 ## Kylän koristeet: kaivo, kärryt, pöytä ja kyltti keskustan lähellä sekä tynnyreitä, laatikoita, polttopuita ja lyhtyjä talojen ovien vieressä. Oma satunnaislukugeneraattori (ei siirrä kasvillisuutta).

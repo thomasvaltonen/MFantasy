@@ -17,6 +17,8 @@ signal nest_destroyed(region_id: String, nest_id: String)
 signal loot_opened(box: Node)
 signal evolved(form_id: String)
 signal evolution_phase(phase: String)   # "collapse", "cocoon", "emerge", "end" tai "interrupted" (HUD pimentää ja piilottaa paneelit)
+## A talkable figure was used (DialogueTrigger): the HUD opens the dialogue panel.
+signal dialogue_requested(dialogue_id: String, speaker: String)
 signal run_won
 signal appraised(type_id: String)
 ## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)

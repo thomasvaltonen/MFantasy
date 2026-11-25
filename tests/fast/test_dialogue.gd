@@ -1,0 +1,95 @@
+extends GutTest
+## Dialogue system (core/dialogue.gd, data/dialogue.json): data validity, conditions on choices, effects, and ending.
+
+var _counters: Dictionary = {}
+
+
+func _ctx() -> Dictionary:
+	return {"counters": _counters, "skills": {}, "stats": {}}
+
+
+func _on_counter(name: String, amount: float) -> void:
+	_counters[name] = float(_counters.get(name, 0.0)) + amount
+
+
+func before_each() -> void:
+	_counters = {}
+	Events.counter.connect(_on_counter)
+	GameState.new_world(5)
+
+
+func after_each() -> void:
+	Events.counter.disconnect(_on_counter)
+
+
+func test_dialogue_data_is_valid() -> void:
+	assert_eq(Dialogue.validate_all(DataDB.dialogue), [], "all gotos, conditions and effects are valid")
+	assert_true(Dialogue.exists("ember_scout"))
+	assert_false(Dialogue.exists("nobody"))
+
+
+func test_choices_follow_conditions_and_effects_open_new_choices() -> void:
+	var d := Dialogue.new("ember_scout", _ctx)
+	assert_false(d.ended)
+	assert_eq(d.speaker(), "Ember Scout")
+	var first := d.choices()
+	assert_eq(first.size(), 2, "before the first answer only 'pit' and 'leave' are offered")
+	d.choose(0)   # "I was thrown into the pit..."
+	assert_eq(d.node_id, "pit")
+	assert_eq(float(_counters.get("talked_scout", 0.0)), 1.0, "the counter effect ran")
+	d.choose(1)   # "I will remember that." -> back to start
+	assert_eq(d.node_id, "start")
+	assert_eq(d.choices().size(), 4, "after talking, the chief and need choices unlock")
+	assert_gt(float(GameState.world.reputation.get("hearth", 0.0)), 3.0, "reputation effect applied")
+
+
+func test_choice_without_goto_ends_the_talk() -> void:
+	var d := Dialogue.new("ember_scout", _ctx)
+	d.choose(1)   # "Nothing. I am leaving."
+	assert_true(d.ended)
+	assert_eq(d.choices().size(), 0)
+
+
+func test_unknown_dialogue_is_ended_immediately() -> void:
+	var d := Dialogue.new("no_such_talk", _ctx)
+	assert_true(d.ended)
+	assert_eq(d.text(), "")
+
+
+func test_trigger_prompt_and_event() -> void:
+	var t := DialogueTrigger.new()
+	t.dialogue_id = "ember_scout"
+	t.speaker = "Ember Scout"
+	add_child_autofree(t)
+	assert_eq(t.prompt(), "[E] Talk: Ember Scout")
+	var got := []
+	var cb := func(id: String, who: String) -> void: got.append([id, who])
+	Events.dialogue_requested.connect(cb)
+	t.interact(null)
+	Events.dialogue_requested.disconnect(cb)
+	assert_eq(got, [["ember_scout", "Ember Scout"]])
+	var none := DialogueTrigger.new()
+	none.dialogue_id = "missing"
+	add_child_autofree(none)
+	assert_eq(none.prompt(), "", "no prompt for a missing dialogue")
+
+
+func test_panel_sits_at_the_bottom_inside_the_screen_and_choices_work() -> void:
+	var host := Control.new()
+	host.size = Vector2(1920, 1080)
+	add_child_autofree(host)
+	var p := DialoguePanel.open(host, "ember_scout")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_gte(p.size.x, 600.0, "wide enough to read")
+	assert_lte(p.position.y + p.size.y, 1080.0, "inside the screen")
+	assert_gt(p.position.y, 300.0, "in the lower part of the screen")
+	var buttons := 0
+	for c in p._box.get_children():
+		if c is Button:
+			buttons += 1
+	assert_eq(buttons, 2, "two visible choices at the start")
+	p._pick(0)
+	assert_eq(p.dialogue.node_id, "pit")
+	p.close()
+	assert_false(get_tree().paused, "closing resumes the game")

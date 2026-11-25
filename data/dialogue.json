@@ -1,0 +1,232 @@
+{
+ "_comment": "Dialogue graphs (core/dialogue.gd). nodes.start is required; choices: text, optional when (condition language), do (effects: counter/add, rep/delta, give/count, message), goto (node id; no goto ends the talk). Counters act as flags (counter >= 1).",
+ "dialogues": {
+  "ember_scout": {
+   "speaker": "Ember Scout",
+   "nodes": {
+    "start": {
+     "text": "You walk like one of the cursed, yet you look at me like one of us. Which are you?",
+     "choices": [
+      {
+       "text": "I was thrown into the pit. I climbed out.",
+       "goto": "pit",
+       "do": [
+        {
+         "counter": "talked_scout",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Where is the chief?",
+       "when": {
+        "counter": "talked_scout",
+        "gte": 1
+       },
+       "goto": "chief"
+      },
+      {
+       "text": "Is there anything you need?",
+       "when": {
+        "counter": "talked_scout",
+        "gte": 1
+       },
+       "goto": "need"
+      },
+      {
+       "text": "Nothing. I am leaving."
+      }
+     ]
+    },
+    "pit": {
+     "text": "Then the old words were not only words. The cursed do not climb out. Keep the hood low when the humans see you, and do not say that to anyone else.",
+     "choices": [
+      {
+       "text": "Why would I hide it?",
+       "goto": "hide"
+      },
+      {
+       "text": "I will remember that.",
+       "do": [
+        {
+         "rep": "hearth",
+         "delta": 4,
+         "message": "[The scout's trust in you grows]"
+        }
+       ],
+       "goto": "start"
+      }
+     ]
+    },
+    "hide": {
+     "text": "Because the ones who throw people into pits do not like it when someone comes back. We stayed here to watch the road, not to take sides.",
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "chief": {
+     "text": "Gone. He rose in the dark, and most of us went with him. Those of us who stayed keep the old fire and the old road.",
+     "choices": [
+      {
+       "text": "I will find him.",
+       "do": [
+        {
+         "counter": "asked_about_chief",
+         "add": 1
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "need": {
+     "text": "Spare mushrooms. The camp eats little these days.",
+     "choices": [
+      {
+       "text": "Take these (one glow mushroom).",
+       "when": {
+        "counter": "talked_scout",
+        "gte": 1
+       },
+       "do": [
+        {
+         "rep": "hearth",
+         "delta": 3,
+         "message": "[You shared your food]"
+        }
+       ],
+       "goto": "thanks"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "thanks": {
+     "text": "Fire keep you.",
+     "choices": []
+    }
+   }
+  },
+  "village_guard": {
+   "speaker": "Gate Guard",
+   "nodes": {
+    "start": {
+     "text": "Keep your hood up and your hands where I can see them. The road has been strange lately.",
+     "choices": [
+      {
+       "text": "What is strange about it?",
+       "goto": "road",
+       "do": [
+        {
+         "counter": "talked_guard",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "I am looking for work.",
+       "goto": "work"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "road": {
+     "text": "Carts that do not arrive. Camps that have gone quiet. And things coming out of the old mine that nobody wants to name.",
+     "choices": [
+      {
+       "text": "Who would pay to have that looked into?",
+       "goto": "work"
+      },
+      {
+       "text": "I will keep my eyes open.",
+       "do": [
+        {
+         "rep": "hearth",
+         "delta": 1
+        }
+       ],
+       "goto": "start"
+      }
+     ]
+    },
+    "work": {
+     "text": "The keeper at the well hears about every job in the village. Talk to her. And do not frighten the children.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_keeper": {
+   "speaker": "Well Keeper",
+   "nodes": {
+    "start": {
+     "text": "Fresh water, fresh news. Which do you want?",
+     "choices": [
+      {
+       "text": "The news.",
+       "goto": "news"
+      },
+      {
+       "text": "I need a favour: do not mention me.",
+       "when": {
+        "counter": "talked_guard",
+        "gte": 1
+       },
+       "goto": "quiet",
+       "do": [
+        {
+         "counter": "asked_quiet",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Nothing, thanks."
+      }
+     ]
+    },
+    "news": {
+     "text": "A band of travellers went up the road with a cart last week. They said the old mine mouth was boarded for a reason.",
+     "choices": [
+      {
+       "text": "Boarded by whom?",
+       "goto": "boards"
+      },
+      {
+       "text": "Thanks.",
+       "goto": "start"
+      }
+     ]
+    },
+    "boards": {
+     "text": "By people who knew what lived beneath. They left in a hurry, and so did the ones who came after.",
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "quiet": {
+     "text": "I did not see you. Few people come this way without a hood, and fewer still come back.",
+     "choices": []
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,106 @@
+class_name DialoguePanel
+extends PanelContainer
+## Dialogue window (noir theme, standard window panel): speaker, text, numbered choices (click or keys 1-9, Esc leaves). Pauses the game while open.
+
+signal closed
+
+var dialogue: Dialogue
+var _box: VBoxContainer
+
+
+static func open(parent: Control, dialogue_id: String, speaker_name: String = "") -> DialoguePanel:
+	var p := DialoguePanel.new()
+	p.dialogue = Dialogue.new(dialogue_id)
+	if speaker_name == "":
+		speaker_name = p.dialogue.speaker()
+	p.name = "DialoguePanel"
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.offset_left = -360.0
+	p.offset_right = 360.0
+	p.offset_bottom = -64.0
+	p.offset_top = -64.0
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	parent.add_child(p)
+	p._build(speaker_name)
+	parent.get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return p
+
+
+func _build(speaker_name: String) -> void:
+	_box = VBoxContainer.new()
+	_box.add_theme_constant_override("separation", UiStyle.SP2)
+	add_child(_box)
+	_refresh(speaker_name)
+
+
+func _refresh(speaker_name: String = "") -> void:
+	if speaker_name == "" and _box.get_child_count() > 0:
+		speaker_name = (_box.get_child(0) as Label).text
+	for c in _box.get_children():
+		_box.remove_child(c)
+		c.queue_free()
+	var who := Label.new()
+	who.text = speaker_name
+	who.theme_type_variation = &"TitleLabel"
+	who.add_theme_font_size_override("font_size", UiStyle.F_SUB)
+	who.add_theme_color_override("font_color", UiStyle.GOLD)
+	_box.add_child(who)
+	_box.add_child(HSeparator.new())
+	var t := Label.new()
+	t.text = dialogue.text()
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 680
+	t.add_theme_font_size_override("font_size", UiStyle.F_BODY)
+	t.add_theme_color_override("font_color", UiStyle.TEXT)
+	_box.add_child(t)
+	var ch := dialogue.choices()
+	if ch.is_empty():
+		var b := Button.new()
+		b.text = "[Esc] Leave"
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(close)
+		_box.add_child(b)
+		return
+	for i in ch.size():
+		var b := Button.new()
+		b.text = "%d. %s" % [i + 1, str(ch[i]["text"])]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_pick.bind(i))
+		_box.add_child(b)
+
+
+func _pick(i: int) -> void:
+	Sfx.play("ui_close")
+	dialogue.choose(i)
+	if dialogue.ended:
+		close()
+	else:
+		_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k := (event as InputEventKey).keycode
+	if k == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		close()
+	elif k >= KEY_1 and k <= KEY_9:
+		get_viewport().set_input_as_handled()
+		_pick(k - KEY_1)
+
+
+func close() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	closed.emit()
+	queue_free()

@@ -306,6 +306,7 @@ func _ready() -> void:
 	_death_panel.add_child(_death_label)
 
 	Events.player_died.connect(_on_player_died)
+	Events.dialogue_requested.connect(_on_dialogue_requested)
 	Events.run_won.connect(_on_victory)
 	Events.message.connect(_on_message)
 	Events.enemy_hit.connect(_on_enemy_hit)
@@ -995,6 +996,16 @@ func _restart_now() -> void:
 	get_tree().reload_current_scene()
 
 
+var _dialogue: DialoguePanel = null
+
+
+## A talkable figure was used: open the dialogue window (one at a time; the game pauses while it is open).
+func _on_dialogue_requested(dialogue_id: String, speaker_name: String) -> void:
+	if _dead or (_dialogue != null and is_instance_valid(_dialogue)):
+		return
+	_dialogue = DialoguePanel.open(_root, dialogue_id, speaker_name)
+
+
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
@@ -1010,6 +1021,8 @@ func _on_victory() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _dialogue != null and is_instance_valid(_dialogue):
+		return   # the dialogue window handles its own keys (1-9, Esc)
 	if BugPrompt.typing or KeybindList.capturing:
 		return   # bugiraportin tekstikenttä tai näppäimen uudelleenmääritys on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
