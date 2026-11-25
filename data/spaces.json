@@ -1782,7 +1782,9 @@
     "route_to": "B",
     "night_route_to": "E",
     "territory": 7,
-    "den": "shaft"
+    "den": "shaft",
+    "leader": "rock_spider",
+    "leader_chance": 1.0
    }
   },
   "wanderers": [
@@ -1812,7 +1814,7 @@
    },
    {
     "id": "w5",
-    "species": "rock_spider",
+    "species": "slag_spider",
     "space": "D",
     "route_to": "H"
    },
