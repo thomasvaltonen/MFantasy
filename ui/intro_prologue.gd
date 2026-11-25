@@ -19,6 +19,16 @@ const T_CHANT_STOP := 17.0
 const LIP_Z := -10.2
 var _moon: DirectionalLight3D
 var _mound: MeshInstance3D
+var _baby_model: Node3D
+var _hands_cam_pos := Vector3.ZERO
+const BABY_SCN := "res://assets/intro_meshy/intro_swaddled_goblin.glb"
+const HANDS_SCN := "res://assets/intro_meshy/intro_gripping_hands.glb"
+const BABY_SCALE := 0.55
+const BABY_YAW := 3.14159
+const HX := 1500.0
+const T_HANDS := 16.0
+const HANDS_YAW := 0.0
+var _hands_light: OmniLight3D
 var _baby_light: OmniLight3D
 const T_PUSH := 38.6
 const T_FALL := 40.4
@@ -105,6 +115,7 @@ func _ready() -> void:
 	_build_edge_set()
 	_build_shadow_set()
 	_build_seabed()
+	_build_hands_set()
 	cam = Camera3D.new()
 	cam.far = 500.0
 	cam.fov = 62.0
@@ -318,7 +329,13 @@ func _build_camp() -> void:
 		var rad: float = [2.2, 2.4, 2.9, 2.8, 2.4, 2.6, 2.9, 3.0, 2.6, 2.7, 3.2][i % 11]
 		_ring.append(NEWBORN_REST + Vector3(sin(ang) * rad, 0, cos(ang) * rad))
 	# vastasyntynyt (vaaleansininen) ja viereinen aikuinen (käsien vertailu otoksessa 3)
-	_newborn = _goblin(NEWBORN_TINT, 0.32, NEWBORN_REST, FIRE)
+	_newborn = Node3D.new()   # kapaloitu vauva (Meshy-malli), pää +y-päässä
+	_newborn.position = NEWBORN_REST
+	add_child(_newborn)
+	_baby_model = (load(BABY_SCN) as PackedScene).instantiate()
+	_baby_model.scale = Vector3.ONE * BABY_SCALE
+	_baby_model.rotation.y = BABY_YAW
+	_newborn.add_child(_baby_model)
 	_parent_gob = _goblin(Color(0.5, 0.45, 0.25), 0.66, NEWBORN_REST + Vector3(0.5, 0, 0.0), FIRE)
 	# vastasyntyneen alla nahkakääre: näyttää juuri syntyneeltä, ei seisovalta
 	var hide := _mat(Color(0.28, 0.19, 0.11), 1.0)
@@ -466,6 +483,26 @@ func _build_ledge() -> void:
 	for g in _edge_crowd:
 		_set_layers(g as Node, 5)
 	_set_layers(_newborn, 5)
+
+
+func _build_hands_set() -> void:
+	# otos 3b: pieni käsi aikuisen kädellä (Meshy-malli), lämmin tulen valo
+	var h: Node3D = (load(HANDS_SCN) as PackedScene).instantiate()
+	h.scale = Vector3.ONE * 0.9
+	h.position = Vector3(HX, 0.0, 0.0)
+	h.rotation.y = HANDS_YAW
+	add_child(h)
+	_hands_light = OmniLight3D.new()
+	_hands_light.light_color = Color(1.0, 0.55, 0.22)
+	_hands_light.omni_range = 4.0
+	_hands_light.light_energy = 1.3
+	add_child(_hands_light)
+	var fill := OmniLight3D.new()
+	fill.light_color = Color(0.5, 0.6, 1.0)
+	fill.omni_range = 4.0
+	fill.light_energy = 0.4
+	fill.position = Vector3(HX - 0.8, 0.6, -0.4)
+	add_child(fill)
 
 
 # --- Rakennus: varjoteatteri (otos 5) ------------------------------------------------------------
@@ -853,7 +890,7 @@ func _update_actors() -> void:
 	# vastasyntynyt: paikallaan (otokset 1–6), reunalla (7), putoaa (7–8), vedessä (9–11, oma hahmo)
 	var nb_pos := NEWBORN_REST + Vector3(0, -0.01, 0)
 	var nb_rot := Vector3(deg_to_rad(10.0) + 0.05 * sin(t * 4.6), atan2(0.4, -2.0), 0.07 * sin(t * 2.3))
-	_mound.visible = t < T_PUSH - 6.0
+	_mound.visible = false
 	if t >= T_PUSH - 6.0:
 		nb_pos = Vector3(EX, 0, -9.7)
 		nb_rot = Vector3.ZERO
@@ -865,7 +902,7 @@ func _update_actors() -> void:
 		nb_pos = Vector3(EX, _fall_y(t), -11.6)
 		nb_rot = Vector3(-deg_to_rad(105.0) - (t - T_FALL) * 1.4, 0.4 * (t - T_FALL), 0.3 * sin((t - T_FALL) * 2.0))
 	_newborn.visible = t < SHOTS[8]
-	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else (0.42 if t >= T_PUSH - 6.0 else 0.32 * (1.0 + 0.035 * sin(t * 5.2))))
+	_newborn.scale = Vector3.ONE * (1.3 if t >= T_FALL else (1.15 if t >= T_PUSH - 6.0 else 1.0 + 0.03 * sin(t * 5.2)))
 	_newborn.position = nb_pos
 	_newborn.rotation = nb_rot
 	_parent_gob.visible = t < 24.0
@@ -932,11 +969,17 @@ func _update_camera(shot: int) -> void:
 			_set_cam(k[0], k[1], k[2])
 		2:
 			# lähikuva: vastasyntyneen kasvot tulen valossa (väärä, sinertävä sävy), hidas työntö; kamera tulen puolella
-			var head := _bone_pos(_newborn, "Head")
+			var head := _newborn.to_global(_baby_model.basis * Vector3(0.0, 0.62, -0.2) * BABY_SCALE) - global_position
 			var lt := tt - SHOTS[2]
+			if tt >= T_HANDS:
+				var hk := smoothstep(0.0, 1.0, (tt - T_HANDS) / (SHOTS[3] - T_HANDS))
+				_set_cam(Vector3(HX + lerpf(0.55, 0.38, hk), 0.5, lerpf(0.75, 0.55, hk)), Vector3(HX - 0.05, 0.32, 0.0), 40.0)
+				_hands_light.position = Vector3(HX + 0.6, 0.9, 0.9)
+				_face_light.light_energy = 0.0
+				return
 			var dist := lerpf(0.75, 0.42, smoothstep(0.0, 1.0, lt / 6.0))
-			_set_cam(head + Vector3(0.12, 0.02, dist), head + Vector3(0.0, 0.0, 0.0), 38.0)
-			_face_light.position = head + Vector3(-0.25, 0.15, dist * 0.8)
+			_set_cam(head + Vector3(0.1, 0.3, dist), head + Vector3(0.0, -0.03, 0.0), 38.0)
+			_face_light.position = head + Vector3(-0.25, 0.25, dist * 0.8)
 			_face_light.light_energy = 1.3 * smoothstep(0.0, 1.5, lt)
 		3:
 			var k := _keys([[19.0, Vector3(-0.4, 0.55, 0.5), Vector3(-0.4, 0.5, 3.0), 52.0], [24.0, Vector3(-0.4, 0.5, 0.9), Vector3(-0.4, 0.55, 3.0), 44.0]], tt)
