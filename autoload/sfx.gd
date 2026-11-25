@@ -6,7 +6,24 @@ var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _ambient: AudioStreamPlayer
 var _last_play: Dictionary = {}
-var drips_enabled := false   # luolissa (ei ulkona eikä valikoissa): kaukaiset pisarat satunnaisin välein
+var drips_enabled := false
+var silent := false   ## intron aikana ei kuulu mitään pelin äänistä (tehosteet, tunnelma, silmukat); intron omat äänet soivat omilla soittimillaan
+var _silent_mood := ""
+var _loop_nodes: Array = []
+
+
+## Hiljentää pelin äänet (intro) tai palauttaa ne; tunnelma palautuu viimeksi pyydettyyn.
+func set_silent(v: bool) -> void:
+	if silent == v:
+		return
+	silent = v
+	for n in _loop_nodes:
+		if is_instance_valid(n):
+			(n as AudioStreamPlayer3D).stream_paused = v
+	if v:
+		stop_mood(0.2)
+	else:
+		set_mood(_silent_mood, 1.5)   # luolissa (ei ulkona eikä valikoissa): kaukaiset pisarat satunnaisin välein
 
 
 func _ready() -> void:
@@ -67,6 +84,8 @@ func _process(_delta: float) -> void:
 
 
 func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0, variant: int = -1) -> void:
+	if silent:
+		return
 	if not _streams.has(id) and not _samples.has(id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -282,6 +301,8 @@ func gain_of(id: String) -> float:
 
 ## Sijainnillinen ääni: vaimenee etäisyyden mukaan kuuntelijaan (kamera); liian kaukaa ei kuulu.
 func play_at(id: String, pos: Vector3, extra_db: float = 0.0, min_gap: float = 0.04, pitch: float = 1.0, max_len: float = -1.0) -> void:
+	if silent:
+		return
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -315,6 +336,8 @@ func attach_loop(id: String, parent: Node3D, pos: Vector3) -> AudioStreamPlayer3
 	p.autoplay = true
 	parent.add_child(p)
 	p.position = pos
+	_loop_nodes.append(p)
+	p.stream_paused = silent
 	return p
 
 
@@ -356,6 +379,9 @@ func set_edge_mood(mood_name: String, amount: float) -> void:
 
 
 func set_mood(mood_name: String, fade: float = 3.0) -> void:
+	if silent:
+		_silent_mood = mood_name   # palautetaan, kun hiljaisuus päättyy
+		return
 	if mood_name == _mood_name:
 		return
 	_mood_name = mood_name

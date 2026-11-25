@@ -156,7 +156,8 @@ func _ready() -> void:
 	if host == null:
 		_start_warm()
 	if _pro != null:
-		Sfx.set_mood("", 0.5)   # alkuosassa hiljaisuus (käyttäjä tuo sopivat äänet myöhemmin)
+		Sfx.set_mood("", 0.5)
+		Sfx.set_silent(true)   # alkuosan aikana ei kuulu pelin ääniä (ei tunnelmaa, tehosteita eikä silmukoita); käyttäjä tuo introon sopivat äänet myöhemmin
 	else:
 		Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 4.0)
 	Sfx.drips_enabled = false
@@ -284,6 +285,7 @@ func _on_prologue_finished() -> void:
 	var from_panels := _pro is IntroPanels
 	_pro.queue_free()
 	_pro = null
+	Sfx.set_silent(false)
 	if from_panels and host != null:
 		# sarjakuvan jälkeen ei herätyskohtausta: pelaaja saa ohjauksen heti altaan pohjalla (silmät aukeavat mustasta) ja uipi itse pintaan
 		host.begin_swim_start()
@@ -407,7 +409,12 @@ func _input(event: InputEvent) -> void:
 
 
 ## Upotettu intro loppuu: pelin ympäristö, ääni ja hahmo palautetaan ja intron solmut poistetaan (World kutsuu, kun alue on valmis).
+func _exit_tree() -> void:
+	Sfx.set_silent(false)
+
+
 func end_embedded() -> void:
+	Sfx.set_silent(false)
 	# Pelaajan hahmo jatkaa samasta animaatiohetkestä kuin intron hahmo (ei hyppyä asennossa)
 	if host != null and host.player != null and _goblin != null:
 		var iap := GoblinRig.anim_player(_goblin)
