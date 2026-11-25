@@ -1,0 +1,265 @@
+ui\band_label.gd:21 | Band
+ui\bug_prompt.gd:30 | HudPlate
+ui\bug_prompt.gd:41 | Bugiraportti
+ui\bug_prompt.gd:62 | [Bugiraportti tallennettu: %s]
+ui\character_menu.gd:8 | Inventaario
+ui\character_menu.gd:8 | Taidot
+ui\character_menu.gd:8 | Asetukset
+ui\character_menu.gd:30 | TabButtonOn
+ui\character_menu.gd:30 | TabButton
+ui\character_menu.gd:56 | Header
+ui\character_menu.gd:57 | Plaque
+ui\character_menu.gd:66 | Taso
+ui\character_menu.gd:66 | Taitopisteet
+ui\character_menu.gd:115 | Card
+ui\character_menu.gd:138 | Tilastot
+ui\character_menu.gd:140 | Stamina
+ui\character_menu.gd:141 | %.1f
+ui\character_menu.gd:141 | Puolustus
+ui\character_menu.gd:142 | Taikavoima
+ui\character_menu.gd:167 | Reppu
+ui\character_menu.gd:175 | %s  x%d
+ui\character_menu.gd:198 | DarkButton
+ui\character_menu.gd:201 | %s (%s)
+ui\character_menu.gd:230 | Varusteiden bonukset
+ui\character_menu.gd:238 | %s  %s%s
+ui\character_menu.gd:257 | Napsauta pukeaksesi.
+ui\character_menu.gd:284 | Slot
+ui\character_menu.gd:322 | \n\n\n%s
+ui\character_menu.gd:328 | %s\n%s\n(Napsauta riisuaksesi)
+ui\character_menu.gd:333 | %s\n—
+ui\character_menu.gd:371 | Idle
+ui\character_menu.gd:389 | Osaaminen
+ui\character_menu.gd:425 | %d / %d
+ui\character_menu.gd:438 | %d p
+ui\character_menu.gd:454 | %s  (%s)
+ui\character_menu.gd:454 |  + 
+ui\character_menu.gd:464 | Opittavissa
+ui\character_menu.gd:480 | Opi
+ui\character_menu.gd:497 | %s %s%s
+ui\character_menu.gd:498 |   ·  
+ui\character_menu.gd:509 | Tehosteet
+ui\character_menu.gd:509 | Tunnelma
+ui\character_menu.gd:509 | Hiiren herkkyys
+ui\character_menu.gd:519 | %d %%
+ui\hud.gd:90 | HudBare
+ui\hud.gd:95 | StatPlate
+ui\hud.gd:108 | VitalsPlate
+ui\hud.gd:132 | HudAccent
+ui\hud.gd:136 | HudNum
+ui\hud.gd:151 | Katto (kokemus kertyy)
+ui\hud.gd:164 | BottomCenter
+ui\hud.gd:173 | TopCenter
+ui\hud.gd:183 | ZoneLabel
+ui\hud.gd:195 | LogBox
+ui\hud.gd:209 | HudPlate
+ui\hud.gd:226 | BloodBar
+ui\hud.gd:236 | Plaque
+ui\hud.gd:322 | MilestoneBox
+ui\hud.gd:348 | HudCaps
+ui\hud.gd:354 | BarTrack
+ui\hud.gd:483 | TASO %d
+ui\hud.gd:485 | Taitopisteet %d
+ui\hud.gd:488 | %d / %d
+ui\hud.gd:511 | Slot
+ui\hud.gd:549 | CapsDim
+ui\hud.gd:600 | ???
+ui\hud.gd:734 | Card
+ui\hud.gd:800 | Puolustus
+ui\hud.gd:800 | Taikavoima
+ui\hud.gd:800 | Stamina
+ui\hud.gd:856 | KEHITYS
+ui\hud.gd:860 | %s   →   valitse seuraava muoto
+ui\hud.gd:894 | %.1f
+ui\hud.gd:895 | %s  %s%s
+ui\hud.gd:898 | Tasokatto %d
+ui\hud.gd:900 | Kehity
+ui\hud.gd:948 | TitleLabel
+ui\hud.gd:976 | Kuolit.
+ui\hud.gd:976 | Taso %d
+ui\hud.gd:1037 | %s\n%s
+ui\hud.gd:1037 | Aamu
+ui\hud.gd:1037 | Ilta
+ui\hud.gd:1069 | TAUKO
+ui\hud.gd:1070 | Title
+ui\hud.gd:1076 | JATKA
+ui\hud.gd:1076 | LOPETA
+ui\hud.gd:1084 | Esc palaa peliin\nPeli tallentuu automaattisesti
+ui\hud.gd:1085 | Hint
+ui\hud.gd:1188 | Kartta
+ui\hud.gd:1200 | %s  x%d
+ui\hud.gd:1201 | Ravinto +%d · voi antaa lahjaksi
+ui\hud.gd:1203 | Ota
+ui\hud.gd:1218 | Ota kaikki
+ui\hud.gd:1226 | Sulje
+ui\hud.gd:1252 | ScrollContainer
+ui\intro.gd:44 | [Tietoisuus palautuu.]
+ui\intro.gd:45 | [Tila: heikoin kaikista.]
+ui\intro.gd:134 | Idle
+ui\intro.gd:398 | k%d
+ui\intro.gd:400 | m%d
+ui\intro.gd:402 | j%d_%d
+ui\intro_prologue.gd:243 | Idle
+ui\intro_prologue.gd:264 | MeshInstance3D
+ui\intro_prologue.gd:313 | Flames
+ui\intro_prologue.gd:314 | CPUParticles3D
+ui\intro_prologue.gd:375 | Skeleton3D
+ui\intro_prologue.gd:414 | Halo
+ui\intro_prologue.gd:797 | bubble_%d
+ui\intro_prologue.gd:1037 | Head
+ui\keybind_list.gd:50 | MutedLabel
+ui\keybind_list.gd:63 | Palauta oletukset
+ui\keybind_list.gd:72 | Hint
+ui\layout_check.gd:12 | StatPlate
+ui\layout_check.gd:12 | TopCenter
+ui\layout_check.gd:12 | BottomCenter
+ui\layout_check.gd:12 | LogBox
+ui\layout_check.gd:12 | ZoneLabel
+ui\layout_check.gd:28 | %s ulkona ruudulta (%s, ruutu %s)
+ui\loading_screen.gd:18 | Maailmaa ladataan
+ui\map_overview.gd:87 | Slot
+ui\map_overview.gd:116 | Caps
+ui\map_overview.gd:123 | Hint
+ui\map_screen.gd:28 | Hint
+ui\map_screen.gd:82 | Yleiskartta
+ui\map_screen.gd:89 | TabButtonOn
+ui\map_screen.gd:89 | TabButton
+ui\noir.gd:57 | %d_%d
+ui\start_screen.gd:170 | GOBLIN
+ui\start_screen.gd:193 | Pelaa
+ui\start_screen.gd:195 | Testaa
+ui\start_screen.gd:196 | Asetukset
+ui\start_screen.gd:198 | Lopeta
+ui\start_screen.gd:250 | Takaisin
+ui\start_screen.gd:260 | Title
+ui\start_screen.gd:267 | Tehosteet
+ui\start_screen.gd:267 | Tunnelma
+ui\start_screen.gd:267 | Hiiren herkkyys
+ui\start_screen.gd:287 | Caps
+ui\start_screen.gd:360 | Uusi maailma
+ui\start_screen.gd:375 | %d.%d.%d %02d:%02d
+ui\start_screen.gd:398 | Poistetaanko maailma \
+ui\start_screen.gd:408 | Peruuta
+ui\start_screen.gd:415 | Poista
+ui\ui_fx.gd:38 | BaseButton
+ui\ui_style.gd:33 | (?<![.\\d])\\.(?![.\\d])
+ui\ui_style.gd:35 | (?<![.\\d])\\.\\s+(?=\\S)
+ui\ui_style.gd:36 |  – 
+ui\ui_style.gd:116 | Caps
+ui\world_row.gd:58 | Jatka
+ui\world_row.gd:63 | Poista
+ui\world_row.gd:72 | Button
+ui\world_row.gd:82 | RowHot
+ui\world_row.gd:82 | Row
+chest.gd:9 | Arkku
+chest.gd:62 | Lukittu: %s
+chest.gd:63 | [E] Avaa: %s
+chest.gd:65 | [E] Tutki: %s (%d)
+chest.gd:101 | [Otit: %s.]
+chest.gd:104 | [Otit: %s x%d.]
+chest.gd:118 | Avattu: 
+chest.gd:125 | kehittyneempi muoto
+chest.gd:126 | Lukossa. Avaamiseen tarvitaan: %s
+nest.gd:416 | AudioStreamPlayer3D
+nest.gd:434 | Remains
+landmark.gd:32 | Rauniosali
+landmark.gd:39 | Kivisukuisten patsas
+landmark.gd:54 | Pystyyn nostetut kivet
+transition.gd:94 | [E] Siirry: %s
+transition.gd:95 | Suljettu: %s
+transition.gd:114 | Vie kohteeseen: %s
+transition.gd:116 | Tila: 
+transition.gd:120 | kehittyneempi muoto
+transition.gd:125 | Tien avaamiseen tarvitaan: %s
+key_bindings.gd:12 | Eteen
+key_bindings.gd:13 | Taakse
+key_bindings.gd:14 | Vasemmalle
+key_bindings.gd:15 | Oikealle
+key_bindings.gd:16 | Juoksu
+key_bindings.gd:17 | Hiipiminen (vaihto)
+key_bindings.gd:18 | Hyppy
+key_bindings.gd:20 | Kevyt isku
+key_bindings.gd:21 | Raskas isku
+key_bindings.gd:27 | Arvioi
+key_bindings.gd:31 | Lahja
+key_bindings.gd:32 | Uhkaile
+key_bindings.gd:33 | Kehity
+key_bindings.gd:34 | Kartta
+key_bindings.gd:38 | Esc
+key_bindings.gd:38 | Bugiraportti
+key_bindings.gd:38 | F11
+key_bindings.gd:38 | R / Enter
+key_bindings.gd:176 | Hiiri vas.
+key_bindings.gd:177 | Hiiri oik.
+key_bindings.gd:178 | Hiiri keski
+key_bindings.gd:179 | Hiiri sivu 1
+key_bindings.gd:180 | Hiiri sivu 2
+key_bindings.gd:181 | Hiiri
+run_state.gd:151 | [Kehitys: %s.]
+run_state.gd:240 |  + 
+run_state.gd:277 | %s (taso %d)
+run_state.gd:304 | [Kehitit taitoa %s: taso %d.]
+pickup.gd:62 | ruumis (%s)
+pickup.gd:110 | MeshInstance3D
+pickup.gd:150 | %s   ·   taso %d
+pickup.gd:158 | Ravinto +%d   ·   HP +%d
+player.gd:183 | Idle
+player.gd:465 | skill_%d
+player.gd:937 | Taso %d   ·   HP %d / %d   ·   MP %d / %d   ·   Stamina %d / %d
+player.gd:941 | Kokemus %d / %d   ·   Taitopisteet %d   ·   Taitoja %d
+player.gd:1002 | Roll
+player.gd:1101 | Death01
+player.gd:1176 | Sprint
+player.gd:1323 | [G] Lahja   [H] Uhkaa
+player.gd:1325 |  % [str(Factions.cfg()[
+player.gd:1325 | ][m.faction_id()][
+player.gd:1328 | [E] Poimi: %s
+player.gd:1355 | Interact
+player.gd:1438 | MeshInstance3D
+player.gd:1608 | Liha (%s)
+player.gd:1609 | [Otit talteen: %s. Repussa %d.]
+player.gd:1644 | [Lahja otettiin vastaan: %s. %s suhtautuu sinuun %s.]
+player.gd:1667 |  Osa pakenee.
+player.gd:1667 |  Jotkut suuttuvat.
+player.gd:1940 | [Et tarvitse lepoa.]
+enemy.gd:456 |  ESTE=%s/%s
+enemy.gd:457 | JUMI 
+enemy.gd:457 |  r=
+enemy.gd:457 |  pos 
+enemy.gd:457 |  kohde 
+enemy.gd:457 |  reitti 
+enemy.gd:457 |  v 
+enemy.gd:457 |  liike 
+enemy.gd:576 | agentti valmis mutta kohde kaukana
+enemy.gd:585 | reitin pisteet omassa kohdassa
+enemy.gd:595 | SPINTRACE %s %s syy=%s pos=%s kohde=%s
+enemy.gd:597 |    
+enemy.gd:1033 | reviirin raja
+enemy.gd:1039 | matala katto
+enemy.gd:1468 | HP  %d / %d
+enemy.gd:1469 | Vastus: %s
+enemy.gd:1473 | Tila: %s
+enemy.gd:1475 | Havainto: %s
+enemy.gd:1479 | Varoo sinua (%d %%)
+enemy.gd:1480 | Asema: %s   ·   %s   ·   %s
+enemy.gd:1486 | Etu: %s   ·   vastakeino: %s
+enemy.gd:1486 | lyhyt ponnahdus
+enemy.gd:1730 | [%s raivostuu!]
+enemy.gd:2168 | Skeleton3D
+region.gd:37 | SLICE 
+region.gd:37 |  ms ennen kohtaa: 
+region.gd:74 | nests+traces
+region.gd:78 | items+rooms+chests
+region.gd:84 | landmarks+giants+sentinels+roamers
+region.gd:87 | wanderers+transitions
+region.gd:485 | asukas 
+region.gd:501 | Traces
+region.gd:545 | RoomClues
+region.gd:619 | RoomSqueeze
+region.gd:662 | huone 
+region.gd:688 | Arkku
+region.gd:733 | [%s odottaa. Tutki se (E).]
+region.gd:772 | tg_%s_%s
+region.gd:889 | navigointi: luokka 
+region.gd:922 | Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.
+region.gd:1097 | [%s kaatui.]

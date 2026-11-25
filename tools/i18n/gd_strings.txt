@@ -1,0 +1,221 @@
+enemy.gd:457 |  etäisyys 
+enemy.gd:572 | ei reittiä
+enemy.gd:574 | kohde ei saavutettavissa verkolla
+enemy.gd:578 | kaltevuus/seinä (törmäys)
+enemy.gd:587 | kääntyminen (katse ei seuraa liikesuuntaa)
+enemy.gd:1116 | [Vihollinen menetti jäljen. Pääsit pakoon.]
+enemy.gd:1466 |   (harvinainen yksilö)
+enemy.gd:1471 | Ryhmittymä: %s   ·   asenne sinuun: %s
+enemy.gd:1471 | ystävällinen
+enemy.gd:1471 | välinpitämätön
+enemy.gd:1473 | nälkäinen
+enemy.gd:1473 | kylläinen
+enemy.gd:1479 | Pelkää sinua
+enemy.gd:1479 | Pitää sinua uhkana tai saaliina
+enemy.gd:1480 | lepää
+enemy.gd:1482 | Ei lisäänny: laji ei synnytä uusia yksilöitä
+enemy.gd:1484 | Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s
+enemy.gd:1486 | kaukohyökkäys
+enemy_model.gd:190 | EnemyModel: UAL-animaatiota ei löydy: 
+enemy_model.gd:198 | EnemyModel: Mixamo-animaatiota ei löydy: 
+goblin_rig.gd:173 | GoblinRig: Mixamo-animaatiota ei löydy: 
+goblin_rig.gd:179 | GoblinRig: UAL-animaatiota ei löydy: 
+pickup.gd:144 | Vastakuollut. Syöminen täyttää nälkää, ja lihan voi ottaa talteen (T).
+pickup.gd:146 | Se hupenee ajan myötä.
+pickup.gd:160 | Syöminen kestää %.1f s. Talteen (T) lahjaksi.
+player.gd:313 | Nälkä
+player.gd:707 | [MP ei riitä.]
+player.gd:885 | [Ensimmäinen tarkkailu vei kaikki voimasi]
+player.gd:939 | Hyökkäys %.1f   ·   Puolustus %.1f   ·   Nopeus %.1f   ·   Taikavoima %.1f
+player.gd:1055 | Väistö
+player.gd:1329 | [E] Syö: %s   [T] Ota talteen
+player.gd:1342 | [Löysit varusteen: %s. Avaa Tab pukeaksesi.]
+player.gd:1619 | [Lahja hylätään. Vihamielinen ei ota vastaan.]
+player.gd:1633 | [Ei lahjaksi mitään. Ota syötävää talteen (T).]
+player.gd:1667 | [Uhkaat lähellä olevia.%s]
+player.gd:1751 | [Et voi kehittyä, kun vaara on lähellä.]
+player.gd:1943 | [Et voi levätä, kun vaara on lähellä.]
+player.gd:1988 | [Lepo päättyi. Voimat palasivat.]
+player.gd:2008 | [Jokin liikahtaa pimeässä.]
+crash_trail.gd:29 | KAATUMINEN: edellinen istunto (alkoi %s, viimeinen jälki %s) ei päättynyt puhtaasti: %s
+data_db.gd:66 | DataDB: tiedostoa ei voi avata: 
+data_db.gd:100 | balance.spawner: tuntematon vihollinen '%s'
+data_db.gd:107 | monsters.%s: tuntematon malli '%s'
+data_db.gd:116 | %s: tuntematon type
+data_db.gd:118 | %s: taidolla ei ole avaustapaa (start/unlock/buy)
+data_db.gd:123 | %s: yhdistyvä lähdetaito '%s' puuttuu
+data_db.gd:137 | %s: tuntematon aktiivinen efekti
+data_db.gd:143 | DataDB: puuttuva kenttä '%s' kohdassa %s
+data_db.gd:148 | evolutions: lähtömuoto 'goblin_weak' puuttuu
+data_db.gd:154 | evolutions.%s: tuntematon lähtömuoto '%s'
+data_db.gd:163 | evolutions.%s: tuntematon taito '%s'
+data_db.gd:166 | evolutions.%s: tuntematon stat '%s'
+data_db.gd:171 | evolutions.%s: mallillisella muodolla ei saa olla appearance-arvoja (sävy, hehku, osat, skaala)
+data_db.gd:182 | monsters.%s: tuntematon pudotus '%s'
+data_db.gd:187 | regions: 'start_region' tai 'regions' puuttuu
+data_db.gd:199 | %s: tuntematon vihollinen '%s'
+data_db.gd:203 | %s: pesän laji '%s' puuttuu
+data_db.gd:205 | %s: pesän johtaja '%s' puuttuu
+data_db.gd:208 | %s: tuntematon jättiläinen '%s'
+data_db.gd:210 | %s: '%s' ei ole kokoluokaltaan jättiläinen
+data_db.gd:213 | %s: tuntematon esine '%s'
+data_db.gd:219 | %s: siirtymän kohde '%s' puuttuu
+data_db.gd:226 | %s: siirtymällä '%s' ei ole vastaparia alueella '%s'
+data_db.gd:251 | ecology.species: tuntematon laji '%s'
+data_db.gd:255 | ecology.species.%s: saaliilla '%s' ei ole lajitietoa
+data_db.gd:259 | regions.%s: pesän lajilla '%s' ei ole ekologiatietoa
+data_db.gd:270 | presence.reasons.%s: tuntematon ankkuri
+data_db.gd:272 | presence.reasons.%s: tuntematon käytös
+data_db.gd:276 | presence.events.%s: tuntematon syy
+data_db.gd:288 | rooms.styles.%s: tuntematon materiaali '%s'
+data_db.gd:292 | rooms.styles.%s: palaa '%s' ei löydy
+data_db.gd:296 | regions.%s: huoneen tyyliä '%s' ei ole rooms.json:ssa
+data_db.gd:304 | props.roles.%s: mallia '%s' ei löydy
+data_db.gd:311 | survival.species_advantages: tuntematon laji '%s'
+data_db.gd:313 | survival.species_advantages.%s: tuntematon etu
+data_db.gd:328 | equipment.%s: tuntematon paikka '%s'
+data_db.gd:330 | equipment.%s: sama id kuin esineellä
+data_db.gd:333 | equipment.%s: vaikutuksella '%s' ei ole nimeä
+data_db.gd:336 | equipment.%s: tuntematon taito '%s'
+data_db.gd:345 | factions.%s: tuntematon laji '%s'
+data_db.gd:347 | factions: laji '%s' kuuluu kahteen ryhmittymään
+data_db.gd:352 | factions.relations: tuntematon ryhmittymä '%s'
+data_db.gd:355 | factions: ekologialajilla '%s' ei ole ryhmittymää
+data_db.gd:362 | posture.default: tuntematon avain '%s'
+data_db.gd:365 | posture.forms: tuntematon muoto '%s'
+data_db.gd:368 | posture.forms.%s: tuntematon avain '%s'
+data_db.gd:371 | posture.monsters: tuntematon laji '%s'
+bug_report.gd:84 | Korjattu, tarkistamatta pelissä
+conditions.gd:54 | %s: ehto ei ole objekti
+conditions.gd:80 | %s: lehtiehto tarvitsee lähteen (%s) ja vertailun (%s)
+detection.gd:71 | pimeässä hiipien (oma valo himmennetty)
+detection.gd:72 | pimeässä liikkuessa (oma valo)
+detection.gd:73 | soihdun lähellä
+detection.gd:74 | tulen ääressä
+equipment.gd:113 | Taito: %s +%d
+key_bindings.gd:22 | Taito 1
+key_bindings.gd:23 | Taito 2
+key_bindings.gd:24 | Taito 3
+key_bindings.gd:25 | Taito 4
+key_bindings.gd:26 | Syö / avaa
+key_bindings.gd:28 | Lepää
+key_bindings.gd:29 | Tarkka katselu (pidä)
+key_bindings.gd:30 | Kätke
+key_bindings.gd:35 | Valikko
+key_bindings.gd:38 | Tauko ja peruminen
+key_bindings.gd:38 | Koko näyttö
+key_bindings.gd:38 | Paluu lepopaikkaan kuoleman jälkeen
+key_bindings.gd:185 | Väli
+prop_audit.gd:275 | ei lattiaa
+prop_audit.gd:311 | päällekkäin
+region_gen.gd:189 | Kätkö
+run_state.gd:108 | [Uusi löytö: %s arvioitu. +%d XP]
+run_state.gd:163 | [Kehitys on mahdollinen. Paina V.]
+run_state.gd:195 | [Nälkä kalvaa. Etsi jotain syötävää.]
+run_state.gd:195 | [Nälkiinnyt. Vahinkoa ajan myötä.]
+run_state.gd:211 | [Söit: %s.]
+run_state.gd:216 | [Uusi taito saavutettu: %s.]
+run_state.gd:221 | [Osaaminen saavutti rajan. Taito %s nousi tasolle %d.]
+run_state.gd:226 | [Taso nousi: %d. Taitopisteitä käytettävissä: %d.]
+run_state.gd:232 | [Taidot voi yhdistää: %s. Avaa Taidot-välilehti.]
+run_state.gd:240 | [Taidot yhdistyivät: %s → %s.]
+run_state.gd:262 | Löytö: ei uutta voimaa, mutta saat 2 taitopistettä.
+run_state.gd:276 | [Löytö: %s, taso %d.]
+save.gd:37 | puuttuva kenttä: 
+save.gd:39 | väärä versio
+save.gd:41 | tuntematon muoto: 
+save.gd:44 | tuntematon taito: 
+survival.gd:50 | etäisyys
+survival.gd:223 | tasaväkinen
+bug_prompt.gd:47 | Kerro lyhyesti, mitä näet (Enter tallentaa, Esc tallentaa ilman tekstiä)
+bug_prompt.gd:62 | [Bugiraportin tallennus epäonnistui.]
+character_menu.gd:50 | %s tai Esc sulkee valikon
+character_menu.gd:141 | Hyökkäys
+character_menu.gd:142 | Nopeus
+character_menu.gd:169 | Syötävää ja lahjoja
+character_menu.gd:179 | Syö
+character_menu.gd:188 | Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.
+character_menu.gd:243 | Ei varusteita päällä.
+character_menu.gd:244 | Vie hiiri repun esineen päälle nähdäksesi sen tiedot.
+character_menu.gd:335 | Tyhjä paikka: %s
+character_menu.gd:390 | Passiiviset käytössä %d / %d   ·   Aktiiviset käytössä %d / %d
+character_menu.gd:405 | löytö
+character_menu.gd:411 | Käytössä – poista käytöstä
+character_menu.gd:411 | Ota käyttöön
+character_menu.gd:438 | Kehitä tasolle %d
+character_menu.gd:447 | Yhdistettävissä
+character_menu.gd:457 | Yhdistä
+character_menu.gd:467 | Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.
+character_menu.gd:509 | Äänenvoimakkuus
+character_menu.gd:528 | Koko näyttö (F11)
+character_menu.gd:533 | Näppäimet
+hud.gd:454 | [Väistö: %s]
+hud.gd:492 | NÄLKÄ
+hud.gd:676 | [Sinulla ei ole karttaa.]
+hud.gd:869 | Taso %d / %d: kehitys avautuu, kun taso on katossa.
+hud.gd:873 | Ei vielä kehityssuuntia: yksikään muoto ei ole avoinna.
+hud.gd:897 | Taito: %s
+hud.gd:920 | Ehdot eivät vielä täyty.
+hud.gd:924 | Arviointi paljastaa vielä suljetut polut:
+hud.gd:927 | Voit myös lykätä (%s tai Esc): kokemus kertyy talteen.
+hud.gd:934 | [Evoluutiota ei voitu aloittaa tässä. Etsi rauhallinen paikka.]
+hud.gd:976 | Kaikki alkaa alusta: maailma nollautuu, ja synnyt toiseen paikkaan luolassa.
+hud.gd:976 | [R] tai [Enter] aloita alusta
+hud.gd:984 | [Syvyys on valloitettu. Olet %s, taso %d. Aikaa on kulunut %d min. Peli jatkuu.]
+hud.gd:1037 | Päivä
+hud.gd:1076 | PÄÄVALIKKOON
+hud.gd:1174 | Tyhjä.
+hud.gd:1189 | Näyttää alueen rakenteen. M avaa.
+hud.gd:1231 | Ota esineet reppuun. Varusteet puetaan %s-valikossa. %s tai Esc sulkee.
+intro.gd:217 | Pidä mitä tahansa näppäintä pohjassa ohittaaksesi
+intro.gd:376 | Silmät tottuvat pimeään...
+keybind_list.gd:68 | Oletusnäppäimet palautettu.
+keybind_list.gd:85 | Paina näppäintä…
+keybind_list.gd:91 | Paina uutta näppäintä tai hiiren painiketta. Esc peruu.
+keybind_list.gd:116 | Näppäin oli toisella toiminnolla (%s): toiminnot vaihtoivat paikkaa.
+layout_check.gd:33 | %s <-> %s päällekkäin (%s)
+map_overview.gd:115 | Tuntematon alue
+map_overview.gd:122 | Tässä olet
+map_overview.gd:122 | Ei vielä käyty
+map_screen.gd:27 | %s tai Esc sulkee
+start_screen.gd:197 | Tekijät
+start_screen.gd:314 | Tekijätiedot puuttuvat.
+start_screen.gd:335 | Ei tallennettuja maailmoja.
+start_screen.gd:373 | ei vielä pelattu
+world_row.gd:102 | Nimi ei voi olla tyhjä
+cave_gen.gd:89 | luola: näytteet %d ms, pehmennys %d ms, verkotus %d ms (%d x %d x %d näytettä)
+chest.gd:71 | [Arkku on lukossa. Se ei aukea vielä sinulta.]
+chest.gd:98 | [Löysit kartan. M avaa sen.]
+chest.gd:118 | kyllä
+chest.gd:120 | Sisällä: %d kohdetta
+chest.gd:122 | Raskas. Sisällä on jotain arvokasta.
+chest.gd:125 | vahvempi taito
+chest.gd:125 | jokin, mitä sinulla ei vielä ole
+landmark.gd:34 | Kivinen kaari on sortunut, mutta kynnys ja penkit ovat paikoillaan: tämä oli joskus käytetty tila.
+landmark.gd:36 | Patsas katsoo kynnykselle. Alttarin kivi on kulunut keskeltä: sen ääressä on seisottu monta kertaa.
+landmark.gd:41 | Vartija, joka on kaiverrettu kiveen luolan käytävän suulle. Katse on yhä käytävässä.
+landmark.gd:43 | Jalustassa on kuluneita merkkejä: vartijat vaihtuivat täällä, kunnes joku lopetti vaihtamisen.
+landmark.gd:45 | Irtokivet patsaan ympärillä ovat kasautuneet vuosien mittaan. Kukaan ei ole korjannut paikkaa.
+landmark.gd:48 | Hylätty leiri
+landmark.gd:50 | Tuhkaa on jäljellä, mutta tuli on sammunut aikaa sitten.
+landmark.gd:52 | Luut on jyrsitty puhtaiksi. Joku lähti kiireellä.
+landmark.gd:79 | Joku on asettanut ne tarkoituksella. Merkki reviiristä tai muistomerkki.
+nest.gd:485 | Pesä
+nest.gd:487 | Tuhottu. Se ei enää tuota asukkaita.
+nest.gd:490 | Kestävyys  %d / %d
+nest.gd:494 | Ryhmittymä: %s   ·   asukkaita noin %d / %d
+nest.gd:496 | Tuhoaminen palkitsee aarteella. Vartijat puolustavat sitä.
+prop_holder.gd:29 | Esine
+prop_kit.gd:81 | tuntematon puuttuva rooli: 
+region.gd:69 | core_ready jälkeen
+region.gd:444 | pesä 
+region.gd:887 | navigointi: jäsennys
+region.gd:1074 | Pesän aarre
+region.gd:1077 | [Pesä tuhoutui. Sen asukkaat eivät enää lisäänny.]
+region.gd:1099 | [Luolan jättiläiset ovat kaatuneet. Syvyys on valloitettu.]
+region.gd:1180 | [%s herää.]
+transition.gd:102 | [Tie ei avaudu.]
+transition.gd:112 | Tunnelin pää
+world.gd:190 | [Ui pois vedestä!]
+world.gd:191 | [Ylös: %s, alas: %s, tai uidessa katseen suuntaan]
+world.gd:261 | Alue latautuu
