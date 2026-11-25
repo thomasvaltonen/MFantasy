@@ -193,7 +193,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Herätysallas (25.11.): iso uimaallas aloituskammion keskellä (spawn = altaan keskipiste), josta pelaaja uiden nousee rannalle (Player.swimming, Intro)
   { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -28.0, pz = 0.0;
     const dx = (px - sh.c[0]) / sh.rx, dz = (pz - sh.c[2]) / sh.rz, pf = +(sh.c[1] - sh.low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0))).toFixed(2);
-    basins.push({ center: [px, pz], y: pf, radius: 10.5, depth: 4.5, swim: true });
+    basins.push({ center: [px, pz], y: pf, radius: 10.5, depth: 7.0, swim: true });
     water.push({ center: [px, pz], radius: 5.3, y: +(pf - 0.35).toFixed(2), basin: basins.length - 1 }); }
   // Reikä katossa altaan yläpuolella (tarina: pelaaja putosi tästä): pystykuilu hallin katosta ylös ja kylmä valo sen päässä
   R.r1.cave.tubes.push({ points: [[-28, 12, 0], [-28, 38, 0]], radius: [2.6, 2.2] });

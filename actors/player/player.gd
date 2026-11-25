@@ -34,7 +34,7 @@ var exposure := 1.0   # altistus 0..1 (Detection.exposure): avoimessa kasvaa, ah
 var _exposure_t := 0.0
 var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
 static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
-const SWIM_DEPTH := 0.8   ## uidessa jalat ovat näin paljon vesipinnan alla
+const SWIM_DEPTH := 0.45   ## uidessa jalat ovat näin paljon vesipinnan alla
 const HAS_CLUB := false   ## nuija pois (25.11., käyttäjän linja): hahmo ei kanna nuijaa; true palauttaa sen
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
@@ -319,9 +319,14 @@ func _physics_process(delta: float) -> void:
 		_refresh_buff_glow()
 	if state != State.DEAD and _low_hp():
 		Events.activity.emit("low_hp", delta)
+	var was_swimming := swimming
 	_update_swim()
 	if swimming:
-		velocity.y = clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 1.6)   # kelluu pinnalla
+		if not was_swimming and velocity.y < -2.5:
+			Sfx.play("step_water", 0.0, -2.0)   # veteen hyppäys: roiske
+		# veteen sujahdetaan vauhdilla (vauhti hidastuu vähitellen), minkä jälkeen noste vie pintaan; ei jyrkkää pysäytystä
+		var want := clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 1.0)
+		velocity.y = move_toward(velocity.y, want, 14.0 * delta)
 	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -369,7 +374,7 @@ func _update_swim() -> void:
 		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), global_position + Vector3(0, -5.0, 0), 1)
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		var floor_y: float = (hit["position"] as Vector3).y if not hit.is_empty() else lvl - 5.0
-		swimming = lvl - floor_y > 0.95
+		swimming = lvl - floor_y > 0.95 and global_position.y < lvl + 0.1   # vasta kun jalat ovat pinnan tasalla (ilmassa putoaminen on normaalia)
 		_water_y = lvl
 
 
@@ -1134,6 +1139,7 @@ func _update_visuals(delta: float) -> void:
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 	if state != State.DEAD:
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, minf(1.0, 18.0 * delta))
+		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(-62.0) if swimming else 0.0, minf(1.0, 7.0 * delta))   # uidessa vartalo vaakaan (eteenpäin kallistunut uintiasento)
 	if state == State.MOVE and _anim_lock <= 0.0:
 		var hs := Vector2(velocity.x, velocity.z).length()
 		if hs < 0.3:
