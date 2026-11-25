@@ -121,6 +121,10 @@ func _world() -> void:
 		for _i in 3:
 			await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")
+	if Region.water_level_at(get_tree(), player.global_position) > -INF:
+		player.global_position = (room.get("region") as Region).random_spawn(3)   # aloituspaikka on uimaaltaassa: lepo vaatii kuivan maan
+		for _i in 5:
+			await get_tree().physics_frame
 	player.vitals.hp = player.vitals.max_hp
 	player.resting = false
 	player._visitor_t = -1.0
