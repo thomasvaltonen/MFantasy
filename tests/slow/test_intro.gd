@@ -171,7 +171,8 @@ func test_prologue_hands_over_to_the_waking_intro() -> void:
 	assert_true(intro._cam.current, "tavallinen herääminen jatkuu intron kamerasta")
 	assert_true(intro._veil.visible)
 	assert_true(intro._goblin.visible)
-	assert_gte(intro._t, Intro.SEAM_T, "herääminen jatkuu lyhennettynä")
-	assert_lt(Intro.LENGTH - Intro.SEAM_T, 20.0, "lyhennetty herätys on alle 20 s")
+	var seam := Intro.PANEL_SEAM_T if pro is IntroPanels else Intro.SEAM_T
+	assert_gte(intro._t, seam, "herääminen jatkuu lyhennettynä")
+	assert_lt(Intro.LENGTH - seam, 36.0, "lyhennetty herätys (allas, uinti ja nousu) on alle 36 s")
 	intro._finish(true)
 	assert_true(await _wait_for(func() -> bool: return w._handed_over, 3600), "ohjaus siirtyy pelaajalle")

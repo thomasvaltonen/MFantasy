@@ -34,6 +34,7 @@ var exposure := 1.0   # altistus 0..1 (Detection.exposure): avoimessa kasvaa, ah
 var _exposure_t := 0.0
 var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
 static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
+const HAS_CLUB := false   ## nuija pois (25.11., käyttäjän linja): hahmo ei kanna nuijaa; true palauttaa sen
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
 var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
@@ -174,7 +175,8 @@ func _build_body() -> void:
 	_model = GoblinRig.create()
 	_model.scale = Vector3.ONE * MODEL_SCALE
 	add_child(_model)
-	GoblinRig.attach_club(_model, Vector3(0, 90, 0))
+	if HAS_CLUB:
+		GoblinRig.attach_club(_model, Vector3(0, 90, 0))
 	_ap = GoblinRig.anim_player(_model)
 	_mats = GoblinRig.materials(_model)
 	_ap.play("Idle")

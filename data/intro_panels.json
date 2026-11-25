@@ -3,7 +3,7 @@
  "panels": [
   {
    "image": "res://assets/intro/panels/p01.png",
-   "dur": 5.0,
+   "dur": 4.5,
    "zoom": [
     1.0,
     1.08
@@ -37,7 +37,7 @@
   },
   {
    "image": "res://assets/intro/panels/p02.png",
-   "dur": 4.6,
+   "dur": 4.1,
    "zoom": [
     1.08,
     1.0
@@ -64,7 +64,7 @@
   },
   {
    "image": "res://assets/intro/panels/p03.png",
-   "dur": 4.4,
+   "dur": 4.0,
    "zoom": [
     1.0,
     1.1
@@ -96,7 +96,7 @@
   },
   {
    "image": "res://assets/intro/panels/p04.png",
-   "dur": 4.2,
+   "dur": 3.8,
    "zoom": [
     1.1,
     1.0
@@ -125,7 +125,7 @@
   },
   {
    "image": "res://assets/intro/panels/p05.png",
-   "dur": 4.4,
+   "dur": 4.0,
    "zoom": [
     1.0,
     1.12
@@ -152,7 +152,7 @@
   },
   {
    "image": "res://assets/intro/panels/p06.png",
-   "dur": 4.2,
+   "dur": 3.8,
    "zoom": [
     1.0,
     1.07
@@ -174,7 +174,7 @@
   },
   {
    "image": "res://assets/intro/panels/p07.png",
-   "dur": 4.6,
+   "dur": 4.1,
    "zoom": [
     1.07,
     1.0
@@ -196,7 +196,7 @@
   },
   {
    "image": "res://assets/intro/panels/p08.png",
-   "dur": 4.4,
+   "dur": 4.0,
    "zoom": [
     1.0,
     1.1
@@ -223,7 +223,7 @@
   },
   {
    "image": "res://assets/intro/panels/p09.png",
-   "dur": 4.8,
+   "dur": 4.3,
    "zoom": [
     1.0,
     1.06
@@ -249,43 +249,8 @@
    ]
   },
   {
-   "image": "res://assets/intro/panels/p10.png",
-   "dur": 4.4,
-   "zoom": [
-    1.0,
-    1.1
-   ],
-   "pan": [
-    0,
-    0,
-    0,
-    0.01
-   ],
-   "text": "Päällikkö tiesi, mitä oli tehtävä.",
-   "sfx": [
-    [
-     0.5,
-     "heartbeat",
-     -8,
-     1.1
-    ],
-    [
-     1.4,
-     "heartbeat",
-     -8,
-     1.1
-    ],
-    [
-     2.3,
-     "heartbeat",
-     -8,
-     1.1
-    ]
-   ]
-  },
-  {
    "image": "res://assets/intro/panels/p11.png",
-   "dur": 5.0,
+   "dur": 4.5,
    "zoom": [
     1.1,
     1.0
@@ -308,7 +273,7 @@
   },
   {
    "image": "res://assets/intro/panels/p12.png",
-   "dur": 4.8,
+   "dur": 4.3,
    "zoom": [
     1.0,
     1.07
@@ -337,7 +302,7 @@
   },
   {
    "image": "res://assets/intro/panels/p13.png",
-   "dur": 5.0,
+   "dur": 4.5,
    "zoom": [
     1.0,
     1.1
@@ -367,7 +332,7 @@
   },
   {
    "image": "res://assets/intro/panels/p14.png",
-   "dur": 6.0,
+   "dur": 5.4,
    "zoom": [
     1.0,
     1.06

@@ -5,7 +5,8 @@ extends Node3D
 
 const GAME_SCENE := "res://world/world.tscn"
 const SKIP_HOLD := 1.3
-const SEAM_T := 32.0   ## alkuosan jälkeen herätys alkaa tästä hetkestä (lyhennetty versio)
+const SEAM_T := 32.0   ## 3D-alkuosan jälkeen herätys alkaa tästä hetkestä (lyhennetty versio)
+const PANEL_SEAM_T := 14.0   ## sarjakuva-alkuosan jälkeen herätys alkaa tästä hetkestä: hahmo herää altaassa ja ui reunalle (14-30 s), nousee seisomaan (30-38 s)
 const LENGTH := 46.0
 const CAM_RADIUS := 0.3
 static var return_scene := ""   # esikatselu (testimaailma): palataan tähän intron jälkeen peliin siirtymisen sijaan
@@ -29,6 +30,7 @@ var _veil: ColorRect
 var _veil_mat: ShaderMaterial
 var _fill: OmniLight3D
 var _ground := Vector3.ZERO
+var _pool_pos := Vector3.ZERO   ## altaan pohja, josta hahmo herää (sama kuin _ground, jos allasta ei ole)
 var _done := false
 var _stage := 0
 var _next_sound := 0
@@ -109,16 +111,23 @@ func _ready() -> void:
 	_ground = _region.spawn_point() - Vector3(0, 0.1, 0)
 	if host != null and host.player != null:
 		_ground = host.player.global_position   # kamera ja hahmo lasketaan pelaajan todellisesta alkupaikasta
+	_pool_pos = _ground
+	for w in _region.def["cave"].get("water", []):
+		var wc := Vector2(float(w["center"][0]), float(w["center"][1]))
+		if wc.distance_to(Vector2(_ground.x, _ground.z)) < 10.0:
+			var pf := _region.floor_near(wc.x, wc.y, _ground.y + 2.0)
+			if pf.y != -INF:
+				_pool_pos = Vector3(wc.x, pf.y, wc.y)
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
-	_goblin.position = _ground
+	_goblin.position = _anchor()
 	if host != null and host.player != null:
 		host.player.apply_form_to(_goblin)   # pelaajan muodon asento ja ulkoasu
 	_goblin.rotation.y = Player.START_YAW
 	_goblin.rotation.x = deg_to_rad(-85.0)  # makaa maassa
 	_goblin.position.y += 0.15
 	add_child(_goblin)
-	if host != null and host.player != null:
+	if Player.HAS_CLUB and host != null and host.player != null:
 		GoblinRig.attach_club(_goblin, Vector3(0, 90, 0))   # sama nuija kädessä kuin pelaajalla
 	var ap := GoblinRig.anim_player(_goblin)
 	if ap != null:
@@ -153,8 +162,13 @@ func _ready() -> void:
 	Sfx.drips_enabled = false
 
 
+## Hahmon ja kameran ankkuri: altaan pohjasta (herääminen) uiden altaan reunalle, eli pelin aloituspaikkaan (14-30 s).
+func _anchor() -> Vector3:
+	return _pool_pos.lerp(_ground, smoothstep(0.0, 1.0, (_t - 14.0) / 16.0))
+
+
 func _place_camera(_dt: float) -> void:
-	var st := camera_state(_t, _ground, Player.START_YAW)
+	var st := camera_state(_t, _anchor(), Player.START_YAW)
 	_region.env.ambient_light_energy = lerpf(_saved_ambient, maxf(_saved_ambient, 0.5), float(st["amb"]))
 	_cam.global_position = st["pos"]
 	_cam.fov = float(st["fov"])
@@ -266,12 +280,13 @@ func _process(delta: float) -> void:
 func _on_prologue_finished() -> void:
 	if _pro == null:
 		return
+	var from_panels := _pro is IntroPanels
 	_pro.queue_free()
 	_pro = null
 	_cam.current = true
 	_veil.visible = true
 	_goblin.visible = true
-	_t = SEAM_T   # pinnan murtumisen jälkeen herätys jatkuu lyhennettynä (hahmo nousee ja kamera asettuu pelikameraan)
+	_t = PANEL_SEAM_T if from_panels else SEAM_T   # pinnan murtumisen jälkeen herätys jatkuu lyhennettynä (hahmo nousee ja kamera asettuu pelikameraan)
 	while _next_sound < SOUNDS.size() and float((SOUNDS[_next_sound] as Array)[0]) < _t:
 		_next_sound += 1
 	Sfx.set_mood(str(DataDB.audio["moods"]["intro"]), 3.0)
@@ -319,7 +334,7 @@ func _update_goblin() -> void:
 	_goblin.rotation.y = Player.START_YAW
 	_goblin.rotation.x = lerpf(deg_to_rad(-85.0), 0.0, k)
 	# Lopussa hahmo on täsmälleen pelaajan mallin paikassa (sama sijainti, katse ja koko)
-	var rest := _ground + Vector3(0, 0.15, 0)
+	var rest := _anchor() + Vector3(0, 0.15, 0)
 	if host != null and host.player != null:
 		rest = rest.lerp(host.player.global_position, k)
 	_goblin.position = rest
