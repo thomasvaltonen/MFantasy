@@ -86,7 +86,7 @@ static func generate(sdf: CaveSdf, cell: float, chunk_n: int) -> Array:
 		(results[i] as _Slot).data = SurfaceNets.mesh_field(local, bmin + Vector3(cx, cy, cz) * span, c_cell, c_n), total, -1, true, "cave chunks")
 	WorkerThreadPool.wait_for_group_task_completion(t2)
 	if OS.get_environment("CAVE_PROFILE") != "":
-		print("luola: näytteet %d ms, pehmennys %d ms, verkotus %d ms (%d x %d x %d näytettä)" % [t_sample, t_smooth, Time.get_ticks_msec() - tp - t_sample - t_smooth, gx, gy, gz])
+		print("cave: sampling %d ms, smoothing %d ms, meshing %d ms (%d x %d x %d samples)" % [t_sample, t_smooth, Time.get_ticks_msec() - tp - t_sample - t_smooth, gx, gy, gz])
 	for i in total:
 		var r: Dictionary = (results[i] as _Slot).data
 		if not r.is_empty():

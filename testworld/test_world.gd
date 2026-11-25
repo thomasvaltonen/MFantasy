@@ -8,20 +8,20 @@ extends Node3D
 
 const STATION_GAP := 40.0
 const STATIONS := [
-	["1  Hahmojen pinoutuminen", "Hahmo ei jää seisomaan toisen päällä: astu levylle, paikkamerkkivihollinen putoaa päällesi", "_station_stacking"],
-	["2  Valo ja havainto", "Vihollisen näkökantama riippuu valotasosta: pimeä (hiivi C) vs. tulen ääressä; lukema näkyy kyltissä", "_station_light"],
-	["3  Kamera ahtaassa", "Kamera ei mene seinän tai katon läpi: matala katto, kapea käytävä, ovi", "_station_camera"],
-	["4  Pesän väijytys", "Väijytys varoittaa ennen laukeamista (ääni, pöly) ja laukeaa sisäänastuessa; paikkamerkkilaji", "_station_ambush"],
-	["5  Sijoittelu", "Esineet lepäävät lattialla rinteessä ja askelmalla (ei leijumista)", "_station_placement"],
-	["6  Vahinko ja hälytys", "Lyö nukkuvaa paikkamerkkiä: se herää ja aggroaa aina, lähellä olevat lajitoverit heräävät, kaukainen jää nukkumaan; tilat näkyvät kyltissä", "_station_damage"],
-	["7  Läsnäolon syy", "Jokaisella on syy ja ankkuri: vartija pysyy paikallaan, kulkija matkaa merkille ja oleilee, poistuja katoaa perille päästyään; tutki F:llä (Arviointi taso 3) näet syyn", "_station_presence"],
-	["8  Takaa-ajo", "Astu levylle: samannopeuksinen takaa-ajaja ei jää juoksemalla, hitaampi jää; matala käytävä (oikealla) pysäyttää ison takaa-ajajan", "_station_chase"],
-	["9  Lepopaikan turvallisuus", "Vasen paikka on turvallinen, oikea vaarallinen (valo, raato, pesä lähellä). Haavoita itsesi levyllä ja lepää Z:lla; kyltti näyttää riskin (vain testissä)", "_station_rest"],
-	["10  Lajien edut", "Astu levylle: ponnahtaja ja kaukohyökkääjä. Suoja (seinä) estää molemmat; ennakkovaroitus näkyy hehkuna", "_station_advantages"],
-	["11  Intro", "Astu levylle katsoaksesi intron uudelleen (ohitus: pidä näppäintä pohjassa); intron jälkeen palataan tähän", "_station_intro"],
-	["12  Kylläisyys", "Vasen saalistaja on kylläinen (makaa passiivisena), oikea nälkäinen (haistaa ja metsästää sinua); tilat näkyvät kyltissä, Arviointi (F) kertoo tilan", "_station_satiety"],
-	["13  Ilmavirta", "Levyt vaihtavat ilmavirran suuntaa: myötätuuleen haju kantaa kauemmas, vastatuuleen hiipiminen auttaa; nälkäinen saalistaja idässä, lukemat kyltissä", "_station_airflow"],
-	["14  Tekoälymallit", "Astu levylle: kaksi tuotua (tekoälygeneroitua, proseduraalisesti riggattua) vihollismallia ilmestyy eteesi ja liikkuu; näet kävelyn, hyökkäyksen ja kuoleman animaatiot", "_station_generated"],
+	["1  Character stacking", "A character must not stand on top of another: step on the plate, a placeholder enemy drops onto you", "_station_stacking"],
+	["2  Light and detection", "Enemy sight range depends on light level: dark (sneak C) vs. by the fire; the reading is on the sign", "_station_light"],
+	["3  Camera in tight spaces", "The camera must not clip through walls or ceilings: low ceiling, narrow corridor, door", "_station_camera"],
+	["4  Den ambush", "The ambush warns before triggering (sound, dust) and fires on entry; placeholder species", "_station_ambush"],
+	["5  Placement", "Items rest on the floor on slopes and steps (no floating)", "_station_placement"],
+	["6  Damage and alarm", "Hit the sleeping placeholder: it always wakes and aggroes, nearby kin wake, a distant one keeps sleeping; states are on the sign", "_station_damage"],
+	["7  Reason for presence", "Each has a reason and an anchor: the guard stays put, the wanderer travels to a mark and lingers, the leaver vanishes on arrival; inspect with F (Appraisal level 3) to see the reason", "_station_presence"],
+	["8  Chase", "Step on the plate: a same-speed pursuer is not outrun, a slower one falls behind; the low corridor (right) stops a big pursuer", "_station_chase"],
+	["9  Rest spot safety", "The left spot is safe, the right one dangerous (light, carcass, den nearby). Wound yourself on the plate and rest with Z; the sign shows the risk (test only)", "_station_rest"],
+	["10  Species edges", "Step on the plate: a leaper and a ranged attacker. Cover (a wall) stops both; the advance warning shows as a glow", "_station_advantages"],
+	["11  Intro", "Step on the plate to watch the intro again (skip: hold the key); you return here after the intro", "_station_intro"],
+	["12  Satiety", "The left predator is sated (lies passive), the right one hungry (smells and hunts you); states are on the sign, Appraisal (F) shows the state", "_station_satiety"],
+	["13  Airflow", "The plates switch the airflow direction: scent carries farther downwind, sneaking upwind helps; a hungry predator in the east, readings on the sign", "_station_airflow"],
+	["14  AI models", "Step on the plate: two imported (AI-generated, procedurally rigged) enemy models appear in front of you and move; you see the walk, attack and death animations", "_station_generated"],
 ]
 
 var player: Player
@@ -246,7 +246,7 @@ func _station_camera(o: Vector3) -> void:
 		_sign(o + Vector3(float(pr[1]), 1.6, 6), "x%.1f" % mult)
 	_readout(o + Vector3(0, 2.4, 9), func() -> String:
 		var cp := CameraRig.params(1.0, player.camera_mult)
-		return "kamera: etäisyys %.2f m, korkeus %.2f m (kerroin %.1f)" % [float(cp["distance"]), float(cp["height"]), player.camera_mult])
+		return "camera: distance %.2f m, height %.2f m (factor %.1f)" % [float(cp["distance"]), float(cp["height"]), player.camera_mult])
 
 
 func _station_ambush(o: Vector3) -> void:
@@ -266,11 +266,11 @@ func _station_ambush(o: Vector3) -> void:
 		e.nest_pos = nest.global_position
 		nest.configure(e, false)
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
-		return "väijytys %s" % ("LAUKESI" if nest.triggered else "odottaa"))
+		return "ambush %s" % ("TRIGGERED" if nest.triggered else "waiting"))
 
 
 func _station_damage(o: Vector3) -> void:
-	var names := ["kohde", "lähellä", "kaukana"]
+	var names := ["target", "near", "far"]
 	var offs := [Vector3(0, 0.1, -3), Vector3(3.5, 0.1, -3), Vector3(16, 0.1, -3)]
 	var list: Array = []
 	for i in 3:
@@ -363,7 +363,7 @@ func _station_advantages(o: Vector3) -> void:
 		leaper.hunt_player()
 		shooter.hunt_player())
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
-		return "ponnahtaja: %s | kaukohyökkääjä: %s" % [Enemy.S.keys()[leaper.state], Enemy.S.keys()[shooter.state]])
+		return "leaper: %s | ranged: %s" % [Enemy.S.keys()[leaper.state], Enemy.S.keys()[shooter.state]])
 
 
 func _station_intro(o: Vector3) -> void:
@@ -389,8 +389,8 @@ func _station_satiety(o: Vector3) -> void:
 	hungry.global_position = o + Vector3(9, 0.1, -10)
 	hungry.set_presence("home", hungry.global_position)
 	hungry.satiety = 0.05
-	_sign(o + Vector3(-9, 2.2, -10), "kylläinen")
-	_sign(o + Vector3(9, 2.2, -10), "nälkäinen")
+	_sign(o + Vector3(-9, 2.2, -10), "sated")
+	_sign(o + Vector3(9, 2.2, -10), "hungry")
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
 		return "vasen: %s %.2f | oikea: %s %.2f" % [Enemy.S.keys()[fed.state], fed.satiety, Enemy.S.keys()[hungry.state], hungry.satiety])
 
@@ -407,8 +407,8 @@ func _station_airflow(o: Vector3) -> void:
 	_pad(o + Vector3(-8, 0, 4), func() -> void: GameState.wind_override = Vector2(1, 0))    # tuuli itään: haju kantaa saalistajalle
 	_pad(o + Vector3(0, 0, 4), func() -> void: GameState.wind_override = Vector2(-1, 0))   # tuuli länteen: haju poispäin
 	_pad(o + Vector3(8, 0, 4), func() -> void: GameState.wind_override = Vector2.ZERO)
-	_sign(o + Vector3(-8, 1.6, 4), "tuuli itään")
-	_sign(o + Vector3(0, 1.6, 4), "tuuli länteen")
+	_sign(o + Vector3(-8, 1.6, 4), "wind east")
+	_sign(o + Vector3(0, 1.6, 4), "wind west")
 	_sign(o + Vector3(8, 1.6, 4), "ei tuulta")
 	_readout(o + Vector3(0, 2.4, 8), func() -> String:
 		var f := Survival.scent_factor(Survival.wind_at(hunter.global_position), Vector2(hunter.global_position.x - player.global_position.x, hunter.global_position.z - player.global_position.z))

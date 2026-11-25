@@ -454,7 +454,7 @@ func _measure_chase(p: Vector3, speed: float, delta: float) -> void:
 			if not hit.is_empty():
 				var cn := hit["collider"] as Node
 				col = " ESTE=%s/%s" % [cn.get_class(), cn.get_parent().get_class() if cn.get_parent() != null else ""]
-			print("JUMI ", monster_id, " r=", snappedf(body_radius, 0.01), " pos ", global_position.snapped(Vector3(0.1, 0.1, 0.1)), " kohde ", p.snapped(Vector3(0.1, 0.1, 0.1)), " etäisyys ", snappedf(global_position.distance_to(p), 0.1), " reitti ", path.size(), " v ", velocity.snapped(Vector3(0.1, 0.1, 0.1)), " liike ", snappedf(moved, 0.01), col)
+			print("STUCK ", monster_id, " r=", snappedf(body_radius, 0.01), " pos ", global_position.snapped(Vector3(0.1, 0.1, 0.1)), " target ", p.snapped(Vector3(0.1, 0.1, 0.1)), " distance ", snappedf(global_position.distance_to(p), 0.1), " path ", path.size(), " v ", velocity.snapped(Vector3(0.1, 0.1, 0.1)), " moved ", snappedf(moved, 0.01), col)
 	HuntLog.chase_tick(win, stuck)
 
 
