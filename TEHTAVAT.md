@@ -14,73 +14,6 @@ Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei 
 
 ## Uudet
 
-[KYSY] **Taistelun muutokset, kohta 3 (jätetty myöhemmäksi käyttäjän ohjeella 21.11.).** Kohdat 1 ja 2 on tehty (ks. Tehty). Alkuperäinen teksti:
-
-## 3. Hyökkäys takaa-ajossa
-
-**Ongelma:** jahtaava vihollinen tulee ensin pelaajan luo ja vasta sitten lataa iskun. Jos pelaaja jatkaa liikkumista, isku ei osu koskaan, vaikka pelaaja olisi vihollista hitaampi.
-
-**Muutos:**
-- Vihollinen voi hyökätä liikkeestä: se aloittaa latauksen jo syöksyetäisyydellä, ja iskuun kuuluu syöksy eteenpäin.
-- Latauksen aikana vihollinen kääntyy pelaajaa kohti, joten pelkkä liikkeessä pysyminen tai sivuaskel ei riitä väistöksi.
-- Jos vihollinen on nopeampi, se saa pelaajan kiinni ja osuu. Karkuun pääseminen vaatii edun (tämä on jo aiemmin päätetty: yhtä suuri nopeus ei riitä pakoon).
-- Osuma hidastaa pelaajaa hetkeksi, jotta osuma jahdin aikana on oikeasti vaarallinen.
-- Tee syöksyhyökkäyksestä yleinen mekaniikka, jota säädetään lajikohtaisesti (syöksyn pituus, latausaika, kääntymisnopeus). Raskaiden olentojen pitkä ulottuvuus ja suora rynnäkkö avoimessa maastossa rakentuvat tämän päälle.
-
-## Työtapa
-
-- Tee muutokset ensin aloitusalueelle.
-- Pienten korjausten välissä aja vain muutokseen liittyvät testit. Koko sarja ajetaan kerran ennen vientiä ja pushia.
-- Raportoi järjestelmätasolla ilman sisällön nimiä. Kerro, mitä et pystynyt tarkistamaan itse (osumatuntuma, ajoitukset ja hauskuus selviävät vain minun testauksellani).
-- Kun versio on valmis, kerro mitä testaan (taistelu joukkoa vastaan, oman kokoista vihollista vastaan ja jahdissa) ja kauanko testi kestää.
-
-
-[ENNEN tekniset avoimet] **Vihollisten pakeneminen navigoinnin varaan (22.11.).** Tee tämä heti, kun työjärjestyksen (CLAUDE.md kohta 9) kolme seuraavaa kokonaisuutta on valmis: (1) alueiden työ r2–r6 loppuun, (2) luolan tasojen suurentaminen ja saumojen tarkistus, (3) avoimet F8-bugit. Sen jälkeen tämä ennen teknisiä avoimia tehtäviä.
-
-**Ongelma:** pakeneminen näyttää typerältä. Viholliset säntäävät täyttä vauhtia suoraan pois päin, vaikka edessä olisi seinä. Syy: `Enemy._tick_flee` laskee suunnan suoraan uhkasta poispäin eikä käytä navigointia lainkaan (takaa-ajo, vaeltelu ja metsästys käyttävät). Sama tila laukeaa monesta syystä (`_begin_flee`: pelko huomatessa, matala HP, perääntymisreaktio, saalistajan väistö ym.), joten vika näkyy usein.
-
-**Muutos:**
-- Pakeneva valitsee päämäärän ja kulkee navigointireittiä pitkin: oma pesä tai suojaisa paikka, muuten navigointikartan piste, joka on reittiä pitkin kauempana uhkasta (ei linnuntietä).
-- Näköyhteyden katkaisu: hakeutuu kulman taakse ja hidastaa, kun uhka ei enää näe sitä; täysi juoksu vain, jos uhka seuraa.
-- Nurkkaan ajettu: jos poispäin ei ole reittiä, se kääntyy ja taistelee epätoivoisesti (tai painautuu seinää vasten) eikä juokse seinään.
-- Lajikohtaisuus datassa: esim. pelokas pakenee pesäänsä, raadonsyöjä etäälle mutta jää tarkkailemaan, laumalaji lajitoveriensa luo.
-- Testi: pakeneva ei juokse seinää päin eikä jää jumiin, kun reitti on olemassa.
-
-Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pelissä.
-
-
-[ENNEN tekniset avoimet] **Vihollisten tilannetaju (22.11.).** Sama ajoitus kuin pakenemisella yllä, ja tehdään sen kanssa samana kokonaisuutena (pakeneminen on osa tilannetajua).
-
-**Ongelma (käyttäjän havainnot):** (1) viholliset kävelevät toisiaan päin, (2) eivät reagoi toisiinsa muutenkaan, (3) eivät huomaa, jos pelaaja rikkoo niiden pesän, (4) eivät reagoi kuolleisiin tovereihin, ja niin edelleen. Koodissa: `Separation` estää vain toisen päällä seisomisen; `Events.enemy_died`:iä kuuntelee vain `Region`; pesän `is_destroyed` ei välity asukkaille.
-
-**Muutos:**
-- Väistäminen: viholliset kiertävät toisensa liikkeessä (esim. NavigationAgent3D:n avoidance tai vastaava), eivät törmää eivätkä jumitu jonoon käytävässä.
-- Yhteinen ärsykejärjestelmä: tapahtumat (kuolema, pesän vahingoittaminen tai tuhoaminen, taistelun äänet, hälytys) leviävät aistien kautta (kuulo, näkö, haju) säteen ja näköyhteyden mukaan, ei koko kartalle.
-- Reaktiot lajikohtaisesti datassa, ei kaikille samaa: esim. pesän rikkominen saa asukkaat raivoihinsa tai pakenemaan ja hylkäämään pesän; kuollut toveri herättää varovaisuutta, etsintää, kostoa tai paon (laumalaji vs. yksineläjä); raadonsyöjä houkuttuu raadosta. Älykkäät lajit reagoivat monipuolisemmin kuin eläimelliset.
-- Reaktion pitää näkyä pelaajalle (asento, ääni, liike), jotta tilannetaju tuntuu pelissä.
-- Kartoita lisäksi itse muut vastaavat aukot ("ja niin edelleen"): esim. lajitoverin taistelu pelaajaa vastaan ilman reaktiota, haavoittuneen käytös, lajien kohtaamiset vaelluksella. Tämä on myös opportunismin (lajien yllyttäminen, raadonsyönti, aistien harhauttaminen) pohja, joten rakenna se niin, että ne voidaan myöhemmin liittää tähän.
-- Toisen lajin liittyminen taisteluun on erityinen tapahtuma: taistelun ääni ja haju voivat houkutella lähellä olevan muun kuin saman pesän olennon, joka toimii lajinsa mukaan (opportunisti odottaa, kunnes pelaaja on heikoilla, ja iskee tai asettuu pakoreitin eteen odottamaan; arka poistuu; raadonsyöjä jää odottamaan voittajaa). Harvinainen, koska viholliset ovat harvassa (ks. alueiden laajennus).
-- Testit: väistäminen käytävässä, reaktio pesän tuhoon ja kuolleeseen toveriin aistien rajoissa.
-
-Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pelissä.
-
-
-[ENNEN tekniset avoimet] **Alueen uudelleenasutus muuttoliikkeellä (22.11.).** Sama ajoitus ja kokonaisuus kuin pakeneminen ja tilannetaju yllä.
-
-**Ongelma:** kun alueen viholliset on tapettu, alueesta tulee pysyvästi tyhjä. Havainto koodista (tarkista): `Ecosystem` ajetaan vain alueille, joita pelaaja ei juuri nyt ole, joten alueella oleskeltaessa mikään ei palaudu; kulkijat jäävät pysyvästi kuolleiksi (`wanderers_dead`); tyhjän pesän ainoa palautus on hyvin hidas `immigration_per_hour`, ja tuhottu pesä vallataan vain vahvan naapurin kautta.
-
-**Muutos:**
-- Tyhjentyneeseen alueeseen alkaa vähitellen tulla olentoja muualta: naapurialueilta siirtymien kautta ja saman alueen muista osista. Muutto on läsnäolon syy (`muutto` on jo olemassa), ei tyhjästä syntymistä.
-- Tulijat tulevat näkyvästi reittiä pitkin (käytävistä, siirtymistä), eivät ilmesty pelaajan lähelle tai näkökenttään.
-- Tyhjät pesät ja reviirit voi vallata eri laji kuin ennen (ekologisesti järkevä: saalistaja saaliin perässä, raadonsyöjä taistelupaikoille), joten tyhjennetty alue muuttuu eikä vain palaa ennalleen.
-- Uudet kulkijat korvaavat kuolleita vähitellen. Ainutkertaiset (jättiläiset, alueen yksilöt, kätkövartijat) eivät palaa.
-- Tahti hidas ja säädettävä datassa: tyhjennys antaa hengähdystauon, mutta alue ei jää aavikoksi. Ei loputonta XP-farmia (esim. tulijoiden määrä riippuu tyhjistä paikoista, ei ajasta loputtomasti).
-- Toimii myös ladatulla alueella, jolla pelaaja on.
-- Testi: tyhjennetty alue saa ajan myötä asukkaita muualta, tulijat eivät synny näkökenttään, ainutkertaiset eivät palaa.
-
-Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pelissä.
-
-
 [ENNEN F8-bugit] **Alueiden laajennus: noin 3 kertaa enemmän huoneita (22.11.).** Korvaa työjärjestyksen kohdan "luolan tasojen suurentaminen" (15 % suurempi kammio) tällä; tehdään siinä kohdassa, eli alueiden r2–r6 työn jälkeen ja ennen F8-bugeja. Tee ensin aloitusalueelle; muille alueille vasta kun käyttäjä on pelannut sen ja hyväksynyt.
 
 **Tavoite:** alueella noin 3 kertaa nykyistä enemmän kammioita, tiloja ja käytäviä (ei isompia huoneita, vaan enemmän huoneita). Vihollismäärä ei kasva samassa suhteessa, joten viholliset eivät kuhise vieri vieressä.
@@ -122,6 +55,9 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 ---
 
 ## Tehty
+
+- 25.11.2026 **Taistelun muutokset, kohta 3 (hyökkäys takaa-ajossa):** vihollinen lataa iskun jo syöksyetäisyydeltä liikkeessä, tähtää pelaajan ennakoituun paikkaan, syöksy on pidempi ja osuma hidastaa pelaajaa; lajikohtainen säätö datassa. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.
+- 25.11.2026 **Aarrehuoneet harvinaisiksi (aloitusalue):** vihjejäljet, arvokkaampi palkinto ja fyysinen piilotus (ahdas rako, johon mahtuu vain pieni muoto). Muut alueet odottavat hyväksyntää.
 
 - 25.11.2026 **Luolan rakennettu ympäristö: vain kivi** (kaikki luolan rekvisiitta kivisiksi vastineiksi: pylväät, kivenpalat ja työ- ja tulipaikka; tutkittavat tekstit päivitetty; aarrehuoneet ovat jo kivisiä). Tarkistamatta pelissä: sopivuus ilmeeseen; nahkasuojat ja olkivuoteet jäivät (eivät puuta).
 - 23.11.2026 **Ei irrallisia patsaita:** irralliset patsaat poistettu kaikilta alueilta, patsaskoodi säilyy kokonaisuuksia varten.
