@@ -547,10 +547,10 @@ func _site_ember_camp(c: Vector2) -> void:
 	# teltat (Meshy): päällikön paviljonki takana, valtaistuin, pieni päällikön teltta ja kaksi asumustelttaa; liput portilla ja paviljongin vierellä.
 	# Kaikki käännetään tulta kohti; EMBER_FACE korjaa mallin oman aukon suunnan (rad).
 	_ember_piece("low_poly_horned_grand_pavilion", c - fwd * 11.0 - side * 1.0, c, "ember_tent")
-	_ember_piece("low_poly_chieftains_throne", c - fwd * 6.2 + side * 3.2, c, "ember_throne")
-	_ember_piece("small_chieftains_tent", c - fwd * 7.0 - side * 8.0, c, "ember_tent")
-	_ember_piece("common_dwelling_tent_a", c - fwd * 1.5 - side * 9.0, c, "ember_tent")
-	_ember_piece("common_dwelling_tent_b", c + fwd * 3.5 - side * 8.5, c, "ember_tent")
+	_ember_piece("low_poly_chieftains_throne", c - fwd * 4.4 + side * 4.4, c, "ember_throne")
+	_ember_piece("small_chieftains_tent", c - fwd * 7.0 - side * 9.8, c, "ember_tent")
+	_ember_piece("common_dwelling_tent_a", c - fwd * 1.0 - side * 10.2, c, "ember_tent")
+	_ember_piece("common_dwelling_tent_b", c + fwd * 4.2 - side * 9.8, c, "ember_tent")
 	_ember_piece("low_poly_tribal_banner", c + fwd * 9.0 + side * 4.6, c, "ember_banner")
 	_ember_piece("low_poly_tribal_banner", c + fwd * 9.0 - side * 4.6, c, "ember_banner")
 	_ember_piece("low_poly_tribal_banner", c - fwd * 8.5 + side * 5.0, c, "ember_banner")
