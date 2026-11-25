@@ -1,6 +1,6 @@
 class_name Equipment
 extends RefCounted
-## Varusteet: viisi paikkaa, reppu ja varusteiden vaikutukset (tilastomuokkaajat ja taitotasot). Ei solmuriippuvuuksia.
+## Varusteet: yhdeksän paikkaa (pää, vartalo, kädet, amuletti, kaksi sormusta, vyö, saappaat, ase), reppu ja varusteiden vaikutukset (tilastomuokkaajat ja taitotasot). Ei solmuriippuvuuksia.
 
 signal changed
 
@@ -25,6 +25,18 @@ func slot_of(id: String) -> String:
 	return str(defs[id]["slot"])
 
 
+## Paikka, johon varuste puetaan: sormus menee ensimmäiseen vapaaseen sormuspaikkaan (ei vapaata: ensimmäisen tilalle), muut oman tyyppinsä paikkaan.
+func target_slot(id: String) -> String:
+	var t := slot_of(id)
+	if t != "ring":
+		return t
+	if not worn.has("ring1"):
+		return "ring1"
+	if not worn.has("ring2"):
+		return "ring2"
+	return "ring1"
+
+
 func add_item(id: String) -> bool:
 	if not defs.has(id):
 		return false
@@ -38,7 +50,7 @@ func equip(id: String) -> bool:
 	var idx := bag.find(id)
 	if idx < 0:
 		return false
-	var slot := slot_of(id)
+	var slot := target_slot(id)
 	bag.remove_at(idx)
 	if worn.has(slot):
 		bag.append(worn[slot])

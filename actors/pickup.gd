@@ -95,7 +95,7 @@ func _build() -> void:
 			node = PropKit.make("mineral", rng, 0.4)
 		"gear":
 			var slot := str(DataDB.equipment["items"].get(item_id, {}).get("slot", ""))
-			var role := {"body": "armor", "hands": "gloves", "charm": "charm", "head": "crown"}.get(slot, "sack") as String
+			var role := {"torso": "armor", "hands": "gloves", "amulet": "charm", "head": "crown", "ring": "charm", "weapon": "weapon", "belt": "sack", "boots": "armor"}.get(slot, "sack") as String
 			node = PropKit.make(role, rng, 0.45, "width")
 	if node == null:
 		return

@@ -1,17 +1,26 @@
 {
  "slots": [
   "head",
-  "body",
+  "torso",
   "hands",
-  "feet",
-  "charm"
+  "amulet",
+  "ring1",
+  "ring2",
+  "belt",
+  "boots",
+  "weapon"
  ],
  "slot_names": {
   "head": "Pää",
-  "body": "Vartalo",
+  "torso": "Vartalo",
   "hands": "Kädet",
-  "feet": "Jalat",
-  "charm": "Riipus"
+  "amulet": "Amuletti",
+  "ring": "Sormus",
+  "ring1": "Sormus",
+  "ring2": "Sormus",
+  "belt": "Vyö",
+  "boots": "Saappaat",
+  "weapon": "Ase"
  },
  "labels": {
   "max_hp_add": "HP",
@@ -126,7 +135,7 @@
   },
   "hide_scrap": {
    "name": "Nahkalappu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Karkea eläimen nahka rinnan päällä.",
    "effects": {
@@ -144,7 +153,7 @@
   },
   "plate_scale": {
    "name": "Suomupanssari",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Päällekkäiset kiviset suomut. Painaa.",
    "effects": {
@@ -163,10 +172,10 @@
    }
   },
   "cloak_dusk": {
-   "name": "Hämäräviitta",
-   "slot": "body",
+   "name": "Sarvipanssari",
+   "slot": "torso",
    "tier": 2,
-   "desc": "Viitta, joka nielee varjot.",
+   "desc": "Musta panssari, jossa on punaiset sarvet. Nielee varjot.",
    "effects": {
     "noise_mult_sneak": -0.15,
     "sneak_attack_mult": 0.4
@@ -184,27 +193,27 @@
    }
   },
   "club_knob": {
-   "name": "Nuijan nuppi",
-   "slot": "hands",
+   "name": "Kivivasara",
+   "slot": "weapon",
    "tier": 1,
-   "desc": "Kiviainen paino käden jatkeeksi.",
+   "desc": "Raskas kivinen vasara pitkällä varrella.",
    "effects": {
     "damage_mult": 0.08
    },
    "visual": {
-    "kind": "wraps",
+    "kind": "weapon",
     "color": [
-     0.5,
-     0.5,
-     0.55
+     0.55,
+     0.55,
+     0.62
     ]
    }
   },
   "claw_wraps": {
-   "name": "Kynsisiteet",
+   "name": "Kynsihansikas",
    "slot": "hands",
    "tier": 1,
-   "desc": "Terävät luut sidottu sormiin.",
+   "desc": "Terävät kynnet sidottu hansikkaan sormiin.",
    "effects": {
     "damage_mult": 0.05,
     "sneak_attack_mult": 0.2
@@ -239,7 +248,7 @@
   },
   "boots_soft": {
    "name": "Pehmeät jalkineet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kääreet jalkojen ympärillä. Askeleet vaimenevat.",
    "effects": {
@@ -257,7 +266,7 @@
   },
   "boots_runner": {
    "name": "Juoksijan saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Kevyet ja joustavat.",
    "effects": {
@@ -274,10 +283,10 @@
    }
   },
   "charm_tooth": {
-   "name": "Hammasamuletti",
-   "slot": "charm",
+   "name": "Kiviriipus",
+   "slot": "amulet",
    "tier": 1,
-   "desc": "Suuren pedon hammas nauhassa.",
+   "desc": "Pieni violetti kivi nauhassa. Jaksat juosta pidempään.",
    "effects": {
     "max_stamina_add": 8
    },
@@ -293,7 +302,7 @@
   },
   "charm_spark": {
    "name": "Kipinäriipus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Pieni kristalli, jossa kihisee.",
    "effects": {
@@ -313,7 +322,7 @@
   },
   "charm_heart": {
    "name": "Sydänkivi",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Hehkuva kivi, joka sykkii rinnalla.",
    "effects": {
@@ -351,10 +360,10 @@
    }
   },
   "helm_horned": {
-   "name": "Sarvikypärä",
+   "name": "Pääkallokypärä",
    "slot": "head",
    "tier": 2,
-   "desc": "Raskas kypärä, jossa on kaksi sarvea. Sarvet ottavat osumat vastaan.",
+   "desc": "Luinen kypärä, jossa on pääkallo. Pelottava näky.",
    "effects": {
     "resist_physical": 0.06,
     "damage_mult": 0.04
@@ -388,7 +397,7 @@
   },
   "vest_leather": {
    "name": "Nahkaliivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Paksusta nahasta tehty liivi. Ei hidasta liikkeitä.",
    "effects": {
@@ -406,7 +415,7 @@
   },
   "plate_riveted": {
    "name": "Niittilevyliivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Metallilevyjä nahkapohjalla. Suojaa, mutta painaa.",
    "effects": {
@@ -423,10 +432,10 @@
    }
   },
   "mail_copper": {
-   "name": "Kuparirengaspaita",
-   "slot": "body",
+   "name": "Kultapanssari",
+   "slot": "torso",
    "tier": 3,
-   "desc": "Tiheään kudottua kuparirengasta. Kestää hyviä iskuja.",
+   "desc": "Sarvilla koristeltu kullattu panssari. Kestää hyviä iskuja.",
    "effects": {
     "resist_physical": 0.12,
     "max_hp_add": 14
@@ -477,7 +486,7 @@
   },
   "sandals_rope": {
    "name": "Köysisandaalit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kevyet sandaalit, jotka eivät narise.",
    "effects": {
@@ -495,7 +504,7 @@
   },
   "boots_ironshod": {
    "name": "Rautakärkikengät",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Jykevät kengät rautakärjillä. Askel on varma ja potku tuntuu.",
    "effects": {
@@ -512,10 +521,10 @@
    }
   },
   "charm_feather": {
-   "name": "Lintuluuriipus",
-   "slot": "charm",
+   "name": "Kalanruotoriipus",
+   "slot": "amulet",
    "tier": 1,
-   "desc": "Kevyt luu nauhassa. Hengitys tasaantuu nopeammin.",
+   "desc": "Kevyt kalanruoto nauhassa. Hengitys tasaantuu nopeammin.",
    "effects": {
     "stamina_regen_mult": 0.08
    },
@@ -530,10 +539,10 @@
    }
   },
   "charm_ember_stone": {
-   "name": "Hohkakivi",
-   "slot": "charm",
+   "name": "Jääkristalli",
+   "slot": "amulet",
    "tier": 2,
-   "desc": "Kivi, joka säilyttää lämpöä pimeässäkin.",
+   "desc": "Kirkas sininen kide, joka hohtaa hennosti pimeässä.",
    "effects": {
     "night_vision": 0.1,
     "max_hp_add": 6
@@ -550,10 +559,10 @@
    }
   },
   "charm_cone": {
-   "name": "Käpyriipus",
-   "slot": "charm",
+   "name": "Ametistiriipus",
+   "slot": "amulet",
    "tier": 3,
-   "desc": "Suuri kova käpy nauhassa. Raskaat iskut osuvat kovempaa.",
+   "desc": "Violetti kivi nauhassa. Raskaat iskut osuvat kovempaa.",
    "effects": {
     "heavy_damage_mult": 0.1,
     "max_stamina_add": 10
@@ -569,19 +578,19 @@
    }
   },
   "belt_knots": {
-   "name": "Solmuvyö",
-   "slot": "body",
+   "name": "Vyölaukku",
+   "slot": "belt",
    "tier": 1,
-   "desc": "Solmuilla vahvistettu vyö, johon voi sitoa varusteita.",
+   "desc": "Nahkainen laukku vyöllä, johon mahtuu tarvikkeita.",
    "effects": {
     "max_stamina_add": 6
    },
    "visual": {
-    "kind": "plate",
+    "kind": "belt",
     "color": [
      0.55,
-     0.45,
-     0.3
+     0.4,
+     0.28
     ]
    }
   },
@@ -605,7 +614,7 @@
   },
   "boots_marsh": {
    "name": "Suosaappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Vedenpitävät saappaat. Askel on hiljainen mutta hidas.",
    "effects": {
@@ -1078,7 +1087,7 @@
   },
   "pauldrons_bark": {
    "name": "Kaarnainen olkapanssari",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Leveät olkasuojat iskujen varalle. Kovaa kaarnaa.",
    "effects": {
@@ -1096,7 +1105,7 @@
   },
   "vest_dusk": {
    "name": "Hämäränvärinen liivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Kevyt ja joustava. Imee valoa itseensä.",
    "effects": {
@@ -1115,7 +1124,7 @@
   },
   "robe_crystal": {
    "name": "Kristallinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Taikojen kuljettajan vaate. Kirkasta kristallia.",
    "effects": {
@@ -1134,7 +1143,7 @@
   },
   "cloak_crystal": {
    "name": "Kristallinen viitta",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Hulmuaa hiljaa varjoissa. Kirkasta kristallia.",
    "effects": {
@@ -1153,7 +1162,7 @@
   },
   "armor_crystal": {
    "name": "Kristallinen haarniska",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Raskas suoja: hidastaa mutta kestää. Kirkasta kristallia.",
    "effects": {
@@ -1172,7 +1181,7 @@
   },
   "vest_rope": {
    "name": "Köysinen liivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Kevyt ja joustava. Punottua köyttä.",
    "effects": {
@@ -1191,7 +1200,7 @@
   },
   "robe_obsidian": {
    "name": "Obsidiaaninen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Taikojen kuljettajan vaate. Teräviä lasimaisia särmiä.",
    "effects": {
@@ -1210,7 +1219,7 @@
   },
   "scarf_bone": {
    "name": "Luinen kaulavaate",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Lämmittää ja säästää voimia. Koottu luista.",
    "effects": {
@@ -1229,7 +1238,7 @@
   },
   "robe_dusk": {
    "name": "Hämäränvärinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Taikojen kuljettajan vaate. Imee valoa itseensä.",
    "effects": {
@@ -1248,7 +1257,7 @@
   },
   "robe_steel": {
    "name": "Teräksinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Taikojen kuljettajan vaate. Taottua terästä.",
    "effects": {
@@ -1267,7 +1276,7 @@
   },
   "armor_moss": {
    "name": "Sammaleinen haarniska",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Raskas suoja: hidastaa mutta kestää. Elävää sammalta.",
    "effects": {
@@ -1286,7 +1295,7 @@
   },
   "scarf_silk": {
    "name": "Silkkinen kaulavaate",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Lämmittää ja säästää voimia. Hämähäkinseittiä muistuttava silkki.",
    "effects": {
@@ -1305,7 +1314,7 @@
   },
   "robe_bone": {
    "name": "Luinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Taikojen kuljettajan vaate. Koottu luista.",
    "effects": {
@@ -1324,7 +1333,7 @@
   },
   "robe_copper": {
    "name": "Kuparinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Taikojen kuljettajan vaate. Kuparia, jossa on vihreää patinaa.",
    "effects": {
@@ -1342,7 +1351,7 @@
   },
   "robe_spiked": {
    "name": "Piikikäs kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Taikojen kuljettajan vaate. Piikkejä joka puolella.",
    "effects": {
@@ -1361,7 +1370,7 @@
   },
   "robe_leather": {
    "name": "Nahkainen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Taikojen kuljettajan vaate. Kulunutta nahkaa.",
    "effects": {
@@ -1380,7 +1389,7 @@
   },
   "scarf_obsidian": {
    "name": "Obsidiaaninen kaulavaate",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Lämmittää ja säästää voimia. Teräviä lasimaisia särmiä.",
    "effects": {
@@ -1399,7 +1408,7 @@
   },
   "robe_scale": {
    "name": "Suomuinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Taikojen kuljettajan vaate. Suomuja päällekkäin.",
    "effects": {
@@ -1418,7 +1427,7 @@
   },
   "vest_steel": {
    "name": "Teräksinen liivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 3,
    "desc": "Kevyt ja joustava. Taottua terästä.",
    "effects": {
@@ -1436,7 +1445,7 @@
   },
   "cloak_rope": {
    "name": "Köysinen viitta",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Hulmuaa hiljaa varjoissa. Punottua köyttä.",
    "effects": {
@@ -1455,7 +1464,7 @@
   },
   "pauldrons_spiked": {
    "name": "Piikikäs olkapanssari",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Leveät olkasuojat iskujen varalle. Piikkejä joka puolella.",
    "effects": {
@@ -1474,7 +1483,7 @@
   },
   "scarf_bark": {
    "name": "Kaarnainen kaulavaate",
-   "slot": "body",
+   "slot": "torso",
    "tier": 1,
    "desc": "Lämmittää ja säästää voimia. Kovaa kaarnaa.",
    "effects": {
@@ -1493,7 +1502,7 @@
   },
   "vest_spiked": {
    "name": "Piikikäs liivi",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Kevyt ja joustava. Piikkejä joka puolella.",
    "effects": {
@@ -1512,7 +1521,7 @@
   },
   "robe_lichen": {
    "name": "Jäkäläinen kaapu",
-   "slot": "body",
+   "slot": "torso",
    "tier": 2,
    "desc": "Taikojen kuljettajan vaate. Kitkerää jäkälää.",
    "effects": {
@@ -1982,7 +1991,7 @@
   },
   "greaves_rope": {
    "name": "Köysinen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Punottua köyttä.",
    "effects": {
@@ -2000,7 +2009,7 @@
   },
   "wraps_copper": {
    "name": "Kuparinen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Vaimentavat askeleen. Kuparia, jossa on vihreää patinaa.",
    "effects": {
@@ -2019,7 +2028,7 @@
   },
   "wraps_dusk": {
    "name": "Hämäränvärinen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Vaimentavat askeleen. Imee valoa itseensä.",
    "effects": {
@@ -2037,7 +2046,7 @@
   },
   "greaves_copper": {
    "name": "Kuparinen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Kuparia, jossa on vihreää patinaa.",
    "effects": {
@@ -2055,7 +2064,7 @@
   },
   "greaves_spiked": {
    "name": "Piikikäs sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Piikkejä joka puolella.",
    "effects": {
@@ -2073,7 +2082,7 @@
   },
   "boots_scale": {
    "name": "Suomuinen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Kestävät pitkän marssin. Suomuja päällekkäin.",
    "effects": {
@@ -2092,7 +2101,7 @@
   },
   "boots_lichen": {
    "name": "Jäkäläinen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Kestävät pitkän marssin. Kitkerää jäkälää.",
    "effects": {
@@ -2111,7 +2120,7 @@
   },
   "boots_rope": {
    "name": "Köysinen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kestävät pitkän marssin. Punottua köyttä.",
    "effects": {
@@ -2129,7 +2138,7 @@
   },
   "wraps_iron": {
    "name": "Rautainen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Vaimentavat askeleen. Karkeaa rautaa.",
    "effects": {
@@ -2148,7 +2157,7 @@
   },
   "spurs_ember": {
    "name": "Tulikivinen kannukset",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Antavat vauhtia juoksuun. Hehkuu himmeästi.",
    "effects": {
@@ -2167,7 +2176,7 @@
   },
   "greaves_scale": {
    "name": "Suomuinen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 2,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Suomuja päällekkäin.",
    "effects": {
@@ -2184,7 +2193,7 @@
   },
   "greaves_steel": {
    "name": "Teräksinen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Taottua terästä.",
    "effects": {
@@ -2202,7 +2211,7 @@
   },
   "boots_bone": {
    "name": "Luinen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kestävät pitkän marssin. Koottu luista.",
    "effects": {
@@ -2221,7 +2230,7 @@
   },
   "wraps_silk": {
    "name": "Silkkinen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Vaimentavat askeleen. Hämähäkinseittiä muistuttava silkki.",
    "effects": {
@@ -2240,7 +2249,7 @@
   },
   "sandals_moss": {
    "name": "Sammaleinen sandaalit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kevyet ja hiljaiset. Elävää sammalta.",
    "effects": {
@@ -2259,7 +2268,7 @@
   },
   "boots_ember": {
    "name": "Tulikivinen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Kestävät pitkän marssin. Hehkuu himmeästi.",
    "effects": {
@@ -2278,7 +2287,7 @@
   },
   "greaves_leather": {
    "name": "Nahkainen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Kulunutta nahkaa.",
    "effects": {
@@ -2296,7 +2305,7 @@
   },
   "wraps_crystal": {
    "name": "Kristallinen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Vaimentavat askeleen. Kirkasta kristallia.",
    "effects": {
@@ -2315,7 +2324,7 @@
   },
   "spurs_bark": {
    "name": "Kaarnainen kannukset",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Antavat vauhtia juoksuun. Kovaa kaarnaa.",
    "effects": {
@@ -2334,7 +2343,7 @@
   },
   "boots_leather": {
    "name": "Nahkainen saappaat",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Kestävät pitkän marssin. Kulunutta nahkaa.",
    "effects": {
@@ -2352,7 +2361,7 @@
   },
   "wraps_steel": {
    "name": "Teräksinen jalkasiteet",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Vaimentavat askeleen. Taottua terästä.",
    "effects": {
@@ -2371,7 +2380,7 @@
   },
   "spurs_moss": {
    "name": "Sammaleinen kannukset",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 1,
    "desc": "Antavat vauhtia juoksuun. Elävää sammalta.",
    "effects": {
@@ -2390,7 +2399,7 @@
   },
   "greaves_crystal": {
    "name": "Kristallinen sääripanssarit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Suojaavat säärtä ja pitävät pystyssä. Kirkasta kristallia.",
    "effects": {
@@ -2408,7 +2417,7 @@
   },
   "sandals_steel": {
    "name": "Teräksinen sandaalit",
-   "slot": "feet",
+   "slot": "boots",
    "tier": 3,
    "desc": "Kevyet ja hiljaiset. Taottua terästä.",
    "effects": {
@@ -2427,7 +2436,7 @@
   },
   "amulet_copper": {
    "name": "Kuparinen amuletti",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Suojaa ja parantaa. Kuparia, jossa on vihreää patinaa.",
    "effects": {
@@ -2448,7 +2457,7 @@
   },
   "talisman_silk": {
    "name": "Silkkinen talismaani",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Katkera hajuinen talismaani. Hämähäkinseittiä muistuttava silkki.",
    "effects": {
@@ -2469,7 +2478,7 @@
   },
   "charm_crystal": {
    "name": "Kristallinen onnenkalu",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Kirkasta kristallia.",
    "effects": {
@@ -2490,7 +2499,7 @@
   },
   "charm_spiked": {
    "name": "Piikikäs onnenkalu",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Piikkejä joka puolella.",
    "effects": {
@@ -2511,7 +2520,7 @@
   },
   "amulet_scale": {
    "name": "Suomuinen amuletti",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Suojaa ja parantaa. Suomuja päällekkäin.",
    "effects": {
@@ -2532,7 +2541,7 @@
   },
   "tooth_dusk": {
    "name": "Hämäränvärinen hammaskoru",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Saaliin hammas, joka janoaa lisää. Imee valoa itseensä.",
    "effects": {
@@ -2553,7 +2562,7 @@
   },
   "pendant_moss": {
    "name": "Sammaleinen riipus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Pieni hohtava korukivi. Elävää sammalta.",
    "effects": {
@@ -2574,7 +2583,7 @@
   },
   "ring_steel": {
    "name": "Teräksinen sormus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Kapea rengas, joka tuntuu sormessa. Taottua terästä.",
    "effects": {
@@ -2595,7 +2604,7 @@
   },
   "talisman_ember": {
    "name": "Tulikivinen talismaani",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Katkera hajuinen talismaani. Hehkuu himmeästi.",
    "effects": {
@@ -2616,7 +2625,7 @@
   },
   "ring_leather": {
    "name": "Nahkainen sormus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Kapea rengas, joka tuntuu sormessa. Kulunutta nahkaa.",
    "effects": {
@@ -2637,7 +2646,7 @@
   },
   "tooth_bone": {
    "name": "Luinen hammaskoru",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Saaliin hammas, joka janoaa lisää. Koottu luista.",
    "effects": {
@@ -2657,7 +2666,7 @@
   },
   "pendant_bark": {
    "name": "Kaarnainen riipus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Pieni hohtava korukivi. Kovaa kaarnaa.",
    "effects": {
@@ -2678,7 +2687,7 @@
   },
   "talisman_rope": {
    "name": "Köysinen talismaani",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Katkera hajuinen talismaani. Punottua köyttä.",
    "effects": {
@@ -2699,7 +2708,7 @@
   },
   "charm_iron": {
    "name": "Rautainen onnenkalu",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Pieni kalu, jonka sanotaan tuovan onnea. Karkeaa rautaa.",
    "effects": {
@@ -2720,7 +2729,7 @@
   },
   "tooth_bark": {
    "name": "Kaarnainen hammaskoru",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Saaliin hammas, joka janoaa lisää. Kovaa kaarnaa.",
    "effects": {
@@ -2741,7 +2750,7 @@
   },
   "tooth_crystal": {
    "name": "Kristallinen hammaskoru",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Saaliin hammas, joka janoaa lisää. Kirkasta kristallia.",
    "effects": {
@@ -2762,7 +2771,7 @@
   },
   "talisman_leather": {
    "name": "Nahkainen talismaani",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Katkera hajuinen talismaani. Kulunutta nahkaa.",
    "effects": {
@@ -2783,7 +2792,7 @@
   },
   "ring_ember": {
    "name": "Tulikivinen sormus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Kapea rengas, joka tuntuu sormessa. Hehkuu himmeästi.",
    "effects": {
@@ -2804,7 +2813,7 @@
   },
   "amulet_obsidian": {
    "name": "Obsidiaaninen amuletti",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Suojaa ja parantaa. Teräviä lasimaisia särmiä.",
    "effects": {
@@ -2825,7 +2834,7 @@
   },
   "pendant_crystal": {
    "name": "Kristallinen riipus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 3,
    "desc": "Pieni hohtava korukivi. Kirkasta kristallia.",
    "effects": {
@@ -2846,7 +2855,7 @@
   },
   "talisman_bone": {
    "name": "Luinen talismaani",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 1,
    "desc": "Katkera hajuinen talismaani. Koottu luista.",
    "effects": {
@@ -2867,7 +2876,7 @@
   },
   "pendant_copper": {
    "name": "Kuparinen riipus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Pieni hohtava korukivi. Kuparia, jossa on vihreää patinaa.",
    "effects": {
@@ -2887,7 +2896,7 @@
   },
   "amulet_spiked": {
    "name": "Piikikäs amuletti",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Suojaa ja parantaa. Piikkejä joka puolella.",
    "effects": {
@@ -2908,7 +2917,7 @@
   },
   "ring_iron": {
    "name": "Rautainen sormus",
-   "slot": "charm",
+   "slot": "amulet",
    "tier": 2,
    "desc": "Kapea rengas, joka tuntuu sormessa. Karkeaa rautaa.",
    "effects": {
@@ -2925,6 +2934,355 @@
      0.64
     ],
     "glow": false
+   }
+  },
+  "ring_gold": {
+   "name": "Kultasormus",
+   "slot": "ring",
+   "tier": 1,
+   "desc": "Yksinkertainen kultainen sormus. Osumat tuntuvat terävämmiltä.",
+   "effects": {
+    "crit_chance": 0.03
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "ring_twist": {
+   "name": "Kierresormus",
+   "slot": "ring",
+   "tier": 1,
+   "desc": "Kierretty kultalanka. Hengitys palautuu nopeammin.",
+   "effects": {
+    "stamina_regen_mult": 0.1
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "ring_teal": {
+   "name": "Sinirengas",
+   "slot": "ring",
+   "tier": 1,
+   "desc": "Sinivihreä rengas. Iskut tuntuvat vähemmän.",
+   "effects": {
+    "resist_physical": 0.04
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.2,
+     0.55,
+     0.6
+    ]
+   }
+  },
+  "ring_signet": {
+   "name": "Sinettisormus",
+   "slot": "ring",
+   "tier": 2,
+   "desc": "Leveä sormus punaisella sinetillä. Lyönnit osuvat kovempaa.",
+   "effects": {
+    "damage_mult": 0.05
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.9,
+     0.35,
+     0.25
+    ]
+   }
+  },
+  "ring_aqua": {
+   "name": "Vesikidesormus",
+   "slot": "ring",
+   "tier": 2,
+   "desc": "Sormus, jossa on kaksi sinistä kidettä. Voima palautuu nopeammin.",
+   "effects": {
+    "mp_regen_mult": 0.15
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.4,
+     0.8,
+     0.9
+    ]
+   }
+  },
+  "ring_emerald": {
+   "name": "Smaragdisormus",
+   "slot": "ring",
+   "tier": 2,
+   "desc": "Sormus vihreällä kivellä. Haavat paranevat hitaasti itsestään.",
+   "effects": {
+    "hp_regen": 0.4
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.4,
+     0.85,
+     0.5
+    ]
+   }
+  },
+  "ring_amethyst": {
+   "name": "Ametistisormus",
+   "slot": "ring",
+   "tier": 3,
+   "desc": "Sormus violeteilla kivillä. Voima kasvaa ja oppiminen nopeutuu.",
+   "effects": {
+    "max_mp_add": 10,
+    "mastery_gain_mult": 0.1
+   },
+   "visual": {
+    "kind": "ring",
+    "color": [
+     0.65,
+     0.4,
+     0.9
+    ]
+   }
+  },
+  "weapon_dagger": {
+   "name": "Tikari",
+   "slot": "weapon",
+   "tier": 1,
+   "desc": "Lyhyt käyrä tikari. Kriittiset iskut yleistyvät.",
+   "effects": {
+    "crit_chance": 0.08,
+    "sneak_speed_mult": 0.05
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.7,
+     0.72,
+     0.8
+    ]
+   }
+  },
+  "weapon_sword": {
+   "name": "Miekka",
+   "slot": "weapon",
+   "tier": 1,
+   "desc": "Tasapainoinen rautamiekka.",
+   "effects": {
+    "damage_mult": 0.1
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.7,
+     0.72,
+     0.8
+    ]
+   }
+  },
+  "weapon_axe": {
+   "name": "Kirves",
+   "slot": "weapon",
+   "tier": 2,
+   "desc": "Pieni leveäteräinen kirves. Raskaat iskut osuvat kovempaa.",
+   "effects": {
+    "heavy_damage_mult": 0.2
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.65,
+     0.68,
+     0.75
+    ]
+   }
+  },
+  "weapon_sword_big": {
+   "name": "Suurmiekka",
+   "slot": "weapon",
+   "tier": 2,
+   "desc": "Pitkä ja painava miekka. Hitaampi liikkua.",
+   "effects": {
+    "damage_mult": 0.14,
+    "speed_mult": -0.03
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.7,
+     0.72,
+     0.8
+    ]
+   }
+  },
+  "weapon_axe_double": {
+   "name": "Kaksoiskirves",
+   "slot": "weapon",
+   "tier": 3,
+   "desc": "Kaksiteräinen sotakirves. Iskut sinkoavat vihollisen kauas.",
+   "effects": {
+    "heavy_damage_mult": 0.3,
+    "knockback_mult": 0.15
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.65,
+     0.68,
+     0.75
+    ]
+   }
+  },
+  "weapon_sword_gold": {
+   "name": "Kultamiekka",
+   "slot": "weapon",
+   "tier": 3,
+   "desc": "Kullattu miekka. Terävä ja nopea.",
+   "effects": {
+    "damage_mult": 0.18,
+    "crit_chance": 0.05
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "weapon_dagger_gold": {
+   "name": "Kultatikari",
+   "slot": "weapon",
+   "tier": 3,
+   "desc": "Kullattu tikari. Osuu usein kriittisesti.",
+   "effects": {
+    "crit_chance": 0.14,
+    "crit_mult": 0.2
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "weapon_axe_gold": {
+   "name": "Kultakirves",
+   "slot": "weapon",
+   "tier": 3,
+   "desc": "Kullattu kirves. Vahva ja nopea.",
+   "effects": {
+    "damage_mult": 0.1,
+    "heavy_damage_mult": 0.2
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "weapon_hammer_gold": {
+   "name": "Kultavasara",
+   "slot": "weapon",
+   "tier": 3,
+   "desc": "Kullattu sotavasara. Iskut heittävät vastustajan taakse.",
+   "effects": {
+    "knockback_mult": 0.3,
+    "heavy_damage_mult": 0.2
+   },
+   "visual": {
+    "kind": "weapon",
+    "color": [
+     0.95,
+     0.8,
+     0.25
+    ]
+   }
+  },
+  "belt_bag": {
+   "name": "Nahkalaukku",
+   "slot": "belt",
+   "tier": 2,
+   "desc": "Iso nahkalaukku vyöllä. Syöminen parantaa enemmän.",
+   "effects": {
+    "eat_heal_mult": 0.1
+   },
+   "visual": {
+    "kind": "belt",
+    "color": [
+     0.55,
+     0.4,
+     0.28
+    ]
+   }
+  },
+  "belt_rope": {
+   "name": "Köysivyö",
+   "slot": "belt",
+   "tier": 1,
+   "desc": "Tiukasti solmittu köysi. Jaksaa pidempään.",
+   "effects": {
+    "max_stamina_add": 8
+   },
+   "visual": {
+    "kind": "belt",
+    "color": [
+     0.7,
+     0.6,
+     0.4
+    ]
+   }
+  },
+  "belt_bone": {
+   "name": "Luuvyö",
+   "slot": "belt",
+   "tier": 2,
+   "desc": "Nahkavyö luunkappaleilla. Suojaa vähän.",
+   "effects": {
+    "resist_physical": 0.03
+   },
+   "visual": {
+    "kind": "belt",
+    "color": [
+     0.85,
+     0.82,
+     0.7
+    ]
+   }
+  },
+  "belt_iron": {
+   "name": "Rautavyö",
+   "slot": "belt",
+   "tier": 3,
+   "desc": "Raskas rautavyö. Kestää enemmän iskuja.",
+   "effects": {
+    "max_hp_add": 10,
+    "resist_physical": 0.02
+   },
+   "visual": {
+    "kind": "belt",
+    "color": [
+     0.5,
+     0.52,
+     0.58
+    ]
    }
   }
  },
@@ -2995,5 +3353,15 @@
   "Puolustus": "Vähentää saamaasi vahinkoa.",
   "Nopeus": "Liikkumisnopeutesi.",
   "Taikavoima": "Kasvattaa taitojesi tehoa."
- }
+ },
+ "slot_types": [
+  "head",
+  "torso",
+  "hands",
+  "amulet",
+  "ring",
+  "belt",
+  "boots",
+  "weapon"
+ ]
 }

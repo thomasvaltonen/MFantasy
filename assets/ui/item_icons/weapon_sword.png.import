@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctdcq32rlo437"
-path="res://.godot/imported/hood_glass.png-5488a5db38dd14777cb46ca22d2af247.ctex"
+uid="uid://ck6c2squw1cc3"
+path="res://.godot/imported/weapon_sword.png-9a53ce612a1c415a73c1a21d957229a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/hood_glass.png"
-dest_files=["res://.godot/imported/hood_glass.png-5488a5db38dd14777cb46ca22d2af247.ctex"]
+source_file="res://assets/ui/item_icons/weapon_sword.png"
+dest_files=["res://.godot/imported/weapon_sword.png-9a53ce612a1c415a73c1a21d957229a7.ctex"]
 
 [params]
 

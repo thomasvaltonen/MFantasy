@@ -91,6 +91,17 @@ func _draw() -> void:
 			else:
 				draw_colored_polygon(PackedVector2Array([p.call(28, 20), p.call(40, 32), p.call(28, 48), p.call(16, 32)]), c)
 				draw_colored_polygon(PackedVector2Array([p.call(28, 20), p.call(34, 32), p.call(28, 40), p.call(22, 32)]), light)
+		"ring":
+			draw_arc(p.call(28, 30), 14.0 * u, 0.0, TAU, 24, c, 5.0 * u)
+			draw_circle(p.call(28, 14), 4.5 * u, light)
+		"belt":
+			draw_rect(Rect2(p.call(6, 22), Vector2(44, 12) * u), c)
+			draw_rect(Rect2(p.call(22, 19), Vector2(12, 18) * u), light)
+			draw_rect(Rect2(p.call(25, 23), Vector2(6, 10) * u), dark)
+		"weapon":
+			draw_line(p.call(12, 46), p.call(40, 14), c, 5.0 * u)
+			draw_line(p.call(40, 14), p.call(46, 8), light, 3.0 * u)
+			draw_line(p.call(18, 38), p.call(26, 46), dark, 4.0 * u)
 		"mushroom":
 			draw_rect(Rect2(p.call(24, 28), Vector2(8, 18) * u), Color(0.85, 0.88, 0.85))
 			draw_colored_polygon(PackedVector2Array([p.call(10, 30), p.call(14, 18), p.call(28, 12), p.call(42, 18), p.call(46, 30)]), c)

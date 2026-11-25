@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bub4qvnpdf463"
-path="res://.godot/imported/boots_ironshod.png-258f003cfb35966b17483542a8415045.ctex"
+uid="uid://rndal1k71bvn"
+path="res://.godot/imported/ring_amethyst.png-95721007aacb72058600599aa407033e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/boots_ironshod.png"
-dest_files=["res://.godot/imported/boots_ironshod.png-258f003cfb35966b17483542a8415045.ctex"]
+source_file="res://assets/ui/item_icons/ring_amethyst.png"
+dest_files=["res://.godot/imported/ring_amethyst.png-95721007aacb72058600599aa407033e.ctex"]
 
 [params]
 

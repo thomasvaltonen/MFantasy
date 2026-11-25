@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5qk18o43qnvr"
-path="res://.godot/imported/wraps_thorn.png-114c044a76805f28cbdf47cc4a99f396.ctex"
+uid="uid://dl3ovsmnxcxf4"
+path="res://.godot/imported/weapon_axe_double.png-b93d7648deecc59ce6e79b4237c9934a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/wraps_thorn.png"
-dest_files=["res://.godot/imported/wraps_thorn.png-114c044a76805f28cbdf47cc4a99f396.ctex"]
+source_file="res://assets/ui/item_icons/weapon_axe_double.png"
+dest_files=["res://.godot/imported/weapon_axe_double.png-b93d7648deecc59ce6e79b4237c9934a.ctex"]
 
 [params]
 

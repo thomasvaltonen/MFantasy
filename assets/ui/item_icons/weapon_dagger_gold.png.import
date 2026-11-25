@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnbvlducu4tth"
-path="res://.godot/imported/sandals_rope.png-413f5d4c814fbe4e35d4d394a8cfacac.ctex"
+uid="uid://5g0degycruvo"
+path="res://.godot/imported/weapon_dagger_gold.png-a49dd6dde45e1e3cca345cce7e972a0c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/sandals_rope.png"
-dest_files=["res://.godot/imported/sandals_rope.png-413f5d4c814fbe4e35d4d394a8cfacac.ctex"]
+source_file="res://assets/ui/item_icons/weapon_dagger_gold.png"
+dest_files=["res://.godot/imported/weapon_dagger_gold.png-a49dd6dde45e1e3cca345cce7e972a0c.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2gpjo2wynvsc"
-path="res://.godot/imported/gloves_spiked.png-46003ae93b0987c62f3ff76acb5766c6.ctex"
+uid="uid://c7my0kmu3r8ge"
+path="res://.godot/imported/weapon_hammer_gold.png-14da68ebd590eb7e22869b3dc4d89a37.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/gloves_spiked.png"
-dest_files=["res://.godot/imported/gloves_spiked.png-46003ae93b0987c62f3ff76acb5766c6.ctex"]
+source_file="res://assets/ui/item_icons/weapon_hammer_gold.png"
+dest_files=["res://.godot/imported/weapon_hammer_gold.png-14da68ebd590eb7e22869b3dc4d89a37.ctex"]
 
 [params]
 

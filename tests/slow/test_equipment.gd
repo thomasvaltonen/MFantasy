@@ -12,17 +12,17 @@ func test_equip_applies_modifiers_and_unequip_removes_them() -> void:
 	assert_eq(run.mod("damage_mult"), base, "repussa oleva ei vaikuta")
 	assert_true(run.equipment.equip("club_knob"))
 	assert_almost_eq(run.mod("damage_mult"), base + 0.08, 0.0001)
-	assert_true(run.equipment.unequip("hands"))
+	assert_true(run.equipment.unequip("weapon"))
 	assert_almost_eq(run.mod("damage_mult"), base, 0.0001)
 
 
 func test_equipping_into_taken_slot_swaps_to_bag() -> void:
 	var run := _run()
 	run.equipment.add_item("club_knob")
-	run.equipment.add_item("gauntlet_iron")
+	run.equipment.add_item("weapon_sword")
 	run.equipment.equip("club_knob")
-	run.equipment.equip("gauntlet_iron")
-	assert_eq(run.equipment.worn["hands"], "gauntlet_iron")
+	run.equipment.equip("weapon_sword")
+	assert_eq(run.equipment.worn["weapon"], "weapon_sword")
 	assert_true("club_knob" in run.equipment.bag, "vanha varuste palaa reppuun")
 	assert_false(run.equipment.equip("helm_bone"), "ei voi pukea sitä, mitä ei ole repussa")
 
@@ -60,7 +60,7 @@ func test_save_roundtrip_keeps_equipment() -> void:
 	var data := Save.serialize(run, 1)
 	var other := _run()
 	Save.restore(other, data)
-	assert_eq(other.equipment.worn.get("feet"), "boots_runner")
+	assert_eq(other.equipment.worn.get("boots"), "boots_runner")
 	assert_true("charm_tooth" in other.equipment.bag)
 	assert_almost_eq(other.mod("speed_mult"), run.mod("speed_mult"), 0.0001)
 
@@ -73,13 +73,13 @@ func test_describe_shows_effects_in_words() -> void:
 
 func test_all_equipment_ids_valid_for_every_slot() -> void:
 	for id in DataDB.equipment["items"]:
-		assert_true(DataDB.equipment["slots"].has(DataDB.equipment["items"][id]["slot"]), id)
-	for slot in DataDB.equipment["slots"]:
+		assert_true(DataDB.equipment["slot_types"].has(DataDB.equipment["items"][id]["slot"]), id)
+	for slot in DataDB.equipment["slot_types"]:
 		var n := 0
 		for id in DataDB.equipment["items"]:
 			if DataDB.equipment["items"][id]["slot"] == slot:
 				n += 1
-		assert_gte(n, 2, "paikassa %s on valinnanvaraa" % slot)
+		assert_gte(n, 2, "tyypillä %s on valinnanvaraa" % slot)
 
 
 func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
@@ -127,3 +127,19 @@ func test_every_item_has_a_visual_and_an_icon_kind() -> void:
 		assert_eq(icon.item_id, id)
 	for id in DataDB.equipment["consumables"]:
 		assert_true(DataDB.items.has(id), id)
+
+
+func test_rings_fill_two_slots_and_a_third_replaces_the_first() -> void:
+	var run := _run()
+	for id in ["ring_gold", "ring_twist", "ring_signet"]:
+		run.equipment.add_item(id)
+		run.equipment.equip(id)
+	assert_eq(run.equipment.worn["ring1"], "ring_signet", "kolmas korvaa ensimmäisen")
+	assert_eq(run.equipment.worn["ring2"], "ring_twist")
+	assert_true("ring_gold" in run.equipment.bag)
+
+
+func test_nine_slots_exist_and_every_item_has_a_known_type() -> void:
+	assert_eq(DataDB.equipment["slots"].size(), 9)
+	for id in DataDB.equipment["items"]:
+		assert_true(str(DataDB.equipment["items"][id]["slot"]) in DataDB.equipment["slot_types"], id)

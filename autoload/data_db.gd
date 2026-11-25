@@ -320,11 +320,11 @@ func _validate_survival() -> void:
 
 
 func _validate_equipment() -> void:
-	_require(equipment, ["slots", "slot_names", "labels", "pct", "items"], "equipment")
+	_require(equipment, ["slots", "slot_types", "slot_names", "labels", "pct", "items"], "equipment")
 	for id in equipment.get("items", {}):
 		var it: Dictionary = equipment["items"][id]
 		_require(it, ["name", "slot", "tier", "desc", "effects"], "equipment." + str(id))
-		if not (it.get("slot", "") in equipment.get("slots", [])):
+		if not (it.get("slot", "") in equipment.get("slot_types", [])):
 			errors.append("equipment.%s: tuntematon paikka '%s'" % [id, it.get("slot", "")])
 		if items.has(id):
 			errors.append("equipment.%s: sama id kuin esineellä" % id)

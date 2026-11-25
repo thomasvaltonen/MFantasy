@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caidff140gvct"
-path="res://.godot/imported/boots_marsh.png-554ab8cad1f00a61c59a627ce8d6f3e0.ctex"
+uid="uid://b23mow56qxr7i"
+path="res://.godot/imported/weapon_axe_gold.png-5e1165ba34498c6dfa15c992691ab9f9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/item_icons/boots_marsh.png"
-dest_files=["res://.godot/imported/boots_marsh.png-554ab8cad1f00a61c59a627ce8d6f3e0.ctex"]
+source_file="res://assets/ui/item_icons/weapon_axe_gold.png"
+dest_files=["res://.godot/imported/weapon_axe_gold.png-5e1165ba34498c6dfa15c992691ab9f9.ctex"]
 
 [params]
 

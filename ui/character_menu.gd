@@ -297,8 +297,9 @@ func _doll() -> Control:
 	svc.add_child(_viewport)
 	_setup_preview(run)
 	var layout := {
-		"head": Vector2(157, 4), "hands": Vector2(8, 150), "body": Vector2(306, 150),
-		"charm": Vector2(8, 290), "feet": Vector2(157, 376),
+		"head": Vector2(157, 4), "boots": Vector2(157, 376),
+		"amulet": Vector2(8, 4), "hands": Vector2(8, 100), "ring1": Vector2(8, 196), "ring2": Vector2(8, 292),
+		"weapon": Vector2(306, 4), "torso": Vector2(306, 100), "belt": Vector2(306, 196),
 	}
 	for slot in DataDB.equipment["slots"]:
 		root.add_child(_slot_button(slot, layout.get(slot, Vector2.ZERO), eq))
