@@ -70,6 +70,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _spawn_nests(st)
 	_spawn_traces(st)
 	_spawn_room_clues()
+	_spawn_room_squeeze()
 	await _slice("nests+traces")
 	_spawn_items(st)
 	await _spawn_treasure_rooms()
@@ -527,6 +528,65 @@ func _spawn_room_clues() -> void:
 			node.add_to_group("room_clues")
 			if not Placement.settle_node(node, Callable(self, "floor_near").bind(g.y + 1.2), 0.3, 0.3):
 				node.queue_free()
+
+
+## Ahdas kohta huoneen tunnelissa (data/rooms.json squeeze): kivikasa, jonka alareunassa on matala rako. Pelaajan törmäyskapseli seuraa muodon kokoa, joten vain pieni muoto mahtuu läpi.
+func _spawn_room_squeeze() -> void:
+	var sq: Dictionary = (DataDB.rooms.get("squeeze", {}) as Dictionary).get(id, {})
+	if sq.is_empty():
+		return
+	var trs: Array = def.get("treasure_rooms", [])
+	for info in def.get("sites", {}).get("rooms", []):
+		var ti := int(info["tr"])
+		if ti < 0 or ti >= trs.size():
+			continue
+		var tr: Dictionary = trs[ti]
+		var cfg: Dictionary = sq.get(str(tr["id"]), {})
+		if cfg.is_empty():
+			continue
+		var hall := Vector2(float(info["hall"][0]), float(info["hall"][1]))
+		var door_off := {"+x": Vector2(1, 0), "-x": Vector2(-1, 0), "+z": Vector2(0, 1), "-z": Vector2(0, -1)}[str(tr["door"])] as Vector2
+		var half := (float(tr["w"]) if door_off.y == 0.0 else float(tr["d"])) * 0.5
+		var door := Vector2(float(tr["pos"][0]), float(tr["pos"][2])) + door_off * (half + 0.2)
+		var dir := (hall - door).normalized()
+		var at := door + dir * door.distance_to(hall) * float(cfg.get("at", 0.45))
+		var g := floor_physical(at.x, at.y, float(tr["pos"][1]) + 3.0)
+		if g.y == -INF:
+			continue
+		var gap := float(cfg.get("gap", 1.12))
+		var gw := float(cfg.get("gap_w", 1.5))
+		var body := StaticBody3D.new()
+		body.name = "RoomSqueeze"
+		body.collision_layer = 1
+		body.position = Vector3(at.x, g.y, at.y)
+		body.rotation.y = atan2(dir.x, dir.y)
+		add_child(body)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(id + str(tr["id"]) + "squeeze")
+		var wing := 2.6   # sivusiivet ulottuvat tunnelin seinään asti
+		var top := 4.6
+		# [keskipiste (x, y), koko (leveys, korkeus)]: vasen ja oikea siipi sekä rakoa peittävä ylälaatta
+		var parts := [[Vector2(-(gw * 0.5 + wing * 0.5), top * 0.5), Vector2(wing, top)], [Vector2(gw * 0.5 + wing * 0.5, top * 0.5), Vector2(wing, top)], [Vector2(0.0, (gap + top) * 0.5), Vector2(gw, top - gap)]]
+		for p in parts:
+			var c: Vector2 = p[0]
+			var sz: Vector2 = p[1]
+			var cs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(sz.x, sz.y, 1.6)
+			cs.shape = bx
+			cs.position = Vector3(c.x, c.y, 0.0)
+			body.add_child(cs)
+			var n := int(ceil(sz.x * sz.y / 0.45))
+			for _i in n:
+				var rs := rng.randf_range(1.2, 2.1)
+				var rock := PropKit.make("rock", rng, rs, "width")
+				var x0 := c.x - sz.x * 0.5 + rs * 0.4
+				var x1 := c.x + sz.x * 0.5 - rs * 0.4
+				var y0 := maxf(c.y - sz.y * 0.5 + rs * 0.3, gap + rs * 0.35 if c.x == 0.0 else 0.0)
+				var y1 := c.y + sz.y * 0.5 - rs * 0.3
+				rock.position = Vector3(rng.randf_range(minf(x0, x1), maxf(x0, x1)), rng.randf_range(minf(y0, y1), maxf(y0, y1)), rng.randf_range(-0.4, 0.4))
+				rock.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU)
+				body.add_child(rock)
 
 
 func _spawn_items(st: Dictionary) -> void:

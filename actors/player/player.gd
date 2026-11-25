@@ -158,14 +158,18 @@ func _speed_mult() -> float:
 
 # --- Rakennus ---------------------------------------------------------------
 
+var _body_cap: CapsuleShape3D
+var _body_shape: CollisionShape3D
+
+
 func _build_body() -> void:
-	var shape := CollisionShape3D.new()
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.3
-	cap.height = 1.0
-	shape.shape = cap
-	shape.position.y = 0.5
-	add_child(shape)
+	_body_shape = CollisionShape3D.new()
+	_body_cap = CapsuleShape3D.new()
+	_body_cap.radius = 0.3
+	_body_cap.height = 1.0
+	_body_shape.shape = _body_cap
+	_body_shape.position.y = 0.5
+	add_child(_body_shape)
 
 	_model = GoblinRig.create()
 	_model.scale = Vector3.ONE * MODEL_SCALE
@@ -1306,8 +1310,19 @@ func _tick_eat(delta: float) -> void:
 
 # --- Muoto ja ulkoasu ---------------------------------------------------------
 
+## Törmäyskapseli seuraa muodon kokoa (iso muoto ei mahdu ahtaisiin rakoihin, pieni mahtuu); koko 1,0 = perusmuoto.
+func _update_body_size() -> void:
+	if _body_cap == null:
+		return
+	var sc := clampf(_form_scale(), 0.7, 2.0)
+	_body_cap.radius = 0.3 * sc
+	_body_cap.height = 1.0 * sc
+	_body_shape.position.y = 0.5 * sc
+
+
 func _apply_form() -> void:
 	var f: Dictionary = run.forms[run.form_id]
+	_update_body_size()
 	# muodolla on oma malli: se on sellaisenaan valmis, eikä vanhan goblin-rigin sävyä, hehkua, lisäosia tai skaalaa sovelleta
 	var ap: Dictionary = {} if f.has("model") else f["appearance"]
 	GoblinRig.set_posture(_model, Posture.for_form(run.form_id), _model_ready_once == false)

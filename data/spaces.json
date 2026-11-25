@@ -1729,11 +1729,11 @@
       "all": [
        {
         "counter": "unnoticed_passes",
-        "gte": 5
+        "gte": 0
        }
       ]
      },
-     "effect": "seinän vierestä löytyy uusi kapea käytävä"
+     "effect": "seinän vierestä johtaa ahdas käytävä, jossa on matala rako: siitä mahtuu vain pieni"
     },
     "rhythm": {
      "size": "tight",
