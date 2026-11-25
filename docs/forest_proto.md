@@ -26,3 +26,7 @@ Not done: integration into a region (the outdoor ground is currently the cave SD
 The prototype became a reusable class: 25 m chunks, one MultiMesh per species per chunk, road tinted sand, trees kept off the road, and collision streamed around the player
 (terrain trimesh within 70 m, trunk colliders within 35 m). `debug/forest_route_fps.tscn` fly-through, 1 km: **3571 trees, build 526 ms, avg 9.4 ms (107 fps), p95 11.1 ms** (integrated GPU).
 Test: `tests/slow/test_forest_route.gd`. Not yet wired into a region (see docs/kysymykset.md 5).
+
+### Integration plan (not done)
+`Region.build` assumes a cave SDF everywhere (`cave.sdf` in nav baking, `RegionGen.populate` floor queries, arrivals, transitions, map art, `DataDB.region_def(...).cave` in ~10 tests that loop over all regions).
+Plan: (1) a ground-provider interface (`ground_at`, `floor_y`) implemented by `CaveSdf` and `ForestRoute`; (2) `Region.build` branch `def.has("forest")` that builds a `ForestRoute` instead of a cave and bakes one navigation mesh per streamed chunk (or none: the forest has route followers and a few camps only); (3) a road-style transition (invisible trigger with the E prompt, no dark crack); (4) map art for a strip region; (5) tests that loop over regions skip `forest` regions or use the provider. Estimated 1-2 days; do it on a branch and run the full suite before merging.
