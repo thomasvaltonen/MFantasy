@@ -3,8 +3,8 @@
   "unlock_counter": "strikes_evaded",
   "unlock_gte": 3,
   "evade_range": 4.5,
-  "unlock_message": "[Kehosi oppi väistämään.]",
-  "hint": "Q väistö"
+  "unlock_message": "[Your body learned to dodge.]",
+  "hint": "Q dodge"
  },
  "avoidance": {
   "sneak_range": 6.5,
@@ -156,19 +156,19 @@
   "hint_levels": [
    {
     "max_risk": 0.12,
-    "text": "[Paikka tuntuu hiljaiselta.]"
+    "text": "[The place feels quiet.]"
    },
    {
     "max_risk": 0.35,
-    "text": "[Jokin tässä paikassa tuntuu epämääräisesti vialta.]"
+    "text": "[Something about this place feels vaguely wrong.]"
    },
    {
     "max_risk": 0.6,
-    "text": "[Ilma on levoton. Tässä ei kannata nukkua.]"
+    "text": "[The air is restless. This is no place to sleep.]"
    },
    {
     "max_risk": 9.0,
-    "text": "[Jokin on lähellä. Tämä on huono paikka levätä.]"
+    "text": "[Something is close. This is a bad place to rest.]"
    }
   ],
   "vigilance": {
@@ -217,11 +217,11 @@
   "cocoon_size": 1.5,
   "break_hp_frac": 0.5,
   "break_throw": 9.0,
-  "text_break": "[Kotelo murtui. Evoluutio keskeytyi, ja sinut paiskattiin pois.]",
+  "text_break": "[The cocoon broke. Evolution was interrupted, and you were thrown out.]",
   "duration_s": 22.0,
   "surprise_mult": 1.4,
-  "text_start": "[Evoluutio alkaa. Olet puolustuskyvytön, kunnes se päättyy.]",
-  "text_done": "[Evoluutio päättyi.]"
+  "text_start": "[Evolution begins. You are defenseless until it ends.]",
+  "text_done": "[Evolution ended.]"
  },
  "appraise": {
   "zone_min_hp_frac": 0.05,
@@ -229,7 +229,7 @@
   "alert_range": 7.0,
   "alert_chance": 0.6,
   "alert_sight_min": 12.0,
-  "no_mp_msg": "[MP ei riitä tarkkailuun.]"
+  "no_mp_msg": "[Not enough MP to inspect.]"
  },
  "poise": {
   "_comment": "Sitkeys (poise): keskeytyksen jälkeen vihollinen on immuuni uudelle keskeytykselle; koko ratkaisee, kuka keskeytyy; jatkuva hakkaaminen laukaisee lajikohtaisen reaktion. Lähtöarvoja, säädetään pelitestin mukaan.",
@@ -257,7 +257,19 @@
  },
  "lunge": {
   "_comment": "Syöksyhyökkäys takaa-ajossa (Enemy._begin_telegraph(true)): lataus alkaa jo reach_m (x koko) attack_rangen yli, lataus etenee liikkeessä (windup_move x jahtinopeus) ja kääntyy ennakoituun paikkaan (lead s, enintään lead_max_m), syöksy on pidempi (strike_*_mult) mutta enintään cap_frac x juoksunopeus x ennakkovaroitus; osuma hidastaa pelaajaa (hit_slow_*). Lajikohtaiset ylitykset kohdassa species.",
-  "default": {"reach_m": 1.5, "windup_move": 0.9, "turn_mult": 1.0, "lead": 1.0, "lead_max_m": 2.5, "strike_time_mult": 1.4, "strike_speed_mult": 1.3, "cap_frac": 0.85, "hit_reach_bonus": 0.8, "hit_slow_mult": 0.6, "hit_slow_s": 1.2},
+  "default": {
+   "reach_m": 1.5,
+   "windup_move": 0.9,
+   "turn_mult": 1.0,
+   "lead": 1.0,
+   "lead_max_m": 2.5,
+   "strike_time_mult": 1.4,
+   "strike_speed_mult": 1.3,
+   "cap_frac": 0.85,
+   "hit_reach_bonus": 0.8,
+   "hit_slow_mult": 0.6,
+   "hit_slow_s": 1.2
+  },
   "species": {}
  }
 }

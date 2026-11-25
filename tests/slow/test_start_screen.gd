@@ -44,12 +44,12 @@ func test_main_menu_has_play_test_settings_credits_quit() -> void:
 	add_child_autofree(s)
 	await get_tree().process_frame
 	var t := _menu_texts(s)
-	assert_eq(t[0], "Pelaa")
-	assert_false("Jatka" in t, "Jatka ei ole päävalikossa (se on maailmalistassa)")
-	assert_false("Uusi maailma" in t)
-	for need in ["Asetukset", "Tekijät", "Lopeta"]:
+	assert_eq(t[0], "Play")
+	assert_false("Continue" in t, "Jatka ei ole päävalikossa (se on maailmalistassa)")
+	assert_false("New world" in t)
+	for need in ["Settings", "Credits", "Quit"]:
 		assert_true(need in t, need)
-	assert_eq("Testaa" in t, OS.is_debug_build(), "Testaa näkyy vain kehitysversiossa")
+	assert_eq("Test" in t, OS.is_debug_build(), "Testaa näkyy vain kehitysversiossa")
 
 
 func test_play_lists_worlds_and_delete_asks_confirmation() -> void:
@@ -72,7 +72,7 @@ func test_play_lists_worlds_and_delete_asks_confirmation() -> void:
 	var btns: Array = []
 	for b in s._panel.find_children("*", "Button", true, false):
 		btns.append((b as Button).text)
-	for need in ["Jatka", "Poista", "Uusi maailma"]:
+	for need in ["Continue", "Delete", "New world"]:
 		assert_true(need in btns, need)
 	s._confirm_delete("t_a", "Koemaailma A")
 	assert_not_null(s._confirm, "poisto varmistetaan")

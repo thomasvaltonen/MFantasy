@@ -15,7 +15,7 @@
  },
  "factions": {
   "hearth": {
-   "name": "Kekäleen heimo",
+   "name": "Ember Tribe",
    "species": [
     "test_enemy",
     "ember_goblin",
@@ -23,12 +23,12 @@
     "ork",
     "ork_chief"
    ],
-   "goal": "laajentua",
-   "desc": "Pienet, äänekkäät ja joukossa vahvat. Kasvattavat leirejään.",
+   "goal": "expand",
+   "desc": "Small, quiet, and strong among them. They grow their camps.",
    "form_affinity": 15
   },
   "weavers": {
-   "name": "Verkkojen väki",
+   "name": "Web Folk",
    "species": [
     "skirmisher",
     "slag_spider",
@@ -40,24 +40,24 @@
     "glow_spider",
     "shade_spider"
    ],
-   "goal": "saalistaa",
-   "desc": "Hiljaisia metsästäjiä, jotka pitävät pimeää omanaan.",
+   "goal": "hunt",
+   "desc": "Silent hunters who keep the dark as their own.",
    "form_affinity": -10
   },
   "stone_kin": {
-   "name": "Kivisukuiset",
+   "name": "Stone Kin",
    "species": [
     "brute",
     "magma_golem",
     "stone_golem",
     "golem_large"
    ],
-   "goal": "puolustaa",
-   "desc": "Hitaita ja kärsivällisiä. Vartioivat paikkojaan ikuisesti.",
+   "goal": "defend",
+   "desc": "Slow and patient. They guard their places forever.",
    "form_affinity": 0
   },
   "wyrm": {
-   "name": "Syvyyden vartija",
+   "name": "Guardian of the Depths",
    "species": [
     "hydra_giant",
     "wyvern",
@@ -65,8 +65,8 @@
     "crest_lizard",
     "armored_lizard"
    ],
-   "goal": "kerätä",
-   "desc": "Yksinäinen, vanha ja vihamielinen kaikille.",
+   "goal": "hoard",
+   "desc": "Solitary, old, and hostile to all.",
    "form_affinity": -30
   }
  },

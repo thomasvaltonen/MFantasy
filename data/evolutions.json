@@ -1,106 +1,382 @@
 {
-  "goblin_weak": {
-    "name": "Heikko goblin", "tier": 0, "level_cap": 20, "from": [],
-    "desc": "Maailman heikoin.",
-    "appearance": {"scale": 1.0, "tint": [1.0, 1.0, 1.0], "parts": [], "glow": null}
-  },
-  "goblin_brute": {
-
-    "model": "goblin_strength_1",    "name": "Raakagoblin", "tier": 1, "level_cap": 24, "from": ["goblin_weak"],
-    "desc": "Lihaa ja luuta. Iskee kovaa, mutta ei ole nopea.",
-    "hint": "Raskaita iskuja ja runsaasti vahinkoa viholliselle.",
-    "conditions": {"any": [{"skill": "crush", "gte": 1}, {"counter": "attacks_heavy", "gte": 8}, {"counter": "damage_dealt", "gte": 120}]},
-    "bonus": {"attack": 3, "defense": 2, "max_hp": 12, "speed": -0.5},
-    "growth": {"attack": 0.8, "defense": 0.5, "max_hp": 5.5, "speed": 0.15},
-    "skills": ["raw_might"],
-    "size": 1.19, "appearance": {}
-  },
-  "goblin_shadow": {
-
-    "model": "goblin_shadow_1",    "name": "Varjogoblin", "tier": 1, "level_cap": 24, "from": ["goblin_weak"],
-    "desc": "Kulkee hiljaa ja iskee selkään. Hauras, mutta nopea.",
-    "hint": "Hiipimistä ja huomaamattomia iskuja.",
-    "conditions": {"any": [{"skill": "shadow_step", "gte": 2}, {"counter": "sneak_attacks", "gte": 2}, {"counter": "sneak_seconds", "gte": 40}]},
-    "bonus": {"speed": 2, "attack": 1, "max_stamina": 10, "max_hp": 3},
-    "growth": {"speed": 0.5, "max_stamina": 4.0},
-    "skills": ["shadow_kin"],
-    "size": 0.88, "appearance": {}
-  },
-  "goblin_spore": {
-
-    "model": "goblin_magic_1",    "name": "Itiögoblin", "tier": 1, "level_cap": 24, "from": ["goblin_weak"],
-    "desc": "Sienet ovat tunkeutuneet vereen. Outo ja taianomainen.",
-    "hint": "Hehkuvien sienien syömistä.",
-    "conditions": {"counter": "ate_glow_mushroom", "gte": 4},
-    "bonus": {"magic": 4, "max_mp": 14, "max_hp": 4},
-    "growth": {"magic": 0.9, "max_mp": 4.5},
-    "skills": ["spore_blood", "spore_burst"],
-    "size": 1.0, "appearance": {}
-  },
-  "goblin_crusher": {
-
-    "model": "goblin_strength_2",    "name": "Murskaaja", "tier": 2, "level_cap": 32, "from": ["goblin_brute"],
-    "desc": "Pelkkää voimaa. Jokainen isku on järistys.",
-    "hint": "Lisää raskaita iskuja ja paljon tapettuja vihollisia.",
-    "conditions": {"all": [{"any": [{"counter": "attacks_heavy", "gte": 25}, {"skill": "crush", "gte": 4}]}, {"counter": "kills", "gte": 12}]},
-    "bonus": {"attack": 4, "defense": 3, "max_hp": 18, "speed": -0.5},
-    "growth": {"attack": 1.0, "max_hp": 6.0},
-    "skills": ["crushing_grip"],
-    "size": 1.53, "appearance": {}
-  },
-  "goblin_assassin": {
-
-    "model": "goblin_shadow_2",    "name": "Varjoteurastaja", "tier": 2, "level_cap": 32, "from": ["goblin_shadow"],
-    "desc": "Kuolema tulee ilman ääntä.",
-    "hint": "Tappoja selkään, piilossa.",
-    "conditions": {"any": [{"counter": "kills_while_hidden", "gte": 4}, {"counter": "sneak_attacks", "gte": 8}]},
-    "bonus": {"speed": 3, "attack": 2, "max_stamina": 12},
-    "growth": {"speed": 0.6, "attack": 0.6},
-    "skills": ["silent_death"],
-    "size": 0.88, "appearance": {}
-  },
-  "goblin_myco": {
-
-    "model": "goblin_magic_2",    "name": "Sienimestari", "tier": 2, "level_cap": 32, "from": ["goblin_spore"],
-    "desc": "Itiöt puhuvat sen suulla.",
-    "hint": "Hehkuvien sienien jatkuvaa syömistä.",
-    "conditions": {"counter": "ate_glow_mushroom", "gte": 14},
-    "bonus": {"magic": 5, "max_mp": 20, "max_hp": 6},
-    "growth": {"magic": 1.1, "max_mp": 5.5},
-    "skills": ["fungal_mind"],
-    "size": 1.06, "appearance": {}
-  },
-  "goblin_stone": {
-
-    "model": "goblin_strength_2",    "name": "Kivigoblin", "tier": 2, "level_cap": 32, "from": ["goblin_brute", "goblin_shadow", "goblin_spore"],
-    "desc": "Kallio on sen lihaa. Hidas, mutta ei kaadu.",
-    "hint": "Kiven syömistä ja kivun kestämistä.",
-    "conditions": {"all": [{"counter": "ate_mineral", "gte": 4}, {"any": [{"counter": "damage_taken", "gte": 120}, {"skill": "pain_tolerance", "gte": 3}]}]},
-    "bonus": {"defense": 6, "max_hp": 25, "speed": -1.0, "attack": 1},
-    "growth": {"defense": 0.9, "max_hp": 6.5},
-    "skills": ["stone_hide"],
-    "size": 1.53, "appearance": {}
-  },
-  "goblin_warlord": {
-
-    "model": "goblin_strength_3",    "name": "Sotapäällikkö", "tier": 3, "level_cap": 40, "from": ["goblin_crusher", "goblin_stone"],
-    "desc": "Muut väistyvät. Se, joka kaatoi jättiläisen, johtaa.",
-    "hint": "Jättiläisten kaataminen ja pitkä verinen taival.",
-    "conditions": {"all": [{"counter": "large_killed", "gte": 1}, {"counter": "kills", "gte": 45}]},
-    "bonus": {"attack": 6, "defense": 4, "max_hp": 30, "max_stamina": 10},
-    "growth": {"attack": 1.2, "defense": 0.7, "max_hp": 7.0},
-    "skills": ["warlord_will"],
-    "size": 1.85, "appearance": {}
-  },
-  "goblin_wraith": {
-
-    "model": "goblin_shadow_2",    "name": "Varjohahmo", "tier": 3, "level_cap": 40, "from": ["goblin_assassin", "goblin_myco", "goblin_stone"], "hidden": true,
-    "desc": "Pimeys ei enää kätke sitä. Pimeys on sen ruumis.",
-    "hint": "Pitkää vaellusta pimeässä ja salattujen paikkojen löytämistä.",
-    "conditions": {"all": [{"counter": "dark_seconds", "gte": 900}, {"counter": "secrets_found", "gte": 2}, {"skill": "dark_sight", "gte": 8}]},
-    "bonus": {"speed": 4, "magic": 5, "attack": 3, "max_mp": 25, "max_stamina": 15},
-    "growth": {"speed": 0.7, "magic": 1.0, "attack": 0.6},
-    "skills": ["veil_walk"],
-    "size": 0.88, "appearance": {}
+ "goblin_weak": {
+  "name": "Weak Goblin",
+  "tier": 0,
+  "level_cap": 20,
+  "from": [],
+  "desc": "The weakest in the world.",
+  "appearance": {
+   "scale": 1.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "parts": [],
+   "glow": null
   }
+ },
+ "goblin_brute": {
+  "model": "goblin_strength_1",
+  "name": "Brute Goblin",
+  "tier": 1,
+  "level_cap": 24,
+  "from": [
+   "goblin_weak"
+  ],
+  "desc": "Meat and bone. Hits hard, but is not fast.",
+  "hint": "Heavy blows and plenty of damage to the enemy.",
+  "conditions": {
+   "any": [
+    {
+     "skill": "crush",
+     "gte": 1
+    },
+    {
+     "counter": "attacks_heavy",
+     "gte": 8
+    },
+    {
+     "counter": "damage_dealt",
+     "gte": 120
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 3,
+   "defense": 2,
+   "max_hp": 12,
+   "speed": -0.5
+  },
+  "growth": {
+   "attack": 0.8,
+   "defense": 0.5,
+   "max_hp": 5.5,
+   "speed": 0.15
+  },
+  "skills": [
+   "raw_might"
+  ],
+  "size": 1.19,
+  "appearance": {}
+ },
+ "goblin_shadow": {
+  "model": "goblin_shadow_1",
+  "name": "Shadow Goblin",
+  "tier": 1,
+  "level_cap": 24,
+  "from": [
+   "goblin_weak"
+  ],
+  "desc": "Walks quietly and strikes from behind. Frail, but quick.",
+  "hint": "Sneaking and unnoticed strikes.",
+  "conditions": {
+   "any": [
+    {
+     "skill": "shadow_step",
+     "gte": 2
+    },
+    {
+     "counter": "sneak_attacks",
+     "gte": 2
+    },
+    {
+     "counter": "sneak_seconds",
+     "gte": 40
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 2,
+   "attack": 1,
+   "max_stamina": 10,
+   "max_hp": 3
+  },
+  "growth": {
+   "speed": 0.5,
+   "max_stamina": 4.0
+  },
+  "skills": [
+   "shadow_kin"
+  ],
+  "size": 0.88,
+  "appearance": {}
+ },
+ "goblin_spore": {
+  "model": "goblin_magic_1",
+  "name": "Spore Goblin",
+  "tier": 1,
+  "level_cap": 24,
+  "from": [
+   "goblin_weak"
+  ],
+  "desc": "Mushrooms have seeped into the blood. Strange and magical.",
+  "hint": "Eating glow mushrooms.",
+  "conditions": {
+   "counter": "ate_glow_mushroom",
+   "gte": 4
+  },
+  "bonus": {
+   "magic": 4,
+   "max_mp": 14,
+   "max_hp": 4
+  },
+  "growth": {
+   "magic": 0.9,
+   "max_mp": 4.5
+  },
+  "skills": [
+   "spore_blood",
+   "spore_burst"
+  ],
+  "size": 1.0,
+  "appearance": {}
+ },
+ "goblin_crusher": {
+  "model": "goblin_strength_2",
+  "name": "Crusher",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_brute"
+  ],
+  "desc": "Pure strength. Every blow is a tremor.",
+  "hint": "More heavy blows and many slain enemies.",
+  "conditions": {
+   "all": [
+    {
+     "any": [
+      {
+       "counter": "attacks_heavy",
+       "gte": 25
+      },
+      {
+       "skill": "crush",
+       "gte": 4
+      }
+     ]
+    },
+    {
+     "counter": "kills",
+     "gte": 12
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 4,
+   "defense": 3,
+   "max_hp": 18,
+   "speed": -0.5
+  },
+  "growth": {
+   "attack": 1.0,
+   "max_hp": 6.0
+  },
+  "skills": [
+   "crushing_grip"
+  ],
+  "size": 1.53,
+  "appearance": {}
+ },
+ "goblin_assassin": {
+  "model": "goblin_shadow_2",
+  "name": "Shadow Butcher",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_shadow"
+  ],
+  "desc": "Death comes without a sound.",
+  "hint": "Kills from behind, hidden.",
+  "conditions": {
+   "any": [
+    {
+     "counter": "kills_while_hidden",
+     "gte": 4
+    },
+    {
+     "counter": "sneak_attacks",
+     "gte": 8
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 3,
+   "attack": 2,
+   "max_stamina": 12
+  },
+  "growth": {
+   "speed": 0.6,
+   "attack": 0.6
+  },
+  "skills": [
+   "silent_death"
+  ],
+  "size": 0.88,
+  "appearance": {}
+ },
+ "goblin_myco": {
+  "model": "goblin_magic_2",
+  "name": "Mushroom Master",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_spore"
+  ],
+  "desc": "The spores speak through its mouth.",
+  "hint": "Eating glow mushrooms continuously.",
+  "conditions": {
+   "counter": "ate_glow_mushroom",
+   "gte": 14
+  },
+  "bonus": {
+   "magic": 5,
+   "max_mp": 20,
+   "max_hp": 6
+  },
+  "growth": {
+   "magic": 1.1,
+   "max_mp": 5.5
+  },
+  "skills": [
+   "fungal_mind"
+  ],
+  "size": 1.06,
+  "appearance": {}
+ },
+ "goblin_stone": {
+  "model": "goblin_strength_2",
+  "name": "Stone Goblin",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_brute",
+   "goblin_shadow",
+   "goblin_spore"
+  ],
+  "desc": "The rock is its flesh. Slow, but does not fall.",
+  "hint": "Eating stone and enduring pain.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "ate_mineral",
+     "gte": 4
+    },
+    {
+     "any": [
+      {
+       "counter": "damage_taken",
+       "gte": 120
+      },
+      {
+       "skill": "pain_tolerance",
+       "gte": 3
+      }
+     ]
+    }
+   ]
+  },
+  "bonus": {
+   "defense": 6,
+   "max_hp": 25,
+   "speed": -1.0,
+   "attack": 1
+  },
+  "growth": {
+   "defense": 0.9,
+   "max_hp": 6.5
+  },
+  "skills": [
+   "stone_hide"
+  ],
+  "size": 1.53,
+  "appearance": {}
+ },
+ "goblin_warlord": {
+  "model": "goblin_strength_3",
+  "name": "Warlord",
+  "tier": 3,
+  "level_cap": 40,
+  "from": [
+   "goblin_crusher",
+   "goblin_stone"
+  ],
+  "desc": "Others step aside. The one who felled a giant leads.",
+  "hint": "Felling giants and a long, bloody road.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "large_killed",
+     "gte": 1
+    },
+    {
+     "counter": "kills",
+     "gte": 45
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 6,
+   "defense": 4,
+   "max_hp": 30,
+   "max_stamina": 10
+  },
+  "growth": {
+   "attack": 1.2,
+   "defense": 0.7,
+   "max_hp": 7.0
+  },
+  "skills": [
+   "warlord_will"
+  ],
+  "size": 1.85,
+  "appearance": {}
+ },
+ "goblin_wraith": {
+  "model": "goblin_shadow_2",
+  "name": "Wraith",
+  "tier": 3,
+  "level_cap": 40,
+  "from": [
+   "goblin_assassin",
+   "goblin_myco",
+   "goblin_stone"
+  ],
+  "hidden": true,
+  "desc": "Darkness no longer hides it. Darkness is its body.",
+  "hint": "Long wandering in the dark and finding hidden places.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "dark_seconds",
+     "gte": 900
+    },
+    {
+     "counter": "secrets_found",
+     "gte": 2
+    },
+    {
+     "skill": "dark_sight",
+     "gte": 8
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 4,
+   "magic": 5,
+   "attack": 3,
+   "max_mp": 25,
+   "max_stamina": 15
+  },
+  "growth": {
+   "speed": 0.7,
+   "magic": 1.0,
+   "attack": 0.6
+  },
+  "skills": [
+   "veil_walk"
+  ],
+  "size": 0.88,
+  "appearance": {}
+ }
 }

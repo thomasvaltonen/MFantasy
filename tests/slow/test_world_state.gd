@@ -125,7 +125,7 @@ func test_chests_only_in_treasure_rooms_with_contents() -> void:
 		for c in chests:
 			found += 1
 			assert_gt((c["contents"] as Array).size(), 0, "arkussa on sisältö")
-			assert_true(str(c.get("room", "")) != "" or str(c.get("label", "")) == "Kätkö", "arkku kuuluu aarrehuoneeseen tai jättiläisen kätkö")
+			assert_true(str(c.get("room", "")) != "" or str(c.get("label", "")) == "Cache", "arkku kuuluu aarrehuoneeseen tai jättiläisen kätkö")
 	assert_gt(found, 5, "arkkuja syntyi")
 
 

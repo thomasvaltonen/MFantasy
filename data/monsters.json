@@ -6,7 +6,7 @@
   "height": 1.3,
   "drops": [],
   "family": "goblin",
-  "name": "Pikkugoblin",
+  "name": "Little Goblin",
   "max_hp": 20,
   "poise": 6,
   "xp": 20,
@@ -34,8 +34,8 @@
    0.18
   ],
   "scale": 1,
-  "appraise_weakness": "Hyökkäyksen jälkeen se on hetken avuton.",
-  "appraise_secret": "Huomaa heikosti selän takaa.",
+  "appraise_weakness": "After attacking it is helpless for a moment.",
+  "appraise_secret": "Notices a sneaking foe from behind poorly.",
   "temper": "aggressive",
   "style": {
    "anims": {
@@ -62,7 +62,7 @@
   "turn_rate": 14,
   "accel": 45,
   "family": "spider",
-  "name": "Raapija",
+  "name": "Scratcher",
   "max_hp": 10,
   "poise": 4,
   "xp": 12,
@@ -90,8 +90,8 @@
    0.2
   ],
   "scale": 0.7,
-  "appraise_weakness": "Kärsimätön. Pakenee, kun käy huonosti.",
-  "appraise_secret": "Palaa takaisin, kun on toipunut.",
+  "appraise_weakness": "Merciless. Flees when things go badly.",
+  "appraise_secret": "Returns once it has recovered.",
   "temper": "aggressive"
  },
  "brute": {
@@ -109,7 +109,7 @@
   "accel": 7,
   "shake_on_strike": 0.2,
   "family": "golem",
-  "name": "Möhkäle",
+  "name": "Lumbering Brute",
   "max_hp": 80,
   "poise": 20,
   "xp": 180,
@@ -137,8 +137,8 @@
    0.32
   ],
   "scale": 1.5,
-  "appraise_weakness": "Hidas. Jokainen isku antaa sille aikaa vastata.",
-  "appraise_secret": "Ei hyökkää, ellei sitä häiritä.",
+  "appraise_weakness": "Slow. Every blow gives it time to answer.",
+  "appraise_secret": "Does not attack unless disturbed.",
   "temper": "territorial",
   "trigger_range": 4.5,
   "knockback_mult": 0,
@@ -174,14 +174,18 @@
   }
  },
  "ember_goblin": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "imp",
   "corpse": "raw_meat",
   "radius": 0.45,
   "height": 1.5,
   "drops": [],
   "family": "goblin",
-  "name": "Hiillosgoblin",
+  "name": "Ember Goblin",
   "max_hp": 38,
   "poise": 8,
   "xp": 34,
@@ -209,8 +213,8 @@
    0.25
   ],
   "scale": 1.05,
-  "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
-  "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
+  "appraise_weakness": "Hot-headed: rarely flees, but is utterly exhausted by a long chase.",
+  "appraise_secret": "Withstands fire but not a heavy blow.",
   "temper": "territorial",
   "trigger_range": 5.5,
   "style": {
@@ -238,7 +242,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Kuonahämähäkki",
+  "name": "Slag Spider",
   "max_hp": 26,
   "poise": 5,
   "xp": 24,
@@ -266,8 +270,8 @@
    0.3
   ],
   "scale": 0.9,
-  "appraise_weakness": "Nopea mutta hauras.",
-  "appraise_secret": "Hyökkää aina ensin lähintä.",
+  "appraise_weakness": "Fast but frail.",
+  "appraise_secret": "Always attacks the nearest first.",
   "temper": "aggressive"
  },
  "magma_golem": {
@@ -285,7 +289,7 @@
    }
   ],
   "family": "golem",
-  "name": "Magmajärkäle",
+  "name": "Magma Golem",
   "max_hp": 150,
   "poise": 22,
   "xp": 225,
@@ -313,8 +317,8 @@
    0.3
   ],
   "scale": 1.15,
-  "appraise_weakness": "Hidas ja iso. Väistä sivulle.",
-  "appraise_secret": "Kuumuus hellittää, kun se on väsynyt.",
+  "appraise_weakness": "Slow and big. Dodge to the side.",
+  "appraise_secret": "Its heat lets up once it is tired.",
   "temper": "territorial",
   "trigger_range": 5,
   "knockback_mult": 0,
@@ -326,7 +330,11 @@
   "size": "large"
  },
  "crystal_goblin": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "goblin",
   "corpse": "raw_meat",
   "radius": 0.4,
@@ -339,7 +347,7 @@
    }
   ],
   "family": "goblin",
-  "name": "Kristalligoblin",
+  "name": "Crystal Goblin",
   "max_hp": 60,
   "poise": 12,
   "xp": 50,
@@ -367,8 +375,8 @@
    1
   ],
   "scale": 1.1,
-  "appraise_weakness": "Kristallikuori kestää kevyet iskut.",
-  "appraise_secret": "Raskas isku halkaisee kuoren.",
+  "appraise_weakness": "Its crystal shell resists light blows.",
+  "appraise_secret": "A heavy blow splits the shell.",
   "temper": "territorial",
   "trigger_range": 6,
   "style": {
@@ -389,7 +397,11 @@
   }
  },
  "gloom_spider": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider",
   "corpse": "raw_meat",
   "radius": 0.4,
@@ -398,7 +410,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Hämäräkehrääjä",
+  "name": "Gloom Crawler",
   "max_hp": 38,
   "poise": 7,
   "xp": 38,
@@ -426,8 +438,8 @@
    0.75
   ],
   "scale": 1.25,
-  "appraise_weakness": "Hyvin nopea, mutta ei kestä.",
-  "appraise_secret": "Ei näe hyvin hiipivää.",
+  "appraise_weakness": "Very fast, but does not last.",
+  "appraise_secret": "Does not see a sneaking foe well.",
   "temper": "aggressive"
  },
  "stone_golem": {
@@ -445,7 +457,7 @@
    }
   ],
   "family": "golem",
-  "name": "Kivijärkäle",
+  "name": "Stone Golem",
   "max_hp": 220,
   "poise": 30,
   "xp": 345,
@@ -473,8 +485,8 @@
    0.8
   ],
   "scale": 1.25,
-  "appraise_weakness": "Iskee harvoin, mutta kovaa.",
-  "appraise_secret": "Aiempi kohtaaminen on jättänyt jäljen.",
+  "appraise_weakness": "Strikes rarely, but hard.",
+  "appraise_secret": "An earlier encounter has left a mark.",
   "temper": "territorial",
   "trigger_range": 5,
   "knockback_mult": 0,
@@ -500,7 +512,7 @@
    }
   ],
   "family": "golem",
-  "name": "Kivenkantaja",
+  "name": "Stone Bearer",
   "max_hp": 420,
   "poise": 60,
   "xp": 600,
@@ -528,8 +540,8 @@
    0.45
   ],
   "scale": 1.7,
-  "appraise_weakness": "Voimakas, mutta jokainen isku jättää aukon. Se raivostuu puolivälissä.",
-  "appraise_secret": "Ei väsy. Odota sen iskua ja väistä.",
+  "appraise_weakness": "Powerful, but every blow leaves an opening. It enrages at half health.",
+  "appraise_secret": "Does not tire. Wait for its blow and dodge.",
   "knockback_mult": 0,
   "presence": {
    "cue_radius": 40.0,
@@ -550,7 +562,7 @@
   "shake_on_strike": 0.2,
   "drops": [],
   "family": "spider",
-  "name": "Hehkuva leski",
+  "name": "Glowing Widow",
   "max_hp": 520,
   "poise": 80,
   "xp": 3000,
@@ -578,8 +590,8 @@
    0.2
   ],
   "scale": 3,
-  "appraise_weakness": "Nopea ja tarkka. Raivostuu puolivälissä.",
-  "appraise_secret": "Hyppää pitkän matkan, mutta toipuu hitaasti.",
+  "appraise_weakness": "Fast and precise. Enrages at half health.",
+  "appraise_secret": "Leaps a long distance, but recovers slowly.",
   "knockback_mult": 0,
   "presence": {
    "cue_radius": 60.0,
@@ -608,7 +620,7 @@
    }
   ],
   "family": "drake",
-  "name": "Kuiluhydra",
+  "name": "Abyss Hydra",
   "max_hp": 1100,
   "poise": 120,
   "xp": 5000,
@@ -636,8 +648,8 @@
    1
   ],
   "scale": 4,
-  "appraise_weakness": "Aivan liian vahva, kunnes opit sen rytmin. Raivostuu puolivälissä.",
-  "appraise_secret": "Isku kestää pitkään, ja sen aikana kylki on avoin.",
+  "appraise_weakness": "Far too strong until you learn its rhythm. Enrages at half health.",
+  "appraise_secret": "A blow takes long, and its flank is open during it.",
   "knockback_mult": 0,
   "presence": {
    "cue_radius": 60.0,
@@ -666,7 +678,7 @@
    }
   ],
   "family": "drake",
-  "name": "Siipikäärme",
+  "name": "Winged Drake",
   "max_hp": 260,
   "poise": 60,
   "xp": 390,
@@ -694,8 +706,8 @@
    0.4
   ],
   "scale": 1,
-  "appraise_weakness": "Raskas, mutta hidas kääntymään.",
-  "appraise_secret": "Selkä on suojaamaton.",
+  "appraise_weakness": "Heavy, but slow to turn.",
+  "appraise_secret": "Its back is unprotected.",
   "temper": "territorial",
   "trigger_range": 7,
   "knockback_mult": 0.3,
@@ -707,14 +719,18 @@
   "size": "large"
  },
  "ork": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "puglin",
   "corpse": "raw_meat",
   "radius": 0.55,
   "height": 1.8,
   "drops": [],
   "family": "goblin",
-  "name": "Örkki",
+  "name": "Orc",
   "max_hp": 70,
   "poise": 8,
   "xp": 60,
@@ -742,8 +758,8 @@
    0.3
   ],
   "scale": 1.45,
-  "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
-  "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
+  "appraise_weakness": "Hot-headed: rarely flees, but is utterly exhausted by a long chase.",
+  "appraise_secret": "Withstands fire but not a heavy blow.",
   "temper": "territorial",
   "trigger_range": 5.5
  },
@@ -754,7 +770,7 @@
   "height": 2.3,
   "drops": [],
   "family": "goblin",
-  "name": "Arpiörkki",
+  "name": "Scarred Orc",
   "max_hp": 170,
   "poise": 50,
   "xp": 330,
@@ -782,8 +798,8 @@
    1
   ],
   "scale": 1,
-  "appraise_weakness": "Kuuma pää: pakenee harvoin, mutta lopen uupuu pitkässä jahdissa.",
-  "appraise_secret": "Kestää tulen mutta ei raskasta iskua.",
+  "appraise_weakness": "Hot-headed: rarely flees, but is utterly exhausted by a long chase.",
+  "appraise_secret": "Withstands fire but not a heavy blow.",
   "temper": "territorial",
   "trigger_range": 5.5,
   "size": "large",
@@ -802,7 +818,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Pikkuhämähäkki",
+  "name": "Little Cellar Spider",
   "max_hp": 14,
   "poise": 3,
   "xp": 14,
@@ -830,8 +846,8 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Pieni ja nopea, mutta hauras.",
-  "appraise_secret": "Karkaa heti, kun sen verkko katkeaa.",
+  "appraise_weakness": "Small and fast, but frail.",
+  "appraise_secret": "Flees the moment its web is cut.",
   "temper": "aggressive"
  },
  "rock_spider": {
@@ -843,7 +859,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Kalliohämähäkki",
+  "name": "Rock Spider",
   "max_hp": 32,
   "poise": 7,
   "xp": 34,
@@ -871,12 +887,16 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Ei kestä pitkää jahtia.",
-  "appraise_secret": "Piiloutuu kallion rakoihin, kun on haavoittunut.",
+  "appraise_weakness": "Cannot stand a long chase.",
+  "appraise_secret": "Hides in rock crevices when wounded.",
   "temper": "aggressive"
  },
  "web_spider": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider_basic_2",
   "corpse": "raw_meat",
   "radius": 0.55,
@@ -885,7 +905,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Verkkohämähäkki",
+  "name": "Web Spider",
   "max_hp": 85,
   "poise": 20,
   "xp": 85,
@@ -913,12 +933,16 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Hidas kääntymään.",
-  "appraise_secret": "Liikkuu varmasti omassa verkossaan mutta ei sen ulkopuolella.",
+  "appraise_weakness": "Slow to turn.",
+  "appraise_secret": "Moves surely in its own web, but not outside it.",
   "temper": "aggressive"
  },
  "glow_spider": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider_magic_1",
   "corpse": "raw_meat",
   "radius": 0.35,
@@ -927,7 +951,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Hohtohämähäkki",
+  "name": "Glow Spider",
   "max_hp": 44,
   "poise": 9,
   "xp": 50,
@@ -955,12 +979,16 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Valo paljastaa sen.",
-  "appraise_secret": "Pelkää omaa heijastustaan.",
+  "appraise_weakness": "Its light gives it away.",
+  "appraise_secret": "Fears its own reflection.",
   "temper": "aggressive"
  },
  "shade_spider": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider_magic_2",
   "corpse": "raw_meat",
   "radius": 0.4,
@@ -969,7 +997,7 @@
   "accel": 45,
   "drops": [],
   "family": "spider",
-  "name": "Varjohämähäkki",
+  "name": "Shade Spider",
   "max_hp": 60,
   "poise": 12,
   "xp": 70,
@@ -997,8 +1025,8 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Näkee huonosti valossa.",
-  "appraise_secret": "Iskee vain selän puolelta.",
+  "appraise_weakness": "Sees poorly in light.",
+  "appraise_secret": "Strikes only from the back.",
   "temper": "aggressive"
  },
  "elder_spider": {
@@ -1011,7 +1039,7 @@
   "shake_on_strike": 0.2,
   "drops": [],
   "family": "spider",
-  "name": "Ikihämähäkki",
+  "name": "Elder Spider",
   "max_hp": 1500,
   "poise": 80,
   "xp": 6000,
@@ -1039,8 +1067,8 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Vanha ja hidas liikkeellelähdössä, mutta tarkka. Raivostuu puolivälissä.",
-  "appraise_secret": "Sen vanha verkko tuntee jokaisen värähdyksen: hiipiminen ei auta kuin liikkumattomana.",
+  "appraise_weakness": "Old and slow to get moving, but precise. Enrages at half health.",
+  "appraise_secret": "Its old web feels every tremor: sneaking only helps if you stand still.",
   "knockback_mult": 0,
   "presence": {
    "cue_radius": 60.0,
@@ -1055,7 +1083,11 @@
   }
  },
  "rock_lizard": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "lizard_1",
   "corpse": "raw_meat",
   "radius": 0.4,
@@ -1064,7 +1096,7 @@
   "accel": 45,
   "drops": [],
   "family": "lizard",
-  "name": "Kalliolisko",
+  "name": "Rock Lizard",
   "max_hp": 48,
   "poise": 10,
   "xp": 48,
@@ -1092,12 +1124,16 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Kylmässä hitaampi.",
-  "appraise_secret": "Lepää kuumilla kivillä eikä huomaa silloin hiipijää.",
+  "appraise_weakness": "Slower in the cold.",
+  "appraise_secret": "Rests on hot stones and does not notice a sneaking foe then.",
   "temper": "territorial"
  },
  "crest_lizard": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "lizard_2",
   "corpse": "raw_meat",
   "radius": 0.6,
@@ -1106,7 +1142,7 @@
   "accel": 45,
   "drops": [],
   "family": "lizard",
-  "name": "Harjalisko",
+  "name": "Crest Lizard",
   "max_hp": 150,
   "poise": 28,
   "xp": 270,
@@ -1134,13 +1170,17 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Harja punoittaa, kun se aikoo iskeä: ennakko näkyy hyvin.",
-  "appraise_secret": "Väistää raskaan iskun mutta ei sivuttaisliikettä.",
+  "appraise_weakness": "Its crest reddens when it means to strike: the telegraph is easy to see.",
+  "appraise_secret": "Dodges a heavy blow but not a sideways move.",
   "temper": "territorial",
   "size": "large"
  },
  "armored_lizard": {
-  "presence": {"cue_radius": 32.0, "cue_interval_s": 8.0, "wake_radius": 0.0},
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "lizard_3",
   "corpse": "raw_meat",
   "radius": 0.8,
@@ -1149,7 +1189,7 @@
   "accel": 45,
   "drops": [],
   "family": "lizard",
-  "name": "Kivikuorinen lisko",
+  "name": "Stone-Shelled Lizard",
   "max_hp": 460,
   "poise": 60,
   "xp": 780,
@@ -1177,8 +1217,8 @@
    1
   ],
   "scale": 1.0,
-  "appraise_weakness": "Kuori on paksu selästä mutta ohut vatsasta.",
-  "appraise_secret": "Kestää tulen mutta kylmä uuvuttaa sen.",
+  "appraise_weakness": "The shell is thick on the back but thin on the belly.",
+  "appraise_secret": "Withstands fire but cold exhausts it.",
   "temper": "territorial",
   "size": "large"
  }

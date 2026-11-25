@@ -162,334 +162,334 @@
  ],
  "inspect": {
   "rock": [
-   "Kivi",
-   "Painava kallionlohkare, joka on irronnut seinästä tai katosta.",
-   "Reunat ovat tuoreet: kivi on tippunut aikoja sitten, ei eilen.",
-   "Ei hyötyä, mutta sen taakse voi piiloutua."
+   "Rock",
+   "A heavy boulder that has come loose from the wall or ceiling.",
+   "The edges are fresh: the stone fell long ago, not yesterday.",
+   "Useless, but you can hide behind it."
   ],
   "pebble": [
-   "Pieni kivi",
-   "Kivenmurusia, jotka ovat vierineet rinteen alle.",
-   "Kuivaa soraa ja hienoa pölyä: täällä ei ole virtaavaa vettä.",
-   "Kaiken tämän ympärillä on kallio, joten murusista ei ole hyötyä."
+   "Pebble",
+   "Bits of stone that have rolled down the slope.",
+   "Dry gravel and fine dust: there is no running water here.",
+   "Rock all around, so the crumbs are no use."
   ],
   "bone": [
-   "Luu",
-   "Vanha luu, puhtaaksi kalututtu.",
-   "Hampaanjälkiä: joku on syönyt tämän paikalla eikä siirtänyt sitä.",
-   "Ei ravintoa, mutta kertoo, että täällä on syöty."
+   "Bone",
+   "An old bone, gnawed clean.",
+   "Tooth marks: someone ate this on the spot and did not move it.",
+   "No nourishment, but it tells you someone has eaten here."
   ],
   "skull": [
-   "Kallo",
-   "Kallo, jonka leuka puuttuu.",
-   "Hammastus on pieni ja terävä: sen omistaja ei ollut iso.",
-   "Kertoo, että joku on kuollut tässä, ei kuljetettu."
+   "Skull",
+   "A skull with the jaw missing.",
+   "The teeth are small and sharp: its owner was not big.",
+   "It tells you someone died here, and was not carried."
   ],
   "branch": [
-   "Kivenpala",
-   "Veistetty kivenpala, irronnut vanhasta rakenteesta.",
-   "Reunat ovat tasaiset: pala on lohkottu tarkoituksella.",
-   "Kertoo, että täällä on joskus ollut jotain rakennettua."
+   "Stone Piece",
+   "A carved piece of stone, broken from an old structure.",
+   "The edges are even: the piece was split off on purpose.",
+   "It tells you something was once built here."
   ],
   "pole": [
-   "Kivipylväs",
-   "Pystyyn asetettu tai kaatunut veistetty pylväs.",
-   "Pinnassa on kaiverrettu kuvio: sen on tehnyt joku, jolla on työkalu.",
-   "Kertoo kiveä veistävästä asukkaasta."
+   "Stone Pillar",
+   "A carved pillar, standing or fallen.",
+   "A pattern is carved into the surface: made by someone with a tool.",
+   "It tells of an inhabitant who carves stone."
   ],
   "sack": [
-   "Säkki",
-   "Kokoon kudottu kantokassi.",
-   "Sisältö on valunut pois: pohjalla on vain pölyä.",
-   "Joku on kantanut tällä tavaraa. Kantaja osaa tehdä käsillään."
+   "Sack",
+   "A woven carrying bag.",
+   "The contents have spilled out: only dust is left at the bottom.",
+   "Someone carried goods in this. The carrier is good with their hands."
   ],
   "mineral": [
-   "Kiviaines",
-   "Kiinteä kiteinen kappale seinässä.",
-   "Hohtaa heikosti: sisässä on jotain, mikä syö valon.",
-   "Syötävää tietyille lajeille ja arvokasta kerätä."
+   "Mineral",
+   "A solid crystalline piece in the wall.",
+   "It glows faintly: something inside swallows the light.",
+   "Edible for certain species, and valuable to collect."
   ],
   "fungus": [
-   "Sieni",
-   "Vaalea sieni, joka kasvaa kosteassa.",
-   "Kasvaa tiiviissä ryhmässä, sen alla maa on pehmeää.",
-   "Voi olla syötävä, mutta älä luota ulkonäköön."
+   "Mushroom",
+   "A pale mushroom growing in the damp.",
+   "It grows in a tight cluster, and the ground beneath it is soft.",
+   "May be edible, but do not trust appearances."
   ],
   "meat": [
-   "Liha",
-   "Raakaa lihaa, jota ei ole vielä syöty.",
-   "Veri on vielä kosteaa: joku on tappanut tämän äsken.",
-   "Ravitsevaa, mutta tuoksu houkuttelee muita."
+   "Meat",
+   "Raw meat that has not been eaten yet.",
+   "The blood is still wet: someone killed this just now.",
+   "Nourishing, but the smell attracts others."
   ],
   "armor": [
-   "Panssarinpala",
-   "Rikkoutunut suojavarusteen osa.",
-   "Metalli on taottu: tämän on tehnyt joku, joka osaa käsitellä sulaa.",
-   "Entinen omistaja ei tarvitse sitä enää."
+   "Armor Piece",
+   "A broken part of protective gear.",
+   "The metal is forged: made by someone who can handle molten metal.",
+   "Its former owner no longer needs it."
   ],
   "gloves": [
-   "Käsineet",
-   "Pari kulunutta käsineitä.",
-   "Sormenpäät ovat kuluneet puhki: ne ovat olleet pitkään käytössä.",
-   "Eivät istu goblinin käteen, mutta jäljet kertovat käyttäjästä."
+   "Gloves",
+   "A pair of worn gloves.",
+   "The fingertips are worn through: they were used for a long time.",
+   "They do not fit a goblin's hand, but the marks tell of the user."
   ],
   "charm": [
-   "Riipus",
-   "Pieni koriste, joka on tehty roikkumaan.",
-   "Se on kiinnitetty nauhaan eikä rikki: sitä on pidetty arvossa.",
-   "Merkitsee jotain omistajalleen, ei ehkä sinulle."
+   "Pendant",
+   "A small ornament made to hang.",
+   "It is fixed to a cord and not broken: it was held dear.",
+   "It meant something to its owner, perhaps not to you."
   ],
   "crown": [
-   "Kruunu",
-   "Metallinen pääkoriste.",
-   "Painavaa, mutta reunoilla on naarmuja: se on ollut maassa.",
-   "Arvokas jollekin, joka osaa arvostaa sellaista."
+   "Crown",
+   "A metal headpiece.",
+   "Heavy, but scratched at the edges: it has lain on the ground.",
+   "Valuable to someone who appreciates such things."
   ],
   "treasure": [
-   "Aarre",
-   "Kasa kimaltavaa esineistöä.",
-   "Kasassa on eri aikojen esineitä: joku on kerännyt sitä pitkään.",
-   "Arvokas, ja sen omistaja haluaa sen takaisin."
+   "Treasure",
+   "A heap of glittering objects.",
+   "Items from different times lie in the pile: someone has gathered it for long.",
+   "Valuable, and its owner wants it back."
   ],
   "moss": [
-   "Sammal",
-   "Märkä sammalkerros kallion pinnalla.",
-   "Kasvaa vain paikoissa, joihin valo ei koskaan yllä.",
-   "Pehmeä, mutta ei syötävä."
+   "Moss",
+   "A damp layer of moss on the rock.",
+   "It grows only where light never reaches.",
+   "Soft, but not edible."
   ],
   "chest_closed": [
-   "Arkku",
-   "Suljettu arkku.",
-   "Saranat on öljytty: joku on käyttänyt sitä.",
-   "Sisällä on jotain."
+   "Chest",
+   "A closed chest.",
+   "The hinges are oiled: someone has used it.",
+   "There is something inside."
   ],
   "chest_ingots": [
-   "Arkku",
-   "Arkku, joka on täynnä harkkoja.",
-   "Reunat ovat painuneet sisältöä vasten.",
-   "Sisältö on painavaa."
+   "Chest",
+   "A chest full of ingots.",
+   "The edges are pressed in against the contents.",
+   "The contents are heavy."
   ],
   "chest_open": [
-   "Avattu arkku",
-   "Arkku, jonka kansi on auki.",
-   "Sisältö on tutkittu.",
-   "Tyhjä tai melkein tyhjä."
+   "Opened Chest",
+   "A chest with its lid open.",
+   "The contents have been searched.",
+   "Empty or nearly empty."
   ],
   "coin": [
-   "Kolikko",
-   "Pyöreä metallilevy.",
-   "Ohut ja kulunut: se on kiertänyt monien käsien kautta.",
-   "Vaihdon väline, jota täällä ei kaikilla ole."
+   "Coin",
+   "A round metal disc.",
+   "Thin and worn: it has passed through many hands.",
+   "A means of exchange that not everyone here has."
   ],
   "ingots": [
-   "Harkko",
-   "Valettu metallikappale.",
-   "Muoto on tasainen: joku on valanut sen muotissa.",
-   "Arvokas niille, jotka osaavat työstää metallia."
+   "Ingot",
+   "A cast piece of metal.",
+   "The shape is even: someone cast it in a mold.",
+   "Valuable to those who can work metal."
   ],
   "chalice": [
-   "Pikari",
-   "Koristeltu juoma-astia.",
-   "Reuna on kulunut: sillä on juotu.",
-   "Arvo on enemmän sen tekijässä kuin sisällössä."
+   "Chalice",
+   "A decorated drinking vessel.",
+   "The rim is worn: it has been drunk from.",
+   "Its worth lies more in its maker than in its contents."
   ],
   "camp_goods": [
-   "Tavaroita",
-   "Leirin tavaroita: nippuja ja astioita.",
-   "Ne on pakattu nopeasti ja jätetty paikalleen.",
-   "Kertoo, että tässä asutaan tai on asuttu."
+   "Goods",
+   "Camp goods: bundles and vessels.",
+   "They were packed in a hurry and left in place.",
+   "It tells you someone lives or has lived here."
   ],
   "camp_tool": [
-   "Työkalu",
-   "Karkeasti tehty työkalu.",
-   "Terä on teroitettu hiomalla kivellä.",
-   "Tekijä osaa käyttää välineitä."
+   "Tool",
+   "A crudely made tool.",
+   "The edge is sharpened on a stone.",
+   "Its maker knows how to use implements."
   ],
   "camp_work": [
-   "Kivityöpöytä",
-   "Työskentelypaikka, jossa on keskeneräistä.",
-   "Kiven lastut ovat vielä tuoreita.",
-   "Tämä on tekijän työpaikka, ja tekijä palaa tänne."
+   "Stone Workbench",
+   "A workplace with something unfinished.",
+   "The stone shavings are still fresh.",
+   "This is the maker's workplace, and the maker will return."
   ],
   "weapon": [
-   "Ase",
-   "Ase, joka on jätetty lojumaan.",
-   "Ura on kulunut: sitä on käytetty monta kertaa.",
-   "Taistelija, joka ei palannut."
+   "Weapon",
+   "A weapon left lying around.",
+   "The grip is worn: it was used many times.",
+   "A fighter who did not return."
   ],
   "shield": [
-   "Kilpi",
-   "Painuma ja halkeama pinnassa.",
-   "Kilpi on ottanut iskuja, joita sen kantaja ei kestänyt.",
-   "Suojaa vain sitä, joka sitä kantaa."
+   "Shield",
+   "A dent and a crack in the surface.",
+   "The shield took blows its bearer could not endure.",
+   "It protects only the one who carries it."
   ],
   "bone_pile": [
-   "Luukasa",
-   "Kasa luita, joita on kerätty yhteen.",
-   "Luut ovat eri eläimistä: saalis on tuotu tänne syötäväksi.",
-   "Kertoo, että tämä on ruokailupaikka."
+   "Bone Pile",
+   "A pile of bones gathered together.",
+   "The bones are from different animals: prey was brought here to be eaten.",
+   "It tells you this is a feeding place."
   ],
   "monster_weapon": [
-   "Iso ase",
-   "Valtava ase, jota ihminen ei jaksaisi nostaa.",
-   "Kahva on tehty isolle kädelle.",
-   "Sen omistaja on suurempi kuin sinä."
+   "Huge Weapon",
+   "A giant weapon that a human could not lift.",
+   "The handle is made for a big hand.",
+   "Its owner is bigger than you."
   ],
   "cocoon": [
-   "Kotelo",
-   "Kova, kuivunut kotelo.",
-   "Sen sisältä on kaivauduttu ulos: reunat on murrettu sisältäpäin.",
-   "Joku on muuttunut tässä."
+   "Cocoon",
+   "A hard, dried cocoon.",
+   "Its contents have dug their way out: the edges are broken from the inside.",
+   "Someone changed here."
   ],
   "web_mat": [
-   "Seittimatto",
-   "Tiheä seittimatto lattialla.",
-   "Kuidut ovat tuoreita ja kimmoisia: jotain on liikkunut täällä äskettäin.",
-   "Hämähäkin pyydys: astuminen tärisyttää seittiä."
+   "Web Mat",
+   "A dense mat of web on the floor.",
+   "The fibers are fresh and springy: something has moved here recently.",
+   "A spider's snare: stepping on it shakes the web."
   ],
   "web_sheet": [
-   "Seittiverho",
-   "Ohut verho, joka on levitetty kulkuväylän yli.",
-   "Seitti on ehjä: kukaan ei ole kulkenut tästä.",
-   "Merkki hämähäkin reviiristä."
+   "Web Curtain",
+   "A thin curtain spread across the passage.",
+   "The web is intact: no one has passed through here.",
+   "A sign of a spider's territory."
   ],
   "egg": [
-   "Muna",
-   "Kova kuorinen muna.",
-   "Se on lämmin: jokin on äskettäin ollut sen päällä.",
-   "Munan omistaja palaa tänne, ja se puolustaa sitä."
+   "Egg",
+   "A hard-shelled egg.",
+   "It is warm: something was recently on top of it.",
+   "The egg's owner returns here, and will defend it."
   ],
   "ember": [
-   "Hiillos",
-   "Hiipuva hiillos.",
-   "Sitä on ylläpidetty: tuhka on harjattu sivuun.",
-   "Lämpöä ja valoa, mutta se houkuttelee asukkaita."
+   "Embers",
+   "Dying embers.",
+   "They have been tended: the ash is brushed aside.",
+   "Warmth and light, but it attracts inhabitants."
   ],
   "flame": [
-   "Liekki",
-   "Pieni liekki.",
-   "Palaa tasaisesti: joku on syöttänyt sitä.",
-   "Valoa, joka näkyy kauas."
+   "Flame",
+   "A small flame.",
+   "It burns steadily: someone has fed it.",
+   "A light visible from far away."
   ],
   "ash": [
-   "Tuhka",
-   "Pehmeä tuhkakerros.",
-   "Tuhka on kylmää: tuli on sammunut jo aikaa sitten.",
-   "Kertoo, että tässä on poltettu jotain."
+   "Ash",
+   "A soft layer of ash.",
+   "The ash is cold: the fire went out long ago.",
+   "It tells you something was burned here."
   ],
   "footprint": [
-   "Jälki",
-   "Jalanjälki pehmeässä maassa.",
-   "Jälki on tuore: sen jättäjä on kulkenut tästä äsken.",
-   "Seuraamalla sitä näkee, minne se vei."
+   "Track",
+   "A footprint in soft ground.",
+   "The track is fresh: whoever left it passed through just now.",
+   "By following it you can see where it led."
   ],
   "hide_shelter": [
-   "Nahkasuoja",
-   "Nahoista ja kepeistä tehty matala suoja.",
-   "Nahat on kiinnitetty huolella: sen tekijä on viettänyt täällä paljon aikaa.",
-   "Joku nukkuu täällä."
+   "Hide Shelter",
+   "A low shelter made of hides and sticks.",
+   "The hides are fastened with care: its maker has spent a lot of time here.",
+   "Someone sleeps here."
   ],
   "straw_pile": [
-   "Olkipatja",
-   "Kasa kuivaa olkea.",
-   "Olki on painunut kuopalle: sillä on nukuttu.",
-   "Pehmeä paikka levätä, jos sen omistaja ei ole paikalla."
+   "Straw Bed",
+   "A pile of dry straw.",
+   "The straw is pressed into a hollow: someone has slept on it.",
+   "A soft place to rest, if its owner is not around."
   ],
   "mine_mouth": [
-   "Laudoitettu aukko",
-   "Paksut laudat on naulattu ristiin vanhan kivikehyksen yli.",
-   "Naulat ovat ruosteessa, mutta laudat ovat tuoreet: joku huoltaa tätä sulkua.",
-   "Aukon takaa tuulee kylmää ja multaista ilmaa, sinun tunteman luolan hajua."
+   "Boarded Opening",
+   "Thick boards are nailed crosswise over an old stone frame.",
+   "The nails are rusty, but the boards are fresh: someone maintains this barrier.",
+   "Cold, earthy air blows from behind the opening, the smell of the cave you know."
   ],
   "mine_cart": [
-   "Vanha kaivoskärry",
-   "Kärry on jätetty seisomaan ruosteisen pyörän varaan, eikä sitä ole liikutettu vuosiin.",
-   "Maassa on kiskojen jäänteitä, jotka johtavat laudoitetulle aukolle.",
-   "Täältä on ajettu kuormia, ennen kuin joku lopetti."
+   "Old Mine Cart",
+   "The cart has been left standing on rusty wheels and has not been moved for years.",
+   "There are remains of rails on the ground leading to the boarded opening.",
+   "Loads were driven out of here, until someone stopped."
   ],
   "offering": [
-   "Savipata",
-   "Pienen saviruukun ympärille on aseteltu kiviä.",
-   "Sisällä on kuivunutta ruokaa ja palanut kynttilänpätkä.",
-   "Tämä on jätetty jollekulle, joka ei tule noutamaan."
+   "Clay Pot",
+   "Stones are arranged around a small clay pot.",
+   "Inside are dried food and a burnt candle stub.",
+   "This was left for someone who will not come to collect it."
   ],
   "warning_stone": [
-   "Varoituskivi",
-   "Kiveen on hakattu risti ja sen alle kolme viivaa.",
-   "Samanlaisia kiviä on aukon ympärillä rengasmaisesti.",
-   "Ihmiset eivät halua, että mikään tulee ulos."
+   "Warning Stone",
+   "A cross is chiseled into the stone, with three lines beneath it.",
+   "Similar stones form a ring around the opening.",
+   "People do not want anything to come out."
   ],
   "old_camp": [
-   "Hylätty leiri",
-   "Nuotion paikalla on kylmää tuhkaa, heinäpaaleja ja polttopuita.",
-   "Joku on yöpynyt täällä ja lähtenyt kiireellä: ruoka on jäänyt syömättä.",
-   "Jäljet johtavat kylää kohti, eivät sieltä pois."
+   "Abandoned Camp",
+   "At the fire pit are cold ash, hay bales, and firewood.",
+   "Someone camped here and left in a hurry: the food was left uneaten.",
+   "The tracks lead toward the village, not away from it."
   ],
   "view_stone": [
-   "Näköalakivi",
-   "Penkiksi muotoiltu kivi on käännetty metsän yli kylään päin.",
-   "Tältä kohtaa näkee piiput ja savun, joka nousee suoraan ylös.",
-   "Tuuli ei tule tänne asti, mutta kylän tulet tuoksuvat ruualta."
+   "Viewing Stone",
+   "A stone shaped like a bench is turned over the forest toward the village.",
+   "From here you can see the chimneys and the smoke rising straight up.",
+   "The wind does not reach here, but the village fires smell of food."
   ],
   "gate_sign": [
-   "Portin kyltti",
-   "Nuoli osoittaa kylään, toinen alas metsään.",
-   "Alimpaan lautaan on kaiverrettu: Ei pimeään. Ei yöllä.",
-   "Sen alle on raapaistu viiva, jonka jäljet muistuttavat kynsiä."
+   "Gate Sign",
+   "One arrow points to the village, another down into the forest.",
+   "Carved into the lowest board: No darkness. Not at night.",
+   "Beneath it is a scratch whose marks resemble claws."
   ],
   "abandoned_door": [
-   "Suljettu ovi",
-   "Ovi on lyöty kiinni laudoilla ristiin.",
-   "Kynnyksellä on pölyä ja lehtiä, mutta ei jälkiä: täällä ei ole asuttu pitkään aikaan.",
-   "Ikkunaluukut ovat kiinni sisäpuolelta."
+   "Closed Door",
+   "The door is nailed shut with boards crosswise.",
+   "There is dust and leaves on the threshold, but no tracks: no one has lived here for a long time.",
+   "The window shutters are closed from the inside."
   ],
   "ember_fire": [
-   "Leirin nuotio",
-   "Kivikehän sisällä palaa tuli, jota on hoidettu pitkään.",
-   "Hiillos on tuhkan alla vuorokausia vanhaa: tuli ei ole sammunut kertaakaan.",
-   "Heimon sanotaan olevan tulen lapsia. Tämä on heidän sydämensä."
+   "Camp Fire",
+   "A fire burns within a ring of stones, tended for a long time.",
+   "The embers under the ash are days old: the fire has never gone out.",
+   "The tribe is said to be children of fire. This is their heart."
   ],
   "ember_tent": [
-   "Heimon teltta",
-   "Nahkoista ommeltu teltta, ovi tulelle päin.",
-   "Sisällä on makuusijoja ja kaluja: täällä asuu useampi kuin yksi.",
-   "Reunaan on poltettu pieni liekin merkki."
+   "Tribe Tent",
+   "A tent sewn of hides, with the door toward the fire.",
+   "Inside are sleeping places and gear: more than one lives here.",
+   "A small flame sign is burned into the edge."
   ],
   "ember_banner": [
-   "Heimon lippu",
-   "Punainen kangas pitkän seipään päässä.",
-   "Kankaaseen on ommeltu liekin merkki, kulunut ja tumma.",
-   "Lippu kertoo, kenen maa tämä on."
+   "Tribe Banner",
+   "Red cloth on the end of a long pole.",
+   "A flame sign is sewn into the cloth, worn and dark.",
+   "The banner tells whose land this is."
   ],
   "ember_gate": [
-   "Leirin porttipilari",
-   "Kivipilari leirin sisäänkäynnillä.",
-   "Pilariin on kaiverrettu liekkejä. Jotkut on hakattu rikki.",
-   "Portti on tehty pitämään katsojat kohteliaina, ei ulkopuolisia loitolla."
+   "Camp Gatepost",
+   "A stone pillar at the camp entrance.",
+   "Flames are carved into the pillar. Some have been smashed.",
+   "The gate is made to keep onlookers polite, not outsiders away."
   ],
   "ember_chief": [
-   "Päällikkö",
-   "Valtava goblin istuu tulen ääressä liikkumatta.",
-   "Hänen ihonsa hehkuu himmeästi kuin hiillos. Hän ei ole vihainen, hän odottaa.",
-   "Hän on vahvempi kuin mikään, minkä olet nähnyt. Hän ei katso sinua."
+   "Chieftain",
+   "A huge goblin sits by the fire without moving.",
+   "His skin glows faintly like embers. He is not angry, he is waiting.",
+   "He is stronger than anything you have seen. He does not look at you."
   ],
   "ember_shaman": [
-   "Shamaani",
-   "Hoikka goblin seisoo hiljaa tulen vieressä.",
-   "Hän mumisee jotain itselleen ja katsoo liekkeihin.",
-   "Hänen katseensa vetäytyy sinusta pois liian nopeasti."
+   "Shaman",
+   "A slender goblin stands silently by the fire.",
+   "He mutters something to himself and watches the flames.",
+   "His gaze withdraws from you too quickly."
   ],
   "ember_goblin": [
-   "Heimolainen",
-   "Goblin lämmittelee tulen ääressä.",
-   "Hän ei huomaa sinua, tai ei halua huomata.",
-   "Heimon jäsenet eivät vahingoita toisiaan. Se on lain ensimmäinen sääntö."
+   "Tribesman",
+   "A goblin warms himself by the fire.",
+   "He does not notice you, or does not want to.",
+   "Tribe members do not harm each other. That is the first rule of the law."
   ],
   "ember_throne": [
-   "Päällikön istuin",
-   "Nahoista, luista ja puusta kyhätty istuin.",
-   "Istuin on tehty suuremmalle kuin kenellekään heimossa. Nahkoihin on painunut paikka.",
-   "Se on tyhjä, vaikka päällikkö on lähellä: hän ei istu, hän seisoo."
+   "Chieftain's Seat",
+   "A seat built of hides, bones, and wood.",
+   "The seat is made for someone larger than anyone in the tribe. A hollow is pressed into the hides.",
+   "It is empty although the chieftain is near: he does not sit, he stands."
   ]
  }
 }

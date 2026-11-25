@@ -6,50 +6,50 @@
   "home": {
    "anchor": "nest",
    "behavior": "loiter",
-   "text": "Elää tässä ja pysyy lähellä kotiaan.",
-   "hint": "Se liikkuu kuin kotonaan, eikä näytä aikovan mihinkään."
+   "text": "Lives here and stays near its home.",
+   "hint": "It moves as if at home, and does not seem to be going anywhere."
   },
   "guarding": {
    "anchor": "nest",
    "behavior": "post",
-   "text": "Vartioi paikkaa eikä poistu sen luota.",
-   "hint": "Se pysyy paikallaan ja katsoo koko ajan samaan suuntaan, ikään kuin vartioisi jotain."
+   "text": "Guards the place and does not leave it.",
+   "hint": "It stays in place and keeps looking in the same direction, as if guarding something."
   },
   "feeding": {
    "anchor": "route",
    "behavior": "route",
-   "text": "Kulkee kotiaan ja ruokapaikkaa väliä.",
-   "hint": "Sen jäljet kulkevat samaa polkua edestakaisin kodin ja ruokapaikan väliä."
+   "text": "Travels between its home and a feeding ground.",
+   "hint": "Its tracks run the same path back and forth between its home and a feeding ground."
   },
   "patrol": {
    "anchor": "route",
    "behavior": "route",
-   "text": "Kiertää reviiriään samaa reittiä.",
-   "hint": "Se kiertää samaa rataa ja pysähtyy kuuntelemaan."
+   "text": "Patrols its territory along the same route.",
+   "hint": "It circles the same route and stops to listen."
   },
   "hunting": {
    "anchor": "prey_nest",
    "behavior": "travel",
-   "text": "Etsii saalista nälkäisenä.",
-   "hint": "Se etsii jotain, ja nälkä näkyy sen liikkeissä."
+   "text": "Hunts for prey, hungry.",
+   "hint": "It is searching for something, and hunger shows in its movements."
   },
   "scavenging": {
    "anchor": "ruined_nest",
    "behavior": "travel",
-   "text": "Etsii jäänteitä tuhoutuneen paikan ympäriltä.",
-   "hint": "Se nuuskii jäänteitä tuhoutuneen paikan ympäriltä."
+   "text": "Searches for remains around a destroyed place.",
+   "hint": "It sniffs the remains around a destroyed place."
   },
   "migration": {
    "anchor": "transition",
    "behavior": "leave",
-   "text": "Poistuu ahtaalta alueelta.",
-   "hint": "Se vilkuilee levottomana ympärilleen, ikään kuin olisi lähdössä."
+   "text": "Leaving a crowded area.",
+   "hint": "It glances around restlessly, as if about to leave."
   },
   "raid": {
    "anchor": "enemy_nest",
    "behavior": "travel",
-   "text": "Hyökkäysretkellä vihollisryhmän luo.",
-   "hint": "Se liikkuu määrätietoisesti ja valmiina, kuin matkalla jonnekin."
+   "text": "On a raid toward an enemy group.",
+   "hint": "It moves with purpose and readiness, as if on the way somewhere."
   }
  },
  "events": [

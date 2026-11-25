@@ -101,7 +101,7 @@ func test_pickup_goes_to_bag_and_chest_holds_gear_in_its_own_window() -> void:
 	Input.action_release("interact")
 	assert_true("helm_bone" in run.equipment.bag, "varuste siirtyi reppuun")
 	# arkku antaa varusteen omassa ruudussaan, ei lattialle
-	var cid := GameState.world.add_container("r1", w.player.global_position + Vector3(0, 0, 3), [{"kind": "equip", "id": "boots_runner"}, {"kind": "item", "id": "mineral", "count": 2}], "chest", "Arkku")
+	var cid := GameState.world.add_container("r1", w.player.global_position + Vector3(0, 0, 3), [{"kind": "equip", "id": "boots_runner"}, {"kind": "item", "id": "mineral", "count": 2}], "chest", "Chest")
 	var box: LootChest = null
 	for c in GameState.world.region("r1")["chests"]:
 		if int(c["id"]) == cid:

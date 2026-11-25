@@ -1,0 +1,86 @@
+appraisal|Arviointi|Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.
+dark_sight|Pimeänäkö|Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.
+shadow_step|Varjoliike|Hiipiminen on hiljaisempaa ja nopeampaa.
+club_sense|Mailantaju|Kevyet iskut osuvat kovempaa.
+crush|Murskaus|Raskaat iskut painavat enemmän ja sinkoavat kauemmas.
+evasion|Väistöoppi|Väistö vie vähemmän Staminaa ja suojaa pidempään.
+endurance|Kestävyys|Juokseminen on vähemmän rasittavaa, Staminaa on enemmän ja se palautuu nopeammin.
+pain_tolerance|Kivunsieto|Kipu karaisee, mutta tekee raskaaksi. Kehittyy vain vahinkoa ottamalla.
+thick_hide|Kovettunut nahka|Fyysinen vahinko tuntuu vähemmän.
+ambush|Väijytys|Huomaamattomaan kohteeseen kohdistuva isku tekee moninkertaisen vahingon.
+last_stand|Viimeinen vauhti|Kun henki on hiuskarvan varassa, keho ylittää rajansa.
+escape_artist|Pakotaito|Pakeneminen sujuu. Juokseminen rasittaa vähemmän ja jalat kantavat nopeammin.
+raw_might|Raakuus|Lihakset pullistelevat. Iskut painavat enemmän ja kestät enemmän.
+shadow_kin|Varjojen sukulainen|Varjot suojaavat. Hiljaisempi ja tappavampi selkään.
+spore_blood|Itiöveri|Itiöt kiertävät suonissa: enemmän MP:tä ja nopeampi palautuminen.
+spore_burst|Itiöpurske|Puhaltaa itiöpilven ympärille. Maksaa MP:tä.
+crushing_grip|Murskaava ote|Raskaat iskut murskaavat ja sinkoavat vihollisen kauas.
+silent_death|Hiljainen kuolema|Selkään kohdistuva isku on tuhoisa, eikä askeleita kuule.
+fungal_mind|Sienimieli|Verkosto ajattelee kanssasi. Paljon MP:tä.
+stone_hide|Kivinahka|Nahka on kovettunut kiveksi. Kestävä, mutta raskas.
+inner_spark|Sisäinen kipinä|Lisää MP:tä ja nopeuttaa sen palautumista.
+shockwave|Tömäys|Iskee maahan ja sinkoaa lähellä olevat taaksepäin. Maksaa MP:tä.
+frenzy|Kiihko|Hetkeksi nopeampi ja vahvempi. Maksaa MP:tä.
+dash_strike|Syöksyisku|Syöksy eteenpäin, joka iskee ensimmäiseen kohdattuun viholliseen.
+warlord_will|Sotapäällikön tahto|Jokainen isku kantaa käskyn painoa. Kestävyys ja voima kasvavat.
+veil_walk|Verhokävely|Pimeys on ystävä. Liike on lähes äänetöntä ja iskut tulevat tyhjästä.
+titan_blow|Titaanin isku|Kevyet ja raskaat iskut sulautuvat yhdeksi. Yhdistetty taito.
+phantom|Aave|Hiljaisuus ja väijytys yhdessä. Yhdistetty taito.
+wind_step|Tuulenaskel|Juokseminen ja väistö virtaavat yhteen. Yhdistetty taito.
+iron_flesh|Rautaliha|Kipu ja nahka kovettuvat yhdeksi. Yhdistetty taito.
+danger_sense|Iskunlukija|Opit lukemaan vihollisen liikkeestä, mihin isku on osumassa. Alue hohtaa maassa ennen iskua.
+boon_iron|Rautainen ydin|Löytö: kehosi kestää enemmän.
+boon_edge|Terävä reuna|Löytö: iskusi osuvat kovempaa.
+boon_swift|Kevyt jalka|Löytö: liikut nopeammin ja juokseminen rasittaa vähemmän.
+boon_breath|Syvä henki|Löytö: Staminaa on enemmän.
+boon_pale|Kalpea silmä|Löytö: näet pimeässä paremmin.
+boon_hide|Kivinen vaisto|Löytö: fyysinen vahinko tuntuu vähemmän.
+boon_well|Mielen lähde|Löytö: MP:tä on enemmän ja se palautuu nopeammin.
+venom_glands|Myrkkyrauhaset|Hämähäkkien syöminen on muuttanut kehoa: iskusi myrkyttävät kohteen.
+venom_breath|Myrkkyhengitys|Puhallat myrkyllisen pilven: lähellä olevat viholliset myrkyttyvät. Maksaa MP:tä.
+spider_silk_step|Seittiaskel|Hämähäkin lihasta saatu kevyt askel: kävely on hiljaisempaa.
+lizard_scales|Hilseinen iho|Lisko-ruoka kovettaa ihoa: iskut tuntuvat vähemmän.
+tough_flesh|Sitkeä liha|Liskojen liha vahvistaa: terveys palautuu hitaasti itsestään.
+slow_burn|Hidas palo|Lohikäärmeiden syöminen hidastaa nälän kasvua ja tehostaa ruokaa.
+stone_gut|Kivimaha|Mineraalien syöminen tekee vatsasta rautaisen: kestävyys ja vastus kasvavat.
+carrion_stomach|Raadonsyöjän vatsa|Raa'an lihan syöminen ei enää väsytä: nälkä kasvaa hitaammin.
+mushroom_taste|Sienien maku|Hehkusienet ravitsevat taikaa: MP ja sen palautuminen kasvavat.
+kin_eater|Sukulaisten maku|Omien kaltaisten syöminen kovettaa: iskut tekevät enemmän vahinkoa ja osuvat kriittisesti.
+spider_hunter|Hämähäkinmetsästäjä|Kaadettuasi monta hämähäkkiä tiedät, mihin iskeä: kriittiset osumat yleistyvät.
+lizard_hunter|Liskonmetsästäjä|Liskojen kaataminen opettaa väistämään niiden hännän iskuja.
+golem_breaker|Kivimurskaaja|Kivihahmojen kaataminen opettaa raskaita iskuja.
+goblin_hunter|Heimon vihollinen|Goblinien ja örkkien kaataminen terävöittää iskuja.
+drake_slayer|Käärmeen kaataja|Lohikäärmeen kaataminen kasvattaa terveyttä pysyvästi.
+giant_slayer|Jättiläisen kaataja|Jättiläisen kaataminen antaa voimaa, jota ei unohdu.
+blood_memory|Verenmaku|Jokaisesta kaadosta palautuu osa terveyttä.
+bloodthirst|Verenhimo|Osuminen tekee sinut elinvoimaisemmaksi: osa vahingosta palautuu terveytenä.
+keen_edge|Terävä katse|Kevyet iskut löytävät heikon kohdan: kriittisten osumien todennäköisyys kasvaa.
+precision_strike|Tarkka isku|Raskaat iskut osuvat kriittisesti yhä tuhoisammin.
+bleeding_blows|Repivät iskut|Raskaat iskut jättävät vuotavan haavan.
+patient_hunter|Kärsivällinen metsästäjä|Hiljaiset kaadot ovat kohtalokkaampia.
+nest_breaker|Pesänmurtaja|Pesän tuhoaminen opettaa iskemään rakenteisiin ja kaikkeen, joka puolustaa kotiaan.
+light_feet|Kevyt astunta|Huomaamatta ohi kulkeminen tekee kävelystäkin hiljaisempaa.
+quick_learner|Nopea oppija|Kohteiden tutkiminen nopeuttaa kaikkien taitojesi kehittymistä.
+deep_breath|Syvä henkäys|Pitkät juoksut kasvattavat kestävyyttä ja nopeuttavat sen palautumista.
+pathfinder|Reitinhaku|Pitkä juokseminen parantaa liikkumisnopeutta.
+night_stalker|Pimeän kulkija|Pitkään pimeässä kulkeminen tekee hiipimisestä hiljaisempaa ja näkemisestä tarkempaa.
+thick_skull|Paksu kallo|Iskujen vastaanottaminen opettaa kestämään niitä.
+adrenaline|Adrenaliini|Väistäminen terävöittää refleksejä: väistö kuluttaa vähemmän ja liike on nopeampaa.
+hardy|Sinnikkyys|Nälässä selviäminen opettaa säästämään voimia: nälkä kasvaa hitaammin.
+calm_mind|Tyyni mieli|Tarkkaileminen rauhoittaa mielen: MP palautuu nopeammin.
+reckless|Uhkarohkea|Kun terveys on vähissä, iskut ovat tuhoisampia.
+treasure_hunter|Aarteenetsijän vaisto|Arkkujen avaaminen kehittää kaikkea oppimista ja parantaa ruoan vaikutusta.
+toxin_lore|Myrkkytietous|Myrkytysten käyttö pidentää niiden kestoa.
+blood_rush|Verenpaine|Hetkeksi tuhoisampi ja osa vahingosta palautuu terveytenä. Maksaa MP:tä.
+battle_howl|Taisteluhuuto|Ärjäisy pelottaa lähellä olevat viholliset pakenemaan hetkeksi (ei jättiläisiä). Maksaa MP:tä.
+rapid_mend|Nopea paraneminen|Parantaa osan enimmäisterveydestä. Maksaa MP:tä.
+shadow_veil|Varjoharso|Hetkeksi lähes äänetön ja nopeampi. Maksaa MP:tä.
+stone_skin|Kivinahka|Hetkeksi vahva suoja fyysistä vahinkoa vastaan. Maksaa MP:tä.
+rending_fury|Raastava raivo|Verenvuoto ja kriittinen voima sulautuvat tuhoisaksi. Yhdistetty taito.
+vampiric_edge|Elämänterä|Elämänvarkaus ja terävä katse yhdessä. Yhdistetty taito.
+venom_lore|Myrkkymestaruus|Myrkkyrauhaset ja myrkkytietous yhdessä. Yhdistetty taito.
+omnivore|Kaikkiruokainen|Raadonsyöjän vatsa ja kivimaha yhdessä: ruoka ravitsee ja kestää. Yhdistetty taito.
+giant_hide|Jättiläisen nahka|Paksu kallo ja sinnikkyys yhdessä. Yhdistetty taito.
+night_hunter|Yön metsästäjä|Pimeän kulkija ja kevyt astunta yhdessä. Yhdistetty taito.
+plague_howl|Ruttohuuto|Myrkkyhengitys ja taisteluhuuto yhdessä: myrkyllinen pilvi, joka sulattaa vastustajat. Yhdistetty taito.
+crimson_surge|Karmiininousu|Verenpaine ja nopea paraneminen yhdessä. Yhdistetty taito.

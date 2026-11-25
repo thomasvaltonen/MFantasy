@@ -1,10 +1,10 @@
 {
  "appraisal": {
-  "name": "Arviointi",
+  "name": "Appraisal",
   "type": "passive",
   "start": true,
   "max_level": 5,
-  "desc": "Katso kohteeseen ja paina F. Korkeampi taso paljastaa enemmän.",
+  "desc": "Look at a target and press F. A higher level reveals more.",
   "mastery": {
    "appraisals": 3,
    "observations": 4
@@ -14,11 +14,11 @@
   }
  },
  "dark_sight": {
-  "name": "Pimeänäkö",
+  "name": "Dark Sight",
   "type": "passive",
   "start": true,
   "max_level": 10,
-  "desc": "Silmät tottuvat pimeään. Mitä pidempään vaellat pimeässä, sitä paremmin näet.",
+  "desc": "Your eyes adjust to the dark. The longer you wander in darkness, the better you see.",
   "mastery": {
    "dark_seconds": 1
   },
@@ -28,10 +28,10 @@
   }
  },
  "shadow_step": {
-  "name": "Varjoliike",
+  "name": "Shadow Step",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hiipiminen on hiljaisempaa ja nopeampaa.",
+  "desc": "Sneaking is quieter and faster.",
   "unlock": {
    "counter": "sneak_seconds",
    "gte": 8
@@ -46,10 +46,10 @@
   }
  },
  "club_sense": {
-  "name": "Mailantaju",
+  "name": "Club Sense",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kevyet iskut osuvat kovempaa.",
+  "desc": "Light strikes hit harder.",
   "unlock": {
    "counter": "attacks_light",
    "gte": 10
@@ -62,10 +62,10 @@
   }
  },
  "crush": {
-  "name": "Murskaus",
+  "name": "Crush",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raskaat iskut painavat enemmän ja sinkoavat kauemmas.",
+  "desc": "Heavy strikes weigh more and send foes flying farther.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 6
@@ -79,10 +79,10 @@
   }
  },
  "evasion": {
-  "name": "Väistöoppi",
+  "name": "Evasion",
   "type": "passive",
   "max_level": 10,
-  "desc": "Väistö vie vähemmän Staminaa ja suojaa pidempään.",
+  "desc": "Dodging costs less stamina and protects for longer.",
   "unlock": {
    "counter": "dodges",
    "gte": 8
@@ -97,10 +97,10 @@
   }
  },
  "endurance": {
-  "name": "Kestävyys",
+  "name": "Endurance",
   "type": "passive",
   "max_level": 10,
-  "desc": "Juokseminen on vähemmän rasittavaa, Staminaa on enemmän ja se palautuu nopeammin.",
+  "desc": "Running is less tiring, you have more stamina, and it recovers faster.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 15
@@ -115,10 +115,10 @@
   }
  },
  "pain_tolerance": {
-  "name": "Kivunsieto",
+  "name": "Pain Tolerance",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kipu karaisee, mutta tekee raskaaksi. Kehittyy vain vahinkoa ottamalla.",
+  "desc": "Pain hardens you, but weighs you down. Improves only by taking damage.",
   "unlock": {
    "counter": "damage_taken",
    "gte": 14
@@ -133,10 +133,10 @@
   }
  },
  "thick_hide": {
-  "name": "Kovettunut nahka",
+  "name": "Toughened Hide",
   "type": "resistance",
   "max_level": 10,
-  "desc": "Fyysinen vahinko tuntuu vähemmän.",
+  "desc": "Physical damage hurts less.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 35
@@ -149,11 +149,11 @@
   }
  },
  "ambush": {
-  "name": "Väijytys",
+  "name": "Ambush",
   "type": "passive",
   "hidden": true,
   "max_level": 10,
-  "desc": "Huomaamattomaan kohteeseen kohdistuva isku tekee moninkertaisen vahingon.",
+  "desc": "A strike on an unaware target deals multiplied damage.",
   "unlock": {
    "counter": "sneak_attacks",
    "gte": 2
@@ -166,11 +166,11 @@
   }
  },
  "last_stand": {
-  "name": "Viimeinen vauhti",
+  "name": "Last Stand",
   "type": "passive",
   "hidden": true,
   "max_level": 10,
-  "desc": "Kun henki on hiuskarvan varassa, keho ylittää rajansa.",
+  "desc": "When life hangs by a thread, the body surpasses its limits.",
   "unlock": {
    "counter": "low_hp_seconds",
    "gte": 4
@@ -184,11 +184,11 @@
   }
  },
  "escape_artist": {
-  "name": "Pakotaito",
+  "name": "Escape Artist",
   "type": "passive",
   "hidden": true,
   "max_level": 10,
-  "desc": "Pakeneminen sujuu. Juokseminen rasittaa vähemmän ja jalat kantavat nopeammin.",
+  "desc": "Fleeing comes easily. Running is less tiring and your legs carry you faster.",
   "unlock": {
    "counter": "escapes",
    "gte": 2
@@ -202,11 +202,11 @@
   }
  },
  "raw_might": {
-  "name": "Raakuus",
+  "name": "Raw Might",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Lihakset pullistelevat. Iskut painavat enemmän ja kestät enemmän.",
+  "desc": "Your muscles swell. Strikes weigh more and you endure more.",
   "mastery": {
    "damage_dealt": 0.05
   },
@@ -217,11 +217,11 @@
   }
  },
  "shadow_kin": {
-  "name": "Varjojen sukulainen",
+  "name": "Kin of Shadows",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Varjot suojaavat. Hiljaisempi ja tappavampi selkään.",
+  "desc": "Shadows protect you. Quieter and deadlier from behind.",
   "mastery": {
    "sneak_seconds": 0.3,
    "sneak_attacks": 2
@@ -233,11 +233,11 @@
   }
  },
  "spore_blood": {
-  "name": "Itiöveri",
+  "name": "Spore Blood",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Itiöt kiertävät suonissa: enemmän MP:tä ja nopeampi palautuminen.",
+  "desc": "Spores circulate in your veins: more MP and faster recovery.",
   "mastery": {
    "mp_spent": 0.3,
    "ate_glow_mushroom": 1
@@ -248,11 +248,11 @@
   }
  },
  "spore_burst": {
-  "name": "Itiöpurske",
+  "name": "Spore Burst",
   "type": "active",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Puhaltaa itiöpilven ympärille. Maksaa MP:tä.",
+  "desc": "Blows out a cloud of spores around you. Costs MP.",
   "mastery": {
    "use_spore_burst": 2
   },
@@ -270,11 +270,11 @@
   }
  },
  "crushing_grip": {
-  "name": "Murskaava ote",
+  "name": "Crushing Grip",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Raskaat iskut murskaavat ja sinkoavat vihollisen kauas.",
+  "desc": "Heavy strikes crush and send the foe flying far.",
   "mastery": {
    "attacks_heavy": 1
   },
@@ -284,11 +284,11 @@
   }
  },
  "silent_death": {
-  "name": "Hiljainen kuolema",
+  "name": "Silent Death",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Selkään kohdistuva isku on tuhoisa, eikä askeleita kuule.",
+  "desc": "A strike from behind is devastating, and your steps cannot be heard.",
   "mastery": {
    "sneak_attacks": 3
   },
@@ -298,11 +298,11 @@
   }
  },
  "fungal_mind": {
-  "name": "Sienimieli",
+  "name": "Fungal Mind",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Verkosto ajattelee kanssasi. Paljon MP:tä.",
+  "desc": "The network thinks with you. A lot of MP.",
   "mastery": {
    "mp_spent": 0.4
   },
@@ -312,11 +312,11 @@
   }
  },
  "stone_hide": {
-  "name": "Kivinahka",
+  "name": "Stone Hide",
   "type": "resistance",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Nahka on kovettunut kiveksi. Kestävä, mutta raskas.",
+  "desc": "Your skin has hardened to stone. Durable, but heavy.",
   "mastery": {
    "damage_taken_physical": 0.3
   },
@@ -327,10 +327,10 @@
   }
  },
  "inner_spark": {
-  "name": "Sisäinen kipinä",
+  "name": "Inner Spark",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lisää MP:tä ja nopeuttaa sen palautumista.",
+  "desc": "Adds MP and speeds up its recovery.",
   "buy": {
    "cost": 2,
    "when": {
@@ -347,10 +347,10 @@
   }
  },
  "shockwave": {
-  "name": "Tömäys",
+  "name": "Shockwave",
   "type": "active",
   "max_level": 10,
-  "desc": "Iskee maahan ja sinkoaa lähellä olevat taaksepäin. Maksaa MP:tä.",
+  "desc": "Strikes the ground and hurls nearby foes backward. Costs MP.",
   "buy": {
    "cost": 3,
    "when": {
@@ -375,10 +375,10 @@
   }
  },
  "frenzy": {
-  "name": "Kiihko",
+  "name": "Frenzy",
   "type": "active",
   "max_level": 10,
-  "desc": "Hetkeksi nopeampi ja vahvempi. Maksaa MP:tä.",
+  "desc": "Faster and stronger for a moment. Costs MP.",
   "buy": {
    "cost": 5,
    "when": {
@@ -410,11 +410,11 @@
   }
  },
  "dash_strike": {
-  "name": "Syöksyisku",
+  "name": "Dash Strike",
   "type": "active",
   "hidden": true,
   "max_level": 10,
-  "desc": "Syöksy eteenpäin, joka iskee ensimmäiseen kohdattuun viholliseen.",
+  "desc": "A lunge forward that strikes the first enemy you meet.",
   "unlock": {
    "counter": "attacks_after_dodge",
    "gte": 4
@@ -437,11 +437,11 @@
   }
  },
  "warlord_will": {
-  "name": "Sotapäällikön tahto",
+  "name": "Warlord's Will",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Jokainen isku kantaa käskyn painoa. Kestävyys ja voima kasvavat.",
+  "desc": "Every blow carries the weight of a command. Endurance and power grow.",
   "mastery": {
    "damage_dealt": 0.04,
    "kills": 0.6
@@ -454,11 +454,11 @@
   }
  },
  "veil_walk": {
-  "name": "Verhokävely",
+  "name": "Veil Walk",
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Pimeys on ystävä. Liike on lähes äänetöntä ja iskut tulevat tyhjästä.",
+  "desc": "Darkness is your friend. Movement is nearly silent and strikes come from nowhere.",
   "mastery": {
    "dark_seconds": 0.05,
    "sneak_attacks": 2
@@ -471,10 +471,10 @@
   }
  },
  "titan_blow": {
-  "name": "Titaanin isku",
+  "name": "Titan's Blow",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kevyet ja raskaat iskut sulautuvat yhdeksi. Yhdistetty taito.",
+  "desc": "Light and heavy strikes merge into one. A merged skill.",
   "merge": {
    "from": [
     "club_sense",
@@ -494,10 +494,10 @@
   }
  },
  "phantom": {
-  "name": "Aave",
+  "name": "Phantom",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hiljaisuus ja väijytys yhdessä. Yhdistetty taito.",
+  "desc": "Silence and ambush together. A merged skill.",
   "merge": {
    "from": [
     "shadow_step",
@@ -517,10 +517,10 @@
   }
  },
  "wind_step": {
-  "name": "Tuulenaskel",
+  "name": "Wind Step",
   "type": "passive",
   "max_level": 10,
-  "desc": "Juokseminen ja väistö virtaavat yhteen. Yhdistetty taito.",
+  "desc": "Running and dodging flow together. A merged skill.",
   "merge": {
    "from": [
     "endurance",
@@ -542,10 +542,10 @@
   }
  },
  "iron_flesh": {
-  "name": "Rautaliha",
+  "name": "Iron Flesh",
   "type": "resistance",
   "max_level": 10,
-  "desc": "Kipu ja nahka kovettuvat yhdeksi. Yhdistetty taito.",
+  "desc": "Pain and hide harden into one. A merged skill.",
   "merge": {
    "from": [
     "pain_tolerance",
@@ -564,10 +564,10 @@
   }
  },
  "danger_sense": {
-  "name": "Iskunlukija",
+  "name": "Strike Reader",
   "type": "passive",
   "max_level": 10,
-  "desc": "Opit lukemaan vihollisen liikkeestä, mihin isku on osumassa. Alue hohtaa maassa ennen iskua.",
+  "desc": "You learn to read from the enemy's movement where a strike will land. The area glows on the ground before the blow.",
   "unlock": {
    "counter": "dodged_hits",
    "gte": 3
@@ -581,82 +581,82 @@
   }
  },
  "boon_iron": {
-  "name": "Rautainen ydin",
+  "name": "Iron Core",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: kehosi kestää enemmän.",
+  "desc": "Discovery: your body endures more.",
   "effects": {
    "max_hp_add": 5
   }
  },
  "boon_edge": {
-  "name": "Terävä reuna",
+  "name": "Keen Edge",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: iskusi osuvat kovempaa.",
+  "desc": "Discovery: your strikes hit harder.",
   "effects": {
    "damage_mult": 0.05
   }
  },
  "boon_swift": {
-  "name": "Kevyt jalka",
+  "name": "Light Foot",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: liikut nopeammin ja juokseminen rasittaa vähemmän.",
+  "desc": "Discovery: you move faster and running is less tiring.",
   "effects": {
    "speed_mult": 0.03,
    "sprint_cost_mult": -0.04
   }
  },
  "boon_breath": {
-  "name": "Syvä henki",
+  "name": "Deep Breath",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: Staminaa on enemmän.",
+  "desc": "Discovery: you have more stamina.",
   "effects": {
    "max_stamina_add": 7
   }
  },
  "boon_pale": {
-  "name": "Kalpea silmä",
+  "name": "Pale Eye",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: näet pimeässä paremmin.",
+  "desc": "Discovery: you see better in the dark.",
   "effects": {
    "night_vision": 0.05
   }
  },
  "boon_hide": {
-  "name": "Kivinen vaisto",
+  "name": "Stone Instinct",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: fyysinen vahinko tuntuu vähemmän.",
+  "desc": "Discovery: physical damage hurts less.",
   "effects": {
    "resist_physical": 0.04
   }
  },
  "boon_well": {
-  "name": "Mielen lähde",
+  "name": "Wellspring of Mind",
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Löytö: MP:tä on enemmän ja se palautuu nopeammin.",
+  "desc": "Discovery: you have more MP and it recovers faster.",
   "effects": {
    "max_mp_add": 6,
    "mp_regen_mult": 0.1
   }
  },
  "venom_glands": {
-  "name": "Myrkkyrauhaset",
+  "name": "Venom Glands",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hämähäkkien syöminen on muuttanut kehoa: iskusi myrkyttävät kohteen.",
+  "desc": "Eating spiders has changed your body: your strikes poison the target.",
   "unlock": {
    "counter": "ate_from_spider",
    "gte": 6
@@ -670,10 +670,10 @@
   }
  },
  "venom_breath": {
-  "name": "Myrkkyhengitys",
+  "name": "Venom Breath",
   "type": "active",
   "max_level": 10,
-  "desc": "Puhallat myrkyllisen pilven: lähellä olevat viholliset myrkyttyvät. Maksaa MP:tä.",
+  "desc": "You blow out a poisonous cloud: nearby enemies are poisoned. Costs MP.",
   "unlock": {
    "counter": "ate_from_spider",
    "gte": 12
@@ -696,10 +696,10 @@
   }
  },
  "spider_silk_step": {
-  "name": "Seittiaskel",
+  "name": "Silk Step",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hämähäkin lihasta saatu kevyt askel: kävely on hiljaisempaa.",
+  "desc": "A light step gained from spider flesh: walking is quieter.",
   "unlock": {
    "counter": "ate_from_spider",
    "gte": 3
@@ -713,10 +713,10 @@
   }
  },
  "lizard_scales": {
-  "name": "Hilseinen iho",
+  "name": "Scaly Skin",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lisko-ruoka kovettaa ihoa: iskut tuntuvat vähemmän.",
+  "desc": "Lizard food hardens the skin: blows hurt less.",
   "unlock": {
    "counter": "ate_from_lizard",
    "gte": 4
@@ -731,10 +731,10 @@
   }
  },
  "tough_flesh": {
-  "name": "Sitkeä liha",
+  "name": "Tough Flesh",
   "type": "passive",
   "max_level": 10,
-  "desc": "Liskojen liha vahvistaa: terveys palautuu hitaasti itsestään.",
+  "desc": "Lizard meat fortifies: health slowly recovers on its own.",
   "unlock": {
    "counter": "ate_from_lizard",
    "gte": 8
@@ -748,10 +748,10 @@
   }
  },
  "slow_burn": {
-  "name": "Hidas palo",
+  "name": "Slow Burn",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lohikäärmeiden syöminen hidastaa nälän kasvua ja tehostaa ruokaa.",
+  "desc": "Eating drakes slows hunger and makes food more effective.",
   "unlock": {
    "counter": "ate_from_drake",
    "gte": 2
@@ -767,10 +767,10 @@
   "hidden": true
  },
  "stone_gut": {
-  "name": "Kivimaha",
+  "name": "Stone Gut",
   "type": "passive",
   "max_level": 10,
-  "desc": "Mineraalien syöminen tekee vatsasta rautaisen: kestävyys ja vastus kasvavat.",
+  "desc": "Eating minerals makes your stomach iron: endurance and resistance grow.",
   "unlock": {
    "counter": "ate_mineral",
    "gte": 8
@@ -784,10 +784,10 @@
   }
  },
  "carrion_stomach": {
-  "name": "Raadonsyöjän vatsa",
+  "name": "Carrion Stomach",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raa'an lihan syöminen ei enää väsytä: nälkä kasvaa hitaammin.",
+  "desc": "Eating raw meat no longer sickens you: hunger grows more slowly.",
   "unlock": {
    "counter": "ate_raw_meat",
    "gte": 15
@@ -800,10 +800,10 @@
   }
  },
  "mushroom_taste": {
-  "name": "Sienien maku",
+  "name": "Taste of Mushrooms",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hehkusienet ravitsevat taikaa: MP ja sen palautuminen kasvavat.",
+  "desc": "Glow mushrooms feed magic: MP and its recovery grow.",
   "unlock": {
    "counter": "ate_glow_mushroom",
    "gte": 10
@@ -817,10 +817,10 @@
   }
  },
  "kin_eater": {
-  "name": "Sukulaisten maku",
+  "name": "Taste of Kin",
   "type": "passive",
   "max_level": 10,
-  "desc": "Omien kaltaisten syöminen kovettaa: iskut tekevät enemmän vahinkoa ja osuvat kriittisesti.",
+  "desc": "Eating your own kind hardens you: strikes deal more damage and hit critically.",
   "unlock": {
    "counter": "ate_from_goblin",
    "gte": 5
@@ -836,10 +836,10 @@
   "hidden": true
  },
  "spider_hunter": {
-  "name": "Hämähäkinmetsästäjä",
+  "name": "Spider Hunter",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kaadettuasi monta hämähäkkiä tiedät, mihin iskeä: kriittiset osumat yleistyvät.",
+  "desc": "After felling many spiders you know where to strike: critical hits become common.",
   "unlock": {
    "counter": "kills_spider",
    "gte": 8
@@ -852,10 +852,10 @@
   }
  },
  "lizard_hunter": {
-  "name": "Liskonmetsästäjä",
+  "name": "Lizard Hunter",
   "type": "passive",
   "max_level": 10,
-  "desc": "Liskojen kaataminen opettaa väistämään niiden hännän iskuja.",
+  "desc": "Felling lizards teaches you to dodge their tail strikes.",
   "unlock": {
    "counter": "kills_lizard",
    "gte": 6
@@ -869,10 +869,10 @@
   }
  },
  "golem_breaker": {
-  "name": "Kivimurskaaja",
+  "name": "Stone Breaker",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kivihahmojen kaataminen opettaa raskaita iskuja.",
+  "desc": "Felling stone figures teaches heavy blows.",
   "unlock": {
    "counter": "kills_golem",
    "gte": 4
@@ -886,10 +886,10 @@
   }
  },
  "goblin_hunter": {
-  "name": "Heimon vihollinen",
+  "name": "Enemy of the Tribe",
   "type": "passive",
   "max_level": 10,
-  "desc": "Goblinien ja örkkien kaataminen terävöittää iskuja.",
+  "desc": "Felling goblins and orcs sharpens your strikes.",
   "unlock": {
    "counter": "kills_goblin",
    "gte": 10
@@ -903,10 +903,10 @@
   }
  },
  "drake_slayer": {
-  "name": "Käärmeen kaataja",
+  "name": "Drake Slayer",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lohikäärmeen kaataminen kasvattaa terveyttä pysyvästi.",
+  "desc": "Felling a drake permanently increases your health.",
   "unlock": {
    "counter": "kills_drake",
    "gte": 1
@@ -921,10 +921,10 @@
   "hidden": true
  },
  "giant_slayer": {
-  "name": "Jättiläisen kaataja",
+  "name": "Giant Slayer",
   "type": "passive",
   "max_level": 10,
-  "desc": "Jättiläisen kaataminen antaa voimaa, jota ei unohdu.",
+  "desc": "Felling a giant grants a strength that is not forgotten.",
   "unlock": {
    "counter": "giants_killed",
    "gte": 1
@@ -939,10 +939,10 @@
   "hidden": true
  },
  "blood_memory": {
-  "name": "Verenmaku",
+  "name": "Blood Memory",
   "type": "passive",
   "max_level": 10,
-  "desc": "Jokaisesta kaadosta palautuu osa terveyttä.",
+  "desc": "Every kill restores some health.",
   "unlock": {
    "counter": "kills",
    "gte": 25
@@ -955,10 +955,10 @@
   }
  },
  "bloodthirst": {
-  "name": "Verenhimo",
+  "name": "Bloodthirst",
   "type": "passive",
   "max_level": 10,
-  "desc": "Osuminen tekee sinut elinvoimaisemmaksi: osa vahingosta palautuu terveytenä.",
+  "desc": "Landing hits makes you more vital: some of the damage is restored as health.",
   "unlock": {
    "counter": "hits_landed",
    "gte": 60
@@ -971,10 +971,10 @@
   }
  },
  "keen_edge": {
-  "name": "Terävä katse",
+  "name": "Keen Eye",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kevyet iskut löytävät heikon kohdan: kriittisten osumien todennäköisyys kasvaa.",
+  "desc": "Light strikes find the weak spot: the chance of critical hits grows.",
   "unlock": {
    "counter": "attacks_light",
    "gte": 40
@@ -987,10 +987,10 @@
   }
  },
  "precision_strike": {
-  "name": "Tarkka isku",
+  "name": "Precision Strike",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raskaat iskut osuvat kriittisesti yhä tuhoisammin.",
+  "desc": "Heavy strikes hit critically with ever more devastation.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 20
@@ -1003,10 +1003,10 @@
   }
  },
  "bleeding_blows": {
-  "name": "Repivät iskut",
+  "name": "Rending Blows",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raskaat iskut jättävät vuotavan haavan.",
+  "desc": "Heavy strikes leave a bleeding wound.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 15
@@ -1019,10 +1019,10 @@
   }
  },
  "patient_hunter": {
-  "name": "Kärsivällinen metsästäjä",
+  "name": "Patient Hunter",
   "type": "passive",
   "max_level": 10,
-  "desc": "Hiljaiset kaadot ovat kohtalokkaampia.",
+  "desc": "Silent kills are more fatal.",
   "unlock": {
    "counter": "kills_while_hidden",
    "gte": 5
@@ -1036,10 +1036,10 @@
   }
  },
  "nest_breaker": {
-  "name": "Pesänmurtaja",
+  "name": "Den Breaker",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pesän tuhoaminen opettaa iskemään rakenteisiin ja kaikkeen, joka puolustaa kotiaan.",
+  "desc": "Destroying a den teaches you to strike structures and anything that defends a home.",
   "unlock": {
    "counter": "nests_destroyed",
    "gte": 1
@@ -1053,10 +1053,10 @@
   }
  },
  "light_feet": {
-  "name": "Kevyt astunta",
+  "name": "Light Tread",
   "type": "passive",
   "max_level": 10,
-  "desc": "Huomaamatta ohi kulkeminen tekee kävelystäkin hiljaisempaa.",
+  "desc": "Passing by unnoticed makes even walking quieter.",
   "unlock": {
    "counter": "unnoticed_passes",
    "gte": 12
@@ -1069,10 +1069,10 @@
   }
  },
  "quick_learner": {
-  "name": "Nopea oppija",
+  "name": "Quick Learner",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kohteiden tutkiminen nopeuttaa kaikkien taitojesi kehittymistä.",
+  "desc": "Inspecting targets speeds up the improvement of all your skills.",
   "unlock": {
    "counter": "appraisals",
    "gte": 6
@@ -1085,10 +1085,10 @@
   }
  },
  "deep_breath": {
-  "name": "Syvä henkäys",
+  "name": "Deep Breathing",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pitkät juoksut kasvattavat kestävyyttä ja nopeuttavat sen palautumista.",
+  "desc": "Long runs increase endurance and speed up its recovery.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 60
@@ -1102,10 +1102,10 @@
   }
  },
  "pathfinder": {
-  "name": "Reitinhaku",
+  "name": "Pathfinder",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pitkä juokseminen parantaa liikkumisnopeutta.",
+  "desc": "Long running improves your movement speed.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 120
@@ -1118,10 +1118,10 @@
   }
  },
  "night_stalker": {
-  "name": "Pimeän kulkija",
+  "name": "Night Stalker",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pitkään pimeässä kulkeminen tekee hiipimisestä hiljaisempaa ja näkemisestä tarkempaa.",
+  "desc": "Walking long in the dark makes sneaking quieter and seeing sharper.",
   "unlock": {
    "counter": "dark_seconds",
    "gte": 300
@@ -1136,10 +1136,10 @@
   "hidden": true
  },
  "thick_skull": {
-  "name": "Paksu kallo",
+  "name": "Thick Skull",
   "type": "passive",
   "max_level": 10,
-  "desc": "Iskujen vastaanottaminen opettaa kestämään niitä.",
+  "desc": "Taking blows teaches you to endure them.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 120
@@ -1153,10 +1153,10 @@
   }
  },
  "adrenaline": {
-  "name": "Adrenaliini",
+  "name": "Adrenaline",
   "type": "passive",
   "max_level": 10,
-  "desc": "Väistäminen terävöittää refleksejä: väistö kuluttaa vähemmän ja liike on nopeampaa.",
+  "desc": "Dodging sharpens your reflexes: dodging costs less and movement is faster.",
   "unlock": {
    "counter": "dodges",
    "gte": 25
@@ -1170,10 +1170,10 @@
   }
  },
  "hardy": {
-  "name": "Sinnikkyys",
+  "name": "Hardiness",
   "type": "passive",
   "max_level": 10,
-  "desc": "Nälässä selviäminen opettaa säästämään voimia: nälkä kasvaa hitaammin.",
+  "desc": "Surviving hunger teaches you to save your strength: hunger grows more slowly.",
   "unlock": {
    "counter": "starved_seconds",
    "gte": 30
@@ -1187,10 +1187,10 @@
   "hidden": true
  },
  "calm_mind": {
-  "name": "Tyyni mieli",
+  "name": "Calm Mind",
   "type": "passive",
   "max_level": 10,
-  "desc": "Tarkkaileminen rauhoittaa mielen: MP palautuu nopeammin.",
+  "desc": "Inspecting calms the mind: MP recovers faster.",
   "unlock": {
    "counter": "observations",
    "gte": 8
@@ -1204,10 +1204,10 @@
   }
  },
  "reckless": {
-  "name": "Uhkarohkea",
+  "name": "Reckless",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kun terveys on vähissä, iskut ovat tuhoisampia.",
+  "desc": "When your health is low, strikes are more devastating.",
   "unlock": {
    "counter": "damage_taken",
    "gte": 60
@@ -1220,10 +1220,10 @@
   }
  },
  "treasure_hunter": {
-  "name": "Aarteenetsijän vaisto",
+  "name": "Treasure Hunter's Instinct",
   "type": "passive",
   "max_level": 10,
-  "desc": "Arkkujen avaaminen kehittää kaikkea oppimista ja parantaa ruoan vaikutusta.",
+  "desc": "Opening chests improves all learning and the effect of food.",
   "unlock": {
    "counter": "chests_opened",
    "gte": 3
@@ -1237,10 +1237,10 @@
   }
  },
  "toxin_lore": {
-  "name": "Myrkkytietous",
+  "name": "Toxin Lore",
   "type": "passive",
   "max_level": 10,
-  "desc": "Myrkytysten käyttö pidentää niiden kestoa.",
+  "desc": "Using poisons extends their duration.",
   "unlock": {
    "counter": "poison_hits",
    "gte": 40
@@ -1254,10 +1254,10 @@
   "hidden": true
  },
  "blood_rush": {
-  "name": "Verenpaine",
+  "name": "Blood Rush",
   "type": "active",
   "max_level": 10,
-  "desc": "Hetkeksi tuhoisampi ja osa vahingosta palautuu terveytenä. Maksaa MP:tä.",
+  "desc": "More devastating for a moment, and some of the damage is restored as health. Costs MP.",
   "unlock": {
    "counter": "hits_landed",
    "gte": 120
@@ -1288,10 +1288,10 @@
   "hidden": true
  },
  "battle_howl": {
-  "name": "Taisteluhuuto",
+  "name": "Battle Howl",
   "type": "active",
   "max_level": 10,
-  "desc": "Ärjäisy pelottaa lähellä olevat viholliset pakenemaan hetkeksi (ei jättiläisiä). Maksaa MP:tä.",
+  "desc": "A roar makes nearby enemies flee for a moment (not giants). Costs MP.",
   "unlock": {
    "counter": "kills",
    "gte": 40
@@ -1313,10 +1313,10 @@
   }
  },
  "rapid_mend": {
-  "name": "Nopea paraneminen",
+  "name": "Rapid Mend",
   "type": "active",
   "max_level": 10,
-  "desc": "Parantaa osan enimmäisterveydestä. Maksaa MP:tä.",
+  "desc": "Heals part of your maximum health. Costs MP.",
   "unlock": {
    "counter": "ate",
    "gte": 20
@@ -1337,10 +1337,10 @@
   }
  },
  "shadow_veil": {
-  "name": "Varjoharso",
+  "name": "Shadow Veil",
   "type": "active",
   "max_level": 10,
-  "desc": "Hetkeksi lähes äänetön ja nopeampi. Maksaa MP:tä.",
+  "desc": "Nearly silent and faster for a moment. Costs MP.",
   "unlock": {
    "counter": "unnoticed_passes",
    "gte": 20
@@ -1372,10 +1372,10 @@
   "hidden": true
  },
  "stone_skin": {
-  "name": "Kivinahka",
+  "name": "Stone Skin",
   "type": "active",
   "max_level": 10,
-  "desc": "Hetkeksi vahva suoja fyysistä vahinkoa vastaan. Maksaa MP:tä.",
+  "desc": "Strong protection against physical damage for a moment. Costs MP.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 200
@@ -1404,10 +1404,10 @@
   }
  },
  "rending_fury": {
-  "name": "Raastava raivo",
+  "name": "Rending Fury",
   "type": "passive",
   "max_level": 10,
-  "desc": "Verenvuoto ja kriittinen voima sulautuvat tuhoisaksi. Yhdistetty taito.",
+  "desc": "Bleeding and critical power merge into devastation. A merged skill.",
   "merge": {
    "from": [
     "bleeding_blows",
@@ -1426,10 +1426,10 @@
   }
  },
  "vampiric_edge": {
-  "name": "Elämänterä",
+  "name": "Vampiric Edge",
   "type": "passive",
   "max_level": 10,
-  "desc": "Elämänvarkaus ja terävä katse yhdessä. Yhdistetty taito.",
+  "desc": "Life steal and a keen eye together. A merged skill.",
   "merge": {
    "from": [
     "bloodthirst",
@@ -1448,10 +1448,10 @@
   }
  },
  "venom_lore": {
-  "name": "Myrkkymestaruus",
+  "name": "Venom Mastery",
   "type": "passive",
   "max_level": 10,
-  "desc": "Myrkkyrauhaset ja myrkkytietous yhdessä. Yhdistetty taito.",
+  "desc": "Venom glands and toxin lore together. A merged skill.",
   "merge": {
    "from": [
     "venom_glands",
@@ -1469,10 +1469,10 @@
   }
  },
  "omnivore": {
-  "name": "Kaikkiruokainen",
+  "name": "Omnivore",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raadonsyöjän vatsa ja kivimaha yhdessä: ruoka ravitsee ja kestää. Yhdistetty taito.",
+  "desc": "Carrion stomach and stone gut together: food nourishes and endures. A merged skill.",
   "merge": {
    "from": [
     "carrion_stomach",
@@ -1491,10 +1491,10 @@
   }
  },
  "giant_hide": {
-  "name": "Jättiläisen nahka",
+  "name": "Giant's Hide",
   "type": "passive",
   "max_level": 10,
-  "desc": "Paksu kallo ja sinnikkyys yhdessä. Yhdistetty taito.",
+  "desc": "Thick skull and hardiness together. A merged skill.",
   "merge": {
    "from": [
     "thick_skull",
@@ -1513,10 +1513,10 @@
   }
  },
  "night_hunter": {
-  "name": "Yön metsästäjä",
+  "name": "Night Hunter",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pimeän kulkija ja kevyt astunta yhdessä. Yhdistetty taito.",
+  "desc": "Night stalker and light tread together. A merged skill.",
   "merge": {
    "from": [
     "night_stalker",
@@ -1535,10 +1535,10 @@
   }
  },
  "plague_howl": {
-  "name": "Ruttohuuto",
+  "name": "Plague Howl",
   "type": "active",
   "max_level": 10,
-  "desc": "Myrkkyhengitys ja taisteluhuuto yhdessä: myrkyllinen pilvi, joka sulattaa vastustajat. Yhdistetty taito.",
+  "desc": "Venom breath and battle howl together: a poisonous cloud that melts opponents. A merged skill.",
   "merge": {
    "from": [
     "venom_breath",
@@ -1564,10 +1564,10 @@
   }
  },
  "crimson_surge": {
-  "name": "Karmiininousu",
+  "name": "Crimson Surge",
   "type": "active",
   "max_level": 10,
-  "desc": "Verenpaine ja nopea paraneminen yhdessä. Yhdistetty taito.",
+  "desc": "Blood rush and rapid mend together. A merged skill.",
   "merge": {
    "from": [
     "blood_rush",

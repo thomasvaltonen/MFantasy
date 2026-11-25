@@ -6,7 +6,7 @@ func test_every_effect_label_has_help_text() -> void:
 	for k in cfg["labels"]:
 		assert_true(cfg["label_help"].has(k) and str(cfg["label_help"][k]).length() > 10, "selitys: %s" % k)
 	assert_true(cfg["label_help"].has("skill"))
-	for k in ["HP", "Stamina", "MP", "Hyökkäys", "Puolustus", "Nopeus", "Taikavoima"]:
+	for k in ["HP", "Stamina", "MP", "Attack", "Defense", "Speed", "Magic"]:
 		assert_true(cfg["stat_help"].has(k), "tilastoselitys: %s" % k)
 
 

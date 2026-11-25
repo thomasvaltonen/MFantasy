@@ -216,12 +216,12 @@ static func attack_speed_factor(cycle: float) -> float:
 static func threat_label(ratio: float) -> String:
 	var t: Dictionary = cfg()["threat"]
 	if ratio >= float(t["overwhelming_ratio"]):
-		return "ylivoimainen"
+		return "overwhelming"
 	if ratio >= float(t["dangerous_ratio"]):
-		return "vaarallinen"
+		return "dangerous"
 	if ratio >= float(t["even_ratio"]):
 		return "evenly matched"
-	return "heikompi"
+	return "weaker"
 
 
 # --- Aistit luolan fysiikan mukaan ------------------------------------------------------------------------------

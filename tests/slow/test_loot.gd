@@ -56,7 +56,7 @@ func test_corpse_stays_and_can_be_eaten() -> void:
 
 
 func test_chest_opens_to_its_own_window_once_and_keeps_contents() -> void:
-	var cid := GameState.world.add_container("r1", player.global_position + Vector3(0, 0, 1.0), [{"kind": "equip", "id": "helm_bone"}], "chest", "Arkku")
+	var cid := GameState.world.add_container("r1", player.global_position + Vector3(0, 0, 1.0), [{"kind": "equip", "id": "helm_bone"}], "chest", "Chest")
 	var box := LootChest.new()
 	box.world_id = cid
 	box.region_id = "r1"

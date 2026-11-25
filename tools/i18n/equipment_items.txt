@@ -1,0 +1,170 @@
+helm_bone|Luukypärä|Kasa luita nahkahihnalla. Suojaa päätä.
+helm_crest|Harjakypärä|Raskas, sarvekas kypärä.
+helm_night|Pimeänäköhuppu|Kapea rako silmien kohdalla ja pehmustettu kuppi.
+hide_scrap|Nahkalappu|Karkea eläimen nahka rinnan päällä.
+plate_scale|Suomupanssari|Päällekkäiset kiviset suomut. Painaa.
+cloak_dusk|Sarvipanssari|Musta panssari, jossa on punaiset sarvet. Nielee varjot.
+club_knob|Kivivasara|Raskas kivinen vasara pitkällä varrella.
+claw_wraps|Kynsihansikas|Terävät kynnet sidottu hansikkaan sormiin.
+gauntlet_iron|Rautahansikkaat|Taottu metalli. Iskut jylisevät.
+boots_soft|Pehmeät jalkineet|Kääreet jalkojen ympärillä. Askeleet vaimenevat.
+boots_runner|Juoksijan saappaat|Kevyet ja joustavat.
+charm_tooth|Kiviriipus|Pieni violetti kivi nauhassa. Jaksat juosta pidempään.
+charm_spark|Kipinäriipus|Pieni kristalli, jossa kihisee.
+charm_heart|Sydänkivi|Hehkuva kivi, joka sykkii rinnalla.
+hood_moss|Sammalhuppu|Sammalesta ja nahasta kyhätty huppu. Vaimentaa askelia.
+helm_horned|Pääkallokypärä|Luinen kypärä, jossa on pääkallo. Pelottava näky.
+hood_glass|Lasikidehuppu|Huppu, johon on ommeltu hohtavia kidepalasia. Ajatus kulkee kirkkaampana.
+vest_leather|Nahkaliivi|Paksusta nahasta tehty liivi. Ei hidasta liikkeitä.
+plate_riveted|Niittilevyliivi|Metallilevyjä nahkapohjalla. Suojaa, mutta painaa.
+mail_copper|Kultapanssari|Sarvilla koristeltu kullattu panssari. Kestää hyviä iskuja.
+gloves_hide|Nahkahanskat|Kulutetut hanskat. Ote pysyy lujana.
+gloves_spiked|Piikkikäsineet|Käsineen rystysissä on piikkejä. Iskut sinkoavat kauemmas.
+sandals_rope|Köysisandaalit|Kevyet sandaalit, jotka eivät narise.
+boots_ironshod|Rautakärkikengät|Jykevät kengät rautakärjillä. Askel on varma ja potku tuntuu.
+charm_feather|Kalanruotoriipus|Kevyt kalanruoto nauhassa. Hengitys tasaantuu nopeammin.
+charm_ember_stone|Jääkristalli|Kirkas sininen kide, joka hohtaa hennosti pimeässä.
+charm_cone|Ametistiriipus|Violetti kivi nauhassa. Raskaat iskut osuvat kovempaa.
+belt_knots|Vyölaukku|Nahkainen laukku vyöllä, johon mahtuu tarvikkeita.
+wraps_thorn|Orjantappurasiteet|Piikikkäällä oksalla kierretyt siteet.
+boots_marsh|Suosaappaat|Vedenpitävät saappaat. Askel on hiljainen mutta hidas.
+hood_iron|Rautainen huppu|Peittää kasvot ja vaimentaa äänet. Karkeaa rautaa.
+mask_copper|Kuparinen naamio|Peittää ilmeen: vihollinen ei näe, mihin isket. Kuparia, jossa on vihreää patinaa.
+crown_ember|Tulikivinen kruunu|Painaa päässä mutta terävöittää mielen. Hehkuu himmeästi.
+crown_silk|Silkkinen kruunu|Painaa päässä mutta terävöittää mielen. Hämähäkinseittiä muistuttava silkki.
+hood_bone|Luinen huppu|Peittää kasvot ja vaimentaa äänet. Koottu luista.
+crown_bone|Luinen kruunu|Painaa päässä mutta terävöittää mielen. Koottu luista.
+helm_copper|Kuparinen kypärä|Suojaa päätä iskuilta. Kuparia, jossa on vihreää patinaa.
+cap_rope|Köysinen lakki|Pieni mutta sitkeä lakki. Punottua köyttä.
+mask_bark|Kaarnainen naamio|Peittää ilmeen: vihollinen ei näe, mihin isket. Kovaa kaarnaa.
+cap_lichen|Jäkäläinen lakki|Pieni mutta sitkeä lakki. Kitkerää jäkälää.
+helm_spiked|Piikikäs kypärä|Suojaa päätä iskuilta. Piikkejä joka puolella.
+crown_leather|Nahkainen kruunu|Painaa päässä mutta terävöittää mielen. Kulunutta nahkaa.
+mask_obsidian|Obsidiaaninen naamio|Peittää ilmeen: vihollinen ei näe, mihin isket. Teräviä lasimaisia särmiä.
+hood_ember|Tulikivinen huppu|Peittää kasvot ja vaimentaa äänet. Hehkuu himmeästi.
+band_copper|Kuparinen otsapanta|Pitää hien pois silmistä. Kuparia, jossa on vihreää patinaa.
+band_obsidian|Obsidiaaninen otsapanta|Pitää hien pois silmistä. Teräviä lasimaisia särmiä.
+cap_moss|Sammaleinen lakki|Pieni mutta sitkeä lakki. Elävää sammalta.
+helm_iron|Rautainen kypärä|Suojaa päätä iskuilta. Karkeaa rautaa.
+helm_ember|Tulikivinen kypärä|Suojaa päätä iskuilta. Hehkuu himmeästi.
+helm_lichen|Jäkäläinen kypärä|Suojaa päätä iskuilta. Kitkerää jäkälää.
+band_moss|Sammaleinen otsapanta|Pitää hien pois silmistä. Elävää sammalta.
+band_bark|Kaarnainen otsapanta|Pitää hien pois silmistä. Kovaa kaarnaa.
+hood_crystal|Kristallinen huppu|Peittää kasvot ja vaimentaa äänet. Kirkasta kristallia.
+cap_obsidian|Obsidiaaninen lakki|Pieni mutta sitkeä lakki. Teräviä lasimaisia särmiä.
+pauldrons_bark|Kaarnainen olkapanssari|Leveät olkasuojat iskujen varalle. Kovaa kaarnaa.
+vest_dusk|Hämäränvärinen liivi|Kevyt ja joustava. Imee valoa itseensä.
+robe_crystal|Kristallinen kaapu|Taikojen kuljettajan vaate. Kirkasta kristallia.
+cloak_crystal|Kristallinen viitta|Hulmuaa hiljaa varjoissa. Kirkasta kristallia.
+armor_crystal|Kristallinen haarniska|Raskas suoja: hidastaa mutta kestää. Kirkasta kristallia.
+vest_rope|Köysinen liivi|Kevyt ja joustava. Punottua köyttä.
+robe_obsidian|Obsidiaaninen kaapu|Taikojen kuljettajan vaate. Teräviä lasimaisia särmiä.
+scarf_bone|Luinen kaulavaate|Lämmittää ja säästää voimia. Koottu luista.
+robe_dusk|Hämäränvärinen kaapu|Taikojen kuljettajan vaate. Imee valoa itseensä.
+robe_steel|Teräksinen kaapu|Taikojen kuljettajan vaate. Taottua terästä.
+armor_moss|Sammaleinen haarniska|Raskas suoja: hidastaa mutta kestää. Elävää sammalta.
+scarf_silk|Silkkinen kaulavaate|Lämmittää ja säästää voimia. Hämähäkinseittiä muistuttava silkki.
+robe_bone|Luinen kaapu|Taikojen kuljettajan vaate. Koottu luista.
+robe_copper|Kuparinen kaapu|Taikojen kuljettajan vaate. Kuparia, jossa on vihreää patinaa.
+robe_spiked|Piikikäs kaapu|Taikojen kuljettajan vaate. Piikkejä joka puolella.
+robe_leather|Nahkainen kaapu|Taikojen kuljettajan vaate. Kulunutta nahkaa.
+scarf_obsidian|Obsidiaaninen kaulavaate|Lämmittää ja säästää voimia. Teräviä lasimaisia särmiä.
+robe_scale|Suomuinen kaapu|Taikojen kuljettajan vaate. Suomuja päällekkäin.
+vest_steel|Teräksinen liivi|Kevyt ja joustava. Taottua terästä.
+cloak_rope|Köysinen viitta|Hulmuaa hiljaa varjoissa. Punottua köyttä.
+pauldrons_spiked|Piikikäs olkapanssari|Leveät olkasuojat iskujen varalle. Piikkejä joka puolella.
+scarf_bark|Kaarnainen kaulavaate|Lämmittää ja säästää voimia. Kovaa kaarnaa.
+vest_spiked|Piikikäs liivi|Kevyt ja joustava. Piikkejä joka puolella.
+robe_lichen|Jäkäläinen kaapu|Taikojen kuljettajan vaate. Kitkerää jäkälää.
+bracers_scale|Suomuinen rannekkeet|Kevyet ja nopeat. Suomuja päällekkäin.
+gauntlets_iron|Rautainen kourat|Panssaroidut kädet. Karkeaa rautaa.
+gauntlets_spiked|Piikikäs kourat|Panssaroidut kädet. Piikkejä joka puolella.
+claws_copper|Kuparinen kynsikäsineet|Kynnet repivät hiljaisen uhrin. Kuparia, jossa on vihreää patinaa.
+gauntlets_crystal|Kristallinen kourat|Panssaroidut kädet. Kirkasta kristallia.
+claws_lichen|Jäkäläinen kynsikäsineet|Kynnet repivät hiljaisen uhrin. Kitkerää jäkälää.
+club_scale|Suomuinen nuija|Painava ase: raskaat iskut painavat. Suomuja päällekkäin.
+fists_leather|Nahkainen nyrkkirenkaat|Pienet mutta tuhoisat. Kulunutta nahkaa.
+gauntlets_bone|Luinen kourat|Panssaroidut kädet. Koottu luista.
+fists_bone|Luinen nyrkkirenkaat|Pienet mutta tuhoisat. Koottu luista.
+bracers_iron|Rautainen rannekkeet|Kevyet ja nopeat. Karkeaa rautaa.
+bracers_steel|Teräksinen rannekkeet|Kevyet ja nopeat. Taottua terästä.
+gauntlets_obsidian|Obsidiaaninen kourat|Panssaroidut kädet. Teräviä lasimaisia särmiä.
+claws_crystal|Kristallinen kynsikäsineet|Kynnet repivät hiljaisen uhrin. Kirkasta kristallia.
+gloves_steel|Teräksinen hanskat|Pitävä ote ja terävä isku. Taottua terästä.
+club_iron|Rautainen nuija|Painava ase: raskaat iskut painavat. Karkeaa rautaa.
+fists_moss|Sammaleinen nyrkkirenkaat|Pienet mutta tuhoisat. Elävää sammalta.
+claws_obsidian|Obsidiaaninen kynsikäsineet|Kynnet repivät hiljaisen uhrin. Teräviä lasimaisia särmiä.
+club_bark|Kaarnainen nuija|Painava ase: raskaat iskut painavat. Kovaa kaarnaa.
+gloves_leather|Nahkainen hanskat|Pitävä ote ja terävä isku. Kulunutta nahkaa.
+fists_rope|Köysinen nyrkkirenkaat|Pienet mutta tuhoisat. Punottua köyttä.
+bracers_obsidian|Obsidiaaninen rannekkeet|Kevyet ja nopeat. Teräviä lasimaisia särmiä.
+club_bone|Luinen nuija|Painava ase: raskaat iskut painavat. Koottu luista.
+bracers_silk|Silkkinen rannekkeet|Kevyet ja nopeat. Hämähäkinseittiä muistuttava silkki.
+greaves_rope|Köysinen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Punottua köyttä.
+wraps_copper|Kuparinen jalkasiteet|Vaimentavat askeleen. Kuparia, jossa on vihreää patinaa.
+wraps_dusk|Hämäränvärinen jalkasiteet|Vaimentavat askeleen. Imee valoa itseensä.
+greaves_copper|Kuparinen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Kuparia, jossa on vihreää patinaa.
+greaves_spiked|Piikikäs sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Piikkejä joka puolella.
+boots_scale|Suomuinen saappaat|Kestävät pitkän marssin. Suomuja päällekkäin.
+boots_lichen|Jäkäläinen saappaat|Kestävät pitkän marssin. Kitkerää jäkälää.
+boots_rope|Köysinen saappaat|Kestävät pitkän marssin. Punottua köyttä.
+wraps_iron|Rautainen jalkasiteet|Vaimentavat askeleen. Karkeaa rautaa.
+spurs_ember|Tulikivinen kannukset|Antavat vauhtia juoksuun. Hehkuu himmeästi.
+greaves_scale|Suomuinen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Suomuja päällekkäin.
+greaves_steel|Teräksinen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Taottua terästä.
+boots_bone|Luinen saappaat|Kestävät pitkän marssin. Koottu luista.
+wraps_silk|Silkkinen jalkasiteet|Vaimentavat askeleen. Hämähäkinseittiä muistuttava silkki.
+sandals_moss|Sammaleinen sandaalit|Kevyet ja hiljaiset. Elävää sammalta.
+boots_ember|Tulikivinen saappaat|Kestävät pitkän marssin. Hehkuu himmeästi.
+greaves_leather|Nahkainen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Kulunutta nahkaa.
+wraps_crystal|Kristallinen jalkasiteet|Vaimentavat askeleen. Kirkasta kristallia.
+spurs_bark|Kaarnainen kannukset|Antavat vauhtia juoksuun. Kovaa kaarnaa.
+boots_leather|Nahkainen saappaat|Kestävät pitkän marssin. Kulunutta nahkaa.
+wraps_steel|Teräksinen jalkasiteet|Vaimentavat askeleen. Taottua terästä.
+spurs_moss|Sammaleinen kannukset|Antavat vauhtia juoksuun. Elävää sammalta.
+greaves_crystal|Kristallinen sääripanssarit|Suojaavat säärtä ja pitävät pystyssä. Kirkasta kristallia.
+sandals_steel|Teräksinen sandaalit|Kevyet ja hiljaiset. Taottua terästä.
+amulet_copper|Kuparinen amuletti|Suojaa ja parantaa. Kuparia, jossa on vihreää patinaa.
+talisman_silk|Silkkinen talismaani|Katkera hajuinen talismaani. Hämähäkinseittiä muistuttava silkki.
+charm_crystal|Kristallinen onnenkalu|Pieni kalu, jonka sanotaan tuovan onnea. Kirkasta kristallia.
+charm_spiked|Piikikäs onnenkalu|Pieni kalu, jonka sanotaan tuovan onnea. Piikkejä joka puolella.
+amulet_scale|Suomuinen amuletti|Suojaa ja parantaa. Suomuja päällekkäin.
+tooth_dusk|Hämäränvärinen hammaskoru|Saaliin hammas, joka janoaa lisää. Imee valoa itseensä.
+pendant_moss|Sammaleinen riipus|Pieni hohtava korukivi. Elävää sammalta.
+ring_steel|Teräksinen sormus|Kapea rengas, joka tuntuu sormessa. Taottua terästä.
+talisman_ember|Tulikivinen talismaani|Katkera hajuinen talismaani. Hehkuu himmeästi.
+ring_leather|Nahkainen sormus|Kapea rengas, joka tuntuu sormessa. Kulunutta nahkaa.
+tooth_bone|Luinen hammaskoru|Saaliin hammas, joka janoaa lisää. Koottu luista.
+pendant_bark|Kaarnainen riipus|Pieni hohtava korukivi. Kovaa kaarnaa.
+talisman_rope|Köysinen talismaani|Katkera hajuinen talismaani. Punottua köyttä.
+charm_iron|Rautainen onnenkalu|Pieni kalu, jonka sanotaan tuovan onnea. Karkeaa rautaa.
+tooth_bark|Kaarnainen hammaskoru|Saaliin hammas, joka janoaa lisää. Kovaa kaarnaa.
+tooth_crystal|Kristallinen hammaskoru|Saaliin hammas, joka janoaa lisää. Kirkasta kristallia.
+talisman_leather|Nahkainen talismaani|Katkera hajuinen talismaani. Kulunutta nahkaa.
+ring_ember|Tulikivinen sormus|Kapea rengas, joka tuntuu sormessa. Hehkuu himmeästi.
+amulet_obsidian|Obsidiaaninen amuletti|Suojaa ja parantaa. Teräviä lasimaisia särmiä.
+pendant_crystal|Kristallinen riipus|Pieni hohtava korukivi. Kirkasta kristallia.
+talisman_bone|Luinen talismaani|Katkera hajuinen talismaani. Koottu luista.
+pendant_copper|Kuparinen riipus|Pieni hohtava korukivi. Kuparia, jossa on vihreää patinaa.
+amulet_spiked|Piikikäs amuletti|Suojaa ja parantaa. Piikkejä joka puolella.
+ring_iron|Rautainen sormus|Kapea rengas, joka tuntuu sormessa. Karkeaa rautaa.
+ring_gold|Kultasormus|Yksinkertainen kultainen sormus. Osumat tuntuvat terävämmiltä.
+ring_twist|Kierresormus|Kierretty kultalanka. Hengitys palautuu nopeammin.
+ring_teal|Sinirengas|Sinivihreä rengas. Iskut tuntuvat vähemmän.
+ring_signet|Sinettisormus|Leveä sormus punaisella sinetillä. Lyönnit osuvat kovempaa.
+ring_aqua|Vesikidesormus|Sormus, jossa on kaksi sinistä kidettä. Voima palautuu nopeammin.
+ring_emerald|Smaragdisormus|Sormus vihreällä kivellä. Haavat paranevat hitaasti itsestään.
+ring_amethyst|Ametistisormus|Sormus violeteilla kivillä. Voima kasvaa ja oppiminen nopeutuu.
+weapon_dagger|Tikari|Lyhyt käyrä tikari. Kriittiset iskut yleistyvät.
+weapon_sword|Miekka|Tasapainoinen rautamiekka.
+weapon_axe|Kirves|Pieni leveäteräinen kirves. Raskaat iskut osuvat kovempaa.
+weapon_sword_big|Suurmiekka|Pitkä ja painava miekka. Hitaampi liikkua.
+weapon_axe_double|Kaksoiskirves|Kaksiteräinen sotakirves. Iskut sinkoavat vihollisen kauas.
+weapon_sword_gold|Kultamiekka|Kullattu miekka. Terävä ja nopea.
+weapon_dagger_gold|Kultatikari|Kullattu tikari. Osuu usein kriittisesti.
+weapon_axe_gold|Kultakirves|Kullattu kirves. Vahva ja nopea.
+weapon_hammer_gold|Kultavasara|Kullattu sotavasara. Iskut heittävät vastustajan taakse.
+belt_bag|Nahkalaukku|Iso nahkalaukku vyöllä. Syöminen parantaa enemmän.
+belt_rope|Köysivyö|Tiukasti solmittu köysi. Jaksaa pidempään.
+belt_bone|Luuvyö|Nahkavyö luunkappaleilla. Suojaa vähän.
+belt_iron|Rautavyö|Raskas rautavyö. Kestää enemmän iskuja.

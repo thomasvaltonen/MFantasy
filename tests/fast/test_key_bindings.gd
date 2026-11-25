@@ -44,7 +44,7 @@ func test_rebind_replaces_the_old_key_and_persists() -> void:
 
 
 func test_conflict_swaps_the_two_actions() -> void:
-	var swapped := KeyBindings.rebind("interact", {"key": KEY_T})   # T oli "Kätke"
+	var swapped := KeyBindings.rebind("interact", {"key": KEY_T})   # T oli "Stash"
 	assert_eq(swapped, KeyBindings.label_of("stash"))
 	assert_true(_action_has_key("interact", KEY_T))
 	assert_true(_action_has_key("stash", KEY_E), "Kätke sai Syö / avaa -toiminnon vanhan näppäimen")

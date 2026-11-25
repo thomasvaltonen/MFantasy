@@ -14,7 +14,7 @@
     -0.01,
     0
    ],
-   "text": "Yön keskellä Ember-heimo kokoontui nuotion ympärille."
+   "text": "In the middle of the night, the Ember Tribe gathered around the fire."
   },
   {
    "image": "res://assets/intro/panels/p02.png",
@@ -29,7 +29,7 @@
     0,
     0
    ],
-   "text": "Sinä yönä heimoon syntyi uusi elämä."
+   "text": "That night, a new life was born into the tribe."
   },
   {
    "image": "res://assets/intro/panels/p03.png",
@@ -44,7 +44,7 @@
     0,
     0.01
    ],
-   "text": "Mutta lapsi oli erilainen."
+   "text": "But the child was different."
   },
   {
    "image": "res://assets/intro/panels/p04.png",
@@ -59,7 +59,7 @@
     0,
     0
    ],
-   "text": "Päällikkö huomasi sen heti."
+   "text": "The chief saw it at once."
   },
   {
    "image": "res://assets/intro/panels/p05.png",
@@ -74,7 +74,7 @@
     0,
     0
    ],
-   "text": "Hän näki lapsessa jotakin, mitä muut eivät nähneet."
+   "text": "He saw something in the child that others did not see."
   },
   {
    "image": "res://assets/intro/panels/p06.png",
@@ -89,7 +89,7 @@
     -0.012,
     0
    ],
-   "text": "Päällikön mielessä heräsi pelko."
+   "text": "Fear awoke in the chief's mind."
   },
   {
    "image": "res://assets/intro/panels/p07.png",
@@ -104,7 +104,7 @@
     0.01,
     0
    ],
-   "text": "Tietäjä kutsuttiin tutkimaan lasta."
+   "text": "The seer was summoned to examine the child."
   },
   {
    "image": "res://assets/intro/panels/p08.png",
@@ -119,7 +119,7 @@
     0,
     0
    ],
-   "text": "Kristalli reagoi lapseen."
+   "text": "The crystal reacted to the child."
   },
   {
    "image": "res://assets/intro/panels/p09.png",
@@ -134,7 +134,7 @@
     0.01,
     0
    ],
-   "text": "Tietäjä julisti lapsen kirotuksi."
+   "text": "The seer declared the child cursed."
   },
   {
    "image": "res://assets/intro/panels/p11.png",
@@ -149,7 +149,7 @@
     0,
     0
    ],
-   "text": "Äiti ymmärsi, ettei hän voisi suojella lastaan."
+   "text": "The mother understood that she could not protect her child."
   },
   {
    "image": "res://assets/intro/panels/p12.png",
@@ -164,7 +164,7 @@
     0.012,
     0
    ],
-   "text": "Yön turvin lapsi vietiin kauas leiristä."
+   "text": "Under cover of night, the child was taken far from the camp."
   },
   {
    "image": "res://assets/intro/panels/p13.png",
@@ -179,7 +179,7 @@
     0,
     0.01
    ],
-   "text": "Pieni elämä putosi pimeyteen."
+   "text": "A tiny life fell into the darkness."
   },
   {
    "image": "res://assets/intro/panels/p14.png",
@@ -194,7 +194,7 @@
     0,
     0
    ],
-   "text": "Mutta lapsi ei kuollut.",
+   "text": "But the child did not die.",
    "fade_out": 1.4
   }
  ]
