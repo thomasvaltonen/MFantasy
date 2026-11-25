@@ -863,6 +863,45 @@ func _village(v: Dictionary) -> void:
 	_village_dressing(c)
 	_fence(c, village_radius * 0.95)
 	_villagers(c)
+	_caravan()
+
+
+## Travellers with a handcart walking the road between the cave mouth and the village (Caravan: route follower, yields to the player).
+func _caravan() -> void:
+	var pts: Array = (cfg.get("route", {}) as Dictionary).get("points", [])
+	if pts.size() < 2:
+		return
+	var route: Array = []
+	for p in pts:
+		var g: Variant = ground_at(float(p[0]), float(p[1]))
+		if g != null:
+			route.append((g as Vector3) + Vector3(1.6, 0.0, 0.0))   # walks beside the road centre line
+	if route.size() < 2:
+		return
+	var van := Caravan.new()
+	van.route = route
+	van.name = "Caravan"
+	var cart := _meshy_piece("handcart")
+	cart.position = Vector3(0, 0, 0)
+	van.add_child(cart)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var box := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.4, 1.2, 2.2)
+	box.shape = bs
+	box.position = Vector3(0, 0.6, 0)
+	body.add_child(box)
+	van.add_child(body)
+	for k in 2:
+		var rig := GoblinRig.create([Color(0.6, 0.5, 0.42), Color(0.42, 0.5, 0.58)][k])
+		rig.scale = Vector3.ONE * 1.05
+		rig.position = Vector3(-1.1 + 2.2 * float(k), 0, 1.6 - 0.8 * float(k))
+		van.add_child(rig)
+		var ap := GoblinRig.anim_player(rig)
+		if ap != null:
+			van._anims.append(ap)
+	add_child(van)
 
 
 ## Villagers (talkable figures, stand-in rigs): the gate guard and the well keeper stand in the square and talk (data/dialogue.json).
