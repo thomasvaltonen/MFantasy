@@ -2,6 +2,16 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-26 – Ulkomaailman jättiläinen (käyttäjän päätös, ei aluepomo)
+Päätös: ulkomaailmassa saa olla yksi jättiläinen, joka näkyy vain vuoren huipulle kiipeämällä (ei muualta). Se ei ole aluepomo (ei pomopalkkia, areenaa eikä pakollista ottelua), eikä se kuulu luolan `giants`-laskuriin: voiton ehto (kaikki luolan jättiläiset kaatuneet) pysyy ennallaan, ja ulkomaailman jättiläinen pidetään erillään datassa (oma avain, ei `giants`-taulukossa).
+Syy: käyttäjän ehdotus (docs/ideas.md "Ulkoalueen suunta"); päätöksen 19.11. "Aluepomo pois" tarkoitus oli estää pelimäiset rakenteet, ja tämä on maailman sisäinen olento (ks. 26.11. "Pomot sallittu").
+Vaikutus: toteutus vasta, kun ulkoalueen laajennus (metsä, vuori) on valmis; tarinakohtaus vaatii dialogin (vaihe 3).
+
+## 2026-11-26 – Ulkoreitin 1 km: erillinen alue, suorituskykyprototyyppi tehty
+Päätös: 1 km metsäreitti toteutetaan omana alueenaan (oma maastokaista ja siirtymä), ei r6:n luolakentän (SDF) laajennuksena. Prototyyppi `debug/forest_proto.tscn` ja mittaukset `docs/forest_proto.md`: 20–25 m palat ja näkyvyysalue antavat noin 110–130 fps integroidulla näytönohjaimella 3900 puulla; puiden törmäykset pitää virtauttaa pelaajan lähelle.
+Syy: ulkoalueen maasto on luolakentän SDF-verkko, joka ei skaalaudu 1 km:iin.
+Vaikutus: seuraava vaihe on `ForestRoute`-luokka ja siirtymä r6:sta.
+
 ## 2026-11-26 – Pomot sallittu, ei pelimäisesti
 Päätös: "Aluepomo pois" (19.11.) tarkoitti vain, ettei alueella ole pelimäistä loppuvastusta (pomopalkki, areena, lukittu taistelu, pakollinen ottelu). Pomot ovat sallittuja, kun ne ovat osa maailmaa: ekologian ja ympäristön jättiläisiä ilman pelimekaanista pomokehystä. Ulkomaailman jättiläinen (ks. ideas.md, ulkoalueen suunta) on tästä linjasta sallittu; se on erillään luolan jättiläisten voittoehdosta.
 Syy: käyttäjän tarkennus.
