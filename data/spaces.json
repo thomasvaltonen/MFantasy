@@ -1927,7 +1927,7 @@
    ],
    [
     "S",
-    "L",
+    "E",
     "normal"
    ],
    [
@@ -2473,7 +2473,7 @@
      "hazards": [],
      "escape_edges": [
       "R",
-      "L"
+      "E"
      ]
     },
     "senses": {

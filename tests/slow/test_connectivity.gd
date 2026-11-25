@@ -28,7 +28,14 @@ func _check_region(rid: String) -> Array:
 		targets.append(["nest", Vector3(n["pos"][0], n["pos"][1], n["pos"][2])])
 	for i in st["items"]:
 		targets.append(["item", Vector3(i["pos"][0], i["pos"][1], i["pos"][2])])
+	var squeezed: Dictionary = DataDB.rooms.get("squeeze", {}).get(rid, {})   # chests in a room behind a squeeze gap are reachable only by a small form (test_squeeze)
 	for c in st["chests"]:
+		var in_squeeze_room := false
+		for room in DataDB.region_def(rid).get("treasure_rooms", []):
+			if squeezed.has(str(room["id"])) and Vector2(float(room["pos"][0]) - float(c["pos"][0]), float(room["pos"][2]) - float(c["pos"][2])).length() < 12.0:
+				in_squeeze_room = true
+		if in_squeeze_room:
+			continue
 		targets.append(["chest", Vector3(c["pos"][0], c["pos"][1], c["pos"][2])])
 	for a in r.arrival.values():
 		targets.append(["siirtymä", a])

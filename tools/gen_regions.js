@@ -233,13 +233,13 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Expansion (approved 25.11.): five more chambers on the rift's outer edges; deterministic, own rng so older geometry stays put
   c.hall(-48, 16, -14, 6, 4, 6, 3); c.wind([-40, 14, 6], [-48, 16, -14], 3.0, 2, 3);      // P: west outer chamber
   c.hall(-16, 16, -24, 6, 4, 6, 3); c.wind([-16, 14, -8], [-16, 16, -24], 3.0, 2, 3);      // Q: north-west chamber
-  c.hall(46, 16, 22, 6, 4, 6, 3); c.tube([[40, 14, 0], [43, 14.2, 8], [46, 14.4, 15], [46, 14.6, 19]], 3.0);            // S: south-east chamber
+  c.hall(58, 16, 18, 6, 4, 6, 3); c.tube([[52, 14, -4], [55, 14.6, 4], [57, 15.2, 11], [58, 15.8, 15]], 3.0);            // S: south-east chamber
   c.hall(-4, 26, -22, 5, 3.5, 5, 2.5); c.tube([[-14, 16, -24], [-10, 20, -24], [-6, 24, -22]], 2.4);   // U: upper chamber above Q (climb)
   c.hall(-26, 3, -24, 6, 4, 6, 3); c.tube([[-46, 15, -16], [-40, 11, -20], [-33, 6, -23], [-27, 3.5, -24]], 3.0);   // X: low chamber below P
   c.tube([[-18, 15, -26], [-22, 10, -26], [-24, 5, -25]], 2.6);
-  c.tube([[44, 14, 20], [38, 9, 22], [31, 5.5, 24]], 2.8);                                   // second route S -> ramp to the lower hall
+  c.tube([[54, 15, 14], [48, 14.6, 8], [41, 14.2, 1]], 2.8);                                  // second route S -> east rift
   c.tube([[-6, 25, -20], [-8, 22, -14], [-12, 17, -10], [-14, 14.5, -8]], 2.4);               // second route U -> west rift (climb)                              // second route Q -> X (steep)
-  c.area(43, 12, 8, 5, 8); c.area(46, 12, 19, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
+  c.area(55, 12, 4, 5, 8); c.area(58, 12, 15, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0]);
   const sE = stub(c, [50, -4], 14, [1, 0]);
   const sS = stub(c, [24, -18], 16, [0, -1]);
@@ -251,7 +251,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   if (!SKIP.includes("tubes")) c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
-  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [46, 16, 22, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
+  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
   const spaces2 = {}, glows2 = [];
   for (const k in SP2.spaces) {
     const sp = JSON.parse(JSON.stringify(SP2.spaces[k])), m = sp.main;
