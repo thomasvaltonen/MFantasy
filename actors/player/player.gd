@@ -334,6 +334,8 @@ func _physics_process(delta: float) -> void:
 			want = minf(want, (surf - global_position.y) * 5.0)   # pinnalla ei nousta vedestä
 		velocity.y = move_toward(velocity.y, want, 14.0 * delta)
 	elif not is_on_floor():
+		if was_swimming and _in_water:
+			velocity.y = minf(velocity.y, 0.0)   # uinnin loppuessa matalikolle nousuvauhti ei sinkoa ylös
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = 0.0
