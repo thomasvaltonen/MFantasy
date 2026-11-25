@@ -207,6 +207,18 @@ func _leash_center() -> Vector3:
 	return nest_pos if nest_id != "" else presence_anchor
 
 
+## Territorial trigger distance: grows when the player runs past (a guard cannot be passed on speed alone; data/survival.json territory.runner_mult).
+func _territory_trigger() -> float:
+	var base := float(cfg.get("trigger_range", 4.5))
+	if not _player_alive():
+		return base
+	var walk := float(DataDB.balance["player"]["walk_speed"])
+	var run := float(DataDB.balance["player"]["run_speed"])
+	var v := Vector2(_player.velocity.x, _player.velocity.z).length()
+	var frac := clampf((v - walk) / maxf(run - walk, 0.1), 0.0, 1.0)
+	return base * (1.0 + float(DataDB.survival["territory"]["runner_mult"]) * frac)
+
+
 func _can_notice_player() -> bool:
 	if not _player_alive():
 		return false
@@ -233,7 +245,7 @@ func _can_notice_player() -> bool:
 			return false
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
-			return to_p.length() < float(cfg.get("trigger_range", 4.5)) and _has_line_of_sight()
+			return to_p.length() < _territory_trigger() and _has_line_of_sight()
 	if _holds_back() and not provoked and not is_hungry():
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	var to := _player.global_position - global_position
@@ -804,6 +816,9 @@ func _update_alert(delta: float) -> bool:
 		var near_f := 1.0 - clampf((to.length() - close) / (sight - close), 0.0, 1.0)   # 1 = lähellä, 0 = näkökantaman reunalla
 		var react := lerpf(float(ac["react_far_s"]), float(ac["react_near_s"]), near_f)
 		var cap := 1.0 if near_f >= float(ac["near_frac"]) else float(ac["far_cap"])   # kaukana avoimessa valppaus ei yksin riitä jahtiin
+		if temper_of() == "territorial" and not is_giant and to.length() < _territory_trigger():
+			react = float(ac["react_near_s"])   # inside a guard's own zone (grows with a runner's speed) it reacts at once: the zone is the point of a territory
+			cap = 1.0
 		var seen_k := lerpf(float(DataDB.balance["world"]["cover"]["alert_min"]), 1.0, _cover_frac)   # osittain suojassa valppaus nousee hitaammin
 		_alert = clampf(_alert + delta * seen_k / maxf(react, 0.05), 0.0, maxf(cap, _alert))
 		if _alert > cap:

@@ -255,6 +255,10 @@
    "slag_spider": "sidestep"
   }
  },
+ "territory": {
+  "_comment": "Territorial guards notice a runner earlier: the trigger range grows by runner_mult when the player moves at run speed (linear from walk speed up to run speed).",
+  "runner_mult": 0.8
+ },
  "lunge": {
   "_comment": "Syöksyhyökkäys takaa-ajossa (Enemy._begin_telegraph(true)): lataus alkaa jo reach_m (x koko) attack_rangen yli, lataus etenee liikkeessä (windup_move x jahtinopeus) ja kääntyy ennakoituun paikkaan (lead s, enintään lead_max_m), syöksy on pidempi (strike_*_mult) mutta enintään cap_frac x juoksunopeus x ennakkovaroitus; osuma hidastaa pelaajaa (hit_slow_*). Lajikohtaiset ylitykset kohdassa species.",
   "default": {
@@ -270,6 +274,12 @@
    "hit_slow_mult": 0.6,
    "hit_slow_s": 1.2
   },
-  "species": {}
+  "species": {
+  "_comment": "Stone Kin (slow, large territorial guards): runners must not get past on speed alone, so they commit a long lunge towards where the runner will be.",
+  "brute": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
+  "magma_golem": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
+  "stone_golem": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
+  "golem_large": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0}
+ }
  }
 }
