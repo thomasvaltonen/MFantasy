@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-26 – Pomot sallittu, ei pelimäisesti
+Päätös: "Aluepomo pois" (19.11.) tarkoitti vain, ettei alueella ole pelimäistä loppuvastusta (pomopalkki, areena, lukittu taistelu, pakollinen ottelu). Pomot ovat sallittuja, kun ne ovat osa maailmaa: ekologian ja ympäristön jättiläisiä ilman pelimekaanista pomokehystä. Ulkomaailman jättiläinen (ks. ideas.md, ulkoalueen suunta) on tästä linjasta sallittu; se on erillään luolan jättiläisten voittoehdosta.
+Syy: käyttäjän tarkennus.
+Vaikutus: pomopalkki, areenat ja `guardian` pysyvät poissa; uudet pomot suunnitellaan ekologisina olentoina.
+
 ## 2026-11-21 – Alue r5 (lajikartoituksen vaihe 3 jatkuu)
 Päätös: r5 laajennettiin samalla mallilla kuin r2–r4: oma geologia ja pehmeämpi kohina, 4 uniikkia tilaa tornin alatasolta (yläkerrokset jätettiin pois, koska niiden navigointi ei toimi; tunnettu avoin), lisäyhteydet, yksi pesä omassa muodossaan (`ossuary`, neljäs uusi muoto, sopivuusehto `solitary`+`walks`, nukkuva kohtaaminen), kulkijat ja rajan siirtymä r3:n kanssa. Kätkövartijaa ei lisätty (ei tilaa sivukammiolle). Laiduntavan olennon paikat eivät saa osua pesän saliin (generaattori laskee ne tilasta). Generaattorin satunnaisluvut: oma luku, muut alueet ennallaan (tarkistettu).
 
