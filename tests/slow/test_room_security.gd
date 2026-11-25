@@ -47,7 +47,7 @@ func test_locked_room_chest_needs_condition() -> void:
 	var locked := _chest("t1")
 	assert_not_null(locked)
 	assert_true(locked.is_locked(), "t1:n arkku on aluksi lukossa")
-	assert_true(locked.prompt().begins_with("Lukittu"))
+	assert_true(locked.prompt().begins_with("Locked"))
 	locked.interact(null)
 	assert_false(locked.opened, "lukittu arkku ei aukea")
 	var lock: Dictionary = locked._state()["lock"]
@@ -57,4 +57,4 @@ func test_locked_room_chest_needs_condition() -> void:
 
 func test_other_regions_have_no_security() -> void:
 	for rid in ["r2", "r3", "r4", "r5"]:
-		assert_false(DataDB.rooms["security"].has(rid), "uudet asiat vain aloitusalueelle: " + rid)
+		assert_true(rid in ["r1", "r5"] or not DataDB.rooms["security"].has(rid), "security only where planned: " + rid)

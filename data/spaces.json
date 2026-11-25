@@ -2710,6 +2710,18 @@
     "space": "E",
     "route_to": "N",
     "grazing": true
+   },
+   {
+    "id": "w6",
+    "species": "slag_spider",
+    "space": "Q",
+    "route_to": "X"
+   },
+   {
+    "id": "w7",
+    "species": "ember_goblin",
+    "space": "S",
+    "route_to": "R"
    }
   ]
  },

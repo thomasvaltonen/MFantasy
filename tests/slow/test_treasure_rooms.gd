@@ -60,11 +60,11 @@ func test_variants_are_piece_combinations_and_vary_between_rooms() -> void:
 			assert_eq(JSON.stringify(v), JSON.stringify(again), "sama siemen, sama yhdistelmä")
 			combos[JSON.stringify(v)] = true
 			total += 1
-	assert_gte(combos.size(), 4, "huoneet eroavat palojen yhdistelmillä (%d / %d)" % [combos.size(), total])
+	assert_gte(combos.size(), mini(4, total), "huoneet eroavat palojen yhdistelmillä (%d / %d)" % [combos.size(), total])
 
 
 func test_no_cave_surface_inside_the_room() -> void:
-	for rid in ["r1", "r2"]:
+	for rid in ["r1", "r5"]:
 		var r := _build(rid)
 		for _i in 3:
 			await get_tree().physics_frame

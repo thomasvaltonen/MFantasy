@@ -65,15 +65,54 @@
  },
  "clues": {
   "_note": "Huoneeseen vihjaavat jäljet ennen löytöä (Region._spawn_room_clues): jalanjälkiä salista (hall) huoneen oville päin, viimeisenä merkki. count = jälkien määrä, from = etäisyys salin keskeltä (m), to_frac = osuus matkasta ovelle.",
-  "r1": {"t1": {"count": 7, "from": 4.0, "to_frac": 0.85}}
+  "r1": {
+   "t1": {
+    "count": 7,
+    "from": 4.0,
+    "to_frac": 0.85
+   }
+  },
+  "r5": {
+   "t1": {
+    "count": 7,
+    "from": 4.0,
+    "to_frac": 0.85
+   }
+  }
  },
  "squeeze": {
   "_note": "Ahdas kohta huoneen tunnelissa (Region._spawn_room_squeeze): kivikasa, jonka alareunassa on matala rako. gap = raon korkeus (m; pelaajan kapselin korkeus = muodon koko, joten pieni muoto 1,06 mahtuu ja 1,19 ei), gap_w = raon leveys, at = osuus matkasta ovelta saliin.",
-  "r1": {"t1": {"at": 0.45, "gap": 1.2, "gap_w": 1.5}}
+  "r1": {
+   "t1": {
+    "at": 0.45,
+    "gap": 1.2,
+    "gap_w": 1.5
+   }
+  },
+  "r5": {
+   "t1": {
+    "at": 0.45,
+    "gap": 1.2,
+    "gap_w": 1.5
+   }
+  }
  },
  "security": {
   "_note": "Aarrehuoneiden vartiointi ja lukitus alueittain ja huoneittain (uudet asiat ensin aloitusalueelle). guard: vartija huoneen oven edessä (laji, etäisyys ovesta); lock: arkun avausehto ehtokielellä, hint: Arvioinnin vihjeen laji (stat/skill/counter).",
   "r1": {
+   "t1": {
+    "guard": {
+     "species": "skirmisher",
+     "distance": 3.5
+    },
+    "lock": {
+     "stat": "tier",
+     "gte": 1
+    },
+    "hint": "stat"
+   }
+  },
+  "r5": {
    "t1": {
     "guard": {
      "species": "skirmisher",

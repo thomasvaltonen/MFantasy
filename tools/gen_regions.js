@@ -696,13 +696,11 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
 // aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
 const ROOM_PLAN = [
   ["r1", 24, [76, 32], 12, 12, "cave", 0, 2, false],   // aloitusalueen ainoa huone (23.11.): piilotettu, kammion X takana (hall-indeksi 24 = X)
-  ["r2", [28, 8], [44, 24], 12, 12, "cave", 0, 2, true],
-  ["r2", [-40, 6], [-56, 22], 12, 12, "cave", 0, 1, false],
-  ["r3", 1, [-34, -62], 12, 12, "cave", 0, 2, false],
-  ["r3", 2, [24, 52], 10, 10, "cave", 0, 1, false],
-  ["r4", 5, [-8, -48], 10, 12, "cave", 0, 2, false],
-  ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, false],
+  ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, true],   // the cave's second hidden room (26.11.: about 2 in the whole cave; r2-r4 rooms became hidden caches)
 ];
+R.r2.caches = [{ pos: [8, 18], hoard: { equipment: 1 } }, { pos: [-53, -14], hoard: { equipment: 1 } }];   // fallen vault chamber and the split boulder chamber
+R.r3.caches = [{ pos: [-30, -22], hoard: { equipment: 1 } }, { pos: [3, 47], hoard: { equipment: 1 } }];
+R.r4.caches = [{ pos: [-10, -24], hoard: { equipment: 1 } }];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   const cave = R[rid].cave; cave.rooms = cave.rooms || [];

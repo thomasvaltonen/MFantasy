@@ -36,9 +36,9 @@ func test_areas_present() -> void:
 
 func test_map_chest_gives_map() -> void:
 	var w := WorldState.create(5, "r1")
-	RegionGen.populate(w, "r2", DataDB.region_def("r2"), _sdf("r2"))
+	RegionGen.populate(w, "r5", DataDB.region_def("r5"), _sdf("r5"))
 	var found := false
-	for c in w.region("r2")["chests"]:
+	for c in w.region("r5")["chests"]:
 		for it in c["contents"]:
 			if str(it["kind"]) == "key" and str(it["id"]) == "map":
 				found = true
