@@ -27,11 +27,6 @@
     "crawl"
    ],
    [
-    "F",
-    "A",
-    "normal"
-   ],
-   [
     "B",
     "G",
     "climb"
@@ -55,6 +50,11 @@
     "H",
     "C",
     "wet"
+   ],
+   [
+    "F",
+    "A",
+    "normal"
    ]
   ],
   "spaces": {
@@ -1892,6 +1892,46 @@
     "N",
     "E",
     "crawl"
+   ],
+   [
+    "R",
+    "P",
+    "normal"
+   ],
+   [
+    "R",
+    "Q",
+    "normal"
+   ],
+   [
+    "R",
+    "S",
+    "normal"
+   ],
+   [
+    "Q",
+    "U",
+    "climb"
+   ],
+   [
+    "P",
+    "X",
+    "crawl"
+   ],
+   [
+    "Q",
+    "X",
+    "climb"
+   ],
+   [
+    "S",
+    "L",
+    "normal"
+   ],
+   [
+    "U",
+    "R",
+    "climb"
    ]
   ],
   "spaces": {
@@ -2258,6 +2298,367 @@
      ],
      "energy": 3.5,
      "range": 20
+    }
+   },
+   "P": {
+    "name": "Split Boulder",
+    "one_liner": "A huge boulder lies cleaved in two, with a narrow passage between the halves.",
+    "mission": "stealth",
+    "main": {
+     "kind": "split_boulder"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the two halves still fit together, clean as a cut"
+     },
+     {
+      "class": "history",
+      "what": "old scratch marks run along the passage"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "X"
+     ]
+    },
+    "senses": {
+     "sound": "dry stone ticking as it cools",
+     "light": "dim, red light seeping from the rift",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Something big was split here long ago, and everything since has had to squeeze through the gap.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "a slab has slid, widening the gap"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.8,
+      0.45,
+      0.3
+     ],
+     "energy": 1.4,
+     "range": 11
+    }
+   },
+   "Q": {
+    "name": "Hanging Teeth",
+    "one_liner": "A low chamber whose ceiling bristles with hanging stone teeth.",
+    "mission": "route",
+    "main": {
+     "kind": "stalactites",
+     "count": 9
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "pale mineral crust has grown down the teeth"
+     },
+     {
+      "class": "phenomenon",
+      "what": "drops fall in an uneven rhythm"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "X"
+     ]
+    },
+    "senses": {
+     "sound": "slow dripping, each drop a different note",
+     "light": "grey, thin light from cracks above",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The teeth are brittle: a careless step overhead would rain stone, so everything here moves quietly.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a few teeth have fallen, opening a clearer line"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.6,
+      0.65,
+      0.8
+     ],
+     "energy": 1.3,
+     "range": 12
+    }
+   },
+   "S": {
+    "name": "Ash Dunes",
+    "one_liner": "Soft mounds of grey ash fill a wide chamber like frozen dunes.",
+    "mission": "rest",
+    "main": {
+     "kind": "dunes"
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "fine ash drifts in the faint warm air"
+     },
+     {
+      "class": "creatures",
+      "what": "small tracks cross the ash and vanish into it"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "L"
+     ]
+    },
+    "senses": {
+     "sound": "hush: ash swallows every footstep",
+     "light": "warm, dull orange from below",
+     "airflow": [
+      1,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Nothing echoes here. It is the quietest place in the rift, and the tracks show it is not a secret.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "fresh tracks lead into the dunes"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": true,
+     "shelter": 0.5,
+     "high_ledge": false,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.95,
+      0.55,
+      0.3
+     ],
+     "energy": 1.8,
+     "range": 13
+    }
+   },
+   "U": {
+    "name": "Rib Hall",
+    "one_liner": "Stone ribs arch across a high hall like the inside of a great animal.",
+    "mission": "lookout",
+    "main": {
+     "kind": "rib_arches"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the ribs are worked, not natural"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a faint hum rises and falls between the arches"
+     }
+    ],
+    "entrance": {
+     "from": "Q"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 2,
+     "hazards": [],
+     "escape_edges": [
+      "Q",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "low hum between the arches",
+     "light": "pale, from a long crack in the roof",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Someone built a hall here and then left. Its height gives a clear view down over the rift.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "the hum stops, and a draught reveals a side crack"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": false,
+     "warm": false,
+     "shelter": 0.3,
+     "high_ledge": true,
+     "rough_walls": false
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.7,
+      0.9
+     ],
+     "energy": 1.6,
+     "range": 14
+    }
+   },
+   "X": {
+    "name": "Fallen Vault",
+    "one_liner": "Part of a vault has collapsed here, leaving piles of cut stone in a low chamber.",
+    "mission": "fight",
+    "main": {
+     "kind": "fallen_vault"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "cut blocks with old tool marks lie among the rubble"
+     },
+     {
+      "class": "creatures",
+      "what": "something has made a nest of scraps between the stones"
+     }
+    ],
+    "entrance": {
+     "from": "P"
+    },
+    "structure": {
+     "covers": 4,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "P",
+      "Q"
+     ]
+    },
+    "senses": {
+     "sound": "stone settling now and then",
+     "light": "gloomy, a little light through the broken vault",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "The piles give cover and ambush spots alike. Whoever fights here wants the stones on their side.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 10
+       }
+      ]
+     },
+     "effect": "another block has come loose, opening a way behind the pile"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "wild"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.9,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.75,
+      0.5,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
     }
    }
   },

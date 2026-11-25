@@ -101,6 +101,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     if (sp.glow) glows.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces[k] = sp;
   }
+  // The way from the pool hall to the spider den is closed (25.11.): a rockfall fills the passage mouth on the den side, so the start never leads straight into it
+  c.solid(-27, 8.0, 12.6, 9.0, 7.0, 1.1);
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
   // ---- Laajennus (23.11.): 16 uutta kammiota (10 maatasolla, 6 yläkerroksessa); suunnitelma docs/ehdotus_aloitusalue_laajennus.md ----
@@ -228,7 +230,16 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.tube([[28, 14, 8], [34, 10, 16], [30, 5, 24], [20, 0, 26], [10, -3, 20], [3, -3, 14]], 3.0);   // loiva ramppi alakammioon (n. 23 astetta)
   // oikopolku läntisestä rotkosta alakammioon
   c.tube([[-28, 14, -4], [-30, 10, 6], [-24, 5, 16], [-14, 1, 22], [-4, -2, 20], [0, -3, 14]], 3.0);   // loiva oikopolku alakammioon
-  c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
+  // Expansion (approved 25.11.): five more chambers on the rift's outer edges; deterministic, own rng so older geometry stays put
+  c.hall(-48, 16, -14, 6, 4, 6, 3); c.wind([-40, 14, 6], [-48, 16, -14], 3.0, 2, 3);      // P: west outer chamber
+  c.hall(-16, 16, -24, 6, 4, 6, 3); c.wind([-16, 14, -8], [-16, 16, -24], 3.0, 2, 3);      // Q: north-west chamber
+  c.hall(46, 16, 22, 6, 4, 6, 3); c.tube([[40, 14, 0], [43, 14.2, 8], [46, 14.4, 15], [46, 14.6, 19]], 3.0);            // S: south-east chamber
+  c.hall(-4, 26, -22, 5, 3.5, 5, 2.5); c.tube([[-14, 16, -24], [-10, 20, -24], [-6, 24, -22]], 2.4);   // U: upper chamber above Q (climb)
+  c.hall(-26, 3, -24, 6, 4, 6, 3); c.tube([[-46, 15, -16], [-40, 11, -20], [-33, 6, -23], [-27, 3.5, -24]], 3.0);   // X: low chamber below P
+  c.tube([[-18, 15, -26], [-22, 10, -26], [-24, 5, -25]], 2.6);
+  c.tube([[44, 14, 20], [38, 9, 22], [31, 5.5, 24]], 2.8);                                   // second route S -> ramp to the lower hall
+  c.tube([[-6, 25, -20], [-8, 22, -14], [-12, 17, -10], [-14, 14.5, -8]], 2.4);               // second route U -> west rift (climb)                              // second route Q -> X (steep)
+  c.area(43, 12, 8, 5, 8); c.area(46, 12, 19, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0]);
   const sE = stub(c, [50, -4], 14, [1, 0]);
   const sS = stub(c, [24, -18], 16, [0, -1]);
@@ -240,7 +251,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   if (!SKIP.includes("tubes")) c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
-  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5] };
+  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [46, 16, 22, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
   const spaces2 = {}, glows2 = [];
   for (const k in SP2.spaces) {
     const sp = JSON.parse(JSON.stringify(SP2.spaces[k])), m = sp.main;
@@ -252,6 +263,11 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "geode") { for (let i = 0; i < m.count; i++) { const a = Math.PI * 2 * i / m.count + 0.2; c.solid(x + Math.cos(a) * 4.2, fl + 0.3, z + Math.sin(a) * 4.2, 0.7, 2.0 + 0.6 * (i % 3), 0.8); } focus = [x, fl + 1.8, z]; }
     else if (m.kind === "fins") { for (let i = 0; i < m.count; i++) c.solid(x - 2.4 + i * 2.4, fl + 1.2, z + (i % 2 ? 1.5 : -1.5), 0.35, 2.4, 2.6); focus = [x + 1.2, fl + 2.2, z]; }
     else if (m.kind === "mound") { c.solid(x, fl - 0.5, z - 5.0, 6.0, 1.9, 3.6); focus = [x, fl + 2.6, z - 5.0]; }
+    else if (m.kind === "split_boulder") { c.solid(x, fl + 2.2, z - 3.3, 2.6, 2.6, 2.0); c.solid(x, fl + 2.2, z + 3.3, 2.6, 2.6, 2.0); focus = [x, fl + 2.0, z]; }
+    else if (m.kind === "stalactites") { let sd = 4242 + k.charCodeAt(0); const rg = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; }; for (let i = 0; i < m.count; i++) { const a = rg() * Math.PI * 2, rr = 0.3 + 0.5 * rg(); c.solid(x + Math.cos(a) * rx * rr, cy + 3.0, z + Math.sin(a) * rz * rr, 0.6, 1.9, 0.6); } focus = [x, fl + 1.6, z]; }
+    else if (m.kind === "dunes") { [[-2.5, -1.5, 3.5, 3.0], [2.8, 1.2, 3.0, 2.6], [0.5, 3.8, 2.6, 2.0], [-1.5, -4.2, 2.4, 2.2]].forEach(d => c.solid(x + d[0], fl - 0.3, z + d[1], d[2], 1.2, d[3])); focus = [x, fl + 1.2, z]; }
+    else if (m.kind === "rib_arches") { for (let i = 0; i < 2; i++) { const zz = z - 3.5 + 7 * i; c.solid(x - 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x + 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x, cy + 2.2, zz, 3.8, 0.7, 0.7); } focus = [x, fl + 1.8, z]; }
+    else if (m.kind === "fallen_vault") { c.solid(x + 1.8, fl + 0.8, z - 1, 2.0, 1.4, 2); c.solid(x + 3.2, fl + 1.4, z + 1.5, 1.6, 1.9, 1.8); c.solid(x + 1.0, fl + 0.4, z + 3.8, 2.6, 0.9, 1.4); focus = [x - 0.6, fl + 2.0, z - 1.0]; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H2[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;

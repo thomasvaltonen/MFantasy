@@ -1,5 +1,10 @@
 {
  "test_enemy": {
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "goblin",
   "corpse": "raw_meat",
   "radius": 0.4,
@@ -851,6 +856,11 @@
   "temper": "aggressive"
  },
  "rock_spider": {
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider_basic_1",
   "corpse": "raw_meat",
   "radius": 0.35,

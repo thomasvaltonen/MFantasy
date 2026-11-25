@@ -118,7 +118,7 @@ func test_the_cue_is_felt_at_a_distance() -> void:
 	for _i in 1200:
 		await get_tree().physics_frame
 	assert_gt(world.region.presence_cues, before, "vihje tuntuu ennen kontaktia")
-	assert_eq(target.threat_text(), "ylivoimainen", "Arviointi tunnistaa vaarallisuuden")
+	assert_eq(target.threat_text(), "overwhelming", "Arviointi tunnistaa vaarallisuuden")
 
 
 func test_strong_creatures_do_not_block_the_only_route() -> void:

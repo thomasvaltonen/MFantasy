@@ -17,7 +17,7 @@
     "stagger_time": 0.28,
     "light": {
       "cost": 6,
-      "damage": 2.5,
+      "damage": 2.0,
       "windup": 0.1,
       "recovery": 0.2,
       "range": 1.7,
@@ -39,7 +39,7 @@
     },
     "heavy": {
       "cost": 22,
-      "damage": 7,
+      "damage": 5.5,
       "windup": 0.55,
       "recovery": 0.6,
       "range": 2.1,
@@ -113,7 +113,7 @@
       "growth": 0.5
     },
     "max_hp": {
-      "base": 24,
+      "base": 16,
       "growth": 4
     },
     "max_stamina": {

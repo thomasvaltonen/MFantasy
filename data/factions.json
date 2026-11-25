@@ -15,7 +15,7 @@
  },
  "factions": {
   "hearth": {
-   "name": "Ember Tribe",
+   "name": "Mawborn Tribe",
    "species": [
     "test_enemy",
     "ember_goblin",
