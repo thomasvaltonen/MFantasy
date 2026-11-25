@@ -1186,7 +1186,8 @@ func _tick_strike(delta: float) -> void:
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var dist := to.length()
-		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
+		var reach := float(cfg["attack_range"]) + 0.5 + (float(_lunge_cfg()["hit_reach_bonus"]) if _lunge else 0.0)
+		if dist <= reach and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
 			var hp0 := _player.vitals.hp
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
 			_strike_hit_done = true

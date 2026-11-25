@@ -184,6 +184,9 @@ func test_rest_visitor_has_a_valid_presence_reason() -> void:
 
 
 func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behind() -> void:
+	# Mitataan pelkkä jahtinopeus: syöksyhyökkäys (lunge) pois, koska sen iskukierto (lataus, isku, toipuminen) muuttaa etäisyyksiä (oma testi test_lunge)
+	var lunge_reach: float = DataDB.survival["lunge"]["default"]["reach_m"]
+	DataDB.survival["lunge"]["default"]["reach_m"] = 0.0
 	await _drop_world()
 	GameState.world = null
 	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
@@ -215,6 +218,7 @@ func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behi
 	var d_slow := slow.global_position.distance_to(p.global_position)
 	assert_true(same.state != Enemy.S.SEARCH and same.state != Enemy.S.IDLE, "samannopeuksinen ei luovuta (tila %d)" % same.state)
 	assert_lt(d_same, d_slow, "hitaampi jää jälkeen (%.1f vs %.1f)" % [d_same, d_slow])
+	DataDB.survival["lunge"]["default"]["reach_m"] = lunge_reach
 
 
 func _adv_run(with_wall: bool) -> Array:

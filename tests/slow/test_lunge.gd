@@ -29,7 +29,7 @@ func before_each() -> void:
 
 func test_lunge_data_is_sane_for_every_monster() -> void:
 	var l: Dictionary = DataDB.survival["lunge"]
-	for k in ["reach_m", "windup_move", "turn_mult", "lead", "lead_max_m", "strike_time_mult", "strike_speed_mult", "cap_frac", "hit_slow_mult", "hit_slow_s"]:
+	for k in ["reach_m", "windup_move", "turn_mult", "lead", "lead_max_m", "strike_time_mult", "strike_speed_mult", "cap_frac", "hit_reach_bonus", "hit_slow_mult", "hit_slow_s"]:
 		assert_true((l["default"] as Dictionary).has(k), "oletus: %s" % k)
 	var run := float(DataDB.balance["player"]["run_speed"])
 	for id in DataDB.monsters:
