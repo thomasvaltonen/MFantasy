@@ -32,7 +32,7 @@ class Cave {
 // Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
 function stub(cave, m, y, dir, L = 10) {
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
-  cave.tube([[m[0], y, m[1]], [e[0], y, e[1]]], [2.5, 2.2]);
+  const q = [m[0] + dir[0] * (L - 3.5), m[1] + dir[1] * (L - 3.5)]; cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.5, e[1]]], [2.5, 2.2, 1.35]);   // the passage narrows to a low dark crack at its end (natural pinch, no gate)
   return { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
 }
 function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; }
