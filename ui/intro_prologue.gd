@@ -11,11 +11,14 @@ const SEABED_Y := -214.6
 const FIRE := Vector3(0, 0, 4)
 const NEWBORN_REST := Vector3(-0.4, 0, 2.0)
 const SHADOW_X := 80.0
-const EX := 16.0   ## kuilun reunan kohtauksen x-siirto: pois paviljongin edestä
+const EX := 800.0   ## kuilun reunan kohtauksen x-siirto: oma näyttämö kaukana leiristä (maa ei yllä, oma kalliolaatta)
 const NEWBORN_TINT := Color(0.5, 0.6, 1.15)   ## väärä väri: kylmä sinivioletti (muut ovat vihertävän ruskeita)
 ## Otosten alkuajat (s): 1 hiillos, 2 tanssi, 3 käsi, 4 rinki, 5 varjo, 6 päällikkö, 7 reuna, 8 pudotus, 9 vesi, 10 herääminen, 11 nousu
 const SHOTS := [0.0, 4.0, 13.0, 19.0, 24.0, 31.0, 36.0, 42.0, 50.0, 58.0, 63.0]
 const T_CHANT_STOP := 17.0
+const LIP_Z := -10.2
+var _moon: DirectionalLight3D
+var _baby_light: OmniLight3D
 const T_PUSH := 38.6
 const T_FALL := 40.4
 const T_IMPACT := 50.0
@@ -356,7 +359,7 @@ func _first_particles(n: Node) -> CPUParticles3D:
 # --- Rakennus: kuilun reuna (otokset 7 ja 8) -----------------------------------------------------
 
 func _build_edge_set() -> void:
-	var xs := [-2.4, -1.4, -0.5, 0.6, 1.5, 2.5]
+	var xs := [-3.6, -2.5, -1.5, 1.7, 2.7, 3.7]
 	for i in xs.size():
 		var p := Vector3(EX + float(xs[i]), 0, -8.3 + float(i % 2) * 0.5)
 		_edge_crowd.append(_goblin(Color(0.5, 0.45, 0.25), 0.62, p, Vector3(EX + float(xs[i]), 0, -20.0)))
@@ -379,7 +382,8 @@ func _build_edge_set() -> void:
 	halo.shaded = false
 	halo.transparent = true
 	halo.modulate = Color(1, 1, 1, 1)
-	halo.position = Vector3(EX, 2.2, 8.0)
+	halo.position = Vector3(EX, 1.0, 40.0)
+	halo.pixel_size = 0.02
 	halo.name = "Halo"
 	add_child(halo)
 	var mm := MultiMesh.new()
@@ -398,11 +402,65 @@ func _build_edge_set() -> void:
 	var lq := QuadMesh.new()
 	lq.size = Vector2(60, 60)
 	_mesh(self, lq, lake, Vector3(EX, -150.0, -30.0), Vector3(-90, 0, 0))
+	_build_ledge()
 	_fall_light = OmniLight3D.new()
 	_fall_light.light_color = Color(0.5, 0.6, 1.0)
 	_fall_light.omni_range = 16.0
 	_fall_light.light_energy = 1.0
 	add_child(_fall_light)
+
+
+func _set_layers(n: Node, mask: int) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = mask
+	for c in n.get_children():
+		_set_layers(c, mask)
+
+
+func _rock_mat(tint_a: Color, tint_b: Color, seed_v: int) -> StandardMaterial3D:
+	var m := _mat(Color.WHITE, 1.0)
+	m.albedo_texture = _noise_tex(0.05, seed_v, tint_a, tint_b)
+	m.uv1_scale = Vector3(3, 3, 3)
+	m.uv1_triplanar = true
+	return m
+
+
+func _build_ledge() -> void:
+	# kalliolaatta, jonka reuna (z = LIP_Z) päättyy kuiluun; vastakkainen seinä kaukana ja kylmä kuunvalo (vain taso 4)
+	var rock := _rock_mat(Color(0.04, 0.04, 0.06), Color(0.2, 0.2, 0.27), 11)
+	var root := Node3D.new()
+	add_child(root)
+	_mesh(root, _box(Vector3(60, 60, 40)), rock, Vector3(EX, -30.0, LIP_Z + 20.0))
+	# reunan epätasaisuus: kallionkappaleita lipan edessä ja seinämällä
+	var rr := RandomNumberGenerator.new()
+	rr.seed = 21
+	for i in 14:
+		var sz := Vector3(rr.randf_range(1.0, 3.0), rr.randf_range(1.2, 4.0), rr.randf_range(0.8, 2.2))
+		var pos := Vector3(EX + rr.randf_range(-16.0, 16.0), -rr.randf_range(0.5, 14.0), LIP_Z - sz.z * 0.3 + rr.randf_range(-0.2, 0.6))
+		_mesh(root, _box(sz), rock, pos, Vector3(rr.randf_range(-8, 8), rr.randf_range(-12, 12), rr.randf_range(-6, 6)))
+	# vastakkainen kuilunseinä ja sen kapea kallioreuna kaukana
+	var far := _rock_mat(Color(0.03, 0.05, 0.1), Color(0.12, 0.17, 0.3), 5)
+	far.emission_enabled = true
+	far.emission = Color(0.03, 0.05, 0.11)
+	far.emission_energy_multiplier = 1.0
+	_mesh(root, _box(Vector3(200, 160, 10)), far, Vector3(EX, -50.0, LIP_Z - 55.0))
+	_mesh(root, _box(Vector3(12, 5, 6)), far, Vector3(EX - 8.0, 3.5, LIP_Z - 51.0), Vector3(0, 0, 4))
+	_moon = DirectionalLight3D.new()
+	_moon.light_color = Color(0.5, 0.62, 1.0)
+	_moon.light_energy = 0.3
+	_moon.light_cull_mask = 4
+	_moon.rotation_degrees = Vector3(-35.0, 140.0, 0.0)
+	add_child(_moon)
+	_baby_light = OmniLight3D.new()
+	_baby_light.light_color = Color(0.55, 0.7, 1.0)
+	_baby_light.omni_range = 3.0
+	_baby_light.light_energy = 1.2
+	_baby_light.position = Vector3(EX + 0.9, 1.0, -8.6)
+	add_child(_baby_light)
+	_set_layers(root, 5)
+	for g in _edge_crowd:
+		_set_layers(g as Node, 5)
+	_set_layers(_newborn, 5)
 
 
 # --- Rakennus: varjoteatteri (otos 5) ------------------------------------------------------------
@@ -796,10 +854,10 @@ func _update_actors() -> void:
 		nb_rot = Vector3(-k * deg_to_rad(105.0), 0, 0)
 		nb_pos = Vector3(EX, 0, -9.7 - k * 1.0)
 	if t >= T_FALL:
-		nb_pos = Vector3(EX, _fall_y(t), -11.0)
+		nb_pos = Vector3(EX, _fall_y(t), -11.6)
 		nb_rot = Vector3(-deg_to_rad(105.0) - (t - T_FALL) * 1.4, 0.4 * (t - T_FALL), 0.3 * sin((t - T_FALL) * 2.0))
 	_newborn.visible = t < SHOTS[8]
-	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else 0.32)
+	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else (0.42 if t >= T_PUSH - 6.0 else 0.32))
 	_newborn.position = nb_pos
 	_newborn.rotation = nb_rot
 	_parent_gob.visible = t < 24.0
@@ -809,9 +867,11 @@ func _update_actors() -> void:
 		(g as Node3D).visible = edge_on
 	var push := smoothstep(0.0, 1.0, (t - T_PUSH) / 0.7)
 	var retract := smoothstep(0.0, 1.0, (t - T_PUSH - 1.0) / 1.0)
-	_staff_push.visible = edge_on
+	_staff_push.visible = false
 	_staff_push.position = Vector3(EX, 0.42, lerpf(-5.5, -8.9, push) + retract * 2.4)
 	(get_node("Halo") as Node3D).visible = t >= 34.0 and t < SHOTS[8]
+	_baby_light.position = Vector3(EX + 0.9, _fall_y(t) + 0.9, -10.6) if t >= T_FALL else Vector3(EX + 0.9, 1.0, -8.6)
+	_baby_light.light_energy = 2.2 if t >= T_FALL else 1.2
 	_fall_light.position = Vector3(EX, _fall_y(t) + 1.0, -8.0) if t >= T_FALL else Vector3(EX, 1.0, -8.0)
 	# varjoteatteri: sauva nousee ja osoittaa vastasyntynyttä (otos 5)
 	var lt := t - SHOTS[4]
@@ -885,14 +945,14 @@ func _update_camera(shot: int) -> void:
 			var shake := 0.025 if (tt > 33.5 and tt < 35.2) else 0.0
 			_set_cam(head + dirn * dist + side * 0.25 + Vector3(0, -0.1, 0), head + Vector3(0, -0.05, 0), 36.0, shake)
 		6:
-			var k := _keys([[36.0, Vector3(EX + 0.9, 0.25, -12.0), Vector3(EX, 0.5, -9.4), 40.0], [40.0, Vector3(EX + 0.5, 0.2, -11.6), Vector3(EX, 0.42, -9.8), 34.0], [42.0, Vector3(EX + 0.1, -0.2, -11.6), Vector3(EX, 0.1, -10.9), 40.0]], tt)
+			var k := _keys([[36.0, Vector3(EX + 3.4, 0.45, -5.4), Vector3(EX - 0.2, 0.55, -10.4), 46.0], [40.0, Vector3(EX + 2.6, 0.35, -6.2), Vector3(EX - 0.1, 0.45, -10.6), 40.0], [42.0, Vector3(EX + 2.4, 0.2, -7.0), Vector3(EX, 0.0, -11.0), 40.0]], tt)
 			var look: Vector3 = k[1]
 			if tt >= T_FALL - 0.2:
-				look = look.lerp(Vector3(EX, _fall_y(tt) + 0.25, -11.0), smoothstep(T_FALL - 0.2, T_FALL + 0.6, tt))
+				look = look.lerp(Vector3(EX, _fall_y(tt) + 0.2, -11.6), smoothstep(T_FALL - 0.2, T_FALL + 0.6, tt))
 			_set_cam(k[0], look, k[2])
 		7:
-			var base := Vector3(EX, _fall_y(tt), -11.0)
-			_set_cam(base + Vector3(0.0, -2.3, 0.9), base + Vector3(0.0, 0.3, -0.1), 52.0, 0.02 * smoothstep(42.0, 48.0, tt))
+			var base := Vector3(EX, _fall_y(tt), -11.6)
+			_set_cam(base + Vector3(2.2, -2.4, 0.2), base + Vector3(0.0, 0.2, -0.9), 52.0, 0.02 * smoothstep(42.0, 48.0, tt))
 		8:
 			var s := tt - SHOTS[8]
 			var ang := 0.5 + s * 0.16

@@ -29,3 +29,8 @@ Arvioijan 2. löydökset (kuvat): otokset 5 (4/5) ja 1 (3/5) toimivat; otokset 7
 3. Otos 10: silmien aukeaminen ja rigin vääristymät lähikuvassa (matalan polygonimäärän malli kestää huonosti).
 4. Siluettiotokset 2 ja 4 stilleinä tasaisemmat kuin liikkeessä; täytevalo pois tarkistettava.
 5. Ääniä ei ole kuultu (vain syntetisoitu ja ajettu virheittä); tasapaino ja rummun/laulun luonne tarkistettava korvalla.
+
+### Kierros 3
+Muutokset: kuilun reunalle oma näyttämö (`EX` = 800, kaukana leiristä): kalliolaatta, jonka reuna päättyy kuiluun, vastakkainen seinä ja tähtitaivas; kylmä kuunvalo vain tasolla 4; oranssi kiekko ja sylinterisauva pois; reunan kolmen neljänneksen kamera, vauva isommaksi ja viileä valo seuraa sitä; pudotus kulkee kallioseinää pitkin kameran ollessa alhaalla sivulla.
+Arvioitu omin silmin (ei vielä erillistä arvioijaa): reuna ja kuilu lukevat nyt, pudotus lukee; reunan lattia on yhä tasaisen sininen eikä kallionnäköinen, kalliokappaleet ovat laatikoita, ja "työntö" puuttuu (sauva piilotettu).
+Seuraavaksi: otos 3 (käsi), otos 10 (silmät), nousun loppu, täytevalot; sitten arvioija.
