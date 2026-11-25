@@ -371,7 +371,7 @@ func _tick_move(delta: float) -> void:
 		_sprint_locked = true
 	elif _sprint_locked and vitals.stamina >= vitals.max_stamina * float(cfg["sprint_resume_frac"]):
 		_sprint_locked = false
-	speed *= _speed_mult()
+	speed *= _speed_mult() * _slow_factor()
 
 	if dir != Vector3.ZERO:
 		if sneaking:
@@ -954,6 +954,25 @@ func is_invulnerable() -> bool:
 # --- Vahinko ----------------------------------------------------------------
 
 var immortal := false   # vain mittaustyökaluille (debug/hunt_run): isku lasketaan, mutta pelaaja ei kuole
+
+
+var _slow_mult := 1.0
+var _slow_until := 0.0
+var _slow_len := 0.0
+
+
+## Osuma hidastaa hetkeksi (esim. vihollisen syöksyhyökkäys); hidastus palaa tasaisesti viimeisen 40 % aikana.
+func apply_slow(mult: float, secs: float) -> void:
+	_slow_mult = clampf(mult, 0.2, 1.0)
+	_slow_len = maxf(secs, 0.01)
+	_slow_until = Time.get_ticks_msec() / 1000.0 + secs
+
+
+func _slow_factor() -> float:
+	var left := _slow_until - Time.get_ticks_msec() / 1000.0
+	if left <= 0.0:
+		return 1.0
+	return lerpf(1.0, _slow_mult, clampf(left / (_slow_len * 0.4), 0.0, 1.0))
 
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:

@@ -253,5 +253,10 @@
    "gloom_spider": "sidestep",
    "slag_spider": "sidestep"
   }
+ },
+ "lunge": {
+  "_comment": "Syöksyhyökkäys takaa-ajossa (Enemy._begin_telegraph(true)): lataus alkaa jo reach_m (x koko) attack_rangen yli, lataus etenee liikkeessä (windup_move x jahtinopeus) ja kääntyy ennakoituun paikkaan (lead s, enintään lead_max_m), syöksy on pidempi (strike_*_mult) mutta enintään cap_frac x juoksunopeus x ennakkovaroitus; osuma hidastaa pelaajaa (hit_slow_*). Lajikohtaiset ylitykset kohdassa species.",
+  "default": {"reach_m": 1.5, "windup_move": 0.35, "turn_mult": 1.0, "lead": 1.0, "lead_max_m": 2.5, "strike_time_mult": 1.4, "strike_speed_mult": 1.3, "cap_frac": 0.85, "hit_slow_mult": 0.6, "hit_slow_s": 1.2},
+  "species": {}
  }
 }

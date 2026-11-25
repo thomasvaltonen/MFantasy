@@ -1047,11 +1047,47 @@ func _tick_chase(delta: float) -> void:
 		_begin_search()
 		return
 	if dist <= cfg["attack_range"]:
-		_begin_telegraph()
+		_begin_telegraph(true)
+		return
+	# Syöksyhyökkäys liikkeestä (data/survival.json lunge): lataus alkaa jo syöksyetäisyydellä, jos pelaaja näkyy ja väli on vapaa
+	if _seen_now and dist <= float(cfg["attack_range"]) + _lunge_reach() and _strike_clear():
+		_begin_telegraph(true)
 		return
 	if _try_advantage(dist):
 		return
 	_move_to(_player.global_position if _seen_now else _search_pos, _chase_speed(), delta)   # ilman havaintoa kuljetaan viimeiseen tunnettuun paikkaan (ei huijata)
+
+
+var _lunge := false   # takaa-ajon syöksyhyökkäys käynnissä (ennakoiva tähtäys, liikkeessä lataus, pidempi syöksy)
+
+
+## Syöksyhyökkäyksen luvut: data/survival.json lunge (oletus + lajikohtaiset ylitykset).
+func _lunge_cfg() -> Dictionary:
+	var l: Dictionary = DataDB.survival["lunge"]
+	var d: Dictionary = (l["default"] as Dictionary).duplicate()
+	d.merge((l.get("species", {}) as Dictionary).get(monster_id, {}), true)
+	return d
+
+
+## Etäisyys, jolla lataus alkaa attack_rangen lisäksi (kasvaa koon mukana, enintään syöksyn ylärajaan).
+func _lunge_reach() -> float:
+	var lp := _lunge_cfg()
+	return float(lp["reach_m"]) * clampf(float(cfg.get("scale", 1.0)), 0.8, 2.0)
+
+
+## Syöksyn yläraja metreinä: pelaajan juoksunopeus kertaa ennakkovaroitus kertaa turvakerroin.
+func _lunge_cap() -> float:
+	return float(DataDB.balance["player"]["run_speed"]) * _tele() * float(_lunge_cfg()["cap_frac"])
+
+
+## Ennakoitu pelaajan paikka iskun hetkellä (liikesuunta kerrottuna jäljellä olevalla ajalla, rajattu).
+func _lunge_aim(lp: Dictionary) -> Vector3:
+	var left := maxf(_tele() - _t, 0.0) + float(cfg["strike_time"]) * 0.5
+	var v := Vector3(_player.velocity.x, 0.0, _player.velocity.z)
+	var off := v * left * float(lp["lead"])
+	if off.length() > float(lp["lead_max_m"]):
+		off = off.normalized() * float(lp["lead_max_m"])
+	return _player.global_position + off
 
 
 func _begin_search() -> void:
@@ -1081,8 +1117,9 @@ func _tick_search(delta: float) -> void:
 		_chase_t = 0.0
 
 
-func _begin_telegraph() -> void:
+func _begin_telegraph(lunge := false) -> void:
 	state = S.TELEGRAPH
+	_lunge = lunge
 	_t = 0.0
 	Sfx.play_at("telegraph", global_position, 0.0, 0.2)   # iskun ennakko kuuluu ennen iskua
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
@@ -1092,10 +1129,22 @@ func _begin_telegraph() -> void:
 
 
 func _tick_telegraph(delta: float) -> void:
-	_stop(delta)
 	_t += delta
-	if _player_alive():
-		_face_player(delta, _turn * 0.6)
+	if _lunge and _player_alive():
+		# Lataus liikkeessä: lähestyy hitaasti ja kääntyy pelaajan ennakoituun paikkaan, joten pelkkä suoraan juokseminen tai sivuaskel ei väistä iskua
+		var lp := _lunge_cfg()
+		var aim := _lunge_aim(lp)
+		var flat := Vector2(aim.x - global_position.x, aim.z - global_position.z).length()
+		if flat > float(cfg["attack_range"]) * 0.6:
+			_move_to(aim, _chase_speed() * float(lp["windup_move"]), delta)
+		else:
+			_stop(delta)
+		var to := aim - global_position
+		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * 0.6 * float(lp["turn_mult"]) * delta))
+	else:
+		_stop(delta)
+		if _player_alive():
+			_face_player(delta, _turn * 0.6)
 	for m in _em.mats:
 		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / _tele())
 	if _t >= _tele():
@@ -1122,17 +1171,30 @@ func _strike_clear() -> bool:
 func _tick_strike(delta: float) -> void:
 	_t += delta
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
-	velocity.x = fwd.x * float(cfg["strike_speed"])
-	velocity.z = fwd.z * float(cfg["strike_speed"])
-	if not _strike_hit_done and _t >= float(cfg["strike_time"]) * 0.4 and _player_alive():
-		_strike_hit_done = true
+	var st := float(cfg["strike_time"])
+	var ss := float(cfg["strike_speed"])
+	if _lunge:
+		var lp := _lunge_cfg()
+		st *= float(lp["strike_time_mult"])
+		ss = minf(ss * float(lp["strike_speed_mult"]), _lunge_cap() / st)   # syöksy ei ylitä pelaajan juoksunopeutta kertaa ennakkovaroitus
+	velocity.x = fwd.x * ss
+	velocity.z = fwd.z * ss
+	# Syöksyssä osuma tarkistetaan koko iskun ajan (liikkuva pelaaja ei karkaa yhden hetken tarkistuksesta); muuten yksi tarkistus 40 % kohdalla
+	if not _strike_hit_done and _t >= st * 0.4 and _player_alive():
+		if not _lunge:
+			_strike_hit_done = true
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var dist := to.length()
 		if dist <= float(cfg["attack_range"]) + 0.5 and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
+			var hp0 := _player.vitals.hp
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
+			_strike_hit_done = true
 			_strike_connected = true
-	if _t >= cfg["strike_time"]:
+			if _lunge and _player.vitals.hp < hp0:
+				var lp2 := _lunge_cfg()
+				_player.apply_slow(float(lp2["hit_slow_mult"]), float(lp2["hit_slow_s"]))
+	if _t >= st:
 		# iskun väistäminen liikkumalla ansaitsee väistön (data/survival.json -> dodge)
 		if not _strike_connected and _player_alive() and global_position.distance_to(_player.global_position) <= float(DataDB.survival["dodge"]["evade_range"]):
 			Events.counter.emit(str(DataDB.survival["dodge"]["unlock_counter"]), 1.0)
