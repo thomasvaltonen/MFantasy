@@ -371,11 +371,13 @@ func look_pitch(deg: float) -> void:
 var swimming := false   ## syvässä vedessä (uimaallas): kelluu pinnalla, hidas, ei hyökkäystä, väistöä, taitoja eikä lepoa
 var _water_y := -INF
 var _swim_step := 0.0
+var _in_water := false   ## jalat vesipinnan alla (myös matalassa vedessä): ei hyppyä
 
 
 func _update_swim() -> void:
 	var lvl := Region.water_level_at(get_tree(), global_position)
 	swimming = false
+	_in_water = lvl > -INF and global_position.y < lvl
 	if lvl > -INF and state != State.DEAD:
 		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), global_position + Vector3(0, -5.0, 0), 1)
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -389,7 +391,7 @@ func _tick_move(delta: float) -> void:
 		_tick_rest(delta)
 		return
 	var dir := _input_dir_world()
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if Input.is_action_just_pressed("jump") and is_on_floor() and not _in_water:
 		velocity.y = JUMP_SPEED
 		floor_snap_length = 0.0
 	elif is_on_floor() or velocity.y < 0.0:
