@@ -739,6 +739,13 @@ func _notice() -> void:
 
 ## Pesän tyyli voi hälyttää muut asukkaat (laumalajit): ensimmäisen huomio kuuluu koko pesälle.
 func _raise_alarm() -> void:
+	# Territorial guards pass the word on: kin of the same faction nearby (a guard line, not one lone guard) set off together when one notices an intruder
+	if temper_of() == "territorial" and not is_giant and faction_id() != "":
+		var rad := float(DataDB.survival["territory"]["kin_alarm_radius"])
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var kin := o as Enemy
+			if kin != null and kin != self and not kin.is_dead and kin.region_id == region_id and kin.faction_id() == faction_id() and kin.global_position.distance_to(global_position) < rad:
+				kin.alarmed()
 	if nest_id == "" or is_giant:
 		return
 	var style := str(DataDB.ecology["species"].get(monster_id, {}).get("nest_style", ""))

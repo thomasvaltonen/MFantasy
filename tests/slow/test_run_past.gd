@@ -66,3 +66,24 @@ func test_stone_kin_notice_a_runner_passing_close() -> void:
 				set_off = true
 				break
 		assert_true(set_off, "%s: a runner passing at 2.5 m sets the guard off" % sp)
+
+
+func test_guards_of_one_faction_set_off_together() -> void:
+	var p0: Vector3 = room.region.random_spawn(3)
+	var a := Enemy.new()
+	a.monster_id = "brute"
+	room.region.add_child(a)
+	a.global_position = p0
+	var b := Enemy.new()
+	b.monster_id = "stone_golem"
+	room.region.add_child(b)
+	b.global_position = p0 + Vector3(8.0, 0, 0)
+	var far := Enemy.new()
+	far.monster_id = "stone_golem"
+	room.region.add_child(far)
+	far.global_position = p0 + Vector3(40.0, 0, 0)
+	await get_tree().physics_frame
+	a._player = player
+	a._raise_alarm()
+	assert_eq(b.state, Enemy.S.CHASE, "a guard of the same faction within the alarm radius joins in")
+	assert_ne(far.state, Enemy.S.CHASE, "a far guard does not")
