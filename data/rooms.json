@@ -58,6 +58,15 @@
    0.09
   ]
  },
+ "reward": {
+  "_note": "Aarrehuoneet ovat harvinaisia löytöjä: arkussa vähintään min_equipment varustetta ja varusteiden taso on alueen taso + tier_bonus (region_gen).",
+  "tier_bonus": 1,
+  "min_equipment": 2
+ },
+ "clues": {
+  "_note": "Huoneeseen vihjaavat jäljet ennen löytöä (Region._spawn_room_clues): jalanjälkiä salista (hall) huoneen oville päin, viimeisenä merkki. count = jälkien määrä, from = etäisyys salin keskeltä (m), to_frac = osuus matkasta ovelle.",
+  "r1": {"t1": {"count": 7, "from": 4.0, "to_frac": 0.85}}
+ },
  "security": {
   "_note": "Aarrehuoneiden vartiointi ja lukitus alueittain ja huoneittain (uudet asiat ensin aloitusalueelle). guard: vartija huoneen oven edessä (laji, etäisyys ovesta); lock: arkun avausehto ehtokielellä, hint: Arvioinnin vihjeen laji (stat/skill/counter).",
   "r1": {

@@ -128,9 +128,12 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			(st["items"] as Array).append({"id": world.new_id(), "type": pick_equipment(rng, int(def.get("equipment_tier", 1))), "pos": [ep.x, ep.y - Placement.SINK, ep.z]})
 	# Arkut vain aarrehuoneissa (ei satunnaista sijoittelua): arkku huoneen keskellä, katse ovelle päin
 	for tr in def.get("treasure_rooms", []):
-		var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))}]
-		if int(tr["w"]) * int(tr["d"]) >= 48:
-			contents.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)))})
+		var rw: Dictionary = DataDB.rooms.get("reward", {})
+		var rtier := int(def.get("equipment_tier", 1)) + int(rw.get("tier_bonus", 0))   # harvinainen löytö: korkeampi taso kuin alueen muut esineet
+		var contents: Array = [{"kind": "equip", "id": pick_equipment(rng, rtier)}]
+		var n_equip := maxi(int(rw.get("min_equipment", 1)), 2 if int(tr["w"]) * int(tr["d"]) >= 48 else 1)
+		for _e in n_equip - 1:
+			contents.append({"kind": "equip", "id": pick_equipment(rng, rtier)})
 		if bool(tr.get("map", false)):
 			contents.append({"kind": "key", "id": "map"})
 		for item_type in ["mineral", "glow_mushroom"]:

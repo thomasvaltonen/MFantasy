@@ -69,6 +69,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _slice("core_ready jälkeen")
 	await _spawn_nests(st)
 	_spawn_traces(st)
+	_spawn_room_clues()
 	await _slice("nests+traces")
 	_spawn_items(st)
 	await _spawn_treasure_rooms()
@@ -468,6 +469,62 @@ func _spawn_traces(st: Dictionary) -> void:
 			node.rotation.y = rng.randf() * TAU
 			holder.add_child(node)
 			node.set_meta("grounded", true)
+			if not Placement.settle_node(node, Callable(self, "floor_near").bind(g.y + 1.2), 0.3, 0.3):
+				node.queue_free()
+
+
+## Aarrehuoneeseen vihjaavat jäljet (data/rooms.json clues): jalanjälkiä salista huoneen oville päin ja viimeisenä merkki (kivi ja luu), jotta tarkkaavainen pelaaja huomaa reitin.
+func _spawn_room_clues() -> void:
+	var cl: Dictionary = (DataDB.rooms.get("clues", {}) as Dictionary).get(id, {})
+	if cl.is_empty():
+		return
+	var rooms_info: Array = def.get("sites", {}).get("rooms", [])
+	var trs: Array = def.get("treasure_rooms", [])
+	var holder := Node3D.new()
+	holder.name = "RoomClues"
+	add_child(holder)
+	var rng := RandomNumberGenerator.new()
+	for info in rooms_info:
+		var ti := int(info["tr"])
+		if ti < 0 or ti >= trs.size():
+			continue
+		var tr: Dictionary = trs[ti]
+		var cfg: Dictionary = cl.get(str(tr["id"]), {})
+		if cfg.is_empty():
+			continue
+		rng.seed = hash(id + str(tr["id"]) + "clue")
+		var hall := Vector2(float(info["hall"][0]), float(info["hall"][1]))
+		var door_off := {"+x": Vector2(1, 0), "-x": Vector2(-1, 0), "+z": Vector2(0, 1), "-z": Vector2(0, -1)}[str(tr["door"])] as Vector2
+		var half := (float(tr["w"]) if door_off.y == 0.0 else float(tr["d"])) * 0.5
+		var door := Vector2(float(tr["pos"][0]), float(tr["pos"][2])) + door_off * half
+		var to_door := door - hall
+		var length := to_door.length()
+		var dir := to_door / maxf(length, 0.01)
+		var side := Vector2(-dir.y, dir.x)
+		var n := int(cfg.get("count", 6))
+		var start := float(cfg.get("from", 4.0))
+		var stop := length * float(cfg.get("to_frac", 0.85))
+		for i in n:
+			var d := lerpf(start, stop, float(i) / float(maxi(n - 1, 1)))
+			var p := hall + dir * d + side * (0.28 if i % 2 == 0 else -0.28)
+			var g := floor_near(p.x, p.y, float(tr["pos"][1]) + 6.0)
+			if g.y == -INF:
+				continue
+			var node: Node3D
+			if i == n - 1:
+				node = Node3D.new()
+				node.add_child(PropKit.make("pebble", rng, 0.35, "width"))
+				var bone := PropKit.make("bone", rng, 0.5, "width")
+				bone.position = Vector3(0.3, 0.2, 0.1)
+				node.add_child(bone)
+				node.set_meta("radius", 0.4)
+			else:
+				node = PropKit.make("footprint", rng, 0.5)
+			node.position = g
+			node.rotation.y = atan2(dir.x, dir.y) + rng.randf_range(-0.2, 0.2)
+			holder.add_child(node)
+			node.set_meta("grounded", true)
+			node.add_to_group("room_clues")
 			if not Placement.settle_node(node, Callable(self, "floor_near").bind(g.y + 1.2), 0.3, 0.3):
 				node.queue_free()
 
