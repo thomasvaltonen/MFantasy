@@ -1,6 +1,6 @@
 class_name Transition
 extends Node3D
-## Alueiden välinen siirtymä: tunnelin pää, jossa pimeä aukko. Siirtyminen tapahtuu painamalla E aukon edessä.
+## Alueiden välinen siirtymä: luonnollinen pimeä aukko (kolo, tunnelin pää tai rako), ei porttia. Siirtyminen tapahtuu painamalla E aukon edessä.
 ## Jos ehto ei täyty, aukon tukkii sortunut kivikasa.
 
 signal triggered(transition: Transition)
@@ -13,7 +13,6 @@ var enabled_at := 0.0
 var reach := 3.4  # kuinka läheltä E toimii
 
 var _veil: MeshInstance3D
-var _light: OmniLight3D
 var _veil_mat: StandardMaterial3D
 var _rubble: Node3D
 
@@ -31,24 +30,35 @@ func _ready() -> void:
 	rock.roughness = 1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(def.get("id", "")) + region_id)
-	# aukon kehys: veistetty kiviportti (kivikitti), jonka takana tunneli jatkuu pimeään; ei irrallisia lohkareita eikä suorakulmaista levyä
-	var frame := Props.make_scene("res://assets/props_meshy/dwarf_stone_door_frame.glb", 3.4, Color(0.62, 0.62, 0.65))
-	frame.position = Vector3(0, 0, 0.1)
-	add_child(frame)
-	# pimeä aukko: pyöreä levy portin takana (sopii tunnelin pyöreään läpileikkaukseen)
+	# No frame or gate: the way on is a natural dark opening. Three looks: "hollow" (a black niche sunk into the wall), "tunnel" (the end of a short
+	# walkable tunnel, the opening fills its cross-section) and "gap" (a low crack between fallen rocks).
+	var style := _style()
+	var disc_r := 2.1
+	var disc_y := 1.6
+	var squash := 1.0
+	match style:
+		"hollow":
+			disc_r = 2.0
+			disc_y = 1.5
+			squash = 0.85
+		"gap":
+			disc_r = 2.2
+			disc_y = 0.8
+			squash = 0.42
 	_veil_mat = StandardMaterial3D.new()
 	_veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_veil_mat.albedo_color = Color(0.0, 0.0, 0.0)
+	_veil_mat.albedo_color = Color(0.0, 0.0, 0.0)   # fully dark: that is what marks the way on
 	_veil = MeshInstance3D.new()
 	var dm := CylinderMesh.new()
-	dm.top_radius = 2.1
-	dm.bottom_radius = 2.1
+	dm.top_radius = disc_r
+	dm.bottom_radius = disc_r
 	dm.height = 0.05
 	dm.radial_segments = 24
 	_veil.mesh = dm
 	_veil.material_override = _veil_mat
-	_veil.position = Vector3(0, 1.6, -0.35)
+	_veil.position = Vector3(0, disc_y, -0.35)
 	_veil.rotation.x = PI * 0.5
+	_veil.scale = Vector3(1, 1, squash)
 	add_child(_veil)
 	# sortunut kivikasa sulkee tien, kun ehto ei täyty
 	_rubble = Node3D.new()
@@ -64,12 +74,15 @@ func _ready() -> void:
 		rb2.rotation = Vector3(rng.randf() * 3.0, rng.randf() * 3.0, 0)
 		_rubble.add_child(rb2)
 	add_child(_rubble)
-	_light = OmniLight3D.new()
-	_light.position = Vector3(0, 1.6, 1.0)
-	_light.omni_range = 7.0
-	_light.shadow_enabled = false
-	add_child(_light)
 	_refresh_look()
+
+
+## Look of the opening: from data (`style`), otherwise picked per transition id so neighbouring openings differ.
+func _style() -> String:
+	var st := str(def.get("style", ""))
+	if st in ["hollow", "tunnel", "gap"]:
+		return st
+	return ["hollow", "tunnel", "gap"][absi(hash(str(def.get("id", "")) + region_id)) % 3]
 
 
 func is_open() -> bool:
@@ -79,9 +92,6 @@ func is_open() -> bool:
 func _refresh_look() -> void:
 	var open := is_open()
 	_rubble.visible = not open
-	var col := Color(0.55, 0.7, 0.85) if open else Color(0.6, 0.35, 0.25)
-	_light.light_color = col
-	_light.light_energy = 0.9 if open else 0.3
 
 
 func _process(_delta: float) -> void:
@@ -109,7 +119,7 @@ const inspect_kind := "gate"
 
 func appraise_lines(level: int) -> Array:
 	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
-	var lines: Array = ["Tunnel end"]
+	var lines: Array = [{"hollow": "Dark hollow", "tunnel": "Tunnel end", "gap": "Low gap"}.get(_style(), "Dark opening")]
 	if level >= 2:
 		lines.append("Leads to: %s" % target)
 	if level >= 3:
