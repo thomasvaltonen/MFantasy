@@ -153,3 +153,22 @@ save("impact_water", lp(imp, 1800))
 t = tt(1.4)
 sp = hp(noise(1.4), 300) * np.exp(-t * 3.5) * (1 - np.exp(-t * 60))
 save("surface_break", sp * 0.8 + lp(noise(1.4), 600) * np.exp(-t * 5) * 0.4)
+
+# --- ensimmäinen henkäys ja itku (otos 1: vastasyntynyt) ---
+t = tt(0.7)
+gasp = bp(noise(0.7), 500, 3200) * np.sin(np.pi * np.minimum(t / 0.7, 1.0)) ** 1.5
+save("newborn_gasp", gasp)
+
+d = 2.6
+t = tt(d)
+f0 = np.zeros_like(t)
+env = np.zeros_like(t)
+for start, dur, base in ((0.0, 0.95, 440.0), (1.25, 1.1, 410.0)):
+    m = (t >= start) & (t < start + dur)
+    u = (t[m] - start) / dur
+    f0[m] = base * (1.0 + 0.35 * np.sin(np.pi * u) - 0.12 * u) * (1 + 0.025 * np.sin(2 * np.pi * 6.5 * t[m]))
+    env[m] = np.minimum(u / 0.08, 1.0) * np.clip((1 - u) / 0.35, 0, 1) ** 0.8
+ph = 2 * np.pi * np.cumsum(f0) / SR
+cry = sum(np.sin(ph * k) / (k ** 0.9) for k in range(1, 14))
+cry = bp(cry, 350, 4200, 2) * env + bp(noise(d), 1500, 4500) * env * 0.12
+save("newborn_cry", cry)

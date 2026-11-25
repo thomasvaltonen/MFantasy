@@ -18,6 +18,7 @@ const SHOTS := [0.0, 4.0, 13.0, 19.0, 24.0, 31.0, 36.0, 42.0, 50.0, 58.0, 63.0]
 const T_CHANT_STOP := 17.0
 const LIP_Z := -10.2
 var _moon: DirectionalLight3D
+var _mound: MeshInstance3D
 var _baby_light: OmniLight3D
 const T_PUSH := 38.6
 const T_FALL := 40.4
@@ -319,6 +320,10 @@ func _build_camp() -> void:
 	# vastasyntynyt (vaaleansininen) ja viereinen aikuinen (käsien vertailu otoksessa 3)
 	_newborn = _goblin(NEWBORN_TINT, 0.32, NEWBORN_REST, FIRE)
 	_parent_gob = _goblin(Color(0.5, 0.45, 0.25), 0.66, NEWBORN_REST + Vector3(0.5, 0, 0.0), FIRE)
+	# vastasyntyneen alla nahkakääre: näyttää juuri syntyneeltä, ei seisovalta
+	var hide := _mat(Color(0.28, 0.19, 0.11), 1.0)
+	_mound = _mesh(self, _sphere(0.24), hide, NEWBORN_REST + Vector3(0, 0.0, 0.0))
+	_mound.scale = Vector3(1.0, 0.2, 1.0)
 
 
 ## Luun maailmapaikka (prologin paikallisessa koordinaatistossa).
@@ -698,6 +703,8 @@ func _build_cues() -> void:
 	c.append([0.0, func() -> void: _loop_start("wind", -34.0)])
 	for i in 3:
 		c.append([0.6 + 1.6 * float(i), func() -> void: _shot_play("heartbeat", -22.0 + float(i) * 2.0, 0.85)])
+	c.append([0.9, func() -> void: _shot_play("newborn_gasp", -12.0)])
+	c.append([1.7, func() -> void: _shot_play("newborn_cry", -7.0)])
 	c.append([2.6, func() -> void: Sfx.play("fire_loop", 0.0, -16.0, 1.0, 22.0)])
 	# otokset 2 ja 3: rummut ja laulu, katkeaa kesken
 	c.append([4.1, func() -> void: _loop_start("chant", -60.0, false)])
@@ -811,7 +818,7 @@ func _update(_delta: float) -> void:
 		_flames.visible = t > 3.6
 	_spark.visible = t < 5.0
 	_spark.scale = Vector3.ONE * (0.4 + 1.8 * smoothstep(0.8, 3.0, t))
-	_spark_light.light_energy = 0.0 if t < 0.6 else 0.8 * smoothstep(0.6, 3.0, t) * (1.0 - smoothstep(3.0, 5.0, t))
+	_spark_light.light_energy = 0.0 if t < 0.6 else 1.6 * smoothstep(0.6, 2.4, t) * (1.0 - smoothstep(3.6, 5.0, t))
 	_env_camp.ambient_light_energy = lerpf(0.02, 0.13, smoothstep(2.5, 5.0, t))
 	_update_actors()
 	_face_light.light_energy = 0.0 if shot != 2 else _face_light.light_energy
@@ -844,8 +851,9 @@ func _update_actors() -> void:
 			g.position = rp if t >= SHOTS[3] else bp
 			g.rotation = Vector3(0, lerp_angle(away, turn_to, k), 0) if t >= SHOTS[3] else Vector3(0, by, 0)
 	# vastasyntynyt: paikallaan (otokset 1–6), reunalla (7), putoaa (7–8), vedessä (9–11, oma hahmo)
-	var nb_pos := NEWBORN_REST
-	var nb_rot := Vector3(0, atan2(0.4, -2.0), 0)
+	var nb_pos := NEWBORN_REST + Vector3(0, -0.01, 0)
+	var nb_rot := Vector3(deg_to_rad(10.0) + 0.05 * sin(t * 4.6), atan2(0.4, -2.0), 0.07 * sin(t * 2.3))
+	_mound.visible = t < T_PUSH - 6.0
 	if t >= T_PUSH - 6.0:
 		nb_pos = Vector3(EX, 0, -9.7)
 		nb_rot = Vector3.ZERO
@@ -857,7 +865,7 @@ func _update_actors() -> void:
 		nb_pos = Vector3(EX, _fall_y(t), -11.6)
 		nb_rot = Vector3(-deg_to_rad(105.0) - (t - T_FALL) * 1.4, 0.4 * (t - T_FALL), 0.3 * sin((t - T_FALL) * 2.0))
 	_newborn.visible = t < SHOTS[8]
-	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else (0.42 if t >= T_PUSH - 6.0 else 0.32))
+	_newborn.scale = Vector3.ONE * (0.5 if t >= T_FALL else (0.42 if t >= T_PUSH - 6.0 else 0.32 * (1.0 + 0.035 * sin(t * 5.2))))
 	_newborn.position = nb_pos
 	_newborn.rotation = nb_rot
 	_parent_gob.visible = t < 24.0
@@ -916,7 +924,8 @@ func _update_camera(shot: int) -> void:
 	var tt := t
 	match shot:
 		0:
-			var k := _keys([[0.0, Vector3(0.25, 0.62, 4.85), FIRE + Vector3(0, 0.12, 0), 48.0], [4.0, Vector3(0.2, 0.7, 4.75), FIRE + Vector3(0, 0.15, 0), 46.0]], tt)
+			var nbp := NEWBORN_REST + Vector3(0, 0.2, 0)
+			var k := _keys([[0.0, nbp + Vector3(0.75, 0.04, 1.05), nbp + Vector3(-0.05, 0.02, 0.0), 44.0], [4.0, nbp + Vector3(0.5, 0.06, 0.8), nbp + Vector3(-0.05, 0.04, 0.0), 38.0]], tt)
 			_set_cam(k[0], k[1], k[2])
 		1:
 			var k := _keys([[4.0, Vector3(0.6, 0.9, 14.0), FIRE + Vector3(0, 0.9, 0), 58.0], [13.0, Vector3(0.2, 0.75, 10.6), FIRE + Vector3(0, 0.95, 0), 52.0]], tt)
