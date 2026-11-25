@@ -36,6 +36,8 @@ var pending_load: Dictionary = {}  # ladattu hahmotallenne, joka palautetaan seu
 var player_start_override: Variant = null
 var won := false
 var autosave_enabled := true
+var saving_enabled := false   ## 25.11.: peli ei tallenna mitään (lepo ei tallenna, kuolema aloittaa alusta uudessa maailmassa); true palauttaa vanhan tallennuksen
+var spawn_random := false   ## seuraava aloitus on satunnaisessa kohdassa aloitusaluetta (kuoleman jälkeen)
 
 
 ## Maailma-kohtaus kutsuu tätä alussa: varmistaa maailman ja hahmon.
@@ -105,6 +107,12 @@ func new_run(p_seed: int = -1) -> void:
 
 ## Kuoleman jälkeen: pelaaja palaa viimeiseen lepopaikkaan (lepo on tallennus). Lepopaikan jälkeinen eteneminen menetetään:
 ## maailma ja hahmo ladataan viimeisimmästä tallenteesta, joka kirjoitetaan vain levon (ja evoluution) päätteeksi sekä uuden maailman alussa.
+## Kuolema (25.11., käyttäjän linja): kaikki alkaa alusta uudessa maailmassa; syntymäpaikka on eri kohdassa aloitusaluetta, ja mitään ei tallenneta.
+func restart_after_death() -> void:
+	new_world()
+	spawn_random = true
+
+
 func respawn_at_checkpoint() -> void:
 	pending_load = {}
 	var w := WorldState.read()
@@ -118,7 +126,7 @@ func respawn_at_checkpoint() -> void:
 
 ## Tallenne (lepopaikka): maailma ja hahmo. Kirjoitetaan vain levon ja evoluution päätteeksi (`Player`) sekä uuden maailman alussa; kuolema palauttaa tähän.
 func autosave() -> bool:
-	if not autosave_enabled or world == null:
+	if not saving_enabled or not autosave_enabled or world == null:
 		return false
 	var ok := world.write()
 	if run != null and not run_is_dead():

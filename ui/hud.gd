@@ -973,7 +973,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Palaat viimeiseen lepopaikkaan; sen jälkeinen eteneminen menetetään."], "[R] tai [Enter] palaa lepopaikkaan")
+	_end_screen("Kuolit.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Kaikki alkaa alusta: maailma nollautuu, ja synnyt toiseen paikkaan luolassa."], "[R] tai [Enter] aloita alusta")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
@@ -989,7 +989,7 @@ func _input(event: InputEvent) -> void:
 		return   # bugiraportin tekstikenttä tai näppäimen uudelleenmääritys on auki: pelin näppäimet (V, Tab, M, Esc...) eivät toimi
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
-		GameState.respawn_at_checkpoint()
+		GameState.restart_after_death()
 		Fx.reset()
 		LoadingScreen.show_on(get_tree().root)   # latausnäyttö kuolemasta palatessa (peittää sceneraidan vaihdon; world.gd häivyttää sen, kun alue on valmis)
 		get_tree().paused = false

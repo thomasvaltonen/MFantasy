@@ -222,6 +222,32 @@ func spawn_point() -> Vector3:
 	return Vector3(float(sp[0]), y + 0.1, float(sp[1]))
 
 
+## Satunnainen syntymäpaikka (kuoleman jälkeen): jonkin tilan tasainen lattia kaukana tavallisesta aloituspaikasta (altaasta); siemen määrää paikan.
+func random_spawn(seed_v: int) -> Vector3:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v * 7919 + 13
+	var sp := Vector2(float(def["spawn"][0]), float(def["spawn"][1]))
+	var areas: Array = def["cave"].get("areas", [])
+	for _t in 60:
+		var a: Dictionary = areas[rng.randi() % areas.size()]
+		var c: Array = a["center"]
+		var x := float(c[0]) + rng.randf_range(-0.5, 0.5) * float(a["radii"][0])
+		var z := float(c[2]) + rng.randf_range(-0.5, 0.5) * float(a["radii"][2])
+		if Vector2(x, z).distance_to(sp) < 22.0:
+			continue
+		var y: float = cave.sdf.floor_y(x, z, float(c[1]) + 2.0, float(c[1]) - 9.0)
+		if y == -INF:
+			continue
+		var level := true
+		for o in [Vector2(0.8, 0), Vector2(-0.8, 0), Vector2(0, 0.8), Vector2(0, -0.8)]:
+			var yo: float = cave.sdf.floor_y(x + o.x, z + o.y, float(c[1]) + 2.0, float(c[1]) - 9.0)
+			if yo == -INF or absf(yo - y) > 0.3:
+				level = false
+		if level:
+			return Vector3(x, y + 0.1, z)
+	return spawn_point()
+
+
 func _top() -> float:
 	return minf(cave.sdf.bounds_max.y - 1.0, 40.0)
 
