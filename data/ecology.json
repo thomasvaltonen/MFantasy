@@ -601,8 +601,8 @@
    "cue": "crackle"
   },
   "shaft": {
-   "warn_radius": 15,
-   "trigger_radius": 6.0,
+   "warn_radius": 11,
+   "trigger_radius": 4.5,
    "alarm": false,
    "sleep": false,
    "ambush": true,
