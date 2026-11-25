@@ -16,6 +16,7 @@ var _hp_ghost: Control
 var _mp_fill: Control
 var _st_fill: Control
 var _xp_fill: Control
+var _water_veil: ColorRect
 var _level_label: Label
 var _level_num: Label
 var _points_label: Label
@@ -76,6 +77,12 @@ func _ready() -> void:
 	_evo_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_evo_veil)
 	Events.evolution_phase.connect(_on_evolution_phase)
+	_water_veil = ColorRect.new()   # veden alla sinivihreä sävy (kamera vesipinnan alapuolella)
+	_water_veil.color = Color(0.05, 0.25, 0.3, 0.38)
+	_water_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_water_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_water_veil.visible = false
+	add_child(_water_veil)
 
 	# Tilalaatta: kaikki rivit ovat saman VBoxContainerin lapsia, joten ne eivät voi mennä päällekkäin
 	var plate := PanelContainer.new()
@@ -441,6 +448,8 @@ var _milestone_box: VBoxContainer
 
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
+	var cam := get_viewport().get_camera_3d()
+	_water_veil.visible = cam != null and Region.water_level_at(get_tree(), cam.global_position) > cam.global_position.y
 	if player != null and not _help_dodge and player.dodge_known():
 		_help_dodge = true   # väistön näppäin kerrotaan, kun väistö on ansaittu
 		Events.message.emit("[Väistö: %s]" % KeyBindings.key_name("dodge"), "info")

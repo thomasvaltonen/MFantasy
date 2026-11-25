@@ -182,11 +182,8 @@ func _spawn_space_features() -> void:
 			st.add_vertex(Vector3(cos(a0) * r0, 0, sin(a0) * r0))
 		var m := MeshInstance3D.new()
 		m.mesh = st.commit()
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.08, 0.16, 0.24, 0.8)
-		mat.roughness = 0.35
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://world/water.gdshader")
 		m.material_override = mat
 		m.position = Vector3(w["center"][0], w["y"], w["center"][1])
 		m.set_meta("water_r", float(w["radius"]) * 0.95)
