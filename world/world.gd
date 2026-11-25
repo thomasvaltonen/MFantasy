@@ -225,7 +225,25 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 	Sfx.drips_enabled = not region.def.has("outdoor")
 	for t in get_tree().get_nodes_in_group("transitions"):
 		(t as Transition).enabled_at = Time.get_ticks_msec() / 1000.0 + 2.0
+	if region.def.has("outdoor") and GameState.run != null and not GameState.run.discovered.has("first_exit"):
+		GameState.run.discovered["first_exit"] = true
+		_first_exit_scene()
 	_warm_neighbors()
+
+
+## First time out of the cave: a short beat of lines, one at a time (system messages as milestones), then the road ahead is the player's to read.
+func _first_exit_scene() -> void:
+	var beats := data_first_exit()
+	for b in beats:
+		await get_tree().create_timer(float(b[0])).timeout
+		if not is_inside_tree() or region == null or not region.def.has("outdoor"):
+			return
+		Events.message.emit(str(b[1]), str(b[2]))
+	Events.counter.emit("left_cave", 1.0)
+
+
+static func data_first_exit() -> Array:
+	return (DataDB.dialogue.get("first_exit", []) as Array)
 
 
 ## Naapurialueiden luolat generoidaan taustasäikeessä valmiiksi, jotta siirtymä ei odota.

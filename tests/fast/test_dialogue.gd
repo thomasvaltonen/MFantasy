@@ -93,3 +93,13 @@ func test_panel_sits_at_the_bottom_inside_the_screen_and_choices_work() -> void:
 	assert_eq(p.dialogue.node_id, "pit")
 	p.close()
 	assert_false(get_tree().paused, "closing resumes the game")
+
+
+func test_first_exit_beats_are_well_formed() -> void:
+	var beats: Array = DataDB.dialogue.get("first_exit", [])
+	assert_gt(beats.size(), 1, "there is a first-exit scene")
+	for b in beats:
+		assert_eq((b as Array).size(), 3, "[delay, text, kind]")
+		assert_gt(float(b[0]), 0.0)
+		assert_true(str(b[1]).length() > 10)
+		assert_true(str(b[2]) in ["info", "milestone", "highlight", "system", "warn"], "known message kind")
