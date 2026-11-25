@@ -60,7 +60,8 @@ func _sun(e: Environment) -> void:
 		sun_yaw = rad_to_deg(atan2(-dx, -dz)) + 12.0
 	sun.rotation_degrees = Vector3(-50, sun_yaw, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 110.0
+	sun.directional_shadow_max_distance = 80.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.22, 0.4, 0.72)

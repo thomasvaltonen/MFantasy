@@ -309,7 +309,8 @@ func _moon() -> void:
 	sun.light_energy = 0.9
 	sun.rotation_degrees = Vector3(-72, 25, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 140.0
+	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.light_volumetric_fog_energy = 1.0
 	add_child(sun)
 	var sky_mat := ProceduralSkyMaterial.new()
@@ -323,7 +324,30 @@ func _moon() -> void:
 	env.sky = sky
 
 
+var _shadow_lights: Array[OmniLight3D] = []
+
+
+## Suorituskyky: omnivalon varjo piirtää kuusi kuvaa, joten varjot ovat päällä vain pelaajaa lähimmällä kahdella valolla (enintään 0,9 x valon kantama).
+func _update_light_shadows() -> void:
+	var p: Node3D = player
+	if p == null or not is_instance_valid(p):
+		return
+	var best: Array = []
+	for l in _shadow_lights:
+		if is_instance_valid(l):
+			best.append([l.global_position.distance_to(p.global_position), l])
+	best.sort_custom(func(a, b) -> bool: return float(a[0]) < float(b[0]))
+	for i in best.size():
+		var l := best[i][1] as OmniLight3D
+		l.shadow_enabled = i < 2 and float(best[i][0]) < l.omni_range * 0.9
+
+
 func _lights() -> void:
+	var tm := Timer.new()
+	tm.wait_time = 0.5
+	tm.autostart = true
+	tm.timeout.connect(_update_light_shadows)
+	add_child(tm)
 	for l in def.get("lights", []):
 		var col := Color(l["color"][0], l["color"][1], l["color"][2])
 		var light := OmniLight3D.new()
@@ -331,10 +355,11 @@ func _lights() -> void:
 		light.light_energy = float(l["energy"])
 		light.omni_range = float(l["range"])
 		light.omni_attenuation = 1.4
-		light.shadow_enabled = true
+		light.shadow_enabled = false   # varjot vain pelaajaa lähimmille valoille (_update_light_shadows): kuutiovarjo on kallis
 		light.light_volumetric_fog_energy = 1.5
 		light.add_to_group("light_sources")
 		add_child(light)
+		_shadow_lights.append(light)
 		var pos := CaveSdf._v(l["pos"])
 		if l.get("crystal", false):
 			light.position = _crystal(pos, col)
