@@ -456,9 +456,9 @@ func _site_mine(c: Vector2) -> void:
 	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # kehyksen etupuoli kohti luolansuuta
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
-	_place("stone_door_frame", c, yaw)
-	_place("wooden_fence", c + fwd * 0.8 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
-	_place("wooden_fence", c + fwd * 0.8 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
+	_place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
+	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
+	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
 	_place("handcart", c - fwd * 5.8 + side * 1.5, yaw + 0.7, 1.0, "mine_cart")   # aukon takaosa: kuopan reuna on edessä (fwd)
 	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")

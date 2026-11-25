@@ -63,7 +63,7 @@ func _ready() -> void:
 			pos = Vector2(float(parts[0]), float(parts[1]))
 			yaw = float(parts[2])
 		var g: Variant = reg.outdoor.ground_at(pos.x, pos.y)
-		p.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
+		p.global_position = ((g as Vector3) if g != null else Vector3(pos.x, 0.0, pos.y)) + Vector3(0, 0.6, 0)
 		p._yaw = yaw
 		p._pitch = -0.1
 	if a.size() > 2:
