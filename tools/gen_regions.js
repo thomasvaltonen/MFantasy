@@ -190,11 +190,11 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.spawn = [-28, 0];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
   R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }, { kind: "ruin", pos: [28, 28], y: 7.3 }];   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
-  // Herätysallas (25.11., intron loppu): aloituskammion laidassa matala allas, johon hahmo herää ja josta hän uiden nousee pois (Intro._pool_pos)
-  { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -32.5, pz = 0.0;
+  // Herätysallas (25.11.): iso uimaallas aloituskammion keskellä (spawn = altaan keskipiste), josta pelaaja uiden nousee rannalle (Player.swimming, Intro)
+  { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -28.0, pz = 0.0;
     const dx = (px - sh.c[0]) / sh.rx, dz = (pz - sh.c[2]) / sh.rz, pf = +(sh.c[1] - sh.low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0))).toFixed(2);
-    basins.push({ center: [px, pz], y: pf, radius: 4.2, depth: 0.9 });
-    water.push({ center: [px, pz], radius: 2.4, y: +(pf - 0.35).toFixed(2), basin: basins.length - 1 }); }
+    basins.push({ center: [px, pz], y: pf, radius: 8.5, depth: 3.0, swim: true });
+    water.push({ center: [px, pz], radius: 5.3, y: +(pf - 0.35).toFixed(2), basin: basins.length - 1 }); }
   R.r1.cave.water = water;
   R.r1.cave.basins = basins;
   R.r1.glows = glows;

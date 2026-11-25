@@ -189,8 +189,20 @@ func _spawn_space_features() -> void:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.material_override = mat
 		m.position = Vector3(w["center"][0], w["y"], w["center"][1])
+		m.set_meta("water_r", float(w["radius"]) * 0.95)
 		m.add_to_group("water")
 		add_child(m)
+
+
+## Vesipinnan korkeus pisteessä (uimaaltaan vesi), tai -INF jos piste ei ole veden päällä.
+static func water_level_at(tree: SceneTree, p: Vector3) -> float:
+	for n in tree.get_nodes_in_group("water"):
+		var m := n as Node3D
+		if m == null or not m.has_meta("water_r"):
+			continue
+		if Vector2(p.x - m.global_position.x, p.z - m.global_position.z).length() < float(m.get_meta("water_r")):
+			return m.global_position.y
+	return -INF
 
 
 ## Ulkoalueen kasvillisuus ja kylä (vain alueilla, joilla on `outdoor`-data).

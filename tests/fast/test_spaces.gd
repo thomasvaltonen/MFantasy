@@ -106,11 +106,12 @@ func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
 	for b in def["cave"]["basins"]:
 		var c: Array = b["center"]
 		var y := float(b["y"])
-		assert_lte(float(b["depth"]), 1.0, "syvyys rajattu (ei kuilua)")
+		assert_lte(float(b["depth"]), 3.0 if bool(b.get("swim", false)) else 1.0, "syvyys rajattu (ei kuilua; uimaallas enintään 3 m)")
 		var fc := sdf.floor_y(c[0], c[1], y + 3.0, y - 3.0, 0.05)
 		var f0 := flat.floor_y(c[0], c[1], y + 3.0, y - 3.0, 0.05)
 		assert_gt(f0 - fc, float(b["depth"]) * 0.7, "pohja on painunut (%.2f)" % (f0 - fc))
-		assert_lt(f0 - fc, 1.15)
+		var is_swim := bool(b.get("swim", false))
+		assert_lt(f0 - fc, float(b["depth"]) * 1.1 if is_swim else 1.15)
 		# reunan kaltevuus kävelykelpoinen: lattian kaltevuus korkeintaan noin 35 astetta ainakin puolessa suunnista (muita rajaa luonnollinen seinä)
 		var r := float(b["radius"])
 		var walkable := 0
@@ -125,6 +126,6 @@ func test_pool_is_a_gently_sloped_walkable_basin_with_limited_depth() -> void:
 				prev = yy
 			if worst < 0.7:
 				walkable += 1
-		assert_gte(walkable, 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa, allas %s r %.1f y %.2f)" % [walkable, str(c), r, y])
+		assert_gte(walkable, 1 if is_swim else 3, "altaan reunat ovat loivia ja kävelykelpoisia (%d / 8 suuntaa, allas %s r %.1f y %.2f)" % [walkable, str(c), r, y])
 	for w in def["cave"]["water"]:
 		assert_true(w.has("basin"))

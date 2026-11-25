@@ -34,6 +34,7 @@ var exposure := 1.0   # altistus 0..1 (Detection.exposure): avoimessa kasvaa, ah
 var _exposure_t := 0.0
 var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
 static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
+const SWIM_DEPTH := 0.8   ## uidessa jalat ovat näin paljon vesipinnan alla
 const HAS_CLUB := false   ## nuija pois (25.11., käyttäjän linja): hahmo ei kanna nuijaa; true palauttaa sen
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
@@ -318,7 +319,10 @@ func _physics_process(delta: float) -> void:
 		_refresh_buff_glow()
 	if state != State.DEAD and _low_hp():
 		Events.activity.emit("low_hp", delta)
-	if not is_on_floor():
+	_update_swim()
+	if swimming:
+		velocity.y = clampf((_water_y - SWIM_DEPTH - global_position.y) * 5.0, -2.0, 2.0)   # kelluu pinnalla
+	elif not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = 0.0
@@ -346,6 +350,22 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 
 
+var swimming := false   ## syvässä vedessä (uimaallas): kelluu pinnalla, hidas, ei hyökkäystä, väistöä, taitoja eikä lepoa
+var _water_y := -INF
+var _swim_step := 0.0
+
+
+func _update_swim() -> void:
+	var lvl := Region.water_level_at(get_tree(), global_position)
+	swimming = false
+	if lvl > -INF and state != State.DEAD:
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), global_position + Vector3(0, -5.0, 0), 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		var floor_y: float = (hit["position"] as Vector3).y if not hit.is_empty() else lvl - 5.0
+		swimming = lvl - floor_y > 0.95
+		_water_y = lvl
+
+
 func _tick_move(delta: float) -> void:
 	if resting:
 		_tick_rest(delta)
@@ -362,7 +382,7 @@ func _tick_move(delta: float) -> void:
 	if sneaking != _club_sneak and _em == null:
 		_club_sneak = sneaking
 		GoblinRig.set_club_carry(_model, sneaking)
-	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking and _zoom_t < 0.05   # zoomatessa ei juosta
+	var want_sprint := Input.is_action_pressed("sprint") and dir != Vector3.ZERO and not sneaking and _zoom_t < 0.05 and not swimming   # zoomatessa ei juosta
 	sprinting = false
 	var speed: float = cfg["walk_speed"]
 	if sneaking:
@@ -377,7 +397,7 @@ func _tick_move(delta: float) -> void:
 		_sprint_locked = true
 	elif _sprint_locked and vitals.stamina >= vitals.max_stamina * float(cfg["sprint_resume_frac"]):
 		_sprint_locked = false
-	speed *= _speed_mult() * _slow_factor()
+	speed *= _speed_mult() * _slow_factor() * (0.5 if swimming else 1.0)
 
 	if dir != Vector3.ZERO:
 		if sneaking:
@@ -434,6 +454,8 @@ func _nearest_enemy(max_dist: float) -> Node3D:
 
 
 func _start_attack(kind: String) -> void:
+	if swimming:
+		return
 	var base: Dictionary = cfg[kind]
 	if not vitals.spend_stamina(base["cost"]):
 		return
@@ -642,6 +664,8 @@ func _spawn_ring(pos: Vector3, radius: float, color: Color) -> void:
 # --- Aktiiviset taidot ------------------------------------------------------
 
 func _use_active(slot: int) -> void:
+	if swimming:
+		return
 	var ids := run.skills.active_ids()
 	if slot >= ids.size():
 		return
@@ -925,6 +949,8 @@ func _check_dodge_unlock() -> void:
 
 
 func _start_dodge() -> void:
+	if swimming:
+		return
 	if not dodge_known() or not vitals.spend_stamina(_dodge_cost()):
 		return
 	var dir := _input_dir_world()
@@ -1466,6 +1492,13 @@ var _step_dist := 0.0
 
 
 func _tick_footsteps(delta: float) -> void:
+	if swimming and state != State.DEAD:
+		var sv := Vector2(velocity.x, velocity.z).length()
+		_swim_step += sv * delta
+		if _swim_step >= 1.1:
+			_swim_step = 0.0
+			Sfx.play("step_water", 0.1, -10.0)
+		return
 	if not is_on_floor() or state == State.DEAD:
 		return
 	var hs := Vector2(velocity.x, velocity.z).length()
@@ -1857,6 +1890,8 @@ func _rest_ambient(delta: float, risk: float) -> void:
 
 
 func _try_rest() -> void:
+	if swimming:
+		return
 	if evolving != "":
 		return
 	if resting:

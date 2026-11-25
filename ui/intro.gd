@@ -30,6 +30,7 @@ var _veil: ColorRect
 var _veil_mat: ShaderMaterial
 var _fill: OmniLight3D
 var _ground := Vector3.ZERO
+var _water_y := -INF   ## altaan vesipinta (-INF = ei allasta)
 var _pool_pos := Vector3.ZERO   ## altaan pohja, josta hahmo herää (sama kuin _ground, jos allasta ei ole)
 var _done := false
 var _stage := 0
@@ -114,10 +115,13 @@ func _ready() -> void:
 	_pool_pos = _ground
 	for w in _region.def["cave"].get("water", []):
 		var wc := Vector2(float(w["center"][0]), float(w["center"][1]))
-		if wc.distance_to(Vector2(_ground.x, _ground.z)) < 10.0:
-			var pf := _region.floor_near(wc.x, wc.y, _ground.y + 2.0)
-			if pf.y != -INF:
-				_pool_pos = Vector3(wc.x, pf.y, wc.y)
+		if wc.distance_to(Vector2(_ground.x, _ground.z)) < float(w["radius"]):
+			# aloitus uimaaltaassa: herääminen altaan pohjalla, nousu pinnalle ja pelaaja jatkaa uimalla rannalle
+			_water_y = float(w["y"])
+			_pool_pos = _ground
+			_ground = Vector3(_ground.x, _water_y - Player.SWIM_DEPTH, _ground.z)
+			if host != null and host.player != null:
+				host.player.global_position = _ground
 	_goblin = GoblinRig.create(Color.WHITE)
 	_goblin.scale = Vector3.ONE * 0.62
 	_goblin.position = _anchor()
@@ -173,6 +177,7 @@ func _place_camera(_dt: float) -> void:
 	_cam.global_position = st["pos"]
 	_cam.fov = float(st["fov"])
 	_cam.look_at(st["look"], Vector3.UP)
+	_fill.light_color = Color(0.3, 0.7, 0.8) if (_water_y > -INF and _cam.global_position.y < _water_y) else Color(0.75, 0.82, 1.0)   # veden alla sinivihreä
 	_fill.light_energy = float(st["fill"])
 	_veil_mat.set_shader_parameter("blur", float(st["blur"]))
 	_veil_mat.set_shader_parameter("vignette", float(st["vignette"]))
