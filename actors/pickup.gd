@@ -59,7 +59,7 @@ func is_equipment() -> bool:
 
 func display_name() -> String:
 	if source != null:
-		return "ruumis (%s)" % str(source.cfg["name"])
+		return "corpse (%s)" % str(source.cfg["name"])
 	return str(def["name"])
 
 
@@ -141,13 +141,13 @@ var inspect_kind: String:
 func appraise_lines(level: int) -> Array:
 	var lines: Array = [display_name()]
 	if source != null:
-		lines.append("Vastakuollut. Syöminen täyttää nälkää, ja lihan voi ottaa talteen (T).")
+		lines.append("Freshly dead. Eating fills hunger, and the meat can be kept (T).")
 		if level >= 3:
-			lines.append("Se hupenee ajan myötä.")
+			lines.append("It wastes away over time.")
 		return lines
 	if is_equipment():
 		var d: Dictionary = DataDB.equipment["items"][item_id]
-		lines.append("%s   ·   taso %d" % [str(DataDB.equipment["slot_names"][d["slot"]]), int(d["tier"])] if level >= 2 else str(d["desc"]))
+		lines.append("%s   ·   tier %d" % [str(DataDB.equipment["slot_names"][d["slot"]]), int(d["tier"])] if level >= 2 else str(d["desc"]))
 		if level >= 2:
 			lines.append(GameState.run.equipment.describe(item_id))
 		if level >= 3:
@@ -155,7 +155,7 @@ func appraise_lines(level: int) -> Array:
 		return lines
 	var it: Dictionary = DataDB.items[item_id]
 	if level >= 2:
-		lines.append("Ravinto +%d   ·   HP +%d" % [int(it["hunger"]), int(it["heal"])])
+		lines.append("Nutrition +%d   ·   HP +%d" % [int(it["hunger"]), int(it["heal"])])
 	if level >= 3:
-		lines.append("Syöminen kestää %.1f s. Talteen (T) lahjaksi." % float(it["eat_time"]))
+		lines.append("Eating takes %.1f s. Keep it (T) as a gift." % float(it["eat_time"]))
 	return lines

@@ -5,7 +5,7 @@ extends VBoxContainer
 signal tab_changed(tab: String)
 signal refresh_requested
 
-const TABS := [["inv", "Inventaario"], ["skills", "Taidot"], ["settings", "Asetukset"]]
+const TABS := [["inv", "Inventory"], ["skills", "Skills"], ["settings", "Settings"]]
 const TIER_COLORS := [Color(0.72, 0.68, 0.6), Color(0.45, 0.78, 1.0), Color(1.0, 0.75, 0.3)]
 
 var tab := "inv"
@@ -47,7 +47,7 @@ func _build() -> void:
 		_:
 			_build_settings()
 	add_child(_rule())
-	add_child(_label("%s tai Esc sulkee valikon" % KeyBindings.key_name("menu"), UiStyle.F_SMALL, UiStyle.MUTED))
+	add_child(_label("%s or Esc closes the menu" % KeyBindings.key_name("menu"), UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 ## Otsikkolaatikko valikon yläreunassa: olennon nimi, taso ja taitopisteet (valikon tärkein tieto, siksi oma laatikkonsa).
@@ -63,7 +63,7 @@ func _header(run: RunState) -> Control:
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_l)
-	for pair in [["Taso", str(run.progression.level)], ["Taitopisteet", str(run.progression.skill_points)]]:
+	for pair in [["Level", str(run.progression.level)], ["Skill points", str(run.progression.skill_points)]]:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 4)
 		var cap := _label(pair[0], UiStyle.F_SMALL, UiStyle.MUTED)
@@ -135,11 +135,11 @@ func _build_inventory() -> void:
 	add_child(_cols)
 	# Vasen: tilastot
 	var stats := _scroll(290, 470)
-	stats.add_child(_label("Tilastot", UiStyle.F_SUB, UiStyle.GOLD))
+	stats.add_child(_label("Stats", UiStyle.F_SUB, UiStyle.GOLD))
 	var rows := [
 		["HP", "%d" % int(player.vitals.max_hp)], ["Stamina", "%d" % int(player.vitals.max_stamina)], ["MP", "%d" % int(player.vitals.max_mp)],
-		["Hyökkäys", "%.1f" % run.stat("attack")], ["Puolustus", "%.1f" % run.stat("defense")],
-		["Nopeus", "%.1f" % run.stat("speed")], ["Taikavoima", "%.1f" % run.stat("magic")],
+		["Attack", "%.1f" % run.stat("attack")], ["Defense", "%.1f" % run.stat("defense")],
+		["Speed", "%.1f" % run.stat("speed")], ["Magic", "%.1f" % run.stat("magic")],
 	]
 	for r in rows:
 		var row := HBoxContainer.new()
@@ -164,9 +164,9 @@ func _build_inventory() -> void:
 	_cols.add_child(_doll())
 	# Oikea: reppu
 	var bag := _scroll(430, 470)
-	bag.add_child(_label("Reppu", UiStyle.F_SUB, UiStyle.GOLD))
+	bag.add_child(_label("Backpack", UiStyle.F_SUB, UiStyle.GOLD))
 	if not run.pouch.is_empty():
-		bag.add_child(_label("Syötävää ja lahjoja", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
+		bag.add_child(_label("Food and gifts", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
 		for pid in run.pouch:
 			var prow := HBoxContainer.new()
 			prow.add_theme_constant_override("separation", 12)
@@ -176,7 +176,7 @@ func _build_inventory() -> void:
 			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			prow.add_child(pl)
 			var eat := Button.new()
-			eat.text = "Syö"
+			eat.text = "Eat"
 			eat.focus_mode = Control.FOCUS_NONE
 			var pid_s := str(pid)
 			eat.pressed.connect(func() -> void:
@@ -185,7 +185,7 @@ func _build_inventory() -> void:
 			prow.add_child(eat)
 		bag.add_child(_rule())
 	if eq.bag.is_empty():
-		bag.add_child(_label("Reppu on tyhjä. Varusteita löytyy arkuista, pesistä, pomoilta ja maastosta.", UiStyle.F_SMALL, UiStyle.MUTED, 290))
+		bag.add_child(_label("The backpack is empty. Gear can be found in chests, dens, and out in the cave.", UiStyle.F_SMALL, UiStyle.MUTED, 290))
 	# Repun varusteet ovat kuvakkeita ruudukossa (kuvake näkyy aina: valmis kuva tai vektoripiirto); tiedot sivulaatikossa hiiren tai kohdistuksen alla, napsautus pukee
 	var grid := GridContainer.new()
 	grid.columns = 6
@@ -227,7 +227,7 @@ func _show_bonuses() -> void:
 		return
 	_clear_detail()
 	var eq := GameState.run.equipment
-	_detail.add_child(_label("Varusteiden bonukset", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
+	_detail.add_child(_label("Equipment bonuses", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
 	var helps: Dictionary = DataDB.equipment.get("label_help", {})
 	var any := false
 	for k in DataDB.equipment["labels"]:
@@ -240,8 +240,8 @@ func _show_bonuses() -> void:
 		l.tooltip_text = str(helps.get(k, ""))
 		_detail.add_child(l)
 	if not any:
-		_detail.add_child(_label("Ei varusteita päällä.", UiStyle.F_SMALL, UiStyle.MUTED))
-	_detail.add_child(_label("Vie hiiri repun esineen päälle nähdäksesi sen tiedot.", UiStyle.F_SMALL, UiStyle.MUTED, 270))
+		_detail.add_child(_label("No equipment worn.", UiStyle.F_SMALL, UiStyle.MUTED))
+	_detail.add_child(_label("Hover over a backpack item to see its details.", UiStyle.F_SMALL, UiStyle.MUTED, 270))
 
 
 ## Hiiren alla olevan esineen tiedot sivulaatikossa.
@@ -254,7 +254,7 @@ func _show_item(id: String) -> void:
 	_detail.add_child(_label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
 	_detail.add_child(effects_flow(GameState.run.equipment, id, UiStyle.F_BODY, UiStyle.TEXT, 270.0))
 	_detail.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 270))
-	_detail.add_child(_label("Napsauta pukeaksesi.", UiStyle.F_SMALL, UiStyle.GOLD))
+	_detail.add_child(_label("Click to equip.", UiStyle.F_SMALL, UiStyle.GOLD))
 
 
 ## Esineen vaikutukset omina teksteinään; jokaisen päällä hiiren vihje, joka selittää luvun merkityksen.
@@ -325,14 +325,14 @@ func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
 		b.add_child(ic)
 		var col := _tier_color(id)
 		b.add_theme_color_override("font_color", col)
-		b.tooltip_text = "%s\n%s\n(Napsauta riisuaksesi)" % [str(DataDB.equipment["items"][id]["name"]), eq.describe(id)]
+		b.tooltip_text = "%s\n%s\n(Click to unequip)" % [str(DataDB.equipment["items"][id]["name"]), eq.describe(id)]
 		b.pressed.connect(func() -> void:
 			eq.unequip(slot)
 			refresh_requested.emit())
 	else:
 		b.text = "%s\n—" % slot_name
 		b.add_theme_color_override("font_color", UiStyle.MUTED)
-		b.tooltip_text = "Tyhjä paikka: %s" % slot_name
+		b.tooltip_text = "Empty slot: %s" % slot_name
 		b.disabled = false
 	return b
 
@@ -386,13 +386,13 @@ func _build_skills() -> void:
 	_cols.add_theme_constant_override("separation", 16)
 	add_child(_cols)
 	var left := _scroll(600, 470)
-	left.add_child(_label("Osaaminen", UiStyle.F_SUB, UiStyle.GOLD))
-	left.add_child(_label("Passiiviset käytössä %d / %d   ·   Aktiiviset käytössä %d / %d" % [sk.slots_used("passive"), sk.slot_limit("passive"), sk.slots_used("active"), sk.slot_limit("active")], UiStyle.F_SMALL, UiStyle.BRONZE))
+	left.add_child(_label("Mastery", UiStyle.F_SUB, UiStyle.GOLD))
+	left.add_child(_label("Passive in use %d / %d   ·   Active in use %d / %d" % [sk.slots_used("passive"), sk.slot_limit("passive"), sk.slots_used("active"), sk.slot_limit("active")], UiStyle.F_SMALL, UiStyle.BRONZE))
 	for id in sk.owned:
 		var def: Dictionary = run.defs[id]
 		var lvl := sk.level(id)
 		var maxl := sk.max_level(id)
-		var type_fi: String = {"active": "aktiivinen", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
+		var type_fi: String = {"active": "active", "passive": "passiivinen", "resistance": "vastustus"}[def["type"]]
 		var card := _card(left)
 		var top := HBoxContainer.new()
 		top.add_child(SkillIcon.new(id, 48.0))
@@ -402,13 +402,13 @@ func _build_skills() -> void:
 		top.add_child(nm)
 		top.add_theme_constant_override("separation", 16)
 		if def.get("boon", false):
-			top.add_child(_label("löytö", UiStyle.F_SMALL, UiStyle.MUTED))
+			top.add_child(_label("discovery", UiStyle.F_SMALL, UiStyle.MUTED))
 		top.add_child(_label(type_fi, UiStyle.F_SMALL, UiStyle.MUTED))
 		card.add_child(top)
 		if not sk.is_permanent(id):
 			var on := sk.is_equipped(id)
 			var tog := Button.new()
-			tog.text = "Käytössä – poista käytöstä" if on else "Ota käyttöön"
+			tog.text = "In use – click to disable" if on else "Enable"
 			tog.disabled = not on and not sk.can_equip(id)
 			tog.focus_mode = Control.FOCUS_NONE
 			tog.pressed.connect(func() -> void:
@@ -435,7 +435,7 @@ func _build_skills() -> void:
 		if eff != "":
 			card.add_child(UiStyle.parts_row(eff, UiStyle.F_SMALL, UiStyle.GREEN, 540.0))
 		if not def.get("boon", false) and lvl < maxl:
-			var up := UiStyle.split_button("Kehitä tasolle %d" % (lvl + 1), "%d p" % run.upgrade_cost(id), not run.can_upgrade(id))
+			var up := UiStyle.split_button("Advance to level %d" % (lvl + 1), "%d p" % run.upgrade_cost(id), not run.can_upgrade(id))
 			up.focus_mode = Control.FOCUS_NONE
 			up.pressed.connect(func() -> void:
 				run.try_upgrade(id)
@@ -444,7 +444,7 @@ func _build_skills() -> void:
 	var right := _scroll(380, 470)
 	var merges := sk.merge_options()
 	if not merges.is_empty():
-		right.add_child(_label("Yhdistettävissä", UiStyle.F_SUB, UiStyle.GOLD))
+		right.add_child(_label("Can be merged", UiStyle.F_SUB, UiStyle.GOLD))
 		for mid in merges:
 			var mdef: Dictionary = run.defs[mid]
 			var mcard := _card(right)
@@ -454,17 +454,17 @@ func _build_skills() -> void:
 			mcard.add_child(_label("%s  (%s)" % [str(mdef["name"]), " + ".join(srcs)], UiStyle.F_BODY, UiStyle.GOLD, 340))
 			mcard.add_child(_label(str(mdef["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
 			var mb := Button.new()
-			mb.text = "Yhdistä"
+			mb.text = "Merge"
 			mb.focus_mode = Control.FOCUS_NONE
 			mb.pressed.connect(func() -> void:
 				sk.merge(mid)
 				run.changed.emit()
 				refresh_requested.emit())
 			mcard.add_child(mb)
-	right.add_child(_label("Opittavissa", UiStyle.F_SUB, UiStyle.GOLD))
+	right.add_child(_label("Learnable", UiStyle.F_SUB, UiStyle.GOLD))
 	var buyable := sk.buyable(run.ctx())
 	if buyable.is_empty():
-		right.add_child(_label("Ei uutta opittavaa juuri nyt. Lisää avautuu, kun kehityt.", UiStyle.F_SMALL, UiStyle.MUTED, 340))
+		right.add_child(_label("Nothing new to learn right now. More unlocks as you grow.", UiStyle.F_SMALL, UiStyle.MUTED, 340))
 	for id in buyable:
 		var def: Dictionary = run.defs[id]
 		var cost := int(def["buy"]["cost"])
@@ -477,7 +477,7 @@ func _build_skills() -> void:
 		brow.add_child(bn)
 		card.add_child(brow)
 		card.add_child(_label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 330))
-		var btn := UiStyle.split_button("Opi", "%d p" % cost, prog.skill_points < cost)
+		var btn := UiStyle.split_button("Learn", "%d p" % cost, prog.skill_points < cost)
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(func() -> void:
 			run.try_buy(id)
@@ -506,7 +506,7 @@ func _build_settings() -> void:
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 14)
 	add_child(grid)
-	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
+	for entry in [["master", "Volume"], ["sfx", "Effects"], ["ambient", "Ambience"], ["mouse_sens", "Mouse sensitivity"]]:
 		var key: String = entry[0]
 		grid.add_child(_label(entry[1], UiStyle.F_BODY, UiStyle.TEXT))
 		var sl := HSlider.new()
@@ -525,12 +525,12 @@ func _build_settings() -> void:
 		holder.add_child(val)
 		grid.add_child(holder)
 	var fs := CheckBox.new()
-	fs.text = "Koko näyttö (F11)"
+	fs.text = "Fullscreen (F11)"
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	add_child(fs)
 	add_child(_rule())
-	add_child(_label("Näppäimet", UiStyle.F_SUB, UiStyle.GOLD))
+	add_child(_label("Controls", UiStyle.F_SUB, UiStyle.GOLD))
 	var ksc := ScrollContainer.new()
 	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ksc.custom_minimum_size = Vector2(0, 250)

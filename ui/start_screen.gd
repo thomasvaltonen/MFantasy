@@ -190,12 +190,12 @@ void fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.2, 0.85, length(uv 
 	_ui.add_child(_menu)
 	create_tween().tween_property(_menu, "modulate:a", 1.0, 1.4).set_delay(2.0)
 
-	_first_button = _add_button("Pelaa", _show_play)
+	_first_button = _add_button("Play", _show_play)
 	if OS.is_debug_build():
-		_add_button("Testaa", _on_test)   # vain kehitysversiossa (ei release-viennissä)
-	_add_button("Asetukset", _show_settings)
-	_add_button("Tekijät", _show_credits)
-	_add_button("Lopeta", func() -> void: _quit())
+		_add_button("Test", _on_test)   # vain kehitysversiossa (ei release-viennissä)
+	_add_button("Settings", _show_settings)
+	_add_button("Credits", _show_credits)
+	_add_button("Quit", func() -> void: _quit())
 	if _first_button == null:
 		_first_button = _menu.get_child(0) as Button
 	_first_button.grab_focus.call_deferred()
@@ -247,7 +247,7 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 
 func _back_button(v: Control) -> void:
 	var b := Button.new()
-	b.text = "Takaisin"
+	b.text = "Back"
 	b.pressed.connect(_close_panels)
 	v.add_child(b)
 	b.grab_focus.call_deferred()
@@ -256,7 +256,7 @@ func _back_button(v: Control) -> void:
 func _show_settings() -> void:
 	var v := _new_panel(720.0)
 	var title := Label.new()
-	title.text = "Asetukset"
+	title.text = "Settings"
 	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var grid := GridContainer.new()
@@ -264,7 +264,7 @@ func _show_settings() -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 12)
 	v.add_child(grid)
-	for entry in [["master", "Äänenvoimakkuus"], ["sfx", "Tehosteet"], ["ambient", "Tunnelma"], ["mouse_sens", "Hiiren herkkyys"]]:
+	for entry in [["master", "Volume"], ["sfx", "Effects"], ["ambient", "Ambience"], ["mouse_sens", "Mouse sensitivity"]]:
 		var key: String = entry[0]
 		var l := Label.new()
 		l.text = entry[1]
@@ -278,12 +278,12 @@ func _show_settings() -> void:
 		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
 		grid.add_child(sl)
 	var fs := CheckBox.new()
-	fs.text = "Koko näyttö (F11)"
+	fs.text = "Fullscreen (F11)"
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	v.add_child(fs)
 	var kh := Label.new()
-	kh.text = "Näppäimet"
+	kh.text = "Controls"
 	kh.theme_type_variation = &"Caps"
 	v.add_child(kh)
 	var ksc := ScrollContainer.new()
@@ -300,7 +300,7 @@ func _show_settings() -> void:
 func _show_credits() -> void:
 	var v := _new_panel(760.0)
 	var title := Label.new()
-	title.text = "Tekijät"
+	title.text = "Credits"
 	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var sc := ScrollContainer.new()
@@ -311,7 +311,7 @@ func _show_credits() -> void:
 	l.custom_minimum_size.x = 680
 	l.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	var f := FileAccess.open("res://assets/CREDITS_GAME.md", FileAccess.READ)
-	l.text = f.get_as_text() if f != null else "Tekijätiedot puuttuvat."
+	l.text = f.get_as_text() if f != null else "Credits are missing."
 	sc.add_child(l)
 	_back_button(v)
 
@@ -326,13 +326,13 @@ func _on_test() -> void:
 func _show_play() -> void:
 	var v := _new_panel(780.0)
 	var title := Label.new()
-	title.text = "Pelaa"
+	title.text = "Play"
 	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var worlds := Worlds.list()
 	if worlds.is_empty():
 		var empty := Label.new()
-		empty.text = "Ei tallennettuja maailmoja."
+		empty.text = "No saved worlds."
 		empty.add_theme_color_override("font_color", UiStyle.MUTED)
 		v.add_child(empty)
 	var sc := ScrollContainer.new()
@@ -357,7 +357,7 @@ func _show_play() -> void:
 		if first == null:
 			first = wr.continue_button()
 	var nw := Button.new()
-	nw.text = "Uusi maailma"
+	nw.text = "New world"
 	nw.custom_minimum_size = Vector2(300, 44)
 	nw.pressed.connect(_start_new_world)
 	v.add_child(nw)
@@ -370,7 +370,7 @@ func _show_play() -> void:
 
 func _date(unix: int) -> String:
 	if unix <= 0:
-		return "ei vielä pelattu"
+		return "not yet played"
 	var d := Time.get_datetime_dict_from_unix_time(unix)
 	return "%d.%d.%d %02d:%02d" % [d["day"], d["month"], d["year"], d["hour"], d["minute"]]
 
@@ -405,14 +405,14 @@ Tätä ei voi perua." % world_name
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var cancel := Button.new()
-	cancel.text = "Peruuta"
+	cancel.text = "Cancel"
 	cancel.custom_minimum_size = Vector2(140, 40)
 	cancel.pressed.connect(func() -> void:
 		_close_panels()
 		_show_play())
 	row.add_child(cancel)
 	var ok := Button.new()
-	ok.text = "Poista"
+	ok.text = "Delete"
 	ok.custom_minimum_size = Vector2(140, 40)
 	ok.pressed.connect(func() -> void:
 		Worlds.delete(id)

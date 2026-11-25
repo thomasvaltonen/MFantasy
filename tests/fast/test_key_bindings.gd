@@ -63,7 +63,7 @@ func test_mouse_binding_and_reset() -> void:
 	mb.button_index = MOUSE_BUTTON_MIDDLE
 	mb.pressed = true
 	KeyBindings.rebind("dodge", KeyBindings.binding_from_event(mb))
-	assert_eq(KeyBindings.key_name("dodge"), "Hiiri keski")
+	assert_eq(KeyBindings.key_name("dodge"), "Mouse middle")
 	KeyBindings.reset_all()
 	assert_true(_action_has_key("dodge", KEY_Q), "palautus asettaa oletuksen")
 	assert_true(KeyBindings.is_default("dodge"))

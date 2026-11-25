@@ -60,12 +60,12 @@ func _ready() -> void:
 	foot.add_theme_constant_override("separation", 24)
 	add_child(foot)
 	var reset := Button.new()
-	reset.text = "Palauta oletukset"
+	reset.text = "Restore defaults"
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.pressed.connect(func() -> void:
 		_stop()
 		KeyBindings.reset_all()
-		_note.text = "Oletusnäppäimet palautettu."
+		_note.text = "Default keys restored."
 		_refresh())
 	foot.add_child(reset)
 	_note = Label.new()
@@ -82,13 +82,13 @@ func _exit_tree() -> void:
 func _refresh() -> void:
 	for id in _buttons:
 		var b: Button = _buttons[id]
-		b.text = "Paina näppäintä…" if id == _listening else KeyBindings.key_name(id)
+		b.text = "Press a key…" if id == _listening else KeyBindings.key_name(id)
 
 
 func _start(action: String) -> void:
 	_listening = action
 	capturing = true
-	_note.text = "Paina uutta näppäintä tai hiiren painiketta. Esc peruu."
+	_note.text = "Press a new key or mouse button. Esc cancels."
 	_refresh()
 
 
@@ -113,5 +113,5 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var swapped := KeyBindings.rebind(_listening, b)
-	_note.text = "Näppäin oli toisella toiminnolla (%s): toiminnot vaihtoivat paikkaa." % swapped if swapped != "" else ""
+	_note.text = "That key was bound to another action (%s): the actions swapped places." % swapped if swapped != "" else ""
 	_stop()

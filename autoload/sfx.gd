@@ -342,7 +342,7 @@ func attach_loop(id: String, parent: Node3D, pos: Vector3) -> AudioStreamPlayer3
 
 
 # --- Tunnelmamusiikki (dark ambient, käyttäjän lisäämät tiedostot) -------------------------
-# Hidas, hiljainen tausta. Äänenvoimakkuutta säätää asetuksen "Tunnelma" -liukusäädin. Vaihdot häivytetään.
+# Hidas, hiljainen tausta. Äänenvoimakkuutta säätää asetuksen "Ambience" -liukusäädin. Vaihdot häivytetään.
 
 const MOOD_BASE_DB := -12.0
 var _mood: AudioStreamPlayer

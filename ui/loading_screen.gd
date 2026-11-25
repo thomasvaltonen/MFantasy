@@ -1,6 +1,6 @@
 class_name LoadingScreen
 extends CanvasLayer
-## Latausnäyttö: arvottu tyylitelty kuva ja pieni nauha ("Maailmaa ladataan"), kun maailma rakentuu tai alue ei ole vielä valmis.
+## Latausnäyttö: arvottu tyylitelty kuva ja pieni nauha ("Loading the world"), kun maailma rakentuu tai alue ei ole vielä valmis.
 ## Kuvat `assets/ui/loading/load_<n>.png` (käyttäjän Meshy-kuvat, ks. CREDITS.md). Pelkkä kuva ilman latausprosenttia: lataus ei raportoi edistymistä.
 ## Käyttö: `var ls := LoadingScreen.show_on(parent)`, lopuksi `ls.dismiss()` (häivytys ja poisto; toistuva kutsu on ok).
 
@@ -15,7 +15,7 @@ static var _last := 0
 static var active: LoadingScreen   # näkyvissä oleva latausnäyttö (säilyy sceneraidan vaihdon yli, kun se on lisätty juureen)
 
 
-static func show_on(parent: Node, text := "Maailmaa ladataan") -> LoadingScreen:
+static func show_on(parent: Node, text := "Loading the world") -> LoadingScreen:
 	if DisplayServer.get_name() == "headless":
 		return null   # testit: ei kuvaa
 	if active != null and is_instance_valid(active) and not active._gone:

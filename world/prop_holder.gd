@@ -26,7 +26,7 @@ func appraise_lines(level: int) -> Array:
 	var role := str(get_meta("prop_role", ""))
 	var info: Array = DataDB.props.get("inspect", {}).get(role, [])
 	if info.is_empty():
-		return ["Esine"]
+		return ["Object"]
 	var lines: Array = [str(info[0])]
 	for i in range(1, mini(level + 0, info.size())):
 		lines.append(str(info[i]))

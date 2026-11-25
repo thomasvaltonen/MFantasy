@@ -41,8 +41,8 @@ var _pro: Node   # IntroPanels (still-kuvat) tai IntroPrologue (3D, varalla); mo
 
 ## Aistit palaavat vähitellen: ensin äänet, sumea kuva, sitten tarkkuus ja valo. Ei dialogia eikä kertojaa; vain pari järjestelmäviestiä.
 const LINES := [
-	[14.0, 20.0, "[Tietoisuus palautuu.]", "info"],
-	[30.0, 36.0, "[Tila: heikoin kaikista.]", "info"],
+	[14.0, 20.0, "[Consciousness returns.]", "info"],
+	[30.0, 36.0, "[Status: the weakest of all.]", "info"],
 ]
 
 ## Äänet ajan mukaan (sekuntia, äänitunnus, voimakkuus dB, valinnainen kiinteä variaatio): pisaroita ja kaukaisia askelia ennen kuin kuva tarkentuu. Sorasteissa kaksi kiinteää, pehmeintä variaatiota (1. ja 10.), ei satunnaista.
@@ -214,7 +214,7 @@ func _build_ui() -> void:
 	_label.modulate.a = 0.0
 	root.add_child(_label)
 	_hint = BandLabel.new(14, UiStyle.MUTED.lightened(0.25), 0.5)
-	_hint.text = "Pidä mitä tahansa näppäintä pohjassa ohittaaksesi"
+	_hint.text = "Hold any key to skip"
 	_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -373,7 +373,7 @@ func _finish(skipped := false) -> void:
 	await tw.finished
 	# Jos maailman generointi on kesken, näytetään tunnelmallinen odotus (ei edistymispalkkia)
 	if _warm != null and _warm.is_alive():
-		_loading_label.text = "Silmät tottuvat pimeään..."
+		_loading_label.text = "Your eyes adjust to the dark..."
 		_loading_label.modulate.a = 0.0
 		var lt := create_tween().set_loops()
 		lt.tween_property(_loading_label, "modulate:a", 0.9, 1.4)

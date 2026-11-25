@@ -105,7 +105,7 @@ func discover(type_id: String) -> bool:
 	discovered[type_id] = true
 	var xp := float(balance["progression"]["discovery_xp"])
 	add_xp(xp)
-	message.emit("[Uusi löytö: %s arvioitu. +%d XP]" % ["kohde" if type_id.begins_with("obj_") else "vihollistyyppi", int(xp)], "info")
+	message.emit("[New discovery: %s inspected. +%d XP]" % ["kohde" if type_id.begins_with("obj_") else "vihollistyyppi", int(xp)], "info")
 	return true
 
 
@@ -148,7 +148,7 @@ func evolve(id: String) -> bool:
 	for sid in f.get("skills", []):
 		skills.grant(sid, true)
 	_hunger_warned = 0
-	message.emit("[Kehitys: %s.]" % str(f["name"]), "highlight")
+	message.emit("[Evolution: %s.]" % str(f["name"]), "highlight")
 	evolved.emit(id)
 	changed.emit()
 	progression.add_xp(0.0)  # lykätty kokemus voi nostaa tasoa heti
@@ -160,7 +160,7 @@ func _check_evolution_ready() -> void:
 		seen_forms[id] = true
 	if can_evolve() and not counters.get("_evo_notified_" + form_id, false):
 		counters["_evo_notified_" + form_id] = true
-		message.emit("[Kehitys on mahdollinen. Paina V.]", "highlight")
+		message.emit("[Evolution is possible. Press V.]", "highlight")
 
 
 # --- Nälkä ja syöminen -------------------------------------------------------
@@ -192,7 +192,7 @@ func tick_hunger(delta: float) -> float:
 		level = 1
 	if level > _hunger_warned:
 		_hunger_warned = level
-		message.emit("[Nälkä kalvaa. Etsi jotain syötävää.]" if level == 1 else "[Nälkiinnyt. Vahinkoa ajan myötä.]", "warn")
+		message.emit("[Hunger gnaws at you. Find something to eat.]" if level == 1 else "[You are starving. You take damage over time.]", "warn")
 	elif level < _hunger_warned:
 		_hunger_warned = level
 	return float(h["starve_dps"]) if hunger <= 0.0 else 0.0
@@ -208,28 +208,28 @@ func eat(item_id: String, family: String = "") -> Dictionary:
 	add_counter("ate_" + item_id, 1.0)
 	if family != "":
 		add_counter("ate_from_" + family, 1.0)   # syöty tietyn lajiryhmän ruumista (taitojen avautuminen)
-	message.emit("[Söit: %s.]" % str(it["name"]), "info")
+	message.emit("[You ate: %s.]" % str(it["name"]), "info")
 	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
 
 
 func _on_unlocked(id: String) -> void:
-	message.emit("[Uusi taito saavutettu: %s.]" % name_of(id), "milestone")
+	message.emit("[New skill gained: %s.]" % name_of(id), "milestone")
 	changed.emit()
 
 
 func _on_skill_leveled(id: String, lvl: int) -> void:
-	message.emit("[Osaaminen saavutti rajan. Taito %s nousi tasolle %d.]" % [name_of(id), lvl], "skill")
+	message.emit("[Mastery reached its limit. Skill %s rose to level %d.]" % [name_of(id), lvl], "skill")
 	changed.emit()
 
 
 func _on_leveled(lvl: int) -> void:
-	message.emit("[Taso nousi: %d. Taitopisteitä käytettävissä: %d.]" % [lvl, progression.skill_points], "levelup")
+	message.emit("[Level up: %d. Skill points available: %d.]" % [lvl, progression.skill_points], "levelup")
 	changed.emit()
 	_check_evolution_ready()
 
 
 func _on_merge_ready(id: String) -> void:
-	message.emit("[Taidot voi yhdistää: %s. Avaa Taidot-välilehti.]" % name_of(id), "milestone")
+	message.emit("[Skills can be merged: %s. Open the Skills tab.]" % name_of(id), "milestone")
 	changed.emit()
 
 
@@ -237,7 +237,7 @@ func _on_merged(id: String, sources: Array) -> void:
 	var names := []
 	for s in sources:
 		names.append(name_of(s))
-	message.emit("[Taidot yhdistyivät: %s → %s.]" % [" + ".join(names), name_of(id)], "highlight")
+	message.emit("[Skills merged: %s → %s.]" % [" + ".join(names), name_of(id)], "highlight")
 
 
 # --- Löydöt (pesistä ja arkuista): pysyviä passiivisia vahvistuksia -------------------------------
@@ -259,7 +259,7 @@ func grant_boon(rng: RandomNumberGenerator) -> String:
 			open.append(id)
 	if open.is_empty():
 		progression.skill_points += 2
-		return "Löytö: ei uutta voimaa, mutta saat 2 taitopistettä."
+		return "Discovery: no new power, but you gain 2 skill points."
 	# ensisijaisesti uusi löytö, muuten jo omistetun vahvistus
 	var fresh := []
 	for id in open:
@@ -273,8 +273,8 @@ func grant_boon(rng: RandomNumberGenerator) -> String:
 	else:
 		skills.grant(pick, true)
 		changed.emit()
-	message.emit("[Löytö: %s, taso %d.]" % [name_of(pick), skills.level(pick)], "highlight")
-	return "%s (taso %d)" % [name_of(pick), skills.level(pick)]
+	message.emit("[Discovery: %s, level %d.]" % [name_of(pick), skills.level(pick)], "highlight")
+	return "%s (level %d)" % [name_of(pick), skills.level(pick)]
 
 
 func add_skill_points(n: int) -> void:
@@ -301,6 +301,6 @@ func try_upgrade(id: String) -> bool:
 	progression.skill_points -= upgrade_cost(id)
 	skills.owned[id]["level"] = skills.level(id) + 1
 	skills.owned[id]["mastery"] = 0.0
-	message.emit("[Kehitit taitoa %s: taso %d.]" % [name_of(id), skills.level(id)], "skill")
+	message.emit("[You improved skill %s: level %d.]" % [name_of(id), skills.level(id)], "skill")
 	changed.emit()
 	return true

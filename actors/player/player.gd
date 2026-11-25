@@ -310,7 +310,7 @@ func _physics_process(delta: float) -> void:
 		vitals.damage(starve_dps * delta)
 		Events.counter.emit("starved_seconds", delta)
 		if vitals.is_dead():
-			_die("Nälkä")
+			_die("Hunger")
 	vitals.stamina_regen = _stamina_regen_base * (1.0 + mod("stamina_regen_mult")) * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)   # Kestävyys-taito nopeuttaa palautumista
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
 	if state != State.DEAD and mod("hp_regen") > 0.0:
@@ -704,7 +704,7 @@ func _use_active(slot: int) -> void:
 		return
 	var mp_need := run.skills.mp_cost(id, float(a["mp"]))   # hinta halpenee osaamisen myötä
 	if vitals.mp < mp_need:
-		Events.message.emit("[MP ei riitä.]", "warn")
+		Events.message.emit("[Not enough MP.]", "warn")
 		return
 	if vitals.stamina < float(a["stamina"]):
 		return
@@ -882,7 +882,7 @@ func _appraise() -> void:
 	if not run.discovered.has("first_inspect"):
 		run.discovered["first_inspect"] = true   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
 		vitals.mp = 0.0
-		Events.message.emit("[Ensimmäinen tarkkailu vei kaikki voimasi]", "info")
+		Events.message.emit("[Your first inspection drained all your strength]", "info")
 	if target != null:
 		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))
@@ -934,11 +934,11 @@ func _alert_near_appraise(ac: Dictionary) -> void:
 func _self_lines(lvl: int) -> Array:
 	var lines: Array = [str(cfg["form_name"])]
 	if lvl >= 2:
-		lines.append("Taso %d   ·   HP %d / %d   ·   MP %d / %d   ·   Stamina %d / %d" % [run.progression.level, vitals.hp, vitals.max_hp, vitals.mp, vitals.max_mp, vitals.stamina, vitals.max_stamina])
+		lines.append("Level %d   ·   HP %d / %d   ·   MP %d / %d   ·   Stamina %d / %d" % [run.progression.level, vitals.hp, vitals.max_hp, vitals.mp, vitals.max_mp, vitals.stamina, vitals.max_stamina])
 	if lvl >= 3:
-		lines.append("Hyökkäys %.1f   ·   Puolustus %.1f   ·   Nopeus %.1f   ·   Taikavoima %.1f" % [run.stat("attack"), run.stat("defense"), run.stat("speed"), run.stat("magic")])
+		lines.append("Attack %.1f   ·   Defense %.1f   ·   Speed %.1f   ·   Magic %.1f" % [run.stat("attack"), run.stat("defense"), run.stat("speed"), run.stat("magic")])
 	if lvl >= 4:
-		lines.append("Kokemus %d / %d   ·   Taitopisteet %d   ·   Taitoja %d" % [run.progression.xp, run.progression.xp_needed(), run.progression.skill_points, run.skills.owned.size()])
+		lines.append("Experience %d / %d   ·   Skill points %d   ·   Skills %d" % [run.progression.xp, run.progression.xp_needed(), run.progression.skill_points, run.skills.owned.size()])
 	return lines
 
 
@@ -1052,7 +1052,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	if is_invulnerable():
 		if state == State.DODGE:
 			Events.avoided_hit.emit()
-			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Väistö", "avoid")
+			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Dodge", "avoid")
 		return
 	if evo_phase == EvoPhase.COLLAPSE or evo_phase == EvoPhase.COCOON:
 		_evolution_interrupted(from_pos)   # isku rikkoo kotelon: ei vahinkoa, vaan keskeytys
@@ -1320,13 +1320,13 @@ func interact_prompt() -> String:
 	if pk == null:
 		var m := _nearest_member(4.0)
 		if m != null and m.attitude() != "hostile":
-			var s := "[G] Lahja   [H] Uhkaa"
+			var s := "[G] Gift   [H] Threaten"
 			return "%s (%s)
 %s" % [str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude()), s]
 		return ""
 	if pk.is_equipment():
-		return "[E] Poimi: %s" % pk.display_name()
-	return "[E] Syö: %s   [T] Ota talteen" % pk.display_name()  # sama ruumiille ja esineille
+		return "[E] Pick up: %s" % pk.display_name()
+	return "[E] Eat: %s   [T] Keep" % pk.display_name()  # sama ruumiille ja esineille
 
 
 func _try_eat() -> void:
@@ -1339,7 +1339,7 @@ func _try_eat() -> void:
 		return
 	if pk.is_equipment():
 		run.equipment.add_item(pk.item_id)
-		Events.message.emit("[Löysit varusteen: %s. Avaa Tab pukeaksesi.]" % pk.display_name(), "highlight")
+		Events.message.emit("[You found gear: %s. Open Tab to equip it.]" % pk.display_name(), "highlight")
 		pk.consume()
 		return
 	_noise_override = float(DataDB.survival["hunt"]["eat_noise"])   # syöminen kuuluu (valosta riippumatta)
@@ -1581,7 +1581,7 @@ var _threat_cd := 0.0
 
 
 func _attitude_fi(a: String) -> String:
-	return {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(a, a)
+	return {"allied": "ally", "friendly": "friendly", "neutral": "indifferent", "hostile": "hostile"}.get(a, a)
 
 
 ## Lähin ryhmittymän jäsen (elävä, ei pomo).
@@ -1605,8 +1605,8 @@ func _try_stash() -> void:
 	if pk == null or pk.is_equipment():
 		return
 	run.pouch[pk.item_id] = int(run.pouch.get(pk.item_id, 0)) + 1
-	var what: String = ("Liha (%s)" % pk.display_name()) if pk.source != null else pk.display_name()
-	Events.message.emit("[Otit talteen: %s. Repussa %d.]" % [what, int(run.pouch[pk.item_id])], "info")
+	var what: String = ("Meat (%s)" % pk.display_name()) if pk.source != null else pk.display_name()
+	Events.message.emit("[Kept: %s. In pouch: %d.]" % [what, int(run.pouch[pk.item_id])], "info")
 	pk.consume()  # ruumis hupenee, esine poistuu
 
 
@@ -1616,7 +1616,7 @@ func _try_gift() -> void:
 	if m == null:
 		return
 	if m.attitude() == "hostile":
-		Events.message.emit("[Lahja hylätään. Vihamielinen ei ota vastaan.]", "warn")
+		Events.message.emit("[Gift refused. The hostile will not accept it.]", "warn")
 		return
 	var diet: Array = Ecology.species(m.monster_id).get("diet", [])
 	var item := ""
@@ -1630,7 +1630,7 @@ func _try_gift() -> void:
 				item = str(id)
 				break
 	if item == "":
-		Events.message.emit("[Ei lahjaksi mitään. Ota syötävää talteen (T).]", "warn")
+		Events.message.emit("[Nothing to give. Keep some food (T).]", "warn")
 		return
 	run.pouch[item] = int(run.pouch[item]) - 1
 	if int(run.pouch[item]) <= 0:
@@ -1641,7 +1641,7 @@ func _try_gift() -> void:
 	Factions.change(GameState.world, m.faction_id(), gain)
 	m._flash(Color(0.4, 1.0, 0.5), 0.5)
 	Events.counter.emit("gifts_given", 1.0)
-	Events.message.emit("[Lahja otettiin vastaan: %s. %s suhtautuu sinuun %s.]" % [DataDB.items[item]["name"], str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude())], "info")
+	Events.message.emit("[Gift accepted: %s. %s now regards you as %s.]" % [DataDB.items[item]["name"], str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude())], "info")
 
 
 ## Uhkaa lähellä olevia (H): heikommat pakenevat, vahvemmat suuttuvat.
@@ -1664,7 +1664,7 @@ func _try_threaten() -> void:
 			en.provoked = true
 	Fx.shake.emit(0.1, 0.2)
 	Events.counter.emit("threats", 1.0)
-	Events.message.emit("[Uhkaat lähellä olevia.%s]" % (" Osa pakenee." if scared > 0 else " Jotkut suuttuvat."), "info")
+	Events.message.emit("[You threaten those nearby.%s]" % (" Some flee." if scared > 0 else " Some grow angry."), "info")
 
 
 
@@ -1748,7 +1748,7 @@ func start_evolution(form_id: String) -> bool:
 	if resting or evolving != "":
 		return false
 	if not is_on_floor() or _danger_near():
-		Events.message.emit("[Et voi kehittyä, kun vaara on lähellä.]", "warn")
+		Events.message.emit("[You cannot evolve while danger is near.]", "warn")
 		return false
 	var ev: Dictionary = DataDB.survival["evolution"]
 	rest_eval = Survival.rest_risk(rest_context())
@@ -1937,10 +1937,10 @@ func _try_rest() -> void:
 		_end_rest(float(DataDB.survival["rest"]["stop_keep"]))
 		return
 	if vitals.hp >= vitals.max_hp - 0.5:
-		Events.message.emit("[Et tarvitse lepoa.]", "system")
+		Events.message.emit("[You do not need rest.]", "system")
 		return
 	if not is_on_floor() or _danger_near():
-		Events.message.emit("[Et voi levätä, kun vaara on lähellä.]", "warn")
+		Events.message.emit("[You cannot rest while danger is near.]", "warn")
 		return
 	rest_eval = Survival.rest_risk(rest_context())
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje, ei lukua
@@ -1985,7 +1985,7 @@ func _tick_rest(delta: float) -> void:
 			vitals.heal(_rest_pending)
 			resting = false
 			Events.counter.emit(str(r["vigilance"]["counter"]), 1.0)
-			Events.message.emit("[Lepo päättyi. Voimat palasivat.]", "system")
+			Events.message.emit("[Rest ended. Your strength returned.]", "system")
 			GameState.autosave()   # lepo on tallennus
 			return
 	if _visitor_t >= 0.0:
@@ -2005,7 +2005,7 @@ func _tick_rest(delta: float) -> void:
 	if GameState.rng.randf() < clampf(risk * mult * float(r["base_surprise_per_s"]) * float(r["check_interval_s"]), 0.0, 0.9):
 		_visitor_src = (rest_eval["source"] as Dictionary).duplicate()
 		_visitor_t = Survival.cue_seconds(vigilance())
-		Events.message.emit("[Jokin liikahtaa pimeässä.]", "warn")
+		Events.message.emit("[Something stirs in the dark.]", "warn")
 		if not evo and Survival.wakes_on_cue(vigilance(), GameState.rng.randf()):
 			_end_rest(float(r["stop_keep"]))   # vihje herätti ennen hyökkäystä
 

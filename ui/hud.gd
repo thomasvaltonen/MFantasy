@@ -121,7 +121,7 @@ func _ready() -> void:
 	var st_row := _noir_row(sv, "ST", Noir.ST_LABEL, Noir.ST_BAR)
 	_st_fill = st_row["fill"]
 	_st_text = st_row["text"]
-	var hu_row := _noir_row(sv, "Nälkä", Noir.ST_LABEL, Noir.FOOD_BAR)
+	var hu_row := _noir_row(sv, "Hunger", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
 	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
@@ -148,7 +148,7 @@ func _ready() -> void:
 	_cap_label = Label.new()
 	_cap_label.theme_type_variation = &"HudNum"
 	_cap_label.add_theme_font_size_override("font_size", 16)
-	_cap_label.text = "Katto (kokemus kertyy)"
+	_cap_label.text = "Cap (experience accumulates)"
 	lv2.add_child(_cap_label)
 	var xp_row := _noir_row(sb, "XP", Noir.XP_LABEL, Noir.XP_BAR)
 	_xp_fill = xp_row["fill"]
@@ -347,7 +347,7 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 	l.text = label
 	l.theme_type_variation = &"HudCaps"
 	l.add_theme_color_override("font_color", label_color)
-	l.custom_minimum_size.x = 64   # "Nälkä" mahtuu
+	l.custom_minimum_size.x = 64   # "Hunger" mahtuu
 	l.add_theme_font_size_override("font_size", 13)
 	row.add_child(l)
 	var track := PanelContainer.new()
@@ -451,7 +451,7 @@ func _process(delta: float) -> void:
 	_water_veil.visible = cam != null and Region.water_level_at(get_tree(), cam.global_position) > cam.global_position.y
 	if player != null and not _help_dodge and player.dodge_known():
 		_help_dodge = true   # väistön näppäin kerrotaan, kun väistö on ansaittu
-		Events.message.emit("[Väistö: %s]" % KeyBindings.key_name("dodge"), "info")
+		Events.message.emit("[Dodge: %s]" % KeyBindings.key_name("dodge"), "info")
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = 2.0
@@ -480,16 +480,16 @@ func _process(delta: float) -> void:
 	_st_fill.size.x = BAR_W * v.stamina / v.max_stamina
 	_st_fill.self_modulate = Noir.ST_BAR if v.stamina > 10.0 else Color("8a5a1c")
 	var prog := run.progression
-	_level_num.text = "TASO %d" % prog.level
+	_level_num.text = "LEVEL %d" % prog.level
 	_level_label.text = run.form_name()
-	_points_label.text = "Taitopisteet %d" % prog.skill_points
+	_points_label.text = "Skill points %d" % prog.skill_points
 	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
 	_hp_text.text = "%d / %d" % [ceili(v.hp), int(v.max_hp)]
 	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
 	_st_text.text = "%d / %d" % [int(v.stamina), int(v.max_stamina)]
 	_xp_text.text = "" if prog.at_cap() else "%d / %d" % [int(prog.xp), int(prog.xp_needed())]
-	_hunger_text.text = "" if not run.is_hungry() else "NÄLKÄ"
+	_hunger_text.text = "" if not run.is_hungry() else "HUNGER"
 	_hunger_text.add_theme_color_override("font_color", Noir.WARN)
 	_hunger_fill.self_modulate = Noir.FOOD_BAR if not run.is_hungry() else Color("a0402a")
 	_prompt.text = KeyBindings.localize(player.interact_prompt())
@@ -673,7 +673,7 @@ func _toggle_map() -> void:
 	var w := GameState.world
 	if debug_map_def.is_empty() and (w == null or not w.flags.has("map")):
 		Sfx.play("ui_error")
-		Events.message.emit("[Sinulla ei ole karttaa.]", "warn")
+		Events.message.emit("[You have no map.]", "warn")
 		return
 	_map = Control.new()
 	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -797,7 +797,7 @@ func _on_buy_pressed(id: String) -> void:
 
 # --- Evoluutioruutu -----------------------------------------------------------
 
-const STAT_LABELS := {"attack": "Hyökkäys", "defense": "Puolustus", "speed": "Nopeus", "magic": "Taikavoima", "max_hp": "HP", "max_stamina": "Stamina", "max_mp": "MP"}
+const STAT_LABELS := {"attack": "Attack", "defense": "Defense", "speed": "Speed", "magic": "Magic", "max_hp": "HP", "max_stamina": "Stamina", "max_mp": "MP"}
 
 
 func _set_evo(open: bool) -> void:
@@ -853,11 +853,11 @@ func _rebuild_evo_inner() -> void:
 		_evo_body.remove_child(c)   # heti pois: vanha ja uusi sisältö eivät ole yhtä aikaa (ei venähdystä eikä tärähdystä)
 		c.queue_free()
 	var run := GameState.run
-	var title := _text("KEHITYS", UiStyle.F_TITLE, UiStyle.GOLD)
+	var title := _text("EVOLUTION", UiStyle.F_TITLE, UiStyle.GOLD)
 	title.add_theme_font_override("font", UiStyle.title_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(title)
-	var sub := _text(("%s   →   valitse seuraava muoto" % run.form_name()) if run.progression.at_cap() else run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
+	var sub := _text(("%s   →   choose the next form" % run.form_name()) if run.progression.at_cap() else run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_evo_body.add_child(sub)
 	_evo_body.add_child(_rule())
@@ -866,11 +866,11 @@ func _rebuild_evo_inner() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_evo_body.add_child(row)
 	if not run.progression.at_cap():
-		var st := _text("Taso %d / %d: kehitys avautuu, kun taso on katossa." % [run.progression.level, run.progression.level_cap()], UiStyle.F_BODY, UiStyle.TEXT, 760)
+		var st := _text("Level %d / %d: evolution opens when the level is capped." % [run.progression.level, run.progression.level_cap()], UiStyle.F_BODY, UiStyle.TEXT, 760)
 		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(st)
 	elif run.available_forms().is_empty():
-		var st2 := _text("Ei vielä kehityssuuntia: yksikään muoto ei ole avoinna.", UiStyle.F_BODY, UiStyle.TEXT, 760)
+		var st2 := _text("No evolution paths yet: no form is available.", UiStyle.F_BODY, UiStyle.TEXT, 760)
 		st2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(st2)
 	for id in (run.available_forms() if run.progression.at_cap() else []):
@@ -894,10 +894,10 @@ func _rebuild_evo_inner() -> void:
 				var shown := ("%d" % int(absf(amount))) if is_equal_approx(absf(amount), roundf(absf(amount))) else ("%.1f" % absf(amount))
 				v.add_child(_text("%s  %s%s" % [STAT_LABELS.get(k, k), "+" if amount > 0 else "−", shown], UiStyle.F_BODY, UiStyle.GREEN if amount > 0 else Color(0.9, 0.4, 0.3)))
 		for sid in f.get("skills", []):
-			v.add_child(_text("Taito: %s" % run.name_of(sid), UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
-		v.add_child(_text("Tasokatto %d" % int(f["level_cap"]), UiStyle.F_SMALL, UiStyle.MUTED))
+			v.add_child(_text("Skill: %s" % run.name_of(sid), UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
+		v.add_child(_text("Level cap %d" % int(f["level_cap"]), UiStyle.F_SMALL, UiStyle.MUTED))
 		var btn := Button.new()
-		btn.text = "Kehity"
+		btn.text = "Evolve"
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(_on_evolve_pressed.bind(id))
 		v.add_child(btn)
@@ -917,21 +917,21 @@ func _rebuild_evo_inner() -> void:
 			var lk := VBoxContainer.new()   # muodon nimi ja ehto omilla riveillään
 			lk.add_theme_constant_override("separation", 0)
 			lk.add_child(_text(str(lf["name"]), UiStyle.F_SMALL, UiStyle.TEXT, 760))
-			lk.add_child(_text(str(lf.get("hint", "Ehdot eivät vielä täyty.")), UiStyle.F_SMALL, UiStyle.MUTED, 760))
+			lk.add_child(_text(str(lf.get("hint", "The conditions are not yet met.")), UiStyle.F_SMALL, UiStyle.MUTED, 760))
 			locked_row.add_child(lk)
 		if locked_row.get_child_count() > 0:
 			_evo_body.add_child(_rule())
-			_evo_body.add_child(_text("Arviointi paljastaa vielä suljetut polut:", UiStyle.F_SMALL, UiStyle.BRONZE))
+			_evo_body.add_child(_text("Inspection reveals paths that are still closed:", UiStyle.F_SMALL, UiStyle.BRONZE))
 			_evo_body.add_child(locked_row)
 	_evo_body.add_child(_rule())
-	_evo_body.add_child(_text("Voit myös lykätä (%s tai Esc): kokemus kertyy talteen." % KeyBindings.key_name("evolve"), UiStyle.F_SMALL, UiStyle.MUTED))
+	_evo_body.add_child(_text("You can also postpone (%s or Esc): experience keeps accumulating." % KeyBindings.key_name("evolve"), UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 func _on_evolve_pressed(id: String) -> void:
 	_set_evo(false)
 	# evoluutio on lepohetki: se kestää ja pelaaja on puolustuskyvytön (Player.start_evolution)
 	if player == null or not player.start_evolution(id):
-		Events.message.emit("[Evoluutiota ei voitu aloittaa tässä. Etsi rauhallinen paikka.]", "warn")
+		Events.message.emit("[Evolution cannot begin here. Find a quiet place.]", "warn")
 
 
 # --- Kuolema ----------------------------------------------------------------
@@ -973,7 +973,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("Kuolit.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Kaikki alkaa alusta: maailma nollautuu, ja synnyt toiseen paikkaan luolassa."], "[R] tai [Enter] aloita alusta")
+	_end_screen("You died.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Everything starts over: the world resets, and you are born in another place in the cave."], "[R] or [Enter] to start over")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
@@ -981,7 +981,7 @@ func _on_victory() -> void:
 	_victory = true
 	await get_tree().create_timer(1.5).timeout
 	var run := GameState.run
-	Events.message.emit("[Syvyys on valloitettu. Olet %s, taso %d. Aikaa on kulunut %d min. Peli jatkuu.]" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)], "highlight")
+	Events.message.emit("[The depths are conquered. You are %s, level %d. %d min have passed. The game continues.]" % [run.form_name(), run.progression.level, int(GameState.run_seconds() / 60.0)], "highlight")
 
 
 func _input(event: InputEvent) -> void:
@@ -1034,7 +1034,7 @@ func _update_clock() -> void:
 		_zone_label.text = _region_name
 		return
 	var h := Ecology.hour_of(GameState.world.play_seconds)
-	_zone_label.text = "%s\n%s" % [_region_name, "Yö" if Ecology.is_night(h) else ("Aamu" if h < 11.0 else ("Päivä" if h < 18.0 else "Ilta"))]
+	_zone_label.text = "%s\n%s" % [_region_name, "Night" if Ecology.is_night(h) else ("Morning" if h < 11.0 else ("Day" if h < 18.0 else "Evening"))]
 
 
 # --- Taukovalikko (Esc) ---------------------------------------------------------------------
@@ -1066,14 +1066,14 @@ func _toggle_pause() -> void:
 	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
 	var title := Label.new()
-	title.text = "TAUKO"
+	title.text = "PAUSE"
 	title.theme_type_variation = &"Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var orn := Noir.ornament()
 	orn.custom_minimum_size.y = 20
 	v.add_child(orn)
-	for entry in [["JATKA", _close_pause], ["PÄÄVALIKKOON", _to_main_menu], ["LOPETA", _quit_game]]:
+	for entry in [["CONTINUE", _close_pause], ["MAIN MENU", _to_main_menu], ["QUIT", _quit_game]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.focus_mode = Control.FOCUS_ALL
@@ -1081,7 +1081,7 @@ func _toggle_pause() -> void:
 		b.pressed.connect(entry[1])
 		v.add_child(b)
 	var hint := Label.new()
-	hint.text = "Esc palaa peliin\nPeli tallentuu automaattisesti"
+	hint.text = "Esc returns to the game"
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1171,7 +1171,7 @@ func _rebuild_loot_inner() -> void:
 	v.add_child(_rule())
 	var items: Array = _loot_box.contents()
 	if items.is_empty():
-		var empty := _text("Tyhjä.", UiStyle.F_BODY, UiStyle.MUTED)
+		var empty := _text("Empty.", UiStyle.F_BODY, UiStyle.MUTED)
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(empty)
 	var eq: Equipment = GameState.run.equipment
@@ -1185,8 +1185,8 @@ func _rebuild_loot_inner() -> void:
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(col)
 		if str(it["kind"]) == "key":
-			col.add_child(_text("Kartta", UiStyle.F_SUB, UiStyle.GOLD))
-			col.add_child(_text("Näyttää alueen rakenteen. M avaa.", UiStyle.F_SMALL, UiStyle.TEXT, 420))
+			col.add_child(_text("Map", UiStyle.F_SUB, UiStyle.GOLD))
+			col.add_child(_text("Shows the layout of the area. M opens it.", UiStyle.F_SMALL, UiStyle.TEXT, 420))
 		elif str(it["kind"]) == "equip":
 			var d: Dictionary = DataDB.equipment["items"][str(it["id"])]
 			var nh := HBoxContainer.new()   # nimi ja paikka omissa tiloissaan
@@ -1198,9 +1198,9 @@ func _rebuild_loot_inner() -> void:
 		else:
 			var d2: Dictionary = DataDB.items[str(it["id"])]
 			col.add_child(_text("%s  x%d" % [str(d2["name"]), int(it.get("count", 1))], UiStyle.F_SUB, UiStyle.GOLD))
-			col.add_child(UiStyle.parts_row("Ravinto +%d · voi antaa lahjaksi" % int(d2["hunger"]), UiStyle.F_SMALL, UiStyle.TEXT, 420.0))
+			col.add_child(UiStyle.parts_row("Nutrition +%d · can be given as a gift" % int(d2["hunger"]), UiStyle.F_SMALL, UiStyle.TEXT, 420.0))
 		var b := Button.new()
-		b.text = "Ota"
+		b.text = "Take"
 		b.custom_minimum_size = Vector2(90, 40)
 		b.focus_mode = Control.FOCUS_NONE
 		var idx := i
@@ -1215,7 +1215,7 @@ func _rebuild_loot_inner() -> void:
 	v.add_child(foot)
 	if not items.is_empty():
 		var all := Button.new()
-		all.text = "Ota kaikki"
+		all.text = "Take all"
 		all.custom_minimum_size = Vector2(170, 42)
 		all.focus_mode = Control.FOCUS_NONE
 		all.pressed.connect(func() -> void:
@@ -1223,12 +1223,12 @@ func _rebuild_loot_inner() -> void:
 			_rebuild_loot.call_deferred())
 		foot.add_child(all)
 	var close := Button.new()
-	close.text = "Sulje"
+	close.text = "Close"
 	close.custom_minimum_size = Vector2(140, 42)
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(_close_loot)
 	foot.add_child(close)
-	v.add_child(_text("Ota esineet reppuun. Varusteet puetaan %s-valikossa. %s tai Esc sulkee." % [KeyBindings.key_name("menu"), KeyBindings.key_name("interact")], UiStyle.F_SMALL, UiStyle.MUTED))
+	v.add_child(_text("Take items into your backpack. Gear is equipped in the %s menu. %s or Esc closes." % [KeyBindings.key_name("menu"), KeyBindings.key_name("interact")], UiStyle.F_SMALL, UiStyle.MUTED))
 
 
 func _close_loot() -> void:

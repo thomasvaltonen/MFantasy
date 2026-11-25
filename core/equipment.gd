@@ -110,7 +110,7 @@ func describe_parts(id: String) -> Array:
 		var shown := ("%d %%" % int(round(absf(v) * 100.0))) if k in pct else ("%d" % int(round(absf(v))))
 		parts.append({"text": "%s %s%s" % [labels.get(k, k), sign_s, shown], "help": str(helps.get(k, ""))})
 	for sid in d.get("skill_levels", {}):
-		parts.append({"text": "Taito: %s +%d" % [str(skill_defs[sid]["name"]), int(d["skill_levels"][sid])], "help": str(helps.get("skill", ""))})
+		parts.append({"text": "Skill: %s +%d" % [str(skill_defs[sid]["name"]), int(d["skill_levels"][sid])], "help": str(helps.get("skill", ""))})
 	return parts
 
 

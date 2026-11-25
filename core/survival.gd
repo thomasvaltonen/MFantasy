@@ -220,7 +220,7 @@ static func threat_label(ratio: float) -> String:
 	if ratio >= float(t["dangerous_ratio"]):
 		return "vaarallinen"
 	if ratio >= float(t["even_ratio"]):
-		return "tasaväkinen"
+		return "evenly matched"
 	return "heikompi"
 
 

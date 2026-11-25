@@ -112,14 +112,14 @@ func _make_card(id: String) -> Control:
 		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		thumb.add_child(q)
 	var nm := Label.new()
-	nm.text = str(def.get("name", id)) if visited else "Tuntematon alue"
+	nm.text = str(def.get("name", id)) if visited else "Unknown area"
 	nm.theme_type_variation = &"Caps"
 	nm.add_theme_color_override("font_color", Noir.SEL if visited else Noir.MUTED)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(nm)
 	var st := Label.new()
-	st.text = "Tässä olet" if id == current_region else (" " if visited else "Ei vielä käyty")
+	st.text = "You are here" if id == current_region else (" " if visited else "Not yet visited")
 	st.theme_type_variation = &"Hint"
 	st.add_theme_color_override("font_color", Noir.ACCENT if id == current_region else Noir.MUTED)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

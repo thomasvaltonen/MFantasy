@@ -34,7 +34,7 @@ static func relation_kind(a: String, b: String) -> String:
 	for r in cfg()["relations"]:
 		if (r["a"] == a and r["b"] == b) or (r["a"] == b and r["b"] == a):
 			return str(r["kind"])
-	return "välinpitämätön"
+	return "indifferent"
 
 
 static func at_war(a: String, b: String) -> bool:

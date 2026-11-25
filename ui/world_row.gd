@@ -55,12 +55,12 @@ func _ready() -> void:
 	_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_info)
 	var cont := Button.new()
-	cont.text = "Jatka"
+	cont.text = "Continue"
 	cont.custom_minimum_size = Vector2(110, 40)
 	cont.pressed.connect(func() -> void: continue_pressed.emit())
 	row.add_child(cont)
 	var del := Button.new()
-	del.text = "Poista"
+	del.text = "Delete"
 	del.custom_minimum_size = Vector2(110, 40)
 	del.pressed.connect(func() -> void: delete_pressed.emit())
 	row.add_child(del)
@@ -69,7 +69,7 @@ func _ready() -> void:
 
 
 func continue_button() -> Button:
-	return find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return (b as Button).text == "Jatka")[0]
+	return find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return (b as Button).text == "Continue")[0]
 
 
 func _set_hover(v: bool) -> void:
@@ -99,7 +99,7 @@ func commit() -> void:
 	var n := _edit.text.strip_edges().left(40)
 	if n == "":
 		_edit.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))   # tyhjää nimeä ei hyväksytä: kenttä pysyy auki
-		_edit.placeholder_text = "Nimi ei voi olla tyhjä"
+		_edit.placeholder_text = "The name cannot be empty"
 		return
 	_edit.remove_theme_color_override("font_color")
 	if n != world_name and Worlds.rename(world_id, n):

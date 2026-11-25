@@ -482,18 +482,18 @@ const inspect_kind := "nest"
 
 
 func appraise_lines(level: int) -> Array:
-	var lines: Array = ["Pesä"]
+	var lines: Array = ["Den"]
 	if is_destroyed:
-		lines.append("Tuhottu. Se ei enää tuota asukkaita.")
+		lines.append("Destroyed. It no longer produces inhabitants.")
 		return lines
 	if level >= 2:
-		lines.append("Kestävyys  %d / %d" % [maxf(hp, 0.0), max_hp])
+		lines.append("Durability  %d / %d" % [maxf(hp, 0.0), max_hp])
 	if level >= 3:
 		var st: Dictionary = GameState.world.nest(GameState.world.current_region, nest_id) if GameState.world != null else {}
 		var fid := Factions.of(species)
-		lines.append("Ryhmittymä: %s   ·   asukkaita noin %d / %d" % [str(Factions.cfg()["factions"][fid]["name"]) if fid != "" else "?", int(round(float(st.get("pop", 0.0)))), int(st.get("cap", 0))])
+		lines.append("Faction: %s   ·   about %d / %d inhabitants" % [str(Factions.cfg()["factions"][fid]["name"]) if fid != "" else "?", int(round(float(st.get("pop", 0.0)))), int(st.get("cap", 0))])
 	if level >= 4:
-		lines.append("Tuhoaminen palkitsee aarteella. Vartijat puolustavat sitä.")
+		lines.append("Destroying it rewards a hoard. Guardians defend it.")
 	return lines
 
 

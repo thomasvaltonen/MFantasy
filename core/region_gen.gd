@@ -146,7 +146,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 			"+z": yaw = 0.0
 			"-z": yaw = PI
 		var sec: Dictionary = (DataDB.rooms.get("security", {}) as Dictionary).get(region_id, {}).get(str(tr["id"]), {})   # lukitus (data/rooms.json security)
-		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Arkku", "contents": contents, "room": str(tr["id"]), "lock": sec.get("lock", {}), "lock_hint": str(sec.get("hint", ""))})
+		(st["chests"] as Array).append({"id": world.new_id(), "pos": [tr["pos"][0], tr["pos"][1], tr["pos"][2]], "yaw": yaw, "opened": false, "kind": "chest", "label": "Chest", "contents": contents, "room": str(tr["id"]), "lock": sec.get("lock", {}), "lock_hint": str(sec.get("hint", ""))})
 	# laiduntavien suurten olentojen laidunpaikoilla on kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
 	for w in def.get("wanderers", []):
 		for gs in w.get("grazing", []):
@@ -186,7 +186,7 @@ static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: Rando
 	var loot: Array = []
 	for _k in int((g.get("hoard", {}) as Dictionary).get("equipment", 2)):
 		loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
-	(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Kätkö", "contents": loot, "room": ""})
+	(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Cache", "contents": loot, "room": ""})
 
 
 ## Satunnainen varuste alueen tasolle (tier tai sen alapuolelta); jo omistetut vältetään, jos mahdollista.

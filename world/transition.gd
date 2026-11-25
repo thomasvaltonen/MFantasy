@@ -91,15 +91,15 @@ func _process(_delta: float) -> void:
 func prompt() -> String:
 	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
 	if is_open():
-		return "[E] Siirry: %s" % target
-	return "Suljettu: %s" % target
+		return "[E] Travel: %s" % target
+	return "Closed: %s" % target
 
 
 func interact(_player: Node) -> void:
 	if Time.get_ticks_msec() / 1000.0 < enabled_at:
 		return
 	if not is_open():
-		Events.message.emit(blocked_msg if blocked_msg != "" else "[Tie ei avaudu.]", "warn")
+		Events.message.emit(blocked_msg if blocked_msg != "" else "[The way will not open.]", "warn")
 		return
 	triggered.emit(self)
 
@@ -109,18 +109,18 @@ const inspect_kind := "gate"
 
 func appraise_lines(level: int) -> Array:
 	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
-	var lines: Array = ["Tunnelin pää"]
+	var lines: Array = ["Tunnel end"]
 	if level >= 2:
-		lines.append("Vie kohteeseen: %s" % target)
+		lines.append("Leads to: %s" % target)
 	if level >= 3:
-		lines.append("Tila: " + ("auki" if is_open() else "suljettu"))
+		lines.append("State: " + ("open" if is_open() else "closed"))
 	if level >= 4 and not is_open():
 		var q := ""
 		if requires.has("stat"):
-			q = "kehittyneempi muoto"
+			q = "a more evolved form"
 		elif requires.has("skill"):
-			q = "vahvempi taito"
+			q = "a stronger skill"
 		elif requires.has("counter"):
-			q = "saavutus"
-		lines.append("Tien avaamiseen tarvitaan: %s" % q)
+			q = "an achievement"
+		lines.append("To open the way you need: %s" % q)
 	return lines

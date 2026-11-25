@@ -29,29 +29,29 @@ const RUIN_PARTS := [
 
 func appraise_lines(level: int) -> Array:
 	if kind == "ruin":
-		var rl: Array = ["Rauniosali"]
+		var rl: Array = ["Ruined hall"]
 		if level >= 2:
-			rl.append("Kivinen kaari on sortunut, mutta kynnys ja penkit ovat paikoillaan: tämä oli joskus käytetty tila.")
+			rl.append("The stone arch has collapsed, but the threshold and benches are still in place: this was once a used space.")
 		if level >= 3:
-			rl.append("Patsas katsoo kynnykselle. Alttarin kivi on kulunut keskeltä: sen ääressä on seisottu monta kertaa.")
+			rl.append("The statue gazes at the threshold. The altar stone is worn in the middle: many have stood before it.")
 		return rl
 	if STATUES.has(kind):
-		var sl: Array = ["Kivisukuisten patsas"]
+		var sl: Array = ["Statue of the stone kin"]
 		if level >= 2:
-			sl.append("Vartija, joka on kaiverrettu kiveen luolan käytävän suulle. Katse on yhä käytävässä.")
+			sl.append("A guardian carved into the stone at the mouth of the cave passage. Its gaze is still on the passage.")
 		if level >= 3:
-			sl.append("Jalustassa on kuluneita merkkejä: vartijat vaihtuivat täällä, kunnes joku lopetti vaihtamisen.")
+			sl.append("The pedestal bears worn marks: the guards changed here, until someone stopped changing them.")
 		if level >= 4:
-			sl.append("Irtokivet patsaan ympärillä ovat kasautuneet vuosien mittaan. Kukaan ei ole korjannut paikkaa.")
+			sl.append("Loose stones around the statue have piled up over the years. Nobody has repaired the place.")
 		return sl
 	if kind == "camp":
-		var lines: Array = ["Hylätty leiri"]
+		var lines: Array = ["Abandoned camp"]
 		if level >= 2:
-			lines.append("Tuhkaa on jäljellä, mutta tuli on sammunut aikaa sitten.")
+			lines.append("Ashes remain, but the fire went out long ago.")
 		if level >= 3:
-			lines.append("Luut on jyrsitty puhtaiksi. Joku lähti kiireellä.")
+			lines.append("The bones are gnawed clean. Someone left in a hurry.")
 		return lines
-	var l2: Array = ["Pystyyn nostetut kivet"]
+	var l2: Array = ["Raised stones"]
 	if level >= 2:
 		lines2_hint(l2)
 	return l2
@@ -76,7 +76,7 @@ func _facing_yaw(fallback: float) -> float:
 
 
 func lines2_hint(lines: Array) -> void:
-	lines.append("Joku on asettanut ne tarkoituksella. Merkki reviiristä tai muistomerkki.")
+	lines.append("Someone placed them on purpose. A territory marker or a memorial.")
 
 
 func _ready() -> void:

@@ -1030,13 +1030,13 @@ func _tick_chase(delta: float) -> void:
 	var leash := float(cp["leash"])
 	if leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_giant:
 		_disengage_t = 4.0
-		_end_reason = "reviirin raja"
+		_end_reason = "territory limit"
 		_begin_search()
 		return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
 	if dist > 2.5 and not is_giant and not _fits_where_player_is():
 		_disengage_t = 4.0
-		_end_reason = "matala katto"
+		_end_reason = "low ceiling"
 		_begin_search()
 		return
 	# Väsyminen vain, jos takaa-ajaja on pelaajaa hitaampi: samannopeuksisesta ei pääse eroon pelkällä juoksemisella.
@@ -1113,7 +1113,7 @@ func _tick_search(delta: float) -> void:
 		_t = 2.0
 		if _chase_t >= 3.0 and _player_alive():
 			Events.counter.emit("escapes", 1.0)
-			Events.message.emit("[Vihollinen menetti jäljen. Pääsit pakoon.]", "info")
+			Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
 		_chase_t = 0.0
 
 
@@ -1463,27 +1463,27 @@ func _pick_flee_goal() -> Vector3:
 
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
 func appraise_lines(level: int) -> Array:
-	var lines: Array = [str(cfg["name"]) + ("  (harvinainen yksilö)" if rare else "")]
+	var lines: Array = [str(cfg["name"]) + ("  (rare individual)" if rare else "")]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
-		lines.append("Vastus: %s" % threat_text())
+		lines.append("Resistance: %s" % threat_text())
 	if level >= 3 and faction_id() != "":
-		lines.append("Ryhmittymä: %s   ·   asenne sinuun: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "liittolainen", "friendly": "ystävällinen", "neutral": "välinpitämätön", "hostile": "vihamielinen"}.get(attitude(), "?")])
+		lines.append("Faction: %s   ·   attitude toward you: %s" % [str(Factions.cfg()["factions"][faction_id()]["name"]), {"allied": "ally", "friendly": "friendly", "neutral": "indifferent", "hostile": "hostile"}.get(attitude(), "?")])
 	if level >= 3:
-		lines.append("Tila: %s" % ("nälkäinen" if is_hungry() else ("kylläinen" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "tyydytetty")))
+		lines.append("State: %s" % ("hungry" if is_hungry() else ("sated" if satiety > float(DataDB.survival["hunt"]["sated_above"]) else "satisfied")))
 	if level >= 3 and presence_reason != "":
-		lines.append("Havainto: %s" % Presence.hint(presence_reason))
+		lines.append("Sign: %s" % Presence.hint(presence_reason))
 	if level >= 3 and nest_id != "" and not is_giant:
 		var info := Ecology.species(monster_id)
 		var rr := _react()
-		var standing := "Pelkää sinua" if rr == "flee" else (("Varoo sinua (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Pitää sinua uhkana tai saaliina")
-		lines.append("Asema: %s   ·   %s   ·   %s" % [standing, "lepää" if _is_resting() else "aktiivinen", "saalistaja" if not (info.get("prey", []) as Array).is_empty() else "saalis"])
+		var standing := "Fears you" if rr == "flee" else (("Wary of you (%d %%)" % int(round(_caution * 100.0))) if rr == "wary" else "Sees you as a threat or prey")
+		lines.append("Standing: %s   ·   %s   ·   %s" % [standing, "resting" if _is_resting() else "active", "predator" if not (info.get("prey", []) as Array).is_empty() else "prey"])
 	if level >= 3 and not is_leader and float(Ecology.species(monster_id).get("birth_per_hour", 1.0)) <= 0.0:
-		lines.append("Ei lisäänny: laji ei synnytä uusia yksilöitä")
+		lines.append("Does not breed: the species produces no new individuals")
 	if level >= 3:
-		lines.append("Vahinko %d   ·   Vauhti %.1f   ·   Ennakkovaroitus %.2f s" % [damage_value(), _chase_speed(), _tele()])
+		lines.append("Damage %d   ·   Speed %.1f   ·   Telegraph %.2f s" % [damage_value(), _chase_speed(), _tele()])
 	if level >= 4 and advantage() != "":
-		lines.append("Etu: %s   ·   vastakeino: %s" % [{"leap": "lyhyt ponnahdus", "ranged": "kaukohyökkäys"}.get(advantage(), "?"), ", ".join(_adv_cfg()["counters"])])
+		lines.append("Edge: %s   ·   counter: %s" % [{"leap": "short leap", "ranged": "ranged attack"}.get(advantage(), "?"), ", ".join(_adv_cfg()["counters"])])
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
@@ -1727,7 +1727,7 @@ func _enrage() -> void:
 	var b: Dictionary = cfg["enrage"]
 	_speed_mult = float(b["enrage_speed"])
 	_tele_mult = float(b["enrage_telegraph"])
-	Events.message.emit("[%s raivostuu!]" % str(cfg["name"]), "warn")
+	Events.message.emit("[%s flies into a rage!]" % str(cfg["name"]), "warn")
 	Fx.shake.emit(0.35, 0.5)
 	_flash(Color(1.0, 0.2, 0.1), 0.8)
 

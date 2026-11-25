@@ -9,33 +9,33 @@ static var path_override := ""
 
 ## [toiminto, nimi, oletus]; oletus on {"key": physical Key} tai {"mouse": MouseButton}
 const ACTIONS := [
-	["move_forward", "Eteen", {"key": KEY_W}],
-	["move_back", "Taakse", {"key": KEY_S}],
-	["move_left", "Vasemmalle", {"key": KEY_A}],
-	["move_right", "Oikealle", {"key": KEY_D}],
-	["sprint", "Juoksu", {"key": KEY_SHIFT}],
-	["sneak", "Hiipiminen (vaihto)", {"key": KEY_CTRL}],
-	["jump", "Hyppy", {"key": KEY_SPACE}],
-	["dodge", "Väistö", {"key": KEY_Q}],
-	["attack_light", "Kevyt isku", {"mouse": MOUSE_BUTTON_LEFT}],
-	["attack_heavy", "Raskas isku", {"mouse": MOUSE_BUTTON_RIGHT}],
-	["skill_1", "Taito 1", {"key": KEY_1}],
-	["skill_2", "Taito 2", {"key": KEY_2}],
-	["skill_3", "Taito 3", {"key": KEY_3}],
-	["skill_4", "Taito 4", {"key": KEY_4}],
-	["interact", "Syö / avaa", {"key": KEY_E}],
-	["appraise", "Arvioi", {"key": KEY_F}],
-	["rest", "Lepää", {"key": KEY_Z}],
-	["zoom", "Tarkka katselu (pidä)", {"key": KEY_C}],
-	["stash", "Kätke", {"key": KEY_T}],
-	["gift", "Lahja", {"key": KEY_G}],
-	["threaten", "Uhkaile", {"key": KEY_H}],
-	["evolve", "Kehity", {"key": KEY_V}],
-	["map", "Kartta", {"key": KEY_M}],
-	["menu", "Valikko", {"key": KEY_TAB}],
+	["move_forward", "Forward", {"key": KEY_W}],
+	["move_back", "Backward", {"key": KEY_S}],
+	["move_left", "Left", {"key": KEY_A}],
+	["move_right", "Right", {"key": KEY_D}],
+	["sprint", "Run", {"key": KEY_SHIFT}],
+	["sneak", "Sneak (toggle)", {"key": KEY_CTRL}],
+	["jump", "Jump", {"key": KEY_SPACE}],
+	["dodge", "Dodge", {"key": KEY_Q}],
+	["attack_light", "Light attack", {"mouse": MOUSE_BUTTON_LEFT}],
+	["attack_heavy", "Heavy attack", {"mouse": MOUSE_BUTTON_RIGHT}],
+	["skill_1", "Skill 1", {"key": KEY_1}],
+	["skill_2", "Skill 2", {"key": KEY_2}],
+	["skill_3", "Skill 3", {"key": KEY_3}],
+	["skill_4", "Skill 4", {"key": KEY_4}],
+	["interact", "Eat / open", {"key": KEY_E}],
+	["appraise", "Inspect", {"key": KEY_F}],
+	["rest", "Rest", {"key": KEY_Z}],
+	["zoom", "Inspect (hold)", {"key": KEY_C}],
+	["stash", "Stash", {"key": KEY_T}],
+	["gift", "Gift", {"key": KEY_G}],
+	["threaten", "Threaten", {"key": KEY_H}],
+	["evolve", "Evolve", {"key": KEY_V}],
+	["map", "Map", {"key": KEY_M}],
+	["menu", "Menu", {"key": KEY_TAB}],
 ]
 ## Kiinteät näppäimet (näytetään asetuksissa vain luettavina): [näppäin, toiminto]
-const FIXED := [["Esc", "Tauko ja peruminen"], ["?", "Bugiraportti"], ["F11", "Koko näyttö"], ["R / Enter", "Paluu lepopaikkaan kuoleman jälkeen"]]
+const FIXED := [["Esc", "Pause and cancel"], ["?", "Bug report"], ["F11", "Fullscreen"], ["R / Enter", "Restart after death"]]
 const RESERVED := [KEY_ESCAPE, KEY_QUESTION, KEY_F11]
 
 static var _custom: Dictionary = {}   # toiminto -> {"key": int} | {"mouse": int}
@@ -173,16 +173,16 @@ static func is_default(action: String) -> bool:
 static func binding_text(b: Dictionary) -> String:
 	if b.has("mouse"):
 		match int(b["mouse"]):
-			MOUSE_BUTTON_LEFT: return "Hiiri vas."
-			MOUSE_BUTTON_RIGHT: return "Hiiri oik."
-			MOUSE_BUTTON_MIDDLE: return "Hiiri keski"
-			MOUSE_BUTTON_XBUTTON1: return "Hiiri sivu 1"
-			MOUSE_BUTTON_XBUTTON2: return "Hiiri sivu 2"
-		return "Hiiri"
+			MOUSE_BUTTON_LEFT: return "Mouse left"
+			MOUSE_BUTTON_RIGHT: return "Mouse right"
+			MOUSE_BUTTON_MIDDLE: return "Mouse middle"
+			MOUSE_BUTTON_XBUTTON1: return "Mouse side 1"
+			MOUSE_BUTTON_XBUTTON2: return "Mouse side 2"
+		return "Mouse"
 	if b.has("key"):
 		var code := int(b["key"])
 		if code == KEY_SPACE:
-			return "Väli"
+			return "Space"
 		var layout := DisplayServer.keyboard_get_keycode_from_physical(code as Key) if DisplayServer.get_name() != "headless" else 0
 		var s := OS.get_keycode_string((layout if int(layout) != 0 else code) as Key)
 		return s if s != "" else "?"

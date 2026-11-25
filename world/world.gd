@@ -187,8 +187,8 @@ func _try_hand_over() -> void:
 		if Region.water_level_at(get_tree(), player.global_position) > -INF:
 			player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
 			get_tree().create_timer(1.2).timeout.connect(func() -> void:
-				Events.message.emit("[Ui pois vedestä!]", "info")
-				Events.message.emit("[Ylös: %s, alas: %s, tai uidessa katseen suuntaan]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
+				Events.message.emit("[Swim out of the water!]", "info")
+				Events.message.emit("[Up: %s, down: %s, or swim in the direction you look]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
 	play_started.emit()
 
 
@@ -258,7 +258,7 @@ func _on_transition(t: Transition) -> void:
 	await tw.finished
 	# latausnäyttö kaikissa alueiden välisissä siirtymissä (vähintään 1,6 s, ettei kuva vilahda)
 	var shown_at := Time.get_ticks_msec()
-	var ls := LoadingScreen.show_on(self, "Alue latautuu")
+	var ls := LoadingScreen.show_on(self, "Area loading")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# odota tarvittaessa taustagenerointia (musta ruutu)

@@ -6,7 +6,7 @@ extends Node3D
 var world_id := -1
 var region_id := ""
 var kind := "chest"      # chest | cache
-var label := "Arkku"
+var label := "Chest"
 var opened := false
 var reach := 2.6
 const inspect_kind := "chest"
@@ -59,16 +59,16 @@ func prompt() -> String:
 	var n := contents().size()
 	if not opened:
 		if is_locked():
-			return "Lukittu: %s" % label
-		return "[E] Avaa: %s" % label
+			return "Locked: %s" % label
+		return "[E] Open: %s" % label
 	if n > 0:
-		return "[E] Tutki: %s (%d)" % [label, n]
+		return "[E] Search: %s (%d)" % [label, n]
 	return ""
 
 
 func interact(_player: Node) -> void:
 	if is_locked():
-		Events.message.emit("[Arkku on lukossa. Se ei aukea vielä sinulta.]", "warn")
+		Events.message.emit("[The chest is locked. You cannot open it yet.]", "warn")
 		Sfx.play("ui_error", 0.1)
 		return
 	if not opened:
@@ -95,13 +95,13 @@ func take(index: int) -> bool:
 	if str(it["kind"]) == "key":
 		if str(it["id"]) == "map" and GameState.world != null:
 			GameState.world.flags["map"] = true
-			Events.message.emit("[Löysit kartan. M avaa sen.]", "milestone")
+			Events.message.emit("[You found a map. M opens it.]", "milestone")
 	elif str(it["kind"]) == "equip":
 		run.equipment.add_item(str(it["id"]))
-		Events.message.emit("[Otit: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "highlight")
+		Events.message.emit("[You took: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "highlight")
 	else:
 		run.pouch[str(it["id"])] = int(run.pouch.get(str(it["id"]), 0)) + int(it.get("count", 1))
-		Events.message.emit("[Otit: %s x%d.]" % [str(DataDB.items[str(it["id"])]["name"]), int(it.get("count", 1))], "info")
+		Events.message.emit("[You took: %s x%d.]" % [str(DataDB.items[str(it["id"])]["name"]), int(it.get("count", 1))], "info")
 	list.remove_at(index)
 	return true
 
@@ -115,13 +115,13 @@ func appraise_lines(level: int) -> Array:
 	var lines: Array = [label]
 	var n := contents().size()
 	if level >= 2:
-		lines.append("Avattu: " + ("kyllä" if opened else "ei"))
+		lines.append("Opened: " + ("yes" if opened else "no"))
 	if level >= 3 and opened:
-		lines.append("Sisällä: %d kohdetta" % n if n > 0 else "Tyhjä.")
+		lines.append("Inside: %d items" % n if n > 0 else "Empty.")
 	if level >= 4 and not opened:
-		lines.append("Raskas. Sisällä on jotain arvokasta.")
+		lines.append("Heavy. Something valuable is inside.")
 	if level >= 3 and is_locked():
 		var hint := str(_state().get("lock_hint", ""))
-		var q := "kehittyneempi muoto" if hint == "stat" else ("vahvempi taito" if hint == "skill" else ("saavutus" if hint == "counter" else "jokin, mitä sinulla ei vielä ole"))
-		lines.append("Lukossa. Avaamiseen tarvitaan: %s" % q)
+		var q := "a more evolved form" if hint == "stat" else ("a stronger skill" if hint == "skill" else ("an achievement" if hint == "counter" else "something you do not have yet"))
+		lines.append("Locked. To open it you need: %s" % q)
 	return lines

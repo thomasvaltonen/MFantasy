@@ -685,7 +685,7 @@ func _make_container(c: Dictionary) -> LootChest:
 	box.region_id = id
 	box.kind = str(c.get("kind", "chest"))
 	box.set_meta("grounded", true)
-	box.label = str(c.get("label", "Arkku"))
+	box.label = str(c.get("label", "Chest"))
 	var cy := float(c["pos"][1])
 	if is_inside_tree():
 		var pf := floor_physical(float(c["pos"][0]), float(c["pos"][2]), cy + 1.0)   # datassa leivottu lattia voi poiketa todellisesta törmäyspinnasta (arkku leijui 0,35 m)
@@ -730,7 +730,7 @@ func spawn_cache(pos: Vector3, contents: Array, label: String) -> void:
 	for c in GameState.world.region(id)["chests"]:
 		if int(c["id"]) == cid:
 			_make_container(c)
-	Events.message.emit("[%s odottaa. Tutki se (E).]" % label, "highlight")
+	Events.message.emit("[%s waits. Inspect it (E).]" % label, "highlight")
 
 
 func _equipment_id(extra_tier: int = 0) -> String:
@@ -1071,10 +1071,10 @@ func _on_nest_destroyed(node: Nest) -> void:
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:
 			loot.append({"kind": "item", "id": str(item_type), "count": int(reward[item_type])})
-		spawn_cache(node.reward_point(), loot, "Pesän aarre")
+		spawn_cache(node.reward_point(), loot, "Den hoard")
 	Events.counter.emit("nests_destroyed", 1.0)
 	Events.nest_destroyed.emit(id, node.nest_id)
-	Events.message.emit("[Pesä tuhoutui. Sen asukkaat eivät enää lisäänny.]", "highlight")
+	Events.message.emit("[The den was destroyed. Its inhabitants no longer breed.]", "highlight")
 	for e in _live.get(node.nest_id, []):
 		if is_instance_valid(e) and not (e as Enemy).is_dead:
 			(e as Enemy).provoked = true
@@ -1094,9 +1094,9 @@ func _on_enemy_killed(e: Node) -> void:
 		var gl: Array = world.region(id).get("giants_dead", [])
 		gl.append(str(en.get_meta("giant_id")))
 		world.region(id)["giants_dead"] = gl
-		Events.message.emit("[%s kaatui.]" % str(en.cfg["name"]), "highlight")
+		Events.message.emit("[%s fell.]" % str(en.cfg["name"]), "highlight")
 		if _all_giants_dead(world):
-			Events.message.emit("[Luolan jättiläiset ovat kaatuneet. Syvyys on valloitettu.]", "highlight")
+			Events.message.emit("[The cave's giants have fallen. The depths are conquered.]", "highlight")
 			GameState.end_run(true)
 			Events.run_won.emit()
 
@@ -1177,7 +1177,7 @@ func _process(delta: float) -> void:
 			var d := en.global_position.distance_to(player.global_position)
 			if en.dormant and d < float(pres.get("wake_radius", 9.0)):
 				en.wake()
-				Events.message.emit("[%s herää.]" % str(en.cfg["name"]), "warn")
+				Events.message.emit("[%s awakens.]" % str(en.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
 				continue
 			if d < nearest:

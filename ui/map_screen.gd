@@ -1,6 +1,6 @@
 class_name MapScreen
 extends VBoxContainer
-## Karttaikkuna: välilehdet "Yleiskartta" ja jokaiselle tunnetulle alueelle oma kartta. Yleiskartta näyttää luolaston alueet ja niiden yhteydet,
+## Karttaikkuna: välilehdet "Overview" ja jokaiselle tunnetulle alueelle oma kartta. Yleiskartta näyttää luolaston alueet ja niiden yhteydet,
 ## ja alueen painaminen avaa sen oman kartan. Avautuu pelaajan nykyisen alueen kartalle.
 
 const TAB_OVERVIEW := "_overview"
@@ -24,7 +24,7 @@ func _ready() -> void:
 	_body.clip_contents = true
 	add_child(_body)
 	var hint := Label.new()
-	hint.text = "%s tai Esc sulkee" % KeyBindings.key_name("map")
+	hint.text = "%s or Esc closes" % KeyBindings.key_name("map")
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(hint)
@@ -79,7 +79,7 @@ func _rebuild_tabs() -> void:
 	for c in _tabs.get_children():
 		_tabs.remove_child(c)
 		c.queue_free()
-	var entries: Array = [[TAB_OVERVIEW, "Yleiskartta"]]
+	var entries: Array = [[TAB_OVERVIEW, "Overview"]]
 	var known := known_regions()
 	for id in DataDB.regions["regions"]:
 		if known.get(str(id), "") == "visited":

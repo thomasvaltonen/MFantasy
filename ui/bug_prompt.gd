@@ -38,13 +38,13 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
 	var title := Label.new()
-	title.text = "Bugiraportti"
+	title.text = "Bug report"
 	title.add_theme_font_override("font", UiStyle.title_font())
 	title.add_theme_font_size_override("font_size", UiStyle.F_SUB)
 	title.add_theme_color_override("font_color", UiStyle.GOLD)
 	v.add_child(title)
 	_edit = LineEdit.new()
-	_edit.placeholder_text = "Kerro lyhyesti, mitä näet (Enter tallentaa, Esc tallentaa ilman tekstiä)"
+	_edit.placeholder_text = "Briefly describe what you see (Enter saves, Esc saves without text)"
 	_edit.custom_minimum_size = Vector2(600, 36)
 	v.add_child(_edit)
 	_edit.grab_focus.call_deferred()
@@ -59,7 +59,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _finish(text: String) -> void:
 	var dir := BugReport.capture(get_tree(), text.strip_edges(), shot)
-	Events.message.emit("[Bugiraportti tallennettu: %s]" % dir.get_file() if dir != "" else "[Bugiraportin tallennus epäonnistui.]", "system")
+	Events.message.emit("[Bug report saved: %s]" % dir.get_file() if dir != "" else "[Saving the bug report failed.]", "system")
 	typing = false
 	Input.mouse_mode = _mouse
 	get_tree().paused = _was_paused

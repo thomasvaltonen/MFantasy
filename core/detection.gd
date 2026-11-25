@@ -68,8 +68,8 @@ static func report(base_sight: float, own_energy: float, torch_energy: float, to
 	var normal := own_light_energy(own_energy, false, cfg)
 	var torch := normal + source_contribution(torch_energy, torch_range, 3.0)
 	var fire := normal + source_contribution(torch_energy * 1.6, torch_range * 1.2, 2.0)
-	out["pimeässä hiipien (oma valo himmennetty)"] = base_sight * 0.5 * sight_mult(dark, cfg)
-	out["pimeässä liikkuessa (oma valo)"] = base_sight * sight_mult(normal, cfg)
-	out["soihdun lähellä"] = base_sight * sight_mult(torch, cfg)
-	out["tulen ääressä"] = base_sight * sight_mult(fire, cfg)
+	out["sneaking in the dark (own light dimmed)"] = base_sight * 0.5 * sight_mult(dark, cfg)
+	out["moving in the dark (own light)"] = base_sight * sight_mult(normal, cfg)
+	out["near a torch"] = base_sight * sight_mult(torch, cfg)
+	out["by a fire"] = base_sight * sight_mult(fire, cfg)
 	return out
