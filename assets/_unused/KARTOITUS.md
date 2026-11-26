@@ -14,7 +14,7 @@ Käyttäjän päätös: apina "haudataan", koska se näyttää oudolta riippumat
 
 | Tiedosto | Mikä | Miksi ei käytössä |
 |---|---|---|
-| `intro/p07.png` | Intron vanha shamaanin tutkimiskuva (27.11.) | Korvattu uudella kuvalla (`p16`). Palautus: `git mv` takaisin `assets/intro/panels/`-kansioon ja kuvarivi `data/intro_panels.json`:iin. |
+| `intro/p08.png` | Intron sininen kristalli -kuva, shamaani hämmästyy (27.11.) | Korvattu uudella kuvalla (`p16`). Palautus: `git mv` takaisin `assets/intro/panels/`-kansioon ja kuvarivi `data/intro_panels.json`:iin. |
 | `ape/ape_monster.glb` (+ `_Image_0.jpg`) | Versio 3: lähdemalli (Trellis) uudelleenriggattuna omalla luurangolla ja omilla animaatioilla (`tools/rig_ape.py`), 22 k kolmiota | Liike näytti käyttäjästä oudolta (jalat, asento) useista säädöistä huolimatta; työ pysäytettiin. |
 | `ape/ape_monster_static.glb` (+ `_Image_0.jpg`) | Versio 0: kevennetty staattinen malli (12 k kolmiota, ilman rigiä) | Korvattu rigatuilla versioilla; lähde riggaukseen. |
 | `ape/ape_monster_rigged.scn` | Versio 2: UAL-luurankoon automaattiriggattu malli (`tools/bake_autorig.gd`) | Iskuasento vääntyi ja kaatuminen venytti mallin rikki (UAL-animaatioiden siirto sopimattomiin mittasuhteisiin). |

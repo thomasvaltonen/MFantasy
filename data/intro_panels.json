@@ -107,19 +107,19 @@
    "text": "You know what the crystal must say."
   },
   {
-   "image": "res://assets/intro/panels/p08.png",
-   "dur": 4.0,
+   "image": "res://assets/intro/panels/p07.png",
+   "dur": 4.1,
    "zoom": [
-    1.0,
-    1.1
+    1.07,
+    1.0
    ],
    "pan": [
     0,
     0,
-    0,
+    0.01,
     0
    ],
-   "text": "The crystal reacted to the child."
+   "text": "The shaman was summoned to examine the child."
   },
   {
    "image": "res://assets/intro/panels/p16.png",
