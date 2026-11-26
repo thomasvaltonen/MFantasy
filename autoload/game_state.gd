@@ -112,7 +112,19 @@ func new_run(p_seed: int = -1) -> void:
 ## Kuoleman jälkeen: pelaaja palaa viimeiseen lepopaikkaan (lepo on tallennus). Lepopaikan jälkeinen eteneminen menetetään:
 ## maailma ja hahmo ladataan viimeisimmästä tallenteesta, joka kirjoitetaan vain levon (ja evoluution) päätteeksi sekä uuden maailman alussa.
 ## Kuolema (25.11., käyttäjän linja): kaikki alkaa alusta uudessa maailmassa; syntymäpaikka on eri kohdassa aloitusaluetta, ja mitään ei tallenneta.
+## Kuoleman hetkellä tallennuspaikka nollataan heti: sama nimi, uusi tyhjä maailma, ei hahmotallennetta (lopettaminen kuolinruudussa ei palauta vanhaa).
+func _reset_slot() -> void:
+	if world == null or not saving_enabled:
+		return
+	Save.delete()
+	var fresh := WorldState.create(int(Time.get_unix_time_from_system()) % 1000000, str(DataDB.regions["start_region"]))
+	fresh.name = world.name
+	fresh.write()
+
+
 func restart_after_death() -> void:
+	if world != null:
+		Worlds.pending_name = world.name   # uusi alku samalla nimellä
 	new_world()   # spawn is always the bottom of the pool (default spawn point)
 
 
@@ -257,6 +269,5 @@ func save_if_safe() -> bool:
 
 func _on_player_died(_cause: String) -> void:
 	_dead = true
-	Save.delete()          # kuolema päättää pelin: ei jatkamista kuolemaa edeltävästä tilasta
-	WorldState.delete()
+	_reset_slot()          # maailma pysyy valikossa nimellään, mutta sen sisältö alkaa alusta (ei jatkamista kuolemaa edeltävästä tilasta)
 	end_run(false)
