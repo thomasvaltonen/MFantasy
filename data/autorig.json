@@ -12,6 +12,7 @@
   "out": "res://assets/generated/goblin_orc_rigged.scn",
   "shoulder_x": 0.0,
   "arm_min_x": 0.28,
-  "arm_min_y": 0.12
+  "arm_min_y": 0.12,
+  "transfer_weights": true
  }
 }

@@ -5,7 +5,7 @@ extends SceneTree
 ## Käyttö: tools\godot.cmd --headless --path . -s tools/bake_autorig.gd -- <malli_id>   (parametrit: data/autorig.json)
 ## Menetelmä: (1) mannekiinin korkeus skaalataan verkon korkeuteen, (2) kädet: olkapää -> kämmen mitataan verkosta ja olkavarren lepokiertymä
 ## käännetään T-asennosta verkon (A-asennon) suuntaan, raajojen pituudet sovitetaan, (3) jalkojen leveys sovitetaan jalkaterien mukaan,
-## (4) jokaisen pisteen painot = 4 lähintä luusegmenttiä (käänteinen etäisyys^4), puolten rajaus vasen/oikea.
+## (4) jokaisen pisteen painot = 4 lähintä luusegmenttiä (käänteinen etäisyys, `w_off`/`w_pow` data/autorig.json:ssa), puolten rajaus vasen/oikea.
 
 const UAL_SCENE := "res://assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"
 const MANNEQUIN_H := 1.828717
@@ -48,7 +48,18 @@ func _collect(scene: Node3D) -> Array:
 					nr[i] = (xf.basis * nr[i]).normalized()
 			arr[Mesh.ARRAY_VERTEX] = v
 			arr[Mesh.ARRAY_NORMAL] = nr
-			out.append({"arrays": arr, "material": m.get_active_material(s)})
+			var src_names: PackedStringArray = PackedStringArray()
+			var src_sk: Skeleton3D = null
+			if m.skin != null:
+				for bi in m.skin.get_bind_count():
+					src_names.append(m.skin.get_bind_name(bi))
+			var skn := m.get_node_or_null(m.skeleton) if m.skeleton != NodePath() else null
+			if skn is Skeleton3D:
+				src_sk = skn
+				if src_names.is_empty():
+					for bi in src_sk.get_bone_count():
+						src_names.append(src_sk.get_bone_name(bi))
+			out.append({"arrays": arr, "material": m.get_active_material(s), "src_names": src_names, "src_sk": src_sk})
 	return out
 
 
@@ -224,6 +235,8 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 		seg_bone.append(bi)
 		var nm := str(sg[0])
 		seg_side.append(1.0 if nm.ends_with("_l") else (-1.0 if nm.ends_with("_r") else 0.0))
+	var w_off := float(cfg.get("w_off", 0.05))
+	var w_pow := float(cfg.get("w_pow", 2.5))
 	var mesh := ArrayMesh.new()
 	var mats: Array = []
 	for sf in surfaces:
@@ -233,7 +246,46 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 		var weights := PackedFloat32Array()
 		bones.resize(va.size() * 4)
 		weights.resize(va.size() * 4)
+		var src_bones: PackedInt32Array = arr[Mesh.ARRAY_BONES] if arr[Mesh.ARRAY_BONES] != null else PackedInt32Array()
+		var src_w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS] if arr[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
+		var transfer := bool(cfg.get("transfer_weights", false)) and src_bones.size() >= va.size() * 4 and not (sf["src_names"] as PackedStringArray).is_empty()
+		var per := src_bones.size() / maxi(va.size(), 1)
+		var to_ual := PackedInt32Array()
+		if transfer:
+			# the source (Mixamo) skeleton's own skin weights, mapped to UAL bones: unmapped bones (fingers, toe tips, head top) climb to their mapped parent
+			var names: PackedStringArray = sf["src_names"]
+			var ssk: Skeleton3D = sf["src_sk"]
+			for ni in names.size():
+				var nm := String(names[ni])
+				var u := -1
+				var guard := 0
+				while u < 0 and nm != "" and guard < 12:
+					if MixamoRetarget.BONE_MAP.has(nm):
+						u = sk.find_bone(String(MixamoRetarget.BONE_MAP[nm]))
+					else:
+						var bi2 := ssk.find_bone(nm) if ssk != null else -1
+						var par2 := ssk.get_bone_parent(bi2) if bi2 >= 0 else -1
+						nm = ssk.get_bone_name(par2) if par2 >= 0 else ""
+					guard += 1
+				to_ual.append(maxi(u, sk.find_bone("pelvis")))
 		for i in va.size():
+			if transfer:
+				var acc := {}
+				for q in per:
+					var wv := src_w[i * per + q]
+					if wv <= 0.0:
+						continue
+					var ub: int = to_ual[src_bones[i * per + q]]
+					acc[ub] = float(acc.get(ub, 0.0)) + wv
+				var keys := acc.keys()
+				keys.sort_custom(func(x, y) -> bool: return acc[x] > acc[y])
+				var tot := 0.0
+				for q in mini(4, keys.size()):
+					tot += float(acc[keys[q]])
+				for q in 4:
+					bones[i * 4 + q] = int(keys[q]) if q < keys.size() else 0
+					weights[i * 4 + q] = (float(acc[keys[q]]) / maxf(tot, 0.000001)) if q < keys.size() else 0.0
+				continue
 			var p := va[i]
 			var cand: Array = []
 			for j in seg_a.size():
@@ -251,7 +303,7 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 				var bone := 0
 				if q < cand.size():
 					var d: float = cand[q][0]
-					w = 1.0 / pow(d + 0.05 * H, 2.5)
+					w = 1.0 / pow(d + w_off * H, w_pow)   # larger offset / lower power = softer joint blending (rounder elbows, less pinching under big bends)
 					bone = seg_bone[cand[q][1]]
 				bones[i * 4 + q] = bone
 				weights[i * 4 + q] = w
