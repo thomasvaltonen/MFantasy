@@ -15,6 +15,8 @@ func before_each() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")
+	player.global_position = room.region.random_spawn(3)   # the start is the bottom of the pool (swimming: no attacks, no rest); fight tests need dry land
+	await get_tree().physics_frame
 	enemy = null
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if enemy == null and e.monster_id == "test_enemy":
