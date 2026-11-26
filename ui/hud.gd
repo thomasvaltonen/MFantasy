@@ -408,9 +408,13 @@ func _on_message(text: String, kind: String) -> void:
 		if not GameState.hold_evolution_prompt:
 			get_tree().create_timer(4.0).timeout.connect(func() -> void: _on_message(text, "highlight"))
 		return
-	if kind == "milestone" and _root.get_node_or_null("LevelBanner") != null:
-		get_tree().create_timer(3.8).timeout.connect(func() -> void: _on_message(text, kind))   # ei päällekkäin tason nousun kanssa
+	if kind == "milestone":
+		_queue_milestone(text)
 		return
+	_post_message(text, kind)
+
+
+func _post_message(text: String, kind: String) -> void:
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
 	if kind == "milestone":
@@ -470,6 +474,15 @@ func _show_milestone(text: String) -> void:
 
 
 var _milestone_box: VBoxContainer
+
+
+## Virstanpylväs näytetään pienen viiveen jälkeen: jos samasta teosta tuli myös tason nousu (esim. syöminen: taito ja taso), tason nousu näkyy ensin yksin.
+func _queue_milestone(text: String) -> void:
+	await get_tree().create_timer(0.35).timeout
+	if _root.get_node_or_null("LevelBanner") != null:
+		await get_tree().create_timer(3.8).timeout
+	if is_inside_tree():
+		_post_message(text, "milestone")
 
 
 ## Tason nousu: iso kultainen teksti ruudun yläosassa, lyhyt kultainen välähdys koko näytöllä ja tasoluvun sykäys vasemmassa alakulmassa.
