@@ -38,6 +38,8 @@ static func step_hour(nests: Array) -> void:
 				avail += float(totals.get(p, 0.0))
 				prey_cap += float(caps.get(p, 0.0))
 			food = clampf(avail / maxf(prey_cap * 0.5, 0.01), 0.0, 1.0)
+			if prey_cap <= 0.0:
+				food = 0.6   # none of its prey nests in this region: it forages (wandering prey, carrion) instead of starving to extinction (26.11.)
 			# saalistus: tappaa saaliita suhteessa omaan kokoonsa ja saaliiden määrään
 			var kills := float(info.get("hunt_rate", 0.0)) * pop * avail
 			for p in prey:

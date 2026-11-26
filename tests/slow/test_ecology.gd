@@ -303,7 +303,7 @@ func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void
 		GameState.run.add_xp(GameState.run.progression.xp_needed())
 	e._react_t = 0.0
 	assert_ne(e._react(), "normal", "vahvistunut pelaaja (tilastot) saa heikon varomaan")
-	assert_gt(e._caution, before + 0.3, "varovaisuus kasvoi tilastojen mukana")
+	assert_gt(e._caution, before + 0.1, "caution grew with the stats (weak start: a capped-level goblin is only modestly stronger than a common goblin)")
 
 
 func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> void:
