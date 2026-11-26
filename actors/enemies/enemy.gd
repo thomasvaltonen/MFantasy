@@ -710,6 +710,10 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 0.6:
 			d = cp - global_position
 			branch = "closest"
+	var drop := _drop_direction(p, delta)
+	if drop != Vector3.ZERO:
+		d = drop
+		branch = "drop"
 	d.y = 0.0
 	if HuntLog.enabled:
 		_dbg_trace.append({"b": branch, "da": snappedf(atan2(-d.x, -d.z), 0.01) if d.length() > 0.05 else 99.0, "f": snappedf(_facing, 0.01), "v": snappedf(Vector2(velocity.x, velocity.z).length(), 0.01), "flat": snappedf(flat, 0.1), "fin": d == Vector3.ZERO, "st": str(S.keys()[state])})
@@ -728,6 +732,55 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
+
+
+## Pudottautuminen reunalta jahdatessa (`balance.json` `world.drop_down`): kun kohde on selvästi alempana eikä navigointireitti vie sinne
+## (koroke, hylly, jyrkkä porras), olento astuu turvallisen korkuiselta reunalta alas kohdetta kohti. Ylös ei pääse tällä tavalla.
+var _drop_t := 0.0      # käynnissä olevan pudottautumisen jäljellä oleva aika
+var _drop_dir := Vector3.ZERO
+var _drop_from_y := 0.0
+var _drop_check_t := 0.0
+
+
+func _drop_direction(p: Vector3, delta: float) -> Vector3:
+	var c: Dictionary = DataDB.balance["world"]["drop_down"]
+	if _drop_t > 0.0:
+		_drop_t -= delta
+		if is_on_floor() and global_position.y < _drop_from_y - float(c["min_height"]):
+			_drop_t = 0.0   # alhaalla: takaisin tavalliseen reitinseurantaan
+			_repath_t = 0.0
+			return Vector3.ZERO
+		return _drop_dir
+	if not (state == S.CHASE or state == S.HUNT or state == S.SEARCH) or p.y > global_position.y - float(c["min_height"]):
+		return Vector3.ZERO
+	_drop_check_t -= delta
+	if _drop_check_t > 0.0 or not is_on_floor():
+		return Vector3.ZERO
+	_drop_check_t = float(c["check_s"])
+	# reitti vie perille: ei tarvetta hypätä
+	if _nav_path.size() >= 2:
+		var end := _nav_path[_nav_path.size() - 1]
+		if Vector2(end.x - p.x, end.z - p.z).length() < float(c["path_gap"]) and absf(end.y - p.y) < 1.5:
+			return Vector3.ZERO
+	var to := Vector3(p.x - global_position.x, 0.0, p.z - global_position.z)
+	if to.length() < 0.5:
+		return Vector3.ZERO
+	var space := get_world_3d().direct_space_state
+	for a in [0.0, 0.6, -0.6, 1.3, -1.3]:
+		var dir := to.normalized().rotated(Vector3.UP, a)
+		for reach in c["probe"]:
+			var at := global_position + dir * (body_radius + float(reach))
+			var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.6, 0), at + Vector3(0, -float(c["max_drop"]) - 0.5, 0), 1)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				continue
+			var h := global_position.y - (hit["position"] as Vector3).y
+			if h >= float(c["min_height"]) and h <= float(c["max_drop"]) and (hit["normal"] as Vector3).y > 0.5:
+				_drop_dir = dir
+				_drop_from_y = global_position.y
+				_drop_t = float(c["duration_s"])
+				return dir
+	return Vector3.ZERO
 
 
 var _nbr_t := 0.0
