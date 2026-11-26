@@ -200,11 +200,11 @@ func tick_hunger(delta: float) -> float:
 
 
 ## Syö esineen. Palauttaa {hunger, heal} tai tyhjän, jos esinettä ei ole.
-func eat(item_id: String, family: String = "") -> Dictionary:
+func eat(item_id: String, family: String = "", hunger_mult: float = 1.0) -> Dictionary:
 	if not items.has(item_id):
 		return {}
 	var it: Dictionary = items[item_id]
-	hunger = minf(hunger_max(), hunger + float(it["hunger"]))
+	hunger = minf(hunger_max(), hunger + float(it["hunger"]) * hunger_mult)
 	add_counter("ate", 1.0)
 	add_counter("ate_" + item_id, 1.0)
 	if family != "":

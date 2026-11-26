@@ -145,7 +145,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		if bool(tr.get("map", false)):
 			contents.append({"kind": "key", "id": "map"})
 		for item_type in ["mineral", "glow_mushroom"]:
-			if rng.randf() < 0.7:
+			if rng.randf() < 0.3:
 				contents.append({"kind": "item", "id": item_type, "count": rng.randi_range(1, 2)})
 		var yaw := 0.0
 		match str(tr["door"]):
@@ -158,7 +158,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	# laiduntavien suurten olentojen laidunpaikoilla on kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
 	for w in def.get("wanderers", []):
 		for gs in w.get("grazing", []):
-			for _k in 2:
+			for _k in 1:
 				for _try in 300:   # pilarisalin laidunpaikalla tasaista on vähän: enemmän yrityksiä
 					var rad := 3.6 + 2.0 * float(_try) / 300.0   # etsintäalue laajenee, jos tasaista ei löydy
 					var mx := float(gs[0]) + rng.randf_range(-rad, rad)

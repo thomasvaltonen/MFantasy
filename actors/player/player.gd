@@ -83,6 +83,7 @@ var _appraise_cd := 0.0
 var _eat_target: Pickup
 var _eat_t := 0.0
 var _eat_time := 1.0
+var _eat_size := ""
 var _glow_emission := Color.BLACK
 var _stamina_regen_base := 16.0
 
@@ -1344,11 +1345,19 @@ func _try_eat() -> void:
 		Events.message.emit("[You found gear: %s. Open Tab to equip it.]" % pk.display_name(), "highlight")
 		pk.consume()
 		return
-	_noise_override = float(DataDB.survival["hunt"]["eat_noise"])   # syöminen kuuluu (valosta riippumatta)
-	_noise_override_t = float(pk.def["eat_time"]) + 0.4
+	_eat_size = ""
+	_eat_time = float(pk.def["eat_time"])
+	if pk.source != null and is_instance_valid(pk.source):
+		_eat_size = str(pk.source.cfg.get("size", ""))   # raskas syöminen: iso saalis vie aikaa ja vaatii rauhallisen paikan
+		_eat_time = float(DataDB.survival["heavy_eating"]["time"].get(_eat_size, _eat_time))
+		if _hostile_near_meal():
+			Events.message.emit(str(DataDB.survival["heavy_eating"]["interrupt_msg"]), "warn")
+			return
+	var noisy := float(DataDB.survival["heavy_eating"]["noise_mult"]) if _eat_time > 2.0 else 1.0
+	_noise_override = float(DataDB.survival["hunt"]["eat_noise"]) * noisy   # syöminen kuuluu (valosta riippumatta)
+	_noise_override_t = _eat_time + 0.4
 	_eat_target = pk
 	_eat_t = 0.0
-	_eat_time = float(pk.def["eat_time"])
 	state = State.EAT
 	var to := pk.global_position - global_position
 	to.y = 0.0
@@ -1357,11 +1366,31 @@ func _try_eat() -> void:
 	_play("Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
 
 
+## Raskas ateria vaatii rauhallisen paikan: metsästävä vihollinen lähistöllä tai vihamielinen vihollinen aivan vieressä keskeyttää sen.
+func _hostile_near_meal() -> bool:
+	var he: Dictionary = DataDB.survival["heavy_eating"]
+	var calm := float(he["calm_radius"])
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.state == Enemy.S.DEAD or (_eat_target != null and is_instance_valid(_eat_target) and e == _eat_target.source):
+			continue
+		var d := global_position.distance_to(e.global_position)
+		if e.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.HUNT] and d < calm * 2.2:
+			return true
+		if d < calm * 0.5 and e.attitude() == "hostile":
+			return true
+	return false
+
+
 func _tick_eat(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
 	_eat_t += delta
 	if _eat_target == null or not is_instance_valid(_eat_target):
+		state = State.MOVE
+		return
+	if _eat_time > 2.0 and _hostile_near_meal():   # vihollinen lähellä: ateria keskeytyy (ei edistystä)
+		Events.message.emit(str(DataDB.survival["heavy_eating"]["interrupt_msg"]), "warn")
+		_eat_target = null
 		state = State.MOVE
 		return
 	if _eat_t >= _eat_time:
