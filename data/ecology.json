@@ -1,7 +1,15 @@
 {
-  "resettle": {"after_h": 30.0, "min_dist_from_player": 28.0},
-  "awareness": {"death_radius": 14.0, "nest_destroyed_radius": 24.0, "cooldown_s": 6.0, "enrage_player_radius": 26.0,
-    "noise_radius": 20.0},
+ "resettle": {
+  "after_h": 30.0,
+  "min_dist_from_player": 28.0
+ },
+ "awareness": {
+  "death_radius": 14.0,
+  "nest_destroyed_radius": 24.0,
+  "cooldown_s": 6.0,
+  "enrage_player_radius": 26.0,
+  "noise_radius": 20.0
+ },
  "clock": {
   "day_hours": 24,
   "seconds_per_hour": 90,
@@ -528,6 +536,157 @@
    "bio": [
     "solitary",
     "walks"
+   ]
+  },
+  "young_golem": {
+   "rank": 4,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "bones",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5
+   },
+   "bio": [
+    "solitary",
+    "walks"
+   ]
+  },
+  "earth_golem": {
+   "rank": 5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   },
+   "bio": [
+    "warm",
+    "slow"
+   ]
+  },
+  "ice_golem": {
+   "rank": 5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   },
+   "bio": [
+    "slow"
+   ]
+  },
+  "shadow_golem": {
+   "rank": 5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   },
+   "bio": [
+    "slow"
+   ]
+  },
+  "chief_golem": {
+   "rank": 5.5,
+   "diet": [
+    "mineral"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    24
+   ],
+   "birth_per_hour": 0,
+   "nest_style": "stones",
+   "habitat": {
+    "nest_type": "ei pysyvää pesää"
+   },
+   "bio": [
+    "slow"
+   ]
+  },
+  "brood_warden": {
+   "rank": 2.4,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "test_enemy"
+   ],
+   "active": [
+    19,
+    7
+   ],
+   "birth_per_hour": 0.25,
+   "hunt_rate": 0.008,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.55,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
+   ]
+  },
+  "reaver_spider": {
+   "rank": 3.6,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "crystal_goblin",
+    "test_enemy"
+   ],
+   "active": [
+    20,
+    8
+   ],
+   "birth_per_hour": 0.2,
+   "hunt_rate": 0.012,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.65,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
+    "climbs",
+    "ambush"
    ]
   }
  },

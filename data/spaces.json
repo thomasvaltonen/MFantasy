@@ -1781,7 +1781,7 @@
     "night_route_to": "E",
     "territory": 7,
     "den": "shaft",
-    "leader": "rock_spider",
+    "leader": "brood_warden",
     "leader_chance": 1.0
    }
   },
@@ -1824,7 +1824,7 @@
    },
    {
     "id": "w7",
-    "species": "brute",
+    "species": "young_golem",
     "space": "G",
     "route_to": "C",
     "grazing": true,
@@ -3224,7 +3224,7 @@
    },
    {
     "id": "w5",
-    "species": "magma_golem",
+    "species": "earth_golem",
     "space": "E",
     "route_to": "N",
     "grazing": true
@@ -6682,7 +6682,7 @@
   "wanderers": [
    {
     "id": "w1",
-    "species": "brute",
+    "species": "young_golem",
     "space": "D",
     "route_to": "C",
     "grazing": true
@@ -6734,6 +6734,12 @@
     "space": "T",
     "route_to": "K",
     "species": "rock_lizard"
+   },
+   {
+    "id": "chief",
+    "space": "B",
+    "route_to": "F",
+    "species": "chief_golem"
    }
   ],
   "sentinels": [
@@ -7845,7 +7851,7 @@
     "space": "C",
     "angle_deg": 160,
     "radius": 5,
-    "species": "brute",
+    "species": "young_golem",
     "type": "leiri",
     "status": "established",
     "route_to": "B",
@@ -7857,7 +7863,7 @@
   "wanderers": [
    {
     "id": "w1",
-    "species": "magma_golem",
+    "species": "shadow_golem",
     "space": "D",
     "route_to": "B",
     "grazing": true

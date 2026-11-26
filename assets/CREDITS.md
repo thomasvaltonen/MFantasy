@@ -276,3 +276,7 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 | Tiedostot | Lähde | Lisenssi | Tila |
 |---|---|---|---|
 | `ui/skill_icons/<tunnus>.png` (48) ja `ui/item_icons/<tunnus>.png` (130), leikattu arkeista `assets/_source/Meshy_AI/Icons/` skriptillä `tools/slice_icon_sheets.py` | tekoälygeneroitu (käyttäjän tuottama, Meshy_AI-kansio) | käyttäjän tuotos | ✅ |
+
+## Golemit (26.11.2026)
+
+- Viisi golem-mallia: käyttäjän Meshy AI -generoinnit (`assets/_source/Meshy_AI/Characters/*Golem`), käsitelty `tools/prep_golems.gd` + `tools/bake_autorig.gd`.

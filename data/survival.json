@@ -1,10 +1,119 @@
 {
-  "carry": {"light_speed_mult": 0.8, "drag_speed_mult": 0.5, "noise_mult": 1.4, "scent_mult": 2.0, "heavy_sizes": ["large"], "too_big": ["giant"], "drag_distance": 1.3, "msg_light": "[You haul the kill onto your shoulders.]", "msg_drag": "[You drag the heavy kill. It is slow and loud.]", "msg_too_big": "[Too big to move.]", "msg_drop": "[You let go of the kill.]", "counter_per_m": 1.0},
-  "throw": {"item": "mineral", "range": 12.0, "noise_radius": 20.0, "cooldown_s": 0.8, "msg_none": "[Nothing to throw.]"},
-  "scavenge": {"radius": 2.0, "eat_s": 3.0, "satiety_gain": 0.35},
-  "heavy": {"sizes": ["large", "giant"], "open_rush_mult": 1.15, "open_exposure": 1.2, "counters": {"missed": {"count": 3, "learn": "follow_through"}, "punished_recover": {"count": 4, "learn": "guard"}, "lost_player": {"count": 2, "learn": "tracks"}}, "effects": {"follow_through": {"recover_mult": 0.6}, "guard": {"recover_dmg_mult": 0.6}, "tracks": {"search_mult": 1.8}}},
-  "discoveries": {"per_area": 0.6, "min_gap_m": 6.0, "xp": 25, "rockfall": {"delay_s": 1.2, "radius": 3.4, "damage": 45.0, "knockback": 7.0, "noise_radius": 26.0}},
-  "heavy_eating": {"time": {"": 4.0, "large": 8.0, "giant": 14.0}, "hunger_mult": {"": 1.0, "large": 1.7, "giant": 2.6}, "noise_mult": 1.5, "family_effects": {"spider": {"time": 90, "mods": {"noise_mult_walk": -0.15}}, "lizard": {"time": 90, "mods": {"resist_physical": 0.06}}, "goblin": {"time": 90, "mods": {"damage_mult": 0.06}}, "drake": {"time": 90, "mods": {"hp_regen": 0.25}}}, "msg_effect": "[The meal settles in you. Your body feels different for a while.]"},
+ "carry": {
+  "light_speed_mult": 0.8,
+  "drag_speed_mult": 0.5,
+  "noise_mult": 1.4,
+  "scent_mult": 2.0,
+  "heavy_sizes": [
+   "large"
+  ],
+  "too_big": [
+   "giant"
+  ],
+  "drag_distance": 1.3,
+  "msg_light": "[You haul the kill onto your shoulders.]",
+  "msg_drag": "[You drag the heavy kill. It is slow and loud.]",
+  "msg_too_big": "[Too big to move.]",
+  "msg_drop": "[You let go of the kill.]",
+  "counter_per_m": 1.0
+ },
+ "throw": {
+  "item": "mineral",
+  "range": 12.0,
+  "noise_radius": 20.0,
+  "cooldown_s": 0.8,
+  "msg_none": "[Nothing to throw.]"
+ },
+ "scavenge": {
+  "radius": 2.0,
+  "eat_s": 3.0,
+  "satiety_gain": 0.35
+ },
+ "heavy": {
+  "sizes": [
+   "large",
+   "giant"
+  ],
+  "open_rush_mult": 1.15,
+  "open_exposure": 1.2,
+  "counters": {
+   "missed": {
+    "count": 3,
+    "learn": "follow_through"
+   },
+   "punished_recover": {
+    "count": 4,
+    "learn": "guard"
+   },
+   "lost_player": {
+    "count": 2,
+    "learn": "tracks"
+   }
+  },
+  "effects": {
+   "follow_through": {
+    "recover_mult": 0.6
+   },
+   "guard": {
+    "recover_dmg_mult": 0.6
+   },
+   "tracks": {
+    "search_mult": 1.8
+   }
+  }
+ },
+ "discoveries": {
+  "per_area": 0.6,
+  "min_gap_m": 6.0,
+  "xp": 25,
+  "rockfall": {
+   "delay_s": 1.2,
+   "radius": 3.4,
+   "damage": 45.0,
+   "knockback": 7.0,
+   "noise_radius": 26.0
+  }
+ },
+ "heavy_eating": {
+  "time": {
+   "": 4.0,
+   "large": 8.0,
+   "giant": 14.0
+  },
+  "hunger_mult": {
+   "": 1.0,
+   "large": 1.7,
+   "giant": 2.6
+  },
+  "noise_mult": 1.5,
+  "family_effects": {
+   "spider": {
+    "time": 90,
+    "mods": {
+     "noise_mult_walk": -0.15
+    }
+   },
+   "lizard": {
+    "time": 90,
+    "mods": {
+     "resist_physical": 0.06
+    }
+   },
+   "goblin": {
+    "time": 90,
+    "mods": {
+     "damage_mult": 0.06
+    }
+   },
+   "drake": {
+    "time": 90,
+    "mods": {
+     "hp_regen": 0.25
+    }
+   }
+  },
+  "msg_effect": "[The meal settles in you. Your body feels different for a while.]"
+ },
  "dodge": {
   "unlock_counter": "strikes_evaded",
   "unlock_gte": 3,
@@ -73,7 +182,11 @@
    "crystal_goblin": 0.9,
    "gloom_spider": 1.2,
    "stone_golem": 0.7,
-   "wyvern": 1.4
+   "wyvern": 1.4,
+   "young_golem": 1.3,
+   "earth_golem": 0.7,
+   "ice_golem": 0.7,
+   "shadow_golem": 0.7
   }
  },
  "threat": {
@@ -284,11 +397,70 @@
    "hit_slow_s": 1.2
   },
   "species": {
-  "_comment": "Stone Kin (slow, large territorial guards): runners must not get past on speed alone, so they commit a long lunge towards where the runner will be.",
-  "brute": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
-  "magma_golem": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
-  "stone_golem": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0},
-  "golem_large": {"reach_m": 3.0, "windup_move": 1.0, "hit_reach_bonus": 1.8, "cap_frac": 0.95, "lead_max_m": 5.0}
- }
+   "_comment": "Stone Kin (slow, large territorial guards): runners must not get past on speed alone, so they commit a long lunge towards where the runner will be.",
+   "brute": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "magma_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "stone_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "golem_large": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "young_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "earth_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "ice_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "shadow_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   },
+   "chief_golem": {
+    "reach_m": 3.0,
+    "windup_move": 1.0,
+    "hit_reach_bonus": 1.8,
+    "cap_frac": 0.95,
+    "lead_max_m": 5.0
+   }
+  }
  }
 }

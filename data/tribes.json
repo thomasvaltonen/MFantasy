@@ -7,21 +7,85 @@
    "g1": {
     "dress": "reptile",
     "inner": "A",
-    "inner_members": [{"species": "armored_lizard", "count": 1}],
+    "inner_members": [
+     {
+      "species": "armored_lizard",
+      "count": 1
+     }
+    ],
     "chambers": [
-     {"space": "V", "role": "young", "members": [{"species": "rock_lizard", "count": 3}]},
-     {"space": "W", "role": "guards", "members": [{"species": "crest_lizard", "count": 2}]},
-     {"space": "Y", "role": "gatherers", "members": [{"species": "rock_lizard", "count": 2}]}
+     {
+      "space": "V",
+      "role": "young",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 3
+       }
+      ]
+     },
+     {
+      "space": "W",
+      "role": "guards",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "Y",
+      "role": "gatherers",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     }
     ]
    },
    "g2": {
     "dress": "spider",
     "inner": "N",
-    "inner_members": [{"species": "web_spider", "count": 1}],
+    "inner_members": [
+     {
+      "species": "reaver_spider",
+      "count": 1
+     }
+    ],
     "chambers": [
-     {"space": "R", "role": "guards", "members": [{"species": "rock_spider", "count": 2}]},
-     {"space": "I", "role": "young", "members": [{"species": "cellar_spider", "count": 4}]},
-     {"space": "K", "role": "gatherers", "members": [{"species": "glow_spider", "count": 2}]}
+     {
+      "space": "R",
+      "role": "guards",
+      "members": [
+       {
+        "species": "rock_spider",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "I",
+      "role": "young",
+      "members": [
+       {
+        "species": "cellar_spider",
+        "count": 4
+       }
+      ]
+     },
+     {
+      "space": "K",
+      "role": "gatherers",
+      "members": [
+       {
+        "species": "glow_spider",
+        "count": 2
+       }
+      ]
+     }
     ]
    }
   },
@@ -29,7 +93,24 @@
    "g1": {
     "dress": "spider",
     "inner": "",
-    "inner_members": [{"species": "gloom_spider", "count": 2}, {"species": "shade_spider", "count": 2}, {"species": "rock_spider", "count": 2}, {"species": "web_spider", "count": 1}],
+    "inner_members": [
+     {
+      "species": "gloom_spider",
+      "count": 2
+     },
+     {
+      "species": "shade_spider",
+      "count": 2
+     },
+     {
+      "species": "rock_spider",
+      "count": 2
+     },
+     {
+      "species": "reaver_spider",
+      "count": 1
+     }
+    ],
     "chambers": []
    }
   }

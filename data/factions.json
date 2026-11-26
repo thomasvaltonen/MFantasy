@@ -38,7 +38,9 @@
     "rock_spider",
     "web_spider",
     "glow_spider",
-    "shade_spider"
+    "shade_spider",
+    "brood_warden",
+    "reaver_spider"
    ],
    "goal": "hunt",
    "desc": "Silent hunters who keep the dark as their own.",
@@ -47,13 +49,14 @@
   "stone_kin": {
    "name": "Stone Kin",
    "species": [
-    "brute",
-    "magma_golem",
-    "stone_golem",
-    "golem_large"
+    "young_golem",
+    "earth_golem",
+    "ice_golem",
+    "shadow_golem",
+    "chief_golem"
    ],
    "goal": "defend",
-   "desc": "Slow and patient. They guard their places forever.",
+   "desc": "Living rock, kin to the cave itself. They keep to their own halls and answer disturbance together.",
    "form_affinity": 0
   },
   "wyrm": {
@@ -75,6 +78,18 @@
    "goal": "trade",
    "desc": "Wary folk behind a fence. They judge by what they can see.",
    "form_affinity": -5
+  },
+  "wardens": {
+   "name": "Silent Wardens",
+   "species": [
+    "brute",
+    "magma_golem",
+    "stone_golem",
+    "golem_large"
+   ],
+   "goal": "defend",
+   "desc": "Old shaped stone that stands where someone once set it. It moves only when its post is disturbed.",
+   "form_affinity": 0
   }
  },
  "relations": [
@@ -135,6 +150,36 @@
   {
    "a": "humans",
    "b": "wyrm",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "hearth",
+   "b": "wardens",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "weavers",
+   "b": "wardens",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "stone_kin",
+   "b": "wardens",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "wyrm",
+   "b": "wardens",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "humans",
+   "b": "wardens",
    "score": 0,
    "kind": "välinpitämätön"
   }

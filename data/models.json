@@ -637,7 +637,11 @@
   "scene": "res://assets/generated/meshy/goblin_baby.scn",
   "scale": 0.42,
   "arm_spread": 40,
-  "tint": [1, 1, 1],
+  "tint": [
+   1,
+   1,
+   1
+  ],
   "yaw": 180,
   "move_ref": 1.2,
   "anims": {
@@ -651,8 +655,20 @@
    "swim": "Swim_Forward",
    "swim_idle": "Swim_Idle"
   },
-  "loop": ["Idle", "Walking", "Running", "Swim_Forward", "Swim_Idle"],
-  "step": {"sound": "step_dirt", "db": -10.0, "pitch": 1.25, "shake": 0.0, "range": 7}
+  "loop": [
+   "Idle",
+   "Walking",
+   "Running",
+   "Swim_Forward",
+   "Swim_Idle"
+  ],
+  "step": {
+   "sound": "step_dirt",
+   "db": -10.0,
+   "pitch": 1.25,
+   "shake": 0.0,
+   "range": 7
+  }
  },
  "goblin_strength_1": {
   "kind": "scene",
@@ -1110,5 +1126,195 @@
    "shake": 0.07,
    "range": 16
   }
+ },
+ "golem_young": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/golem_young_rigged.scn",
+  "scale": 1.9,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "mx_Walking",
+   "jog": "mx_Walking",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "mx_Walking",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
+  },
+  "arm_spread": 18
+ },
+ "golem_earth": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/golem_earth_rigged.scn",
+  "scale": 2.45,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "mx_Walking",
+   "jog": "mx_Walking",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "mx_Walking",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
+  },
+  "arm_spread": 18
+ },
+ "golem_ice": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/golem_ice_rigged.scn",
+  "scale": 2.55,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "mx_Walking",
+   "jog": "mx_Walking",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "mx_Walking",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
+  },
+  "arm_spread": 18
+ },
+ "golem_shadow": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/golem_shadow_rigged.scn",
+  "scale": 2.75,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "mx_Walking",
+   "jog": "mx_Walking",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "mx_Walking",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
+  },
+  "arm_spread": 18
+ },
+ "golem_chief": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/golem_chief_rigged.scn",
+  "scale": 3.55,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "mx_Walking",
+   "jog": "mx_Walking",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "mx_Walking",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.55,
+   "shake": 0.06,
+   "range": 16
+  },
+  "arm_spread": 18
  }
 }

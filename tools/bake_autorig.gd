@@ -63,6 +63,63 @@ func _collect(scene: Node3D) -> Array:
 	return out
 
 
+## Jokaiselle pisteelle sen yhtenäisen kappaleen luu: pisteet hitsataan sijainnin mukaan, kappaleet muodostetaan kolmioista ja kappaleen painopisteen lähin luujana valitaan.
+func _rigid_bones(arr: Array, seg_a: Array, seg_b: Array, seg_side: Array, seg_bone: Array, sk: Skeleton3D, h: float, sh_x: float) -> PackedInt32Array:
+	var va: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var weld := {}
+	var id := PackedInt32Array()
+	id.resize(va.size())
+	for i in va.size():
+		var k := Vector3i(roundi(va[i].x * 2000.0), roundi(va[i].y * 2000.0), roundi(va[i].z * 2000.0))
+		if not weld.has(k):
+			weld[k] = weld.size()
+		id[i] = weld[k]
+	var par := PackedInt32Array()
+	par.resize(weld.size())
+	for i in par.size():
+		par[i] = i
+	var root := func(x: int) -> int:
+		while par[x] != x:
+			par[x] = par[par[x]]
+			x = par[x]
+		return x
+	for t in range(0, idx.size(), 3):
+		var a: int = root.call(id[idx[t]])
+		for q in [1, 2]:
+			var b: int = root.call(id[idx[t + q]])
+			if a != b:
+				par[b] = a
+	var sum := {}
+	var cnt := {}
+	for i in va.size():
+		var c: int = root.call(id[i])
+		sum[c] = (sum.get(c, Vector3.ZERO) as Vector3) + va[i]
+		cnt[c] = int(cnt.get(c, 0)) + 1
+	var comp_bone := {}
+	for c in sum:
+		var p: Vector3 = (sum[c] as Vector3) / float(cnt[c])
+		var best := INF
+		var bone := sk.find_bone("pelvis")
+		for j in seg_a.size():
+			if seg_side[j] != 0.0 and seg_side[j] * p.x < -0.03 * h:
+				continue
+			var bn := sk.get_bone_name(seg_bone[j])
+			if (bn.begins_with("upperarm") or bn.begins_with("lowerarm") or bn.begins_with("hand")) and seg_side[j] * p.x < 0.55 * sh_x:
+				continue
+			var d := _seg_dist(p, seg_a[j], seg_b[j])
+			if d < best:
+				best = d
+				bone = seg_bone[j]
+		comp_bone[c] = bone
+	print("autorig: erillisiä kappaleita ", comp_bone.size())
+	var out := PackedInt32Array()
+	out.resize(va.size())
+	for i in va.size():
+		out[i] = comp_bone[root.call(id[i])]
+	return out
+
+
 func _bake(id: String, cfg: Dictionary) -> bool:
 	var scene: Node3D = (load(str(cfg["static"])) as PackedScene).instantiate()
 	var surfaces := _collect(scene)
@@ -268,7 +325,18 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 						nm = ssk.get_bone_name(par2) if par2 >= 0 else ""
 					guard += 1
 				to_ual.append(maxi(u, sk.find_bone("pelvis")))
+		# "rigid": mallin erilliset kappaleet (kivet) kiinnitetään kukin kokonaan lähimpään luuhun, jottei kivimöhkäle veny (golemit)
+		var rigid_bone := PackedInt32Array()
+		if bool(cfg.get("rigid", false)):
+			rigid_bone = _rigid_bones(sf["arrays"], seg_a, seg_b, seg_side, seg_bone, sk, H, sh_x)
 		for i in va.size():
+			if not rigid_bone.is_empty():
+				bones[i * 4] = rigid_bone[i]
+				weights[i * 4] = 1.0
+				for q in range(1, 4):
+					bones[i * 4 + q] = 0
+					weights[i * 4 + q] = 0.0
+				continue
 			if transfer:
 				var acc := {}
 				for q in per:

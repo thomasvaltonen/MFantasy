@@ -36,7 +36,14 @@
    "test_enemy": "voice_goblin",
    "ember_goblin": "voice_goblin",
    "crystal_goblin": "voice_goblin",
-   "ork": "growl_medium"
+   "ork": "growl_medium",
+   "young_golem": "growl_medium",
+   "earth_golem": "growl_medium",
+   "ice_golem": "growl_medium",
+   "shadow_golem": "growl_medium",
+   "chief_golem": "growl_medium",
+   "brood_warden": "growl_low",
+   "reaver_spider": "growl_low"
   },
   "cooldown_s": 3.0,
   "max_distance": 38.0,

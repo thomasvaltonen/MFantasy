@@ -14,5 +14,45 @@
   "arm_min_x": 0.28,
   "arm_min_y": 0.12,
   "transfer_weights": true
+ },
+ "golem_young": {
+  "static": "res://assets/generated/meshy/golem_young_static.scn",
+  "out": "res://assets/generated/golem_young_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
+ },
+ "golem_earth": {
+  "static": "res://assets/generated/meshy/golem_earth_static.scn",
+  "out": "res://assets/generated/golem_earth_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
+ },
+ "golem_ice": {
+  "static": "res://assets/generated/meshy/golem_ice_static.scn",
+  "out": "res://assets/generated/golem_ice_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
+ },
+ "golem_shadow": {
+  "static": "res://assets/generated/meshy/golem_shadow_static.scn",
+  "out": "res://assets/generated/golem_shadow_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
+ },
+ "golem_chief": {
+  "static": "res://assets/generated/meshy/golem_chief_static.scn",
+  "out": "res://assets/generated/golem_chief_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
  }
 }
