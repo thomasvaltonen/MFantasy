@@ -45,7 +45,7 @@
   "style": {
    "anims": {
     "walk": "Walk",
-    "telegraph": "Punch_Jab"
+    "telegraph": "Punch_Cross"
    },
    "strike_at": 0.38,
    "attack_len": 0.87,

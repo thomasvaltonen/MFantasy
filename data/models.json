@@ -1068,7 +1068,7 @@
    "walk": "Walk",
    "jog": "Jog_Fwd",
    "sprint": "Sprint",
-   "telegraph": "Punch_Jab",
+   "telegraph": "Punch_Cross",
    "hit": "Hit_Chest",
    "death": "Death01"
   },
