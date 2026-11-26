@@ -392,6 +392,9 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 
 func _on_message(text: String, kind: String) -> void:
 	text = UiStyle.no_stops(text)
+	if kind == "urgent":
+		_show_urgent(text)
+		return
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
 	if kind == "levelup" or kind == "milestone":
@@ -449,6 +452,33 @@ func _show_milestone(text: String) -> void:
 
 
 var _milestone_box: VBoxContainer
+
+
+## Kiireellinen kehote (esim. hukkumisvaara pelin alussa): iso teksti keskellä näyttöä, sykkii hetken, jotta uusi pelaaja huomaa sen heti.
+func _show_urgent(text: String) -> void:
+	var plate := BandLabel.new(54, Color("ff8a66"), 0.82)
+	plate.name = "Urgent"
+	plate.hide_when_empty = false
+	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plate.label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	plate.label.add_theme_constant_override("outline_size", 8)
+	plate.text = text.trim_prefix("[").trim_suffix("]")
+	plate.set_anchors_preset(Control.PRESET_CENTER)
+	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	plate.grow_vertical = Control.GROW_DIRECTION_BOTH
+	plate.offset_top = -140.0   # hieman keskikohdan yläpuolella, jottei tähtäin jää tekstin päälle
+	plate.offset_bottom = -140.0
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.modulate.a = 0.0
+	_root.add_child(plate)
+	var tw := plate.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(plate, "modulate:a", 1.0, 0.2)
+	for _i in 5:
+		tw.tween_property(plate, "modulate:a", 0.55, 0.4).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(plate, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(plate, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(plate.queue_free)
+	Sfx.play("breath_heavy", 0.0, -4.0)
 
 
 # --- Päivitys ---------------------------------------------------------------
