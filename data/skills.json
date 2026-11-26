@@ -22,7 +22,7 @@
   "mastery": {
    "dark_seconds": 1
   },
-  "mastery_scale": 4.0,
+  "mastery_scale": 2.0,
   "effects": {
    "night_vision": 0.1
   }
