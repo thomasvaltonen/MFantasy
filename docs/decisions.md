@@ -2,6 +2,21 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-26 – Alueiden vienti aloitusalueen mallilla (r2–r5), kaksi aarrehuonetta koko luolassa
+Päätös (käyttäjän hyväksyntä yötyölle): aloitusalueella tehdyt uudet asiat viedään alueille r2–r5: kammiot (r2 10, r3 8, r4 8, r5 6; yhteinen `expKind` generaattorissa, uniikit pääpiirteet), pesien yöreitit, kulkijat uusiin kammioihin. Aarrehuoneita on koko luolassa 2 (r1: piilotettu, r5: vihjejäljet, ahdas rako ja vartija); r2–r4:n huoneet muutettiin piilotetuiksi kätköiksi (`caches`). r6:n oma osuus ja r5:n yläkerran kammiot tekemättä.
+Syy: aarrehuoneiden pitää olla harvinaisia löytöjä (TEHTAVAT 22.11.); kammioiden kolminkertaistus (TEHTAVAT 22.11.).
+Vaikutus: testit (`test_spaces`, `test_treasure_rooms`, `test_room_security`, `test_connectivity`) päivitetty; r5:n huone kantaa kartta-avaimen.
+
+## 2026-11-26 – Kivisukuiset: ohi ei pääse pelkällä juoksulla
+Päätös: reviirin laukaisuetäisyys kasvaa pelaajan nopeuden mukana (`survival.json` `territory.runner_mult`), reviirin sisällä valppaus nousee heti, kivisukuisten syöksy on pitkä ja ennakoiva (`lunge.species`), ja huomannut vartija hälyttää saman ryhmittymän vartijat 16 m säteellä (`kin_alarm_radius`).
+Syy: käyttäjän havainto (kantaja ohitettavissa juoksemalla); mittaus: valppausmittarin hidas nousu etäällä ja 0,95–1,1 s lataus tekivät iskusta mahdottoman juoksijalle.
+Vaikutus: tasapaino pelitestaamatta; testi `tests/slow/test_run_past.gd`.
+
+## 2026-11-26 – Dialogi, humans-ryhmittymä ja huppu
+Päätös: dialogi on dataohjattu verkko (`data/dialogue.json`, `core/dialogue.gd`): ehdot ehtokielellä, vaikutukset (laskuri, maine, esine, viesti); ikkuna noir-teemalla. Ihmisillä on oma ryhmittymä `humans` (Villagers; neutraalit suhteet, ei lajeja), ja huppu on kerronnallinen kytkin (J, ehtolähde `flag`).
+Syy: story.md (ihmisten kanssa huppu päässä), vaiheen 3 tehtävä.
+Vaikutus: ei mekaanista etua vielä; dialogit reagoivat maineeseen ja hupun tilaan.
+
 ## 2026-11-26 – Ulkomaailman jättiläinen (käyttäjän päätös, ei aluepomo)
 Päätös: ulkomaailmassa saa olla yksi jättiläinen, joka näkyy vain vuoren huipulle kiipeämällä (ei muualta). Se ei ole aluepomo (ei pomopalkkia, areenaa eikä pakollista ottelua), eikä se kuulu luolan `giants`-laskuriin: voiton ehto (kaikki luolan jättiläiset kaatuneet) pysyy ennallaan, ja ulkomaailman jättiläinen pidetään erillään datassa (oma avain, ei `giants`-taulukossa).
 Syy: käyttäjän ehdotus (docs/ideas.md "Ulkoalueen suunta"); päätöksen 19.11. "Aluepomo pois" tarkoitus oli estää pelimäiset rakenteet, ja tämä on maailman sisäinen olento (ks. 26.11. "Pomot sallittu").
