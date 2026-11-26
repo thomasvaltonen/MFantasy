@@ -79,6 +79,7 @@ func interact(player: Node) -> void:
 				msg = "[%s Stones (2) and a piece of gear.]" % text
 			Events.message.emit(msg, "highlight")
 			run.add_counter("discoveries", 1.0)
+			run.add_counter("secrets_found", 1.0)
 			_visual.visible = false
 		"rockfall":
 			_mark_found()

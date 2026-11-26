@@ -409,7 +409,7 @@
    "any": [
     {
      "counter": "ate_from_lizard",
-     "gte": 4
+     "gte": 3
     },
     {
      "skill": "lizard_scales",
@@ -488,7 +488,7 @@
    "all": [
     {
      "counter": "ate_from_lizard",
-     "gte": 10
+     "gte": 6
     },
     {
      "counter": "kills",
@@ -566,7 +566,7 @@
    "any": [
     {
      "counter": "stones_thrown",
-     "gte": 15
+     "gte": 10
     }
    ]
   },
@@ -605,7 +605,7 @@
     },
     {
      "counter": "ate_from_lizard",
-     "gte": 14
+     "gte": 8
     }
    ]
   },
@@ -645,7 +645,7 @@
     },
     {
      "counter": "heavy_meals",
-     "gte": 8
+     "gte": 5
     }
    ]
   },
@@ -681,7 +681,7 @@
    "all": [
     {
      "counter": "stones_thrown",
-     "gte": 30
+     "gte": 18
     },
     {
      "counter": "kills_while_hidden",
@@ -764,7 +764,7 @@
     },
     {
      "counter": "secrets_found",
-     "gte": 5
+     "gte": 4
     },
     {
      "counter": "discoveries",
@@ -806,7 +806,7 @@
    "all": [
     {
      "counter": "ate_from_drake",
-     "gte": 3
+     "gte": 1
     },
     {
      "counter": "large_killed",

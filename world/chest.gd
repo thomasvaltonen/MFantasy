@@ -81,6 +81,8 @@ func interact(_player: Node) -> void:
 			GameState.run.add_xp(float(cfg.get("xp", 0)))
 			GameState.run.add_skill_points(int(cfg.get("skill_points", 0)))
 		Events.counter.emit("chests_opened", 1.0)
+		if kind == "cache" or str(st.get("room", "")) != "":
+			Events.counter.emit("secrets_found", 1.0)   # kätkö tai aarrehuone on salaisuus
 		Sfx.play("chest_open", 0.2)
 	Events.loot_opened.emit(self)
 

@@ -71,4 +71,4 @@ func test_mouse_binding_and_reset() -> void:
 
 func test_prompt_text_follows_the_chosen_keys() -> void:
 	KeyBindings.rebind("interact", {"key": KEY_B})
-	assert_eq(KeyBindings.localize("[E] Syö: Kiviaines   [T] Ota talteen"), "[X] Syö: Kiviaines   [T] Ota talteen")
+	assert_eq(KeyBindings.localize("[E] Syö: Kiviaines   [T] Ota talteen"), "[B] Syö: Kiviaines   [T] Ota talteen")

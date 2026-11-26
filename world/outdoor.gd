@@ -171,9 +171,27 @@ static func _mesh_of(path: String) -> Mesh:
 	return out
 
 
-func _multimesh(mesh: Mesh, xforms: Array, shadows: bool, vis_end: float) -> void:
+## MultiMesh jaetaan ruudukon lohkoihin (näkyvyysraja toimii lohkoittain) ja jokaiselle lohkolle tehdään täysi (0..near) ja kevennetty (near..vis_end) kopio.
+func _multimesh(mesh: Mesh, xforms: Array, shadows: bool, vis_end: float, near := 0.0, cell := 20.0) -> void:
 	if mesh == null or xforms.is_empty():
 		return
+	var chunks: Dictionary = {}
+	for xf in xforms:
+		var o := (xf as Transform3D).origin
+		var key := Vector2i(int(floor(o.x / cell)), int(floor(o.z / cell)))
+		if not chunks.has(key):
+			chunks[key] = []
+		(chunks[key] as Array).append(xf)
+	var lo_mesh: Mesh = LodUtil.decimated(mesh, 0.2) if near > 0.0 else null
+	var slack := cell * 0.5   # etäisyys mitataan lohkon keskestä
+	for key in chunks:
+		var arr: Array = chunks[key]
+		_add_mmi(mesh, arr, shadows, 0.0, (near + slack) if near > 0.0 else vis_end + slack)
+		if near > 0.0:
+			_add_mmi(lo_mesh, arr, false, near - slack * 0.5, vis_end + slack)
+
+
+func _add_mmi(mesh: Mesh, xforms: Array, shadows: bool, vis_begin: float, vis_end: float) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -183,7 +201,10 @@ func _multimesh(mesh: Mesh, xforms: Array, shadows: bool, vis_end: float) -> voi
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = vis_end
+	LodUtil.register(mmi, vis_begin, vis_end)
+	mmi.visibility_range_begin_margin = 3.0
+	mmi.visibility_range_end_margin = 3.0
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(mmi)
 
 
@@ -254,7 +275,7 @@ func _forest() -> void:
 		_trunk(g, clampf(size_v * 0.035, 0.25, 0.5), minf(size_v, 9.0) * 0.5)
 		stats["trees"] += 1
 	for n in per:
-		_multimesh(_mesh_of(MESHY + str(n) + ".glb"), per[n], true, 150.0)
+		_multimesh(_mesh_of(MESHY + str(n) + ".glb"), per[n], true, 150.0, 55.0, 24.0)
 
 
 # --- Ruoho ja pienkasvillisuus -----------------------------------------------------------
@@ -288,7 +309,7 @@ func _grass() -> void:
 		stats["small" if small else "grass"] += 1
 	for n in per:
 		var is_small := SMALL.has(n)
-		_multimesh(_mesh_of(NATURE + str(n) + ".gltf"), per[n], is_small, 60.0)
+		_multimesh(_mesh_of(NATURE + str(n) + ".gltf"), per[n], is_small, 56.0, 20.0, 14.0)
 
 
 # --- Meshy-mallit -----------------------------------------------------------------------
@@ -383,6 +404,8 @@ func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 	inst.scale = Vector3.ONE * sz
 	holder.add_child(inst)
 	var bb := _aabb_of(id)
+	var lod := LodUtil.ranges_for(maxf(bb.size.x, maxf(bb.size.y, bb.size.z)) * sz)
+	LodUtil.apply(inst, lod.x, lod.y)   # lähellä täysi malli, kauempana kevennetty, kaukana ei mitään
 	var kind := str(d.get("collider", "box" if str(d["kind"]) == "house" else "none"))
 	if kind != "none":
 		var body := StaticBody3D.new()

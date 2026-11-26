@@ -70,6 +70,8 @@ static func make(role: String, rng: RandomNumberGenerator, size: float, mode: St
 	inner.add_child(model)
 	model.position = Vector3(-bb.get_center().x, -bb.position.y, -bb.get_center().z)
 	inner.scale = Vector3(s, s, s) * stretch
+	var lod := LodUtil.ranges_for(maxf(bb.size.x, maxf(bb.size.y, bb.size.z)) * s)
+	LodUtil.apply(inner, lod.x, lod.y)   # etäisyystasot (kolmiobudjetti)
 	holder.add_child(inner)
 	holder.set_meta("radius", maxf(bb.size.x, bb.size.z) * s * 0.5 * maxf(stretch.x, stretch.z))
 	holder.set_meta("height", bb.size.y * s * stretch.y)

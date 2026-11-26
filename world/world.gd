@@ -28,6 +28,7 @@ var _loading: LoadingScreen   # latausnäyttö (ui/loading_screen.gd), kunnes al
 
 func _ready() -> void:
 	Fx.reset()
+	add_child(TriangleBudget.new())   # kuvan kolmiot enintään balance.json world.triangle_budget.max (kaikilla alueilla)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GameState.begin_world()
 	var fl := CanvasLayer.new()

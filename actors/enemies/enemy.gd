@@ -94,6 +94,8 @@ func _ready() -> void:
 	if is_giant:
 		add_to_group("giants")
 	add_to_group("enemies")
+	_eco_t = float(get_instance_id() % 50) * 0.01   # tilannetarkkailu hajautetaan vihollisten kesken (ei yhteistä piikkiä)
+	_lod_phase = int(get_instance_id() % 7)
 	collision_layer = 4
 	floor_max_angle = deg_to_rad(62.0)   # jyrkempi kuin pelaajalla (52): navigointireitin jyrkimmät kohdat ovat noin 58 astetta, eikä rinne saa estää seuraamista (F8)
 	floor_snap_length = 0.55
@@ -170,9 +172,19 @@ func _eye_pos() -> Vector3:
 	return global_position + Vector3(0, 1.1, 0)
 
 
+var _los_t := -1.0
+var _los_val := false
+
+
+## Näköyhteys (välimuisti 0,12 s: säde luolan kolmioverkkoa vasten on kallis, eikä tulos muutu kuvasta kuvaan).
 func _has_line_of_sight() -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _los_t < 0.12:
+		return _los_val
+	_los_t = now
 	var q := PhysicsRayQueryParameters3D.create(_eye_pos(), _player.global_position + Vector3(0, 0.8, 0), 1)
-	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	_los_val = get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	return _los_val
 
 
 var _snd_t := 0.0
@@ -323,6 +335,25 @@ func _lod_skip() -> bool:
 	return _lod_frozen
 
 
+## Suorituskyky: kaukana (yli `reduced_dist`) oleva rauhallinen vihollinen (IDLE/WANDER) päivittyy vain joka `reduced_stride`:nnessä fysiikkakuvassa kertyneellä ajalla ja liikkuu silti
+## täydellä nopeudella (nopeus kerrotaan askeleella), joten parin huoneen päähän näkyvä peruskävely toimii normaalisti (lähempänä kuin `reduced_dist` kaikki on täydellä taajuudella).
+var _lod_reduced := false
+var _lod_acc := 0.0
+var _lod_scale := 1.0
+var _lod_phase := 0
+
+
+func _lod_stride_now() -> int:
+	if _player == null or not is_instance_valid(_player) or provoked or _aggro_t > 0.0 or not (state == S.IDLE or state == S.WANDER):
+		_lod_reduced = false
+		return 1
+	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
+	var d2 := global_position.distance_squared_to(_player.global_position)
+	var lim := float(lc["reduced_resume_dist"]) if _lod_reduced else float(lc["reduced_dist"])
+	_lod_reduced = d2 > lim * lim
+	return int(lc["reduced_stride"]) if _lod_reduced else 1
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
@@ -335,6 +366,17 @@ func _physics_process(delta: float) -> void:
 	if _lod_skip():
 		velocity = Vector3.ZERO
 		return
+	var stride := _lod_stride_now()
+	if stride > 1:
+		_lod_acc += delta
+		if (Engine.get_physics_frames() + _lod_phase) % stride != 0:
+			return
+		delta = _lod_acc
+		_lod_acc = 0.0
+		_lod_scale = float(stride)
+	else:
+		_lod_acc = 0.0
+		_lod_scale = 1.0
 	_disengage_t = maxf(0.0, _disengage_t - delta)
 	_aggro_t = maxf(0.0, _aggro_t - delta)
 	var hcfg: Dictionary = DataDB.survival["hunt"]
@@ -376,8 +418,17 @@ func _physics_process(delta: float) -> void:
 		S.ADV:
 			_tick_adv(delta)
 
+	if state == S.IDLE and _lod_scale == 1.0 and is_on_floor() and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:
+		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
 	_step_up()
-	move_and_slide()
+	if _lod_scale > 1.0:
+		velocity.x *= _lod_scale
+		velocity.z *= _lod_scale
+		move_and_slide()
+		velocity.x /= _lod_scale
+		velocity.z /= _lod_scale
+	else:
+		move_and_slide()
 	Separation.resolve(self, delta)
 	_check_unstuck(delta)
 	_update_visuals(delta)
@@ -401,6 +452,9 @@ func _step_up() -> void:
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	if hv.length() < 0.2:
 		return
+	var rv := get_real_velocity()
+	if Vector2(rv.x, rv.z).length() > hv.length() * _lod_scale * 0.75:
+		return   # liikkuu esteettä (edellinen liike eteni lähes täyteen): askelnostoa ei tarvita, ja test_move on kallis
 	var motion := hv.normalized() * maxf(hv.length() * get_physics_process_delta_time(), body_radius * 0.5)
 	if not test_move(global_transform, motion):
 		return

@@ -245,9 +245,13 @@
     "player_light": {
       "energy": 0.9
     },
+    "triangle_budget": {"max": 500000, "check_s": 0.5, "min_level": 0.12, "down": 0.88, "up": 1.04, "headroom": 0.82, "lod_threshold_max": 10.0},
     "enemy_lod": {
       "giant_freeze_dist": 70.0,
-      "giant_resume_dist": 60.0
+      "giant_resume_dist": 60.0,
+      "reduced_dist": 55.0,
+      "reduced_resume_dist": 47.0,
+      "reduced_stride": 3
     },
     "exposure": {
       "rays": 8,
