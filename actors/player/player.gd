@@ -1062,6 +1062,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		return
 	if resting and evolving == "":
 		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
+		amount *= float(DataDB.survival["rest"]["sleep_crit_mult"])   # nukkuvaan osuu kriittinen isku
+		DamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.1, 0), "Critical!", "taken")
 	GameState.note_noise(global_position)
 	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
 	var final := amount * (1.0 - resist) / _defense_mult()
@@ -1169,7 +1171,7 @@ func _update_visuals(delta: float) -> void:
 	if state != State.DEAD:
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, minf(1.0, 18.0 * delta))
 		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(-62.0) if swimming else 0.0, minf(1.0, 7.0 * delta))   # uidessa vartalo vaakaan (eteenpäin kallistunut uintiasento)
-	if state == State.MOVE and _anim_lock <= 0.0:
+	if state == State.MOVE and _anim_lock <= 0.0 and not resting:
 		var hs := Vector2(velocity.x, velocity.z).length()
 		if hs < 0.3:
 			_play("Crouch_Idle" if sneaking else "Idle", 1.0, 0.2)
@@ -1350,9 +1352,6 @@ func _try_eat() -> void:
 	if pk.source != null and is_instance_valid(pk.source):
 		_eat_size = str(pk.source.cfg.get("size", ""))   # raskas syöminen: iso saalis vie aikaa ja vaatii rauhallisen paikan
 		_eat_time = float(DataDB.survival["heavy_eating"]["time"].get(_eat_size, _eat_time))
-		if _hostile_near_meal():
-			Events.message.emit(str(DataDB.survival["heavy_eating"]["interrupt_msg"]), "warn")
-			return
 	var noisy := float(DataDB.survival["heavy_eating"]["noise_mult"]) if _eat_time > 2.0 else 1.0
 	_noise_override = float(DataDB.survival["hunt"]["eat_noise"]) * noisy   # syöminen kuuluu (valosta riippumatta)
 	_noise_override_t = _eat_time + 0.4
@@ -1366,31 +1365,11 @@ func _try_eat() -> void:
 	_play("Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
 
 
-## Raskas ateria vaatii rauhallisen paikan: metsästävä vihollinen lähistöllä tai vihamielinen vihollinen aivan vieressä keskeyttää sen.
-func _hostile_near_meal() -> bool:
-	var he: Dictionary = DataDB.survival["heavy_eating"]
-	var calm := float(he["calm_radius"])
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if not is_instance_valid(e) or e.state == Enemy.S.DEAD or (_eat_target != null and is_instance_valid(_eat_target) and e == _eat_target.source):
-			continue
-		var d := global_position.distance_to(e.global_position)
-		if e.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.HUNT] and d < calm * 2.2:
-			return true
-		if d < calm * 0.5 and e.attitude() == "hostile":
-			return true
-	return false
-
-
 func _tick_eat(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
 	_eat_t += delta
 	if _eat_target == null or not is_instance_valid(_eat_target):
-		state = State.MOVE
-		return
-	if _eat_time > 2.0 and _hostile_near_meal():   # vihollinen lähellä: ateria keskeytyy (ei edistystä)
-		Events.message.emit(str(DataDB.survival["heavy_eating"]["interrupt_msg"]), "warn")
-		_eat_target = null
 		state = State.MOVE
 		return
 	if _eat_t >= _eat_time:
@@ -1764,14 +1743,6 @@ func vigilance() -> int:
 	return Survival.vigilance_level(float(run.counters.get(key, 0.0)))
 
 
-func _danger_near() -> bool:
-	for o in get_tree().get_nodes_in_group("enemies"):
-		var e := o as Enemy
-		if e != null and not e.is_dead and e.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.HUNT, Enemy.S.SEARCH] and e.global_position.distance_to(global_position) < 30.0:
-			return true
-	return false
-
-
 func rest_context() -> Dictionary:
 	return Survival.scan(get_tree(), global_position, _rest_hour(), GameState.noise_age(), GameState.noise_pos)
 
@@ -1785,8 +1756,7 @@ func _rest_hour() -> float:
 func start_evolution(form_id: String) -> bool:
 	if resting or evolving != "":
 		return false
-	if not is_on_floor() or _danger_near():
-		Events.message.emit("[You cannot evolve while danger is near.]", "warn")
+	if not is_on_floor():
 		return false
 	var ev: Dictionary = DataDB.survival["evolution"]
 	rest_eval = Survival.rest_risk(rest_context())
@@ -1977,12 +1947,12 @@ func _try_rest() -> void:
 	if vitals.hp >= vitals.max_hp - 0.5:
 		Events.message.emit("[You do not need rest.]", "system")
 		return
-	if not is_on_floor() or _danger_near():
-		Events.message.emit("[You cannot rest while danger is near.]", "warn")
+	if not is_on_floor():
 		return
 	rest_eval = Survival.rest_risk(rest_context())
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje, ei lukua
 	resting = true
+	_play("Death01", 1.3, 0.15, true)   # hahmo käy makaamaan
 	sneaking = false
 	_sneak_toggle = false
 	sprinting = false
@@ -2019,6 +1989,8 @@ func _tick_rest(delta: float) -> void:
 			_end_rest(float(r["stop_keep"]))
 			return
 		_rest_pending += vitals.max_hp * float(r["hp_frac_per_s"]) * delta
+		if GameState.world != null:
+			GameState.world.play_seconds += delta * (float(r["time_skip_mult"]) - 1.0)   # aika kuluu nopeasti unen aikana
 		if vitals.hp + _rest_pending >= vitals.max_hp:
 			vitals.heal(_rest_pending)
 			resting = false
@@ -2065,7 +2037,7 @@ func _tick_visitor(delta: float) -> void:
 	_visitor_t = -1.0
 	var close := resting
 	if resting and evolving == "":
-		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
+		pass   # nukkuja ei herää vihjeestä pakolla: vierailija saapuu ja herääminen tapahtuu iskusta
 	else:
 		Events.counter.emit(str(DataDB.survival["rest"]["vigilance"]["counter"]), 1.0)   # vihje ehti herättää: valppaus kasvaa
 	Events.rest_visitor_requested.emit(global_position, _visitor_src, close)

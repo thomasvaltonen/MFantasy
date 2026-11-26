@@ -1,5 +1,5 @@
 {
-  "heavy_eating": {"time": {"": 4.0, "large": 8.0, "giant": 14.0}, "hunger_mult": {"": 1.0, "large": 1.7, "giant": 2.6}, "calm_radius": 11.0, "noise_mult": 1.5, "interrupt_msg": "[The meal is interrupted: something hostile is near.]"},
+  "heavy_eating": {"time": {"": 4.0, "large": 8.0, "giant": 14.0}, "hunger_mult": {"": 1.0, "large": 1.7, "giant": 2.6}, "noise_mult": 1.5},
  "dodge": {
   "unlock_counter": "strikes_evaded",
   "unlock_gte": 3,
@@ -136,6 +136,8 @@
   "ambient_db_per_risk": 8.0,
   "stop_keep": 0.7,
   "ambush_keep": 0.35,
+  "time_skip_mult": 25.0,
+  "sleep_crit_mult": 2.5,
   "visitor_distance": 13.0,
   "ttl_hours": 2,
   "weights": {
