@@ -103,3 +103,17 @@ func test_first_exit_beats_are_well_formed() -> void:
 		assert_gt(float(b[0]), 0.0)
 		assert_true(str(b[1]).length() > 10)
 		assert_true(str(b[2]) in ["info", "milestone", "highlight", "system", "warn"], "known message kind")
+
+
+func test_flag_condition_and_hood_choice() -> void:
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	assert_false(Conditions.evaluate({"flag": "hooded", "eq": 1}, run.ctx()), "hood is down at the start")
+	run.flags["hooded"] = true
+	assert_true(Conditions.evaluate({"flag": "hooded", "eq": 1}, run.ctx()))
+	assert_eq(Conditions.validate({"flag": "hooded", "eq": 1}, "t"), [], "flag is a valid condition source")
+	var d := Dialogue.new("village_guard", run.ctx)
+	var texts: Array = []
+	for c in d.choices():
+		texts.append(str(c["text"]))
+	assert_true(texts.any(func(t: String) -> bool: return t.begins_with("(Hood up)")), "hood-up choice is offered when hooded")
+	assert_false(texts.any(func(t: String) -> bool: return t.begins_with("(Hood down)")), "hood-down choice is hidden when hooded")

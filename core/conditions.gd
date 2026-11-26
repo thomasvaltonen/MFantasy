@@ -4,7 +4,7 @@ extends RefCounted
 ## ctx = {"counters": {}, "skills": {id: taso}, "stats": {nimi: arvo}}
 
 const OPS := ["gte", "gt", "lte", "lt", "eq"]
-const SOURCES := ["counter", "skill", "stat"]
+const SOURCES := ["counter", "skill", "stat", "flag"]
 
 
 static func evaluate(cond: Dictionary, ctx: Dictionary) -> bool:
@@ -44,6 +44,8 @@ static func _value(cond: Dictionary, ctx: Dictionary) -> float:
 		return float(ctx.get("skills", {}).get(cond["skill"], 0))
 	if cond.has("stat"):
 		return float(ctx.get("stats", {}).get(cond["stat"], 0.0))
+	if cond.has("flag"):
+		return 1.0 if bool(ctx.get("flags", {}).get(cond["flag"], false)) else 0.0   # on/off switches such as "hooded"
 	return 0.0
 
 

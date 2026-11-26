@@ -30,6 +30,7 @@ const ACTIONS := [
 	["stash", "Stash", {"key": KEY_T}],
 	["gift", "Gift", {"key": KEY_G}],
 	["threaten", "Threaten", {"key": KEY_H}],
+	["hood", "Hood (on/off)", {"key": KEY_J}],
 	["evolve", "Evolve", {"key": KEY_V}],
 	["map", "Map", {"key": KEY_M}],
 	["menu", "Menu", {"key": KEY_TAB}],

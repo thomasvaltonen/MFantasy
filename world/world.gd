@@ -238,7 +238,7 @@ func _first_exit_scene() -> void:
 		await get_tree().create_timer(float(b[0])).timeout
 		if not is_inside_tree() or region == null or not region.def.has("outdoor"):
 			return
-		Events.message.emit(str(b[1]), str(b[2]))
+		Events.message.emit(str(b[1]).replace("{hood}", KeyBindings.key_name("hood")), str(b[2]))
 	Events.counter.emit("left_cave", 1.0)
 
 

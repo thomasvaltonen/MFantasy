@@ -458,6 +458,8 @@ func _tick_move(delta: float) -> void:
 		_try_gift()
 	elif Input.is_action_just_pressed("threaten"):
 		_try_threaten()
+	elif Input.is_action_just_pressed("hood"):
+		_toggle_hood()
 	elif Input.is_action_just_pressed("appraise"):
 		_appraise()
 	else:
@@ -1645,6 +1647,13 @@ func _try_gift() -> void:
 
 
 ## Uhkaa lähellä olevia (H): heikommat pakenevat, vahvemmat suuttuvat.
+## Hood on/off (story: among humans the hood stays up). Narrative switch for now: dialogue conditions read it (flag "hooded").
+func _toggle_hood() -> void:
+	var on := not bool(run.flags.get("hooded", false))
+	run.flags["hooded"] = on
+	Events.message.emit("[You pull the hood %s]" % ("up" if on else "down"), "info")
+
+
 func _try_threaten() -> void:
 	if _threat_cd > 0.0:
 		return

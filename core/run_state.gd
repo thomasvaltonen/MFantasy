@@ -11,6 +11,7 @@ var defs: Dictionary
 var forms: Dictionary
 var items: Dictionary
 var counters: Dictionary = {}
+var flags: Dictionary = {}   # on/off switches (condition source "flag"), e.g. "hooded"; not saved
 var progression: Progression
 var skills: SkillSet
 var equipment: Equipment
@@ -54,7 +55,7 @@ func ctx() -> Dictionary:
 		sk[id] = skills.level(id)
 	var st := Stats.all(stat_table, progression.level)
 	st["tier"] = float(forms[form_id]["tier"]) if forms.has(form_id) else 0.0
-	return {"counters": counters, "skills": sk, "stats": st, "form": form_id}
+	return {"counters": counters, "skills": sk, "stats": st, "form": form_id, "flags": flags}
 
 
 func stat(name: String) -> float:

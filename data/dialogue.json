@@ -156,8 +156,24 @@
    "speaker": "Gate Guard",
    "nodes": {
     "start": {
-     "text": "Keep your hood up and your hands where I can see them. The road has been strange lately.",
+     "text": "Keep your hands where I can see them. The road has been strange lately.",
      "choices": [
+      {
+       "text": "(Hood up) I am only passing through.",
+       "when": {
+        "flag": "hooded",
+        "eq": 1
+       },
+       "goto": "passing"
+      },
+      {
+       "text": "(Hood down) Does my face bother you?",
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "goto": "face"
+      },
       {
        "text": "What is strange about it?",
        "goto": "road",
@@ -201,6 +217,36 @@
      "choices": [
       {
        "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    },
+    "passing": {
+     "text": "Good. Keep it that way. Most folk here would rather not see what is under it.",
+     "do": [
+      {
+       "rep": "humans",
+       "delta": 1
+      }
+     ],
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "face": {
+     "text": "It is not your face. It is your colour. Put the hood up before the others see you.",
+     "do": [
+      {
+       "rep": "humans",
+       "delta": -1
+      }
+     ],
+     "choices": [
+      {
+       "text": "Understood.",
        "goto": "start"
       }
      ]
@@ -285,7 +331,7 @@
   ],
   [
    5.5,
-   "[Keep your head low around strangers.]",
+   "[Around strangers, pull the hood up: {hood}]",
    "info"
   ]
  ]
