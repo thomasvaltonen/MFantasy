@@ -980,13 +980,21 @@ func _spawn_tribes(st: Dictionary) -> void:
 	var holder := Node3D.new()
 	holder.name = "TribeDress"
 	add_child(holder)
+	# heimon päämies on jättiläinen (alueen `giants`) tai pienessä heimopesässä oma johtajalaji (`leader_species`, sisimmässä kammiossa)
+	var heads: Array = []
 	for g in def.get("giants", []):
-		var gid := str(g["id"])
-		if not tribe.has(gid):
-			continue
+		if tribe.has(str(g["id"])):
+			heads.append({"id": str(g["id"]), "pos": floor_at(float(g["pos"][0]), float(g["pos"][1]))})
+	for key in tribe:
+		if (tribe[key] as Dictionary).has("leader_species"):
+			var h: Array = spaces[str(tribe[key]["inner"])]["hall"]
+			heads.append({"id": str(key), "pos": floor_near(float(h[0]), float(h[2]), float(h[1]) + 1.0)})
+	for head in heads:
+		var gid := str(head["id"])
 		var tr: Dictionary = tribe[gid]
-		var inner := Vector3(float(g["pos"][0]), 0.0, float(g["pos"][1]))
-		inner = floor_at(inner.x, inner.z)
+		var inner: Vector3 = head["pos"]
+		if inner.y == -INF:
+			continue
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(id + gid + "tribe")
 		var rooms: Array = [{"role": "inner", "center": inner, "members": tr.get("inner_members", []), "ring": [float(tcfg["ring_min"]), float(tcfg["ring_max"])]}]
@@ -998,13 +1006,27 @@ func _spawn_tribes(st: Dictionary) -> void:
 			rooms.append({"role": str(ch["role"]), "center": c, "members": ch["members"], "ring": [0.8, minf(float(hall[3]), float(hall[4])) * 0.65]})
 		for room in rooms:
 			var c: Vector3 = room["center"]
-			if str(room["role"]) != "guards":   # munat sisimmässä ja nuorten sekä kerääjien kammiossa; vartiokammio on paljas
+			if str(room["role"]) != "guards" or str(tr["dress"]) == "stone":   # munat sisimmässä ja nuorten sekä kerääjien kammiossa; vartiokammio on paljas
 				var spot := c + Vector3(rng.randf_range(-1.6, 1.6), 1.0, rng.randf_range(-1.6, 1.6))
-				if str(room["role"]) == "inner":
+				if str(tr["dress"]) == "stone":
+					spot = c + Vector3(0, 1.0, 0)   # kivikehä päämiehen tai kammion keskelle
+				elif str(room["role"]) == "inner":
 					spot = c + Vector3(3.5, 1.0, 2.0)
 				TribeDress.cluster(self, holder, str(tr["dress"]), spot, rng)
 		if gid in gdead:
 			continue
+		var leader_id := "tr_%s_%s_leader" % [id, gid]
+		if tr.has("leader_species") and not leader_id in dead:
+			var boss := Enemy.new()
+			boss.monster_id = str(tr["leader_species"])
+			boss.region_id = id
+			boss.position = inner + Vector3(0, 0.1, 0)
+			boss.set_presence("home", inner)
+			boss.set_meta("sentinel_id", leader_id)
+			boss.set_meta("tribe_of", gid)
+			boss.set_meta("tribe_leader", gid)
+			boss.set_meta("tribe_role", "inner")
+			add_child(boss)
 		var n := 0
 		for room in rooms:
 			var c: Vector3 = room["center"]

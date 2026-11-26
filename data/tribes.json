@@ -3,6 +3,18 @@
  "ring_min": 7.0,
  "ring_max": 16.0,
  "tribes": {
+  "r4": {
+   "stone": {
+    "dress": "stone",
+    "inner": "V",
+    "leader_species": "chief_golem",
+    "inner_members": [],
+    "chambers": [
+     {"space": "Y", "role": "young", "members": [{"species": "young_golem", "count": 3}]},
+     {"space": "O", "role": "guards", "members": [{"species": "earth_golem", "count": 1}, {"species": "young_golem", "count": 1}]}
+    ]
+   }
+  },
   "r3": {
    "g1": {
     "dress": "reptile",

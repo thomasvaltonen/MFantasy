@@ -19,6 +19,9 @@ static func _mat(key: String, col: Color, alpha := 1.0, rough := 0.7) -> Standar
 
 ## Yksi ryväs: `kind` "reptile" (munat luiden keskellä) tai "spider" (munapussit ja seitit). `region` antaa lattian, `center` on kammion keskus (y = katon puoleinen vihje).
 static func cluster(region: Node3D, holder: Node3D, kind: String, center: Vector3, rng: RandomNumberGenerator) -> void:
+	if kind == "stone":
+		_stones(region, holder, center, rng)
+		return
 	var egg := SphereMesh.new()
 	egg.radius = 0.5
 	egg.height = 1.0
@@ -52,6 +55,33 @@ static func cluster(region: Node3D, holder: Node3D, kind: String, center: Vector
 		holder.add_child(b)
 		b.position = g + Vector3(0, 0.06, 0)
 		b.rotation.y = a
+
+
+## Golemien heimo: seisovien kivien kehä, keskellä matala laatta ja pieniä kivikasoja ("siemenkivet").
+static func _stones(region: Node3D, holder: Node3D, center: Vector3, rng: RandomNumberGenerator) -> void:
+	for i in 7:
+		var a := TAU * float(i) / 7.0 + rng.randf_range(-0.15, 0.15)
+		var g: Vector3 = region.floor_near(center.x + cos(a) * 2.2, center.z + sin(a) * 2.2, center.y)
+		if g.y == -INF or absf(g.y - center.y) > 1.8:
+			continue
+		var st := PropKit.make("rock", rng, rng.randf_range(0.55, 0.75), "width", Vector3(1.0, rng.randf_range(2.4, 3.2), 0.8))
+		holder.add_child(st)
+		st.position = g - Vector3(0, 0.25, 0)   # pystykivi uppoaa osin maahan: rinteessäkin tukeva
+		st.rotation.y = a
+	var mid: Vector3 = region.floor_near(center.x, center.z, center.y)
+	if mid.y != -INF and region._flat_spot(mid, 0.7, 0.2):
+		var slab := PropKit.make("rock", rng, 1.2, "width", Vector3(1.0, 0.3, 0.9))
+		holder.add_child(slab)
+		slab.position = mid
+	for i in 3:
+		var a := rng.randf() * TAU
+		var g: Vector3 = region.floor_near(center.x + cos(a) * rng.randf_range(0.9, 1.7), center.z + sin(a) * rng.randf_range(0.9, 1.7), center.y)
+		if g.y == -INF or not region._flat_spot(g, 0.4, 0.12):
+			continue
+		for k in 3:
+			var p := PropKit.make("pebble", rng, 0.3 - k * 0.07, "width")
+			holder.add_child(p)
+			p.position = g + Vector3(0, k * 0.1, 0)
 
 
 ## Seitit: muutama pyöröverkko (säteet ja kehät) lattian rajassa pystytasossa, ohuet puoliläpinäkyvät säikeet.

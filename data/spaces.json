@@ -6724,22 +6724,10 @@
     "species": "crystal_goblin"
    },
    {
-    "id": "we2",
-    "space": "V",
-    "route_to": "Y",
-    "species": "skirmisher"
-   },
-   {
     "id": "we3",
     "space": "T",
     "route_to": "K",
     "species": "rock_lizard"
-   },
-   {
-    "id": "chief",
-    "space": "B",
-    "route_to": "F",
-    "species": "chief_golem"
    }
   ],
   "sentinels": [
