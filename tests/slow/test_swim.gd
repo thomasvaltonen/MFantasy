@@ -5,7 +5,12 @@ var room: Node3D
 var player: Player
 
 
+func after_each() -> void:
+	GameState.dry_start = true
+
+
 func before_each() -> void:
+	GameState.dry_start = false   # these tests need the real start at the bottom of the pool
 	Intro.prologue_enabled = false
 	GameState.new_world(1234)
 	GameState.intro_pending = false

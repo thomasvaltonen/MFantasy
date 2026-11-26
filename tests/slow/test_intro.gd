@@ -54,6 +54,9 @@ func test_intro_ends_exactly_at_the_game_camera() -> void:
 
 
 func test_camera_never_enters_geometry_along_the_whole_path() -> void:
+	if Intro.panels_enabled:
+		pending("the wake-up camera route is retired: after the comic the player starts in the pool (kept for the legacy 3D intro)")
+		return
 	var r := _build()
 	for _i in 3:
 		await get_tree().physics_frame

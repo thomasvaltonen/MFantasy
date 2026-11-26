@@ -37,6 +37,7 @@ var player_start_override: Variant = null
 var won := false
 var autosave_enabled := true
 var saving_enabled := false   ## 25.11.: peli ei tallenna mitään (lepo ei tallenna, kuolema aloittaa alusta uudessa maailmassa); true palauttaa vanhan tallennuksen
+var dry_start := false   ## test hook: start on dry land instead of the bottom of the start pool (tests/pre_run.gd sets it; swim tests clear it)
 var spawn_random := false   ## seuraava aloitus on satunnaisessa kohdassa aloitusaluetta (kuoleman jälkeen)
 
 

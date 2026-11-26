@@ -13,6 +13,7 @@ func run() -> void:
 	WorldState.path_override = "user://test_world.json"
 	Save.path_override = "user://test_save.json"
 	GameState.world = null
+	GameState.dry_start = true   # the real start is the bottom of the start pool (swimming: no attacks, no rest); most tests need dry land
 	GameState.saving_enabled = true   # testit käyttävät omia tallennuspolkujaan; pelissä tallennus on pois (25.11.), tallennusta testaavat testit tarvitsevat sen päälle
 	for f in ["user://test_world.json", "user://test_save.json"]:
 		if FileAccess.file_exists(f):

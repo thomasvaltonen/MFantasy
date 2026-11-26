@@ -200,7 +200,7 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 	var start: Vector3
 	if arrive_id != "" and region.arrival.has(arrive_id):
 		start = region.arrival[arrive_id]
-	elif GameState.spawn_random:
+	elif GameState.spawn_random or GameState.dry_start:
 		GameState.spawn_random = false
 		start = region.random_spawn(GameState.world.world_seed)
 	elif GameState.player_start_override != null:
