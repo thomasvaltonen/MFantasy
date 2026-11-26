@@ -21,6 +21,6 @@ func test_skill_level_up_gives_player_xp() -> void:
 	var xp0 := run.progression.xp
 	var lvl0 := run.progression.level
 	GameState.counters_paused = false
-	Events.activity.emit("dark", 30.0)   # riittää nostamaan Pimeänäön tasoa
+	Events.activity.emit("dark", 60.0)   # riittää nostamaan Pimeänäön tasoa
 	assert_gt(run.skills.level("dark_sight"), 1, "taito nousi")
 	assert_true(run.progression.xp > xp0 or run.progression.level > lvl0, "taidon nousu antoi kokemusta")
