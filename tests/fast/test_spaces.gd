@@ -8,7 +8,7 @@ const FLOORS := ["stone", "gravel", "dirt"]
 
 
 const REGIONS := ["r1", "r2", "r3", "r4", "r5"]
-const EXPECTED := {"r1": 24, "r2": 10, "r3": 8, "r4": 8, "r5": 6}
+const EXPECTED := {"r1": 24, "r2": 15, "r3": 18, "r4": 18, "r5": 12}
 
 
 func _spaces(rid: String = "r1") -> Dictionary:

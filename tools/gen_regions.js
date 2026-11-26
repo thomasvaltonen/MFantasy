@@ -40,6 +40,46 @@ function expKind(c, m, x, cy, z, rx, rz, low, ux = 0, uz = 0) {
   if (m.kind === "hanging_slab") { c.solid(x, cy + 1.6, z, 3.6, 0.7, 2.6); return [x, fl + 1.4, z - 4.0]; }
   return null;
 }
+// ---- Laajennus 26.11. (noin 3x kammiota): uudet kammiot määritellään datassa (data/spaces.json: `ext` = paikka, koko ja yhteydet; `main.shape` = pääpiirteen muoto) ----
+// Lisää kammiot ja yhteystunnelit; H[k] = [x, cy, z, rx, rz, low]. Oma satunnaisluku: vanhojen alueiden geometria ei siirry.
+function extHalls(c, H, SP, seedBase) {
+  let sx = seedBase; const jf = (a) => { sx = (sx * 1103515245 + 12345) & 0x7fffffff; return (sx / 0x7fffffff - 0.5) * 2 * a; };
+  const ext = Object.entries(SP.spaces).filter(([, v]) => v.ext);
+  for (const [k, v] of ext) { const e = v.ext, [x, cy, z] = e.pos; c.hall(x, cy, z, e.r[0], 4.2, e.r[1], e.low); H[k] = [x, cy, z, e.r[0], e.r[1], e.low]; }
+  for (const [, v] of ext) { const e = v.ext, [x, cy, z] = e.pos; for (const q of e.parents) { const a = H[q]; c.wind([a[0], cy, a[2]], [x, cy, z], 2.5, 1.8, 3, 0, jf); } }
+}
+// Pääpiirteen muoto (solidit) kammiossa; ux, uz = suunta sisäänkäynnille. Keskus ja näkölinja sisäänkäynniltä jätetään vapaaksi. Palauttaa katseen kohteen.
+function shapeFeature(c, sh, x, fl, cy, z, ux, uz) {
+  const px = -uz, pz = ux, back = Math.min(2.8, Math.max(sh.back || 2.2, 1.8));
+  const bx = x - ux * back, bz = z - uz * back;                       // piirteen keskus sisäänkäynnistä poispäin
+  const sol = (ax, ay, az, s) => c.solid(ax, ay, az, s[0], s[1], s[2]);
+  const clear = (a) => Math.cos(a) * ux + Math.sin(a) * uz < 0.55;     // ei sisäänkäynnin sektoriin
+  const front = [bx + ux * 1.2, fl + 1.7, bz + uz * 1.2];
+  switch (sh.p) {
+    case "ring": for (let i = 0; i < sh.n; i++) { const a = Math.PI * 2 * i / sh.n + 0.4; if (clear(a)) sol(x + Math.cos(a) * sh.R, fl + sh.s[1] * 0.6, z + Math.sin(a) * sh.R, sh.s); } return [x, fl + 1.7, z];
+    case "arc": for (let i = 0; i < sh.n; i++) { const a = Math.atan2(-uz, -ux) - sh.span / 2 + sh.span * i / (sh.n - 1); sol(x + Math.cos(a) * sh.R, fl + sh.s[1] * 0.7, z + Math.sin(a) * sh.R, sh.s); } return [x, fl + 1.7, z];
+    case "row": for (let i = 0; i < sh.n; i++) { const t = (i - (sh.n - 1) / 2) * sh.gap; sol(bx + px * t, fl + sh.s[1] * 0.6, bz + pz * t, sh.s); } return front;
+    case "pairs": for (let j = 0; j < sh.n; j++) for (const side of [-1, 1]) sol(x - ux * (back - 1.5 + j * 1.4) + px * side * sh.off, fl + sh.s[1] * 0.7, z - uz * (back - 1.5 + j * 1.4) + pz * side * sh.off, sh.s); return [x, fl + 1.7, z];
+    case "cluster": for (let i = 0; i < sh.n; i++) { const a = i * 2.399, rr = 1.8 + (sh.R - 1.8) * ((i * 0.37) % 1); if (clear(a)) sol(x + Math.cos(a) * rr, fl + sh.s[1] * 0.5, z + Math.sin(a) * rr, sh.s); } return [x, fl + 1.6, z];
+    case "lintel": c.solid(bx, fl + 2.6 + sh.y, bz, sh.s[0], sh.s[1], sh.s[2]); return front;
+    case "shelves": c.solid(bx - ux * 0.6, fl + 0.5, bz - uz * 0.6, sh.s[0], sh.s[1], sh.s[2]); c.solid(bx - ux * 1.5, fl + 1.2, bz - uz * 1.5, sh.s[0] * 0.8, sh.s[1], sh.s[2]); return front;
+    case "knot": for (let i = 0; i < sh.n; i++) { const a = i * 2.0; sol(bx - ux * 0.5 + px * Math.cos(a) * 1.8, fl + sh.s[1] * 0.5 + (i % 2) * 0.3, bz - uz * 0.5 + pz * Math.cos(a) * 1.8 - uz * Math.sin(a) * 0.5, sh.s); } return front;
+    case "spiral": for (let i = 0; i < sh.n; i++) { const a = i * 0.75, rr = 3.6 - i * 0.22; if (clear(a)) sol(x + Math.cos(a) * rr, fl + 0.3, z + Math.sin(a) * rr, sh.s); } return [x, fl + 1.6, z];
+    case "anvil": c.solid(bx, fl + 0.6, bz, 0.7, 0.9, 0.7); c.solid(bx, fl + 1.7, bz, 1.7, 0.45, 1.1); return [bx + ux * 1.6, fl + 1.8, bz + uz * 1.6];
+    case "stack": for (let i = 0; i < 6; i++) c.solid(bx + px * i * 0.18, fl + 0.3 + i * 0.55, bz + pz * i * 0.18, 1.5 - i * 0.16, 0.35, 1.3 - i * 0.13); return [bx + ux * 1.8, fl + 1.8, bz + uz * 1.8];
+    case "lines": for (let i = 0; i < sh.n; i++) for (const side of [-1, 1]) { const t = (i - (sh.n - 1) / 2) * 1.5; sol(x + ux * t + px * side * sh.off, fl + sh.s[1] * 0.6, z + uz * t + pz * side * sh.off, sh.s); } return [x, fl + 1.6, z];
+    case "horns": for (const side of [-1, 1]) for (let i = 0; i < 4; i++) c.solid(bx + px * side * (2.6 - i * 0.45), fl + 0.5 + i * 0.75, bz + pz * side * (2.6 - i * 0.45), 0.65 - i * 0.1, 0.65, 0.65 - i * 0.1); return [bx + ux * 1.4, fl + 1.8, bz + uz * 1.4];
+    case "grid": for (let i = 0; i < sh.n; i++) for (const side of [-1, 1]) { const t = (i - (sh.n - 1) / 2) * sh.off; sol(x + ux * t * 0.8 + px * side * sh.off, fl + sh.s[1] * 0.5, z + uz * t * 0.8 + pz * side * sh.off, sh.s); } return [x, fl + 1.6, z];
+    case "disc": c.solid(bx, fl + 0.15, bz, 2.0, 0.35, 2.0); return [bx + ux * 0.4, fl + 1.7, bz + uz * 0.4];
+    case "trio": [[0, 5.0], [1.3, 3.2], [-1.2, 2.0]].forEach(([t, h], i) => c.solid(bx + px * t - ux * 0.3 * i, fl + h * 0.5, bz + pz * t - uz * 0.3 * i, 0.55, h * 0.6, 0.55)); return front;
+    case "arch": for (const side of [-1, 1]) c.solid(bx + px * side * 2.5, fl + 1.2 + (side > 0 ? 0.7 : 0), bz + pz * side * 2.5, 0.8, 1.4 + (side > 0 ? 0.7 : 0), 0.8); c.solid(bx - ux * 0.8, fl + 0.25, bz - uz * 0.8, 1.4, 0.45, 1.0); return front;
+    case "slide": for (let i = 0; i < 7; i++) { const t = ((i % 3) - 1) * 1.2, d = back - 1.0 + Math.floor(i / 3) * 0.8; c.solid(x - ux * d + px * t, fl + 0.35 + Math.floor(i / 3) * 0.7, z - uz * d + pz * t, 0.8, 0.55, 0.8); } return [x, fl + 1.8, z];
+    case "mono": c.solid(bx, fl + 2.0, bz, 0.65, 2.4, 0.45); return [bx + ux * 1.3, fl + 1.9, bz + uz * 1.3];
+    case "hang": for (let i = 0; i < sh.n; i++) { const a = i * 2.399, rr = 0.8 + (i % 3) * 0.9; c.solid(x + Math.cos(a) * rr, cy + 2.9, z + Math.sin(a) * rr, 0.8, 1.2, 0.8); } return [x, fl + 1.7, z];
+    case "frame": for (const side of [-1, 1]) c.solid(bx + px * side * 1.8, fl + 1.5, bz + pz * side * 1.8, 0.5, 1.9, 0.5); c.solid(bx, fl + 3.4, bz, 2.4, 0.4, 0.7); return front;
+  }
+  return null;
+}
 // Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
 function stub(cave, m, y, dir, L = 10) {
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
@@ -263,6 +303,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
   const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
+  extHalls(c, H2, SP2, 2222);
   const spaces2 = {}, glows2 = [];
   for (const k in SP2.spaces) {
     const sp = JSON.parse(JSON.stringify(SP2.spaces[k])), m = sp.main;
@@ -279,6 +320,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "dunes") { [[-2.5, -1.5, 3.5, 3.0], [2.8, 1.2, 3.0, 2.6], [0.5, 3.8, 2.6, 2.0], [-1.5, -4.2, 2.4, 2.2]].forEach(d => c.solid(x + d[0], fl - 0.3, z + d[1], d[2], 1.2, d[3])); focus = [x, fl + 1.2, z]; }
     else if (m.kind === "rib_arches") { for (let i = 0; i < 2; i++) { const zz = z - 3.5 + 7 * i; c.solid(x - 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x + 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x, cy + 2.2, zz, 3.8, 0.7, 0.7); } focus = [x, fl + 1.8, z]; }
     else if (m.kind === "fallen_vault") { c.solid(x + 1.8, fl + 0.8, z - 1, 2.0, 1.4, 2); c.solid(x + 3.2, fl + 1.4, z + 1.5, 1.6, 1.9, 1.8); c.solid(x + 1.0, fl + 0.4, z + 3.8, 2.6, 0.9, 1.4); focus = [x - 0.6, fl + 2.0, z - 1.0]; }
+    if (m.shape) { const f0 = H2[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H2[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
@@ -289,7 +331,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   }
   R.r2.spaces = spaces2; R.r2.space_links = SP2.links; R.r2._lt = {}; R.r2.glows = glows2;
   const b2min = R.r2.cave.bounds.min;   // lähtötiedoston alaraja säilytetään: pintaverkon ruudukko ei saa siirtyä (ohut siltakivi)
-  R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min;
+  R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
   R.r2.giants[0].pos = [32, 4];
@@ -334,6 +376,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Tilat (data/spaces.json r3): jokaisella oma pääpiirre geometriana, eri kuin muilla alueilla
   const SP3 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r3;
   const H3 = { N: [0, 19, 0, 14, 30, 10], A: [0, 13, -46, 13, 12, 8], E: [0, 10, 44, 8, 7, 3], W: [-28, 10, -24, 6, 6, 3], P: [34, 13, -14, 8, 8, 3.5], Q: [-34, 13, 14, 8, 8, 3.5], R: [40, 12, 22, 6, 6, 3], S: [-42, 12, -6, 6, 6, 3] };
+  extHalls(c, H3, SP3, 3340);
   const spaces3 = {}, glows3 = [];
   for (const k in SP3.spaces) {
     const sp = JSON.parse(JSON.stringify(SP3.spaces[k])), m = sp.main;
@@ -346,6 +389,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "tailings") { c.solid(x + 3.0, fl + 0.4, z + 2.5, 2.4, 0.9, 2.0); c.solid(x + 4.4, fl + 0.3, z + 1.4, 1.5, 0.6, 1.3); c.solid(x + 2.0, fl + 0.25, z + 3.9, 1.3, 0.5, 1.0); focus = [x + 3.0, fl + 2.4, z + 2.5]; }
     else if (m.kind === "shelf") { c.solid(x - 6.0, fl + 2.2, z - 1, 1.6, 0.5, 4.2); focus = [x - 4.2, fl + 3.1, z - 1]; }
     else { const f0 = H3[sp.entrance.from], q0 = Math.hypot(f0[0] - x, f0[2] - z) || 1; const ek = expKind(c, m, x, cy, z, rx, rz, low, (f0[0] - x) / q0, (f0[2] - z) / q0); if (ek) focus = ek; }
+    if (m.shape) { const f0 = H3[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H3[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
@@ -392,6 +436,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.wind([28, 5.2, -10], [40, 6.2, 8], 1.8, 2, 3, 0, j4);     // J5 -> east chamber (second route)
   c.wind([-30, 9.2, 0], [-42, 9.2, -8], 1.8, 2, 3, 0, j4);   // J1 -> west chamber (H)
   c.wind([-26, 8.2, -20], [-42, 9.2, -8], 1.8, 2, 3, 0, j4); // J8 -> west chamber (second route)
+  extHalls(c, H4, SP4, 4444);
   const spaces4 = {}, glows4 = [];
   for (const k in SP4.spaces) {
     const sp = JSON.parse(JSON.stringify(SP4.spaces[k])), m = sp.main;
@@ -406,6 +451,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "sill") { c.solid(x, fl + 0.3, z, rx * 0.8, 0.3, 1.5); focus = front(x, z, 0.0); focus[1] = fl + 1.3; }
     else if (m.kind === "spire") { c.solid(x, fl + 3.5, z, 1.3, 3.6, 1.3); focus = front(x, z, 1.3); }
     else { const ek = expKind(c, m, x, cy, z, rx, rz, low, ux, uz); if (ek) focus = ek; }
+    if (m.shape) { const f0 = H4[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
     m.focus = focus.map(v => +v.toFixed(2));
     const ddx0 = from[0] - x, ddz0 = from[2] - z, L0 = Math.hypot(ddx0, ddz0) || 1;
     const ex = x + ddx0 / L0 * rx * 0.75, ez = z + ddz0 / L0 * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
@@ -459,6 +505,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.wind([0, 10, -17], [31, 10.5, 6], 2.4, 2, 3, 0, j5);      // B -> E (second route)
   c.wind([-17, 10.5, 0], [-31, 10.5, -6], 2.4, 2, 3, 0, j5);  // D -> outer west chamber (F)
   c.wind([0, 10, -36], [-31, 10.5, -6], 2.4, 2, 3, 0, j5);    // entrance chamber -> F (second route)
+  extHalls(c, H5, SP5, 5555);
   const spaces5 = {}, glows5 = [];
   for (const k in SP5.spaces) {
     const sp = JSON.parse(JSON.stringify(SP5.spaces[k])), m = sp.main;
@@ -470,6 +517,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "spikes") { for (let i = 0; i < 9; i++) { const side = i % 2 ? 1 : -1, lat = side * (1.7 + (i % 3) * 0.8), along = (i - 4) * 0.9; c.solid(x + px * lat + ux * along, fl + 1.2, z + pz * lat + uz * along, 0.35, 1.7 + 0.2 * (i % 3), 0.35); } focus = [x, fl + 2.0, z]; }   // piikit polun kummallakin puolella, kaita polku suunnassa
     else if (m.kind === "buttresses") { c.solid(x + px * 3.2 - ux * 2.5, fl + 2.0, z + pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); c.solid(x - px * 3.2 - ux * 2.5, fl + 2.0, z - pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); focus = [x - ux * 1.0, fl + 1.8, z - uz * 1.0]; }
     else { const ek = expKind(c, m, x, cy, z, rx, rz, low, ux, uz); if (ek) focus = ek; }
+    if (m.shape) { const f0 = H5[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
     m.focus = focus.map(v => +v.toFixed(2));
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
     sp.entrance.pos = [+ex.toFixed(2), +(cy - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];

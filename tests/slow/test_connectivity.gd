@@ -47,6 +47,23 @@ func _check_region(rid: String) -> Array:
 		var path := NavigationServer3D.map_get_path(map, start, t[1], true)
 		if path.is_empty() or (path[path.size() - 1] as Vector3).distance_to(t[1]) > 2.5:
 			bad.append("%s %s" % [t[0], t[1]])
+	# kammiot ja tilat: jokin kammion sisällä oleva kävelyverkon piste on aloituspaikasta saavutettava (lattian korkeus vaihtelee, joten vain vaakaetäisyys rajataan)
+	var spaces: Dictionary = DataDB.region_def(rid).get("spaces", {})
+	for k in spaces:
+		var hall: Array = spaces[k]["hall"]
+		var rad := minf(float(hall[3]), float(hall[4]))
+		var ok := false
+		for off in [Vector2.ZERO, Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5), Vector2(0.35, 0.35), Vector2(-0.35, -0.35)]:
+			var q := Vector3(float(hall[0]) + off.x * rad, float(hall[1]) - 2.0, float(hall[2]) + off.y * rad)
+			var c := NavigationServer3D.map_get_closest_point(map, q)
+			if Vector2(c.x - float(hall[0]), c.z - float(hall[2])).length() > rad + 2.0:
+				continue
+			var path := NavigationServer3D.map_get_path(map, start, c, true)
+			if not path.is_empty() and (path[path.size() - 1] as Vector3).distance_to(c) < 1.5:
+				ok = true
+				break
+		if not ok:
+			bad.append("tila %s (%s, %s)" % [k, str(hall[0]), str(hall[2])])
 	return bad
 
 

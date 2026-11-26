@@ -1857,7 +1857,11 @@
     "id": "s1",
     "species": "golem_large",
     "space": "G",
-    "pos": [-17.9, -37.3], "angle_deg": 150
+    "pos": [
+     -17.9,
+     -37.3
+    ],
+    "angle_deg": 150
    }
   ]
  },
@@ -1932,6 +1936,56 @@
     "U",
     "R",
     "climb"
+   ],
+   [
+    "E",
+    "G",
+    "normal"
+   ],
+   [
+    "R",
+    "G",
+    "normal"
+   ],
+   [
+    "Q",
+    "H",
+    "crawl"
+   ],
+   [
+    "G",
+    "H",
+    "normal"
+   ],
+   [
+    "G",
+    "I",
+    "normal"
+   ],
+   [
+    "E",
+    "I",
+    "normal"
+   ],
+   [
+    "H",
+    "J",
+    "climb"
+   ],
+   [
+    "G",
+    "J",
+    "normal"
+   ],
+   [
+    "J",
+    "K",
+    "normal"
+   ],
+   [
+    "H",
+    "K",
+    "normal"
    ]
   ],
   "spaces": {
@@ -2660,6 +2714,473 @@
      "energy": 1.2,
      "range": 10
     }
+   },
+   "G": {
+    "name": "Stone Crown",
+    "one_liner": "A ring of squat stones sits in the chamber like a half buried crown.",
+    "mission": "rest",
+    "main": {
+     "kind": "lone_crown",
+     "shape": {
+      "p": "ring",
+      "n": 7,
+      "R": 3.0,
+      "s": [
+       0.7,
+       0.9,
+       0.7
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the stones are rounded and pale"
+     },
+     {
+      "class": "history",
+      "what": "one stone carries an old chipped mark"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "E",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Somebody once set these down to mark a place to stop.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      9.7,
+      16.0,
+      -27.7
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "E",
+      "R"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "H": {
+    "name": "Crescent",
+    "one_liner": "A curved wall of fallen rock shelters one side of the chamber.",
+    "mission": "stealth",
+    "main": {
+     "kind": "crescent_wall",
+     "shape": {
+      "p": "arc",
+      "n": 6,
+      "R": 3.4,
+      "a0": 1.9,
+      "span": 2.2,
+      "s": [
+       0.9,
+       1.4,
+       0.9
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "layers of dark rock curl inward"
+     },
+     {
+      "class": "creatures",
+      "what": "gnawed scraps lie behind the curve"
+     }
+    ],
+    "entrance": {
+     "from": "Q"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "Q",
+      "G"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The curve hides whatever lies behind it from the entrance.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -4.1,
+      16.0,
+      -38.1
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "Q",
+      "G"
+     ]
+    }
+   },
+   "I": {
+    "name": "Twin Watch",
+    "one_liner": "Two thick columns rise side by side and frame the far wall.",
+    "mission": "lookout",
+    "main": {
+     "kind": "twin_columns",
+     "shape": {
+      "p": "pairs",
+      "n": 1,
+      "off": 2.6,
+      "back": 2.0,
+      "s": [
+       0.8,
+       5.0,
+       0.8
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "both columns are ribbed with mineral seams"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a draught whistles between them"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "G",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "From behind the columns one can watch the way in.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      33.7,
+      16.0,
+      -26.5
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "G",
+      "E"
+     ]
+    }
+   },
+   "J": {
+    "name": "Low Crest",
+    "one_liner": "A broken crest of low steps crosses the chamber from wall to wall.",
+    "mission": "route",
+    "main": {
+     "kind": "step_crest",
+     "shape": {
+      "p": "row",
+      "n": 5,
+      "gap": 1.7,
+      "back": 2.2,
+      "s": [
+       0.9,
+       0.5,
+       0.8
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the steps break along straight cracks"
+     },
+     {
+      "class": "history",
+      "what": "scrape marks run over the top"
+     }
+    ],
+    "entrance": {
+     "from": "H"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "H",
+      "G"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Whatever lives here walks over the crest the same way every time.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      15.4,
+      16.0,
+      -40.4
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "H",
+      "G"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.55,
+      0.95
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "K": {
+    "name": "Needles",
+    "one_liner": "Thin needles of stone stand scattered across the floor.",
+    "mission": "fight",
+    "main": {
+     "kind": "needle_field",
+     "shape": {
+      "p": "cluster",
+      "n": 9,
+      "R": 3.6,
+      "s": [
+       0.3,
+       1.4,
+       0.3
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the needles grew where water once dripped"
+     },
+     {
+      "class": "creatures",
+      "what": "tiny tracks weave between them"
+     }
+    ],
+    "entrance": {
+     "from": "J"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "J",
+      "H"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Moving quickly here is not wise.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      1.9,
+      16.0,
+      -51.2
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "J",
+      "H"
+     ]
+    }
    }
   },
   "nests": {
@@ -2725,6 +3246,18 @@
     "species": "rock_lizard",
     "space": "P",
     "route_to": "S"
+   },
+   {
+    "id": "we1",
+    "space": "H",
+    "route_to": "J",
+    "species": "ember_goblin"
+   },
+   {
+    "id": "we2",
+    "space": "J",
+    "route_to": "K",
+    "species": "ember_goblin"
    }
   ]
  },
@@ -3315,6 +3848,923 @@
      "energy": 1.4,
      "range": 11
     }
+   },
+   "G": {
+    "name": "Lintel",
+    "one_liner": "A great flat slab hangs wedged high across the chamber.",
+    "mission": "escape",
+    "main": {
+     "kind": "heavy_lintel",
+     "shape": {
+      "p": "lintel",
+      "y": 2.0,
+      "s": [
+       3.4,
+       0.6,
+       1.6
+      ],
+      "back": 1.5
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the slab split from the ceiling long ago"
+     },
+     {
+      "class": "phenomenon",
+      "what": "dust sifts down when the ground shakes"
+     }
+    ],
+    "entrance": {
+     "from": "P"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "P",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Passing under it feels like a held breath.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      37.8,
+      12.5,
+      5.3
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "P",
+      "R"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "H": {
+    "name": "Two Shelves",
+    "one_liner": "Two stone shelves step up along the far wall.",
+    "mission": "lookout",
+    "main": {
+     "kind": "terrace_pair",
+     "shape": {
+      "p": "shelves",
+      "back": 3.2,
+      "s": [
+       2.6,
+       0.4,
+       1.0
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the shelves are worn smooth"
+     },
+     {
+      "class": "history",
+      "what": "a ring of soot marks the upper shelf"
+     }
+    ],
+    "entrance": {
+     "from": "Q"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "Q",
+      "S"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Someone kept watch from the upper shelf.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -27.7,
+      12.5,
+      33.3
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "Q",
+      "S"
+     ]
+    }
+   },
+   "I": {
+    "name": "Boulder Knot",
+    "one_liner": "A tight knot of boulders sits to one side, with gaps between them.",
+    "mission": "stealth",
+    "main": {
+     "kind": "boulder_nest",
+     "shape": {
+      "p": "knot",
+      "n": 5,
+      "back": 2.6,
+      "s": [
+       1.1,
+       1.0,
+       1.1
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the boulders still show where they broke apart"
+     },
+     {
+      "class": "creatures",
+      "what": "dry moss has been dragged into the gaps"
+     }
+    ],
+    "entrance": {
+     "from": "R"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "R",
+      "G"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Small things hide in the knot.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      30.1,
+      12.5,
+      35.5
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "R",
+      "G"
+     ]
+    }
+   },
+   "J": {
+    "name": "Coil",
+    "one_liner": "Stones laid in a loose coil wind toward the middle of the chamber.",
+    "mission": "rest",
+    "main": {
+     "kind": "spiral_stones",
+     "shape": {
+      "p": "spiral",
+      "n": 9,
+      "s": [
+       0.5,
+       0.5,
+       0.5
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the coil is made of one kind of stone"
+     },
+     {
+      "class": "history",
+      "what": "the stones were placed by hand"
+     }
+    ],
+    "entrance": {
+     "from": "H"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "H",
+      "Q"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Whoever made the coil meant it to be walked.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -16.0,
+      12.5,
+      46.9
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "H",
+      "Q"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.85,
+      0.8
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "K": {
+    "name": "Leaners",
+    "one_liner": "Tall slabs lean against one another in a ragged row.",
+    "mission": "stealth",
+    "main": {
+     "kind": "ragged_leaners",
+     "shape": {
+      "p": "row",
+      "n": 4,
+      "gap": 2.0,
+      "back": 3.0,
+      "s": [
+       0.35,
+       2.4,
+       1.1
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the slabs rest on sharp edges"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a low groan comes from the weight"
+     }
+    ],
+    "entrance": {
+     "from": "I"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "I",
+      "R"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The gaps between slabs are a way out of sight.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      14.9,
+      12.5,
+      39.9
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "I",
+      "R"
+     ]
+    }
+   },
+   "M": {
+    "name": "Anvil",
+    "one_liner": "A single wide topped rock stands like an anvil on a narrow foot.",
+    "mission": "fight",
+    "main": {
+     "kind": "anvil_rock",
+     "shape": {
+      "p": "anvil",
+      "back": 2.2
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the top is flat and dented"
+     },
+     {
+      "class": "history",
+      "what": "old strike marks dot the surface"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "G",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "It has served as a table, a bench and a block.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      48.6,
+      12.5,
+      -7.2
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "G",
+      "P"
+     ]
+    }
+   },
+   "O": {
+    "name": "Broken Circle",
+    "one_liner": "Half of an old ring of stones still stands, the rest is rubble.",
+    "mission": "rest",
+    "main": {
+     "kind": "broken_ring",
+     "shape": {
+      "p": "arc",
+      "n": 5,
+      "R": 3.1,
+      "a0": 2.4,
+      "span": 2.6,
+      "s": [
+       0.8,
+       1.7,
+       0.8
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the standing stones lean outward"
+     },
+     {
+      "class": "history",
+      "what": "ash lies in the middle"
+     }
+    ],
+    "entrance": {
+     "from": "M"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "M",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "A gathering place that nobody gathers in now.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      36.3,
+      12.5,
+      -29.2
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "M",
+      "P"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.85,
+      0.8
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "T": {
+    "name": "Mounds",
+    "one_liner": "Low rounded mounds fill the chamber like sleeping backs.",
+    "mission": "stealth",
+    "main": {
+     "kind": "hollow_mounds",
+     "shape": {
+      "lift": 0.9,
+      "p": "cluster",
+      "n": 6,
+      "R": 3.4,
+      "s": [
+       1.5,
+       0.45,
+       1.5
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "soft crust covers each mound"
+     },
+     {
+      "class": "creatures",
+      "what": "something has burrowed into one"
+     }
+    ],
+    "entrance": {
+     "from": "P"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "O",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Footsteps sound muffled here.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      30.0,
+      12.5,
+      -43.3
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "O",
+      "P"
+     ]
+    }
+   },
+   "V": {
+    "name": "Gate Stones",
+    "one_liner": "Pairs of stones narrow the way into a short passage of their own.",
+    "mission": "route",
+    "main": {
+     "kind": "gate_stones",
+     "shape": {
+      "p": "pairs",
+      "n": 3,
+      "off": 2.2,
+      "back": 1.0,
+      "s": [
+       0.5,
+       1.2,
+       0.5
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the pairs were broken from the same ridge"
+     },
+     {
+      "class": "history",
+      "what": "marks count the pairs"
+     }
+    ],
+    "entrance": {
+     "from": "W"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "W",
+      "A"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "The stones lead the walker whether they wish or not.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -20.6,
+      10.0,
+      -48.5
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "W",
+      "A"
+     ]
+    }
+   },
+   "Y": {
+    "name": "Stack",
+    "one_liner": "A leaning stack of flat rocks rises almost to the ceiling.",
+    "mission": "lookout",
+    "main": {
+     "kind": "chimney_stack",
+     "shape": {
+      "p": "stack",
+      "back": 2.8
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "each layer is a different shade"
+     },
+     {
+      "class": "phenomenon",
+      "what": "loose grit trickles down now and then"
+     }
+    ],
+    "entrance": {
+     "from": "V"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "V",
+      "W"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The stack could be climbed, if one trusted it.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -33.0,
+      10.0,
+      -39.5
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "V",
+      "W"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.5,
+      0.85,
+      0.8
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
    }
   },
   "links": [
@@ -3377,6 +4827,106 @@
     "Q",
     "S",
     "crawl"
+   ],
+   [
+    "P",
+    "G",
+    "normal"
+   ],
+   [
+    "R",
+    "G",
+    "normal"
+   ],
+   [
+    "Q",
+    "H",
+    "crawl"
+   ],
+   [
+    "S",
+    "H",
+    "normal"
+   ],
+   [
+    "R",
+    "I",
+    "normal"
+   ],
+   [
+    "G",
+    "I",
+    "normal"
+   ],
+   [
+    "H",
+    "J",
+    "climb"
+   ],
+   [
+    "Q",
+    "J",
+    "normal"
+   ],
+   [
+    "I",
+    "K",
+    "normal"
+   ],
+   [
+    "R",
+    "K",
+    "normal"
+   ],
+   [
+    "G",
+    "M",
+    "normal"
+   ],
+   [
+    "P",
+    "M",
+    "normal"
+   ],
+   [
+    "M",
+    "O",
+    "normal"
+   ],
+   [
+    "P",
+    "O",
+    "normal"
+   ],
+   [
+    "O",
+    "T",
+    "normal"
+   ],
+   [
+    "P",
+    "T",
+    "normal"
+   ],
+   [
+    "W",
+    "V",
+    "normal"
+   ],
+   [
+    "A",
+    "V",
+    "normal"
+   ],
+   [
+    "V",
+    "Y",
+    "normal"
+   ],
+   [
+    "W",
+    "Y",
+    "normal"
    ]
   ],
   "nests": {
@@ -3441,6 +4991,24 @@
     "species": "rock_lizard",
     "space": "Q",
     "route_to": "R"
+   },
+   {
+    "id": "we1",
+    "space": "I",
+    "route_to": "K",
+    "species": "crystal_goblin"
+   },
+   {
+    "id": "we2",
+    "space": "M",
+    "route_to": "T",
+    "species": "crystal_goblin"
+   },
+   {
+    "id": "we3",
+    "space": "V",
+    "route_to": "Y",
+    "species": "crystal_goblin"
    }
   ],
   "sentinels": [
@@ -4037,6 +5605,897 @@
      "energy": 1.2,
      "range": 9
     }
+   },
+   "I": {
+    "name": "Posts",
+    "one_liner": "A double line of short posts runs the length of the chamber.",
+    "mission": "route",
+    "main": {
+     "kind": "rib_posts",
+     "shape": {
+      "p": "lines",
+      "n": 4,
+      "off": 2.4,
+      "s": [
+       0.35,
+       1.1,
+       0.35
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the posts are pale and brittle"
+     },
+     {
+      "class": "history",
+      "what": "some posts were broken on purpose"
+     }
+    ],
+    "entrance": {
+     "from": "F"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "F",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "A path was marked here once.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      12.6,
+      7.0,
+      -13.3
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "F",
+      "C"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.55,
+      0.65,
+      1.0
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "J": {
+    "name": "Overhang",
+    "one_liner": "One wall juts out into a long overhang with a dry floor below.",
+    "mission": "rest",
+    "main": {
+     "kind": "shelf_overhang",
+     "shape": {
+      "p": "lintel",
+      "y": 0.9,
+      "s": [
+       3.0,
+       0.5,
+       1.4
+      ],
+      "back": 3.4
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the overhang is smooth underneath"
+     },
+     {
+      "class": "creatures",
+      "what": "a bed of dry scraps lies beneath"
+     }
+    ],
+    "entrance": {
+     "from": "D"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "D",
+      "I"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "It is the driest spot for a long way.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      5.5,
+      5.8,
+      -25.0
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "D",
+      "I"
+     ]
+    }
+   },
+   "K": {
+    "name": "Horns",
+    "one_liner": "Two curved horns of rock rise from the floor and point at each other.",
+    "mission": "fight",
+    "main": {
+     "kind": "split_horns",
+     "shape": {
+      "p": "horns",
+      "back": 2.4
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the horns are streaked with iron"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the air tastes of metal between them"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "A"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Something large rubs itself against the horns.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -8.8,
+      8.8,
+      26.6
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "B",
+      "A"
+     ]
+    }
+   },
+   "M": {
+    "name": "Stumps",
+    "one_liner": "Rows of broken stumps stand where taller columns once were.",
+    "mission": "stealth",
+    "main": {
+     "kind": "grid_stumps",
+     "shape": {
+      "p": "grid",
+      "n": 3,
+      "off": 2.3,
+      "s": [
+       0.55,
+       0.7,
+       0.55
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the stumps broke at one height"
+     },
+     {
+      "class": "history",
+      "what": "fallen pieces were hauled away"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "A",
+      "K"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Someone took the columns for their own use.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -26.1,
+      9.8,
+      20.8
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "A",
+      "K"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "O": {
+    "name": "Round Table",
+    "one_liner": "A broad round stone rises a step above the floor.",
+    "mission": "lookout",
+    "main": {
+     "kind": "raised_disc",
+     "shape": {
+      "p": "disc",
+      "back": 2.0
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the disc is polished by use"
+     },
+     {
+      "class": "history",
+      "what": "small hollows ring its edge"
+     }
+    ],
+    "entrance": {
+     "from": "I"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "I",
+      "J"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Offerings may once have been left in the hollows.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      18.9,
+      5.0,
+      -27.8
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "I",
+      "J"
+     ]
+    }
+   },
+   "T": {
+    "name": "Floor Teeth",
+    "one_liner": "Short jagged teeth of stone bite up from the floor in a band.",
+    "mission": "escape",
+    "main": {
+     "kind": "jagged_teeth",
+     "shape": {
+      "p": "row",
+      "n": 7,
+      "gap": 1.1,
+      "back": 2.0,
+      "s": [
+       0.35,
+       0.8,
+       0.35
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the teeth are sharp and fresh"
+     },
+     {
+      "class": "phenomenon",
+      "what": "cold air rises from cracks among them"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "G",
+      "I"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "A light creature can slip through where a heavy one stumbles.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      21.6,
+      6.8,
+      25.9
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "G",
+      "I"
+     ]
+    }
+   },
+   "V": {
+    "name": "Three Brothers",
+    "one_liner": "Three pillars of unequal height crowd one corner.",
+    "mission": "stealth",
+    "main": {
+     "kind": "triple_pillar",
+     "shape": {
+      "p": "trio",
+      "back": 2.8
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the pillars share one root"
+     },
+     {
+      "class": "creatures",
+      "what": "claw marks climb the tallest"
+     }
+    ],
+    "entrance": {
+     "from": "O"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "O",
+      "J"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The corner behind them stays unseen.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      5.5,
+      7.0,
+      -38.5
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "O",
+      "J"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.7,
+      0.55,
+      0.95
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "Y": {
+    "name": "Fallen Arch",
+    "one_liner": "The stubs of a collapsed arch stand on either side of a rubble heap.",
+    "mission": "fight",
+    "main": {
+     "kind": "fallen_arch",
+     "shape": {
+      "p": "arch",
+      "back": 2.0
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the break is clean on one side only"
+     },
+     {
+      "class": "history",
+      "what": "carved lines run along the stubs"
+     }
+    ],
+    "entrance": {
+     "from": "V"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "V",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "It stood here longer than anyone remembers.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -15.6,
+      7.0,
+      -36.9
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "V",
+      "E"
+     ]
+    }
+   },
+   "Z": {
+    "name": "Slide",
+    "one_liner": "A slope of broken blocks spills from one wall like a frozen slide.",
+    "mission": "escape",
+    "main": {
+     "kind": "stair_rubble",
+     "shape": {
+      "p": "slide",
+      "back": 3.2
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "blocks of every size are mixed together"
+     },
+     {
+      "class": "phenomenon",
+      "what": "pebbles click down without cause"
+     }
+    ],
+    "entrance": {
+     "from": "K"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "K",
+      "B"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The slide offers a way up for the sure footed.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      2.6,
+      8.8,
+      37.4
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "K",
+      "B"
+     ]
+    }
+   },
+   "W": {
+    "name": "Lone Stone",
+    "one_liner": "A single tall stone stands apart in an otherwise empty chamber.",
+    "mission": "lookout",
+    "main": {
+     "kind": "lone_monolith",
+     "shape": {
+      "p": "mono",
+      "back": 2.0
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the stone is of a rock not found nearby"
+     },
+     {
+      "class": "history",
+      "what": "a worn path circles it"
+     }
+    ],
+    "entrance": {
+     "from": "M"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "M",
+      "K"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Why it was brought here is not known.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -16.3,
+      9.8,
+      37.6
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "M",
+      "K"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
    }
   },
   "links": [
@@ -4104,6 +6563,106 @@
     "E",
     "H",
     "crawl"
+   ],
+   [
+    "F",
+    "I",
+    "normal"
+   ],
+   [
+    "C",
+    "I",
+    "normal"
+   ],
+   [
+    "D",
+    "J",
+    "crawl"
+   ],
+   [
+    "I",
+    "J",
+    "normal"
+   ],
+   [
+    "B",
+    "K",
+    "normal"
+   ],
+   [
+    "A",
+    "K",
+    "normal"
+   ],
+   [
+    "A",
+    "M",
+    "climb"
+   ],
+   [
+    "K",
+    "M",
+    "normal"
+   ],
+   [
+    "I",
+    "O",
+    "normal"
+   ],
+   [
+    "J",
+    "O",
+    "normal"
+   ],
+   [
+    "G",
+    "T",
+    "normal"
+   ],
+   [
+    "I",
+    "T",
+    "normal"
+   ],
+   [
+    "O",
+    "V",
+    "normal"
+   ],
+   [
+    "J",
+    "V",
+    "normal"
+   ],
+   [
+    "V",
+    "Y",
+    "normal"
+   ],
+   [
+    "E",
+    "Y",
+    "normal"
+   ],
+   [
+    "K",
+    "Z",
+    "normal"
+   ],
+   [
+    "B",
+    "Z",
+    "normal"
+   ],
+   [
+    "M",
+    "W",
+    "normal"
+   ],
+   [
+    "K",
+    "W",
+    "normal"
    ]
   ],
   "nests": {
@@ -4157,6 +6716,24 @@
     "species": "rock_lizard",
     "space": "H",
     "route_to": "A"
+   },
+   {
+    "id": "we1",
+    "space": "M",
+    "route_to": "W",
+    "species": "crystal_goblin"
+   },
+   {
+    "id": "we2",
+    "space": "V",
+    "route_to": "Y",
+    "species": "skirmisher"
+   },
+   {
+    "id": "we3",
+    "space": "T",
+    "route_to": "K",
+    "species": "rock_lizard"
    }
   ],
   "sentinels": [
@@ -4607,6 +7184,548 @@
      "energy": 1.3,
      "range": 11
     }
+   },
+   "G": {
+    "name": "Plates",
+    "one_liner": "Flat round plates of stone lie scattered like fallen scales.",
+    "mission": "route",
+    "main": {
+     "kind": "scatter_discs",
+     "shape": {
+      "p": "cluster",
+      "n": 8,
+      "R": 3.8,
+      "s": [
+       0.9,
+       0.22,
+       0.9
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the plates are thin and ring when struck"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a step on one plate echoes far"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "A",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Silence takes care here.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      20.8,
+      10.0,
+      -18.0
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "A",
+      "C"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "H": {
+    "name": "Rough Rampart",
+    "one_liner": "Stacked rocks form a rough low rampart across one corner.",
+    "mission": "stealth",
+    "main": {
+     "kind": "corner_fort",
+     "shape": {
+      "p": "arc",
+      "n": 7,
+      "R": 3.0,
+      "a0": 3.6,
+      "span": 1.8,
+      "s": [
+       0.6,
+       0.9,
+       0.6
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the rampart is stacked without mortar"
+     },
+     {
+      "class": "history",
+      "what": "gaps were left as peepholes"
+     }
+    ],
+    "entrance": {
+     "from": "G"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "G",
+      "E"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Somebody once defended this corner.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      36.0,
+      10.0,
+      -8.7
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "G",
+      "E"
+     ]
+    }
+   },
+   "I": {
+    "name": "Ceiling Knobs",
+    "one_liner": "Heavy knobs of stone bulge down from the ceiling.",
+    "mission": "fight",
+    "main": {
+     "kind": "hanging_lumps",
+     "shape": {
+      "p": "hang",
+      "n": 5
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the knobs are slick with mineral"
+     },
+     {
+      "class": "creatures",
+      "what": "pale threads stretch between them"
+     }
+    ],
+    "entrance": {
+     "from": "E"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "E",
+      "H"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Looking up is worth the moment.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      15.6,
+      11.0,
+      27.4
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "E",
+      "H"
+     ]
+    }
+   },
+   "J": {
+    "name": "Wedges",
+    "one_liner": "Wedge shaped rocks point inward from several sides.",
+    "mission": "escape",
+    "main": {
+     "kind": "wedge_rocks",
+     "shape": {
+      "p": "ring",
+      "n": 5,
+      "R": 3.7,
+      "s": [
+       1.3,
+       0.6,
+       0.5
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "each wedge split along the grain"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a faint pull of air runs inward"
+     }
+    ],
+    "entrance": {
+     "from": "I"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "I",
+      "F"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "gravel"
+    },
+    "story": "The gaps between wedges lead the eye out.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -8.7,
+      11.0,
+      32.0
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "I",
+      "F"
+     ]
+    },
+    "glow": {
+     "color": [
+      0.9,
+      0.65,
+      0.4
+     ],
+     "energy": 1.2,
+     "range": 10
+    }
+   },
+   "K": {
+    "name": "Narrow Frame",
+    "one_liner": "Two pillars and a cap stone make a frame deep in the chamber.",
+    "mission": "route",
+    "main": {
+     "kind": "pillar_gate",
+     "shape": {
+      "p": "frame",
+      "back": 2.6
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "the cap stone sits slightly askew"
+     },
+     {
+      "class": "history",
+      "what": "soot darkens the underside"
+     }
+    ],
+    "entrance": {
+     "from": "J"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "J",
+      "F"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "It frames nothing, or what it framed is gone.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -27.5,
+      11.0,
+      24.0
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "J",
+      "F"
+     ]
+    }
+   },
+   "M": {
+    "name": "Hummocks",
+    "one_liner": "Soft hummocks rise between shallow dips in the floor.",
+    "mission": "rest",
+    "main": {
+     "kind": "moss_hummocks",
+     "shape": {
+      "p": "knot",
+      "n": 7,
+      "back": 1.4,
+      "s": [
+       1.0,
+       0.35,
+       1.0
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "geology",
+      "what": "damp crust gives a little underfoot"
+     },
+     {
+      "class": "creatures",
+      "what": "small shells are heaped in one dip"
+     }
+    ],
+    "entrance": {
+     "from": "F"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "F",
+      "A"
+     ]
+    },
+    "senses": {
+     "sound": "quiet drips and small echoes",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "A quiet place, if nothing else knows it.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 8
+       }
+      ]
+     },
+     "effect": "a fall of loose stone has changed the way through"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -27.4,
+      11.0,
+      -25.5
+     ],
+     "r": [
+      4.8,
+      4.8
+     ],
+     "low": 3.0,
+     "parents": [
+      "F",
+      "A"
+     ]
+    }
    }
   },
   "links": [
@@ -4659,6 +7778,66 @@
     "A",
     "F",
     "crawl"
+   ],
+   [
+    "A",
+    "G",
+    "normal"
+   ],
+   [
+    "C",
+    "G",
+    "normal"
+   ],
+   [
+    "G",
+    "H",
+    "crawl"
+   ],
+   [
+    "E",
+    "H",
+    "normal"
+   ],
+   [
+    "E",
+    "I",
+    "normal"
+   ],
+   [
+    "H",
+    "I",
+    "normal"
+   ],
+   [
+    "I",
+    "J",
+    "climb"
+   ],
+   [
+    "F",
+    "J",
+    "normal"
+   ],
+   [
+    "J",
+    "K",
+    "normal"
+   ],
+   [
+    "F",
+    "K",
+    "normal"
+   ],
+   [
+    "F",
+    "M",
+    "normal"
+   ],
+   [
+    "A",
+    "M",
+    "normal"
    ]
   ],
   "nests": {
@@ -4706,6 +7885,18 @@
     "species": "skirmisher",
     "space": "E",
     "route_to": "C"
+   },
+   {
+    "id": "we1",
+    "space": "I",
+    "route_to": "J",
+    "species": "skirmisher"
+   },
+   {
+    "id": "we2",
+    "space": "H",
+    "route_to": "G",
+    "species": "gloom_spider"
    }
   ],
   "sentinels": []
