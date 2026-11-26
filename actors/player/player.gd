@@ -133,6 +133,11 @@ func _refresh_derived() -> void:
 		run.stat("max_mp") + mod("max_mp_add"))
 
 
+## Vauvagoblin on pelin aloitusmuoto (`evolutions.json` goblin_baby): kasvaa tasolla 2 tavalliseksi aloitusgobliniksi samalla evoluutioprosessilla kuin muut muodot (V, lepo, kotelo, kaivautuminen).
+func is_baby() -> bool:
+	return run != null and run.form_id == "goblin_baby"
+
+
 func _on_leveled(_lvl: int) -> void:
 	_refresh_derived()
 	vitals.heal_fraction(DataDB.balance["progression"]["heal_fraction"])
@@ -418,6 +423,7 @@ func _physics_process(delta: float) -> void:
 		Events.activity.emit("low_hp", delta)
 	var was_swimming := swimming
 	_update_swim()
+	_tick_air(delta)
 	if swimming:
 		if not was_swimming and velocity.y < -2.5:
 			Sfx.play("step_water", 0.0, -2.0)   # veteen hyppäys: roiske
@@ -1046,6 +1052,34 @@ var _breath_cd := 0.0
 
 
 ## Raskas hengitys, kun Stamina on lopussa; hidas hengitys levossa (data/audio.json -> breath).
+## Happi: goblin ei hengitä veden alla. Ilma loppuu, kun pää on vedenpinnan alla (`balance.json` `player.air`); loppuessaan hukkuminen vahingoittaa. Pinnalla ilma palautuu nopeasti.
+var air := 1.0   ## 0..1
+var air_armed := false   ## ilma kuluu vasta, kun maailma on luovuttanut ohjauksen pelaajalle (ei latauksen aikana)
+var _air_warn_cd := 0.0
+
+func head_submerged() -> bool:
+	return swimming and _water_y > -INF and global_position.y + float(DataDB.balance["player"]["air"]["head_height"]) < _water_y
+
+
+func _tick_air(delta: float) -> void:
+	if state == State.DEAD or not air_armed:
+		return
+	var c: Dictionary = DataDB.balance["player"]["air"]
+	_air_warn_cd = maxf(0.0, _air_warn_cd - delta)
+	if head_submerged():
+		air = maxf(0.0, air - delta / float(c["seconds"]))
+		if air <= 0.0:
+			vitals.damage(float(c["drown_dps"]) * delta)
+			if vitals.is_dead():
+				_die("Drowned")
+		if air < float(c["warn_frac"]) and _air_warn_cd <= 0.0:
+			_air_warn_cd = 3.5
+			Events.message.emit("[No air! Swim up!]" if air > 0.0 else "[You are drowning! Swim up!]", "warn")
+			Sfx.play("breath_heavy", 0.0, -4.0)
+	else:
+		air = minf(1.0, air + delta / float(c["refill_s"]))
+
+
 func _tick_breath(delta: float) -> void:
 	_breath_cd = maxf(0.0, _breath_cd - delta)
 	if _breath_cd > 0.0 or state == State.DEAD:
@@ -1261,10 +1295,13 @@ func _update_visuals(delta: float) -> void:
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 	if state != State.DEAD:
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, minf(1.0, 18.0 * delta))
-		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(-62.0) if swimming else 0.0, minf(1.0, 7.0 * delta))   # uidessa vartalo vaakaan (eteenpäin kallistunut uintiasento)
+		var own_swim := swimming and _em != null and _em.has_anim("swim")   # mallin omat uinti-animaatiot hoitavat asennon
+		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(-62.0) if swimming and not own_swim else 0.0, minf(1.0, 7.0 * delta))   # uidessa vartalo vaakaan (eteenpäin kallistunut uintiasento)
 	if state == State.MOVE and _anim_lock <= 0.0 and not resting:
 		var hs := Vector2(velocity.x, velocity.z).length()
-		if hs < 0.3:
+		if swimming and _em != null and _em.has_anim("swim"):
+			_play("Swim_Fwd" if hs >= 0.3 else "Swim_Idle", 1.0, 0.25)
+		elif hs < 0.3:
 			_play("Crouch_Idle" if sneaking else "Idle", 1.0, 0.2)
 		elif sneaking:
 			_play("Crouch_Fwd", clampf(hs / (1.1 * MODEL_SCALE / 0.62), 0.5, 2.0), 0.2)
@@ -1518,7 +1555,7 @@ var _em: EnemyModel
 var _em_id := ""
 var _hidden_goblin: Array = []
 
-const ANIM_MAP := {"Idle": "idle", "Crouch_Idle": "idle", "Crouch_Fwd": "walk", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "telegraph", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
+const ANIM_MAP := {"Swim_Idle": "swim_idle", "Swim_Fwd": "swim", "Idle": "idle", "Crouch_Idle": "idle", "Crouch_Fwd": "walk", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "telegraph", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
 
 
 func _apply_form_model(f: Dictionary) -> void:

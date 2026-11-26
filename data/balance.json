@@ -1,5 +1,6 @@
 {
   "player": {
+    "air": {"seconds": 22.0, "refill_s": 2.0, "drown_dps": 7.0, "warn_frac": 0.45, "head_height": 0.8},
     "form_name": "Heikko goblin",
     "mp_regen": 1.0,
     "stamina_regen": 10,
@@ -153,7 +154,8 @@
       {"total": 30000, "first": 300}
     ],
     "heal_fraction": 0.4,
-    "discovery_xp": 15
+    "discovery_xp": 15,
+    "skill_level_xp": 8
   },
   "meta": {
     "mastery_carry": 0.15

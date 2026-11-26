@@ -631,6 +631,28 @@
    "range": 9
   }
  },
+ "goblin_baby": {
+  "kind": "scene",
+  "mixamo": true,
+  "scene": "res://assets/generated/meshy/goblin_baby.scn",
+  "scale": 0.42,
+  "tint": [1, 1, 1],
+  "yaw": 180,
+  "move_ref": 1.2,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Running",
+   "sprint": "Running",
+   "telegraph": "Attack",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead",
+   "swim": "Swim_Forward",
+   "swim_idle": "Swim_Idle"
+  },
+  "loop": ["Idle", "Walking", "Running", "Swim_Forward", "Swim_Idle"],
+  "step": {"sound": "step_dirt", "db": -10.0, "pitch": 1.25, "shake": 0.0, "range": 7}
+ },
  "goblin_strength_1": {
   "kind": "scene",
   "mixamo": true,

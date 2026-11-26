@@ -7,9 +7,11 @@ var player: Player
 
 func after_each() -> void:
 	GameState.dry_start = true
+	RunState.start_form = "goblin_weak"
 
 
 func before_each() -> void:
+	RunState.start_form = "goblin_baby"   # the real game starts as the baby goblin
 	GameState.dry_start = false   # these tests need the real start at the bottom of the pool
 	Intro.prologue_enabled = false
 	GameState.new_world(1234)
@@ -23,6 +25,8 @@ func before_each() -> void:
 	for _i in 30:
 		await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")
+	player.air = 1.0
+	player.air_armed = true
 
 
 func _pool() -> Dictionary:
@@ -85,3 +89,41 @@ func test_player_controls_depth_while_swimming() -> void:
 		await get_tree().physics_frame
 	Input.action_release("sprint")
 	assert_lt(player.global_position.y, y1 - 0.8, "juoksu painaa alas")
+
+
+func test_starts_as_baby_with_swim_animations_and_evolves_at_level_two() -> void:
+	assert_true(player.is_baby(), "alussa vauvagoblin")
+	assert_eq(player._em_id, "goblin_baby")
+	assert_true(player._em.has_anim("swim") and player._em.has_anim("swim_idle"), "vauvalla on uinti-animaatiot")
+	var weak_hp := Stats.value(DataDB.balance["stats"], "max_hp", 1)
+	assert_lt(player.run.stat("max_hp"), weak_hp * 0.7, "vauva on merkittävästi heikompi")
+	player.run.add_xp(100000.0)
+	assert_true(player.run.can_evolve(), "tasolla 2 evoluutio on mahdollinen")
+	assert_true("goblin_weak" in player.run.available_forms())
+	player.global_position = Vector3(-28.0, 10.0, 0.0)   # evoluutio vaatii lattian; käytetään suoraa vaihtoa
+	player.run.evolve("goblin_weak")
+	for _i in 10:
+		await get_tree().physics_frame
+	assert_eq(player.run.form_id, "goblin_weak")
+	assert_ne(player._em_id, "goblin_baby", "kasvanut tavalliseksi gobliniksi")
+	assert_almost_eq(player.run.stat("max_hp"), weak_hp, 0.01, "heikennys poistuu kasvaessa")
+
+
+func test_air_runs_out_under_water_and_refills_at_surface() -> void:
+	var w := _pool()
+	var c := Vector2(float(w["center"][0]), float(w["center"][1]))
+	player.global_position = Vector3(c.x, float(w["y"]) - 4.0, c.y)
+	player.velocity = Vector3.ZERO
+	for _i in 12:
+		await get_tree().physics_frame
+	assert_true(player.head_submerged(), "pää veden alla pohjalla")
+	var a0 := player.air
+	for _i in 120:
+		player.velocity.y = 0.0
+		await get_tree().physics_frame
+	assert_lt(player.air, a0, "ilma kuluu veden alla")
+	player.global_position = Vector3(c.x, float(w["y"]) - Player.SWIM_DEPTH, c.y)
+	for _i in 200:
+		await get_tree().physics_frame
+	assert_false(player.head_submerged())
+	assert_gt(player.air, 0.95, "ilma palautuu pinnalla")

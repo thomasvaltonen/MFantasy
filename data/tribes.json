@@ -1,0 +1,28 @@
+{
+ "alarm_radius": 70.0,
+ "ring_min": 7.0,
+ "ring_max": 26.0,
+ "tribes": {
+  "r3": {
+   "g1": [
+    {"species": "rock_lizard", "count": 5},
+    {"species": "crest_lizard", "count": 2},
+    {"species": "armored_lizard", "count": 1}
+   ],
+   "g2": [
+    {"species": "cellar_spider", "count": 3},
+    {"species": "glow_spider", "count": 2},
+    {"species": "rock_spider", "count": 3},
+    {"species": "web_spider", "count": 1}
+   ]
+  },
+  "r5": {
+   "g1": [
+    {"species": "gloom_spider", "count": 2},
+    {"species": "shade_spider", "count": 2},
+    {"species": "rock_spider", "count": 3},
+    {"species": "web_spider", "count": 2}
+   ]
+  }
+ }
+}

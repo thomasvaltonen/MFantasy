@@ -12,6 +12,7 @@ const MODELS := {
 	"goblin_magic_1": "Goblin_Magic_1", "goblin_magic_2": "Goblin_Magic_2",
 	"goblin_shadow_1": "Goblin_Shadow_1", "goblin_shadow_2": "Goblin_Shadow_2",
 	"goblin_strength_1": "Goblin_Strenght_1", "goblin_strength_2": "Goblin_Strenght_2", "goblin_strength_3": "Goblin_Strenght_3",
+	"goblin_baby": "Goblin_Baby",
 	"lizard_1": "Reptile_lizard_man_1", "lizard_2": "Reptile_lizard_man_2", "lizard_3": "Reptile_lizard_man_3",
 }
 ## Hämähäkit (GLB, oma luuranko; animaatiot tehdään ajonaikaisesti SpiderGait:lla)
@@ -19,12 +20,16 @@ const SPIDERS := {
 	"spider_basic_0": "Spider_basic_0.glb", "spider_basic_1": "Spider_basic_1.glb", "spider_basic_2": "Spider_basic_2.glb", "spider_basic_3": "Spider_basic_3.glb",
 	"spider_magic_1": "Spider_magic_1.glb", "spider_magic_2": "Spider_magic_2.glb",
 }
-const LOOPED := ["Idle", "Walking", "Running", "Combat_Stance", "Stance", "Breathe", "Gorilla_walk", "Crouch_Walk", "Goblin_is_alert", "Wary", "sleep", "Alert"]
+const LOOPED := ["Idle", "Walking", "Running", "Combat_Stance", "Stance", "Breathe", "Gorilla_walk", "Swim_Forward", "Swim_Idle", "Crouch_Walk", "Goblin_is_alert", "Wary", "sleep", "Alert"]
+
+
+var only := ""
 
 
 func _init() -> void:
 	var mode := OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	only = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""   # toinen argumentti: käsittele vain tämä malli (kirjasto täydentyy, olemassa olevat animaatiot säilyvät)
 	if mode == "textures":
 		_textures()
 	elif mode == "scenes":
@@ -46,11 +51,15 @@ func _load(id: String) -> Node3D:
 
 
 func _all_ids() -> Array:
+	if only != "":
+		return [only]
 	return MODELS.keys() + SPIDERS.keys()
 
 
 func _textures() -> void:
 	var lib := AnimationLibrary.new()
+	if only != "" and ResourceLoader.exists(OUT + "mixamo_anims.res"):
+		lib = load(OUT + "mixamo_anims.res") as AnimationLibrary
 	for id in _all_ids():
 		var inst := _load(id)
 		var done := {}

@@ -172,6 +172,8 @@ func _try_hand_over() -> void:
 	GameState.counters_paused = false   # intro ohi: laskurit alkavat kerryttää
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	player.immortal = false
+	player.air = 1.0
+	player.air_armed = true   # happi alkaa kulua vasta, kun pelaaja saa ohjauksen
 	player.velocity = Vector3.ZERO
 	player._camera.current = true
 	hud.visible = true
@@ -188,7 +190,7 @@ func _try_hand_over() -> void:
 		if Region.water_level_at(get_tree(), player.global_position) > -INF:
 			player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
 			get_tree().create_timer(1.2).timeout.connect(func() -> void:
-				Events.message.emit("[Swim out of the water!]", "info")
+				Events.message.emit("[Swim up, quickly! You cannot breathe underwater!]", "warn")
 				Events.message.emit("[Up: %s, down: %s, or swim in the direction you look]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
 	play_started.emit()
 

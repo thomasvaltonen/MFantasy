@@ -1,9 +1,21 @@
 {
+ "goblin_baby": {
+  "model": "goblin_baby",
+  "name": "Baby Goblin",
+  "tier": 0,
+  "level_cap": 2,
+  "size": 0.6,
+  "from": [],
+  "desc": "Barely able to swim. It will grow up.",
+  "stat_mult": {"attack": 0.5, "defense": 0.5, "magic": 0.5, "max_hp": 0.6, "max_stamina": 0.7, "max_mp": 0.5, "speed": 0.85},
+  "appearance": {}
+ },
  "goblin_weak": {
   "name": "Weak Goblin",
   "tier": 0,
   "level_cap": 20,
-  "from": [],
+  "from": ["goblin_baby"],
+  "hint": "Grow up.",
   "desc": "The weakest in the world.",
   "appearance": {
    "scale": 1.0,

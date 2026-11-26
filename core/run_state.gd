@@ -16,8 +16,10 @@ var progression: Progression
 var skills: SkillSet
 var equipment: Equipment
 var discovered: Dictionary = {}
-var form_id: String = "goblin_weak"
-var form_history: Array = ["goblin_weak"]
+## Pelin aloitusmuoto: vauvagoblin. Testit asettavat tilalle heikon goblinin (`tests/pre_run.gd`), jotta tasapaino- ja evoluutiotestit lähtevät aikuisesta aloitusmuodosta.
+static var start_form := "goblin_baby"
+var form_id: String = start_form
+var form_history: Array = [start_form]
 var seen_forms: Dictionary = {}  # muodot, joiden ehdot ovat joskus täyttyneet tällä kierroksella
 var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
 var hunger: float = 0.0
@@ -35,6 +37,11 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary 
 	if forms.has(form_id):
 		progression.cap_override = int(forms[form_id]["level_cap"])
 		progression.tier = int(forms[form_id]["tier"])
+		# vauvamuoto on merkittävästi heikompi (`stat_mult`); kasvaessa taulukko palautuu normaaliksi (ks. evolve)
+		var sm: Dictionary = forms[form_id].get("stat_mult", {})
+		for k in sm:
+			stat_table[k]["base"] = float(stat_table[k]["base"]) * float(sm[k])
+			stat_table[k]["growth"] = float(stat_table[k]["growth"]) * float(sm[k])
 	skills = SkillSet.new(defs, balance["mastery"])
 	equipment = Equipment.new(DataDB.equipment, defs)
 	equipment.changed.connect(func() -> void: changed.emit())
@@ -131,6 +138,8 @@ func evolve(id: String) -> bool:
 	if not can_evolve() or not id in available_forms():
 		return false
 	var f: Dictionary = forms[id]
+	if forms.has(form_id) and (forms[form_id].get("stat_mult", {}) as Dictionary).size() > 0:
+		stat_table = (balance["stats"] as Dictionary).duplicate(true)   # vauva kasvaa: heikennys poistuu
 	# Statit säilyvät: uusi perusarvo = nykyinen arvo + muodon bonus; kasvu vaihtuu muodon mukaan.
 	var old := {}
 	for k in stat_table:
@@ -220,6 +229,7 @@ func _on_unlocked(id: String) -> void:
 
 func _on_skill_leveled(id: String, lvl: int) -> void:
 	message.emit("[Mastery reached its limit. Skill %s rose to level %d.]" % [name_of(id), lvl], "skill")
+	add_xp(float(balance["progression"].get("skill_level_xp", 0.0)) * float(lvl))   # taidon paraneminen antaa pelaajalle kokemusta (taso x vakio)
 	changed.emit()
 
 

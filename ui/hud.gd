@@ -55,6 +55,8 @@ var _appraise_panel: PanelContainer
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: Control
+var _air_row: Control
+var _air_fill: Control
 var _zone_label: BandLabel
 var _victory := false
 var _prompt: BandLabel
@@ -125,6 +127,10 @@ func _ready() -> void:
 	var hu_row := _noir_row(sv, "Hunger", Noir.ST_LABEL, Noir.FOOD_BAR)
 	_hunger_fill = hu_row["fill"]
 	_hunger_text = hu_row["text"]
+	var air_row := _noir_row(sv, "Air", Noir.MP_LABEL, Color("5aa0b8"))   # happi: näkyy vain veden alla tai ilman palautuessa
+	_air_row = air_row["row"]
+	_air_fill = air_row["fill"]
+	_air_row.visible = false
 	# Taso (hiillosoranssi: väri vain merkityksellä), muoto ja taitopisteet: keskeiset tiedot, siksi isot ja kirkkaat; kaksi riviä
 	var lv := HBoxContainer.new()
 	lv.add_theme_constant_override("separation", 14)
@@ -378,6 +384,7 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 	v.add_theme_color_override("font_color", Noir.TEXT)
 	row.add_child(v)
 	out["text"] = v
+	out["row"] = row
 	return out
 
 
@@ -486,6 +493,9 @@ func _process(delta: float) -> void:
 	_points_label.text = "Skill points %d" % prog.skill_points
 	_cap_label.visible = prog.at_cap()
 	_hunger_fill.size.x = BAR_W * run.hunger_fraction()
+	_air_row.visible = player.air < 0.995
+	_air_fill.size.x = BAR_W * player.air
+	_air_fill.self_modulate = Color("5aa0b8") if player.air > float(DataDB.balance["player"]["air"]["warn_frac"]) else Color("c0452a")
 	_hp_text.text = "%d / %d" % [ceili(v.hp), ceili(v.max_hp)]   # same rounding for both numbers: hp never reads above max, and 0 means dead
 	_mp_text.text = "%d / %d" % [int(v.mp), int(v.max_mp)]
 	_st_text.text = "%d / %d" % [int(v.stamina), int(v.max_stamina)]

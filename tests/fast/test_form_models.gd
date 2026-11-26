@@ -5,7 +5,7 @@ extends GutTest
 func test_every_form_model_exists() -> void:
 	for id in DataDB.forms:
 		var f: Dictionary = DataDB.forms[id]
-		if int(f.get("tier", 0)) >= 1:
+		if int(f.get("tier", 0)) >= 1 or id == "goblin_baby":
 			assert_true(f.has("model"), "%s: muodolla on malli" % id)
 			assert_true(DataDB.models.has(str(f.get("model", ""))), "%s: malli %s on models.json:ssa" % [id, str(f.get("model", ""))])
 		else:

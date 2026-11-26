@@ -14,6 +14,7 @@ var factions: Dictionary = {}
 var posture: Dictionary = {}
 var presence: Dictionary = {}
 var rooms: Dictionary = {}
+var tribes: Dictionary = {}   # heimopesät: jättiläisen kansa (data/tribes.json)
 var discoveries: Dictionary = {}
 var props: Dictionary = {}
 var survival: Dictionary = {}
@@ -43,6 +44,7 @@ func _ready() -> void:
 	posture = _load_json("res://data/posture.json")
 	presence = _load_json("res://data/presence.json")
 	rooms = _load_json("res://data/rooms.json")
+	tribes = _load_json("res://data/tribes.json")
 	discoveries = _load_json("res://data/discoveries.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
@@ -149,8 +151,8 @@ func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 
 
 func _validate_forms() -> void:
-	if not forms.has("goblin_weak"):
-		errors.append("evolutions: lähtömuoto 'goblin_weak' puuttuu")
+	if not forms.has("goblin_baby"):
+		errors.append("evolutions: lähtömuoto 'goblin_baby' puuttuu")
 	for id in forms:
 		var f: Dictionary = forms[id]
 		_require(f, ["name", "tier", "level_cap", "from", "desc", "appearance"], "evolutions." + id)

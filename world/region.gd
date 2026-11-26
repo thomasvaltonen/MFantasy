@@ -80,6 +80,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _spawn_landmarks()
 	_spawn_giants(st)
 	_spawn_sentinels(st)
+	_spawn_tribes(st)
 	_spawn_room_guards(st)
 	_spawn_roamers(st)
 	await _slice("landmarks+giants+sentinels+roamers")
@@ -877,6 +878,48 @@ func _spawn_sentinels(st: Dictionary) -> void:
 		add_child(e)
 
 
+## Heimopesä (data/tribes.json): jättiläisen kansa asuu sen ympärillä (kerääjät, vartijat, nuoret). Kansalaiset ovat hereillä ja vartioivat omaa seutuaan;
+## kun jättiläinen herää tai huomaa pelaajan, sen karjaisu hälyttää koko kansan (`Enemy.roar`). Kansan voi hiipiä ohi, mutta jättiläisen herätys kostautuu.
+## Kaatunut kansalainen muistetaan (`sentinels_dead`, tunnus `tr_<alue>_<jättiläinen>_<n>`).
+func _spawn_tribes(st: Dictionary) -> void:
+	var tcfg: Dictionary = DataDB.tribes
+	var tribe: Dictionary = (tcfg.get("tribes", {}) as Dictionary).get(id, {})
+	if tribe.is_empty():
+		return
+	var dead: Array = st.get("sentinels_dead", [])
+	var gdead: Array = st.get("giants_dead", [])
+	for g in def.get("giants", []):
+		var gid := str(g["id"])
+		if not tribe.has(gid) or gid in gdead:
+			continue   # kaatuneen jättiläisen kansa hajaantuu (ei synny uudelleen)
+		var gx := float(g["pos"][0])
+		var gz := float(g["pos"][1])
+		var n := 0
+		for grp in tribe[gid]:
+			for _i in int(grp["count"]):
+				n += 1
+				var mid := "tr_%s_%s_%d" % [id, gid, n]
+				if mid in dead:
+					continue
+				var p := Vector3(0, -INF, 0)
+				for t in 14:
+					var ang := float(hash(mid + str(t))) * 0.0001 + float(n) * 2.4 + float(t) * 0.9
+					var r := lerpf(float(tcfg["ring_min"]), float(tcfg["ring_max"]), fposmod(float(n) * 0.37 + float(t) * 0.21, 1.0))
+					p = floor_at(gx + cos(ang) * r, gz + sin(ang) * r)
+					if p.y != -INF:
+						break
+				if p.y == -INF:
+					continue
+				var e := Enemy.new()
+				e.monster_id = str(grp["species"])
+				e.region_id = id
+				e.position = p + Vector3(0, 0.1, 0)
+				e.set_presence("guarding", p)
+				e.set_meta("sentinel_id", mid)
+				e.set_meta("tribe_of", gid)
+				add_child(e)
+
+
 func _spawn_transitions() -> void:
 	for t in def.get("transitions", []):
 		var tr := Transition.new()
@@ -1236,6 +1279,8 @@ func _process(delta: float) -> void:
 			var d := en.global_position.distance_to(player.global_position)
 			if en.dormant and d < float(pres.get("wake_radius", 9.0)):
 				en.wake()
+				if en.is_giant:
+					en.roar()
 				Events.message.emit("[%s awakens.]" % str(en.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
 				continue

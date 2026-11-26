@@ -779,6 +779,8 @@ func _voice() -> void:
 
 func _notice() -> void:
 	HuntLog.on_notice(self)
+	if is_giant:
+		roar()
 	if _react() == "flee" and not is_giant and not is_hungry():   # nälkäinen ottaa riskin
 		_begin_flee(_player, 4.0, false)
 		return
@@ -1342,6 +1344,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	provoked = true
 	dormant = false
 	sleeping = false
+	if is_giant:
+		roar()
 	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
 	GameState.note_noise(global_position)
 	if ambusher:
@@ -1847,6 +1851,22 @@ func _tele() -> float:
 func wake() -> void:
 	dormant = false
 	sleeping = false
+
+
+## Jättiläisen karjaisu (herääminen tai pelaajan huomaaminen): kuuluu koko heimopesään, ja sen kansalaiset hälytetään jahtaamaan. Kerran per herätys.
+var _roared := false
+
+func roar() -> void:
+	if _roared or not is_giant or not has_meta("giant_id"):
+		return
+	_roared = true
+	_voice()
+	var gid := str(get_meta("giant_id"))
+	var rad := float(DataDB.tribes.get("alarm_radius", 70.0))
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var kin := o as Enemy
+		if kin != null and not kin.is_dead and kin.region_id == region_id and str(kin.get_meta("tribe_of", "")) == gid and kin.global_position.distance_to(global_position) < rad:
+			kin.alarmed()
 
 
 ## Väijyjä piiloon (kutsutaan pesän määrityksessä).
