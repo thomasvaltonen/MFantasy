@@ -1539,8 +1539,8 @@
   },
   "model": "spider_basic_1",
   "corpse": "raw_meat",
-  "radius": 0.55,
-  "height": 1.0,
+  "radius": 0.8,
+  "height": 1.5,
   "turn_rate": 14,
   "accel": 45,
   "drops": [],
@@ -1572,7 +1572,7 @@
    1.0,
    1.0
   ],
-  "scale": 1.72,
+  "scale": 2.58,
   "appraise_weakness": "Cannot stand a long chase.",
   "appraise_secret": "Hides in rock crevices when wounded.",
   "temper": "aggressive"
