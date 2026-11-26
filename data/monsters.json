@@ -729,7 +729,7 @@
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
   },
-  "model": "goblin_strength_2",
+  "model": "goblin_orc",
   "corpse": "raw_meat",
   "radius": 0.55,
   "height": 1.8,
