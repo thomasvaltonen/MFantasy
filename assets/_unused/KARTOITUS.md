@@ -24,21 +24,17 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `
 
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
-## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-25)
+## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-26)
 
-Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
+Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
 
-### assets/Icons (83 tiedostoa)
+### assets/Icons (65 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/Icons/Arrow.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Arrow_Golden.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Axe_Double.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Axe_Double_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Axe_Small.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Axe_Small_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Backpack.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Bag.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Book1_Closed.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Book1_Open.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
@@ -50,24 +46,20 @@ Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/Icons/Book4_Open.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Bow_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Bow_Wooden.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Chalice.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Coin.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Coin_Skull.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Coin_Star.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Crown.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crown2.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal1.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal1_Damaged.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
+| `assets/Icons/Crystal2.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal2_Damaged.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal3.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal3_Damaged.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal4.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Crystal5_Damaged.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Dagger.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Dagger_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
+| `assets/Icons/Dart.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Dart_Golden.png` | 0.1 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Gold_Ingots.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Hammer_Double_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Heart.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Heart_Broken.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Heart_Half.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
@@ -85,6 +77,7 @@ Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/Icons/Potion1_Filled_Blue.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion1_Filled_Red.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion2_Empty.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
+| `assets/Icons/Potion2_Filled.png` | 0.6 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion3_Empty.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion3_Filled.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion4_Empty.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
@@ -99,22 +92,11 @@ Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/Icons/Potion8_Filled.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion9_Empty.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Potion9_Filled.png` | 0.6 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring1.png` | 0.3 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring2.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring3.png` | 0.6 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring4.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring5.png` | 0.5 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring6.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Ring7.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Skull.png` | 0.7 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Snowflake1.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Snowflake2.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Snowflake3.png` | 0.4 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Star.png` | 0.6 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Sword.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Sword_Big.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 | `assets/Icons/Sword_Big_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
-| `assets/Icons/Sword_Golden.png` | 0.2 Mt | Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille. |
 
 ### assets/Icons/Generated_Owner (4 tiedostoa)
 
@@ -138,10 +120,12 @@ Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `
 |---|---|---|
 | `assets/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb` | 7.6 Mt | Animaatiokirjaston muu tiedostomuoto/versio; käytössä on Godot-versio (`UAL1_Standard.glb`, `UAL2_Standard.glb`). |
 
-### assets/audio/intro (1 tiedostoa)
+### assets/audio/intro (3 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
+| `assets/audio/intro/bubble_1.wav` | 0.0 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
+| `assets/audio/intro/bubble_2.wav` | 0.0 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
 | `assets/audio/intro/bubble_3.wav` | 0.0 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
 
 ### assets/audio/sfx/owner/Fantasy Sound Library (1 tiedostoa)
@@ -366,13 +350,12 @@ Yhteensä 353 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/slime/slime8.wav` | 0.1 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/slime/slime9.wav` | 0.1 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 
-### assets/audio/sfx/owner/RPG Sound Pack/battle (10 tiedostoa)
+### assets/audio/sfx/owner/RPG Sound Pack/battle (9 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/audio/sfx/owner/RPG Sound Pack/battle/.DS_Store` | 0.0 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/battle/magic1.wav` | 0.2 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
-| `assets/audio/sfx/owner/RPG Sound Pack/battle/spell.wav` | 0.9 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/battle/swing2.wav` | 0.0 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/battle/swing3.wav` | 0.0 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/battle/sword-unsheathe.wav` | 0.2 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
