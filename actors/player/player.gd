@@ -1637,7 +1637,7 @@ var _em: EnemyModel
 var _em_id := ""
 var _hidden_goblin: Array = []
 
-const ANIM_MAP := {"Swim_Idle": "swim_idle", "Swim_Fwd": "swim", "Idle": "idle", "Crouch_Idle": "idle", "Crouch_Fwd": "walk", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "telegraph", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
+const ANIM_MAP := {"Swim_Idle": "swim_idle", "Swim_Fwd": "swim", "Idle": "idle", "Crouch_Idle": "crouch_idle", "Crouch_Fwd": "crouch", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "punch", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
 
 
 func _apply_form_model(f: Dictionary) -> void:
@@ -1679,7 +1679,9 @@ func _play(anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = 
 	var logical: String = ANIM_MAP.get(anim, "idle")
 	if logical == "hit" and not _em.has_anim("hit"):
 		return
-	_em.play(logical, speed, blend, force)
+	if not _em.has_anim(logical):
+		logical = {"crouch_idle": "idle", "crouch": "walk", "punch": "telegraph"}.get(logical, logical)   # mallit ilman omia kyyry- tai lyöntianimaatioita
+	_em.play(logical, speed * float(_em.def.get("anim_speed", {}).get(logical, 1.0)), blend, force)
 
 
 ## Sama asento ja ulkoasu toiselle goblin-mallille (intron hahmo on täsmälleen pelaajan näköinen, kun intro päättyy).

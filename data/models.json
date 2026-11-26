@@ -646,21 +646,26 @@
   "move_ref": 1.2,
   "anims": {
    "idle": "Idle",
-   "walk": "Walking",
-   "jog": "Running",
-   "sprint": "Running",
-   "telegraph": "Attack",
+   "walk": "ual_Walk",
+   "jog": "ual_Walk",
+   "sprint": "ual_Jog_Fwd",
+   "telegraph": "ual_Sword_Attack",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead",
    "swim": "Swim_Forward",
-   "swim_idle": "Swim_Idle"
+   "swim_idle": "Swim_Idle",
+   "crouch": "ual_Crouch_Fwd",
+   "crouch_idle": "ual_Crouch_Idle",
+   "punch": "ual_Punch_Cross"
   },
   "loop": [
    "Idle",
-   "Walking",
-   "Running",
    "Swim_Forward",
-   "Swim_Idle"
+   "Swim_Idle",
+   "ual_Walk",
+   "ual_Jog_Fwd",
+   "ual_Crouch_Fwd",
+   "ual_Crouch_Idle"
   ],
   "step": {
    "sound": "step_dirt",
@@ -668,6 +673,12 @@
    "pitch": 1.25,
    "shake": 0.0,
    "range": 7
+  },
+  "anim_speed": {
+   "jog": 1.9,
+   "walk": 1.6,
+   "sprint": 1.5,
+   "crouch": 1.6
   }
  },
  "goblin_strength_1": {
