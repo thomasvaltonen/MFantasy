@@ -72,9 +72,7 @@ func choose(visible_index: int) -> void:
 	if go == "":
 		ended = true
 	else:
-		_enter(go)
-		if choices().is_empty() and _node().get("choices", []).is_empty():
-			pass   # a node without choices is shown until the player closes it
+		_enter(go)   # a node without choices is shown until the player closes it
 
 
 func apply_effect(e: Dictionary) -> void:

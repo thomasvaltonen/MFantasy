@@ -26,6 +26,14 @@
        "goto": "chief"
       },
       {
+       "text": "Why was I thrown into the pit?",
+       "when": {
+        "counter": "talked_scout",
+        "gte": 1
+       },
+       "goto": "why"
+      },
+      {
        "text": "Is there anything you need?",
        "when": {
         "counter": "talked_scout",
@@ -113,6 +121,34 @@
     "thanks": {
      "text": "Fire keep you.",
      "choices": []
+    },
+    "why": {
+     "text": "Your colour. The old words speak of one marked like you, and the shaman read the mark as a curse. The chief feared the other reading, so he let the first one stand.",
+     "choices": [
+      {
+       "text": "What is the other reading?",
+       "goto": "other"
+      },
+      {
+       "text": "Enough.",
+       "goto": "start"
+      }
+     ]
+    },
+    "other": {
+     "text": "That the one marked like you would rise past the chief. We do not say it near the fire.",
+     "do": [
+      {
+       "counter": "learned_prophecy",
+       "add": 1
+      }
+     ],
+     "choices": [
+      {
+       "text": "I will not forget it.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },

@@ -11,6 +11,8 @@ func test_leader_presence_depends_on_seed() -> void:
 		var ws := WorldState.create(seed_v, "r1")
 		RegionGen.populate(ws, "r1", def, sdf)
 		for n in ws.region("r1")["nests"]:
+			if str(n["id"]) == "n3":
+				continue   # the spider den boss is always present (user decision 26.11.); the rarity rule covers the other dens
 			if n["leader"] != "" and n["leader_alive"]:
 				present += 1
 	assert_lt(present, 4, "aikainen vahva johtaja on harvinainen (%d / 10 maailmassa)" % present)

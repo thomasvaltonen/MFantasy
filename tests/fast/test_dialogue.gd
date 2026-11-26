@@ -39,7 +39,7 @@ func test_choices_follow_conditions_and_effects_open_new_choices() -> void:
 	assert_eq(float(_counters.get("talked_scout", 0.0)), 1.0, "the counter effect ran")
 	d.choose(1)   # "I will remember that." -> back to start
 	assert_eq(d.node_id, "start")
-	assert_eq(d.choices().size(), 4, "after talking, the chief and need choices unlock")
+	assert_eq(d.choices().size(), 5, "after talking, the chief, why and need choices unlock")
 	assert_gt(float(GameState.world.reputation.get("hearth", 0.0)), 3.0, "reputation effect applied")
 
 
