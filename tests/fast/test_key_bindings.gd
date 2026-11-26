@@ -35,12 +35,12 @@ func test_every_action_has_a_default_and_an_input_map_event() -> void:
 
 
 func test_rebind_replaces_the_old_key_and_persists() -> void:
-	var swapped := KeyBindings.rebind("interact", KeyBindings.binding_from_event(_key_event(KEY_X)))
+	var swapped := KeyBindings.rebind("interact", KeyBindings.binding_from_event(_key_event(KEY_B)))
 	assert_eq(swapped, "", "vapaa näppäin ei vaihda mitään")
-	assert_true(_action_has_key("interact", KEY_X))
+	assert_true(_action_has_key("interact", KEY_B))
 	assert_false(_action_has_key("interact", KEY_E), "vanha näppäin poistuu")
 	KeyBindings.load_and_apply()   # uudelleenlataus levyltä
-	assert_true(_action_has_key("interact", KEY_X), "sidonta säilyy tallennuksessa")
+	assert_true(_action_has_key("interact", KEY_B), "sidonta säilyy tallennuksessa")
 
 
 func test_conflict_swaps_the_two_actions() -> void:
@@ -53,7 +53,7 @@ func test_conflict_swaps_the_two_actions() -> void:
 func test_reserved_keys_and_releases_are_not_bindable() -> void:
 	assert_true(KeyBindings.binding_from_event(_key_event(KEY_ESCAPE)).is_empty())
 	assert_true(KeyBindings.binding_from_event(_key_event(KEY_QUESTION)).is_empty())
-	var up := _key_event(KEY_X)
+	var up := _key_event(KEY_B)
 	up.pressed = false
 	assert_true(KeyBindings.binding_from_event(up).is_empty(), "vapautus ei kelpaa")
 
@@ -70,5 +70,5 @@ func test_mouse_binding_and_reset() -> void:
 
 
 func test_prompt_text_follows_the_chosen_keys() -> void:
-	KeyBindings.rebind("interact", {"key": KEY_X})
+	KeyBindings.rebind("interact", {"key": KEY_B})
 	assert_eq(KeyBindings.localize("[E] Syö: Kiviaines   [T] Ota talteen"), "[X] Syö: Kiviaines   [T] Ota talteen")

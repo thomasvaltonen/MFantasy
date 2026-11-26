@@ -394,5 +394,441 @@
   ],
   "size": 0.88,
   "appearance": {}
+ },
+ "goblin_scaled": {
+  "model": "lizard_1",
+  "name": "Scaled Goblin",
+  "tier": 1,
+  "level_cap": 24,
+  "from": [
+   "goblin_weak"
+  ],
+  "desc": "The flesh you ate has hardened your skin.",
+  "hint": "Eating the flesh of lizards.",
+  "conditions": {
+   "any": [
+    {
+     "counter": "ate_from_lizard",
+     "gte": 4
+    },
+    {
+     "skill": "lizard_scales",
+     "gte": 1
+    }
+   ]
+  },
+  "bonus": {
+   "defense": 2,
+   "max_hp": 8,
+   "speed": 0.5
+  },
+  "growth": {
+   "defense": 0.5,
+   "max_hp": 4.5
+  },
+  "skills": [
+   "lizard_scales"
+  ],
+  "size": 0.9,
+  "appearance": {}
+ },
+ "goblin_delver": {
+  "model": "goblin_strength_1",
+  "name": "Delver",
+  "tier": 1,
+  "level_cap": 24,
+  "from": [
+   "goblin_weak"
+  ],
+  "desc": "Curious, sturdy and good at finding what others pass by.",
+  "hint": "Exploring and hauling heavy loads.",
+  "conditions": {
+   "any": [
+    {
+     "counter": "discoveries",
+     "gte": 6
+    },
+    {
+     "counter": "carried_m",
+     "gte": 200
+    },
+    {
+     "counter": "rockfalls",
+     "gte": 1
+    }
+   ]
+  },
+  "bonus": {
+   "max_stamina": 12,
+   "speed": 1,
+   "max_hp": 6,
+   "defense": 1
+  },
+  "growth": {
+   "max_stamina": 4.0,
+   "max_hp": 4.0
+  },
+  "skills": [
+   "curious_gut"
+  ],
+  "size": 1.05,
+  "appearance": {}
+ },
+ "goblin_crested": {
+  "model": "lizard_2",
+  "name": "Crested Goblin",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_scaled"
+  ],
+  "desc": "A tough reptilian body with a quick temper.",
+  "hint": "A long diet of lizards and many kills.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "ate_from_lizard",
+     "gte": 10
+    },
+    {
+     "counter": "kills",
+     "gte": 10
+    }
+   ]
+  },
+  "bonus": {
+   "defense": 3,
+   "max_hp": 16,
+   "speed": 1,
+   "attack": 2
+  },
+  "growth": {
+   "defense": 0.8,
+   "max_hp": 5.5
+  },
+  "skills": [
+   "tough_flesh"
+  ],
+  "size": 1.1,
+  "appearance": {}
+ },
+ "goblin_orc": {
+  "model": "goblin_orc",
+  "name": "Goblin Orc",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_brute",
+   "goblin_delver"
+  ],
+  "desc": "Broad and hungry. Whatever it kills, it eats.",
+  "hint": "Eating big kills and a trail of victims.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "heavy_meals",
+     "gte": 4
+    },
+    {
+     "counter": "kills",
+     "gte": 10
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 4,
+   "defense": 2,
+   "max_hp": 16
+  },
+  "growth": {
+   "attack": 0.9,
+   "max_hp": 5.5
+  },
+  "skills": [
+   "heavy_feeder"
+  ],
+  "size": 1.35,
+  "appearance": {}
+ },
+ "goblin_slinger": {
+  "model": "goblin_shadow_1",
+  "name": "Slinger",
+  "tier": 2,
+  "level_cap": 32,
+  "from": [
+   "goblin_shadow",
+   "goblin_delver",
+   "goblin_spore"
+  ],
+  "desc": "Wins fights with stones and sound before anyone is close.",
+  "hint": "Throwing stones to lead enemies astray.",
+  "conditions": {
+   "any": [
+    {
+     "counter": "stones_thrown",
+     "gte": 15
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 3,
+   "attack": 2,
+   "magic": 1,
+   "max_stamina": 10
+  },
+  "growth": {
+   "speed": 0.6,
+   "attack": 0.5
+  },
+  "skills": [
+   "stone_arm"
+  ],
+  "size": 0.92,
+  "appearance": {}
+ },
+ "goblin_drakeblood": {
+  "model": "lizard_3",
+  "name": "Drake-blooded",
+  "tier": 3,
+  "level_cap": 40,
+  "from": [
+   "goblin_crested",
+   "goblin_orc"
+  ],
+  "desc": "The blood of something ancient burns in this body.",
+  "hint": "Felling a giant after a long diet of lizards.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "large_killed",
+     "gte": 1
+    },
+    {
+     "counter": "ate_from_lizard",
+     "gte": 14
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 5,
+   "defense": 4,
+   "max_hp": 26,
+   "speed": 0.5
+  },
+  "growth": {
+   "attack": 1.0,
+   "defense": 0.7,
+   "max_hp": 6.5
+  },
+  "skills": [
+   "slow_burn"
+  ],
+  "size": 1.5,
+  "appearance": {}
+ },
+ "goblin_warchief": {
+  "model": "goblin_orc",
+  "name": "Warchief",
+  "tier": 3,
+  "level_cap": 40,
+  "from": [
+   "goblin_orc",
+   "goblin_crusher"
+  ],
+  "desc": "Strong enough to feed on the biggest prey.",
+  "hint": "Felling a giant and eating the kill.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "large_killed",
+     "gte": 1
+    },
+    {
+     "counter": "heavy_meals",
+     "gte": 8
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 6,
+   "defense": 3,
+   "max_hp": 28,
+   "max_stamina": 8
+  },
+  "growth": {
+   "attack": 1.1,
+   "defense": 0.6,
+   "max_hp": 6.5
+  },
+  "skills": [
+   "kin_eater"
+  ],
+  "size": 1.6,
+  "appearance": {}
+ },
+ "goblin_stalker": {
+  "model": "goblin_shadow_2",
+  "name": "Stalker",
+  "tier": 3,
+  "level_cap": 40,
+  "from": [
+   "goblin_slinger",
+   "goblin_assassin"
+  ],
+  "desc": "Lures, throws, and finishes from the dark.",
+  "hint": "Stones, shadows and hidden kills.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "stones_thrown",
+     "gte": 30
+    },
+    {
+     "counter": "kills_while_hidden",
+     "gte": 6
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 4,
+   "attack": 3,
+   "max_stamina": 14,
+   "magic": 2
+  },
+  "growth": {
+   "speed": 0.7,
+   "attack": 0.7
+  },
+  "skills": [
+   "night_hunter"
+  ],
+  "size": 0.92,
+  "appearance": {}
+ },
+ "goblin_titan": {
+  "model": "goblin_strength_3",
+  "name": "Titan",
+  "tier": 4,
+  "level_cap": 48,
+  "from": [
+   "goblin_warlord",
+   "goblin_warchief"
+  ],
+  "desc": "The cave itself seems smaller around this one.",
+  "hint": "Felling several giants after a very long road.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "large_killed",
+     "gte": 3
+    },
+    {
+     "counter": "kills",
+     "gte": 90
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 8,
+   "defense": 6,
+   "max_hp": 45,
+   "max_stamina": 12
+  },
+  "growth": {
+   "attack": 1.3,
+   "defense": 0.9,
+   "max_hp": 8.0
+  },
+  "skills": [
+   "giant_slayer"
+  ],
+  "size": 2.1,
+  "appearance": {}
+ },
+ "goblin_umbra": {
+  "model": "goblin_shadow_2",
+  "name": "Umbra",
+  "tier": 4,
+  "level_cap": 48,
+  "from": [
+   "goblin_wraith",
+   "goblin_stalker"
+  ],
+  "desc": "More a rumour than a body. It walks where it is not seen.",
+  "hint": "Long wandering in the dark, many secrets, many finds.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "dark_seconds",
+     "gte": 2400
+    },
+    {
+     "counter": "secrets_found",
+     "gte": 5
+    },
+    {
+     "counter": "discoveries",
+     "gte": 12
+    }
+   ]
+  },
+  "bonus": {
+   "speed": 6,
+   "magic": 6,
+   "attack": 4,
+   "max_mp": 35,
+   "max_stamina": 20
+  },
+  "growth": {
+   "speed": 0.8,
+   "magic": 1.2,
+   "attack": 0.7
+  },
+  "skills": [
+   "ceiling_ear"
+  ],
+  "size": 0.92,
+  "appearance": {},
+  "hidden": true
+ },
+ "goblin_ancient": {
+  "model": "lizard_3",
+  "name": "Ancient",
+  "tier": 4,
+  "level_cap": 48,
+  "from": [
+   "goblin_drakeblood",
+   "goblin_warlord"
+  ],
+  "desc": "An old, scaled thing that remembers the first caves.",
+  "hint": "Eating a drake and felling several giants.",
+  "conditions": {
+   "all": [
+    {
+     "counter": "ate_from_drake",
+     "gte": 3
+    },
+    {
+     "counter": "large_killed",
+     "gte": 2
+    }
+   ]
+  },
+  "bonus": {
+   "attack": 7,
+   "defense": 7,
+   "max_hp": 42,
+   "max_stamina": 10
+  },
+  "growth": {
+   "attack": 1.2,
+   "defense": 1.0,
+   "max_hp": 8.0
+  },
+  "skills": [
+   "tough_flesh"
+  ],
+  "size": 1.8,
+  "appearance": {}
  }
 }
