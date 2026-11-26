@@ -73,7 +73,7 @@ func test_chest_opens_to_its_own_window_once_and_keeps_contents() -> void:
 	box.interact(player)
 	assert_eq(GameState.run.progression.skill_points, pts_after, "toinen avaus ei anna uudelleen")
 	assert_eq(box.contents().size(), 1, "sisältö säilyy jos ei ota")
-	assert_true(box.prompt().begins_with("[E] Tutki"))
+	assert_true(box.prompt().begins_with("[E] Search"))
 	var pickups_before := get_tree().get_nodes_in_group("pickups").size()
 	assert_eq(get_tree().get_nodes_in_group("pickups").size(), pickups_before, "ei lattialle")
 	box.take(0)

@@ -238,7 +238,7 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 	_panel.offset_top = 70
 	_panel.custom_minimum_size = Vector2(width, 0)
 	_ui.add_child(_panel)
-	UiFx.open.call_deferred(_panel)
+	UiFx.open_safe.call_deferred(_panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	_panel.add_child(v)

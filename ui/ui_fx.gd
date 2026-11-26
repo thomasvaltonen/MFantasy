@@ -8,6 +8,12 @@ const HOVER_T := 0.12
 
 
 ## Paneelin avaus: häivytys ja pieni skaalaus keskeltä (toimii myös pausen aikana).
+## Deferred-call safe variant: the panel may be freed (rebuilt) before the deferred call runs; a typed argument would raise an engine error then.
+static func open_safe(c: Variant) -> void:
+	if c != null and is_instance_valid(c) and c is Control:
+		open(c)
+
+
 static func open(c: Control) -> void:
 	if c == null or not c.is_inside_tree():
 		return

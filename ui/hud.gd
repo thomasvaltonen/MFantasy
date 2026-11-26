@@ -690,7 +690,7 @@ func _toggle_map() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	card.custom_minimum_size = Vector2(1000, 780)
 	_map.add_child(card)
-	UiFx.open.call_deferred(card)
+	UiFx.open_safe.call_deferred(card)
 	Sfx.play("parchment_unroll", 0.3)
 	var ms := MapScreen.new()
 	ms.player = player
@@ -978,7 +978,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 			row.add_child(b)
 		_death_box.add_child(row)
 	_death_panel.visible = true
-	UiFx.open.call_deferred(_death_label)
+	UiFx.open_safe.call_deferred(_death_label)
 
 
 ## Aloittaa alusta heti: latausnäyttö näytetään ennen raskasta scenen vaihtoa (odotetaan kaksi kehystä, jotta se ehtii ruudulle).
@@ -1095,7 +1095,7 @@ func _toggle_pause() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(300, 0)
 	_pause.add_child(panel)
-	UiFx.open.call_deferred(panel)
+	UiFx.open_safe.call_deferred(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
@@ -1167,7 +1167,7 @@ func _open_loot(box: Node) -> void:
 	_rebuild_loot()
 	for ch in _loot.get_children():
 		if ch is PanelContainer:
-			UiFx.open.call_deferred(ch)
+			UiFx.open_safe.call_deferred(ch)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
