@@ -6,7 +6,7 @@ extends Node
 enum Step { SWIM, BREATHE, INSPECT, EAT, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
 
 const BREATHE_S := 5.0
-const ROAM_S := 25.0          # syömisen jälkeen näin kauan ilman ohjetta ennen hiivintäoppia
+const ROAM_S := 15.0          # syömisen jälkeen näin kauan ilman ohjetta ennen hiivintäoppia
 const SNEAK_GIVE_UP_S := 150.0
 
 var player: Player
@@ -108,16 +108,16 @@ func _process(delta: float) -> void:
 				_place_t -= delta
 				if _place_t <= 0.0:
 					_place_t = 1.5
-					_spawn_sleeper(_t > ROAM_S + 25.0)
+					_spawn_sleeper(_t > ROAM_S + 8.0)
 			elif not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _spawned_t > SNEAK_GIVE_UP_S:
 				_go(Step.EVOLVE)
 			else:
 				_spawned_t += delta
 				var d := player.global_position.distance_to(_sleeper.global_position)
-				if d > 32.0:
+				if d > 22.0:
 					_sleeper.queue_free()   # pelaaja meni muualle: sijoitetaan uudelleen hänen eteensä
 					_sleeper = null
-				elif d < 16.0 and (_seen or _sees(_sleeper.global_position)):
+				elif d < 14.0 and (_seen or _sees(_sleeper.global_position)):
 					_seen = true
 					_say("Something is asleep over there.  Press %s and creep past" % _key("sneak"))
 					if d < 6.0:
@@ -177,7 +177,7 @@ func _sees(point: Vector3) -> bool:
 	return player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
-## Pieni nukkuva olento pelaajan eteen: saavutettava, väljä ja tasainen kohta 9–17 m päässä, mieluiten kulkusuunnassa ja vielä näkymättömissä.
+## Pieni nukkuva olento pelaajan eteen: saavutettava, väljä ja tasainen kohta 7–11 m päässä, mieluiten kulkusuunnassa ja vielä näkymättömissä.
 ## Herää, jos sen ohi kävellään tai juostaan läheltä, ja pakenee (ei hyökkää). `allow_visible`: ellei piilokohtaa löydy, kelpaa näkyväkin (kauempana).
 func _spawn_sleeper(allow_visible: bool) -> void:
 	var world := get_parent()
@@ -193,7 +193,7 @@ func _spawn_sleeper(allow_visible: bool) -> void:
 	var map: RID = region.nav_maps[0]
 	var best := Vector3.INF
 	var best_score := -INF
-	for r in [10.0, 13.0, 16.0]:
+	for r in [7.0, 9.0, 11.0]:
 		for k in 16:
 			var a := TAU * float(k) / 16.0
 			var g := region.floor_near(from.x + cos(a) * r, from.z + sin(a) * r, from.y + 2.5)
@@ -215,9 +215,9 @@ func _spawn_sleeper(allow_visible: bool) -> void:
 			if open < 4:
 				continue   # ahdas: ohi ei mahtuisi riittävän kaukaa
 			var hidden := not _sees(g)
-			if not hidden and (not allow_visible or float(r) < 13.0):
+			if not hidden and (not allow_visible or float(r) < 8.0):
 				continue
-			var score := heading.dot(Vector2(cos(a), sin(a))) * 3.0 + float(open) * 0.3 + (2.0 if hidden else 0.0)
+			var score := heading.dot(Vector2(cos(a), sin(a))) * 3.0 + float(open) * 0.3 + (2.0 if hidden else 0.0) - float(r) * 0.25   # lähempi parempi
 			if score > best_score:
 				best_score = score
 				best = g
