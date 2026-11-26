@@ -131,6 +131,7 @@ static func report(runs_per_archetype: int, seed_value: int = 1) -> Dictionary:
 	rng.seed = seed_value
 	var out := {}
 	for a in ARCHETYPES:
+		print("  sim: %s (%d rounds)" % [str(a), runs_per_archetype])   # progress line: the test runner's idle watchdog must not mistake a long simulation for a hang
 		var firsts: Array[float] = []
 		var seconds: Array[float] = []
 		var forms1 := {}
