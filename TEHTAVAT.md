@@ -58,6 +58,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 26.11.2026 **Pelottavuus (näytös I, kohta a):** merkitty tehdyksi käyttäjän päätöksellä; toteutettu osittain (heikko alku, vihjeäänet, reviirivaroitus, iskun ennakko), pelitestaamatta.
 - 26.11.2026 **Alueiden r2–r5 työ aloitusalueen mallilla (osa):** r2 10 kammiota (+5), r3 ja r4 kumpikin 8 (+2), uudet kulkijat, pesien yöreitit kaikilla alueilla; aarrehuoneita koko luolassa 2 (muiden alueiden huoneet muutettu piilotetuiksi kätköiksi), r5:n huoneelle vihjejäljet, ahdas rako ja vartija. Tekemättä: r5:n uudet kammiot (torni), r6:n oma osuus.
 - 26.11.2026 **Kiviheimon ohijuoksu estetty:** reviirin laukaisuetäisyys kasvaa pelaajan nopeuden mukana, välitön valppaus reviirin sisällä, pitkä ennakoiva syöksy ja heimon varoitusketju (kaikki kivisukuiset); uusi testi. Pelitestaamatta: tuntuma.
 - 26.11.2026 **Siirtymäaukot luonnollisiksi:** ei porttia eikä kehystä, kallioon leikkautuva epäsäännöllinen musta rako; kolme tyyliä (kolo, tunnelin pää, matala rako).
