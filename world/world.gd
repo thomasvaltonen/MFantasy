@@ -49,7 +49,21 @@ func _ready() -> void:
 		return
 	await _ensure_cave(GameState.world.current_region)
 	_enter_region(GameState.world.current_region, "")
+	_start_without_intro()
 	_open_eyes()
+
+
+## Peli ilman introa (jatkaminen tai uusi alku kuoleman jälkeen): ei kehotteita eikä ohjausta. Altaan pohjalta alettaessa katse on rannalle päin
+## kuten ensimmäisellä kerralla. Happi kuluu tavalliseen tapaan.
+func _start_without_intro() -> void:
+	player.air = 1.0
+	player.air_armed = true
+	if Region.water_level_at(get_tree(), player.global_position) > player.global_position.y + 0.5 and region.def.has("start_dir"):
+		var sd := deg_to_rad(float(region.def["start_dir"]))
+		var yaw := atan2(-cos(sd), -sin(sd))
+		player._yaw = yaw
+		player.facing = yaw
+		player.look_pitch(60.0)
 
 
 ## Luolan välimuisti generoidaan tarvittaessa taustasäikeessä (solmuton CaveGen), ja kuva pysyy pimeänä ("silmät kiinni"): ei latausruutua, -palkkia eikä -tekstiä.

@@ -125,7 +125,10 @@ func _reset_slot() -> void:
 func restart_after_death() -> void:
 	if world != null:
 		Worlds.pending_name = world.name   # uusi alku samalla nimellä
-	new_world()   # spawn is always the bottom of the pool (default spawn point)
+	var seen: Array = [] if run == null else run.discovered.keys().filter(func(k: Variant) -> bool: return str(k).begins_with("hint_"))
+	new_world()
+	for k in seen:
+		run.discovered[k] = true   # jo nähdyt vihjeet eivät toistu kuoleman jälkeen   # spawn is always the bottom of the pool (default spawn point)
 
 
 func respawn_at_checkpoint() -> void:
@@ -147,7 +150,7 @@ func autosave() -> bool:
 	if run != null and not run_is_dead():
 		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 		var extra := {"region": world.current_region}
-		if player != null:
+		if player != null and (player as Player).state != Player.State.DEAD:   # kuolleen sijaintia ei tallenneta uuteen alkuun
 			var p: Vector3 = player.global_position
 			extra["player_pos"] = [p.x, p.y, p.z]
 		extra["explored"] = Exploration.serialize()

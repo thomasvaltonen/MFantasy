@@ -378,8 +378,6 @@ func _date(unix: int) -> String:
 func _on_continue(id: String) -> void:
 	Worlds.select(id)
 	GameState.world = null  # ladataan levyltä maailma-kohtauksessa
-	if Save.read().is_empty():
-		GameState.intro_pending = true   # ei hahmotallennetta (esim. kuolema ennen lopetusta): maailma alkaa alusta introineen
 	_go(GAME_SCENE)
 
 
