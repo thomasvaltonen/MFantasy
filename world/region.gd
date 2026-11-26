@@ -75,7 +75,6 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _slice("nests+traces")
 	_spawn_items(st)
 	_spawn_start_patches()
-	_spawn_start_stash()
 	await _spawn_treasure_rooms()
 	_spawn_chests(st)
 	await _slice("items+rooms+chests")
@@ -777,24 +776,6 @@ func _spawn_start_patches() -> void:
 			if q.y != -INF:
 				Pickup.spawn(self, "glow_mushroom", q + Vector3(0, 0.05, 0))
 		n += 1
-
-
-## Ensimmäinen kätkö rannan lähellä (data `start_stash`): opettaa, että kätköjä on. Vain uuden vauvagoblinin pelissä.
-func _spawn_start_stash() -> void:
-	if not def.has("start_stash") or RunState.start_form != "goblin_baby" or GameState.dry_start:
-		return
-	var s: Array = def["start_stash"]
-	var g := floor_physical(float(s[0]), float(s[1]), 9.0)
-	if g.y == -INF:
-		return
-	var st := Stash.new()
-	st.name = "StartStash"
-	st.add_to_group("stashes_start")
-	st.small_find = id + "_start"
-	st.region_id = id
-	st.style = "niche"
-	st.position = g
-	add_child(st)
 
 
 ## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).

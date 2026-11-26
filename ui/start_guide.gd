@@ -1,12 +1,12 @@
 class_name StartGuide
 extends Node
-## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> ensimmäinen kätkö ->
-## vapaata kuljeskelua -> hiivi nukkuvan ohi -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
+## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> vapaata kuljeskelua ->
+## hiivi nukkuvan ohi (olento sijoitetaan pelaajan kulkusuuntaan näkymättömiin) -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
 
-enum Step { SWIM, BREATHE, INSPECT, EAT, STASH, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, BREATHE, INSPECT, EAT, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
 
 const BREATHE_S := 5.0
-const ROAM_S := 30.0          # kätkön jälkeen näin kauan ilman ohjetta ennen hiivintäoppia
+const ROAM_S := 25.0          # syömisen jälkeen näin kauan ilman ohjetta ennen hiivintäoppia
 const SNEAK_GIVE_UP_S := 150.0
 
 var player: Player
@@ -18,6 +18,9 @@ var _ate := false
 var _sleeper: Enemy
 var _sleeper_fled_t := -1.0
 var _near_t := 0.0
+var _place_t := 0.0
+var _spawned_t := 0.0
+var _seen := false
 
 
 func _ready() -> void:
@@ -92,33 +95,37 @@ func _process(delta: float) -> void:
 		Step.EAT:
 			if _ate:
 				_top_up(run, 1.0)   # syöminen antaa loput: taso 2
-				_go(Step.STASH)
+				_go(Step.SNEAK)
 			elif _t > 2.5:
 				_say("Hungry?  Eat a mushroom with %s" % _key("interact"))
 			if _t > 90.0:
 				_top_up(run, 1.0)
-				_go(Step.STASH)
-		Step.STASH:
-			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
-			if st == null or st._is_found() or _t > 120.0:
 				_go(Step.SNEAK)
-			elif _t > 5.0 and player.global_position.distance_to(st.global_position) < 10.0:
-				_say("Something is wedged under that flat stone")
 		Step.SNEAK:
-			if _sleeper == null:
-				_spawn_sleeper()
 			if _t < ROAM_S:
-				_say("")
-			elif _sleeper == null or not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _t > SNEAK_GIVE_UP_S:
+				pass
+			elif _sleeper == null:
+				_place_t -= delta
+				if _place_t <= 0.0:
+					_place_t = 1.5
+					_spawn_sleeper(_t > ROAM_S + 25.0)
+			elif not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _spawned_t > SNEAK_GIVE_UP_S:
 				_go(Step.EVOLVE)
-			elif player.global_position.distance_to(_sleeper.global_position) < 15.0:
-				_say("Something is asleep over there.  Press %s and creep past" % _key("sneak"))
-				if player.global_position.distance_to(_sleeper.global_position) < 6.0:
-					_near_t += delta
-					if player.sneaking and _near_t > 3.0:
-						_go(Step.EVOLVE)   # hiivitty vierestä herättämättä
 			else:
-				_say("")
+				_spawned_t += delta
+				var d := player.global_position.distance_to(_sleeper.global_position)
+				if d > 32.0:
+					_sleeper.queue_free()   # pelaaja meni muualle: sijoitetaan uudelleen hänen eteensä
+					_sleeper = null
+				elif d < 16.0 and (_seen or _sees(_sleeper.global_position)):
+					_seen = true
+					_say("Something is asleep over there.  Press %s and creep past" % _key("sneak"))
+					if d < 6.0:
+						_near_t += delta
+						if player.sneaking and _near_t > 3.0:
+							_go(Step.EVOLVE)   # hiivitty vierestä herättämättä
+				else:
+					_say("")
 		Step.EVOLVE:
 			GameState.hold_evolution_prompt = false
 			if player.evolving != "":
@@ -164,16 +171,61 @@ func _catch_breath() -> void:
 	get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.play("breath_heavy", 0.0, -7.0))
 
 
-## Pieni nukkuva olento rannan jatkokäytävässä: herää, jos sen ohi kävellään tai juostaan, ja pakenee (ei hyökkää).
-func _spawn_sleeper() -> void:
+## Näkeekö pelaajan kamera pisteen (kivi ei ole välissä).
+func _sees(point: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(player._camera.global_position, point + Vector3(0, 0.4, 0), 1)
+	return player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Pieni nukkuva olento pelaajan eteen: saavutettava, väljä ja tasainen kohta 9–17 m päässä, mieluiten kulkusuunnassa ja vielä näkymättömissä.
+## Herää, jos sen ohi kävellään tai juostaan läheltä, ja pakenee (ei hyökkää). `allow_visible`: ellei piilokohtaa löydy, kelpaa näkyväkin (kauempana).
+func _spawn_sleeper(allow_visible: bool) -> void:
 	var world := get_parent()
 	var region: Region = world.get("region") if world != null else null
-	if region == null or not region.def.has("start_sleeper"):
+	if region == null or player.swimming:
 		return
-	var s: Array = region.def["start_sleeper"]
-	var p := region.floor_near(float(s[0]), float(s[1]), 8.0)
-	if p.y == -INF:
+	var from := player.global_position
+	var heading := Vector2(player.velocity.x, player.velocity.z)
+	if heading.length() < 0.5:
+		heading = Vector2(player.forward().x, player.forward().z)
+	heading = heading.normalized()
+	var space := player.get_world_3d().direct_space_state
+	var map: RID = region.nav_maps[0]
+	var best := Vector3.INF
+	var best_score := -INF
+	for r in [10.0, 13.0, 16.0]:
+		for k in 16:
+			var a := TAU * float(k) / 16.0
+			var g := region.floor_near(from.x + cos(a) * r, from.z + sin(a) * r, from.y + 2.5)
+			if g.y == -INF or absf(g.y - from.y) > 3.0 or Region.water_level_at(get_tree(), g) > g.y or not region._flat_spot(g, 1.0, 0.4):
+				continue
+			var path := NavigationServer3D.map_get_path(map, from, g, true)
+			if path.is_empty() or path[path.size() - 1].distance_to(g) > 1.2:
+				continue
+			var length := 0.0
+			for i in range(1, path.size()):
+				length += path[i - 1].distance_to(path[i])
+			if length > float(r) * 1.8:
+				continue
+			var open := 0
+			for j in 8:
+				var dir := Vector3(cos(TAU * j / 8.0), 0, sin(TAU * j / 8.0))
+				if space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 0.6, 0), g + Vector3(0, 0.6, 0) + dir * 3.0, 1)).is_empty():
+					open += 1
+			if open < 4:
+				continue   # ahdas: ohi ei mahtuisi riittävän kaukaa
+			var hidden := not _sees(g)
+			if not hidden and (not allow_visible or float(r) < 13.0):
+				continue
+			var score := heading.dot(Vector2(cos(a), sin(a))) * 3.0 + float(open) * 0.3 + (2.0 if hidden else 0.0)
+			if score > best_score:
+				best_score = score
+				best = g
+	if best == Vector3.INF:
 		return
+	var p := best
+	_spawned_t = 0.0
+	_seen = false
 	_sleeper = Enemy.new()
 	_sleeper.monster_id = "cellar_spider"
 	_sleeper.region_id = region.id
