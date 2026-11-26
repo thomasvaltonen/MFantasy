@@ -45,7 +45,7 @@
   "style": {
    "anims": {
     "walk": "Walk",
-    "telegraph": "Punch_Cross"
+    "telegraph": "Sword_Attack"
    },
    "strike_at": 0.38,
    "attack_len": 0.87,
@@ -224,7 +224,7 @@
   "trigger_range": 5.5,
   "style": {
    "anims": {
-    "telegraph": "Punch_Cross",
+    "telegraph": "Sword_Attack",
     "jog": "Sprint"
    },
    "strike_at": 0.25,
@@ -388,7 +388,7 @@
    "anims": {
     "walk": "Walk_Formal",
     "jog": "Walk_Formal",
-    "telegraph": "Punch_Cross"
+    "telegraph": "Sword_Attack"
    },
    "strike_at": 0.4,
    "attack_len": 1.0,
