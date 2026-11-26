@@ -1050,5 +1050,42 @@
    0,
    180
   ]
+ },
+ "goblin_orc": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/goblin_orc_rigged.scn",
+  "scale": 0.95,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Melee_Hook",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.2,
+  "step": {
+   "sound": "step_dirt",
+   "db": -2.0,
+   "pitch": 0.62,
+   "shake": 0.07,
+   "range": 16
+  }
  }
 }
