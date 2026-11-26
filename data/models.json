@@ -688,7 +688,7 @@
    "walk": "ual_Walk",
    "jog": "ual_Jog_Fwd",
    "sprint": "ual_Sprint",
-   "telegraph": "ual_Punch_Cross",
+   "telegraph": "ual_Sword_Attack",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
   },
