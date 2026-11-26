@@ -185,13 +185,13 @@ func _try_hand_over() -> void:
 	_warm_neighbors()
 	if was_dark or open_eyes_on_start:
 		_open_eyes()
-	if open_eyes_on_start:
-		open_eyes_on_start = false
-		if Region.water_level_at(get_tree(), player.global_position) > -INF:
-			player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
-			get_tree().create_timer(1.2).timeout.connect(func() -> void:
-				Events.message.emit("[Swim up, quickly! You cannot breathe underwater!]", "warn")
-				Events.message.emit("[Up: %s, down: %s, or swim in the direction you look]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
+	open_eyes_on_start = false
+	# veden alla alkava peli (myös ohitetun intron jälkeen): kehote uida pois
+	if Region.water_level_at(get_tree(), player.global_position) > player.global_position.y + 0.5:
+		player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
+		get_tree().create_timer(1.2).timeout.connect(func() -> void:
+			Events.message.emit("[Swim up, quickly! You cannot breathe underwater!]", "warn")
+			Events.message.emit("[Up: %s, down: %s, or swim in the direction you look]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
 	play_started.emit()
 
 

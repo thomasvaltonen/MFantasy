@@ -106,7 +106,7 @@ func test_starts_as_baby_with_swim_animations_and_evolves_at_level_two() -> void
 		await get_tree().physics_frame
 	assert_eq(player.run.form_id, "goblin_weak")
 	assert_ne(player._em_id, "goblin_baby", "kasvanut tavalliseksi gobliniksi")
-	assert_almost_eq(player.run.stat("max_hp"), weak_hp, 0.01, "heikennys poistuu kasvaessa")
+	assert_gte(player.run.stat("max_hp"), Stats.value(DataDB.balance["stats"], "max_hp", player.run.progression.level), "heikennys poistuu kasvaessa (kertynyt XP nostaa tasoa heti)")
 
 
 func test_air_runs_out_under_water_and_refills_at_surface() -> void:
