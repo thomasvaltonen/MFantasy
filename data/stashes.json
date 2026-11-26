@@ -1,0 +1,17 @@
+{
+ "_comment": "Kätköt (world/stash.gd): ei kassia eikä valoa. Tyyli, pito-aika (s), äänen kantama (m), tarkkailupaljastus ja tekstit. Vaihtele tyylejä; paras löytö laatan alle.",
+ "reach": 2.0,
+ "noise_every_s": 1.5,
+ "trace_range": 8.0,
+ "trace_hint_range": 5.0,
+ "trace_hint": "Something about this ground looks disturbed",
+ "cache_styles": {"dig": 40, "traces": 35, "slab": 25},
+ "find_styles": {"niche": 50, "remains": 35, "dig": 15},
+ "styles": {
+  "niche":   {"prompt": "[E] Pull out what is wedged under the stone", "hold_s": 0.0, "noise": 3.0, "found": "[Something was wedged under the stone.]"},
+  "remains": {"prompt": "[Hold E] Search the remains", "hold_s": 2.0, "noise": 5.0, "found": "[They did not make it out. Their things did.]"},
+  "dig":     {"prompt": "[Hold E] Dig", "hold_s": 5.0, "noise": 12.0, "found": "[Someone buried something here.]"},
+  "slab":    {"prompt": "[Hold E] Heave the slab aside", "hold_s": 8.0, "noise": 18.0, "shake": 0.12, "by_size": true, "found": "[The slab grinds aside. A hollow lies beneath.]"},
+  "traces":  {"prompt": "[E] Search where the marks end", "hold_s": 0.0, "noise": 3.0, "found": "[The marks led here.]"}
+ }
+}

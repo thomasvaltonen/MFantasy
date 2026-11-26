@@ -425,6 +425,7 @@ func _physics_process(delta: float) -> void:
 	var was_swimming := swimming
 	_update_swim()
 	_tick_air(delta)
+	_tick_hold(delta)
 	if swimming:
 		if not was_swimming and velocity.y < -2.5:
 			Sfx.play("step_water", 0.0, -2.0)   # veteen hyppäys: roiske
@@ -964,12 +965,34 @@ func aimed_enemy() -> Enemy:
 	return _appraise_target()
 
 
+## Tarkkailu paljastaa jäljet, jotka vievät piilokätkölle (data/stashes.json `trace_range`), kun katsotaan suunnilleen sinne.
+func _reveal_traces() -> bool:
+	for n in get_tree().get_nodes_in_group("stashes"):
+		var st := n as Stash
+		if st == null or st.style != "traces" or st.revealed or st.opened:
+			continue
+		var to := st.global_position - global_position
+		to.y = 0.0
+		if to.length() > float(Stash.cfg()["trace_range"]) or (to.length() > 1.0 and forward().dot(to.normalized()) < 0.8):
+			continue
+		var cost := run.skills.mp_cost("appraisal", float(DataDB.survival["appraise"]["mp_cost"]))
+		if vitals.mp < cost:
+			Events.message.emit(str(DataDB.survival["appraise"]["no_mp_msg"]), "warn")
+			return true
+		vitals.spend_mp(cost)
+		st.reveal()
+		return true
+	return false
+
+
 func _appraise() -> void:
 	if _appraise_cd > 0.0:
 		return
 	_appraise_cd = 0.6
 	var lvl := int(mod("appraisal_level"))
 	if lvl <= 0:
+		return
+	if _reveal_traces():
 		return
 	var target := _appraise_target()
 	var obj0 := _aimed_inspectable() if target == null else null
@@ -1465,6 +1488,62 @@ func interact_prompt() -> String:
 	return ("[E] Eat: %s   [T] Carry" if pk.source != null else "[E] Eat: %s   [T] Keep") % pk.display_name()  # sama ruumiille ja esineille
 
 
+# --- Pitotoiminnot (kätkön kaivaminen, laatan siirto): E pidetään pohjassa ----------------------
+
+var _hold_target: Node3D
+var _hold_t := 0.0
+var _hold_total := 0.0
+var _hold_noise_t := 0.0
+var _hold_hp := 0.0
+var _hold_done_for: Node3D
+
+
+func start_hold(target: Node3D, seconds: float) -> void:
+	_hold_target = target
+	_hold_t = 0.0
+	_hold_total = seconds
+	_hold_noise_t = 0.0
+	_hold_hp = vitals.hp
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
+func holding_done(target: Node3D) -> bool:
+	return _hold_done_for == target
+
+
+## 0..1, tai -1 kun mitään ei pidetä (HUD:n etenemispalkki).
+func hold_progress() -> float:
+	return -1.0 if _hold_target == null else clampf(_hold_t / _hold_total, 0.0, 1.0)
+
+
+## Keskeytyy: E irti, liike, väistö, hyppy tai osuma. Ääni toistuu pidon aikana, ja lähellä olevat tulevat katsomaan.
+func _tick_hold(delta: float) -> void:
+	if _hold_target == null:
+		return
+	if not is_instance_valid(_hold_target) or state != State.MOVE or not Input.is_action_pressed("interact") or vitals.hp < _hold_hp - 0.5 \
+			or Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_pressed("jump"):
+		_hold_target = null
+		return
+	_hold_t += delta
+	_hold_noise_t -= delta
+	var st := _hold_target as Stash
+	if st != null and _hold_noise_t <= 0.0:
+		_hold_noise_t = float(Stash.cfg()["noise_every_s"])
+		var sc := Stash.style_cfg(st.style)
+		GameState.note_noise(global_position)
+		Awareness.broadcast(get_tree(), "noise", global_position, st, "", float(sc["noise"]))
+		Sfx.play("step_stone", 0.2, -4.0)
+		if sc.has("shake"):
+			Fx.shake.emit(float(sc["shake"]), 0.3)
+	if _hold_t >= _hold_total:
+		var t := _hold_target
+		_hold_target = null
+		_hold_done_for = t
+		t.interact(self)
+		_hold_done_for = null
+
+
 func _try_eat() -> void:
 	var ch := _nearest_interactable(2.2)
 	if ch != null:
@@ -1666,6 +1745,8 @@ func _nearest_interactable(max_dist: float) -> Node3D:
 	var best_d := INF
 	for n in get_tree().get_nodes_in_group("interactables"):
 		if n.has_method("prompt") and n.prompt() == "":
+			continue
+		if n.has_method("visible_to") and not n.visible_to(self):
 			continue
 		var d := global_position.distance_to((n as Node3D).global_position)
 		var reach: Variant = n.get("reach")

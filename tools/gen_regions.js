@@ -255,6 +255,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.basins = basins;
   R.r1.start_dir = 163;                                 // alkukatse rannalle (asteina x-akselista kohti z-akselia)
   R.r1.start_mushrooms = [[-37.1, 2.8], [-36.6, 5.4], [-38.0, 0.4]];   // hehkuvat sienet rannalla
+  R.r1.start_stash = [-39.6, -1.4];                    // ensimmäinen kätkö rannalla sienten jälkeen
   // rannan takaosasta loivat käytävät naapurikammioihin (länsi ja luode): rannalta pääsee eteenpäin ilman etsimistä
   R.r1.cave.tubes.push({ points: [[-38.6, 4.4, 4.8], [-39.0, 6.3, 12.8], [-45.4, 8.9, 14.4]], radius: [2.6, 2.6, 2.6] });
   R.r1.cave.tubes.push({ points: [[-40.4, 4.4, -3.4], [-44.0, 6.4, -9.0], [-48.0, 8.9, -15.6]], radius: [2.6, 2.6, 2.6] });

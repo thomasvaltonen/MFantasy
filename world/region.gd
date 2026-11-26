@@ -75,6 +75,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _slice("nests+traces")
 	_spawn_items(st)
 	_spawn_start_patches()
+	_spawn_start_stash()
 	await _spawn_treasure_rooms()
 	_spawn_chests(st)
 	await _slice("items+rooms+chests")
@@ -603,6 +604,16 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			var did := "%s_d%d" % [id, ai]
 			if did in found:
 				break
+			if kind == "stash":
+				var sf := Stash.new()
+				sf.small_find = did
+				sf.region_id = id
+				sf.gear_tier = int(def.get("equipment_tier", 1))
+				sf.style = Stash.pick_style("find_styles", hash(did + str(GameState.world.world_seed if GameState.world != null else 0)))
+				sf.position = floor_physical(g.x, g.z, g.y + 1.0)
+				sf.rotation.y = rng.randf() * TAU
+				holder.add_child(sf)
+				break
 			var d := Discovery.new()
 			d.kind = kind
 			d.disc_id = did
@@ -768,6 +779,24 @@ func _spawn_start_patches() -> void:
 		n += 1
 
 
+## Ensimmäinen kätkö rannan lähellä (data `start_stash`): opettaa, että kätköjä on. Vain uuden vauvagoblinin pelissä.
+func _spawn_start_stash() -> void:
+	if not def.has("start_stash") or RunState.start_form != "goblin_baby" or GameState.dry_start:
+		return
+	var s: Array = def["start_stash"]
+	var g := floor_physical(float(s[0]), float(s[1]), 4.5)
+	if g.y == -INF:
+		return
+	var st := Stash.new()
+	st.name = "StartStash"
+	st.add_to_group("stashes_start")
+	st.small_find = id + "_start"
+	st.region_id = id
+	st.style = "niche"
+	st.position = g
+	add_child(st)
+
+
 ## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).
 func _spawn_treasure_rooms() -> void:
 	for tr in def.get("treasure_rooms", []):
@@ -792,6 +821,8 @@ func _spawn_chests(st: Dictionary) -> void:
 
 
 func _make_container(c: Dictionary) -> LootChest:
+	if str(c.get("kind", "chest")) == "cache" and str(c.get("label", "Cache")) == "Cache":   # vain piilotetut kätköt; pesän tai vartijan pudottama aarre näkyy kasana
+		return _make_stash(c)
 	var box := LootChest.new()
 	box.world_id = int(c["id"])
 	box.region_id = id
@@ -817,19 +848,36 @@ func _make_container(c: Dictionary) -> LootChest:
 		holder.set_meta("size", Vector3(r, float(prop.get_meta("height")), r))
 		box.add_child(holder)
 		Props.add_box_collider(holder)
-	else:
-		var bag := PropKit.make("sack", RandomNumberGenerator.new(), 0.55)
-		bag.set_meta("closed_model", true)
-		box.add_child(bag)
-		var glow := OmniLight3D.new()
-		glow.light_color = Color(1.0, 0.8, 0.4)
-		glow.light_energy = 1.2
-		glow.omni_range = 4.0
-		glow.position.y = 0.6
-		box.add_child(glow)
 	if bool(c.get("opened", false)):
 		box.show_opened()
 	return box
+
+
+## Kätkö (data/stashes.json): ei kassia eikä valoa. Tyyli valitaan siemenestä; alueella enintään yksi laatta eikä vierekkäin samaa tyyliä.
+func _make_stash(c: Dictionary) -> Stash:
+	var st := Stash.new()
+	st.world_id = int(c["id"])
+	st.region_id = id
+	st.kind = "cache"
+	st.label = str(c.get("label", "Cache"))
+	if not c.has("style"):
+		var style := Stash.pick_style("cache_styles", hash("%s_%d_%d" % [id, int(c["id"]), GameState.world.world_seed if GameState.world != null else 0]))
+		var used: Array = get_children().filter(func(n: Node) -> bool: return n is Stash).map(func(n: Node) -> String: return (n as Stash).style)
+		if (style == "slab" and "slab" in used) or (not used.is_empty() and style == used.back()):
+			style = "dig" if style != "dig" else "traces"
+		c["style"] = style
+	st.style = str(c["style"])
+	var cy := float(c["pos"][1])
+	if is_inside_tree():
+		var pf := floor_physical(float(c["pos"][0]), float(c["pos"][2]), cy + 1.0)
+		if pf.y != -INF and absf(pf.y - cy) < 1.0:
+			cy = pf.y
+	st.position = Vector3(c["pos"][0], cy - 0.02, c["pos"][2])
+	st.rotation.y = float(c.get("yaw", 0.0))
+	add_child(st)
+	if bool(c.get("opened", false)):
+		st.show_opened()
+	return st
 
 
 ## Pesän tai vartijan aarre: tallennetaan alueen tilaan ja näytetään avattavana kasana.

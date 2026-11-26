@@ -3,7 +3,7 @@ extends Node
 ## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> tutki hehkuvat sienet -> tason nousu -> ensimmäinen evoluutio askel askeleelta.
 ## Näkyy pysyvänä vihjeenä ruudun alaosassa; päättyy, kun ensimmäinen evoluutio on ohi.
 
-enum Step { SWIM, INSPECT, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, INSPECT, EVOLVE, BECOMING, STASH, AFTER, DONE }
 
 var player: Player
 var hud: Hud
@@ -44,8 +44,8 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	var evolved := run.form_id != "goblin_baby"
-	if evolved and step < Step.AFTER:
-		step = Step.AFTER
+	if evolved and step < Step.STASH:
+		step = Step.STASH
 		_t = 0.0
 	match step:
 		Step.SWIM:
@@ -76,6 +76,16 @@ func _process(delta: float) -> void:
 			_say("Stay still: your body is changing")
 			if player.evolving == "" and not evolved:
 				step = Step.EVOLVE   # keskeytyi: yritä uudelleen
+		Step.STASH:
+			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
+			if player.evolving != "":
+				_say("Stay still: your body is changing")
+				_t = 0.0
+			elif st == null or st._is_found() or _t > 25.0 or player.global_position.distance_to(st.global_position) > 18.0:
+				step = Step.AFTER
+				_t = 0.0
+			else:
+				_say("Something is wedged under that flat stone")
 		Step.AFTER:
 			if player.evolving != "":
 				_say("Stay still: your body is changing")

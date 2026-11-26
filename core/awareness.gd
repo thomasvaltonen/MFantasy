@@ -8,8 +8,8 @@ static func cfg() -> Dictionary:
 
 
 ## Levittää tapahtuman kaikille säteen sisällä oleville eläville vihollisille. kind: "death" | "nest_destroyed". nest_id: tapahtuman pesä ("" jos ei pesää).
-static func broadcast(tree: SceneTree, kind: String, pos: Vector3, source: Node = null, nest_id: String = "") -> int:
-	var radius := float(cfg()["%s_radius" % kind])
+static func broadcast(tree: SceneTree, kind: String, pos: Vector3, source: Node = null, nest_id: String = "", radius_override: float = -1.0) -> int:
+	var radius := radius_override if radius_override >= 0.0 else float(cfg()["%s_radius" % kind])
 	var n := 0
 	for e in tree.get_nodes_in_group("enemies"):
 		var en := e as Enemy

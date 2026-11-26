@@ -513,6 +513,36 @@ func _celebrate_level() -> void:
 		pt.tween_property(_level_num, "scale", Vector2.ONE, 0.25)
 
 
+var _hold_bar: ProgressBar
+
+
+## Pitotoiminnon etenemispalkki tähtäimen alla.
+func _update_hold_bar() -> void:
+	var p := player.hold_progress() if player != null else -1.0
+	if _hold_bar == null:
+		if p < 0.0:
+			return
+		_hold_bar = ProgressBar.new()
+		_hold_bar.show_percentage = false
+		_hold_bar.max_value = 1.0
+		_hold_bar.step = 0.0
+		_hold_bar.set_anchors_preset(Control.PRESET_CENTER)
+		_hold_bar.offset_left = -110.0
+		_hold_bar.offset_right = 110.0
+		_hold_bar.offset_top = 46.0
+		_hold_bar.offset_bottom = 54.0
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0, 0, 0, 0.65)
+		var fg := StyleBoxFlat.new()
+		fg.bg_color = Color("ffb45a")
+		_hold_bar.add_theme_stylebox_override("background", bg)
+		_hold_bar.add_theme_stylebox_override("fill", fg)
+		_root.add_child(_hold_bar)
+	_hold_bar.visible = p >= 0.0
+	if p >= 0.0:
+		_hold_bar.value = p
+
+
 ## Evoluutio mahdollinen: pysyvä sykkivä kehote tasorivin yläpuolella, kunnes evoluutio aloitetaan.
 var _evo_plate: BandLabel
 var _evo_check_t := 0.0
@@ -583,6 +613,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_update_evolution_hint(delta)
+	_update_hold_bar()
 	var v := player.vitals
 	var run := GameState.run
 	var hp_w := BAR_W * v.hp / v.max_hp
