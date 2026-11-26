@@ -43,8 +43,18 @@ func test_each_giant_has_its_tribe_around() -> void:
 		var m := _members(gid)
 		assert_gt(m.size(), 4, "kansaa on jättiläisen ympärillä: " + gid)
 		for e in m:
-			assert_lt(Vector2(e.global_position.x - g.global_position.x, e.global_position.z - g.global_position.z).length(), 60.0, "kansalainen lähellä jättiläistä")
+			assert_lt(Vector2(e.global_position.x - g.global_position.x, e.global_position.z - g.global_position.z).length(), 75.0, "kansalainen heimopesän alueella")
 			assert_false((e as Enemy).dormant, "kansalainen on hereillä")
+
+
+func test_tribe_has_chambers_with_roles_and_dressing() -> void:
+	for gid in ["g1", "g2"]:
+		var roles := {}
+		for e in _members(gid):
+			roles[str((e as Enemy).get_meta("tribe_role"))] = true
+		for role in ["inner", "young", "guards", "gatherers"]:
+			assert_true(roles.has(role), "%s: kammiotehtävä %s" % [gid, role])
+	assert_gt(_region.get_node("TribeDress").get_child_count(), 30, "munat, luut ja seitit")
 
 
 func test_giant_roar_alarms_the_whole_tribe_once() -> void:

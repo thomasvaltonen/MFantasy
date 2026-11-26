@@ -878,46 +878,82 @@ func _spawn_sentinels(st: Dictionary) -> void:
 		add_child(e)
 
 
-## Heimopesä (data/tribes.json): jättiläisen kansa asuu sen ympärillä (kerääjät, vartijat, nuoret). Kansalaiset ovat hereillä ja vartioivat omaa seutuaan;
-## kun jättiläinen herää tai huomaa pelaajan, sen karjaisu hälyttää koko kansan (`Enemy.roar`). Kansan voi hiipiä ohi, mutta jättiläisen herätys kostautuu.
-## Kaatunut kansalainen muistetaan (`sentinels_dead`, tunnus `tr_<alue>_<jättiläinen>_<n>`).
+## Heimopesä (data/tribes.json): jättiläisen kansan iso pesä. Jättiläinen lepää sisimmässä kammiossa (`inner`), ulommissa kammioissa on kansan arkea:
+## nuoret, vartijat ja kerääjät (kerääjät kulkevat kammion ja sisimmän väliä). Kammioissa on munat tai seitit (`TribeDress`). Kun jättiläinen herää tai
+## huomaa pelaajan, sen karjaisu hälyttää koko kansan (`Enemy.roar`). Kaatunut kansalainen muistetaan (`sentinels_dead`, `tr_<alue>_<jättiläinen>_<n>`);
+## kaatuneen jättiläisen kansa hajaantuu (kammioihin jäävät vain jäljet).
 func _spawn_tribes(st: Dictionary) -> void:
 	var tcfg: Dictionary = DataDB.tribes
 	var tribe: Dictionary = (tcfg.get("tribes", {}) as Dictionary).get(id, {})
 	if tribe.is_empty():
 		return
+	var spaces: Dictionary = def.get("spaces", {})
 	var dead: Array = st.get("sentinels_dead", [])
 	var gdead: Array = st.get("giants_dead", [])
+	var holder := Node3D.new()
+	holder.name = "TribeDress"
+	add_child(holder)
 	for g in def.get("giants", []):
 		var gid := str(g["id"])
-		if not tribe.has(gid) or gid in gdead:
-			continue   # kaatuneen jättiläisen kansa hajaantuu (ei synny uudelleen)
-		var gx := float(g["pos"][0])
-		var gz := float(g["pos"][1])
+		if not tribe.has(gid):
+			continue
+		var tr: Dictionary = tribe[gid]
+		var inner := Vector3(float(g["pos"][0]), 0.0, float(g["pos"][1]))
+		inner = floor_at(inner.x, inner.z)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(id + gid + "tribe")
+		var rooms: Array = [{"role": "inner", "center": inner, "members": tr.get("inner_members", []), "ring": [float(tcfg["ring_min"]), float(tcfg["ring_max"])]}]
+		for ch in tr.get("chambers", []):
+			var hall: Array = spaces[str(ch["space"])]["hall"]
+			var c := floor_near(float(hall[0]), float(hall[2]), float(hall[1]) + 1.0)
+			if c.y == -INF:
+				continue
+			rooms.append({"role": str(ch["role"]), "center": c, "members": ch["members"], "ring": [0.8, minf(float(hall[3]), float(hall[4])) * 0.65]})
+		for room in rooms:
+			var c: Vector3 = room["center"]
+			if str(room["role"]) != "guards":   # munat sisimmässä ja nuorten sekä kerääjien kammiossa; vartiokammio on paljas
+				var spot := c + Vector3(rng.randf_range(-1.6, 1.6), 1.0, rng.randf_range(-1.6, 1.6))
+				if str(room["role"]) == "inner":
+					spot = c + Vector3(3.5, 1.0, 2.0)
+				TribeDress.cluster(self, holder, str(tr["dress"]), spot, rng)
+		if gid in gdead:
+			continue
 		var n := 0
-		for grp in tribe[gid]:
-			for _i in int(grp["count"]):
-				n += 1
-				var mid := "tr_%s_%s_%d" % [id, gid, n]
-				if mid in dead:
-					continue
-				var p := Vector3(0, -INF, 0)
-				for t in 14:
-					var ang := float(hash(mid + str(t))) * 0.0001 + float(n) * 2.4 + float(t) * 0.9
-					var r := lerpf(float(tcfg["ring_min"]), float(tcfg["ring_max"]), fposmod(float(n) * 0.37 + float(t) * 0.21, 1.0))
-					p = floor_at(gx + cos(ang) * r, gz + sin(ang) * r)
-					if p.y != -INF:
-						break
-				if p.y == -INF:
-					continue
-				var e := Enemy.new()
-				e.monster_id = str(grp["species"])
-				e.region_id = id
-				e.position = p + Vector3(0, 0.1, 0)
-				e.set_presence("guarding", p)
-				e.set_meta("sentinel_id", mid)
-				e.set_meta("tribe_of", gid)
-				add_child(e)
+		for room in rooms:
+			var c: Vector3 = room["center"]
+			var ring: Array = room["ring"]
+			for grp in room["members"]:
+				for _i in int(grp["count"]):
+					n += 1
+					var mid := "tr_%s_%s_%d" % [id, gid, n]
+					if mid in dead:
+						continue
+					var p := Vector3(0, -INF, 0)
+					for t in 16:
+						var ang := float(n) * 2.4 + float(t) * 0.9
+						var r := lerpf(float(ring[0]), float(ring[1]), fposmod(float(n) * 0.37 + float(t) * 0.21, 1.0))
+						var q := floor_near(c.x + cos(ang) * r, c.z + sin(ang) * r, c.y + 2.0)
+						if q.y != -INF and absf(q.y - c.y) < 1.8:   # samalla tasolla: ei seinän taakse eikä hyllylle
+							p = q
+							break
+					if p.y == -INF:
+						continue
+					var e := Enemy.new()
+					e.monster_id = str(grp["species"])
+					e.region_id = id
+					e.position = p + Vector3(0, 0.1, 0)
+					if str(room["role"]) == "gatherers":
+						e.is_wanderer = true
+						e.wander_id = mid
+						e.nest_pos = p
+						e.route = [inner]
+						e.set_presence("feeding", p)
+					else:
+						e.set_presence("guarding", p)
+					e.set_meta("sentinel_id", mid)
+					e.set_meta("tribe_of", gid)
+					e.set_meta("tribe_role", str(room["role"]))
+					add_child(e)
 
 
 func _spawn_transitions() -> void:
