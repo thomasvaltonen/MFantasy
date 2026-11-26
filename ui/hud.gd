@@ -403,6 +403,14 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "urgent":
 		_show_urgent(text)
 		return
+	if kind == "evolve_ready":
+		# yksi asia kerrallaan: evoluutiokehote vasta tason nousun jälkeen; alkuohjaus näyttää sen itse
+		if not GameState.hold_evolution_prompt:
+			get_tree().create_timer(4.0).timeout.connect(func() -> void: _on_message(text, "highlight"))
+		return
+	if kind == "milestone" and _root.get_node_or_null("LevelBanner") != null:
+		get_tree().create_timer(3.8).timeout.connect(func() -> void: _on_message(text, kind))   # ei päällekkäin tason nousun kanssa
+		return
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
 	if kind == "milestone":
@@ -546,6 +554,7 @@ func _update_hold_bar() -> void:
 ## Evoluutio mahdollinen: pysyvä sykkivä kehote tasorivin yläpuolella, kunnes evoluutio aloitetaan.
 var _evo_plate: BandLabel
 var _evo_check_t := 0.0
+var _evo_wait := 0.0
 
 
 func _update_evolution_hint(delta: float) -> void:
@@ -555,7 +564,9 @@ func _update_evolution_hint(delta: float) -> void:
 	if _evo_check_t <= 0.0:
 		_evo_check_t = 0.5
 		var run: RunState = GameState.run
-		var ready := run != null and player != null and player.evolving == "" and run.can_evolve()
+		var ready := run != null and player != null and player.evolving == "" and run.can_evolve() and not GameState.hold_evolution_prompt
+		_evo_wait = _evo_wait + 0.5 if ready else 0.0
+		ready = ready and _evo_wait >= 4.0   # tason nousu saa ensin näkyä yksin
 		if ready:
 			_evo_plate.text = "▲  EVOLUTION READY  ·  press %s" % KeyBindings.key_name("evolve")
 		_evo_plate.visible = ready

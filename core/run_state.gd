@@ -178,7 +178,7 @@ func _check_evolution_ready() -> void:
 		seen_forms[id] = true
 	if can_evolve() and not counters.get("_evo_notified_" + form_id, false):
 		counters["_evo_notified_" + form_id] = true
-		message.emit("[Evolution is possible. Press V.]", "highlight")
+		message.emit("[Evolution is possible. Press V.]", "evolve_ready")
 
 
 # --- Nälkä ja syöminen -------------------------------------------------------

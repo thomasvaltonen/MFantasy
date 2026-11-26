@@ -192,6 +192,7 @@ func noise_age() -> float:
 
 ## Laskurit (taitojen osaaminen, evoluutioehdot) eivät kerry intron aikana: kaikki alkaa vasta, kun intro on ohi (`World._try_hand_over`).
 var counters_paused := false
+var hold_evolution_prompt := false   ## alkuohjaus näyttää evoluutiokehotteen vasta omassa vaiheessaan (ui/start_guide.gd)
 
 
 func _count(counter_name: String, amount: float = 1.0) -> void:
