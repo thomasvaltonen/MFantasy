@@ -66,6 +66,9 @@ var _evo_veil: ColorRect   # evoluution pimennys (kaatuminen -> pimeys -> kotelo
 
 
 func _ready() -> void:
+	var hints := Hints.new()   # luontevat vihjeet lokiin (data/hints.json)
+	hints.hud = self
+	add_child(hints)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.loot_opened.connect(_open_loot)
 	_root = Control.new()
@@ -422,6 +425,8 @@ func _post_message(text: String, kind: String) -> void:
 	elif kind == "levelup":
 		_celebrate_level()
 	var color := UiStyle.TEXT
+	if kind == "hint":
+		color = Color(0.72, 0.84, 0.95)   # vihje: viileä sävy erottaa sen tapahtumaviesteistä
 	if kind == "warn":
 		color = Color(1.0, 0.5, 0.42)
 	elif important:
@@ -431,7 +436,7 @@ func _post_message(text: String, kind: String) -> void:
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.text = text
 	_log_box.add_child(plate)
-	_log_items.append({"label": plate, "age": 0.0})
+	_log_items.append({"label": plate, "age": -8.0 if kind == "hint" else 0.0})   # vihje ehditään lukea
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()

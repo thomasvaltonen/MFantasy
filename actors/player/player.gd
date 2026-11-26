@@ -1486,6 +1486,8 @@ func interact_prompt() -> String:
 		return ""
 	if pk.is_equipment():
 		return "[E] Pick up: %s" % pk.display_name()
+	if str(pk.item_id) == "mineral":
+		return "[E] Gnaw: %s   [T] Keep" % pk.display_name()
 	return ("[E] Eat: %s   [T] Carry" if pk.source != null else "[E] Eat: %s   [T] Keep") % pk.display_name()  # sama ruumiille ja esineille
 
 

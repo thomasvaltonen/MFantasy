@@ -15,6 +15,7 @@ var posture: Dictionary = {}
 var presence: Dictionary = {}
 var rooms: Dictionary = {}
 var stashes: Dictionary = {}
+var hints: Dictionary = {}
 var tribes: Dictionary = {}   # heimopesät: jättiläisen kansa (data/tribes.json)
 var discoveries: Dictionary = {}
 var props: Dictionary = {}
@@ -47,6 +48,7 @@ func _ready() -> void:
 	rooms = _load_json("res://data/rooms.json")
 	tribes = _load_json("res://data/tribes.json")
 	stashes = _load_json("res://data/stashes.json")
+	hints = _load_json("res://data/hints.json")
 	discoveries = _load_json("res://data/discoveries.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")

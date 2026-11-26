@@ -1,0 +1,56 @@
+class_name Hints
+extends Node
+## Luontevat vihjeet oikean alakulman järjestelmälokiin (data/hints.json): selittävät mekaniikkaa, kun se ensimmäisen kerran koskee pelaajaa.
+## Yksi kerrallaan, väli `gap_s`; ei tason nousun päälle eikä alkuohjauksen aikana (paitsi `in_guide`). Kukin kerran per peli (run.discovered).
+
+var hud: Hud
+var _t := 0.0
+var _gap := 4.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_gap -= delta
+	if _t < 0.5:
+		return
+	_t = 0.0
+	var run: RunState = GameState.run
+	var player: Player = hud.player if hud != null else null
+	if run == null or player == null or not is_instance_valid(player) or _gap > 0.0 or GameState.counters_paused or player.evolving != "" or player.swimming:
+		return
+	if hud._root.get_node_or_null("LevelBanner") != null:
+		return
+	var cfg: Dictionary = DataDB.hints
+	var ctx := run.ctx()
+	for h in cfg.get("hints", []):
+		var key := "hint_" + str(h["id"])
+		if run.discovered.has(key) or (GameState.hold_evolution_prompt and not bool(h.get("in_guide", false))):
+			continue
+		var ok := Conditions.evaluate(h["when"], ctx) if h.has("when") else _state(str(h["state"]), player, run)
+		if not ok:
+			continue
+		run.discovered[key] = true
+		_gap = float(cfg.get("gap_s", 11.0))
+		var text := str(h["text"])
+		for a in ["throw", "stash", "rest", "menu", "sneak", "interact", "appraise"]:
+			text = text.replace("{%s}" % a, KeyBindings.key_name(a))
+		Events.message.emit(text, "hint")
+		return
+
+
+func _state(state: String, player: Player, run: RunState) -> bool:
+	if state.begins_with("pouch:"):
+		return int(run.pouch.get(state.substr(6), 0)) > 0
+	if state.begins_with("near:"):
+		var pk := player._nearest_pickup(2.5)
+		return pk != null and str(pk.item_id) == state.substr(5)
+	match state:
+		"hungry":
+			return run.is_hungry()
+		"low_hp":
+			return player.vitals.hp < player.vitals.max_hp * 0.35 and player.vitals.hp > 0.0
+		"skill_points":
+			return run.progression.skill_points >= 2
+		"carrying":
+			return is_instance_valid(player._carry)
+	return false

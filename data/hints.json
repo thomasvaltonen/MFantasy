@@ -1,0 +1,22 @@
+{
+ "_comment": "Luontevat järjestelmävihjeet oikean alakulman lokiin (ui/hints.gd): kukin kerran per peli. when = Conditions-ehtokieli (counter/skill) tai state: pouch:<esine>, near:<esine>, hungry, low_hp, skill_points, carrying. {näppäin} korvataan näppäimen nimellä.",
+ "gap_s": 11.0,
+ "hints": [
+  {"id": "gnaw_near", "state": "near:mineral", "in_guide": true, "text": "[Rock. A goblin's teeth can manage it, though it barely fills you. Some say you become what you chew.]"},
+  {"id": "gnaw", "when": {"counter": "ate_mineral", "gte": 1}, "in_guide": true, "text": "[It crunches. Something in you does not mind. Keep at it and your body may take after the stone.]"},
+  {"id": "mush", "when": {"counter": "ate_glow_mushroom", "gte": 2}, "in_guide": true, "text": "[The glow settles in your belly. What you eat shapes what you learn, and what you may become.]"},
+  {"id": "meat", "when": {"counter": "ate_raw_meat", "gte": 1}, "text": "[Warm meat fills you well. Whose flesh it was matters: some of their nature stays with you.]"},
+  {"id": "hungry", "state": "hungry", "text": "[Your belly aches. Without food your strength comes back slowly, and then you waste away.]"},
+  {"id": "keep", "state": "pouch:mineral", "text": "[Stones in your pouch can be thrown with {throw}. A clatter draws curious ears away from you.]"},
+  {"id": "pouch_food", "state": "pouch:glow_mushroom", "text": "[Food kept with {stash} stays in your pouch for later, or as a gift.]"},
+  {"id": "dark", "when": {"counter": "dark_seconds", "gte": 40}, "text": "[Your eyes are learning the dark. The longer you walk in it, the more you will see.]"},
+  {"id": "sneak", "when": {"counter": "sneak_seconds", "gte": 6}, "text": "[Slow feet are quiet feet. Strike something that has not noticed you and it hurts far more.]"},
+  {"id": "fight", "when": {"counter": "attacks_light", "gte": 3}, "text": "[Every swing teaches your arms. Skills grow from what you do, not from what you wish.]"},
+  {"id": "hurt", "when": {"counter": "damage_taken", "gte": 1}, "text": "[Pain teaches too. But a hunted thing that runs lives longer than a brave one.]"},
+  {"id": "low_hp", "state": "low_hp", "text": "[You are badly hurt. Find a quiet place and rest with {rest}.]"},
+  {"id": "inspect", "when": {"counter": "appraisals", "gte": 1}, "text": "[Looking closely costs you strength, but each new thing teaches you something.]"},
+  {"id": "points", "state": "skill_points", "text": "[Something in you is unspent. Open your body's memory with {menu}.]"},
+  {"id": "stash", "when": {"counter": "secrets_found", "gte": 1}, "text": "[Others have hidden things down here: under stones, in the ground, among their own bones.]"},
+  {"id": "carry", "state": "carrying", "text": "[A carried body slows you and leaves a trail for noses to follow.]"}
+ ]
+}
