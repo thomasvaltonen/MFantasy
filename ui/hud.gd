@@ -147,6 +147,14 @@ func _ready() -> void:
 	var lv2 := HBoxContainer.new()
 	lv2.add_theme_constant_override("separation", 14)
 	sb.add_child(lv2)
+	_evo_plate = BandLabel.new(24, Color("ffb45a"), 0.75)
+	_evo_plate.name = "EvolutionReady"
+	_evo_plate.hide_when_empty = false
+	_evo_plate.label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	_evo_plate.label.add_theme_constant_override("outline_size", 5)
+	_evo_plate.visible = false
+	sb.add_child(_evo_plate)
+	sb.move_child(_evo_plate, 0)
 	_points_label = Label.new()
 	_points_label.theme_type_variation = &"HudNum"
 	_points_label.add_theme_font_size_override("font_size", 16)
@@ -397,8 +405,10 @@ func _on_message(text: String, kind: String) -> void:
 		return
 	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
 	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
-	if kind == "levelup" or kind == "milestone":
+	if kind == "milestone":
 		_show_milestone(text)
+	elif kind == "levelup":
+		_celebrate_level()
 	var color := UiStyle.TEXT
 	if kind == "warn":
 		color = Color(1.0, 0.5, 0.42)
@@ -454,6 +464,75 @@ func _show_milestone(text: String) -> void:
 var _milestone_box: VBoxContainer
 
 
+## Tason nousu: iso kultainen teksti ruudun yläosassa, lyhyt kultainen välähdys koko näytöllä ja tasoluvun sykäys vasemmassa alakulmassa.
+func _celebrate_level() -> void:
+	var run: RunState = GameState.run
+	if run == null:
+		return
+	var flash := ColorRect.new()
+	flash.name = "LevelFlash"
+	flash.color = Color(1.0, 0.78, 0.35, 0.0)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(flash)
+	var ft := flash.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	ft.tween_property(flash, "color:a", 0.28, 0.12)
+	ft.tween_property(flash, "color:a", 0.0, 0.7)
+	ft.tween_callback(flash.queue_free)
+	var old := _root.get_node_or_null("LevelBanner")
+	if old != null:
+		old.name = "LevelBannerOld"
+		old.queue_free()
+	var box := VBoxContainer.new()
+	box.name = "LevelBanner"
+	box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.offset_top = 150
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 0)
+	_root.add_child(box)
+	for part in [["LEVEL UP", 64], ["Level %d  ·  skill points %d" % [run.progression.level, run.progression.skill_points], 26]]:
+		var plate := BandLabel.new(int(part[1]), Color("ffd27a"), 0.7)
+		plate.hide_when_empty = false
+		plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plate.label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		plate.label.add_theme_constant_override("outline_size", 8 if int(part[1]) > 40 else 4)
+		plate.text = str(part[0])
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(plate)
+	box.modulate.a = 0.0
+	var tw := box.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(box, "modulate:a", 1.0, 0.18)
+	tw.tween_interval(3.0)
+	tw.tween_property(box, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(box.queue_free)
+	_level_num.pivot_offset = _level_num.size * 0.5
+	var pt := _level_num.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	for _i in 3:
+		pt.tween_property(_level_num, "scale", Vector2(1.18, 1.18), 0.18).set_ease(Tween.EASE_OUT)
+		pt.tween_property(_level_num, "scale", Vector2.ONE, 0.25)
+
+
+## Evoluutio mahdollinen: pysyvä sykkivä kehote tasorivin yläpuolella, kunnes evoluutio aloitetaan.
+var _evo_plate: BandLabel
+var _evo_check_t := 0.0
+
+
+func _update_evolution_hint(delta: float) -> void:
+	if _evo_plate == null:
+		return
+	_evo_check_t -= delta
+	if _evo_check_t <= 0.0:
+		_evo_check_t = 0.5
+		var run: RunState = GameState.run
+		var ready := run != null and player != null and player.evolving == "" and run.can_evolve()
+		if ready:
+			_evo_plate.text = "▲  EVOLUTION READY  ·  press %s" % KeyBindings.key_name("evolve")
+		_evo_plate.visible = ready
+	if _evo_plate.visible:
+		_evo_plate.modulate.a = 0.7 + 0.3 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+
+
 ## Kiireellinen kehote (esim. hukkumisvaara pelin alussa): iso teksti keskellä näyttöä, sykkii hetken, jotta uusi pelaaja huomaa sen heti.
 func _show_urgent(text: String) -> void:
 	var plate := BandLabel.new(54, Color("ff8a66"), 0.82)
@@ -503,6 +582,7 @@ func _process(delta: float) -> void:
 			_log_items.erase(it)
 	if player == null:
 		return
+	_update_evolution_hint(delta)
 	var v := player.vitals
 	var run := GameState.run
 	var hp_w := BAR_W * v.hp / v.max_hp
