@@ -1256,6 +1256,16 @@ func _boss_presence(dist: float, radius: float, interval: float, delta: float) -
 	Fx.shake.emit(lerpf(0.01, 0.05, closeness), 0.6)
 
 
+## Onko pelaaja pimeässä (pimeässä kehittyvät taidot kertyvät): ei lähellä valonlähdettä eikä ulkona päivänvalossa (kello 6–20).
+func _is_dark_for(p: Player) -> bool:
+	if p.near_light:
+		return false
+	if def.has("outdoor") and GameState.world != null:
+		var h := Ecology.hour_of(GameState.world.play_seconds)
+		return h < 6.0 or h >= 20.0
+	return true
+
+
 func _process(delta: float) -> void:
 	if decor_only:
 		return
@@ -1265,7 +1275,8 @@ func _process(delta: float) -> void:
 	var world: WorldState = GameState.world
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
-		Events.activity.emit("dark", delta)
+		if _is_dark_for(player):
+			Events.activity.emit("dark", delta)
 	if player != null:
 		# vahvojen yksilöiden läsnäolo tuntuu jo kaukaa (hengitys, värinä); lepäävä jättiläinen herää vasta aivan läheltä
 		var nearest := INF

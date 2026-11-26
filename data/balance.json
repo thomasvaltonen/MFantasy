@@ -291,6 +291,7 @@
       "dark_mult": 0.5,
       "lit_mult": 1.7,
       "light_ref": 2.4,
+      "near_light_min": 0.35,
       "sneak_own_light_mult": 0.15,
       "min_sight_frac": 0.35,
       "own_light_dim_speed": 6

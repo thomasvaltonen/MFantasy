@@ -18,6 +18,7 @@ var vitals: Vitals
 var state: State = State.MOVE
 var sneaking := false
 var _sneak_toggle := false   # hiipiminen pysyy päällä, kunnes Ctrl painetaan uudestaan
+var near_light := false          # lähellä valonlähdettä (ei oma valo): pimeässä kehittyvät taidot eivät kerry (ks. in_darkness)
 var light_level := 0.0          # valotaso pelaajan kohdalla (oma valo + lähellä olevat valonlähteet); vihollisten havainto käyttää tätä
 var _own_energy := 0.0   # pelaajan oma valotaso (vain havaitsemislaskentaan; ei näkyvää valoa, pimeys on tarkoituksellista)
 var _own_base := 0.0
@@ -1855,12 +1856,13 @@ func _update_light(delta: float) -> void:
 	if _light_t > 0.0:
 		return
 	_light_t = 0.2
-	var total := _own_energy
+	var sources := 0.0
 	for n in get_tree().get_nodes_in_group("light_sources"):
 		var l := n as OmniLight3D
 		if l != null and l.visible and l.is_inside_tree():
-			total += Detection.source_contribution(l.light_energy, l.omni_range, l.global_position.distance_to(global_position))
-	light_level = total
+			sources += Detection.source_contribution(l.light_energy, l.omni_range, l.global_position.distance_to(global_position))
+	light_level = _own_energy + sources
+	near_light = sources >= float(cfg.get("near_light_min", 0.35))
 
 
 # --- Lepo -----------------------------------------------------------------------------------------------
