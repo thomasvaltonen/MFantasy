@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-26 – Pesällä ei ole erillistä johtajaa
+Päätös (käyttäjä): vartija on johtaja; erillinen `leader` poistettiin yleissääntönä (r1 n1 ja r2 n1 menettivät sen). Poikkeukset vain perustellusta syystä (iso pesä tms.); nyt yksi: r1:n kuilupesän johtaja (käyttäjän pyyntö).
+Syy: yhtenäinen logiikka; kahden saman lajin Orcin leiri oli seurausta erillisestä johtajasta.
+Vaikutus: generaattori (`gen_regions.js`) poistaa johtajan, ellei `spaces.json` aseta sitä.
+
 ## 2026-11-26 – Alueiden vienti aloitusalueen mallilla (r2–r5), kaksi aarrehuonetta koko luolassa
 Päätös (käyttäjän hyväksyntä yötyölle): aloitusalueella tehdyt uudet asiat viedään alueille r2–r5: kammiot (r2 10, r3 8, r4 8, r5 6; yhteinen `expKind` generaattorissa, uniikit pääpiirteet), pesien yöreitit, kulkijat uusiin kammioihin. Aarrehuoneita on koko luolassa 2 (r1: piilotettu, r5: vihjejäljet, ahdas rako ja vartija); r2–r4:n huoneet muutettiin piilotetuiksi kätköiksi (`caches`). r6:n oma osuus ja r5:n yläkerran kammiot tekemättä.
 Syy: aarrehuoneiden pitää olla harvinaisia löytöjä (TEHTAVAT 22.11.); kammioiden kolminkertaistus (TEHTAVAT 22.11.).

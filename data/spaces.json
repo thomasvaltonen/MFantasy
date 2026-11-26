@@ -1761,8 +1761,6 @@
     "night_route_to": "C",
     "territory": 18,
     "den": "sprawl",
-    "leader": "ork",
-    "leader_chance": 0.25,
     "cast": {
      "guard": "ork",
      "hearth": "ember_goblin",
@@ -2675,8 +2673,6 @@
     "route_to": "R",
     "territory": 18,
     "den": "fissures",
-    "leader": "ork",
-    "leader_chance": 0.3,
     "night_route_to": "W"
    }
   },

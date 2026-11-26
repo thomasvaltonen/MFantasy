@@ -195,7 +195,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     }
   }
   c.c.ground_y = 46; c.c.ground_amp = 2.0;
-  const sA = stub(c, [ch.H[0] + 4, ch.H[2]], 9.5, [1, 0]);
+  const sA = stub(c, [62, 2], 9.5, [1, 0]);   // east wall of the merged eastern space (the old spot at H+4 ended up in the middle of open air after the expansion)
   R.r1.cave = c.bounds({ ymax: 54 });
   R.r1.cave.bounds.min = [-56, -8, -57];   // alaraja lukitaan (vain max kasvaa): lopullinen [-62,-8,-63] (huoneiden käsittely vähentää 6 m); pintaverkon ruudukko ja vanhat kammiot pysyvät samoina
   setTransition("r1", "to_r2", sA);
@@ -671,7 +671,8 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
   for (const id in SPN) {
     const np = SPN[id]; let n = R[RID].nests.find(x => x.id === id);
     if (!n) { n = { id, species: np.species, cap: 6, start: 0, guards: 0 }; R[RID].nests.push(n); }
-    if ((RID === "r3" || RID === "r5") && !np.leader) { delete n.leader; delete n.leader_chance; }
+    if (!np.leader)   // general rule (26.11.): no separate leader; the guard is the leader (exceptions are set explicitly in spaces.json)
+     { delete n.leader; delete n.leader_chance; }
     if (np.cast) n.cast = np.cast; if (np.leader) { n.leader = np.leader; n.leader_chance = np.leader_chance; }
     n.species = np.species; n.status = np.status; n.nest_type = np.type; n.space = np.space; n.territory = np.territory;
     if (np.status === "abandoned") { n.start = 0; n.cap = 1; n.guards = 0; delete n.leader; }

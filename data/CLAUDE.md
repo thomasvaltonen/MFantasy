@@ -65,6 +65,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Käytä vain assettejä, jotka on kirjattu `assets/CREDITS.md`:hen ja `assets/CREDITS_GAME.md`:hen.
 
 ## Harvinaisuus
+- **Johtajasääntö (26.11.2026, käyttäjän linja):** pesällä ei ole erillistä johtajaa (`leader`); vartija on johtaja. Erillinen johtaja on poikkeus, jonka saa tehdä vain perustellusta syystä (iso pesä tai muu hyvä syy) ja joka asetetaan erikseen `spaces.json`:iin (nyt: r1:n kuilupesä). Generaattori poistaa johtajan, ellei se ole datassa.
 - Vahvat ja erikoiset lajit (ekologian `rank` >= 3,5) ovat yksittäisiä kohtaamisia: pesän `cap` ja `start` enintään 1. Pesän johtaja (`leader`) on paikalla vain todennäköisyydellä `leader_chance` (enintään 0,5; aikaisilla alueilla selvästi pienempi), joten kohtaaminen vaihtelee pelikerroittain.
 - Tavalliset lajit (rank <= 3) ovat yleisiä (pesän `cap` 4–6). Uusi vahva laji kirjataan samoilla säännöillä; `tests/test_rarity.gd` tarkistaa ne.
 
