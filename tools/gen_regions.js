@@ -728,8 +728,8 @@ const ROOM_PLAN = [
   ["r1", 24, [76, 32], 12, 12, "cave", 0, 2, false],   // aloitusalueen ainoa huone (23.11.): piilotettu, kammion X takana (hall-indeksi 24 = X)
   ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, true],   // the cave's second hidden room (26.11.: about 2 in the whole cave; r2-r4 rooms became hidden caches)
 ];
-R.r2.caches = [{ pos: [8, 18], hoard: { equipment: 1 } }, { pos: [-53, -14], hoard: { equipment: 1 } }];   // fallen vault chamber and the split boulder chamber
-R.r3.caches = [{ pos: [-30, -22], hoard: { equipment: 1 } }, { pos: [3, 47], hoard: { equipment: 1 } }];
+R.r2.caches = [{ pos: [8, 18], hoard: { equipment: 1 } }, { pos: [24, -14], hoard: { equipment: 1 } }];   // fallen vault chamber and the split boulder chamber
+R.r3.caches = [{ pos: [-25, -27], hoard: { equipment: 1 } }, { pos: [3, 47], hoard: { equipment: 1 } }];
 R.r4.caches = [{ pos: [-10, -24], hoard: { equipment: 1 } }];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {

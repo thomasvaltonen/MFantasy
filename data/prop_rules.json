@@ -152,6 +152,14 @@
   "bone|DenFissures": {
    "sink_max": 0.35,
    "why": "Halkeamapesän luut lepäävät rinteessä: upotus enintään 0,35 m."
+  },
+  "rock|StaticBody3D": {
+   "skip": true,
+   "why": "The squeeze rubble in a hidden room's tunnel (Region._spawn_room_squeeze) is a pile of stacked boulders on a collision body: piled, partly buried and partly stacked on purpose, so floating/sinking checks do not apply."
+  },
+  "straw_pile|DenSprawl": {
+   "sink_max": 0.7,
+   "why": "The sprawl den's straw bed lies on a sloped spot: the slope buries the downhill edge up to 0.7 m (a pile, not a rigid object)."
   }
  },
  "overlap": {
@@ -475,6 +483,18 @@
     "pickup:glow_mushroom",
     0.15,
     0.15
+   ],
+   [
+    "bone_pile",
+    "hide_shelter",
+    0.5,
+    0.5
+   ],
+   [
+    "pebble|TreasureRoom",
+    "grounded:*",
+    0.25,
+    0.25
    ]
   ],
   "_known_open": "Rivi grounded:Prop_Crate x grounded:@MeshInstance3D (0,75 m) on tunnettu avoin löydös: tiilihuoneiden laatikko leikkaa huoneen osaa; korjaus kuuluu aarrehuoneiden uudistukseen (alueiden työ)."

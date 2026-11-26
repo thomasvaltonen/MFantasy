@@ -84,6 +84,13 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var rng := region_rng(world.world_seed, region_id)
 	var spawn := Vector3(float(def["spawn"][0]), 0.0, float(def["spawn"][1]))
 	var avoid: Array = [spawn]
+	var pool_pts: Array = []
+	for bs in (def["cave"] as Dictionary).get("basins", []):   # nothing is placed inside a swim pool: a ring of avoid points covers it (each repels the usual minimum distance)
+		if bool(bs.get("swim", false)):
+			for k in 8:
+				var a := TAU * float(k) / 8.0
+				pool_pts.append(Vector3(float(bs["center"][0]) + cos(a) * 8.0, 0.0, float(bs["center"][1]) + sin(a) * 8.0))
+	avoid.append_array(pool_pts)
 	for t in def.get("transitions", []):
 		avoid.append(Vector3(float(t["pos"][0]), 0.0, float(t["pos"][1])))
 	var taken: Array = []
@@ -109,6 +116,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		})
 	var items: Dictionary = def.get("items", {})
 	var site_avoid: Array = nest_pos.duplicate()   # rakennetut kokonaisuudet (rauniot) pidetään vapaina irtoesineistä
+	site_avoid.append_array(pool_pts)
 	for lm in def.get("landmarks", []):
 		if str(lm["kind"]) == "ruin":
 			site_avoid.append(Vector3(float(lm["pos"][0]), 0.0, float(lm["pos"][1])))
