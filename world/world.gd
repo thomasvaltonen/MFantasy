@@ -318,9 +318,30 @@ func _on_transition(t: Transition) -> void:
 		back.tween_property(_fade, "color:a", 0.0, 0.9)
 		await back.finished
 	_traveling = false
+	_save_t = SAVE_EVERY_S - 2.0   # alueen vaihdon jälkeen tallennetaan pian
+
+
+const SAVE_EVERY_S := 180.0
+var _save_t := 0.0
+
+
+## Tallennus ajoittain (ja alueen vaihdon jälkeen): odottaa turvallista hetkeä.
+func _tick_save(delta: float) -> void:
+	_save_t += delta
+	if _save_t >= SAVE_EVERY_S and not _traveling:
+		if GameState.save_if_safe():
+			_save_t = 0.0
+		else:
+			_save_t = SAVE_EVERY_S - 3.0   # yritetään pian uudelleen
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		GameState.save_if_safe()
 
 
 func _process(delta: float) -> void:
+	_tick_save(delta)
 	var w: WorldState = GameState.world
 	w.play_seconds += delta
 	var prev_h := int(floor(w.game_hours))

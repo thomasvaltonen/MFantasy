@@ -12,6 +12,24 @@ static func reset() -> void:
 	grids.clear()
 
 
+static func serialize() -> Dictionary:
+	var out := {}
+	for id in grids:
+		var g: Dictionary = grids[id]
+		out[id] = {"w": g["w"], "h": g["h"], "data": Marshalls.raw_to_base64(g["data"])}
+	return out
+
+
+static func restore(saved: Dictionary) -> void:
+	for id in saved:
+		if not DataDB.regions["regions"].has(id):
+			continue
+		var g := _grid(str(id))
+		var data := Marshalls.base64_to_raw(str(saved[id]["data"]))
+		if int(saved[id]["w"]) == int(g["w"]) and int(saved[id]["h"]) == int(g["h"]) and data.size() == int(g["w"]) * int(g["h"]):
+			g["data"] = data   # alueen mitat muuttuneet -> vanha kartta hylätään
+
+
 static func _grid(region_id: String) -> Dictionary:
 	if grids.has(region_id):
 		return grids[region_id]

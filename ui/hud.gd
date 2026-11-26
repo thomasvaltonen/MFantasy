@@ -406,6 +406,9 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "urgent":
 		_show_urgent(text)
 		return
+	if kind == "saved":
+		_show_saved()
+		return
 	if kind == "evolve_ready":
 		# yksi asia kerrallaan: evoluutiokehote vasta tason nousun jälkeen; alkuohjaus näyttää sen itse
 		if not GameState.hold_evolution_prompt:
@@ -567,6 +570,26 @@ func _update_hold_bar() -> void:
 	_hold_bar.visible = p >= 0.0
 	if p >= 0.0:
 		_hold_bar.value = p
+
+
+## Pieni "Saved" yläoikealle, häipyy pois.
+func _show_saved() -> void:
+	var l := Label.new()
+	l.name = "SavedNote"
+	l.text = "Saved"
+	l.theme_type_variation = &"HudNum"
+	l.add_theme_font_size_override("font_size", 16)
+	l.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.offset_left = -90.0
+	l.offset_right = -30.0
+	l.offset_top = 96.0
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(l)
+	var tw := l.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_interval(1.8)
+	tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(l.queue_free)
 
 
 ## Evoluutio mahdollinen: pysyvä sykkivä kehote tasorivin yläpuolella, kunnes evoluutio aloitetaan.
@@ -1320,6 +1343,7 @@ func _close_pause() -> void:
 
 
 func _to_main_menu() -> void:
+	GameState.save_if_safe()
 	_close_pause()
 	Fx.reset()
 	get_tree().paused = false
@@ -1328,6 +1352,7 @@ func _to_main_menu() -> void:
 
 
 func _quit_game() -> void:
+	GameState.save_if_safe()
 	get_tree().quit()
 
 

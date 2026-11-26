@@ -1200,7 +1200,11 @@ func expected_damage(amount: float) -> float:
 	return maxf(amount / _defense_mult(), amount * float(combat["min_damage_taken_mult"]))
 
 
+var last_hurt_msec := -100000   ## viimeisin osuma (tallennus ei tapahdu heti taistelun jälkeen)
+
+
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:
+	last_hurt_msec = Time.get_ticks_msec()
 	if immortal:
 		Events.took_damage.emit(type, amount)
 		return

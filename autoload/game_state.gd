@@ -36,7 +36,7 @@ var pending_load: Dictionary = {}  # ladattu hahmotallenne, joka palautetaan seu
 var player_start_override: Variant = null
 var won := false
 var autosave_enabled := true
-var saving_enabled := false   ## 25.11.: peli ei tallenna mitään (lepo ei tallenna, kuolema aloittaa alusta uudessa maailmassa); true palauttaa vanhan tallennuksen
+var saving_enabled := true    ## 26.11. (käyttäjän linja): tallennus vain jatkamista varten; kuolema poistaa tallenteen ja aloittaa alusta (25.11.)
 var ghost_mode := false   ## developer switch (debug/play_ghost.tscn): nothing notices the player
 var dry_start := false   ## test hook: start on dry land instead of the bottom of the start pool (tests/pre_run.gd sets it; swim tests clear it)
 var spawn_random := false   ## seuraava aloitus on satunnaisessa kohdassa aloitusaluetta (kuoleman jälkeen)
@@ -100,6 +100,7 @@ func new_run(p_seed: int = -1) -> void:
 	if use_save:
 		Save.restore(run, pending_load)
 		var extra: Dictionary = pending_load.get("extra", {})
+		Exploration.restore(extra.get("explored", {}))
 		var pos: Variant = extra.get("player_pos")
 		if pos is Array and pos.size() == 3:
 			player_start_override = Vector3(pos[0], pos[1], pos[2])
@@ -128,7 +129,7 @@ func respawn_at_checkpoint() -> void:
 
 ## Tallenne (lepopaikka): maailma ja hahmo. Kirjoitetaan vain levon ja evoluution päätteeksi (`Player`) sekä uuden maailman alussa; kuolema palauttaa tähän.
 func autosave() -> bool:
-	if not saving_enabled or not autosave_enabled or world == null:
+	if not saving_enabled or not autosave_enabled or world == null or _dead:
 		return false
 	var ok := world.write()
 	if run != null and not run_is_dead():
@@ -137,6 +138,7 @@ func autosave() -> bool:
 		if player != null:
 			var p: Vector3 = player.global_position
 			extra["player_pos"] = [p.x, p.y, p.z]
+		extra["explored"] = Exploration.serialize()
 		Save.write(Save.serialize(run, seed_value, extra))
 	return ok
 
@@ -229,6 +231,32 @@ func _on_appraised(type_id: String) -> void:
 		run.discover(type_id)
 
 
+## Onko nyt turvallinen hetki tallentaa: ei kuolleena, uinnissa, ilmassa, evoluutiossa eikä taistelussa (lähellä jahtaava tai iskuun valmistautuva, tai juuri osuman saanut).
+func safe_to_save() -> bool:
+	if _dead or world == null or run == null or not is_inside_tree():
+		return false
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p == null or p.swimming or not p.is_on_floor() or p.evolving != "" or p.state == Player.State.DEAD or p.process_mode == Node.PROCESS_MODE_DISABLED:
+		return false
+	if Time.get_ticks_msec() - p.last_hurt_msec < 8000:
+		return false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en != null and not en.is_dead and en.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SEARCH] and en.global_position.distance_to(p.global_position) < 20.0:
+			return false
+	return true
+
+
+## Tallentaa, jos hetki on turvallinen. Kertoo "Saved" nurkassa.
+func save_if_safe() -> bool:
+	if not safe_to_save() or not autosave():
+		return false
+	Events.message.emit("Saved", "saved")
+	return true
+
+
 func _on_player_died(_cause: String) -> void:
 	_dead = true
+	Save.delete()          # kuolema päättää pelin: ei jatkamista kuolemaa edeltävästä tilasta
+	WorldState.delete()
 	end_run(false)
