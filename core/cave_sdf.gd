@@ -38,7 +38,7 @@ func _init(d: Dictionary) -> void:
 		rooms.append({"c": _v(rm["center"]), "h": rh})
 		flats.append({"c": Vector2(float(rm["center"][0]), float(rm["center"][2])), "r": Vector2(rh.x, rh.z).length() + 3.0})
 	for bs in d.get("basins", []):
-		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 10.0), "bucket": float(bs.get("bucket", 1.0))})
+		basins.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "y": float(bs["y"]), "r": float(bs["radius"]), "depth": minf(float(bs["depth"]), 10.0), "bucket": float(bs.get("bucket", 1.0)), "beach": bs.get("beach", {})})
 		flats.append({"c": Vector2(float(bs["center"][0]), float(bs["center"][1])), "r": float(bs["radius"]) + 1.0})
 	for pf in d.get("platforms", []):
 		platforms.append({"c": Vector2(float(pf["center"][0]), float(pf["center"][1])), "y": float(pf["y"]), "r": float(pf["radius"]), "h": float(pf.get("height", 4.5))})
@@ -151,8 +151,21 @@ func base(p: Vector3) -> float:
 		var rho := off.length() / (float(bs["r"]) * basin_wobble(bc, atan2(off.y, off.x)))
 		if rho < 1.2:
 			var yb := float(bs["y"]) - float(bs["depth"]) * pow(0.5 * (1.0 + cos(PI * minf(rho, 1.0))), float(bs["bucket"]))   # bucket < 1: tasaisempi pohja ja jyrkempi reuna (uimaallas)
-			var dv := maxf(yb - p.y, p.y - (float(bs["y"]) + 0.3))
+			var top := float(bs["y"]) + 0.3
+			var beach: Dictionary = bs["beach"]
+			if not beach.is_empty():
+				yb = lerpf(yb, maxf(yb, _beach_floor(beach, off)), _beach_weight(beach, off))
+			var dv := maxf(yb - p.y, p.y - top)
 			d = minf(d, maxf(dv, (rho - 1.0) * float(bs["r"]) * 0.5))
+		var bch: Dictionary = bs["beach"]
+		if not bch.is_empty():
+			# rantaramppi: loiva nousu vedestä ylös käytävään (kaivaa ilman rampin yläpuolelle; myös altaan säteen ulkopuolella)
+			var w := _beach_weight(bch, off)
+			var dist := off.length()
+			if w > 0.0 and dist > float(bch["d0"]) and dist < float(bch["d1"]) + 2.0:
+				var fy := _beach_floor(bch, off)
+				var e := maxf(maxf(fy - p.y, p.y - (fy + float(bch["headroom"]))), maxf(dist - float(bch["d1"]) - 0.8, (1.0 - w) * 2.0 - 0.2))
+				d = minf(d, e)
 	for pf in platforms:
 		var pc: Vector2 = pf["c"]
 		var dr := Vector2(p.x - pc.x, p.z - pc.y).length() - float(pf["r"])
@@ -170,6 +183,22 @@ func base(p: Vector3) -> float:
 
 
 ## Altaan reunan epäsäännöllisyys: säteen kerroin kulman mukaan (kolme sinikomponenttia, vaihe altaan keskipisteestä). Vesipinta käyttää samaa.
+## Rantarampin paino 0..1 suunnan mukaan (data basins[].beach: angle, half_angle asteina).
+static func _beach_weight(beach: Dictionary, off: Vector2) -> float:
+	var half := deg_to_rad(float(beach["half_angle"]))
+	var k := clampf((1.0 - absf(wrapf(off.angle() - deg_to_rad(float(beach["angle"])), -PI, PI)) / half) * 2.0, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+
+## Rantarampin lattian korkeus: (d0, y0) -> (d1, y1) lineaarisesti etäisyyden mukaan; ennen d0:aa jyrkkä pudotus altaaseen.
+static func _beach_floor(beach: Dictionary, off: Vector2) -> float:
+	var dist := off.length()
+	var d0 := float(beach["d0"])
+	if dist < d0:
+		return float(beach["y0"]) - (d0 - dist) * 2.5
+	return lerpf(float(beach["y0"]), float(beach["y1"]), clampf((dist - d0) / (float(beach["d1"]) - d0), 0.0, 1.0))
+
+
 static func basin_wobble(c: Vector2, ang: float) -> float:
 	var ph := c.x * 0.73 + c.y * 1.31
 	return 1.0 + 0.16 * sin(2.0 * ang + ph) + 0.11 * sin(3.0 * ang + ph * 1.7) + 0.06 * sin(5.0 * ang + ph * 2.3)

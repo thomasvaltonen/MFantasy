@@ -74,6 +74,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_discoveries(st)
 	await _slice("nests+traces")
 	_spawn_items(st)
+	_spawn_start_patches()
 	await _spawn_treasure_rooms()
 	_spawn_chests(st)
 	await _slice("items+rooms+chests")
@@ -168,14 +169,23 @@ func _spawn_space_features() -> void:
 		if w.has("basin") and def["cave"].has("basins"):
 			var bs: Dictionary = (def["cave"]["basins"] as Array)[int(w["basin"])]
 			bc = Vector2(float(bs["center"][0]), float(bs["center"][1]))
+		# uimaaltaan vesipinta seuraa todellista rantaviivaa (säde suunnittain, kunnes kallio tulee vedenpinnan tasolla)
+		var edges := PackedFloat32Array()
+		if w.has("basin") and bool(((def["cave"]["basins"] as Array)[int(w["basin"])] as Dictionary).get("swim", false)):
+			for i in 40:
+				var ea := TAU * float(i) / 40.0
+				var er := 1.0
+				while er < 24.0 and cave.sdf.air(Vector3(wc.x + cos(ea) * er, float(w["y"]) - 0.05, wc.y + sin(ea) * er)) < 0.0:
+					er += 0.25
+				edges.append(er + 0.15)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var n := 40
 		for i in n:
 			var a0 := TAU * float(i) / float(n)
 			var a1 := TAU * float(i + 1) / float(n)
-			var r0 := float(w["radius"]) * CaveSdf.basin_wobble(bc, a0)
-			var r1 := float(w["radius"]) * CaveSdf.basin_wobble(bc, a1)
+			var r0 := edges[i] if not edges.is_empty() else float(w["radius"]) * CaveSdf.basin_wobble(bc, a0)
+			var r1 := edges[(i + 1) % n] if not edges.is_empty() else float(w["radius"]) * CaveSdf.basin_wobble(bc, a1)
 			st.set_normal(Vector3.UP)
 			st.add_vertex(Vector3.ZERO)
 			st.set_normal(Vector3.UP)
@@ -189,6 +199,8 @@ func _spawn_space_features() -> void:
 		m.material_override = mat
 		m.position = Vector3(w["center"][0], w["y"], w["center"][1])
 		m.set_meta("water_r", float(w["radius"]) * 0.95)
+		if not edges.is_empty():
+			m.set_meta("water_edges", edges)
 		m.add_to_group("water")
 		add_child(m)
 
@@ -199,7 +211,13 @@ static func water_level_at(tree: SceneTree, p: Vector3) -> float:
 		var m := n as Node3D
 		if m == null or not m.has_meta("water_r"):
 			continue
-		if Vector2(p.x - m.global_position.x, p.z - m.global_position.z).length() < float(m.get_meta("water_r")):
+		var off := Vector2(p.x - m.global_position.x, p.z - m.global_position.z)
+		var limit := float(m.get_meta("water_r"))
+		if m.has_meta("water_edges"):
+			var e: PackedFloat32Array = m.get_meta("water_edges")
+			var t := fposmod(off.angle(), TAU) / TAU * float(e.size())
+			limit = lerpf(e[int(t) % e.size()], e[(int(t) + 1) % e.size()], t - floorf(t))
+		if off.length() < limit:
 			return m.global_position.y
 	return -INF
 
@@ -539,6 +557,8 @@ func _spawn_traces(st: Dictionary) -> void:
 ## Aarrehuoneeseen vihjaavat jäljet (data/rooms.json clues): jalanjälkiä salista huoneen oville päin ja viimeisenä merkki (kivi ja luu), jotta tarkkaavainen pelaaja huomaa reitin.
 ## Löydöt: jokaisella tilalla todennäköisesti jokin löydettävä (data/discoveries.json), vähintään `min_gap_m` etäisyydellä toisistaan, ei altaassa.
 func _spawn_discoveries(st: Dictionary) -> void:
+	if def.has("outdoor"):
+		return   # tutkimuspalkinnot ovat luolan tiloissa; ulkoalueella on omat kohteensa
 	var dd: Dictionary = DataDB.discoveries
 	var sc: Dictionary = DataDB.survival["discoveries"]
 	var found: Array = st.get("found", [])
@@ -564,7 +584,7 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			if roll <= acc:
 				kind = str(k)
 				break
-		for _t in 12:
+		for _t in 40:
 			var x := float(c[0]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][0])
 			var z := float(c[2]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][2])
 			if Vector2(x, z).distance_to(sp) < 12.0:
@@ -577,8 +597,8 @@ func _spawn_discoveries(st: Dictionary) -> void:
 				if Vector2(x, z).distance_to(q) < float(sc["min_gap_m"]):
 					too_close = true
 					break
-			if too_close or Region.water_level_at(get_tree(), g) != -INF:
-				continue
+			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.3):
+				continue   # löytö vaatii tasaisen lattian: muuten kivet ja säkit leijuvat tai uppoavat
 			placed.append(Vector2(x, z))
 			var did := "%s_d%d" % [id, ai]
 			if did in found:
@@ -590,9 +610,21 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			d.tier = int(def.get("equipment_tier", 1))
 			var pool: Array = dd.get(kind, [])
 			d.text = str(pool[rng.randi() % pool.size()]) if not pool.is_empty() else ""
-			d.position = g
+			d.position = floor_physical(g.x, g.z, g.y + 1.0)
 			holder.add_child(d)
+			d.settle(self)
 			break
+
+
+## Onko pisteen ympärillä tasaista lattiaa: kahdeksan suuntaa kahdella säteellä enintään `max_dy` korkeuseroa, ja yläpuolella ilmaa.
+func _flat_spot(g: Vector3, radius: float, max_dy: float) -> bool:
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		for r in [radius * 0.5, radius]:
+			var q := floor_physical(g.x + cos(a) * r, g.z + sin(a) * r, g.y + 1.0)
+			if q.y == -INF or absf(q.y - g.y) > max_dy:
+				return false
+	return true
 
 
 func _spawn_room_clues() -> void:
@@ -714,6 +746,26 @@ func _spawn_items(st: Dictionary) -> void:
 		var p := Pickup.spawn(self, str(it["type"]), Vector3(it["pos"][0], it["pos"][1], it["pos"][2]))
 		p.world_id = int(it["id"])
 		p.region_id = id
+
+
+## Hehkuvat sienet ensimmäisen rannan kohdalla (data `start_mushrooms`): ryppäät valoineen ja muutama syötävä sieni uudelle pelaajalle.
+func _spawn_start_patches() -> void:
+	var spots: Array = def.get("start_mushrooms", [])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id + "start_patches")
+	var n := 0
+	for s in spots:
+		var g := floor_physical(float(s[0]), float(s[1]), 4.5)
+		if g.y == -INF:
+			continue
+		var patch := GlowPatch.make(rng)
+		add_child(patch)
+		patch.global_position = g
+		if n < 2 and RunState.start_form == "goblin_baby" and not GameState.dry_start:
+			var q := floor_physical(g.x + 0.6, g.z - 0.4, g.y + 1.0)
+			if q.y != -INF:
+				Pickup.spawn(self, "glow_mushroom", q + Vector3(0, 0.05, 0))
+		n += 1
 
 
 ## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).

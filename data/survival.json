@@ -233,7 +233,7 @@
  },
  "appraise": {
   "zone_min_hp_frac": 0.05,
-  "mp_cost": 15.0,
+  "mp_cost": 10.0,
   "alert_range": 7.0,
   "alert_chance": 0.6,
   "alert_sight_min": 12.0,

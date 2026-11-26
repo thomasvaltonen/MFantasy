@@ -433,6 +433,8 @@ func _physics_process(delta: float) -> void:
 		var cam_fwd := Vector2(-sin(_yaw), -cos(_yaw))
 		var fwd_speed := Vector2(velocity.x, velocity.z).dot(cam_fwd)
 		var want := (1.6 if Input.is_action_pressed("jump") else 0.0) - (1.6 if Input.is_action_pressed("sprint") else 0.0) + fwd_speed * sin(_pitch) * 1.6
+		if fwd_speed > 0.3 and _pitch > -0.25 and not Input.is_action_pressed("sprint"):
+			want = maxf(want, 1.0)   # eteenpäin uiminen nostaa pintaan, ellei katso selvästi alas: uusi pelaaja pääsee maihin pelkällä eteenpäin-näppäimellä
 		want = clampf(want, -1.8, 1.8)
 		if global_position.y >= surf - 0.02:
 			want = minf(want, (surf - global_position.y) * 5.0)   # pinnalla ei nousta vedestä
@@ -2156,7 +2158,7 @@ func _tick_rest(delta: float) -> void:
 	_rest_check_t = float(r["check_interval_s"])
 	rest_eval = Survival.rest_risk(rest_context())
 	var risk := float(rest_eval["risk"])
-	if risk < float(r["min_risk_to_roll"]) or (rest_eval["source"] as Dictionary).is_empty():
+	if is_baby() or risk < float(r["min_risk_to_roll"]) or (rest_eval["source"] as Dictionary).is_empty():   # ensimmäinen evoluutio (vauva) on turvallinen: opetushetki
 		return
 	# yllätyksen todennäköisyys tulee maailman tilasta (riski), ei vakiosta
 	var mult := float(DataDB.survival["evolution"]["surprise_mult"]) if evo else 1.0

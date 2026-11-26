@@ -27,9 +27,10 @@ func _ready() -> void:
 			_visual.add_child(PropKit.make("sack", rng, 0.6, "width"))
 		"rockfall":
 			_rubble = Node3D.new()
-			for i in 4:
-				var r := PropKit.make("rock", rng, rng.randf_range(0.8, 1.3), "width")
-				r.position = Vector3(rng.randf_range(-0.7, 0.7), 0.0, rng.randf_range(-0.7, 0.7))
+			for i in 3:   # kolme kiveä kehällä: eivät mene toistensa sisään
+				var r := PropKit.make("rock", rng, rng.randf_range(0.65, 0.85), "width")
+				var a := TAU * float(i) / 3.0 + rng.randf_range(-0.2, 0.2)
+				r.position = Vector3(cos(a) * 0.75, 0.0, sin(a) * 0.75)
 				_rubble.add_child(r)
 			_visual.add_child(_rubble)
 		_:
@@ -38,6 +39,19 @@ func _ready() -> void:
 			var bone := PropKit.make("bone", rng, 0.5, "width")
 			bone.position = Vector3(0.35, 0.0, 0.15)
 			_visual.add_child(bone)
+
+
+## Jokainen osa lasketaan oman kohtansa lattiaan (lattia voi olla epätasainen), hieman upotettuna.
+func settle(region: Node3D) -> void:
+	var holder: Node3D = _rubble if _rubble != null else _visual
+	for c in holder.get_children():
+		var n := c as Node3D
+		if n == null:
+			continue
+		var p := n.global_position
+		var f: Vector3 = region.floor_physical(p.x, p.z, p.y + 0.6)
+		if f.y != -INF and absf(f.y - p.y) < 0.8:
+			n.global_position.y = f.y - 0.04
 
 
 func prompt() -> String:

@@ -246,13 +246,15 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Herätysallas (25.11.): iso uimaallas aloituskammion keskellä (spawn = altaan keskipiste), josta pelaaja uiden nousee rannalle (Player.swimming, Intro)
   { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -28.0, pz = 0.0;
     const dx = (px - sh.c[0]) / sh.rx, dz = (pz - sh.c[2]) / sh.rz, pf = +(sh.c[1] - sh.low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0))).toFixed(2);
-    basins.push({ center: [px, pz], y: pf, radius: 11.5, depth: 10.0, bucket: 0.6, swim: true });
+    basins.push({ center: [px, pz], y: pf, radius: 11.5, depth: 10.0, bucket: 0.6, swim: true, beach: { angle: 73, half_angle: 48, d0: 4.6, y0: -0.4, d1: 13.6, y1: 4.9, headroom: 3.8 } });   // ranta ja ramppi käytävään F-A: suoraan eteenpäin uiden pääsee maihin
     water.push({ center: [px, pz], radius: 5.3, y: +(pf - 0.35).toFixed(2), basin: basins.length - 1 }); }
   // Reikä katossa altaan yläpuolella (tarina: pelaaja putosi tästä): pystykuilu hallin katosta ylös ja kylmä valo sen päässä
   R.r1.cave.tubes.push({ points: [[-28, 12, 0], [-28, 38, 0]], radius: [2.6, 2.2] });
   R.r1.lights.push({ pos: [-28, 33, 0], color: [0.62, 0.78, 1.0], energy: 12, range: 36 });
   R.r1.cave.water = water;
   R.r1.cave.basins = basins;
+  R.r1.start_dir = 73;                                  // alkukatse rannalle (asteina x-akselista kohti z-akselia)
+  R.r1.start_mushrooms = [[-27.0, 8.2], [-24.4, 7.4], [-26.0, 8.9]];   // hehkuvat sienet ensimmäisen rannan kohdalla
   R.r1.glows = glows;
   R.r1.caches = [{ pos: [-22, 44], hoard: { equipment: 1 } }, { pos: [-44.5, 10], hoard: { equipment: 1 } }];   // kuopan pohja (K) ja seinäkolo (R): aarrehuoneen tilalle löydettävää
   R.r1.spaces = spaces;

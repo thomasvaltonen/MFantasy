@@ -46,11 +46,11 @@ static func cluster(region: Node3D, holder: Node3D, kind: String, center: Vector
 	for i in 7:   # luukehä pesän ympärillä
 		var a := TAU * float(i) / 7.0 + rng.randf_range(-0.2, 0.2)
 		var g: Vector3 = region.floor_near(center.x + cos(a) * 1.5, center.z + sin(a) * 1.5, center.y)
-		if g.y == -INF:
-			continue
+		if g.y == -INF or not region._flat_spot(g, 0.6, 0.12):
+			continue   # luu vain tasaiseen kohtaan
 		var b := PropKit.make("bone", rng, rng.randf_range(0.9, 1.2), "width")
 		holder.add_child(b)
-		b.position = g
+		b.position = g + Vector3(0, 0.06, 0)
 		b.rotation.y = a
 
 

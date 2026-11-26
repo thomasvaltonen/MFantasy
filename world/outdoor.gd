@@ -480,7 +480,9 @@ func _site_mine(c: Vector2) -> void:
 	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # kehyksen etupuoli kohti luolansuuta
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
-	_place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
+	var arch := _place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
+	if arch != null:
+		arch.set_meta("prop_role", "mine_arch")
 	_mountain(c, fwd, side)
 	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
 	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
@@ -686,27 +688,44 @@ func _flames(parent: Node3D) -> void:
 
 ## Leirin Meshy-rakennelma, käännettynä tulta kohti. Jos paikka on epätasainen (rinne, kuopan reuna), etsitään lähin tasainen paikka kiertämällä leirin keskipisteen ympäri;
 ## ellei sellaista löydy, rakennelmaa ei aseteta (ei leijuvia teltteja).
+var _ember_taken: Array = []
+
+
 func _ember_piece(id: String, xz: Vector2, look: Vector2, role: String) -> Node3D:
 	var base: Variant = ground_at(look.x, look.y)
 	if base == null:
 		return null
 	var r := _foot_radius(id, 1.0) * 0.8
 	var off := xz - look
-	for da in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6]:
-		for dr in [1.0, 0.85, 1.15, 0.7]:
+	var best := Vector2.ZERO
+	var best_spread := INF
+	for da in [0.0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]:
+		for dr in [1.0, 0.92, 1.08, 0.85, 1.15, 0.75, 1.25]:
 			var p: Vector2 = look + off.rotated(float(da)) * float(dr)
-			if _ember_flat(p, r, (base as Vector3).y):
-				var yaw := atan2(look.x - p.x, look.y - p.y) + float(EMBER_FACE.get(id, 0.0))
-				return _place(id, p, yaw, 1.0, role)
-	return null
+			var spread := _ember_spread(p, r) + absf(float(da)) * 0.15 + absf(float(dr) - 1.0) * 0.4   # tasaisin kohta, mieluiten lähellä suunniteltua
+			for t in _ember_taken:
+				spread += maxf(0.0, r + float(t[1]) - p.distance_to(t[0])) * 2.0   # ei toisen teltan tai lipun päälle
+			if spread < best_spread:
+				best_spread = spread
+				best = p
+	if best_spread == INF:
+		return null
+	_ember_taken.append([best, r])
+	var yaw := atan2(look.x - best.x, look.y - best.y) + float(EMBER_FACE.get(id, 0.0))
+	return _place(id, best, yaw, 1.0, role)
 
 
-func _ember_flat(p: Vector2, r: float, base_y: float) -> bool:
-	for o in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+## Maaston korkeusvaihtelu teltan jalanjäljen alla (m); INF, jos kohdassa ei ole maata.
+func _ember_spread(p: Vector2, r: float) -> float:
+	var lo := INF
+	var hi := -INF
+	for o in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r), Vector2(r, r) * 0.7, Vector2(-r, -r) * 0.7]:
 		var g: Variant = ground_at(p.x + o.x, p.y + o.y)
-		if g == null or absf((g as Vector3).y - base_y) > 0.7:
-			return false
-	return true
+		if g == null:
+			return INF
+		lo = minf(lo, (g as Vector3).y)
+		hi = maxf(hi, (g as Vector3).y)
+	return hi - lo
 
 
 func _ember_figure(model_id: String, xz: Vector2, look_at_pos: Vector3, role: String, kin_scale: float, variant: int = 0) -> Node3D:

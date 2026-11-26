@@ -188,10 +188,19 @@ func _try_hand_over() -> void:
 	open_eyes_on_start = false
 	# veden alla alkava peli (myös ohitetun intron jälkeen): kehote uida pois
 	if Region.water_level_at(get_tree(), player.global_position) > player.global_position.y + 0.5:
+		if region.def.has("start_dir"):
+			var sd := deg_to_rad(float(region.def["start_dir"]))
+			var yaw := atan2(-cos(sd), -sin(sd))   # katse ja hahmo kohti rantaa: eteenpäin uiden pääsee maihin
+			player._yaw = yaw
+			player.facing = yaw
 		player.look_pitch(60.0)   # katse ylös: reikä katossa, josta pelaaja putosi
+		if player.is_baby():
+			var guide := StartGuide.new()   # alkuohjaus: sienet, tason nousu ja ensimmäinen evoluutio
+			guide.player = player
+			guide.hud = hud
+			add_child(guide)
 		get_tree().create_timer(1.2).timeout.connect(func() -> void:
-			Events.message.emit("[Swim up, quickly! You cannot breathe underwater!]", "warn")
-			Events.message.emit("[Up: %s, down: %s, or swim in the direction you look]" % [KeyBindings.key_name("jump"), KeyBindings.key_name("sprint")], "info"))
+			Events.message.emit("[Swim up, quickly!]", "urgent"))
 	play_started.emit()
 
 

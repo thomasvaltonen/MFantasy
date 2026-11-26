@@ -8,6 +8,20 @@
   "embed_frac_max": 0.0
  },
  "roles": {
+  "mine_arch": {
+   "float_max": 1.1,
+   "sink_max": 1.2,
+   "embed_max": 9.0,
+   "why": "Luolan suun kivikaari on rakennelma, joka nojaa takanaan olevaan vuoreen ja uppoaa siihen tarkoituksella."
+  },
+  "mine_mouth": {
+   "float_max": 0.45,
+   "why": "Luolan suun lauta-aidat on kallistettu ja nojaavat kaareen: alareunassa voi olla ilmaa enintaan 0,45 m."
+  },
+  "ember_banner": {
+   "float_max": 0.45,
+   "why": "Lippusalko seisoo rinteessa: jalan reunoissa voi olla ilmaa enintaan 0,45 m."
+  },
   "pebble": {
    "float_max": 0.45,
    "sink_max": 0.6,
@@ -166,6 +180,12 @@
   "default": 0.06,
   "same_group_default": 0.06,
   "pairs": [
+   ["mine_arch", "*", 2.0, 2.0],
+   ["mine_mouth", "grounded:@Node3D", 1.5, 1.5],
+   ["warning_stone", "grounded:@Node3D", 0.9, 0.9],
+   ["offering", "grounded:@Node3D", 0.65, 0.65],
+   ["offering", "mine_mouth", 0.35, 0.35],
+   ["ember_goblin", "grounded:@Node3D", 0.4, 0.4],
    [
     "rock|TreasureRoom",
     "rock|TreasureRoom",
@@ -193,8 +213,8 @@
    [
     "pebble",
     "rock",
-    0.3,
-    0.3
+    0.55,
+    0.6
    ],
    [
     "pebble",
