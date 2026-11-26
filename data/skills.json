@@ -1599,5 +1599,106 @@
    },
    "scale_per_level": 0.1
   }
+ },
+ "pack_back": {
+  "name": "Kantajan selkä",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Raskaan saaliin raahaaminen on kovettanut selän: kuorma hidastaa vähemmän.",
+  "unlock": {
+   "counter": "carried_m",
+   "gte": 250
+  },
+  "mastery": {
+   "carried_m": 0.02
+  },
+  "effects": {
+   "carry_relief": 0.04
+  }
+ },
+ "stone_arm": {
+  "name": "Heittokäsi",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kivet lentävät kauemmas kuin pitäisi.",
+  "unlock": {
+   "counter": "stones_thrown",
+   "gte": 8
+  },
+  "mastery": {
+   "stones_thrown": 1.5
+  },
+  "effects": {
+   "throw_range_mult": 0.05
+  }
+ },
+ "light_sleeper": {
+  "name": "Kevyt uni",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Uni ei enää ole täysin avutonta: hyökkäys nukkuvaan osuu vähemmän kriittisesti.",
+  "unlock": {
+   "counter": "rests_survived",
+   "gte": 3
+  },
+  "mastery": {
+   "rests_survived": 2
+  },
+  "effects": {
+   "sleep_crit_resist": 0.05
+  },
+  "hidden": true
+ },
+ "ceiling_ear": {
+  "name": "Katon kuuntelija",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Kivien putoamisen kuunteleminen on terävöittänyt aisteja pimeässä.",
+  "unlock": {
+   "counter": "rockfalls",
+   "gte": 1
+  },
+  "mastery": {
+   "rockfalls": 3
+  },
+  "effects": {
+   "night_vision": 0.03,
+   "noise_mult_walk": -0.03
+  },
+  "hidden": true
+ },
+ "curious_gut": {
+  "name": "Utelias vatsa",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Jokainen löytö tuntuu vatsassa: palautuminen ja nälän sietokyky kasvavat.",
+  "unlock": {
+   "counter": "discoveries",
+   "gte": 6
+  },
+  "mastery": {
+   "discoveries": 1.0
+  },
+  "effects": {
+   "hp_regen": 0.04,
+   "hunger_rate_mult": -0.02
+  }
+ },
+ "heavy_feeder": {
+  "name": "Raskas ruokailija",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Isojen saaliiden syöminen on opettanut hyödyntämään ne: ruoka ravitsee tehokkaammin.",
+  "unlock": {
+   "counter": "heavy_meals",
+   "gte": 3
+  },
+  "mastery": {
+   "heavy_meals": 2.0
+  },
+  "effects": {
+   "hunger_rate_mult": -0.04,
+   "eat_heal_mult": 0.1
+  }
  }
 }

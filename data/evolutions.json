@@ -114,7 +114,7 @@
   "hint": "Eating glow mushrooms.",
   "conditions": {
    "counter": "ate_glow_mushroom",
-   "gte": 4
+   "gte": 3
   },
   "bonus": {
    "magic": 4,
@@ -153,6 +153,10 @@
       {
        "skill": "crush",
        "gte": 4
+      },
+      {
+       "counter": "heavy_meals",
+       "gte": 5
       }
      ]
     },
@@ -197,6 +201,10 @@
     {
      "counter": "sneak_attacks",
      "gte": 8
+    },
+    {
+     "counter": "stones_thrown",
+     "gte": 12
     }
    ]
   },
@@ -227,7 +235,7 @@
   "hint": "Eating glow mushrooms continuously.",
   "conditions": {
    "counter": "ate_glow_mushroom",
-   "gte": 14
+   "gte": 8
   },
   "bonus": {
    "magic": 5,
@@ -259,8 +267,16 @@
   "conditions": {
    "all": [
     {
-     "counter": "ate_mineral",
-     "gte": 4
+     "any": [
+      {
+       "counter": "ate_mineral",
+       "gte": 3
+      },
+      {
+       "counter": "heavy_meals",
+       "gte": 3
+      }
+     ]
     },
     {
      "any": [

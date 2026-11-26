@@ -1,0 +1,32 @@
+{
+ "kinds": {
+  "lore": 0.5,
+  "stash": 0.25,
+  "rockfall": 0.25
+ },
+ "lore": [
+  "Claw marks climb the wall in even rows, as if someone counted something here for a long time.",
+  "A ring of old ash and gnawed bones. Whoever sat here left in a hurry and never came back.",
+  "Faded handprints on the rock, all of them small. Someone taught the young here once.",
+  "A heap of smooth pebbles, each laid down with care. A marker, or a grave.",
+  "The floor is worn into two shallow grooves. Many feet have walked this way, for many years.",
+  "Scratches repeat in groups of five. Whoever made them kept careful track of the days.",
+  "A crack in the ceiling lets a thin draught through. It smells of something green and far away.",
+  "Dry droppings and a nest of shed hair. Something large rests here when it is not hunting.",
+  "Fine white threads cover this corner. Whatever spun them has moved on, for now.",
+  "Bones of many different kinds, stacked by size. Someone collects, or someone feeds.",
+  "A single deep gouge in the stone, higher than you can reach. You do not want to meet what made it.",
+  "Soot stains the wall above a cold fire pit. The tribes still come down this far, but rarely.",
+  "A line of footprints leads in and none lead out. The tracks are old.",
+  "The air here is warmer. Something under the rock is breathing slowly."
+ ],
+ "stash": [
+  "You find a hidden stash tucked behind loose rock.",
+  "A forgotten bundle lies wedged in a crack.",
+  "Someone hid supplies here, and never returned."
+ ],
+ "rockfall": [
+  "Stones hang loose above this spot. Dislodging them would bring the ceiling down on whoever stands below.",
+  "A shelf of rock looks ready to give way."
+ ]
+}

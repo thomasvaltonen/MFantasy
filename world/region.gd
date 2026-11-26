@@ -71,6 +71,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_traces(st)
 	_spawn_room_clues()
 	_spawn_room_squeeze()
+	_spawn_discoveries(st)
 	await _slice("nests+traces")
 	_spawn_items(st)
 	await _spawn_treasure_rooms()
@@ -535,6 +536,64 @@ func _spawn_traces(st: Dictionary) -> void:
 
 
 ## Aarrehuoneeseen vihjaavat jäljet (data/rooms.json clues): jalanjälkiä salista huoneen oville päin ja viimeisenä merkki (kivi ja luu), jotta tarkkaavainen pelaaja huomaa reitin.
+## Löydöt: jokaisella tilalla todennäköisesti jokin löydettävä (data/discoveries.json), vähintään `min_gap_m` etäisyydellä toisistaan, ei altaassa.
+func _spawn_discoveries(st: Dictionary) -> void:
+	var dd: Dictionary = DataDB.discoveries
+	var sc: Dictionary = DataDB.survival["discoveries"]
+	var found: Array = st.get("found", [])
+	var areas: Array = def["cave"].get("areas", [])
+	var sp := Vector2(float(def["spawn"][0]), float(def["spawn"][1]))
+	var placed: Array = []
+	var holder := Node3D.new()
+	holder.name = "Discoveries"
+	add_child(holder)
+	for ai in areas.size():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(id + "disc" + str(ai))
+		if rng.randf() > float(sc["per_area"]):
+			continue
+		var a: Dictionary = areas[ai]
+		var c: Array = a["center"]
+		var kinds: Dictionary = dd["kinds"]
+		var roll := rng.randf() * 1.0
+		var kind := "lore"
+		var acc := 0.0
+		for k in kinds:
+			acc += float(kinds[k])
+			if roll <= acc:
+				kind = str(k)
+				break
+		for _t in 12:
+			var x := float(c[0]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][0])
+			var z := float(c[2]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][2])
+			if Vector2(x, z).distance_to(sp) < 12.0:
+				continue
+			var g := floor_near(x, z, float(c[1]) + 2.0)
+			if g.y == -INF or not (cave.sdf.air(g + Vector3(0, 1.4, 0)) < 0.0):
+				continue
+			var too_close := false
+			for q in placed:
+				if Vector2(x, z).distance_to(q) < float(sc["min_gap_m"]):
+					too_close = true
+					break
+			if too_close or Region.water_level_at(get_tree(), g) != -INF:
+				continue
+			placed.append(Vector2(x, z))
+			var did := "%s_d%d" % [id, ai]
+			if did in found:
+				break
+			var d := Discovery.new()
+			d.kind = kind
+			d.disc_id = did
+			d.region_id = id
+			d.tier = int(def.get("equipment_tier", 1))
+			var pool: Array = dd.get(kind, [])
+			d.text = str(pool[rng.randi() % pool.size()]) if not pool.is_empty() else ""
+			d.position = g
+			holder.add_child(d)
+			break
+
+
 func _spawn_room_clues() -> void:
 	var cl: Dictionary = (DataDB.rooms.get("clues", {}) as Dictionary).get(id, {})
 	if cl.is_empty():

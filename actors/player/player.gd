@@ -156,7 +156,92 @@ func _speed_mult() -> float:
 		m += mod("low_hp_speed_mult")
 	if run.is_hungry():
 		m *= float(DataDB.balance["hunger"]["low_speed_mult"])
+	if _carry != null:
+		var cc: Dictionary = DataDB.survival["carry"]
+		var cm := float(cc["drag_speed_mult"] if _carry_drag else cc["light_speed_mult"])
+		m *= lerpf(cm, 1.0, clampf(mod("carry_relief"), 0.0, 0.9))
 	return maxf(0.3, m)
+
+## Kantaminen ja raahaus: kuljetettu ruho hidastaa, kuuluu ja haisee (saalistajat löytävät jäljen).
+var _carry: Pickup = null
+var _carry_drag := false
+var _carry_noise_t := 0.0
+var _throw_cd := 0.0
+
+
+func is_carrying() -> bool:
+	return _carry != null and is_instance_valid(_carry)
+
+
+func _try_carry(pk: Pickup) -> void:
+	var c: Dictionary = DataDB.survival["carry"]
+	var size := str(pk.source.cfg.get("size", "")) if pk.source != null and is_instance_valid(pk.source) else ""
+	if size in (c["too_big"] as Array):
+		Events.message.emit(str(c["msg_too_big"]), "system")
+		return
+	_carry = pk
+	_carry_drag = size in (c["heavy_sizes"] as Array)
+	Events.message.emit(str(c["msg_drag"] if _carry_drag else c["msg_light"]), "info")
+
+
+func _drop_carry(silent := false) -> void:
+	if _carry == null:
+		return
+	var pk := _carry
+	_carry = null
+	if is_instance_valid(pk):
+		if pk.source != null and is_instance_valid(pk.source):
+			(pk.source as Node3D).global_position = pk.global_position
+		pk._snap_to_ground.call_deferred()
+		if not silent:
+			Events.message.emit(str(DataDB.survival["carry"]["msg_drop"]), "system")
+
+
+func _tick_carry(delta: float) -> void:
+	if _carry == null:
+		return
+	if not is_instance_valid(_carry) or state == State.DEAD or swimming:
+		_drop_carry(true)
+		return
+	var c: Dictionary = DataDB.survival["carry"]
+	var fwd := forward()
+	var pos := global_position - fwd * float(c["drag_distance"]) if _carry_drag else global_position + Vector3(0, 0.85, 0) - fwd * 0.1
+	_carry.global_position = pos
+	if _carry.source != null and is_instance_valid(_carry.source):
+		(_carry.source as Node3D).global_position = pos
+	var moved := Vector2(velocity.x, velocity.z).length() * delta
+	if moved > 0.0:
+		run.add_counter("carried_m", moved * float(c["counter_per_m"]))
+		_carry_noise_t -= delta
+		if _carry_noise_t <= 0.0:
+			_carry_noise_t = 1.2
+			GameState.note_noise(global_position)
+
+
+## Kiven heitto (X): ääni laskeutumispaikalla houkuttelee tai harhauttaa lähellä olevat viholliset.
+func _try_throw() -> void:
+	var t: Dictionary = DataDB.survival["throw"]
+	if _throw_cd > 0.0 or state != State.MOVE or resting:
+		return
+	var item := str(t["item"])
+	if int(run.pouch.get(item, 0)) <= 0:
+		Events.message.emit(str(t["msg_none"]), "system")
+		return
+	run.pouch[item] = int(run.pouch[item]) - 1
+	_throw_cd = float(t["cooldown_s"])
+	var range_m := float(t["range"]) * (1.0 + mod("throw_range_mult"))
+	var from := global_position + Vector3(0, 1.1, 0)
+	var to := from + forward() * range_m
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var land := (hit["position"] as Vector3 - forward() * 0.3) if not hit.is_empty() else to
+	var down := PhysicsRayQueryParameters3D.create(land + Vector3(0, 0.5, 0), land + Vector3(0, -6.0, 0), 1)
+	var gh := get_world_3d().direct_space_state.intersect_ray(down)
+	if not gh.is_empty():
+		land = gh["position"]
+	Sfx.play_at("step_stone", land, 4.0, 0.1)
+	Awareness.broadcast(get_tree(), "noise", land, self, "")
+	run.add_counter("stones_thrown", 1.0)
 
 
 # --- Rakennus ---------------------------------------------------------------
@@ -272,6 +357,8 @@ func noise_radius() -> float:
 		return 0.0
 	if Vector2(velocity.x, velocity.z).length() < 0.3:
 		return n["idle"]
+	if _carry != null:
+		return float(n["walk"]) * float(DataDB.survival["carry"]["noise_mult"])
 	if sneaking:
 		return float(n["sneak"]) * clampf(1.0 + mod("noise_mult_sneak"), 0.2, 1.5)
 	if sprinting:
@@ -301,6 +388,8 @@ func _physics_process(delta: float) -> void:
 		Exploration.reveal(GameState.world.current_region, global_position)   # kartta kerää tietoa kuljetusta alueesta
 	if state != State.DEAD and is_on_floor():
 		GameState.note_trail(global_position)
+	_throw_cd = maxf(0.0, _throw_cd - delta)
+	_tick_carry(delta)
 	_tick_breath(delta)
 	_check_dodge_unlock()
 	_tick_visitor(delta)
@@ -455,6 +544,8 @@ func _tick_move(delta: float) -> void:
 		_try_rest()
 	elif Input.is_action_just_pressed("stash"):
 		_try_stash()
+	elif Input.is_action_just_pressed("throw"):
+		_try_throw()
 	elif Input.is_action_just_pressed("gift"):
 		_try_gift()
 	elif Input.is_action_just_pressed("threaten"):
@@ -1062,7 +1153,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		return
 	if resting and evolving == "":
 		_end_rest(float(DataDB.survival["rest"]["ambush_keep"]))
-		amount *= float(DataDB.survival["rest"]["sleep_crit_mult"])   # nukkuvaan osuu kriittinen isku
+		amount *= lerpf(float(DataDB.survival["rest"]["sleep_crit_mult"]), 1.0, clampf(mod("sleep_crit_resist"), 0.0, 0.8))   # nukkuvaan osuu kriittinen isku
 		DamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.1, 0), "Critical!", "taken")
 	GameState.note_noise(global_position)
 	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
@@ -1331,7 +1422,7 @@ func interact_prompt() -> String:
 		return ""
 	if pk.is_equipment():
 		return "[E] Pick up: %s" % pk.display_name()
-	return "[E] Eat: %s   [T] Keep" % pk.display_name()  # sama ruumiille ja esineille
+	return ("[E] Eat: %s   [T] Carry" if pk.source != null else "[E] Eat: %s   [T] Keep") % pk.display_name()  # sama ruumiille ja esineille
 
 
 func _try_eat() -> void:
@@ -1376,10 +1467,20 @@ func _tick_eat(delta: float) -> void:
 		var fam := ""
 		if _eat_target.source != null and is_instance_valid(_eat_target.source) and _eat_target.source.has_method("family"):
 			fam = _eat_target.source.family()   # ruumiin lajiryhmä (esim. hämähäkki): avaa ryhmäkohtaisia taitoja
-		var result := run.eat(_eat_target.item_id, fam)
+		var he: Dictionary = DataDB.survival["heavy_eating"]
+		var hm := float(he["hunger_mult"].get(_eat_size, 1.0))
+		var result := run.eat(_eat_target.item_id, fam, hm)
 		if not result.is_empty():
 			vitals.heal(float(result["heal"]) * (1.0 + mod("eat_heal_mult")))
 			Events.ate.emit()
+			if _eat_size != "":
+				run.add_counter("heavy_meals", 1.0)
+			var fx: Dictionary = he["family_effects"].get(fam, {})
+			if not fx.is_empty():
+				_effect_buff(fx, hm)
+				Events.message.emit(str(he["msg_effect"]), "info")
+		if _eat_target == _carry:
+			_carry = null
 		_eat_target.consume()
 		_eat_target = null
 		state = State.MOVE
@@ -1611,8 +1712,14 @@ func _nearest_member(max_dist: float) -> Enemy:
 
 ## Ota syötävä talteen lahjoiksi (T).
 func _try_stash() -> void:
+	if _carry != null:
+		_drop_carry()
+		return
 	var pk := _nearest_pickup(2.2)
 	if pk == null or pk.is_equipment():
+		return
+	if pk.source != null:
+		_try_carry(pk)   # ruho kannetaan tai raahataan (ei pussiin)
 		return
 	run.pouch[pk.item_id] = int(run.pouch.get(pk.item_id, 0)) + 1
 	var what: String = ("Meat (%s)" % pk.display_name()) if pk.source != null else pk.display_name()
@@ -1758,6 +1865,7 @@ func start_evolution(form_id: String) -> bool:
 		return false
 	if not is_on_floor():
 		return false
+	_drop_carry(true)
 	var ev: Dictionary = DataDB.survival["evolution"]
 	rest_eval = Survival.rest_risk(rest_context())
 	Events.message.emit(str(ev["text_start"]), "system")
@@ -1944,6 +2052,7 @@ func _try_rest() -> void:
 	if resting:
 		_end_rest(float(DataDB.survival["rest"]["stop_keep"]))
 		return
+	_drop_carry(true)
 	if vitals.hp >= vitals.max_hp - 0.5:
 		Events.message.emit("[You do not need rest.]", "system")
 		return

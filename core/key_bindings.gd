@@ -28,6 +28,7 @@ const ACTIONS := [
 	["rest", "Rest", {"key": KEY_Z}],
 	["zoom", "Inspect (hold)", {"key": KEY_C}],
 	["stash", "Stash", {"key": KEY_T}],
+	["throw", "Throw stone", {"key": KEY_X}],
 	["gift", "Gift", {"key": KEY_G}],
 	["threaten", "Threaten", {"key": KEY_H}],
 	["hood", "Hood (on/off)", {"key": KEY_J}],

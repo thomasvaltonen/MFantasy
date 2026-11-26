@@ -220,6 +220,8 @@ func _territory_trigger() -> float:
 
 
 func _can_notice_player() -> bool:
+	if GameState.ghost_mode:
+		return false
 	if not _player_alive():
 		return false
 	if dormant:
@@ -810,6 +812,9 @@ func alertness() -> float:
 
 ## Päivittää valppauden; palauttaa true, kun se ylittää rajan ja vihollinen aloittaa jahdin (_notice kutsuttu).
 func _update_alert(delta: float) -> bool:
+	if GameState.ghost_mode:
+		_alert = 0.0
+		return false
 	var ac: Dictionary = DataDB.balance["world"]["alert"]
 	var perceived := false
 	if provoked or _aggro_t > 0.0:
@@ -1123,6 +1128,12 @@ func _tick_search(delta: float) -> void:
 	if _can_notice_player():
 		_notice()
 		return
+	if _scavenge_tick(delta):
+		return
+	if _learn_fx("search_mult") > 1.0 and _player_alive():
+		var tr: Variant = GameState.freshest_trail(global_position, float(DataDB.survival["hunt"]["trail_range"]), float(DataDB.survival["hunt"]["trail_age_s"]))
+		if tr != null:
+			_search_pos = tr   # oppinut seuraa jälkiä
 	var d := _search_pos - global_position
 	d.y = 0.0
 	if d.length() > 1.2 and _t < 3.0:
@@ -1130,11 +1141,12 @@ func _tick_search(delta: float) -> void:
 	else:
 		_stop(delta)
 		_facing += delta * 1.6  # katselee ympärilleen
-	if _t >= float(cfg["search_time"]):
+	if _t >= float(cfg["search_time"]) * _learn_fx("search_mult"):
 		state = S.IDLE
 		_t = 2.0
 		if _chase_t >= 3.0 and _player_alive():
 			Events.counter.emit("escapes", 1.0)
+			_learn_note("lost_player")
 			Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
 		_chase_t = 0.0
 
@@ -1221,6 +1233,8 @@ func _tick_strike(delta: float) -> void:
 		# iskun väistäminen liikkumalla ansaitsee väistön (data/survival.json -> dodge)
 		if not _strike_connected and _player_alive() and global_position.distance_to(_player.global_position) <= float(DataDB.survival["dodge"]["evade_range"]):
 			Events.counter.emit(str(DataDB.survival["dodge"]["unlock_counter"]), 1.0)
+		if not _strike_connected and _player_alive():
+			_learn_note("missed")
 		state = S.RECOVER
 		_t = 0.0
 
@@ -1228,7 +1242,7 @@ func _tick_strike(delta: float) -> void:
 func _tick_recover(delta: float) -> void:
 	_stop(delta)
 	_t += delta
-	if _t >= cfg["recover_time"]:
+	if _t >= float(cfg["recover_time"]) * _learn_fx("recover_mult"):
 		state = S.CHASE
 		_lost_t = 0.0
 
@@ -1265,6 +1279,9 @@ func is_unaware() -> bool:
 func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false) -> void:
 	if is_dead:
 		return
+	if state == S.RECOVER:
+		_learn_note("punished_recover")
+		amount *= _learn_fx("recover_dmg_mult")
 	hp -= amount
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
@@ -1682,7 +1699,86 @@ func xp_value() -> float:
 
 
 func _chase_speed() -> float:
-	return float(cfg["chase_speed"]) * _speed_mult * (float(DataDB.survival["hunt"]["hungry_speed_mult"]) if is_hungry() else 1.0)
+	var v := float(cfg["chase_speed"]) * _speed_mult * (float(DataDB.survival["hunt"]["hungry_speed_mult"]) if is_hungry() else 1.0)
+	if _is_heavy() and _player != null and is_instance_valid(_player) and _player.exposure > float(DataDB.survival["heavy"]["open_exposure"]):
+		v *= float(DataDB.survival["heavy"]["open_rush_mult"])   # raskas olento rynnistää avoimella maalla
+	return v
+
+
+# --- Raskaiden olentojen yksilökohtainen oppiminen (data/survival.json `heavy`) ---------------------------------
+var learned := {}         # yksilön oppimat vastakeinot: tunnus -> true
+var _learn_prog := {}
+var _learn_loaded := false
+var _scav_t := 0.0
+
+
+func _is_heavy() -> bool:
+	return str(cfg.get("size", "")) in (DataDB.survival["heavy"]["sizes"] as Array)
+
+
+func _load_learned() -> void:
+	_learn_loaded = true
+	if wander_id != "" and GameState.world != null and region_id != "":
+		var st: Dictionary = GameState.world.region(region_id).get("learned", {})
+		learned = (st.get(wander_id, {}) as Dictionary).duplicate()
+
+
+## Kirjaa laukaisijan (esim. ohi mennyt isku); riittävän monen kerran jälkeen yksilö oppii vastakeinon (vain tämä yksilö, ei koko laji).
+func _learn_note(trigger: String) -> void:
+	if not _is_heavy():
+		return
+	if not _learn_loaded:
+		_load_learned()
+	var hc: Dictionary = DataDB.survival["heavy"]["counters"]
+	if not hc.has(trigger):
+		return
+	var lid := str(hc[trigger]["learn"])
+	if learned.has(lid):
+		return
+	_learn_prog[trigger] = int(_learn_prog.get(trigger, 0)) + 1
+	if int(_learn_prog[trigger]) >= int(hc[trigger]["count"]):
+		learned[lid] = true
+		if wander_id != "" and GameState.world != null and region_id != "":
+			var rs: Dictionary = GameState.world.region(region_id)
+			if not rs.has("learned"):
+				rs["learned"] = {}
+			rs["learned"][wander_id] = learned.duplicate()
+
+
+func _learn_fx(key: String) -> float:
+	if not _is_heavy():
+		return 1.0
+	if not _learn_loaded:
+		_load_learned()
+	for lid in learned:
+		var e: Dictionary = DataDB.survival["heavy"]["effects"].get(lid, {})
+		if e.has(key):
+			return float(e[key])
+	return 1.0
+
+
+## Raadonsyöjä syö lähellä olevan ruhon (myös pelaajan kaatamat; kannettua ei varasteta).
+func _scavenge_tick(delta: float) -> bool:
+	var diet: Array = Ecology.species(monster_id).get("diet", [])
+	if is_giant or not (diet.has("corpse") or diet.has("raw_meat")):
+		return false
+	var sc: Dictionary = DataDB.survival["scavenge"]
+	for n in get_tree().get_nodes_in_group("pickups"):
+		var pk := n as Pickup
+		if pk == null or pk.source == null or not is_instance_valid(pk.source) or pk.source == self:
+			continue
+		if _player != null and _player.is_carrying() and _player._carry == pk:
+			continue
+		if global_position.distance_to(pk.global_position) < float(sc["radius"]):
+			_stop(delta)
+			_scav_t += delta
+			if _scav_t >= float(sc["eat_s"]):
+				_scav_t = 0.0
+				satiety = minf(1.0, satiety + float(sc["satiety_gain"]))
+				pk.consume()
+			return true
+	_scav_t = 0.0
+	return false
 
 
 ## Nälkäinen ottaa riskejä: ei väistä vahvempaa pelaajaa, liikkuu nopeammin.
@@ -1986,6 +2082,14 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 			_t = 0.0
 		else:
 			reacted = false
+	elif kind == "noise":
+		# heitetyn kiven ääni: valpas tai etsivä menee tutkimaan paikan (ei jahdissa olevia)
+		if state in [S.IDLE, S.WANDER, S.SEARCH, S.HUNT] and not _is_resting():
+			_search_pos = pos
+			state = S.SEARCH
+			_t = 0.0
+		else:
+			reacted = false
 	else:
 		reacted = false
 	if reacted:
@@ -2010,6 +2114,18 @@ func _eco_scan() -> void:
 		if Ecology.is_prey_of(monster_id, other.monster_id) and global_position.distance_to(other.global_position) < 8.0 and not other._is_resting():
 			_begin_flee(other, 3.0, false)
 			return
+	# 1a) sotivan ryhmittymän jahtaaja omalla reviirillä: paikallinen puolustaa (lajien yllyttäminen toisiaan vastaan)
+	if state in [S.IDLE, S.WANDER] and not _is_resting() and faction_id() != "":
+		for o in enemies:
+			var intruder := o as Enemy
+			if intruder == null or intruder == self or intruder.is_dead or intruder.state != S.CHASE or intruder.faction_id() == faction_id():
+				continue
+			if Factions.at_war(faction_id(), intruder.faction_id()) and global_position.distance_to(intruder.global_position) < 9.0:
+				_prey = intruder
+				state = S.HUNT
+				_t = 0.0
+				_bite_t = 0.0
+				return
 	# 1b) pelaaja on saalis: nälkäinen laji metsästää häntä (haju, ääni ja jäljet houkuttelevat)
 	_hunt_scan_t -= 0.5
 	if _try_hunt_player():
@@ -2041,6 +2157,8 @@ func _scent_target() -> Variant:
 	var h: Dictionary = DataDB.survival["hunt"]
 	var d := global_position.distance_to(_player.global_position)
 	var scent := float(h["scent_range"]) * (float(h["sneak_scent_mult"]) if _player.sneaking else 1.0)
+	if _player.is_carrying():
+		scent *= float(DataDB.survival["carry"]["scent_mult"])   # kannettu ruho haisee ja jättää verijäljen
 	var to_enemy := Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z)
 	scent *= Survival.scent_factor(Survival.wind_at(global_position), to_enemy)   # ilmavirta kantaa hajun myötätuuleen
 	if d <= maxf(scent, _player.noise_radius() * float(h["noise_mult"])):

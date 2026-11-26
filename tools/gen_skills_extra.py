@@ -98,6 +98,14 @@ merge("plague_howl", "Ruttohuuto", "Myrkkyhengitys ja taisteluhuuto yhdessä: my
 merge("crimson_surge", "Karmiininousu", "Verenpaine ja nopea paraneminen yhdessä.", ["blood_rush", "rapid_mend"],
       active_def={"cooldown": 30, "mp": 20, "stamina": 0, "effect": {"type": "buff", "time": 12, "glow": [0.95, 0.15, 0.2], "mods": {"damage_mult": 0.3, "life_steal": 0.14, "hp_regen": 1.5}}, "scale_per_level": 0.1}, mastery={"hits_landed": 0.3})
 
+# --- Näytös I: raskas syöminen, heitto, uni ja löydöt (outoja taitoja, joiden arvo selviää vasta myöhemmin) ---
+passive("pack_back", "Kantajan selkä", "Raskaan saaliin raahaaminen on kovettanut selän: kuorma hidastaa vähemmän.", C("carried_m", 250), {"carry_relief": 0.04}, {"carried_m": 0.02})
+passive("stone_arm", "Heittokäsi", "Kivet lentävät kauemmas kuin pitäisi.", C("stones_thrown", 8), {"throw_range_mult": 0.05}, {"stones_thrown": 1.5})
+passive("light_sleeper", "Kevyt uni", "Uni ei enää ole täysin avutonta: hyökkäys nukkuvaan osuu vähemmän kriittisesti.", C("rests_survived", 3), {"sleep_crit_resist": 0.05}, {"rests_survived": 2}, hidden=True)
+passive("ceiling_ear", "Katon kuuntelija", "Kivien putoamisen kuunteleminen on terävöittänyt aisteja pimeässä.", C("rockfalls", 1), {"night_vision": 0.03, "noise_mult_walk": -0.03}, {"rockfalls": 3}, hidden=True)
+passive("curious_gut", "Utelias vatsa", "Jokainen löytö tuntuu vatsassa: palautuminen ja nälän sietokyky kasvavat.", C("discoveries", 6), {"hp_regen": 0.04, "hunger_rate_mult": -0.02}, {"discoveries": 1.0})
+passive("heavy_feeder", "Raskas ruokailija", "Isojen saaliiden syöminen on opettanut hyödyntämään ne: ruoka ravitsee tehokkaammin.", C("heavy_meals", 3), {"hunger_rate_mult": -0.04, "eat_heal_mult": 0.1}, {"heavy_meals": 2.0})
+
 added = [k for k in S if k not in d]
 for k in added:
     d[k] = S[k]

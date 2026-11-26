@@ -14,6 +14,7 @@ var factions: Dictionary = {}
 var posture: Dictionary = {}
 var presence: Dictionary = {}
 var rooms: Dictionary = {}
+var discoveries: Dictionary = {}
 var props: Dictionary = {}
 var survival: Dictionary = {}
 var audio: Dictionary = {}
@@ -42,6 +43,7 @@ func _ready() -> void:
 	posture = _load_json("res://data/posture.json")
 	presence = _load_json("res://data/presence.json")
 	rooms = _load_json("res://data/rooms.json")
+	discoveries = _load_json("res://data/discoveries.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
 	audio = _load_json("res://data/audio.json")

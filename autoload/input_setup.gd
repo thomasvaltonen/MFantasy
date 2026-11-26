@@ -12,6 +12,7 @@ func _ready() -> void:
 	_key("dodge", KEY_Q)
 	_key("jump", KEY_SPACE)
 	_key("stash", KEY_T)
+	_key("throw", KEY_X)
 	_key("gift", KEY_G)
 	_key("threaten", KEY_H)
 	_key("rest", KEY_Z)
