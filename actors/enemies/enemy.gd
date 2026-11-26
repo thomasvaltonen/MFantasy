@@ -378,6 +378,9 @@ func _physics_process(delta: float) -> void:
 		_lod_acc = 0.0
 		_lod_scale = 1.0
 	_disengage_t = maxf(0.0, _disengage_t - delta)
+	_climb_t = maxf(0.0, _climb_t - delta)
+	if _climb_t <= 0.0 and _climb_dir != Vector3.ZERO:
+		_climb_dir = Vector3.ZERO   # kiipeäminen keskeytyi (tainnutus, isku): painovoima hoitaa loput
 	_aggro_t = maxf(0.0, _aggro_t - delta)
 	var hcfg: Dictionary = DataDB.survival["hunt"]
 	satiety = clampf(satiety - delta / 60.0 * float(hcfg["decay_per_min_predator"] if not (Ecology.species(monster_id).get("prey", []) as Array).is_empty() else hcfg["decay_per_min_default"]), 0.0, 1.0)
@@ -469,6 +472,9 @@ func _step_up() -> void:
 
 ## Jumivalvonta: jos liikkeessä oleva olento ei etene 2 sekunnissa (alle 0,5 m) (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
 func _check_unstuck(delta: float) -> void:
+	if _climb_t > 0.0:
+		_stuck_t = 0.0
+		return   # kiipeäjä ei etene vaakatasossa: ei ole jumissa
 	var wants_move := (state == S.CHASE and _player != null and global_position.distance_to(_player.global_position) > 2.5) or (state == S.WANDER and global_position.distance_to(_wander_target) > 1.5)
 	if not wants_move or dormant:
 		_stuck_t = 0.0
@@ -710,6 +716,8 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 0.6:
 			d = cp - global_position
 			branch = "closest"
+	if _climb_step(p, speed, delta):
+		return
 	var drop := _drop_direction(p, delta)
 	if drop != Vector3.ZERO:
 		d = drop
@@ -732,6 +740,80 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
+
+
+## Hämähäkit kiipeävät seiniä (`balance.json` `world.climb`), mutta vain kun reitti sitä vaatii: kohde on selvästi ylempänä eikä navigointireitti vie sinne.
+## Silloin olento etenee suoraan kohdetta kohti, nousee vastaan tulevaa seinää ylös ja astuu reunan yli.
+var _climb_t := 0.0       # >0: kiipeäminen käynnissä (ulkoasu ja jumivalvonta)
+var _climb_dir := Vector3.ZERO
+var _climb_from_y := 0.0
+var _climb_best_y := 0.0
+var _climb_stall := 0.0
+var _climb_cd := 0.0
+var _climb_need := false
+var _climb_check_t := 0.0
+
+
+func can_climb() -> bool:
+	return str(cfg.get("family", "")) == "spider"
+
+
+func _climb_step(p: Vector3, speed: float, delta: float) -> bool:
+	if not can_climb():
+		return false
+	var c: Dictionary = DataDB.balance["world"]["climb"]
+	_climb_cd = maxf(0.0, _climb_cd - delta)
+	var to := Vector3(p.x - global_position.x, 0.0, p.z - global_position.z)
+	if _climb_dir != Vector3.ZERO:
+		_climb_t = 0.3
+		if global_position.y > _climb_best_y + 0.05:
+			_climb_best_y = global_position.y
+			_climb_stall = 0.0
+		else:
+			_climb_stall += delta
+		if _climb_stall > 1.2 or is_on_ceiling() or global_position.y - _climb_from_y > float(c["max_rise"]):
+			_climb_dir = Vector3.ZERO   # ylitsepääsemätön (katto tai liian korkea): luovutetaan hetkeksi
+			_climb_t = 0.0
+			_climb_cd = float(c["give_up_s"])
+			return false
+		if _wall_ahead(_climb_dir, 0.1, float(c["probe"]) + 0.2):
+			velocity = _climb_dir * 1.2 + Vector3.UP * float(c["speed"])
+		else:
+			velocity = _climb_dir * speed + Vector3.UP * 3.0   # reunan yli
+			_climb_dir = Vector3.ZERO
+			_repath_t = 0.0
+		_facing = lerp_angle(_facing, atan2(-velocity.x, -velocity.z), minf(1.0, _turn * delta))
+		return true
+	_climb_check_t -= delta
+	if _climb_check_t <= 0.0:
+		_climb_check_t = 0.25
+		_climb_need = p.y - global_position.y > float(c["min_rise"]) and to.length() < float(c["max_dist"])
+		if _climb_need and _nav_path.size() >= 2:
+			var end := _nav_path[_nav_path.size() - 1]
+			if Vector2(end.x - p.x, end.z - p.z).length() < float(c["path_gap"]) and absf(end.y - p.y) < 1.2:
+				_climb_need = false   # tavallinen reitti vie perille: ei kiivetä huvikseen
+	if not _climb_need or _climb_cd > 0.0 or to.length() < 0.3:
+		return false
+	var dir := to.normalized()
+	if _wall_ahead(dir, 0.35, float(c["probe"])):
+		_climb_dir = dir
+		_climb_from_y = global_position.y
+		_climb_best_y = global_position.y
+		_climb_stall = 0.0
+		_climb_t = 0.3
+		velocity = dir * 1.2 + Vector3.UP * float(c["speed"])
+		return true
+	velocity.x = move_toward(velocity.x, dir.x * speed, _accel * delta)   # suoraan seinän juurelle
+	velocity.z = move_toward(velocity.z, dir.z * speed, _accel * delta)
+	_facing = lerp_angle(_facing, atan2(-dir.x, -dir.z), minf(1.0, _turn * delta))
+	return true
+
+
+func _wall_ahead(dir: Vector3, height: float, reach: float) -> bool:
+	var from := global_position + Vector3(0, height, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (body_radius + reach), 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and (hit["normal"] as Vector3).y < 0.65
 
 
 ## Pudottautuminen reunalta jahdatessa (`balance.json` `world.drop_down`): kun kohde on selvästi alempana eikä navigointireitti vie sinne
@@ -1688,6 +1770,11 @@ func _update_visuals(delta: float) -> void:
 		return
 	_tick_steps()
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, _turn * 1.6 * delta))
+	if can_climb():
+		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(75.0) if _climb_t > 0.0 else 0.0, minf(1.0, 8.0 * delta))   # seinällä keho pystyyn
+		if _climb_t > 0.0:
+			_em.play("walk", 1.4, 0.15)
+			return
 	var hs := Vector2(velocity.x, velocity.z).length()
 	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
 	match state:
