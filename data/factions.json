@@ -68,6 +68,13 @@
    "goal": "hoard",
    "desc": "Solitary, old, and hostile to all.",
    "form_affinity": -30
+  },
+  "humans": {
+   "name": "Villagers",
+   "species": [],
+   "goal": "trade",
+   "desc": "Wary folk behind a fence. They judge by what they can see.",
+   "form_affinity": -5
   }
  },
  "relations": [
@@ -106,6 +113,30 @@
    "b": "wyrm",
    "score": 40,
    "kind": "liitto"
+  },
+  {
+   "a": "humans",
+   "b": "hearth",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "humans",
+   "b": "weavers",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "humans",
+   "b": "stone_kin",
+   "score": 0,
+   "kind": "välinpitämätön"
+  },
+  {
+   "a": "humans",
+   "b": "wyrm",
+   "score": 0,
+   "kind": "välinpitämätön"
   }
  ]
 }

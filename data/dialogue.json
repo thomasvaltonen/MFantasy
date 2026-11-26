@@ -188,8 +188,8 @@
        "text": "I will keep my eyes open.",
        "do": [
         {
-         "rep": "hearth",
-         "delta": 1
+         "rep": "humans",
+         "delta": 2
         }
        ],
        "goto": "start"
@@ -260,7 +260,14 @@
     },
     "quiet": {
      "text": "I did not see you. Few people come this way without a hood, and fewer still come back.",
-     "choices": []
+     "choices": [],
+     "do": [
+      {
+       "rep": "humans",
+       "delta": 2,
+       "message": "[The keeper will keep your secret]"
+      }
+     ]
     }
    }
   }
