@@ -784,7 +784,7 @@ func _spawn_start_stash() -> void:
 	if not def.has("start_stash") or RunState.start_form != "goblin_baby" or GameState.dry_start:
 		return
 	var s: Array = def["start_stash"]
-	var g := floor_physical(float(s[0]), float(s[1]), 4.5)
+	var g := floor_physical(float(s[0]), float(s[1]), 9.0)
 	if g.y == -INF:
 		return
 	var st := Stash.new()

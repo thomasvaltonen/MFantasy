@@ -1,9 +1,9 @@
 class_name StartGuide
 extends Node
-## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> ensimmäinen kätkö ->
-## hiivi nukkuvan ohi -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
+## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> hiivi nukkuvan ohi ->
+## ensimmäinen kätkö seuraavassa kammiossa -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
 
-enum Step { SWIM, BREATHE, INSPECT, EAT, STASH, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, BREATHE, INSPECT, EAT, SNEAK, STASH, EVOLVE, BECOMING, AFTER, DONE }
 
 const BREATHE_S := 5.0
 
@@ -90,29 +90,28 @@ func _process(delta: float) -> void:
 		Step.EAT:
 			if _ate:
 				_top_up(run, 1.0)   # syöminen antaa loput: taso 2
-				_go(Step.STASH)
+				_go(Step.SNEAK)
 			elif _t > 2.5:
 				_say("Hungry?  Eat a mushroom with %s" % _key("interact"))
 			if _t > 90.0:
 				_top_up(run, 1.0)
-				_go(Step.STASH)
-		Step.STASH:
+				_go(Step.SNEAK)
+		Step.SNEAK:
 			if _sleeper == null:
 				_spawn_sleeper()
-			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
 			if _t > 5.0:   # tason nousu saa ensin rauhassa näkyä
-				if st == null or st._is_found() or _t > 45.0 or player.global_position.distance_to(st.global_position) > 20.0:
-					_go(Step.SNEAK)
-				else:
-					_say("Something is wedged under that flat stone")
-		Step.SNEAK:
-			if _sleeper == null or not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _passed_sleeper() or _t > 90.0:
-				if _t > 3.0:
-					_go(Step.EVOLVE)
-			elif player.global_position.distance_to(_sleeper.global_position) < 14.0:
-				_say("Something sleeps ahead.  Press %s to creep past" % _key("sneak"))
-			elif _t > 3.0:
-				_say("A passage leads on from the back of the beach")
+				if _sleeper == null or not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _passed_sleeper() or _t > 90.0:
+					_go(Step.STASH)
+				elif player.global_position.distance_to(_sleeper.global_position) < 14.0:
+					_say("Something sleeps ahead.  Press %s to creep past" % _key("sneak"))
+				elif _t > 8.0:
+					_say("A passage leads on from the back of the beach")
+		Step.STASH:
+			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
+			if st == null or st._is_found() or _t > 90.0:
+				_go(Step.EVOLVE)
+			elif player.global_position.distance_to(st.global_position) < 10.0:
+				_say("Something is wedged under that flat stone")
 		Step.EVOLVE:
 			GameState.hold_evolution_prompt = false
 			if player.evolving != "":
