@@ -685,10 +685,10 @@
   "move_ref": 2.0,
   "anims": {
    "idle": "ual_Idle",
-   "walk": "ual_Crouch_Fwd",
+   "walk": "ual_Walk",
    "jog": "ual_Jog_Fwd",
    "sprint": "ual_Sprint",
-   "telegraph": "Left_Hook_from_Guard",
+   "telegraph": "ual_Melee_Hook",
    "hit": "Head_Hold_in_Pain",
    "death": "Dead"
   },
