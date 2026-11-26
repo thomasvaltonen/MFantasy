@@ -74,7 +74,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_discoveries(st)
 	await _slice("nests+traces")
 	_spawn_items(st)
-	_spawn_start_patches()
+	_spawn_start_patches(st)
 	await _spawn_treasure_rooms()
 	_spawn_chests(st)
 	await _slice("items+rooms+chests")
@@ -758,24 +758,30 @@ func _spawn_items(st: Dictionary) -> void:
 		p.region_id = id
 
 
-## Hehkuvat sienet ensimmäisen rannan kohdalla (data `start_mushrooms`): ryppäät valoineen ja muutama syötävä sieni uudelle pelaajalle.
-func _spawn_start_patches() -> void:
+## Hehkusieniryppäät ensimmäisen rannan kohdalla (data `start_mushrooms`): tavallisia syötäviä hehkusieniä isompina ryhminä ja pehmeä valo päällä.
+## Sienet lisätään alueen tilaan kerran (pysyvät esineet), joten syödyt eivät palaa latauksessa.
+func _spawn_start_patches(st: Dictionary) -> void:
 	var spots: Array = def.get("start_mushrooms", [])
+	if spots.is_empty():
+		return
+	var plant := not bool(st.get("start_patches", false))
+	st["start_patches"] = true
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(id + "start_patches")
-	var n := 0
 	for s in spots:
 		var g := floor_physical(float(s[0]), float(s[1]), 4.5)
 		if g.y == -INF:
 			continue
-		var patch := GlowPatch.make(rng)
-		add_child(patch)
-		patch.global_position = g
-		if n < 2 and RunState.start_form == "goblin_baby" and not GameState.dry_start:
-			var q := floor_physical(g.x + 0.6, g.z - 0.4, g.y + 1.0)
-			if q.y != -INF:
-				Pickup.spawn(self, "glow_mushroom", q + Vector3(0, 0.05, 0))
-		n += 1
+		if plant:
+			for k in 4:
+				var a := TAU * float(k) / 4.0 + rng.randf_range(-0.5, 0.5)
+				var r := rng.randf_range(0.25, 0.8)
+				var q := floor_physical(g.x + cos(a) * r, g.z + sin(a) * r, g.y + 1.0)
+				if q.y != -INF:
+					Pickup.spawn_persistent(self, id, GlowSpot.ITEM, q + Vector3(0, 0.05, 0))
+		var light := GlowSpot.new()
+		add_child(light)
+		light.global_position = g + Vector3(0, 0.8, 0)
 
 
 ## Rakennetut aarrehuoneet (rakenne kiinteä datassa; arkut luodaan populate-vaiheessa).
