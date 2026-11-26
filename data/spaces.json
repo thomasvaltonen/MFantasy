@@ -1761,7 +1761,7 @@
     "night_route_to": "C",
     "territory": 18,
     "den": "sprawl",
-    "leader": "ork_chief",
+    "leader": "ork",
     "leader_chance": 0.25,
     "cast": {
      "guard": "ork",
