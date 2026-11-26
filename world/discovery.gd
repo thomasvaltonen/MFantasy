@@ -78,7 +78,7 @@ func interact(player: Node) -> void:
 		"lore":
 			_mark_found()
 			Events.message.emit("[%s]" % text, "highlight")
-			run.add_xp(float(cfg["xp"]))
+			run.add_xp(float(DataDB.balance["progression"]["discovery_xp_observation"]))   # merkit ja jäljet: keskitaso
 			run.add_counter("discoveries", 1.0)
 			_visual.visible = true
 		"stash":

@@ -106,15 +106,23 @@ func try_buy(id: String) -> bool:
 	return true
 
 
-## Ensimmäinen kerta kun vihollistyyppi arvioidaan: bonuskokemus.
+## Ensimmäinen kerta kun jotain tutkitaan: bonuskokemus kolmessa tasossa (balance.json progression): uusi laji eniten, merkittävä havainto
+## (jäljet, merkit, pesät, maamerkit; `observation_kinds`) keskitaso, tavarat (kivet, sienet, kolikot) vähiten.
 func discover(type_id: String) -> bool:
 	if discovered.has(type_id):
 		return false
 	discovered[type_id] = true
-	var xp := float(balance["progression"]["discovery_xp"])
+	var tier := discovery_tier(type_id)
+	var xp := float(balance["progression"][{"creature": "discovery_xp", "observation": "discovery_xp_observation", "object": "discovery_xp_object"}[tier]])
 	add_xp(xp)
-	message.emit("[New discovery: %s inspected. +%d XP]" % ["object" if type_id.begins_with("obj_") else "creature", int(xp)], "info")
+	message.emit("[New discovery: %s inspected. +%d XP]" % [tier, int(xp)], "info")
 	return true
+
+
+func discovery_tier(type_id: String) -> String:
+	if not type_id.begins_with("obj_"):
+		return "creature"
+	return "observation" if type_id.substr(4) in balance["progression"].get("observation_kinds", []) else "object"
 
 
 # --- Evoluutio --------------------------------------------------------------

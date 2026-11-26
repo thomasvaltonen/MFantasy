@@ -1034,7 +1034,8 @@ func _observed(key: String) -> void:
 	if now - float(_observed_at.get(key, -1.0e9)) < float(a["observe_cooldown_s"]):
 		return
 	_observed_at[key] = now
-	run.add_xp(float(a["observe_xp"]))
+	if key.begins_with("m_"):
+		run.add_xp(float(a["observe_xp"]))   # toistuva tarkkailu kasvattaa vain eläviä kohteita; esineet antavat vain löytö-XP:n
 	Events.counter.emit("observations", 1.0)
 
 

@@ -123,7 +123,7 @@ func _give_small(first: bool) -> void:
 		run.equipment.add_item(RegionGen.pick_equipment(rng, gear_tier))
 		msg = "[Stones (2) and a piece of gear.]"
 	Events.message.emit(msg, "info")
-	run.add_xp(float(DataDB.survival["discoveries"]["xp"]))
+	run.add_xp(float(DataDB.balance["progression"]["discovery_xp_object"]))   # löydetyt tavarat: pienin taso
 	run.add_counter("discoveries", 1.0)
 	run.add_counter("secrets_found", 1.0)
 	Sfx.play("chest_open", 0.2, -8.0)
