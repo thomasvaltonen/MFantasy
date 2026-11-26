@@ -282,3 +282,9 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 - Viisi golem-mallia: käyttäjän Meshy AI -generoinnit (`assets/_source/Meshy_AI/Characters/*Golem`), käsitelty `tools/prep_golems.gd` + `tools/bake_autorig.gd`.
 
 - Intron kuvat (`assets/intro/panels/`) terävöitetty ja suurennettu 2x (PIL, 26.11.2026); alkuperäiset `assets/_source/intro_panels_orig/` ja git-historiassa.
+
+## Intron lisäkuvat (27.11.2026)
+
+| Tiedostot | Lähde | Lisenssi | Tila |
+|---|---|---|---|
+| `intro/panels/p15.png`–`p17.png` (alkuperäiset `_source/intro_panels_orig/`, suurennettu 2x ja terävöitetty) | tekoälygeneroitu (käyttäjän tuottama) | käyttäjän tuotos | ✅ |

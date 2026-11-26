@@ -89,7 +89,22 @@
     -0.012,
     0
    ],
-   "text": "Fear awoke in the chief's mind."
+   "text": "The chief spoke alone to the shaman."
+  },
+  {
+   "image": "res://assets/intro/panels/p15.png",
+   "dur": 4.4,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "pan": [
+    0.01,
+    0,
+    -0.01,
+    0
+   ],
+   "text": "You know what the crystal must say."
   },
   {
    "image": "res://assets/intro/panels/p07.png",
@@ -104,7 +119,7 @@
     0.01,
     0
    ],
-   "text": "The seer was summoned to examine the child."
+   "text": "The shaman was summoned to examine the child."
   },
   {
    "image": "res://assets/intro/panels/p08.png",
@@ -122,6 +137,21 @@
    "text": "The crystal reacted to the child."
   },
   {
+   "image": "res://assets/intro/panels/p16.png",
+   "dur": 5.0,
+   "zoom": [
+    1.1,
+    1.0
+   ],
+   "pan": [
+    -0.012,
+    0,
+    0.012,
+    0
+   ],
+   "text": "The light was golden. Behind him, the chief did not look away."
+  },
+  {
    "image": "res://assets/intro/panels/p09.png",
    "dur": 4.3,
    "zoom": [
@@ -134,7 +164,7 @@
     0.01,
     0
    ],
-   "text": "The seer declared the child cursed."
+   "text": "The shaman declared the child cursed."
   },
   {
    "image": "res://assets/intro/panels/p11.png",
@@ -152,6 +182,21 @@
    "text": "The mother understood that she could not protect her child."
   },
   {
+   "image": "res://assets/intro/panels/p17.png",
+   "dur": 4.6,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "pan": [
+    -0.01,
+    0,
+    0.01,
+    0
+   ],
+   "text": "She would not let go. They made her."
+  },
+  {
    "image": "res://assets/intro/panels/p12.png",
    "dur": 4.3,
    "zoom": [
@@ -164,7 +209,7 @@
     0.012,
     0
    ],
-   "text": "Under cover of night, the child was taken far from the camp."
+   "text": "The child was taken far from the camp."
   },
   {
    "image": "res://assets/intro/panels/p13.png",
