@@ -1857,7 +1857,7 @@
     "id": "s1",
     "species": "golem_large",
     "space": "G",
-    "angle_deg": 150
+    "pos": [-17.9, -37.3], "angle_deg": 150
    }
   ]
  },
@@ -2719,6 +2719,12 @@
     "species": "ember_goblin",
     "space": "S",
     "route_to": "R"
+   },
+   {
+    "id": "w8",
+    "species": "rock_lizard",
+    "space": "P",
+    "route_to": "S"
    }
   ]
  },
@@ -3429,6 +3435,12 @@
     "species": "crystal_goblin",
     "space": "S",
     "route_to": "W"
+   },
+   {
+    "id": "w6",
+    "species": "rock_lizard",
+    "space": "Q",
+    "route_to": "R"
    }
   ],
   "sentinels": [
@@ -4139,6 +4151,12 @@
     "species": "skirmisher",
     "space": "G",
     "route_to": "D"
+   },
+   {
+    "id": "w6",
+    "species": "rock_lizard",
+    "space": "H",
+    "route_to": "A"
    }
   ],
   "sentinels": [
