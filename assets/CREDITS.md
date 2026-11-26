@@ -270,3 +270,9 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 | `outdoor_meshy/` Kekäleen leirin 7 mallia (2 asumustelttaa, pieni päällikön teltta, paviljonki, valtaistuin, lippu, nuotio; lähteet `assets/_source/Meshy_AI/` paikallisesti, kevennys 10 000 kolmioon, 512 px) | tekoälygeneroitu (Meshy AI, käyttäjän tuottama) | käyttäjän tuotos | ✅ käytössä 25.11.: leiri (`Outdoor._site_ember_camp`, intron alkuosa) | gitissä (käsitelty) |
 | `props_meshy/dwarf_*.glb` (24 kiviesinettä ja rakennetta, kevennetty 4000 kolmioon, 512 px, mitta normalisoitu 1 m; lähteet `assets/_source/Meshy_AI/` paikallisesti) | tekoälygeneroitu (Meshy AI, käyttäjän tuottama) | käyttäjän tuotos | ✅ tuotu 23.11., ei vielä käytössä (sijoittelu ja mittakaava A:n alueella: `props.json`) | gitissä (käsitelty) |
 | `assets/intro_meshy/*.glb` (intron vauva, kädet, kalliokielekkeet, luolan sisäänkäynti) | Meshy AI (käyttäjän generoimat, 25.11.2026) | käyttäjän omistama, tekoälymalli |
+
+## Taito- ja esineikonit (26.11.2026)
+
+| Tiedostot | Lähde | Lisenssi | Tila |
+|---|---|---|---|
+| `ui/skill_icons/<tunnus>.png` (48) ja `ui/item_icons/<tunnus>.png` (130), leikattu arkeista `assets/_source/Meshy_AI/Icons/` skriptillä `tools/slice_icon_sheets.py` | tekoälygeneroitu (käyttäjän tuottama, Meshy_AI-kansio) | käyttäjän tuotos | ✅ |
