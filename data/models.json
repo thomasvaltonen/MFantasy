@@ -636,6 +636,7 @@
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_baby.scn",
   "scale": 0.42,
+  "arm_spread": 40,
   "tint": [1, 1, 1],
   "yaw": 180,
   "move_ref": 1.2,

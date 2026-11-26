@@ -217,7 +217,32 @@ func _mixamo_library(inst: Node3D) -> AnimationLibrary:
 		for ti in drop:
 			a.remove_track(ti)
 		lib.add_animation(n, a)
+	if float(def.get("arm_spread", 0.0)) != 0.0:
+		_spread_mixamo_arms(lib, sk, sk_path, float(def["arm_spread"]))
 	return lib
+
+
+## Leveä tai pyöreä vartalo: olkavarsia käännetään sivulle (astetta) kaikissa klipeissä (paitsi uinti), jottei käsi mene kävellessä kehon läpi.
+## Käännös tehdään luurangon tilassa (eteen osoittavan akselin ympäri, vasen ja oikea vastakkain) ja muunnetaan olkaluun paikalliseksi.
+func _spread_mixamo_arms(lib: AnimationLibrary, sk: Skeleton3D, sk_path: String, deg: float) -> void:
+	for side in [["mixamorig_LeftArm", 1.0], ["mixamorig_RightArm", -1.0]]:
+		var bi := sk.find_bone(side[0])
+		if bi < 0:
+			continue
+		var parent := sk.get_bone_parent(bi)
+		var p_basis: Basis = sk.get_bone_global_rest(parent).basis if parent >= 0 else Basis.IDENTITY
+		var r := Basis(Vector3(0, 0, 1), deg_to_rad(deg) * float(side[1]))
+		var dq := (p_basis.inverse() * r * p_basis).get_rotation_quaternion()
+		var path := NodePath(sk_path + ":" + String(side[0]))
+		for n in lib.get_animation_list():
+			if String(n).begins_with("Swim"):
+				continue
+			var a := lib.get_animation(n)
+			var ti := a.find_track(path, Animation.TYPE_ROTATION_3D)
+			if ti < 0:
+				continue
+			for k in a.track_get_key_count(ti):
+				a.track_set_key_value(ti, k, dq * (a.track_get_key_value(ti, k) as Quaternion))
 
 
 ## Sama luunimeäminen kuin UAL:ssa (Unreal-tyyli): animaatioraidat ohjataan mallin omalle luurangolle sellaisenaan.
