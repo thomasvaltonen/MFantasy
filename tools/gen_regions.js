@@ -35,6 +35,8 @@ function expKind(c, m, x, cy, z, rx, rz, low, ux = 0, uz = 0) {
   if (m.kind === "ridge_line") { for (let i = 0; i < 4; i++) c.solid(x - 4.5 + i * 3.0, fl + 0.3, z + (i % 2 ? 1.2 : -1.2), 2.0, 0.8, 1.1); return [x, fl + 1.6, z + 4.5]; }
   if (m.kind === "obelisks") { for (let i = 0; i < 5; i++) { const a = Math.PI * 2 * i / 5 + 0.5; if (Math.cos(a) * ux + Math.sin(a) * uz > 0.6) continue; c.solid(x + Math.cos(a) * 3.6, cy, z + Math.sin(a) * 3.6, 0.45, 4.0, 0.45); } return [x, fl + 1.8, z]; }
   if (m.kind === "stepping_stones") { for (let i = 0; i < 6; i++) c.solid(x - 5 + i * 2.0, fl + 0.2, z + Math.sin(i * 1.3) * 2.2, 0.9, 0.5, 0.9); return [x, fl + 1.6, z]; }
+  if (m.kind === "toppled_pillar") { c.solid(x + 1.5, fl + 0.9, z + 1.0, 3.0, 0.9, 0.9); return [x - 1.8, fl + 1.6, z + 0.2]; }
+  if (m.kind === "ring_wall") { for (let i = 1; i < 6; i++) { const a = Math.PI * 2 * i / 6; c.solid(x + Math.cos(a) * 3.5, fl + 0.8, z + Math.sin(a) * 3.5, 1.1, 0.9, 1.1); } return [x, fl + 1.6, z]; }
   if (m.kind === "hanging_slab") { c.solid(x, cy + 1.6, z, 3.6, 0.7, 2.6); return [x, fl + 1.4, z - 4.0]; }
   return null;
 }
@@ -447,10 +449,16 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Tilat (data/spaces.json r5): neljä alatason kammiota (yläkerrokset ovat tunnetusti navigoimattomia, ks. CLAUDE.md avoimet); kammiot c.c.halls: 6, 3, 1, 2
   const SP5 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r5;
   const hh5 = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
-  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2) };
+  // Expansion 26.11.: two more chambers outside the lower ring (appended after the old halls so old indices stay)
+  c.hall(31, 10.5, 6, 6, 3.2, 6, 2.5); c.hall(-31, 10.5, -6, 6, 3.2, 6, 2.5);
+  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2), E: hh5(7), F: hh5(8) };
   let sj5 = 5151; const j5 = (a) => { sj5 = (sj5 * 1103515245 + 12345) & 0x7fffffff; return (sj5 / 0x7fffffff - 0.5) * 2 * a; };
   c.wind([5, 10, -34], [14, 10.5, -3], 2.4, 2, 3, 0, j5);     // sisääntulokammio -> itäkammio
   c.wind([-5, 10, -34], [-14, 10.5, -3], 2.4, 2, 3, 0, j5);   // sisääntulokammio -> länsikammio
+  c.wind([17, 10.5, 0], [31, 10.5, 6], 2.4, 2, 3, 0, j5);     // C -> outer east chamber (E)
+  c.wind([0, 10, -17], [31, 10.5, 6], 2.4, 2, 3, 0, j5);      // B -> E (second route)
+  c.wind([-17, 10.5, 0], [-31, 10.5, -6], 2.4, 2, 3, 0, j5);  // D -> outer west chamber (F)
+  c.wind([0, 10, -36], [-31, 10.5, -6], 2.4, 2, 3, 0, j5);    // entrance chamber -> F (second route)
   const spaces5 = {}, glows5 = [];
   for (const k in SP5.spaces) {
     const sp = JSON.parse(JSON.stringify(SP5.spaces[k])), m = sp.main;
@@ -461,6 +469,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "portal") { c.solid(x + px * 2.4, fl + 2.0, z + pz * 2.4, 0.7, 2.4, 0.7); c.solid(x - px * 2.4, fl + 2.0, z - pz * 2.4, 0.7, 2.4, 0.7); c.solid(x, fl + 4.0, z, 3.4, 0.5, 1.0); focus = [x, fl + 1.8, z]; }
     else if (m.kind === "spikes") { for (let i = 0; i < 9; i++) { const side = i % 2 ? 1 : -1, lat = side * (1.7 + (i % 3) * 0.8), along = (i - 4) * 0.9; c.solid(x + px * lat + ux * along, fl + 1.2, z + pz * lat + uz * along, 0.35, 1.7 + 0.2 * (i % 3), 0.35); } focus = [x, fl + 2.0, z]; }   // piikit polun kummallakin puolella, kaita polku suunnassa
     else if (m.kind === "buttresses") { c.solid(x + px * 3.2 - ux * 2.5, fl + 2.0, z + pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); c.solid(x - px * 3.2 - ux * 2.5, fl + 2.0, z - pz * 3.2 - uz * 2.5, 1.0, 2.4, 1.0); focus = [x - ux * 1.0, fl + 1.8, z - uz * 1.0]; }
+    else { const ek = expKind(c, m, x, cy, z, rx, rz, low, ux, uz); if (ek) focus = ek; }
     m.focus = focus.map(v => +v.toFixed(2));
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
     sp.entrance.pos = [+ex.toFixed(2), +(cy - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
