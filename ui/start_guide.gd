@@ -1,11 +1,13 @@
 class_name StartGuide
 extends Node
-## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> hiivi nukkuvan ohi ->
-## ensimmäinen kätkö seuraavassa kammiossa -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
+## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> ensimmäinen kätkö ->
+## vapaata kuljeskelua -> hiivi nukkuvan ohi -> ensimmäinen evoluutio. Yksi asia kerrallaan; mitään ei estetä, ja ohitettu vaihe hypätään yli.
 
-enum Step { SWIM, BREATHE, INSPECT, EAT, SNEAK, STASH, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, BREATHE, INSPECT, EAT, STASH, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
 
 const BREATHE_S := 5.0
+const ROAM_S := 30.0          # kätkön jälkeen näin kauan ilman ohjetta ennen hiivintäoppia
+const SNEAK_GIVE_UP_S := 150.0
 
 var player: Player
 var hud: Hud
@@ -15,7 +17,7 @@ var _t := 0.0
 var _ate := false
 var _sleeper: Enemy
 var _sleeper_fled_t := -1.0
-var _step_before := -1
+var _near_t := 0.0
 
 
 func _ready() -> void:
@@ -90,28 +92,33 @@ func _process(delta: float) -> void:
 		Step.EAT:
 			if _ate:
 				_top_up(run, 1.0)   # syöminen antaa loput: taso 2
-				_go(Step.SNEAK)
+				_go(Step.STASH)
 			elif _t > 2.5:
 				_say("Hungry?  Eat a mushroom with %s" % _key("interact"))
 			if _t > 90.0:
 				_top_up(run, 1.0)
+				_go(Step.STASH)
+		Step.STASH:
+			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
+			if st == null or st._is_found() or _t > 120.0:
 				_go(Step.SNEAK)
+			elif _t > 5.0 and player.global_position.distance_to(st.global_position) < 10.0:
+				_say("Something is wedged under that flat stone")
 		Step.SNEAK:
 			if _sleeper == null:
 				_spawn_sleeper()
-			if _t > 5.0:   # tason nousu saa ensin rauhassa näkyä
-				if _sleeper == null or not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _passed_sleeper() or _t > 90.0:
-					_go(Step.STASH)
-				elif player.global_position.distance_to(_sleeper.global_position) < 14.0:
-					_say("Something sleeps ahead.  Press %s to creep past" % _key("sneak"))
-				elif _t > 8.0:
-					_say("A passage leads on from the back of the beach")
-		Step.STASH:
-			var st := get_tree().get_first_node_in_group("stashes_start") as Stash
-			if st == null or st._is_found() or _t > 90.0:
+			if _t < ROAM_S:
+				_say("")
+			elif _sleeper == null or not is_instance_valid(_sleeper) or _sleeper_fled_t >= 0.0 or _t > SNEAK_GIVE_UP_S:
 				_go(Step.EVOLVE)
-			elif player.global_position.distance_to(st.global_position) < 10.0:
-				_say("Something is wedged under that flat stone")
+			elif player.global_position.distance_to(_sleeper.global_position) < 15.0:
+				_say("Something is asleep over there.  Press %s and creep past" % _key("sneak"))
+				if player.global_position.distance_to(_sleeper.global_position) < 6.0:
+					_near_t += delta
+					if player.sneaking and _near_t > 3.0:
+						_go(Step.EVOLVE)   # hiivitty vierestä herättämättä
+			else:
+				_say("")
 		Step.EVOLVE:
 			GameState.hold_evolution_prompt = false
 			if player.evolving != "":
@@ -171,8 +178,14 @@ func _spawn_sleeper() -> void:
 	_sleeper.monster_id = "cellar_spider"
 	_sleeper.region_id = region.id
 	_sleeper.dormant = true
-	_sleeper.position = p + Vector3(0, 0.1, 0)
+	_sleeper.position = p   # liike pois päältä: suoraan lattiaan
 	region.add_child(_sleeper)
+	# nukkuu oikeasti: ei liikettä eikä ajattelua ennen heräämistä; matalaksi käpertynyt ja hengitys hidas
+	_sleeper.set_physics_process(false)
+	if _sleeper._em != null:
+		_sleeper._em.play("idle")
+		_sleeper._em.set_speed(0.18)
+		_sleeper._em.root.scale.y *= 0.65
 
 
 func _tick_sleeper(delta: float) -> void:
@@ -184,17 +197,17 @@ func _tick_sleeper(delta: float) -> void:
 			_sleeper.queue_free()
 		return
 	var d := player.global_position.distance_to(_sleeper.global_position)
+	if _sleeper.dormant and _sleeper.hp < _sleeper.max_hp:
+		_sleeper.dormant = false   # lyönti herättää
 	var loud := not player.sneaking and Vector2(player.velocity.x, player.velocity.z).length() > 0.6
 	if (d < 5.0 and loud) or d < 1.4 or not _sleeper.dormant:
 		_sleeper_fled_t = 0.0
+		_sleeper.set_physics_process(true)
+		if _sleeper._em != null:
+			_sleeper._em.set_speed(1.0)
+			_sleeper._em.root.scale.y /= 0.65
 		_sleeper.dormant = false
 		_sleeper.sleeping = false
 		_sleeper._begin_flee(player, 6.0, false)
 		Events.message.emit("[It stirs and scuttles away]", "info")
 
-
-func _passed_sleeper() -> bool:
-	var centre := Vector2(-28.0, 0.0)
-	var mine := Vector2(player.global_position.x, player.global_position.z).distance_to(centre)
-	var theirs := Vector2(_sleeper.global_position.x, _sleeper.global_position.z).distance_to(centre)
-	return mine > theirs + 3.0
