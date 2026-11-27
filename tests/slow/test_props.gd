@@ -57,7 +57,7 @@ func test_no_unmarked_primitives_in_nests_landmarks_pickups_and_chests() -> void
 			if r.is_ancestor_of(n):
 				roots.append(n)
 	for c in r.get_children():
-		if c is LootChest:
+		if c is LootChest and not (c is Stash):   # kätkö on maahan kuuluva kohta (litteät jäljet ja kankaat), ei malli
 			roots.append(c)
 	var seen := {}
 	for root in roots:

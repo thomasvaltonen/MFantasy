@@ -1290,7 +1290,7 @@ func _spawn_leader(n: Dictionary) -> void:
 	e.nest_pos = nest_p
 	e.is_leader = true
 	e.region_id = id
-	e.position = nest_p + Vector3(2.0, 0.1, 0.0)
+	e.position = _leader_spot(nest_p, str(n["leader"])) + Vector3(0, 0.1, 0)
 	e.set_presence("guarding", nest_p)
 	add_child(e)
 	var nn: Nest = null
@@ -1299,6 +1299,26 @@ func _spawn_leader(n: Dictionary) -> void:
 		nn = raw
 	if nn != null:
 		nn.configure(e, false)
+
+
+## Johtajan paikka pesän vierestä: lattia, jonka yllä ja ympärillä on lajin koon verran tilaa (iso johtaja syntyi muuten osin kallion sisään).
+func _leader_spot(nest_p: Vector3, species: String) -> Vector3:
+	var cfg: Dictionary = DataDB.monsters.get(species, {})
+	var sc := float(cfg.get("scale", 1.0))
+	var r := float(cfg.get("radius", 0.5)) * sc
+	var h := maxf(float(cfg.get("height", 1.75)) * sc, r * 2.0)
+	for dist in [2.0, 3.0, 1.2, 4.0, 0.0]:
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			var x: float = nest_p.x + cos(a) * dist
+			var z: float = nest_p.z + sin(a) * dist
+			var y := cave.sdf.floor_y(x, z, nest_p.y + 4.0, nest_p.y - 4.0, 0.15)
+			if y == -INF or absf(y - nest_p.y) > 3.0:
+				continue
+			var mid := Vector3(x, y + h * 0.5 + 0.2, z)
+			if cave.sdf.air(mid) < -(r + 0.1) and cave.sdf.air(Vector3(x, y + h, z)) < -0.2:
+				return Vector3(x, y, z)
+	return nest_p
 
 
 func _live_count(nest_id: String) -> int:
