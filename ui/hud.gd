@@ -754,14 +754,11 @@ func _update_hotbar() -> void:
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key_box := PanelContainer.new()
 		key_box.name = "KeyBox"
+		key_box.theme_type_variation = &"Slot"   # sama viistetty ruutu kuin taidolla
 		key_box.custom_minimum_size = Vector2(60, 24)
 		key_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var key_style := StyleBoxFlat.new()
-		key_style.bg_color = Color(0.05, 0.04, 0.03, 0.92)
-		key_style.border_color = Noir.ACCENT
-		key_style.set_border_width_all(2)
-		key_box.add_theme_stylebox_override("panel", key_style)
 		var key_l := Label.new()
+		key_l.theme_type_variation = &"HudNum"
 		key_l.add_theme_font_size_override("font_size", 14)
 		key_l.add_theme_color_override("font_color", Noir.SEL)
 		key_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
