@@ -8,7 +8,11 @@ Tila: avoin / korjattu / korjattu, tarkistettu kuvasta / jätetty.
 Työkalu: `debug/showcase_run.tscn` (eristetty `APPDATA`, ottaa kuvat ja kirjaa nykäykset).
 
 ## BLOCKER
-Ei löytynyt kahdessa läpiajossa: ei kaatumisia eikä skriptivirheitä pelin aikana (vain moottorin sulkemisen vuotovaroitukset).
+| # | Havainto | Tila |
+|---|---|---|
+| B1 | Tappava isku saattoi nostaa tason, jonka täysparannus herätti pelaajan henkiin (kuolema ei tapahtunut) | korjattu, tarkistettu läpiajossa |
+
+Muuten ei kaatumisia eikä skriptivirheitä pelin aikana (vain moottorin sulkemisen vuotovaroitukset).
 
 ## VISIBLE
 | # | Havainto | Tila |
@@ -21,8 +25,13 @@ Ei löytynyt kahdessa läpiajossa: ei kaatumisia eikä skriptivirheitä pelin ai
 | V6 | Osumavälähdys värjää vihollisen täysin yksiväriseksi | korjattu |
 | V7 | Pelaajahahmo näkyy mustana siluettina | korjattu (heikko oma hohto, `balance.json` `player.self_fill`; 0 = pois) |
 | V8 | Intro pysähtelee, kun maailmaa rakennetaan sen takana | korjattu: pisin pysähdys oli 1,6 s (löytöjen sijoittelu), nyt jaettu kuville; jäljellä kolme ~0,5 s pysähdystä intron aikana (M3) |
-| V9 | Kotelo ja munat näyttivät alkeellisilta (sileät muodot renkailla) | korjattu (särmikäs pinta ja juosteet), tarkistettava kuvasta |
-| V10 | Valikkojen pienet tekstit himmeitä | korjattu (vaaleampi himmeän tekstin sävy), tarkistettava 720p:llä |
+| V9 | Kotelo ja munat näyttivät alkeellisilta (sileät muodot renkailla) | korjattu (särmikäs pinta ja juosteet), tarkistettu kuvasta |
+| V10 | Valikkojen pienet tekstit himmeitä | korjattu (vaaleampi himmeän tekstin sävy), tarkistettu kuvista 1080p ja 720p |
+| V11 | Tab/M/V avasivat ikkunan taukovalikon päälle; kuolemaruutu saattoi jäädä toisen ikkunan alle | korjattu |
+| V12 | Tekijäruudussa tyhjät rivivälit; aiemmin luodut maailmat näkyivät suomenkielisellä nimellä | korjattu |
+| V13 | Vihollisen iskun ennakkohehku värjäsi olennon yksiväriseksi | korjattu (hehku vaimennettu), tuntuma tarkistettava |
+| V14 | Aloitusalueen kätköjen jäljet uppoutuivat tai leijuivat rinteessä; alkusienet toistensa läpi | korjattu, proppitarkistus (r1) |
+| V15 | Taisteluissa kolme uusi taito -ilmoitusta päällekkäin keskellä ruutua | avoin |
 
 ## MINOR
 | # | Havainto | Tila |
@@ -31,7 +40,8 @@ Ei löytynyt kahdessa läpiajossa: ei kaatumisia eikä skriptivirheitä pelin ai
 | M2 | Aloitusruudun "Test"-rivi näkyy vain kehitysversiossa; viedyssä pelissä sitä ei ole | ei toimenpiteitä (näytä peli viedystä exestä) |
 
 | M3 | Kolme ~0,5 s pysähdystä intron aikana (aarrehuoneet, maamerkit) | avoin |
-| M4 | Latausruutu seisoo ~5 s paikallaan ennen introa (maailman synkroninen rakennus) | avoin |
+| M4 | Latausruutu seisoo paikallaan 5–10 s (uusi maailma, jatka, kuoleman jälkeen) | avoin |
+| M5 | Vikaraporttinäppäin (?) avaa kehittäjän syöteikkunan | jätetty (käyttäjän oma työkalu); älä paina demossa |
 
 ## Päätökset (turvallisin peruttava vaihtoehto)
 - Hahmon oma hohto on materiaalin heikko emissio, ei valonlähde (linja "pelaajalla ei ole näkyvää valoa" säilyy: ympäristö ei kirkastu). Pois: `self_fill: 0`.

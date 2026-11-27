@@ -787,8 +787,8 @@ func _spawn_start_patches(st: Dictionary) -> void:
 			continue
 		if plant:
 			for k in 4:
-				var a := TAU * float(k) / 4.0 + rng.randf_range(-0.5, 0.5)
-				var r := rng.randf_range(0.25, 0.8)
+				var a := TAU * float(k) / 4.0 + rng.randf_range(-0.25, 0.25)
+				var r := rng.randf_range(0.5, 0.85)   # ei toistensa läpi
 				var q := floor_physical(g.x + cos(a) * r, g.z + sin(a) * r, g.y + 1.0)
 				if q.y != -INF:
 					Pickup.spawn_persistent(self, id, GlowSpot.ITEM, q + Vector3(0, 0.05, 0))

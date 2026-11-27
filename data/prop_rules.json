@@ -82,6 +82,12 @@
    "sink_max": 0.3,
    "why": "Pudotettu varuste lepää epätasaisella pinnalla."
   },
+  "stash": {
+   "float_max": 0.35,
+   "sink_max": 0.35,
+   "embed_max": 0.35,
+   "why": "Kätkö on maahan kuuluva kohta (kaivettu maa, laatta, jäännökset): se on tarkoituksella osin maan sisässä ja myötäilee epätasaista lattiaa."
+  },
   "chest": {
    "float_max": 0.15,
    "sink_max": 0.15,
@@ -225,8 +231,8 @@
    [
     "bone",
     "bone",
-    0.12,
-    0.12
+    0.2,
+    0.2
    ],
    [
     "coin",

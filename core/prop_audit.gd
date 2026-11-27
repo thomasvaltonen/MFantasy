@@ -111,7 +111,7 @@ static func _record(nd: Node3D) -> Rec:
 	var inv := nd.global_transform.affine_inverse()
 	for mi in meshes:
 		var m := mi as MeshInstance3D
-		if m.mesh == null or not m.visible:
+		if m.mesh == null or not m.visible or (m.get_parent() != null and m.get_parent().has_meta("audit_skip")):
 			continue
 		var bb := m.get_aabb()
 		var t := inv * m.global_transform
@@ -132,6 +132,8 @@ static func _record(nd: Node3D) -> Rec:
 		r.role = str(nd.get_meta("prop_role"))
 	elif nd.is_in_group("pickups"):
 		r.role = "pickup:" + str(nd.get_meta("item", ""))
+	elif nd is Stash:
+		r.role = "stash"
 	elif nd is LootChest:
 		r.role = "chest"
 	else:

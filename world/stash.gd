@@ -167,6 +167,20 @@ func _process(_delta: float) -> void:
 
 # --- Ulkoasu ----------------------------------------------------------------------------
 
+## Jokainen jälki omalle kohdalleen lattiaan (rinteessä tasaan asetetut leijuivat tai katosivat maan sisään); ilman lattiaa jälki jää pois.
+func _snap_marks() -> void:
+	var region := get_parent() as Region
+	if region == null or not is_inside_tree():
+		return
+	for m in _marks.get_children():
+		var mi := m as Node3D
+		var w := mi.global_position
+		var g := region.floor_physical(w.x, w.z, global_position.y + 1.2)
+		if g.y == -INF or absf(g.y - global_position.y) > 1.6:
+			mi.visible = false
+		else:
+			mi.global_position.y = g.y + 0.012
+
 func _flat(color: Color, size: Vector3, pos: Vector3, yaw := 0.0, tilt := 0.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var b := BoxMesh.new()
@@ -261,3 +275,5 @@ func _build(done: bool) -> void:
 				_look.remove_child(m)
 				_marks.add_child(m)
 			_marks.visible = revealed or done
+			_marks.set_meta("audit_skip", true)   # litteät jäljet seuraavat maastoa eivätkä kuulu kätkön tilavuuteen
+			_snap_marks()
