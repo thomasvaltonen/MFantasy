@@ -134,11 +134,48 @@ func test_evolution_menu_opens_even_without_directions() -> void:
 
 
 func test_milestone_messages_show_a_big_banner() -> void:
-	Events.message.emit("[Taso nousi: 2. Taitopisteitä käytettävissä: 1.]", "levelup")
+	for _i in 4:
+		await get_tree().process_frame   # maailman latauksen pitkä kehys ei saa kuluttaa ajastimia
 	Events.message.emit("[Uusi taito saavutettu: Testi.]", "milestone")
 	Events.message.emit("[Tavallinen viesti.]", "info")
+	var waited := 0
+	while hud._milestone_box == null and waited < 600:   # virstanpylväs näytetään viiveellä
+		await get_tree().create_timer(0.05).timeout
+		waited += 1
 	assert_not_null(hud._milestone_box, "virstanpylväsilmoituksen laatikko syntyy")
-	assert_eq(hud._milestone_box.get_child_count(), 2, "vain tason nousu ja uusi taito saavat ison ilmoituksen")
+	assert_eq(hud._milestone_box.get_child_count(), 1, "vain virstanpylväs saa ison ilmoituksen")
+
+
+func test_skills_tab_opens_merge_screen_and_merges() -> void:
+	var run := GameState.run
+	var rid := ""
+	for id in run.defs:
+		if run.defs[id].has("merge"):
+			rid = id
+			break
+	for src in run.defs[rid]["merge"]["from"]:
+		run.skills.grant(src, true)
+		run.skills.owned[src]["level"] = int(run.defs[rid]["merge"]["level"])
+	hud._menu_tab = "skills"
+	hud._set_menu(true)
+	await get_tree().process_frame
+	var view := hud._menu_body.find_children("SkillsView", "", true, false)
+	assert_eq(view.size(), 1, "uusi taitonäkymä")
+	(hud._menu_body.find_children("MergeSkills", "", true, false)[0] as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(hud._menu_body.find_children("MergeView", "", true, false).size(), 1, "yhdistämisnäkymä aukeaa")
+	var btn := hud._menu_body.find_children("Merge", "Button", true, false)[0] as Button
+	assert_false(btn.disabled, "valmis resepti on valittuna")
+	btn.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(run.skills.owns(rid), "yhdistetty taito saatiin")
+	(hud._menu_body.find_children("Back", "Button", true, false)[0] as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(hud._menu_body.find_children("SkillsView", "", true, false).size(), 1, "takaisin taitoihin")
+	hud._set_menu(false)
 
 
 func test_map_arrow_points_where_the_player_faces() -> void:

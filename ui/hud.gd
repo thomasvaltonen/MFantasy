@@ -272,7 +272,7 @@ func _ready() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(1060, 660)
+	panel.custom_minimum_size = MENU_SIZE
 	_menu.add_child(panel)
 	_menu.visibility_changed.connect(func() -> void:
 		if _menu.visible:
@@ -868,6 +868,7 @@ func _set_menu(open: bool) -> void:
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	if open:
+		CharacterMenu.merge_open = false   # avattaessa aina tavallinen näkymä
 		_rebuild_menu()
 
 
@@ -982,6 +983,7 @@ var _card_parent: Control
 
 
 var _menu_tab := "inv"
+const MENU_SIZE := Vector2(1520, 868)   # Tab-valikko täyttää suurimman osan ruudusta (pohjaruutu vähintään 1600 x 900)
 
 
 func _rebuild_menu() -> void:
