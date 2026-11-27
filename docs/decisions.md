@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-27 – Vastustajat koon mukaan: mitä pelaaja voi päihittää
+Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): voitettavuus riippuu olennon koosta, ei paikasta. Pienet: alussa voitettavissa varoen, myöhemmin helppoja. Pelaajan kokoiset: alussa vain oveluudella (yllätys, yksi kerrallaan), myöhemmin reilussa taistelussa. Isot: alussa kierretään, myöhemmin valmistautuneena ja ympäristöä hyödyntäen. Jättiläiset: alussa katsotaan kaukaa, loppupelin tavoite ja silloinkin oveluudella. Myöhemmäksi jätetty: voiko taitava pelaaja kaataa ison jo varhain (visio: kyllä, mutta mekaniikkaa, joka tuntuisi pelissä hyvältä, ei vielä ole).
+Syy: käyttäjän linja.
+Vaikutus (toteutuksessa): lajiarvojen ja evoluutioiden tasapaino näitä neljää kokoluokkaa vastaan (bottiajo).
+
 ## 2026-11-27 – Luolassa ei vaikeusportaita; jättiläinen ei välitä pienestä
 Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): (1) Alueilla, kerroksilla tai korkeudella ei ole vaikeushierarkiaa; lajit asuvat siellä, missä niiden elinympäristö on. (2) Jättiläiseen voi törmätä heti alussa (ei käsikirjoitettuna), jotta pelaaja näkee, millaisia olentoja luolassa on. (3) Jättiläinen ei välitä pienestä, ellei tämä mene liian lähelle tai ärsytä sitä: se syö, kulkee tai nukkuu omissa oloissaan. Pelaaja ehtii nähdä sen koko koon, tuntea tärinän ja perääntyä; iholle menevä kuolee.
 Syy: käyttäjän linja.
