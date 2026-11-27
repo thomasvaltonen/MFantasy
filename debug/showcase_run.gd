@@ -44,6 +44,7 @@ func shot(name: String) -> void:
 	_shot_n += 1
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, _shot_n, name])
+	_last_usec = 0   # kuvan tallennus ei ole pelin nykäys
 
 
 func wait(s: float) -> void:
@@ -282,7 +283,8 @@ func _drive() -> void:
 		await wait(3.0)
 		Input.action_release("interact")
 		await shot("stash_after")
-		await esc()
+		if hud().modal_open():
+			await esc()
 	var chest := nearest("inspectables", func(n: Node3D) -> bool: return n is LootChest and not (n is Stash))
 	if chest != null and put_near(chest.global_position, 1.6):
 		await wait(0.8)
@@ -290,25 +292,26 @@ func _drive() -> void:
 		await key("interact")
 		await wait(1.0)
 		await shot("chest_open")
-		await esc()
+		if hud().modal_open():
+			await esc()
 	_stage("menus")
 	await key("menu")
 	await wait(0.8)
 	await shot("menu_main")
-	var tabs: Array = []
-	for b in hud()._menu.find_children("*", "Button", true, false):
-		if (b as Button).toggle_mode and (b as Button).visible:
-			tabs.append(b)
-	for k in mini(tabs.size(), 4):
-		(tabs[k] as Button).pressed.emit()
-		await wait(0.5)
-		await shot("menu_tab%d" % k)
+	for name in ["SKILLS", "SETTINGS"]:
+		for b in hud()._menu.find_children("*", "Button", true, false):
+			if (b as Button).text.to_upper() == name and (b as Button).is_visible_in_tree():
+				(b as Button).pressed.emit()
+				await wait(0.6)
+				await shot("menu_" + name.to_lower())
+				break
 	await esc()
 	GameState.world.flags["map"] = true
 	await key("map")
 	await wait(1.0)
 	await shot("map")
 	await esc()
+	await wait(0.5)
 	await esc()
 	await wait(0.6)
 	await shot("pause")
@@ -318,6 +321,7 @@ func _drive() -> void:
 	p.take_hit(9999.0, p.global_position + Vector3(1, 0, 0), 0.0, "showcase")
 	await wait(4.0)
 	await shot("death")
+	print("SC dead=", p.state == Player.State.DEAD)
 	await key("retry")
 	t = 0.0
 	while (world() == null or player() == null or player() == p) and t < 60.0:

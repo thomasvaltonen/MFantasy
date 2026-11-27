@@ -1144,6 +1144,11 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 	_dead = true
 	_menu.visible = false
 	_evo_menu.visible = false
+	_close_pause()
+	if _map != null and is_instance_valid(_map):
+		_toggle_map()
+	if _loot != null and is_instance_valid(_loot):
+		_close_loot()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	for c in _death_box.get_children():
@@ -1231,6 +1236,10 @@ func _input(event: InputEvent) -> void:
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
 		_restart_now()
+	elif _pause != null and is_instance_valid(_pause):
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_close_pause()   # tauolla muut näppäimet eivät avaa ikkunoita taukovalikon päälle
 	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		_toggle_menu()

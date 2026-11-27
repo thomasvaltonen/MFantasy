@@ -37,9 +37,18 @@ static func list() -> Array[Dictionary]:
 			continue
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary:
-			out.append({"id": id, "name": str(parsed.get("name", "")) if str(parsed.get("name", "")) != "" else "Saved world", "last_played": int(parsed.get("last_played", 0))})
+			out.append({"id": id, "name": _display_name(str(parsed.get("name", ""))), "last_played": int(parsed.get("last_played", 0))})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["last_played"]) > int(b["last_played"]))
 	return out
+
+
+## Näytettävä nimi: aiemmat oletusnimet ("Maailma N") näytetään englanniksi; pelaajan omat nimet sellaisinaan.
+static func _display_name(stored: String) -> String:
+	if stored == "":
+		return "Saved world"
+	if stored.begins_with("Maailma ") and stored.trim_prefix("Maailma ").is_valid_int():
+		return "World " + stored.trim_prefix("Maailma ")
+	return stored
 
 
 ## Valitsee maailman: WorldStaten ja Saven tiedostot osoittavat sen kansioon.

@@ -304,14 +304,14 @@ func _show_credits() -> void:
 	title.theme_type_variation = &"Title"
 	v.add_child(title)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(700, 340)
+	sc.custom_minimum_size = Vector2(700, 420)
 	v.add_child(sc)
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 680
 	l.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	var f := FileAccess.open("res://assets/CREDITS_GAME.md", FileAccess.READ)
-	l.text = f.get_as_text() if f != null else "Credits are missing."
+	l.text = f.get_as_text().replace("", "") if f != null else "Credits are missing."
 	sc.add_child(l)
 	_back_button(v)
 

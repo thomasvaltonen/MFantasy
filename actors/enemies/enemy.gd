@@ -1371,7 +1371,7 @@ func _tick_telegraph(delta: float) -> void:
 		if _player_alive():
 			_face_player(delta, _turn * 0.6)
 	for m in _em.mats:
-		m.emission_energy_multiplier = 0.5 + 1.5 * (_t / _tele())
+		m.emission_energy_multiplier = 0.1 + 0.45 * (_t / _tele())   # iskun ennakko näkyy, muodot jäävät
 	if _t >= _tele():
 		state = S.STRIKE
 		_t = 0.0

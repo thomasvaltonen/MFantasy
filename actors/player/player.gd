@@ -448,9 +448,10 @@ func _physics_process(delta: float) -> void:
 	var starve_dps := run.tick_hunger(delta)
 	if starve_dps > 0.0 and state != State.DEAD:
 		vitals.damage(starve_dps * delta)
-		Events.counter.emit("starved_seconds", delta)
 		if vitals.is_dead():
 			_die("Hunger")
+		else:
+			Events.counter.emit("starved_seconds", delta)
 	vitals.stamina_regen = _stamina_regen_base * (1.0 + mod("stamina_regen_mult")) * (float(DataDB.balance["hunger"]["low_regen_mult"]) if run.is_hungry() else 1.0)   # Kestävyys-taito nopeuttaa palautumista
 	vitals.tick(delta, 1.0 + mod("mp_regen_mult"))
 	if state != State.DEAD and mod("hp_regen") > 0.0:
@@ -1275,7 +1276,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	var final := amount * (1.0 - resist) / _defense_mult()
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
 	vitals.damage(final)
-	Events.took_damage.emit(type, final)
+	var lethal := vitals.is_dead()
+	if not lethal:
+		Events.took_damage.emit(type, final)   # tappava isku ei kerrytä taitoja: tason nousun täysparannus herätti pelaajan henkiin
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), DamageNumber.fmt(final), "taken")
 	Fx.shake.emit(0.12, 0.25)
 	# Raskaan iskun lataus on panssaroitu: osuma ei keskeytä, mutta vahinko menee läpi.
@@ -1288,7 +1291,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	velocity.z = away.z * kb
 	_eat_target = null
 	_flash(Color(1, 0.2, 0.1))
-	if vitals.is_dead():
+	if lethal:
 		_die(source)
 		return
 	if armored:
