@@ -23,6 +23,21 @@ var _busy := false
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
+	var region_id := str(DataDB.regions["start_region"])
+	var cave: Dictionary = DataDB.region_def(region_id)["cave"]
+	var ready_now := CaveWorld.is_cached(cave, "region_" + region_id) or not GameState.warm_neighbors
+	if ready_now:
+		_build_background()
+	_build_ui()
+	if not ready_now:
+		_warm_then_build(cave.duplicate(true), region_id)   # ensimmäinen käynnistys: luola lasketaan taustalla, valikko toimii heti
+	Sfx.set_mood(str(DataDB.audio["moods"]["start"]), 4.0)
+	Sfx.drips_enabled = false
+	_fade.color.a = 1.0
+	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
+
+
+func _build_background() -> void:
 	_region = Region.new()
 	_region.ambient_floor = 0.5   # aloitusruudun tausta näkyy selvästi (käyttäjä: liian pimeä)
 	_region.allow_moon = false
@@ -40,12 +55,38 @@ func _ready() -> void:
 	lamp.omni_range = 20.0
 	lamp.shadow_enabled = false
 	_cam.add_child(lamp)
-	_build_ui()
 	_update_camera(0.0)
-	Sfx.set_mood(str(DataDB.audio["moods"]["start"]), 4.0)
-	Sfx.drips_enabled = false
-	_fade.color.a = 1.0
-	create_tween().tween_property(_fade, "color:a", 0.0, 1.6)
+
+
+## Säie säilyy näkymän vaihdon yli (static): maailman lataus odottaa samaa lukkoa eikä pääsäie jumitu.
+static var _warm: Thread
+
+
+## Kun luolaa ei ole vielä välimuistissa, se lasketaan säikeessä ja taustakuva ilmestyy valmistuttuaan; siihen asti tumma tausta.
+func _warm_then_build(cave: Dictionary, region_id: String) -> void:
+	var back := CanvasLayer.new()
+	back.layer = -1
+	add_child(back)
+	back.add_child(Noir.backdrop(1.0))
+	var note := Label.new()
+	note.text = "Preparing the cave for the first time..."
+	note.theme = Noir.make_theme()
+	note.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	note.offset_top = -60
+	back.add_child(note)
+	if _warm == null or not _warm.is_started():
+		_warm = Thread.new()
+		_warm.start(func() -> void: CaveWorld.warm(cave, "region_" + region_id))
+	while _warm.is_alive():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	_warm.wait_to_finish()
+	if _busy:
+		return   # pelaaja on jo lähdössä peliin
+	_build_background()
+	back.queue_free()
 
 
 ## Alkunäytön kameran reitti halleja ja niitä yhdistäviä tunneleita pitkin: reitti seuraa luolan omia tunnelien keskilinjoja ja salien keskipisteitä,
@@ -123,6 +164,8 @@ static func make_curve(points: Array) -> Curve3D:
 
 
 func _update_camera(delta: float) -> void:
+	if _path == null or _cam == null:
+		return
 	_t += delta * 1.1
 	var len := _path.get_baked_length()
 	var pos := _path.sample_baked(fposmod(_t, len), true)

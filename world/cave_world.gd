@@ -180,6 +180,6 @@ static func warm(data: Dictionary, cache_name: String) -> void:
 		lock.unlock()
 		return
 	var wsdf := CaveSdf.new(data)
-	var gen := CaveIslands.strip(CaveGen.generate(wsdf, float(data.get("cell", 0.7)), int(data.get("chunk", 16))), _keep_boxes(data), wsdf.bounds_min, wsdf.bounds_max)   # ei Node-oliota: sopii taustasäikeeseen; irralliset palat pois kuten generate()
+	var gen := CaveIslands.strip(CaveGen.generate(wsdf, float(data.get("cell", 0.7)), int(data.get("chunk", 16)), true), _keep_boxes(data), wsdf.bounds_min, wsdf.bounds_max)   # ei Node-oliota: sopii taustasäikeeseen; irralliset palat pois kuten generate()
 	_save_cache(path, gen)
 	lock.unlock()

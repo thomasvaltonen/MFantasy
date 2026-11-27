@@ -12,7 +12,10 @@ class _Slot:
 const PADG := 5   # näytekerroksia yli palojen reunan (pehmennys kolmella akselilla ja siivous)
 
 
-static func generate(sdf: CaveSdf, cell: float, chunk_n: int) -> Array:
+## `background` (taustalämmitys): vain osa työsäikeistä ja matala prioriteetti, jotta piirto ja ruudunpäivitys eivät jää odottamaan
+## (kaikki säikeet varattuina ensimmäisen käynnistyksen ikkuna jäätyi noin minuutiksi).
+static func generate(sdf: CaveSdf, cell: float, chunk_n: int, background := false) -> Array:
+	var tasks := maxi(OS.get_processor_count() / 3, 1) if background else -1
 	var out: Array = []
 	var span := cell * chunk_n
 	var bmin := sdf.bounds_min
@@ -55,7 +58,7 @@ static func generate(sdf: CaveSdf, cell: float, chunk_n: int) -> Array:
 							else:
 								v = sampler.call(bmin + Vector3(bx + xx - PADG - 1, by + yy - PADG - 1, z0 + zz - PADG - 1) * c_cell)
 							blk[(bx + xx) + gx * ((by + yy) + gy * zz)] = v
-		(slabs[bz] as _Slot).data = blk, nzb, -1, true, "cave samples")
+		(slabs[bz] as _Slot).data = blk, nzb, tasks, not background, "cave samples")
 	WorkerThreadPool.wait_for_group_task_completion(t1)
 	var raw := PackedFloat32Array()
 	for sl in slabs:
@@ -83,7 +86,7 @@ static func generate(sdf: CaveSdf, cell: float, chunk_n: int) -> Array:
 				var dst := P * (y + P * z)
 				for x in P:
 					local[dst + x] = field[src + x]
-		(results[i] as _Slot).data = SurfaceNets.mesh_field(local, bmin + Vector3(cx, cy, cz) * span, c_cell, c_n), total, -1, true, "cave chunks")
+		(results[i] as _Slot).data = SurfaceNets.mesh_field(local, bmin + Vector3(cx, cy, cz) * span, c_cell, c_n), total, tasks, not background, "cave chunks")
 	WorkerThreadPool.wait_for_group_task_completion(t2)
 	if OS.get_environment("CAVE_PROFILE") != "":
 		print("cave: sampling %d ms, smoothing %d ms, meshing %d ms (%d x %d x %d samples)" % [t_sample, t_smooth, Time.get_ticks_msec() - tp - t_sample - t_smooth, gx, gy, gz])
