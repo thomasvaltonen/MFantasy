@@ -69,6 +69,9 @@ func _ready() -> void:
 	var hints := Hints.new()   # luontevat vihjeet lokiin (data/hints.json)
 	hints.hud = self
 	add_child(hints)
+	var instinct := Instinct.new()   # first encounter and the body's reaction to danger
+	instinct.hud = self
+	add_child(instinct)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.loot_opened.connect(_open_loot)
 	_root = Control.new()

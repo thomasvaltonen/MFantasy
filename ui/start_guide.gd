@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		_plate.visible = false   # valikko tai tauko: ohje ei jää ikkunan alle
 		return
-	_plate.visible = _plate.text != ""
+	_plate.visible = _plate.text != "" and not Instinct.speaking   # one lesson at a time
 	_t += delta
 	var evolved := run.form_id != "goblin_baby"
 	if evolved and step < Step.AFTER:

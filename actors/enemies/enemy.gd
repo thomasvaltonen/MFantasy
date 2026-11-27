@@ -73,6 +73,8 @@ var has_anchor := false
 var roamer_id := ""         # pesän ulkopuolinen kulkija (simulaation tapahtumasta); tyhjä = pesän asukas tai vartija
 var _arrived := false
 signal presence_done(e: Enemy)
+
+var calm_t := 0.0   ## first encounter (ui/instinct.gd): busy and looking away, notices only a loud or touching player
 var _aggro_t := 0.0  # vahingon jälkeen tietää pelaajan paikan tämän ajan
 var _after_stagger_flee := false
 var sleeping := false  # nukkuja: huomaa huonosti (näkö ja kuulo heikentyneet) kunnes herää (huomio, isku tai hälytys)
@@ -232,6 +234,8 @@ func _territory_trigger() -> float:
 
 
 func _can_notice_player() -> bool:
+	if calm_t > 0.0:
+		return false
 	if GameState.ghost_mode:
 		return false
 	if not _player_alive():
@@ -391,6 +395,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
+	if calm_t > 0.0:
+		_tick_calm(delta)
+		if calm_t > 0.0:
+			_step_up()
+			move_and_slide()
+			_update_visuals(delta)
+			return
 	_eco_t -= delta
 	if _eco_t <= 0.0:
 		_eco_t = 0.5
@@ -1462,6 +1473,31 @@ func is_aware_of_player() -> bool:
 	return not is_dead and state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT]
 
 
+## Turns its back on `from` and stays busy for `secs` seconds (or until disturbed).
+func calm(from: Vector3, secs: float) -> void:
+	calm_t = secs
+	state = S.IDLE
+	var away := global_position - from
+	if Vector2(away.x, away.z).length() > 0.1:
+		_facing = atan2(-away.x, -away.z)
+
+
+func _tick_calm(delta: float) -> void:
+	calm_t -= delta
+	var disturbed := provoked or _aggro_t > 0.0 or not (state in [S.IDLE, S.WANDER])
+	if not disturbed and _player_alive() and _player is Player:
+		var pl := _player as Player
+		var c: Dictionary = DataDB.hints["first_encounter"]
+		var d := global_position.distance_to(pl.global_position)
+		var loud := not pl.sneaking and Vector2(pl.velocity.x, pl.velocity.z).length() > 0.5
+		disturbed = d < float(c["touch_range"]) or (loud and d < float(c["loud_range"]))
+		_check_stealth_pass(delta)
+	if disturbed:
+		calm_t = 0.0
+		return
+	_stop(delta)
+
+
 ## Ei ole huomannut pelaajaa: vaeltaa tai seisoo. Hyökkäys silloin on "huomaamaton".
 func is_unaware() -> bool:
 	return state == S.IDLE or state == S.WANDER
@@ -1470,6 +1506,7 @@ func is_unaware() -> bool:
 func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false) -> void:
 	if is_dead:
 		return
+	calm_t = 0.0
 	if state == S.RECOVER:
 		_learn_note("punished_recover")
 		amount *= _learn_fx("recover_dmg_mult")

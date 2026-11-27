@@ -1,6 +1,17 @@
 {
  "_comment": "Luontevat järjestelmävihjeet oikean alakulman lokiin (ui/hints.gd): kukin kerran per peli. when = Conditions-ehtokieli (counter/skill) tai state: pouch:<esine>, near:<esine>, hungry, low_hp, skill_points, carrying. {näppäin} korvataan näppäimen nimellä.",
  "gap_s": 11.0,
+ "first_encounter": {
+  "_comment": "First creature met (ui/instinct.gd): it is busy and looking away; a short instinct line with a key cap appears only for what the player has not done yet. Ranges in metres, times in seconds.",
+  "range": 20.0, "max_rank": 3.0, "group_radius": 8.0, "calm_s": 45.0, "touch_range": 1.1, "loud_range": 5.0, "leave_range": 30.0,
+  "sneak_after_s": 1.5, "inspect_range": 14.0, "strike_range": 2.6, "chew_s": 2.2,
+  "breath_s": 3.6, "danger_range": 12.0, "danger_hits": 4.0,
+  "lines": {
+   "sneak": {"text": "Small steps, quiet", "action": "sneak"},
+   "inspect": {"text": "Look closer, know it", "action": "appraise"},
+   "strike": {"text": "It has not seen you", "action": "attack_light"}
+  }
+ },
  "hints": [
   {"id": "gnaw_near", "state": "near:mineral", "in_guide": true, "text": "[Rock. A goblin's teeth can manage it, though it barely fills you. Some say you become what you chew.]"},
   {"id": "gnaw", "when": {"counter": "ate_mineral", "gte": 1}, "in_guide": true, "text": "[It crunches. Something in you does not mind. Keep at it and your body may take after the stone.]"},

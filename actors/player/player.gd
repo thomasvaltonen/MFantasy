@@ -1116,7 +1116,7 @@ func _aimed_inspectable() -> Node3D:
 func _alert_near_appraise(ac: Dictionary) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en == null or en.is_dead or en.dormant or en.global_position.distance_to(global_position) > float(ac["alert_range"]):
+		if en == null or en.is_dead or en.dormant or en.calm_t > 0.0 or en.global_position.distance_to(global_position) > float(ac["alert_range"]):
 			continue
 		if float(en.cfg["sight_range"]) >= float(ac["alert_sight_min"]) and GameState.rng.randf() < float(ac["alert_chance"]):
 			en.alarmed()

@@ -15,6 +15,7 @@ func run() -> void:
 	GameState.world = null
 	RunState.start_form = "goblin_weak"   # tests start from the grown-up start form; the baby form has its own tests
 	GameState.dry_start = true   # the real start is the bottom of the start pool (swimming: no attacks, no rest); most tests need dry land
+	Instinct.enabled = false   # the first-encounter calm would change enemy behaviour in other tests; test_instinct turns it on
 	GameState.saving_enabled = true   # testit käyttävät omia tallennuspolkujaan; pelissä tallennus on pois (25.11.), tallennusta testaavat testit tarvitsevat sen päälle
 	for f in ["user://test_world.json", "user://test_save.json"]:
 		if FileAccess.file_exists(f):
