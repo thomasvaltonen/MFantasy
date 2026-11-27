@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-27 – Luolan eteneminen: ei lukkoja, ulos oveluudella
+Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): (1) Yhtään aluetta ei lukita; nykyiset kolme siirtymän ehtoa (`requires`) poistetaan toteutuksessa. (2) Ulos pääsee tappamatta suurta vastustajaa, periaatteessa heti alussa, mutta se on vaikeaa eikä peli ohjaa sinne (ei karttamerkkiä, ei tavoitetekstiä; alkuohjaus päättyy 1. evoluutioon). (3) Ei erillistä uloskäynnin vartijaa: lähellä vain asuu vaarallinen olento omine tarpeineen, jolloin tilaisuuksia syntyy. (4) Vaara kerrotaan ensisijaisesti ympäristöllä; tekstivihje tukee, kertoo mitä goblin aistii (ei mitä pitää tehdä), kerran. (5) Aikatauluja ei päätetä vielä.
+Syy: käyttäjän linja.
+Vaikutus (toteutuksessa): `gen_regions.js` siirtymät, ulkoalueen kestettävä heikko pelaaja, perääntymisreitit kovien alueiden sisäänkäynneille, `data/hints.json`.
+
 ## 2026-11-26 – Pesällä ei ole erillistä johtajaa
 Päätös (käyttäjä): vartija on johtaja; erillinen `leader` poistettiin yleissääntönä (r1 n1 ja r2 n1 menettivät sen). Poikkeukset vain perustellusta syystä (iso pesä tms.); nyt yksi: r1:n kuilupesän johtaja (käyttäjän pyyntö).
 Syy: yhtenäinen logiikka; kahden saman lajin Orcin leiri oli seurausta erillisestä johtajasta.
