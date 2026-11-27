@@ -11,6 +11,7 @@ Työkalu: `debug/showcase_run.tscn` (eristetty `APPDATA`, ottaa kuvat ja kirjaa 
 | # | Havainto | Tila |
 |---|---|---|
 | B1 | Tappava isku saattoi nostaa tason, jonka täysparannus herätti pelaajan henkiin (kuolema ei tapahtunut) | korjattu, tarkistettu läpiajossa |
+| B2 | Ensimmäisellä käynnistyksellä (tai luolamuutoksen jälkeen) ikkuna jäätyi noin 70 s: taustalaskenta varasi kaikki työsäikeet | korjattu, tarkistettu viedyssä pelissä (vastaa koko ajan; taustakuva ilmestyy noin 50 s kohdalla) |
 
 Muuten ei kaatumisia eikä skriptivirheitä pelin aikana (vain moottorin sulkemisen vuotovaroitukset).
 
