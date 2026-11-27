@@ -66,7 +66,13 @@ static func _stones(region: Node3D, holder: Node3D, center: Vector3, rng: Random
 			continue
 		var st := PropKit.make("rock", rng, rng.randf_range(0.55, 0.75), "width", Vector3(1.0, rng.randf_range(2.4, 3.2), 0.8))
 		holder.add_child(st)
-		st.position = g - Vector3(0, 0.25, 0)   # pystykivi uppoaa osin maahan: rinteessäkin tukeva
+		var low := g.y
+		for off in [Vector2(0.35, 0), Vector2(-0.35, 0), Vector2(0, 0.35), Vector2(0, -0.35)]:
+			var q: Vector3 = region.floor_near(g.x + off.x, g.z + off.y, g.y + 1.0)
+			if q.y != -INF:
+				low = minf(low, q.y)
+		st.set_meta("prop_role", "standing_stone")
+		st.position = Vector3(g.x, low - 0.2, g.z)   # pystykivi on istutettu maahan: jalanjäljen alimman kohdan mukaan, ettei mikään reuna jää ilmaan
 		st.rotation.y = a
 	var mid: Vector3 = region.floor_near(center.x, center.z, center.y)
 	if mid.y != -INF and region._flat_spot(mid, 0.7, 0.2):

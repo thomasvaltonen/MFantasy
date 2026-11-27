@@ -6,7 +6,7 @@ extends Node
 
 enum Step { SWIM, BREATHE, INSPECT, EAT, EVOLVE, BECOMING, AFTER, DONE }
 
-const BREATHE_S := 5.0
+const BREATHE_S := 1.0   ## näin kauan rantautumisen jälkeen katse kääntyy sieniin ja ohje ilmestyy
 
 var player: Player
 var hud: Hud
@@ -37,6 +37,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	GameState.hold_evolution_prompt = false
+	if is_instance_valid(player):
+		player.look_side = 0.0
 
 
 func _on_ate() -> void:
@@ -83,22 +85,22 @@ func _process(delta: float) -> void:
 				player._anim_lock = 0.0   # liikkeelle lähtö keskeyttää kyyristymisen
 			if _t >= BREATHE_S:
 				_go(Step.INSPECT)
+				player.look_side = 0.55
+				var target := _nearest_mushroom()
+				if target != null:
+					player.look_toward(target.global_position + Vector3(0, 0.18, 0), 1.2)
 		Step.INSPECT:
-			# vihje vasta, kun pelaaja on pois vedestä ja katsoo sieniä
-			if _looking_at_mushrooms():
-				_seen_mushrooms = true
-				_say("Glowing mushrooms!  Aim at them and press %s to inspect" % _key("appraise"))
-			elif not _seen_mushrooms or not _mushrooms_near(12.0):
-				_say("")
+			_say("Glowing mushrooms!  Aim at them and press %s to inspect" % _key("appraise"))
 			if run.discovered.has("first_inspect"):
-				_top_up(run, 0.5)
 				_go(Step.EAT)
 		Step.EAT:
+			if _t > 1.0:
+				player.look_side = 0.0
 			if _ate:
-				_top_up(run, 1.0)   # syöminen antaa loput: taso 2
+				player.look_side = 0.0
 				_go(Step.EVOLVE)
-			elif _t > 2.5:
-				_say("Hungry?  Eat a mushroom with %s" % _key("interact"))
+			elif _t > 0.6:
+				_say("Now eat it:  walk up to a mushroom and press %s" % _key("interact"))
 			if _t > 90.0:
 				_top_up(run, 1.0)
 				_go(Step.EVOLVE)
@@ -130,32 +132,14 @@ func _process(delta: float) -> void:
 			queue_free()
 
 
-var _seen_mushrooms := false
-
-
-## Onko jokin hehkusieni lähellä (m).
-func _mushrooms_near(range_m: float) -> bool:
+## Lähin hehkusieni (katseen kohde).
+func _nearest_mushroom() -> Pickup:
+	var best: Pickup = null
 	for n in get_tree().get_nodes_in_group("pickups"):
 		var pk := n as Pickup
-		if pk != null and pk.item_id == GlowSpot.ITEM and pk.global_position.distance_to(player.global_position) < range_m:
-			return true
-	return false
-
-
-## Katsooko kamera sieniä: pelaaja maalla ja jokin hehkusieni 11 m sisällä lähellä ruudun keskustaa.
-func _looking_at_mushrooms() -> bool:
-	if player.swimming:
-		return false
-	var cam: Camera3D = player._camera
-	var fwd := -cam.global_transform.basis.z
-	for n in get_tree().get_nodes_in_group("pickups"):
-		var pk := n as Pickup
-		if pk == null or pk.item_id != GlowSpot.ITEM or pk.global_position.distance_to(player.global_position) > 11.0:
-			continue
-		var to := (pk.global_position + Vector3(0, 0.2, 0) - cam.global_position).normalized()
-		if fwd.dot(to) > 0.94:   # noin 20 asteen sisällä keskeltä
-			return true
-	return false
+		if pk != null and pk.item_id == GlowSpot.ITEM and (best == null or pk.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position)):
+			best = pk
+	return best
 
 
 ## Nostaa kokemuksen osuuteen `frac` tarvittavasta (ei koskaan vähennä).
@@ -169,7 +153,7 @@ func _top_up(run: RunState, frac: float) -> void:
 
 ## Maihin noustessa vauva kyyristyy hetkeksi ja haukkoo henkeä.
 func _catch_breath() -> void:
-	player._anim_lock = 3.0
+	player._anim_lock = 1.0
 	player._play("Crouch_Idle", 1.0, 0.35, true)
 	Sfx.play("breath_heavy", 0.0, -2.0)
 	get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.play("breath_heavy", 0.0, -7.0))

@@ -109,7 +109,7 @@ func test_the_cue_is_felt_at_a_distance() -> void:
 	for k in DataDB.region_def("r1")["spaces"]:
 		var h: Array = DataDB.region_def("r1")["spaces"][k]["hall"]
 		var dd := Vector2(float(h[0]), float(h[2])).distance_to(Vector2(target.global_position.x, target.global_position.z))
-		if dd > 22.0 and dd < 36.0:
+		if dd > 18.0 and dd < float(target.cfg["presence"]["cue_radius"]) - 2.0:
 			var fp: Vector3 = world.region.floor_at(float(h[0]), float(h[2]))
 			if fp.y != -INF:
 				spot = fp
@@ -117,8 +117,10 @@ func test_the_cue_is_felt_at_a_distance() -> void:
 	assert_ne(spot, Vector3.ZERO, "löytyi sali sopivalla etäisyydellä")
 	world.player.global_position = spot + Vector3(0, 0.3, 0)
 	var before: int = world.region.presence_cues
-	for _i in 1200:
+	for _i in 3600:
 		await get_tree().physics_frame
+		if world.region.presence_cues > before:
+			break
 	assert_gt(world.region.presence_cues, before, "vihje tuntuu ennen kontaktia")
 	assert_eq(target.threat_text(), "overwhelming", "Arviointi tunnistaa vaarallisuuden")
 

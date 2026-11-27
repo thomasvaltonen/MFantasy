@@ -380,6 +380,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(80.0))
 		if absf(event.relative.y) > 2.0:
 			_settle_cam = false   # pelaaja ohjaa itse
+		if event.relative.length() > 2.0:
+			_look_point = null
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -519,6 +521,16 @@ func _physics_process(delta: float) -> void:
 
 const SETTLE_PITCH := 0.087
 var _settle_cam := false
+var _look_point: Variant = null   ## kamera kääntyy tähän pisteeseen (alkuohjaus); hiiren liike keskeyttää
+var _look_left := 0.0
+var look_side := 0.0   ## kameran sivusiirtymä (alkuohjaus: hahmon pää ei peitä katseen kohdetta)
+var _look_side_s := 0.0
+
+
+## Kääntää katseen ja hahmon pehmeästi kohti pistettä `seconds` sekunnin ajan.
+func look_toward(point: Vector3, seconds := 1.0) -> void:
+	_look_point = point
+	_look_left = seconds
 
 
 ## Kameran kallistus asteina (positiivinen = ylös); käytetään esim. uintialoituksessa.
@@ -1057,7 +1069,8 @@ func _appraise() -> void:
 		return
 	vitals.spend_mp(look_cost)
 	if not run.discovered.has("first_inspect"):
-		run.discovered["first_inspect"] = true   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
+		run.discovered["first_inspect"] = true
+		run.grow_baby.call_deferred()   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
 		vitals.mp = 0.0
 		Events.message.emit("[Your first inspection drained all your strength]", "info")
 	if target != null:
@@ -1430,6 +1443,16 @@ func _process(delta: float) -> void:
 	if _settle_cam:
 		_pitch = move_toward(_pitch, SETTLE_PITCH, 1.4 * delta)
 		_settle_cam = not is_equal_approx(_pitch, SETTLE_PITCH)
+	if _look_point != null:
+		var to: Vector3 = (_look_point as Vector3) - _camera.global_position
+		var k := minf(1.0, 5.0 * delta)
+		_yaw = lerp_angle(_yaw, atan2(-to.x, -to.z), k)
+		_pitch = lerpf(_pitch, clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.7, 0.2), k)
+		facing = lerp_angle(facing, _yaw, k)
+		_settle_cam = false
+		_look_left -= delta
+		if _look_left <= 0.0:
+			_look_point = null
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
 	_spring.spring_length = _clear_cam_dist()
 
@@ -1475,7 +1498,8 @@ func _update_zoom(delta: float) -> void:
 	_zoom_t = move_toward(_zoom_t, 1.0 if want else 0.0, float(zc["lerp_speed"]) * delta)   # lukitus kesken zoomin: kuva palaa pehmeästi
 	_zoom_s = _zoom_t * _zoom_t * (3.0 - 2.0 * _zoom_t)
 	_camera.fov = lerpf(float(DataDB.balance["camera"]["fov"]), float(zc["fov"]), _zoom_s)
-	_camera.position.x = float(zc["shoulder"]) * _zoom_s   # olan yli: kamera siirtyy sivuun, ettei hahmon pää peitä kuvaa
+	_look_side_s = move_toward(_look_side_s, look_side, 1.6 * delta)
+	_camera.position.x = float(zc["shoulder"]) * _zoom_s + _look_side_s * (1.0 - _zoom_s)   # olan yli: kamera siirtyy sivuun, ettei hahmon pää peitä kuvaa
 
 
 ## Hiiren herkkyyden kerroin: nykyinen fov suhteessa normaaliin.

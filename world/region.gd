@@ -1290,35 +1290,61 @@ func _spawn_leader(n: Dictionary) -> void:
 	e.nest_pos = nest_p
 	e.is_leader = true
 	e.region_id = id
-	e.position = _leader_spot(nest_p, str(n["leader"])) + Vector3(0, 0.1, 0)
-	e.set_presence("guarding", nest_p)
-	add_child(e)
 	var nn: Nest = null
 	var raw: Variant = _nest_nodes.get(str(n["id"]))
 	if raw != null and is_instance_valid(raw):
 		nn = raw
-	if nn != null:
+	# kuilupesän johtaja vartioi kuilun juurella lattialla näkyvissä (varoitus pelaajalle); vain muut asukkaat väijyvät katossa
+	var on_floor := nn is DenShaft
+	if on_floor:
+		var den: Dictionary = (nn as DenShaft).den
+		var base: Array = den.get("base", [nest_p.x, nest_p.z])
+		nest_p = Vector3(float(base[0]), float(den.get("base_y", nest_p.y)), float(base[1]))
+		nest_p = _leader_spot(nest_p, str(n["leader"]))
+		e.nest_pos = nest_p
+		e.position = nest_p + Vector3(0, 0.1, 0)
+	else:
+		e.position = _leader_spot(nest_p, str(n["leader"])) + Vector3(0, 0.1, 0)
+	e.set_presence("guarding", nest_p)
+	add_child(e)
+	if nn != null and not on_floor:
 		nn.configure(e, false)
 
 
-## Johtajan paikka pesän vierestä: lattia, jonka yllä ja ympärillä on lajin koon verran tilaa (iso johtaja syntyi muuten osin kallion sisään).
+## Johtajan paikka pesän vierestä: törmäyskapseli pudotetaan useaan lähikohtaan ja valitaan se, jossa se asettuu alimmas
+## (leveä johtaja jäi muuten seinän kielekkeen varaan ilmaan tai osin kallion sisään). Lähempi voittaa tasatilanteessa.
 func _leader_spot(nest_p: Vector3, species: String) -> Vector3:
 	var cfg: Dictionary = DataDB.monsters.get(species, {})
 	var sc := float(cfg.get("scale", 1.0))
 	var r := float(cfg.get("radius", 0.5)) * sc
-	var h := maxf(float(cfg.get("height", 1.75)) * sc, r * 2.0)
-	for dist in [2.0, 3.0, 1.2, 4.0, 0.0]:
-		for k in 8:
-			var a := TAU * float(k) / 8.0
-			var x: float = nest_p.x + cos(a) * dist
-			var z: float = nest_p.z + sin(a) * dist
-			var y := cave.sdf.floor_y(x, z, nest_p.y + 4.0, nest_p.y - 4.0, 0.15)
-			if y == -INF or absf(y - nest_p.y) > 3.0:
+	var h := maxf(float(cfg.get("height", 1.75)) * sc, r * 2.0 + 0.01)
+	var shape := CapsuleShape3D.new()
+	shape.radius = r
+	shape.height = h
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = 1
+	var best := nest_p
+	var best_score := INF
+	for dist in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]:
+		for k in (1 if dist == 0.0 else 12):
+			var a := TAU * float(k) / 12.0
+			var from := Vector3(nest_p.x + cos(a) * dist, nest_p.y + 3.0 + h * 0.5, nest_p.z + sin(a) * dist)
+			q.transform = Transform3D(Basis(), from)
+			q.motion = Vector3.ZERO
+			if not space.intersect_shape(q, 1).is_empty():
+				continue   # aloituskohta jo kiven sisällä
+			q.motion = Vector3(0, -9.0, 0)
+			var frac: float = space.cast_motion(q)[0]
+			if frac >= 1.0:
 				continue
-			var mid := Vector3(x, y + h * 0.5 + 0.2, z)
-			if cave.sdf.air(mid) < -(r + 0.1) and cave.sdf.air(Vector3(x, y + h, z)) < -0.2:
-				return Vector3(x, y, z)
-	return nest_p
+			var foot: float = from.y - 9.0 * frac - h * 0.5
+			var score: float = foot + dist * 0.05
+			if score < best_score and foot > nest_p.y - 3.0:
+				best_score = score
+				best = Vector3(from.x, foot, from.z)
+	return best
 
 
 func _live_count(nest_id: String) -> int:
@@ -1434,6 +1460,17 @@ func _boss_presence(dist: float, radius: float, interval: float, delta: float) -
 	Fx.shake.emit(lerpf(0.01, 0.05, closeness), 0.6)
 
 
+## Paikallaan seisovan vartijan heräämisetäisyyden kerroin pelaajan liikkumisen mukaan.
+func _wake_factor() -> float:
+	var g: Dictionary = DataDB.survival["territory"]
+	if player.sneaking:
+		return float(g.get("sneak_wake_mult", 0.55))
+	var walk := float(DataDB.balance["player"]["walk_speed"])
+	var run := float(DataDB.balance["player"]["run_speed"])
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	return 1.0 + float(g.get("runner_mult", 0.8)) * clampf((speed - walk) / maxf(run - walk, 0.1), 0.0, 1.0)
+
+
 ## Onko pelaaja pimeässä (pimeässä kehittyvät taidot kertyvät): ei lähellä valonlähdettä eikä ulkona päivänvalossa (kello 6–20).
 func _is_dark_for(p: Player) -> bool:
 	if p.near_light:
@@ -1466,7 +1503,10 @@ func _process(delta: float) -> void:
 				continue
 			var pres: Dictionary = en.cfg["presence"]
 			var d := en.global_position.distance_to(player.global_position)
-			if en.dormant and d < float(pres.get("wake_radius", 9.0)):
+			var wake := float(pres.get("wake_radius", 9.0))
+			if en.has_meta("sentinel_id"):
+				wake *= _wake_factor()   # vartijan ohi ei juosta: juokseminen herättää kauempaa, hiipimällä pääsee lähemmäs
+			if en.dormant and d < wake:
 				en.wake()
 				if en.is_giant:
 					en.roar()

@@ -1786,24 +1786,10 @@
    }
   },
   "wanderers": [
-   {
-    "id": "w1",
-    "species": "test_enemy",
-    "space": "B",
-    "route_to": "G"
-   },
-   {
-    "id": "w2",
-    "species": "skirmisher",
-    "space": "C",
-    "route_to": "E"
-   },
-   {
-    "id": "w3",
-    "species": "test_enemy",
-    "space": "E",
-    "route_to": "C"
-   },
+   {"id": "w1", "species": "test_enemy", "space": "B", "route_to": "C"},
+   {"id": "w10", "species": "test_enemy", "space": "B", "route_to": "C", "off": [0.8, 2.6]},
+   {"id": "w11", "species": "skirmisher", "space": "U", "route_to": "U"},
+   {"id": "w3", "species": "test_enemy", "space": "E", "route_to": "K"},
    {
     "id": "w4",
     "species": "test_enemy",
@@ -1816,35 +1802,8 @@
     "space": "D",
     "route_to": "H"
    },
-   {
-    "id": "w6",
-    "species": "rock_lizard",
-    "space": "G",
-    "route_to": "B"
-   },
-   {
-    "id": "w7",
-    "species": "young_golem",
-    "space": "G",
-    "route_to": "C",
-    "grazing": true,
-    "grazing_spots": [
-     [
-      -7.7,
-      -32
-     ],
-     [
-      10.59,
-      -8.92
-     ]
-    ]
-   },
-   {
-    "id": "w8",
-    "species": "rock_lizard",
-    "space": "T",
-    "route_to": "L"
-   },
+   {"id": "w8", "species": "rock_lizard", "space": "T", "route_to": "L", "grazing": true, "grazing_spots": [[34.0, 22.0]]},
+   {"id": "w6", "species": "rock_lizard", "space": "T", "route_to": "L", "off": [-1.5, -1.5]},
    {
     "id": "w9",
     "species": "skirmisher",
@@ -1853,16 +1812,7 @@
    }
   ],
   "sentinels": [
-   {
-    "id": "s1",
-    "species": "golem_large",
-    "space": "G",
-    "pos": [
-     -17.9,
-     -37.3
-    ],
-    "angle_deg": 150
-   }
+   {"id": "s1", "species": "golem_large", "space": "G", "pos": [-10.8, -35.8], "angle_deg": 150, "facing": [-0.1, 0.99]}
   ]
  },
  "r2": {

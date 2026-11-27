@@ -126,7 +126,7 @@ func test_outdoor_village_props_rest_on_the_ground() -> void:
 	var bad: Array = []
 	var total := 0
 	for ch in r.outdoor.get_children():
-		if ch is Node3D and not (ch is MultiMeshInstance3D) and not (ch is CollisionObject3D) and not (ch is Light3D):
+		if ch is Node3D and not (ch is MultiMeshInstance3D) and not (ch is CollisionObject3D) and not (ch is Light3D) and not ch.has_meta("backdrop"):
 			_check(r, ch as Node3D, "ulko", bad, 2.5)
 			total += 1
 	print("ULKO: tarkistettu %d, virheitä %d" % [total, bad.size()])

@@ -107,7 +107,7 @@ static func _wrap(node: Node3D, radius: float, height: float) -> Node3D:
 
 ## Kotelon pinnan piste suuntaan `d` (yksikkövektori): ellipsoidi, jota kohina möykyttää. Pohja ei mene maan alle.
 static func _cocoon_point(noise: FastNoiseLite, d: Vector3, a: float, b: float) -> Vector3:
-	var f := 1.0 + 0.16 * noise.get_noise_3dv(d * 1.7) + 0.06 * noise.get_noise_3dv(d * 5.0 + Vector3(7, 3, 1))
+	var f := 0.9 + 0.14 * noise.get_noise_3dv(d * 1.7) + 0.05 * noise.get_noise_3dv(d * 5.0 + Vector3(7, 3, 1))   # pysyy vanhan koon sisällä
 	return Vector3(d.x * a * f, maxf(b + d.y * b * f, 0.0), d.z * a * f)
 
 

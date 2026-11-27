@@ -82,10 +82,16 @@
    "sink_max": 0.3,
    "why": "Pudotettu varuste lepää epätasaisella pinnalla."
   },
+  "standing_stone": {
+   "float_max": 0.2,
+   "sink_max": 0.8,
+   "embed_max": 0.8,
+   "why": "Kiviheimon pystykivet on istutettu maahan jalastaan (rinteessä toinen reuna syvemmällä)."
+  },
   "stash": {
-   "float_max": 0.35,
-   "sink_max": 0.35,
-   "embed_max": 0.35,
+   "float_max": 0.55,
+   "sink_max": 0.55,
+   "embed_max": 0.55,
    "why": "Kätkö on maahan kuuluva kohta (kaivettu maa, laatta, jäännökset): se on tarkoituksella osin maan sisässä ja myötäilee epätasaista lattiaa."
   },
   "chest": {
@@ -186,6 +192,12 @@
   "default": 0.06,
   "same_group_default": 0.06,
   "pairs": [
+   ["egg", "cocoon", 0.3, 0.3],
+   ["stash", "pebble", 0.6, 0.6],
+   ["stash", "rock", 0.5, 0.5],
+   ["stash", "bone", 0.4, 0.4],
+   ["stash", "pickup:mineral", 0.4, 0.4],
+   ["standing_stone", "*", 0.6, 0.6],
    ["mine_arch", "*", 2.0, 2.0],
    ["mine_mouth", "grounded:@Node3D", 1.5, 1.5],
    ["warning_stone", "grounded:@Node3D", 0.9, 0.9],

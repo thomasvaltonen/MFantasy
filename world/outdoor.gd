@@ -511,6 +511,7 @@ func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
 		var n := _meshy_piece("mountain_rock", mult)
 		n.position = (g as Vector3) - Vector3(0, 0.5 * mult, 0)   # osittain maahan: nurmilaikku ei jää näkyviin
 		n.rotation.y = float(m[3])
+		n.set_meta("backdrop", true)   # taustavuori: tarkoituksella osin maan sisässä kuljettavan alueen takana
 		add_child(n)
 
 

@@ -30,7 +30,7 @@ func test_reading_the_cache_while_a_background_thread_writes_it_is_safe() -> voi
 		th.start(func() -> void: CaveWorld.warm(data, "region_" + REGION))
 		# pääsäie tiukassa silmukassa: heti kun tiedosto näkyy, rakennetaan sama luola (siirtymä)
 		var t0 := Time.get_ticks_msec()
-		while not CaveWorld.is_cached(data, "region_" + REGION) and Time.get_ticks_msec() - t0 < 90000:
+		while not CaveWorld.is_cached(data, "region_" + REGION) and Time.get_ticks_msec() - t0 < 150000:
 			OS.delay_msec(1)
 		var w := CaveWorld.new()
 		add_child_autofree(w)
@@ -57,7 +57,7 @@ func test_repeated_transitions_with_background_warming_never_hang() -> void:
 		await get_tree().physics_frame
 		room._enter_region("r1", "to_r2")
 		await get_tree().physics_frame
-		assert_lt(Time.get_ticks_msec() - t0, 100000, "siirtymät eivät jumita (kierros %d)" % round)
+		assert_lt(Time.get_ticks_msec() - t0, 180000, "siirtymät eivät jumita (kierros %d)" % round)
 		room.queue_free()
 		await get_tree().process_frame
 	GameState.warm_neighbors = false

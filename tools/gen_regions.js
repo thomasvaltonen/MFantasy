@@ -753,12 +753,13 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const cx = hx + Math.cos(a) * (rx + 9), cz = hz + Math.sin(a) * (rz + 9);
     cave.tubes.push({ points: [[mx, fl + 1.7, mz], [(mx + cx) / 2, fl + 1.7, (mz + cz) / 2], [cx, fl + 1.9, cz]], radius: [1.9, 1.6, 1.9] });
     cave.halls.push({ center: [cx, fl + 2.2, cz], radii: [4.2, 3.0, 4.2], radius_low: 2.0 });
-    return { id: sn.id, species: sn.species, pos: sn.pos || [+(hx + Math.cos(a) * rx * 0.55).toFixed(2), +(hz + Math.sin(a) * rz * 0.55).toFixed(2)], hoard_pos: [+cx.toFixed(2), +cz.toFixed(2)], hoard: { equipment: 2 }, facing: [+(-Math.cos(a)).toFixed(2), +(-Math.sin(a)).toFixed(2)] };
+    return { id: sn.id, species: sn.species, pos: sn.pos || [+(hx + Math.cos(a) * rx * 0.55).toFixed(2), +(hz + Math.sin(a) * rz * 0.55).toFixed(2)], hoard_pos: [+cx.toFixed(2), +cz.toFixed(2)], hoard: { equipment: 2 }, facing: sn.facing || [+(-Math.cos(a)).toFixed(2), +(-Math.sin(a)).toFixed(2)] };
   });
   // pesättömät yksilöt: kulkevat tilasta toiseen kiinteää reittiä (ei pesää, ei populaatiodynamiikkaa); pitävät käytävät elävinä
   R[RID].wanderers = JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].wanderers.map(w => {
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
-    const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + 2.0, a[2] + 1.5], route: [[g[0], g[2]]] };
+    const off = w.off || [2.0, 1.5];   // saman salin toinen kulkija omalle kohdalleen (ei päällekkäisiä kapseleita)
+    const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: [[g[0], g[2]]] };
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
     if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; if (w.grazing_spots) out.grazing = w.grazing_spots; }   // grazing_spots: käsin valitut laidunpaikat (tasaista lattiaa on vähän)
     return out;

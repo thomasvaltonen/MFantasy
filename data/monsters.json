@@ -556,7 +556,7 @@
   "presence": {
    "cue_radius": 40.0,
    "cue_interval_s": 7.0,
-   "wake_radius": 4.5
+   "wake_radius": 7.5
   },
   "size": "large",
   "temper": "territorial",
