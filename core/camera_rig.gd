@@ -14,7 +14,7 @@ static func params(form_scale: float, mult: float = 1.0) -> Dictionary:
 	var c := cfg()
 	var k := pow(maxf(form_scale, 0.1), float(c["size_exponent"]))
 	return {
-		"distance": float(c["distance"]) * k * mult,
+		"distance": minf(float(c["distance"]) * k, float(c.get("max_distance", 1000.0))) * mult,   # suurimmatkin muodot pysyvät luolassa luettavina
 		"height": float(c["height"]) * k,
 		"pitch": deg_to_rad(float(c["pitch_deg"])),
 	}

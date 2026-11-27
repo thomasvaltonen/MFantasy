@@ -99,10 +99,12 @@ func test_every_too_strong_creature_is_recognisable_before_contact() -> void:
 
 func test_the_cue_is_felt_at_a_distance() -> void:
 	var target: Enemy = null
+	var strong := _strong()
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if world.region.is_ancestor_of(e) and (e as Enemy).cfg.has("presence") and str((e as Enemy).cfg.get("size", "")) == "large":
-			target = e
-	assert_not_null(target, "suuri olento elää aloitusalueella")
+		if world.region.is_ancestor_of(e) and (e as Enemy).cfg.has("presence") and (e as Enemy).monster_id in strong:
+			if target == null or (e as Enemy).max_hp > target.max_hp:
+				target = e
+	assert_not_null(target, "liian vahva olento elää aloitusalueella")
 	var spot := Vector3.ZERO
 	for k in DataDB.region_def("r1")["spaces"]:
 		var h: Array = DataDB.region_def("r1")["spaces"][k]["hall"]
@@ -123,32 +125,36 @@ func test_the_cue_is_felt_at_a_distance() -> void:
 
 func test_strong_creatures_do_not_block_the_only_route() -> void:
 	var d := DataDB.region_def("r1")
-	var halls: Array = []   # suuren olennon elintilan salit (reitin päät)
+	var strong := _strong()
+	var checked := 0
+	# jokaisen liian vahvan kulkijan elintila erikseen: sen salit kiertämällä muut tilat yhdistyvät yhä keskenään
 	for w in d["wanderers"]:
-		if str(DataDB.monsters[str(w["species"])].get("size", "")) == "large":
-			halls.append(str(w["space"]))
-			halls.append(str(w["route_to"]))
-	assert_gt(halls.size(), 0)
-	var links: Array = d["space_links"]
-	var keys: Array = (d["spaces"] as Dictionary).keys()
-	for h in halls:
-		keys.erase(h)
-	var seen := {str(keys[0]): true}
-	var q: Array = [str(keys[0])]
-	while not q.is_empty():
-		var k2: String = q.pop_front()
-		for l in links:
-			if str(l[0]) in halls or str(l[1]) in halls:
-				continue
-			var other := ""
-			if str(l[0]) == k2:
-				other = str(l[1])
-			elif str(l[1]) == k2:
-				other = str(l[0])
-			if other != "" and not seen.has(other):
-				seen[other] = true
-				q.append(other)
-	assert_eq(seen.size(), keys.size(), "elintilan salien ohi pääsee: muut tilat yhdistyvät keskenään")
+		if not str(w["species"]) in strong:
+			continue
+		var halls: Array = [str(w["space"]), str(w.get("route_to", w["space"]))]
+		var links: Array = d["space_links"]
+		var keys: Array = (d["spaces"] as Dictionary).keys()
+		for h in halls:
+			keys.erase(h)
+		var seen := {str(keys[0]): true}
+		var q: Array = [str(keys[0])]
+		while not q.is_empty():
+			var k2: String = q.pop_front()
+			for l in links:
+				if str(l[0]) in halls or str(l[1]) in halls:
+					continue
+				var other := ""
+				if str(l[0]) == k2:
+					other = str(l[1])
+				elif str(l[1]) == k2:
+					other = str(l[0])
+				if other != "" and not seen.has(other):
+					seen[other] = true
+					q.append(other)
+		var cut: Array = keys.filter(func(k: String) -> bool: return not seen.has(k))
+		assert_eq(cut.size(), 0, "%s (%s): elintilan salien ohi pääsee, katkeavat tilat %s" % [w["species"], w["space"], str(cut)])
+		checked += 1
+	assert_gt(checked, 0)
 
 
 func test_something_worth_returning_for_lies_in_the_creatures_territory() -> void:

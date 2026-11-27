@@ -239,6 +239,11 @@
   }
  },
  "slag_spider": {
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
   "model": "spider",
   "corpse": "raw_meat",
   "radius": 0.4,
