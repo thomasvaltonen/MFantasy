@@ -869,6 +869,8 @@ func _set_menu(open: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	if open:
 		CharacterMenu.merge_open = false   # avattaessa aina tavallinen näkymä
+		InventoryView.kind = ""
+		InventoryView.key = ""
 		_rebuild_menu()
 
 

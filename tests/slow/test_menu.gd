@@ -110,19 +110,37 @@ func test_menu_rebuild_leaves_only_one_content_at_a_time() -> void:
 	assert_eq(hud._menu_body.get_child_count(), 1, "uudelleenrakennuksen jälkeen vain uusi sisältö (ei venähdystä)")
 
 
-func test_inventory_hover_shows_item_details_with_tooltips() -> void:
+func test_inventory_select_previews_stats_and_equips() -> void:
 	var run := GameState.run
-	var id := str(DataDB.equipment["items"].keys()[0])
+	var id := ""
+	for k in DataDB.equipment["items"]:
+		var d: Dictionary = DataDB.equipment["items"][k]
+		if float(d.get("effects", {}).get("max_hp_add", 0.0)) > 0.0 and d["slot"] != "ring":
+			id = k
+			break
 	run.equipment.bag.append(id)
 	hud._toggle_menu()
 	await get_tree().process_frame
-	var cm := hud._menu_body.get_child(0) as CharacterMenu
-	cm._show_item(id)
-	assert_gt(cm._detail.get_child_count(), 2, "esineen tiedot sivulaatikossa")
-	var flows := cm._detail.find_children("*", "HFlowContainer", true, false)
-	assert_gt(flows.size(), 0)
-	for l in (flows[0] as Node).get_children():
-		assert_gt((l as Label).tooltip_text.length(), 0, "luvun vihje")
+	var iv := hud._menu_body.find_children("InventoryView", "", true, false)[0] as InventoryView
+	assert_eq((hud._menu_body.find_children("Bag", "GridContainer", true, false)[0] as GridContainer).columns, InventoryView.COLUMNS)
+	iv.select("bag", id)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	iv = hud._menu_body.find_children("InventoryView", "", true, false)[0] as InventoryView
+	var hp: Array = iv.main_rows()[0]
+	assert_gt(int(hp[2]), int(hp[1]), "HP:n esikatselu näyttää nousun")
+	assert_eq(int(hp[3]), 1, "parannus")
+	assert_false(run.equipment.worn.has(run.equipment.target_slot(id)), "esikatselu ei pue mitään")
+	assert_eq(hud._menu_body.find_children("ReplaceTag", "", true, false).size(), 1, "kohdepaikka merkitty")
+	for row in iv.effect_rows() + iv.main_rows():
+		assert_gt(str(row[4]).length(), 0, "%s: selite hiirelle" % row[0])
+	(hud._menu_body.find_children("Action", "Button", true, false)[0] as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(id in run.equipment.worn.values(), "painike pukee")
+	iv = hud._menu_body.find_children("InventoryView", "", true, false)[0] as InventoryView
+	assert_eq(int(iv.main_rows()[0][1]), int(hp[2]), "toteutunut HP vastaa esikatselua")
+	hud._set_menu(false)
 
 
 func test_evolution_menu_opens_even_without_directions() -> void:

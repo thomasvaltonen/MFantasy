@@ -1,6 +1,6 @@
 class_name CharacterMenu
 extends VBoxContainer
-## Tab-valikko: välilehdet Inventaario (hahmonukke, varustepaikat, repun sisältö, tilastot), Taidot (SkillsView ja sen yhdistämisnäkymä MergeView) ja Asetukset.
+## Tab-valikko: välilehdet Inventaario (InventoryView), Taidot (SkillsView ja sen yhdistämisnäkymä MergeView) ja Asetukset.
 
 signal tab_changed(tab: String)
 signal refresh_requested
@@ -49,15 +49,11 @@ class TipButton extends Button:
 		return panel
 
 
-## Hahmonuken ja varustepaikkojen mittakaava leveässä valikossa (pohjamitat 430 x 470).
-const DOLL_SCALE := 1.28
-
 ## Onko Taidot-välilehdellä auki yhdistämisnäkymä (säilyy uudelleenrakennuksissa).
 static var merge_open := false
 
 var tab := "inv"
 var player: Player
-var _viewport: SubViewport
 
 
 func _ready() -> void:
@@ -150,169 +146,14 @@ func _rule() -> Control:
 	return s
 
 
-func _scroll(width: float, height: float) -> VBoxContainer:
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(width, height)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 8)
-	sc.add_child(v)
-	_cols.add_child(sc)
-	return v
-
-
-var _cols: HBoxContainer
-
-
-func _card(parent: Control, border: Color = UiStyle.CARD_BORDER) -> VBoxContainer:
-	var pc := PanelContainer.new()
-	pc.theme_type_variation = &"Card"
-	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(pc)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	pc.add_child(v)
-	return v
-
-
-func _tier_color(item_id: String) -> Color:
-	return TIER_COLORS[clampi(int(DataDB.equipment["items"][item_id]["tier"]) - 1, 0, 2)]
-
-
 # --- Inventaario ---------------------------------------------------------------------------------
 
 func _build_inventory() -> void:
-	var run := GameState.run
-	var eq := run.equipment
-	_cols = HBoxContainer.new()
-	_cols.add_theme_constant_override("separation", 20)
-	_cols.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(_cols)
-	# Vasen: tilastot
-	var stats := _scroll(360, 600)
-	stats.add_child(_label("Stats", UiStyle.F_SUB, UiStyle.GOLD))
-	var rows := [
-		["HP", "%d" % int(player.vitals.max_hp)], ["Stamina", "%d" % int(player.vitals.max_stamina)], ["MP", "%d" % int(player.vitals.max_mp)],
-		["Attack", "%.1f" % run.stat("attack")], ["Defense", "%.1f" % run.stat("defense")],
-		["Speed", "%.1f" % run.stat("speed")], ["Magic", "%.1f" % run.stat("magic")],
-	]
-	for r in rows:
-		var row := HBoxContainer.new()
-		var n := _label(r[0], UiStyle.F_BODY, UiStyle.TEXT)
-		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(n)
-		var rv := _label(r[1], UiStyle.F_BODY, UiStyle.GOLD)
-		rv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		rv.custom_minimum_size.x = 56
-		row.add_child(rv)
-		var help := str(DataDB.equipment.get("stat_help", {}).get(r[0], ""))
-		for lab in [n, rv]:
-			lab.mouse_filter = Control.MOUSE_FILTER_STOP
-			lab.tooltip_text = help
-		stats.add_child(row)
-	stats.add_child(_rule())
-	_detail = VBoxContainer.new()
-	_detail.add_theme_constant_override("separation", 6)
-	stats.add_child(_detail)
-	_show_bonuses()
-	# Keski: hahmonukke
-	_cols.add_child(_doll())
-	# Oikea: reppu
-	var bag := _scroll(480, 600)
-	bag.add_child(_label("Backpack", UiStyle.F_SUB, UiStyle.GOLD))
-	if not run.pouch.is_empty():
-		bag.add_child(_label("Food and gifts", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
-		for pid in run.pouch:
-			var prow := HBoxContainer.new()
-			prow.add_theme_constant_override("separation", 12)
-			bag.add_child(prow)
-			prow.add_child(ItemIcon.new(str(pid), 44.0))
-			var pl := _label("%s  x%d" % [str(DataDB.items[str(pid)]["name"]), int(run.pouch[pid])], UiStyle.F_BODY, UiStyle.TEXT)
-			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			prow.add_child(pl)
-			var eat := Button.new()
-			eat.text = "Eat"
-			eat.focus_mode = Control.FOCUS_NONE
-			var pid_s := str(pid)
-			eat.pressed.connect(func() -> void:
-				player.eat_from_pouch(pid_s)
-				refresh_requested.emit())
-			prow.add_child(eat)
-		bag.add_child(_rule())
-	if eq.bag.is_empty():
-		bag.add_child(_label("The backpack is empty. Gear can be found in chests, dens, and out in the cave.", UiStyle.F_BODY, UiStyle.MUTED, 440))
-	# Repun varusteet ovat kuvakkeita ruudukossa (kuvake näkyy aina: valmis kuva tai vektoripiirto); tiedot sivulaatikossa hiiren tai kohdistuksen alla, napsautus pukee
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	bag.add_child(grid)
-	for id in eq.bag:
-		var d: Dictionary = DataDB.equipment["items"][id]
-		var tile := TipButton.new()
-		tile.item_id = id
-		tile.hint = "Click to equip"
-		tile.theme_type_variation = &"DarkButton"
-		tile.custom_minimum_size = Vector2(72, 72)
-		tile.focus_mode = Control.FOCUS_ALL
-		tile.tooltip_text = "%s (%s)" % [str(d["name"]), str(DataDB.equipment["slot_names"][d["slot"]])]
-		var ic := ItemIcon.new(id, 60.0)
-		ic.position = Vector2(6, 6)
-		tile.add_child(ic)
-		var item_id: String = id
-		tile.mouse_entered.connect(func() -> void: _show_item(item_id))
-		tile.focus_entered.connect(func() -> void: _show_item(item_id))
-		tile.mouse_exited.connect(_show_bonuses)
-		tile.pressed.connect(func() -> void:
-			eq.equip(item_id)
-			refresh_requested.emit())
-		grid.add_child(tile)
-
-
-var _detail: VBoxContainer
-
-
-func _clear_detail() -> void:
-	for c in _detail.get_children():
-		_detail.remove_child(c)
-		c.queue_free()
-
-
-## Oletussisältö: varusteiden yhteenlasketut bonukset.
-func _show_bonuses() -> void:
-	if _detail == null or not is_instance_valid(_detail):
-		return
-	_clear_detail()
-	var eq := GameState.run.equipment
-	_detail.add_child(_label("Equipment bonuses", UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
-	var helps: Dictionary = DataDB.equipment.get("label_help", {})
-	var any := false
-	for k in DataDB.equipment["labels"]:
-		var total := eq.modifier(k)
-		if absf(total) < 0.0001:
-			continue
-		any = true
-		var l := _label("%s  %s%s" % [DataDB.equipment["labels"][k], "+" if total > 0.0 else "−", _fmt(k, total)], UiStyle.F_BODY, UiStyle.GREEN if total > 0.0 else Color(0.9, 0.45, 0.3))
-		l.mouse_filter = Control.MOUSE_FILTER_STOP
-		l.tooltip_text = str(helps.get(k, ""))
-		_detail.add_child(l)
-	if not any:
-		_detail.add_child(_label("No equipment worn.", UiStyle.F_SMALL, UiStyle.MUTED))
-	_detail.add_child(_label("Hover over a backpack item to see its details.", UiStyle.F_SMALL, UiStyle.MUTED, 270))
-
-
-## Hiiren alla olevan esineen tiedot sivulaatikossa.
-func _show_item(id: String) -> void:
-	if _detail == null or not is_instance_valid(_detail):
-		return
-	_clear_detail()
-	var d: Dictionary = DataDB.equipment["items"][id]
-	_detail.add_child(_label(str(d["name"]), UiStyle.F_SUB, _tier_color(id), 270))
-	_detail.add_child(_label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED))
-	_detail.add_child(effects_flow(GameState.run.equipment, id, UiStyle.F_BODY, UiStyle.TEXT, 270.0))
-	_detail.add_child(_label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 270))
-	_detail.add_child(_label("Click to equip.", UiStyle.F_SMALL, UiStyle.GOLD))
+	var iv := InventoryView.new()
+	iv.name = "InventoryView"
+	iv.player = player
+	iv.refresh_requested.connect(func() -> void: refresh_requested.emit())
+	add_child(iv)
 
 
 ## Esineen vaikutukset omina teksteinään; jokaisen päällä hiiren vihje, joka selittää luvun merkityksen.
@@ -330,117 +171,6 @@ static func effects_flow(eq: Equipment, id: String, size: int, color: Color, wid
 		l.tooltip_text = str(p["help"])
 		flow.add_child(l)
 	return flow
-
-
-## Hahmonukke: 3D-esikatselu nykyisestä muodosta ja varustepaikat sen ympärillä.
-func _doll() -> Control:
-	var run := GameState.run
-	var eq := run.equipment
-	var root := Control.new()
-	root.custom_minimum_size = Vector2(430, 470) * DOLL_SCALE
-	var back := PanelContainer.new()
-	back.theme_type_variation = &"Slot"
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(back)
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
-	svc.position = Vector2(105, 70) * DOLL_SCALE
-	svc.size = Vector2(220, 330) * DOLL_SCALE
-	root.add_child(svc)
-	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(Vector2(220, 330) * DOLL_SCALE)
-	_viewport.transparent_bg = true
-	_viewport.own_world_3d = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	svc.add_child(_viewport)
-	_setup_preview(run)
-	var layout := {
-		"head": Vector2(157, 4), "boots": Vector2(157, 376),
-		"amulet": Vector2(8, 4), "hands": Vector2(8, 100), "ring1": Vector2(8, 196), "ring2": Vector2(8, 292),
-		"weapon": Vector2(306, 4), "torso": Vector2(306, 100), "belt": Vector2(306, 196),
-	}
-	for slot in DataDB.equipment["slots"]:
-		root.add_child(_slot_button(slot, (layout.get(slot, Vector2.ZERO) as Vector2) * DOLL_SCALE, eq))
-	return root
-
-
-func _slot_button(slot: String, pos: Vector2, eq: Equipment) -> Control:
-	var b := TipButton.new()
-	b.theme_type_variation = &"DarkButton"
-	b.position = pos
-	b.custom_minimum_size = Vector2(116, 92) * DOLL_SCALE
-	b.size = Vector2(116, 92) * DOLL_SCALE
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
-	b.clip_text = false
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var slot_name := str(DataDB.equipment["slot_names"][slot])
-	if eq.worn.has(slot):
-		var id: String = eq.worn[slot]
-		var width := 116.0 * DOLL_SCALE
-		var ic := ItemIcon.new(id, 62.0)
-		ic.position = Vector2((width - 62.0) * 0.5, 8)
-		b.add_child(ic)
-		var nm := _label(str(DataDB.equipment["items"][id]["name"]), UiStyle.F_SMALL, _tier_color(id))
-		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		nm.position = Vector2(4, 74)
-		nm.size = Vector2(width - 8.0, 40)
-		b.add_child(nm)
-		var col := _tier_color(id)
-		b.add_theme_color_override("font_color", col)
-		b.item_id = id
-		b.hint = "Click to unequip"
-		b.tooltip_text = str(DataDB.equipment["items"][id]["name"])
-		b.pressed.connect(func() -> void:
-			eq.unequip(slot)
-			refresh_requested.emit())
-	else:
-		b.text = "%s\n—" % slot_name
-		b.add_theme_color_override("font_color", UiStyle.MUTED)
-		b.tooltip_text = "Empty slot: %s" % slot_name
-		b.disabled = false
-	return b
-
-
-func _setup_preview(run: RunState) -> void:
-	if DisplayServer.get_name() == "headless":
-		return  # ei piirtoa ilman ikkunaa (testit)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.7, 0.7, 0.8)
-	env.ambient_light_energy = 0.8
-	var we := WorldEnvironment.new()
-	we.environment = env
-	_viewport.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-35, 30, 0)
-	sun.light_energy = 1.2
-	_viewport.add_child(sun)
-	var form: Dictionary = run.forms[run.form_id]
-	var mid := str(form.get("model", ""))
-	if mid != "" and DataDB.models.has(mid):
-		# muodon oma malli sellaisenaan (ei goblin-rigin sävyä, hehkua tai osia)
-		var em := EnemyModel.create(mid, Color.WHITE, 1.0)
-		_viewport.add_child(em.root)
-		em.root.rotation.y = PI + 0.35
-		em.play("idle")
-	else:
-		var model := GoblinRig.create(Color.WHITE)
-		_viewport.add_child(model)
-		GoblinRig.apply_appearance(model, form["appearance"], Player.MODEL_SCALE)
-		GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
-		model.rotation.y = PI + 0.35
-		var anim := GoblinRig.anim_player(model)
-		if anim != null:
-			anim.play("Idle")
-	var cam := Camera3D.new()
-	cam.fov = 34.0
-	_viewport.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.62, 3.2), Vector3(0, 0.6, 0))
-	cam.current = true
 
 
 # --- Taidot --------------------------------------------------------------------------------------
@@ -507,12 +237,3 @@ func _build_settings() -> void:
 	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ksc.add_child(kl)
 	add_child(ksc)
-
-
-## Vaikutusluku sanoin: prosentteina tai kokonaislukuna (pienet arvot desimaalilla).
-func _fmt(key: String, v: float) -> String:
-	if key in DataDB.equipment["pct"]:
-		return "%d %%" % int(round(absf(v) * 100.0))
-	if absf(v) < 1.0:
-		return "%.1f" % absf(v)
-	return "%d" % int(round(absf(v)))
