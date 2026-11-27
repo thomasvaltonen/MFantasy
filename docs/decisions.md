@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-27 – Luolassa ei vaikeusportaita; jättiläinen ei välitä pienestä
+Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): (1) Alueilla, kerroksilla tai korkeudella ei ole vaikeushierarkiaa; lajit asuvat siellä, missä niiden elinympäristö on. (2) Jättiläiseen voi törmätä heti alussa (ei käsikirjoitettuna), jotta pelaaja näkee, millaisia olentoja luolassa on. (3) Jättiläinen ei välitä pienestä, ellei tämä mene liian lähelle tai ärsytä sitä: se syö, kulkee tai nukkuu omissa oloissaan. Pelaaja ehtii nähdä sen koko koon, tuntea tärinän ja perääntyä; iholle menevä kuolee.
+Syy: käyttäjän linja.
+Vaikutus (toteutuksessa): jättiläisten hyökkäävyys ja reagointietäisyys, tärinä- ja askelpalaute, olentojen sijoittelu elinympäristön mukaan, perääntymistila jättiläisten ympärillä.
+
 ## 2026-11-27 – Luolan eteneminen: ei lukkoja, ulos oveluudella
 Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): (1) Yhtään aluetta ei lukita; nykyiset kolme siirtymän ehtoa (`requires`) poistetaan toteutuksessa. (2) Ulos pääsee tappamatta suurta vastustajaa, periaatteessa heti alussa, mutta se on vaikeaa eikä peli ohjaa sinne (ei karttamerkkiä, ei tavoitetekstiä; alkuohjaus päättyy 1. evoluutioon). (3) Ei erillistä uloskäynnin vartijaa: lähellä vain asuu vaarallinen olento omine tarpeineen, jolloin tilaisuuksia syntyy. (4) Vaara kerrotaan ensisijaisesti ympäristöllä; tekstivihje tukee, kertoo mitä goblin aistii (ei mitä pitää tehdä), kerran. (5) Aikatauluja ei päätetä vielä.
 Syy: käyttäjän linja.
