@@ -11,16 +11,16 @@
   "weapon"
  ],
  "slot_names": {
-  "head": "Pää",
-  "torso": "Vartalo",
-  "hands": "Kädet",
-  "amulet": "Amuletti",
-  "ring": "Sormus",
-  "ring1": "Sormus",
-  "ring2": "Sormus",
-  "belt": "Vyö",
-  "boots": "Saappaat",
-  "weapon": "Ase"
+  "head": "Head",
+  "torso": "Torso",
+  "hands": "Hands",
+  "amulet": "Amulet",
+  "ring": "Ring",
+  "ring1": "Ring",
+  "ring2": "Ring",
+  "belt": "Belt",
+  "boots": "Boots",
+  "weapon": "Weapon"
  },
  "labels": {
   "max_hp_add": "HP",

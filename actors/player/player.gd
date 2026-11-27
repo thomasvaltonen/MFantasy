@@ -272,7 +272,49 @@ func _build_body() -> void:
 		GoblinRig.attach_club(_model, Vector3(0, 90, 0))
 	_ap = GoblinRig.anim_player(_model)
 	_mats = GoblinRig.materials(_model)
+	_apply_self_fill()
 	_ap.play("Idle")
+
+
+## Hahmo hohtaa hyvin heikosti omaa väriään, jottei se jää pimeässä mustaksi aukoksi (ei valonlähde: ympäristö ei kirkastu).
+## Hohto on emissiotekstuuri (lisätään emissioväriin), joten osumavälähdys ja taitojen hehku toimivat ennallaan.
+func _apply_self_fill() -> void:
+	var k := float(DataDB.balance["player"].get("self_fill", 0.0))
+	if k <= 0.0:
+		return
+	for m in _mats:
+		var sm := m as StandardMaterial3D
+		if sm == null:
+			continue
+		sm.emission_enabled = true
+		sm.emission = _glow_emission
+		sm.emission_energy_multiplier = 1.0
+		sm.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		sm.emission_texture = _fill_texture(sm.albedo_texture, sm.albedo_color, k)
+
+
+static var _fill_cache := {}
+
+
+static func _fill_texture(src: Texture2D, color: Color, k: float) -> Texture2D:
+	var key := "%d_%s_%d" % [0 if src == null else src.get_instance_id(), color.to_html(false), int(k * 1000.0)]
+	if not _fill_cache.has(key):
+		var img: Image = null if src == null else src.get_image()
+		if img == null:
+			img = Image.create(4, 4, false, Image.FORMAT_RGB8)
+			img.fill(Color.WHITE)
+		else:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			img.resize(256, 256, Image.INTERPOLATE_BILINEAR)
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(c.r * color.r * k, c.g * color.g * k, c.b * color.b * k))
+		_fill_cache[key] = ImageTexture.create_from_image(img)
+	return _fill_cache[key]
 
 
 ## Pelaajan muodon koko (vihollisen sitkeys vertaa tähän).
@@ -336,6 +378,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var sens: float = _mouse_sens * float(Settings.get_value("mouse_sens")) * _zoom_sens_factor()   # herkkyys skaalautuu zoomin (fov-suhteen) mukana
 		_yaw -= event.relative.x * sens
 		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(80.0))
+		if absf(event.relative.y) > 2.0:
+			_settle_cam = false   # pelaaja ohjaa itse
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -424,6 +468,8 @@ func _physics_process(delta: float) -> void:
 		Events.activity.emit("low_hp", delta)
 	var was_swimming := swimming
 	_update_swim()
+	if was_swimming != swimming:
+		_settle_cam = was_swimming   # rantautuessa ylös jäänyt katse palautetaan: muuten kamera painuu lattian läpi hahmon sisään
 	_tick_air(delta)
 	_tick_hold(delta)
 	if swimming:
@@ -468,6 +514,10 @@ func _physics_process(delta: float) -> void:
 	Separation.resolve(self, delta)
 	_tick_footsteps(delta)
 	_update_visuals(delta)
+
+
+const SETTLE_PITCH := 0.087
+var _settle_cam := false
 
 
 ## Kameran kallistus asteina (positiivinen = ylös); käytetään esim. uintialoituksessa.
@@ -1269,11 +1319,13 @@ func _refresh_buff_glow() -> void:
 	for b in _buffs:
 		if b.has("glow"):
 			c = (b["glow"] as Color) * 0.45
-	_glow_emission = c
+	var mult := 0.9 if c != _form_glow else 0.12
+	_glow_emission = c * mult   # voimakkuus väriin: kerroin pysyy 1:ssä, jotta oma täytehohto (emissiotekstuuri) ei muutu
 	for m in _mats:
 		m.emission_enabled = c != Color.BLACK
-		m.emission = c
-		m.emission_energy_multiplier = 0.9 if c != _form_glow else 0.12
+		m.emission = _glow_emission
+		m.emission_energy_multiplier = 1.0
+	_apply_self_fill()
 
 
 ## Altistuksen mittaus (4 kertaa sekunnissa): vaakasäteet ympäri vyötärön korkeudelta.
@@ -1367,6 +1419,9 @@ func _process(delta: float) -> void:
 	if not ph.is_empty():
 		target.y = minf(target.y, (ph["position"] as Vector3).y - 0.25)
 	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, float(DataDB.balance["camera"]["follow_speed"]) * delta))
+	if _settle_cam:
+		_pitch = move_toward(_pitch, SETTLE_PITCH, 1.4 * delta)
+		_settle_cam = not is_equal_approx(_pitch, SETTLE_PITCH)
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
 	_spring.spring_length = _clear_cam_dist()
 
@@ -1483,7 +1538,8 @@ func interact_prompt() -> String:
 	var pk := _nearest_pickup(2.2)
 	if pk == null:
 		var m := _nearest_member(4.0)
-		if m != null and m.attitude() != "hostile":
+		var fighting := _is_hunted() or Time.get_ticks_msec() / 1000.0 - Player.last_combat_s < 8.0
+		if m != null and m.attitude() != "hostile" and not fighting:
 			var s := "[G] Gift   [H] Threaten"
 			return "%s (%s)
 %s" % [str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude()), s]
@@ -1663,6 +1719,7 @@ func _apply_form_model(f: Dictionary) -> void:
 				_mats = _em.mats
 		else:
 			_mats = GoblinRig.materials(_model)
+		_apply_self_fill()
 	if _em != null:
 		_em.root.scale = Vector3.ONE * (_em.base_scale / maxf(_model.scale.x, 0.001))   # goblin-rigin juuren skaala (koko x muoto) kumotaan: mallin oma koko ratkaisee
 		_em.play("idle")

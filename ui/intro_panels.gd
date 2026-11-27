@@ -73,6 +73,8 @@ func _ready() -> void:
 	_caption.text = ""
 	_layer.add_child(_caption)
 	_build_cues()
+	for p in _panels:
+		ResourceLoader.load_threaded_request(str((p as Dictionary)["image"]))   # kuvat taustalla: ei nykäystä kuvan vaihtuessa
 	_update()
 
 
@@ -102,7 +104,8 @@ func _process(delta: float) -> void:
 
 func _tex(path: String) -> Texture2D:
 	if not _textures.has(path):
-		_textures[path] = load(path)
+		var st := ResourceLoader.load_threaded_get_status(path)
+		_textures[path] = ResourceLoader.load_threaded_get(path) if st != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(path)
 	return _textures[path]
 
 

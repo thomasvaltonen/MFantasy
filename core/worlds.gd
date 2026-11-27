@@ -37,7 +37,7 @@ static func list() -> Array[Dictionary]:
 			continue
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		if parsed is Dictionary:
-			out.append({"id": id, "name": str(parsed.get("name", "")) if str(parsed.get("name", "")) != "" else "Tallennettu maailma", "last_played": int(parsed.get("last_played", 0))})
+			out.append({"id": id, "name": str(parsed.get("name", "")) if str(parsed.get("name", "")) != "" else "Saved world", "last_played": int(parsed.get("last_played", 0))})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["last_played"]) > int(b["last_played"]))
 	return out
 
@@ -52,11 +52,11 @@ static func select(id: String) -> void:
 	Save.path_override = dir_of(id) + "save.json"
 
 
-## Luo uuden maailman (tyhjä kansio) ja valitsee sen. Nimi on "Maailma N", ellei toisin anneta.
+## Luo uuden maailman (tyhjä kansio) ja valitsee sen. Nimi on "World N", ellei toisin anneta.
 static func create(world_name: String = "") -> String:
 	migrate_legacy()
 	var id := "w%d_%d" % [int(Time.get_unix_time_from_system()), randi() % 1000]
-	pending_name = world_name if world_name != "" else "Maailma %d" % (ids().size() + 1)
+	pending_name = world_name if world_name != "" else "World %d" % (ids().size() + 1)
 	select(id)
 	return id
 

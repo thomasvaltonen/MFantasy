@@ -105,6 +105,58 @@ static func _wrap(node: Node3D, radius: float, height: float) -> Node3D:
 	return holder
 
 
+## Kotelon pinnan piste suuntaan `d` (yksikkövektori): ellipsoidi, jota kohina möykyttää. Pohja ei mene maan alle.
+static func _cocoon_point(noise: FastNoiseLite, d: Vector3, a: float, b: float) -> Vector3:
+	var f := 1.0 + 0.16 * noise.get_noise_3dv(d * 1.7) + 0.06 * noise.get_noise_3dv(d * 5.0 + Vector3(7, 3, 1))
+	return Vector3(d.x * a * f, maxf(b + d.y * b * f, 0.0), d.z * a * f)
+
+
+static func _cocoon_body(noise: FastNoiseLite, a: float, b: float) -> ArrayMesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 18
+	sphere.rings = 11
+	var arrays := sphere.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)   # tasapinnat: sama särmikäs tyyli kuin muualla
+	for i in indices:
+		st.add_vertex(_cocoon_point(noise, verts[i].normalized(), a, b))
+	st.generate_normals()
+	return st.commit()
+
+
+## Ohuet juosteet: spiraalit pinnan päällä, kukin oman kallistuksensa mukaan.
+static func _cocoon_strands(noise: FastNoiseLite, rng: RandomNumberGenerator, a: float, b: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 11:
+		var y0 := rng.randf_range(-0.9, 0.5)
+		var rise := rng.randf_range(0.15, 0.55) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var start := rng.randf() * TAU
+		var sweep := rng.randf_range(0.7, 1.4) * TAU
+		var width := b * rng.randf_range(0.012, 0.028)
+		var prev: Array = []
+		for j in 33:
+			var t := float(j) / 32.0
+			var y := clampf(y0 + rise * t, -0.93, 0.93)
+			var r := sqrt(1.0 - y * y)
+			var ang := start + sweep * t
+			var p := _cocoon_point(noise, Vector3(cos(ang) * r, y, sin(ang) * r), a, b)
+			var out := (p - Vector3(0, b, 0)).normalized() * b * 0.014
+			var half := Vector3(0, width * sin(PI * clampf(t, 0.04, 0.96)), 0)
+			var cur := [p + out - half, p + out + half]
+			if not prev.is_empty():
+				for v in [prev[0], prev[1], cur[1], prev[0], cur[1], cur[0]]:
+					st.add_vertex(v)
+			prev = cur
+	st.generate_normals()
+	return st.commit()
+
+
 ## Pohjaorigoinen proseduraalinen osa. size = korkeus (cocoon, egg, flame, ember) tai halkaisija (web_mat, ash). mat = valinnainen pääpinta
 ## (pesä käyttää omaa hehkumateriaaliaan, jolloin sen pulssi näkyy osassa).
 static func procedural(role: String, rng: RandomNumberGenerator, size: float, mat: Material = null) -> Node3D:
@@ -112,55 +164,31 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 	holder.set_meta("prop_role", role)
 	match role:
 		"cocoon":
-			# silkkikotelo: suljettu, sileä muna (pohja kiinni, ei läpinäkyvä) ja sen ympäri muutama siisti, hieman vinoon kierretty nauha; yläpäässä lyhyt tupsu
+			# silkkikotelo: epätasainen, särmikäs muna ja pintaa myötäilevät seitinjuosteet
 			var a := size * 0.27
 			var b := size * 0.5
+			var noise := FastNoiseLite.new()
+			noise.seed = rng.randi()
+			noise.frequency = 0.9
 			var body := MeshInstance3D.new()
-			var cs := SphereMesh.new()
-			cs.radius = 1.0
-			cs.height = 2.0
-			cs.radial_segments = 20
-			cs.rings = 12
-			body.mesh = cs
-			body.scale = Vector3(a, b, a)
-			body.position.y = b
-			body.material_override = mat if mat != null else _matte(Color(0.74, 0.72, 0.66))
+			body.mesh = _cocoon_body(noise, a, b)
+			body.material_override = mat if mat != null else _matte(Color(0.64, 0.62, 0.5))
 			holder.add_child(body)
-			var band_m := _matte(Color(0.9, 0.88, 0.82))
-			for k in 5:
-				var hy := b + b * lerpf(-0.62, 0.7, float(k) / 4.0)
-				var rr := a * sqrt(maxf(1.0 - pow((hy - b) / b, 2.0), 0.05)) * 1.02
-				var ring := MeshInstance3D.new()
-				var tm := TorusMesh.new()
-				tm.inner_radius = rr
-				tm.outer_radius = rr + size * 0.022
-				tm.rings = 20
-				tm.ring_segments = 6
-				ring.mesh = tm
-				ring.material_override = band_m
-				ring.position.y = hy
-				ring.rotation = Vector3(rng.randf_range(-0.16, 0.16), rng.randf() * TAU, rng.randf_range(-0.16, 0.16))
-				holder.add_child(ring)
-			var tuft := MeshInstance3D.new()
-			var tc := CylinderMesh.new()
-			tc.top_radius = size * 0.01
-			tc.bottom_radius = size * 0.07
-			tc.height = size * 0.14
-			tuft.mesh = tc
-			tuft.material_override = band_m
-			tuft.position.y = size * 1.02
-			holder.add_child(tuft)
+			var strands := MeshInstance3D.new()
+			strands.mesh = _cocoon_strands(noise, rng, a, b)
+			var strand_m := _matte(Color(0.78, 0.77, 0.7))
+			strand_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			strands.material_override = strand_m
+			holder.add_child(strands)
 			holder.set_meta("radius", a)
 			holder.set_meta("height", size)
 		"egg":
+			var egg_noise := FastNoiseLite.new()
+			egg_noise.seed = rng.randi()
+			egg_noise.frequency = 0.6
 			var body2 := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = size * 0.35
-			sm.height = size * 0.7
-			body2.mesh = sm
-			body2.scale = Vector3(1.0, 1.4, 1.0)
-			body2.material_override = mat if mat != null else _matte(Color(0.82, 0.78, 0.66))
-			body2.position.y = size * 0.5
+			body2.mesh = _cocoon_body(egg_noise, size * 0.35, size * 0.5)
+			body2.material_override = mat if mat != null else _matte(Color(0.55, 0.52, 0.42))
 			holder.add_child(body2)
 			holder.set_meta("radius", size * 0.35)
 			holder.set_meta("height", size)

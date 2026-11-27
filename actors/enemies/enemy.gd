@@ -1760,7 +1760,7 @@ func _flash(color: Color, time: float) -> void:
 	for m in _em.mats:
 		m.emission_enabled = true
 		m.emission = color
-		m.emission_energy_multiplier = 1.5
+		m.emission_energy_multiplier = 0.28   # välähdys sävyttää, muodot jäävät näkyviin
 		var tw := create_tween()
 		tw.tween_property(m, "emission", Color.BLACK, time)
 

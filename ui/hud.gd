@@ -1212,7 +1212,7 @@ func _on_dialogue_requested(dialogue_id: String, speaker_name: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("You died.", [[run.form_name(), "Taso %d" % run.progression.level, _region_name], cause, "Everything starts over: the world resets, and you are born in another place in the cave."], "[R] or [Enter] to start over")
+	_end_screen("You died.", [[run.form_name(), "Level %d" % run.progression.level, _region_name], cause, "Everything starts over: the world resets, and you are born in another place in the cave."], "[R] or [Enter] to start over")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).

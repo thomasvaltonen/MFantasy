@@ -18,6 +18,7 @@ var _ate := false
 
 func _ready() -> void:
 	GameState.hold_evolution_prompt = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.ate.connect(_on_ate)
 	_plate = BandLabel.new(30, Color("ffe0a0"), 0.8)
 	_plate.name = "GuideHint"
@@ -62,6 +63,10 @@ func _process(delta: float) -> void:
 	var run: RunState = GameState.run
 	if player == null or run == null or not is_instance_valid(player):
 		return
+	if get_tree().paused:
+		_plate.visible = false   # valikko tai tauko: ohje ei jää ikkunan alle
+		return
+	_plate.visible = _plate.text != ""
 	_t += delta
 	var evolved := run.form_id != "goblin_baby"
 	if evolved and step < Step.AFTER:
@@ -98,11 +103,11 @@ func _process(delta: float) -> void:
 				_top_up(run, 1.0)
 				_go(Step.EVOLVE)
 		Step.EVOLVE:
-			GameState.hold_evolution_prompt = false
+			GameState.hold_evolution_prompt = true   # ohje kertoo näppäimen itse: ei toista kehotetta päälle
 			if player.evolving != "":
 				_go(Step.BECOMING)
 			elif hud._evo_menu.visible:
-				_say("Choose your new form")
+				_say("")   # valikko puhuu puolestaan
 			elif run.can_evolve() and _t > 2.0:
 				_say("Your body wants to change.  Find a quiet spot and press %s" % _key("evolve"))
 			else:
@@ -116,7 +121,7 @@ func _process(delta: float) -> void:
 			if player.evolving != "":
 				_say("Stay still: your body is changing")
 				_t = 0.0
-			elif _t < 10.0:
+			elif _t < 6.0 and not player._is_hunted():
 				_say("You have grown!  Not everything here is friendly")
 			else:
 				step = Step.DONE

@@ -1601,10 +1601,10 @@
   }
  },
  "pack_back": {
-  "name": "Kantajan selkä",
+  "name": "Porter's Back",
   "type": "passive",
   "max_level": 10,
-  "desc": "Raskaan saaliin raahaaminen on kovettanut selän: kuorma hidastaa vähemmän.",
+  "desc": "Dragging heavy prey has hardened your back: a load slows you less.",
   "unlock": {
    "counter": "carried_m",
    "gte": 250
@@ -1617,10 +1617,10 @@
   }
  },
  "stone_arm": {
-  "name": "Heittokäsi",
+  "name": "Throwing Arm",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kivet lentävät kauemmas kuin pitäisi.",
+  "desc": "Stones fly farther than they should.",
   "unlock": {
    "counter": "stones_thrown",
    "gte": 8
@@ -1633,10 +1633,10 @@
   }
  },
  "light_sleeper": {
-  "name": "Kevyt uni",
+  "name": "Light Sleeper",
   "type": "passive",
   "max_level": 10,
-  "desc": "Uni ei enää ole täysin avutonta: hyökkäys nukkuvaan osuu vähemmän kriittisesti.",
+  "desc": "Sleep is no longer helpless: a blow against you while asleep lands less hard.",
   "unlock": {
    "counter": "rests_survived",
    "gte": 3
@@ -1650,10 +1650,10 @@
   "hidden": true
  },
  "ceiling_ear": {
-  "name": "Katon kuuntelija",
+  "name": "Ceiling Listener",
   "type": "passive",
   "max_level": 10,
-  "desc": "Kivien putoamisen kuunteleminen on terävöittänyt aisteja pimeässä.",
+  "desc": "Listening to falling stone has sharpened your senses in the dark.",
   "unlock": {
    "counter": "rockfalls",
    "gte": 1
@@ -1668,10 +1668,10 @@
   "hidden": true
  },
  "curious_gut": {
-  "name": "Utelias vatsa",
+  "name": "Curious Gut",
   "type": "passive",
   "max_level": 10,
-  "desc": "Jokainen löytö tuntuu vatsassa: palautuminen ja nälän sietokyky kasvavat.",
+  "desc": "You feel every discovery in your gut: you recover faster and bear hunger better.",
   "unlock": {
    "counter": "discoveries",
    "gte": 6
@@ -1685,10 +1685,10 @@
   }
  },
  "heavy_feeder": {
-  "name": "Raskas ruokailija",
+  "name": "Heavy Feeder",
   "type": "passive",
   "max_level": 10,
-  "desc": "Isojen saaliiden syöminen on opettanut hyödyntämään ne: ruoka ravitsee tehokkaammin.",
+  "desc": "Eating large prey has taught you to use all of it: food nourishes you more.",
   "unlock": {
    "counter": "heavy_meals",
    "gte": 3
