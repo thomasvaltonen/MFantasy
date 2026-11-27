@@ -81,7 +81,9 @@ func _build() -> void:
 			b.toggle_mode = true
 			b.button_pressed = true
 		var id: String = t[0]
-		b.pressed.connect(func() -> void: tab_changed.emit(id))
+		b.pressed.connect(func() -> void:
+			merge_open = false   # välilehden painaminen palaa aina sen perusnäkymään
+			tab_changed.emit(id))
 		bar.add_child(b)
 	if tab == "skills" and merge_open:
 		var sub_title := _label("Merge", UiStyle.F_SUB, Noir.ACCENT)

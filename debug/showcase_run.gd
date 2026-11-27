@@ -298,6 +298,15 @@ func _drive() -> void:
 	await key("menu")
 	await wait(0.8)
 	await shot("menu_main")
+	for b in hud()._menu.find_children("*", "Button", true, false):
+		if (b as Button).text == "Skills" and (b as Button).is_visible_in_tree():
+			(b as Button).pressed.emit()
+			await wait(0.6)
+			break
+	for mb in hud()._menu.find_children("MergeSkills", "Button", true, false):
+		(mb as Button).pressed.emit()
+		await wait(0.8)
+		await shot("menu_merge")
 	for name in ["SKILLS", "SETTINGS"]:
 		for b in hud()._menu.find_children("*", "Button", true, false):
 			if (b as Button).text.to_upper() == name and (b as Button).is_visible_in_tree():
