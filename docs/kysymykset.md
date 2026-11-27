@@ -19,3 +19,11 @@ Format: question, chosen default, how to change it.
 10. **Prop audit r6 (outdoor) is red: 87 findings.** Ember camp tents and banners (sink/float on the uneven camp ground) and the mine-mouth fence/offering overlaps; they come from the 24-25.11 outdoor work and were never run through the audit. Default: left failing and reported (not hidden by a rule). Change: fix placement in `Outdoor._site_ember_camp` / `_site_mine`, or add reasoned rules to `data/prop_rules.json`.
 
 11. **Bot never reaches a second-tier form (balance finding).** With the weak start and the slowed progression (first evolution at level 20) `tests/slow/test_sim.gd` finds no second-tier form in 60 rounds per archetype; the first evolution takes about 56-59 min for half of the rounds (3 of 40 for the stone archetype). The test is marked pending for this, not hidden. The bot cannot sneak, hide or use sleeping targets, so a human should be faster; this needs a playtest. Change: tune `balance.json` `progression` / `player` damage, or teach `core/sim.gd` surprise attacks.
+
+## Luola V1 (28.11.): jättiläisen käytös
+
+12. Etäisyydet ja ajat (`data/monsters.json` `attention`) ovat arvauksia: huomaaminen 18-24 m, varoitus 11-15 m, suuttuminen 5,5-8 m ja 1,6 s, luovutus 20-22 m, näköyhteys poikki 5 s, enintään 24 m kodista. Muutos datassa.
+13. "Kääntää päätään" on toteutettu koko ruumiin hitaana kääntymisenä, koska malleilla ei ole erillistä pään ohjausta.
+14. "Kätkön häirintä": jättiläisen kätkö syntyy vasta sen kaaduttua, joten häirinnäksi lasketaan vain syöminen ruokailevan jättiläisen vierestä (`food_guard_m`).
+15. Jättiläisten juoksunopeutta ei muutettu; suuttuneesta pääsee eroon näköyhteyden katkolla tai sen kotialueen rajalla, ei juoksemalla.
+16. Päätös 26.11. "jättiläinen herää pesän häiriöstä" korvautuu 27.11. linjalla: kansan hälytys ei suututa jättiläistä.

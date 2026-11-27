@@ -608,6 +608,8 @@
    "cue_interval_s": 6.5,
    "wake_radius": 9.0
   },
+  "temper": "indifferent",
+  "attention": {"_comment": "Ignores small things (actors/enemies/giant_life.gd). All distances (m) and times (s) are first guesses, not playtested.", "notice_m": 18, "warn_m": 11, "anger_m": 5.5, "anger_hold_s": 1.6, "sleep_range_mult": 0.6, "level_diff_m": 6, "give_up_m": 20, "calm_lost_s": 5, "leash_m": 24, "min_angry_s": 3, "return_s": 25, "food_guard_m": 12, "hear_m": 40, "sleep_sound_s": 7, "feed_sound_s": 2.6, "warn_repeat_s": 4, "warn_shake": 0.25, "step_shake": 0.22, "stride_m": 2.4, "shake_range_m": 40, "notice_turn_rate": 0.5, "warn_turn_rate": 1.6, "roam_m": 5, "routine": [{"do": "sleep", "s": 90}, {"do": "feed", "s": 45}, {"do": "walk", "s": 40}]},
   "size": "giant",
   "enrage": {
    "enrage_hp_frac": 0.5,
@@ -666,6 +668,8 @@
    "cue_interval_s": 6.5,
    "wake_radius": 9.0
   },
+  "temper": "indifferent",
+  "attention": {"_comment": "Ignores small things (actors/enemies/giant_life.gd). All distances (m) and times (s) are first guesses, not playtested.", "notice_m": 24, "warn_m": 15, "anger_m": 8, "anger_hold_s": 1.6, "sleep_range_mult": 0.6, "level_diff_m": 6, "give_up_m": 22, "calm_lost_s": 5, "leash_m": 24, "min_angry_s": 3, "return_s": 25, "food_guard_m": 12, "hear_m": 40, "sleep_sound_s": 7, "feed_sound_s": 2.6, "warn_repeat_s": 4, "warn_shake": 0.25, "step_shake": 0.22, "stride_m": 2.4, "shake_range_m": 40, "notice_turn_rate": 0.5, "warn_turn_rate": 1.6, "roam_m": 7, "routine": [{"do": "sleep", "s": 90}, {"do": "feed", "s": 45}, {"do": "walk", "s": 40}]},
   "size": "giant",
   "enrage": {
    "enrage_hp_frac": 0.5,
@@ -1090,6 +1094,8 @@
    "cue_interval_s": 6.5,
    "wake_radius": 9.0
   },
+  "temper": "indifferent",
+  "attention": {"_comment": "Ignores small things (actors/enemies/giant_life.gd). All distances (m) and times (s) are first guesses, not playtested.", "notice_m": 20, "warn_m": 13, "anger_m": 7, "anger_hold_s": 1.6, "sleep_range_mult": 0.6, "level_diff_m": 6, "give_up_m": 22, "calm_lost_s": 5, "leash_m": 24, "min_angry_s": 3, "return_s": 25, "food_guard_m": 12, "hear_m": 40, "sleep_sound_s": 7, "feed_sound_s": 2.6, "warn_repeat_s": 4, "warn_shake": 0.25, "step_shake": 0.22, "stride_m": 2.4, "shake_range_m": 40, "notice_turn_rate": 0.5, "warn_turn_rate": 1.6, "roam_m": 5, "routine": [{"do": "sleep", "s": 90}, {"do": "feed", "s": 45}, {"do": "walk", "s": 40}]},
   "size": "giant",
   "enrage": {
    "enrage_hp_frac": 0.5,

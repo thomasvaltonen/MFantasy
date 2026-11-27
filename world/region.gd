@@ -912,11 +912,13 @@ func _spawn_giants(st: Dictionary) -> void:
 			continue
 		var e := Enemy.new()
 		e.monster_id = str(g["species"])
-		e.dormant = true
+		e.dormant = str(DataDB.monsters[e.monster_id].get("temper", "")) != "indifferent"
 		e.region_id = id
 		e.position = p + Vector3(0, 0.1, 0)
 		e.set_presence("home", p)
 		e.set_meta("giant_id", str(g["id"]))
+		if g.has("routine"):
+			e.set_meta("routine", g["routine"])
 		add_child(e)
 
 

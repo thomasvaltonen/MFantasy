@@ -42,6 +42,7 @@ var rare := false
 var _caution := 0.0     # varovaisuus (Ecology.caution), päivittyy sekunnin välein
 var _nerve := 0.5       # yksilön rohkeus 0..1: varovainen yksilö jättää hyökkäämättä, kun varovaisuus ylittää sen
 var is_giant := false
+var giant: GiantLife   ## calm life of a giant that ignores small things (temper "indifferent")
 var nest_id := ""
 var nest_pos := Vector3.ZERO
 var is_wanderer := false      # pesätön yksilö: kulkee kiinteää reittiä kotipisteestä (nest_pos) reitin päähän ilman pesää
@@ -116,6 +117,9 @@ func _ready() -> void:
 	nav.set_navigation_map(Region.nav_map_for(self, _nav_class))   # oman kokoluokan kartta
 	_t = GameState.rng.randf_range(0.5, 2.0)
 	_nerve = GameState.rng.randf()
+	if temper_of() == "indifferent":
+		giant = GiantLife.new(self, get_meta("routine", []))
+		Events.ate.connect(_on_player_ate)
 
 
 func _build_body() -> void:
@@ -234,7 +238,7 @@ func _territory_trigger() -> float:
 
 
 func _can_notice_player() -> bool:
-	if calm_t > 0.0:
+	if calm_t > 0.0 or (giant != null and not provoked):
 		return false
 	if GameState.ghost_mode:
 		return false
@@ -408,7 +412,12 @@ func _physics_process(delta: float) -> void:
 		_eco_scan()
 	if _zone != null and state != S.TELEGRAPH:
 		_clear_zone()
-	match state:
+	if giant != null and provoked:
+		giant.tick_angry(delta)
+	var at_ease := giant != null and not provoked and state in [S.IDLE, S.WANDER]
+	if at_ease:
+		giant.tick_calm(delta)
+	match -1 if at_ease else int(state):
 		S.IDLE:
 			_tick_idle(delta)
 		S.WANDER:
@@ -1635,8 +1644,8 @@ func _alert_kin() -> void:
 
 ## Kuuli lajitoverin taistelun: herää ja taistelee tai pakenee luonteensa mukaan.
 func heard_combat() -> void:
-	if is_dead:
-		return
+	if is_dead or (giant != null and not provoked):
+		return   # noise alone does not anger a giant
 	dormant = false
 	sleeping = false
 	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
@@ -2047,6 +2056,14 @@ func roar() -> void:
 			kin.alarmed()
 
 
+## Food taken from under a feeding giant angers it.
+func _on_player_ate() -> void:
+	if giant == null or provoked or is_dead or giant.phase != "feed" or not _player_alive():
+		return
+	if global_position.distance_to(_player.global_position) < float(cfg["attention"]["food_guard_m"]):
+		giant.anger()
+
+
 ## Väijyjä piiloon (kutsutaan pesän määrityksessä).
 func hide_for_ambush() -> void:
 	ambusher = true
@@ -2072,7 +2089,7 @@ func spring() -> void:
 
 ## Pesän hälytys: kaikki saman pesän asukkaat heräävät ja lähtevät jahtaamaan.
 func alarmed() -> void:
-	if is_dead or ambusher or dormant:
+	if is_dead or ambusher or dormant or (giant != null and not provoked):
 		return
 	sleeping = false
 	if state != S.CHASE and state != S.FLEE and state != S.STRIKE and state != S.TELEGRAPH:

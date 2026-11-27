@@ -77,3 +77,24 @@ func test_fallen_tribe_member_is_remembered() -> void:
 	var sid := str(victim.get_meta("sentinel_id"))
 	_region._on_enemy_killed(victim)
 	assert_true(sid in (GameState.world.region("r3")["sentinels_dead"] as Array))
+
+
+func test_giant_is_calm_and_its_tribe_unalarmed_until_it_is_angered() -> void:
+	var g := _giant("g2")
+	assert_false(g.dormant)
+	assert_false(g.provoked)
+	var start := g.global_position
+	g.giant.phase = "walk"
+	g.giant._phase_t = 99.0
+	for _i in 240:
+		g.giant._phase_t = 99.0
+		g.giant.tick_calm(1.0 / 60.0)
+		g.move_and_slide()
+		await get_tree().physics_frame
+	assert_gt(g.global_position.distance_to(start), 0.5, "it moves about its home")
+	assert_lt(g.global_position.distance_to(g.presence_anchor), float(g.cfg["attention"]["leash_m"]), "and stays near it")
+	for e in _members("g2"):
+		assert_ne((e as Enemy).state, Enemy.S.CHASE)
+	g.giant.anger()
+	for e in _members("g2"):
+		assert_eq((e as Enemy).state, Enemy.S.CHASE, "the roar comes with anger")

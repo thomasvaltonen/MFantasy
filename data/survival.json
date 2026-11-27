@@ -17,7 +17,7 @@
   "msg_drop": "[You let go of the kill.]",
   "counter_per_m": 1.0
  },
- "throw": {
+ "throw": {"strike_margin_m": 0.4, 
   "item": "mineral",
   "range": 12.0,
   "noise_radius": 20.0,

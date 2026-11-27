@@ -247,7 +247,20 @@ func _try_throw() -> void:
 		land = gh["position"]
 	Sfx.play_at("step_stone", land, 4.0, 0.1)
 	Awareness.broadcast(get_tree(), "noise", land, self, "")
+	_stone_strikes(from, land, float(t.get("strike_margin_m", 0.4)))
 	run.add_counter("stones_thrown", 1.0)
+
+
+## A stone whose path meets an indifferent giant angers it.
+func _stone_strikes(from: Vector3, to: Vector3, margin: float) -> void:
+	for n in get_tree().get_nodes_in_group("giants"):
+		var g := n as Enemy
+		if g == null or g.is_dead or g.giant == null:
+			continue
+		var mid := g.global_position + Vector3(0, float(g.cfg["height"]) * 0.5, 0)
+		var near := Geometry3D.get_closest_point_to_segment(mid, from, to)
+		if Vector2(near.x - mid.x, near.z - mid.z).length() <= g.body_radius + margin and absf(near.y - mid.y) <= float(g.cfg["height"]):
+			g.giant.anger()
 
 
 # --- Rakennus ---------------------------------------------------------------
