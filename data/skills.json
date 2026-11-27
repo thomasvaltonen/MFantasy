@@ -1633,24 +1633,6 @@
   },
   "hidden": true
  },
- "ceiling_ear": {
-  "name": "Ceiling Listener",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Listening to falling stone has sharpened your senses in the dark.",
-  "unlock": {
-   "counter": "rockfalls",
-   "gte": 1
-  },
-  "mastery": {
-   "rockfalls": 3
-  },
-  "effects": {
-   "night_vision": 0.03,
-   "noise_mult_walk": -0.03
-  },
-  "hidden": true
- },
  "curious_gut": {
   "name": "Curious Gut",
   "type": "passive",

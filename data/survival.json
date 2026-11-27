@@ -65,14 +65,7 @@
  "discoveries": {
   "per_area": 0.6,
   "min_gap_m": 6.0,
-  "xp": 25,
-  "rockfall": {
-   "delay_s": 1.2,
-   "radius": 3.4,
-   "damage": 45.0,
-   "knockback": 7.0,
-   "noise_radius": 26.0
-  }
+  "xp": 25
  },
  "heavy_eating": {
   "time": {

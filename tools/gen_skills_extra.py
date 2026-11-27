@@ -101,7 +101,6 @@ merge("crimson_surge", "Karmiininousu", "Verenpaine ja nopea paraneminen yhdess√
 passive("pack_back", "Porter's Back", "Dragging heavy prey has hardened your back: a load slows you less.", C("carried_m", 250), {"carry_relief": 0.04}, {"carried_m": 0.02})
 passive("stone_arm", "Throwing Arm", "Stones fly farther than they should.", C("stones_thrown", 8), {"throw_range_mult": 0.05}, {"stones_thrown": 1.5})
 passive("light_sleeper", "Light Sleeper", "Sleep is no longer helpless: a blow against you while asleep lands less hard.", C("rests_survived", 3), {"sleep_crit_resist": 0.05}, {"rests_survived": 2}, hidden=True)
-passive("ceiling_ear", "Ceiling Listener", "Listening to falling stone has sharpened your senses in the dark.", C("rockfalls", 1), {"night_vision": 0.03, "noise_mult_walk": -0.03}, {"rockfalls": 3}, hidden=True)
 passive("curious_gut", "Curious Gut", "You feel every discovery in your gut: you recover faster and bear hunger better.", C("discoveries", 6), {"hp_regen": 0.04, "hunger_rate_mult": -0.02}, {"discoveries": 1.0})
 passive("heavy_feeder", "Heavy Feeder", "Eating large prey has taught you to use all of it: food nourishes you more.", C("heavy_meals", 3), {"hunger_rate_mult": -0.04, "eat_heal_mult": 0.1}, {"heavy_meals": 2.0})
 

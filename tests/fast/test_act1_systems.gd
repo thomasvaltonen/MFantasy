@@ -46,11 +46,10 @@ func test_discovery_data_is_complete() -> void:
 	for k in dd["kinds"]:
 		assert_true(dd.has(k), "kind %s tarvitsee tekstit" % k)
 	assert_gt((dd["lore"] as Array).size(), 5)
-	assert_true(DataDB.survival["discoveries"].has("rockfall"))
 
 
 func test_new_skills_and_conditions_exist() -> void:
-	for id in ["pack_back", "stone_arm", "light_sleeper", "ceiling_ear", "curious_gut", "heavy_feeder"]:
+	for id in ["pack_back", "stone_arm", "light_sleeper", "curious_gut", "heavy_feeder"]:
 		assert_true(DataDB.skills.has(id), id)
 	assert_true(Input.is_action_pressed("throw") == false and InputMap.has_action("throw"), "heiton näppäin on olemassa")
 

@@ -15,9 +15,45 @@
    "effects": {
     "mastery_gain_mult": 0.04
    }
+  },
+  "ceiling_ear": {
+   "name": "Ceiling Listener",
+   "type": "passive",
+   "max_level": 10,
+   "desc": "Listening to falling stone has sharpened your senses in the dark.",
+   "unlock": {
+    "counter": "rockfalls",
+    "gte": 1
+   },
+   "mastery": {
+    "rockfalls": 3
+   },
+   "effects": {
+    "night_vision": 0.03,
+    "noise_mult_walk": -0.03
+   },
+   "hidden": true
   }
  },
  "skill_icons.json": {
-  "quick_learner": "quick_learner"
+  "quick_learner": "quick_learner",
+  "ceiling_ear": "ceiling_ear"
+ },
+ "discoveries.json": {
+  "rockfall": [
+   "Stones hang loose above this spot. Dislodging them would bring the ceiling down on whoever stands below.",
+   "A shelf of rock looks ready to give way."
+  ]
+ },
+ "survival.json": {
+  "discoveries": {
+   "rockfall": {
+    "delay_s": 1.2,
+    "radius": 3.4,
+    "damage": 45.0,
+    "knockback": 7.0,
+    "noise_radius": 26.0
+   }
+  }
  }
 }

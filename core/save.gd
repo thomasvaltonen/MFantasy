@@ -31,7 +31,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 
 
 ## Pelistä poistetut taidot: vanhan tallennuksen omistama poistettu taito ohitetaan (tallennetta ei hylätä).
-const REMOVED_SKILLS := ["quick_learner"]
+const REMOVED_SKILLS := ["quick_learner", "ceiling_ear"]
 
 
 ## Palauttaa virheilmoituksen tai tyhjän, jos tallenne kelpaa.

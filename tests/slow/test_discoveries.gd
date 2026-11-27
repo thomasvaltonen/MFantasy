@@ -1,5 +1,5 @@
 extends GutTest
-## Löydöt: alueen tiloissa on löydettävää; tieto antaa kokemuksen ja laskurin, kätkö kiviä, irtokivet vahingoittavat lähellä olevaa vihollista.
+## Löydöt: alueen tiloissa on löydettävää; tieto antaa kokemuksen ja laskurin, kätkö kiviä.
 
 var room: Node3D
 var player: Player
@@ -22,7 +22,7 @@ func test_region_has_discoveries_of_each_kind() -> void:
 	assert_true(kinds.has("lore"))
 
 
-func test_lore_stash_and_rockfall_effects() -> void:
+func test_lore_and_stash_effects() -> void:
 	var run := GameState.run
 	var lore := Discovery.new()
 	lore.kind = "lore"
@@ -38,19 +38,3 @@ func test_lore_stash_and_rockfall_effects() -> void:
 	var m0 := int(run.pouch.get("mineral", 0))
 	stash.interact(player)
 	assert_eq(int(run.pouch.get("mineral", 0)), m0 + 2)
-	for e in get_tree().get_nodes_in_group("enemies"):
-		e.free()
-	var enemy := Enemy.new()
-	enemy.monster_id = "test_enemy"
-	room.region.add_child(enemy)
-	var rf := Discovery.new()
-	rf.kind = "rockfall"
-	rf.disc_id = "t_rf"
-	room.region.add_child(rf)
-	enemy.global_position = player.global_position + Vector3(6, 0, 0)
-	enemy.set_physics_process(false)
-	rf.global_position = enemy.global_position
-	var hp0 := enemy.hp
-	rf.interact(player)
-	await get_tree().create_timer(float(DataDB.survival["discoveries"]["rockfall"]["delay_s"]) + 0.3).timeout
-	assert_lt(enemy.hp, hp0, "irtokivet osuivat viholliseen")

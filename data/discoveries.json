@@ -1,8 +1,7 @@
 {
  "kinds": {
   "lore": 0.65,
-  "stash": 0.35,
-  "rockfall": 0.0
+  "stash": 0.35
  },
  "lore": [
   "Claw marks climb the wall in even rows, as if someone counted something here for a long time.",
@@ -24,9 +23,5 @@
   "You find a hidden stash tucked behind loose rock.",
   "A forgotten bundle lies wedged in a crack.",
   "Someone hid supplies here, and never returned."
- ],
- "rockfall": [
-  "Stones hang loose above this spot. Dislodging them would bring the ceiling down on whoever stands below.",
-  "A shelf of rock looks ready to give way."
  ]
 }
