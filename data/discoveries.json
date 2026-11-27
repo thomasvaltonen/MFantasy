@@ -1,8 +1,8 @@
 {
  "kinds": {
-  "lore": 0.5,
-  "stash": 0.25,
-  "rockfall": 0.25
+  "lore": 0.65,
+  "stash": 0.35,
+  "rockfall": 0.0
  },
  "lore": [
   "Claw marks climb the wall in even rows, as if someone counted something here for a long time.",
