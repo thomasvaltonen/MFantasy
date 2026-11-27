@@ -3204,12 +3204,7 @@
     "space": "W",
     "route_to": "R"
    },
-   {
-    "id": "w2",
-    "species": "slag_spider",
-    "space": "N",
-    "route_to": "E"
-   },
+   {"id": "w2", "species": "slag_spider", "space": "I", "route_to": "E"},
    {
     "id": "w3",
     "species": "ember_goblin",
@@ -3222,19 +3217,8 @@
     "space": "R",
     "route_to": "L"
    },
-   {
-    "id": "w5",
-    "species": "earth_golem",
-    "space": "E",
-    "route_to": "N",
-    "grazing": true
-   },
-   {
-    "id": "w6",
-    "species": "slag_spider",
-    "space": "Q",
-    "route_to": "X"
-   },
+   {"id": "w5", "species": "earth_golem", "space": "E", "route_to": "G", "grazing": true},
+   {"id": "w6", "species": "slag_spider", "space": "Q", "route_to": "H"},
    {
     "id": "w7",
     "species": "ember_goblin",
