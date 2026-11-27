@@ -9,7 +9,7 @@ func _pose_of(model: Node3D, bone: String) -> Quaternion:
 
 func test_every_form_and_species_with_posture_has_valid_keys() -> void:
 	for fid in DataDB.forms:
-		if int(DataDB.forms[fid]["tier"]) > 0:
+		if int(DataDB.forms[fid]["tier"]) > 0 and str(DataDB.forms[fid].get("model", "")) == "":   # omalla mallilla oma ryhti
 			assert_true(DataDB.posture["forms"].has(fid), "muodolla %s on oma ryhti" % fid)
 	var weak := Posture.for_form("goblin_weak")
 	assert_gt(weak["hunch"], 10.0, "aloitusgoblin on kumara")

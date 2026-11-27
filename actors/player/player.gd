@@ -287,7 +287,7 @@ func _apply_self_fill() -> void:
 		if sm == null:
 			continue
 		sm.emission_enabled = true
-		sm.emission = _glow_emission
+		sm.emission = _glow_color()
 		sm.emission_energy_multiplier = 1.0
 		sm.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 		sm.emission_texture = _fill_texture(sm.albedo_texture, sm.albedo_color, k)
@@ -1316,17 +1316,22 @@ func _die(source: String) -> void:
 	Events.player_died.emit(source)
 
 
+## Materiaalin emissioväri: voimakkuus on värissä (kerroin pysyy 1:ssä, jotta oma täytehohto eli emissiotekstuuri ei muutu).
+func _glow_color() -> Color:
+	var mult := 0.9 if _glow_emission != _form_glow else 0.12
+	return Color(_glow_emission.r * mult, _glow_emission.g * mult, _glow_emission.b * mult)
+
+
 ## Päällä olevan vahvistuksen hohde: hahmon materiaalien emissio pysyy värillisenä, kunnes vahvistus päättyy.
 func _refresh_buff_glow() -> void:
 	var c := _form_glow
 	for b in _buffs:
 		if b.has("glow"):
 			c = (b["glow"] as Color) * 0.45
-	var mult := 0.9 if c != _form_glow else 0.12
-	_glow_emission = c * mult   # voimakkuus väriin: kerroin pysyy 1:ssä, jotta oma täytehohto (emissiotekstuuri) ei muutu
+	_glow_emission = c
 	for m in _mats:
 		m.emission_enabled = c != Color.BLACK
-		m.emission = _glow_emission
+		m.emission = _glow_color()
 		m.emission_energy_multiplier = 1.0
 	_apply_self_fill()
 
@@ -1367,7 +1372,7 @@ func _flash(color: Color, dur: float = 0.25) -> void:
 		m.emission_enabled = true
 		m.emission = color
 		var tw := create_tween()
-		tw.tween_property(m, "emission", _glow_emission, dur)
+		tw.tween_property(m, "emission", _glow_color(), dur)
 
 
 # --- Visuaalit --------------------------------------------------------------

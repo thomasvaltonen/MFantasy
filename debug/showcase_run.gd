@@ -223,7 +223,7 @@ func _drive() -> void:
 	await wait(1.0)
 	await shot("evo_menu")
 	var btn: Button = null
-	for b in hud()._evo_menu.find_children("*", "Button", true, false):
+	for b in hud()._evo_menu.find_children("Evolve", "Button", true, false):
 		if (b as Button).visible and not (b as Button).disabled:
 			btn = b
 			break

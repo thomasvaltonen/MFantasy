@@ -156,7 +156,9 @@ func _build_equipped() -> void:
 	root.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	root.size_flags_vertical = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
 	box.add_child(root)
-	_preview(root, Vector2(SLOT_SIZE + 8.0, 0), Vector2(DOLL.x - SLOT_SIZE * 2.0 - 16.0, DOLL.y - SLOT_SIZE - 4.0))
+	var look := FormPortrait.make(run, run.form_id, Vector2(DOLL.x - SLOT_SIZE * 2.0 - 16.0, DOLL.y - SLOT_SIZE - 4.0))
+	look.position = Vector2(SLOT_SIZE + 8.0, 0)
+	root.add_child(look)
 	var gap := (DOLL.y - SLOT_SIZE * 4.0) / 3.0
 	var left := ["head", "amulet", "ring1", "ring2"]
 	var right := ["weapon", "torso", "hands", "belt"]
@@ -212,59 +214,6 @@ func _slot(root: Control, slot: String, pos: Vector2) -> void:
 			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.add_child(tl)
 			root.add_child(tag)
-
-
-## Hahmon 3D-esikatselu (ei piirtoa ilman ikkunaa).
-func _preview(root: Control, pos: Vector2, size: Vector2) -> void:
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
-	svc.position = pos
-	svc.size = size
-	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(svc)
-	var sv := SubViewport.new()
-	sv.size = Vector2i(size)
-	sv.transparent_bg = true
-	sv.own_world_3d = true
-	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	svc.add_child(sv)
-	if DisplayServer.get_name() == "headless":
-		return
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.7, 0.7, 0.8)
-	env.ambient_light_energy = 0.8
-	var we := WorldEnvironment.new()
-	we.environment = env
-	sv.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-35, 30, 0)
-	sun.light_energy = 1.2
-	sv.add_child(sun)
-	var form: Dictionary = run.forms[run.form_id]
-	var mid := str(form.get("model", ""))
-	if mid != "" and DataDB.models.has(mid):
-		# muodon oma malli sellaisenaan (ei goblin-rigin sävyä, hehkua tai osia)
-		var em := EnemyModel.create(mid, Color.WHITE, 1.0)
-		sv.add_child(em.root)
-		em.root.rotation.y = PI + 0.35
-		em.play("idle")
-	else:
-		var model := GoblinRig.create(Color.WHITE)
-		sv.add_child(model)
-		GoblinRig.apply_appearance(model, form["appearance"], Player.MODEL_SCALE)
-		GoblinRig.set_posture(model, Posture.for_form(run.form_id), true)
-		model.rotation.y = PI + 0.35
-		var anim := GoblinRig.anim_player(model)
-		if anim != null:
-			anim.play("Idle")
-	var cam := Camera3D.new()
-	cam.fov = 34.0
-	sv.add_child(cam)
-	var scale_k := clampf(float(form.get("size", 1.0)), 0.6, 1.6)   # pienet ja suuret muodot mahtuvat kuvaan
-	cam.look_at_from_position(Vector3(0, 0.64, 2.2 * maxf(scale_k, 1.0)), Vector3(0, 0.6, 0))
-	cam.current = true
 
 
 # --- Tilastot ----------------------------------------------------------------------------------

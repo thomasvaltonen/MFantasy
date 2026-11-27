@@ -56,7 +56,6 @@ passive("nest_breaker", "Pesänmurtaja", "Pesän tuhoaminen opettaa iskemään r
 
 # --- liikkeestä, havainnosta ja kestämisestä ---
 passive("light_feet", "Kevyt astunta", "Huomaamatta ohi kulkeminen tekee kävelystäkin hiljaisempaa.", C("unnoticed_passes", 12), {"noise_mult_walk": -0.04}, {"unnoticed_passes": 1.5})
-passive("quick_learner", "Nopea oppija", "Kohteiden tutkiminen nopeuttaa kaikkien taitojesi kehittymistä.", C("appraisals", 6), {"mastery_gain_mult": 0.04}, {"appraisals": 2})
 passive("deep_breath", "Syvä henkäys", "Pitkät juoksut kasvattavat kestävyyttä ja nopeuttavat sen palautumista.", C("sprint_seconds", 60), {"stamina_regen_mult": 0.03, "max_stamina_add": 2}, {"sprint_seconds": 0.5})
 passive("pathfinder", "Reitinhaku", "Pitkä juokseminen parantaa liikkumisnopeutta.", C("sprint_seconds", 120), {"speed_mult": 0.012}, {"sprint_seconds": 0.4})
 passive("night_stalker", "Pimeän kulkija", "Pitkään pimeässä kulkeminen tekee hiipimisestä hiljaisempaa ja näkemisestä tarkempaa.", C("dark_seconds", 300), {"noise_mult_sneak": -0.04, "night_vision": 0.03}, {"dark_seconds": 0.5}, hidden=True)

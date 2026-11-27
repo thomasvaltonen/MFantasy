@@ -24,9 +24,9 @@ func test_kills_by_family_counter_unlocks_hunter_skill() -> void:
 func test_at_least_forty_new_skills_exist_with_valid_data() -> void:
 	var n := 0
 	for id in DataDB.skills:
-		if id in ["venom_glands", "venom_breath", "bleeding_blows", "blood_rush", "battle_howl", "rapid_mend", "plague_howl", "crimson_surge", "quick_learner", "stone_skin"]:
+		if id in ["venom_glands", "venom_breath", "bleeding_blows", "blood_rush", "battle_howl", "rapid_mend", "plague_howl", "crimson_surge", "stone_skin"]:
 			n += 1
-	assert_eq(n, 10)
+	assert_eq(n, 9)
 	assert_gte(DataDB.skills.size(), 80, "taitoja on paljon enemmän kuin alussa (38)")
 
 

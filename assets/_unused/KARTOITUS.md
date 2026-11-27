@@ -23,6 +23,8 @@ Käyttäjän päätös: apina "haudataan", koska se näyttää oudolta riippumat
 
 Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `assets/generated/meshy/` (versio 1), lisää `poistetut_datarivit.json`:n rivit takaisin vastaaviin data-tiedostoihin, `--import`, aja testit. Lähdemalli (`assets/_source/generated/Ape_monster.glb`) ja riggaustyökalu (`tools/rig_ape.py`) ovat ennallaan.
 
+- `skills/quick_learner.png`: taidon ikoni. Taito poistettu 27.11.2026 käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
+
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
 ## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-26)

@@ -147,8 +147,32 @@ func test_evolution_menu_opens_even_without_directions() -> void:
 	hud._try_open_evo()
 	await get_tree().process_frame
 	assert_true(hud._evo_menu.visible, "kehitysvalikko aukeaa aina")
-	assert_gt(hud._evo_body.get_child_count(), 2)
+	assert_gt(hud._evo_body.get_child(0).get_child_count(), 2)   # otsikko, sisältö ja painikkeet
 	hud._set_evo(false)
+
+
+func test_evolution_screen_previews_the_real_stats() -> void:
+	var run := GameState.run
+	run.form_id = "goblin_baby"
+	run.form_history = ["goblin_baby"]
+	run.progression.cap_override = int(run.forms["goblin_baby"]["level_cap"])
+	for _i in 40:
+		if run.progression.at_cap():
+			break
+		run.add_xp(run.progression.xp_needed() + 1.0)
+	assert_true(run.can_evolve(), "tasokatossa on vaihtoehto")
+	hud._try_open_evo()
+	await get_tree().process_frame
+	var view := hud._evo_body.find_children("EvolutionView", "", true, false)[0] as EvolutionView
+	var id := EvolutionView.picked
+	assert_ne(id, "", "ensimmäinen vaihtoehto on valittuna")
+	assert_eq(view.find_children("Choice_" + id, "", true, false).size(), 1, "vaihtoehto on puussa")
+	assert_false((view.find_children("Evolve", "Button", true, false)[0] as Button).disabled)
+	var preview := run.preview_evolution(id)
+	hud._set_evo(false)
+	assert_true(run.evolve(id))
+	for k in ["attack", "defense", "speed", "magic"]:
+		assert_almost_eq(run.stat(k), float(preview[k]), 0.01, "%s: toteutunut vastaa esikatselua" % k)
 
 
 func test_milestone_messages_show_a_big_banner() -> void:

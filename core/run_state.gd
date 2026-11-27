@@ -142,6 +142,18 @@ func can_evolve() -> bool:
 	return progression.at_cap() and not available_forms().is_empty()
 
 
+## Statit heti evoluution jälkeen (sama laskenta kuin `evolve`): nykyinen arvo + muodon bonus.
+func preview_evolution(id: String) -> Dictionary:
+	var table := stat_table
+	if forms.has(form_id) and (forms[form_id].get("stat_mult", {}) as Dictionary).size() > 0:
+		table = balance["stats"]
+	var bonus: Dictionary = forms.get(id, {}).get("bonus", {})
+	var out := {}
+	for k in table:
+		out[k] = Stats.value(table, k, progression.level) + float(bonus.get(k, 0.0))
+	return out
+
+
 func evolve(id: String) -> bool:
 	if not can_evolve() or not id in available_forms():
 		return false

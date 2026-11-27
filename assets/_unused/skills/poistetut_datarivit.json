@@ -1,0 +1,23 @@
+{
+ "skills.json": {
+  "quick_learner": {
+   "name": "Quick Learner",
+   "type": "passive",
+   "max_level": 10,
+   "desc": "All your skills improve faster while this is in use. This one grows by inspecting things.",
+   "unlock": {
+    "counter": "appraisals",
+    "gte": 6
+   },
+   "mastery": {
+    "appraisals": 2
+   },
+   "effects": {
+    "mastery_gain_mult": 0.04
+   }
+  }
+ },
+ "skill_icons.json": {
+  "quick_learner": "quick_learner"
+ }
+}

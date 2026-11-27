@@ -1068,22 +1068,6 @@
    "noise_mult_walk": -0.04
   }
  },
- "quick_learner": {
-  "name": "Quick Learner",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Inspecting targets speeds up the improvement of all your skills.",
-  "unlock": {
-   "counter": "appraisals",
-   "gte": 6
-  },
-  "mastery": {
-   "appraisals": 2
-  },
-  "effects": {
-   "mastery_gain_mult": 0.04
-  }
- },
  "deep_breath": {
   "name": "Deep Breathing",
   "type": "passive",

@@ -293,13 +293,14 @@ func _ready() -> void:
 	evo_panel.set_anchors_preset(Control.PRESET_CENTER)
 	evo_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	evo_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	evo_panel.custom_minimum_size = Vector2(1000, 0)
+	evo_panel.custom_minimum_size = MENU_SIZE   # sama koko kuin Tab-valikko
 	_evo_menu.add_child(evo_panel)
 	_evo_menu.visibility_changed.connect(func() -> void:
 		if _evo_menu.visible:
 			UiFx.open(evo_panel))
 	_evo_body = VBoxContainer.new()
 	_evo_body.add_theme_constant_override("separation", 12)
+	_evo_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	evo_panel.add_child(_evo_body)
 
 	_death_panel = ColorRect.new()
@@ -337,7 +338,7 @@ func modal_open() -> bool:
 
 func _apply_modal_visibility() -> void:
 	var show_hud := not modal_open()
-	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "MilestoneBox"]:
+	for n in ["StatPlate", "TopCenter", "BottomCenter", "LogBox", "ZoneLabel", "MilestoneBox", "LevelBanner", "LevelFlash", "Urgent"]:
 		var c := _root.get_node_or_null(n) as Control
 		if c != null:
 			c.visible = show_hud
@@ -461,6 +462,9 @@ func _show_milestone(text: String) -> void:
 		_milestone_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_milestone_box.name = "MilestoneBox"
 		_root.add_child(_milestone_box)
+	if _milestone_box.get_child_count() > 0:
+		_milestone_waiting.append(text)   # yksi ilmoitus kerrallaan: taistelussa tulleet eivät pinoudu ruudun keskelle
+		return
 	var plain := text.trim_prefix("[").trim_suffix("]").trim_suffix(".")
 	var plate := BandLabel.new(30, Noir.SEL, 0.78)
 	plate.hide_when_empty = false
@@ -471,16 +475,18 @@ func _show_milestone(text: String) -> void:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.modulate.a = 0.0
 	_milestone_box.add_child(plate)
-	while _milestone_box.get_child_count() > 3:
-		_milestone_box.get_child(0).queue_free()
-		_milestone_box.remove_child(_milestone_box.get_child(0))
 	var tw := plate.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_property(plate, "modulate:a", 1.0, 0.25).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(3.6)
-	tw.tween_property(plate, "modulate:a", 0.0, 0.9)
-	tw.tween_callback(plate.queue_free)
+	tw.tween_interval(2.2 if not _milestone_waiting.is_empty() else 3.4)
+	tw.tween_property(plate, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(func() -> void:
+		_milestone_box.remove_child(plate)
+		plate.queue_free()
+		if not _milestone_waiting.is_empty():
+			_show_milestone(str(_milestone_waiting.pop_front())))
 
 
+var _milestone_waiting: Array = []
 var _milestone_box: VBoxContainer
 
 
@@ -1016,7 +1022,6 @@ func _on_buy_pressed(id: String) -> void:
 
 # --- Evoluutioruutu -----------------------------------------------------------
 
-const STAT_LABELS := {"attack": "Attack", "defense": "Defense", "speed": "Speed", "magic": "Magic", "max_hp": "HP", "max_stamina": "Stamina", "max_mp": "MP"}
 
 
 func _set_evo(open: bool) -> void:
@@ -1028,6 +1033,7 @@ func _set_evo(open: bool) -> void:
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	if open:
+		EvolutionView.picked = ""
 		_rebuild_evo()
 
 
@@ -1071,79 +1077,13 @@ func _rebuild_evo_inner() -> void:
 	for c in _evo_body.get_children():
 		_evo_body.remove_child(c)   # heti pois: vanha ja uusi sisältö eivät ole yhtä aikaa (ei venähdystä eikä tärähdystä)
 		c.queue_free()
-	var run := GameState.run
-	var title := _text("EVOLUTION", UiStyle.F_TITLE, UiStyle.GOLD)
-	title.add_theme_font_override("font", UiStyle.title_font())
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_evo_body.add_child(title)
-	var sub := _text(("%s   →   choose the next form" % run.form_name()) if run.progression.at_cap() else run.form_name(), UiStyle.F_BODY, UiStyle.TEXT)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_evo_body.add_child(sub)
-	_evo_body.add_child(_rule())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_evo_body.add_child(row)
-	if not run.progression.at_cap():
-		var st := _text("Level %d / %d: evolution opens when the level is capped." % [run.progression.level, run.progression.level_cap()], UiStyle.F_BODY, UiStyle.TEXT, 760)
-		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		row.add_child(st)
-	elif run.available_forms().is_empty():
-		var st2 := _text("No evolution paths yet: no form is available.", UiStyle.F_BODY, UiStyle.TEXT, 760)
-		st2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		row.add_child(st2)
-	for id in (run.available_forms() if run.progression.at_cap() else []):
-		var f: Dictionary = run.forms[id]
-		var pc := PanelContainer.new()
-		pc.theme_type_variation = &"Card"
-		pc.custom_minimum_size = Vector2(290, 0)
-		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 8)
-		pc.add_child(v)
-		var nm := _text(str(f["name"]), UiStyle.F_SUB, UiStyle.GOLD, 260)
-		nm.add_theme_font_override("font", UiStyle.title_font())
-		v.add_child(nm)
-		v.add_child(_text(str(f["desc"]), UiStyle.F_BODY, UiStyle.MUTED, 260))
-		v.add_child(_rule())
-		var bonus: Dictionary = f.get("bonus", {})
-		for k in bonus:
-			var amount := float(bonus[k])
-			if amount != 0.0:
-				var shown := ("%d" % int(absf(amount))) if is_equal_approx(absf(amount), roundf(absf(amount))) else ("%.1f" % absf(amount))
-				v.add_child(_text("%s  %s%s" % [STAT_LABELS.get(k, k), "+" if amount > 0 else "−", shown], UiStyle.F_BODY, UiStyle.GREEN if amount > 0 else Color(0.9, 0.4, 0.3)))
-		for sid in f.get("skills", []):
-			v.add_child(_text("Skill: %s" % run.name_of(sid), UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.2)))
-		v.add_child(_text("Level cap %d" % int(f["level_cap"]), UiStyle.F_SMALL, UiStyle.MUTED))
-		var btn := Button.new()
-		btn.text = "Evolve"
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.pressed.connect(_on_evolve_pressed.bind(id))
-		v.add_child(btn)
-		row.add_child(pc)
-	# Lukitut haarat: Arviointi paljastaa, mitä kohti voi kehittyä (piilotetut vasta korkeammalla tasolla)
-	var appr := int(run.mod("appraisal_level"))
-	if appr >= 3:
-		var locked_row := VBoxContainer.new()
-		locked_row.add_theme_constant_override("separation", 8)
-		for id in run.forms:
-			var lf: Dictionary = run.forms[id]
-			if not (run.form_id in lf.get("from", [])) or id in run.available_forms():
-				continue
-			var is_hidden: bool = lf.get("hidden", false)
-			if is_hidden and appr < 5:
-				continue
-			var lk := VBoxContainer.new()   # muodon nimi ja ehto omilla riveillään
-			lk.add_theme_constant_override("separation", 0)
-			lk.add_child(_text(str(lf["name"]), UiStyle.F_SMALL, UiStyle.TEXT, 760))
-			lk.add_child(_text(str(lf.get("hint", "The conditions are not yet met.")), UiStyle.F_SMALL, UiStyle.MUTED, 760))
-			locked_row.add_child(lk)
-		if locked_row.get_child_count() > 0:
-			_evo_body.add_child(_rule())
-			_evo_body.add_child(_text("Inspection reveals paths that are still closed:", UiStyle.F_SMALL, UiStyle.BRONZE))
-			_evo_body.add_child(locked_row)
-	_evo_body.add_child(_rule())
-	_evo_body.add_child(_text("You can also postpone (%s or Esc): experience keeps accumulating." % KeyBindings.key_name("evolve"), UiStyle.F_SMALL, UiStyle.MUTED))
+	var view := EvolutionView.new()
+	view.name = "EvolutionView"
+	view.player = player
+	view.evolve_requested.connect(_on_evolve_pressed)
+	view.postpone_requested.connect(func() -> void: _set_evo(false))
+	view.refresh_requested.connect(func() -> void: _rebuild_evo.call_deferred())
+	_evo_body.add_child(view)
 
 
 func _on_evolve_pressed(id: String) -> void:

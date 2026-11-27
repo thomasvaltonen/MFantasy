@@ -30,6 +30,10 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 	}
 
 
+## Pelistä poistetut taidot: vanhan tallennuksen omistama poistettu taito ohitetaan (tallennetta ei hylätä).
+const REMOVED_SKILLS := ["quick_learner"]
+
+
 ## Palauttaa virheilmoituksen tai tyhjän, jos tallenne kelpaa.
 static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictionary) -> String:
 	for k in ["version", "seed", "form", "level", "xp", "skill_points", "stat_table", "skills", "counters", "hunger"]:
@@ -40,7 +44,7 @@ static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictio
 	if not run_forms.has(str(data["form"])):
 		return "tuntematon muoto: " + str(data["form"])
 	for id in data["skills"]:
-		if not skill_defs.has(id):
+		if not skill_defs.has(id) and not id in REMOVED_SKILLS:
 			return "tuntematon taito: " + str(id)
 	return ""
 
@@ -57,6 +61,8 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.skills.owned.clear()
 	run.skills.equipped.clear()
 	for id in data["skills"]:
+		if id in REMOVED_SKILLS:
+			continue
 		run.skills.owned[id] = {"level": int(data["skills"][id]["level"]), "mastery": float(data["skills"][id]["mastery"])}
 	if data.has("equipped"):
 		for id in data["equipped"]:

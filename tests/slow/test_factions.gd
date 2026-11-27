@@ -115,7 +115,7 @@ func test_friendly_faction_does_not_attack_and_hostile_always_does() -> void:
 	assert_true(e.is_friendly_to_player())
 	assert_false(e._can_notice_player(), "ystävällinen ei huomaa hyökätäkseen")
 	GameState.world.reputation["hearth"] = -60.0
-	var golem := await _member("brute")
+	var golem := await _member("young_golem")
 	golem.global_position = world.player.global_position + Vector3(1.5, 0.2, 0.0)
 	assert_eq(golem.attitude(), "neutral")
 	GameState.world.reputation["stone_kin"] = -60.0
@@ -256,7 +256,7 @@ func test_only_social_species_can_be_gifted_or_threatened() -> void:
 	assert_true(world.player.interact_prompt().contains("[G] Gift"), world.player.interact_prompt())
 
 
-func test_corpse_can_be_stashed_and_gifted_to_a_carnivore_faction_member() -> void:
+func test_corpse_is_carried_with_t_and_dropped_again() -> void:
 	await _enter()
 	for x in get_tree().get_nodes_in_group("enemies"):
 		(x as Enemy).free()
@@ -266,8 +266,9 @@ func test_corpse_can_be_stashed_and_gifted_to_a_carnivore_faction_member() -> vo
 	victim.global_position = world.player.global_position + Vector3(0.8, 0.2, 0.0)
 	victim._die()
 	await get_tree().physics_frame
-	assert_true(world.player.interact_prompt().contains("[T] Keep"), "ruumiille tarjotaan talteenottoa")
+	assert_true(world.player.interact_prompt().contains("[T] Carry"), "ruumiille tarjotaan kantamista")
 	world.player._try_stash()
-	assert_eq(int(GameState.run.pouch.get("raw_meat", 0)), 1, "liha tuli reppuun")
-	await get_tree().create_timer(0.8).timeout
-	assert_false(is_instance_valid(victim), "ruumis hupeni")
+	assert_not_null(world.player._carry, "ruho on kannossa")
+	assert_eq(int(GameState.run.pouch.get("raw_meat", 0)), 0, "ruho ei mene pussiin")
+	world.player._try_stash()
+	assert_null(world.player._carry, "toinen painallus pudottaa")

@@ -19,7 +19,7 @@ func before_each() -> void:
 	room = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
 	var frames := 0
-	while (not room.get("_build_done") or get_tree().get_first_node_in_group("player") == null) and frames < 4000:
+	while get_tree().get_first_node_in_group("player") == null and frames < 4000:   # _build_done asettuu vain intron polulla
 		frames += 1
 		await get_tree().physics_frame
 	for _i in 30:
