@@ -710,7 +710,7 @@ func _process(delta: float) -> void:
 func _update_hotbar() -> void:
 	var slots := player.active_slots()
 	while _hotbar_cells.size() < slots.size():
-		# Taitoruutu: viistetty neliö; näppäinnumero vasemmassa yläkulmassa, nimi keskellä, jäähtymisaika tummennuksen päällä
+		# Taitoruutu: viistetty neliö ja sen yläpuolella erillinen näppäinruutu; nimi vihjeenä, jäähtymisaika tummennuksen päällä
 		var p := PanelContainer.new()
 		p.theme_type_variation = &"Slot"
 		p.custom_minimum_size = Vector2(60, 60)
@@ -749,19 +749,33 @@ func _update_hotbar() -> void:
 		cd_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cd_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(cd_l)
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 4)
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var key_box := PanelContainer.new()
+		key_box.name = "KeyBox"
+		key_box.custom_minimum_size = Vector2(60, 24)
+		key_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var key_style := StyleBoxFlat.new()
+		key_style.bg_color = Color(0.05, 0.04, 0.03, 0.92)
+		key_style.border_color = Noir.ACCENT
+		key_style.set_border_width_all(2)
+		key_box.add_theme_stylebox_override("panel", key_style)
 		var key_l := Label.new()
-		key_l.theme_type_variation = &"CapsDim"
-		key_l.position = Vector2(5, 1)
+		key_l.add_theme_font_size_override("font_size", 14)
 		key_l.add_theme_color_override("font_color", Noir.SEL)
-		key_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-		key_l.add_theme_constant_override("outline_size", 4)
+		key_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		key_l.clip_text = true
 		key_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(key_l)
-		_hotbar.add_child(p)
-		_hotbar_cells.append({"panel": p, "label": name_l, "key": key_l, "dim": dim, "cd": cd_l, "icon": icon})
+		key_box.add_child(key_l)
+		column.add_child(key_box)
+		column.add_child(p)
+		_hotbar.add_child(column)
+		_hotbar_cells.append({"root": column, "panel": p, "label": name_l, "key": key_l, "dim": dim, "cd": cd_l, "icon": icon})
 	for i in _hotbar_cells.size():
 		var cell: Dictionary = _hotbar_cells[i]
-		cell["panel"].visible = i < slots.size()
+		cell["root"].visible = i < slots.size()
 		if i < slots.size():
 			var s: Dictionary = slots[i]
 			cell["label"].text = str(s["name"])
@@ -770,7 +784,7 @@ func _update_hotbar() -> void:
 			if (cell["icon"] as SkillIcon).skill_id != str(s["id"]):
 				(cell["icon"] as SkillIcon).skill_id = str(s["id"])
 				(cell["icon"] as SkillIcon).queue_redraw()
-			cell["key"].text = str(s["key"])
+			cell["key"].text = KeyBindings.short_name("skill_%d" % int(s["key"]))   # pelaajan valitsema näppäin
 			var frac := float(s["cd"])   # jäljellä oleva osuus 0..1
 			var secs := frac * float(GameState.run.defs[s["id"]]["active"]["cooldown"])
 			cell["dim"].visible = frac > 0.0

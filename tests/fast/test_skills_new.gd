@@ -49,3 +49,11 @@ func test_new_merge_pairs_exist_and_need_level_ten_sources() -> void:
 	assert_true(run.skills.merge("rending_fury"))
 	assert_true(run.skills.is_equipped("rending_fury"), "yhdistetty taito otetaan käyttöön vapautuneeseen paikkaan")
 	assert_gt(run.mod("bleed_on_heavy"), 0.0)
+
+
+func test_short_key_names_fit_the_hotbar_key_box() -> void:
+	for b in [{"key": KEY_1}, {"key": KEY_SPACE}, {"key": KEY_SHIFT}, {"key": KEY_PAGEDOWN}, {"key": KEY_KP_ENTER}, {"key": KEY_F12}, {"key": KEY_MINUS}, {"mouse": MOUSE_BUTTON_LEFT}, {"mouse": MOUSE_BUTTON_XBUTTON2}]:
+		var t := KeyBindings.short_text(b)
+		assert_between(t.length(), 1, 4, "%s -> %s" % [str(b), t])
+	assert_eq(KeyBindings.short_text({"key": KEY_1}), "1")
+	assert_eq(KeyBindings.short_text({"mouse": MOUSE_BUTTON_RIGHT}), "RMB")

@@ -195,6 +195,41 @@ static func key_name(action: String) -> String:
 	return binding_text(binding_of(action))
 
 
+## Lyhyt nimi (enintään 4 merkkiä) pieneen ruutuun, esim. pikapalkin näppäinruutu.
+const SHORT_KEYS := {
+	KEY_SPACE: "SPC", KEY_SHIFT: "SHFT", KEY_CTRL: "CTRL", KEY_ALT: "ALT", KEY_META: "WIN", KEY_MENU: "MENU",
+	KEY_TAB: "TAB", KEY_ENTER: "ENT", KEY_BACKSPACE: "BKSP", KEY_CAPSLOCK: "CAPS", KEY_INSERT: "INS", KEY_DELETE: "DEL",
+	KEY_HOME: "HOME", KEY_END: "END", KEY_PAGEUP: "PGUP", KEY_PAGEDOWN: "PGDN",
+	KEY_UP: "UP", KEY_DOWN: "DOWN", KEY_LEFT: "LEFT", KEY_RIGHT: "RGHT",
+	KEY_NUMLOCK: "NUM", KEY_SCROLLLOCK: "SCRL", KEY_PAUSE: "PAUS", KEY_PRINT: "PRT",
+	KEY_KP_0: "N0", KEY_KP_1: "N1", KEY_KP_2: "N2", KEY_KP_3: "N3", KEY_KP_4: "N4", KEY_KP_5: "N5", KEY_KP_6: "N6", KEY_KP_7: "N7", KEY_KP_8: "N8", KEY_KP_9: "N9",
+	KEY_KP_ADD: "N+", KEY_KP_SUBTRACT: "N-", KEY_KP_MULTIPLY: "N*", KEY_KP_DIVIDE: "N/", KEY_KP_PERIOD: "N.", KEY_KP_ENTER: "NENT",
+}
+const SHORT_MOUSE := {MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB", MOUSE_BUTTON_XBUTTON1: "M4", MOUSE_BUTTON_XBUTTON2: "M5"}
+
+
+static func short_text(b: Dictionary) -> String:
+	if b.has("mouse"):
+		return str(SHORT_MOUSE.get(int(b["mouse"]), "MB"))
+	if not b.has("key"):
+		return "?"
+	var code := int(b["key"])
+	if SHORT_KEYS.has(code):
+		return SHORT_KEYS[code]
+	if DisplayServer.get_name() != "headless":
+		var layout := int(DisplayServer.keyboard_get_keycode_from_physical(code as Key))
+		if layout != 0:
+			code = layout   # näppäimistöasettelun mukainen merkki
+	if code > KEY_SPACE and code < KEY_SPECIAL:
+		return String.chr(code).to_upper()   # merkkinäppäimet merkkinä ("-" eikä "Minus")
+	var s := OS.get_keycode_string(code as Key)
+	return s.left(4).to_upper() if s != "" else "?"
+
+
+static func short_name(action: String) -> String:
+	return short_text(binding_of(action))
+
+
 ## "[E]"-tyyppiset vihjeet (kehotteet) muutetaan seuraamaan valittuja näppäimiä: "[E] Syö" -> "[X] Syö", jos syönti on siirretty X:ään.
 static func localize(text: String) -> String:
 	if not text.contains("["):
