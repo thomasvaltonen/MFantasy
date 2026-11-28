@@ -1531,8 +1531,6 @@ func _on_nest_destroyed(node: Nest) -> void:
 		n["rewarded"] = true
 		GameState.run.add_xp(float(ncfg["reward_xp"]))
 		GameState.run.add_skill_points(int(ncfg.get("reward_skill_points", 0)))
-		for _b in int(ncfg.get("reward_boons", 0)):
-			GameState.run.grant_boon(GameState.rng)
 		var loot: Array = []
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:

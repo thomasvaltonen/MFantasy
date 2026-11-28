@@ -704,7 +704,6 @@
   "max_catchup_hours": 240,
   "prey_growth_boost": 0.15,
   "reward_skill_points": 2,
-  "reward_boons": 1,
   "reward_equipment": 1
  },
  "nest_styles": {

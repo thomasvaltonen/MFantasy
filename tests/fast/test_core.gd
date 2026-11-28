@@ -133,12 +133,12 @@ func test_modifier_scales_with_level() -> void:
 
 
 func test_buying_requires_points_and_condition() -> void:
-	assert_false(run.try_buy("inner_spark"))  # taso 1: ehto ei täyty
-	_level_to(3)  # taso 3, 2 pistettä (inner_spark maksaa 2)
-	assert_true(run.try_buy("inner_spark"))
+	assert_false(run.try_buy("shockwave"))  # taso 1: ehto ei täyty
+	_level_to(4)  # taso 4, 3 pistettä (shockwave maksaa 3)
+	assert_true(run.try_buy("shockwave"))
 	assert_eq(run.progression.skill_points, 0)
-	assert_false(run.try_buy("inner_spark"))  # omistettu jo
-	assert_false(run.try_buy("shockwave"))  # maksaa 3
+	assert_false(run.try_buy("shockwave"))  # omistettu jo
+	assert_false(run.try_buy("frenzy"))  # maksaa 5
 
 
 func test_discovery_gives_xp_once() -> void:

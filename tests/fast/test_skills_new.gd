@@ -15,19 +15,13 @@ func test_eating_a_family_unlocks_its_skills() -> void:
 	assert_eq(float(run.counters.get("ate_from_spider", 0.0)), 6.0)
 
 
-func test_kills_by_family_counter_unlocks_hunter_skill() -> void:
-	var run := _run()
-	run.add_counter("kills_golem", 4.0)
-	assert_true(run.skills.owns("golem_breaker"))
-
-
 func test_at_least_forty_new_skills_exist_with_valid_data() -> void:
 	var n := 0
 	for id in DataDB.skills:
 		if id in ["venom_glands", "venom_breath", "bleeding_blows", "blood_rush", "battle_howl", "rapid_mend", "plague_howl", "crimson_surge", "stone_skin"]:
 			n += 1
 	assert_eq(n, 9)
-	assert_gte(DataDB.skills.size(), 80, "taitoja on paljon enemmän kuin alussa (38)")
+	assert_gte(DataDB.skills.size(), 55, "karsinnan jälkeenkin taitoja on selvästi enemmän kuin alussa (38)")
 
 
 func test_active_slots_hold_at_most_four_actives_and_unequipped_do_not_show_on_hotbar() -> void:

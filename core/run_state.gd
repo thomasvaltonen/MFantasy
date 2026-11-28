@@ -298,43 +298,6 @@ func _on_merged(id: String, sources: Array) -> void:
 	message.emit("[Skills merged: %s → %s.]" % [" + ".join(names), name_of(id)], "milestone")
 
 
-# --- Löydöt (pesistä ja arkuista): pysyviä passiivisia vahvistuksia -------------------------------
-
-func boon_ids() -> Array:
-	var out := []
-	for id in defs:
-		if defs[id].get("boon", false):
-			out.append(id)
-	return out
-
-
-## Antaa löydön: uusi taito tai, jos se on jo, sen taso nousee. Palauttaa viestin.
-func grant_boon(rng: RandomNumberGenerator) -> String:
-	var ids := boon_ids()
-	var open := []
-	for id in ids:
-		if skills.level(id) < skills.max_level(id):
-			open.append(id)
-	if open.is_empty():
-		progression.skill_points += 2
-		return "Discovery: no new power, but you gain 2 skill points."
-	# ensisijaisesti uusi löytö, muuten jo omistetun vahvistus
-	var fresh := []
-	for id in open:
-		if not skills.owns(id):
-			fresh.append(id)
-	var pool: Array = fresh if not fresh.is_empty() else open
-	var pick: String = pool[rng.randi() % pool.size()]
-	if skills.owns(pick):
-		skills.owned[pick]["level"] = skills.level(pick) + 1
-		changed.emit()
-	else:
-		skills.grant(pick, true)
-		changed.emit()
-	message.emit("[Discovery: %s, level %d.]" % [name_of(pick), skills.level(pick)], "highlight")
-	return "%s (level %d)" % [name_of(pick), skills.level(pick)]
-
-
 func add_skill_points(n: int) -> void:
 	progression.skill_points += n
 	changed.emit()

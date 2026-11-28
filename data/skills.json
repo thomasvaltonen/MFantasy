@@ -183,24 +183,6 @@
    "low_hp_damage_mult": 0.05
   }
  },
- "escape_artist": {
-  "name": "Escape Artist",
-  "type": "passive",
-  "hidden": true,
-  "max_level": 10,
-  "desc": "Fleeing comes easily. Running is less tiring and your legs carry you faster.",
-  "unlock": {
-   "counter": "escapes",
-   "gte": 2
-  },
-  "mastery": {
-   "escapes": 3
-  },
-  "effects": {
-   "sprint_cost_mult": -0.03,
-   "speed_mult": 0.015
-  }
- },
  "raw_might": {
   "name": "Raw Might",
   "type": "passive",
@@ -325,26 +307,6 @@
    "defense_add": 0.2,
    "max_hp_add": 5,
    "speed_mult": -0.015
-  }
- },
- "inner_spark": {
-  "name": "Inner Spark",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Adds MP and speeds up its recovery.",
-  "buy": {
-   "cost": 2,
-   "when": {
-    "stat": "level",
-    "gte": 2
-   }
-  },
-  "mastery": {
-   "mp_spent": 0.25
-  },
-  "effects": {
-   "max_mp_add": 3,
-   "mp_regen_mult": 0.1
   }
  },
  "shockwave": {
@@ -582,78 +544,6 @@
    "danger_sense": 1
   }
  },
- "boon_iron": {
-  "name": "Iron Core",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: your body endures more.",
-  "effects": {
-   "max_hp_add": 5
-  }
- },
- "boon_edge": {
-  "name": "Keen Edge",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: your strikes hit harder.",
-  "effects": {
-   "damage_mult": 0.05
-  }
- },
- "boon_swift": {
-  "name": "Light Foot",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: you move faster and running is less tiring.",
-  "effects": {
-   "speed_mult": 0.03,
-   "sprint_cost_mult": -0.04
-  }
- },
- "boon_breath": {
-  "name": "Deep Breath",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: you have more stamina.",
-  "effects": {
-   "max_stamina_add": 7
-  }
- },
- "boon_pale": {
-  "name": "Pale Eye",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: you see better in the dark.",
-  "effects": {
-   "night_vision": 0.05
-  }
- },
- "boon_hide": {
-  "name": "Stone Instinct",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: your health grows.",
-  "effects": {
-   "max_hp_add": 2
-  }
- },
- "boon_well": {
-  "name": "Wellspring of Mind",
-  "type": "passive",
-  "boon": true,
-  "max_level": 5,
-  "desc": "Discovery: you have more MP and it recovers faster.",
-  "effects": {
-   "max_mp_add": 6,
-   "mp_regen_mult": 0.1
-  }
- },
  "venom_glands": {
   "name": "Venom Glands",
   "type": "passive",
@@ -695,23 +585,6 @@
     "duration": 5.0
    },
    "scale_per_level": 0.1
-  }
- },
- "spider_silk_step": {
-  "name": "Silk Step",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "A light step gained from spider flesh: walking is quieter.",
-  "unlock": {
-   "counter": "ate_from_spider",
-   "gte": 3
-  },
-  "mastery": {
-   "ate_from_spider": 2,
-   "unnoticed_passes": 2
-  },
-  "effects": {
-   "noise_mult_walk": -0.045
   }
  },
  "lizard_scales": {
@@ -767,22 +640,6 @@
   },
   "hidden": true
  },
- "stone_gut": {
-  "name": "Stone Gut",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Eating minerals makes your stomach iron: your health grows.",
-  "unlock": {
-   "counter": "ate_mineral",
-   "gte": 8
-  },
-  "mastery": {
-   "ate_mineral": 2
-  },
-  "effects": {
-   "max_hp_add": 2.5
-  }
- },
  "carrion_stomach": {
   "name": "Carrion Stomach",
   "type": "passive",
@@ -832,90 +689,6 @@
   "effects": {
    "damage_mult": 0.025,
    "crit_chance": 0.008
-  },
-  "hidden": true
- },
- "spider_hunter": {
-  "name": "Spider Hunter",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "After felling many spiders you know where to strike: critical hits become common.",
-  "unlock": {
-   "counter": "kills_spider",
-   "gte": 8
-  },
-  "mastery": {
-   "kills_spider": 1.2
-  },
-  "effects": {
-   "crit_chance": 0.01
-  }
- },
- "lizard_hunter": {
-  "name": "Lizard Hunter",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Felling lizards teaches you to dodge their tail strikes.",
-  "unlock": {
-   "counter": "kills_lizard",
-   "gte": 6
-  },
-  "mastery": {
-   "kills_lizard": 1.2
-  },
-  "effects": {
-   "dodge_cost_mult": -0.02,
-   "speed_mult": 0.008
-  }
- },
- "golem_breaker": {
-  "name": "Stone Breaker",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Felling stone figures teaches heavy blows.",
-  "unlock": {
-   "counter": "kills_golem",
-   "gte": 4
-  },
-  "mastery": {
-   "kills_golem": 2
-  },
-  "effects": {
-   "heavy_damage_mult": 0.05,
-   "knockback_mult": 0.05
-  }
- },
- "goblin_hunter": {
-  "name": "Enemy of the Tribe",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Felling goblins and orcs sharpens your strikes.",
-  "unlock": {
-   "counter": "kills_goblin",
-   "gte": 10
-  },
-  "mastery": {
-   "kills_goblin": 1
-  },
-  "effects": {
-   "damage_mult": 0.02,
-   "sneak_attack_mult": 0.04
-  }
- },
- "drake_slayer": {
-  "name": "Drake Slayer",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Felling a drake permanently increases your health.",
-  "unlock": {
-   "counter": "kills_drake",
-   "gte": 1
-  },
-  "mastery": {
-   "kills_drake": 5
-  },
-  "effects": {
-   "max_hp_add": 6
   },
   "hidden": true
  },
@@ -1017,40 +790,6 @@
    "bleed_on_heavy": 0.5
   }
  },
- "patient_hunter": {
-  "name": "Patient Hunter",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Silent kills are more fatal.",
-  "unlock": {
-   "counter": "kills_while_hidden",
-   "gte": 5
-  },
-  "mastery": {
-   "kills_while_hidden": 3,
-   "sneak_attacks": 1
-  },
-  "effects": {
-   "sneak_attack_mult": 0.1
-  }
- },
- "nest_breaker": {
-  "name": "Den Breaker",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Destroying a den teaches you to strike structures and anything that defends a home.",
-  "unlock": {
-   "counter": "nests_destroyed",
-   "gte": 1
-  },
-  "mastery": {
-   "nests_destroyed": 8
-  },
-  "effects": {
-   "damage_mult": 0.02,
-   "heavy_damage_mult": 0.03
-  }
- },
  "light_feet": {
   "name": "Light Tread",
   "type": "passive",
@@ -1065,23 +804,6 @@
   },
   "effects": {
    "noise_mult_walk": -0.04
-  }
- },
- "deep_breath": {
-  "name": "Deep Breathing",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Long runs increase endurance and speed up its recovery.",
-  "unlock": {
-   "counter": "sprint_seconds",
-   "gte": 60
-  },
-  "mastery": {
-   "sprint_seconds": 0.5
-  },
-  "effects": {
-   "stamina_regen_mult": 0.03,
-   "max_stamina_add": 2
   }
  },
  "pathfinder": {
@@ -1118,61 +840,11 @@
   },
   "hidden": true
  },
- "thick_skull": {
-  "name": "Thick Skull",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Taking blows teaches you to endure them.",
-  "unlock": {
-   "counter": "damage_taken_physical",
-   "gte": 120
-  },
-  "mastery": {
-   "damage_taken_physical": 0.08
-  },
-  "effects": {
-   "max_hp_add": 2
-  }
- },
- "adrenaline": {
-  "name": "Adrenaline",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Dodging sharpens your reflexes: dodging costs less and movement is faster.",
-  "unlock": {
-   "counter": "dodges",
-   "gte": 25
-  },
-  "mastery": {
-   "dodges": 1
-  },
-  "effects": {
-   "dodge_cost_mult": -0.03,
-   "speed_mult": 0.01
-  }
- },
- "hardy": {
-  "name": "Hardiness",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Surviving hunger teaches you to save your strength: hunger grows more slowly.",
-  "unlock": {
-   "counter": "starved_seconds",
-   "gte": 30
-  },
-  "mastery": {
-   "starved_seconds": 0.4
-  },
-  "effects": {
-   "hunger_rate_mult": -0.04
-  },
-  "hidden": true
- },
  "calm_mind": {
   "name": "Calm Mind",
   "type": "passive",
   "max_level": 10,
-  "desc": "Inspecting calms the mind: MP recovers faster.",
+  "desc": "Watching in peace: your mana returns faster.",
   "unlock": {
    "counter": "observations",
    "gte": 8
@@ -1181,31 +853,14 @@
    "observations": 1.5
   },
   "effects": {
-   "mp_regen_mult": 0.04,
-   "max_mp_add": 1
-  }
- },
- "reckless": {
-  "name": "Reckless",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "When your health is low, strikes are more devastating.",
-  "unlock": {
-   "counter": "damage_taken",
-   "gte": 60
-  },
-  "mastery": {
-   "damage_taken": 0.1
-  },
-  "effects": {
-   "low_hp_damage_mult": 0.04
+   "mp_regen_mult": 0.04
   }
  },
  "treasure_hunter": {
   "name": "Treasure Hunter's Instinct",
   "type": "passive",
   "max_level": 10,
-  "desc": "Opening chests improves all learning and the effect of food.",
+  "desc": "What you find teaches you: skills grow faster.",
   "unlock": {
    "counter": "chests_opened",
    "gte": 3
@@ -1214,8 +869,7 @@
    "chests_opened": 6
   },
   "effects": {
-   "mastery_gain_mult": 0.02,
-   "eat_heal_mult": 0.03
+   "mastery_gain_mult": 0.02
   }
  },
  "toxin_lore": {
@@ -1450,48 +1104,6 @@
    "poison_duration": 0.3
   }
  },
- "omnivore": {
-  "name": "Omnivore",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Carrion stomach and stone gut together: food nourishes and endures. A merged skill.",
-  "merge": {
-   "from": [
-    "carrion_stomach",
-    "stone_gut"
-   ],
-   "level": 10,
-   "start_level": 6
-  },
-  "mastery": {
-   "ate": 0.4
-  },
-  "effects": {
-   "hunger_rate_mult": -0.04,
-   "eat_heal_mult": 0.05
-  }
- },
- "giant_hide": {
-  "name": "Giant's Hide",
-  "type": "passive",
-  "max_level": 10,
-  "desc": "Thick skull and hardiness together. A merged skill.",
-  "merge": {
-   "from": [
-    "thick_skull",
-    "hardy"
-   ],
-   "level": 10,
-   "start_level": 6
-  },
-  "mastery": {
-   "damage_taken_physical": 0.06
-  },
-  "effects": {
-   "max_hp_add": 3,
-   "hunger_rate_mult": -0.03
-  }
- },
  "night_hunter": {
   "name": "Night Hunter",
   "type": "passive",
@@ -1650,7 +1262,7 @@
   "name": "Heavy Feeder",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating large prey has taught you to use all of it: food nourishes you more.",
+  "desc": "Great meals restore much more.",
   "unlock": {
    "counter": "heavy_meals",
    "gte": 3
@@ -1659,7 +1271,6 @@
    "heavy_meals": 2.0
   },
   "effects": {
-   "hunger_rate_mult": -0.04,
    "eat_heal_mult": 0.1
   }
  }
