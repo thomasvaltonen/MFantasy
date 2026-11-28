@@ -30,6 +30,13 @@ func _ready() -> void:
 	rock.roughness = 1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(def.get("id", "")) + region_id)
+	if str(def.get("style", "")) == "road":   # tie jatkuu: ei aukkoa eikä kivikasaa
+		_veil = MeshInstance3D.new()
+		_rubble = Node3D.new()
+		add_child(_veil)
+		add_child(_rubble)
+		_refresh_look()
+		return
 	# No frame or gate: the way on is a natural dark opening. Three looks: "hollow" (a black niche sunk into the wall), "tunnel" (the end of a short
 	# walkable tunnel, the opening fills its cross-section) and "gap" (a low crack between fallen rocks).
 	var style := _style()
@@ -98,7 +105,7 @@ func _process(_delta: float) -> void:
 
 
 func prompt() -> String:
-	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
+	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.has_region(str(def["to"])) else "?"
 	if is_open():
 		return "[E] Travel: %s" % target
 	return "Closed: %s" % target
@@ -117,7 +124,9 @@ const inspect_kind := "gate"
 
 
 func appraise_lines(level: int) -> Array:
-	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.regions["regions"].has(str(def["to"])) else "?"
+	var target := str(DataDB.region_def(str(def["to"]))["name"]) if DataDB.has_region(str(def["to"])) else "?"
+	if str(def.get("style", "")) == "road":
+		return ["The road goes on", "Leads to: %s" % target]
 	var lines: Array = [{"hollow": "Dark hollow", "tunnel": "Tunnel end", "gap": "Low gap"}.get(_style(), "Dark opening")]
 	if level >= 2:
 		lines.append("Leads to: %s" % target)

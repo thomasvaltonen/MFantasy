@@ -14,6 +14,29 @@
   "floor": 1
  },
  "factions": {
+ "beasts": {
+  "name": "Beasts",
+  "species": [
+   "gray_wolf",
+   "marsh_rat",
+   "grass_viper",
+   "wild_horse",
+   "village_cow",
+   "village_sheep"
+  ],
+  "goal": "defend",
+  "desc": "Animals of the open land.",
+  "form_affinity": 0
+ },
+ "outlaws": {
+  "name": "Outlaws",
+  "species": [
+   "road_bandit"
+  ],
+  "goal": "hoard",
+  "desc": "People who live off the road.",
+  "form_affinity": -20
+ },
   "hearth": {
    "name": "Mawborn Tribe",
    "species": [

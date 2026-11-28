@@ -1771,5 +1771,239 @@
    "shake": 0.0,
    "range": 10
   }
+ },
+ "animal_wolf": {
+  "kind": "scene",
+  "scene": "res://assets/animals/wolf.fbx",
+  "scale": 0.17,
+  "tint": [
+   0.34,
+   0.32,
+   0.31
+  ],
+  "yaw": 90,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "WolfArmature|Idle",
+   "walk": "WolfArmature|Walking",
+   "jog": "WolfArmature|Walking",
+   "telegraph": "WolfArmature|Walking"
+  },
+  "loop": [
+   "WolfArmature|Idle",
+   "WolfArmature|Walking"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "animal_rat": {
+  "kind": "scene",
+  "scene": "res://assets/animals/rat.fbx",
+  "scale": 0.19,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "RatArmature|Rat_Idle",
+   "walk": "RatArmature|Rat_Walk",
+   "jog": "RatArmature|Rat_Run",
+   "telegraph": "RatArmature|Rat_Attack",
+   "death": "RatArmature|Rat_Death"
+  },
+  "loop": [
+   "RatArmature|Rat_Idle",
+   "RatArmature|Rat_Walk",
+   "RatArmature|Rat_Run"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "animal_snake": {
+  "kind": "scene",
+  "scene": "res://assets/animals/snake.fbx",
+  "scale": 0.32,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "SnakeArmature|Snake_Idle",
+   "walk": "SnakeArmature|Snake_Walk",
+   "jog": "SnakeArmature|Snake_Walk",
+   "telegraph": "SnakeArmature|Snake_Attack"
+  },
+  "loop": [
+   "SnakeArmature|Snake_Idle",
+   "SnakeArmature|Snake_Walk"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "animal_horse": {
+  "kind": "scene",
+  "scene": "res://assets/animals/horse.fbx",
+  "scale": 0.28,
+  "tint": [
+   0.8,
+   0.65,
+   0.5
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Armature|Idle",
+   "walk": "Armature|Walk",
+   "jog": "Armature|Run",
+   "sprint": "Armature|Run",
+   "death": "Armature|Death",
+   "telegraph": "Armature|Jump"
+  },
+  "loop": [
+   "Armature|Idle",
+   "Armature|Walk",
+   "Armature|Run"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "animal_cow": {
+  "kind": "scene",
+  "scene": "res://assets/animals/cow.fbx",
+  "scale": 0.27,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Armature|Idle",
+   "walk": "Armature|Walk",
+   "jog": "Armature|Run",
+   "sprint": "Armature|Run",
+   "death": "Armature|Death",
+   "telegraph": "Armature|Jump"
+  },
+  "loop": [
+   "Armature|Idle",
+   "Armature|Walk",
+   "Armature|Run"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "animal_sheep": {
+  "kind": "scene",
+  "scene": "res://assets/animals/sheep.fbx",
+  "scale": 0.2,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Armature|Idle",
+   "walk": "Armature|Jump",
+   "jog": "Armature|Jump",
+   "telegraph": "Armature|Jump"
+  },
+  "loop": [
+   "Armature|Idle",
+   "Armature|Jump"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ]
+ },
+ "bandit": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/hunter_rigged.scn",
+  "scale": 1.87,
+  "tint": [
+   0.55,
+   0.45,
+   0.4
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
  }
 }

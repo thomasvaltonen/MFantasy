@@ -9,11 +9,14 @@ const HALF_W := 60.0
 const CELL := 2.0
 const STREAM_R := 70.0       # terrain collision around the player
 const TRUNK_R := 35.0        # trunk colliders around the player
-const VIS_END := 110.0       # tree chunks beyond this are culled
+const VIS_END := 90.0        # tree chunks beyond this are culled
 const PATH_HALF := 3.0       # sand path half width
 const FREE_HALF := 5.0       # no trees closer than this to the path centre
 
 var length := 1000.0
+var half_w := HALF_W
+var grass_per_100m := 0
+var stream_all := false   ## maaston törmäys koko matkalle (olennot tarvitsevat lattian myös kaukana pelaajasta)
 var seed_v := 7
 var trees_per_100m := 390
 var stats := {"chunks": 0, "trees": 0}
@@ -41,10 +44,13 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 	var ids: Array = Outdoor._ids("tree")
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	mat.roughness = 1.0
 	for ci in chunks:
 		_build_chunk_mesh(ci, mat)
 		_build_chunk_trees(ci, rng, ids)
+		if grass_per_100m > 0:
+			_build_chunk_grass(ci, rng)
 	stats["chunks"] = chunks
 	set_process(true)
 
@@ -61,7 +67,7 @@ func height_at(x: float, z: float) -> float:
 
 ## Ground position (x, z) -> Vector3, or null outside the strip.
 func ground_at(x: float, z: float) -> Variant:
-	if x < 0.0 or x > length or absf(z - path_z(x)) > HALF_W:
+	if x < 0.0 or x > length or absf(z - path_z(x)) > half_w:
 		return null
 	return Vector3(x, height_at(x, z), z)
 
@@ -79,25 +85,29 @@ func _build_chunk_mesh(ci: int, mat: Material) -> void:
 	var x0 := float(ci) * CHUNK
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := int(CHUNK / CELL)
-	var nz := int(2.0 * HALF_W / CELL)
-	var grass := Color(0.27, 0.4, 0.2)
-	var sand := Color(0.62, 0.54, 0.38)
+	var nx := int(ceil(CHUNK / CELL))
+	var step := CHUNK / float(nx)   # tasaväli täyttää palan kokonaan: ei rakoa palojen väliin
+	var nz := int(2.0 * half_w / CELL)
+	var grass := Color(0.2, 0.3, 0.14)
+	var sand := Color(0.46, 0.38, 0.26)
 	for ix in nx:
 		for iz in nz:
-			var xa := x0 + float(ix) * CELL
-			var xb := xa + CELL
-			var zc := path_z(xa + CELL * 0.5)
-			var za := zc - HALF_W + float(iz) * CELL
-			var zb := za + CELL
-			var p00 := Vector3(xa, height_at(xa, za), za)
-			var p10 := Vector3(xb, height_at(xb, za), za)
-			var p01 := Vector3(xa, height_at(xa, zb), zb)
-			var p11 := Vector3(xb, height_at(xb, zb), zb)
-			var dz := absf((za + zb) * 0.5 - zc)
+			var xa := x0 + float(ix) * step
+			var xb := xa + step
+			# rivit seuraavat tietä kummassakin päässä erikseen, joten naapurisolut jakavat täsmälleen samat kärjet
+			var off := -half_w + float(iz) * CELL
+			var p00 := Vector3(xa, 0.0, path_z(xa) + off)
+			var p10 := Vector3(xb, 0.0, path_z(xb) + off)
+			var p01 := Vector3(xa, 0.0, path_z(xa) + off + CELL)
+			var p11 := Vector3(xb, 0.0, path_z(xb) + off + CELL)
+			p00.y = height_at(p00.x, p00.z)
+			p10.y = height_at(p10.x, p10.z)
+			p01.y = height_at(p01.x, p01.z)
+			p11.y = height_at(p11.x, p11.z)
+			var dz := absf(off + CELL * 0.5)
 			var col := sand.lerp(grass, smoothstep(PATH_HALF - 0.5, PATH_HALF + 1.5, dz))
-			for tri in [[p00, p01, p10], [p10, p01, p11]]:
-				var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+			for tri in [[p00, p10, p01], [p10, p11, p01]]:   # myötäpäivään ylhäältä katsottuna (Godotin etupinta)
+				var n: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
 				for v in tri:
 					st.set_normal(n)
 					st.set_color(col)
@@ -118,7 +128,7 @@ func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void
 	var count := int(float(trees_per_100m) * CHUNK / 100.0)
 	for _i in count:
 		var x := x0 + rng.randf() * CHUNK
-		var z := path_z(x) + rng.randf_range(-HALF_W, HALF_W)
+		var z := path_z(x) + rng.randf_range(-half_w, half_w)
 		if absf(z - path_z(x)) < FREE_HALF + 1.5 * _noise.get_noise_1d(x * 0.5):
 			continue   # the road stays free of trees
 		var id: String = ids[rng.randi() % ids.size()]
@@ -161,12 +171,13 @@ func stream_around(pos: Vector3) -> void:
 	var c_lo := maxi(0, int(floor((pos.x - STREAM_R) / CHUNK)))
 	var c_hi := mini(int(stats["chunks"]) - 1, int(floor((pos.x + STREAM_R) / CHUNK)))
 	for ci in _terrain_meshes:
-		var want := int(ci) >= c_lo and int(ci) <= c_hi
+		var want := stream_all or (int(ci) >= c_lo and int(ci) <= c_hi)
 		if want and not _terrain_bodies.has(ci):
 			var body := StaticBody3D.new()
 			body.collision_layer = 1
 			var cs := CollisionShape3D.new()
 			cs.shape = (_terrain_meshes[ci] as ArrayMesh).create_trimesh_shape()
+			(cs.shape as ConcavePolygonShape3D).backface_collision = true   # kolmioiden kiertosuunnasta riippumatta
 			body.add_child(cs)
 			add_child(body)
 			_terrain_bodies[ci] = body
@@ -195,6 +206,64 @@ func stream_around(pos: Vector3) -> void:
 		elif not want_t and _trunk_bodies.has(ci):
 			(_trunk_bodies[ci] as Node).queue_free()
 			_trunk_bodies.erase(ci)
+
+
+## Ruoho ja saniaiset paloittain (näkyvät vain läheltä).
+func _build_chunk_grass(ci: int, rng: RandomNumberGenerator) -> void:
+	var x0 := float(ci) * CHUNK
+	var per: Dictionary = {}
+	for _i in int(float(grass_per_100m) * CHUNK / 100.0):
+		var x := x0 + rng.randf() * CHUNK
+		var off := rng.randf_range(PATH_HALF, minf(half_w, 22.0)) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var z := path_z(x) + off
+		var name_v: String = Outdoor.GRASS[rng.randi() % Outdoor.GRASS.size()]
+		if not per.has(name_v):
+			per[name_v] = []
+		(per[name_v] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.1)), Vector3(x, height_at(x, z) - 0.03, z)))
+	for name_v in per:
+		var mesh := Outdoor._mesh_of(Outdoor.NATURE + str(name_v) + ".gltf")
+		if mesh == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = (per[name_v] as Array).size()
+		for i in (per[name_v] as Array).size():
+			mm.set_instance_transform(i, (per[name_v] as Array)[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 45.0
+		add_child(mmi)
+
+
+## Näkymättömät reunat kaistan sivuille ja päihin: metsään ei voi eksyä eikä maan reunalta pudota.
+func add_edges() -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	add_child(body)
+	var edge := half_w - 6.0
+	var step := 10.0
+	var x := 0.0
+	while x < length:
+		for side in [-1.0, 1.0]:
+			var a := Vector3(x, 0.0, path_z(x) + side * edge)
+			var b := Vector3(x + step, 0.0, path_z(x + step) + side * edge)
+			_wall(body, a, b)
+		x += step
+	for end_x in [0.5, length - 0.5]:
+		_wall(body, Vector3(end_x, 0.0, path_z(end_x) - edge), Vector3(end_x, 0.0, path_z(end_x) + edge))
+
+
+static func _wall(body: StaticBody3D, a: Vector3, b: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.6, 30.0, a.distance_to(b) + 0.4)
+	cs.shape = box
+	var d := b - a
+	cs.position = (a + b) * 0.5
+	cs.rotation.y = atan2(d.x, d.z)
+	body.add_child(cs)
 
 
 func streamed_terrain_chunks() -> int:

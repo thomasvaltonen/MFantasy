@@ -49,6 +49,9 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 		add_to_group("regions")   # uudelleenasutus: World kutsuu arrive_wanderers tunnin vaihtuessa
 	def = DataDB.region_def(id)
 	_make_nav_maps()
+	if def.has("forest"):
+		await _build_forest()
+		return
 	cave = CaveWorld.new()
 	add_child(cave)
 	cave.build(def["cave"], "region_" + id)
@@ -118,6 +121,97 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 
 
 var outdoor: Outdoor
+var forest: ForestRoute   ## metsätie (outdoor_life.json): maasto ilman luolaa
+
+
+## Metsätie: pitkä maastokaista (ForestRoute) luolansuun ja kylän välissä. Ei luolaa, pesiä eikä navigointiverkkoa: olennot liikkuvat suoraan.
+func _build_forest() -> void:
+	var f: Dictionary = def["forest"]
+	forest = ForestRoute.new()
+	forest.half_w = float(f["half_width"])
+	forest.trees_per_100m = int(f["trees_per_100m"])
+	forest.grass_per_100m = int(f["grass_per_100m"])
+	forest.stream_all = true   # olennot koko matkalla tarvitsevat lattian, eivät vain pelaajan lähellä
+	add_child(forest)
+	forest.build(float(f["length"]), hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0))
+	forest.stream_around(Vector3.ZERO)
+	forest.add_edges()
+	env = Environment.new()
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	ambient_floor = 0.9   # päivänvalo: pimeänäkö ei himmennä ulkoilmaa
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var light := Outdoor.new()   # sama aurinko ja taivas kuin ulkoalueella
+	add_child(light)
+	light._sun(env)
+	for t in def["roads"]:
+		var inward := Vector3(float(t["inward"][0]), 0.0, float(t["inward"][1])).normalized()
+		var p := floor_at(float(t["x"]), forest.path_z(float(t["x"])))
+		arrival[str(t["id"])] = floor_at(p.x + inward.x * 6.0, forest.path_z(p.x + inward.x * 6.0)) + Vector3(0, 0.2, 0)
+	if decor_only:
+		return
+	var st := GameState.world.region(id)
+	st["visited"] = true
+	core_ready.emit()
+	await _slice("metsä")
+	for t in def["roads"]:
+		var d: Dictionary = (t as Dictionary).duplicate()
+		d["pos"] = [float(t["x"]), forest.path_z(float(t["x"]))]
+		d["style"] = "road"
+		_add_transition(d)
+	_forest_sites(light)
+	_forest_items(st)
+	for w in def.get("wanderers", []):   # z on poikkeama tien keskilinjasta
+		var spawn: Dictionary = (w as Dictionary).duplicate(true)
+		spawn["pos"][1] = forest.path_z(float(spawn["pos"][0])) + float(spawn["pos"][1])
+		spawn["route"][0][1] = forest.path_z(float(spawn["route"][0][0])) + float(spawn["route"][0][1])
+		_forest_wanderers.append(spawn)
+	await _slice("tien kohteet")
+	def = def.duplicate()
+	def["wanderers"] = _forest_wanderers
+	await _spawn_wanderers(st)
+	Events.enemy_died.connect(_on_enemy_died)
+	build_finished.emit()
+
+
+var _forest_wanderers: Array = []
+
+
+## Kiintopisteet matkan varrella: hylätty leiri, kaatunut kärry ja seisovat kivet.
+func _forest_sites(maker: Outdoor) -> void:
+	var sites: Dictionary = def["forest"].get("sites", def.get("sites", {})) if def["forest"].has("sites") else def.get("sites", {})
+	var pieces := {"camp": [["stone_bench", 0.0, 0.0], ["firewood_stack", 2.2, 1.0], ["wooden_crate", -2.0, 1.4], ["wooden_barrel", -1.4, -2.0]],
+		"cart": [["handcart", 0.0, 0.0], ["wooden_crate", 1.8, 0.6], ["clay_pot", 1.2, -1.4]],
+		"stones": [["stone_well", 0.0, 0.0], ["stone_bench", 3.0, 0.0]]}
+	for kind in sites:
+		for at in sites[kind]:
+			var x := float(at[0])
+			var z := forest.path_z(x) + float(at[1])
+			for pc in pieces.get(kind, []):
+				var n := maker._meshy_piece(str(pc[0]))
+				n.position = floor_at(x + float(pc[1]), z + float(pc[2]))
+				n.rotation.y = float(pc[1]) * 1.7
+				add_child(n)
+
+
+## Syötävää matkan varrelle: lisätään alueen tilaan kerran (syödyt eivät palaa), sitten sama polku kuin luolan esineillä.
+func _forest_items(st: Dictionary) -> void:
+	var changes: Dictionary = st.get("changes", {})
+	st["changes"] = changes
+	if not changes.has("forest_items"):
+		changes["forest_items"] = true
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(id) + 5
+		var counts: Dictionary = def["forest"].get("items", {})
+		for kind in counts:
+			for i in int(counts[kind]):
+				var x := rng.randf_range(30.0, forest.length - 30.0)
+				var p := floor_at(x, forest.path_z(x) + rng.randf_range(4.0, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))
+				Pickup.spawn_persistent(self, id, str(kind), p + Vector3(0, 0.1, 0))
+	else:
+		_spawn_items(st)
 var _blends: Array = []   # rajan tuntuma: {pos: Vector2, radius: float, mood: String}
 
 
@@ -255,10 +349,16 @@ func _spawn_outdoor() -> void:
 		avoid.append([Vector2(float(lm["pos"][0]), float(lm["pos"][1])), 3.0])
 	outdoor = Outdoor.new()
 	add_child(outdoor)
-	outdoor.build(cave.sdf, def["outdoor"], hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0), env, avoid)
+	var ocfg: Dictionary = (def["outdoor"] as Dictionary).duplicate()
+	for k in ["barrier", "roads"]:
+		if def.has(k):
+			ocfg[k] = def[k]
+	outdoor.build(cave.sdf, ocfg, hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0), env, avoid)
 
 
 func spawn_point() -> Vector3:
+	if forest != null:
+		return floor_at(10.0, forest.path_z(10.0)) + Vector3(0, 0.2, 0)
 	var sp: Array = def["spawn"]
 	var y := cave.sdf.floor_y(float(sp[0]), float(sp[1]), _top(), cave.sdf.bounds_min.y)
 	return Vector3(float(sp[0]), y + 0.1, float(sp[1]))
@@ -266,6 +366,8 @@ func spawn_point() -> Vector3:
 
 ## Satunnainen syntymäpaikka (kuoleman jälkeen): jonkin tilan tasainen lattia kaukana tavallisesta aloituspaikasta (altaasta); siemen määrää paikan.
 func random_spawn(seed_v: int) -> Vector3:
+	if forest != null:
+		return spawn_point()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v * 7919 + 13
 	var sp := Vector2(float(def["spawn"][0]), float(def["spawn"][1]))
@@ -296,6 +398,8 @@ func _top() -> float:
 
 ## Lattia pisteessä (x, z) annetun korkeusvihjeen kohdalta (hint alkaa ilmasta ja haku etenee alaspäin): oikea kerros myös monikerroksisissa tiloissa.
 func floor_near(x: float, z: float, hint: float) -> Vector3:
+	if forest != null:
+		return floor_at(x, z)
 	return Vector3(x, cave.sdf.floor_y(x, z, minf(hint, _top()), cave.sdf.bounds_min.y), z)
 
 
@@ -314,12 +418,15 @@ func floor_physical(x: float, z: float, hint: float) -> Vector3:
 
 
 func floor_at(x: float, z: float) -> Vector3:
+	if forest != null:
+		var g: Variant = forest.ground_at(x, z)
+		return g if g != null else Vector3(x, -INF, z)
 	return Vector3(x, cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), z)
 
 
 ## Saapumispiste siirtymälle: sen paikka siirrettynä sisäänpäin.
 func _compute_arrivals() -> void:
-	for t in def.get("transitions", []):
+	for t in def.get("transitions", []) + def.get("roads", []):
 		var p := floor_at(float(t["pos"][0]), float(t["pos"][1]))
 		var inward := Vector3(float(t.get("inward", [0, 1])[0]), 0.0, float(t.get("inward", [0, 1])[1])).normalized()
 		var a := floor_at(p.x + inward.x * float(t.get("arrive", 5.0)), p.z + inward.z * float(t.get("arrive", 5.0)))
@@ -1253,7 +1360,20 @@ func _spawn_tribes(st: Dictionary) -> void:
 					watch.add_member(mid, e)
 
 
+func _add_transition(t: Dictionary) -> void:
+	var tr := Transition.new()
+	tr.def = t
+	tr.region_id = id
+	tr.position = floor_at(float(t["pos"][0]), float(t["pos"][1]))
+	add_child(tr)
+	tr.triggered.connect(func(x: Transition) -> void: transition_requested.emit(x))
+
+
 func _spawn_transitions() -> void:
+	for t in def.get("roads", []):
+		var road: Dictionary = (t as Dictionary).duplicate()
+		road["style"] = "road"
+		_add_transition(road)
 	for t in def.get("transitions", []):
 		var tr := Transition.new()
 		tr.def = t
@@ -1838,6 +1958,8 @@ var _wander_taken: Array = []
 ## Kulkijan kotipiste: tilan oikea lattia (ei kuoppa tai syvempi taso): lattia saa poiketa tilan lattiakorkeudesta enintään 1,3 m, muuten kokeillaan viereisiä pisteitä.
 ## (F8 13:48:04: kaksi kulkijaa syntyi kuoppaan eivätkä päässeet sieltä pois.)
 func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
+	if forest != null:
+		return floor_at(x, z) + Vector3(0, 0.6, 0)   # kahden metrin ruudukko voi olla korkeusfunktiota ylempänä
 	var spaces: Dictionary = def.get("spaces", {})
 	if spaces.has(str(w.get("space", ""))):
 		var hall: Array = spaces[str(w["space"])]["hall"]

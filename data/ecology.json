@@ -24,6 +24,117 @@
   "flee_at": 1.0
  },
  "species": {
+ "gray_wolf": {
+  "rank": 2,
+  "diet": [
+   "meat",
+   "corpse"
+  ],
+  "prey": [],
+  "active": [
+   0,
+   24
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "pack",
+   "walks"
+  ]
+ },
+ "marsh_rat": {
+  "rank": 1,
+  "diet": [
+   "corpse"
+  ],
+  "prey": [],
+  "active": [
+   0,
+   24
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "pack",
+   "walks"
+  ]
+ },
+ "grass_viper": {
+  "rank": 1.5,
+  "diet": [
+   "meat"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   20
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "solitary",
+   "ambush"
+  ]
+ },
+ "wild_horse": {
+  "rank": 1,
+  "diet": [
+   "plants"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   20
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "solitary",
+   "walks"
+  ]
+ },
+ "village_cow": {
+  "rank": 1,
+  "diet": [
+   "plants"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   20
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "solitary",
+   "walks"
+  ]
+ },
+ "village_sheep": {
+  "rank": 1,
+  "diet": [
+   "plants"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   20
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "solitary",
+   "walks"
+  ]
+ },
+ "road_bandit": {
+  "rank": 2.5,
+  "diet": [],
+  "prey": [],
+  "active": [
+   0,
+   24
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "pack",
+   "walks"
+  ]
+ },
   "village_guard": {"rank": 3, "diet": [], "prey": [], "active": [0, 24], "birth_per_hour": 0, "nest_style": "camp", "bio": ["solitary", "walks"]},
   "test_enemy": {
    "flee_home": true,

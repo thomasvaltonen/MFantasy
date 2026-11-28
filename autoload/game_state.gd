@@ -67,7 +67,7 @@ func new_world(p_seed: int = -1) -> void:
 ## Jatka: lataa maailman ja (jos on) hahmon. Ilman hahmotallennetta syntyy uusi goblin samaan maailmaan.
 func load_world() -> bool:
 	var w := WorldState.read()
-	if w == null or not DataDB.regions["regions"].has(w.current_region):
+	if w == null or not DataDB.has_region(w.current_region):
 		return false
 	world = w
 	var data := Save.read()

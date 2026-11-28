@@ -47,6 +47,8 @@ static func _grid(region_id: String) -> Dictionary:
 
 ## Paljastaa ruudut pelaajan ympäriltä.
 static func reveal(region_id: String, pos: Vector3, radius := 11.0) -> void:
+	if not DataDB.regions["regions"].has(region_id):
+		return   # metsätiellä ei ole karttaa
 	var g := _grid(region_id)
 	var lo: Vector2 = g["min"]
 	var data: PackedByteArray = g["data"]

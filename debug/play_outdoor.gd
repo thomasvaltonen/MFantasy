@@ -20,7 +20,8 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var reg := w.region
 	var c: Vector2 = reg.outdoor.village_center
-	var pos := Vector2(12.0, 24.0)   # tiellä, kylästä noin 35 m
+	var pos := Vector2(3.0, 6.0)   # luolansuun puolella tiellä: metsätie alkaa edessä
+	c = Vector2(9.8, 19.4)
 	var g: Variant = reg.outdoor.ground_at(pos.x, pos.y)
 	if g != null:
 		w.player.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
@@ -30,4 +31,4 @@ func _ready() -> void:
 	GameState.run.pouch["glow_mushroom"] = 10
 	GameState.run.pouch["raw_meat"] = 6
 	GameState.run.pouch["mineral"] = 14
-	Events.message.emit("[Test start: your hood is up (J). The village is ahead]", "info")
+	Events.message.emit("[Test start: your hood is up (J). The forest road is ahead, the village beyond it]", "info")

@@ -54,6 +54,10 @@ func _ready() -> void:
 	survival = _load_json("res://data/survival.json")
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
+	var life := _load_json("res://data/outdoor_life.json")
+	regions["extra"] = life.get("extra", {})
+	for rid in life.get("patch", {}):
+		(regions["regions"][rid] as Dictionary).merge(life["patch"][rid], true)
 	_validate()
 	_validate_forms()
 	_validate_items()
@@ -237,8 +241,13 @@ func _validate_regions() -> void:
 				errors.append("%s: siirtymällä '%s' ei ole vastaparia alueella '%s'" % [ctx, t["id"], t["to"]])
 
 
+## Alueen määritelmä: luola-alueet (regions.json) tai muu alue (outdoor_life.json `extra`, esim. metsätie).
 func region_def(id: String) -> Dictionary:
-	return regions["regions"][id]
+	return regions["regions"][id] if regions["regions"].has(id) else regions["extra"][id]
+
+
+func has_region(id: String) -> bool:
+	return regions["regions"].has(id) or regions.get("extra", {}).has(id)
 
 
 ## Kaikki alueet ovat saavutettavissa aloitusalueelta siirtymiä pitkin.

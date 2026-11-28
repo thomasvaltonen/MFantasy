@@ -47,7 +47,9 @@ func _build_scene(tint: Color) -> void:
 	# Malli lattialle: nostetaan niin, että alin piste on y = 0 (lepoasennon rajojen mukaan)
 	var boxes: Array = []
 	Props._collect_bounds(inst, Transform3D.IDENTITY, boxes)
-	if not boxes.is_empty():
+	if def.has("lift"):   # skinnattu FBX, jonka solmurajat eivät vastaa näkyvää asentoa: korkeus datasta
+		inst.position.y = float(def["lift"])
+	elif not boxes.is_empty():
 		var bb: AABB = boxes[0]
 		for i in range(1, boxes.size()):
 			bb = bb.merge(boxes[i])
@@ -76,7 +78,7 @@ func _build_scene(tint: Color) -> void:
 		for s in m.mesh.get_surface_count():
 			var src := m.mesh.surface_get_material(s)
 			var c: StandardMaterial3D = src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()
-			c.albedo_color = model_tint
+			c.albedo_color = (c.albedo_color * model_tint) if def.get("keep_color", false) else model_tint
 			c.roughness = maxf(0.9 if not def.get("ual", false) else c.roughness, Stylize.MIN_ROUGHNESS)   # tyyliopas: matta pinta
 			c.metallic = 0.0
 			if tex != null:

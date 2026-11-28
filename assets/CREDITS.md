@@ -295,3 +295,6 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 
 ## Huppu ja viitta (29.11.2026)
 `assets/generated/hood/hood.glb`, `cloak.glb`: käyttäjän Meshy AI -mallit (lähde `assets/_source/Meshy_AI/Characters/Hood/`). ✅ (käyttäjän omat generoinnit).
+
+## Eläinmallit (29.11.2026)
+`assets/animals/*.fbx`: Quaternius (quaternius.com), CC0 1.0. Paketit: Animal Pack Vol.2 (susi), Easy Animated Enemy Pack (rotta, käärme), Farm Animals Animated (hevonen, lehmä, lammas). ✅

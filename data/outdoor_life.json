@@ -1,0 +1,483 @@
+{
+ "_comment": "Hand-written additions on top of data/regions.json (which tools/gen_regions.js overwrites). `extra`: areas that are not caves (not part of the cave map or region loops). `patch`: keys merged into a generated region. In the forest, wanderer z values are offsets from the road centre line.",
+ "extra": {
+  "forest": {
+   "name": "Forest road",
+   "forest": {
+    "length": 1000,
+    "half_width": 45,
+    "trees_per_100m": 240,
+    "grass_per_100m": 420
+   },
+   "outdoor": {},
+   "mood": "outdoor",
+   "theme": "outdoor",
+   "roads": [
+    {
+     "id": "from_cave",
+     "x": 4,
+     "to": "r6",
+     "to_id": "road_forest",
+     "inward": [
+      1,
+      0
+     ]
+    },
+    {
+     "id": "from_village",
+     "x": 996,
+     "to": "r6",
+     "to_id": "road_village",
+     "inward": [
+      -1,
+      0
+     ]
+    }
+   ],
+   "sites": {
+    "camp": [
+     [
+      525,
+      12
+     ]
+    ],
+    "cart": [
+     [
+      330,
+      7
+     ]
+    ],
+    "stones": [
+     [
+      660,
+      -8
+     ]
+    ]
+   },
+   "items": {
+    "glow_mushroom": 14
+   },
+   "wanderers": [
+    {
+     "id": "f1",
+     "species": "wild_horse",
+     "pos": [
+      110,
+      14
+     ],
+     "route": [
+      [
+       130,
+       18
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f2",
+     "species": "wild_horse",
+     "pos": [
+      116,
+      18
+     ],
+     "route": [
+      [
+       132,
+       8
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f3",
+     "species": "marsh_rat",
+     "pos": [
+      190,
+      -9
+     ],
+     "route": [
+      [
+       198,
+       -6
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f4",
+     "species": "marsh_rat",
+     "pos": [
+      194,
+      -12
+     ],
+     "route": [
+      [
+       186,
+       -8
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f5",
+     "species": "marsh_rat",
+     "pos": [
+      197,
+      -8
+     ],
+     "route": [
+      [
+       190,
+       -14
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f6",
+     "species": "grass_viper",
+     "pos": [
+      270,
+      5
+     ],
+     "route": [
+      [
+       274,
+       4
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f7",
+     "species": "gray_wolf",
+     "pos": [
+      380,
+      -16
+     ],
+     "route": [
+      [
+       400,
+       -10
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f8",
+     "species": "gray_wolf",
+     "pos": [
+      386,
+      -20
+     ],
+     "route": [
+      [
+       404,
+       -14
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f9",
+     "species": "road_bandit",
+     "pos": [
+      520,
+      6
+     ],
+     "route": [
+      [
+       540,
+       3
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f10",
+     "species": "road_bandit",
+     "pos": [
+      524,
+      10
+     ],
+     "route": [
+      [
+       505,
+       5
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f11",
+     "species": "wild_horse",
+     "pos": [
+      620,
+      -18
+     ],
+     "route": [
+      [
+       640,
+       -12
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f12",
+     "species": "grass_viper",
+     "pos": [
+      700,
+      -6
+     ],
+     "route": [
+      [
+       704,
+       -8
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f13",
+     "species": "gray_wolf",
+     "pos": [
+      790,
+      18
+     ],
+     "route": [
+      [
+       815,
+       12
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f14",
+     "species": "gray_wolf",
+     "pos": [
+      796,
+      22
+     ],
+     "route": [
+      [
+       770,
+       16
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f15",
+     "species": "gray_wolf",
+     "pos": [
+      802,
+      16
+     ],
+     "route": [
+      [
+       820,
+       20
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "f16",
+     "species": "road_bandit",
+     "pos": [
+      900,
+      -5
+     ],
+     "route": [
+      [
+       880,
+       -3
+      ]
+     ],
+     "reason": "patrol"
+    }
+   ]
+  }
+ },
+ "patch": {
+  "r6": {
+   "roads": [
+    {
+     "id": "road_forest",
+     "pos": [
+      9.8,
+      19.4
+     ],
+     "to": "forest",
+     "to_id": "from_cave",
+     "inward": [
+      -0.39,
+      -0.92
+     ]
+    },
+    {
+     "id": "road_village",
+     "pos": [
+      22.2,
+      41.0
+     ],
+     "to": "forest",
+     "to_id": "from_village",
+     "inward": [
+      0.55,
+      0.83
+     ]
+    }
+   ],
+   "barrier": {
+    "point": [
+     16.0,
+     31.0
+    ],
+    "normal": [
+     0.39,
+     0.92
+    ]
+   },
+   "wanderers": [
+    {
+     "id": "o1",
+     "species": "marsh_rat",
+     "pos": [
+      -4,
+      14
+     ],
+     "route": [
+      [
+       -10,
+       18
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o2",
+     "species": "marsh_rat",
+     "pos": [
+      -6,
+      17
+     ],
+     "route": [
+      [
+       -2,
+       12
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o3",
+     "species": "gray_wolf",
+     "pos": [
+      30,
+      -4
+     ],
+     "route": [
+      [
+       38,
+       -12
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o4",
+     "species": "gray_wolf",
+     "pos": [
+      34,
+      -2
+     ],
+     "route": [
+      [
+       26,
+       -14
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o5",
+     "species": "grass_viper",
+     "pos": [
+      -16,
+      12
+     ],
+     "route": [
+      [
+       -18,
+       14
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o6",
+     "species": "wild_horse",
+     "pos": [
+      -36,
+      -34
+     ],
+     "route": [
+      [
+       -30,
+       -38
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o7",
+     "species": "village_cow",
+     "pos": [
+      64,
+      34
+     ],
+     "route": [
+      [
+       62,
+       38
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o8",
+     "species": "village_sheep",
+     "pos": [
+      60,
+      58
+     ],
+     "route": [
+      [
+       56,
+       60
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o9",
+     "species": "village_sheep",
+     "pos": [
+      63,
+      55
+     ],
+     "route": [
+      [
+       58,
+       56
+      ]
+     ],
+     "reason": "patrol"
+    }
+   ]
+  }
+ }
+}

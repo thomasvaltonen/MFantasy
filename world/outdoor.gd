@@ -40,6 +40,7 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 		village_radius = float(v.get("radius", 16.0))
 		_village(v)
 	_sites()
+	_barrier()
 	_forest()
 	_grass()
 	stats["ms"] = Time.get_ticks_msec() - t0
@@ -777,6 +778,57 @@ func _site_view(c: Vector2) -> void:
 	_place("hay_bale", c + Vector2(2.6, -1.0), 0.3)
 
 
+# --- Tien tukko: kylään kuljetaan vain metsätien kautta ----------------------------------
+
+## Puolella kylän puoleisella sivulla (barrier.normal osoittaa kylään päin) olevat pisteet.
+func village_side(p: Vector2) -> bool:
+	var b: Dictionary = cfg.get("barrier", {})
+	if b.is_empty():
+		return true
+	return (p - Vector2(float(b["point"][0]), float(b["point"][1]))).dot(Vector2(float(b["normal"][0]), float(b["normal"][1]))) > 0.0
+
+
+## Läpitunkematon tiheikkö koko alueen poikki ja viitat tien päihin. Törmäys on näkymätön seinä puiden sisällä.
+func _barrier() -> void:
+	for t in cfg.get("roads", []):
+		var at := Vector2(float(t["pos"][0]), float(t["pos"][1]))
+		avoid.append([at, 3.5])
+		var inward := Vector2(float(t["inward"][0]), float(t["inward"][1])).normalized()
+		_place("wooden_signpost", at + Vector2(-inward.y, inward.x) * 2.6, atan2(inward.x, inward.y))
+	var b: Dictionary = cfg.get("barrier", {})
+	if b.is_empty():
+		return
+	var origin := Vector2(float(b["point"][0]), float(b["point"][1]))
+	var n := Vector2(float(b["normal"][0]), float(b["normal"][1])).normalized()
+	var dir := Vector2(-n.y, n.x)
+	var trees := _ids("tree")
+	var per: Dictionary = {}
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	add_child(body)
+	var span := (sdf.bounds_max - sdf.bounds_min).length() * 0.6
+	var s := -span
+	while s < span:
+		var p := origin + dir * s
+		var g: Variant = ground_at(p.x, p.y)
+		ForestRoute._wall(body, Vector3(p.x - dir.x, g.y if g != null else ground_y, p.y - dir.y), Vector3(p.x + dir.x, g.y if g != null else ground_y, p.y + dir.y))
+		for row in [-1.3, 1.3]:
+			var q: Vector2 = p + n * (float(row) + rng.randf_range(-0.5, 0.5)) + dir * rng.randf_range(-0.6, 0.6)
+			var gq: Variant = ground_at(q.x, q.y)
+			if gq == null or houses.any(func(h: Dictionary) -> bool: return Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z).distance_to(q) < 7.0):
+				continue
+			var name_v: String = trees[rng.randi() % trees.size()]
+			var size_v := float(asset_defs()[name_v]["size"]) * rng.randf_range(0.7, 1.0)
+			if not per.has(name_v):
+				per[name_v] = []
+			(per[name_v] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v), gq + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.1, 0)))
+			tree_points.append(q)
+			stats["trees"] += 1
+		s += 2.0
+	for name_v in per:
+		_multimesh(_mesh_of(MESHY + str(name_v) + ".glb"), per[name_v], true, 150.0, 55.0, 24.0)
+
+
 # --- Kylä --------------------------------------------------------------------------------
 
 ## Savu piipusta: hidas hajoava pilvi (elämän merkki; ei opaste).
@@ -917,7 +969,7 @@ func _caravan() -> void:
 	var route: Array = []
 	for p in pts:
 		var g: Variant = ground_at(float(p[0]), float(p[1]))
-		if g != null:
+		if g != null and village_side(Vector2(float(p[0]), float(p[1]))):
 			route.append((g as Vector3) + Vector3(1.6, 0.0, 0.0))   # walks beside the road centre line
 	if route.size() < 2:
 		return

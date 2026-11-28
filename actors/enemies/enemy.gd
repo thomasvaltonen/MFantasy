@@ -282,7 +282,7 @@ func _can_notice_player() -> bool:
 	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and not provoked and not is_giant and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
 		return to_p.length() < float(cfg["close_range"]) and _has_line_of_sight()
 	if not provoked and att != "hostile":
-		if temper == "passive":
+		if temper == "passive" or temper == "skittish":
 			return false
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
@@ -484,6 +484,7 @@ func _physics_process(delta: float) -> void:
 	if _eco_t <= 0.0:
 		_eco_t = 0.5
 		_eco_scan()
+		_tick_skittish()
 	if _zone != null and state != S.TELEGRAPH:
 		_clear_zone()
 	if giant != null and provoked:
@@ -1871,7 +1872,16 @@ func _settle_after_damage() -> void:
 
 
 func _fights_when_hurt() -> bool:
-	return is_giant or temper_of() != "passive" or _flee_used
+	return is_giant or not (temper_of() in ["passive", "skittish"]) or _flee_used
+
+
+## Arka eläin (temper "skittish") lähtee karkuun, kun pelaaja tulee liian lähelle; hiipivä pääsee puolta lähemmäs.
+func _tick_skittish() -> void:
+	if temper_of() != "skittish" or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or GameState.ghost_mode:
+		return
+	var reach := float(cfg.get("trigger_range", 8.0)) * (0.5 if _player.sneaking else 1.0)
+	if global_position.distance_to(_player.global_position) < reach:
+		_begin_flee(_player, 5.0, false)
 
 
 func _chase_after_damage() -> void:

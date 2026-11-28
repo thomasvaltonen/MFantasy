@@ -71,7 +71,7 @@ func _ensure_cave(region_id: String) -> void:
 	if not GameState.warm_neighbors:
 		return   # testit (taustasäikeet pois): luola generoidaan synkronisesti rakennuksessa, kuten ennen
 	var d: Dictionary = DataDB.region_def(region_id)
-	if CaveWorld.is_cached(d["cave"], "region_" + region_id):
+	if not d.has("cave") or CaveWorld.is_cached(d["cave"], "region_" + region_id):
 		return
 	var cave: Dictionary = (d["cave"] as Dictionary).duplicate(true)   # kopio: säie ei jaa sanakirjaa pääsäikeen kanssa
 	var th := Thread.new()
@@ -277,9 +277,9 @@ func _warm_neighbors() -> void:
 	if not GameState.warm_neighbors:
 		return
 	var todo: Array = []
-	for t in region.def.get("transitions", []):
+	for t in region.def.get("transitions", []) + region.def.get("roads", []):
 		var d: Dictionary = DataDB.region_def(str(t["to"]))
-		if not CaveWorld.is_cached(d["cave"], "region_" + str(t["to"])):
+		if d.has("cave") and not CaveWorld.is_cached(d["cave"], "region_" + str(t["to"])):
 			todo.append([(d["cave"] as Dictionary).duplicate(true), "region_" + str(t["to"])])   # kopio: säie ei jaa sanakirjaa pääsäikeen kanssa
 	if todo.is_empty() or (_warm_thread != null and _warm_thread.is_alive()):
 		return
@@ -307,7 +307,7 @@ func _on_transition(t: Transition) -> void:
 	await get_tree().process_frame
 	# odota tarvittaessa taustagenerointia (musta ruutu)
 	var d: Dictionary = DataDB.region_def(target)
-	if _warm_thread != null and _warm_thread.is_alive() and not CaveWorld.is_cached(d["cave"], "region_" + target):
+	if _warm_thread != null and _warm_thread.is_alive() and d.has("cave") and not CaveWorld.is_cached(d["cave"], "region_" + target):
 		while _warm_thread.is_alive():
 			await get_tree().process_frame
 	# Vanha alue vapautetaan jonoon (queue_free), ei heti: heti vapautus voi osua kesken fysiikan, navigoinnin tai signaalin käsittelyn olevaan olioon.

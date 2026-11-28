@@ -32,7 +32,7 @@ func _ready() -> void:
 		_tabs.visible = false
 		_show_region_def(debug_def, "", true)
 		return
-	select(_current_region())
+	select(_current_region() if DataDB.regions["regions"].has(_current_region()) else TAB_OVERVIEW)
 
 
 func _current_region() -> String:
@@ -48,7 +48,7 @@ static func known_regions() -> Dictionary:
 	for id in ids:
 		if w != null and bool(w.region(str(id)).get("visited", false)):
 			out[str(id)] = "visited"
-	if w != null and not out.has(w.current_region):
+	if w != null and DataDB.regions["regions"].has(w.current_region) and not out.has(w.current_region):
 		out[w.current_region] = "visited"
 	for id in out.keys().duplicate():
 		for t in DataDB.region_def(id).get("transitions", []):
