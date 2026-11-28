@@ -2,7 +2,8 @@ class_name HoodMesh
 extends Node
 ## Huppu ja viitta (assets/generated/hood/, käyttäjän Meshy-mallit) ihoitettuina hahmon omaan luurankoon: kangas sovitetaan lepoasennossa
 ## päähän ja hartioille, työnnetään kehon ulkopuolelle (ettei keho pistä läpi) ja saa painot lähimmistä kehon pisteistä. Näin se liikkuu
-## täsmälleen kehon mukana ilman erillistä seuraamista. Muotokohtaiset säädöt models.json `hood` / `cloak`: {"scale", "up", "fwd"}.
+## täsmälleen kehon mukana ilman erillistä seuraamista. Viitta ulottuu nilkkojen tuntumaan ja kädet piilotetaan sen alle (ArmHide);
+## ne tulevat esiin vain lyödessä, heittäessä, syödessä ja taitoa käyttäessä. Muotokohtaiset säädöt models.json `hood` / `cloak`: {"scale", "up", "fwd"}.
 
 const HOOD := "res://assets/generated/hood/hood.glb"
 const CLOAK := "res://assets/generated/hood/cloak.glb"
@@ -18,13 +19,19 @@ var visible := true:
 		for m in _parts:
 			if is_instance_valid(m):
 				(m as MeshInstance3D).visible = v
+		if _arms != null and is_instance_valid(_arms):
+			_arms.active = v
 
 var _sk: Skeleton3D
 var _parts: Array = []
+var _arms: ArmHide
 var _check_t := 0.0
 
 
 func _process(delta: float) -> void:
+	if _arms != null and is_instance_valid(_arms) and player != null:
+		var out := player.state in [Player.State.ATTACK, Player.State.SKILL, Player.State.EAT, Player.State.DEAD] or player._anim_lock > 0.0 or player.swimming
+		_arms.shown = move_toward(_arms.shown, 1.0 if out else 0.0, delta * 10.0)
 	_check_t -= delta
 	if player == null or not visible or _check_t > 0.0:
 		return
@@ -66,6 +73,11 @@ func clear() -> void:
 				parent.remove_child(m)
 			(m as Node).queue_free()
 	_parts.clear()
+	if _arms != null and is_instance_valid(_arms):
+		if _arms.get_parent() != null:
+			_arms.get_parent().remove_child(_arms)
+		_arms.queue_free()
+	_arms = null
 
 
 ## Kehon pisteet luurangon lepoasennon koordinaateissa: [paikka, normaali, luut(4), painot(4), pääluu].
@@ -162,13 +174,17 @@ func build(sk: Skeleton3D) -> void:
 	var t := _tune("hood")
 	var hs := size * 1.75 / HOOD_H * float(t.get("scale", 1.0))
 	var h_xf := Transform3D(frame * Basis.from_scale(Vector3.ONE * hs), hcenter + up * size * (0.08 + float(t.get("up", 0.0))) + fwd * size * (-0.08 + float(t.get("fwd", 0.0))))
+	_arms = ArmHide.new()
+	_arms.bones = PackedInt32Array([arm_l, arm_r])
+	sk.add_child(_arms)
 	var c := _tune("cloak")
 	var neck_at := sk.get_bone_global_rest(neck if neck >= 0 else head).origin
-	var width := clampf(shoulders * 1.65, height * 0.24, height * 0.62) * float(c.get("scale", 1.0))
+	var width := clampf(shoulders * 2.3, height * 0.46, height * 0.85) * float(c.get("scale", 1.0))
 	var cs := width / CLOAK_W
 	var top := neck_at + up * height * (0.12 + float(c.get("up", 0.0))) + fwd * height * float(c.get("fwd", 0.0))
-	var sy := height * 0.5 / CLOAK_H
-	var c_xf := Transform3D(frame * Basis.from_scale(Vector3(cs, sy, cs * 1.3)), top - up * (CLOAK_H * sy * 0.5) - fwd * height * 0.012)
+	var length := maxf(top.dot(up) - (floor_y + height * 0.07), height * 0.4)   # helma nilkkojen tuntumaan
+	var sy := length / CLOAK_H
+	var c_xf := Transform3D(frame * Basis.from_scale(Vector3(cs, sy, cs * 1.4)), top - up * (length * 0.5) - fwd * height * 0.012)
 	# painojen lähteet
 	var arm_under := _subtree(sk, arm_l)
 	arm_under.merge(_subtree(sk, arm_r))
@@ -199,7 +215,7 @@ func build(sk: Skeleton3D) -> void:
 	_parts.append(_make(sk, HOOD, h_xf, [head_hull, body_hull], torso, head, up, collar.dot(up)))
 	# viitta ei saa edestä nousta leuan eteen (kyyryssä asennossa se peittäisi kasvot)
 	var chin := {"at": neck_at - up * height * 0.05, "fwd": fwd}
-	_parts.append(_make(sk, CLOAK, c_xf, [body_hull], torso, -1, up, 0.0, chin))
+	_parts.append(_make(sk, CLOAK, c_xf, [body_hull], torso, -1, up, 0.0, chin, 0.35))
 
 
 ## Kehon ääriviiva akselin ympärillä: suurin etäisyys (sektori, korkeusjako). `ball`: pallokoordinaatit (pää), muuten lieriö (vartalo).
@@ -260,7 +276,7 @@ static func _nearest(g: Dictionary, cell: float, at: Vector3, all: Array) -> Arr
 
 
 ## Yksi kangaskappale: sovitus, työntö kehon ääriviivan ulkopuolelle ja painot. `head_bone` >= 0: kauluksen yläpuolinen osa päähän.
-func _make(sk: Skeleton3D, path: String, xf: Transform3D, hulls: Array, weigh: Array, head_bone: int, up: Vector3, collar_h: float, chin: Dictionary = {}) -> MeshInstance3D:
+func _make(sk: Skeleton3D, path: String, xf: Transform3D, hulls: Array, weigh: Array, head_bone: int, up: Vector3, collar_h: float, chin: Dictionary = {}, flare: float = 0.0) -> MeshInstance3D:
 	var scene := (load(path) as PackedScene).instantiate()
 	var src := scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var cell := maxf(float(hulls[0]["step"]) * 1.5, 0.001)
@@ -276,7 +292,12 @@ func _make(sk: Skeleton3D, path: String, xf: Transform3D, hulls: Array, weigh: A
 	for i in verts.size():
 		var key := Vector3i((verts[i] * 2000.0).round())
 		if not cache.has(key):
-			var at: Vector3 = xf * verts[i]
+			var from := verts[i]
+			if flare > 0.0:   # helma levenee alas, jotta jalat mahtuvat liikkumaan
+				var down := clampf((0.2 - from.y) / 0.67, 0.0, 1.0)
+				from.x *= 1.0 + flare * down
+				from.z *= 1.0 + flare * 1.6 * down
+			var at: Vector3 = xf * from
 			for h in hulls:
 				var frame: Basis = h["frame"]
 				var l: Vector3 = frame.inverse() * (at - (h["center"] as Vector3))
