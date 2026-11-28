@@ -24,7 +24,6 @@
  },
  "labels": {
   "max_hp_add": "HP",
-  "defense_mult": "Defense bonus",
   "defense_add": "Defense",
   "damage_mult": "Damage",
   "heavy_damage_mult": "Heavy attacks",
@@ -55,8 +54,7 @@
   "noise_mult_walk": "Walking noise",
   "mastery_gain_mult": "Mastery gain"
  },
- "pct": [
-  "defense_mult",
+ "pct": [,
   "damage_mult",
   "heavy_damage_mult",
   "knockback_mult",
@@ -433,7 +431,7 @@
    "tier": 3,
    "desc": "Gilded armor decorated with horns. Withstands good blows.",
    "effects": {
-    "defense_mult": 0.03,
+    "defense_add": 2,
     "max_hp_add": 14
    },
    "visual": {
@@ -968,7 +966,7 @@
    "desc": "Protects the head from blows. Glows faintly.",
    "effects": {
     "max_hp_add": 14,
-    "defense_mult": 0.02,
+    "defense_add": 1,
     "bleed_on_heavy": 0.78
    },
    "visual": {
@@ -1153,7 +1151,7 @@
    "tier": 3,
    "desc": "Heavy protection: slows you but holds. Clear crystal.",
    "effects": {
-    "defense_mult": 0.03,
+    "defense_add": 2,
     "speed_mult": -0.034,
     "crit_mult": 0.118
    },
@@ -3264,7 +3262,6 @@
  },
  "label_help": {
   "max_hp_add": "Increases your maximum health.",
-  "defense_mult": "Raises your Defense by this percentage.",
   "defense_add": "Raises your Defense by this much.",
   "damage_mult": "Changes the damage of all your strikes by this percentage.",
   "heavy_damage_mult": "Changes the damage of heavy strikes by this percentage.",

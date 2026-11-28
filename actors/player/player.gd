@@ -154,7 +154,7 @@ func _defense_mult() -> float:
 
 ## Puolustus tällä hetkellä (myös päällä olevat vahvistukset).
 func defense_value() -> float:
-	return CombatMath.defense(run.stat("defense"), mod("defense_add"), mod("defense_mult"))
+	return CombatMath.defense(run.stat("defense"), mod("defense_add"))
 
 
 func _low_hp() -> bool:

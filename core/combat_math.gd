@@ -9,6 +9,6 @@ static func enemy_damage(species_cfg: Dictionary) -> float:
 	return float(species_cfg["damage"]) * float(mults.get(str(species_cfg.get("size_class", "peer")), 1.0))
 
 
-## Puolustus bonuksineen: perusarvo ja kiinteät lisät, sitten prosenttibonukset. Pelissä ei ole vahinkoa suoraan vähentäviä vastustuksia.
-static func defense(stat: float, add: float, mult: float) -> float:
-	return (stat + add) * (1.0 + mult)
+## Puolustus bonuksineen: perusarvo ja kiinteät lisät (ei prosentteja). Pelissä ei ole vahinkoa suoraan vähentäviä vastustuksia.
+static func defense(stat: float, add: float) -> float:
+	return stat + add

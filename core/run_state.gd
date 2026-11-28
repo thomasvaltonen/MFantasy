@@ -74,7 +74,7 @@ func mod(key: String) -> float:
 
 
 func defense_value() -> float:
-	return CombatMath.defense(stat("defense"), mod("defense_add"), mod("defense_mult"))
+	return CombatMath.defense(stat("defense"), mod("defense_add"))
 
 
 func form_name() -> String:

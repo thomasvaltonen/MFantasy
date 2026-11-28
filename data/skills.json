@@ -144,7 +144,7 @@
    "damage_taken_physical": 0.25
   },
   "effects": {
-   "defense_mult": 0.01
+   "defense_add": 0.2
   }
  },
  "ambush": {
@@ -320,7 +320,7 @@
    "damage_taken_physical": 0.3
   },
   "effects": {
-   "defense_mult": 0.01,
+   "defense_add": 0.2,
    "max_hp_add": 5,
    "speed_mult": -0.015
   }
@@ -559,7 +559,7 @@
   },
   "effects": {
    "max_hp_add": 5,
-   "defense_mult": 0.015
+   "defense_add": 0.3
   }
  },
  "danger_sense": {

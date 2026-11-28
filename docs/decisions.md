@@ -497,3 +497,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Ei vastustuksia, vain Defense (käyttäjä).** Vahinkoa prosentilla vähentävät ominaisuudet poistettu; ominaisuudet voivat vain parantaa Defensea (pieni prosentti tai kiinteä lisä), ja Defensea saa vaikeasti, koska se on erittäin arvokas. Toteutus: kolme taitoa, kolme parhaan tason varustetta ja yksi väliaikainen taito; tasoista ja evoluutioista puolet entisestä, ja jokaisen pisteen teho kaksinkertainen. Kumoaa saman päivän aiemman kattopäätöksen.
 
 28.11.2026: **Tasoista ei Defensea (käyttäjä).** Defense kasvaa vain evoluutiossa muodoilla, joiden luonteena on olla robustimpi (sekä harvoista bonuksista).
+
+28.11.2026: **Defense-bonukset kiinteiksi pisteiksi (käyttäjä).** Prosenttibonukset poistettu.

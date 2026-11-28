@@ -48,7 +48,7 @@ NEW = [
     # tunnus, nimi, paikka, taso, kuvaus, vaikutukset, väri, kuva
     ("ring_gold", "Kultasormus", "ring", 1, "Yksinkertainen kultainen sormus. Osumat tuntuvat terävämmiltä.", {"crit_chance": 0.03}, [0.95, 0.8, 0.25], "Ring1"),
     ("ring_twist", "Kierresormus", "ring", 1, "Kierretty kultalanka. Hengitys palautuu nopeammin.", {"stamina_regen_mult": 0.1}, [0.95, 0.8, 0.25], "Ring2"),
-    ("ring_teal", "Sinirengas", "ring", 1, "Sinivihreä rengas. Iskut tuntuvat vähemmän.", {"defense_mult": 0.04}, [0.2, 0.55, 0.6], "Ring7"),
+    ("ring_teal", "Sinirengas", "ring", 1, "Sinivihreä rengas. Iskut tuntuvat vähemmän.", {"defense_add": 0.04}, [0.2, 0.55, 0.6], "Ring7"),
     ("ring_signet", "Sinettisormus", "ring", 2, "Leveä sormus punaisella sinetillä. Lyönnit osuvat kovempaa.", {"damage_mult": 0.05}, [0.9, 0.35, 0.25], "Ring3"),
     ("ring_aqua", "Vesikidesormus", "ring", 2, "Sormus, jossa on kaksi sinistä kidettä. Voima palautuu nopeammin.", {"mp_regen_mult": 0.15}, [0.4, 0.8, 0.9], "Ring4"),
     ("ring_emerald", "Smaragdisormus", "ring", 2, "Sormus vihreällä kivellä. Haavat paranevat hitaasti itsestään.", {"hp_regen": 0.4}, [0.4, 0.85, 0.5], "Ring6"),
@@ -64,8 +64,8 @@ NEW = [
     ("weapon_hammer_gold", "Kultavasara", "weapon", 3, "Kullattu sotavasara. Iskut heittävät vastustajan taakse.", {"knockback_mult": 0.3, "heavy_damage_mult": 0.2}, [0.95, 0.8, 0.25], "Hammer_Double_Golden"),
     ("belt_bag", "Nahkalaukku", "belt", 2, "Iso nahkalaukku vyöllä. Syöminen parantaa enemmän.", {"eat_heal_mult": 0.1}, [0.55, 0.4, 0.28], "Bag"),
     ("belt_rope", "Köysivyö", "belt", 1, "Tiukasti solmittu köysi. Jaksaa pidempään.", {"max_stamina_add": 8}, [0.7, 0.6, 0.4], None),
-    ("belt_bone", "Luuvyö", "belt", 2, "Nahkavyö luunkappaleilla. Suojaa vähän.", {"defense_mult": 0.03}, [0.85, 0.82, 0.7], None),
-    ("belt_iron", "Rautavyö", "belt", 3, "Raskas rautavyö. Kestää enemmän iskuja.", {"max_hp_add": 10, "defense_mult": 0.02}, [0.5, 0.52, 0.58], None),
+    ("belt_bone", "Luuvyö", "belt", 2, "Nahkavyö luunkappaleilla. Suojaa vähän.", {"defense_add": 0.03}, [0.85, 0.82, 0.7], None),
+    ("belt_iron", "Rautavyö", "belt", 3, "Raskas rautavyö. Kestää enemmän iskuja.", {"max_hp_add": 10, "defense_add": 0.02}, [0.5, 0.52, 0.58], None),
 ]
 for iid, name, slot, tier, desc, eff, col, img in NEW:
     kind = {"ring": "ring", "weapon": "weapon", "belt": "belt"}[slot]

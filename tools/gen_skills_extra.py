@@ -31,10 +31,10 @@ passive("venom_glands", "Myrkkyrauhaset", "Hämähäkkien syöminen on muuttanut
 active("venom_breath", "Myrkkyhengitys", "Puhallat myrkyllisen pilven: lähellä olevat viholliset myrkyttyvät. Maksaa MP:tä.", C("ate_from_spider", 12), 16, 12,
        {"type": "poison_burst", "radius": 3.6, "dps": 3.0, "duration": 5.0}, {"use_venom_breath": 3, "poison_hits": 0.5})
 passive("spider_silk_step", "Seittiaskel", "Hämähäkin lihasta saatu kevyt askel: kävely on hiljaisempaa.", C("ate_from_spider", 3), {"noise_mult_walk": -0.045}, {"ate_from_spider": 2, "unnoticed_passes": 2})
-passive("lizard_scales", "Hilseinen iho", "Lisko-ruoka kovettaa ihoa: iskut tuntuvat vähemmän.", C("ate_from_lizard", 4), {"defense_mult": 0.012, "max_hp_add": 2}, {"ate_from_lizard": 2, "damage_taken_physical": 0.05})
+passive("lizard_scales", "Hilseinen iho", "Lisko-ruoka kovettaa ihoa: iskut tuntuvat vähemmän.", C("ate_from_lizard", 4), {"defense_add": 0.012, "max_hp_add": 2}, {"ate_from_lizard": 2, "damage_taken_physical": 0.05})
 passive("tough_flesh", "Sitkeä liha", "Liskojen liha vahvistaa: terveys palautuu hitaasti itsestään.", C("ate_from_lizard", 8), {"hp_regen": 0.05}, {"ate_from_lizard": 2, "kills_lizard": 1})
 passive("slow_burn", "Hidas palo", "Lohikäärmeiden syöminen hidastaa nälän kasvua ja tehostaa ruokaa.", C("ate_from_drake", 2), {"hunger_rate_mult": -0.035, "eat_heal_mult": 0.06}, {"ate_from_drake": 3, "ate": 0.3}, hidden=True)
-passive("stone_gut", "Kivimaha", "Mineraalien syöminen tekee vatsasta rautaisen: kestävyys ja vastus kasvavat.", C("ate_mineral", 8), {"defense_mult": 0.01, "max_hp_add": 2.5}, {"ate_mineral": 2})
+passive("stone_gut", "Kivimaha", "Mineraalien syöminen tekee vatsasta rautaisen: kestävyys ja vastus kasvavat.", C("ate_mineral", 8), {"defense_add": 0.01, "max_hp_add": 2.5}, {"ate_mineral": 2})
 passive("carrion_stomach", "Raadonsyöjän vatsa", "Raa'an lihan syöminen ei enää väsytä: nälkä kasvaa hitaammin.", C("ate_raw_meat", 15), {"hunger_rate_mult": -0.03}, {"ate_raw_meat": 1.5})
 passive("mushroom_taste", "Sienien maku", "Hehkusienet ravitsevat taikaa: MP ja sen palautuminen kasvavat.", C("ate_glow_mushroom", 10), {"max_mp_add": 2, "mp_regen_mult": 0.03}, {"ate_glow_mushroom": 2})
 passive("kin_eater", "Sukulaisten maku", "Omien kaltaisten syöminen kovettaa: iskut tekevät enemmän vahinkoa ja osuvat kriittisesti.", C("ate_from_goblin", 5), {"damage_mult": 0.025, "crit_chance": 0.008}, {"ate_from_goblin": 3, "kills_goblin": 1}, hidden=True)
@@ -44,7 +44,7 @@ passive("spider_hunter", "Hämähäkinmetsästäjä", "Kaadettuasi monta hämäh
 passive("lizard_hunter", "Liskonmetsästäjä", "Liskojen kaataminen opettaa väistämään niiden hännän iskuja.", C("kills_lizard", 6), {"dodge_cost_mult": -0.02, "speed_mult": 0.008}, {"kills_lizard": 1.2})
 passive("golem_breaker", "Kivimurskaaja", "Kivihahmojen kaataminen opettaa raskaita iskuja.", C("kills_golem", 4), {"heavy_damage_mult": 0.05, "knockback_mult": 0.05}, {"kills_golem": 2})
 passive("goblin_hunter", "Heimon vihollinen", "Goblinien ja örkkien kaataminen terävöittää iskuja.", C("kills_goblin", 10), {"damage_mult": 0.02, "sneak_attack_mult": 0.04}, {"kills_goblin": 1})
-passive("drake_slayer", "Käärmeen kaataja", "Lohikäärmeen kaataminen kasvattaa terveyttä pysyvästi.", C("kills_drake", 1), {"max_hp_add": 6, "defense_mult": 0.01}, {"kills_drake": 5}, hidden=True)
+passive("drake_slayer", "Käärmeen kaataja", "Lohikäärmeen kaataminen kasvattaa terveyttä pysyvästi.", C("kills_drake", 1), {"max_hp_add": 6, "defense_add": 0.01}, {"kills_drake": 5}, hidden=True)
 passive("giant_slayer", "Jättiläisen kaataja", "Jättiläisen kaataminen antaa voimaa, jota ei unohdu.", C("giants_killed", 1), {"max_hp_add": 8, "damage_mult": 0.025}, {"giants_killed": 6}, hidden=True)
 passive("blood_memory", "Verenmaku", "Jokaisesta kaadosta palautuu osa terveyttä.", C("kills", 25), {"heal_on_kill": 0.004}, {"kills": 0.5})
 passive("bloodthirst", "Verenhimo", "Osuminen tekee sinut elinvoimaisemmaksi: osa vahingosta palautuu terveytenä.", C("hits_landed", 60), {"life_steal": 0.01}, {"hits_landed": 0.4})
@@ -59,7 +59,7 @@ passive("light_feet", "Kevyt astunta", "Huomaamatta ohi kulkeminen tekee kävely
 passive("deep_breath", "Syvä henkäys", "Pitkät juoksut kasvattavat kestävyyttä ja nopeuttavat sen palautumista.", C("sprint_seconds", 60), {"stamina_regen_mult": 0.03, "max_stamina_add": 2}, {"sprint_seconds": 0.5})
 passive("pathfinder", "Reitinhaku", "Pitkä juokseminen parantaa liikkumisnopeutta.", C("sprint_seconds", 120), {"speed_mult": 0.012}, {"sprint_seconds": 0.4})
 passive("night_stalker", "Pimeän kulkija", "Pitkään pimeässä kulkeminen tekee hiipimisestä hiljaisempaa ja näkemisestä tarkempaa.", C("dark_seconds", 300), {"noise_mult_sneak": -0.04, "night_vision": 0.03}, {"dark_seconds": 0.5}, hidden=True)
-passive("thick_skull", "Paksu kallo", "Iskujen vastaanottaminen opettaa kestämään niitä.", C("damage_taken_physical", 120), {"defense_mult": 0.01, "max_hp_add": 2}, {"damage_taken_physical": 0.08})
+passive("thick_skull", "Paksu kallo", "Iskujen vastaanottaminen opettaa kestämään niitä.", C("damage_taken_physical", 120), {"defense_add": 0.01, "max_hp_add": 2}, {"damage_taken_physical": 0.08})
 passive("adrenaline", "Adrenaliini", "Väistäminen terävöittää refleksejä: väistö kuluttaa vähemmän ja liike on nopeampaa.", C("dodges", 25), {"dodge_cost_mult": -0.03, "speed_mult": 0.01}, {"dodges": 1})
 passive("hardy", "Sinnikkyys", "Nälässä selviäminen opettaa säästämään voimia: nälkä kasvaa hitaammin.", C("starved_seconds", 30), {"hunger_rate_mult": -0.04}, {"starved_seconds": 0.4}, hidden=True)
 passive("calm_mind", "Tyyni mieli", "Tarkkaileminen rauhoittaa mielen: MP palautuu nopeammin.", C("observations", 8), {"mp_regen_mult": 0.04, "max_mp_add": 1}, {"observations": 1.5})
@@ -77,7 +77,7 @@ active("rapid_mend", "Nopea paraneminen", "Parantaa osan enimmäisterveydestä. 
 active("shadow_veil", "Varjoharso", "Hetkeksi lähes äänetön ja nopeampi. Maksaa MP:tä.", C("unnoticed_passes", 20), 28, 12,
        {"type": "buff", "time": 10, "glow": [0.3, 0.35, 0.8], "mods": {"noise_mult_sneak": -0.5, "noise_mult_walk": -0.5, "speed_mult": 0.1}}, {"use_shadow_veil": 3, "unnoticed_passes": 0.3}, hidden=True)
 active("stone_skin", "Kivinahka", "Hetkeksi vahva suoja fyysistä vahinkoa vastaan. Maksaa MP:tä.", C("damage_taken_physical", 200), 30, 10,
-       {"type": "buff", "time": 9, "glow": [0.6, 0.6, 0.65], "mods": {"defense_mult": 0.35}}, {"use_stone_skin": 3, "damage_taken_physical": 0.04})
+       {"type": "buff", "time": 9, "glow": [0.6, 0.6, 0.65], "mods": {"defense_add": 0.35}}, {"use_stone_skin": 3, "damage_taken_physical": 0.04})
 
 # --- yhdistelmät (tasolla 10 yhdistettävissä) ---
 merge("rending_fury", "Raastava raivo", "Verenvuoto ja kriittinen voima sulautuvat tuhoisaksi.", ["bleeding_blows", "precision_strike"],
@@ -87,9 +87,9 @@ merge("vampiric_edge", "Elämänterä", "Elämänvarkaus ja terävä katse yhdes
 merge("venom_lore", "Myrkkymestaruus", "Myrkkyrauhaset ja myrkkytietous yhdessä.", ["venom_glands", "toxin_lore"],
       effects={"poison_on_hit": 0.8, "poison_duration": 0.3}, mastery={"poison_hits": 0.6})
 merge("omnivore", "Kaikkiruokainen", "Raadonsyöjän vatsa ja kivimaha yhdessä: ruoka ravitsee ja kestää.", ["carrion_stomach", "stone_gut"],
-      effects={"hunger_rate_mult": -0.04, "defense_mult": 0.01, "eat_heal_mult": 0.05}, mastery={"ate": 0.4})
+      effects={"hunger_rate_mult": -0.04, "defense_add": 0.01, "eat_heal_mult": 0.05}, mastery={"ate": 0.4})
 merge("giant_hide", "Jättiläisen nahka", "Paksu kallo ja sinnikkyys yhdessä.", ["thick_skull", "hardy"],
-      effects={"defense_mult": 0.012, "max_hp_add": 3, "hunger_rate_mult": -0.03}, mastery={"damage_taken_physical": 0.06})
+      effects={"defense_add": 0.012, "max_hp_add": 3, "hunger_rate_mult": -0.03}, mastery={"damage_taken_physical": 0.06})
 merge("night_hunter", "Yön metsästäjä", "Pimeän kulkija ja kevyt astunta yhdessä.", ["night_stalker", "light_feet"],
       effects={"noise_mult_sneak": -0.05, "noise_mult_walk": -0.05, "night_vision": 0.04}, mastery={"sneak_seconds": 0.8})
 merge("plague_howl", "Ruttohuuto", "Myrkkyhengitys ja taisteluhuuto yhdessä: myrkyllinen pilvi, joka sulattaa vastustajat.", ["venom_breath", "battle_howl"],

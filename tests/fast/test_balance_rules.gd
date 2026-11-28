@@ -1,11 +1,10 @@
 extends GutTest
-## Pelitestin tasapainosäännöt (28.11.): puolustus on ainoa suoja, toistuvasta kaadosta saa vähemmän, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
+## Pelitestin tasapainosäännöt (28.11.): puolustus on ainoa suoja (kiinteinä pisteinä), toistuvasta kaadosta saa vähemmän, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
 
 
 func test_defense_is_the_only_protection_and_bonuses_raise_it() -> void:
-	assert_almost_eq(CombatMath.defense(10.0, 0.0, 0.0), 10.0, 0.001)
-	assert_almost_eq(CombatMath.defense(10.0, 0.0, 0.05), 10.5, 0.001, "prosentti puolustukseen")
-	assert_almost_eq(CombatMath.defense(10.0, 5.0, 0.2), 18.0, 0.001)
+	assert_almost_eq(CombatMath.defense(10.0, 0.0), 10.0, 0.001)
+	assert_almost_eq(CombatMath.defense(10.0, 2.0), 12.0, 0.001, "kiinteä lisä")
 	for f in ["skills", "equipment", "survival"]:
 		assert_false("resist_" in FileAccess.get_file_as_string("res://data/%s.json" % f).replace("sleep_crit_resist", ""), "%s: ei vastustuksia" % f)
 
