@@ -35,7 +35,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
   - Tehtävä: asetukset ja näppäinlista taukovalikkoon, pois Tab-valikosta.
 
 #### B. Vaikeus ja tasapaino (tehdään yhtenä kokonaisuutena)
-- [x] **B1. Fyysinen vastustus on liian vahva.** (Tehty 28.11.: katto 50 %, hyöty heikkenee lähteiden kertyessä, vähimmäisvahinko 35 %; pelitarkistamatta.)
+- [x] **B1. Fyysinen vastustus on liian vahva.** (Tehty 28.11.: käyttäjän linjalla vastustus poistettiin kokonaan; suojana on vain Defense, jota saa vaikeasti; vähimmäisvahinko 35 %; pelitarkistamatta.)
   - Koodista: vastustusta antaa 11 taitoa ja 49 varustetta; yksi taito yksinään ylittää huipputasolla 80 %:n katon; katolla isku tekee vain 20 %.
   - Tehtävä: matalampi katto, pienemmät lähteet, päällekkäisten lähteiden heikkenevä hyöty.
 - [x] **B2. Viholliset tekevät liian vähän vahinkoa.** (Tehty 28.11.: iskut 25–120 % kovempia kokoluokan mukaan ja puolustuksen teho puolitettu; pelitarkistamatta.)

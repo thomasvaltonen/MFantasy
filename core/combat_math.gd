@@ -9,7 +9,6 @@ static func enemy_damage(species_cfg: Dictionary) -> float:
 	return float(species_cfg["damage"]) * float(mults.get(str(species_cfg.get("size_class", "peer")), 1.0))
 
 
-## Vastustuksen todellinen osuus kaikkien lähteiden summasta: hyöty heikkenee, eikä katto (`resist_cap`) ylity.
-static func resist(sum: float) -> float:
-	var cap := float(DataDB.balance["combat"]["resist_cap"])
-	return cap * (1.0 - exp(-maxf(sum, 0.0) / cap))
+## Puolustus bonuksineen: perusarvo ja kiinteät lisät, sitten prosenttibonukset. Pelissä ei ole vahinkoa suoraan vähentäviä vastustuksia.
+static func defense(stat: float, add: float, mult: float) -> float:
+	return (stat + add) * (1.0 + mult)

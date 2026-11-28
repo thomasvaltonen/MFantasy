@@ -123,7 +123,7 @@ func _validate() -> void:
 func _validate_skill(id: String, s: Dictionary) -> void:
 	var ctx := "skills." + id
 	_require(s, ["name", "type", "desc"], ctx)
-	if s.get("type", "") not in ["active", "passive", "resistance"]:
+	if s.get("type", "") not in ["active", "passive"]:
 		errors.append("%s: tuntematon type" % ctx)
 	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
 		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)

@@ -90,7 +90,7 @@
    "lizard": {
     "time": 90,
     "mods": {
-     "resist_physical": 0.06
+     "max_hp_add": 4
     }
    },
    "goblin": {

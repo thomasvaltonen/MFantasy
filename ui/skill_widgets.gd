@@ -2,7 +2,7 @@ class_name SkillWidgets
 extends RefCounted
 ## Taitonäkymien (SkillsView, MergeView) yhteiset osat: tekstit, laatikot, taitoruudut ja yhdistämisreseptit. Tyyli tulee teemasta (noir).
 
-const TYPE_NAMES := {"active": "Active", "passive": "Passive", "resistance": "Resistance"}
+const TYPE_NAMES := {"active": "Active", "passive": "Passive"}
 
 
 static func label(text: String, size := UiStyle.F_BODY, color := UiStyle.TEXT, wrap := 0.0) -> Label:

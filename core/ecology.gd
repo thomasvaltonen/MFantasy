@@ -50,7 +50,7 @@ static func player_strength(run: RunState) -> float:
 	var bal: Dictionary = DataDB.balance
 	var atk := (1.0 + float(bal["combat"]["attack_stat_scale"]) * (run.stat("attack") - float(bal["combat"]["base_attack"]))) * (1.0 + run.mod("damage_mult"))
 	var dmg := 0.5 * (float(bal["player"]["light"]["damage"]) + float(bal["player"]["heavy"]["damage"])) * atk
-	var def := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.stat("defense") - float(bal["combat"]["base_defense"]))
+	var def := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.defense_value() - float(bal["combat"]["base_defense"]))
 	var hp := (run.stat("max_hp") + run.mod("max_hp_add")) * def
 	return float(cfg()["reaction"]["strength_scale"]) * sqrt(maxf(hp * dmg, 0.0))
 

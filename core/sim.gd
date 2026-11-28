@@ -55,8 +55,8 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 		var enemy_cycle := float(m["telegraph_time"]) + float(m["strike_time"]) + float(m["recover_time"]) + 0.8
 		var hits := fight_time / enemy_cycle * (1.0 - float(arch["dodge"]) - 0.5 * run.mod("dodge_iframes_add") * 10.0)
 		hits = maxf(0.0, hits)
-		var defense := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.stat("defense") - float(bal["combat"]["base_defense"]))
-		var dmg_taken := hits * dmg / defense * (1.0 - CombatMath.resist(run.mod("resist_physical")))
+		var defense := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.defense_value() - float(bal["combat"]["base_defense"]))
+		var dmg_taken := hits * dmg / defense
 		if dmg_taken > run.stat("max_hp") * 0.75:
 			t += TRAVEL_S * 0.6  # liian vaarallinen: bottipelaaja väistää
 			run.add_counter("dark_seconds", TRAVEL_S * 0.6)

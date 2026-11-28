@@ -128,15 +128,14 @@
   },
   "effects": {
    "max_hp_add": 3,
-   "resist_physical": 0.02,
    "speed_mult": -0.01
   }
  },
  "thick_hide": {
   "name": "Toughened Hide",
-  "type": "resistance",
+  "type": "passive",
   "max_level": 10,
-  "desc": "Physical damage hurts less.",
+  "desc": "Your Defense grows.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 35
@@ -145,7 +144,7 @@
    "damage_taken_physical": 0.25
   },
   "effects": {
-   "resist_physical": 0.03
+   "defense_mult": 0.01
   }
  },
  "ambush": {
@@ -313,15 +312,15 @@
  },
  "stone_hide": {
   "name": "Stone Hide",
-  "type": "resistance",
+  "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Your skin has hardened to stone. Durable, but heavy.",
+  "desc": "Your skin has hardened to stone. Higher Defense and health, but heavy.",
   "mastery": {
    "damage_taken_physical": 0.3
   },
   "effects": {
-   "resist_physical": 0.04,
+   "defense_mult": 0.01,
    "max_hp_add": 5,
    "speed_mult": -0.015
   }
@@ -543,7 +542,7 @@
  },
  "iron_flesh": {
   "name": "Iron Flesh",
-  "type": "resistance",
+  "type": "passive",
   "max_level": 10,
   "desc": "Pain and hide harden into one. A merged skill.",
   "merge": {
@@ -560,7 +559,7 @@
   },
   "effects": {
    "max_hp_add": 5,
-   "resist_physical": 0.04
+   "defense_mult": 0.015
   }
  },
  "danger_sense": {
@@ -636,9 +635,9 @@
   "type": "passive",
   "boon": true,
   "max_level": 5,
-  "desc": "Discovery: physical damage hurts less.",
+  "desc": "Discovery: your health grows.",
   "effects": {
-   "resist_physical": 0.04
+   "max_hp_add": 2
   }
  },
  "boon_well": {
@@ -716,7 +715,7 @@
   "name": "Scaly Skin",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lizard food hardens the skin: blows hurt less.",
+  "desc": "Lizard food hardens the skin: your health grows.",
   "unlock": {
    "counter": "ate_from_lizard",
    "gte": 4
@@ -726,7 +725,6 @@
    "damage_taken_physical": 0.05
   },
   "effects": {
-   "resist_physical": 0.012,
    "max_hp_add": 2
   }
  },
@@ -770,7 +768,7 @@
   "name": "Stone Gut",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating minerals makes your stomach iron: endurance and resistance grow.",
+  "desc": "Eating minerals makes your stomach iron: your health grows.",
   "unlock": {
    "counter": "ate_mineral",
    "gte": 8
@@ -779,7 +777,6 @@
    "ate_mineral": 2
   },
   "effects": {
-   "resist_physical": 0.01,
    "max_hp_add": 2.5
   }
  },
@@ -915,8 +912,7 @@
    "kills_drake": 5
   },
   "effects": {
-   "max_hp_add": 6,
-   "resist_physical": 0.01
+   "max_hp_add": 6
   },
   "hidden": true
  },
@@ -1132,7 +1128,6 @@
    "damage_taken_physical": 0.08
   },
   "effects": {
-   "resist_physical": 0.01,
    "max_hp_add": 2
   }
  },
@@ -1359,7 +1354,7 @@
   "name": "Stone Skin",
   "type": "active",
   "max_level": 10,
-  "desc": "Strong protection against physical damage for a moment. Costs MP.",
+  "desc": "A strong boost to Defense for a moment. Costs MP.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 200
@@ -1381,7 +1376,7 @@
      0.65
     ],
     "mods": {
-     "resist_physical": 0.35
+     "defense_add": 4
     }
    },
    "scale_per_level": 0.1
@@ -1470,7 +1465,6 @@
   },
   "effects": {
    "hunger_rate_mult": -0.04,
-   "resist_physical": 0.01,
    "eat_heal_mult": 0.05
   }
  },
@@ -1491,7 +1485,6 @@
    "damage_taken_physical": 0.06
   },
   "effects": {
-   "resist_physical": 0.012,
    "max_hp_add": 3,
    "hunger_rate_mult": -0.03
   }

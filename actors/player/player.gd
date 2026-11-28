@@ -149,7 +149,12 @@ func _attack_mult() -> float:
 
 
 func _defense_mult() -> float:
-	return 1.0 + float(combat["defense_stat_scale"]) * (run.stat("defense") - float(combat["base_defense"]))
+	return 1.0 + float(combat["defense_stat_scale"]) * (defense_value() - float(combat["base_defense"]))
+
+
+## Puolustus tällä hetkellä (myös päällä olevat vahvistukset).
+func defense_value() -> float:
+	return CombatMath.defense(run.stat("defense"), mod("defense_add"), mod("defense_mult"))
 
 
 func _low_hp() -> bool:
@@ -1162,7 +1167,7 @@ func _self_lines(lvl: int) -> Array:
 	if lvl >= 2:
 		lines.append("Level %d   ·   HP %d / %d   ·   MP %d / %d   ·   Stamina %d / %d" % [run.progression.level, vitals.hp, vitals.max_hp, vitals.mp, vitals.max_mp, vitals.stamina, vitals.max_stamina])
 	if lvl >= 3:
-		lines.append("Attack %.1f   ·   Defense %.1f   ·   Speed %.1f   ·   Magic %.1f" % [run.stat("attack"), run.stat("defense"), run.stat("speed"), run.stat("magic")])
+		lines.append("Attack %.1f   ·   Defense %.1f   ·   Speed %.1f   ·   Magic %.1f" % [run.stat("attack"), defense_value(), run.stat("speed"), run.stat("magic")])
 	if lvl >= 4:
 		lines.append("Experience %d / %d   ·   Skill points %d   ·   Skills %d" % [run.progression.xp, run.progression.xp_needed(), run.progression.skill_points, run.skills.owned.size()])
 	return lines
@@ -1320,8 +1325,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		amount *= lerpf(float(DataDB.survival["rest"]["sleep_crit_mult"]), 1.0, clampf(mod("sleep_crit_resist"), 0.0, 0.8))   # nukkuvaan osuu kriittinen isku
 		DamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.1, 0), "Critical!", "taken")
 	GameState.note_noise(global_position)
-	var resist := CombatMath.resist(mod("resist_" + type))
-	var final := amount * (1.0 - resist) / _defense_mult()
+	var final := amount / _defense_mult()
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
 	vitals.damage(final)
 	var lethal := vitals.is_dead()

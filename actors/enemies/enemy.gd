@@ -1929,7 +1929,7 @@ func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"]) + ("  (rare individual)" if rare else "")]
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
-		lines.append("Resistance: %s" % threat_text())
+		lines.append("Threat: %s" % threat_text())
 	if level >= 3:
 		lines.append("Damage %d   ·   Speed %.1f" % [damage_value(), _chase_speed()])
 	if level >= 3 and is_hungry():

@@ -1,14 +1,13 @@
 extends GutTest
-## Pelitestin tasapainosäännöt (28.11.): vastustus ei ylitä kattoa, toistuvasta kaadosta saa vähemmän, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
+## Pelitestin tasapainosäännöt (28.11.): puolustus on ainoa suoja, toistuvasta kaadosta saa vähemmän, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
 
 
-func test_resistance_has_diminishing_returns_and_a_cap() -> void:
-	var cap := float(DataDB.balance["combat"]["resist_cap"])
-	assert_almost_eq(CombatMath.resist(0.0), 0.0, 0.001)
-	assert_gt(CombatMath.resist(0.03), 0.025, "pieni lähde tuntuu lähes kokonaan")
-	assert_lt(CombatMath.resist(0.3), 0.3, "yhteissumma heikkenee")
-	assert_lte(CombatMath.resist(5.0), cap, "katto")
-	assert_lte(cap, 0.5)
+func test_defense_is_the_only_protection_and_bonuses_raise_it() -> void:
+	assert_almost_eq(CombatMath.defense(10.0, 0.0, 0.0), 10.0, 0.001)
+	assert_almost_eq(CombatMath.defense(10.0, 0.0, 0.05), 10.5, 0.001, "prosentti puolustukseen")
+	assert_almost_eq(CombatMath.defense(10.0, 5.0, 0.2), 18.0, 0.001)
+	for f in ["skills", "equipment", "survival"]:
+		assert_false("resist_" in FileAccess.get_file_as_string("res://data/%s.json" % f).replace("sleep_crit_resist", ""), "%s: ei vastustuksia" % f)
 
 
 func test_repeat_kills_teach_less_but_never_nothing() -> void:

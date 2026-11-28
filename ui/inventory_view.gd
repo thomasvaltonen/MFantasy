@@ -249,7 +249,16 @@ func main_rows() -> Array:
 		var changed := int(then) != int(now)
 		rows.append([stat_name, "%d" % int(now), "%d" % int(then) if changed else "", (1 if then > now else -1) if changed else 0, str(helps.get(stat_name, ""))])
 	for pair in [["Attack", "attack"], ["Defense", "defense"], ["Speed", "speed"], ["Magic", "magic"]]:
-		rows.append([pair[0], "%.1f" % run.stat(pair[1]), "", 0, str(helps.get(pair[0], ""))])
+		if pair[1] != "defense":
+			rows.append([pair[0], "%.1f" % run.stat(pair[1]), "", 0, str(helps.get(pair[0], ""))])
+			continue
+		# puolustus näytetään bonuksineen, myös valitun esineen kanssa
+		var now := player.defense_value()
+		var then := CombatMath.defense(run.stat("defense"),
+			player.mod("defense_add") - eq.modifier("defense_add") + _modifier_with(preview, "defense_add"),
+			player.mod("defense_mult") - eq.modifier("defense_mult") + _modifier_with(preview, "defense_mult"))
+		var changed := absf(then - now) >= 0.05
+		rows.append([pair[0], "%.1f" % now, "%.1f" % then if changed else "", (1 if then > now else -1) if changed else 0, str(helps.get(pair[0], ""))])
 	return rows
 
 

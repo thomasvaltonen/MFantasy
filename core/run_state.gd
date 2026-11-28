@@ -73,6 +73,10 @@ func mod(key: String) -> float:
 	return skills.modifier(key) + equipment.modifier(key)
 
 
+func defense_value() -> float:
+	return CombatMath.defense(stat("defense"), mod("defense_add"), mod("defense_mult"))
+
+
 func form_name() -> String:
 	return str(forms[form_id]["name"]) if forms.has(form_id) else form_id
 

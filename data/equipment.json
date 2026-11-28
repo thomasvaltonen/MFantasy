@@ -24,7 +24,8 @@
  },
  "labels": {
   "max_hp_add": "HP",
-  "resist_physical": "Physical resistance",
+  "defense_mult": "Defense bonus",
+  "defense_add": "Defense",
   "damage_mult": "Damage",
   "heavy_damage_mult": "Heavy attacks",
   "knockback_mult": "Knockback",
@@ -55,7 +56,7 @@
   "mastery_gain_mult": "Mastery gain"
  },
  "pct": [
-  "resist_physical",
+  "defense_mult",
   "damage_mult",
   "heavy_damage_mult",
   "knockback_mult",
@@ -84,8 +85,7 @@
    "tier": 1,
    "desc": "A heap of bones on a leather strap. Protects the head.",
    "effects": {
-    "max_hp_add": 6,
-    "resist_physical": 0.03
+    "max_hp_add": 6
    },
    "visual": {
     "kind": "helm",
@@ -139,7 +139,6 @@
    "tier": 1,
    "desc": "Rough animal hide over the chest.",
    "effects": {
-    "resist_physical": 0.05,
     "max_hp_add": 4
    },
    "visual": {
@@ -157,7 +156,6 @@
    "tier": 2,
    "desc": "Overlapping stone scales. Heavy.",
    "effects": {
-    "resist_physical": 0.1,
     "max_hp_add": 8,
     "speed_mult": -0.03
    },
@@ -365,7 +363,6 @@
    "tier": 2,
    "desc": "A bony helmet with a skull. A frightening sight.",
    "effects": {
-    "resist_physical": 0.06,
     "damage_mult": 0.04
    },
    "visual": {
@@ -419,7 +416,6 @@
    "tier": 2,
    "desc": "Metal plates on a leather base. Protects, but weighs.",
    "effects": {
-    "resist_physical": 0.08,
     "speed_mult": -0.03
    },
    "visual": {
@@ -437,7 +433,7 @@
    "tier": 3,
    "desc": "Gilded armor decorated with horns. Withstands good blows.",
    "effects": {
-    "resist_physical": 0.12,
+    "defense_mult": 0.03,
     "max_hp_add": 14
    },
    "visual": {
@@ -508,7 +504,6 @@
    "tier": 3,
    "desc": "Sturdy boots with iron toes. A sure step and a kick you feel.",
    "effects": {
-    "resist_physical": 0.05,
     "sprint_cost_mult": -0.08
    },
    "visual": {
@@ -637,8 +632,7 @@
    "desc": "Hides the face and muffles sound. Rough iron.",
    "effects": {
     "night_vision": 0.09,
-    "noise_mult_sneak": -0.086,
-    "resist_physical": 0.032
+    "noise_mult_sneak": -0.086
    },
    "visual": {
     "kind": "hood",
@@ -751,7 +745,6 @@
    "desc": "Protects the head from blows. Copper with a green patina.",
    "effects": {
     "max_hp_add": 9,
-    "resist_physical": 0.036,
     "max_mp_add": 6
    },
    "visual": {
@@ -789,8 +782,7 @@
    "desc": "Hides your expression: the enemy cannot see where you will strike. Hard bark.",
    "effects": {
     "crit_chance": 0.012,
-    "sneak_attack_mult": 0.096,
-    "resist_physical": 0.013
+    "sneak_attack_mult": 0.096
    },
    "visual": {
     "kind": "hood",
@@ -827,7 +819,6 @@
    "desc": "Protects the head from blows. Spikes all around.",
    "effects": {
     "max_hp_add": 9,
-    "resist_physical": 0.036,
     "crit_chance": 0.015
    },
    "visual": {
@@ -959,8 +950,7 @@
    "tier": 2,
    "desc": "Protects the head from blows. Rough iron.",
    "effects": {
-    "max_hp_add": 9,
-    "resist_physical": 0.068
+    "max_hp_add": 9
    },
    "visual": {
     "kind": "helm",
@@ -978,7 +968,7 @@
    "desc": "Protects the head from blows. Glows faintly.",
    "effects": {
     "max_hp_add": 14,
-    "resist_physical": 0.056,
+    "defense_mult": 0.02,
     "bleed_on_heavy": 0.78
    },
    "visual": {
@@ -997,7 +987,6 @@
    "desc": "Protects the head from blows. Bitter lichen.",
    "effects": {
     "max_hp_add": 9,
-    "resist_physical": 0.036,
     "poison_duration": 0.54
    },
    "visual": {
@@ -1035,8 +1024,7 @@
    "desc": "Keeps sweat out of your eyes. Hard bark.",
    "effects": {
     "stamina_regen_mult": 0.06,
-    "max_stamina_add": 5,
-    "resist_physical": 0.013
+    "max_stamina_add": 5
    },
    "visual": {
     "kind": "hood",
@@ -1091,7 +1079,6 @@
    "tier": 1,
    "desc": "Broad shoulder guards against blows. Hard bark.",
    "effects": {
-    "resist_physical": 0.033,
     "knockback_mult": 0.05
    },
    "visual": {
@@ -1166,7 +1153,7 @@
    "tier": 3,
    "desc": "Heavy protection: slows you but holds. Clear crystal.",
    "effects": {
-    "resist_physical": 0.084,
+    "defense_mult": 0.03,
     "speed_mult": -0.034,
     "crit_mult": 0.118
    },
@@ -1280,7 +1267,6 @@
    "tier": 1,
    "desc": "Heavy protection: slows you but holds. Living moss.",
    "effects": {
-    "resist_physical": 0.03,
     "speed_mult": -0.012,
     "hp_regen": 0.03
    },
@@ -1413,8 +1399,7 @@
    "desc": "Garb of a spell carrier. Overlapping scales.",
    "effects": {
     "max_mp_add": 13,
-    "mp_regen_mult": 0.144,
-    "resist_physical": 0.027
+    "mp_regen_mult": 0.144
    },
    "visual": {
     "kind": "cloak",
@@ -1468,7 +1453,6 @@
    "tier": 2,
    "desc": "Broad shoulder guards against blows. Spikes all around.",
    "effects": {
-    "resist_physical": 0.036,
     "knockback_mult": 0.09,
     "crit_chance": 0.015
    },
@@ -1488,8 +1472,7 @@
    "desc": "Warms you and saves strength. Hard bark.",
    "effects": {
     "hunger_rate_mult": -0.03,
-    "max_hp_add": 3,
-    "resist_physical": 0.013
+    "max_hp_add": 3
    },
    "visual": {
     "kind": "cloak",
@@ -1545,8 +1528,7 @@
    "desc": "Light and quick. Overlapping scales.",
    "effects": {
     "dodge_cost_mult": -0.09,
-    "damage_mult": 0.032,
-    "resist_physical": 0.027
+    "damage_mult": 0.032
    },
    "visual": {
     "kind": "wraps",
@@ -1563,8 +1545,7 @@
    "tier": 2,
    "desc": "Armored hands. Rough iron.",
    "effects": {
-    "damage_mult": 0.054,
-    "resist_physical": 0.055
+    "damage_mult": 0.054
    },
    "visual": {
     "kind": "gauntlets",
@@ -1582,7 +1563,6 @@
    "desc": "Armored hands. Spikes all around.",
    "effects": {
     "damage_mult": 0.054,
-    "resist_physical": 0.023,
     "crit_chance": 0.015
    },
    "visual": {
@@ -1620,7 +1600,6 @@
    "desc": "Armored hands. Clear crystal.",
    "effects": {
     "damage_mult": 0.084,
-    "resist_physical": 0.035,
     "crit_mult": 0.118
    },
    "visual": {
@@ -1658,8 +1637,7 @@
    "desc": "A heavy weapon: heavy blows weigh heavy. Overlapping scales.",
    "effects": {
     "heavy_damage_mult": 0.108,
-    "knockback_mult": 0.09,
-    "resist_physical": 0.027
+    "knockback_mult": 0.09
    },
    "visual": {
     "kind": "wraps",
@@ -1695,8 +1673,7 @@
    "tier": 1,
    "desc": "Armored hands. Assembled from bones.",
    "effects": {
-    "damage_mult": 0.048,
-    "resist_physical": 0.013
+    "damage_mult": 0.048
    },
    "visual": {
     "kind": "gauntlets",
@@ -1732,8 +1709,7 @@
    "desc": "Light and quick. Rough iron.",
    "effects": {
     "dodge_cost_mult": -0.09,
-    "damage_mult": 0.032,
-    "resist_physical": 0.032
+    "damage_mult": 0.032
    },
    "visual": {
     "kind": "wraps",
@@ -1769,8 +1745,7 @@
    "tier": 3,
    "desc": "Armored hands. Sharp glassy edges.",
    "effects": {
-    "damage_mult": 0.143,
-    "resist_physical": 0.035
+    "damage_mult": 0.143
    },
    "visual": {
     "kind": "gauntlets",
@@ -1826,8 +1801,7 @@
    "desc": "A heavy weapon: heavy blows weigh heavy. Rough iron.",
    "effects": {
     "heavy_damage_mult": 0.108,
-    "knockback_mult": 0.09,
-    "resist_physical": 0.032
+    "knockback_mult": 0.09
    },
    "visual": {
     "kind": "wraps",
@@ -1883,8 +1857,7 @@
    "desc": "A heavy weapon: heavy blows weigh heavy. Hard bark.",
    "effects": {
     "heavy_damage_mult": 0.06,
-    "knockback_mult": 0.05,
-    "resist_physical": 0.013
+    "knockback_mult": 0.05
    },
    "visual": {
     "kind": "wraps",
@@ -1995,7 +1968,6 @@
    "tier": 1,
    "desc": "Protect the shins and keep you upright. Braided rope.",
    "effects": {
-    "resist_physical": 0.02,
     "speed_mult": 0.012
    },
    "visual": {
@@ -2050,7 +2022,6 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Copper with a green patina.",
    "effects": {
-    "resist_physical": 0.036,
     "max_mp_add": 6
    },
    "visual": {
@@ -2068,7 +2039,6 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Spikes all around.",
    "effects": {
-    "resist_physical": 0.036,
     "crit_chance": 0.015
    },
    "visual": {
@@ -2087,8 +2057,7 @@
    "desc": "Built for a long march. Overlapping scales.",
    "effects": {
     "max_stamina_add": 11,
-    "speed_mult": 0.029,
-    "resist_physical": 0.027
+    "speed_mult": 0.029
    },
    "visual": {
     "kind": "boots",
@@ -2143,8 +2112,7 @@
    "desc": "Muffle your footsteps. Rough iron.",
    "effects": {
     "stamina_regen_mult": 0.108,
-    "noise_mult_sneak": -0.086,
-    "resist_physical": 0.032
+    "noise_mult_sneak": -0.086
    },
    "visual": {
     "kind": "wraps_feet",
@@ -2180,7 +2148,7 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Overlapping scales.",
    "effects": {
-    "resist_physical": 0.063
+    "max_hp_add": 8
    },
    "visual": {
     "kind": "boots",
@@ -2197,7 +2165,6 @@
    "tier": 3,
    "desc": "Protect the shins and keep you upright. Forged steel.",
    "effects": {
-    "resist_physical": 0.056,
     "max_hp_add": 11
    },
    "visual": {
@@ -2291,7 +2258,6 @@
    "tier": 1,
    "desc": "Protect the shins and keep you upright. Worn leather.",
    "effects": {
-    "resist_physical": 0.02,
     "max_stamina_add": 4
    },
    "visual": {
@@ -2329,8 +2295,7 @@
    "desc": "Give speed to your run. Hard bark.",
    "effects": {
     "speed_mult": 0.024,
-    "sprint_cost_mult": -0.05,
-    "resist_physical": 0.013
+    "sprint_cost_mult": -0.05
    },
    "visual": {
     "kind": "boots",
@@ -2403,7 +2368,6 @@
    "tier": 3,
    "desc": "Protect the shins and keep you upright. Clear crystal.",
    "effects": {
-    "resist_physical": 0.056,
     "crit_mult": 0.118
    },
    "visual": {
@@ -2525,8 +2489,7 @@
    "desc": "Protects and heals. Overlapping scales.",
    "effects": {
     "heal_on_kill": 0.009,
-    "hp_regen": 0.072,
-    "resist_physical": 0.027
+    "hp_regen": 0.072
    },
    "visual": {
     "kind": "charm",
@@ -2667,8 +2630,7 @@
    "desc": "A small shining gemstone. Hard bark.",
    "effects": {
     "max_mp_add": 6,
-    "mp_regen_mult": 0.064,
-    "resist_physical": 0.013
+    "mp_regen_mult": 0.064
    },
    "visual": {
     "kind": "charm",
@@ -2709,8 +2671,7 @@
    "desc": "A little trinket said to bring luck. Rough iron.",
    "effects": {
     "mastery_gain_mult": 0.065,
-    "eat_heal_mult": 0.086,
-    "resist_physical": 0.032
+    "eat_heal_mult": 0.086
    },
    "visual": {
     "kind": "charm",
@@ -2730,8 +2691,7 @@
    "desc": "A tooth from prey, hungry for more. Hard bark.",
    "effects": {
     "life_steal": 0.008,
-    "damage_mult": 0.018,
-    "resist_physical": 0.013
+    "damage_mult": 0.018
    },
    "visual": {
     "kind": "charm",
@@ -2916,8 +2876,7 @@
    "desc": "A slim band you can feel on your finger. Rough iron.",
    "effects": {
     "crit_mult": 0.108,
-    "crit_chance": 0.017,
-    "resist_physical": 0.032
+    "crit_chance": 0.017
    },
    "visual": {
     "kind": "ring",
@@ -2968,7 +2927,7 @@
    "tier": 1,
    "desc": "A blue-green band. Blows hurt less.",
    "effects": {
-    "resist_physical": 0.04
+    "max_hp_add": 4
    },
    "visual": {
     "kind": "ring",
@@ -3248,7 +3207,7 @@
    "tier": 2,
    "desc": "A leather belt with bone pieces. Protects a little.",
    "effects": {
-    "resist_physical": 0.03
+    "max_hp_add": 8
    },
    "visual": {
     "kind": "belt",
@@ -3265,8 +3224,7 @@
    "tier": 3,
    "desc": "A heavy iron belt. Withstands more blows.",
    "effects": {
-    "max_hp_add": 10,
-    "resist_physical": 0.02
+    "max_hp_add": 10
    },
    "visual": {
     "kind": "belt",
@@ -3306,7 +3264,8 @@
  },
  "label_help": {
   "max_hp_add": "Increases your maximum health.",
-  "resist_physical": "Reduces the physical damage you take. Several sources add up with diminishing effect.",
+  "defense_mult": "Raises your Defense by this percentage.",
+  "defense_add": "Raises your Defense by this much.",
   "damage_mult": "Changes the damage of all your strikes by this percentage.",
   "heavy_damage_mult": "Changes the damage of heavy strikes by this percentage.",
   "knockback_mult": "Changes how far your strikes send the target flying.",
