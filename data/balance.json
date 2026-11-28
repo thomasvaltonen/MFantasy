@@ -275,7 +275,8 @@
     "enemy_lod": {
       "giant_freeze_dist": 70.0,
       "giant_resume_dist": 60.0,
-      "reduced_dist": 30.0,
+      "mid_dist": 14, "mid_resume_dist": 12, "mid_stride": 2,
+   "reduced_dist": 30.0,
       "reduced_resume_dist": 25.0,
       "reduced_stride": 3,
       "shadow_dist": 16.0,

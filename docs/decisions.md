@@ -485,3 +485,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Tavallinen kävely (käyttäjä).** Aiempi Mixamo-kävely poistettu kaikilta sitä käyttäneiltä, tilalle UAL:n kävely; kahdelle käyttäjän nimeämälle lajille myös tavallinen seisonta. Agentin tulkinta (peruttava): niiden asentokerros poistettu, muiden lajien seisonta ennallaan.
 
 28.11.2026: **Valoesitys kaikille evoluutioille (käyttäjä).** Kotelovaihe ja pimennys poistettu; kaikki muodot käyttävät samaa esitystä ja ajoitusta. Seuraus: haavoittuvainen aika lyheni noin 24 sekunnista noin 6 sekuntiin; keskeytys iskusta säilyy. Pelaajan orkkimuodot saavat vartijaorkin sävyn, koon ja asennon (`like_species`).
+
+28.11.2026: **60 FPS varmistetaan mittaamalla (käyttäjä).** Agentin valinta (peruttava): 14–30 m päässä olevat rauhalliset viholliset päivittyvät joka toisessa fysiikkakuvassa; lähellä olevat ja valppaat ennallaan.

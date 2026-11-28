@@ -342,9 +342,10 @@ func _lod_skip() -> bool:
 	return _lod_frozen
 
 
-## Suorituskyky: kaukana (yli `reduced_dist`) oleva rauhallinen vihollinen (IDLE/WANDER) päivittyy vain joka `reduced_stride`:nnessä fysiikkakuvassa kertyneellä ajalla ja liikkuu silti
-## täydellä nopeudella (nopeus kerrotaan askeleella), joten parin huoneen päähän näkyvä peruskävely toimii normaalisti (lähempänä kuin `reduced_dist` kaikki on täydellä taajuudella).
+## Suorituskyky: rauhallinen vihollinen (IDLE/WANDER) päivittyy harvemmin etäisyyden mukaan (yli `mid_dist` joka `mid_stride`:nnessä, yli `reduced_dist` joka `reduced_stride`:nnessä
+## fysiikkakuvassa kertyneellä ajalla) ja liikkuu silti täydellä nopeudella (nopeus kerrotaan askeleella). Lähempänä ja valppaana kaikki on täydellä taajuudella.
 var _lod_reduced := false
+var _lod_mid := false
 var _lod_acc := 0.0
 var _lod_scale := 1.0
 var _lod_phase := 0
@@ -353,12 +354,17 @@ var _lod_phase := 0
 func _lod_stride_now() -> int:
 	if _player == null or not is_instance_valid(_player) or provoked or _aggro_t > 0.0 or not (state == S.IDLE or state == S.WANDER):
 		_lod_reduced = false
+		_lod_mid = false
 		return 1
 	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
 	var d2 := global_position.distance_squared_to(_player.global_position)
 	var lim := float(lc["reduced_resume_dist"]) if _lod_reduced else float(lc["reduced_dist"])
 	_lod_reduced = d2 > lim * lim
-	return int(lc["reduced_stride"]) if _lod_reduced else 1
+	var mid := float(lc["mid_resume_dist"]) if _lod_mid else float(lc["mid_dist"])
+	_lod_mid = d2 > mid * mid
+	if _lod_reduced:
+		return int(lc["reduced_stride"])
+	return int(lc["mid_stride"]) if _lod_mid else 1
 
 
 ## Suorituskyky (piirto): kauempana olento ei heitä varjoa, vielä kauempana sen animaatio pysähtyy ja lopulta malli jätetään piirtämättä
@@ -478,7 +484,7 @@ func _physics_process(delta: float) -> void:
 		S.ADV:
 			_tick_adv(delta)
 
-	if state == S.IDLE and _lod_scale == 1.0 and is_on_floor() and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:
+	if state == S.IDLE and is_on_floor() and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:
 		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
 	_step_up()
 	if _lod_scale > 1.0:
