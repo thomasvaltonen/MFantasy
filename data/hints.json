@@ -1,6 +1,7 @@
 {
  "_comment": "Luontevat järjestelmävihjeet oikean alakulman lokiin (ui/hints.gd): kukin kerran per peli. when = Conditions-ehtokieli (counter/skill) tai state: pouch:<esine>, near:<esine>, hungry, low_hp, skill_points, carrying. {näppäin} korvataan näppäimen nimellä.",
- "gap_s": 11.0,
+ "gap_s": 45.0, "quiet_s": 20.0,
+ "opening": {"_comment": "Quiet time before each line of the opening guide (ui/start_guide.gd), so the new player walks around between them. Guesses.", "before_inspect_s": 20.0, "before_eat_s": 12.0, "before_evolve_s": 30.0},
  "first_encounter": {
   "_comment": "First creature met (ui/instinct.gd): it is busy and looking away; a short instinct line with a key cap appears only for what the player has not done yet. Ranges in metres, times in seconds.",
   "range": 20.0, "max_rank": 3.0, "group_radius": 8.0, "calm_s": 45.0, "touch_range": 1.1, "loud_range": 5.0, "leave_range": 30.0,
@@ -13,20 +14,20 @@
   }
  },
  "hints": [
-  {"id": "sense_remains", "state": "sense:remains", "in_guide": true, "text": "[Gnawed bones, cracked open. Whatever fed here was far bigger than you]"},
-  {"id": "sense_giant", "state": "sense:giant", "in_guide": true, "text": "[The ground hums under your feet. Something huge is breathing near]"},
+  {"id": "sense_remains", "now": true, "state": "sense:remains", "in_guide": true, "text": "[Gnawed bones, cracked open. Whatever fed here was far bigger than you]"},
+  {"id": "sense_giant", "now": true, "state": "sense:giant", "in_guide": true, "text": "[The ground hums under your feet. Something huge is breathing near]"},
   {"id": "gnaw_near", "state": "near:mineral", "in_guide": true, "text": "[Rock. A goblin's teeth can manage it, though it barely fills you. Some say you become what you chew.]"},
   {"id": "gnaw", "when": {"counter": "ate_mineral", "gte": 1}, "in_guide": true, "text": "[It crunches. Something in you does not mind. Keep at it and your body may take after the stone.]"},
   {"id": "mush", "when": {"counter": "ate_glow_mushroom", "gte": 2}, "in_guide": true, "text": "[The glow settles in your belly. What you eat shapes what you learn, and what you may become.]"},
   {"id": "meat", "when": {"counter": "ate_raw_meat", "gte": 1}, "text": "[Warm meat fills you well. Whose flesh it was matters: some of their nature stays with you.]"},
-  {"id": "hungry", "state": "hungry", "text": "[Your belly aches. Without food your strength comes back slowly, and then you waste away.]"},
+  {"id": "hungry", "now": true, "state": "hungry", "text": "[Your belly aches. Without food your strength comes back slowly, and then you waste away.]"},
   {"id": "keep", "state": "pouch:mineral", "text": "[Stones in your pouch can be thrown with {throw}. A clatter draws curious ears away from you.]"},
   {"id": "pouch_food", "state": "pouch:glow_mushroom", "text": "[Food kept with {stash} stays in your pouch for later, or as a gift.]"},
   {"id": "dark", "when": {"counter": "dark_seconds", "gte": 40}, "text": "[Your eyes are learning the dark. The longer you walk in it, the more you will see.]"},
   {"id": "sneak", "when": {"counter": "sneak_seconds", "gte": 6}, "text": "[Slow feet are quiet feet. Strike something that has not noticed you and it hurts far more.]"},
   {"id": "fight", "when": {"counter": "attacks_light", "gte": 3}, "text": "[Every swing teaches your arms. Skills grow from what you do, not from what you wish.]"},
   {"id": "hurt", "when": {"counter": "damage_taken", "gte": 1}, "text": "[Pain teaches too. But a hunted thing that runs lives longer than a brave one.]"},
-  {"id": "low_hp", "state": "low_hp", "text": "[You are badly hurt. Find a quiet place and rest with {rest}.]"},
+  {"id": "low_hp", "now": true, "state": "low_hp", "text": "[You are badly hurt. Find a quiet place and rest with {rest}.]"},
   {"id": "inspect", "when": {"counter": "appraisals", "gte": 1}, "text": "[Looking closely costs you strength, but each new thing teaches you something.]"},
   {"id": "points", "state": "skill_points", "text": "[Something in you is unspent. Open your body's memory with {menu}.]"},
   {"id": "stash", "when": {"counter": "secrets_found", "gte": 1}, "text": "[Others have hidden things down here: under stones, in the ground, among their own bones.]"},

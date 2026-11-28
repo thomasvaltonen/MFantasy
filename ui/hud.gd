@@ -25,6 +25,7 @@ var _level_num: Label
 var _points_label: Label
 var _cap_label: Label
 var _log_box: VBoxContainer
+var _quiet_t := 0.0   ## aika siitä, kun ruudulla viimeksi oli jotain luettavaa (vihjeet odottavat hiljaista hetkeä)
 var _bottom_center: VBoxContainer
 var _top_center: VBoxContainer
 var _hp_text: Label
@@ -413,6 +414,8 @@ func _on_message(text: String, kind: String) -> void:
 	# Oikean alakulman loki on harvinainen, jotta sitä luetaan: rutiinit ("quiet") jäävät pois, ja evoluution valmiudella on oma pysyvä kehote.
 	if kind == "quiet" or kind == "evolve_ready":
 		return
+	if kind != "saved":
+		spoke()
 	if kind == "urgent":
 		_show_urgent(text)
 		return
@@ -426,6 +429,7 @@ func _on_message(text: String, kind: String) -> void:
 
 
 func _post_message(text: String, kind: String) -> void:
+	spoke()   # viivästetyt virstanpylväät tulevat tänne vasta näkyessään
 	# Tasot ja virstanpylväät näytetään vain ruudun keskellä; muut tärkeät viestit kevyenä nauhana oikeassa alakulmassa (väri vain merkityksellä).
 	if kind == "levelup" or kind == "milestone":
 		if kind == "levelup":
@@ -459,6 +463,15 @@ func _post_message(text: String, kind: String) -> void:
 	if kind == "highlight":
 		Sfx.play("ui_reward", 0.5)
 		Fx.hitstop(0.5, 0.1)
+
+
+## Jokin teksti on juuri ruudulla.
+func spoke() -> void:
+	_quiet_t = 0.0
+
+
+func quiet_for() -> float:
+	return _quiet_t
 
 
 ## Virstanpylväs (tason nousu, uusi taito, kartan löytyminen): iso ilmoitus ruudun yläkolmanneksessa, erottuu tavallisesta viestistä.
@@ -663,6 +676,10 @@ func _show_urgent(text: String) -> void:
 
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
+	if not get_tree().paused:
+		_quiet_t += delta
+		if Instinct.speaking or (_appraise_panel != null and _appraise_panel.visible) or _root.get_node_or_null("LevelBanner") != null:
+			spoke()
 	var cam := get_viewport().get_camera_3d()
 	_water_veil.visible = cam != null and Region.water_level_at(get_tree(), cam.global_position) > cam.global_position.y
 	if player != null and not _help_dodge and player.dodge_known():

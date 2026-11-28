@@ -1,11 +1,12 @@
 class_name Hints
 extends Node
 ## Luontevat vihjeet oikean alakulman järjestelmälokiin (data/hints.json): selittävät mekaniikkaa, kun se ensimmäisen kerran koskee pelaajaa.
-## Yksi kerrallaan, väli `gap_s`; ei tason nousun päälle eikä alkuohjauksen aikana (paitsi `in_guide`). Kukin kerran per peli (run.discovered).
+## Yksi kerrallaan, väli `gap_s` ja vasta kun ruudulla on ollut `quiet_s` hiljaista (`now`-vihjeet, vaara ja hätä, tulevat heti); ei alkuohjauksen
+## aikana (paitsi `in_guide`). Kukin kerran per peli (run.discovered).
 
 var hud: Hud
 var _t := 0.0
-var _gap := 4.0
+var _gap := 0.0
 
 
 func _process(delta: float) -> void:
@@ -16,7 +17,7 @@ func _process(delta: float) -> void:
 	_t = 0.0
 	var run: RunState = GameState.run
 	var player: Player = hud.player if hud != null else null
-	if run == null or player == null or not is_instance_valid(player) or _gap > 0.0 or GameState.counters_paused or player.evolving != "" or player.swimming:
+	if run == null or player == null or not is_instance_valid(player) or GameState.counters_paused or player.evolving != "" or player.swimming:
 		return
 	if hud._root.get_node_or_null("LevelBanner") != null:
 		return
@@ -26,11 +27,13 @@ func _process(delta: float) -> void:
 		var key := "hint_" + str(h["id"])
 		if run.discovered.has(key) or (GameState.hold_evolution_prompt and not bool(h.get("in_guide", false))):
 			continue
+		if not bool(h.get("now", false)) and (_gap > 0.0 or hud.quiet_for() < float(cfg.get("quiet_s", 20.0))):
+			continue
 		var ok := Conditions.evaluate(h["when"], ctx) if h.has("when") else _state(str(h["state"]), player, run)
 		if not ok:
 			continue
 		run.discovered[key] = true
-		_gap = float(cfg.get("gap_s", 11.0))
+		_gap = float(cfg.get("gap_s", 45.0))
 		var text := str(h["text"])
 		for a in ["throw", "stash", "rest", "menu", "sneak", "interact", "appraise"]:
 			text = text.replace("{%s}" % a, KeyBindings.key_name(a))

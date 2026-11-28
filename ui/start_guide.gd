@@ -1,6 +1,7 @@
 class_name StartGuide
 extends Node
 ## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> ensimmäinen evoluutio.
+## Rivien väliin jätetään hiljaista kävelyaikaa (data/hints.json `opening`); jos pelaaja tekee asian itse sitä ennen, riviä ei näytetä.
 ## Näkyy pysyvänä vihjeenä ruudun alaosassa; mitään ei estetä, ja ohje päättyy, kun ensimmäinen evoluutio on ohi.
 
 
@@ -49,6 +50,11 @@ func _key(action: String) -> String:
 	return KeyBindings.key_name(action)
 
 
+## Hiljainen aika ennen vaiheen riviä.
+func _wait(id: String) -> float:
+	return float(DataDB.hints["opening"][id])
+
+
 func _say(text: String) -> void:
 	_plate.visible = text != ""
 	if _plate.text != text:
@@ -70,6 +76,8 @@ func _process(delta: float) -> void:
 		return
 	_plate.visible = _plate.text != "" and not Instinct.speaking   # one lesson at a time
 	_t += delta
+	if _plate.visible:
+		hud.spoke()
 	var evolved := run.form_id != "goblin_baby"
 	if evolved and step < Step.AFTER:
 		_go(Step.AFTER)
@@ -90,7 +98,8 @@ func _process(delta: float) -> void:
 				if target != null:
 					player.look_toward(target.global_position + Vector3(0, 0.18, 0), 1.2)
 		Step.INSPECT:
-			_say("Glowing mushrooms!  Aim at them and press %s to inspect" % _key("appraise"))
+			if _t >= _wait("before_inspect_s"):
+				_say("Glowing mushrooms!  Aim at them and press %s to inspect" % _key("appraise"))
 			if run.discovered.has("first_inspect"):
 				_go(Step.EAT)
 		Step.EAT:
@@ -99,9 +108,9 @@ func _process(delta: float) -> void:
 			if _ate:
 				player.look_side = 0.0
 				_go(Step.EVOLVE)
-			elif _t > 0.6:
+			elif _t >= _wait("before_eat_s"):
 				_say("Now eat it:  walk up to a mushroom and press %s" % _key("interact"))
-			if _t > 90.0:
+			if _t > _wait("before_eat_s") + 90.0:
 				_top_up(run, 1.0)
 				_go(Step.EVOLVE)
 		Step.EVOLVE:
@@ -110,7 +119,7 @@ func _process(delta: float) -> void:
 				_go(Step.BECOMING)
 			elif hud._evo_menu.visible:
 				_say("")   # valikko puhuu puolestaan
-			elif run.can_evolve() and _t > 2.0:
+			elif run.can_evolve() and _t >= _wait("before_evolve_s"):
 				_say("Your body wants to change.  Find a quiet spot and press %s" % _key("evolve"))
 			else:
 				_say("")
