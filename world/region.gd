@@ -1145,6 +1145,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 		watch.name = "TribeWatch_" + gid
 		add_child(watch)
 		watch.setup(self, gid, str(tr.get("notice", "rounds")), rooms.map(func(r: Dictionary) -> Vector3: return r["center"]))
+		watch.reaction = str(tr.get("react", "patrols"))
 		_tribe_watches[gid] = watch
 		var leader_id := "tr_%s_%s_leader" % [id, gid]
 		if tr.has("leader_species") and not leader_id in dead:

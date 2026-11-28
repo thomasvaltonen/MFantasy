@@ -16,6 +16,8 @@ var _flee_used := false
 var tribe_watch: TribeWatch         ## heimopesän valvonta (vain kansalaisilla ja päämiehellä)
 var patrol: Array = []              ## vartiokierroksen jäljellä olevat pisteet
 var patrol_urgent := false          ## viestinviejä juoksee
+var post := Vector3.INF             ## vartiopaikka (pesän reaktio): sinne mennään ja siinä seistään
+var post_look := Vector3.ZERO       ## mihin vartiossa katsotaan
 var _saw_player_msec := -100000
 var dies_silently := false   ## kaato, jota muut eivät huomaa (pelaajan taito)
 var body_radius := 0.4
@@ -2514,6 +2516,17 @@ func _pick_wander_target() -> void:
 		state = S.WANDER
 		_t = 30.0
 		return
+	if post != Vector3.INF:
+		if Vector2(global_position.x - post.x, global_position.z - post.z).length() > 1.2:
+			_wander_target = post
+			state = S.WANDER
+			_t = 20.0
+		else:
+			var look := post_look - global_position
+			_facing = atan2(-look.x, -look.z)
+			state = S.IDLE
+			_t = 2.0
+		return
 	var center := _home
 	var rad := 5.0
 	if nest_id != "":
@@ -2610,6 +2623,8 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 			_t = 0.0
 		else:
 			reacted = false
+	elif kind == "noise" and tribe_watch != null and is_instance_valid(tribe_watch) and tribe_watch.heard(pos, self):
+		return true
 	elif kind == "noise":
 		# heitetyn kiven ääni: valpas tai etsivä menee tutkimaan paikan (ei jahdissa olevia)
 		if state in [S.IDLE, S.WANDER, S.SEARCH, S.HUNT] and not _is_resting():

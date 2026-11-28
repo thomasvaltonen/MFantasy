@@ -38,3 +38,30 @@ func test_den_finds_a_body_and_searches_without_knowing_the_culprit() -> void:
 		if is_instance_valid(e) and not (e as Enemy).is_dead:
 			assert_ne((e as Enemy).state, Enemy.S.CHASE, "kukaan ei jahtaa näkemätöntä")
 	assert_true((GameState.world.region("r4")["tribes"] as Dictionary).has(watch.gid), "tila tallentuu")
+
+	# hälytyksessä pesä toimii omalla tavallaan; tässä pesässä se on rengas johtajan ympärille
+	watch.reaction = "ring"
+	watch.mind.culprit_seen(victim.global_position, GameState.world.game_hours)
+	watch.apply_reaction()
+	var posted: Array = all.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy).is_dead and (e as Enemy).post != Vector3.INF)
+	assert_gte(posted.size(), 2, "vartiorengas")
+	for e in posted:
+		assert_between((e as Enemy).post.distance_to(watch.leader.global_position), 2.0, 9.0)
+	# kiven kolahdus vetää partion, ja renkaaseen jää aukko
+	assert_true(watch.heard((posted[0] as Enemy).global_position + Vector3(2, 0, 0), posted[0]))
+	var left := posted.filter(func(e: Variant) -> bool: return (e as Enemy).post == Vector3.INF).size()
+	assert_between(left, 1, 2, "kaksi lähintä lähtee, muut pysyvät")
+	# muut reaktiot toimivat ilman virheitä ja rauha purkaa vartiot
+	for kind in ["fortify", "patrols", "hunt"]:
+		watch.reaction = kind
+		watch.apply_reaction()
+		watch._send_patrol()
+		if kind == "hunt":
+			watch._hunt()
+		for _i in 30:
+			await get_tree().physics_frame
+	watch.mind.phase = TribeMind.Phase.CALM
+	watch.apply_reaction()
+	for e in all:
+		if is_instance_valid(e):
+			assert_eq((e as Enemy).post, Vector3.INF)

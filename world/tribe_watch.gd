@@ -15,6 +15,8 @@ var _patrol_t := 8.0
 var _next_room := 1
 var _carriers: Dictionary = {}   ## Enemy -> ruumiin id (viestinviejät)
 var _said := TribeMind.Phase.CALM
+var reaction := "patrols"       ## "ring" | "patrols" | "fortify" | "hunt"
+var _noise_cd := 0.0
 
 
 func setup(p_region: Region, p_gid: String, p_notice: String, p_rooms: Array) -> void:
@@ -89,11 +91,19 @@ func _physics_process(delta: float) -> void:
 		return
 	_t = 0.0
 	mind.tick(_now())
+	_noise_cd = maxf(0.0, _noise_cd - 0.7)
 	_look_for_bodies()
 	_deliver_news()
 	if _patrol_t <= 0.0:
 		_patrol_t = float(mind.cfg["patrol_alert_s"] if mind.is_wary() else mind.cfg["patrol_s"])
+		if reaction == "patrols" and mind.is_wary():
+			_patrol_t *= 0.5
 		_send_patrol()
+		if reaction == "hunt" and mind.phase == TribeMind.Phase.ALARM:
+			_hunt()
+	if mind.is_wary():
+		for o in _living():
+			(o as Enemy).sleeping = false   # valppaana ei nukuta
 	_react()
 	_save()
 
@@ -149,7 +159,7 @@ func _send_patrol() -> void:
 		return
 	var free: Array = _living().filter(func(e: Variant) -> bool:
 		var w := e as Enemy
-		return w != leader and not w.is_giant and not w.dormant and not _carriers.has(w) and w.patrol.is_empty() and w.state in [Enemy.S.IDLE, Enemy.S.WANDER])
+		return w != leader and not w.is_giant and not w.dormant and not _carriers.has(w) and w.patrol.is_empty() and w.post == Vector3.INF and w.state in [Enemy.S.IDLE, Enemy.S.WANDER])
 	if free.is_empty():
 		return
 	free.shuffle()
@@ -159,10 +169,100 @@ func _send_patrol() -> void:
 	for i in mini(3, rooms.size()):
 		path.append(rooms[(_next_room + i) % rooms.size()])
 	_next_room = (_next_room + 1) % rooms.size()
-	for i in mini(2 if mind.is_wary() else 1, free.size()):
+	var count := 2 if mind.is_wary() else 1   # valppaana pareittain
+	if reaction == "patrols" and mind.phase == TribeMind.Phase.ALARM:
+		count = 4
+	for i in mini(count, free.size()):
 		var w := free[i] as Enemy
 		w.sleeping = false
 		w.patrol = path.duplicate()
+
+
+## Pesän oma reaktio valppauden mukaan: hälytyksessä täytenä, valppaassa jälkitilassa puolikkaana, rauhassa puretaan.
+func apply_reaction() -> void:
+	for o in _living():
+		(o as Enemy).post = Vector3.INF
+	if not mind.is_wary() or mind.phase == TribeMind.Phase.SUSPECT or leader == null or not is_instance_valid(leader) or leader.is_dead:
+		return
+	var free: Array = _living().filter(func(e: Variant) -> bool:
+		var w := e as Enemy
+		return w != leader and not w.is_giant and not w.dormant and not w.is_wanderer)
+	var full := mind.phase == TribeMind.Phase.ALARM
+	var center := leader.global_position
+	match reaction:
+		"ring":
+			var n := free.size() if full else int(ceil(free.size() * 0.5))
+			var r := maxf(3.5, leader.body_radius + 2.5)
+			for i in n:
+				var a := TAU * float(i) / float(maxi(n, 1))
+				_post(free[i], center + Vector3(cos(a), 0, sin(a)) * r, center)
+		"fortify":
+			var k := 0
+			for w in free:
+				var role := str((w as Enemy).get_meta("tribe_role", ""))
+				if role == "young":
+					_post(w, rooms[0] + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 1.8, rooms[0] + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 6.0)
+				elif rooms.size() > 1 and (full or k % 2 == 0):
+					var out: Vector3 = rooms[1 + k % (rooms.size() - 1)]
+					var at: Vector3 = (rooms[0] as Vector3).lerp(out, 0.4)   # kapein kohta sisimmän ja ulomman kammion välillä
+					_post(w, at + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * 1.2, out)
+				k += 1
+
+
+## Vartiopaikka: lattialle samalle tasolle, katse annettuun suuntaan.
+func _post(w: Enemy, at: Vector3, look: Vector3) -> void:
+	var f := region.floor_near(at.x, at.z, at.y + 2.0)
+	if f.y == -INF or absf(f.y - at.y) > 3.0:
+		return
+	w.post = f
+	w.post_look = look
+	w.sleeping = false
+
+
+## Johtaja lähtee itse jäljittämään saattajan kanssa.
+func _hunt() -> void:
+	if leader == null or not is_instance_valid(leader) or leader.is_dead or mind.spot == Vector3.INF:
+		return
+	var path: Array = [mind.spot]
+	for i in 3:
+		var a := GameState.rng.randf() * TAU
+		var at := mind.spot + Vector3(cos(a), 0, sin(a)) * 7.0
+		var f := region.floor_near(at.x, at.z, mind.spot.y + 2.0)
+		if f.y != -INF and absf(f.y - mind.spot.y) < 3.0:
+			path.append(f)
+	if leader.giant != null:
+		if not leader.provoked and leader.state != Enemy.S.CHASE:
+			leader.giant.investigate(path[GameState.rng.randi() % path.size()])
+	elif leader.patrol.is_empty() and leader.state in [Enemy.S.IDLE, Enemy.S.WANDER]:
+		leader.patrol = path.duplicate()
+	var escorts := 0
+	for o in _living():
+		var w := o as Enemy
+		if w != leader and not w.is_giant and not w.dormant and w.state in [Enemy.S.IDLE, Enemy.S.WANDER] and escorts < 2:
+			w.patrol = path.duplicate()
+			escorts += 1
+
+
+## Kolahdus vetää valppaassa pesässä partion (kaksi lähintä, myös vartiopaikalta): muualle jää aukko. Palauttaa, hoitiko valvonta äänen.
+func heard(pos: Vector3, who: Enemy) -> bool:
+	if not mind.is_wary():
+		return false
+	if _noise_cd > 0.0:
+		return true   # partio on jo matkalla: muut pysyvät paikoillaan
+	var near: Array = _living().filter(func(e: Variant) -> bool:
+		var w := e as Enemy
+		return w != leader and not w.is_giant and not w.dormant and w.state in [Enemy.S.IDLE, Enemy.S.WANDER, Enemy.S.SEARCH] and w.global_position.distance_to(pos) < float(mind.cfg["noise_reach_m"]))
+	if near.is_empty():
+		return false
+	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(pos) < b.global_position.distance_to(pos))
+	_noise_cd = float(mind.cfg["noise_cooldown_s"])
+	for i in mini(2, near.size()):
+		var w := near[i] as Enemy
+		w.post = Vector3.INF
+		w.tribe_search(pos)
+	(near[0] as Enemy).tribe_call(pos)
+	get_tree().create_timer(_noise_cd + 6.0, false).timeout.connect(apply_reaction)   # partio palaa paikoilleen
+	return true
 
 
 ## Vaiheen vaihtuminen näkyy ja kuuluu.
@@ -171,12 +271,13 @@ func _react() -> void:
 		return
 	var up := mind.phase > _said and mind.phase != TribeMind.Phase.WARY
 	_said = mind.phase
+	apply_reaction()
 	if not up:
 		return
 	_patrol_t = 0.5
 	for o in _living():
 		(o as Enemy).sleeping = false
-		if mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF:
+		if mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF and reaction in ["patrols", "hunt"] and (o as Enemy).post == Vector3.INF:
 			(o as Enemy).tribe_search(mind.spot)
 	if leader != null and is_instance_valid(leader) and not leader.is_dead:
 		leader.tribe_call(mind.spot if mind.spot != Vector3.INF else leader.global_position)
