@@ -1799,8 +1799,8 @@
    {
     "id": "w5",
     "species": "slag_spider",
-    "space": "D",
-    "route_to": "H"
+    "space": "E",
+    "route_to": "K"
    },
    {"id": "w8", "species": "rock_lizard", "space": "T", "route_to": "L", "grazing": true, "grazing_spots": [[34.0, 22.0]]},
    {"id": "w6", "species": "rock_lizard", "space": "T", "route_to": "L", "off": [-1.5, -1.5]},
@@ -1809,7 +1809,8 @@
     "species": "skirmisher",
     "space": "N",
     "route_to": "O"
-   }
+   },
+   {"id": "w12", "species": "crest_lizard", "space": "L", "route_to": "K", "temper": "territorial", "off": [-1.5, 1.0]}
   ],
   "sentinels": [
    {"id": "s1", "species": "golem_large", "space": "G", "pos": [-10.8, -35.8], "angle_deg": 150, "facing": [-0.1, 0.99]}

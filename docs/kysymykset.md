@@ -39,3 +39,8 @@ Format: question, chosen default, how to change it.
 20. Mitattu reitti alusta ulos (`test_open_routes`): r1 124 m, r2 125 m, r3 96 m. Uloskäynnin "vaarallinen asukas" on olemassa oleva jättiläinen (siirretty 2 m kauemmas aukosta); uutta olentoa ei lisätty.
 21. Perääntymistila on toteutettu niin, että kovalle alueelle saavutaan 5 m aukosta (tunnelissa), ei 14 m. Pienimpiä, heikkoja olentoja (rank enintään 2,5) ei lasketa uhaksi. Muutos: `gen_regions.js` `arrive`.
 22. `evolutions.json` `large_killed`-ehdot tarkistettu: laskuri toimii ennallaan. Voiton ehto (kaikki jättiläiset) ennallaan.
+
+## Luola V4 (28.11.): sijoittelu elinympäristön mukaan
+
+23. Aloitusalueelle lisättiin yksi yksin elävä iso (suunnitelman "yksittäisiä isoja, heikkojen viereen"). Poistaminen: `spaces.json` r1 `w12` ja `gen_regions.js` r1 `caches` viimeinen kohta.
+24. Varusteiden alueporrasta (`equipment_tier`) ei muutettu (avoin).

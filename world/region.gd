@@ -1620,6 +1620,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		e.nest_pos = home
 		e.route = [goal]
 		e.set_presence(str(w.get("reason", "patrol")), home)
+		if w.has("temper"):
+			e.set_meta("temper", str(w["temper"]))
 		e.position = home + Vector3(0, 0.1, 0)
 		add_child(e)
 		for gs in w.get("grazing", []):

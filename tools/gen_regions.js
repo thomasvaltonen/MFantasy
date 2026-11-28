@@ -259,7 +259,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.tubes.push({ points: [[-38.6, 4.4, 4.8], [-39.0, 6.3, 12.8], [-45.4, 8.9, 14.4]], radius: [2.6, 2.6, 2.6] });
   R.r1.cave.tubes.push({ points: [[-40.4, 4.4, -3.4], [-44.0, 6.4, -9.0], [-48.0, 8.9, -15.6]], radius: [2.6, 2.6, 2.6] });
   R.r1.glows = glows;
-  R.r1.caches = [{ pos: [-22, 44], hoard: { equipment: 1 } }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }];   // kuopan pohja (K) ja seinäkolo (R): aarrehuoneen tilalle löydettävää
+  R.r1.caches = [{ pos: [-22, 44], hoard: { equipment: 1 } }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }, { pos: [17, 40], hoard: { equipment: 1 } }];   // kuopan pohja (K) ja seinäkolo (R): aarrehuoneen tilalle löydettävää
   R.r1.spaces = spaces;
   R.r1.space_links = SPD.links.concat(SPACE_LINKS_EXTRA);
   R.r1._lt = linkTubes;
@@ -759,6 +759,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     const off = w.off || [2.0, 1.5];   // saman salin toinen kulkija omalle kohdalleen (ei päällekkäisiä kapseleita)
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: [[g[0], g[2]]] };
+    if (w.temper) out.temper = w.temper;   // a single individual may warn first instead of charging
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
     if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; if (w.grazing_spots) out.grazing = w.grazing_spots; }   // grazing_spots: käsin valitut laidunpaikat (tasaista lattiaa on vähän)
     return out;

@@ -2552,6 +2552,8 @@ func is_friendly_to_player() -> bool:
 
 ## Aggressiivisuus: "aggressive" (hyökkää heti havaittuaan), "territorial" (vain jos tulet liian lähelle) tai "passive" (vain provosoituna).
 func temper_of() -> String:
+	if has_meta("temper"):
+		return str(get_meta("temper"))
 	if cfg.has("temper"):
 		return str(cfg["temper"])
 	return "aggressive" if bool(cfg.get("aggressive", true)) else "passive"
