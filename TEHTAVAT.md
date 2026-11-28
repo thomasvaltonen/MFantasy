@@ -46,7 +46,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
   - Tehtävä: mittaa lähteiden osuudet; vähennä XP:tä heikoista ja toistuvista kohteista; B1 ja B2 vähentävät samalla tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
 
 #### C. Alku ja löytäminen
-- [ ] **C1. Pidempi opetus, jossa hiiviskely on pääasia; asiat yksi kerrallaan ja hitaammin.**
+- [x] **C1. Pidempi opetus, jossa hiiviskely on pääasia; asiat yksi kerrallaan ja hitaammin.** (Tehty 28.11.: hiiviskelyvaihe syömisen jälkeen, tauko rivien välissä, ohjeet väistävät isot ilmoitukset; pelitarkistamatta.)
   - Koodista: opetus on nyt uinti, hengähdys, syöminen ja evoluutio; hiiviskely mainitaan vain ensimmäisen kohtaamisen rivillä, ja ilmoituksia tulee useasta järjestelmästä yhtä aikaa.
   - Tehtävä: oma hiiviskelyvaihe turvallisessa tilanteessa; yksi yhteinen jono kaikille ilmoituksille (vain yksi asia ruudulla, tauko väliin); uudet asiat vasta, kun edellinen on tehty.
 - [x] **C2. Kartan pitäisi löytyä nopeammin.** (Tehty 28.11.: kartta on lähellä alkua ja siitä saa aistivihjeen; koskee vain uusia maailmoja; pelitarkistamatta.)

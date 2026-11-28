@@ -464,6 +464,16 @@ func spoke() -> void:
 	_quiet_t = 0.0
 
 
+## Onko ruudulla juuri iso ilmoitus (tason nousu, virstanpylväs, hätäviesti): ohjeet ja vihjeet odottavat, jottei kaikki tule yhtä aikaa.
+func busy() -> bool:
+	if _root.get_node_or_null("LevelBanner") != null:
+		return true
+	if _milestone_box != null and _milestone_box.get_child_count() > 0:
+		return true
+	var urgent := _root.get_node_or_null("Urgent") as Control
+	return urgent != null and urgent.visible and urgent.modulate.a > 0.05
+
+
 func quiet_for() -> float:
 	return _quiet_t
 

@@ -1,11 +1,12 @@
 class_name StartGuide
 extends Node
-## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> pelaaja valitsee suunnan -> taso 2 -> ensimmäinen evoluutio.
+## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> pelaaja valitsee suunnan -> taso 2 -> hiiviskely -> ensimmäinen evoluutio.
+## Yksi asia kerrallaan: rivien välissä on tauko, ja ohje väistää isot ilmoitukset.
 ## Rivi näytetään vain siellä, mihin pelaaja on itse mennyt: syötävien luona kehote tutkia ja syödä, vaarallisen vartijan näkyessä varoitus ja kehote
 ## zoomata ja tutkia kaukaa. Katsetta ei käännetä. Mitään ei estetä, ja ohje päättyy, kun ensimmäinen evoluutio on ohi. Luvut data/hints.json `opening`.
 
 
-enum Step { SWIM, BREATHE, EXPLORE, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, BREATHE, EXPLORE, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
 
 const BREATHE_S := 1.0   ## näin kauan rantautumisen jälkeen pelaaja haukkoo henkeä
 
@@ -22,6 +23,9 @@ var _guard: Enemy
 var _danger := false      ## vartijan varoitus on voimassa
 var _unseen_t := 0.0
 var _looked_t := -1.0     ## aika vartijan tutkimisesta (-1 = ei tutkittu)
+var _gap_t := 0.0         ## tauko ennen seuraavaa riviä
+var _sneak_moved := 0.0   ## kauanko on hiivitty liikkeessä
+var _sneak_tip := 0.0     ## kauanko viimeinen hiiviskelyneuvo on näkynyt
 
 
 func _ready() -> void:
@@ -77,10 +81,14 @@ func _wait(id: String) -> float:
 	return float(_cfg()[id])
 
 
-func _say(text: String) -> void:
-	_plate.visible = text != ""
+func _say(text: String, urgent := false) -> void:
 	if _plate.text != text:
-		_plate.text = text
+		if not urgent and text != "" and _plate.text != "":
+			_gap_t = _wait("line_gap_s")   # vanha rivi pois ja hetki hiljaista ennen uutta
+			_plate.text = ""
+		elif urgent or _gap_t <= 0.0 or text == "":
+			_plate.text = text
+	_plate.visible = _plate.text != ""
 
 
 func _go(next: int) -> void:
@@ -96,7 +104,10 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		_plate.visible = false   # valikko tai tauko: ohje ei jää ikkunan alle
 		return
-	_plate.visible = _plate.text != "" and not Instinct.speaking   # one lesson at a time
+	_plate.visible = _plate.text != "" and not Instinct.speaking and not hud.busy()   # one lesson at a time
+	_gap_t -= delta
+	if hud.busy():
+		_gap_t = maxf(_gap_t, _wait("line_gap_s"))
 	_t += delta
 	if _plate.visible:
 		hud.spoke()
@@ -117,13 +128,19 @@ func _process(delta: float) -> void:
 				_go(Step.EXPLORE)
 		Step.EXPLORE:
 			if _ate and run.discovered.has("first_inspect"):
-				_go(Step.EVOLVE)
+				_go(Step.SNEAK)
 			else:
 				var warning := _danger_line(delta)
-				_say(warning if warning != "" else _food_line(delta, run))
+				_say(warning if warning != "" else _food_line(delta, run), warning != "")
 				if _eat_waited > 90.0 and run.discovered.has("first_inspect"):
 					_top_up(run, 1.0)
-					_go(Step.EVOLVE)
+					_go(Step.SNEAK)
+		Step.SNEAK:
+			GameState.hold_evolution_prompt = true
+			if player.evolving != "":
+				_go(Step.BECOMING)
+			else:
+				_sneak_lesson(delta)
 		Step.EVOLVE:
 			GameState.hold_evolution_prompt = true   # ohje kertoo näppäimen itse: ei toista kehotetta päälle
 			if player.evolving != "":
@@ -150,6 +167,30 @@ func _process(delta: float) -> void:
 		Step.DONE:
 			_plate.queue_free()
 			queue_free()
+
+
+## Hiiviskelyn opetus rauhassa, askel kerrallaan: ensin hiivintä päälle, sitten liikkuminen hiljaa, lopuksi miksi sillä on väliä. Ei estä mitään:
+## jos pelaaja ei halua hiipiä, ohje siirtyy eteenpäin.
+func _sneak_lesson(delta: float) -> void:
+	var warning := _danger_line(delta)
+	if warning != "":
+		_say(warning, true)
+		return
+	if _sneak_moved < _wait("sneak_move_s"):
+		if not player.sneaking:
+			_say("Most things down here are stronger than you.  Press %s to sneak" % _key("sneak"))
+			if _t > _wait("sneak_wait_s"):
+				_go(Step.EVOLVE)
+			return
+		_say("Move slowly.  Running is heard from far away")
+		if Vector2(player.velocity.x, player.velocity.z).length() > 0.3:
+			_sneak_moved += delta
+		return
+	_say("Strike only what has not seen you.  Otherwise slip past")
+	if _plate.visible:
+		_sneak_tip += delta
+	if _sneak_tip >= _wait("sneak_tip_s"):
+		_go(Step.EVOLVE)
 
 
 ## Vartija näkyvissä ja lähellä: varoitus ja kehote tutkia kaukaa; tutkimisen jälkeen lyhyt neuvo väistyä.

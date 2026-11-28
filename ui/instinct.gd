@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 	var run: RunState = GameState.run
 	var player: Player = hud.player if hud != null else null
 	if not enabled or run == null or player == null or not is_instance_valid(player) or not player.is_inside_tree() \
-			or get_tree().paused or GameState.counters_paused or player.swimming or player.resting or player.evolving != "" or player.vitals.hp <= 0.0:
+			or get_tree().paused or GameState.counters_paused or hud.busy() or player.swimming or player.resting or player.evolving != "" or player.vitals.hp <= 0.0:
 		_show("", null)
 		return
 	var c := _cfg()

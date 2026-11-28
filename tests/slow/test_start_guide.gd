@@ -48,7 +48,7 @@ func test_lines_follow_where_the_player_goes() -> void:
 	await _stand(Vector3(float(spot[0]) + 1.4, 5.0, float(spot[1]) + 0.6))
 	assert_string_contains(guide._plate.text, "inspect", "food: look at it first")
 	GameState.run.discovered["first_inspect"] = true
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(4.0).timeout   # rivien välissä on tauko
 	assert_string_contains(guide._plate.text, "eat", "food: then eat it")
 	await _stand(Vector3(-38.4, 8.4, 25.3))
 	assert_string_contains(guide._plate.text, "Danger", "the guard in sight: a warning")

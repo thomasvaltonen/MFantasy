@@ -19,8 +19,11 @@ func _process(delta: float) -> void:
 	var player: Player = hud.player if hud != null else null
 	if run == null or player == null or not is_instance_valid(player) or GameState.counters_paused or player.evolving != "" or player.swimming:
 		return
-	if hud._root.get_node_or_null("LevelBanner") != null:
+	if hud.busy() or Instinct.speaking:
 		return
+	var guide := hud._root.get_node_or_null("GuideHint") as Control
+	if guide != null and guide.visible:
+		return   # alkuohje puhuu: vihje odottaa vuoroaan
 	var cfg: Dictionary = DataDB.hints
 	var ctx := run.ctx()
 	for h in cfg.get("hints", []):
