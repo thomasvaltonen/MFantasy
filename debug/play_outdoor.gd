@@ -20,11 +20,11 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var reg := w.region
 	var c: Vector2 = reg.outdoor.village_center
-	var pos := Vector2(3.0, 6.0)   # luolansuun puolella tiellä: metsätie alkaa edessä
+	var pos := Vector2(7.0, 13.0)   # luolansuun puolella tiellä: metsätie alkaa edessä
 	c = Vector2(9.8, 19.4)
-	var g: Variant = reg.outdoor.ground_at(pos.x, pos.y)
-	if g != null:
-		w.player.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
+	var g := reg.floor_at(pos.x, pos.y)
+	if g.y > -1000.0:
+		w.player.global_position = g + Vector3(0, 0.6, 0)
 		w.player._yaw = atan2(c.x - pos.x, c.y - pos.y) + PI
 		w.player.facing = w.player._yaw
 	GameState.run.flags["hooded"] = true
