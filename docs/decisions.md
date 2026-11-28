@@ -487,3 +487,7 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Valoesitys kaikille evoluutioille (käyttäjä).** Kotelovaihe ja pimennys poistettu; kaikki muodot käyttävät samaa esitystä ja ajoitusta. Seuraus: haavoittuvainen aika lyheni noin 24 sekunnista noin 6 sekuntiin; keskeytys iskusta säilyy. Pelaajan orkkimuodot saavat vartijaorkin sävyn, koon ja asennon (`like_species`).
 
 28.11.2026: **60 FPS varmistetaan mittaamalla (käyttäjä).** Agentin valinta (peruttava): 14–30 m päässä olevat rauhalliset viholliset päivittyvät joka toisessa fysiikkakuvassa; lähellä olevat ja valppaat ennallaan.
+
+28.11.2026: **Asetukset taukovalikkoon, Tab sulkee kaiken (pelitestipalaute).** Tab-valikon Asetukset-välilehti poistettu.
+
+28.11.2026: **Kolmiobudjetti vain kaukaisiin kohteisiin (pelitestipalaute).** Alle 40 m:n näkyvyysrajoja ei skaalata ja automaattisen LOD:n kynnys on enintään 2,5; budjetti saa ylittyä ulkona, koska mitattu kuvataajuus riittää.

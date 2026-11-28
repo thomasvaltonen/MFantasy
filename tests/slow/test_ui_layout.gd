@@ -64,7 +64,7 @@ func test_modals_fit_screen_and_hide_hud_blocks() -> void:
 			await get_tree().process_frame
 		var vp: Rect2 = hud._root.get_viewport_rect()
 		# hahmovalikko kolmella välilehdellä
-		for tab in ["inv", "skills", "settings"]:
+		for tab in ["inv", "skills"]:
 			hud._menu_tab = tab
 			hud._set_menu(true)
 			for _i in 3:

@@ -14,6 +14,7 @@ var killed_unaware := false
 var provoked := false
 var _flee_used := false
 var body_radius := 0.4
+var body_height := 1.0
 var _nav_class := 0   # navigointiverkon kokoluokka (Region.NAV_CLASSES): iso olento kulkee leveämmällä verkolla, jottei se tartu kulmiin
 var state: S = S.IDLE
 
@@ -135,6 +136,7 @@ func _build_body() -> void:
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	body_radius = r
+	body_height = h
 	_nav_class = Region.nav_class(r, maxf(h, r * 2.0 + 0.01))
 	# Törmäyskapseli ei saa olla leveämpi kuin oman kokoluokan navigointiverkon agentti (leveä kapseli osui seiniin jatkuvasti verkon reitilläkin: kallis fysiikassa ja jumitti).
 	cap.radius = minf(r, float(Region.NAV_CLASSES[_nav_class]["r"]))
@@ -1327,7 +1329,7 @@ func _tick_chase(delta: float) -> void:
 		_end_reason = "sitkeys"
 		_begin_search()
 		return
-	if dist <= cfg["attack_range"]:
+	if dist <= cfg["attack_range"] and _strike_clear():
 		_begin_telegraph(true)
 		return
 	# Syöksyhyökkäys liikkeestä (data/survival.json lunge): lataus alkaa jo syöksyetäisyydellä, jos pelaaja näkyy ja väli on vapaa
@@ -1451,9 +1453,7 @@ func _tick_telegraph(delta: float) -> void:
 
 ## Isku ei osu kiven läpi: väli lyöjän rinnan ja pelaajan välillä on oltava vapaa (maailman törmäys).
 func _strike_clear() -> bool:
-	var from := global_position + Vector3(0, 0.7 * float(cfg.get("scale", 1.0)), 0)
-	var q := PhysicsRayQueryParameters3D.create(from, _player.global_position + Vector3(0, 0.7, 0), 1)
-	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	return Reach.can_hit(get_world_3d().direct_space_state, global_position, body_height, _player.global_position, _player.body_height())
 
 
 func _tick_strike(delta: float) -> void:
@@ -1465,6 +1465,12 @@ func _tick_strike(delta: float) -> void:
 		var lp := _lunge_cfg()
 		st *= float(lp["strike_time_mult"])
 		ss = minf(ss * float(lp["strike_speed_mult"]), _lunge_cap() / st)   # syöksy ei ylitä pelaajan juoksunopeutta kertaa ennakkovaroitus
+	# Syöksy pysähtyy kohteen kohdalle: muuten törmäys liu'uttaa lyöjän ohi ja isku menee paikallaan seisovan vierestä
+	if _player_alive():
+		var gap := Vector2(_player.global_position.x - global_position.x, _player.global_position.z - global_position.z)
+		var ahead := gap.dot(Vector2(fwd.x, fwd.z))
+		if ahead > 0.0 and gap.length() <= body_radius + _player.body_radius() + 0.25:
+			ss = 0.0
 	velocity.x = fwd.x * ss
 	velocity.z = fwd.z * ss
 	# Syöksyssä osuma tarkistetaan koko iskun ajan (liikkuva pelaaja ei karkaa yhden hetken tarkistuksesta); muuten yksi tarkistus 40 % kohdalla

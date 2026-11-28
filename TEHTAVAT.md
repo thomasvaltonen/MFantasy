@@ -19,19 +19,19 @@ Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei 
 Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai datasta; "Todennäköinen" = arvaus, joka pitää ensin toistaa pelissä.
 
 #### A. Selvät viat (pienet, ensin)
-- [ ] **A1. Isoa hämähäkkiä (Elder spider) voi lyödä alakerrasta.**
+- [x] **A1. Isoa hämähäkkiä (Elder spider) voi lyödä alakerrasta.** (Korjattu 28.11.: iskut vaativat saman korkeuden ja vapaan välin; pelitarkistamatta.)
   - Koodista: pelaajan osumatarkistus mittaa vain vaakaetäisyyden ja suunnan; korkeutta ja seiniä ei tarkisteta, joten vika koskee kaikkia vihollisia.
   - Tehtävä: korkeus- ja näköyhteystarkistus pelaajan iskuihin, taitoihin ja pesän lyömiseen; sama korkeustarkistus vihollisten iskuihin; testi.
-- [ ] **A2. Ulkona render piirtää lähellä olevat kohteet väärin.**
+- [x] **A2. Ulkona render piirtää lähellä olevat kohteet väärin.** (Korjattu 28.11.: alle 40 m:n rajoihin ei enää kosketa; pelitarkistamatta.)
   - Todennäköinen: etäisyys mitataan kohteen keskipisteestä (isoilla ryhmillä kaukana, vaikka osa on vieressä), ja kolmiobudjetti kutistaa tarkkuusrajat ulkona jopa viidesosaan sekä keventää myös lähimallit.
   - Tehtävä: toista kuvilla; lähietäisyydelle alaraja, jota budjetti ei saa alittaa; ryhmät pienemmiksi; kuvat ennen ja jälkeen, kuvataajuus mitattuna.
-- [ ] **A3. Ember goblin syöksyy liian pitkälle eikä osu paikallaan seisovaan.**
+- [ ] **A3. Ember goblin syöksyy liian pitkälle eikä osu paikallaan seisovaan.** (28.11.: ei toistunut testissä, kaikki iskut osuivat; syöksy pysähtyy nyt kohteen kohdalle. Tarvitaan pelissä tehty havainto.)
   - Todennäköinen: yleinen syöksyhyökkäys vie eteenpäin sekä latauksen että iskun aikana (yhteensä useita metrejä) eikä pysähdy kohteen kohdalle.
   - Tehtävä: syöksy päättyy kohteen etäisyydelle; tarkista sama kaikilta lajeilta; testi paikallaan seisovaan pelaajaan.
-- [ ] **A4. Tab sulkee kaikki ruudut.**
+- [x] **A4. Tab sulkee kaikki ruudut.** (Tehty 28.11.)
   - Koodista: nyt Esc sulkee useimmat, Tab vain osan (esim. kartta ja evoluutioruutu eivät sulkeudu sillä).
   - Tehtävä: yksi yhteinen sääntö: Tab sulkee minkä tahansa avoimen ruudun.
-- [ ] **A5. Asetukset Tab-valikosta Esc-valikkoon.**
+- [x] **A5. Asetukset Tab-valikosta Esc-valikkoon.** (Tehty 28.11.)
   - Tehtävä: asetukset ja näppäinlista taukovalikkoon, pois Tab-valikosta.
 
 #### B. Vaikeus ja tasapaino (tehdään yhtenä kokonaisuutena)
@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 28.11.2026 **Pelitestin selvät viat (A1, A2, A4, A5):** iskut eivät mene kerrosten läpi, lähellä olevat kohteet piirtyvät täydellä tarkkuudella, Tab sulkee kaikki ruudut ja asetukset ovat taukovalikossa. A3 (syöksyhyökkäys) odottaa havaintoa pelistä.
 - 26.11.2026 **Pelottavuus (näytös I, kohta a):** merkitty tehdyksi käyttäjän päätöksellä; toteutettu osittain (heikko alku, vihjeäänet, reviirivaroitus, iskun ennakko), pelitestaamatta.
 - 26.11.2026 **Alueiden r2–r5 työ aloitusalueen mallilla (osa):** r2 10 kammiota (+5), r3 ja r4 kumpikin 8 (+2), uudet kulkijat, pesien yöreitit kaikilla alueilla; aarrehuoneita koko luolassa 2 (muiden alueiden huoneet muutettu piilotetuiksi kätköiksi), r5:n huoneelle vihjejäljet, ahdas rako ja vartija. Tekemättä: r5:n uudet kammiot (torni), r6:n oma osuus.
 - 26.11.2026 **Kiviheimon ohijuoksu estetty:** reviirin laukaisuetäisyys kasvaa pelaajan nopeuden mukana, välitön valppaus reviirin sisällä, pitkä ennakoiva syöksy ja heimon varoitusketju (kaikki kivisukuiset); uusi testi. Pelitestaamatta: tuntuma.

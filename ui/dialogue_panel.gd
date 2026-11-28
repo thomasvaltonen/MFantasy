@@ -89,7 +89,7 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var k := (event as InputEventKey).keycode
-	if k == KEY_ESCAPE:
+	if k == KEY_ESCAPE or event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		close()
 	elif k >= KEY_1 and k <= KEY_9:

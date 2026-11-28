@@ -802,6 +802,18 @@ func _on_hit_effects(e: Enemy, dmg: float, heavy: bool) -> void:
 		vitals.heal(dmg * ls)
 
 
+func body_radius() -> float:
+	return _body_cap.radius if _body_cap != null else 0.3
+
+
+func body_height() -> float:
+	return _body_cap.height if _body_cap != null else 1.0
+
+
+func _can_reach(e: Enemy) -> bool:
+	return Reach.can_hit(get_world_3d().direct_space_state, global_position, body_height(), e.global_position, e.body_height)
+
+
 func _do_hit() -> void:
 	var a := _atk
 	var f := forward()
@@ -819,6 +831,8 @@ func _do_hit() -> void:
 		if dist > float(a["range"]) + e.body_radius:
 			continue
 		if dist > 0.01 and f.dot(to / dist) < cos_arc:
+			continue
+		if not _can_reach(e):
 			continue
 		cands.append({"e": e, "d": dist})
 	cands.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["d"]) < float(y["d"]))
@@ -929,7 +943,7 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 		if e.is_dead:
 			continue
 		var d := global_position.distance_to(e.global_position)
-		if d <= radius + e.body_radius:
+		if d <= radius + e.body_radius and _can_reach(e):
 			var dmg := _damage_roll(float(eff["damage"]) * scale, true)
 			e.take_hit(dmg, global_position, float(eff["knockback"]) * scale, true, false)
 			Events.dealt_damage.emit(dmg)
@@ -947,7 +961,7 @@ func _effect_poison_burst(eff: Dictionary, scale: float) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_dead:
 			continue
-		if global_position.distance_to(e.global_position) <= radius + e.body_radius:
+		if global_position.distance_to(e.global_position) <= radius + e.body_radius and _can_reach(e):
 			(e as Enemy).apply_poison(float(eff["dps"]) * scale, float(eff["duration"]))
 			Events.counter.emit("poison_hits", 1.0)
 	_noise_override = DataDB.balance["noise"]["combat"] * 0.6
@@ -1020,7 +1034,7 @@ func _tick_skill(delta: float) -> void:
 				continue
 			var to: Vector3 = e.global_position - global_position
 			to.y = 0.0
-			if to.length() <= 1.1 + e.body_radius:
+			if to.length() <= 1.1 + e.body_radius and _can_reach(e):
 				_skill_hit = true
 				var sneak := _is_sneak_attack(e)
 				var dmg := _damage_roll(_skill_def["damage"], true)
@@ -1937,6 +1951,8 @@ func _hit_nests(reach: float, cos_arc: float, strong: bool) -> bool:
 		var struck := false
 		for pt in (n as Nest).hit_points():
 			var to: Vector3 = (pt as Vector3) - global_position
+			if absf(to.y) > body_height() + 1.0:
+				continue   # pesä toisessa kerroksessa
 			to.y = 0.0
 			var dist := to.length()
 			if dist > reach + 1.0:

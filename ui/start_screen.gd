@@ -261,6 +261,16 @@ func _has_world() -> bool:
 	return not Worlds.list().is_empty()
 
 
+## Esc tai Tab sulkee avoimen ikkunan myös aloitusnäytöllä (ei kesken näppäimen uudelleenmäärityksen).
+func _input(event: InputEvent) -> void:
+	if KeybindList.capturing or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var open := (_panel != null and is_instance_valid(_panel)) or (_confirm != null and is_instance_valid(_confirm))
+	if open and ((event as InputEventKey).keycode == KEY_ESCAPE or event.is_action_pressed("menu")):
+		get_viewport().set_input_as_handled()
+		_close_panels()
+
+
 func _close_panels() -> void:
 	for p in [_panel, _confirm]:
 		if p != null and is_instance_valid(p):

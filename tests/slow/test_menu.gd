@@ -85,7 +85,7 @@ func test_pause_menu_opens_and_closes_with_escape() -> void:
 func test_tabs_build_and_skill_upgrade_costs_points() -> void:
 	var run := GameState.run
 	run.add_xp(run.progression.xp_needed() * 4.0)
-	for t in ["inv", "skills", "settings"]:
+	for t in ["inv", "skills"]:
 		hud._menu_tab = t
 		hud._set_menu(true)
 		await get_tree().process_frame
@@ -232,3 +232,24 @@ func test_map_arrow_points_where_the_player_faces() -> void:
 		assert_almost_eq(mv.player_dir.y, fw.z, 0.001, "nuolen z, kulma %.1f" % f)
 		hud._toggle_map()
 		await get_tree().process_frame
+
+func test_tab_closes_every_window_and_settings_live_in_the_pause_menu() -> void:
+	hud._toggle_pause()
+	hud._show_pause_settings(true)
+	await get_tree().process_frame
+	assert_not_null(hud._pause.find_child("SettingsView", true, false), "asetukset taukovalikossa")
+	hud._close_any_or_open_menu()
+	assert_null(hud._pause, "Tab sulkee tauon")
+	assert_false(get_tree().paused)
+	GameState.world.flags["map"] = true
+	hud._toggle_map()
+	hud._close_any_or_open_menu()
+	assert_null(hud._map, "Tab sulkee kartan")
+	assert_false(hud._menu.visible, "kartan sulkeminen ei avaa valikkoa")
+	hud._set_evo(true)
+	hud._close_any_or_open_menu()
+	assert_false(hud._evo_menu.visible, "Tab sulkee evoluutioruudun")
+	hud._close_any_or_open_menu()
+	assert_true(hud._menu.visible, "ilman avointa ruutua Tab avaa valikon")
+	hud._close_any_or_open_menu()
+	assert_false(hud._menu.visible)

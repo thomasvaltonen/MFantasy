@@ -945,6 +945,20 @@ func _toggle_map() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Tab (näppäin "menu") sulkee minkä tahansa avoimen ruudun; jos mitään ei ole auki, se avaa hahmovalikon.
+func _close_any_or_open_menu() -> void:
+	if _pause != null and is_instance_valid(_pause):
+		_close_pause()
+	elif _map != null and is_instance_valid(_map):
+		_toggle_map()
+	elif _evo_menu.visible:
+		_set_evo(false)
+	elif _loot != null and is_instance_valid(_loot):
+		_close_loot()
+	else:
+		_toggle_menu()
+
+
 func _toggle_menu() -> void:
 	if _evo_menu.visible:
 		return
@@ -1205,13 +1219,16 @@ func _input(event: InputEvent) -> void:
 	if _dead and event.is_action_pressed("retry"):
 		get_viewport().set_input_as_handled()
 		_restart_now()
+	elif event.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled()
+		_close_any_or_open_menu()
 	elif _pause != null and is_instance_valid(_pause):
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
-			_close_pause()   # tauolla muut näppäimet eivät avaa ikkunoita taukovalikon päälle
-	elif event.is_action_pressed("menu"):
-		get_viewport().set_input_as_handled()
-		_toggle_menu()
+			if _pause_settings != null:
+				_show_pause_settings(false)
+			else:
+				_close_pause()   # tauolla muut näppäimet eivät avaa ikkunoita taukovalikon päälle
 	elif event.is_action_pressed("map") and not _dead:
 		get_viewport().set_input_as_handled()
 		_toggle_map()
@@ -1227,7 +1244,7 @@ func _input(event: InputEvent) -> void:
 	elif _menu.visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_set_menu(false)
-	elif _loot != null and is_instance_valid(_loot) and ((event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("interact"))) or event.is_action_pressed("menu")):
+	elif _loot != null and is_instance_valid(_loot) and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("interact")):
 		get_viewport().set_input_as_handled()
 		_close_loot()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not _dead:
@@ -1255,6 +1272,45 @@ func _update_clock() -> void:
 # --- Taukovalikko (Esc) ---------------------------------------------------------------------
 
 var _pause: Control
+var _pause_panel: Control
+var _pause_settings: Control
+
+
+## Asetukset taukovalikon sisällä: valikko piiloon ja asetusruutu tilalle; Esc palaa valikkoon.
+func _show_pause_settings(open: bool) -> void:
+	if _pause == null or not is_instance_valid(_pause):
+		return
+	_pause_panel.visible = not open
+	if _pause_settings != null:
+		_pause_settings.queue_free()
+		_pause_settings = null
+	if not open:
+		return
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(1100, 760)
+	_pause.add_child(panel)
+	_pause_settings = panel
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	var title := Label.new()
+	title.text = "SETTINGS"
+	title.theme_type_variation = &"Title"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var view := SettingsView.new()
+	view.name = "SettingsView"
+	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(view)
+	var back := Button.new()
+	back.text = "BACK"
+	back.focus_mode = Control.FOCUS_ALL
+	back.mouse_entered.connect(back.grab_focus)
+	back.pressed.connect(func() -> void: _show_pause_settings(false))
+	v.add_child(back)
 
 
 func _toggle_pause() -> void:
@@ -1276,6 +1332,8 @@ func _toggle_pause() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	panel.custom_minimum_size = Vector2(300, 0)
 	_pause.add_child(panel)
+	_pause_panel = panel
+	_pause_settings = null
 	UiFx.open_safe.call_deferred(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
@@ -1288,7 +1346,7 @@ func _toggle_pause() -> void:
 	var orn := Noir.ornament()
 	orn.custom_minimum_size.y = 20
 	v.add_child(orn)
-	for entry in [["CONTINUE", _close_pause], ["MAIN MENU", _to_main_menu], ["QUIT", _quit_game]]:
+	for entry in [["CONTINUE", _close_pause], ["SETTINGS", _show_pause_settings.bind(true)], ["MAIN MENU", _to_main_menu], ["QUIT", _quit_game]]:
 		var b := Button.new()
 		b.text = entry[0]
 		b.focus_mode = Control.FOCUS_ALL
@@ -1296,7 +1354,7 @@ func _toggle_pause() -> void:
 		b.pressed.connect(entry[1])
 		v.add_child(b)
 	var hint := Label.new()
-	hint.text = "Esc returns to the game"
+	hint.text = "Esc or %s returns to the game" % KeyBindings.key_name("menu")
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1316,6 +1374,8 @@ func _close_pause() -> void:
 	if _pause != null and is_instance_valid(_pause):
 		_pause.queue_free()
 	_pause = null
+	_pause_panel = null
+	_pause_settings = null
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

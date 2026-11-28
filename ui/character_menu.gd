@@ -1,11 +1,11 @@
 class_name CharacterMenu
 extends VBoxContainer
-## Tab-valikko: välilehdet Inventaario (InventoryView), Taidot (SkillsView ja sen yhdistämisnäkymä MergeView) ja Asetukset.
+## Tab-valikko: välilehdet Inventaario (InventoryView) ja Taidot (SkillsView ja sen yhdistämisnäkymä MergeView). Asetukset ovat taukovalikossa.
 
 signal tab_changed(tab: String)
 signal refresh_requested
 
-const TABS := [["inv", "Inventory"], ["skills", "Skills"], ["settings", "Settings"]]
+const TABS := [["inv", "Inventory"], ["skills", "Skills"]]
 const TIER_COLORS := [Color(0.72, 0.68, 0.6), Color(0.45, 0.78, 1.0), Color(1.0, 0.75, 0.3)]
 
 ## Button whose hover tooltip is a game-style item card that pops up next to the mouse.
@@ -95,10 +95,8 @@ func _build() -> void:
 	match tab:
 		"inv":
 			_build_inventory()
-		"skills":
-			_build_skills()
 		_:
-			_build_settings()
+			_build_skills()
 	add_child(_rule())
 	add_child(_label("%s or Esc closes the menu" % KeyBindings.key_name("menu"), UiStyle.F_SMALL, UiStyle.MUTED))
 
@@ -196,46 +194,3 @@ func _build_skills() -> void:
 		MergeView.picked = ""
 		refresh_requested.emit())
 	add_child(sv)
-
-
-# --- Asetukset -----------------------------------------------------------------------------------
-
-func _build_settings() -> void:
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 14)
-	add_child(grid)
-	for entry in [["master", "Volume"], ["sfx", "Effects"], ["ambient", "Ambience"], ["mouse_sens", "Mouse sensitivity"]]:
-		var key: String = entry[0]
-		grid.add_child(_label(entry[1], UiStyle.F_BODY, UiStyle.TEXT))
-		var sl := HSlider.new()
-		sl.min_value = 0.0
-		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
-		sl.step = 0.05
-		sl.value = Settings.get_value(key)
-		sl.custom_minimum_size = Vector2(520, 26)
-		sl.focus_mode = Control.FOCUS_NONE
-		var val := _label("%d %%" % int(round(sl.value * (50.0 if key == "mouse_sens" else 100.0))), 15, UiStyle.GOLD)
-		sl.value_changed.connect(func(v: float) -> void: val.text = "%d %%" % int(round(v * (50.0 if key == "mouse_sens" else 100.0))))
-		sl.value_changed.connect(func(v: float) -> void: Settings.set_value(key, v))
-		var holder := HBoxContainer.new()
-		holder.add_theme_constant_override("separation", 12)
-		holder.add_child(sl)
-		holder.add_child(val)
-		grid.add_child(holder)
-	var fs := CheckBox.new()
-	fs.text = "Fullscreen (F11)"
-	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
-	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
-	add_child(fs)
-	add_child(_rule())
-	add_child(_label("Controls", UiStyle.F_SUB, UiStyle.GOLD))
-	var ksc := ScrollContainer.new()
-	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ksc.custom_minimum_size = Vector2(0, 340)
-	ksc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var kl := KeybindList.new(2)
-	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ksc.add_child(kl)
-	add_child(ksc)

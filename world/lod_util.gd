@@ -12,12 +12,18 @@ const FADE_MARGIN := 4.0
 ## Rekisteri: kaikki etäisyysrajalliset solmut perusrajoineen; `TriangleBudget` skaalaa rajoja (`set_range_scale`), kun kolmiobudjetti ylittyy.
 static var _reg: Array = []
 static var range_scale := 1.0
+## Tätä lähempänä rajoihin ei kosketa: budjetti saa heikentää vain kaukaisia kohteita (`balance.json` world.triangle_budget.near_keep_m).
+static var near_keep := 40.0
+
+
+static func scaled(v: float) -> float:
+	return v if v <= near_keep else near_keep + (v - near_keep) * range_scale
 
 
 static func register(node: GeometryInstance3D, begin: float, end: float) -> void:
 	_reg.append([node, begin, end])
-	node.visibility_range_begin = begin * range_scale
-	node.visibility_range_end = end * range_scale
+	node.visibility_range_begin = scaled(begin)
+	node.visibility_range_end = scaled(end)
 
 
 static func set_range_scale(k: float) -> void:
@@ -28,8 +34,8 @@ static func set_range_scale(k: float) -> void:
 			continue
 		var n: GeometryInstance3D = r[0]
 		keep.append(r)
-		n.visibility_range_begin = float(r[1]) * range_scale
-		n.visibility_range_end = float(r[2]) * range_scale
+		n.visibility_range_begin = scaled(float(r[1]))
+		n.visibility_range_end = scaled(float(r[2]))
 	_reg = keep
 
 

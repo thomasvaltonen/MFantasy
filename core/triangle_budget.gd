@@ -33,6 +33,7 @@ func _process(delta: float) -> void:
 
 func _apply() -> void:
 	var c: Dictionary = DataDB.balance["world"]["triangle_budget"]
+	LodUtil.near_keep = float(c["near_keep_m"])
 	LodUtil.set_range_scale(lerpf(0.2, 1.0, level))
 	var vp := get_viewport()
 	if vp != null:
