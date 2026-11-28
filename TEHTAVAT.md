@@ -14,6 +14,56 @@ Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei 
 
 ## Uudet
 
+### Pelitesti 28.11.: ulkopuolisen ensimmäinen läpipeluu
+
+Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai datasta; "Todennäköinen" = arvaus, joka pitää ensin toistaa pelissä.
+
+#### A. Selvät viat (pienet, ensin)
+- [ ] **A1. Isoa hämähäkkiä (Elder spider) voi lyödä alakerrasta.**
+  - Koodista: pelaajan osumatarkistus mittaa vain vaakaetäisyyden ja suunnan; korkeutta ja seiniä ei tarkisteta, joten vika koskee kaikkia vihollisia.
+  - Tehtävä: korkeus- ja näköyhteystarkistus pelaajan iskuihin, taitoihin ja pesän lyömiseen; sama korkeustarkistus vihollisten iskuihin; testi.
+- [ ] **A2. Ulkona render piirtää lähellä olevat kohteet väärin.**
+  - Todennäköinen: etäisyys mitataan kohteen keskipisteestä (isoilla ryhmillä kaukana, vaikka osa on vieressä), ja kolmiobudjetti kutistaa tarkkuusrajat ulkona jopa viidesosaan sekä keventää myös lähimallit.
+  - Tehtävä: toista kuvilla; lähietäisyydelle alaraja, jota budjetti ei saa alittaa; ryhmät pienemmiksi; kuvat ennen ja jälkeen, kuvataajuus mitattuna.
+- [ ] **A3. Ember goblin syöksyy liian pitkälle eikä osu paikallaan seisovaan.**
+  - Todennäköinen: yleinen syöksyhyökkäys vie eteenpäin sekä latauksen että iskun aikana (yhteensä useita metrejä) eikä pysähdy kohteen kohdalle.
+  - Tehtävä: syöksy päättyy kohteen etäisyydelle; tarkista sama kaikilta lajeilta; testi paikallaan seisovaan pelaajaan.
+- [ ] **A4. Tab sulkee kaikki ruudut.**
+  - Koodista: nyt Esc sulkee useimmat, Tab vain osan (esim. kartta ja evoluutioruutu eivät sulkeudu sillä).
+  - Tehtävä: yksi yhteinen sääntö: Tab sulkee minkä tahansa avoimen ruudun.
+- [ ] **A5. Asetukset Tab-valikosta Esc-valikkoon.**
+  - Tehtävä: asetukset ja näppäinlista taukovalikkoon, pois Tab-valikosta.
+
+#### B. Vaikeus ja tasapaino (tehdään yhtenä kokonaisuutena)
+- [ ] **B1. Fyysinen vastustus on liian vahva.**
+  - Koodista: vastustusta antaa 11 taitoa ja 49 varustetta; yksi taito yksinään ylittää huipputasolla 80 %:n katon; katolla isku tekee vain 20 %.
+  - Tehtävä: matalampi katto, pienemmät lähteet, päällekkäisten lähteiden heikkenevä hyöty.
+- [ ] **B2. Viholliset tekevät liian vähän vahinkoa.**
+  - Koodista: lajien iskut ovat 3–40, ja puolustus ja vastustus leikkaavat niistä suuren osan.
+  - Tehtävä: tavoite "montako osumaa pelaaja kestää" kokoluokittain ja pelin vaiheittain, luvut sen mukaan, mittarilla tarkistettuna. Aiemmat ehdotukset: `docs/tasapaino_v5.md`.
+- [ ] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.**
+  - Koodista: XP tulee tapoista, taitojen tasoista ja tutkimisesta.
+  - Tehtävä: mittaa lähteiden osuudet; vähennä XP:tä heikoista ja toistuvista kohteista; B1 ja B2 vähentävät samalla tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
+
+#### C. Alku ja löytäminen
+- [ ] **C1. Pidempi opetus, jossa hiiviskely on pääasia; asiat yksi kerrallaan ja hitaammin.**
+  - Koodista: opetus on nyt uinti, hengähdys, syöminen ja evoluutio; hiiviskely mainitaan vain ensimmäisen kohtaamisen rivillä, ja ilmoituksia tulee useasta järjestelmästä yhtä aikaa.
+  - Tehtävä: oma hiiviskelyvaihe turvallisessa tilanteessa; yksi yhteinen jono kaikille ilmoituksille (vain yksi asia ruudulla, tauko väliin); uudet asiat vasta, kun edellinen on tehty.
+- [ ] **C2. Kartan pitäisi löytyä nopeammin.**
+  - Koodista: kartta on yhdessä ainoassa harvinaisessa löydössä kaukana alusta.
+  - Tehtävä: kartta lähemmäs alkua, näkyvä vihje sen suuntaan.
+
+#### D. Isommat uudistukset
+- [ ] **D1. Päällekkäiset taidot.**
+  - Koodista: 90 taitoa, joista 75 passiivisia; 36 taitoa kuuluu 14 ryhmään, joissa vaikutustyypit ovat täsmälleen samat.
+  - Tehtävä: käy ryhmät läpi, yhdistä tai poista, ja anna jokaiselle jäävälle selvästi oma vaikutus (mieluummin vähemmän taitoja). [KYSY] Saako taitojen määrä pudota selvästi?
+- [ ] **D2. Pesien hajottaminen tuntuu huonolta ja satunnaiselta.**
+  - Koodista: vain osaa pesistä voi lyödä; heimojen pesärakennelmiin isku ei tee mitään; kestävyyttä ei näytetä mitenkään.
+  - Tehtävä: sääntö, mitä voi rikkoa, ja se näkyy ennen lyömistä; selvä osumapalaute ja vaurioasteet; näkyvä romahdus; syy ja palkinto hajottamiselle. [KYSY] Saako kaikki pesät rikkoa vai poistetaanko lyöminen osalta?
+- [ ] **D3. Isojen pomojen hyökkäykset: osuvampia ja näyttävämpiä.**
+  - Koodista: useimmilla on vain yksi lyönti yleisellä animaatiolla, ja osuma tarkistetaan etäisyyden ja suunnan mukaan.
+  - Tehtävä: jokaiselle 2–3 omaa hyökkäystä, näkyvä ennakko, osuma-alue samaksi kuin näkyvä liike, tärähdys, pöly ja ääni; yksi pomo ensin hyväksyttäväksi.
+
 [KYSY] **Mekanismit (25.11., käyttäjän lista).** (1) Goblinin pitää olla heikompi (jokainen tappo on ihme, opportunismin tärkeys), eikä goblin saa pystyä tappamaan kaikkia ekassa paikassa ennen siirtymistä seuraavaan alueeseen: heikoimmat saa yllättämällä ja sitten siirrytään eteenpäin (muita alueita ei heikennetä). (2) Ensimmäinen tarkkailu vie kaikki MP. [TEHTY 25.11.] (3) Kuolemasta joutuu kokonaan alkuun (paitsi että syntyy eri kohtaan luolaa). [ristiriidassa päätöslokin 18.11. kanssa: kysytty] (4) Pelaajalle varustepaikat: kädet, torso, pää, amuletti, kaksi sormusta, vyö, saappaat, ase. (5) Hyökkäyksen visualisointi vain, kun isku tekisi yli 5 % vahinkoa. [TEHTY 25.11.] (6) Kartta vain kerää tietoa eikä kartoita kaikkia alueita valmiiksi.
 
 [ENNEN F8-bugit] **Alueiden laajennus: noin 3 kertaa enemmän huoneita (22.11.).** Korvaa työjärjestyksen kohdan "luolan tasojen suurentaminen" (15 % suurempi kammio) tällä; tehdään siinä kohdassa, eli alueiden r2–r6 työn jälkeen ja ennen F8-bugeja. Tee ensin aloitusalueelle; muille alueille vasta kun käyttäjä on pelannut sen ja hyväksynyt.
