@@ -105,6 +105,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_transitions()
 	await _slice("siirtymät")
 	await _bake_navigation()
+	_spawn_village_guards(st)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)
@@ -1089,6 +1090,36 @@ var _tribe_watches: Dictionary = {}   ## heimon tunnus -> TribeWatch
 
 
 ## Heimon uusi jäsen toipumisessa (sama tunnus kuin kaatuneella, jonka se korvaa).
+func _spawn_village_guards(st: Dictionary) -> void:
+	if outdoor == null:
+		return
+	var dead: Array = st.get("sentinels_dead", [])
+	var posts: Array = outdoor.guard_posts
+	for i in posts.size():
+		var gid := "vg_%s_%d" % [id, i]
+		if gid in dead:
+			continue
+		var p: Vector3 = posts[i][0]
+		var e := Enemy.new()
+		e.monster_id = "village_guard"
+		e.region_id = id
+		e.position = p + Vector3(0, 0.1, 0)
+		e.set_presence("guarding", p)
+		e.set_meta("sentinel_id", gid)
+		if (posts[i][2] as Array).is_empty():
+			e.post = p
+			e.post_look = posts[i][1]
+		else:
+			e.patrol_loop = posts[i][2]
+		add_child(e)
+		if i == 0:
+			var talk := DialogueTrigger.new()
+			talk.dialogue_id = "village_guard"
+			talk.speaker = "Gate Guard"
+			talk.position = Vector3(0, 1.0, 0)
+			e.add_child(talk)
+
+
 func spawn_tribe_member(gid: String, member_id: String, species: String, role: String, at: Vector3) -> Enemy:
 	var e := Enemy.new()
 	e.monster_id = species

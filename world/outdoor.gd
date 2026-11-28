@@ -947,41 +947,60 @@ func _caravan() -> void:
 	add_child(van)
 
 
-## Villagers (talkable figures, stand-in rigs): the gate guard and the well keeper stand in the square and talk (data/dialogue.json).
+## Asukkaat (world/villager.gd): kulkevat kaivon, kojun, penkin ja talojen ovien väliä; yöksi asuttuihin taloihin. Vartiopaikat portille (`guard_posts`).
+var guard_posts: Array = []      ## [paikka, katseen kohde, kierroksen pisteet]
+
+
+func _ground_point(xz: Vector2) -> Variant:
+	return ground_at(xz.x, xz.y)
+
+
 func _villagers(c: Vector2) -> void:
-	var who := [["village_guard", "Gate Guard", Vector2(-3.0, 2.0), Color(0.55, 0.5, 0.45)], ["village_keeper", "Well Keeper", Vector2(1.0, 6.6), Color(0.5, 0.45, 0.55)]]
-	for w in who:
-		var xz: Vector2 = c + (w[2] as Vector2)
-		var g: Variant = ground_at(xz.x, xz.y)
-		if g == null:
+	var spots: Array = []
+	for it in [[Vector2(-1.5, 4.6), Vector2(-1.5, 5.8), "interact"], [Vector2(6.5, 1.8), Vector2(6.5, 3.0), "work"], [Vector2(0.0, -5.6), Vector2(0.0, -7.0), "interact"],
+			[Vector2(-5.5, 4.9), Vector2(-5.5, 6.0), "idle"], [Vector2(2.0, 1.0), Vector2(0.0, 0.0), "idle"], [Vector2(-5.2, -3.0), Vector2(-6.5, -3.0), "work"]]:
+		var at: Variant = ground_at((c + (it[0] as Vector2)).x, (c + (it[0] as Vector2)).y)
+		var look: Variant = ground_at((c + (it[1] as Vector2)).x, (c + (it[1] as Vector2)).y)
+		if at != null and look != null:
+			spots.append([at, look, it[2]])
+	var doors: Array = []
+	for h in houses:
+		if bool(h.get("boarded", false)):
 			continue
-		var holder := PropHolder.new()
-		holder.set_meta("prop_role", "ember_goblin")   # reuse the generic inspect text until villagers get their own
-		holder.position = g
-		holder.rotation.y = atan2(c.x - xz.x, c.y - xz.y)
-		add_child(holder)
-		var rig := GoblinRig.create(w[3] as Color)
-		rig.scale = Vector3.ONE * 1.05
-		holder.add_child(rig)
-		var ap := GoblinRig.anim_player(rig)
-		if ap != null and ap.has_animation("Idle"):
-			ap.play("Idle")
-		var sb := StaticBody3D.new()
-		sb.collision_layer = 1
-		var cs := CollisionShape3D.new()
-		var cap := CapsuleShape3D.new()
-		cap.radius = 0.4
-		cap.height = 1.7
-		cs.shape = cap
-		cs.position = Vector3(0, 0.9, 0)
-		sb.add_child(cs)
-		holder.add_child(sb)
-		var talk := DialogueTrigger.new()
-		talk.dialogue_id = str(w[0])
-		talk.speaker = str(w[1])
-		talk.position = Vector3(0, 0.9, 0)
-		holder.add_child(talk)
-		_settle(holder, 1.2)
+		var pos: Vector3 = h["pos"]
+		var yaw: float = h["yaw"]
+		var xz := Vector2(pos.x, pos.z) + Vector2(sin(yaw), cos(yaw)) * (float(h["d"]) * 0.5 + 1.0)
+		var d: Variant = ground_at(xz.x, xz.y)
+		if d != null:
+			doors.append(d)
+			spots.append([d, Vector3(pos.x, (d as Vector3).y, pos.z), "idle"])
+	if spots.is_empty():
+		return
+	var who := ["vil_villager_man", "vil_villager_woman", "vil_elder", "vil_blacksmith", "vil_hunter", "vil_boy", "vil_monk", "vil_merchant"]
+	for i in who.size():
+		var v := Villager.new()
+		v.model_id = who[i]
+		v.region = get_parent() as Region
+		v.spots = spots
+		v.home = doors[i % doors.size()] if not doors.is_empty() else (spots[0][0] as Vector3)
+		v.position = (spots[i % spots.size()][0] as Vector3) + Vector3(0.4 * float(i % 3), 0.0, 0.3 * float(i % 2))
+		add_child(v)
+		if who[i] == "vil_merchant":
+			var talk := DialogueTrigger.new()
+			talk.dialogue_id = "village_keeper"
+			talk.speaker = "Merchant"
+			talk.position = Vector3(0, 0.9, 0)
+			v.add_child(talk)
+	# vartiopaikat: portti (reitin suunnasta) ja kierros kylän läpi
+	var gate_dir := Vector2(1, 0)
+	var route: Array = (DataDB.region_def("r6").get("outdoor", {}).get("route", {}) as Dictionary).get("points", [])
+	if route.size() >= 2:
+		gate_dir = (Vector2(float(route[route.size() - 1][0]), float(route[route.size() - 1][1])) - c).normalized()   # sama suunta kuin aidan aukolla
+	var gate: Variant = ground_at((c + gate_dir * village_radius * 0.9).x, (c + gate_dir * village_radius * 0.9).y)
+	var outside: Variant = ground_at((c + gate_dir * village_radius * 1.6).x, (c + gate_dir * village_radius * 1.6).y)
+	if gate != null and outside != null:
+		guard_posts.append([gate, outside, []])
+		guard_posts.append([spots[2 % spots.size()][0], gate, [spots[2 % spots.size()][0], spots[0][0], spots[1 % spots.size()][0]]])
 
 
 ## Kylän koristeet: kaivo, kärryt, pöytä ja kyltti keskustan lähellä sekä tynnyreitä, laatikoita, polttopuita ja lyhtyjä talojen ovien vieressä. Oma satunnaislukugeneraattori (ei siirrä kasvillisuutta).

@@ -1,0 +1,120 @@
+class_name Villager
+extends Node3D
+## Kylän asukas: päivällä kulkee työpisteeltä toiselle ja puuhaa, yöksi menee kotiinsa (näkymättömiin). Ei vahingoitettavissa (käyttäjän linja:
+## toistaiseksi vain vartijoita voi vahingoittaa). Kulkee alueen navigointiverkkoa.
+
+const SPEED := 1.25
+
+var model_id := "vil_villager_man"
+var home := Vector3.ZERO           ## kotiovi
+var spots: Array = []              ## työ- ja oleskelupisteet [paikka, katseen kohde, animaatio]
+var region: Region
+
+var _em: EnemyModel
+var _path := PackedVector3Array()
+var _i := 0
+var _wait := 0.0
+var _task: Array = []
+var _inside := false
+var _facing := 0.0
+var _rng := RandomNumberGenerator.new()
+var _body: CollisionShape3D
+
+
+func _ready() -> void:
+	add_to_group("villagers")
+	_rng.seed = hash(model_id) ^ (GameState.world.world_seed if GameState.world != null else 0)
+	_em = EnemyModel.create(model_id, Color.WHITE, 1.0)
+	add_child(_em.root)
+	_em.play("idle")
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	_body = CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.6
+	_body.shape = cap
+	_body.position.y = 0.85
+	sb.add_child(_body)
+	add_child(sb)
+	_wait = _rng.randf_range(0.5, 4.0)
+
+
+func is_night() -> bool:
+	return GameState.world != null and Ecology.is_night(Ecology.hour_of(GameState.world.play_seconds))
+
+
+func _process(delta: float) -> void:
+	if _inside:
+		if not is_night():
+			_set_inside(false)
+		return
+	if _i < _path.size():
+		_walk(delta)
+		return
+	_wait -= delta
+	if _wait > 0.0:
+		return
+	if is_night():
+		if global_position.distance_to(home) < 1.2:
+			_set_inside(true)
+		else:
+			_go(home, [])
+		return
+	if not spots.is_empty():
+		var s: Array = spots[_rng.randi() % spots.size()]
+		_go(s[0], s)
+
+
+func _go(to: Vector3, task: Array) -> void:
+	_task = task
+	if region == null or region.nav_maps.is_empty() or NavigationServer3D.map_get_iteration_id(region.nav_maps[0]) == 0:
+		_wait = 1.0
+		return
+	_path = NavigationServer3D.map_get_path(region.nav_maps[0], global_position, to, true)
+	_i = 1
+	if _path.size() < 2:
+		_path = PackedVector3Array()
+		_wait = 2.0
+		return
+	_em.play("walk", SPEED / 1.6, 0.2)
+
+
+func _walk(delta: float) -> void:
+	var target := _path[_i]
+	var to := target - global_position
+	var flat := Vector2(to.x, to.z).length()
+	if flat < 0.25:
+		_i += 1
+		if _i >= _path.size():
+			_arrive()
+		return
+	var player := region.player if region != null else null
+	if player != null and player.global_position.distance_to(global_position + to.normalized() * 0.8) < 0.9:
+		_em.play("idle", 1.0, 0.2)   # joku seisoo edessä: odotetaan
+		return
+	_em.play("walk", SPEED / 1.6, 0.2)
+	global_position = global_position.move_toward(target, SPEED * delta)
+	_facing = lerp_angle(_facing, atan2(to.x, to.z), minf(1.0, 6.0 * delta))
+	_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+
+
+func _arrive() -> void:
+	_path = PackedVector3Array()
+	_wait = _rng.randf_range(5.0, 16.0)
+	if _task.size() >= 3:
+		var look: Vector3 = _task[1]
+		_facing = atan2(look.x - global_position.x, look.z - global_position.z)
+		_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+		_em.play(str(_task[2]) if _em.has_anim(str(_task[2])) else "idle", 1.0, 0.3, true)
+	else:
+		_em.play("idle", 1.0, 0.3)
+
+
+func _set_inside(on: bool) -> void:
+	_inside = on
+	visible = not on
+	_body.disabled = on
+	process_priority = 0
+	if not on:
+		_wait = _rng.randf_range(1.0, 5.0)

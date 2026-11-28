@@ -1,0 +1,28 @@
+extends GutTest
+## Kylä: asukkaita kulkee ja yöksi ne menevät sisään; vartijat ovat ainoat vahingoitettavat eivätkä aloita.
+
+
+func test_village_has_residents_and_passive_guards() -> void:
+	GameState.new_world(4321)
+	GameState.world.current_region = "r6"
+	var room: Node3D = load("res://world/world.tscn").instantiate()
+	add_child_autofree(room)
+	for _i in 120:
+		await get_tree().physics_frame
+	var villagers := get_tree().get_nodes_in_group("villagers")
+	assert_eq(villagers.size(), 8)
+	var guards: Array = get_tree().get_nodes_in_group("enemies").filter(func(n: Node) -> bool: return (n as Enemy).monster_id == "village_guard")
+	assert_eq(guards.size(), 2)
+	for v in villagers:
+		assert_false(v is Enemy, "asukasta ei voi vahingoittaa")
+	for g in guards:
+		assert_false((g as Enemy).provoked)
+		assert_eq((g as Enemy).temper_of(), "passive")
+	var start: Array = villagers.map(func(v: Node) -> Vector3: return (v as Node3D).global_position)
+	for _i in 900:
+		await get_tree().process_frame
+	var moved := 0
+	for i in villagers.size():
+		if (villagers[i] as Node3D).global_position.distance_to(start[i]) > 1.0:
+			moved += 1
+	assert_gt(moved, 2, "asukkaat liikkuvat")

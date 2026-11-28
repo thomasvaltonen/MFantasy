@@ -1694,5 +1694,6 @@
   "appraise_secret": "Few things that meet it get to meet anything else.",
   "temper": "aggressive",
   "size": "large"
- }
+ },
+ "village_guard": {"size_class": "peer", "model": "vil_guard", "radius": 0.4, "height": 1.85, "drops": [], "turn_rate": 7, "accel": 18, "family": "human", "name": "Village Guard", "max_hp": 65, "poise": 24, "xp": 150, "aggressive": false, "temper": "passive", "flee_hp_frac": 0, "walk_speed": 1.4, "chase_speed": 4.3, "sight_range": 16, "close_range": 3, "fov_deg": 140, "lose_range": 30, "lose_time": 8, "chase_time": 30, "search_time": 9, "attack_range": 2.0, "telegraph_time": 0.7, "strike_time": 0.2, "strike_speed": 5, "recover_time": 0.9, "damage": 20, "knockback": 7, "color": [1, 1, 1], "scale": 1.0, "appraise_weakness": "Armoured in front: slower to turn than he thinks.", "appraise_secret": "Does not strike first at a stranger.", "presence": {"cue_radius": 20.0, "cue_interval_s": 9.0, "wake_radius": 0.0}}
 }

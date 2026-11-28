@@ -16,6 +16,7 @@ var _flee_used := false
 var tribe_watch: TribeWatch         ## heimopesän valvonta (vain kansalaisilla ja päämiehellä)
 var patrol: Array = []              ## vartiokierroksen jäljellä olevat pisteet
 var patrol_urgent := false          ## viestinviejä juoksee
+var patrol_loop: Array = []         ## jatkuva vartiokierros (kylän vartija)
 var post := Vector3.INF             ## vartiopaikka (pesän reaktio): sinne mennään ja siinä seistään
 var post_look := Vector3.ZERO       ## mihin vartiossa katsotaan
 var weak_sight := 1.0               ## yksin jäänyt johtaja havaitsee huonommin
@@ -2520,6 +2521,8 @@ func _predator_near(goal: Vector3) -> bool:
 func _pick_wander_target() -> void:
 	if _mission_target():
 		return
+	if patrol.is_empty() and not patrol_loop.is_empty():
+		patrol = patrol_loop.duplicate()
 	if not patrol.is_empty():
 		_wander_target = patrol.pop_front()
 		state = S.WANDER
