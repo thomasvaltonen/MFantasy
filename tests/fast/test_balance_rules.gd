@@ -31,3 +31,13 @@ func test_player_does_not_shrug_off_peers_and_giants() -> void:
 			hits.append(int(Matchup.evaluate(row[0], row[1], sp)["survives"]) + 1)
 		hits.sort()
 		assert_lte(hits[hits.size() / 2], row[3], "%s L%d vs %s: kestää %d" % [row[0], row[1], row[2], hits[hits.size() / 2]])
+
+
+func test_levels_give_no_defense_and_only_robust_forms_add_it() -> void:
+	assert_eq(float(DataDB.balance["stats"]["defense"]["growth"]), 0.0)
+	for fid in DataDB.forms:
+		assert_false((DataDB.forms[fid].get("growth", {}) as Dictionary).has("defense"), "%s: ei puolustuskasvua tasoista" % fid)
+	var base := float(DataDB.balance["stats"]["defense"]["base"])
+	assert_almost_eq(float(Matchup.stats_of("goblin_weak", 20)["defense"]), base, 0.001)
+	assert_almost_eq(float(Matchup.stats_of("goblin_shadow", 24)["defense"]), base, 0.001, "ei-robusti muoto ei saa puolustusta")
+	assert_gt(float(Matchup.stats_of("goblin_brute", 24)["defense"]), base, "robusti muoto saa evoluutiossa")

@@ -105,7 +105,7 @@
     },
     "defense": {
       "base": 2,
-      "growth": 0.2
+      "growth": 0
     },
     "speed": {
       "base": 5,

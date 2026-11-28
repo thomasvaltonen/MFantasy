@@ -12,7 +12,6 @@
   "desc": "Barely able to swim. It will grow up.",
   "stat_mult": {
    "attack": 0.5,
-   "defense": 0.5,
    "magic": 0.5,
    "max_hp": 0.6,
    "max_stamina": 0.7,
@@ -70,13 +69,12 @@
   },
   "bonus": {
    "attack": 3,
-   "defense": 1.0,
+   "defense": 2,
    "max_hp": 12,
    "speed": -0.5
   },
   "growth": {
    "attack": 0.8,
-   "defense": 0.25,
    "max_hp": 5.5,
    "speed": 0.15
   },
@@ -194,7 +192,7 @@
   },
   "bonus": {
    "attack": 4,
-   "defense": 1.5,
+   "defense": 3,
    "max_hp": 18,
    "speed": -0.5
   },
@@ -319,13 +317,12 @@
    ]
   },
   "bonus": {
-   "defense": 3.0,
+   "defense": 6,
    "max_hp": 25,
    "speed": -1.0,
    "attack": 1
   },
   "growth": {
-   "defense": 0.45,
    "max_hp": 6.5
   },
   "skills": [
@@ -359,13 +356,12 @@
   },
   "bonus": {
    "attack": 6,
-   "defense": 2.0,
+   "defense": 4,
    "max_hp": 30,
    "max_stamina": 10
   },
   "growth": {
    "attack": 1.2,
-   "defense": 0.35,
    "max_hp": 7.0
   },
   "skills": [
@@ -444,12 +440,11 @@
    ]
   },
   "bonus": {
-   "defense": 1.0,
+   "defense": 2,
    "max_hp": 8,
    "speed": 0.5
   },
   "growth": {
-   "defense": 0.25,
    "max_hp": 4.5
   },
   "skills": [
@@ -484,7 +479,7 @@
    "max_stamina": 12,
    "speed": 1,
    "max_hp": 6,
-   "defense": 0.5
+   "defense": 1
   },
   "growth": {
    "max_stamina": 4.0,
@@ -519,13 +514,12 @@
    ]
   },
   "bonus": {
-   "defense": 1.5,
+   "defense": 3,
    "max_hp": 16,
    "speed": 1,
    "attack": 2
   },
   "growth": {
-   "defense": 0.4,
    "max_hp": 5.5
   },
   "skills": [
@@ -562,7 +556,7 @@
   },
   "bonus": {
    "attack": 4,
-   "defense": 1.0,
+   "defense": 2,
    "max_hp": 16
   },
   "growth": {
@@ -636,13 +630,12 @@
   },
   "bonus": {
    "attack": 5,
-   "defense": 2.0,
+   "defense": 4,
    "max_hp": 26,
    "speed": 0.5
   },
   "growth": {
    "attack": 1.0,
-   "defense": 0.35,
    "max_hp": 6.5
   },
   "skills": [
@@ -677,13 +670,12 @@
   },
   "bonus": {
    "attack": 6,
-   "defense": 1.5,
+   "defense": 3,
    "max_hp": 28,
    "max_stamina": 8
   },
   "growth": {
    "attack": 1.1,
-   "defense": 0.3,
    "max_hp": 6.5
   },
   "skills": [
@@ -756,13 +748,12 @@
   },
   "bonus": {
    "attack": 8,
-   "defense": 3.0,
+   "defense": 6,
    "max_hp": 45,
    "max_stamina": 12
   },
   "growth": {
    "attack": 1.3,
-   "defense": 0.45,
    "max_hp": 8.0
   },
   "skills": [
@@ -842,13 +833,12 @@
   },
   "bonus": {
    "attack": 7,
-   "defense": 3.5,
+   "defense": 7,
    "max_hp": 42,
    "max_stamina": 10
   },
   "growth": {
    "attack": 1.2,
-   "defense": 0.5,
    "max_hp": 8.0
   },
   "skills": [
