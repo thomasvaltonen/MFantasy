@@ -54,7 +54,7 @@
   "noise_mult_walk": "Walking noise",
   "mastery_gain_mult": "Mastery gain"
  },
- "pct": [,
+ "pct": [
   "damage_mult",
   "heavy_damage_mult",
   "knockback_mult",
