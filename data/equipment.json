@@ -83,6 +83,7 @@
    "tier": 1,
    "desc": "A heap of bones on a leather strap. Protects the head.",
    "effects": {
+    "defense_add": 1,
     "max_hp_add": 6
    },
    "visual": {
@@ -100,6 +101,7 @@
    "tier": 2,
    "desc": "A heavy, horned helmet.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 10,
     "damage_mult": 0.04
    },
@@ -154,6 +156,7 @@
    "tier": 2,
    "desc": "Overlapping stone scales. Heavy.",
    "effects": {
+    "defense_add": 3,
     "max_hp_add": 8,
     "speed_mult": -0.03
    },
@@ -173,6 +176,7 @@
    "tier": 2,
    "desc": "Black armor with red horns. Swallows shadows.",
    "effects": {
+    "defense_add": 3,
     "noise_mult_sneak": -0.15,
     "sneak_attack_mult": 0.4
    },
@@ -229,6 +233,7 @@
    "tier": 3,
    "desc": "Forged metal. Blows thunder.",
    "effects": {
+    "defense_add": 2,
     "damage_mult": 0.12,
     "heavy_damage_mult": 0.15,
     "knockback_mult": 0.15
@@ -361,6 +366,7 @@
    "tier": 2,
    "desc": "A bony helmet with a skull. A frightening sight.",
    "effects": {
+    "defense_add": 2,
     "damage_mult": 0.04
    },
    "visual": {
@@ -414,6 +420,7 @@
    "tier": 2,
    "desc": "Metal plates on a leather base. Protects, but weighs.",
    "effects": {
+    "defense_add": 3,
     "speed_mult": -0.03
    },
    "visual": {
@@ -431,7 +438,7 @@
    "tier": 3,
    "desc": "Gilded armor decorated with horns. Withstands good blows.",
    "effects": {
-    "defense_add": 2,
+    "defense_add": 5,
     "max_hp_add": 14
    },
    "visual": {
@@ -502,6 +509,7 @@
    "tier": 3,
    "desc": "Sturdy boots with iron toes. A sure step and a kick you feel.",
    "effects": {
+    "defense_add": 2,
     "sprint_cost_mult": -0.08
    },
    "visual": {
@@ -647,6 +655,7 @@
    "tier": 2,
    "desc": "Hides your expression: the enemy cannot see where you will strike. Copper with a green patina.",
    "effects": {
+    "defense_add": 2,
     "crit_chance": 0.022,
     "sneak_attack_mult": 0.173,
     "max_mp_add": 6
@@ -742,6 +751,7 @@
    "tier": 2,
    "desc": "Protects the head from blows. Copper with a green patina.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 9,
     "max_mp_add": 6
    },
@@ -816,6 +826,7 @@
    "tier": 2,
    "desc": "Protects the head from blows. Spikes all around.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 9,
     "crit_chance": 0.015
    },
@@ -853,6 +864,7 @@
    "tier": 3,
    "desc": "Hides your expression: the enemy cannot see where you will strike. Sharp glassy edges.",
    "effects": {
+    "defense_add": 3,
     "crit_chance": 0.034,
     "sneak_attack_mult": 0.269,
     "damage_mult": 0.059
@@ -948,6 +960,7 @@
    "tier": 2,
    "desc": "Protects the head from blows. Rough iron.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 9
    },
    "visual": {
@@ -966,7 +979,7 @@
    "desc": "Protects the head from blows. Glows faintly.",
    "effects": {
     "max_hp_add": 14,
-    "defense_add": 1,
+    "defense_add": 3,
     "bleed_on_heavy": 0.78
    },
    "visual": {
@@ -1058,6 +1071,7 @@
    "tier": 3,
    "desc": "A small but tough cap. Sharp glassy edges.",
    "effects": {
+    "defense_add": 3,
     "max_hp_add": 11,
     "eat_heal_mult": 0.168,
     "damage_mult": 0.059
@@ -1151,7 +1165,7 @@
    "tier": 3,
    "desc": "Heavy protection: slows you but holds. Clear crystal.",
    "effects": {
-    "defense_add": 2,
+    "defense_add": 5,
     "speed_mult": -0.034,
     "crit_mult": 0.118
    },
@@ -1414,6 +1428,7 @@
    "tier": 3,
    "desc": "Light and flexible. Forged steel.",
    "effects": {
+    "defense_add": 3,
     "max_hp_add": 28,
     "hp_regen": 0.112
    },
@@ -1451,6 +1466,7 @@
    "tier": 2,
    "desc": "Broad shoulder guards against blows. Spikes all around.",
    "effects": {
+    "defense_add": 3,
     "knockback_mult": 0.09,
     "crit_chance": 0.015
    },
@@ -1525,6 +1541,7 @@
    "tier": 2,
    "desc": "Light and quick. Overlapping scales.",
    "effects": {
+    "defense_add": 1,
     "dodge_cost_mult": -0.09,
     "damage_mult": 0.032
    },
@@ -1543,6 +1560,7 @@
    "tier": 2,
    "desc": "Armored hands. Rough iron.",
    "effects": {
+    "defense_add": 1,
     "damage_mult": 0.054
    },
    "visual": {
@@ -1560,6 +1578,7 @@
    "tier": 2,
    "desc": "Armored hands. Spikes all around.",
    "effects": {
+    "defense_add": 1,
     "damage_mult": 0.054,
     "crit_chance": 0.015
    },
@@ -1597,6 +1616,7 @@
    "tier": 3,
    "desc": "Armored hands. Clear crystal.",
    "effects": {
+    "defense_add": 2,
     "damage_mult": 0.084,
     "crit_mult": 0.118
    },
@@ -1671,6 +1691,7 @@
    "tier": 1,
    "desc": "Armored hands. Assembled from bones.",
    "effects": {
+    "defense_add": 1,
     "damage_mult": 0.048
    },
    "visual": {
@@ -1706,6 +1727,7 @@
    "tier": 2,
    "desc": "Light and quick. Rough iron.",
    "effects": {
+    "defense_add": 1,
     "dodge_cost_mult": -0.09,
     "damage_mult": 0.032
    },
@@ -1724,6 +1746,7 @@
    "tier": 3,
    "desc": "Light and quick. Forged steel.",
    "effects": {
+    "defense_add": 2,
     "dodge_cost_mult": -0.14,
     "damage_mult": 0.05,
     "max_hp_add": 11
@@ -1743,6 +1766,7 @@
    "tier": 3,
    "desc": "Armored hands. Sharp glassy edges.",
    "effects": {
+    "defense_add": 2,
     "damage_mult": 0.143
    },
    "visual": {
@@ -1779,6 +1803,7 @@
    "tier": 3,
    "desc": "A firm grip and a sharp strike. Forged steel.",
    "effects": {
+    "defense_add": 2,
     "damage_mult": 0.084,
     "crit_chance": 0.02,
     "max_hp_add": 11
@@ -1910,6 +1935,7 @@
    "tier": 3,
    "desc": "Light and quick. Sharp glassy edges.",
    "effects": {
+    "defense_add": 2,
     "dodge_cost_mult": -0.14,
     "damage_mult": 0.109
    },
@@ -2020,6 +2046,7 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Copper with a green patina.",
    "effects": {
+    "defense_add": 1,
     "max_mp_add": 6
    },
    "visual": {
@@ -2037,6 +2064,7 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Spikes all around.",
    "effects": {
+    "defense_add": 1,
     "crit_chance": 0.015
    },
    "visual": {
@@ -2054,6 +2082,7 @@
    "tier": 2,
    "desc": "Built for a long march. Overlapping scales.",
    "effects": {
+    "defense_add": 1,
     "max_stamina_add": 11,
     "speed_mult": 0.029
    },
@@ -2146,6 +2175,7 @@
    "tier": 2,
    "desc": "Protect the shins and keep you upright. Overlapping scales.",
    "effects": {
+    "defense_add": 1,
     "max_hp_add": 8
    },
    "visual": {
@@ -2163,6 +2193,7 @@
    "tier": 3,
    "desc": "Protect the shins and keep you upright. Forged steel.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 11
    },
    "visual": {
@@ -2180,6 +2211,7 @@
    "tier": 1,
    "desc": "Built for a long march. Assembled from bones.",
    "effects": {
+    "defense_add": 1,
     "max_stamina_add": 6,
     "speed_mult": 0.016,
     "damage_mult": 0.018
@@ -2366,6 +2398,7 @@
    "tier": 3,
    "desc": "Protect the shins and keep you upright. Clear crystal.",
    "effects": {
+    "defense_add": 2,
     "crit_mult": 0.118
    },
    "visual": {
@@ -2383,6 +2416,7 @@
    "tier": 3,
    "desc": "Light and quiet. Forged steel.",
    "effects": {
+    "defense_add": 2,
     "noise_mult_walk": -0.14,
     "sprint_cost_mult": -0.112,
     "max_hp_add": 11
@@ -3205,6 +3239,7 @@
    "tier": 2,
    "desc": "A leather belt with bone pieces. Protects a little.",
    "effects": {
+    "defense_add": 1,
     "max_hp_add": 8
    },
    "visual": {
@@ -3222,6 +3257,7 @@
    "tier": 3,
    "desc": "A heavy iron belt. Withstands more blows.",
    "effects": {
+    "defense_add": 2,
     "max_hp_add": 10
    },
    "visual": {

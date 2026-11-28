@@ -69,11 +69,14 @@ func test_describe_shows_effects_in_words() -> void:
 	var run := _run()
 	var text := run.equipment.describe("plate_scale")
 	assert_true("HP" in text and "−3 %" in text, text)
-	# puolustusbonus on harvinainen: vain muutama paras varuste, ja se kuvataan sanoin
-	var rare: Array = DataDB.equipment["items"].keys().filter(func(k: String) -> bool: return DataDB.equipment["items"][k]["effects"].has("defense_add"))
-	assert_between(rare.size(), 1, 8, "puolustusta antavia varusteita on vähän")
-	for k in rare:
-		assert_eq(int(DataDB.equipment["items"][k]["tier"]), 3)
+	# kiinteät (metalli, luu, suomu, kristalli) suojavarusteet antavat puolustusta, pehmeät eivät; enintään +5
+	var solid: Array = DataDB.equipment["items"].keys().filter(func(k: String) -> bool: return DataDB.equipment["items"][k]["effects"].has("defense_add"))
+	assert_gt(solid.size(), 20)
+	for k in solid:
+		var d: Dictionary = DataDB.equipment["items"][k]
+		assert_between(float(d["effects"]["defense_add"]), 1.0, 5.0, k)
+		assert_true(str(d["slot"]) in ["head", "torso", "hands", "boots", "belt"], k)
+		assert_false(" Hood" in str(d["name"]) or " Robe" in str(d["name"]), "%s: pehmeä ei suojaa" % k)
 		assert_true("Defense +" in run.equipment.describe(k), k)
 
 
