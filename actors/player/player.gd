@@ -241,18 +241,29 @@ func _try_throw() -> void:
 	run.pouch[item] = int(run.pouch[item]) - 1
 	_throw_cd = float(t["cooldown_s"])
 	var range_m := float(t["range"]) * (1.0 + mod("throw_range_mult"))
-	var from := global_position + Vector3(0, 1.1, 0)
-	var to := from + forward() * range_m
-	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	var land := (hit["position"] as Vector3 - forward() * 0.3) if not hit.is_empty() else to
-	var down := PhysicsRayQueryParameters3D.create(land + Vector3(0, 0.5, 0), land + Vector3(0, -6.0, 0), 1)
-	var gh := get_world_3d().direct_space_state.intersect_ray(down)
+	# heitto sinne, minne tähtäin osoittaa (enintään kantaman päähän)
+	var from := global_position + Vector3(0, body_height() * 0.85, 0)
+	var look := -_camera.global_transform.basis.z
+	var flat := Vector3(look.x, 0.0, look.z).normalized()
+	if flat == Vector3.ZERO:
+		flat = forward()
+	facing = atan2(-flat.x, -flat.z)
+	var space := get_world_3d().direct_space_state
+	var eye := _camera.global_position
+	var seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + look * (range_m + eye.distance_to(from)), 1))
+	var aim: Vector3 = seen["position"] if not seen.is_empty() else from + look * range_m
+	var to := from + (aim - from).limit_length(range_m)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	var land: Vector3 = (hit["position"] as Vector3) - flat * 0.25 if not hit.is_empty() else to
+	var gh := space.intersect_ray(PhysicsRayQueryParameters3D.create(land + Vector3(0, 0.4, 0), land + Vector3(0, -12.0, 0), 1))
 	if not gh.is_empty():
 		land = gh["position"]
-	Sfx.play_at("step_stone", land, 4.0, 0.1)
-	Awareness.broadcast(get_tree(), "noise", land, self, "")
-	_stone_strikes(from, land, float(t.get("strike_margin_m", 0.4)))
+	_anim_lock = 0.35
+	_play("Punch_Cross", 1.7, 0.05, true)
+	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land)
+	stone.landed.connect(func(at: Vector3) -> void:
+		Awareness.broadcast(get_tree(), "noise", at, self, "")
+		_stone_strikes(from, at, float(t.get("strike_margin_m", 0.4))))
 	run.add_counter("stones_thrown", 1.0)
 
 
