@@ -2025,6 +2025,7 @@ var _step_dist := 0.0
 
 
 func _tick_footsteps(delta: float) -> void:
+	_sync_hood()
 	if swimming and state != State.DEAD:
 		var sv := Vector2(velocity.x, velocity.z).length()
 		_swim_step += sv * delta
@@ -2126,7 +2127,24 @@ func _try_gift() -> void:
 func _toggle_hood() -> void:
 	var on := not bool(run.flags.get("hooded", false))
 	run.flags["hooded"] = on
-	Events.message.emit("[You pull the hood %s]" % ("up" if on else "down"), "quiet")
+	Events.message.emit("[You pull your hood %s]" % ("up" if on else "down"), "info")
+	Sfx.play("ui_open", 0.2, -10.0)
+	_sync_hood()
+
+
+var _hood: HoodMesh
+
+
+## Näkyvä huppu seuraa lippua (myös ladatussa pelissä ja muodon vaihtuessa).
+func _sync_hood() -> void:
+	var on := run != null and bool(run.flags.get("hooded", false))
+	if _hood == null:
+		if not on:
+			return
+		_hood = HoodMesh.new()
+		_hood.player = self
+		add_child(_hood)
+	_hood.visible = on
 
 
 func _try_threaten() -> void:
