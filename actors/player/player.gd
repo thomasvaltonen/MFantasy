@@ -335,6 +335,14 @@ func size_scale() -> float:
 	return _form_scale()
 
 
+## Muodon omat kamerakertoimet (evolutions.json camera_mult, camera_height_mult): isopäinen pienin muoto ei saa peittää tähtäintä,
+## eikä matalan muodon kamera saa painua lattiaan ja sen myötä hahmon kylkeen.
+func _form_camera(key: String) -> float:
+	if run == null or not run.forms.has(run.form_id):
+		return 1.0
+	return float((run.forms[run.form_id] as Dictionary).get(key, 1.0))
+
+
 ## Muodon koko (data: evolutions.json -> size tai appearance.scale), jonka mukaan kamera skaalautuu.
 func _form_scale() -> float:
 	if run == null or not run.forms.has(run.form_id):
@@ -349,9 +357,9 @@ func _build_camera() -> void:
 	_cam_pivot = Node3D.new()
 	_cam_pivot.top_level = true
 	add_child(_cam_pivot)
-	var cp := CameraRig.params(_form_scale(), camera_mult)
+	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
 	_cam_dist = float(cp["distance"])
-	_cam_h = float(cp["height"])
+	_cam_h = float(cp["height"]) * _form_camera("camera_height_mult")
 	_pitch = float(cp["pitch"])
 	_cam_pivot.global_position = global_position + Vector3(0, _cam_h, 0)
 	_spring = SpringArm3D.new()
@@ -1438,7 +1446,7 @@ func _process(delta: float) -> void:
 	_update_light(delta)
 	sync_vision_light()
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
-	var cp := CameraRig.params(_form_scale(), camera_mult)
+	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
 	_update_rest_fade(delta)
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
@@ -1446,7 +1454,7 @@ func _process(delta: float) -> void:
 	_update_exposure(delta)
 	if _show.is_empty():   # valoesityksen aikana kamera ei vetäydy: kasvu näkyy hahmossa eikä katoa kuvakulman muutokseen
 		_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
-		_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
+		_cam_h = lerpf(_cam_h, float(cp["height"]) * _form_camera("camera_height_mult") + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	var target := global_position + Vector3(0, _cam_h, 0)
 	# pivot ei saa nousta matalan katon yläpuolelle kallion sisään: säde vyötäröltä pivotiin
 	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
@@ -1740,6 +1748,25 @@ func _apply_form() -> void:
 	_glow_emission = _form_glow
 	_refresh_buff_glow()
 	_apply_form_model(f)
+	_apply_skin(f)
+
+
+## Muodon oma ihotekstuuri (evolutions.json `skin`, tools/make_player_skin.py); ilman sitä alkuperäinen palautetaan. Vain pelaajan materiaalikopiot muuttuvat.
+func _apply_skin(f: Dictionary) -> void:
+	var path := str(f.get("skin", ""))
+	var changed := false
+	for m in _mats:
+		var sm := m as StandardMaterial3D
+		if sm == null:
+			continue
+		if not sm.has_meta("orig_albedo"):
+			sm.set_meta("orig_albedo", sm.albedo_texture)
+		var tex: Texture2D = load(path) if path != "" else sm.get_meta("orig_albedo") as Texture2D
+		if sm.albedo_texture != tex:
+			sm.albedo_texture = tex
+			changed = true
+	if changed:
+		_apply_self_fill()   # heikko oma hohto lasketaan uudesta väristä
 
 
 ## Muodon oma 3D-malli (evolutions.json `model`, models.json): vaihtaa goblin-rigin tilalle Meshy-mallin; animaatiot kulkevat `_play`n kautta.

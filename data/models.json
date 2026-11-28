@@ -635,7 +635,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_baby.scn",
-  "scale": 0.42,
+  "scale": 0.3,
   "arm_spread": 40,
   "tint": [
    1,
@@ -675,10 +675,10 @@
    "range": 7
   },
   "anim_speed": {
-   "jog": 1.9,
-   "walk": 1.6,
-   "sprint": 1.5,
-   "crouch": 1.6
+   "jog": 2.4,
+   "walk": 2.0,
+   "sprint": 1.9,
+   "crouch": 2.0
   }
  },
  "goblin_strength_1": {

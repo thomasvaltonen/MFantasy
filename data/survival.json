@@ -333,7 +333,7 @@
    "crouch_s": 1.4, "charge_s": 4.2, "rise_s": 1.8, "pose_s": 2.6,
    "crouch_anim": "Crouch_Idle", "rise_anim": "Fixing_Kneeling", "pose_anim": "Sword_Idle", "pose_speed": 1.0,
    "fx_size": 0.62,
-   "cam_move_s": 2.2, "cam_return_s": 1.0, "cam_side": 0.25, "cam_pitch": -0.18, "cam_dist_mult": 0.9
+   "cam_move_s": 2.2, "cam_return_s": 1.0, "cam_side": 0.25, "cam_pitch": -0.18, "cam_dist_mult": 0.7
   },
   "collapse_s": 1.8,
   "emerge_s": 3.2,

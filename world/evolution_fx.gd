@@ -5,6 +5,7 @@ extends Node3D
 
 const GOLD := Color(1.0, 0.78, 0.36)
 const PALE := Color(1.0, 0.93, 0.72)
+const COOL := Color(0.93, 0.98, 0.96)
 
 var _target: Node3D               # hahmon malli, jonka pinta hehkuu
 var _size := 1.0
@@ -179,6 +180,7 @@ func _apply(delta: float) -> void:
 	_overlay.albedo_color.a = glow
 	_light.light_energy = (0.3 + _level * 1.0) * (live if _burst_t < 0.0 else maxf(live, 0.65)) + (2.5 * maxf(0.0, 1.0 - _burst_t / 0.8) if _burst_t >= 0.0 else 0.0)
 	if _burst_t >= 0.0:
+		_light.light_color = GOLD.lerp(COOL, clampf(_burst_t / 1.4, 0.0, 1.0))   # paljastus viileässä valossa: uuden ihon väri näkyy omana itsenään
 		var k := clampf(_burst_t / 0.7, 0.0, 1.0)
 		_core.scale = Vector3.ONE * _size * (1.2 + k * 4.0)
 		_core_mat.albedo_color.a = (1.0 - k)

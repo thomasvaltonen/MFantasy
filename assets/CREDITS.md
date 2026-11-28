@@ -288,3 +288,4 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 | Tiedostot | Lähde | Lisenssi | Tila |
 |---|---|---|---|
 | `intro/panels/p15.png`–`p17.png` (alkuperäiset `_source/intro_panels_orig/`, suurennettu 2x ja terävöitetty) | tekoälygeneroitu (käyttäjän tuottama) | käyttäjän tuotos | ✅ |
+| `player/skin_goblin_baby.png`, `player/skin_goblin_weak.png` (turkoosi sävytys `tools/make_player_skin.py`) | johdettu vauvamallin (Meshy) ja goblin-mallin tekstuureista | sama kuin lähdemalleilla | ✅ |
