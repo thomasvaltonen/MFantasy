@@ -120,6 +120,7 @@ func _pick(player: Player, c: Dictionary) -> void:
 ## Guards, sleepers, ambushers, giants and creatures already after the player keep their own behaviour.
 func _ordinary(e: Enemy, c: Dictionary) -> bool:
 	return not e.is_dead and not e.dormant and not e.sleeping and not e.is_giant and not e.provoked and e.visible and e.is_unaware() \
+			and e.monster_id != str(DataDB.hints["opening"]["danger_species"]) \
 			and float(Ecology.species(e.monster_id).get("rank", 99.0)) <= float(c["max_rank"])
 
 

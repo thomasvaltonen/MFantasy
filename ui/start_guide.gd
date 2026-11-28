@@ -1,13 +1,13 @@
 class_name StartGuide
 extends Node
-## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> tutki sienet -> syö sieni (taso 2) -> ensimmäinen evoluutio.
-## Rivien väliin jätetään hiljaista kävelyaikaa (data/hints.json `opening`); jos pelaaja tekee asian itse sitä ennen, riviä ei näytetä.
-## Näkyy pysyvänä vihjeenä ruudun alaosassa; mitään ei estetä, ja ohje päättyy, kun ensimmäinen evoluutio on ohi.
+## Uuden pelaajan alkuohjaus (vain vauvagoblinina aloitettu peli): maihin -> hengähdys -> pelaaja valitsee suunnan -> taso 2 -> ensimmäinen evoluutio.
+## Rivi näytetään vain siellä, mihin pelaaja on itse mennyt: syötävien luona kehote tutkia ja syödä, vaarallisen vartijan näkyessä varoitus ja kehote
+## zoomata ja tutkia kaukaa. Katsetta ei käännetä. Mitään ei estetä, ja ohje päättyy, kun ensimmäinen evoluutio on ohi. Luvut data/hints.json `opening`.
 
 
-enum Step { SWIM, BREATHE, INSPECT, EAT, EVOLVE, BECOMING, AFTER, DONE }
+enum Step { SWIM, BREATHE, EXPLORE, EVOLVE, BECOMING, AFTER, DONE }
 
-const BREATHE_S := 1.0   ## näin kauan rantautumisen jälkeen katse kääntyy sieniin ja ohje ilmestyy
+const BREATHE_S := 1.0   ## näin kauan rantautumisen jälkeen pelaaja haukkoo henkeä
 
 var player: Player
 var hud: Hud
@@ -15,12 +15,21 @@ var step: int = Step.SWIM
 var _plate: BandLabel
 var _t := 0.0
 var _ate := false
+var _food_seen := false   ## syötävää on tutkittu
+var _food_t := 0.0        ## aika syötävien luona tutkimisen jälkeen
+var _eat_waited := 0.0    ## kauanko syömiskehote on ollut näkyvissä
+var _guard: Enemy
+var _danger := false      ## vartijan varoitus on voimassa
+var _unseen_t := 0.0
+var _looked_t := -1.0     ## aika vartijan tutkimisesta (-1 = ei tutkittu)
 
 
 func _ready() -> void:
 	GameState.hold_evolution_prompt = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.ate.connect(_on_ate)
+	Events.appraisal_report.connect(_on_report)
+	Events.appraised.connect(_on_appraised)
 	_plate = BandLabel.new(30, Color("ffe0a0"), 0.8)
 	_plate.name = "GuideHint"
 	_plate.hide_when_empty = false
@@ -38,21 +47,34 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	GameState.hold_evolution_prompt = false
-	if is_instance_valid(player):
-		player.look_side = 0.0
 
 
 func _on_ate() -> void:
 	_ate = true
 
 
+func _on_report(_lines: Array) -> void:
+	if player != null and player.aimed_enemy() == null:
+		var pk := player._aimed_inspectable() as Pickup
+		if pk != null and pk.item_id == GlowSpot.ITEM:
+			_food_seen = true
+
+
+func _on_appraised(monster_id: String) -> void:
+	if monster_id == str(_cfg()["danger_species"]) and _looked_t < 0.0:
+		_looked_t = 0.0
+
+
 func _key(action: String) -> String:
 	return KeyBindings.key_name(action)
 
 
-## Hiljainen aika ennen vaiheen riviä.
+func _cfg() -> Dictionary:
+	return DataDB.hints["opening"]
+
+
 func _wait(id: String) -> float:
-	return float(DataDB.hints["opening"][id])
+	return float(_cfg()[id])
 
 
 func _say(text: String) -> void:
@@ -92,27 +114,16 @@ func _process(delta: float) -> void:
 			if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO:
 				player._anim_lock = 0.0   # liikkeelle lähtö keskeyttää kyyristymisen
 			if _t >= BREATHE_S:
-				_go(Step.INSPECT)
-				player.look_side = 0.55
-				var target := _nearest_mushroom()
-				if target != null:
-					player.look_toward(target.global_position + Vector3(0, 0.18, 0), 1.2)
-		Step.INSPECT:
-			if _t >= _wait("before_inspect_s"):
-				_say("Glowing mushrooms!  Aim at them and press %s to inspect" % _key("appraise"))
-			if run.discovered.has("first_inspect"):
-				_go(Step.EAT)
-		Step.EAT:
-			if _t > 1.0:
-				player.look_side = 0.0
-			if _ate:
-				player.look_side = 0.0
+				_go(Step.EXPLORE)
+		Step.EXPLORE:
+			if _ate and run.discovered.has("first_inspect"):
 				_go(Step.EVOLVE)
-			elif _t >= _wait("before_eat_s"):
-				_say("Now eat it:  walk up to a mushroom and press %s" % _key("interact"))
-			if _t > _wait("before_eat_s") + 90.0:
-				_top_up(run, 1.0)
-				_go(Step.EVOLVE)
+			else:
+				var warning := _danger_line(delta)
+				_say(warning if warning != "" else _food_line(delta, run))
+				if _eat_waited > 90.0 and run.discovered.has("first_inspect"):
+					_top_up(run, 1.0)
+					_go(Step.EVOLVE)
 		Step.EVOLVE:
 			GameState.hold_evolution_prompt = true   # ohje kertoo näppäimen itse: ei toista kehotetta päälle
 			if player.evolving != "":
@@ -141,14 +152,70 @@ func _process(delta: float) -> void:
 			queue_free()
 
 
-## Lähin hehkusieni (katseen kohde).
-func _nearest_mushroom() -> Pickup:
-	var best: Pickup = null
+## Vartija näkyvissä ja lähellä: varoitus ja kehote tutkia kaukaa; tutkimisen jälkeen lyhyt neuvo väistyä.
+func _danger_line(delta: float) -> String:
+	if _looked_t >= 0.0:
+		_looked_t += delta
+	if not is_instance_valid(_guard) or _guard.is_dead:
+		_guard = _find_guard()
+		_danger = false
+		if _guard == null:
+			return ""
+	var d := _guard.global_position.distance_to(player.global_position)
+	var reach := _wait("danger_range")
+	var seen := d <= reach and _sees(_guard)
+	_unseen_t = 0.0 if seen else _unseen_t + delta
+	if seen:
+		_danger = true
+	elif d > reach + 6.0 or _unseen_t > 4.0:
+		_danger = false
+	if not _danger:
+		return ""
+	if _guard.is_aware_of_player():
+		return "It has seen you!  Run!"
+	if _looked_t >= 0.0:
+		return "Too strong for you.  Slip away quietly" if _looked_t < _wait("after_look_s") else ""
+	return "Danger!  Come no closer.  Hold %s to zoom, then press %s to inspect it" % [_key("zoom"), _key("appraise")]
+
+
+## Syötävien luona: tutki, sitten syö.
+func _food_line(delta: float, run: RunState) -> String:
+	if _ate:
+		return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise") if _near_food() and not run.discovered.has("first_inspect") else ""
+	if not _near_food():
+		return ""
+	if not run.discovered.has("first_inspect"):
+		return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise")
+	_food_t += delta
+	if _food_seen and _food_t < _wait("before_eat_s"):
+		return ""
+	_eat_waited += delta
+	return "Now eat one:  walk up to a mushroom and press %s" % _key("interact")
+
+
+func _near_food() -> bool:
 	for n in get_tree().get_nodes_in_group("pickups"):
 		var pk := n as Pickup
-		if pk != null and pk.item_id == GlowSpot.ITEM and (best == null or pk.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position)):
-			best = pk
+		if pk != null and pk.item_id == GlowSpot.ITEM and pk.global_position.distance_to(player.global_position) <= _wait("food_range"):
+			return true
+	return false
+
+
+func _find_guard() -> Enemy:
+	var best: Enemy = null
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and not e.is_dead and e.monster_id == str(_cfg()["danger_species"]) \
+				and (best == null or e.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position)):
+			best = e
 	return best
+
+
+func _sees(e: Enemy) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(player.global_position + Vector3(0, 0.9 * player.scale.y, 0), e.global_position + Vector3(0, float(e.cfg["height"]) * 0.7, 0))
+	q.exclude = [player.get_rid(), e.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or hit["collider"] is Enemy
 
 
 ## Nostaa kokemuksen osuuteen `frac` tarvittavasta (ei koskaan vähennä).

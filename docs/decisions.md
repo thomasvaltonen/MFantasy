@@ -472,3 +472,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 27.11.2026: **Showcase-viimeistely (käyttäjän pyyntö: ei uusia ominaisuuksia; agentin peruttavat valinnat).** Pelaajahahmon materiaalille heikko emissio (`player.self_fill`, 0 = pois), jottei hahmo näy mustana siluettina; linja "pelaajalla ei ole näkyvää valoa" säilyy, koska ympäristö ei kirkastu. Peli on englanninkielinen: näkyviin jääneet suomenkieliset tekstit käännettiin (tarinatekstejä ja introkuvia ei muutettu).
 
 28.11.2026: **Järjestelmäloki harvaksi ja isommaksi (käyttäjä).** Oikean alakulman viestit isompia ja harvempia, jotta niihin kiinnitetään huomiota; tason nousut vain ruudun keskellä. Agentin valinta (peruttava): myös taidon tason nousu, virstanpylväät, evoluutio ja yhdistäminen vain keskellä; rutiiniviestit pois (laji `quiet`).
+
+28.11.2026: **Alkuohjaus suunnan mukaan (käyttäjä).** Sienet rannan oikealle puolelle; vasemmalle mentäessä peli varoittaa pesän vartijasta ja ehdottaa zoomausta ja tutkimista, oikealle mentäessä sienten tutkimista ja syömistä. Agentin valinta (peruttava): alun pakotettu katseen kääntö poistettu, jotta suunta on pelaajan.
