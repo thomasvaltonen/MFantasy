@@ -45,6 +45,16 @@ func _stand_near(dist: float) -> Enemy:
 	return null
 
 
+## Lets the lesson drop whatever it picked before the player was moved, then waits (slow machines need more frames) until it has a creature.
+func _picked() -> Enemy:
+	lesson.creature = null
+	for _i in 240:
+		if lesson.creature != null:
+			break
+		await get_tree().physics_frame
+	return lesson.creature
+
+
 func _frames(n: int) -> void:
 	for _i in n:
 		await get_tree().physics_frame
@@ -52,8 +62,7 @@ func _frames(n: int) -> void:
 
 func test_first_creature_stays_calm_and_the_lines_follow_what_is_missing() -> void:
 	assert_not_null(_stand_near(9.0), "an ordinary creature with a clear view exists")
-	await _frames(30)
-	var e := lesson.creature
+	var e: Enemy = await _picked()
 	assert_not_null(e, "the lesson picked a creature")
 	if e == null:
 		return
@@ -85,8 +94,7 @@ func test_first_creature_stays_calm_and_the_lines_follow_what_is_missing() -> vo
 
 func test_a_loud_approach_ends_the_calm() -> void:
 	assert_not_null(_stand_near(9.0))
-	await _frames(30)
-	var e := lesson.creature
+	var e: Enemy = await _picked()
 	assert_not_null(e)
 	if e == null:
 		return
