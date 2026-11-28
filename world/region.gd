@@ -99,6 +99,8 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _spawn_wanderers(st)
 	await _slice("vaeltajat")
 	_spawn_danger_signs(st)
+	for nid in _nest_nodes:
+		_spawn_nest_find(_nest_nodes[nid])   # viimeisenä: tyhjä kohta valitaan, kun kaikki muu on paikallaan
 	await _slice("vaaran merkit")
 	_spawn_transitions()
 	await _slice("siirtymät")
@@ -531,7 +533,6 @@ func _spawn_nests(st: Dictionary) -> void:
 		add_child(node)
 		node.destroyed.connect(_on_nest_destroyed)
 		_nest_nodes[node.nest_id] = node
-		_spawn_nest_find(node)
 		if bool(n["destroyed"]):
 			node.show_destroyed()
 			continue
@@ -1528,6 +1529,19 @@ func _collapse_nest(node: Nest) -> void:
 	_on_nest_destroyed(node)
 
 
+## Kaikkien pienten esineiden rajalaatikot (isot pinnat, kuten luola itse, eivät lasketa).
+func _prop_boxes() -> Array:
+	var out: Array = []
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		if m.mesh == null or not m.is_visible_in_tree():
+			continue
+		var b := m.global_transform * m.get_aabb()
+		if maxf(b.size.x, b.size.z) < 5.0:
+			out.append(b)
+	return out
+
+
 ## Osassa pesistä on jotain arvokasta (`ecology.json` nest.find_chance): kätkö pesän laidalla, löydettävissä jo asukkaiden eläessä.
 func _spawn_nest_find(node: Nest) -> void:
 	var find_id := "nest_%s_%s" % [id, node.nest_id]
@@ -1536,11 +1550,24 @@ func _spawn_nest_find(node: Nest) -> void:
 	if rng.randf() >= float(DataDB.ecology["nest"]["find_chance"]):
 		return
 	var start := rng.randf() * TAU
-	for r in [2.6, 3.4, 1.8, 4.2]:
-		for i in 8:
-			var at := node.position + Vector3(float(r), 0, 0).rotated(Vector3.UP, start + TAU * i / 8.0)
+	var taken := _prop_boxes()
+	for r in [3.4, 4.6, 2.6, 6.0, 7.2]:
+		for i in 16:
+			var at := node.position + Vector3(float(r), 0, 0).rotated(Vector3.UP, start + TAU * i / 16.0)
 			var g := floor_near(at.x, at.z, node.position.y + 2.0)
 			if g.y == -INF or absf(g.y - node.position.y) > 0.8:
+				continue
+			var flat := true   # myös fyysinen lattia (reunat ja hyllyt pyöristyvät): koko jalanjäljen alla tasaista
+			for off in [Vector2.ZERO, Vector2(0.6, 0), Vector2(-0.6, 0), Vector2(0, 0.6), Vector2(0, -0.6)]:
+				var probe := Vector3(g.x + off.x, g.y, g.z + off.y)
+				var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(probe + Vector3(0, 0.8, 0), probe + Vector3(0, -0.8, 0), 1))
+				if hit.is_empty() or absf((hit["position"] as Vector3).y - g.y) > 0.2:
+					flat = false
+					break
+			if not flat:
+				continue
+			var room := AABB(g + Vector3(-0.75, -0.1, -0.75), Vector3(1.5, 1.0, 1.5))   # löydölle oma tyhjä kohta, ei pesän tavaroiden päälle
+			if taken.any(func(b: AABB) -> bool: return b.intersects(room)):
 				continue
 			var st := Stash.new()
 			st.small_find = find_id
