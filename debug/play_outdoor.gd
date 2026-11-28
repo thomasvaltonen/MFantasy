@@ -1,38 +1,33 @@
 extends Node
-## Kehittäjäkäynnistin: avaa pelin suoraan ulkoalueelle (kylän laidalle), tallennus pois päältä.
-## Käyttö: tools\godot.cmd --path . debug/play_outdoor.tscn   (ikkunallinen)
+## Kehittäjäkäynnistin: ulkoalueelle tielle kylän ulkopuolelle, huppu päässä, vähän vaihdettavaa. Tallennus pois päältä.
+## HUOM: new_world nollaa oletustallennuspaikan, joten aja erillisellä APPDATA-kansiolla.
+## Käyttö: APPDATA=<tmp> tools\godot.cmd --path . debug/play_outdoor.tscn   (ikkunallinen)
 func _ready() -> void:
-	GameState.new_world(194454)
-	GameState.world.current_region = "r6"
+	Intro.prologue_enabled = false
+	RunState.start_form = "goblin_weak"
+	GameState.saving_enabled = false
 	GameState.autosave_enabled = false
-	var w: Node = load("res://world/world.tscn").instantiate()
+	GameState.new_world(194454)
+	GameState.intro_pending = false
+	GameState.dry_start = true
+	GameState.world.current_region = "r6"
+	var w: World = load("res://world/world.tscn").instantiate()
 	add_child(w)
 	var waited := 0
-	while waited < 20000 and not _region_ready(w):   # alueen rakennus (luolan generointi) voi kestää, jos välimuisti puuttuu
-		await get_tree().physics_frame
+	while waited < 40000 and (w.region == null or w.player == null or w.region.get_node_or_null("VillageWatch") == null):
+		await get_tree().process_frame
 		waited += 1
-	for _i in 8:
-		await get_tree().physics_frame
-	var reg: Region = null
-	for n in w.get_children():
-		if n is Region:
-			reg = n
-	if reg == null or reg.outdoor == null:
-		return
+	await get_tree().create_timer(1.0).timeout
+	var reg := w.region
 	var c: Vector2 = reg.outdoor.village_center
-	var pos := Vector2(c.x + 9.0, c.y)
-	var p := get_tree().get_first_node_in_group("player") as Player
+	var pos := Vector2(12.0, 24.0)   # tiellä, kylästä noin 35 m
 	var g: Variant = reg.outdoor.ground_at(pos.x, pos.y)
-	if p != null and g != null:
-		p.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
-		p._yaw = atan2(c.x - pos.x, c.y - pos.y) + PI
-
-
-func _region_ready(w: Node) -> bool:
-	for n in w.get_children():
-		if n is Region and (n as Region).outdoor != null:
-			return true
-	for n in get_tree().get_nodes_in_group("regions"):
-		if (n as Region).outdoor != null:
-			return true
-	return false
+	if g != null:
+		w.player.global_position = (g as Vector3) + Vector3(0, 0.6, 0)
+		w.player._yaw = atan2(c.x - pos.x, c.y - pos.y) + PI
+		w.player.facing = w.player._yaw
+	GameState.run.flags["hooded"] = true
+	GameState.run.pouch["glow_mushroom"] = 10
+	GameState.run.pouch["raw_meat"] = 6
+	GameState.run.pouch["mineral"] = 14
+	Events.message.emit("[Test start: your hood is up (J). The village is ahead]", "info")
