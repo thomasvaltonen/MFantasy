@@ -2,7 +2,7 @@ class_name Enemy
 extends CharacterBody3D
 ## Datapohjainen vihollinen: tila-automaatti, aistit (näkö, kuulo) ja NavigationAgent3D.
 
-enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD, HUNT, ADV }
+enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE, DEAD, HUNT, ADV, SPECIAL }
 
 const GRAVITY := 24.0
 
@@ -89,6 +89,8 @@ var enraged := false
 var max_hp := 1.0
 var _speed_mult := 1.0
 var _tele_mult := 1.0
+var special: BossSpecial            ## pomon omat hyökkäykset (monsters.json "specials"), null muilla
+var special_pitch := 0.0            ## kehon kallistus erikoishyökkäyksen aikana (astetta)
 var _turn := 10.0
 var _accel := 30.0
 
@@ -141,6 +143,8 @@ func _build_body() -> void:
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	body_radius = r
+	if cfg.has("specials"):
+		special = BossSpecial.new(self, cfg["specials"])
 	body_height = h
 	_nav_class = Region.nav_class(r, maxf(h, r * 2.0 + 0.01))
 	# Törmäyskapseli ei saa olla leveämpi kuin oman kokoluokan navigointiverkon agentti (leveä kapseli osui seiniin jatkuvasti verkon reitilläkin: kallis fysiikassa ja jumitti).
@@ -452,6 +456,8 @@ func _physics_process(delta: float) -> void:
 	satiety = clampf(satiety - delta / 60.0 * float(hcfg["decay_per_min_predator"] if not (Ecology.species(monster_id).get("prey", []) as Array).is_empty() else hcfg["decay_per_min_default"]), 0.0, 1.0)
 	if _adv_cd > 0.0:
 		_adv_cd = maxf(0.0, _adv_cd - delta)
+	if special != null:
+		special.tick_cooldowns(delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -498,6 +504,14 @@ func _physics_process(delta: float) -> void:
 			_tick_hunt(delta)
 		S.ADV:
 			_tick_adv(delta)
+		S.SPECIAL:
+			if not _player_alive():
+				special.clear()
+				special_pitch = 0.0
+				state = S.IDLE
+			elif special.tick(delta):
+				state = S.RECOVER
+				_t = 0.0
 
 	if state == S.IDLE and is_on_floor() and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:
 		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
@@ -1468,6 +1482,9 @@ func _tick_chase(delta: float) -> void:
 		_end_reason = "sitkeys"
 		_begin_search()
 		return
+	if special != null and _seen_now and _strike_clear() and special.try_start(dist):
+		state = S.SPECIAL
+		return
 	if dist <= cfg["attack_range"] and _strike_clear():
 		_begin_telegraph(true)
 		return
@@ -1667,7 +1684,7 @@ func forward() -> Vector3:
 
 ## Vihollinen on huomannut pelaajan tai takaa-ajo on käynnissä (jahti, etsintä, hyökkäysvaiheet): zoom-tila lukitaan.
 func is_aware_of_player() -> bool:
-	return not is_dead and state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT]
+	return not is_dead and state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.SPECIAL, S.HUNT]
 
 
 ## Turns its back on `from` and stays busy for `secs` seconds (or until disturbed).
@@ -1748,7 +1765,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var now := Time.get_ticks_msec() / 1000.0
 	var ratio := maxf(float(cfg["scale"]) / maxf(_player.size_scale() if _player != null else 1.0, 0.1), float(pz["min_ratio"]))
 	var eff_poise := float(cfg["poise"]) * pow(ratio, float(pz["size_poise_exp"]))
-	var attacking := state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV
+	var attacking := state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV or state == S.SPECIAL
 	var immune := now < _stagger_immune_until
 	var interrupts := heavy and amount >= eff_poise
 	var light_ok := ratio <= float(pz["light_stagger_max_ratio"])   # kevyt isku horjauttaa vain oman kokoista tai pienempää
@@ -1798,7 +1815,7 @@ func _note_flurry(now: float, attacking: bool) -> void:
 
 ## Vahingon jälkeen ei koskaan välinpitämättömyyttä: luonne ratkaisee, taistellaanko vai paetaanko.
 func _settle_after_damage() -> void:
-	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV:
+	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV or state == S.SPECIAL:
 		return
 	if _fights_when_hurt():
 		_chase_after_damage()
@@ -1961,6 +1978,8 @@ func threat_text() -> String:
 
 func _die() -> void:
 	_clear_zone()
+	if special != null:
+		special.clear()
 	is_dead = true
 	state = S.DEAD
 	collision_layer = 0
@@ -2005,7 +2024,11 @@ func _update_visuals(delta: float) -> void:
 		return
 	_tick_steps()
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, _turn * 1.6 * delta))
-	if can_climb():
+	if special != null:
+		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(special_pitch), minf(1.0, 10.0 * delta))
+		if state == S.SPECIAL:
+			return
+	if can_climb() and special == null:
 		_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(75.0) if _climb_t > 0.0 else 0.0, minf(1.0, 8.0 * delta))   # seinällä keho pystyyn
 		if _climb_t > 0.0:
 			_em.play("walk", 1.4, 0.15)
@@ -2513,7 +2536,7 @@ var _aware_cd_until := 0.0
 
 func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool:
 	var now := Time.get_ticks_msec() / 1000.0
-	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
+	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
 		return false
 	var info := Ecology.species(monster_id)
 	var kin := (ev_nest != "" and nest_id == ev_nest) or (source is Enemy and (source as Enemy).monster_id == monster_id)
@@ -2569,7 +2592,7 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 func _eco_scan() -> void:
 	if (nest_id == "" and roamer_id == "") or is_giant or dormant:
 		return
-	if state in [S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
+	if state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
 		return
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	var my_info := Ecology.species(monster_id)

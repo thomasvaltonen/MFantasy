@@ -1099,6 +1099,11 @@
   },
   "temper": "indifferent",
   "attention": {"_comment": "Ignores small things (actors/enemies/giant_life.gd). All distances (m) and times (s) are first guesses, not playtested.", "notice_m": 20, "warn_m": 13, "anger_m": 7, "anger_hold_s": 1.6, "sleep_range_mult": 0.6, "level_diff_m": 6, "give_up_m": 22, "calm_lost_s": 5, "leash_m": 24, "min_angry_s": 3, "return_s": 25, "food_guard_m": 12, "hear_m": 40, "sleep_sound_s": 7, "feed_sound_s": 2.6, "warn_repeat_s": 4, "warn_shake": 0.25, "step_shake": 0.22, "stride_m": 2.4, "shake_range_m": 40, "notice_turn_rate": 0.5, "warn_turn_rate": 1.6, "roam_m": 5, "routine": [{"do": "sleep", "s": 90}, {"do": "feed", "s": 45}, {"do": "walk", "s": 40}]},
+  "specials": [
+   {"id": "slam", "shape": "circle", "radius": 6.5, "range_min": 0, "range_max": 5.5, "telegraph": 1.25, "damage_mult": 0.9, "knockback": 13, "cooldown": 9, "rear_deg": 34, "shake": 0.5},
+   {"id": "sweep", "shape": "cone", "radius": 7.5, "half_angle": 0.95, "range_min": 2.5, "range_max": 7.0, "telegraph": 0.95, "damage_mult": 0.75, "knockback": 11, "cooldown": 7, "rear_deg": 18, "shake": 0.35},
+   {"id": "pounce", "shape": "pounce", "radius": 4.0, "range_min": 7.0, "range_max": 18.0, "telegraph": 1.15, "leap_s": 0.6, "leap_height": 4.0, "damage_mult": 1.0, "knockback": 14, "cooldown": 11, "rear_deg": 22, "shake": 0.6}
+  ],
   "size": "giant",
   "enrage": {
    "enrage_hp_frac": 0.5,

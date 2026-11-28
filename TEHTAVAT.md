@@ -60,7 +60,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [x] **D2. Pesien hajottaminen tuntuu huonolta ja satunnaiselta.** (Tehty 28.11. käyttäjän linjalla: lyöminen pois; tyhjäksi tapettu pesä romahtaa, kun olet poistunut; osassa pesistä arvokas löytö; pelitarkistamatta.)
   - Koodista: vain osaa pesistä voi lyödä; heimojen pesärakennelmiin isku ei tee mitään; kestävyyttä ei näytetä mitenkään.
   - Tehtävä: sääntö, mitä voi rikkoa, ja se näkyy ennen lyömistä; selvä osumapalaute ja vaurioasteet; näkyvä romahdus; syy ja palkinto hajottamiselle. [KYSY] Saako kaikki pesät rikkoa vai poistetaanko lyöminen osalta?
-- [ ] **D3. Isojen pomojen hyökkäykset: osuvampia ja näyttävämpiä.**
+- [ ] **D3. Isojen pomojen hyökkäykset: osuvampia ja näyttävämpiä.** (28.11.: ensimmäinen pomo (Elder spider) valmis hyväksyttäväksi: kolme hyökkäystä näkyvin merkein, pöly, tärähdys ja ääni. Muut pomot hyväksynnän jälkeen.)
   - Koodista: useimmilla on vain yksi lyönti yleisellä animaatiolla, ja osuma tarkistetaan etäisyyden ja suunnan mukaan.
   - Tehtävä: jokaiselle 2–3 omaa hyökkäystä, näkyvä ennakko, osuma-alue samaksi kuin näkyvä liike, tärähdys, pöly ja ääni; yksi pomo ensin hyväksyttäväksi.
 

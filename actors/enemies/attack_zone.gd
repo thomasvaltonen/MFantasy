@@ -66,3 +66,40 @@ func set_progress(p: float) -> void:
 func set_strength(s: float) -> void:
 	_mat.set_shader_parameter("strength", clampf(s, 0.0, 1.0))
 
+
+
+## Muotoilee alueen lattian mukaan (epätasainen maa ei peitä merkkiä): renkaittain jaettu pinta, jonka korkeudet mitataan säteillä.
+## Kutsutaan, kun solmu on puussa ja paikallaan.
+func drape(half_angle: float, radius: float, lift := 0.18) -> void:
+	var space := get_world_3d().direct_space_state
+	var rings := 9
+	var seg := 32
+	var verts := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var base := global_transform
+	var last := PackedFloat32Array()
+	last.resize(seg + 1)   # edellisen renkaan korkeus samalla säteen suunnalla
+	for r in rings + 1:
+		var d := radius * float(r) / rings
+		for i in seg + 1:
+			var a := lerpf(-half_angle, half_angle, float(i) / seg)
+			var local := Vector3(sin(a) * d, 0.0, -cos(a) * d)
+			var at := base * local
+			var from_y := last[i] + 0.9   # säde läheltä edellistä korkeutta: seinän laelle ei kiivetä
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, base.origin.y + from_y, at.z), at + Vector3(0, last[i] - 2.5, 0), 1))
+			if not hit.is_empty():
+				last[i] = (hit["position"] as Vector3).y - base.origin.y
+			local.y = last[i] + lift
+			verts.append(local)
+	for r in rings:
+		for i in seg:
+			var a0 := r * (seg + 1) + i
+			var a1 := a0 + seg + 1
+			idx.append_array([a0, a1, a1 + 1, a0, a1 + 1, a0 + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh = m

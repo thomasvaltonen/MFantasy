@@ -257,7 +257,7 @@ func safe_to_save() -> bool:
 		return false
 	for e in get_tree().get_nodes_in_group("enemies"):
 		var en := e as Enemy
-		if en != null and not en.is_dead and en.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SEARCH] and en.global_position.distance_to(p.global_position) < 20.0:
+		if en != null and not en.is_dead and en.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SPECIAL, Enemy.S.SEARCH] and en.global_position.distance_to(p.global_position) < 20.0:
 			return false
 	return true
 
