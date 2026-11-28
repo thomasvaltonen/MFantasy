@@ -749,6 +749,9 @@ func _spawn_danger_signs(st: Dictionary) -> void:
 				var spot := floor_near(g.x + off.x, g.z + off.y, g.y + 1.0)
 				if spot.y == -INF or not _flat_spot(spot, size * 0.5, 0.15):
 					continue
+				# never on top of something that can be picked up, opened or searched
+				if get_tree().get_nodes_in_group("interactables").any(func(o: Node) -> bool: return o is Node3D and is_ancestor_of(o) and Vector2((o as Node3D).global_position.x - spot.x, (o as Node3D).global_position.z - spot.z).length() < size * 0.5 + 1.2):
+					continue
 				var part := PropKit.make(str(items[n][0]), rng, size, "width")
 				holder.add_child(part)   # each piece rests on its own spot: a rigid heap floats on one side of uneven rock
 				part.global_position = spot
