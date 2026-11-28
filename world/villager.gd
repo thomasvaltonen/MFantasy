@@ -20,6 +20,7 @@ var _facing := 0.0
 var _rng := RandomNumberGenerator.new()
 var _body: CollisionShape3D
 var _fleeing := false
+var wary := false          ## valpas kylä: sisään jo hämärissä, ulkona lyhyempiä hetkiä
 
 
 func is_inside() -> bool:
@@ -73,7 +74,10 @@ func _ready() -> void:
 
 
 func is_night() -> bool:
-	return GameState.world != null and Ecology.is_night(Ecology.hour_of(GameState.world.play_seconds))
+	if GameState.world == null:
+		return false
+	var h := Ecology.hour_of(GameState.world.play_seconds)
+	return Ecology.is_night(h) or (wary and h >= 18.0)
 
 
 func _process(delta: float) -> void:

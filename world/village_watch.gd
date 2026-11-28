@@ -10,6 +10,62 @@ var doubt := 0.0               ## 0..1: joku katsoo ja miettii
 var _calm_t := 0.0
 var _t := 0.0
 var _doubt_said := false
+var mind: TribeMind            ## kylän muisti: valppaus säilyy ja laskee hitaasti (sama järjestelmä kuin heimopesillä)
+var _fallen: Dictionary = {}   ## kaatunut vartija (tunnus) -> hetki
+var _save_t := 0.0
+
+
+func _ready() -> void:
+	var now := _now()
+	mind = TribeMind.new(cfg()["mind"], "rounds", now)
+	var saved: Dictionary = GameState.world.region(region.id).get("village", {})
+	if not saved.is_empty():
+		mind.restore(saved.get("mind", {}))
+		_fallen = (saved.get("fallen", {}) as Dictionary).duplicate()
+		mind.check_missing(now)
+		mind.tick(now)
+	_replace_guards(now)
+	Events.enemy_died.connect(_on_died)
+	_save()
+
+
+func _now() -> float:
+	return GameState.world.game_hours if GameState.world != null else 0.0
+
+
+func _save() -> void:
+	if GameState.world != null:
+		GameState.world.region(region.id)["village"] = {"mind": mind.serialize(), "fallen": _fallen.duplicate()}
+
+
+## Kaatunut vartija on kylälle iso asia: joku näkee tyhjän portin pian.
+func _on_died(e: Node) -> void:
+	var g := e as Enemy
+	if g == null or g.monster_id != "village_guard" or not g.has_meta("sentinel_id") or g.region_id != region.id:
+		return
+	var gid := str(g.get_meta("sentinel_id"))
+	var now := _now()
+	_fallen[gid] = now
+	mind.member_died(gid, g.global_position, now, true)
+	mind.body_found(gid, g.global_position, now)
+	_save()
+
+
+## Aikanaan kaupungista tulee uusi vartija kaatuneen tilalle (ei silmien edessä: vain alueelle palatessa).
+func _replace_guards(now: float) -> void:
+	var st: Dictionary = GameState.world.region(region.id)
+	var dead: Array = st.get("sentinels_dead", [])
+	for gid in _fallen.keys():
+		if now - float(_fallen[gid]) >= float(cfg()["guard_return_h"]):
+			dead.erase(gid)
+			_fallen.erase(gid)
+			mind.dead.erase(gid)
+	st["sentinels_dead"] = dead
+
+
+## Valpas kylä tuntee muukalaiset: etäisyydet kasvavat ja tunnistus nopeutuu.
+func wariness() -> float:
+	return mind.alert if mind != null else 0.0
 
 
 func cfg() -> Dictionary:
@@ -42,7 +98,7 @@ func recognise_range(player: Player) -> float:
 			r = float(c["hood_sneak_m"])   # hiipivä huppupää herättää epäilyksiä
 	if GameState.world != null and Ecology.is_night(Ecology.hour_of(GameState.world.play_seconds)):
 		r *= float(c["night_mult"])
-	return r
+	return r * (1.0 + wariness() * float(c["wary_range_mult"]))
 
 
 func _sees(w: Node3D, player: Player, reach: float) -> bool:
@@ -63,6 +119,11 @@ func _physics_process(delta: float) -> void:
 		return
 	var dt := _t
 	_t = 0.0
+	mind.tick(_now())
+	_save_t += dt
+	if _save_t >= 2.0:
+		_save_t = 0.0
+		_save()
 	var player := region.player
 	if player == null or player.vitals.hp <= 0.0 or GameState.ghost_mode:
 		return
@@ -86,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		doubt = maxf(0.0, doubt - dt / float(cfg()["recognise_s"]))
 		_doubt_said = _doubt_said and doubt > 0.0
 		return
-	doubt = minf(1.0, doubt + dt / float(cfg()["recognise_s"]))
+	doubt = minf(1.0, doubt + dt / (float(cfg()["recognise_s"]) * (1.0 - 0.5 * wariness())))
 	if who is Villager:
 		(who as Villager).look_at_player(player.global_position)
 	if doubt > 0.35 and not _doubt_said:
@@ -104,6 +165,9 @@ func raise_alarm(who: Node3D) -> void:
 	alarmed = true
 	doubt = 1.0
 	_calm_t = 0.0
+	if mind != null:
+		mind.culprit_seen(who.global_position, _now())
+		_save()
 	Sfx.play_at("telegraph", who.global_position, 8.0, 0.0, 1.3)
 	Events.message.emit("[A cry: \"Goblin!\" The guards are coming]", "warn")
 	for v in get_tree().get_nodes_in_group("villagers"):
@@ -122,6 +186,7 @@ func _end_alarm() -> void:
 	_doubt_said = false
 	for v in get_tree().get_nodes_in_group("villagers"):
 		(v as Villager).calm_down()
+		(v as Villager).wary = mind != null and mind.is_wary()
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e.monster_id == "village_guard" and not e.is_dead:

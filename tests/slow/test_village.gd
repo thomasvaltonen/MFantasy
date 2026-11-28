@@ -55,3 +55,14 @@ func test_village_has_residents_and_passive_guards() -> void:
 	for g in guards:
 		assert_true((g as Enemy).provoked, "vartija käy kimppuun")
 
+	# kylä muistaa: valpas tunnistaa kauempaa, tila tallentuu ja rauhoittuu vasta ajan kuluessa
+	assert_true(watch.mind.is_wary())
+	assert_gt(watch.recognise_range(player), calm_range * 1.2, "valpas kylä näkee kauemmas")
+	assert_true((GameState.world.region("r6")["village"] as Dictionary).has("mind"))
+	var h := GameState.world.game_hours
+	watch.mind.tick(h + 1.0)
+	assert_true(watch.mind.is_wary(), "ei unohda tunnissa")
+	watch.mind.tick(h + 60.0)
+	watch.mind.tick(h + 120.0)
+	assert_false(watch.mind.is_wary(), "ajan myötä rauhoittuu")
+

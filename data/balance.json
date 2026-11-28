@@ -273,7 +273,8 @@
       "energy": 0.9
     },
     "triangle_budget": {"max": 500000, "check_s": 0.5, "min_level": 0.12, "down": 0.88, "up": 1.04, "headroom": 0.82, "lod_threshold_max": 2.5, "near_keep_m": 40.0},
-    "village": {"_comment": "Kylän tunnistus (world/village_watch.gd): etäisyydet m, ajat s. Arvauksia.", "bare_m": 22.0, "hood_close_m": 4.0, "hood_run_m": 12.0, "hood_sneak_m": 9.0, "night_mult": 0.6, "recognise_s": 1.4, "calm_s": 45.0},
+    "village": {"_comment": "Kylän tunnistus (world/village_watch.gd): etäisyydet m, ajat s. Arvauksia.", "bare_m": 22.0, "hood_close_m": 4.0, "hood_run_m": 12.0, "hood_sneak_m": 9.0, "night_mult": 0.6, "recognise_s": 1.4, "calm_s": 45.0, "wary_range_mult": 0.6, "guard_return_h": 24.0,
+      "mind": {"body_alert": 0.8, "missing_alert": 0.3, "tremor_alert": 0.3, "alarm_at": 0.6, "alarm_hours": 2.0, "calm_per_hour": 0.05, "calm_below": 0.05, "check_hours": {"rounds": 2.0}}},
     "climb": {"speed": 2.8, "min_rise": 1.0, "max_rise": 28.0, "max_dist": 18.0, "path_gap": 2.0, "probe": 0.5, "give_up_s": 4.0, "stranded_s": 3.0},
     "drop_down": {"min_height": 0.8, "max_drop": 7.0, "probe": [0.7, 1.8], "path_gap": 2.0, "check_s": 0.25, "duration_s": 2.5},
     "enemy_lod": {
