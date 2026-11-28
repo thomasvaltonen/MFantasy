@@ -526,6 +526,9 @@
  },
  "goblin_orc": {
   "model": "goblin_orc",
+  "like_species": "ork",
+  "camera_mult": 1.1,
+  "camera_height_mult": 1.5,
   "name": "Goblin Orc",
   "tier": 2,
   "level_cap": 32,
@@ -640,6 +643,7 @@
  },
  "goblin_warchief": {
   "model": "goblin_orc",
+  "like_species": "ork",
   "name": "Warchief",
   "tier": 3,
   "level_cap": 40,

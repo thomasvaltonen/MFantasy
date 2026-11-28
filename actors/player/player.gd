@@ -1298,7 +1298,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 			Events.avoided_hit.emit()
 			DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), "Dodge", "avoid")
 		return
-	if evo_phase == EvoPhase.COLLAPSE or evo_phase == EvoPhase.COCOON:
+	if evo_phase == EvoPhase.CROUCH or evo_phase == EvoPhase.CHARGE:
 		_evolution_interrupted(from_pos)   # isku rikkoo kotelon: ei vahinkoa, vaan keskeytys
 		return
 	if resting and evolving == "":
@@ -1452,9 +1452,12 @@ func _process(delta: float) -> void:
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
 	_update_zoom(delta)
 	_update_exposure(delta)
-	if _show.is_empty():   # valoesityksen aikana kamera ei vetäydy: kasvu näkyy hahmossa eikä katoa kuvakulman muutokseen
+	if _show.is_empty():
 		_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
 		_cam_h = lerpf(_cam_h, float(cp["height"]) * _form_camera("camera_height_mult") + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
+	else:   # evoluution aikana kamera väistyy vain sen verran, että isompikin muoto mahtuu kuvaan; muoton vaihtuminen ei muuta kuvakulmaa
+		_cam_dist = lerpf(_cam_dist, _show_dist, rs)
+		_cam_h = lerpf(_cam_h, _show_h, rs)
 	var target := global_position + Vector3(0, _cam_h, 0)
 	# pivot ei saa nousta matalan katon yläpuolelle kallion sisään: säde vyötäröltä pivotiin
 	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
@@ -1781,13 +1784,14 @@ func _apply_form_model(f: Dictionary) -> void:
 	var mid := str(f.get("model", ""))
 	if mid != "" and not DataDB.models.has(mid):
 		mid = ""
-	if mid != _em_id:
-		_em_id = mid
+	var key := mid + (":" + str(f["like_species"]) if f.has("like_species") else "")
+	if key != _em_id:
+		_em_id = key
 		if _em != null:
 			_em.root.queue_free()
 			_em = null
 		if mid != "":
-			_em = EnemyModel.create(mid, Color.WHITE, 1.0)
+			_em = EnemyModel.for_form(f)
 			_model.add_child(_em.root)
 			if not _em.mats.is_empty():
 				_mats = _em.mats
@@ -2093,11 +2097,12 @@ func _update_light(delta: float) -> void:
 # lasketaan maailman tilasta (Survival.rest_risk), yllättäjällä on aina läsnäolon syy, ja ennen yllätystä kuuluu vihje.
 
 var resting := false
-enum EvoPhase { NONE, COLLAPSE, COCOON, EMERGE }
-var evo_phase := EvoPhase.NONE   # evoluution vaihe: kaatuminen ja pimeys, kotelo, kaivautuminen ulos
+enum EvoPhase { NONE, CROUCH, CHARGE, REVEAL }
+var evo_phase := EvoPhase.NONE   # evoluution vaihe: kyyristyminen, valon lataus, uuden muodon paljastus
 var _evo_phase_t := 0.0
-var _cocoon: Node3D
-var _show: Dictionary = {}   # valoesitys kotelon tilalla (`survival.json` evolution.show), tyhjä = kotelo
+var _show: Dictionary = {}   # käynnissä olevan evoluution valoesitys (`survival.json` evolution.show), tyhjä = ei evoluutiota
+var _show_dist := 0.0        # kameran etäisyys ja korkeus esityksen ajaksi (mitoitettu suuremman muodon mukaan)
+var _show_h := 0.0
 var _fx: EvolutionFx
 var _show_yaw := 0.0         # pelaajan oma kamerakulma: palautetaan esityksen lopussa
 var _show_pitch := 0.0
@@ -2138,21 +2143,12 @@ func start_evolution(form_id: String) -> bool:
 	Events.message.emit(str(ev["text_start"]), "quiet")
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje paikan turvallisuudesta
 	evolving = form_id
-	_evo_t = float(ev["duration_s"])
-	evo_phase = EvoPhase.COLLAPSE   # peruutus ei ole enää mahdollista: hahmo kaatuu ja näyttö pimenee
-	_evo_phase_t = float(ev["collapse_s"])
+	_show = ev["show"]
+	evo_phase = EvoPhase.CROUCH   # peruutus ei ole enää mahdollista
+	_evo_t = float(_show["charge_s"])
+	_evo_phase_t = float(_show["crouch_s"])
 	_model_y0 = _model.position.y
-	var show: Dictionary = ev.get("show", {})
-	_show = show if form_id in (show.get("forms", []) as Array) else {}
-	if _show.is_empty():
-		_anim_lock = _evo_phase_t
-		_play("Death01", 1.3, 0.08, true)
-		Sfx.play("collapse")
-		Events.evolution_phase.emit("collapse")
-	else:
-		_evo_t = float(_show["charge_s"])
-		_evo_phase_t = float(_show["crouch_s"])
-		_begin_show()
+	_begin_show(form_id)
 	resting = true
 	sneaking = false
 	_sneak_toggle = false
@@ -2164,40 +2160,19 @@ func start_evolution(form_id: String) -> bool:
 	return true
 
 
-## Kotelon vaihe päättyy: muoto vaihtuu ja uusi hahmo kaivautuu ulos kotelosta (EMERGE). Evoluutio on tallennus.
-func _begin_emerge() -> void:
-	var ev: Dictionary = DataDB.survival["evolution"]
-	var id := evolving
-	_visitor_t = -1.0
-	evo_phase = EvoPhase.EMERGE
-	_evo_phase_t = float(ev["emerge_s"])
-	if not _show.is_empty():
-		_burst_show(id)
-		return
-	run.evolve(id)
-	_model.visible = true
-	_model.rotation.x = 0.0
-	_model.position.y = _model_y0 - 1.3   # uusi hahmo alkaa maan alta ja nousee ylös
-	_anim_lock = 0.0
-	_play("Idle", 1.0, 0.2, false)
-	var rise := create_tween()
-	rise.tween_property(_model, "position:y", _model_y0, _evo_phase_t * 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_burst_cocoon(false)
-	Events.evolution_phase.emit("emerge")
-	Fx.shake.emit(0.12, _evo_phase_t * 0.6)
-	GameState.autosave()   # lepo on tallennus
-
-
-## Valoesitys kotelon tilalla: hahmo kyyristyy, valo latautuu, välähdyksessä muoto vaihtuu, uusi hahmo nousee ja ottaa asennon.
-func _begin_show() -> void:
+## Valoesitys: hahmo kyyristyy, valo latautuu, välähdyksessä muoto vaihtuu, uusi hahmo nousee ja ottaa asennon. Efekti ja kamera
+## mitoitetaan lähtö- ja kohdemuodosta suuremman korkeuden mukaan.
+func _begin_show(form_id: String) -> void:
+	var fit := maxf(_form_height(run.form_id), _form_height(form_id))
+	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
+	_show_dist = maxf(float(cp["distance"]) + _cam_extra, fit * float(_show["cam_dist_fit"]) / float(_show["cam_dist_mult"]))
+	_show_h = maxf(float(cp["height"]) * _form_camera("camera_height_mult"), fit * float(_show["cam_height_fit"]))
 	_show_yaw = _yaw
 	_show_pitch = _pitch
 	_show_cam = 0.0
-	_anim_lock = 0.0
-	_play(str(_show["crouch_anim"]), 1.0, 0.35, true)
-	_anim_lock = 60.0   # liikeanimaatiot eivät saa korvata esityksen asentoja
+	_play_show("crouch", 0.35)
 	_fx = EvolutionFx.new()
-	_fx.setup(_model, float(_show["fx_size"]), float(_show["crouch_s"]) + float(_show["charge_s"]))
+	_fx.setup(_model, fit * float(_show["fx_scale"]), float(_show["crouch_s"]) + float(_show["charge_s"]))
 	get_parent().add_child(_fx)
 	_fx.global_position = global_position
 	_fx.rotation.y = facing
@@ -2206,28 +2181,62 @@ func _begin_show() -> void:
 	Events.evolution_phase.emit("show")
 
 
-func _burst_show(id: String) -> void:
+## Muodon näkyvä korkeus lepoasennossa (ylin luu); mallillinen muoto luodaan hetkeksi mittausta varten (samalla se latautuu valmiiksi).
+func _form_height(id: String) -> float:
+	var form: Dictionary = run.forms.get(id, {})
+	var mid := str(form.get("model", ""))
+	var root: Node3D = _model
+	var tmp: EnemyModel = null
+	if mid != "" and DataDB.models.has(mid):
+		tmp = EnemyModel.for_form(form)
+		tmp.root.visible = false
+		add_child(tmp.root)
+		tmp.root.scale = Vector3.ONE * tmp.base_scale
+		root = tmp.root
+	var top := 0.0
+	for n in root.find_children("*", "Skeleton3D", true, false):
+		var sk := n as Skeleton3D
+		if tmp == null and _em != null and _em.root.is_ancestor_of(sk):
+			continue   # goblin-rigin muoto: mitataan rigin oma luuranko, ei nykyisen muodon mallia
+		for i in sk.get_bone_count():
+			top = maxf(top, (sk.global_transform * sk.get_bone_global_rest(i)).origin.y - global_position.y)
+	if tmp != null:
+		tmp.root.free()   # heti: materiaalit vapautuvat `tmp`:n mukana, joten solmu ei saa jäädä niiden jälkeen
+	return maxf(top, 0.3)
+
+
+## Esityksen asento: muodon mallilla omat evo_-animaatiot (models.json), goblin-rigillä `survival.json`in klippi.
+func _play_show(key: String, blend: float, speed: float = 1.0) -> void:
+	_anim_lock = 0.0
+	if _em != null and _em.has_anim("evo_" + key):
+		_em.play("evo_" + key, speed, blend, true)
+	else:
+		_play(str(_show[key + "_anim"]), speed, blend, true)
+	_anim_lock = 60.0   # liikeanimaatiot eivät saa korvata esityksen asentoja
+
+
+## Lataus päättyy: muoto vaihtuu välähdyksen alla (REVEAL).
+func _begin_reveal() -> void:
+	var id := evolving
+	_visitor_t = -1.0
+	evo_phase = EvoPhase.REVEAL
 	_evo_phase_t = float(_show["rise_s"]) + float(_show["pose_s"])
 	if _fx != null:
 		_fx.burst()
 	run.evolve(id)
-	_anim_lock = 0.0
-	_play(str(_show["rise_anim"]), 1.0, 0.0, true)
-	_anim_lock = 60.0
+	_play_show("rise", 0.0)
 	if _fx != null:
 		_fx.cover(_model)
 	Sfx.play("dissolve")
 	Fx.shake.emit(0.25, 0.6)
 	get_tree().create_timer(float(_show["rise_s"]), false).timeout.connect(_show_pose)
-	GameState.autosave()
+	GameState.autosave()   # lepo on tallennus
 
 
 func _show_pose() -> void:
-	if evo_phase != EvoPhase.EMERGE or _show.is_empty():
+	if evo_phase != EvoPhase.REVEAL or _show.is_empty():
 		return
-	_anim_lock = 0.0
-	_play(str(_show["pose_anim"]), float(_show.get("pose_speed", 1.0)), 0.35, true)
-	_anim_lock = 60.0
+	_play_show("pose", 0.35, float(_show.get("pose_speed", 1.0)))
 	Fx.shake.emit(0.1, 0.3)
 
 
@@ -2246,7 +2255,7 @@ func _end_show(restore_cam: bool) -> void:
 func _update_show_cam(delta: float) -> void:
 	if _show.is_empty() or evolving == "":
 		return
-	var back := evo_phase == EvoPhase.EMERGE and _evo_phase_t < float(_show["cam_return_s"])
+	var back := evo_phase == EvoPhase.REVEAL and _evo_phase_t < float(_show["cam_return_s"])
 	var span := float(_show["cam_return_s"]) if back else float(_show["cam_move_s"])
 	_show_cam = move_toward(_show_cam, 0.0 if back else 1.0, delta / maxf(span, 0.1))
 	var k := smoothstep(0.0, 1.0, _show_cam)
@@ -2254,9 +2263,8 @@ func _update_show_cam(delta: float) -> void:
 	_pitch = lerpf(_show_pitch, float(_show["cam_pitch"]), k)
 
 
-func _end_emerge() -> void:
-	if not _show.is_empty():
-		_end_show(true)
+func _end_reveal() -> void:
+	_end_show(true)
 	evo_phase = EvoPhase.NONE
 	evolving = ""
 	resting = false
@@ -2265,65 +2273,7 @@ func _end_emerge() -> void:
 	Events.evolution_phase.emit("end")
 
 
-## Kaatunut hahmo piiloutuu: kuvassa on vain kotelo.
-func _begin_cocoon() -> void:
-	evo_phase = EvoPhase.COCOON
-	_model.visible = false
-	_model.rotation.x = 0.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Time.get_ticks_usec())
-	_cocoon = PropKit.make("cocoon", rng, float(DataDB.survival["evolution"]["cocoon_size"]), "height")
-	get_parent().add_child(_cocoon)
-	_cocoon.global_position = global_position - Vector3(0, 0.05, 0)
-	var breathe := _cocoon.create_tween().set_loops()
-	breathe.tween_property(_cocoon, "scale", Vector3(1.03, 0.98, 1.03), 1.1).set_trans(Tween.TRANS_SINE)
-	breathe.tween_property(_cocoon, "scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
-	Sfx.play("cocoon")
-	Events.evolution_phase.emit("cocoon")
-
-
-## Kotelo hajoaa (kaivautuminen ulos tai vihollisen isku): kuoren palasia lentää ja kotelo poistuu.
-func _burst_cocoon(violent: bool) -> void:
-	if _cocoon == null or not is_instance_valid(_cocoon):
-		_cocoon = null
-		return
-	var pos := _cocoon.global_position
-	Sfx.play("dissolve")   # kotelo hajoaa
-	var shards := CPUParticles3D.new()
-	shards.one_shot = true
-	shards.emitting = true
-	shards.amount = 40 if violent else 24
-	shards.lifetime = 1.6
-	shards.explosiveness = 0.95
-	shards.direction = Vector3.UP
-	shards.spread = 70.0
-	shards.initial_velocity_min = 2.5 if violent else 1.0
-	shards.initial_velocity_max = 6.0 if violent else 3.0
-	shards.gravity = Vector3(0, -9.0, 0)
-	shards.scale_amount_min = 0.05
-	shards.scale_amount_max = 0.16
-	var sm := BoxMesh.new()
-	sm.size = Vector3(1, 0.4, 1)
-	shards.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.74, 0.72, 0.65)
-	shards.material_override = mat
-	get_parent().add_child(shards)
-	shards.global_position = pos + Vector3(0, 0.7, 0)
-	get_tree().create_timer(2.2).timeout.connect(shards.queue_free)
-	var c := _cocoon
-	_cocoon = null
-	var tw := c.create_tween()
-	if violent:
-		tw.tween_property(c, "scale", Vector3(1.3, 0.2, 1.3), 0.12)
-		tw.tween_callback(c.queue_free)
-	else:
-		tw.tween_property(c, "scale", Vector3(1.12, 1.08, 1.12), 0.2)
-		tw.tween_property(c, "scale", Vector3(0.01, 0.01, 0.01), 0.9).set_trans(Tween.TRANS_QUAD)
-		tw.tween_callback(c.queue_free)
-
-
-## Vihollisen isku kesken evoluution (kaatuminen tai kotelo): kotelo rikkoutuu, hahmo lentää pois kehittymättömänä ja HP on puolet maksimista.
+## Vihollisen isku kesken evoluution (kyyristyminen tai lataus): valo sammuu, hahmo lentää pois kehittymättömänä ja HP on puolet maksimista.
 func _evolution_interrupted(from_pos: Vector3) -> void:
 	var ev: Dictionary = DataDB.survival["evolution"]
 	evo_phase = EvoPhase.NONE
@@ -2331,9 +2281,8 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	resting = false
 	_visitor_t = -1.0
 	_evo_t = 0.0
-	_burst_cocoon(true)
-	if not _show.is_empty():
-		_end_show(true)
+	_end_show(true)
+	Sfx.play("dissolve")
 	_model.visible = true
 	_model.rotation.x = 0.0
 	_model.position.y = _model_y0
@@ -2354,7 +2303,7 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	Events.evolution_phase.emit("interrupted")
 
 
-## Lepo näkyy: ruutu pimenee hitaasti unen tullessa ja kirkastuu herätessä (ei evoluutiossa, jolla on oma pimennyksensä).
+## Lepo näkyy: ruutu pimenee hitaasti unen tullessa ja kirkastuu herätessä (ei evoluutiossa, jolla on oma valoesityksensä).
 var _rest_fade: ColorRect
 var _rest_fade_a := 0.0
 var _rest_amb_t := 6.0
@@ -2424,25 +2373,22 @@ func _tick_rest(delta: float) -> void:
 	var r: Dictionary = DataDB.survival["rest"]
 	var evo := evolving != ""
 	if evo:
-		# puolustuskyvytön: syötteet eivät keskeytä, eikä evoluutiota voi perua (kaatuminen -> kotelo -> kaivautuminen ulos)
+		# puolustuskyvytön: syötteet eivät keskeytä, eikä evoluutiota voi perua (kyyristyminen -> lataus -> paljastus)
 		match evo_phase:
-			EvoPhase.COLLAPSE:
+			EvoPhase.CROUCH:
 				_evo_phase_t -= delta
 				if _evo_phase_t <= 0.0:
-					if _show.is_empty():
-						_begin_cocoon()
-					else:
-						evo_phase = EvoPhase.COCOON   # lataus: hahmo pysyy näkyvissä valon keskellä
-			EvoPhase.COCOON:
+					evo_phase = EvoPhase.CHARGE
+			EvoPhase.CHARGE:
 				_evo_t -= delta
 				if _evo_t <= 0.0 and _visitor_t < 0.0:
-					_begin_emerge()
+					_begin_reveal()
 					return
-			EvoPhase.EMERGE:
+			EvoPhase.REVEAL:
 				_evo_phase_t -= delta
 				if _evo_phase_t <= 0.0:
-					_end_emerge()
-				return   # kaivautuessa ei tule uusia vierailijoita
+					_end_reveal()
+				return   # paljastuksen aikana ei tule uusia vierailijoita
 	else:
 		if Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO or Input.is_action_just_pressed("attack_light") 				or Input.is_action_just_pressed("attack_heavy") or Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("jump"):
 			_end_rest(float(r["stop_keep"]))

@@ -238,7 +238,7 @@ func _drive() -> void:
 			await wait(1.0)
 			t += 1.0
 			if int(t) == 12:
-				await shot("cocoon")
+				await shot("evolution")
 		await wait(2.0)
 		await shot("evolved")
 		print("SC evolved to ", GameState.run.form_id, " after ", t, " s")

@@ -483,3 +483,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Piirron keventäminen (käyttäjä).** 3D-tarkkuus alas, kuu pois luolasta, kaukaiset valot ja olennot kevyemmiksi, varjostus- ja hehkuefektit alas; ei säädettäviä asetuksia, vaan arvot suoraan alas. Agentin valinnat (peruttavat): 75 %, SSAO kokonaan pois (laatu oli jo alimmillaan), kuu pois vain aloitusalueelta.
 
 28.11.2026: **Tavallinen kävely (käyttäjä).** Aiempi Mixamo-kävely poistettu kaikilta sitä käyttäneiltä, tilalle UAL:n kävely; kahdelle käyttäjän nimeämälle lajille myös tavallinen seisonta. Agentin tulkinta (peruttava): niiden asentokerros poistettu, muiden lajien seisonta ennallaan.
+
+28.11.2026: **Valoesitys kaikille evoluutioille (käyttäjä).** Kotelovaihe ja pimennys poistettu; kaikki muodot käyttävät samaa esitystä ja ajoitusta. Seuraus: haavoittuvainen aika lyheni noin 24 sekunnista noin 6 sekuntiin; keskeytys iskusta säilyy. Pelaajan orkkimuodot saavat vartijaorkin sävyn, koon ja asennon (`like_species`).

@@ -22,14 +22,17 @@ func _ready() -> void:
 	for x in get_tree().get_nodes_in_group("enemies"):
 		(x as Enemy).queue_free()
 	p.run.form_id = from
-	p.run.progression.level = int(p.run.forms[from]["level_cap"])
+	p.run.progression.cap_override = int(p.run.forms[from]["level_cap"])
+	p.run.progression.level = p.run.progression.cap_override
 	p._apply_form()
+	p.run.forms[to]["conditions"] = {}   # kuvaus ei vaadi ehtojen täyttämistä
+	p.run.forms[to]["from"] = [from]
 	await get_tree().create_timer(2.0).timeout
 	if not p.start_evolution(to):
 		printerr("evoluutio ei alkanut, on_floor=", p.is_on_floor())
 		get_tree().quit(1)
 		return
-	var times := [0.3, 2.0, 3.8, 5.3, 5.75, 6.3, 7.2, 8.8, 10.5]
+	var times := [0.3, 2.0, 3.8, 5.3, 5.75, 6.3, 7.2, 8.8, 10.5, 14.0]
 	var t := 0.0
 	var n := 0
 	while n < times.size():
@@ -37,21 +40,6 @@ func _ready() -> void:
 		t += get_process_delta_time()
 		if t >= float(times[n]):
 			get_viewport().get_texture().get_image().save_png("%s/evo_%d.png" % [a[0], n])
-			print("kuva ", n, " t=", snappedf(t, 0.1), " vaihe=", p.evo_phase)
+			print("kuva ", n, " t=", snappedf(t, 0.1), " vaihe=", p.evo_phase, " muoto=", p.run.form_id)
 			n += 1
-	var h := func() -> float:
-		var top := -INF
-		var low := INF
-		for mi in p._model.find_children("*", "MeshInstance3D", true, false):
-			if (mi as MeshInstance3D).is_visible_in_tree():
-				var bb: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
-				top = maxf(top, bb.end.y)
-				low = minf(low, bb.position.y)
-		return top - low
-	await get_tree().create_timer(1.0).timeout
-	var after: float = h.call()
-	p.run.form_id = from
-	p._apply_form()
-	await get_tree().create_timer(1.0).timeout
-	print("kuva korkeus lähtömuoto=", snappedf(h.call(), 0.01), " kohdemuoto=", snappedf(after, 0.01))
 	get_tree().quit()

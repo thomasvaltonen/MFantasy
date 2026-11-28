@@ -104,6 +104,24 @@ func _build_scene(tint: Color) -> void:
 				ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
 
+## Lajin sävy `color`-arvosta: kirkkain kanava 1, joten tekstuuri säilyy ja väri vain kallistuu.
+static func species_tint(species: Dictionary) -> Color:
+	var col: Array = species["color"]
+	var m := maxf(maxf(float(col[0]), float(col[1])), float(col[2]))
+	return Color(float(col[0]) / m, float(col[1]) / m, float(col[2]) / m)
+
+
+## Pelaajan muodon malli (evolutions.json `model`). `like_species` antaa saman sävyn, koon ja asennon kuin kyseisen lajin olennoilla on.
+static func for_form(form: Dictionary) -> EnemyModel:
+	var like := str(form.get("like_species", ""))
+	if like == "" or not DataDB.monsters.has(like):
+		return create(str(form["model"]), Color.WHITE, 1.0)
+	var species: Dictionary = DataDB.monsters[like]
+	var em := create(str(form["model"]), species_tint(species), float(species["scale"]))
+	em.set_posture(Posture.for_monster(like))
+	return em
+
+
 ## Hetki (s) alkuperäisessä hyökkäysanimaatiossa, jolloin isku osuu.
 func strike_at() -> float:
 	if style.has("strike_at"):

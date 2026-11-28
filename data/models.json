@@ -480,6 +480,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -489,6 +492,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -520,6 +525,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -529,6 +537,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -560,6 +570,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -569,6 +582,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -600,6 +615,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -609,6 +627,8 @@
    "death": "dying_backwards"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -641,6 +661,9 @@
   "yaw": 180,
   "move_ref": 1.2,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "Idle",
    "walk": "ual_Walk",
    "jog": "ual_Walk",
@@ -655,6 +678,8 @@
    "punch": "ual_Punch_Cross"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Swim_Forward",
    "Swim_Idle",
@@ -690,6 +715,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -699,6 +727,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -730,6 +760,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Walk",
    "jog": "ual_Jog_Fwd",
@@ -739,6 +772,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -770,6 +805,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "ual_Idle",
    "walk": "ual_Crouch_Fwd",
    "jog": "ual_Jog_Fwd",
@@ -779,6 +817,8 @@
    "death": "dying_backwards"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "Walking",
    "Running",
@@ -810,6 +850,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "Idle",
    "walk": "ual_Walk",
    "jog": "Running",
@@ -819,6 +862,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "ual_Walk",
    "Running"
@@ -846,6 +891,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "Idle",
    "walk": "ual_Walk",
    "jog": "Running",
@@ -855,6 +903,8 @@
    "death": "Dead"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "ual_Walk",
    "Running"
@@ -882,6 +932,9 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
    "idle": "Idle",
    "walk": "ual_Walk",
    "jog": "Running",
@@ -891,6 +944,8 @@
    "death": "dying_backwards"
   },
   "loop": [
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
    "ual_Walk",
    "Running"
@@ -1110,6 +1165,9 @@
   "yaw": 180,
   "move_ref": 2.4,
   "anims": {
+   "evo_crouch": "Crouch_Idle",
+   "evo_rise": "Fixing_Kneeling",
+   "evo_pose": "Sword_Idle",
    "idle": "Idle",
    "walk": "Walk",
    "jog": "Jog_Fwd",
@@ -1119,6 +1177,8 @@
    "death": "Death01"
   },
   "loop": [
+   "Crouch_Idle",
+   "Sword_Idle",
    "Idle",
    "Walk",
    "Jog_Fwd",

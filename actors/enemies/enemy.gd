@@ -126,8 +126,7 @@ func _build_body() -> void:
 	var s: float = float(cfg["scale"]) * (1.22 if rare else 1.0)   # harvinainen yksilö on isompi
 	var col: Array = cfg["color"]
 	_base_color = Color(col[0], col[1], col[2])
-	var m := maxf(_base_color.r, maxf(_base_color.g, _base_color.b))
-	var tint := Color(_base_color.r / m, _base_color.g / m, _base_color.b / m)
+	var tint := EnemyModel.species_tint(cfg)
 	if rare:
 		tint = Color(1.9, 1.5, 0.45)  # harvinainen: kullankeltainen
 

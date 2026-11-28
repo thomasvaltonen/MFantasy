@@ -66,7 +66,6 @@ var _victory := false
 var _prompt: BandLabel
 var _evo_menu: Control
 var _evo_body: VBoxContainer
-var _evo_veil: ColorRect   # evoluution pimennys (kaatuminen -> pimeys -> kotelo)
 
 
 func _ready() -> void:
@@ -84,11 +83,6 @@ func _ready() -> void:
 	_root.theme = UiStyle.make_theme()
 	add_child(_root)
 	UiFx.watch(_root)
-	_evo_veil = ColorRect.new()
-	_evo_veil.color = Color(0, 0, 0, 0)
-	_evo_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_evo_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_evo_veil)
 	Events.evolution_phase.connect(_on_evolution_phase)
 	_water_veil = ColorRect.new()   # veden alla sinivihreä sävy (kamera vesipinnan alapuolella)
 	_water_veil.color = Color(0.05, 0.25, 0.3, 0.38)
@@ -1065,25 +1059,14 @@ func _set_evo(open: bool) -> void:
 		_rebuild_evo()
 
 
-## Evoluution näkymä: hahmo kaatuu ja näyttö pimenee; näky palautuu, mutta ruudulla on vain kotelo (paneelit piilossa); kaivautumisen jälkeen paneelit palaavat.
+## Evoluution näkymä: valoesityksen ajaksi paneelit piiloon.
 func _on_evolution_phase(phase: String) -> void:
 	match phase:
-		"collapse":
-			_set_evo(false)
-			create_tween().tween_property(_evo_veil, "color:a", 1.0, float(DataDB.survival["evolution"]["collapse_s"]) * 0.9)
 		"show":
 			_set_evo(false)
-			_root.visible = false   # valoesitys: ei pimennystä, vain paneelit piiloon
-		"cocoon":
 			_root.visible = false
-			create_tween().tween_property(_evo_veil, "color:a", 0.0, 1.4)
-		"emerge":
-			create_tween().tween_property(_evo_veil, "color:a", 0.0, 0.2)
-		"end":
+		"end", "interrupted":
 			_root.visible = true
-		"interrupted":
-			_root.visible = true
-			create_tween().tween_property(_evo_veil, "color:a", 0.0, 0.25)
 
 
 func _try_open_evo() -> void:

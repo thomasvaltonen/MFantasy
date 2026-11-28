@@ -33,8 +33,8 @@ static func make(run: RunState, form_id: String, size: Vector2, animated := true
 	var form: Dictionary = run.forms[form_id]
 	var mid := str(form.get("model", ""))
 	if mid != "" and DataDB.models.has(mid):
-		# muodon oma malli sellaisenaan (ei goblin-rigin sävyä, hehkua tai osia)
-		var em := EnemyModel.create(mid, Color.WHITE, 1.0)
+		# muodon oma malli samanlaisena kuin pelissä (ei goblin-rigin sävyä, hehkua tai osia)
+		var em := EnemyModel.for_form(form)
 		sv.add_child(em.root)
 		em.root.rotation.y = PI + 0.35
 		em.play("idle")

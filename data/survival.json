@@ -328,20 +328,15 @@
  },
  "evolution": {
   "show": {
-   "_comment": "Valoesitys kotelon tilalla, kun kohdemuoto on listalla. Muut muodot käyttävät koteloa.",
-   "forms": ["goblin_weak"],
+   "_comment": "Evoluution valoesitys (kaikki muodot). Efektin koko ja kameran mitat kerrotaan suuremman muodon korkeudella.",
    "crouch_s": 1.4, "charge_s": 4.2, "rise_s": 1.8, "pose_s": 2.6,
    "crouch_anim": "Crouch_Idle", "rise_anim": "Fixing_Kneeling", "pose_anim": "Sword_Idle", "pose_speed": 1.0,
-   "fx_size": 0.62,
-   "cam_move_s": 2.2, "cam_return_s": 1.0, "cam_side": 0.25, "cam_pitch": -0.18, "cam_dist_mult": 0.7
+   "fx_scale": 1.0,
+   "cam_move_s": 2.2, "cam_return_s": 1.0, "cam_side": 0.25, "cam_pitch": -0.18, "cam_dist_mult": 0.7, "cam_dist_fit": 2.8, "cam_height_fit": 1.3
   },
-  "collapse_s": 1.8,
-  "emerge_s": 3.2,
-  "cocoon_size": 1.5,
   "break_hp_frac": 0.5,
   "break_throw": 9.0,
-  "text_break": "[The cocoon broke. Evolution was interrupted, and you were thrown out.]",
-  "duration_s": 22.0,
+  "text_break": "[Evolution was interrupted, and you were thrown back.]",
   "surprise_mult": 1.4,
   "text_start": "[Evolution begins. You are defenseless until it ends.]",
   "text_done": "[Evolution ended.]"
