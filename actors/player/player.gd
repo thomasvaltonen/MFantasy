@@ -1858,6 +1858,8 @@ func _update_body_size() -> void:
 
 func _apply_form() -> void:
 	var f: Dictionary = run.forms[run.form_id]
+	if _hood != null:
+		_hood.clear()   # kangas pois muodon materiaalien keruun ajaksi; rakentuu uudelle muodolle heti perään
 	_update_body_size()
 	# muodolla on oma malli: se on sellaisenaan valmis, eikä vanhan goblin-rigin sävyä, hehkua, lisäosia tai skaalaa sovelleta
 	var ap: Dictionary = {} if f.has("model") else f["appearance"]

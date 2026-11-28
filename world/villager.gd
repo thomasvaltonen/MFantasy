@@ -38,7 +38,7 @@ func look_at_player(at: Vector3) -> void:
 	_path = PackedVector3Array()
 	_wait = 2.0
 	_facing = atan2(at.x - global_position.x, at.z - global_position.z)
-	_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+	_em.root.rotation.y = _facing + PI   # mallin juuri katsoo -Z:aan, _facing on atan2(x, z)
 	_em.play("idle", 1.0, 0.2)
 
 
@@ -138,7 +138,7 @@ func _walk(delta: float) -> void:
 	_em.play("jog" if _fleeing else "walk", speed / (3.5 if _fleeing else 1.6), 0.2)
 	global_position = global_position.move_toward(target, speed * delta)
 	_facing = lerp_angle(_facing, atan2(to.x, to.z), minf(1.0, 6.0 * delta))
-	_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+	_em.root.rotation.y = _facing + PI   # mallin juuri katsoo -Z:aan, _facing on atan2(x, z)
 
 
 func _arrive() -> void:
@@ -147,7 +147,7 @@ func _arrive() -> void:
 	if _task.size() >= 3:
 		var look: Vector3 = _task[1]
 		_facing = atan2(look.x - global_position.x, look.z - global_position.z)
-		_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+		_em.root.rotation.y = _facing + PI   # mallin juuri katsoo -Z:aan, _facing on atan2(x, z)
 		_em.play(str(_task[2]) if _em.has_anim(str(_task[2])) else "idle", 1.0, 0.3, true)
 	else:
 		_em.play("idle", 1.0, 0.3)
