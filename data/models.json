@@ -1407,5 +1407,365 @@
    "range": 16
   },
   "arm_spread": 18
+ },
+ "vil_villager_man": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/villager_man_rigged.scn",
+  "scale": 1.89,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_villager_woman": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/villager_woman_rigged.scn",
+  "scale": 1.77,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_elder": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/elder_rigged.scn",
+  "scale": 1.81,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_blacksmith": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/blacksmith_rigged.scn",
+  "scale": 2.02,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_hunter": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/hunter_rigged.scn",
+  "scale": 1.87,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_boy": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/boy_rigged.scn",
+  "scale": 1.42,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_guard": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/guard_rigged.scn",
+  "scale": 1.96,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_monk": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/monk_rigged.scn",
+  "scale": 1.85,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
+ },
+ "vil_merchant": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/villagers/merchant_rigged.scn",
+  "scale": 1.85,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "work": "Fixing_Kneeling",
+   "interact": "Interact"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Fixing_Kneeling"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 10
+  }
  }
 }

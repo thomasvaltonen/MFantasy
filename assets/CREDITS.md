@@ -289,3 +289,6 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 |---|---|---|---|
 | `intro/panels/p15.png`–`p17.png` (alkuperäiset `_source/intro_panels_orig/`, suurennettu 2x ja terävöitetty) | tekoälygeneroitu (käyttäjän tuottama) | käyttäjän tuotos | ✅ |
 | `player/skin_goblin_baby.png`, `player/skin_goblin_weak.png` (turkoosi sävytys `tools/make_player_skin.py`) | johdettu vauvamallin (Meshy) ja goblin-mallin tekstuureista | sama kuin lähdemalleilla | ✅ |
+
+## Kyläläiset (28.11.2026)
+9 ihmishahmoa (`assets/generated/villagers/`): käyttäjän Meshy AI -mallit (lähde `assets/_source/Meshy_AI/Characters/Villagers/`), riggaus `tools/bake_autorig.gd` UAL-luurankoon. ✅ (käyttäjän omat generoinnit).
