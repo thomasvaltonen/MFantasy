@@ -15,6 +15,10 @@ var provoked := false
 var _flee_used := false
 var body_radius := 0.4
 var body_height := 1.0
+var _body_cap: CapsuleShape3D
+var _nav_fitted := false
+var _nav_fit_t := 0.0
+var _nav_fit_tries := 0
 var _nav_class := 0   # navigointiverkon kokoluokka (Region.NAV_CLASSES): iso olento kulkee leveämmällä verkolla, jottei se tartu kulmiin
 var state: S = S.IDLE
 
@@ -140,6 +144,7 @@ func _build_body() -> void:
 	_nav_class = Region.nav_class(r, maxf(h, r * 2.0 + 0.01))
 	# Törmäyskapseli ei saa olla leveämpi kuin oman kokoluokan navigointiverkon agentti (leveä kapseli osui seiniin jatkuvasti verkon reitilläkin: kallis fysiikassa ja jumitti).
 	cap.radius = minf(r, float(Region.NAV_CLASSES[_nav_class]["r"]))
+	_body_cap = cap
 	cap.height = maxf(h, cap.radius * 2.0 + 0.01)
 	shape.shape = cap
 	shape.position.y = cap.height * 0.5
@@ -416,6 +421,11 @@ func _physics_process(delta: float) -> void:
 	if HuntLog.enabled:
 		_log_state()
 	_find_player()
+	if not _nav_fitted:
+		_fit_nav_class(delta)
+	if _leap_t > 0.0:
+		_tick_leap(delta)
+		return
 	if _lod_skip():
 		velocity = Vector3.ZERO
 		return
@@ -499,6 +509,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 	Separation.resolve(self, delta)
 	_check_unstuck(delta)
+	_check_stranded(delta)
 	_update_visuals(delta)
 
 
@@ -862,6 +873,7 @@ func _climb_step(p: Vector3, speed: float, delta: float) -> bool:
 	var dir := to.normalized()
 	if _wall_ahead(dir, 0.35, float(c["probe"])):
 		_climb_dir = dir
+		_climbed = true
 		_climb_from_y = global_position.y
 		_climb_best_y = global_position.y
 		_climb_stall = 0.0
@@ -872,6 +884,130 @@ func _climb_step(p: Vector3, speed: float, delta: float) -> bool:
 	velocity.z = move_toward(velocity.z, dir.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-dir.x, -dir.z), minf(1.0, _turn * delta))
 	return true
+
+
+## Kiivennyt olento ei saa jäädä kiven päälle: jos se ei pääse sieltä kävellen kotiin eikä saalis ole samalla tasolla, se loikkaa alas.
+var _climbed := false
+var _stranded_t := 0.0
+var _stranded_check_t := 0.0
+var _stranded_y := 0.0
+var _leap_t := 0.0
+var _leap_len := 0.0
+var _leap_from := Vector3.ZERO
+var _leap_to := Vector3.ZERO
+
+
+func _check_stranded(delta: float) -> void:
+	if not _climbed or _climb_t > 0.0 or _drop_t > 0.0:
+		return
+	_stranded_check_t += delta
+	if _stranded_check_t < 0.5:
+		return
+	var waited := _stranded_check_t
+	_stranded_check_t = 0.0
+	var c: Dictionary = DataDB.balance["world"]["climb"]
+	var fighting := state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER] and _player_alive() 		and absf(_player.global_position.y - global_position.y) < 0.9 and global_position.distance_to(_player.global_position) < 4.0
+	var falling := not is_on_floor() and absf(global_position.y - _stranded_y) > 0.3   # kiilassa kiven kyljessä ei putoa eikä ole lattialla
+	_stranded_y = global_position.y
+	if fighting or falling:
+		_stranded_t = 0.0
+		return
+	if _walks_home(global_position):
+		_climbed = false   # yhtenäisellä maalla: ei jumissa
+		_stranded_t = 0.0
+		return
+	_stranded_t += waited
+	if _stranded_t < float(c["stranded_s"]):
+		return
+	var land: Variant = _landing_spot()
+	if land == null:
+		return
+	_stranded_t = 0.0
+	_climbed = false
+	_leap_from = global_position
+	_leap_to = land
+	_leap_len = clampf(0.35 + _leap_from.distance_to(_leap_to) * 0.07, 0.45, 1.0)
+	_leap_t = _leap_len
+	var to := _leap_to - _leap_from
+	_facing = atan2(-to.x, -to.z)
+	velocity = Vector3.ZERO
+
+
+## Onko paikasta kävelyreitti kotiin: paikan on oltava navigointiverkolla (kiven laki ei ole) ja reitin päätyttävä kodin luo.
+func _walks_home(at: Vector3) -> bool:
+	var nmap := nav.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(nmap) == 0 or NavigationServer3D.map_get_regions(nmap).is_empty():
+		return true
+	var cp := NavigationServer3D.map_get_closest_point(nmap, at)
+	if absf(at.y - cp.y) > 0.6 or Vector2(at.x - cp.x, at.z - cp.z).length() > 0.8:
+		return false
+	var path := NavigationServer3D.map_get_path(nmap, cp, _home, true)
+	if path.is_empty():
+		return false
+	var end := path[path.size() - 1]
+	return Vector2(end.x - _home.x, end.z - _home.z).length() < 2.5 and absf(end.y - _home.y) < 2.0
+
+
+## Lähin alempi lattian kohta, josta pääsee kävellen kotiin (null, jos ei löydy).
+func _landing_spot() -> Variant:
+	var space := get_world_3d().direct_space_state
+	var other: Variant = null
+	for r in [0.8, 1.4, 2.0, 3.0, 4.5, 6.5]:
+		for i in 12:
+			var at := global_position + Vector3(body_radius + r, 0, 0).rotated(Vector3.UP, TAU * i / 12.0)
+			var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.8, 0), at + Vector3(0, -float(DataDB.balance["world"]["climb"]["max_rise"]), 0), 1)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.6:
+				continue
+			var p: Vector3 = hit["position"]
+			if p.y > global_position.y - 0.3:
+				continue
+			if _walks_home(p):
+				return p + Vector3(0, 0.05, 0)
+			var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), p)
+			if other == null and cp.distance_to(p) < 0.6:
+				other = p + Vector3(0, 0.05, 0)   # varalla: mikä tahansa kuljettava alempi kohta
+	return other
+
+
+func _tick_leap(delta: float) -> void:
+	_leap_t = maxf(0.0, _leap_t - delta)
+	var k := 1.0 - _leap_t / _leap_len
+	global_position = _leap_from.lerp(_leap_to, k) + Vector3.UP * sin(PI * k) * 1.2
+	velocity = Vector3.ZERO
+	if _leap_t <= 0.0:
+		global_position = _leap_to
+		_repath_t = 0.0
+		_nav_goal = Vector3.INF
+	_update_visuals(delta)
+
+
+## Suurimpien kokoluokkien karkeassa verkossa ei ole aina lattiaa olennon omalla asuinpaikalla (lähin kuljettava kohta oli kymmenen metrin päässä
+## kivien päällä, jonne olento sitten jäi): silloin käytetään pienempää luokkaa, jonka verkko kattaa kodin, ja kapeampaa törmäyskapselia.
+func _fit_nav_class(delta: float) -> void:
+	_nav_fit_t -= delta
+	if _nav_fit_t > 0.0:
+		return
+	_nav_fit_t = 1.0
+	var own := nav.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(own) == 0 or NavigationServer3D.map_get_regions(own).is_empty():
+		return   # verkko ei ole vielä valmis
+	if _nav_class == 0 or NavigationServer3D.map_get_closest_point(own, _home).distance_to(_home) <= 2.0:
+		_nav_fitted = true
+		return
+	_nav_fit_tries += 1
+	_nav_fitted = _nav_fit_tries >= 20   # muiden luokkien verkot voivat valmistua myöhemmin: yritetään hetken uudelleen
+	for c in range(_nav_class - 1, -1, -1):
+		var m := Region.nav_map_for(self, c)
+		if NavigationServer3D.map_get_iteration_id(m) > 0 and NavigationServer3D.map_get_closest_point(m, _home).distance_to(_home) <= 1.2:
+			_nav_fitted = true
+			_nav_class = c
+			nav.set_navigation_map(m)
+			if _body_cap != null:
+				_body_cap.radius = minf(body_radius, float(Region.NAV_CLASSES[c]["r"]))
+			_nav_path = PackedVector3Array()
+			_nav_goal = Vector3.INF
+			return
 
 
 func _wall_ahead(dir: Vector3, height: float, reach: float) -> bool:
