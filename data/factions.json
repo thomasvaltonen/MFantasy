@@ -22,7 +22,8 @@
    "grass_viper",
    "wild_horse",
    "village_cow",
-   "village_sheep"
+   "village_sheep",
+    "road_drake"
   ],
   "goal": "defend",
   "desc": "Animals of the open land.",

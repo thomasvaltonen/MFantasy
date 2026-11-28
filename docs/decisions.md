@@ -511,3 +511,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 29.11.2026: **HP:n kasvu hidastettu (käyttäjä).** max_hp-kasvu 4 → 3 tasoa kohti (ennen kerrointa stat_level_scale); taso 20: 52 → 43 HP. Seuraus: heikko aloitusmuoto ei enää kaada kahta itsensä kokoista lajia (web_spider, village_guard) yllätyksellä yhtä varmasti; ne ovat nyt kirjattuja poikkeuksia size_limits-säännössä.
 
 29.11.2026: **Huppu kätkee vain pienen ja keskikokoisen muodon (käyttäjä).** Raja balance.json `world.village.hood_max_size` 1,2; isompi tunnistetaan kuin paljain päin.
+
+29.11.2026: **Seikkailija, tehtävät, liittolaiset ja koettelemukset (käyttäjä).** Suunnitelma `docs/suunnitelma_seikkailija.md`. Tehtävät syntyvät maailmasta (ei ilmoitustaulua, ei karttamerkkejä); liittolaiset auttavat paikaltaan (seuraajia ei palauteta); paluu luolaan kulkee vanhan kaivoksen kautta. Metsätie on oma alue ilman navigointiverkkoa, ja kylään kuljetaan sen kautta (r6:n tiheikkötukko).

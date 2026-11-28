@@ -2,7 +2,26 @@
  "_comment": "Dialogue graphs (core/dialogue.gd). nodes.start is required; choices: text, optional when (condition language), do (effects: counter/add, rep/delta, give/count, message), goto (node id; no goto ends the talk). Counters act as flags (counter >= 1).",
  "speakers": {
   "village": [
-   {"model": "vil_merchant", "dialogue": "village_keeper", "name": "Merchant"}
+   {
+    "model": "vil_merchant",
+    "dialogue": "village_keeper",
+    "name": "Merchant"
+   },
+   {
+    "model": "vil_villager_woman",
+    "dialogue": "village_woman",
+    "name": "Villager"
+   },
+   {
+    "model": "vil_hunter",
+    "dialogue": "village_hunter",
+    "name": "Hunter"
+   },
+   {
+    "model": "vil_elder",
+    "dialogue": "village_elder",
+    "name": "Elder"
+   }
   ]
  },
  "dialogues": {
@@ -45,6 +64,114 @@
         "gte": 1
        },
        "goto": "need"
+      },
+      {
+       "text": "Do the old ones eat well?",
+       "when": {
+        "quest": "ember_food",
+        "eq": 1
+       },
+       "goto": "ember_food_offer"
+      },
+      {
+       "text": "About the meat.",
+       "when": {
+        "quest": "ember_food",
+        "eq": 2
+       },
+       "goto": "ember_food_wait"
+      },
+      {
+       "text": "I brought meat.",
+       "when": {
+        "quest": "ember_food",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "ember_food",
+         "action": "claim"
+        }
+       ],
+       "goto": "ember_food_done"
+      },
+      {
+       "text": "Is there anything to watch?",
+       "when": {
+        "quest": "ember_watch",
+        "eq": 1
+       },
+       "goto": "ember_watch_offer"
+      },
+      {
+       "text": "About the boarded mouth.",
+       "when": {
+        "quest": "ember_watch",
+        "eq": 2
+       },
+       "goto": "ember_watch_wait"
+      },
+      {
+       "text": "I felt its breath.",
+       "when": {
+        "quest": "ember_watch",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "ember_watch",
+         "action": "claim"
+        }
+       ],
+       "goto": "ember_watch_done"
+      },
+      {
+       "text": "Let me rest by the fire.",
+       "when": {
+        "quest": "ember_food",
+        "eq": 4
+       },
+       "do": [
+        {
+         "heal": 1
+        },
+        {
+         "message": "[The old ones keep watch while you sleep]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Do you have anything for the road?",
+       "when": {
+        "all": [
+         {
+          "quest": "ember_food",
+          "eq": 4
+         },
+         {
+          "supplies": "ember",
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "supplies": "ember"
+        },
+        {
+         "give": "raw_meat",
+         "count": 2
+        },
+        {
+         "give": "glow_mushroom",
+         "count": 3
+        },
+        {
+         "message": "[The old ones share what they have]"
+        }
+       ],
+       "goto": "start"
       },
       {
        "text": "Nothing. I am leaving."
@@ -154,6 +281,80 @@
        "goto": "start"
       }
      ]
+    },
+    "ember_food_offer": {
+     "text": "We eat what the road drops. Five cuts of meat would feed the old fire for a week, and the old ones remember who feeds them.",
+     "choices": [
+      {
+       "text": "I will bring meat.",
+       "do": [
+        {
+         "quest": "ember_food",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ember_food_wait": {
+     "text": "The pot is still empty.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ember_food_done": {
+     "text": "Then sit with us. Your place by the fire is yours again.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ember_watch_offer": {
+     "text": "The boarded mouth in the rock. At night something warm breathes through the boards. Go and stand before it, and tell me what you felt.",
+     "choices": [
+      {
+       "text": "I will go.",
+       "do": [
+        {
+         "quest": "ember_watch",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ember_watch_wait": {
+     "text": "Stand close. Close enough to feel it.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ember_watch_done": {
+     "text": "Then the shaman was right to wait for you. Speak with them.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -192,6 +393,36 @@
       {
        "text": "I am looking for work.",
        "goto": "work"
+      },
+      {
+       "text": "About the carts that do not arrive.",
+       "when": {
+        "quest": "lost_carts",
+        "eq": 1
+       },
+       "goto": "lost_carts_offer"
+      },
+      {
+       "text": "About the road.",
+       "when": {
+        "quest": "lost_carts",
+        "eq": 2
+       },
+       "goto": "lost_carts_wait"
+      },
+      {
+       "text": "The robbers will not stop another cart.",
+       "when": {
+        "quest": "lost_carts",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "lost_carts",
+         "action": "claim"
+        }
+       ],
+       "goto": "lost_carts_done"
       },
       {
        "text": "Goodbye."
@@ -255,6 +486,43 @@
        "goto": "start"
       }
      ]
+    },
+    "lost_carts_offer": {
+     "text": "Someone is waiting for them on the forest road. Men, not beasts. I cannot leave the gate to find out how many.",
+     "choices": [
+      {
+       "text": "I will deal with them.",
+       "do": [
+        {
+         "quest": "lost_carts",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "lost_carts_wait": {
+     "text": "No cart yet. Nothing has changed.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "lost_carts_done": {
+     "text": "Then I owe you a quiet night. The village owes you more.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -307,6 +575,81 @@
          "add": 1
         }
        ]
+      },
+      {
+       "text": "Do you need anything gathered?",
+       "when": {
+        "quest": "winter_stores",
+        "eq": 1
+       },
+       "goto": "winter_stores_offer"
+      },
+      {
+       "text": "About the mushrooms.",
+       "when": {
+        "quest": "winter_stores",
+        "eq": 2
+       },
+       "goto": "winter_stores_wait"
+      },
+      {
+       "text": "Here are your mushrooms.",
+       "when": {
+        "quest": "winter_stores",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "winter_stores",
+         "action": "claim"
+        }
+       ],
+       "goto": "winter_stores_done"
+      },
+      {
+       "text": "A bed for the night?",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 1
+         },
+         {
+          "flag": "hooded",
+          "gte": 1
+         }
+        ]
+       },
+       "goto": "bed"
+      },
+      {
+       "text": "Something better, for a known adventurer.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 2
+         },
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "pouch": "mineral",
+          "gte": 10
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 10
+        },
+        {
+         "gear": 3
+        }
+       ],
+       "goto": "start"
       },
       {
        "text": "Nothing, thanks."
@@ -424,6 +767,518 @@
      "choices": [
       {
        "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "winter_stores_offer": {
+     "text": "The stores are thin. Eight of those glowing mushrooms and I will call us square for something to wear.",
+     "choices": [
+      {
+       "text": "I will bring them.",
+       "do": [
+        {
+         "quest": "winter_stores",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "winter_stores_wait": {
+     "text": "Eight, glowing, not trampled.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "winter_stores_done": {
+     "text": "Good weight. Here is your due.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bed": {
+     "text": "The loft is dry. No questions.",
+     "choices": [
+      {
+       "text": "Sleep.",
+       "do": [
+        {
+         "heal": 1
+        },
+        {
+         "message": "[You sleep safely and wake whole]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_woman": {
+   "speaker": "Villager",
+   "nodes": {
+    "start": {
+     "text": "Mind the mud. And mind your own business, if it suits you.",
+     "choices": [
+      {
+       "text": "Is something troubling you?",
+       "when": {
+        "quest": "mine_vermin",
+        "eq": 1
+       },
+       "goto": "mine_vermin_offer"
+      },
+      {
+       "text": "About the rats.",
+       "when": {
+        "quest": "mine_vermin",
+        "eq": 2
+       },
+       "goto": "mine_vermin_wait"
+      },
+      {
+       "text": "The rats are dealt with.",
+       "when": {
+        "quest": "mine_vermin",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "mine_vermin",
+         "action": "claim"
+        }
+       ],
+       "goto": "mine_vermin_done"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "mine_vermin_offer": {
+     "text": "Rats, big ones, out by the boarded mine and along the road. They get into everything. Three less and I would sleep.",
+     "choices": [
+      {
+       "text": "I will see to them.",
+       "do": [
+        {
+         "quest": "mine_vermin",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "mine_vermin_wait": {
+     "text": "Still scratching at night. Take your time, but not too much of it.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "mine_vermin_done": {
+     "text": "You did? Here, take this. It was meant for the dog we no longer have.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_hunter": {
+   "speaker": "Hunter",
+   "nodes": {
+    "start": {
+     "text": "You move quietly for a traveller. That is not a complaint.",
+     "choices": [
+      {
+       "text": "Anything worth hunting?",
+       "when": {
+        "quest": "road_wolves",
+        "eq": 1
+       },
+       "goto": "road_wolves_offer"
+      },
+      {
+       "text": "About the wolves.",
+       "when": {
+        "quest": "road_wolves",
+        "eq": 2
+       },
+       "goto": "road_wolves_wait"
+      },
+      {
+       "text": "The wolves will trouble no one.",
+       "when": {
+        "quest": "road_wolves",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "road_wolves",
+         "action": "claim"
+        }
+       ],
+       "goto": "road_wolves_done"
+      },
+      {
+       "text": "You look like you have a bigger worry.",
+       "when": {
+        "quest": "road_beast",
+        "eq": 1
+       },
+       "goto": "road_beast_offer"
+      },
+      {
+       "text": "About the beast.",
+       "when": {
+        "quest": "road_beast",
+        "eq": 2
+       },
+       "goto": "road_beast_wait"
+      },
+      {
+       "text": "The beast is dead.",
+       "when": {
+        "quest": "road_beast",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "road_beast",
+         "action": "claim"
+        }
+       ],
+       "goto": "road_beast_done"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "road_wolves_offer": {
+     "text": "Wolves on the forest road. Three of them gone and the carts can pass without a prayer.",
+     "choices": [
+      {
+       "text": "I will hunt them.",
+       "do": [
+        {
+         "quest": "road_wolves",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "road_wolves_wait": {
+     "text": "I still hear them at dusk. Come back when it is quiet.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "road_wolves_done": {
+     "text": "I heard the silence before you did. This is yours.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "road_beast_offer": {
+     "text": "Beyond the stones, off the road, something with wings has made its bed. I have watched it for two winters. If you go, I will be on the rock above it with my bow.",
+     "choices": [
+      {
+       "text": "We will hunt it.",
+       "do": [
+        {
+         "quest": "road_beast",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "road_beast_wait": {
+     "text": "It still breathes. When you go, I will already be there.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "road_beast_done": {
+     "text": "I saw it fall. I never thought I would say this to your kind: you have a friend in this village.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_elder": {
+   "speaker": "Elder",
+   "nodes": {
+    "start": {
+     "text": "Sit a moment, if your legs are not in a hurry.",
+     "choices": [
+      {
+       "text": "What do you know of the road?",
+       "when": {
+        "quest": "old_stones",
+        "eq": 1
+       },
+       "goto": "old_stones_offer"
+      },
+      {
+       "text": "About the stones.",
+       "when": {
+        "quest": "old_stones",
+        "eq": 2
+       },
+       "goto": "old_stones_wait"
+      },
+      {
+       "text": "I stood among the stones.",
+       "when": {
+        "quest": "old_stones",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "old_stones",
+         "action": "claim"
+        }
+       ],
+       "goto": "old_stones_done"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "old_stones_offer": {
+     "text": "There are standing stones past the halfway. My grandmother said they were put there to warn, not to honour. Go and look, and tell me what you saw.",
+     "choices": [
+      {
+       "text": "I will look.",
+       "do": [
+        {
+         "quest": "old_stones",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "old_stones_wait": {
+     "text": "Have you stood among them yet?",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "old_stones_done": {
+     "text": "Then listen, because I only say this once.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "ember_shaman": {
+   "speaker": "Ember Shaman",
+   "nodes": {
+    "start": {
+     "text": "The fire spits when you come near. It did that the day you were born.",
+     "choices": [
+      {
+       "text": "The scout sent me.",
+       "when": {
+        "quest": "deep_fire",
+        "eq": 1
+       },
+       "goto": "deep_fire_offer"
+      },
+      {
+       "text": "About the stone.",
+       "when": {
+        "quest": "deep_fire",
+        "eq": 2
+       },
+       "goto": "deep_fire_wait"
+      },
+      {
+       "text": "Here is the stone.",
+       "when": {
+        "quest": "deep_fire",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "deep_fire",
+         "action": "claim"
+        }
+       ],
+       "goto": "deep_fire_done"
+      },
+      {
+       "text": "What waits below?",
+       "when": {
+        "quest": "giants_end",
+        "eq": 1
+       },
+       "goto": "giants_end_offer"
+      },
+      {
+       "text": "About the great ones.",
+       "when": {
+        "quest": "giants_end",
+        "eq": 2
+       },
+       "goto": "giants_end_wait"
+      },
+      {
+       "text": "The embers are mine.",
+       "when": {
+        "quest": "giants_end",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "giants_end",
+         "action": "claim"
+        }
+       ],
+       "goto": "giants_end_done"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "deep_fire_offer": {
+     "text": "Beneath the boards runs the old road down. To open it we need three lumps of the cave's bone-stone, to wake the old wards. Bring them.",
+     "choices": [
+      {
+       "text": "I will bring the stone.",
+       "do": [
+        {
+         "quest": "deep_fire",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "deep_fire_wait": {
+     "text": "Three lumps. The wards are patient. I am less so.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "deep_fire_done": {
+     "text": "The way is open. Take the old fire with you; the great ones below will feel it.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "giants_end_offer": {
+     "text": "Three great ones hold the old embers in the deep. Without those embers we cannot follow the Chief. Take them back, one by one.",
+     "choices": [
+      {
+       "text": "I will take them back.",
+       "do": [
+        {
+         "quest": "giants_end",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "giants_end_wait": {
+     "text": "I would feel it in the fire if they were all gone.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "giants_end_done": {
+     "text": "I felt each one wake. Now we can speak of where the Chief went.",
+     "choices": [
+      {
+       "text": "Back.",
        "goto": "start"
       }
      ]

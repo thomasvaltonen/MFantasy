@@ -3,9 +3,10 @@ extends RefCounted
 ## Dialogue runner (data/dialogue.json). A dialogue is a graph of nodes; each node has the speaker's text and choices. Choices can carry a condition
 ## ("when", the same condition language as skills and evolutions) and effects ("do"), and lead to another node ("goto") or end the talk (no goto).
 ## Effects: {"counter": name, "add": n} (also used as flags: a counter >= 1), {"rep": faction, "delta": n}, {"give": item, "count": n},
-## {"take": item, "count": n} (barter: removes from the pouch), {"gear": tier} (a random piece of gear), {"message": text}. A node may have its own "do" effects, run when the node is entered.
+## {"take": item, "count": n} (barter: removes from the pouch), {"gear": tier} (a random piece of gear), {"message": text},
+## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered.
 
-const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message"]
+const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies"]
 
 var id := ""
 var def: Dictionary = {}
@@ -90,6 +91,15 @@ func apply_effect(e: Dictionary) -> void:
 		var piece := RegionGen.pick_equipment(GameState.rng, int(e["gear"]))
 		GameState.run.equipment.add_item(piece)
 		Events.message.emit("[You received: %s]" % str(DataDB.equipment["items"][piece]["name"]), "info")
+	if e.has("quest"):
+		if str(e.get("action", "accept")) == "claim":
+			Quests.claim(GameState.world, GameState.run, str(e["quest"]))
+		else:
+			Quests.accept(GameState.world, str(e["quest"]))
+	if e.has("heal"):
+		Events.safe_rest.emit()
+	if e.has("supplies"):
+		Quests.take_supplies(GameState.world, str(e["supplies"]))
 	if e.has("message"):
 		Events.message.emit(str(e["message"]), "info")
 

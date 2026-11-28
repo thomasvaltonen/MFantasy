@@ -20,6 +20,7 @@ var tribes: Dictionary = {}   # heimopesät: jättiläisen kansa (data/tribes.js
 var discoveries: Dictionary = {}
 var props: Dictionary = {}
 var survival: Dictionary = {}
+var quests: Dictionary = {}
 var audio: Dictionary = {}
 var dialogue: Dictionary = {}
 var errors: Array[String] = []
@@ -52,6 +53,7 @@ func _ready() -> void:
 	discoveries = _load_json("res://data/discoveries.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
+	quests = _load_json("res://data/quests.json")
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
 	var life := _load_json("res://data/outdoor_life.json")
@@ -67,6 +69,9 @@ func _ready() -> void:
 		var v: Dictionary = reg["outdoor"]["village"]
 		v["houses"] = grow["houses"]
 		v["radius"] = grow["radius"]
+		if grow.has("route_end"):   # tie päättyy suuremman kylän portille
+			var pts: Array = reg["outdoor"]["route"]["points"]
+			pts[pts.size() - 1] = grow["route_end"]
 		for flat in reg["cave"].get("ground_flat", []):   # kylän alla tasainen maa myös uusille taloille
 			if absf(float(flat["center"][0]) - float(v["center"][0])) < 0.1 and absf(float(flat["center"][1]) - float(v["center"][1])) < 0.1:
 				flat["radius"] = grow["ground_flat_radius"]
@@ -82,6 +87,7 @@ func _ready() -> void:
 	_validate_rooms()
 	_validate_props()
 	_validate_survival()
+	errors.append_array(Quests.validate())
 	errors.append_array(Dialogue.validate_all(dialogue))
 	for e in errors:
 		push_error(e)

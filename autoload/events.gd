@@ -19,6 +19,7 @@ signal evolved(form_id: String)
 signal evolution_phase(phase: String)   # "show", "end" tai "interrupted" (HUD piilottaa paneelit)
 ## A talkable figure was used (DialogueTrigger): the HUD opens the dialogue panel.
 signal dialogue_requested(dialogue_id: String, speaker: String)
+signal safe_rest   ## sleeping safely among allies: full health
 signal run_won
 signal appraised(type_id: String)
 ## Jatkuva toiminta sekunteina, esim. ("sneak", 0.016)

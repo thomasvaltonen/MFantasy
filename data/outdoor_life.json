@@ -7,7 +7,59 @@
     "length": 1000,
     "half_width": 45,
     "trees_per_100m": 240,
-    "grass_per_100m": 420
+    "grass_per_100m": 420,
+    "sites": {
+     "camp": [
+      [
+       525,
+       12
+      ]
+     ],
+     "cart": [
+      [
+       330,
+       7
+      ]
+     ],
+     "stones": [
+      [
+       660,
+       -8
+      ]
+     ],
+     "wreck": [
+      [
+       744,
+       12
+      ]
+     ],
+     "bones": [
+      [
+       752,
+       15
+      ]
+     ]
+    },
+    "items": {
+     "glow_mushroom": 14
+    },
+    "clearings": [
+     [
+      760,
+      24,
+      17
+     ]
+    ],
+    "ally": {
+     "model": "vil_hunter",
+     "quest": "road_beast",
+     "target": "road_drake",
+     "x": 772,
+     "z_off": 36,
+     "every_s": 4.5,
+     "damage": 14,
+     "range": 40
+    }
    },
    "outdoor": {},
    "mood": "outdoor",
@@ -34,29 +86,6 @@
      ]
     }
    ],
-   "sites": {
-    "camp": [
-     [
-      525,
-      12
-     ]
-    ],
-    "cart": [
-     [
-      330,
-      7
-     ]
-    ],
-    "stones": [
-     [
-      660,
-      -8
-     ]
-    ]
-   },
-   "items": {
-    "glow_mushroom": 14
-   },
    "wanderers": [
     {
      "id": "f1",
@@ -297,6 +326,21 @@
       ]
      ],
      "reason": "patrol"
+    },
+    {
+     "id": "beast",
+     "species": "road_drake",
+     "pos": [
+      760,
+      24
+     ],
+     "route": [
+      [
+       761,
+       25
+      ]
+     ],
+     "reason": "patrol"
     }
    ]
   }
@@ -329,6 +373,26 @@
       0.55,
       0.83
      ]
+    },
+    {
+     "id": "road_mine",
+     "pos": [
+      -11.2,
+      -12.4
+     ],
+     "to": "r3",
+     "to_id": "road_deep",
+     "inward": [
+      -0.35,
+      0.94
+     ],
+     "arrive": 4.5,
+     "style": "road",
+     "requires": {
+      "quest": "deep_fire",
+      "eq": 4
+     },
+     "blocked": "[Boards nailed across the old mine. Something warm breathes behind them.]"
     }
    ],
    "barrier": {
@@ -478,6 +542,30 @@
      "reason": "patrol"
     }
    ]
+  },
+  "r3": {
+   "roads": [
+    {
+     "id": "road_deep",
+     "pos": [
+      0.0,
+      46.0
+     ],
+     "to": "r6",
+     "to_id": "road_mine",
+     "inward": [
+      0.0,
+      -1.0
+     ],
+     "arrive": 3,
+     "style": "hollow",
+     "requires": {
+      "quest": "deep_fire",
+      "eq": 4
+     },
+     "blocked": "[An old stair climbs into the dark, choked with fallen stone.]"
+    }
+   ]
   }
  },
  "village": {
@@ -485,7 +573,11 @@
   "r6": {
    "houses": 10,
    "radius": 24.0,
-   "ground_flat_radius": 31.0
+   "ground_flat_radius": 31.0,
+   "route_end": [
+    23.5,
+    41.5
+   ]
   }
  }
 }

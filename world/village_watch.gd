@@ -97,7 +97,9 @@ func recognise_range(player: Player) -> float:
 	if hooded() and hood_hides(player):
 		r = float(c["hood_close_m"])
 		var speed := Vector2(player.velocity.x, player.velocity.z).length()
-		if speed > float(DataDB.balance["player"]["walk_speed"]) + 0.5:
+		if Quests.rank(GameState.world) >= int(c.get("trusted_rank", 2)):
+			pass   # tunnettu seikkailija: huppupäisen juoksu ja hiipiminen eivät herätä epäilyksiä
+		elif speed > float(DataDB.balance["player"]["walk_speed"]) + 0.5:
 			r = float(c["hood_run_m"])
 		elif player.sneaking:
 			r = float(c["hood_sneak_m"])   # hiipivä huppupää herättää epäilyksiä

@@ -630,6 +630,13 @@ func _site_ember_camp(c: Vector2) -> void:
 			talk.speaker = "Ember Scout"
 			talk.position = Vector3(0, 0.8, 0)
 			kin_fig.add_child(talk)
+	var shaman: Node3D = ember_figures.get("ember_shaman")
+	if shaman != null:
+		var st := DialogueTrigger.new()
+		st.dialogue_id = "ember_shaman"
+		st.speaker = "Ember Shaman"
+		st.position = Vector3(0, 1.0, 0)
+		shaman.add_child(st)
 
 
 ## Leirin hahmo: paikallaan seisova, katsoo tuleen, tutkittava (F) ja kiinteä. model_id "" = tavallinen goblin-rigi (heimolainen).
@@ -793,6 +800,8 @@ func _barrier() -> void:
 	for t in cfg.get("roads", []):
 		var at := Vector2(float(t["pos"][0]), float(t["pos"][1]))
 		avoid.append([at, 3.5])
+		if not t.get("requires", {}).is_empty():
+			continue   # suljettu reitti (vanha kaivos) ei saa viittaa
 		var inward := Vector2(float(t["inward"][0]), float(t["inward"][1])).normalized()
 		_place("wooden_signpost", at + Vector2(-inward.y, inward.x) * 2.6, atan2(inward.x, inward.y))
 	var b: Dictionary = cfg.get("barrier", {})
@@ -817,13 +826,14 @@ func _barrier() -> void:
 			var gq: Variant = ground_at(q.x, q.y)
 			if gq == null or houses.any(func(h: Dictionary) -> bool: return Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z).distance_to(q) < 7.0):
 				continue
+			if (cfg.get("sites", []) as Array).any(func(st: Dictionary) -> bool: return Vector2(float(st["pos"][0]), float(st["pos"][1])).distance_to(q) < float(st.get("clear", 7.0))):
+				continue   # kohteiden aukiot pysyvät puuttomina (seinä pitää silti)
 			var name_v: String = trees[rng.randi() % trees.size()]
 			var size_v := float(asset_defs()[name_v]["size"]) * rng.randf_range(0.7, 1.0)
 			if not per.has(name_v):
 				per[name_v] = []
 			(per[name_v] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v), gq + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.1, 0)))
-			tree_points.append(q)
-			stats["trees"] += 1
+			tree_points.append(q)   # ei lasketa stats["trees"]:iin: se rajaa metsän määrää
 		s += 2.0
 	for name_v in per:
 		_multimesh(_mesh_of(MESHY + str(name_v) + ".glb"), per[name_v], true, 150.0, 55.0, 24.0)

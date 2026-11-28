@@ -5,7 +5,7 @@ extends VBoxContainer
 signal tab_changed(tab: String)
 signal refresh_requested
 
-const TABS := [["inv", "Inventory"], ["skills", "Skills"]]
+const TABS := [["inv", "Inventory"], ["skills", "Skills"], ["tasks", "Tasks"]]
 const TIER_COLORS := [Color(0.72, 0.68, 0.6), Color(0.45, 0.78, 1.0), Color(1.0, 0.75, 0.3)]
 
 ## Button whose hover tooltip is a game-style item card that pops up next to the mouse.
@@ -95,6 +95,8 @@ func _build() -> void:
 	match tab:
 		"inv":
 			_build_inventory()
+		"tasks":
+			_build_tasks()
 		_:
 			_build_skills()
 	add_child(_rule())
@@ -144,6 +146,52 @@ func _label(text: String, size := 16, color := UiStyle.TEXT, wrap := 0.0) -> Lab
 func _rule() -> Control:
 	var s := HSeparator.new()
 	return s
+
+
+# --- Tehtävät ----------------------------------------------------------------------------------
+
+## Mitä on luvattu ja kenelle, mitä on tehty, ja ketkä ovat liittolaisia. Ei karttamerkkejä eikä sijainteja.
+func _build_tasks() -> void:
+	var world: WorldState = GameState.world
+	var run := GameState.run
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	box.add_child(_label("In the village: %s" % Quests.rank_name(world), UiStyle.F_SUB, Noir.ACCENT))
+	var allies: Array[String] = []
+	if Quests.claimed(world, "ember_food"):
+		allies.append("The keepers of the old fire: rest and supplies at their camp")
+	if Quests.accepted(world, "road_beast") or Quests.claimed(world, "road_beast"):
+		allies.append("The hunter: a bow at your side where the beast sleeps")
+	if Quests.claimed(world, "deep_fire"):
+		allies.append("Blessing of the old fire: your blows bite the great ones harder")
+	for a in allies:
+		box.add_child(_label(a, UiStyle.F_BODY, UiStyle.TEXT))
+	var open_tasks: Array = []
+	var done: Array = []
+	for id in Quests.defs():
+		var st := Quests.state(world, run, id)
+		if st == Quests.CLAIMED:
+			done.append(id)
+		elif Quests.accepted(world, id):
+			open_tasks.append(id)
+	box.add_child(_label("Under way", UiStyle.F_SUB, UiStyle.MUTED))
+	if open_tasks.is_empty():
+		box.add_child(_label("Nothing promised to anyone.", UiStyle.F_BODY, UiStyle.MUTED))
+	for id in open_tasks:
+		var q: Dictionary = Quests.defs()[id]
+		var p := Quests.progress(world, run, id)
+		var tail := "done: tell the %s" % q["giver"] if int(p[0]) >= int(p[1]) else "%d / %d" % [p[0], p[1]]
+		box.add_child(_label("%s  (%s)   %s" % [q["title"], q["giver"], tail], UiStyle.F_BODY, UiStyle.TEXT))
+	if not done.is_empty():
+		box.add_child(_label("Done", UiStyle.F_SUB, UiStyle.MUTED))
+		for id in done:
+			box.add_child(_label(str(Quests.defs()[id]["title"]), UiStyle.F_BODY, UiStyle.MUTED))
 
 
 # --- Inventaario ---------------------------------------------------------------------------------

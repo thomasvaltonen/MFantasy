@@ -16,6 +16,7 @@ const FREE_HALF := 5.0       # no trees closer than this to the path centre
 var length := 1000.0
 var half_w := HALF_W
 var grass_per_100m := 0
+var clearings: Array = []   ## [x, poikkeama tiestä, säde]: aukiot ilman puita
 var stream_all := false   ## maaston törmäys koko matkalle (olennot tarvitsevat lattian myös kaukana pelaajasta)
 var seed_v := 7
 var trees_per_100m := 390
@@ -131,6 +132,8 @@ func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void
 		var z := path_z(x) + rng.randf_range(-half_w, half_w)
 		if absf(z - path_z(x)) < FREE_HALF + 1.5 * _noise.get_noise_1d(x * 0.5):
 			continue   # the road stays free of trees
+		if clearings.any(func(c: Array) -> bool: return Vector2(x - float(c[0]), z - (path_z(float(c[0])) + float(c[1]))).length() < float(c[2])):
+			continue
 		var id: String = ids[rng.randi() % ids.size()]
 		var sz := float(Outdoor.asset_defs()[id]["size"]) * rng.randf_range(0.85, 1.2)
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sz)

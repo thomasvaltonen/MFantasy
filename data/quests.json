@@ -1,0 +1,21 @@
+{
+ "_comment": "Tasks that grow out of the world (core/quests.gd). A giver offers them through dialogue; deeds count even before accepting. goal types: kill {species,count}, deliver {item,count}, visit {place}, giants {count}. Prerequisites: after (claimed task), rank (index in ranks). Reward: standing, rep{faction:delta}, give{item:count}, gear tier, skill_points, message.",
+ "blessing_vs_giants": 0.3,
+ "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
+ "places": {
+  "standing_stones": {"region": "forest", "x": 660, "z_off": -8, "radius": 9},
+  "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9}
+ },
+ "quests": {
+  "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
+  "winter_stores": {"title": "Stores for the winter", "giver": "Merchant", "goal": {"type": "deliver", "item": "glow_mushroom", "count": 8}, "reward": {"standing": 1, "gear": 1, "rep": {"humans": 4}}},
+  "road_wolves": {"title": "Wolves on the road", "giver": "Hunter", "goal": {"type": "kill", "species": "gray_wolf", "count": 3}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 6}}},
+  "lost_carts": {"title": "The carts that do not arrive", "giver": "Gate Guard", "goal": {"type": "kill", "species": "road_bandit", "count": 2}, "reward": {"standing": 1, "gear": 1, "rep": {"humans": 8}}},
+  "old_stones": {"title": "The stones along the road", "giver": "Elder", "goal": {"type": "visit", "place": "standing_stones"}, "reward": {"standing": 1, "skill_points": 1, "message": "[The elder shares what the old stones were raised to warn of: something large nests beyond them]"}},
+  "road_beast": {"title": "The beast beyond the stones", "giver": "Hunter", "rank": 2, "goal": {"type": "kill", "species": "road_drake", "count": 1}, "reward": {"standing": 3, "gear": 3, "skill_points": 3, "rep": {"humans": 20}, "message": "[The road is open again. The village will remember who made it so]"}},
+  "ember_food": {"title": "Food for the old fire", "giver": "Ember Scout", "goal": {"type": "deliver", "item": "raw_meat", "count": 5}, "reward": {"rep": {"hearth": 25}, "message": "[The fire's keepers count you as one of their own again]"}},
+  "ember_watch": {"title": "The boarded mouth", "giver": "Ember Scout", "after": "ember_food", "goal": {"type": "visit", "place": "mine_mouth"}, "reward": {"skill_points": 1, "rep": {"hearth": 5}}},
+  "deep_fire": {"title": "What sleeps below", "giver": "Ember Shaman", "after": "ember_watch", "goal": {"type": "deliver", "item": "mineral", "count": 3}, "reward": {"rep": {"hearth": 10}, "message": "[The boards of the old mine are broken open. Something warm settles on your skin: the blessing of the old fire]"}},
+  "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
+ }
+}

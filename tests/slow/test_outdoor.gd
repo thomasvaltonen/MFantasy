@@ -58,10 +58,13 @@ func test_route_is_free_of_trees_and_forest_lines_it() -> void:
 	var near := 0
 	for p in o.tree_points:
 		var d := o._route_dist((p as Vector2).x, (p as Vector2).y)
+		var b: Dictionary = o.cfg.get("barrier", {})
+		if not b.is_empty() and absf(((p as Vector2) - Vector2(float(b["point"][0]), float(b["point"][1]))).dot(Vector2(float(b["normal"][0]), float(b["normal"][1])).normalized())) < 3.0:
+			continue   # tien tukko: tarkoituksella reitin poikki, kierto metsätien kautta
 		assert_gte(d, half, "reitti on puuton (puu %s, etäisyys %.1f)" % [str(p), d])
 		if d < 14.0:
 			near += 1
-	assert_gte(near, 20, "reitin reunoilla on tiheä metsä (%d puuta 14 m:n sisällä)" % near)
+	assert_gte(near, 10, "reitin reunoilla on metsää (%d puuta 14 m:n sisällä); ulkoalueen tie on lyhyt, pitkä metsätie on oma alueensa" % near)
 
 
 func test_route_ends_at_the_village_gate() -> void:

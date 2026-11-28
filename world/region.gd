@@ -131,6 +131,7 @@ func _build_forest() -> void:
 	forest.half_w = float(f["half_width"])
 	forest.trees_per_100m = int(f["trees_per_100m"])
 	forest.grass_per_100m = int(f["grass_per_100m"])
+	forest.clearings = f.get("clearings", [])
 	forest.stream_all = true   # olennot koko matkalla tarvitsevat lattian, eivät vain pelaajan lähellä
 	add_child(forest)
 	forest.build(float(f["length"]), hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0))
@@ -172,6 +173,13 @@ func _build_forest() -> void:
 	def = def.duplicate()
 	def["wanderers"] = _forest_wanderers
 	await _spawn_wanderers(st)
+	var ally: Dictionary = def["forest"].get("ally", {})
+	if not ally.is_empty():
+		var archer := AllyArcher.new()
+		archer.cfg = ally
+		var ax := float(ally["x"])
+		archer.position = floor_at(ax, forest.path_z(ax) + float(ally["z_off"]))
+		add_child(archer)
 	Events.enemy_died.connect(_on_enemy_died)
 	build_finished.emit()
 
@@ -181,10 +189,12 @@ var _forest_wanderers: Array = []
 
 ## Kiintopisteet matkan varrella: hylätty leiri, kaatunut kärry ja seisovat kivet.
 func _forest_sites(maker: Outdoor) -> void:
-	var sites: Dictionary = def["forest"].get("sites", def.get("sites", {})) if def["forest"].has("sites") else def.get("sites", {})
+	var sites: Dictionary = def["forest"].get("sites", {})
 	var pieces := {"camp": [["stone_bench", 0.0, 0.0], ["firewood_stack", 2.2, 1.0], ["wooden_crate", -2.0, 1.4], ["wooden_barrel", -1.4, -2.0]],
 		"cart": [["handcart", 0.0, 0.0], ["wooden_crate", 1.8, 0.6], ["clay_pot", 1.2, -1.4]],
-		"stones": [["stone_well", 0.0, 0.0], ["stone_bench", 3.0, 0.0]]}
+		"stones": [["stone_well", 0.0, 0.0], ["stone_bench", 3.0, 0.0]],
+		"wreck": [["handcart", 0.0, 0.0], ["wooden_crate", 2.4, -0.8], ["wooden_barrel", -1.8, 1.6]],
+		"bones": [["clay_pot", 0.0, 0.0], ["wooden_fence", 1.6, 1.2]]}
 	for kind in sites:
 		for at in sites[kind]:
 			var x := float(at[0])
@@ -1364,6 +1374,8 @@ func _add_transition(t: Dictionary) -> void:
 	var tr := Transition.new()
 	tr.def = t
 	tr.region_id = id
+	tr.requires = t.get("requires", {})
+	tr.blocked_msg = str(t.get("blocked", ""))
 	tr.position = floor_at(float(t["pos"][0]), float(t["pos"][1]))
 	add_child(tr)
 	tr.triggered.connect(func(x: Transition) -> void: transition_requested.emit(x))
@@ -1372,7 +1384,7 @@ func _add_transition(t: Dictionary) -> void:
 func _spawn_transitions() -> void:
 	for t in def.get("roads", []):
 		var road: Dictionary = (t as Dictionary).duplicate()
-		road["style"] = "road"
+		road["style"] = str(road.get("style", "road"))
 		_add_transition(road)
 	for t in def.get("transitions", []):
 		var tr := Transition.new()

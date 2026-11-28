@@ -92,6 +92,7 @@ var _stamina_regen_base := 16.0
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed_heal)
 	Events.dealt_damage.connect(_note_combat)
+	Events.safe_rest.connect(func() -> void: vitals.heal(99999.0))
 	Events.took_damage.connect(_note_combat)
 	# Epätasainen maasto: rinteet kävellään, alamäessä pysytään kiinni maassa
 	floor_max_angle = deg_to_rad(52.0)
@@ -828,6 +829,8 @@ func _situation_mult(e: Enemy) -> float:
 		m += mod("dark_damage")
 	if global_position.y > e.global_position.y + 0.6:
 		m += mod("high_ground_damage")
+	if e.is_giant and Quests.claimed(GameState.world, "deep_fire"):
+		m += float(DataDB.quests.get("blessing_vs_giants", 0.0))   # vanhan tulen siunaus (liittolaiset)
 	return m
 
 

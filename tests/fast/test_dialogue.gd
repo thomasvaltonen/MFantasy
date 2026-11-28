@@ -88,7 +88,7 @@ func test_panel_sits_at_the_bottom_inside_the_screen_and_choices_work() -> void:
 	for c in p._box.get_children():
 		if c is Button:
 			buttons += 1
-	assert_eq(buttons, 2, "two visible choices at the start")
+	assert_gte(buttons, 2, "the two story choices, plus a task when one is offered")
 	p._pick(0)
 	assert_eq(p.dialogue.node_id, "pit")
 	p.close()

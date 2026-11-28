@@ -41,6 +41,9 @@ func _ready() -> void:
 	fl.add_child(_fade)
 	_loading = LoadingScreen.show_on(self)
 	Events.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
+	var tracker := QuestTracker.new()
+	tracker.world = self
+	add_child(tracker)
 	var with_intro := GameState.intro_pending
 	GameState.intro_pending = false
 	GameState.counters_paused = with_intro   # intron aikana mikään ei kerry (osaaminen, ehdot)
