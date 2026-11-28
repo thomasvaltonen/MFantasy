@@ -15,6 +15,7 @@
  },
  "hints": [
   {"id": "sense_remains", "now": true, "state": "sense:remains", "in_guide": true, "text": "[Gnawed bones, cracked open. Whatever fed here was far bigger than you]"},
+  {"id": "sense_map", "now": true, "state": "sense:map", "in_guide": true, "text": "[Someone lies nearby, still clutching something flat and folded]"},
   {"id": "sense_giant", "now": true, "state": "sense:giant", "in_guide": true, "text": "[The ground hums under your feet. Something huge is breathing near]"},
   {"id": "gnaw_near", "state": "near:mineral", "in_guide": true, "text": "[Rock. A goblin's teeth can manage it, though it barely fills you. Some say you become what you chew.]"},
   {"id": "gnaw", "when": {"counter": "ate_mineral", "gte": 1}, "in_guide": true, "text": "[It crunches. Something in you does not mind. Keep at it and your body may take after the stone.]"},

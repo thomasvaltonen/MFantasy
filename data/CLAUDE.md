@@ -36,7 +36,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Muutoksen jälkeen aja `tests/test_region_layout.gd` ja `tests/test_world_state.gd`; ensimmäinen luolan generointi voi kestää kymmeniä sekunteja.
 
 ## Avainesineet ja arkut
-- Avainesine on loot-rivi `{"kind": "key", "id": ...}`. Kartta (`id: "map"`) sijoitetaan alueen `r2` aarrehuoneeseen, jonka määrityksessä on `map: true` (`ROOM_PLAN` skriptissä `gen_regions.js`). Löytö asettaa `WorldState.flags["map"]`.
+- Avainesine on loot-rivi `{"kind": "key", "id": ...}`. Kartta (`id: "map"`) on aloitusalueen käsin sijoitetussa kätkössä (`caches`-rivi, jossa `map: true`; skripti `gen_regions.js`). Löytö asettaa `WorldState.flags["map"]`.
 - Arkut ovat säiliöitä (`contents`) ja ne sijoitetaan **vain aarrehuoneisiin** (`treasure_rooms`), ei satunnaisesti. Pesien ja vartijoiden aarteet (kätkö) kuuluvat pesään. Irtoesineet (ruoka, mineraalit) vain tasaisille paikoille (`RegionGen.is_flat`).
 
 ## Aarrehuoneet (`treasure_rooms`) ja pesät (`nests`)

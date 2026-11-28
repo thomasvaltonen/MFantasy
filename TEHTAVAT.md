@@ -49,7 +49,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [ ] **C1. Pidempi opetus, jossa hiiviskely on pääasia; asiat yksi kerrallaan ja hitaammin.**
   - Koodista: opetus on nyt uinti, hengähdys, syöminen ja evoluutio; hiiviskely mainitaan vain ensimmäisen kohtaamisen rivillä, ja ilmoituksia tulee useasta järjestelmästä yhtä aikaa.
   - Tehtävä: oma hiiviskelyvaihe turvallisessa tilanteessa; yksi yhteinen jono kaikille ilmoituksille (vain yksi asia ruudulla, tauko väliin); uudet asiat vasta, kun edellinen on tehty.
-- [ ] **C2. Kartan pitäisi löytyä nopeammin.**
+- [x] **C2. Kartan pitäisi löytyä nopeammin.** (Tehty 28.11.: kartta on lähellä alkua ja siitä saa aistivihjeen; koskee vain uusia maailmoja; pelitarkistamatta.)
   - Koodista: kartta on yhdessä ainoassa harvinaisessa löydössä kaukana alusta.
   - Tehtävä: kartta lähemmäs alkua, näkyvä vihje sen suuntaan.
 
@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 28.11.2026 **Kartta löytyy nopeammin (C2):** siirretty alun lähelle, aistivihje lähestyttäessä. Pelitestaamatta.
 - 28.11.2026 **Vaikeus ja tasapaino (B1–B3):** vastustus heikompi, viholliset lyövät kovempaa, kokemus kertyy hitaammin toistuvista kaadoista. Pelitestaamatta.
 - 28.11.2026 **Pelitestin selvät viat (A1, A2, A4, A5):** iskut eivät mene kerrosten läpi, lähellä olevat kohteet piirtyvät täydellä tarkkuudella, Tab sulkee kaikki ruudut ja asetukset ovat taukovalikossa. A3 (syöksyhyökkäys) odottaa havaintoa pelistä.
 - 26.11.2026 **Pelottavuus (näytös I, kohta a):** merkitty tehdyksi käyttäjän päätöksellä; toteutettu osittain (heikko alku, vihjeäänet, reviirivaroitus, iskun ennakko), pelitestaamatta.

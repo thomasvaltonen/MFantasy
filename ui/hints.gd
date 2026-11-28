@@ -55,6 +55,14 @@ func _state(state: String, player: Player, run: RunState) -> bool:
 		return int(run.pouch.get(state.substr(6), 0)) > 0
 	if state == "sense:remains":
 		return _any_within(player, "danger_signs", 3.5)
+	if state == "sense:map":
+		if GameState.world == null or GameState.world.flags.has("map"):
+			return false
+		for n in player.get_tree().get_nodes_in_group("stashes"):
+			var st := n as Stash
+			if st != null and st.global_position.distance_to(player.global_position) < 12.0 and st.holds_map():
+				return true
+		return false
 	if state == "sense:giant":
 		return _any_within(player, "giants", 26.0)
 	if state.begins_with("near:"):

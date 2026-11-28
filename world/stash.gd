@@ -47,6 +47,12 @@ func _ready() -> void:
 	_build(false)
 
 
+func holds_map() -> bool:
+	if small_find != "" or GameState.world == null:
+		return false
+	return contents().any(func(it: Dictionary) -> bool: return str(it.get("kind", "")) == "key" and str(it.get("id", "")) == "map")
+
+
 func _is_found() -> bool:
 	if small_find == "":
 		return opened

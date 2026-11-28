@@ -10,4 +10,4 @@ func test_r1_caches_exist_on_floor() -> void:
 		var p: Array = cc["pos"]
 		var gy := sdf.floor_y(float(p[0]), float(p[1]), minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
 		assert_ne(gy, -INF, "kätkön kohdalla on lattia %s" % str(p))
-		assert_gte(int((cc["hoard"] as Dictionary).get("equipment", 0)), 1)
+		assert_true(int((cc["hoard"] as Dictionary).get("equipment", 0)) >= 1 or bool(cc.get("map", false)), "kätkössä on jotain")

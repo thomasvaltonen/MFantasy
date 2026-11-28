@@ -194,7 +194,12 @@ static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: Rando
 	var loot: Array = []
 	for _k in int((g.get("hoard", {}) as Dictionary).get("equipment", 2)):
 		loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
-	(st["chests"] as Array).append({"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Cache", "contents": loot, "room": ""})
+	if bool(g.get("map", false)):
+		loot.push_front({"kind": "key", "id": "map"})
+	var chest := {"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Cache", "contents": loot, "room": ""}
+	if g.has("style"):
+		chest["style"] = str(g["style"])   # käsin valittu kätkötyyli (muuten arvotaan)
+	(st["chests"] as Array).append(chest)
 
 
 ## Satunnainen varuste alueen tasolle (tier tai sen alapuolelta); jo omistetut vältetään, jos mahdollista.
