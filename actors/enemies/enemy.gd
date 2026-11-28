@@ -2075,7 +2075,7 @@ func _drop_items() -> void:
 # --- Voimakerroin, harvinaiset ja pomo -------------------------------------------
 
 func damage_value() -> float:
-	return float(cfg["damage"]) * (1.15 if rare else 1.0)
+	return CombatMath.enemy_damage(cfg) * (1.15 if rare else 1.0)
 
 
 func family() -> String:

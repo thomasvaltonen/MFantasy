@@ -560,7 +560,7 @@
   },
   "effects": {
    "max_hp_add": 5,
-   "resist_physical": 0.09
+   "resist_physical": 0.04
   }
  },
  "danger_sense": {

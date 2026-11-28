@@ -37,7 +37,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 			type_id = leaders[rng.randi() % leaders.size()]
 		var m: Dictionary = DataDB.monsters[type_id]
 		var hp: float = float(m["max_hp"])   # lajin kiinteä arvo (ei alue- tai tasoskaalausta)
-		var dmg: float = float(m["damage"])
+		var dmg: float = CombatMath.enemy_damage(m)
 		# Pelaajan teho
 		var atk_mult := 1.0 + float(bal["combat"]["attack_stat_scale"]) * (run.stat("attack") - float(bal["combat"]["base_attack"]))
 		atk_mult *= 1.0 + run.mod("damage_mult")
@@ -56,7 +56,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 		var hits := fight_time / enemy_cycle * (1.0 - float(arch["dodge"]) - 0.5 * run.mod("dodge_iframes_add") * 10.0)
 		hits = maxf(0.0, hits)
 		var defense := 1.0 + float(bal["combat"]["defense_stat_scale"]) * (run.stat("defense") - float(bal["combat"]["base_defense"]))
-		var dmg_taken := hits * dmg / defense * (1.0 - clampf(run.mod("resist_physical"), 0.0, 0.8))
+		var dmg_taken := hits * dmg / defense * (1.0 - CombatMath.resist(run.mod("resist_physical")))
 		if dmg_taken > run.stat("max_hp") * 0.75:
 			t += TRAVEL_S * 0.6  # liian vaarallinen: bottipelaaja väistää
 			run.add_counter("dark_seconds", TRAVEL_S * 0.6)
@@ -82,7 +82,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 			run.eat("glow_mushroom")
 		if rng.randf() < float(arch["minerals"]):
 			run.eat("mineral")
-		run.add_xp(float(m["xp"]))
+		run.add_xp(run.kill_xp(type_id, float(m["xp"])))
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen
 		# evoluutio heti kun mahdollista; valinta arkkityypin mukaan

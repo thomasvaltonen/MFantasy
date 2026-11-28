@@ -1320,7 +1320,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		amount *= lerpf(float(DataDB.survival["rest"]["sleep_crit_mult"]), 1.0, clampf(mod("sleep_crit_resist"), 0.0, 0.8))   # nukkuvaan osuu kriittinen isku
 		DamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.1, 0), "Critical!", "taken")
 	GameState.note_noise(global_position)
-	var resist := clampf(mod("resist_" + type), 0.0, 0.8)
+	var resist := CombatMath.resist(mod("resist_" + type))
 	var final := amount * (1.0 - resist) / _defense_mult()
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
 	vitals.damage(final)

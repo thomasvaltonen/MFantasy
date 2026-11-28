@@ -35,13 +35,13 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
   - Tehtävä: asetukset ja näppäinlista taukovalikkoon, pois Tab-valikosta.
 
 #### B. Vaikeus ja tasapaino (tehdään yhtenä kokonaisuutena)
-- [ ] **B1. Fyysinen vastustus on liian vahva.**
+- [x] **B1. Fyysinen vastustus on liian vahva.** (Tehty 28.11.: katto 50 %, hyöty heikkenee lähteiden kertyessä, vähimmäisvahinko 35 %; pelitarkistamatta.)
   - Koodista: vastustusta antaa 11 taitoa ja 49 varustetta; yksi taito yksinään ylittää huipputasolla 80 %:n katon; katolla isku tekee vain 20 %.
   - Tehtävä: matalampi katto, pienemmät lähteet, päällekkäisten lähteiden heikkenevä hyöty.
-- [ ] **B2. Viholliset tekevät liian vähän vahinkoa.**
+- [x] **B2. Viholliset tekevät liian vähän vahinkoa.** (Tehty 28.11.: iskut 25–120 % kovempia kokoluokan mukaan ja puolustuksen teho puolitettu; pelitarkistamatta.)
   - Koodista: lajien iskut ovat 3–40, ja puolustus ja vastustus leikkaavat niistä suuren osan.
   - Tehtävä: tavoite "montako osumaa pelaaja kestää" kokoluokittain ja pelin vaiheittain, luvut sen mukaan, mittarilla tarkistettuna. Aiemmat ehdotukset: `docs/tasapaino_v5.md`.
-- [ ] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.**
+- [x] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.** (Tehty 28.11.: saman lajin toistuva kaato antaa vähemmän, taitotasoista vähemmän XP:tä; ensimmäinen evoluutio bottiajossa noin 35–53 min, ennen 26–35 min; pelitarkistamatta.)
   - Koodista: XP tulee tapoista, taitojen tasoista ja tutkimisesta.
   - Tehtävä: mittaa lähteiden osuudet; vähennä XP:tä heikoista ja toistuvista kohteista; B1 ja B2 vähentävät samalla tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
 
@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 28.11.2026 **Vaikeus ja tasapaino (B1–B3):** vastustus heikompi, viholliset lyövät kovempaa, kokemus kertyy hitaammin toistuvista kaadoista. Pelitestaamatta.
 - 28.11.2026 **Pelitestin selvät viat (A1, A2, A4, A5):** iskut eivät mene kerrosten läpi, lähellä olevat kohteet piirtyvät täydellä tarkkuudella, Tab sulkee kaikki ruudut ja asetukset ovat taukovalikossa. A3 (syöksyhyökkäys) odottaa havaintoa pelistä.
 - 26.11.2026 **Pelottavuus (näytös I, kohta a):** merkitty tehdyksi käyttäjän päätöksellä; toteutettu osittain (heikko alku, vihjeäänet, reviirivaroitus, iskun ennakko), pelitestaamatta.
 - 26.11.2026 **Alueiden r2–r5 työ aloitusalueen mallilla (osa):** r2 10 kammiota (+5), r3 ja r4 kumpikin 8 (+2), uudet kulkijat, pesien yöreitit kaikilla alueilla; aarrehuoneita koko luolassa 2 (muiden alueiden huoneet muutettu piilotetuiksi kätköiksi), r5:n huoneelle vihjejäljet, ahdas rako ja vartija. Tekemättä: r5:n uudet kammiot (torni), r6:n oma osuus.

@@ -237,7 +237,7 @@ func _on_enemy_killed(enemy: Node) -> void:
 		_count("kills_while_hidden")
 	if enemy.get("cfg") != null and str(enemy.cfg.get("family", "")) != "":
 		_count("kills_" + str(enemy.cfg["family"]))   # lajiryhmäkohtainen kaato (taitojen avautuminen)
-	run.add_xp(enemy.xp_value())
+	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()))
 
 
 func _on_appraised(type_id: String) -> void:

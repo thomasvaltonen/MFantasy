@@ -25,7 +25,7 @@ func test_enemy_values_do_not_depend_on_player_level_progress_or_region() -> voi
 		var e := _enemy(sid, "r1")
 		base[sid] = [e.max_hp, e.damage_value(), e.xp_value()]
 		assert_eq(e.max_hp, float(DataDB.monsters[sid]["max_hp"]), "%s: HP on lajin kiinteä arvo" % sid)
-		assert_eq(e.damage_value(), float(DataDB.monsters[sid]["damage"]), "%s: vahinko on lajin kiinteä arvo" % sid)
+		assert_almost_eq(e.damage_value(), CombatMath.enemy_damage(DataDB.monsters[sid]), 0.001, "%s: vahinko on lajin kiinteä arvo (x kokoluokan kiinteä kerroin)" % sid)
 	# pelaaja vahvistuu monella tasolla ja evoluutiolla, vihollisia luodaan eri alueille
 	for _i in 12:
 		GameState.run.add_xp(GameState.run.progression.xp_needed())

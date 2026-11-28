@@ -3306,7 +3306,7 @@
  },
  "label_help": {
   "max_hp_add": "Increases your maximum health.",
-  "resist_physical": "Reduces the physical damage you take by this percentage.",
+  "resist_physical": "Reduces the physical damage you take. Several sources add up with diminishing effect.",
   "damage_mult": "Changes the damage of all your strikes by this percentage.",
   "heavy_damage_mult": "Changes the damage of heavy strikes by this percentage.",
   "knockback_mult": "Changes how far your strikes send the target flying.",

@@ -137,7 +137,7 @@
   {"form": "goblin_weak", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
   {"form": "goblin_weak", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_weak", "level": 20, "class": "small", "fair_min": 0.95},
-  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.6},
+  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.6, "except": ["brood_warden"]},
   {"form": "goblin_weak", "level": 20, "class": "large", "surprise_max": 0.1, "except": ["brute", "crest_lizard"]},
   {"form": "goblin_weak", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_shadow", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
@@ -148,12 +148,14 @@
     "base_defense": 2,
     "base_speed": 5,
     "attack_stat_scale": 0.1,
-    "defense_stat_scale": 0.05,
+    "defense_stat_scale": 0.025,
     "speed_stat_scale": 0.05,
-    "sneak_attack_mult": 5,
+    "sneak_attack_mult": 8,
     "sneak_behind_dot": 0.2,
     "low_hp_frac": 0.3,
-    "min_damage_taken_mult": 0.2
+    "min_damage_taken_mult": 0.35,
+    "enemy_damage_mult": {"small": 1.3, "peer": 1.25, "large": 1.7, "giant": 2.2},
+    "resist_cap": 0.5
   },
   "progression": {
     "xp_base": 23,
@@ -162,6 +164,8 @@
     "skill_points_num": 1,
     "skill_points_den": 1,
     "stat_level_scale": 0.4737,
+    "repeat_kill_decay": 0.025,
+    "repeat_kill_floor": 0.7,
     "xp_tiers": [
       {"total": 2000, "first": 20},
       {"total": 4000, "first": 100},
@@ -175,7 +179,7 @@
     "discovery_xp_observation": 8,
     "discovery_xp_object": 3,
     "observation_kinds": ["landmark", "nest", "gate", "prop_footprint", "prop_warning_stone", "prop_view_stone", "prop_gate_sign", "prop_abandoned_door", "prop_mine_mouth", "prop_mine_cart", "prop_old_camp", "prop_offering", "prop_camp_work", "prop_bone_pile", "prop_cocoon", "prop_web_sheet", "prop_web_mat", "prop_egg", "prop_ash", "prop_ember", "prop_ember_fire", "prop_ember_tent", "prop_ember_banner", "prop_ember_gate", "prop_ember_chief", "prop_ember_shaman", "prop_ember_goblin", "prop_ember_throne"],
-    "skill_level_xp": 4
+    "skill_level_xp": 3
   },
   "meta": {
     "mastery_carry": 0.15

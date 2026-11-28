@@ -491,3 +491,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Asetukset taukovalikkoon, Tab sulkee kaiken (pelitestipalaute).** Tab-valikon Asetukset-välilehti poistettu.
 
 28.11.2026: **Kolmiobudjetti vain kaukaisiin kohteisiin (pelitestipalaute).** Alle 40 m:n näkyvyysrajoja ei skaalata ja automaattisen LOD:n kynnys on enintään 2,5; budjetti saa ylittyä ulkona, koska mitattu kuvataajuus riittää.
+
+28.11.2026: **Vaikeus kovemmaksi (pelitestipalaute).** Vastustuksella heikkenevä hyöty ja 50 % katto; vihollisten vahinkoon kiinteä kokoluokkakerroin (ei tasoskaalausta); toistuva saman lajin kaato antaa vähemmän XP:tä. Kertoimet ovat agentin valintoja (peruttavia).
