@@ -94,6 +94,15 @@ func tick_calm(delta: float) -> void:
 		_turn_to_player(delta, float(cfg["notice_turn_rate"]))
 
 
+## Oman väen kohtalo selvittää: lähtee katsomaan paikkaa (ei tiedä, kuka sen teki).
+func investigate(pos: Vector3) -> void:
+	phase = "walk"
+	_phase_t = 40.0
+	_goal = pos
+	e.sleeping = false
+	e.tribe_call(pos)   # ei karjaisu: se hälyttäisi väen jahtaamaan pelaajaa, jota pesä ei tiedä syylliseksi
+
+
 func _walk(delta: float) -> void:
 	if _goal == Vector3.INF or Vector2(e.global_position.x - _goal.x, e.global_position.z - _goal.z).length() < 1.5:
 		var a := GameState.rng.randf() * TAU

@@ -70,9 +70,9 @@
  },
  "heavy_eating": {
   "time": {
-   "": 4.0,
-   "large": 8.0,
-   "giant": 14.0
+   "": 8,
+   "large": 16,
+   "giant": 28
   },
   "hunger_mult": {
    "": 1.0,

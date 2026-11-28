@@ -1084,6 +1084,17 @@ func _spawn_sentinels(st: Dictionary) -> void:
 ## nuoret, vartijat ja kerääjät (kerääjät kulkevat kammion ja sisimmän väliä). Kammioissa on munat tai seitit (`TribeDress`). Kun jättiläinen herää tai
 ## huomaa pelaajan, sen karjaisu hälyttää koko kansan (`Enemy.roar`). Kaatunut kansalainen muistetaan (`sentinels_dead`, `tr_<alue>_<jättiläinen>_<n>`);
 ## kaatuneen jättiläisen kansa hajaantuu (kammioihin jäävät vain jäljet).
+var _tribe_watches: Dictionary = {}   ## heimon tunnus -> TribeWatch
+
+
+## Jättiläinen on heimonsa johtaja (syntyy erikseen).
+func _link_giant_heads() -> void:
+	for n in get_tree().get_nodes_in_group("giants"):
+		var g := n as Enemy
+		if g != null and g.region_id == id and g.has_meta("giant_id") and _tribe_watches.has(str(g.get_meta("giant_id"))):
+			(_tribe_watches[str(g.get_meta("giant_id"))] as TribeWatch).set_leader(g)
+
+
 func _spawn_tribes(st: Dictionary) -> void:
 	var tcfg: Dictionary = DataDB.tribes
 	var tribe: Dictionary = (tcfg.get("tribes", {}) as Dictionary).get(id, {})
@@ -1130,6 +1141,11 @@ func _spawn_tribes(st: Dictionary) -> void:
 				TribeDress.cluster(self, holder, str(tr["dress"]), spot, rng)
 		if gid in gdead:
 			continue
+		var watch := TribeWatch.new()
+		watch.name = "TribeWatch_" + gid
+		add_child(watch)
+		watch.setup(self, gid, str(tr.get("notice", "rounds")), rooms.map(func(r: Dictionary) -> Vector3: return r["center"]))
+		_tribe_watches[gid] = watch
 		var leader_id := "tr_%s_%s_leader" % [id, gid]
 		if tr.has("leader_species") and not leader_id in dead:
 			var boss := Enemy.new()
@@ -1142,6 +1158,8 @@ func _spawn_tribes(st: Dictionary) -> void:
 			boss.set_meta("tribe_leader", gid)
 			boss.set_meta("tribe_role", "inner")
 			add_child(boss)
+			watch.add_member(leader_id, boss)
+			watch.set_leader(boss)
 		var n := 0
 		for room in rooms:
 			var c: Vector3 = room["center"]
@@ -1178,6 +1196,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 					e.set_meta("tribe_of", gid)
 					e.set_meta("tribe_role", str(room["role"]))
 					add_child(e)
+					watch.add_member(mid, e)
 
 
 func _spawn_transitions() -> void:
@@ -1461,6 +1480,7 @@ func _live_count(nest_id: String) -> int:
 
 ## Pesää ei voi hajottaa lyömällä: kun kaikki asukkaat on tapettu ja pelaaja on poistunut huoneesta, palatessa pesä on romahtanut.
 var _collapse_t := 0.0
+var _heads_linked := false
 
 
 func _check_cleared(nest_id: String) -> void:
@@ -1551,6 +1571,8 @@ func _on_nest_destroyed(node: Nest) -> void:
 func _on_enemy_killed(e: Node) -> void:
 	var world: WorldState = GameState.world
 	var en := e as Enemy
+	if en != null and en.tribe_watch != null and is_instance_valid(en.tribe_watch) and en.tribe_watch.region == self:
+		en.tribe_watch.member_died(en)
 	if en != null and en.has_meta("sentinel_id"):
 		var sl: Array = world.region(id).get("sentinels_dead", [])
 		sl.append(str(en.get_meta("sentinel_id")))
@@ -1650,6 +1672,9 @@ func _process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("player") as Player
 	var world: WorldState = GameState.world
 	_tick_collapse(delta)
+	if not _heads_linked and not _tribe_watches.is_empty():
+		_heads_linked = true
+		_link_giant_heads.call_deferred()
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
 		if _is_dark_for(player):

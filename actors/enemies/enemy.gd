@@ -13,6 +13,10 @@ var is_dead := false
 var killed_unaware := false
 var provoked := false
 var _flee_used := false
+var tribe_watch: TribeWatch         ## heimopesän valvonta (vain kansalaisilla ja päämiehellä)
+var patrol: Array = []              ## vartiokierroksen jäljellä olevat pisteet
+var patrol_urgent := false          ## viestinviejä juoksee
+var _saw_player_msec := -100000
 var dies_silently := false   ## kaato, jota muut eivät huomaa (pelaajan taito)
 var body_radius := 0.4
 var body_height := 1.0
@@ -293,6 +297,8 @@ func _can_notice_player() -> bool:
 		sight *= 0.5
 	if _player.sneaking and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.25:
 		sight *= 1.0 - clampf(_player.mod("still_hide"), 0.0, 0.7)   # liikkumaton hiipijä katoaa taustaan (taito)
+	if tribe_watch != null and is_instance_valid(tribe_watch):
+		sight *= 1.0 + tribe_watch.mind.alert * float(tribe_watch.mind.cfg["alert_sight_mult"])   # valpas pesä näkee tarkemmin
 	sight *= Detection.exposure_mult(_player.exposure, DataDB.balance["world"]["exposure"])   # avoimessa erottuu kauemmas, ahtaassa ja seinää vasten huonommin
 	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if not dcfg.is_empty():
@@ -1215,6 +1221,32 @@ var _suspicious := false
 var _suspect_t := 0.0
 
 
+func saw_player_recently() -> bool:
+	return Time.get_ticks_msec() - _saw_player_msec < 4000 or is_aware_of_player()
+
+
+## Heimon hälytysääni ja katse epäilyttävään suuntaan.
+func tribe_call(at: Vector3) -> void:
+	if is_dead:
+		return
+	sleeping = false
+	var to := at - global_position
+	if Vector2(to.x, to.z).length() > 0.5:
+		_facing = atan2(-to.x, -to.z)
+	_voice()
+	Sfx.play_at("telegraph", global_position, 2.0, 0.3, 0.7)
+
+
+## Heimo etsii syytä: kuljetaan epäilyttävään paikkaan. Tekijää ei tiedetä, joten tämä ei ole jahti.
+func tribe_search(at: Vector3) -> void:
+	if is_dead or ambusher or dormant or is_giant or state not in [S.IDLE, S.WANDER, S.SEARCH]:
+		return
+	patrol = []
+	_search_pos = at + Vector3(GameState.rng.randf_range(-3, 3), 0, GameState.rng.randf_range(-3, 3))
+	state = S.SEARCH
+	_t = 0.0
+
+
 func alertness() -> float:
 	return _alert
 
@@ -1230,6 +1262,7 @@ func _update_alert(delta: float) -> bool:
 		_alert = 1.0
 	elif _can_notice_player():
 		perceived = true
+		_saw_player_msec = Time.get_ticks_msec()
 		var to := _player.global_position - global_position
 		to.y = 0.0
 		var close := float(cfg["close_range"])
@@ -1328,7 +1361,7 @@ func _tick_wander(delta: float) -> void:
 	if _suspicious:
 		_suspicious_look(delta)   # seisahtuu katsomaan
 		return
-	_move_to(_wander_target, cfg["walk_speed"], delta)
+	_move_to(_wander_target, cfg["chase_speed"] * 0.7 if patrol_urgent else cfg["walk_speed"], delta)
 	if _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
 		state = S.IDLE
 		_blocked_t = 0.0
@@ -2002,7 +2035,7 @@ func _die() -> void:
 	if cfg.has("corpse") and get_parent() != null:
 		Pickup.spawn_corpse(get_parent(), self, str(cfg["corpse"]))
 		_corpse_tween = create_tween()
-		_corpse_tween.tween_interval(CORPSE_TIME)
+		_corpse_tween.tween_interval(CORPSE_TIME * (6.0 if tribe_watch != null else 1.0))   # heimon ruumis säilyy, kunnes ehditään löytää
 		_corpse_tween.tween_callback(queue_free)
 	else:
 		var tw := create_tween()
@@ -2475,6 +2508,11 @@ func _predator_near(goal: Vector3) -> bool:
 
 func _pick_wander_target() -> void:
 	if _mission_target():
+		return
+	if not patrol.is_empty():
+		_wander_target = patrol.pop_front()
+		state = S.WANDER
+		_t = 30.0
 		return
 	var center := _home
 	var rad := 5.0
