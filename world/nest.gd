@@ -486,14 +486,12 @@ func appraise_lines(level: int) -> Array:
 	if is_destroyed:
 		lines.append("Destroyed. It no longer produces inhabitants.")
 		return lines
-	if level >= 2:
-		lines.append("Durability  %d / %d" % [maxf(hp, 0.0), max_hp])
 	if level >= 3:
 		var st: Dictionary = GameState.world.nest(GameState.world.current_region, nest_id) if GameState.world != null else {}
 		var fid := Factions.of(species)
 		lines.append("Faction: %s   ·   about %d / %d inhabitants" % [str(Factions.cfg()["factions"][fid]["name"]) if fid != "" else "?", int(round(float(st.get("pop", 0.0)))), int(st.get("cap", 0))])
 	if level >= 4:
-		lines.append("Destroying it rewards a hoard. Guardians defend it.")
+		lines.append("Once nothing lives in it, it will not stand for long.")
 	return lines
 
 

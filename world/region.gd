@@ -531,8 +531,12 @@ func _spawn_nests(st: Dictionary) -> void:
 		add_child(node)
 		node.destroyed.connect(_on_nest_destroyed)
 		_nest_nodes[node.nest_id] = node
+		_spawn_nest_find(node)
 		if bool(n["destroyed"]):
 			node.show_destroyed()
+			continue
+		if bool(n.get("cleared", false)):
+			_collapse_nest(node)   # tyhjäksi jäänyt pesä on poissa ollessa romahtanut
 			continue
 		_live[node.nest_id] = []
 		var count := int(floor(float(n["pop"])))
@@ -1455,7 +1459,65 @@ func _live_count(nest_id: String) -> int:
 	return n
 
 
-## Pesä tuhoutui: palkinto, viestit, vartijat suuttuvat.
+## Pesää ei voi hajottaa lyömällä: kun kaikki asukkaat on tapettu ja pelaaja on poistunut huoneesta, palatessa pesä on romahtanut.
+var _collapse_t := 0.0
+
+
+func _check_cleared(nest_id: String) -> void:
+	var n := GameState.world.nest(id, nest_id)
+	if n.is_empty() or bool(n["destroyed"]):
+		return
+	if float(n["pop"]) < 1.0 and not bool(n["leader_alive"]) and _live_count(nest_id) == 0:
+		n["cleared"] = true
+
+
+func _tick_collapse(delta: float) -> void:
+	_collapse_t += delta
+	if _collapse_t < 0.5 or player == null:
+		return
+	_collapse_t = 0.0
+	var leave := float(DataDB.ecology["nest"]["collapse_leave_m"])
+	for nid in _nest_nodes:
+		var node: Nest = _nest_nodes[nid]
+		var n := GameState.world.nest(id, str(nid))
+		if n.is_empty() or bool(n["destroyed"]) or not bool(n.get("cleared", false)):
+			continue
+		if player.global_position.distance_to(node.global_position) > leave:
+			_collapse_nest(node)
+
+
+func _collapse_nest(node: Nest) -> void:
+	node.show_destroyed()
+	_on_nest_destroyed(node)
+
+
+## Osassa pesistä on jotain arvokasta (`ecology.json` nest.find_chance): kätkö pesän laidalla, löydettävissä jo asukkaiden eläessä.
+func _spawn_nest_find(node: Nest) -> void:
+	var find_id := "nest_%s_%s" % [id, node.nest_id]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(find_id) ^ (GameState.world.world_seed if GameState.world != null else 0)
+	if rng.randf() >= float(DataDB.ecology["nest"]["find_chance"]):
+		return
+	var start := rng.randf() * TAU
+	for r in [2.6, 3.4, 1.8, 4.2]:
+		for i in 8:
+			var at := node.position + Vector3(float(r), 0, 0).rotated(Vector3.UP, start + TAU * i / 8.0)
+			var g := floor_near(at.x, at.z, node.position.y + 2.0)
+			if g.y == -INF or absf(g.y - node.position.y) > 0.8:
+				continue
+			var st := Stash.new()
+			st.small_find = find_id
+			st.sure_gear = true
+			st.region_id = id
+			st.gear_tier = int(def.get("equipment_tier", 1)) + 1
+			st.style = Stash.pick_style("find_styles", hash(find_id))
+			st.position = g
+			st.set_meta("nest_find", node.nest_id)
+			add_child(st)
+			return
+
+
+## Pesä romahti: palkinto ja seuraukset.
 func _on_nest_destroyed(node: Nest) -> void:
 	var world: WorldState = GameState.world
 	var n := world.nest(id, node.nest_id)
@@ -1472,15 +1534,14 @@ func _on_nest_destroyed(node: Nest) -> void:
 		for _b in int(ncfg.get("reward_boons", 0)):
 			GameState.run.grant_boon(GameState.rng)
 		var loot: Array = []
-		for _e in int(ncfg.get("reward_equipment", 0)):
-			loot.append({"kind": "equip", "id": _equipment_id()})
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
 		for item_type in reward:
 			loot.append({"kind": "item", "id": str(item_type), "count": int(reward[item_type])})
-		spawn_cache(node.reward_point(), loot, "Den hoard")
+		if not loot.is_empty():
+			spawn_cache(node.reward_point(), loot, "Den hoard")
 	Events.counter.emit("nests_destroyed", 1.0)
 	Events.nest_destroyed.emit(id, node.nest_id)
-	Events.message.emit("[The den was destroyed. Its inhabitants no longer breed.]", "highlight")
+	Events.message.emit("[An empty den has caved in. Nothing will breed there now.]", "info")
 	for e in _live.get(node.nest_id, []):
 		if is_instance_valid(e) and not (e as Enemy).is_dead:
 			(e as Enemy).provoked = true
@@ -1538,8 +1599,10 @@ func _on_enemy_died(e: Node) -> void:
 		var n := world.nest(id, en.nest_id)
 		if not n.is_empty():
 			n["leader_alive"] = false
+			_check_cleared.call_deferred(en.nest_id)
 		return
 	world.nest_member_died(id, en.nest_id)
+	_check_cleared.call_deferred(en.nest_id)
 
 
 var presence_cues := 0
@@ -1588,6 +1651,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Player
 	var world: WorldState = GameState.world
+	_tick_collapse(delta)
 	if player != null:
 		env.ambient_light_energy = maxf(ambient_floor, player.mod("night_vision") - float(DataDB.balance["world"].get("vision_floor", 0.0)))
 		if _is_dark_for(player):

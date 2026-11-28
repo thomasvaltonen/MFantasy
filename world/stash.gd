@@ -4,6 +4,7 @@ extends LootChest
 ## (alueen tila); pienet löydöt käyttävät omaa paikallista sisältöään. Kehote näkyy vain aivan läheltä ja kohti katsottaessa.
 
 var style := "niche"
+var sure_gear := false      # pesän löytö: aina varuste (muissa pienissä löydöissä joskus)
 var small_find := ""        # tutkimuspalkinnon tunnus (ei alueen arkkulistassa): sisältö on kiviä ja joskus varuste
 var gear_tier := 1
 var revealed := false       # `traces`: näkyy vasta tarkkailun jälkeen
@@ -125,7 +126,7 @@ func _give_small(first: bool) -> void:
 	rng.seed = hash(small_find + "loot")
 	run.pouch["mineral"] = int(run.pouch.get("mineral", 0)) + 2
 	var msg := "[Stones (2) added to the pouch.]"
-	if rng.randf() < 0.35:
+	if sure_gear or rng.randf() < 0.35:
 		run.equipment.add_item(RegionGen.pick_equipment(rng, gear_tier))
 		msg = "[Stones (2) and a piece of gear.]"
 	Events.message.emit(msg, "info")

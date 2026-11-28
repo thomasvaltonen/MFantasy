@@ -696,6 +696,8 @@
   "aggro_memory": 6,
   "guard_radius": 5,
   "hp": 45,
+  "find_chance": 0.6,
+  "collapse_leave_m": 18,
   "reward_xp": 60,
   "spawn_min_player_dist": 16,
   "immigration_per_hour": 0.04,

@@ -57,7 +57,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [ ] **D1. Päällekkäiset taidot.**
   - Koodista: 90 taitoa, joista 75 passiivisia; 36 taitoa kuuluu 14 ryhmään, joissa vaikutustyypit ovat täsmälleen samat.
   - Tehtävä: käy ryhmät läpi, yhdistä tai poista, ja anna jokaiselle jäävälle selvästi oma vaikutus (mieluummin vähemmän taitoja). [KYSY] Saako taitojen määrä pudota selvästi?
-- [ ] **D2. Pesien hajottaminen tuntuu huonolta ja satunnaiselta.**
+- [x] **D2. Pesien hajottaminen tuntuu huonolta ja satunnaiselta.** (Tehty 28.11. käyttäjän linjalla: lyöminen pois; tyhjäksi tapettu pesä romahtaa, kun olet poistunut; osassa pesistä arvokas löytö; pelitarkistamatta.)
   - Koodista: vain osaa pesistä voi lyödä; heimojen pesärakennelmiin isku ei tee mitään; kestävyyttä ei näytetä mitenkään.
   - Tehtävä: sääntö, mitä voi rikkoa, ja se näkyy ennen lyömistä; selvä osumapalaute ja vaurioasteet; näkyvä romahdus; syy ja palkinto hajottamiselle. [KYSY] Saako kaikki pesät rikkoa vai poistetaanko lyöminen osalta?
 - [ ] **D3. Isojen pomojen hyökkäykset: osuvampia ja näyttävämpiä.**

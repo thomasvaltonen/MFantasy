@@ -505,3 +505,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Defensen teho puolitettu (käyttäjä: liian jyrkkä).** defense_stat_scale 0,025.
 
 28.11.2026: **Defensen periaate (käyttäjä).** Ei iso osa peliä: ilman panostusta ei juuri vähennystä (paitsi muutama hitaasti nouseva taito), panostamalla merkittävä; puolet iskusta on ehdoton enimmäisvähennys.
+
+28.11.2026: **Pesiä ei tuhota lyömällä; taitojen määrä saa pudota (käyttäjä).** Tyhjäksi tapettu pesä on rikki, kun pelaaja palaa; pesissä on välillä arvokasta. Päällekkäiset taidot karsitaan ja uusia saa keksiä säännöllä: jokaisen on oltava selvästi erilainen.
