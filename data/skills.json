@@ -132,6 +132,7 @@
   }
  },
  "thick_hide": {
+  "mastery_scale": 3,
   "name": "Toughened Hide",
   "type": "passive",
   "max_level": 10,
@@ -311,6 +312,7 @@
   }
  },
  "stone_hide": {
+  "mastery_scale": 3,
   "name": "Stone Hide",
   "type": "passive",
   "form_skill": true,
@@ -541,6 +543,7 @@
   }
  },
  "iron_flesh": {
+  "mastery_scale": 3,
   "name": "Iron Flesh",
   "type": "passive",
   "max_level": 10,

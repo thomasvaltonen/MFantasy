@@ -503,3 +503,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Kiinteät varusteet antavat Defensea (käyttäjä).** Jokainen kiinteä suojavaruste vähintään +1, parhaat +5; pehmeät (huput ym.) eivät.
 
 28.11.2026: **Defensen teho puolitettu (käyttäjä: liian jyrkkä).** defense_stat_scale 0,025.
+
+28.11.2026: **Defensen periaate (käyttäjä).** Ei iso osa peliä: ilman panostusta ei juuri vähennystä (paitsi muutama hitaasti nouseva taito), panostamalla merkittävä; puolet iskusta on ehdoton enimmäisvähennys.

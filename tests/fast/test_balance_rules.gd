@@ -40,3 +40,8 @@ func test_levels_give_no_defense_and_only_robust_forms_add_it() -> void:
 	assert_almost_eq(float(Matchup.stats_of("goblin_weak", 20)["defense"]), base, 0.001)
 	assert_almost_eq(float(Matchup.stats_of("goblin_shadow", 24)["defense"]), base, 0.001, "ei-robusti muoto ei saa puolustusta")
 	assert_gt(float(Matchup.stats_of("goblin_brute", 24)["defense"]), base, "robusti muoto saa evoluutiossa")
+
+
+func test_defense_never_takes_more_than_half_of_a_hit() -> void:
+	assert_eq(float(DataDB.balance["combat"]["min_damage_taken_mult"]), 0.5)
+	assert_eq(float(DataDB.balance["combat"]["base_defense"]), float(DataDB.balance["stats"]["defense"]["base"]), "ilman panostusta ei vähennystä")
