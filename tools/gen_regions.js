@@ -339,7 +339,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  R.r2.giants[0].pos = [32, 4];
+  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7;   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
   R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
   R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }];
 }
@@ -411,7 +411,6 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r3", "from_r2", sN); R.r3.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r3").blend = 30; setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
   R.r3.giants[0].pos = [0, -42];
-  { const wg = R.r2.giants.shift(); wg.id = "g2"; wg.pos = [-3, 2]; R.r3.giants.push(wg); }   // aluevartijaa ei ole: jättiläinen elää ekologisesti oikeassa paikassa (valtava pystysuora sali), ei r2:n reitillä
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
   R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }];
 }
@@ -784,7 +783,7 @@ const ROOM_PLAN = [
   ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, true],   // the cave's second hidden room (26.11.: about 2 in the whole cave; r2-r4 rooms became hidden caches)
 ];
 R.r2.caches = [{ pos: [8, 18], hoard: { equipment: 1 } }, { pos: [24, -14], hoard: { equipment: 1 } }];   // fallen vault chamber and the split boulder chamber
-R.r3.caches = [{ pos: [-25, -27], hoard: { equipment: 1 } }, { pos: [3, 47], hoard: { equipment: 1 } }];
+R.r3.caches = [{ pos: [-25, -27], hoard: { equipment: 1 } }, { pos: [2, 40.5], hoard: { equipment: 1 } }];
 R.r4.caches = [{ pos: [-10, -24], hoard: { equipment: 1 } }];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {

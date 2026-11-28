@@ -10,8 +10,30 @@
     "leader_species": "chief_golem",
     "inner_members": [],
     "chambers": [
-     {"space": "Y", "role": "young", "members": [{"species": "young_golem", "count": 3}]},
-     {"space": "O", "role": "guards", "members": [{"species": "earth_golem", "count": 1}, {"species": "young_golem", "count": 1}]}
+     {
+      "space": "Y",
+      "role": "young",
+      "members": [
+       {
+        "species": "young_golem",
+        "count": 3
+       }
+      ]
+     },
+     {
+      "space": "O",
+      "role": "guards",
+      "members": [
+       {
+        "species": "earth_golem",
+        "count": 1
+       },
+       {
+        "species": "young_golem",
+        "count": 1
+       }
+      ]
+     }
     ]
    }
   },
@@ -58,15 +80,10 @@
      }
     ]
    },
-   "g2": {
+   "web": {
     "dress": "spider",
     "inner": "N",
-    "inner_members": [
-     {
-      "species": "reaver_spider",
-      "count": 1
-     }
-    ],
+    "inner_members": [],
     "chambers": [
      {
       "space": "R",
@@ -98,7 +115,8 @@
        }
       ]
      }
-    ]
+    ],
+    "leader_species": "reaver_spider"
    }
   },
   "r5": {

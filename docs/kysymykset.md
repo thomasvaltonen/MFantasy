@@ -27,3 +27,9 @@ Format: question, chosen default, how to change it.
 14. "Kätkön häirintä": jättiläisen kätkö syntyy vasta sen kaaduttua, joten häirinnäksi lasketaan vain syöminen ruokailevan jättiläisen vierestä (`food_guard_m`).
 15. Jättiläisten juoksunopeutta ei muutettu; suuttuneesta pääsee eroon näköyhteyden katkolla tai sen kotialueen rajalla, ei juoksemalla.
 16. Päätös 26.11. "jättiläinen herää pesän häiriöstä" korvautuu 27.11. linjalla: kansan hälytys ei suututa jättiläistä.
+
+## Luola V2 (28.11.): ensikohtaaminen
+
+17. Siirretty jättiläinen on se, joka alun perin asui naapurialueella (hitain peruuttaa: `tools/gen_regions.js` r2.giants ja `tribes.json` r3 `web`). Alkuun sen naapurissa on heikkojen pesä samassa salissa; se jätettiin paikalleen, koska jättiläinen ei välitä niistä.
+18. Siirtyneen jättiläisen kansa jäi kolmannelle alueelle omalla päämiehellään, jottei sen heimopesä tyhjene.
+19. Yksi käsin sijoitettu kätkö siirrettiin kolmannella alueella tasaisemmalle kohdalle (kätkön ulkoasu vaihtui jättiläisen siirron myötä).

@@ -907,7 +907,7 @@ func _spawn_giants(st: Dictionary) -> void:
 	for g in def.get("giants", []):
 		if str(g["id"]) in dead:
 			continue
-		var p := floor_at(float(g["pos"][0]), float(g["pos"][1]))
+		var p := _giant_floor(g)
 		if p.y == -INF:
 			continue
 		var e := Enemy.new()
@@ -920,6 +920,13 @@ func _spawn_giants(st: Dictionary) -> void:
 		if g.has("routine"):
 			e.set_meta("routine", g["routine"])
 		add_child(e)
+
+
+## A giant's home floor; `y` picks the level where halls lie on top of each other.
+func _giant_floor(g: Dictionary) -> Vector3:
+	var x := float(g["pos"][0])
+	var z := float(g["pos"][1])
+	return floor_near(x, z, float(g["y"]) + 2.0) if g.has("y") else floor_at(x, z)
 
 
 ## Aarrehuoneen vartija (data/rooms.json `security`): yksi olento seisoo huoneen oven edessä käytävässä ja vartioi (sama esiintymismalli kuin paikallaan seisovilla suurilla:
@@ -999,7 +1006,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 	var heads: Array = []
 	for g in def.get("giants", []):
 		if tribe.has(str(g["id"])):
-			heads.append({"id": str(g["id"]), "pos": floor_at(float(g["pos"][0]), float(g["pos"][1]))})
+			heads.append({"id": str(g["id"]), "pos": _giant_floor(g)})
 	for key in tribe:
 		if (tribe[key] as Dictionary).has("leader_species"):
 			var h: Array = spaces[str(tribe[key]["inner"])]["hall"]

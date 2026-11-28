@@ -188,7 +188,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 
 
 static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: RandomNumberGenerator, g: Dictionary, world: WorldState, gx: float, gz: float) -> void:
-	var gy := sdf.floor_y(gx, gz, minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
+	var gy := sdf.floor_y(gx, gz, float(g["y"]) + 2.0 if g.has("y") else minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)   # `y`: halls on top of each other
 	if gy == -INF:
 		return
 	var loot: Array = []

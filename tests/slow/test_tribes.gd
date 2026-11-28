@@ -36,9 +36,16 @@ func _giant(gid: String) -> Enemy:
 	return null
 
 
+func _head(key: String) -> Enemy:
+	for c in _region.get_children():
+		if c is Enemy and (c as Enemy).has_meta("tribe_leader") and str((c as Enemy).get_meta("tribe_leader")) == key:
+			return c
+	return _giant(key)
+
+
 func test_each_giant_has_its_tribe_around() -> void:
-	for gid in ["g1", "g2"]:
-		var g := _giant(gid)
+	for gid in ["g1", "web"]:
+		var g := _head(gid)
 		assert_not_null(g, "jättiläinen " + gid)
 		var m := _members(gid)
 		assert_gt(m.size(), 4, "kansaa on jättiläisen ympärillä: " + gid)
@@ -48,7 +55,7 @@ func test_each_giant_has_its_tribe_around() -> void:
 
 
 func test_tribe_has_chambers_with_roles_and_dressing() -> void:
-	for gid in ["g1", "g2"]:
+	for gid in ["g1", "web"]:
 		var roles := {}
 		for e in _members(gid):
 			roles[str((e as Enemy).get_meta("tribe_role"))] = true
@@ -58,8 +65,8 @@ func test_tribe_has_chambers_with_roles_and_dressing() -> void:
 
 
 func test_giant_roar_alarms_the_whole_tribe_once() -> void:
-	var g := _giant("g2")
-	var m := _members("g2")
+	var g := _head("web")
+	var m := _members("web")
 	assert_gt(m.size(), 0)
 	for e in m:
 		assert_ne((e as Enemy).state, Enemy.S.CHASE)
@@ -80,7 +87,7 @@ func test_fallen_tribe_member_is_remembered() -> void:
 
 
 func test_giant_is_calm_and_its_tribe_unalarmed_until_it_is_angered() -> void:
-	var g := _giant("g2")
+	var g := _giant("g1")
 	assert_false(g.dormant)
 	assert_false(g.provoked)
 	var start := g.global_position
@@ -93,8 +100,8 @@ func test_giant_is_calm_and_its_tribe_unalarmed_until_it_is_angered() -> void:
 		await get_tree().physics_frame
 	assert_gt(g.global_position.distance_to(start), 0.5, "it moves about its home")
 	assert_lt(g.global_position.distance_to(g.presence_anchor), float(g.cfg["attention"]["leash_m"]), "and stays near it")
-	for e in _members("g2"):
+	for e in _members("g1"):
 		assert_ne((e as Enemy).state, Enemy.S.CHASE)
 	g.giant.anger()
-	for e in _members("g2"):
+	for e in _members("g1"):
 		assert_eq((e as Enemy).state, Enemy.S.CHASE, "the roar comes with anger")
