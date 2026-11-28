@@ -700,6 +700,10 @@
    "walk": 2.0,
    "sprint": 1.9,
    "crouch": 2.0
+  },
+  "hood": {
+   "scale": 0.88,
+   "up": -0.03
   }
  },
  "goblin_strength_1": {

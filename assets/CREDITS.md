@@ -292,3 +292,6 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 
 ## Kyläläiset (28.11.2026)
 9 ihmishahmoa (`assets/generated/villagers/`): käyttäjän Meshy AI -mallit (lähde `assets/_source/Meshy_AI/Characters/Villagers/`), riggaus `tools/bake_autorig.gd` UAL-luurankoon. ✅ (käyttäjän omat generoinnit).
+
+## Huppu ja viitta (29.11.2026)
+`assets/generated/hood/hood.glb`, `cloak.glb`: käyttäjän Meshy AI -mallit (lähde `assets/_source/Meshy_AI/Characters/Hood/`). ✅ (käyttäjän omat generoinnit).
