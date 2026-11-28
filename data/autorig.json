@@ -54,5 +54,37 @@
   "arm_min_x": 0.28,
   "arm_min_y": 0.12,
   "rigid": true
+ },
+ "goblin_strength_1_fix": {
+  "static": "res://assets/generated/meshy/goblin_strength_1.scn",
+  "out": "res://assets/generated/goblin_strength_1_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "transfer_weights": true
+ },
+ "goblin_strength_3_fix": {
+  "static": "res://assets/generated/meshy/goblin_strength_3.scn",
+  "out": "res://assets/generated/goblin_strength_3_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "transfer_weights": true
+ },
+ "lizard_2_fix": {
+  "static": "res://assets/generated/meshy/lizard_2.scn",
+  "out": "res://assets/generated/lizard_2_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.27,
+  "transfer_weights": false, "w_pow": 4.0, "w_off": 0.02, "tail_z": -0.16
+ },
+ "lizard_3_fix": {
+  "static": "res://assets/generated/meshy/lizard_3.scn",
+  "out": "res://assets/generated/lizard_3_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.27,
+  "transfer_weights": false, "w_pow": 4.0, "w_off": 0.02, "tail_z": -0.16
  }
 }

@@ -378,6 +378,27 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 				wsum += w
 			for q in 4:
 				weights[i * 4 + q] /= maxf(wsum, 0.000001)
+		# "tail_z": häntä (selän taakse ulottuvat matalat pisteet) seuraa lantiota, jottei se veny jalkaluiden mukana
+		if cfg.has("tail_z"):
+			var pelvis := sk.find_bone("pelvis")
+			for i in va.size():
+				if va[i].y > 0.6 * H:
+					continue
+				var t := clampf((float(cfg["tail_z"]) * H - va[i].z) / (0.08 * H), 0.0, 1.0)
+				if t <= 0.0:
+					continue
+				var small := 0   # sekoitetaan lantio pienimmän painon paikalle
+				for q in range(1, 4):
+					if weights[i * 4 + q] < weights[i * 4 + small]:
+						small = q
+				var rest := 0.0
+				for q in 4:
+					if q != small:
+						rest += weights[i * 4 + q]
+				for q in 4:
+					weights[i * 4 + q] *= (1.0 - t) / maxf(rest, 0.000001)
+				bones[i * 4 + small] = pelvis
+				weights[i * 4 + small] = t if rest > 0.000001 else 1.0
 		arr[Mesh.ARRAY_BONES] = bones
 		arr[Mesh.ARRAY_WEIGHTS] = weights
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
