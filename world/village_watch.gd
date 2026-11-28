@@ -85,11 +85,16 @@ func watchers() -> Array:
 	return out
 
 
+## Huppu kätkee vain pienen ja keskikokoisen muodon (käyttäjän päätös); isompi tunnistetaan kuin paljain päin.
+func hood_hides(player: Player) -> bool:
+	return player._form_scale() <= float(cfg()["hood_max_size"])
+
+
 ## Kuinka kaukaa tämä pelaaja tällä hetkellä tunnistetaan.
 func recognise_range(player: Player) -> float:
 	var c := cfg()
 	var r := float(c["bare_m"])
-	if hooded():
+	if hooded() and hood_hides(player):
 		r = float(c["hood_close_m"])
 		var speed := Vector2(player.velocity.x, player.velocity.z).length()
 		if speed > float(DataDB.balance["player"]["walk_speed"]) + 0.5:

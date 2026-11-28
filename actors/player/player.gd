@@ -2129,7 +2129,9 @@ func _try_gift() -> void:
 func _toggle_hood() -> void:
 	var on := not bool(run.flags.get("hooded", false))
 	run.flags["hooded"] = on
-	Events.message.emit("[You pull your hood %s]" % ("up" if on else "down"), "info")
+	var small := _form_scale() <= float(DataDB.balance["world"]["village"]["hood_max_size"])
+	var text := "up" if on else "down"
+	Events.message.emit("[You pull your hood %s]" % text if small or not on else "[Your hood is up, but a body this size will not pass as a traveller]", "info")
 	Sfx.play("ui_open", 0.2, -10.0)
 	_sync_hood()
 

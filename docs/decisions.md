@@ -507,3 +507,7 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Defensen periaate (käyttäjä).** Ei iso osa peliä: ilman panostusta ei juuri vähennystä (paitsi muutama hitaasti nouseva taito), panostamalla merkittävä; puolet iskusta on ehdoton enimmäisvähennys.
 
 28.11.2026: **Pesiä ei tuhota lyömällä; taitojen määrä saa pudota (käyttäjä).** Tyhjäksi tapettu pesä on rikki, kun pelaaja palaa; pesissä on välillä arvokasta. Päällekkäiset taidot karsitaan ja uusia saa keksiä säännöllä: jokaisen on oltava selvästi erilainen.
+
+29.11.2026: **HP:n kasvu hidastettu (käyttäjä).** max_hp-kasvu 4 → 3 tasoa kohti (ennen kerrointa stat_level_scale); taso 20: 52 → 43 HP. Seuraus: heikko aloitusmuoto ei enää kaada kahta itsensä kokoista lajia (web_spider, village_guard) yllätyksellä yhtä varmasti; ne ovat nyt kirjattuja poikkeuksia size_limits-säännössä.
+
+29.11.2026: **Huppu kätkee vain pienen ja keskikokoisen muodon (käyttäjä).** Raja balance.json `world.village.hood_max_size` 1,2; isompi tunnistetaan kuin paljain päin.
