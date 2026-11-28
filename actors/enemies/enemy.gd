@@ -362,6 +362,44 @@ func _lod_stride_now() -> int:
 	return int(lc["reduced_stride"]) if _lod_reduced else 1
 
 
+## Suorituskyky (piirto): kauempana olento ei heitä varjoa, vielä kauempana sen animaatio pysähtyy ja lopulta malli jätetään piirtämättä
+## (`enemy_lod` shadow_dist / anim_dist / hide_dist kameraan; jättiläisillä etäisyydet `giant_view_mult`-kertaisina eikä niitä piiloteta).
+var _view_t := 0.0
+var _view_meshes: Array = []
+var _view_near_shadow: Array = []
+
+
+func _process(delta: float) -> void:
+	_view_t -= delta
+	if _view_t > 0.0 or DisplayServer.get_name() == "headless":
+		return
+	_view_t = 0.3 + 0.01 * float(_lod_phase)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		apply_view_distance(global_position.distance_to(cam.global_position))
+
+
+func apply_view_distance(d: float) -> void:
+	if _model == null or not is_instance_valid(_model):
+		return
+	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
+	var m := float(lc["giant_view_mult"]) if is_giant else 1.0
+	if _view_meshes.is_empty():
+		_view_meshes = _model.find_children("*", "MeshInstance3D", true, false)
+		for mi in _view_meshes:
+			_view_near_shadow.append((mi as MeshInstance3D).cast_shadow)
+			if not is_giant:
+				(mi as MeshInstance3D).visibility_range_end = float(lc["hide_dist"])
+				(mi as MeshInstance3D).visibility_range_end_margin = 3.0
+	var shadows := d < float(lc["shadow_dist"]) * m
+	for i in _view_meshes.size():
+		var mi := _view_meshes[i] as MeshInstance3D
+		if is_instance_valid(mi):
+			mi.cast_shadow = _view_near_shadow[i] if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _em != null and _em.ap != null:
+		_em.ap.active = is_dead or d < float(lc["anim_dist"]) * m
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return

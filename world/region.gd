@@ -350,7 +350,6 @@ func _environment() -> void:
 		# tyylitelty valaistus (docs/style.md): pehmeä sumu (ulkoalueella ohut päiväsumu, Outdoor), selvät kosketusvarjot
 		if not def.has("outdoor"):
 			env.fog_density = 0.012
-		env.ssao_enabled = true
 		env.ssao_radius = 1.6
 		env.ssao_intensity = 2.8
 		env.ssao_power = 1.6
@@ -387,7 +386,30 @@ func _moon() -> void:
 var _shadow_lights: Array[OmniLight3D] = []
 
 
-## Suorituskyky: omnivalon varjo piirtää kuusi kuvaa, joten varjot ovat päällä vain pelaajaa lähimmällä kahdella valolla (enintään 0,9 x valon kantama).
+## Kaikki alueen pistevalot (myös myöhemmin lisätyt) häipyvät kameran etäisyyden mukaan (`graphics.light_fade`; ei koskaan kantamaansa lähempänä), joten
+## kaukaiset valot eivät maksa mitään. Vain piirto: havaitsemisen valolaskenta ei muutu.
+func _enter_tree() -> void:
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(n: Node) -> void:
+	if n is OmniLight3D and is_ancestor_of(n):
+		_fade_light.call_deferred(n)   # kantama asetetaan joskus vasta lisäyksen jälkeen
+
+
+func _fade_light(l: Variant) -> void:
+	if not is_instance_valid(l):
+		return
+	var f: Dictionary = DataDB.balance["world"]["graphics"]["light_fade"]
+	var light := l as OmniLight3D
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = maxf(float(f["begin"]), light.omni_range)
+	light.distance_fade_length = float(f["length"])
+	light.distance_fade_shadow = float(f["shadow"])
+
+
+## Suorituskyky: omnivalon varjo piirtää kuusi kuvaa, joten varjot ovat päällä vain pelaajaa lähimmillä valoilla (`graphics.shadow_lights`, enintään 0,9 x valon kantama).
 func _update_light_shadows() -> void:
 	var p: Node3D = player
 	if p == null or not is_instance_valid(p):
@@ -399,7 +421,7 @@ func _update_light_shadows() -> void:
 	best.sort_custom(func(a, b) -> bool: return float(a[0]) < float(b[0]))
 	for i in best.size():
 		var l := best[i][1] as OmniLight3D
-		l.shadow_enabled = i < 2 and float(best[i][0]) < l.omni_range * 0.9
+		l.shadow_enabled = i < int(DataDB.balance["world"]["graphics"]["shadow_lights"]) and float(best[i][0]) < l.omni_range * 0.9
 
 
 func _lights() -> void:
@@ -1188,6 +1210,8 @@ func _make_nav_maps() -> void:
 
 
 func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
 	for rr in _nav_server_regions:
 		NavigationServer3D.free_rid(rr)
 	_nav_server_regions = []

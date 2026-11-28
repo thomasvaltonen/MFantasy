@@ -253,6 +253,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.lights.push({ pos: [-28, 33, 0], color: [0.62, 0.78, 1.0], energy: 12, range: 36 });
   R.r1.cave.water = water;
   R.r1.cave.basins = basins;
+  R.r1.moon = false;                                    // suorituskyky: kuu ei pääse luolaan, mutta sen varjopassi piirsi luolan uudestaan joka kuvassa
   R.r1.start_dir = 163;                                 // alkukatse rannalle (asteina x-akselista kohti z-akselia)
   R.r1.start_mushrooms = [[-39.0, -1.8], [-40.5, -4.4], [-40.5, -7.2]];   // hehkuvat sienet rannalla, tulokulmasta oikealla
   // rannan takaosasta loivat käytävät naapurikammioihin (länsi ja luode): rannalta pääsee eteenpäin ilman etsimistä

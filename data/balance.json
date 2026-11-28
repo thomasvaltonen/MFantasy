@@ -215,7 +215,9 @@
     "vision_floor": 0.1,
     "vision_light": 0.8,
     "graphics": {
-      "ssao": true,
+      "ssao": false,
+      "shadow_lights": 1,
+      "light_fade": {"begin": 28.0, "length": 10.0, "shadow": 18.0},
       "ssil": false,
       "volumetric_fog": false,
       "ssao_intensity": 2.2,
@@ -273,9 +275,13 @@
     "enemy_lod": {
       "giant_freeze_dist": 70.0,
       "giant_resume_dist": 60.0,
-      "reduced_dist": 55.0,
-      "reduced_resume_dist": 47.0,
-      "reduced_stride": 3
+      "reduced_dist": 30.0,
+      "reduced_resume_dist": 25.0,
+      "reduced_stride": 3,
+      "shadow_dist": 16.0,
+      "anim_dist": 32.0,
+      "hide_dist": 55.0,
+      "giant_view_mult": 2.5
     },
     "exposure": {
       "rays": 8,

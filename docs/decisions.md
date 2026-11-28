@@ -479,3 +479,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Järjestelmäloki harvaksi ja isommaksi (käyttäjä).** Oikean alakulman viestit isompia ja harvempia, jotta niihin kiinnitetään huomiota; tason nousut vain ruudun keskellä. Agentin valinta (peruttava): myös taidon tason nousu, virstanpylväät, evoluutio ja yhdistäminen vain keskellä; rutiiniviestit pois (laji `quiet`).
 
 28.11.2026: **Alkuohjaus suunnan mukaan (käyttäjä).** Sienet rannan oikealle puolelle; vasemmalle mentäessä peli varoittaa pesän vartijasta ja ehdottaa zoomausta ja tutkimista, oikealle mentäessä sienten tutkimista ja syömistä. Agentin valinta (peruttava): alun pakotettu katseen kääntö poistettu, jotta suunta on pelaajan.
+
+28.11.2026: **Piirron keventäminen (käyttäjä).** 3D-tarkkuus alas, kuu pois luolasta, kaukaiset valot ja olennot kevyemmiksi, varjostus- ja hehkuefektit alas; ei säädettäviä asetuksia, vaan arvot suoraan alas. Agentin valinnat (peruttavat): 75 %, SSAO kokonaan pois (laatu oli jo alimmillaan), kuu pois vain aloitusalueelta.
