@@ -1,6 +1,6 @@
 {
  "test_enemy": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -59,7 +59,7 @@
   }
  },
  "skirmisher": {
-  "model": "spider",
+  "size_class": "small", "model": "spider",
   "corpse": "raw_meat",
   "radius": 0.4,
   "height": 0.5,
@@ -100,7 +100,7 @@
   "temper": "aggressive"
  },
  "brute": {
-  "model": "golem",
+  "size_class": "large", "model": "golem",
   "radius": 0.6,
   "height": 1.8,
   "drops": [
@@ -179,7 +179,7 @@
   }
  },
  "ember_goblin": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -239,7 +239,7 @@
   }
  },
  "slag_spider": {
-  "presence": {
+  "size_class": "small", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -285,7 +285,7 @@
   "temper": "aggressive"
  },
  "magma_golem": {
-  "model": "golem",
+  "size_class": "large", "model": "golem",
   "radius": 0.6,
   "height": 1.8,
   "turn_rate": 2.8,
@@ -340,7 +340,7 @@
   "size": "large"
  },
  "crystal_goblin": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -407,7 +407,7 @@
   }
  },
  "gloom_spider": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -453,7 +453,7 @@
   "temper": "aggressive"
  },
  "stone_golem": {
-  "model": "golem",
+  "size_class": "large", "model": "golem",
   "radius": 0.6,
   "height": 1.8,
   "turn_rate": 2.6,
@@ -508,7 +508,7 @@
   "size": "large"
  },
  "golem_large": {
-  "model": "golem",
+  "size_class": "large", "model": "golem",
   "radius": 0.6,
   "height": 1.8,
   "turn_rate": 3,
@@ -563,7 +563,7 @@
   "trigger_range": 4.5
  },
  "widow_giant": {
-  "model": "queen",
+  "size_class": "giant", "model": "queen",
   "corpse": "raw_meat",
   "radius": 1.0,
   "height": 1.0,
@@ -618,7 +618,7 @@
   }
  },
  "hydra_giant": {
-  "model": "hydra",
+  "size_class": "giant", "model": "hydra",
   "radius": 1,
   "height": 2,
   "turn_rate": 2.8,
@@ -678,7 +678,7 @@
   }
  },
  "wyvern": {
-  "model": "wyvern",
+  "size_class": "large", "model": "wyvern",
   "corpse": "raw_meat",
   "radius": 0.7,
   "height": 1.6,
@@ -733,7 +733,7 @@
   "size": "large"
  },
  "ork": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -778,7 +778,7 @@
   "trigger_range": 5.5
  },
  "ork_chief": {
-  "model": "orc",
+  "size_class": "large", "model": "orc",
   "corpse": "raw_meat",
   "radius": 0.75,
   "height": 2.3,
@@ -824,7 +824,7 @@
   }
  },
  "cellar_spider": {
-  "model": "spider_basic_0",
+  "size_class": "small", "model": "spider_basic_0",
   "corpse": "raw_meat",
   "radius": 0.25,
   "height": 0.3,
@@ -865,7 +865,7 @@
   "temper": "aggressive"
  },
  "rock_spider": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -911,7 +911,7 @@
   "temper": "aggressive"
  },
  "web_spider": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -957,7 +957,7 @@
   "temper": "aggressive"
  },
  "glow_spider": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1003,7 +1003,7 @@
   "temper": "aggressive"
  },
  "shade_spider": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1049,7 +1049,7 @@
   "temper": "aggressive"
  },
  "elder_spider": {
-  "model": "spider_basic_3",
+  "size_class": "giant", "model": "spider_basic_3",
   "corpse": "raw_meat",
   "radius": 1.6,
   "height": 2.6,
@@ -1104,7 +1104,7 @@
   }
  },
  "rock_lizard": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1150,7 +1150,7 @@
   "temper": "territorial"
  },
  "crest_lizard": {
-  "presence": {
+  "size_class": "large", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1197,7 +1197,7 @@
   "size": "large"
  },
  "armored_lizard": {
-  "presence": {
+  "size_class": "large", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1244,7 +1244,7 @@
   "size": "large"
  },
  "young_golem": {
-  "model": "golem_young",
+  "size_class": "peer", "model": "golem_young",
   "radius": 0.5,
   "height": 1.5,
   "drops": [
@@ -1323,7 +1323,7 @@
   }
  },
  "earth_golem": {
-  "model": "golem_earth",
+  "size_class": "large", "model": "golem_earth",
   "radius": 0.75,
   "height": 2.3,
   "turn_rate": 2.8,
@@ -1378,7 +1378,7 @@
   "size": "large"
  },
  "ice_golem": {
-  "model": "golem_ice",
+  "size_class": "large", "model": "golem_ice",
   "radius": 0.75,
   "height": 2.4,
   "turn_rate": 2.6,
@@ -1433,7 +1433,7 @@
   "size": "large"
  },
  "shadow_golem": {
-  "model": "golem_shadow",
+  "size_class": "large", "model": "golem_shadow",
   "radius": 0.8,
   "height": 2.6,
   "turn_rate": 2.6,
@@ -1488,7 +1488,7 @@
   "size": "large"
  },
  "chief_golem": {
-  "model": "golem_chief",
+  "size_class": "large", "model": "golem_chief",
   "radius": 1.0,
   "height": 3.3,
   "turn_rate": 3,
@@ -1543,7 +1543,7 @@
   "trigger_range": 4.5
  },
  "brood_warden": {
-  "presence": {
+  "size_class": "peer", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
@@ -1589,7 +1589,7 @@
   "temper": "aggressive"
  },
  "reaver_spider": {
-  "presence": {
+  "size_class": "large", "presence": {
    "cue_radius": 32.0,
    "cue_interval_s": 8.0,
    "wake_radius": 0.0

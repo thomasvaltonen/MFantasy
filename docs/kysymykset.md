@@ -44,3 +44,8 @@ Format: question, chosen default, how to change it.
 
 23. Aloitusalueelle lisättiin yksi yksin elävä iso (suunnitelman "yksittäisiä isoja, heikkojen viereen"). Poistaminen: `spaces.json` r1 `w12` ja `gen_regions.js` r1 `caches` viimeinen kohta.
 24. Varusteiden alueporrasta (`equipment_tier`) ei muutettu (avoin).
+
+## Luola V5 (28.11.): kokoluokat
+
+25. Tasapainolukuja ei muutettu (suunnitelma: luvut ehdotetaan mittauksen jälkeen). Ehdotukset ja mittaukset `docs/tasapaino_v5.md`.
+26. Kokoluokka määrättiin ruumiin ja vaarallisuuden mukaan; yksi pieniruumiinen pesäpeto laskettiin pelaajan kokoiseksi. Muutos: `monsters.json` `size_class`.

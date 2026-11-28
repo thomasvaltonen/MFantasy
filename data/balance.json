@@ -128,7 +128,22 @@
       "growth": 3
     }
   },
-  "combat": {
+  "matchup": {"_comment": "Fight estimate (core/matchup.gd): guesses about how fights go, not playtested.", "rounds": 400, "player_swing_s": 0.45, "player_hit_chance": 0.8, "enemy_hit_chance": 0.65, "enemy_gap_s": 0.8, "enemy_first_s": 0.8, "surprise_head_start_s": 0.8},
+ "size_limits": [
+  {"form": "goblin_baby", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
+  {"form": "goblin_baby", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
+  {"form": "goblin_weak", "level": 1, "class": "small", "fair_min": 0.6},
+  {"form": "goblin_weak", "level": 1, "class": "peer", "fair_max": 0.4, "except": ["test_enemy"]},
+  {"form": "goblin_weak", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
+  {"form": "goblin_weak", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
+  {"form": "goblin_weak", "level": 20, "class": "small", "fair_min": 0.95},
+  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.6},
+  {"form": "goblin_weak", "level": 20, "class": "large", "surprise_max": 0.1, "except": ["brute", "crest_lizard"]},
+  {"form": "goblin_weak", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
+  {"form": "goblin_shadow", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
+  {"form": "goblin_brute", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0}
+ ],
+ "combat": {
     "base_attack": 5,
     "base_defense": 2,
     "base_speed": 5,
