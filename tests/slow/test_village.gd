@@ -16,7 +16,7 @@ func test_village_has_residents_and_passive_guards() -> void:
 			early.set_physics_process(false)
 			early.global_position = Vector3(-60, 40, -60)   # kaukana, ettei kylä näe vielä
 	var villagers := get_tree().get_nodes_in_group("villagers")
-	assert_eq(villagers.size(), 8)
+	assert_eq(villagers.size(), 12)
 	var guards: Array = get_tree().get_nodes_in_group("enemies").filter(func(n: Node) -> bool: return (n as Enemy).monster_id == "village_guard")
 	assert_eq(guards.size(), 2)
 	for v in villagers:

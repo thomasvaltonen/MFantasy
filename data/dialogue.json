@@ -1,5 +1,10 @@
 {
  "_comment": "Dialogue graphs (core/dialogue.gd). nodes.start is required; choices: text, optional when (condition language), do (effects: counter/add, rep/delta, give/count, message), goto (node id; no goto ends the talk). Counters act as flags (counter >= 1).",
+ "speakers": {
+  "village": [
+   {"model": "vil_merchant", "dialogue": "village_keeper", "name": "Merchant"}
+  ]
+ },
  "dialogues": {
   "ember_scout": {
    "speaker": "Ember Scout",

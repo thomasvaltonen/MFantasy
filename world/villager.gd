@@ -6,6 +6,7 @@ extends Node3D
 const SPEED := 1.25
 
 var model_id := "vil_villager_man"
+var tint := Color.WHITE
 var home := Vector3.ZERO           ## kotiovi
 var spots: Array = []              ## työ- ja oleskelupisteet [paikka, katseen kohde, animaatio]
 var region: Region
@@ -56,8 +57,8 @@ func calm_down() -> void:
 
 func _ready() -> void:
 	add_to_group("villagers")
-	_rng.seed = hash(model_id) ^ (GameState.world.world_seed if GameState.world != null else 0)
-	_em = EnemyModel.create(model_id, Color.WHITE, 1.0)
+	_rng.seed = hash([model_id, tint]) ^ (GameState.world.world_seed if GameState.world != null else 0)
+	_em = EnemyModel.create(model_id, tint, 1.0)
 	add_child(_em.root)
 	_em.play("idle")
 	var sb := StaticBody3D.new()

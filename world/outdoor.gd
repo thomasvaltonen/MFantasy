@@ -916,12 +916,32 @@ func _village(v: Dictionary) -> void:
 	var c := village_center
 	var ring := _ids("house", "ring")
 	var start := rng.randi() % ring.size()   # naapuritalot ovat eri malleja
-	for i in n:
-		var ang := TAU * (float(i) + rng.randf_range(-0.15, 0.15)) / float(n)
-		var rad := village_radius * rng.randf_range(0.55, 0.72)
+	var inner := mini(n, 5)
+	for i in inner:
+		var ang := TAU * (float(i) + rng.randf_range(-0.15, 0.15)) / float(inner)
+		var rad := village_radius * rng.randf_range(0.44, 0.52) if n > 5 else village_radius * rng.randf_range(0.55, 0.72)
 		var pos := Vector2(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
 		var yaw := atan2(c.x - pos.x, c.y - pos.y)   # ovi kohti keskustaa
 		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0, i % 2 == 1)   # parilliset talot asuttuja: savu piipusta (O4); parittomat hylättyjä: ovi laudoitettu (O7)
+	# ulkokehä: sisäkehän talojen väliin, portin suunta ja tien tukko vapaina, tasaiselle maalle
+	var road: Array = cfg.get("route", {}).get("points", [])
+	var gate_ang := atan2(float(road[road.size() - 1][1]) - c.y, float(road[road.size() - 1][0]) - c.x) if road.size() >= 2 else 0.0
+	var placed := 0
+	for i in 24:
+		if placed >= n - inner:
+			break
+		var ang := TAU * (float(i % 12) + 0.5) / 12.0 + (0.13 if i >= 12 else 0.0)
+		if absf(wrapf(ang - gate_ang, -PI, PI)) < 0.45:
+			continue
+		var pos := c + Vector2(cos(ang), sin(ang)) * village_radius * (0.77 if i < 12 else 0.72)
+		var id := str(ring[(start + i) % ring.size()])
+		var yaw := atan2(c.x - pos.x, c.y - pos.y)
+		if not village_side(pos) or not _footprint_flat(id, pos, yaw, 0.35):
+			continue
+		if houses.any(func(h: Dictionary) -> bool: return Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z).distance_to(pos) < 9.0):
+			continue
+		if _add_house(id, pos, yaw, placed % 2 == 0, placed % 3 == 2):
+			placed += 1
 	# reunarakennukset (aita ja kasvillisuus väistävät): yksi kutakin, ensimmäinen vapaa ja loiva paikka
 	var edge := _ids("house", "edge")
 	for k in edge.size():
@@ -932,7 +952,7 @@ func _village(v: Dictionary) -> void:
 			var rad := village_radius * 0.95 + half + 2.5
 			var pos := Vector2(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
 			var g: Variant = ground_at(pos.x, pos.y)
-			if g == null or not _gentle(g, 0.92) or not _footprint_flat(id, pos, atan2(c.x - pos.x, c.y - pos.y), 0.5):
+			if g == null or not village_side(pos) or not _gentle(g, 0.92) or not _footprint_flat(id, pos, atan2(c.x - pos.x, c.y - pos.y), 0.5):
 				continue
 			if _add_house(id, pos, atan2(c.x - pos.x, c.y - pos.y)):
 				avoid.append([pos, half + 3.0])
@@ -1028,21 +1048,26 @@ func _villagers(c: Vector2) -> void:
 			spots.append([d, Vector3(pos.x, (d as Vector3).y, pos.z), "idle"])
 	if spots.is_empty():
 		return
-	var who := ["vil_villager_man", "vil_villager_woman", "vil_elder", "vil_blacksmith", "vil_hunter", "vil_boy", "vil_monk", "vil_merchant"]
+	var who := ["vil_villager_man", "vil_villager_woman", "vil_elder", "vil_blacksmith", "vil_hunter", "vil_boy", "vil_monk", "vil_merchant",
+		"vil_villager_man", "vil_villager_woman", "vil_villager_woman", "vil_boy"]   # jälkimmäiset eri sävyisinä
+	var tints := [Color(0.72, 0.82, 1.0), Color(1.0, 0.8, 0.72), Color(0.8, 1.0, 0.78), Color(1.0, 0.92, 0.7)]
 	for i in who.size():
 		var v := Villager.new()
 		v.model_id = who[i]
+		if i >= 8:
+			v.tint = tints[i - 8]
 		v.region = get_parent() as Region
 		v.spots = spots
 		v.home = doors[i % doors.size()] if not doors.is_empty() else (spots[0][0] as Vector3)
 		v.position = (spots[i % spots.size()][0] as Vector3) + Vector3(0.4 * float(i % 3), 0.0, 0.3 * float(i % 2))
 		add_child(v)
-		if who[i] == "vil_merchant":
-			var talk := DialogueTrigger.new()
-			talk.dialogue_id = "village_keeper"
-			talk.speaker = "Merchant"
-			talk.position = Vector3(0, 0.9, 0)
-			v.add_child(talk)
+		for entry in (DataDB.dialogue.get("speakers", {}) as Dictionary).get("village", []):   # puhuttavat asukkaat datasta
+			if str(entry["model"]) == who[i] and i < 8:
+				var talk := DialogueTrigger.new()
+				talk.dialogue_id = str(entry["dialogue"])
+				talk.speaker = str(entry["name"])
+				talk.position = Vector3(0, 0.9, 0)
+				v.add_child(talk)
 	# vartiopaikat: portti (reitin suunnasta) ja kierros kylän läpi
 	var gate_dir := Vector2(1, 0)
 	var route: Array = (DataDB.region_def("r6").get("outdoor", {}).get("route", {}) as Dictionary).get("points", [])

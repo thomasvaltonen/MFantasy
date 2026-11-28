@@ -333,8 +333,8 @@
    ],
    "barrier": {
     "point": [
-     16.0,
-     31.0
+     13.0,
+     25.0
     ],
     "normal": [
      0.39,
@@ -478,6 +478,14 @@
      "reason": "patrol"
     }
    ]
+  }
+ },
+ "village": {
+  "_comment": "Kylän laajennus (29.11.): ohittaa regions.json r6:n arvot.",
+  "r6": {
+   "houses": 10,
+   "radius": 24.0,
+   "ground_flat_radius": 31.0
   }
  }
 }

@@ -58,6 +58,18 @@ func _ready() -> void:
 	regions["extra"] = life.get("extra", {})
 	for rid in life.get("patch", {}):
 		(regions["regions"][rid] as Dictionary).merge(life["patch"][rid], true)
+	var villages: Dictionary = life.get("village", {})
+	for rid in villages:
+		if not regions["regions"].has(rid):
+			continue
+		var grow: Dictionary = villages[rid]
+		var reg: Dictionary = regions["regions"][rid]
+		var v: Dictionary = reg["outdoor"]["village"]
+		v["houses"] = grow["houses"]
+		v["radius"] = grow["radius"]
+		for flat in reg["cave"].get("ground_flat", []):   # kylän alla tasainen maa myös uusille taloille
+			if absf(float(flat["center"][0]) - float(v["center"][0])) < 0.1 and absf(float(flat["center"][1]) - float(v["center"][1])) < 0.1:
+				flat["radius"] = grow["ground_flat_radius"]
 	_validate()
 	_validate_forms()
 	_validate_items()
