@@ -54,7 +54,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
   - Tehtävä: kartta lähemmäs alkua, näkyvä vihje sen suuntaan.
 
 #### D. Isommat uudistukset
-- [ ] **D1. Päällekkäiset taidot.** (28.11.: vaihe 1 tehty: 25 päällekkäistä poistettu, 90 -> 65. Jäljellä: evoluutioiden antamat taidot omiksi ja uudet erilaiset taidot.)
+- [x] **D1. Päällekkäiset taidot.** (Tehty 28.11.: 25 päällekkäistä poistettu, 8 evoluutiotaitoa uudistettu omilla vaikutuksilla, 4 uutta; yhteensä 69; pelitarkistamatta. Heittokivi näkyy nyt.)
   - Koodista: 90 taitoa, joista 75 passiivisia; 36 taitoa kuuluu 14 ryhmään, joissa vaikutustyypit ovat täsmälleen samat.
   - Tehtävä: käy ryhmät läpi, yhdistä tai poista, ja anna jokaiselle jäävälle selvästi oma vaikutus (mieluummin vähemmän taitoja). [KYSY] Saako taitojen määrä pudota selvästi?
 - [x] **D2. Pesien hajottaminen tuntuu huonolta ja satunnaiselta.** (Tehty 28.11. käyttäjän linjalla: lyöminen pois; tyhjäksi tapettu pesä romahtaa, kun olet poistunut; osassa pesistä arvokas löytö; pelitarkistamatta.)

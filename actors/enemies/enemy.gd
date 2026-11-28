@@ -13,6 +13,7 @@ var is_dead := false
 var killed_unaware := false
 var provoked := false
 var _flee_used := false
+var dies_silently := false   ## kaato, jota muut eivät huomaa (pelaajan taito)
 var body_radius := 0.4
 var body_height := 1.0
 var _body_cap: CapsuleShape3D
@@ -286,6 +287,8 @@ func _can_notice_player() -> bool:
 	var sight: float = cfg["sight_range"]
 	if _player.sneaking:
 		sight *= 0.5
+	if _player.sneaking and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.25:
+		sight *= 1.0 - clampf(_player.mod("still_hide"), 0.0, 0.7)   # liikkumaton hiipijä katoaa taustaan (taito)
 	sight *= Detection.exposure_mult(_player.exposure, DataDB.balance["world"]["exposure"])   # avoimessa erottuu kauemmas, ahtaassa ja seinää vasten huonommin
 	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if not dcfg.is_empty():
@@ -1967,7 +1970,8 @@ func _die() -> void:
 		GameState.kills += 1
 		Events.enemy_killed.emit(self)
 	Events.enemy_died.emit(self)
-	Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville
+	if not dies_silently:
+		Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville
 	_drop_items()
 	_em.set_posture({})   # lajin asento (polvet, lantio, kädet) pois: ruumis makaa kuolema-animaation mukaan
 	if not _em.play("death", 1.4, 0.08, true):
@@ -2085,6 +2089,15 @@ func family() -> String:
 ## Jatkuva vahinko (myrkytys): dps sekunnissa dur sekunnin ajan; uusi myrkytys korvaa vain jos se on voimakkaampi tai pidempi.
 var _poison_dps := 0.0
 var _poison_left := 0.0
+
+
+## Keskeytys sitkeydestä riippumatta (pelaajan taito); jättiläisiin ei tehoa.
+func force_stagger() -> void:
+	if is_dead or is_giant:
+		return
+	_clear_zone()
+	state = S.STAGGER
+	_stagger_t = 0.0
 
 
 func apply_poison(dps: float, dur: float) -> void:

@@ -188,14 +188,12 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Your muscles swell. Strikes weigh more and you endure more.",
+  "desc": "Struck, you strike back: the next blow after being hurt hits far harder.",
   "mastery": {
    "damage_dealt": 0.05
   },
   "effects": {
-   "damage_mult": 0.03,
-   "max_hp_add": 2,
-   "knockback_mult": 0.03
+   "revenge_damage": 0.1
   }
  },
  "shadow_kin": {
@@ -203,15 +201,13 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Shadows protect you. Quieter and deadlier from behind.",
+  "desc": "While you sneak and keep still, eyes slide past you.",
   "mastery": {
    "sneak_seconds": 0.3,
    "sneak_attacks": 2
   },
   "effects": {
-   "noise_mult_sneak": -0.05,
-   "sneak_attack_mult": 0.15,
-   "speed_mult": 0.008
+   "still_hide": 0.07
   }
  },
  "spore_blood": {
@@ -219,14 +215,13 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Spores circulate in your veins: more MP and faster recovery.",
+  "desc": "When you are hurt, spores burst from you and poison whatever is close.",
   "mastery": {
    "mp_spent": 0.3,
    "ate_glow_mushroom": 1
   },
   "effects": {
-   "max_mp_add": 4,
-   "mp_regen_mult": 0.12
+   "hurt_spores": 0.4
   }
  },
  "spore_burst": {
@@ -256,13 +251,12 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Heavy strikes crush and send the foe flying far.",
+  "desc": "Your heavy blows can stop an attacker in its tracks, however tough.",
   "mastery": {
    "attacks_heavy": 1
   },
   "effects": {
-   "heavy_damage_mult": 0.06,
-   "knockback_mult": 0.05
+   "heavy_breaks": 0.1
   }
  },
  "silent_death": {
@@ -270,13 +264,12 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "A strike from behind is devastating, and your steps cannot be heard.",
+  "desc": "A kill from hiding makes no sound, no one nearby takes notice, and your breath returns.",
   "mastery": {
    "sneak_attacks": 3
   },
   "effects": {
-   "sneak_attack_mult": 0.3,
-   "noise_mult_sneak": -0.07
+   "silent_kill": 0.1
   }
  },
  "fungal_mind": {
@@ -284,13 +277,12 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "The network thinks with you. A lot of MP.",
+  "desc": "What dies near you feeds the network: every kill restores mana.",
   "mastery": {
    "mp_spent": 0.4
   },
   "effects": {
-   "max_mp_add": 6,
-   "mp_regen_mult": 0.2
+   "kill_mp": 0.04
   }
  },
  "stone_hide": {
@@ -404,16 +396,13 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Every blow carries the weight of a command. Endurance and power grow.",
+  "desc": "Those who see you kill lose their nerve and run.",
   "mastery": {
    "damage_dealt": 0.04,
    "kills": 0.6
   },
   "effects": {
-   "damage_mult": 0.04,
-   "max_hp_add": 4,
-   "knockback_mult": 0.04,
-   "heavy_damage_mult": 0.03
+   "kill_scare": 0.4
   }
  },
  "veil_walk": {
@@ -421,16 +410,13 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Darkness is your friend. Movement is nearly silent and strikes come from nowhere.",
+  "desc": "Away from every flame, your blows come from nowhere.",
   "mastery": {
    "dark_seconds": 0.05,
    "sneak_attacks": 2
   },
   "effects": {
-   "noise_mult_sneak": -0.06,
-   "sneak_attack_mult": 0.3,
-   "speed_mult": 0.012,
-   "night_vision": 0.04
+   "dark_damage": 0.06
   }
  },
  "titan_blow": {
@@ -1272,6 +1258,70 @@
   },
   "effects": {
    "eat_heal_mult": 0.1
+  }
+ },
+ "high_ground": {
+  "name": "High Ground",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "A blow from above lands much harder.",
+  "unlock": {
+   "counter": "sneak_attacks",
+   "gte": 6
+  },
+  "mastery": {
+   "sneak_attacks": 2
+  },
+  "effects": {
+   "high_ground_damage": 0.1
+  }
+ },
+ "deep_lungs": {
+  "name": "Deep Lungs",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Your breath lasts far longer under water.",
+  "unlock": {
+   "counter": "swim_seconds",
+   "gte": 30
+  },
+  "mastery": {
+   "swim_seconds": 0.2
+  },
+  "effects": {
+   "air_save": 0.08
+  }
+ },
+ "second_wind": {
+  "name": "Second Wind",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "At death's edge your body finds one more burst: breath and speed.",
+  "unlock": {
+   "counter": "low_hp_seconds",
+   "gte": 20
+  },
+  "mastery": {
+   "low_hp_seconds": 0.5
+  },
+  "effects": {
+   "second_wind": 0.05
+  }
+ },
+ "stone_strike": {
+  "name": "Stone Strike",
+  "type": "passive",
+  "max_level": 10,
+  "desc": "Your thrown stones hurt and stagger what they hit.",
+  "unlock": {
+   "counter": "stones_thrown",
+   "gte": 10
+  },
+  "mastery": {
+   "stones_thrown": 1
+  },
+  "effects": {
+   "stone_damage": 1.0
   }
  }
 }

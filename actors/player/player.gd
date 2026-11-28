@@ -262,9 +262,26 @@ func _try_throw() -> void:
 	_play("Punch_Cross", 1.7, 0.05, true)
 	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land)
 	stone.landed.connect(func(at: Vector3) -> void:
+		_stone_hits(at)
 		Awareness.broadcast(get_tree(), "noise", at, self, "")
 		_stone_strikes(from, at, float(t.get("strike_margin_m", 0.4))))
 	run.add_counter("stones_thrown", 1.0)
+
+
+## Heittotaito: kivi satuttaa ja keskeyttää sen, johon se putoaa.
+func _stone_hits(at: Vector3) -> void:
+	var power := mod("stone_damage")
+	if power <= 0.0:
+		return
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var o := n as Enemy
+		if o == null or o.is_dead or o.is_giant:
+			continue
+		if Vector2(o.global_position.x - at.x, o.global_position.z - at.z).length() <= o.body_radius + 0.8 and absf(o.global_position.y - at.y) < o.body_height + 0.5:
+			o.take_hit(power, global_position, 2.0, false)
+			if not o.is_dead:
+				o.force_stagger()
+			return
 
 
 ## A stone whose path meets an indifferent giant angers it.
@@ -795,6 +812,69 @@ func _is_sneak_attack(e: Enemy) -> bool:
 	return e.forward().dot(to_me.normalized()) < float(combat["sneak_behind_dot"])
 
 
+# --- Tilanteesta riippuvat taidot: vaikutus näkyy pelitavassa, ei pelkässä numerossa ---------------
+
+var _revenge_until := 0.0      # osuman jälkeen: seuraava isku on kovempi
+var _wind_cd := 0.0            # viimeisen hengen purske: aikaisintaan uudelleen
+
+
+## Tämän kohteen iskuun tulevat tilannelisät (kosto, pimeys, korkeus).
+func _situation_mult(e: Enemy) -> float:
+	var m := 1.0
+	if _clock < _revenge_until:
+		m += mod("revenge_damage")
+		_revenge_until = 0.0
+	if not near_light:
+		m += mod("dark_damage")
+	if global_position.y > e.global_position.y + 0.6:
+		m += mod("high_ground_damage")
+	return m
+
+
+## Huomaamattoman tappo ei kuulu eikä näy muille.
+func _try_silent_kill(e: Enemy, dmg: float) -> void:
+	var s := mod("silent_kill")
+	if s > 0.0 and dmg >= e.hp:
+		e.dies_silently = true
+		_noise_override = float(DataDB.balance["noise"]["idle"])
+		vitals.stamina = minf(vitals.max_stamina, vitals.stamina + vitals.max_stamina * minf(s, 1.0))
+
+
+## Kaadon jälkeiset vaikutukset: mana takaisin ja todistajien säikähdys.
+func _on_kill_effects(victim: Enemy) -> void:
+	var mp := mod("kill_mp")
+	if mp > 0.0:
+		vitals.mp = minf(vitals.max_mp, vitals.mp + vitals.max_mp * mp)
+	var fear := mod("kill_scare")
+	if fear <= 0.0:
+		return
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var o := n as Enemy
+		if o != null and o != victim and not o.is_dead and not o.is_giant and o.global_position.distance_to(victim.global_position) <= 7.0:
+			o.scare_from(self, fear)
+
+
+## Osuman jälkeiset vaikutukset: kosto, itiöt ympärille ja viimeinen henki.
+func _on_hurt_effects() -> void:
+	if mod("revenge_damage") > 0.0:
+		_revenge_until = _clock + 3.0
+	var thorns := mod("hurt_spores")
+	if thorns > 0.0:
+		_spawn_ring(global_position + Vector3(0, 0.1, 0), 2.5, Color(0.45, 1.0, 0.45))
+		for n in get_tree().get_nodes_in_group("enemies"):
+			var o := n as Enemy
+			if o != null and not o.is_dead and o.global_position.distance_to(global_position) <= 2.5 + o.body_radius and _can_reach(o):
+				o.apply_poison(thorns, 4.0)
+	var wind := mod("second_wind")
+	if wind > 0.0 and _clock >= _wind_cd and vitals.hp > 0.0 and vitals.hp < vitals.max_hp * 0.2:
+		_wind_cd = _clock + 60.0
+		vitals.stamina = vitals.max_stamina
+		_buffs.append({"mods": {"speed_mult": wind}, "until": _clock + 5.0})
+		_refresh_derived()
+		_flash(Color(1.0, 0.85, 0.4), 0.45)
+		Sfx.play("breath_heavy", 0.0, -3.0)
+
+
 func _damage_roll(base: float, heavy: bool) -> float:
 	var d := base * _attack_mult() * (1.0 + mod("damage_mult"))
 	if heavy:
@@ -870,7 +950,14 @@ func _do_hit() -> void:
 		if randf() < mod("crit_chance"):
 			dmg *= 1.75 + mod("crit_mult")   # kriittinen osuma
 			_flash(Color(1.0, 0.95, 0.6), 0.15)
+		dmg *= _situation_mult(e)
+		if sneak and not side:
+			_try_silent_kill(e, dmg)
 		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side)
+		if e.is_dead:
+			_on_kill_effects(e)
+		elif _atk_heavy and not side and randf() < mod("heavy_breaks"):
+			e.force_stagger()
 		Events.dealt_damage.emit(dmg)
 		_on_hit_effects(e, dmg, strong and not side)
 		hit_any = true
@@ -1208,7 +1295,8 @@ func _tick_air(delta: float) -> void:
 	var c: Dictionary = DataDB.balance["player"]["air"]
 	_air_warn_cd = maxf(0.0, _air_warn_cd - delta)
 	if head_submerged():
-		air = maxf(0.0, air - delta / float(c["seconds"]))
+		Events.counter.emit("swim_seconds", delta)
+		air = maxf(0.0, air - delta / float(c["seconds"]) * (1.0 - clampf(mod("air_save"), 0.0, 0.8)))
 		if air <= 0.0:
 			vitals.damage(float(c["drown_dps"]) * delta)
 			if vitals.is_dead():
@@ -1339,6 +1427,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	final = maxf(final, amount * float(combat["min_damage_taken_mult"]))
 	vitals.damage(final)
 	var lethal := vitals.is_dead()
+	if not lethal:
+		_on_hurt_effects()
 	if not lethal:
 		Events.took_damage.emit(type, final)   # tappava isku ei kerrytä taitoja: tason nousun täysparannus herätti pelaajan henkiin
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), DamageNumber.fmt(final), "taken")
