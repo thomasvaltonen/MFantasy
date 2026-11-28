@@ -11,7 +11,7 @@ const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal
 const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
 
 const GOBLIN_NAMES := {
-	"idle": "mx_Idle", "walk": "mx_Walking", "jog": "mx_Running", "sprint": "mx_Running",
+	"idle": "mx_Idle", "walk": "Walk", "jog": "mx_Running", "sprint": "mx_Running",
 	"telegraph": "Sword_Attack", "hit": "Hit_Chest", "death": "mx_Dead",   # mx_ = Mixamo-kirjaston klippi (GoblinRig.MIXAMO_CLIPS)
 }
 

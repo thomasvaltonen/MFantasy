@@ -160,14 +160,6 @@
    "pelvis_pitch": 6,
    "head_pitch": -18
   },
-  "ember_goblin": {
-   "hunch": 12,
-   "lean": -2,
-   "head_pitch": -7,
-   "arm_open": 8,
-   "knee_bend": 6,
-   "stance_drop": 0.02
-  },
   "crystal_goblin": {
    "hunch": 6,
    "lean": 4,
@@ -206,12 +198,6 @@
    "arm_open": 12,
    "knee_bend": 8,
    "stance_drop": 0.03
-  },
-  "golem_large": {
-   "hunch": -2,
-   "arm_open": 16,
-   "knee_bend": 4,
-   "stance_drop": 0.015
   }
  }
 }

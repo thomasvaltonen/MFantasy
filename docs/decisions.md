@@ -481,3 +481,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 28.11.2026: **Alkuohjaus suunnan mukaan (käyttäjä).** Sienet rannan oikealle puolelle; vasemmalle mentäessä peli varoittaa pesän vartijasta ja ehdottaa zoomausta ja tutkimista, oikealle mentäessä sienten tutkimista ja syömistä. Agentin valinta (peruttava): alun pakotettu katseen kääntö poistettu, jotta suunta on pelaajan.
 
 28.11.2026: **Piirron keventäminen (käyttäjä).** 3D-tarkkuus alas, kuu pois luolasta, kaukaiset valot ja olennot kevyemmiksi, varjostus- ja hehkuefektit alas; ei säädettäviä asetuksia, vaan arvot suoraan alas. Agentin valinnat (peruttavat): 75 %, SSAO kokonaan pois (laatu oli jo alimmillaan), kuu pois vain aloitusalueelta.
+
+28.11.2026: **Tavallinen kävely (käyttäjä).** Aiempi Mixamo-kävely poistettu kaikilta sitä käyttäneiltä, tilalle UAL:n kävely; kahdelle käyttäjän nimeämälle lajille myös tavallinen seisonta. Agentin tulkinta (peruttava): niiden asentokerros poistettu, muiden lajien seisonta ennallaan.

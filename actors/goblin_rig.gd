@@ -38,7 +38,7 @@ const ANIMS := [
 
 ## Mixamo-kirjaston klipit goblinille (nimellä "mx_<klippi>"): hyödynnetään samoja liikkeitä kuin Meshy-hahmoilla.
 const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
-const MIXAMO_CLIPS := ["Idle", "Walking", "Running", "Left_Hook_from_Guard", "Right_Hand_Sword_Slash", "Goblin_attack", "Goblin_is_alert", "Wary_cry", "Dead", "dying_backwards", "Skill_01"]
+const MIXAMO_CLIPS := ["Idle", "Running", "Left_Hook_from_Guard", "Right_Hand_Sword_Slash", "Goblin_attack", "Goblin_is_alert", "Wary_cry", "Dead", "dying_backwards", "Skill_01"]
 
 static var _library: AnimationLibrary
 static var _scene: PackedScene

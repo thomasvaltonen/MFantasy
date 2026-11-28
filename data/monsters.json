@@ -224,6 +224,8 @@
   "trigger_range": 5.5,
   "style": {
    "anims": {
+    "idle": "Idle",
+    "walk": "Walk",
     "telegraph": "Sword_Attack",
     "jog": "Sprint"
    },
@@ -559,6 +561,7 @@
    "wake_radius": 7.5
   },
   "size": "large",
+  "style": {"anims": {"idle": "Idle", "walk": "Walk", "jog": "Walk"}, "loop": ["Idle", "Walk"]},
   "temper": "territorial",
   "trigger_range": 4.5
  },

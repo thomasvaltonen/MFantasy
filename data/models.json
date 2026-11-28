@@ -18,8 +18,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "Idle_FoldArms",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "Smash",
    "hit": "Hit_Chest",
@@ -30,7 +30,6 @@
    "Jog_Fwd",
    "Walk",
    "Idle_FoldArms",
-   "mx_Walking",
    "mx_Running"
   ],
   "strike_at": 0.8,
@@ -280,7 +279,7 @@
   "move_ref": 2.4,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
+   "walk": "Walk",
    "jog": "mx_Running",
    "sprint": "mx_Running",
    "telegraph": "mx_Right_Hand_Sword_Slash",
@@ -293,7 +292,6 @@
    "Jog_Fwd",
    "Sprint",
    "mx_Idle",
-   "mx_Walking",
    "mx_Running"
   ],
   "strike_at": 0.6,
@@ -313,7 +311,7 @@
   "move_ref": 2.4,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
+   "walk": "Walk",
    "jog": "mx_Running",
    "sprint": "mx_Running",
    "telegraph": "mx_Left_Hook_from_Guard",
@@ -326,7 +324,6 @@
    "Jog_Fwd",
    "Sprint",
    "mx_Idle",
-   "mx_Walking",
    "mx_Running"
   ],
   "strike_at": 0.4,
@@ -445,7 +442,7 @@
   "move_ref": 2.4,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
+   "walk": "Walk",
    "jog": "mx_Running",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
@@ -458,7 +455,6 @@
    "Jog_Fwd",
    "Sprint",
    "mx_Idle",
-   "mx_Walking",
    "mx_Running"
   ],
   "strike_at": 1.3,
@@ -815,7 +811,7 @@
   "move_ref": 2.0,
   "anims": {
    "idle": "Idle",
-   "walk": "Walking",
+   "walk": "ual_Walk",
    "jog": "Running",
    "sprint": "Running",
    "telegraph": "Left_Hook_from_Guard",
@@ -824,7 +820,7 @@
   },
   "loop": [
    "Idle",
-   "Walking",
+   "ual_Walk",
    "Running"
   ],
   "strike_at": 0.5,
@@ -851,7 +847,7 @@
   "move_ref": 2.0,
   "anims": {
    "idle": "Idle",
-   "walk": "Walking",
+   "walk": "ual_Walk",
    "jog": "Running",
    "sprint": "Running",
    "telegraph": "Right_Hand_Sword_Slash",
@@ -860,7 +856,7 @@
   },
   "loop": [
    "Idle",
-   "Walking",
+   "ual_Walk",
    "Running"
   ],
   "strike_at": 0.6,
@@ -887,7 +883,7 @@
   "move_ref": 2.0,
   "anims": {
    "idle": "Idle",
-   "walk": "Walking",
+   "walk": "ual_Walk",
    "jog": "Running",
    "sprint": "Running",
    "telegraph": "Gorilla_Smash",
@@ -896,7 +892,7 @@
   },
   "loop": [
    "Idle",
-   "Walking",
+   "ual_Walk",
    "Running"
   ],
   "strike_at": 1.0,
@@ -1152,8 +1148,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
@@ -1162,7 +1158,7 @@
   "loop": [
    "Idle_FoldArms",
    "mx_Idle",
-   "mx_Walking",
+   "Walk",
    "mx_Running"
   ],
   "strike_at": 0.8,
@@ -1190,8 +1186,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
@@ -1200,7 +1196,7 @@
   "loop": [
    "Idle_FoldArms",
    "mx_Idle",
-   "mx_Walking",
+   "Walk",
    "mx_Running"
   ],
   "strike_at": 0.8,
@@ -1228,8 +1224,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
@@ -1238,7 +1234,7 @@
   "loop": [
    "Idle_FoldArms",
    "mx_Idle",
-   "mx_Walking",
+   "Walk",
    "mx_Running"
   ],
   "strike_at": 0.8,
@@ -1266,8 +1262,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
@@ -1276,7 +1272,7 @@
   "loop": [
    "Idle_FoldArms",
    "mx_Idle",
-   "mx_Walking",
+   "Walk",
    "mx_Running"
   ],
   "strike_at": 0.8,
@@ -1304,8 +1300,8 @@
   "move_ref": 2,
   "anims": {
    "idle": "mx_Idle",
-   "walk": "mx_Walking",
-   "jog": "mx_Walking",
+   "walk": "Walk",
+   "jog": "Walk",
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
@@ -1314,7 +1310,7 @@
   "loop": [
    "Idle_FoldArms",
    "mx_Idle",
-   "mx_Walking",
+   "Walk",
    "mx_Running"
   ],
   "strike_at": 0.8,
