@@ -18,6 +18,7 @@ var patrol: Array = []              ## vartiokierroksen jäljellä olevat pistee
 var patrol_urgent := false          ## viestinviejä juoksee
 var post := Vector3.INF             ## vartiopaikka (pesän reaktio): sinne mennään ja siinä seistään
 var post_look := Vector3.ZERO       ## mihin vartiossa katsotaan
+var weak_sight := 1.0               ## yksin jäänyt johtaja havaitsee huonommin
 var _saw_player_msec := -100000
 var dies_silently := false   ## kaato, jota muut eivät huomaa (pelaajan taito)
 var body_radius := 0.4
@@ -300,7 +301,7 @@ func _can_notice_player() -> bool:
 	if _player.sneaking and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.25:
 		sight *= 1.0 - clampf(_player.mod("still_hide"), 0.0, 0.7)   # liikkumaton hiipijä katoaa taustaan (taito)
 	if tribe_watch != null and is_instance_valid(tribe_watch):
-		sight *= 1.0 + tribe_watch.mind.alert * float(tribe_watch.mind.cfg["alert_sight_mult"])   # valpas pesä näkee tarkemmin
+		sight *= (1.0 + tribe_watch.mind.alert * float(tribe_watch.mind.cfg["alert_sight_mult"])) * weak_sight   # valpas pesä näkee tarkemmin, yksin jäänyt huonommin
 	sight *= Detection.exposure_mult(_player.exposure, DataDB.balance["world"]["exposure"])   # avoimessa erottuu kauemmas, ahtaassa ja seinää vasten huonommin
 	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if not dcfg.is_empty():
@@ -1228,6 +1229,14 @@ func saw_player_recently() -> bool:
 
 
 ## Heimon hälytysääni ja katse epäilyttävään suuntaan.
+func relocate(at: Vector3) -> void:
+	_home = at
+	nest_pos = at
+	presence_anchor = at
+	_nav_path = PackedVector3Array()
+	_nav_goal = Vector3.INF
+
+
 func tribe_call(at: Vector3) -> void:
 	if is_dead:
 		return

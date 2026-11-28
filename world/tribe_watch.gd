@@ -17,6 +17,13 @@ var _carriers: Dictionary = {}   ## Enemy -> ruumiin id (viestinviejät)
 var _said := TribeMind.Phase.CALM
 var reaction := "patrols"       ## "ring" | "patrols" | "fortify" | "hunt"
 var _noise_cd := 0.0
+var weakness: Array = []          ## johtajan heikkoudet yksin: "unguarded_sleep" | "forages" | "distracted"
+var recovery := "recruit"         ## "recruit" | "seek" | "move"
+var roster: Dictionary = {}       ## id -> {"species", "role"}: kenet voidaan korvata
+var weak_since := -1.0            ## pelitunti, jolloin johtaja jäi yksin (-1 = ei yksin)
+var home := 0                     ## sisimmän kammion indeksi (muutto vaihtaa)
+var _weak_t := 0.0
+var _awake_t := 0.0
 
 
 func setup(p_region: Region, p_gid: String, p_notice: String, p_rooms: Array) -> void:
@@ -30,11 +37,15 @@ func setup(p_region: Region, p_gid: String, p_notice: String, p_rooms: Array) ->
 		mind.restore(saved)
 		mind.check_missing(now)   # poissa ollessa kaatuneet on huomattu
 		mind.tick(now)
+		var extra: Dictionary = saved.get("watch", {})
+		weak_since = float(extra.get("weak_since", -1.0))
+		home = clampi(int(extra.get("home", 0)), 0, maxi(rooms.size() - 1, 0))
 	_save()
 
 
 func add_member(id: String, e: Enemy) -> void:
 	members[id] = e
+	roster[id] = {"species": e.monster_id, "role": str(e.get_meta("tribe_role", "inner"))}
 	e.set_meta("tribe_member", id)
 	e.tribe_watch = self
 	if str(e.get_meta("tribe_role", "")) == "inner" and (leader == null or e.has_meta("tribe_leader")):
@@ -59,7 +70,9 @@ func _store() -> Dictionary:
 
 func _save() -> void:
 	if GameState.world != null:
-		_store()[gid] = mind.serialize()
+		var d := mind.serialize()
+		d["watch"] = {"weak_since": weak_since, "home": home}
+		_store()[gid] = d
 
 
 func _living() -> Array:
@@ -105,7 +118,95 @@ func _physics_process(delta: float) -> void:
 		for o in _living():
 			(o as Enemy).sleeping = false   # valppaana ei nukuta
 	_react()
+	_tick_weak(0.7)
 	_save()
+
+
+# --- Heikko hetki ja toipuminen ------------------------------------------------------------
+
+func alone() -> bool:
+	return leader != null and is_instance_valid(leader) and not leader.is_dead and _living().filter(func(e: Variant) -> bool: return e != leader).is_empty()
+
+
+## Yksin jäänyt johtaja elää toisin (ja siihen avautuu tilaisuus); jos se saa olla yksin liian kauan, pesä toipuu.
+func _tick_weak(delta: float) -> void:
+	if not alone():
+		if weak_since >= 0.0:
+			weak_since = -1.0
+			if leader != null and is_instance_valid(leader):
+				leader.weak_sight = 1.0
+		return
+	if weak_since < 0.0:
+		weak_since = _now()
+		_weak_t = 0.0
+	if _now() - weak_since >= float(mind.cfg["recover_hours"]):
+		recover()
+		return
+	leader.weak_sight = float(mind.cfg["distracted_sight"]) if "distracted" in weakness else 1.0
+	if leader.provoked or leader.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SPECIAL, Enemy.S.SEARCH]:
+		return
+	_weak_t -= delta
+	_awake_t -= delta
+	if _weak_t > 0.0:
+		return
+	_weak_t = float(mind.cfg["weak_cycle_s"])
+	if "forages" in weakness and rooms.size() > 1 and _awake_t <= 0.0:
+		# hakee ruokansa itse: käy ulommassa kammiossa ja palaa
+		_awake_t = _weak_t * 1.5
+		leader.sleeping = false
+		var out: Vector3 = rooms[(home + 1 + GameState.rng.randi() % (rooms.size() - 1)) % rooms.size()]
+		if leader.giant != null:
+			leader.giant.investigate(out)
+		else:
+			leader.patrol = [out, rooms[home]]
+	elif "forages" in weakness and rooms.size() <= 1 and _awake_t <= 0.0:
+		_awake_t = _weak_t * 1.5
+		var away: Vector3 = (rooms[0] as Vector3) + Vector3(9, 0, 0).rotated(Vector3.UP, GameState.rng.randf() * TAU)
+		if leader.giant != null:
+			leader.giant.investigate(away)
+		else:
+			leader.patrol = [away, rooms[0]]
+	elif "unguarded_sleep" in weakness:
+		if leader.giant != null:
+			leader.giant.doze(_weak_t)
+		else:
+			leader.sleeping = true
+			leader.patrol = []
+
+
+## Uutta väkeä: johtaja kerää sen paikalleen, hakee sen muualta tai muuttaa toiseen kammioon. Ei koskaan pelaajan nähden.
+func recover() -> bool:
+	var player := region.player
+	if player != null and player.global_position.distance_to(leader.global_position) < float(mind.cfg["recover_unseen_m"]):
+		return false
+	var dead_ids: Array = roster.keys().filter(func(id: String) -> bool:
+		return members.get(id) != leader and (not is_instance_valid(members.get(id)) or (members.get(id) as Enemy).is_dead))
+	if dead_ids.is_empty():
+		return false
+	if recovery == "move" and rooms.size() > 1:
+		home = (home + 1) % rooms.size()
+		var to: Vector3 = rooms[home]
+		if player == null or player.global_position.distance_to(to) >= float(mind.cfg["recover_unseen_m"]):
+			leader.global_position = to + Vector3(0, 0.2, 0)
+			leader.relocate(to)
+	var count := mini(dead_ids.size(), int(mind.cfg["recover_count"]) + (0 if recovery != "recruit" else 1))
+	var at: Vector3 = leader.global_position
+	var st: Dictionary = GameState.world.region(region.id)
+	var dead_list: Array = st.get("sentinels_dead", [])
+	for i in count:
+		var id: String = dead_ids[i]
+		var p := region.floor_near(at.x + cos(i * 2.2) * 3.0, at.z + sin(i * 2.2) * 3.0, at.y + 2.0)
+		if p.y == -INF or absf(p.y - at.y) > 3.0:
+			p = at
+		var e := region.spawn_tribe_member(gid, id, str(roster[id]["species"]), str(roster[id]["role"]), p)
+		add_member(id, e)
+		dead_list.erase(id)
+		mind.dead.erase(id)
+	st["sentinels_dead"] = dead_list
+	weak_since = -1.0
+	leader.weak_sight = 1.0
+	leader.sleeping = false
+	return true
 
 
 ## Ruumiin näkee se, joka kulkee tarpeeksi läheltä ja näkee sinne. Piiloon raahattua ei löydä.
@@ -189,6 +290,7 @@ func apply_reaction() -> void:
 		return w != leader and not w.is_giant and not w.dormant and not w.is_wanderer)
 	var full := mind.phase == TribeMind.Phase.ALARM
 	var center := leader.global_position
+	var inner: Vector3 = rooms[home] if home < rooms.size() else center
 	match reaction:
 		"ring":
 			var n := free.size() if full else int(ceil(free.size() * 0.5))
@@ -201,10 +303,10 @@ func apply_reaction() -> void:
 			for w in free:
 				var role := str((w as Enemy).get_meta("tribe_role", ""))
 				if role == "young":
-					_post(w, rooms[0] + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 1.8, rooms[0] + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 6.0)
+					_post(w, inner + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 1.8, inner + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 6.0)
 				elif rooms.size() > 1 and (full or k % 2 == 0):
 					var out: Vector3 = rooms[1 + k % (rooms.size() - 1)]
-					var at: Vector3 = (rooms[0] as Vector3).lerp(out, 0.4)   # kapein kohta sisimmän ja ulomman kammion välillä
+					var at: Vector3 = inner.lerp(out, 0.4)   # kapein kohta sisimmän ja ulomman kammion välillä
 					_post(w, at + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * 1.2, out)
 				k += 1
 

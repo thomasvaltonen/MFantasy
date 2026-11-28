@@ -103,6 +103,14 @@ func investigate(pos: Vector3) -> void:
 	e.tribe_call(pos)   # ei karjaisu: se hälyttäisi väen jahtaamaan pelaajaa, jota pesä ei tiedä syylliseksi
 
 
+## Yksin jäänyt nukahtaa vartioimatta.
+func doze(secs: float) -> void:
+	phase = "sleep"
+	_phase_t = secs
+	_goal = Vector3.INF
+	e.sleeping = true
+
+
 func _walk(delta: float) -> void:
 	if _goal == Vector3.INF or Vector2(e.global_position.x - _goal.x, e.global_position.z - _goal.z).length() < 1.5:
 		var a := GameState.rng.randf() * TAU

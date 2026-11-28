@@ -1087,6 +1087,20 @@ func _spawn_sentinels(st: Dictionary) -> void:
 var _tribe_watches: Dictionary = {}   ## heimon tunnus -> TribeWatch
 
 
+## Heimon uusi jäsen toipumisessa (sama tunnus kuin kaatuneella, jonka se korvaa).
+func spawn_tribe_member(gid: String, member_id: String, species: String, role: String, at: Vector3) -> Enemy:
+	var e := Enemy.new()
+	e.monster_id = species
+	e.region_id = id
+	e.position = at + Vector3(0, 0.1, 0)
+	e.set_presence("guarding", at)
+	e.set_meta("sentinel_id", member_id)
+	e.set_meta("tribe_of", gid)
+	e.set_meta("tribe_role", role)
+	add_child(e)
+	return e
+
+
 ## Jättiläinen on heimonsa johtaja (syntyy erikseen).
 func _link_giant_heads() -> void:
 	for n in get_tree().get_nodes_in_group("giants"):
@@ -1146,6 +1160,8 @@ func _spawn_tribes(st: Dictionary) -> void:
 		add_child(watch)
 		watch.setup(self, gid, str(tr.get("notice", "rounds")), rooms.map(func(r: Dictionary) -> Vector3: return r["center"]))
 		watch.reaction = str(tr.get("react", "patrols"))
+		watch.weakness = tr.get("weak", [])
+		watch.recovery = str(tr.get("recover", "recruit"))
 		_tribe_watches[gid] = watch
 		var leader_id := "tr_%s_%s_leader" % [id, gid]
 		if tr.has("leader_species") and not leader_id in dead:

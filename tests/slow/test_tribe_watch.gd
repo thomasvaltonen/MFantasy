@@ -65,3 +65,19 @@ func test_den_finds_a_body_and_searches_without_knowing_the_culprit() -> void:
 	for e in all:
 		if is_instance_valid(e):
 			assert_eq((e as Enemy).post, Vector3.INF)
+
+	# yksin jäänyt johtaja heikkenee, ja riittävän pitkän ajan päästä pesä toipuu, kun pelaaja ei näe
+	for e in all:
+		if is_instance_valid(e) and e != watch.leader and not (e as Enemy).is_dead:
+			(e as Enemy).take_hit(999999.0, (e as Enemy).global_position + Vector3(1, 0, 0), 0.0, false)
+	assert_true(watch.alone(), "johtaja yksin")
+	watch.weakness = ["distracted"]
+	watch._tick_weak(0.7)
+	assert_lt(watch.leader.weak_sight, 1.0)
+	assert_gte(watch.weak_since, 0.0)
+	GameState.world.game_hours += float(DataDB.tribes["mind"]["recover_hours"]) + 0.1
+	watch.recovery = "recruit"
+	watch._tick_weak(0.7)
+	assert_false(watch.alone(), "uutta väkeä")
+	assert_eq(watch.leader.weak_sight, 1.0)
+
