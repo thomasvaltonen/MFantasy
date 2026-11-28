@@ -254,11 +254,37 @@
    }
   },
   "village_keeper": {
-   "speaker": "Well Keeper",
+   "speaker": "Merchant",
    "nodes": {
     "start": {
-     "text": "Fresh water, fresh news. Which do you want?",
+     "text": "Goods, news. A traveller needs one of the two.",
      "choices": [
+      {
+       "text": "Let us trade.",
+       "when": {
+        "all": [
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "not": {
+           "flag": "village_wary",
+           "gte": 1
+          }
+         }
+        ]
+       },
+       "goto": "trade"
+      },
+      {
+       "text": "Let us trade.",
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "goto": "refuse"
+      },
       {
        "text": "The news.",
        "goto": "news"
@@ -312,6 +338,88 @@
        "rep": "humans",
        "delta": 2,
        "message": "[The keeper will keep your secret]"
+      }
+     ]
+    },
+    "trade": {
+     "text": "Show me what you carry. I do not ask where it came from.",
+     "choices": [
+      {
+       "text": "Five glowing mushrooms for something to wear.",
+       "when": {
+        "pouch": "glow_mushroom",
+        "gte": 5
+       },
+       "do": [
+        {
+         "take": "glow_mushroom",
+         "count": 5
+        },
+        {
+         "gear": 1
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "Three cuts of meat for something finer.",
+       "when": {
+        "pouch": "raw_meat",
+        "gte": 3
+       },
+       "do": [
+        {
+         "take": "raw_meat",
+         "count": 3
+        },
+        {
+         "gear": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "Six stones for two cuts of meat.",
+       "when": {
+        "pouch": "mineral",
+        "gte": 6
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 6
+        },
+        {
+         "give": "raw_meat",
+         "count": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "That is all.",
+       "goto": "start"
+      }
+     ]
+    },
+    "refuse": {
+     "text": "Not today. There has been talk of something walking among us. Come back when the village sleeps easier.",
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
       }
      ]
     }

@@ -120,6 +120,8 @@ func _physics_process(delta: float) -> void:
 	var dt := _t
 	_t = 0.0
 	mind.tick(_now())
+	if GameState.run != null:
+		GameState.run.flags["village_wary"] = alarmed or mind.is_wary()   # valpas kylä ei käy kauppaa
 	_save_t += dt
 	if _save_t >= 2.0:
 		_save_t = 0.0

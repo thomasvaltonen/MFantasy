@@ -62,7 +62,7 @@ func ctx() -> Dictionary:
 		sk[id] = skills.level(id)
 	var st := Stats.all(stat_table, progression.level)
 	st["tier"] = float(forms[form_id]["tier"]) if forms.has(form_id) else 0.0
-	return {"counters": counters, "skills": sk, "stats": st, "form": form_id, "flags": flags}
+	return {"counters": counters, "skills": sk, "stats": st, "form": form_id, "flags": flags, "pouch": pouch}
 
 
 func stat(name: String) -> float:

@@ -66,3 +66,21 @@ func test_village_has_residents_and_passive_guards() -> void:
 	watch.mind.tick(h + 120.0)
 	assert_false(watch.mind.is_wary(), "ajan myötä rauhoittuu")
 
+	# vaihtokauppa vain huppupäiselle ja vain, kun kylä on rauhassa
+	var run := GameState.run
+	run.pouch["glow_mushroom"] = 7
+	run.flags["hooded"] = true
+	run.flags["village_wary"] = false
+	var talk := Dialogue.new("village_keeper")
+	var texts := func() -> Array: return talk.choices().map(func(c: Dictionary) -> String: return c["text"])
+	assert_has(texts.call(), "Let us trade.")
+	talk.choose(0)
+	var before := run.equipment.bag.size()
+	talk.choose(0)
+	assert_eq(int(run.pouch["glow_mushroom"]), 2, "maksu otettiin")
+	assert_eq(run.equipment.bag.size(), before + 1, "tavara saatiin")
+	run.flags["village_wary"] = true
+	talk = Dialogue.new("village_keeper")
+	talk.choose(0)
+	assert_eq(talk.node_id, "refuse", "valpas kylä kieltäytyy")
+
