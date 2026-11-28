@@ -1,6 +1,6 @@
 # Suunnitelma: luola kokonaisuutena (sovitut linjat 27.11.2026)
 
-Tila: **suunniteltu, ei toteutettu.** Päätökset: `docs/decisions.md` (kolme merkintää 27.11.). Sisältää sisältönimiä: älä lainaa chatiin.
+Tila: **V1–V6 toteutettu 28.11.2026 (V4 vain aloitusalueella), pelitestaamatta.** Oletukset `docs/kysymykset.md` 12–28. Päätökset: `docs/decisions.md` (kolme merkintää 27.11.). Sisältää sisältönimiä: älä lainaa chatiin.
 
 ## Linjat
 1. Yhtään aluetta ei lukita.
