@@ -66,6 +66,12 @@ func _state(state: String, player: Player, run: RunState) -> bool:
 			if st != null and st.global_position.distance_to(player.global_position) < 12.0 and st.holds_map():
 				return true
 		return false
+	if state == "tribe:wary":
+		for n in player.get_tree().get_nodes_in_group("tribe_watches"):
+			var w := n as TribeWatch
+			if w != null and w.mind.is_wary() and w.leader != null and is_instance_valid(w.leader) and w.leader.global_position.distance_to(player.global_position) < 60.0:
+				return true
+		return false
 	if state == "sense:giant":
 		return _any_within(player, "giants", 26.0)
 	if state.begins_with("near:"):

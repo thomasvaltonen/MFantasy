@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 28.11.2026 **Heimopesät reagoivat kuolemiin:** pesä muistaa ja huomaa menetyksensä, reagoi omalla tavallaan, pysyy valppaana; kivi harhauttaa; yksin jäänyt johtaja heikkenee ja pesä toipuu ajan mittaan; syöminen kestää tuplasti. Pelitestaamatta; syyllisyyden lavastaminen jätetty myöhemmäksi.
 - 28.11.2026 **Kartta löytyy nopeammin (C2):** siirretty alun lähelle, aistivihje lähestyttäessä. Pelitestaamatta.
 - 28.11.2026 **Vaikeus ja tasapaino (B1–B3):** vastustus heikompi, viholliset lyövät kovempaa, kokemus kertyy hitaammin toistuvista kaadoista. Pelitestaamatta.
 - 28.11.2026 **Pelitestin selvät viat (A1, A2, A4, A5):** iskut eivät mene kerrosten läpi, lähellä olevat kohteet piirtyvät täydellä tarkkuudella, Tab sulkee kaikki ruudut ja asetukset ovat taukovalikossa. A3 (syöksyhyökkäys) odottaa havaintoa pelistä.

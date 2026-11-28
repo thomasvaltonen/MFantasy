@@ -27,6 +27,7 @@ var _awake_t := 0.0
 
 
 func setup(p_region: Region, p_gid: String, p_notice: String, p_rooms: Array) -> void:
+	add_to_group("tribe_watches")
 	region = p_region
 	gid = p_gid
 	rooms = p_rooms
