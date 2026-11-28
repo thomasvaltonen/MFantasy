@@ -38,9 +38,22 @@ func _process(delta: float) -> void:
 		return
 
 
+## Anything of a group within `dist` metres (what the goblin senses, not what it should do).
+func _any_within(player: Player, group: String, dist: float) -> bool:
+	for n in player.get_tree().get_nodes_in_group(group):
+		var node := n as Node3D
+		if node != null and node.global_position.distance_to(player.global_position) < dist and not (node is Enemy and (node as Enemy).is_dead):
+			return true
+	return false
+
+
 func _state(state: String, player: Player, run: RunState) -> bool:
 	if state.begins_with("pouch:"):
 		return int(run.pouch.get(state.substr(6), 0)) > 0
+	if state == "sense:remains":
+		return _any_within(player, "danger_signs", 3.5)
+	if state == "sense:giant":
+		return _any_within(player, "giants", 26.0)
 	if state.begins_with("near:"):
 		var pk := player._nearest_pickup(2.5)
 		return pk != null and str(pk.item_id) == state.substr(5)

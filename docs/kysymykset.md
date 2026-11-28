@@ -49,3 +49,8 @@ Format: question, chosen default, how to change it.
 
 25. Tasapainolukuja ei muutettu (suunnitelma: luvut ehdotetaan mittauksen jälkeen). Ehdotukset ja mittaukset `docs/tasapaino_v5.md`.
 26. Kokoluokka määrättiin ruumiin ja vaarallisuuden mukaan; yksi pieniruumiinen pesäpeto laskettiin pelaajan kokoiseksi. Muutos: `monsters.json` `size_class`.
+
+## Luola V6 (28.11.): vaaran kertominen
+
+27. Isojen jäänteet vain aloitusalueella (uudet asiat ensin sinne, `danger_signs.large_areas`); jättiläisten jäänteet kaikilla alueilla, joilla jättiläinen asuu, koska aloitusalueella niitä ei ole.
+28. Uusia ääniä ei lisätty: kaukaa kuuluvat vihjeet ovat olemassa (läsnäolon hengitys ja tärähdys) ja V1 lisäsi askeleet, murahdukset ja syömisäänet.

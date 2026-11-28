@@ -98,6 +98,8 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _slice("kulkijat")
 	await _spawn_wanderers(st)
 	await _slice("vaeltajat")
+	_spawn_danger_signs(st)
+	await _slice("vaaran merkit")
 	_spawn_transitions()
 	await _slice("siirtymät")
 	await _bake_navigation()
@@ -703,6 +705,68 @@ func _spawn_room_clues() -> void:
 			node.add_to_group("room_clues")
 			if not Placement.settle_node(node, Callable(self, "floor_near").bind(g.y + 1.2), 0.3, 0.3):
 				node.queue_free()
+
+
+## The ground tells how dangerous the neighbour is before it is seen (data/survival.json `danger_signs`): remains in a ring around the home of the giants,
+## and in the listed areas also around large creatures that live alone. Bigger neighbours leave wider rings and bigger heaps.
+func _spawn_danger_signs(st: Dictionary) -> void:
+	var cfg: Dictionary = DataDB.survival["danger_signs"]
+	var sources: Array = []
+	for g in def.get("giants", []):
+		if not str(g["id"]) in (st.get("giants_dead", []) as Array):
+			sources.append({"key": id + str(g["id"]), "home": _giant_floor(g), "species": str(g["species"])})
+	if id in (cfg["large_areas"] as Array):
+		for w in def.get("wanderers", []) + def.get("sentinels", []):
+			if str(DataDB.monsters[str(w["species"])].get("size_class", "")) == "large" and not str(w["id"]) in (st.get("wanderers_dead", []) as Array):
+				sources.append({"key": id + str(w["id"]), "home": floor_at(float(w["pos"][0]), float(w["pos"][1])), "species": str(w["species"])})
+	if sources.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = "DangerSigns"
+	add_child(holder)
+	for src in sources:
+		var home: Vector3 = src["home"]
+		if home.y == -INF:
+			continue
+		var m: Dictionary = DataDB.monsters[src["species"]]
+		var c: Dictionary = cfg["by_class"][str(m["size_class"])]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(str(src["key"]) + "signs")
+		var placed := 0
+		for attempt in int(c["clusters"]) * 8:
+			if placed >= int(c["clusters"]):
+				break
+			var a := TAU * float(attempt) * 0.381966 + rng.randf_range(-0.2, 0.2)   # golden angle: spread around the ring
+			var d := float(c["ring_m"]) * rng.randf_range(0.8, 1.2)
+			var g := floor_near(home.x + cos(a) * d, home.z + sin(a) * d, home.y + 2.5)
+			if g.y == -INF or absf(g.y - home.y) > float(cfg["max_height_diff"]) or not _flat_spot(g, 0.8, 0.25) or Region.water_level_at(get_tree(), g) != -INF:
+				continue
+			var items: Array = c["items"]
+			var parts := 0
+			for n in items.size():
+				var size := float(items[n][1])
+				var off := Vector2.ZERO if n == 0 else Vector2.from_angle(TAU * float(n) / float(items.size())) * float(items[0][1]) * 1.1
+				var spot := floor_near(g.x + off.x, g.z + off.y, g.y + 1.0)
+				if spot.y == -INF or not _flat_spot(spot, size * 0.5, 0.15):
+					continue
+				var part := PropKit.make(str(items[n][0]), rng, size, "width")
+				holder.add_child(part)   # each piece rests on its own spot: a rigid heap floats on one side of uneven rock
+				part.global_position = spot
+				part.rotation.y = rng.randf() * TAU
+				part.set_meta("grounded", true)
+				if not Placement.settle_node(part, Callable(self, "floor_near").bind(spot.y + 1.2), 0.15, 0.2):
+					part.queue_free()
+					continue
+				part.set_meta("sign_size", size)
+				# settling may slide a piece: two pieces must not end up inside each other
+				if holder.get_children().any(func(o: Node) -> bool: return o != part and o.is_in_group("danger_signs") and not o.is_queued_for_deletion() and Vector2((o as Node3D).global_position.x - part.global_position.x, (o as Node3D).global_position.z - part.global_position.z).length() < (float(o.get_meta("sign_size")) + size) * 0.75):
+					part.queue_free()
+					continue
+				part.add_to_group("danger_signs")
+				parts += 1
+			if parts == 0:
+				continue
+			placed += 1
 
 
 ## Ahdas kohta huoneen tunnelissa (data/rooms.json squeeze): kivikasa, jonka alareunassa on matala rako. Pelaajan törmäyskapseli seuraa muodon kokoa, joten vain pieni muoto mahtuu läpi.
