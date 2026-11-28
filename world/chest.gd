@@ -100,10 +100,10 @@ func take(index: int) -> bool:
 			Events.message.emit("[You found a map. M opens it.]", "milestone")
 	elif str(it["kind"]) == "equip":
 		run.equipment.add_item(str(it["id"]))
-		Events.message.emit("[You took: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "highlight")
+		Events.message.emit("[You took: %s.]" % str(DataDB.equipment["items"][str(it["id"])]["name"]), "quiet")
 	else:
 		run.pouch[str(it["id"])] = int(run.pouch.get(str(it["id"]), 0)) + int(it.get("count", 1))
-		Events.message.emit("[You took: %s x%d.]" % [str(DataDB.items[str(it["id"])]["name"]), int(it.get("count", 1))], "info")
+		Events.message.emit("[You took: %s x%d.]" % [str(DataDB.items[str(it["id"])]["name"]), int(it.get("count", 1))], "quiet")
 	list.remove_at(index)
 	return true
 

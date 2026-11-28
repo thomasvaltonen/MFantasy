@@ -5,7 +5,10 @@ extends CanvasLayer
 const BAR_W := 240.0   # palkin sisäleveys (noir-HUD)
 const BAR_H := 18.0   # palkin korkeus kehyksineen (paksu: täyttöväri erottuu kehyksestä)
 const BAR_FRAME := 3.0
-const LOG_MAX := 8
+const LOG_MAX := 3
+const LOG_FONT := 21
+const LOG_FONT_BIG := 24
+const LOG_WIDTH := 460.0
 const LOG_LIFETIME := 12.0
 
 var player: Player
@@ -407,30 +410,36 @@ func _noir_row(parent: Control, label: String, label_color: Color, bar_color: Co
 
 func _on_message(text: String, kind: String) -> void:
 	text = UiStyle.no_stops(text)
+	# Oikean alakulman loki on harvinainen, jotta sitä luetaan: rutiinit ("quiet") jäävät pois, ja evoluution valmiudella on oma pysyvä kehote.
+	if kind == "quiet" or kind == "evolve_ready":
+		return
 	if kind == "urgent":
 		_show_urgent(text)
 		return
 	if kind == "saved":
 		_show_saved()
 		return
-	if kind == "evolve_ready":
-		# yksi asia kerrallaan: evoluutiokehote vasta tason nousun jälkeen; alkuohjaus näyttää sen itse
-		if not GameState.hold_evolution_prompt:
-			get_tree().create_timer(4.0).timeout.connect(func() -> void: _on_message(text, "highlight"))
-		return
-	if kind == "milestone":
+	if kind == "milestone" or kind == "skill":
 		_queue_milestone(text)
 		return
 	_post_message(text, kind)
 
 
 func _post_message(text: String, kind: String) -> void:
-	# Järjestelmäviesti on kevyt nauha (Band); tärkeät viestit vaaleammalla ja suuremmalla tekstillä (väri vain merkityksellä: varoitus punertava).
-	var important := kind == "highlight" or kind == "levelup" or kind == "warn" or kind == "skill" or kind == "milestone"
-	if kind == "milestone":
-		_show_milestone(text)
-	elif kind == "levelup":
-		_celebrate_level()
+	# Tasot ja virstanpylväät näytetään vain ruudun keskellä; muut tärkeät viestit kevyenä nauhana oikeassa alakulmassa (väri vain merkityksellä).
+	if kind == "levelup" or kind == "milestone":
+		if kind == "levelup":
+			_celebrate_level()
+		else:
+			_show_milestone(text)
+		Sfx.play("ui_reward", 0.5)
+		Fx.hitstop(0.5, 0.1)  # pieni tauko tärkeän viestin kohdalla
+		return
+	for it in _log_items:
+		if it["label"].text == text:   # sama viesti uudestaan: vanha jää näkyviin pidempään, ei toista riviä
+			it["age"] = 0.0
+			return
+	var important := kind == "highlight" or kind == "warn"
 	var color := UiStyle.TEXT
 	if kind == "hint":
 		color = Color(0.72, 0.84, 0.95)   # vihje: viileä sävy erottaa sen tapahtumaviesteistä
@@ -438,7 +447,7 @@ func _post_message(text: String, kind: String) -> void:
 		color = Color(1.0, 0.5, 0.42)
 	elif important:
 		color = UiStyle.GOLD
-	var plate := BandLabel.new(UiStyle.F_SUB if important else UiStyle.F_BODY, color, 0.62, 340.0)
+	var plate := BandLabel.new(LOG_FONT_BIG if important else LOG_FONT, color, 0.62, LOG_WIDTH)
 	plate.hide_when_empty = false
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.text = text
@@ -447,10 +456,9 @@ func _post_message(text: String, kind: String) -> void:
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()
-	if kind == "highlight" or kind == "levelup" or kind == "skill" or kind == "milestone":
+	if kind == "highlight":
 		Sfx.play("ui_reward", 0.5)
-	if kind == "highlight" or kind == "levelup" or kind == "milestone":
-		Fx.hitstop(0.5, 0.1)  # pieni tauko tärkeän viestin kohdalla
+		Fx.hitstop(0.5, 0.1)
 
 
 ## Virstanpylväs (tason nousu, uusi taito, kartan löytyminen): iso ilmoitus ruudun yläkolmanneksessa, erottuu tavallisesta viestistä.

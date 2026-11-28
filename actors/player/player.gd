@@ -200,7 +200,7 @@ func _drop_carry(silent := false) -> void:
 			(pk.source as Node3D).global_position = pk.global_position
 		pk._snap_to_ground.call_deferred()
 		if not silent:
-			Events.message.emit(str(DataDB.survival["carry"]["msg_drop"]), "system")
+			Events.message.emit(str(DataDB.survival["carry"]["msg_drop"]), "quiet")
 
 
 func _tick_carry(delta: float) -> void:
@@ -1998,7 +1998,7 @@ func _try_gift() -> void:
 func _toggle_hood() -> void:
 	var on := not bool(run.flags.get("hooded", false))
 	run.flags["hooded"] = on
-	Events.message.emit("[You pull the hood %s]" % ("up" if on else "down"), "info")
+	Events.message.emit("[You pull the hood %s]" % ("up" if on else "down"), "quiet")
 
 
 func _try_threaten() -> void:
@@ -2101,7 +2101,7 @@ func start_evolution(form_id: String) -> bool:
 	_drop_carry(true)
 	var ev: Dictionary = DataDB.survival["evolution"]
 	rest_eval = Survival.rest_risk(rest_context())
-	Events.message.emit(str(ev["text_start"]), "system")
+	Events.message.emit(str(ev["text_start"]), "quiet")
 	Events.message.emit(Survival.hint_text(float(rest_eval["risk"]), GameState.rng.randf_range(-0.08, 0.08)), "system")   # epämääräinen vihje paikan turvallisuudesta
 	evolving = form_id
 	_evo_t = float(ev["duration_s"])
@@ -2337,7 +2337,7 @@ func _tick_rest(delta: float) -> void:
 			vitals.heal(_rest_pending)
 			resting = false
 			Events.counter.emit(str(r["vigilance"]["counter"]), 1.0)
-			Events.message.emit("[Rest ended. Your strength returned.]", "system")
+			Events.message.emit("[Rest ended. Your strength returned.]", "quiet")
 			GameState.autosave()   # lepo on tallennus
 			return
 	if _visitor_t >= 0.0:

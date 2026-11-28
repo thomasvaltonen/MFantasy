@@ -178,7 +178,7 @@ func evolve(id: String) -> bool:
 	for sid in f.get("skills", []):
 		skills.grant(sid, true)
 	_hunger_warned = 0
-	message.emit("[Evolution: %s.]" % str(f["name"]), "highlight")
+	message.emit("[Evolution: %s.]" % str(f["name"]), "milestone")
 	evolved.emit(id)
 	changed.emit()
 	progression.add_xp(0.0)  # lykätty kokemus voi nostaa tasoa heti
@@ -240,7 +240,7 @@ func eat(item_id: String, family: String = "", hunger_mult: float = 1.0) -> Dict
 	grow_baby()
 	if family != "":
 		add_counter("ate_from_" + family, 1.0)   # syöty tietyn lajiryhmän ruumista (taitojen avautuminen)
-	message.emit("[You ate: %s.]" % str(it["name"]), "info")
+	message.emit("[You ate: %s.]" % str(it["name"]), "quiet")
 	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
 
 
@@ -262,7 +262,7 @@ func _on_unlocked(id: String) -> void:
 
 
 func _on_skill_leveled(id: String, lvl: int) -> void:
-	message.emit("[Mastery reached its limit. Skill %s rose to level %d.]" % [name_of(id), lvl], "skill")
+	message.emit("[%s rose to level %d]" % [name_of(id), lvl], "skill")
 	add_xp(float(balance["progression"].get("skill_level_xp", 0.0)) * float(lvl))   # taidon paraneminen antaa pelaajalle kokemusta (taso x vakio)
 	changed.emit()
 
@@ -282,7 +282,7 @@ func _on_merged(id: String, sources: Array) -> void:
 	var names := []
 	for s in sources:
 		names.append(name_of(s))
-	message.emit("[Skills merged: %s → %s.]" % [" + ".join(names), name_of(id)], "highlight")
+	message.emit("[Skills merged: %s → %s.]" % [" + ".join(names), name_of(id)], "milestone")
 
 
 # --- Löydöt (pesistä ja arkuista): pysyviä passiivisia vahvistuksia -------------------------------
@@ -346,6 +346,6 @@ func try_upgrade(id: String) -> bool:
 	progression.skill_points -= upgrade_cost(id)
 	skills.owned[id]["level"] = skills.level(id) + 1
 	skills.owned[id]["mastery"] = 0.0
-	message.emit("[You improved skill %s: level %d.]" % [name_of(id), skills.level(id)], "skill")
+	message.emit("[You improved skill %s: level %d.]" % [name_of(id), skills.level(id)], "quiet")
 	changed.emit()
 	return true

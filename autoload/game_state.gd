@@ -105,7 +105,7 @@ func new_run(p_seed: int = -1) -> void:
 		if pos is Array and pos.size() == 3:
 			player_start_override = Vector3(pos[0], pos[1], pos[2])
 		pending_load = {}
-		Events.message.emit("[World loaded]", "info")
+		Events.message.emit("[World loaded]", "quiet")
 	rng.seed = seed_value
 
 
