@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-11-28 – Evoluution valoesitys kotelon tilalle (ensin vauvan kasvu)
+Päätös (käyttäjä, mallikuvan pohjalta): evoluutio näytetään valoesityksenä (kyyristyminen, valon latautuminen, välähdys, uusi muoto nousee ja ottaa asennon), noin 10 s; pelaaja on yhä puolustuskyvytön ja isku keskeyttää. Ensimmäinen versio vain vauvan kasvuun; muut muodot käyttävät koteloa, kunnes käyttäjä hyväksyy (`survival.json` `evolution.show.forms`).
+Syy: käyttäjän toive.
+Vaikutus: `world/evolution_fx.gd`, `player.gd`, `hud.gd`; ei uusia assetteja.
+
 ## 2026-11-27 – Vastustajat koon mukaan: mitä pelaaja voi päihittää
 Päätös (käyttäjä, suunnittelukeskustelu; ei vielä toteutettu): voitettavuus riippuu olennon koosta, ei paikasta. Pienet: alussa voitettavissa varoen, myöhemmin helppoja. Pelaajan kokoiset: alussa vain oveluudella (yllätys, yksi kerrallaan), myöhemmin reilussa taistelussa. Isot: alussa kierretään, myöhemmin valmistautuneena ja ympäristöä hyödyntäen. Jättiläiset: alussa katsotaan kaukaa, loppupelin tavoite ja silloinkin oveluudella. Myöhemmäksi jätetty: voiko taitava pelaaja kaataa ison jo varhain (visio: kyllä, mutta mekaniikkaa, joka tuntuisi pelissä hyvältä, ei vielä ole).
 Syy: käyttäjän linja.

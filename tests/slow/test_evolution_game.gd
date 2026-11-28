@@ -233,3 +233,34 @@ func test_evolution_cannot_start_when_danger_is_near_and_uses_rest_risk() -> voi
 	assert_true(float(player.rest_eval["risk"]) >= 0.0)
 	assert_eq(JSON.stringify(player.rest_eval.keys()), JSON.stringify(risk_before.keys()), "sama riskilaskenta kuin levossa")
 	assert_gt(float(DataDB.survival["evolution"]["surprise_mult"]), 1.0, "evoluutio on levon riskialttiimpi muoto")
+
+
+func test_baby_growth_is_a_light_show_instead_of_a_cocoon() -> void:
+	var run: RunState = GameState.run
+	run.form_id = "goblin_baby"
+	run.progression.level = run.progression.level_cap()
+	player._apply_form()
+	for _i in 30:
+		await get_tree().physics_frame
+	for key in ["crouch_anim", "rise_anim", "pose_anim"]:
+		assert_true(player._ap.has_animation(str(DataDB.survival["evolution"]["show"][key])), "esityksen animaatio on ladattu: %s" % key)
+	assert_true(player.start_evolution("goblin_weak"))
+	var fx := player._fx
+	assert_not_null(fx, "valoesitys alkaa")
+	player._evo_phase_t = 0.02
+	for _i in 6:
+		await get_tree().physics_frame
+	assert_eq(player.evo_phase, Player.EvoPhase.COCOON, "latausvaihe")
+	assert_true(player._model.visible, "hahmo pysyy näkyvissä")
+	assert_null(player._cocoon, "koteloa ei tule")
+	player._evo_t = 0.05
+	for _i in 12:
+		await get_tree().physics_frame
+	assert_eq(run.form_id, "goblin_weak", "muoto vaihtui välähdyksessä")
+	player._evo_phase_t = 0.02
+	for _i in 6:
+		await get_tree().physics_frame
+	assert_eq(player.evo_phase, Player.EvoPhase.NONE)
+	assert_false(is_instance_valid(fx), "efektit siivottu")
+	for mi in player._model.find_children("*", "MeshInstance3D", true, false):
+		assert_null((mi as MeshInstance3D).material_overlay, "hehku poistettu hahmolta")

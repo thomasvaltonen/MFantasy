@@ -1071,6 +1071,9 @@ func _on_evolution_phase(phase: String) -> void:
 		"collapse":
 			_set_evo(false)
 			create_tween().tween_property(_evo_veil, "color:a", 1.0, float(DataDB.survival["evolution"]["collapse_s"]) * 0.9)
+		"show":
+			_set_evo(false)
+			_root.visible = false   # valoesitys: ei pimennystä, vain paneelit piiloon
 		"cocoon":
 			_root.visible = false
 			create_tween().tween_property(_evo_veil, "color:a", 0.0, 1.4)

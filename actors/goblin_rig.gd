@@ -32,6 +32,8 @@ const ANIMS := [
 	# lajityylit (monsters.json style): UAL1 ja UAL2
 	"Walk_Formal", "Idle_Talking", "Hit_Head", "Spell_Simple_Shoot",
 	"Zombie_Idle", "Zombie_Walk_Fwd", "Idle_FoldArms", "Walk_Carry", "Melee_Hook", "Sword_Regular_A", "Sword_Regular_B", "Sword_Dash", "Hit_Knockback", "Slide",
+	# evoluution valoesitys (survival.json evolution.show)
+	"Fixing_Kneeling", "Sword_Idle",
 ]
 
 ## Mixamo-kirjaston klipit goblinille (nimellä "mx_<klippi>"): hyödynnetään samoja liikkeitä kuin Meshy-hahmoilla.
