@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 		run.discovered[key] = true
 		_gap = float(cfg.get("gap_s", 45.0))
 		var text := str(h["text"])
-		for a in ["throw", "stash", "rest", "menu", "sneak", "interact", "appraise"]:
+		for a in ["throw", "stash", "rest", "menu", "sneak", "interact", "appraise", "hood"]:
 			text = text.replace("{%s}" % a, KeyBindings.key_name(a))
 		Events.message.emit(text, "hint")
 		return
@@ -66,6 +66,8 @@ func _state(state: String, player: Player, run: RunState) -> bool:
 			if st != null and st.global_position.distance_to(player.global_position) < 12.0 and st.holds_map():
 				return true
 		return false
+	if state == "village:near":
+		return _any_within(player, "villagers", 30.0)
 	if state == "tribe:wary":
 		for n in player.get_tree().get_nodes_in_group("tribe_watches"):
 			var w := n as TribeWatch

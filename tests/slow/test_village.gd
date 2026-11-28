@@ -7,8 +7,14 @@ func test_village_has_residents_and_passive_guards() -> void:
 	GameState.world.current_region = "r6"
 	var room: Node3D = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
+	var early: Player = null
 	for _i in 120:
 		await get_tree().physics_frame
+		if early == null:
+			early = get_tree().get_first_node_in_group("player") as Player
+		if early != null:
+			early.set_physics_process(false)
+			early.global_position = Vector3(-60, 40, -60)   # kaukana, ettei kylä näe vielä
 	var villagers := get_tree().get_nodes_in_group("villagers")
 	assert_eq(villagers.size(), 8)
 	var guards: Array = get_tree().get_nodes_in_group("enemies").filter(func(n: Node) -> bool: return (n as Enemy).monster_id == "village_guard")
@@ -26,3 +32,26 @@ func test_village_has_residents_and_passive_guards() -> void:
 		if (villagers[i] as Node3D).global_position.distance_to(start[i]) > 1.0:
 			moved += 1
 	assert_gt(moved, 2, "asukkaat liikkuvat")
+
+	# huppupäinen ja kaukana: kulkija; paljaana lähellä: tunnistetaan, asukkaat pakenevat ja vartijat käyvät kimppuun
+	var watch: VillageWatch = room.region.get_node("VillageWatch")
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var calm_range := watch.recognise_range(player)
+	GameState.run.flags["hooded"] = true
+	assert_lt(watch.recognise_range(player), calm_range, "huppu lyhentää tunnistusetäisyyttä")
+	GameState.run.flags["hooded"] = false
+	var v := villagers[0] as Villager
+	if v.is_inside():
+		v._set_inside(false)
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+	player.global_position = v.global_position + v.facing_dir() * 3.0
+	for _i in 200:
+		await get_tree().physics_frame
+		player.global_position = v.global_position + v.facing_dir() * 3.0
+		if watch.alarmed:
+			break
+	assert_true(watch.alarmed, "tunnistettiin")
+	for g in guards:
+		assert_true((g as Enemy).provoked, "vartija käy kimppuun")
+

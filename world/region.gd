@@ -106,6 +106,11 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _slice("siirtymät")
 	await _bake_navigation()
 	_spawn_village_guards(st)
+	if outdoor != null and not outdoor.guard_posts.is_empty():
+		var vw := VillageWatch.new()
+		vw.name = "VillageWatch"
+		vw.region = self
+		add_child(vw)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)

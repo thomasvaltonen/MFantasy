@@ -19,6 +19,38 @@ var _inside := false
 var _facing := 0.0
 var _rng := RandomNumberGenerator.new()
 var _body: CollisionShape3D
+var _fleeing := false
+
+
+func is_inside() -> bool:
+	return _inside
+
+
+func facing_dir() -> Vector3:
+	return Vector3(sin(_facing), 0.0, cos(_facing))
+
+
+## Epäilevä katse: pysähtyy ja kääntyy.
+func look_at_player(at: Vector3) -> void:
+	if _fleeing or _inside:
+		return
+	_path = PackedVector3Array()
+	_wait = 2.0
+	_facing = atan2(at.x - global_position.x, at.z - global_position.z)
+	_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
+	_em.play("idle", 1.0, 0.2)
+
+
+func flee_home() -> void:
+	if _inside:
+		return
+	_fleeing = true
+	_go(home, [])
+
+
+func calm_down() -> void:
+	_fleeing = false
+	_wait = _rng.randf_range(2.0, 8.0)
 
 
 func _ready() -> void:
@@ -46,9 +78,14 @@ func is_night() -> bool:
 
 func _process(delta: float) -> void:
 	if _inside:
-		if not is_night():
+		if not is_night() and not _fleeing:
 			_set_inside(false)
 		return
+	if _fleeing and _i >= _path.size():
+		if global_position.distance_to(home) < 1.5:
+			_set_inside(true)
+			return
+		_go(home, [])
 	if _i < _path.size():
 		_walk(delta)
 		return
@@ -93,8 +130,9 @@ func _walk(delta: float) -> void:
 	if player != null and player.global_position.distance_to(global_position + to.normalized() * 0.8) < 0.9:
 		_em.play("idle", 1.0, 0.2)   # joku seisoo edessä: odotetaan
 		return
-	_em.play("walk", SPEED / 1.6, 0.2)
-	global_position = global_position.move_toward(target, SPEED * delta)
+	var speed := SPEED * (2.8 if _fleeing else 1.0)   # pakeneva juoksee
+	_em.play("jog" if _fleeing else "walk", speed / (3.5 if _fleeing else 1.6), 0.2)
+	global_position = global_position.move_toward(target, speed * delta)
 	_facing = lerp_angle(_facing, atan2(to.x, to.z), minf(1.0, 6.0 * delta))
 	_em.root.rotation.y = _facing + deg_to_rad(float(_em.def.get("yaw", 0.0))) - PI
 
