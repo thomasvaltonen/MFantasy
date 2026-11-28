@@ -33,3 +33,9 @@ Format: question, chosen default, how to change it.
 17. Siirretty jättiläinen on se, joka alun perin asui naapurialueella (hitain peruuttaa: `tools/gen_regions.js` r2.giants ja `tribes.json` r3 `web`). Alkuun sen naapurissa on heikkojen pesä samassa salissa; se jätettiin paikalleen, koska jättiläinen ei välitä niistä.
 18. Siirtyneen jättiläisen kansa jäi kolmannelle alueelle omalla päämiehellään, jottei sen heimopesä tyhjene.
 19. Yksi käsin sijoitettu kätkö siirrettiin kolmannella alueella tasaisemmalle kohdalle (kätkön ulkoasu vaihtui jättiläisen siirron myötä).
+
+## Luola V3 (28.11.): lukot pois ja tie ulos
+
+20. Mitattu reitti alusta ulos (`test_open_routes`): r1 124 m, r2 125 m, r3 96 m. Uloskäynnin "vaarallinen asukas" on olemassa oleva jättiläinen (siirretty 2 m kauemmas aukosta); uutta olentoa ei lisätty.
+21. Perääntymistila on toteutettu niin, että kovalle alueelle saavutaan 5 m aukosta (tunnelissa), ei 14 m. Pienimpiä, heikkoja olentoja (rank enintään 2,5) ei lasketa uhaksi. Muutos: `gen_regions.js` `arrive`.
+22. `evolutions.json` `large_killed`-ehdot tarkistettu: laskuri toimii ennallaan. Voiton ehto (kaikki jättiläiset) ennallaan.

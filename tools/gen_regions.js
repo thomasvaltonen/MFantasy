@@ -410,7 +410,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.cave = c.bounds({ ymax: 38 });
   setTransition("r3", "from_r2", sN); R.r3.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r3").blend = 30; setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
-  R.r3.giants[0].pos = [0, -42];
+  R.r3.giants[0].pos = [-2, -42];
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
   R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }];
 }
@@ -820,5 +820,7 @@ for (const rid in R) {
 }
 // Verkotuksen palakoko 32 ruutua: pehmennys ja siivous laskevat reunan yli viisi näytekerrosta, joten isompi pala vähentää päällekkäistä laskentaa (aika noin puolet).
 for (const rid in R) R[rid].cave.chunk = 32;
+// No area is locked (27.11.), so you arrive deep in the passage: a narrow place with the way back right behind you, before anything has seen you.
+for (const rid of ["r2", "r3", "r4", "r5"]) for (const t of R[rid].transitions) t.arrive = 5;
 fs.writeFileSync("data/regions.json", JSON.stringify(d));
 console.log("regions.json päivitetty");
