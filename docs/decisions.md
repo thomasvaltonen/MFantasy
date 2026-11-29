@@ -513,3 +513,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 29.11.2026: **Huppu kätkee vain pienen ja keskikokoisen muodon (käyttäjä).** Raja balance.json `world.village.hood_max_size` 1,2; isompi tunnistetaan kuin paljain päin.
 
 29.11.2026: **Seikkailija, tehtävät, liittolaiset ja koettelemukset (käyttäjä).** Suunnitelma `docs/suunnitelma_seikkailija.md`. Tehtävät syntyvät maailmasta (ei ilmoitustaulua, ei karttamerkkejä); liittolaiset auttavat paikaltaan (seuraajia ei palauteta); paluu luolaan kulkee vanhan kaivoksen kautta. Metsätie on oma alue ilman navigointiverkkoa, ja kylään kuljetaan sen kautta (r6:n tiheikkötukko).
+
+29.11.2026: **Lajit huomaavat toisensa (käyttäjä hyväksyi).** Sodassa olevat ryhmät eivät seiso enää vierekkäin reagoimatta; yhteenotot ovat hitaita (puremaväli 1,2 s, vahinko 40 %), rajattuja (12 m) ja jäähtyvät, jotta pelaaja ehtii käyttää niitä hyväkseen eikä alue tyhjene itsestään. Sijoittelusääntö: kulkija ei synny sodassa olevan lajin viereen (alle 12 m) eikä toisen ryhmän heimopesään.

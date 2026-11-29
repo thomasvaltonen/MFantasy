@@ -78,6 +78,9 @@ var _eco_t := 0.0
 var _react_cache := "normal"
 var _react_t := 0.0
 var _bite_t := 0.0
+var _war := false          ## nykyinen metsästys on ryhmien välinen yhteenotto (hitaampi, rajattu etäisyys)
+var _war_from := Vector3.ZERO
+var _war_ready_t := 0.0    ## tämän hetken jälkeen uusi yhteenotto on mahdollinen
 var world_id := -1  # WorldState-id (pysyvä); -1 = ei pysyvä
 var region_id := ""
 var dormant := false  # lepotilassa oleva pomo ei huomaa pelaajaa ennen herätystä
@@ -2664,8 +2667,63 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 
 
 ## Ekologinen tarkkailu 2 kertaa sekunnissa: väistä saalistajia, metsästä saalista.
+## Huomaako olento muita lajeja: pesän asukkaat, simulaation kulkijat, yksin kulkevat ja paikallaan vartioivat (ei jättiläiset).
+func _senses_others() -> bool:
+	return (nest_id != "" or roamer_id != "" or is_wanderer or has_meta("sentinel_id")) and not is_giant and not dormant and calm_t <= 0.0
+
+
+func _now_s() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Lähin sodassa olevan ryhmän olento samalta tasolta näköyhteyden päästä tai null.
+func _war_neighbour(enemies: Array) -> Enemy:
+	var w: Dictionary = DataDB.survival["war"]
+	var best: Enemy = null
+	var best_d := float(w["range"])
+	for o in enemies:
+		var other := o as Enemy
+		if other == null or other == self or other.is_dead or other.is_giant or other.dormant or other.calm_t > 0.0 or other.faction_id() == "" or not Factions.at_war(faction_id(), other.faction_id()):
+			continue
+		var d := global_position.distance_to(other.global_position)
+		if d >= best_d or absf(other.global_position.y - global_position.y) > float(w["max_dy"]):
+			continue
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, body_height * 0.7, 0), other.global_position + Vector3(0, other.body_height * 0.7, 0), 1)
+		if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			continue
+		best = other
+		best_d = d
+	return best
+
+
+## Karkea voima: kestävyys x isku. Selvästi heikompi ei jää tappelemaan.
+func _outmatched_by(other: Enemy) -> bool:
+	var mine := max_hp * float(cfg["damage"])
+	var theirs := other.max_hp * float(other.cfg["damage"])
+	return mine < theirs * float(DataDB.survival["war"]["flee_ratio"])
+
+
+func _start_war(other: Enemy) -> void:
+	if _outmatched_by(other) or temper_of() in ["passive", "skittish"]:
+		_war_ready_t = _now_s() + 4.0
+		_begin_flee(other, 3.0, false)
+		return
+	_prey = other
+	_war = true
+	_war_from = global_position
+	state = S.HUNT
+	_t = 0.0
+	_bite_t = 0.0
+
+
+func _end_war() -> void:
+	_war = false
+	_prey = null
+	_war_ready_t = _now_s() + float(DataDB.survival["war"]["cooldown_s"])
+
+
 func _eco_scan() -> void:
-	if (nest_id == "" and roamer_id == "") or is_giant or dormant:
+	if not _senses_others():
 		return
 	if state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
 		return
@@ -2687,10 +2745,17 @@ func _eco_scan() -> void:
 				continue
 			if Factions.at_war(faction_id(), intruder.faction_id()) and global_position.distance_to(intruder.global_position) < 9.0:
 				_prey = intruder
+				_war = false
 				state = S.HUNT
 				_t = 0.0
 				_bite_t = 0.0
 				return
+	# 1c) sodassa oleva naapuri näkyvissä: taistellaan tai väistetään
+	if state in [S.IDLE, S.WANDER] and not _is_resting() and faction_id() != "" and _now_s() >= _war_ready_t:
+		var foe := _war_neighbour(enemies)
+		if foe != null:
+			_start_war(foe)
+			return
 	# 1b) pelaaja on saalis: nälkäinen laji metsästää häntä (haju, ääni ja jäljet houkuttelevat)
 	_hunt_scan_t -= 0.5
 	if _try_hunt_player():
@@ -2712,6 +2777,7 @@ func _eco_scan() -> void:
 			best = other
 	if best != null:
 		_prey = best
+		_war = false
 		state = S.HUNT
 		_t = 0.0
 		_bite_t = 0.0
@@ -2787,7 +2853,11 @@ func _tick_hunt(delta: float) -> void:
 	if _hunt_player:
 		_tick_player_hunt(delta)
 		return
-	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or _t > 14.0 or _is_resting():
+	var w: Dictionary = DataDB.survival["war"]
+	var tired := _war and (_t > float(w["giveup_s"]) or global_position.distance_to(_war_from) > float(w["leash"]))
+	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or _t > 14.0 or _is_resting() or tired:
+		if _war:
+			_end_war()
 		state = S.IDLE
 		_t = 2.0
 		return
@@ -2802,9 +2872,9 @@ func _tick_hunt(delta: float) -> void:
 		if _bite_t == 0.0:
 			_em.play("telegraph", _em.strike_at() / 0.6, 0.1, true)
 		_bite_t += delta
-		if _bite_t >= 0.6:
+		if _bite_t >= (float(w["bite_s"]) if _war else 0.6):
 			_bite_t = 0.0
-			_prey.take_hit_by_enemy(damage_value() * 0.7, global_position, 3.0)
+			_prey.take_hit_by_enemy(damage_value() * (float(w["damage_frac"]) if _war else 0.7), global_position, 3.0, self)
 			if _prey.is_dead:
 				satiety = 1.0   # saalis syöty: kylläinen
 	else:
@@ -2812,12 +2882,31 @@ func _tick_hunt(delta: float) -> void:
 		_move_to(_prey.global_position, _chase_speed() * 0.85, delta)
 
 
-## Toinen vihollinen (saalistaja) iski: ei kokemusta pelaajalle, kuolema kirjataan silti pesälle.
-func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float) -> void:
-	killed_by_enemy = true
-	take_hit(amount, from_pos, knockback, false, false)
-	if not is_dead:
-		killed_by_enemy = false
+## Toinen vihollinen iski: ei kokemusta pelaajalle, kuolema kirjataan silti pesälle. Ei herätä olentoa pelaajaa vastaan (ei `provoked`,
+## ei melua eikä lajitovereiden hälytystä pelaajasta): kohde puolustautuu hyökkääjää vastaan tai pakenee siltä.
+func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attacker: Enemy = null) -> void:
+	if is_dead:
+		return
+	calm_t = 0.0
+	dormant = false
+	sleeping = false
+	hp -= amount
+	_flash(Color(1, 1, 1), 0.15)
+	var away := global_position - from_pos
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	var kb := knockback * float(cfg.get("knockback_mult", 1.0))
+	velocity.x = away.x * kb
+	velocity.z = away.z * kb
+	if hp <= 0.0:
+		killed_by_enemy = true
+		_die()
+		return
+	# pelaajan kanssa kiinni oleva ei käänny muualle
+	if attacker == null or not is_instance_valid(attacker) or is_giant or not (state in [S.IDLE, S.WANDER, S.HUNT]) or _hunt_player:
+		return
+	if _prey != attacker:
+		_start_war(attacker)
 
 
 # --- Ryhmittymät: asenne pelaajaan, seuraajat ----------------------------------------------------

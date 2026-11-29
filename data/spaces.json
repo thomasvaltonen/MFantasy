@@ -1789,7 +1789,7 @@
    {"id": "w1", "species": "test_enemy", "space": "B", "route_to": "C"},
    {"id": "w10", "species": "test_enemy", "space": "B", "route_to": "C", "off": [0.8, 2.6]},
    {"id": "w11", "species": "skirmisher", "space": "U", "route_to": "U"},
-   {"id": "w3", "species": "test_enemy", "space": "E", "route_to": "K"},
+   {"id": "w3", "species": "test_enemy", "space": "C", "route_to": "B"},
    {
     "id": "w4",
     "species": "test_enemy",
@@ -1803,7 +1803,7 @@
     "route_to": "K"
    },
    {"id": "w8", "species": "rock_lizard", "space": "T", "route_to": "L", "grazing": true, "grazing_spots": [[34.0, 22.0]]},
-   {"id": "w6", "species": "rock_lizard", "space": "T", "route_to": "L", "off": [-1.5, -1.5]},
+   {"id": "w6", "species": "rock_lizard", "space": "L", "route_to": "T", "off": [-1.5, -1.5]},
    {
     "id": "w9",
     "species": "skirmisher",
@@ -3159,7 +3159,7 @@
    {
     "id": "w3",
     "species": "ember_goblin",
-    "space": "E",
+    "space": "G",
     "route_to": "R"
    },
    {
@@ -4895,42 +4895,42 @@
     "id": "w1",
     "species": "crystal_goblin",
     "space": "E",
-    "route_to": "N"
+    "route_to": "J"
    },
    {
     "id": "w2",
     "species": "skirmisher",
-    "space": "W",
-    "route_to": "A"
+    "space": "H",
+    "route_to": "J"
    },
    {
     "id": "w3",
     "species": "crystal_goblin",
-    "space": "N",
+    "space": "O",
     "route_to": "P"
    },
    {
-    "id": "w4",
+    "id": "w4", "off": [-2.5, -3.0],
     "species": "skirmisher",
-    "space": "P",
+    "space": "G",
     "route_to": "N"
    },
    {
-    "id": "w5",
+    "id": "w5", "off": [-2.0, -2.5],
     "species": "crystal_goblin",
     "space": "S",
-    "route_to": "W"
+    "route_to": "Q"
    },
    {
-    "id": "w6",
+    "id": "w6", "off": [-3.0, -2.5],
     "species": "rock_lizard",
     "space": "Q",
-    "route_to": "R"
+    "route_to": "H"
    },
    {
     "id": "we1",
-    "space": "I",
-    "route_to": "K",
+    "space": "M",
+    "route_to": "G",
     "species": "crystal_goblin"
    },
    {
@@ -4941,8 +4941,8 @@
    },
    {
     "id": "we3",
-    "space": "V",
-    "route_to": "Y",
+    "space": "O",
+    "route_to": "T",
     "species": "crystal_goblin"
    }
   ],
@@ -6618,8 +6618,8 @@
    {
     "id": "w1",
     "species": "young_golem",
-    "space": "D",
-    "route_to": "C",
+    "space": "C",
+    "route_to": "F",
     "grazing": true
    },
    {

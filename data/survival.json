@@ -1,4 +1,5 @@
 {
+ "war": {"_comment": "Lajien väliset yhteenotot (Enemy._eco_scan 1c): sodassa olevat huomaavat toisensa läheltä näköyhteydellä; selvästi heikompi väistää. Hidas ja kevyt purenta, jotta pelaaja ehtii nähdä ja käyttää tilanteen. Arvauksia.", "range": 8.0, "max_dy": 2.5, "flee_ratio": 0.45, "damage_frac": 0.4, "bite_s": 1.2, "leash": 12.0, "giveup_s": 14.0, "cooldown_s": 25.0},
  "danger_signs": {"_comment": "Remains around the homes of dangerous creatures (world/region.gd _spawn_danger_signs). Ring radii and counts are guesses. Large creatures only in the listed areas until approved.", "large_areas": ["r1"], "max_height_diff": 3.5, "by_class": {"giant": {"ring_m": 13.0, "clusters": 5, "items": [["bone_pile", 1.1], ["skull", 0.55], ["bone", 0.9]]}, "large": {"ring_m": 6.5, "clusters": 3, "items": [["bone", 0.7], ["skull", 0.35]]}}},
  "carry": {
   "light_speed_mult": 0.8,

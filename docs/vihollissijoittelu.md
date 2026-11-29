@@ -58,3 +58,6 @@ Mitattu ajamalla alueet r1-r5 (siemen 194454): syntypaikat ja kulkuet√§isyys nav
     9.7m elder_spider   (giant,indi) | shade_spider   (sentinel,aggr) rel=- 0
   close pairs <=18m walk: 25  same faction: 20  war: 0  predator/prey: 0
 ```
+
+## Korjattu 29.11.
+Kohdat 1ñ3 toteutettu (kulkijat siirretty, `_eco_scan` laajennettu, testi `tests/slow/test_species_spacing.gd`). Vain paikallaan olevien keskin‰iset parit (pes‰, heimo) j‰tettiin ennalleen; ne voivat nyt tapella, jos ovat sodassa ja alle 8 m p‰‰ss‰.

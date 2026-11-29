@@ -1332,6 +1332,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 			watch.add_member(leader_id, boss)
 			watch.set_leader(boss)
 		var n := 0
+		var stood: Array[Vector3] = [inner]   # heimon jäsenet eivät synny toistensa (eivätkä päämiehen) päälle
 		for room in rooms:
 			var c: Vector3 = room["center"]
 			var ring: Array = room["ring"]
@@ -1342,15 +1343,24 @@ func _spawn_tribes(st: Dictionary) -> void:
 					if mid in dead:
 						continue
 					var p := Vector3(0, -INF, 0)
-					for t in 16:
+					var room_gap := 0.0
+					for t in 64:
 						var ang := float(n) * 2.4 + float(t) * 0.9
-						var r := lerpf(float(ring[0]), float(ring[1]), fposmod(float(n) * 0.37 + float(t) * 0.21, 1.0))
+						var r := lerpf(float(ring[0]) * (1.0 if t < 32 else 0.4), float(ring[1]), fposmod(float(n) * 0.37 + float(t) * 0.21, 1.0))
 						var q := floor_near(c.x + cos(ang) * r, c.z + sin(ang) * r, c.y + 2.0)
-						if q.y != -INF and absf(q.y - c.y) < 1.8:   # samalla tasolla: ei seinän taakse eikä hyllylle
+						if q.y == -INF or absf(q.y - c.y) >= 1.8:   # samalla tasolla: ei seinän taakse eikä hyllylle
+							continue
+						var gap := 99.0
+						for other in stood:
+							gap = minf(gap, q.distance_to(other))
+						if gap > room_gap:
+							room_gap = gap
 							p = q
+						if gap >= 2.6:
 							break
 					if p.y == -INF:
 						continue
+					stood.append(p)
 					var e := Enemy.new()
 					e.monster_id = str(grp["species"])
 					e.region_id = id
@@ -1684,6 +1694,8 @@ func _tick_collapse(delta: float) -> void:
 	_collapse_t = 0.0
 	var leave := float(DataDB.ecology["nest"]["collapse_leave_m"])
 	for nid in _nest_nodes:
+		if not is_instance_valid(_nest_nodes[nid]):
+			continue
 		var node: Nest = _nest_nodes[nid]
 		var n := GameState.world.nest(id, str(nid))
 		if n.is_empty() or bool(n["destroyed"]) or not bool(n.get("cleared", false)):
