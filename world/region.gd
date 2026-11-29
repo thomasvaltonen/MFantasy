@@ -719,11 +719,10 @@ func _spawn_traces(st: Dictionary) -> void:
 
 
 ## Aarrehuoneeseen vihjaavat jäljet (data/rooms.json clues): jalanjälkiä salista huoneen oville päin ja viimeisenä merkki (kivi ja luu), jotta tarkkaavainen pelaaja huomaa reitin.
-## Löydöt: jokaisella tilalla todennäköisesti jokin löydettävä (data/discoveries.json), vähintään `min_gap_m` etäisyydellä toisistaan, ei altaassa.
+## Löydöt: osassa tiloista pieni kätkö (world/stash.gd), vähintään `min_gap_m` etäisyydellä toisistaan, ei altaassa.
 func _spawn_discoveries(st: Dictionary) -> void:
 	if def.has("outdoor"):
 		return   # tutkimuspalkinnot ovat luolan tiloissa; ulkoalueella on omat kohteensa
-	var dd: Dictionary = DataDB.discoveries
 	var sc: Dictionary = DataDB.survival["discoveries"]
 	var found: Array = st.get("found", [])
 	var areas: Array = def["cave"].get("areas", [])
@@ -739,15 +738,6 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			continue
 		var a: Dictionary = areas[ai]
 		var c: Array = a["center"]
-		var kinds: Dictionary = dd["kinds"]
-		var roll := rng.randf() * 1.0
-		var kind := "lore"
-		var acc := 0.0
-		for k in kinds:
-			acc += float(kinds[k])
-			if roll <= acc:
-				kind = str(k)
-				break
 		for _t in 40:
 			await _slice("löytöyritys")   # lattian haku on hidasta: intro ei saa pysähtyä
 			var x := float(c[0]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][0])
@@ -762,32 +752,23 @@ func _spawn_discoveries(st: Dictionary) -> void:
 				if Vector2(x, z).distance_to(q) < float(sc["min_gap_m"]):
 					too_close = true
 					break
-			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.3):
+			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.22):
 				continue   # löytö vaatii tasaisen lattian: muuten kivet ja säkit leijuvat tai uppoavat
 			placed.append(Vector2(x, z))
 			var did := "%s_d%d" % [id, ai]
-			if did in found:
-				break
-			if kind == "stash":
-				var sf := Stash.new()
-				sf.small_find = did
-				sf.region_id = id
-				sf.gear_tier = int(def.get("equipment_tier", 1))
-				sf.style = Stash.pick_style("find_styles", hash(did + str(GameState.world.world_seed if GameState.world != null else 0)))
-				sf.position = floor_physical(g.x, g.z, g.y + 1.0)
-				sf.rotation.y = rng.randf() * TAU
-				holder.add_child(sf)
-				break
-			var d := Discovery.new()
-			d.kind = kind
-			d.disc_id = did
-			d.region_id = id
-			d.tier = int(def.get("equipment_tier", 1))
-			var pool: Array = dd.get(kind, [])
-			d.text = str(pool[rng.randi() % pool.size()]) if not pool.is_empty() else ""
-			d.position = floor_physical(g.x, g.z, g.y + 1.0)
-			holder.add_child(d)
-			d.settle(self)
+			var done: bool = did in found
+			if done and ((st.get("finds", {}) as Dictionary).get(did, []) as Array).is_empty():
+				break   # tyhjennetty löytö ei palaa
+			var sf := Stash.new()
+			sf.small_find = did
+			sf.region_id = id
+			sf.gear_tier = int(def.get("equipment_tier", 1))
+			sf.style = Stash.pick_style("find_styles", hash(did + str(GameState.world.world_seed if GameState.world != null else 0)))
+			sf.position = floor_physical(g.x, g.z, g.y + 1.0)
+			sf.rotation.y = rng.randf() * TAU
+			holder.add_child(sf)
+			if done:
+				sf.show_opened()
 			break
 
 
@@ -1758,6 +1739,8 @@ func _spawn_nest_find(node: Nest) -> void:
 			st.position = g
 			st.set_meta("nest_find", node.nest_id)
 			add_child(st)
+			if find_id in (GameState.world.region(id).get("found", []) as Array):
+				st.show_opened()
 			return
 
 

@@ -17,7 +17,6 @@ var rooms: Dictionary = {}
 var stashes: Dictionary = {}
 var hints: Dictionary = {}
 var tribes: Dictionary = {}   # heimopesät: jättiläisen kansa (data/tribes.json)
-var discoveries: Dictionary = {}
 var props: Dictionary = {}
 var survival: Dictionary = {}
 var quests: Dictionary = {}
@@ -50,7 +49,6 @@ func _ready() -> void:
 	tribes = _load_json("res://data/tribes.json")
 	stashes = _load_json("res://data/stashes.json")
 	hints = _load_json("res://data/hints.json")
-	discoveries = _load_json("res://data/discoveries.json")
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
 	quests = _load_json("res://data/quests.json")

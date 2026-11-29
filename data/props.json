@@ -19,8 +19,7 @@
    "res://assets/glTF/Pebble_Square_6.gltf"
   ],
   "bone": [
-   "res://assets/props/Bone.fbx",
-   "res://assets/props/FishBone.fbx"
+   "res://assets/props/Bone.fbx"
   ],
   "skull": [
    "res://assets/props/Skull.fbx",

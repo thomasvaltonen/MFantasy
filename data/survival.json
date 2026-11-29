@@ -65,7 +65,7 @@
   }
  },
  "discoveries": {
-  "per_area": 0.6,
+  "per_area": 0.3,
   "min_gap_m": 6.0,
   "xp": 25
  },

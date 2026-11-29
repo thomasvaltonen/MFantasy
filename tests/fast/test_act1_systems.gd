@@ -41,13 +41,6 @@ func test_noise_event_sends_idle_enemy_to_investigate() -> void:
 	assert_gte(n, 1)
 
 
-func test_discovery_data_is_complete() -> void:
-	var dd: Dictionary = DataDB.discoveries
-	for k in dd["kinds"]:
-		assert_true(dd.has(k), "kind %s tarvitsee tekstit" % k)
-	assert_gt((dd["lore"] as Array).size(), 5)
-
-
 func test_new_skills_and_conditions_exist() -> void:
 	for id in ["pack_back", "stone_arm", "light_sleeper", "curious_gut", "heavy_feeder"]:
 		assert_true(DataDB.skills.has(id), id)
