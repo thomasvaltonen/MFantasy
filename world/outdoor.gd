@@ -404,6 +404,13 @@ func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 	var inst := (load(_asset_path(id)) as PackedScene).instantiate() as Node3D
 	inst.scale = Vector3.ONE * sz
 	holder.add_child(inst)
+	if d.has("lite") or not bool(d.get("shadow", true)):   # pienet toistuvat esineet kevyempinä (kylässä satoja tuhansia kolmioita aidoista)
+		for n in inst.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			if d.has("lite") and mi.mesh != null and mi.skin == null:
+				mi.mesh = LodUtil.decimated(mi.mesh, float(d["lite"]))
+			if not bool(d.get("shadow", true)):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bb := _aabb_of(id)
 	var lod := LodUtil.ranges_for(maxf(bb.size.x, maxf(bb.size.y, bb.size.z)) * sz)
 	LodUtil.apply(inst, lod.x, lod.y)   # lähellä täysi malli, kauempana kevennetty, kaukana ei mitään

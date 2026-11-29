@@ -81,7 +81,27 @@ func is_night() -> bool:
 	return Ecology.is_night(h) or (wary and h >= 18.0)
 
 
+var _view_t := 0.0
+
+
+## Kaukana olevat asukkaat kevyemmiksi kuten viholliset: ei varjoa, ei animaatiota, lopulta ei piirretä (balance.json world.enemy_lod).
+func _tick_view(delta: float) -> void:
+	_view_t -= delta
+	if _view_t > 0.0 or region == null or region.player == null:
+		return
+	_view_t = 0.5
+	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
+	var d := global_position.distance_to(region.player.global_position)
+	for n in _em.root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		mi.visibility_range_end = float(lc["hide_dist"])
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d < float(lc["shadow_dist"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _em.ap != null:
+		_em.ap.active = d < float(lc["anim_dist"])
+
+
 func _process(delta: float) -> void:
+	_tick_view(delta)
 	if _inside:
 		if not is_night() and not _fleeing:
 			_set_inside(false)

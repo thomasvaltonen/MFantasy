@@ -108,47 +108,47 @@
    "size": 3.2,
    "collider": "box"
   },
-  "hay_bale": {
+  "hay_bale": {"lite": 0.25, 
    "kind": "prop",
    "size": 1.4,
    "collider": "box"
   },
-  "wooden_barrel": {
+  "wooden_barrel": {"lite": 0.3, 
    "kind": "prop",
    "size": 1.0,
    "collider": "cylinder"
   },
-  "wooden_crate": {
+  "wooden_crate": {"lite": 0.3, 
    "kind": "prop",
    "size": 0.9,
    "collider": "box"
   },
-  "wooden_bench": {
+  "wooden_bench": {"lite": 0.3, 
    "kind": "prop",
    "size": 1.8,
    "collider": "box"
   },
-  "wooden_signpost": {
+  "wooden_signpost": {"lite": 0.3, 
    "kind": "prop",
    "size": 2.2,
    "collider": "cylinder"
   },
-  "hanging_lantern": {
+  "hanging_lantern": {"lite": 0.2, "shadow": false, 
    "kind": "prop",
    "size": 1.5,
    "collider": "none"
   },
-  "firewood_stack": {
+  "firewood_stack": {"lite": 0.3, 
    "kind": "prop",
    "size": 1.6,
    "collider": "box"
   },
-  "clay_pot": {
+  "clay_pot": {"lite": 0.15, "shadow": false, 
    "kind": "prop",
    "size": 0.9,
    "collider": "cylinder"
   },
-  "wooden_fence": {
+  "wooden_fence": {"lite": 0.2, "shadow": false, 
    "kind": "fence",
    "size": 1.7,
    "collider": "box"
