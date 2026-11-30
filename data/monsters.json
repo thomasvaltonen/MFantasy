@@ -1162,7 +1162,7 @@
   "flee_hp_frac": 0,
   "walk_speed": 1.8,
   "chase_speed": 5.0,
-  "sight_range": 13,
+  "sight_range": 10,
   "close_range": 3,
   "fov_deg": 150,
   "lose_range": 22,
