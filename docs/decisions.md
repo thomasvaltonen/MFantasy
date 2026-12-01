@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-01 - Arvioinnin mittarin nimi
+Päätös (käyttäjä): pelaajalle näkyvä tunniste muutettiin muotoon "Threat level", ei "Resistance".
+Syy: nimi kuvaa suoraan verrattavaa uhkaa.
+Vaikutus: Arvioinnin tekstirivi.
+
 ## 2026-12-01 - Vaarallisten tappojen XP-booster
 Päätös (käyttäjä): Arvioinnin luokitusten mukaan tappopalkkioon lisättiin XP-boosterit. Ylivoimaisesta vastustajasta annetaan 5x XP ja vaarallisesta 2x XP. Tasavertainen ja heikompi vastustaja eivät saa kerrointa.
 Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippumatta.
