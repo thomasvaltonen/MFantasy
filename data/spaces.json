@@ -1939,6 +1939,51 @@
     "normal"
    ]
   ],
+  "territories": {
+   "hearth": {
+    "faction": "hearth",
+    "home_spaces": [
+     "W",
+     "L"
+    ],
+    "spaces": [
+     "W",
+     "L",
+     "R"
+    ]
+   },
+   "web": {
+    "faction": "weavers",
+    "home_spaces": [
+     "P",
+     "X"
+    ],
+    "spaces": [
+     "P",
+     "X"
+    ]
+   },
+   "mineral_grazer": {
+    "faction": "stone_kin",
+    "home_spaces": [
+     "S"
+    ],
+    "spaces": [
+     "S",
+     "E"
+    ]
+   },
+   "rock_lizard": {
+    "faction": "wyrm",
+    "home_spaces": [
+     "K"
+    ],
+    "spaces": [
+     "J",
+     "K"
+    ]
+   }
+  },
   "spaces": {
    "R": {
     "name": "Rotko",
@@ -2030,6 +2075,10 @@
      {
       "class": "geology",
       "what": "sileäksi hioutuneet tasanteet"
+     },
+     {
+      "class": "phenomenon",
+      "what": "alhaalta kohoava lämmin ilmavirta kulkee tasanteita pitkin"
      }
     ],
     "entrance": {
@@ -2072,8 +2121,8 @@
     "attrs": {
      "water": false,
      "dark": false,
-     "warm": false,
-     "shelter": 0.3,
+     "warm": true,
+     "shelter": 0.5,
      "high_ledge": true,
      "rough_walls": false
     },
@@ -2320,6 +2369,10 @@
      {
       "class": "history",
       "what": "old scratch marks run along the passage"
+     },
+     {
+      "class": "phenomenon",
+      "what": "warm air rises from the fissure and trails into the gap"
      }
     ],
     "entrance": {
@@ -2362,7 +2415,7 @@
     "attrs": {
      "water": false,
      "dark": true,
-     "warm": false,
+     "warm": true,
      "shelter": 0.7,
      "high_ledge": false,
      "rough_walls": true
@@ -2465,6 +2518,10 @@
      {
       "class": "creatures",
       "what": "small tracks cross the ash and vanish into it"
+     },
+     {
+      "class": "phenomenon",
+      "what": "mineral grains collect where the warm air settles"
      }
     ],
     "entrance": {
@@ -2609,6 +2666,10 @@
      {
       "class": "creatures",
       "what": "something has made a nest of scraps between the stones"
+     },
+     {
+      "class": "phenomenon",
+      "what": "a warm draft slips through from the split stone"
      }
     ],
     "entrance": {
@@ -2651,7 +2712,7 @@
     "attrs": {
      "water": false,
      "dark": true,
-     "warm": false,
+     "warm": true,
      "shelter": 0.9,
      "high_ledge": false,
      "rough_walls": true
@@ -3142,10 +3203,11 @@
     "species": "ember_goblin",
     "type": "yhdyskunta",
     "status": "established",
-    "route_to": "R",
+    "route_to": "W",
     "territory": 18,
     "den": "fissures",
-    "night_route_to": "W"
+    "night_route_to": "L",
+    "territory_id": "hearth"
    }
   },
   "wanderers": [
@@ -3153,46 +3215,34 @@
     "id": "w1",
     "species": "ember_goblin",
     "space": "W",
-    "route_to": "R"
+    "route_to": "R",
+    "territory_id": "hearth"
    },
-   {"id": "w2", "species": "slag_spider", "space": "I", "route_to": "E"},
-   {
-    "id": "w3",
-    "species": "ember_goblin",
-    "space": "G",
-    "route_to": "R"
-   },
+   {"id": "w2", "species": "slag_spider", "space": "P", "route_to": "X", "territory_id": "web"},
    {
     "id": "w4",
     "species": "ember_goblin",
-    "space": "R",
-    "route_to": "L"
+    "space": "W",
+    "route_to": "R",
+    "off": [-2.0, -1.5],
+    "territory_id": "hearth"
    },
-   {"id": "w5", "species": "earth_golem", "space": "E", "route_to": "G", "grazing": true},
-   {"id": "w6", "species": "slag_spider", "space": "Q", "route_to": "H"},
-   {
-    "id": "w7",
-    "species": "ember_goblin",
-    "space": "S",
-    "route_to": "R"
-   },
+   {"id": "w5", "species": "earth_golem", "space": "S", "route_to": "E", "grazing": true, "territory_id": "mineral_grazer"},
+   {"id": "w6", "species": "slag_spider", "space": "X", "route_to": "P", "territory_id": "web"},
    {
     "id": "w8",
     "species": "rock_lizard",
     "space": "K",
-    "route_to": "S"
+    "route_to": "J",
+    "territory_id": "rock_lizard"
    },
    {
     "id": "we1",
-    "space": "H",
-    "route_to": "J",
-    "species": "ember_goblin"
-   },
-   {
-    "id": "we2",
-    "space": "J",
-    "route_to": "K",
-    "species": "ember_goblin"
+    "space": "W",
+    "route_to": "R",
+    "species": "ember_goblin",
+    "off": [2.0, -2.5],
+    "territory_id": "hearth"
    }
   ]
  },
