@@ -89,7 +89,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 		var hits_to_kill := float(m["max_hp"]) / maxf(dmg_p, 0.1)
 		var speed := Survival.attack_speed_factor(Survival.attack_cycle(m))
 		var threat := Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
-		run.add_xp(run.kill_xp(type_id, float(m["xp"]) * Survival.kill_xp_mult(threat)))
+		run.add_xp(run.kill_xp(type_id, Survival.additive_kill_xp(float(m["xp"]), 1.0, threat)))
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen
 		# evoluutio heti kun mahdollista; valinta arkkityypin mukaan

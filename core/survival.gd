@@ -230,6 +230,14 @@ static func kill_xp_mult(label: String) -> float:
 	return float(boost.get(label, 1.0))
 
 
+## Harvinaisuus- ja vaikeusbonukset lasketaan perusarvosta, eivät kertoimina.
+## Esimerkki: 100 pohja-XP, 5x harvinaisuus ja 5x vaikeus -> 100 + 400 + 400 = 900.
+static func additive_kill_xp(base: float, rare_mult: float, threat_label: String) -> float:
+	var rare_extra := base * maxf(rare_mult - 1.0, 0.0)
+	var threat_extra := base * maxf(kill_xp_mult(threat_label) - 1.0, 0.0)
+	return base + rare_extra + threat_extra
+
+
 # --- Aistit luolan fysiikan mukaan ------------------------------------------------------------------------------
 
 ## Ilmavirran suunta (xz, yksikkövektori tai nolla) pisteessä: kehittäjän ohitus, muuten lähimmän tilan ilmavirta (spaces.json -> senses.airflow).

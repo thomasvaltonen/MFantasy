@@ -45,6 +45,8 @@ func test_rare_individuals_are_the_only_exception_and_look_different() -> void:
 	for c in rare.get_children():
 		assert_false(c is OmniLight3D, "harvinaisella yksilöllä ei ole valoa (pimeys on OK)")
 	assert_true((rare.appraise_lines(2)[0] as String).contains("rare"), "Arviointi mainitsee harvinaisuuden")
+	var base_xp := float(DataDB.monsters["test_enemy"]["xp"])
+	assert_almost_eq(rare.xp_value(), Survival.additive_kill_xp(base_xp, 5.0, rare.threat_text_at(rare.max_hp)), 0.001, "harvinaisuus- ja vaikeusbonus lisätään perus-XP:n päälle")
 
 
 func test_difficulty_grows_with_depth_through_species_not_multipliers() -> void:

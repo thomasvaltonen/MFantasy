@@ -2224,8 +2224,8 @@ func xp_value() -> float:
 	var w: Dictionary = DataDB.balance["world"]
 	var big := str(cfg.get("size", "")) in ["large", "giant"]
 	var mult := float(w.get("rare_xp_mult_big", 1.5)) if big else float(w.get("rare_xp_mult", 5.0))
-	var danger_mult := Survival.kill_xp_mult(threat_text_at(max_hp))
-	return float(cfg["xp"]) * (mult if rare else 1.0) * danger_mult
+	var rare_mult := mult if rare else 1.0
+	return Survival.additive_kill_xp(float(cfg["xp"]), rare_mult, threat_text_at(max_hp))
 
 
 func _chase_speed() -> float:

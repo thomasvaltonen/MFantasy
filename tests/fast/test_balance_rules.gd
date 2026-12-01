@@ -29,6 +29,12 @@ func test_threat_kills_have_xp_boosters() -> void:
 	assert_eq(Survival.kill_xp_mult("weaker"), 1.0)
 
 
+func test_rare_and_threat_xp_do_not_multiply_each_other() -> void:
+	assert_almost_eq(Survival.additive_kill_xp(100.0, 5.0, "overwhelming"), 900.0, 0.001)
+	assert_almost_eq(Survival.additive_kill_xp(100.0, 5.0, "dangerous"), 600.0, 0.001)
+	assert_almost_eq(Survival.additive_kill_xp(100.0, 1.0, "overwhelming"), 500.0, 0.001)
+
+
 func test_player_does_not_shrug_off_peers_and_giants() -> void:
 	# [muoto, taso, kokoluokka, enintään näin monta osumaa kestetään (mediaani)]
 	for row in [["goblin_weak", 1, "peer", 2], ["goblin_weak", 20, "peer", 5], ["goblin_brute", 24, "peer", 12], ["goblin_weak", 20, "large", 2], ["goblin_crusher", 32, "giant", 5]]:

@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-01 - Harvinaisuus- ja vaikeus-XP eivät kerrannu
+Päätös (käyttäjä): harvinaisuusbonus ja vaikeusbonus lisätään molemmat erikseen perus-XP-arvoon. Ne eivät muodosta keskinäistä kertovaa kerrointa.
+Syy: perus-XP säilyy ennakoitavana ja molemmat palkinnot ovat ymmärrettäviä erillisinä lisinä.
+Vaikutus: vihollisen XP-arvo, bottisimulaatio ja tasapainotestit.
+
 ## 2026-12-01 - Arvioinnin mittarin nimi
 Päätös (käyttäjä): pelaajalle näkyvä tunniste muutettiin muotoon "Threat level", ei "Resistance".
 Syy: nimi kuvaa suoraan verrattavaa uhkaa.
