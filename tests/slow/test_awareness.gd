@@ -38,8 +38,51 @@ func before_each() -> void:
 func test_death_reaches_kin_within_radius_only() -> void:
 	var n := Awareness.broadcast(get_tree(), "death", a.global_position, a, a.nest_id)
 	assert_gte(n, 1, "lähellä oleva laji reagoi")
-	assert_true(b.state in [Enemy.S.SEARCH, Enemy.S.FLEE], "toveri tutkii tai pakenee")
+	assert_true(b.state == Enemy.S.SEARCH, "kuolinsyytä tuntematon tutkii paikan")
 	assert_eq(c.state, Enemy.S.IDLE, "säteen ulkopuolella ei reaktiota")
+
+
+func test_confident_kin_pursues_seen_player_who_killed_a_kin() -> void:
+	b.global_position = a.global_position + Vector3(4, 0, 0)
+	player.global_position = b.global_position + Vector3(0, 0, 1)
+	a.set_meta("tribe_of", "test_tribe")
+	b.set_meta("tribe_of", "test_tribe")
+	b.monster_id = "skirmisher"
+	b.is_leader = true
+	b.set_meta("temper", "passive")
+	a.killed_by_player = true
+	b._saw_player_msec = Time.get_ticks_msec()
+	b._react_cache = "normal"
+	b._react_t = 10.0
+	Awareness.broadcast(get_tree(), "death", a.global_position, a, a.nest_id)
+	assert_eq(b.state, Enemy.S.CHASE, "itsevarma vihollinen lähtee havaitsemansa tekijän perään")
+
+
+func test_outmatched_kin_flees_from_seen_player_who_killed_a_kin() -> void:
+	b.global_position = a.global_position + Vector3(4, 0, 0)
+	player.global_position = b.global_position + Vector3(0, 0, 1)
+	a.killed_by_player = true
+	b._saw_player_msec = Time.get_ticks_msec()
+	b._react_cache = "flee"
+	b._react_t = 10.0
+	Awareness.broadcast(get_tree(), "death", a.global_position, a, a.nest_id)
+	assert_eq(b.state, Enemy.S.FLEE, "pelaajaa vahvempi pelaaja saa heikomman vihollisen pakenemaan")
+
+
+func test_death_by_other_cause_does_not_blame_nearby_player() -> void:
+	b.global_position = a.global_position + Vector3(4, 0, 0)
+	player.global_position = b.global_position + Vector3(0, 0, 1)
+	b._saw_player_msec = Time.get_ticks_msec()
+	b._react_cache = "normal"
+	b._react_t = 10.0
+	Awareness.broadcast(get_tree(), "death", a.global_position, a, a.nest_id)
+	assert_eq(b.state, Enemy.S.SEARCH, "ilman pelaajan aiheuttamaa kuolemaa ei syytetä pelaajaa")
+
+
+func test_enemy_kill_clears_player_killer_attribution() -> void:
+	b.killed_by_player = true
+	b.take_hit_by_enemy(1.0, b.global_position + Vector3(1, 0, 0), 0.0)
+	assert_false(b.killed_by_player, "toisen vihollisen tekemä osuma ei jää pelaajan syyksi")
 
 
 func test_reaction_has_a_cooldown() -> void:

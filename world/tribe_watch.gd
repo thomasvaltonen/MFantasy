@@ -89,7 +89,7 @@ func member_died(e: Enemy) -> void:
 	var pos := e.global_position
 	mind.member_died(id, pos, _now(), heavy)
 	_carriers.erase(e)
-	if not e.dies_silently:
+	if not e.dies_silently and e.killed_by_player:
 		for o in _living():
 			var w := o as Enemy
 			if w != e and w.saw_player_recently() and w.global_position.distance_to(pos) < float(mind.cfg["witness_m"]):

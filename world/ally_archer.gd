@@ -67,4 +67,4 @@ func _shoot(foe: Enemy) -> void:
 		if is_instance_valid(foe) and not foe.is_dead:
 			var dmg := minf(float(cfg["damage"]), foe.hp - 1.0)   # viimeinen isku jää pelaajalle
 			if dmg > 0.0:
-				foe.take_hit(dmg, from, 0.0, false, false))
+				foe.take_hit(dmg, from, 0.0, false, false, false, self))

@@ -67,6 +67,7 @@ var _route_leg := 0
 var is_guard := false
 var is_leader := false
 var killed_by_enemy := false
+var killed_by_player := false
 var _prey: Enemy
 var _threat: Node3D
 var _flee_len := 3.5
@@ -1766,10 +1767,11 @@ func is_unaware() -> bool:
 	return state == S.IDLE or state == S.WANDER
 
 
-func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false) -> void:
+func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false, attacker: Node = null) -> void:
 	if is_dead:
 		return
 	calm_t = 0.0
+	killed_by_player = attacker is Player
 	if state == S.RECOVER:
 		_learn_note("punished_recover")
 		amount *= _learn_fx("recover_dmg_mult")
@@ -2047,7 +2049,7 @@ func _die() -> void:
 		GameState.kills += 1
 		Events.enemy_killed.emit(self)
 	Events.enemy_died.emit(self)
-	if not dies_silently:
+	if not dies_silently and not killed_by_enemy:
 		Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville
 	_drop_items()
 	_em.set_posture({})   # lajin asento (polvet, lantio, kädet) pois: ruumis makaa kuolema-animaation mukaan
@@ -2606,8 +2608,7 @@ func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 	_t = 0.0
 
 
-## Ärsyke (Awareness): toverin kuolema tai pesän tuho. Reaktio riippuu lajista: saman pesän ja lajin yksilöt tutkivat tai pakenevat, raadonsyöjät hakeutuvat raadolle,
-## pesän asukkaat raivostuvat pelaajalle (tai pakenevat, jos laji on pelokas). Palauttaa true, jos yksilö reagoi.
+## Ärsyke (Awareness): toverin kuolema tai pesän tuho. Reaktio riippuu sukulaisuudesta, havaitusta tekijästä ja voimasuhteesta. Palauttaa true, jos yksilö reagoi.
 var _aware_cd_until := 0.0
 
 func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool:
@@ -2615,11 +2616,14 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
 		return false
 	var info := Ecology.species(monster_id)
-	var kin := (ev_nest != "" and nest_id == ev_nest) or (source is Enemy and (source as Enemy).monster_id == monster_id)
+	var dead_enemy := source as Enemy
+	var same_tribe := dead_enemy != null and has_meta("tribe_of") and dead_enemy.has_meta("tribe_of") and str(get_meta("tribe_of")) == str(dead_enemy.get_meta("tribe_of"))
+	var kin := (ev_nest != "" and nest_id == ev_nest) or (dead_enemy != null and (dead_enemy.monster_id == monster_id or same_tribe))
 	var timid := bool(info.get("flee_home", false))
 	var scavenger := (info.get("diet", []) as Array).has("corpse") or (info.get("diet", []) as Array).has("raw_meat")
 	_find_player()
 	var pl_near := _player != null and _player_alive() and global_position.distance_to(_player.global_position) < float(Awareness.cfg()["enrage_player_radius"])
+	var attacker_known := dead_enemy != null and dead_enemy.killed_by_player and pl_near and (saw_player_recently() or _can_notice_player())
 	var reacted := true
 	if kind == "nest_destroyed":
 		if not kin:
@@ -2636,8 +2640,11 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 	elif kind == "death":
 		if kin:
 			sleeping = false
-			if timid and pl_near:
+			var reaction := _react()
+			if attacker_known and reaction == "flee" and not is_hungry():
 				_begin_flee(_player, 3.5, false)   # pelokas pakenee toverin kuoltua
+			elif attacker_known and reaction == "normal" and (_fights_when_hurt() or is_leader or has_meta("tribe_leader")):
+				_notice()                          # itsevarma tai johtaja lähtee syyllisen perään
 			else:
 				_search_pos = pos                  # muut tutkivat paikan varoen
 				state = S.SEARCH
@@ -2888,6 +2895,7 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attac
 	if is_dead:
 		return
 	calm_t = 0.0
+	killed_by_player = false
 	dormant = false
 	sleeping = false
 	hp -= amount

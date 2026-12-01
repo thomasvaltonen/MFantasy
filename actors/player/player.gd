@@ -279,7 +279,7 @@ func _stone_hits(at: Vector3) -> void:
 		if o == null or o.is_dead or o.is_giant:
 			continue
 		if Vector2(o.global_position.x - at.x, o.global_position.z - at.z).length() <= o.body_radius + 0.8 and absf(o.global_position.y - at.y) < o.body_height + 0.5:
-			o.take_hit(power, global_position, 2.0, false)
+			o.take_hit(power, global_position, 2.0, false, false, false, self)
 			if not o.is_dead:
 				o.force_stagger()
 			return
@@ -956,7 +956,7 @@ func _do_hit() -> void:
 		dmg *= _situation_mult(e)
 		if sneak and not side:
 			_try_silent_kill(e, dmg)
-		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side)
+		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side, self)
 		if e.is_dead:
 			_on_kill_effects(e)
 		elif _atk_heavy and not side and randf() < mod("heavy_breaks"):
@@ -1050,7 +1050,7 @@ func _effect_burst(eff: Dictionary, scale: float) -> void:
 		var d := global_position.distance_to(e.global_position)
 		if d <= radius + e.body_radius and _can_reach(e):
 			var dmg := _damage_roll(float(eff["damage"]) * scale, true)
-			e.take_hit(dmg, global_position, float(eff["knockback"]) * scale, true, false)
+			e.take_hit(dmg, global_position, float(eff["knockback"]) * scale, true, false, false, self)
 			Events.dealt_damage.emit(dmg)
 			any = true
 	_noise_override = DataDB.balance["noise"]["combat"] * 1.3
@@ -1146,7 +1146,7 @@ func _tick_skill(delta: float) -> void:
 				if sneak:
 					dmg *= float(combat["sneak_attack_mult"]) + mod("sneak_attack_mult")
 					Events.sneak_attack.emit()
-				e.take_hit(dmg, global_position, _skill_def["knockback"], true, sneak)
+				e.take_hit(dmg, global_position, _skill_def["knockback"], true, sneak, false, self)
 				Events.dealt_damage.emit(dmg)
 				Fx.shake.emit(0.1, 0.2)
 				break
