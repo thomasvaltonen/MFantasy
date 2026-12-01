@@ -1,4 +1,4 @@
-# Tarina (Gorbave) – käyttäjän käsikirjoitus 24.11.2026
+# Tarina (gorbave) – käyttäjän käsikirjoitus 24.11.2026
 
 Tila: vain kirjattu, ei toteutettu eikä kehitetty. Agentti ei laajenna tätä oma-aloitteisesti; toteutus vaihe kerrallaan käyttäjän pyynnöstä. Pohjana tarinan kirjoitusvaiheelle (CLAUDE.md kohta 9, tehtävä 1).
 
