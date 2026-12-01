@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-01 - Arvioinnin uhkarajat nostettiin
+Päätös (käyttäjä): olennon voimakkuusluokituksen vaatimukset nostettiin, jotta pelissä annetut nimet vastaavat paremmin todellista tasoa. `overwhelming_ratio` 5.0:aan, `dangerous_ratio` 3.0:aan ja `even_ratio` 2.0:aan.
+Syy: nykyiset rajat ylivoimaistivat ja vaarallistivat vastustajia liian helposti suhteessa todelliseen pelituntumaan.
+Vaikutus: Arvioinnin uhkatunnukset, laskurien vertailukohta ja siihen liittyvä testi.
+
 ## 2026-11-28 – Evoluution valoesitys kotelon tilalle (ensin vauvan kasvu)
 Päätös (käyttäjä, mallikuvan pohjalta): evoluutio näytetään valoesityksenä (kyyristyminen, valon latautuminen, välähdys, uusi muoto nousee ja ottaa asennon), noin 10 s; pelaaja on yhä puolustuskyvytön ja isku keskeyttää. Ensimmäinen versio vain vauvan kasvuun; muut muodot käyttävät koteloa, kunnes käyttäjä hyväksyy (`survival.json` `evolution.show.forms`).
 Syy: käyttäjän toive.

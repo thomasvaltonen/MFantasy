@@ -185,9 +185,9 @@
   }
  },
  "threat": {
-  "overwhelming_ratio": 3.5,
-  "dangerous_ratio": 2.0,
-  "even_ratio": 1.5,
+  "overwhelming_ratio": 5.0,
+  "dangerous_ratio": 3.0,
+  "even_ratio": 2.0,
   "speed_exponent": 1.0,
   "speed_factor_min": 0.6,
   "speed_factor_max": 1.6
