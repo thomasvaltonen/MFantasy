@@ -1616,11 +1616,11 @@ func _process(delta: float) -> void:
 
 ## Kameran etäisyys ilman kallion sisään menoa: säde pivotista kameraan. Jousivarren pallonmuoto ei havaitse seinää, jos pivot on alle 0,3 m päässä
 ## kalliosta (matala ulkoneva katto pään yllä): pallo alkaa törmäyksen sisältä eikä osu mihinkään, ja kamera päätyi kiven sisään (F8 18:29:19).
-## Zoom-tila (tarkka katselu): pidettävä näppäin, kiinteä fov ja kameran siirto eteenpäin; ei taistelussa eikä kun vihollinen on huomannut pelaajan.
+## Zoom-tila (tarkka katselu): pidettävä näppäin, kiinteä fov ja kameran siirto eteenpäin; ei taistelussa.
 func zoom_allowed() -> bool:
 	if state != State.MOVE or run == null:
 		return false
-	return not _is_hunted()
+	return true
 
 
 func _is_hunted() -> bool:

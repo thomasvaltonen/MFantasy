@@ -73,15 +73,16 @@ func test_zoom_is_blocked_in_combat_states() -> void:
 	player.state = Player.State.MOVE
 
 
-func test_zoom_is_blocked_while_an_enemy_has_noticed_the_player() -> void:
+func test_zoom_works_while_an_enemy_has_noticed_the_player() -> void:
 	var e := keeper
 	assert_not_null(e, "alueella on vihollinen")
 	e.state = Enemy.S.CHASE
 	assert_true(e.is_aware_of_player())
 	await _hold_zoom(2)
 	await get_tree().create_timer(0.3).timeout
-	assert_false(player.zoom_allowed(), "jahdissa ei zoomata")
-	# lukitus kesken zoomin: kuva palaa
+	assert_true(player.zoom_allowed(), "jahdissa zoom toimii")
+	await _hold_zoom(120)
+	assert_gt(player._zoom_t, 0.95, "zoom aktivoituu vihollisen huomattua")
 	e.state = Enemy.S.WANDER
 	assert_false(e.is_aware_of_player())
 	await get_tree().create_timer(0.3).timeout
@@ -91,7 +92,7 @@ func test_zoom_is_blocked_while_an_enemy_has_noticed_the_player() -> void:
 	await get_tree().create_timer(0.3).timeout
 	for _i in 120:
 		await get_tree().process_frame
-	assert_lt(player._zoom_t, 0.01, "lukitus palauttaa kuvan normaaliksi")
+	assert_gt(player._zoom_t, 0.95, "hahmon huomio ei sulje zoomia")
 	e.state = Enemy.S.IDLE
 
 
