@@ -3179,7 +3179,7 @@
    {
     "id": "w8",
     "species": "rock_lizard",
-    "space": "P",
+    "space": "K",
     "route_to": "S"
    },
    {
@@ -6625,8 +6625,8 @@
    {
     "id": "w2",
     "species": "crystal_goblin",
-    "space": "A",
-    "route_to": "B"
+    "space": "Z",
+    "route_to": "K"
    },
    {
     "id": "w3",
@@ -6649,8 +6649,8 @@
    {
     "id": "w6",
     "species": "rock_lizard",
-    "space": "H",
-    "route_to": "A"
+    "space": "J",
+    "route_to": "I"
    },
    {
     "id": "we1",

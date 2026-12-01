@@ -435,3 +435,6 @@
 {"test":"test_r2_important_points_reachable","date":"2026-11-26T19:22:41.515Z","group":"fast","class":"flaky"}
 {"test":"test_r2_important_points_reachable","date":"2026-11-26T19:46:10.857Z","group":"fast","class":"flaky"}
 {"test":"test_intro_plays_in_the_game_world_and_hands_control_over_without_a_scene_change","date":"2026-11-26T22:07:46.271Z","group":"fast","class":"flaky"}
+{"file":"tests/slow/test_connectivity.gd","test":"test_r2_important_points_reachable","date":"2026-12-01T09:04:06.213Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_connectivity.gd","test":"test_r6_important_points_reachable","date":"2026-12-01T09:04:06.213Z","group":"fast","class":"failure"}
+{"file":"tests/fast/test_size_limits.gd","test":"test_fight_estimates_stay_inside_the_limits","date":"2026-12-01T09:40:29.556Z","group":"fast","class":"failure"}
