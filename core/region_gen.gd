@@ -196,6 +196,8 @@ static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: Rando
 		loot.append({"kind": "equip", "id": pick_equipment(rng, int(def.get("equipment_tier", 1)) + 1)})
 	if bool(g.get("map", false)):
 		loot.push_front({"kind": "key", "id": "map"})
+	for item_id in g.get("items", {}):
+		loot.append({"kind": "item", "id": str(item_id), "count": int((g.get("items", {}) as Dictionary)[item_id])})
 	var chest := {"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Cache", "contents": loot, "room": ""}
 	if g.has("style"):
 		chest["style"] = str(g["style"])   # käsin valittu kätkötyyli (muuten arvotaan)

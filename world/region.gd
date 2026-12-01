@@ -752,6 +752,13 @@ func _spawn_discoveries(st: Dictionary) -> void:
 				if Vector2(x, z).distance_to(q) < float(sc["min_gap_m"]):
 					too_close = true
 					break
+			for cc in def.get("caches", []):
+				if bool(cc.get("map", false)):
+					var cx := float((cc["pos"] as Array)[0])
+					var cz := float((cc["pos"] as Array)[1])
+					if Vector2(x, z).distance_to(Vector2(cx, cz)) < 4.0:
+						too_close = true
+						break
 			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.22):
 				continue   # löytö vaatii tasaisen lattian: muuten kivet ja säkit leijuvat tai uppoavat
 			placed.append(Vector2(x, z))
