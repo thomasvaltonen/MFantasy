@@ -82,7 +82,14 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 			run.eat("glow_mushroom")
 		if rng.randf() < float(arch["minerals"]):
 			run.eat("mineral")
-		run.add_xp(run.kill_xp(type_id, float(m["xp"])))
+		var player_hp := run.stat("max_hp") + run.mod("max_hp_add")
+		var enemy_damage := CombatMath.enemy_damage(m)
+		var dmg_p := float(bal["player"]["light"]["damage"]) * maxf(0.2, 1.0 + run.mod("damage_mult"))
+		var hits_to_die := player_hp / maxf(enemy_damage, 0.1)
+		var hits_to_kill := float(m["max_hp"]) / maxf(dmg_p, 0.1)
+		var speed := Survival.attack_speed_factor(Survival.attack_cycle(m))
+		var threat := Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
+		run.add_xp(run.kill_xp(type_id, float(m["xp"]) * Survival.kill_xp_mult(threat)))
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen
 		# evoluutio heti kun mahdollista; valinta arkkityypin mukaan

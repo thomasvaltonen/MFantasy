@@ -2025,13 +2025,17 @@ func appraise_lines(level: int) -> Array:
 
 ## Uhka suhteessa pelaajaan: montako osumaa kummallakin kestää toisen kaatamiseen (Arviointi kertoo, onko vastus ylivoimainen).
 func threat_text() -> String:
+	return threat_text_at(maxf(hp, 1.0))
+
+
+func threat_text_at(hp_for_ratio: float) -> String:
 	_find_player()
 	if _player == null or not (_player is Player):
 		return "?"
 	var pl := _player as Player
 	var dmg_p := float(DataDB.balance["player"]["light"]["damage"]) * maxf(0.2, 1.0 + pl.mod("damage_mult"))
 	var hits_to_die := maxf(pl.vitals.hp, 1.0) / maxf(damage_value(), 0.1)
-	var hits_to_kill := maxf(hp, 1.0) / maxf(dmg_p, 0.1)
+	var hits_to_kill := maxf(hp_for_ratio, 1.0) / maxf(dmg_p, 0.1)
 	var speed := Survival.attack_speed_factor(Survival.attack_cycle(cfg, _tele_mult))
 	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
 
@@ -2220,7 +2224,8 @@ func xp_value() -> float:
 	var w: Dictionary = DataDB.balance["world"]
 	var big := str(cfg.get("size", "")) in ["large", "giant"]
 	var mult := float(w.get("rare_xp_mult_big", 1.5)) if big else float(w.get("rare_xp_mult", 5.0))
-	return float(cfg["xp"]) * (mult if rare else 1.0)
+	var danger_mult := Survival.kill_xp_mult(threat_text_at(max_hp))
+	return float(cfg["xp"]) * (mult if rare else 1.0) * danger_mult
 
 
 func _chase_speed() -> float:

@@ -22,6 +22,13 @@ func test_repeat_kills_teach_less_but_never_nothing() -> void:
 	assert_eq(run.kill_xp("other_species", 100.0), 100.0, "uusi laji opettaa täydet")
 
 
+func test_threat_kills_have_xp_boosters() -> void:
+	assert_eq(Survival.kill_xp_mult("overwhelming"), 5.0)
+	assert_eq(Survival.kill_xp_mult("dangerous"), 2.0)
+	assert_eq(Survival.kill_xp_mult("evenly matched"), 1.0)
+	assert_eq(Survival.kill_xp_mult("weaker"), 1.0)
+
+
 func test_player_does_not_shrug_off_peers_and_giants() -> void:
 	# [muoto, taso, kokoluokka, enintään näin monta osumaa kestetään (mediaani)]
 	for row in [["goblin_weak", 1, "peer", 2], ["goblin_weak", 20, "peer", 5], ["goblin_brute", 24, "peer", 12], ["goblin_weak", 20, "large", 2], ["goblin_crusher", 32, "giant", 5]]:

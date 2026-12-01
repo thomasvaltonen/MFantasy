@@ -224,6 +224,12 @@ static func threat_label(ratio: float) -> String:
 	return "weaker"
 
 
+## XP-booster tappavan vastustajan vaikeustason mukaan.
+static func kill_xp_mult(label: String) -> float:
+	var boost: Dictionary = cfg()["threat"].get("kill_xp", {})
+	return float(boost.get(label, 1.0))
+
+
 # --- Aistit luolan fysiikan mukaan ------------------------------------------------------------------------------
 
 ## Ilmavirran suunta (xz, yksikkövektori tai nolla) pisteessä: kehittäjän ohitus, muuten lähimmän tilan ilmavirta (spaces.json -> senses.airflow).

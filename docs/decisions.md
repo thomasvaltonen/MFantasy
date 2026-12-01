@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-01 - Vaarallisten tappojen XP-booster
+Päätös (käyttäjä): Arvioinnin luokitusten mukaan tappopalkkioon lisättiin XP-boosterit. Ylivoimaisesta vastustajasta annetaan 5x XP ja vaarallisesta 2x XP. Tasavertainen ja heikompi vastustaja eivät saa kerrointa.
+Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippumatta.
+Vaikutus: vihollisten tappopalkki, bottisimulaation XP ja taistelutasapainotestit.
+
 ## 2026-12-01 - Arvioinnin uhkarajat nostettiin
 Päätös (käyttäjä): olennon voimakkuusluokituksen vaatimukset nostettiin, jotta pelissä annetut nimet vastaavat paremmin todellista tasoa. `overwhelming_ratio` 5.0:aan, `dangerous_ratio` 3.0:aan ja `even_ratio` 2.0:aan.
 Syy: nykyiset rajat ylivoimaistivat ja vaarallistivat vastustajia liian helposti suhteessa todelliseen pelituntumaan.

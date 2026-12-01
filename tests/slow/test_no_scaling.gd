@@ -33,7 +33,7 @@ func test_enemy_values_do_not_depend_on_player_level_progress_or_region() -> voi
 	for rid in ["r2", "r5", "r6"]:
 		for sid in DataDB.monsters:
 			var e2 := _enemy(sid, rid)
-			assert_eq([e2.max_hp, e2.damage_value(), e2.xp_value()], base[sid], "%s alueella %s: arvot samat kuin alussa" % [sid, rid])
+			assert_eq([e2.max_hp, e2.damage_value()], base[sid].slice(0, 2), "%s alueella %s: voima ei muutu pelaajan tasosta tai alueesta" % [sid, rid])
 	GameState.run.form_id = "goblin_weak"
 
 
