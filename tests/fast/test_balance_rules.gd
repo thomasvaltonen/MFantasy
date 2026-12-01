@@ -1,5 +1,5 @@
 extends GutTest
-## Pelitestin tasapainosäännöt (28.11.): puolustus on ainoa suoja (kiinteinä pisteinä), toistuvasta kaadosta saa vähemmän, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
+## Pelitestin tasapainosäännöt (28.11.): puolustus on ainoa suoja (kiinteinä pisteinä), tappojen XP-palkkio ei vähene toistosta, eikä pelaaja kestä kokoluokan iskuja loputtomiin.
 
 
 func test_defense_is_the_only_protection_and_bonuses_raise_it() -> void:
@@ -9,7 +9,7 @@ func test_defense_is_the_only_protection_and_bonuses_raise_it() -> void:
 		assert_false("resist_" in FileAccess.get_file_as_string("res://data/%s.json" % f).replace("sleep_crit_resist", ""), "%s: ei vastustuksia" % f)
 
 
-func test_repeat_kills_teach_less_but_never_nothing() -> void:
+func test_repeat_kills_keep_full_xp() -> void:
 	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
 	var first := run.kill_xp("some_species", 100.0)
 	var second := run.kill_xp("some_species", 100.0)
@@ -17,9 +17,9 @@ func test_repeat_kills_teach_less_but_never_nothing() -> void:
 	for _i in 60:
 		last = run.kill_xp("some_species", 100.0)
 	assert_eq(first, 100.0)
-	assert_lt(second, first)
-	assert_almost_eq(last, 100.0 * float(DataDB.balance["progression"]["repeat_kill_floor"]), 0.01)
-	assert_eq(run.kill_xp("other_species", 100.0), 100.0, "uusi laji opettaa täydet")
+	assert_eq(second, 100.0)
+	assert_eq(last, 100.0)
+	assert_eq(run.kill_xp("other_species", 100.0), 100.0)
 
 
 func test_threat_kills_have_xp_boosters() -> void:

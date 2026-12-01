@@ -41,9 +41,9 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [x] **B2. Viholliset tekevät liian vähän vahinkoa.** (Tehty 28.11.: iskut 25–120 % kovempia kokoluokan mukaan ja puolustuksen teho puolitettu; pelitarkistamatta.)
   - Koodista: lajien iskut ovat 3–40, ja puolustus ja vastustus leikkaavat niistä suuren osan.
   - Tehtävä: tavoite "montako osumaa pelaaja kestää" kokoluokittain ja pelin vaiheittain, luvut sen mukaan, mittarilla tarkistettuna. Aiemmat ehdotukset: `docs/tasapaino_v5.md`.
-- [x] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.** (Tehty 28.11.: saman lajin toistuva kaato antaa vähemmän, taitotasoista vähemmän XP:tä; ensimmäinen evoluutio bottiajossa noin 35–53 min, ennen 26–35 min; pelitarkistamatta.)
+- [x] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.** (Osa tehty 28.11.: taitotasoista vähemmän XP:tä; toistuvan tappojen vähennys poistettiin 1.12.2026 käyttäjän päätöksellä; ensimmäinen evoluutio bottiajossa noin 35–53 min, ennen 26–35 min; pelitarkistamatta.)
   - Koodista: XP tulee tapoista, taitojen tasoista ja tutkimisesta.
-  - Tehtävä: mittaa lähteiden osuudet; vähennä XP:tä heikoista ja toistuvista kohteista; B1 ja B2 vähentävät samalla tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
+  - Tehtävä: mittaa lähteiden osuudet; heikkojen kohteiden ja toistuvien kaatojen vähenemissääntö ei käytössä. B1 ja B2 vähentävät tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
 
 #### C. Alku ja löytäminen
 - [x] **C1. Pidempi opetus, jossa hiiviskely on pääasia; asiat yksi kerrallaan ja hitaammin.** (Tehty 28.11.: hiiviskelyvaihe syömisen jälkeen, tauko rivien välissä, ohjeet väistävät isot ilmoitukset; pelitarkistamatta.)

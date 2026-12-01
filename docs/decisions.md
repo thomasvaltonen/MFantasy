@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-01 - Toistuvan tappojen XP-vähennys poistettu
+Päätös (käyttäjä): saman lajin toistuva tappo ei enää vähennä XP-palkkiota.
+Syy: mekanismi koettiin huonoksi.
+Vaikutus: tappojen XP-laskenta ja tasapainotesti.
+
 ## 2026-12-01 - Harvinaisuus- ja vaikeus-XP eivät kerrannu
 Päätös (käyttäjä): harvinaisuusbonus ja vaikeusbonus lisätään molemmat erikseen perus-XP-arvoon. Ne eivät muodosta keskinäistä kertovaa kerrointa.
 Syy: perus-XP säilyy ennakoitavana ja molemmat palkinnot ovat ymmärrettäviä erillisinä lisinä.
@@ -512,7 +517,7 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 28.11.2026: **Kolmiobudjetti vain kaukaisiin kohteisiin (pelitestipalaute).** Alle 40 m:n näkyvyysrajoja ei skaalata ja automaattisen LOD:n kynnys on enintään 2,5; budjetti saa ylittyä ulkona, koska mitattu kuvataajuus riittää.
 
-28.11.2026: **Vaikeus kovemmaksi (pelitestipalaute).** Vastustuksella heikkenevä hyöty ja 50 % katto; vihollisten vahinkoon kiinteä kokoluokkakerroin (ei tasoskaalausta); toistuva saman lajin kaato antaa vähemmän XP:tä. Kertoimet ovat agentin valintoja (peruttavia).
+28.11.2026: **Vaikeus kovemmaksi (pelitestipalaute).** Vastustuksella heikkenevä hyöty ja 50 % katto; vihollisten vahinkoon kiinteä kokoluokkakerroin (ei tasoskaalausta). Saman lajin toistuvien kaatojen XP-vähennys poistettiin 1.12.2026. Kertoimet ovat agentin valintoja (peruttavia).
 
 28.11.2026: **Ei vastustuksia, vain Defense (käyttäjä).** Vahinkoa prosentilla vähentävät ominaisuudet poistettu; ominaisuudet voivat vain parantaa Defensea (pieni prosentti tai kiinteä lisä), ja Defensea saa vaikeasti, koska se on erittäin arvokas. Toteutus: kolme taitoa, kolme parhaan tason varustetta ja yksi väliaikainen taito; tasoista ja evoluutioista puolet entisestä, ja jokaisen pisteen teho kaksinkertainen. Kumoaa saman päivän aiemman kattopäätöksen.
 

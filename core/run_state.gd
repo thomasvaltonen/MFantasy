@@ -93,13 +93,9 @@ func add_counter(counter: String, delta: float = 1.0) -> void:
 	_check_evolution_ready()
 
 
-## Saman lajin toistuva kaataminen opettaa yhä vähemmän (`progression.repeat_kill_decay`, alaraja `repeat_kill_floor`).
+## Lajin kaadoilla ei ole XP-alennusta. Jokainen tappo käyttää täyden palkinnon.
 func kill_xp(species: String, base: float) -> float:
-	var key := "killed_species_" + species
-	var before := float(counters.get(key, 0.0))
-	counters[key] = before + 1.0
-	var cfg: Dictionary = balance["progression"]
-	return base * maxf(float(cfg["repeat_kill_floor"]), 1.0 / (1.0 + float(cfg["repeat_kill_decay"]) * before))
+	return base
 
 
 func add_xp(amount: float) -> void:

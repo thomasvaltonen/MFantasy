@@ -150,7 +150,7 @@
     "attack_stat_scale": 0.1,
     "defense_stat_scale": 0.025,
     "speed_stat_scale": 0.05,
-    "sneak_attack_mult": 8,
+    "sneak_attack_mult": 4,
     "sneak_behind_dot": 0.2,
     "low_hp_frac": 0.3,
     "min_damage_taken_mult": 0.5,
@@ -163,8 +163,6 @@
     "skill_points_num": 1,
     "skill_points_den": 1,
     "stat_level_scale": 0.4737,
-    "repeat_kill_decay": 0.025,
-    "repeat_kill_floor": 0.7,
     "xp_tiers": [
       {"total": 2000, "first": 20},
       {"total": 4000, "first": 100},
