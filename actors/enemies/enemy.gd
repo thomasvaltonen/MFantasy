@@ -318,7 +318,7 @@ func _can_notice_player() -> bool:
 	if dist > sight:
 		return false
 	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
-	var in_fov := dist < float(cfg["close_range"]) or fwd.dot(to / maxf(dist, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
+	var in_fov := fwd.dot(to / maxf(dist, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
 	if not in_fov:
 		return false
 	var frac := _cover_fraction()

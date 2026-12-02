@@ -224,6 +224,8 @@ func _tick_carry(delta: float) -> void:
 	var moved := Vector2(velocity.x, velocity.z).length() * delta
 	if moved > 0.0:
 		run.add_counter("carried_m", moved * float(c["counter_per_m"]))
+		if _carry_drag and GameState.world != null:
+			GameState.note_drag_scent(global_position, str(GameState.world.current_region))
 		_carry_noise_t -= delta
 		if _carry_noise_t <= 0.0:
 			_carry_noise_t = 1.2
@@ -493,8 +495,6 @@ func _physics_process(delta: float) -> void:
 	if _explore_t <= 0.0 and state != State.DEAD and GameState.world != null:
 		_explore_t = 0.4
 		Exploration.reveal(GameState.world.current_region, global_position)   # kartta kerää tietoa kuljetusta alueesta
-	if state != State.DEAD and is_on_floor():
-		GameState.note_trail(global_position)
 	_throw_cd = maxf(0.0, _throw_cd - delta)
 	_tick_carry(delta)
 	_tick_breath(delta)
@@ -734,8 +734,6 @@ func _start_attack(kind: String) -> void:
 	_atk_hit_done = false
 	_buffered = ""
 	state = State.ATTACK
-	_noise_override = DataDB.balance["noise"]["combat"]
-	_noise_override_t = 0.6
 	if _clock - _last_dodge_clock < 0.7:
 		Events.counter.emit("attacks_after_dodge", 1.0)
 
@@ -779,6 +777,8 @@ func _tick_attack(delta: float) -> void:
 
 	if not _atk_hit_done and _atk_t >= windup:
 		_atk_hit_done = true
+		_noise_override = DataDB.balance["noise"]["combat"]
+		_noise_override_t = 0.6
 		_do_hit()
 
 	# Puskuroi seuraava hyökkäys / väistö toipumisvaiheessa

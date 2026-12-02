@@ -191,7 +191,7 @@
   },
   "noise": {
     "idle": 1.5,
-    "sneak": 2.5,
+    "sneak": 1.0,
     "walk": 5,
     "sprint": 9,
     "combat": 8
