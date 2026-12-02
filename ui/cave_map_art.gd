@@ -7,7 +7,7 @@ const MAX_ELL := 48
 const MAX_SEG := 256
 const MAX_BOX := 8
 const MAX_PIT := 8
-const MAX_SOL := 96
+const MAX_SOL := 128   # 3.12.2026: r2 has 25 rooms (111 solids); must match sol[] in ui/shaders/cave_map.gdshader
 
 var world_min := Vector2.ZERO
 var world_size := Vector2.ONE

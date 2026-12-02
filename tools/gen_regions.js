@@ -42,11 +42,44 @@ function expKind(c, m, x, cy, z, rx, rz, low, ux = 0, uz = 0) {
 }
 // ---- Laajennus 26.11. (noin 3x kammiota): uudet kammiot määritellään datassa (data/spaces.json: `ext` = paikka, koko ja yhteydet; `main.shape` = pääpiirteen muoto) ----
 // Lisää kammiot ja yhteystunnelit; H[k] = [x, cy, z, rx, rz, low]. Oma satunnaisluku: vanhojen alueiden geometria ei siirry.
-function extHalls(c, H, SP, seedBase) {
+function extHalls(c, H, SP, seedBase, floors = {}) {
   let sx = seedBase; const jf = (a) => { sx = (sx * 1103515245 + 12345) & 0x7fffffff; return (sx / 0x7fffffff - 0.5) * 2 * a; };
-  const ext = Object.entries(SP.spaces).filter(([, v]) => v.ext);
+  const ext = Object.entries(SP.spaces).filter(([, v]) => v.ext).map(([k, v]) => [k, Object.assign({ key: k }, v)]);
   for (const [k, v] of ext) { const e = v.ext, [x, cy, z] = e.pos; c.hall(x, cy, z, e.r[0], 4.2, e.r[1], e.low); H[k] = [x, cy, z, e.r[0], e.r[1], e.low]; }
-  for (const [, v] of ext) { const e = v.ext, [x, cy, z] = e.pos; for (const q of e.parents) { const a = H[q]; c.wind([a[0], cy, a[2]], [x, cy, z], 2.5, 1.8, 3, 0, jf); } }
+  for (const [, v] of ext) {
+    const e = v.ext, [x, cy, z] = e.pos;
+    for (const q of e.parents) {
+      const a = H[q];
+      // `ramp` (r2, 3.12.2026): the passage runs from floor to floor (also between levels) and stays walkable; `via` = waypoints [x, z], `swing` = side of the switchback
+      if (e.ramp) {
+        // ends at each hall's edge on the side of the other hall (not at the centre, which the passage would dig lower)
+        const L = Math.hypot(x - a[0], z - a[2]) || 1, ux = (x - a[0]) / L, uz = (z - a[2]) / L, ra = 0.6 * Math.min(a[3], a[4]), rb = 0.6 * Math.min(e.r[0], e.r[1]);
+        const pa = (e.ends || {})[q] || [a[0] + ux * ra, a[2] + uz * ra];
+        rampLink(c, [pa[0], floors[q] ?? a[1] - a[5], pa[1]], [x - ux * rb, floors[v.key] ?? cy - e.low, z - uz * rb], 2.6, (e.via || {})[q] || [], (e.swing || {})[q] || 1);
+      }
+      else c.wind([a[0], cy, a[2]], [x, cy, z], 2.5, 1.8, 3, 0, jf);
+    }
+  }
+}
+// Walkable passage between two floors (A, B = [x, floor_y, z]): the floor of the tube follows the floors, and a long enough path keeps the slope at most
+// about 23 degrees (a sideways swing lengthens a short steep link); no random numbers, so other regions' geometry does not move.
+function rampLink(c, A, B, r, via = [], swing = 1) {
+  const pts2 = [[A[0], A[2]], ...via, [B[0], B[2]]];
+  let flat = 0; for (let i = 1; i < pts2.length; i++) flat += Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]);
+  const dy = B[1] - A[1], need = Math.abs(dy) * 2.35;
+  const amp = need > flat * 1.02 ? Math.sqrt(Math.max((need / flat - 1) * 2, 0)) * flat * 0.4 : 0;
+  const out = []; let walked = 0;
+  for (let s = 1; s < pts2.length; s++) {
+    const [ax, az] = pts2[s - 1], [bx, bz] = pts2[s], L = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / L, nz = (bx - ax) / L;
+    const N = Math.max(3, Math.ceil(L / 4));
+    for (let i = (s === 1 ? 0 : 1); i <= N; i++) {
+      const t = i / N, d = walked + L * t, T = d / flat, sw = Math.sin(Math.PI * T) * amp * swing;
+      out.push([+(ax + (bx - ax) * t + nx * sw).toFixed(2), +(A[1] + dy * T + r - 0.35).toFixed(2), +(az + (bz - az) * t + nz * sw).toFixed(2)]);
+    }
+    walked += L;
+  }
+  c.tube(out, r);
+  return out;
 }
 // Pääpiirteen muoto (solidit) kammiossa; ux, uz = suunta sisäänkäynnille. Keskus ja näkölinja sisäänkäynniltä jätetään vapaaksi. Palauttaa katseen kohteen.
 function shapeFeature(c, sh, x, fl, cy, z, ux, uz) {
@@ -302,19 +335,23 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const sS = stub(c, [24, -18], 16, [0, -1]);
   // Tyyli: oma geologia (lämmin, punertava ja voimakkaasti kerroksellinen kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
   c.c.noise = SKIP.includes("noise") ? { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 } : { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
-  c.c.look = { floor: [0.42, 0.30, 0.26], wall: [0.34, 0.26, 0.26], ceil: [0.20, 0.16, 0.19], accent: [0.80, 0.46, 0.30], pattern_scale: 0.09, contrast: 0.5, strata: 0.24, crack_amount: 0.3 };
+  c.c.look = { floor: [0.29, 0.29, 0.30], wall: [0.23, 0.23, 0.26], ceil: [0.11, 0.11, 0.14], accent: [0.74, 0.77, 0.70], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.35 };   // 3.12.2026: the weavers' region: cold, grey rock with a pale silk accent (was warm red)
   // lisäyhteydet: jokaisella tilalla vähintään kaksi reittiä
   if (!SKIP.includes("tubes")) c.wind([-30, 17, 18], [-3, -4, 13], 3.0, 2, 3);     // länsikielekkeet -> alakammio
   if (!SKIP.includes("tubes")) c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
   const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
-  extHalls(c, H2, SP2, 2222);
+  // measured floors (debug/room_floors.tscn, 3.12.2026): the noise lowers the floors by several metres from cy - low, so the walkable passages land on the real floor
+  const F2 = { A: 10.8, B: 0.4, C: 1.0, D: -0.9, E: 10.0, F: 7.6, G: 10.1, H: 10.1, I: 12.2, J: 9.5, K: 10.1, L: -9.5, M: 0.9, N: 18.2, P: 12.3, Q: 10.6, R: 9.1, S: 13.6, T: -11.5, U: 16.9, V: 15.7, W: 7.4, X: 1.9, Y: 13.6, Z: 8.4 };
+  extHalls(c, H2, SP2, 2222, F2);
+  c.c.platforms = c.c.platforms || []; c.c.platforms.push({ center: [14, 24], y: 18.2, radius: 5.0, height: 4.0 });   // N: one flat floor at the level of the old shaft (the floor was a jumble of 18-26 m)
+  rampLink(c, [-4.1, F2.H, -38.1 + 3.3], [-4, F2.U, -22 - 3.0], 2.6, [], 1);   // 3.12.2026: walkable way up to the upper chamber U (before: climb only)
   const spaces2 = {}, glows2 = [];
   for (const k in SP2.spaces) {
     const sp = JSON.parse(JSON.stringify(SP2.spaces[k])), m = sp.main;
     if (SKIP.includes("feat")) { m.kind = "none"; }
-    const [x, cy, z, rx, rz, low] = H2[k], fl = cy - low;
+    const [x, cy, z, rx, rz, low] = H2[k], fl = (sp.ext || k === "N") ? F2[k] : cy - low;   // 3.12.2026: shaped features stand on the measured floor (they floated 2-4 m above it)
     let focus = [x, fl + 1.5, z];
     if (m.kind === "chasm") focus = [0, 10.8, 0];
     else if (m.kind === "terraces") { c.c.platforms = c.c.platforms || []; [[4.8, 0.6], [3.5, 1.2], [2.2, 1.8]].forEach(([r, d]) => c.c.platforms.push({ center: [x, z], y: +(fl - d).toFixed(2), radius: r, height: 4.0 })); focus = [x, fl - 1.8 + 1.6, z]; }
@@ -330,7 +367,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     m.focus = focus.map(v => +v.toFixed(2));
     const from = H2[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1;
     const ex = x + dx / L * rx * 0.75, ez = z + dz / L * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
-    sp.entrance.pos = [+ex.toFixed(2), +(cy - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
+    sp.entrance.pos = [+ex.toFixed(2), +(fl + low - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];   // same floor basis as the feature
     sp.hall = [x, cy, z, rx, rz];
     if (sp.glow) glows2.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces2[k] = sp;
@@ -340,12 +377,12 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  // 2.12.2026: r2 rebuilt as one faction's nest region (spaces.json r2): no separate giant, the largest resident lives in the bottom hall nest (n1)
-  R.r2.giants = [];
-  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "gloom_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }];
-  R.r2.nests = [{ id: "n1", species: "elder_spider", cap: 1, start: 1, guards: 0 }, { id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }, { id: "n3", species: "gloom_spider", cap: 4, start: 2, guards: 1 }, { id: "n4", species: "cellar_spider", cap: 3, start: 1, guards: 1 }];   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
-  R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
-  R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }];
+  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7;   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
+  // 3.12.2026: r2 is the weavers' region: the giant (regions_base g1) is the head of a tribe nest (data/tribes.json r2); one small nest and wanderers on the outer galleries
+  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }, { type: "rock_spider", weight: 2 }];
+  R.r2.nests = [{ id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }];   // one nest: every nest in the cave has its own structure (test_dens); the burrow moved here from the r4 spider nest (removed 3.12.2026)
+  R.r2.theme = { fog: [0.04, 0.05, 0.06], lava: false, tint: [0.80, 0.88, 0.92] };
+  R.r2.landmarks = [{ kind: "markers", pos: [36, 3] }];   // no camp: nobody but the weavers lives here
 }
 
 // ---------- r3: katedraali (pitkä nave, kaksi pylväsriviä, sivukäytävät, kivikielekkeet, apsis) ----------

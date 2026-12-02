@@ -1985,10 +1985,105 @@
     "H",
     "K",
     "normal"
+   ],
+   [
+    "W",
+    "A",
+    "normal"
+   ],
+   [
+    "A",
+    "B",
+    "normal"
+   ],
+   [
+    "L",
+    "B",
+    "normal"
+   ],
+   [
+    "B",
+    "C",
+    "normal"
+   ],
+   [
+    "L",
+    "C",
+    "normal"
+   ],
+   [
+    "C",
+    "D",
+    "normal"
+   ],
+   [
+    "D",
+    "F",
+    "normal"
+   ],
+   [
+    "S",
+    "F",
+    "normal"
+   ],
+   [
+    "N",
+    "F",
+    "normal"
+   ],
+   [
+    "X",
+    "M",
+    "normal"
+   ],
+   [
+    "M",
+    "Y",
+    "normal"
+   ],
+   [
+    "H",
+    "Y",
+    "normal"
+   ],
+   [
+    "K",
+    "Z",
+    "normal"
+   ],
+   [
+    "Y",
+    "Z",
+    "normal"
+   ],
+   [
+    "I",
+    "V",
+    "normal"
+   ],
+   [
+    "J",
+    "V",
+    "normal"
+   ],
+   [
+    "L",
+    "T",
+    "normal"
+   ],
+   [
+    "C",
+    "T",
+    "normal"
+   ],
+   [
+    "H",
+    "U",
+    "normal"
    ]
   ],
   "territories": {
-   "web": {
+   "west": {
     "faction": "weavers",
     "home_spaces": [
      "P",
@@ -1996,34 +2091,47 @@
     ],
     "spaces": [
      "P",
-     "X"
+     "X",
+     "M"
     ]
    },
-   "elder": {
+   "north": {
     "faction": "weavers",
     "home_spaces": [
-     "L"
+     "H",
+     "K",
+     "Z"
     ],
     "spaces": [
-     "L",
-     "W"
+     "H",
+     "K",
+     "Z",
+     "Y",
+     "J",
+     "G"
     ]
    },
-   "cellar": {
+   "east": {
     "faction": "weavers",
     "home_spaces": [
-     "N"
+     "N",
+     "F",
+     "I"
     ],
     "spaces": [
      "N",
-     "E"
+     "F",
+     "S",
+     "E",
+     "I",
+     "V"
     ]
    }
   },
   "spaces": {
    "R": {
-    "name": "Rotko",
-    "one_liner": "Pitkä rotko, jonka halki kulkee kapea kivisilta tyhjän kuilun yli.",
+    "name": "The Rift",
+    "one_liner": "A long rift crossed by one narrow stone bridge, its walls strung with old grey silk.",
     "mission": "route",
     "main": {
      "kind": "chasm"
@@ -2031,11 +2139,11 @@
     "support": [
      {
       "class": "geology",
-      "what": "punertavat, kerrokselliset seinät"
+      "what": "cold, layered walls scored by many small claws"
      },
      {
-      "class": "phenomenon",
-      "what": "kuilusta nousee lämmin ilma ja punainen hehku"
+      "class": "creatures",
+      "what": "threads stretch from wall to wall far below the bridge"
      }
     ],
     "entrance": {
@@ -2045,7 +2153,7 @@
      "covers": 1,
      "lookouts": 2,
      "hazards": [
-      "pudotus kuiluun"
+      "fall into the rift"
      ],
      "escape_edges": [
       "W",
@@ -2054,15 +2162,15 @@
      ]
     },
     "senses": {
-     "sound": "syvä, tasainen humina kuilun pohjalta",
-     "light": "punertava hehku alhaalta",
+     "sound": "a dry ticking of many legs somewhere in the dark below",
+     "light": "almost none; a faint pale shimmer on the threads",
      "airflow": [
       0,
       1
      ],
      "floor": "stone"
     },
-    "story": "Sillan kivi on kulunut sileäksi: moni on kulkenut tästä, ja jotkut ovat pudonneet.",
+    "story": "The bridge stone is worn smooth: many have crossed here, and the threads below have caught some of them.",
     "change": {
      "when": {
       "all": [
@@ -2072,7 +2180,7 @@
        }
       ]
      },
-     "effect": "hehku kuilussa voimistuu, ja silta tuntuu kapeammalta"
+     "effect": "more threads hang across the rift, and the bridge feels narrower"
     },
     "rhythm": {
      "size": "huge",
@@ -2080,41 +2188,37 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
-     "warm": true,
+     "dark": true,
+     "warm": false,
      "shelter": 0.1,
      "high_ledge": true,
-     "rough_walls": false
+     "rough_walls": true
     },
     "glow": {
      "color": [
-      1,
-      0.4,
-      0.2
+      0.66,
+      0.72,
+      0.82
      ],
-     "energy": 3,
-     "range": 22
+     "energy": 1.4,
+     "range": 20
     }
    },
    "W": {
-    "name": "Portaikko",
-    "one_liner": "Leveät, matalat kivitasanteet laskeutuvat kuin portaat pyöreään kuoppaan.",
+    "name": "Silk Steps",
+    "one_liner": "Broad steps descend the wall, each one furred with a mat of old web.",
     "mission": "lookout",
     "main": {
      "kind": "terraces"
     },
     "support": [
      {
-      "class": "history",
-      "what": "tasanteille on kasattu vanhoja kiviä riviin"
-     },
-     {
       "class": "geology",
-      "what": "sileäksi hioutuneet tasanteet"
+      "what": "the steps are natural shelves of layered rock"
      },
      {
-      "class": "phenomenon",
-      "what": "alhaalta kohoava lämmin ilmavirta kulkee tasanteita pitkin"
+      "class": "creatures",
+      "what": "shed skins lie folded in the corners of the steps"
      }
     ],
     "entrance": {
@@ -2126,29 +2230,30 @@
      "hazards": [],
      "escape_edges": [
       "R",
-      "L"
+      "L",
+      "A"
      ]
     },
     "senses": {
-     "sound": "hiekan kahina ja kaiku, joka kulkee tasanteelta toiselle",
-     "light": "himmeä, lämmin hohde syvältä",
+     "sound": "a soft rustle when the air moves the webs",
+     "light": "dim; the webs catch what little light there is",
      "airflow": [
       1,
       0
      ],
-     "floor": "gravel"
+     "floor": "dirt"
     },
-    "story": "Tasanteilla on istuttu: jokaisella portaalla on kiviin kulunut kuoppa.",
+    "story": "The weavers sun themselves on nothing here; they wait, and watch the rift from above.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "kills",
-        "gte": 1
+        "counter": "observations",
+        "gte": 6
        }
       ]
      },
-     "effect": "alin tasanne hohtaa vahvemmin"
+     "effect": "fresh web covers the lowest step"
     },
     "rhythm": {
      "size": "wide",
@@ -2156,25 +2261,16 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
-     "warm": true,
-     "shelter": 0.5,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.55,
      "high_ledge": true,
-     "rough_walls": false
-    },
-    "glow": {
-     "color": [
-      1,
-      0.7,
-      0.4
-     ],
-     "energy": 2,
-     "range": 14
+     "rough_walls": true
     }
    },
    "E": {
-    "name": "Kristallikehä",
-    "one_liner": "Pyöreä kammio, jonka reunalla seisoo kehässä pitkiä, kimaltavia kristalleja.",
+    "name": "Glass Hollow",
+    "one_liner": "Crystals line a tight hollow, every point wrapped in a thin sleeve of silk.",
     "mission": "rest",
     "main": {
      "kind": "geode",
@@ -2182,46 +2278,48 @@
     },
     "support": [
      {
-      "class": "phenomenon",
-      "what": "kristallit humisevat hiljaa, kun lähestyt"
+      "class": "geology",
+      "what": "violet crystals grow from a pocket in the rock"
      },
      {
-      "class": "creatures",
-      "what": "pieniä hehkuvia tuhohyönteisiä kristallien juurella"
+      "class": "phenomenon",
+      "what": "the silk sleeves hum faintly when touched"
      }
     ],
     "entrance": {
      "from": "R"
     },
     "structure": {
-     "covers": 3,
-     "lookouts": 1,
+     "covers": 2,
+     "lookouts": 0,
      "hazards": [],
      "escape_edges": [
       "R",
-      "N"
+      "S",
+      "G",
+      "I"
      ]
     },
     "senses": {
-     "sound": "korkea, puhdas helinä",
-     "light": "kylmä violetti kimallus",
+     "sound": "a high thin ringing from the crystals",
+     "light": "a cold violet gleam from the crystals",
      "airflow": [
       -1,
       0
      ],
-     "floor": "stone"
+     "floor": "gravel"
     },
-    "story": "Kehän keskellä maa on tasaista ja puhdasta, ikään kuin jokin pitäisi paikkaa.",
+    "story": "Something has wrapped the crystals one by one, carefully, as if keeping them.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "nests_destroyed",
-        "gte": 1
+        "counter": "observations",
+        "gte": 5
        }
       ]
      },
-     "effect": "kristallit hohtavat kirkkaammin"
+     "effect": "one crystal has been cut loose and carried away"
     },
     "rhythm": {
      "size": "tight",
@@ -2229,25 +2327,25 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
+     "dark": true,
      "warm": false,
      "shelter": 0.7,
      "high_ledge": false,
-     "rough_walls": false
+     "rough_walls": true
     },
     "glow": {
      "color": [
-      0.7,
+      0.6,
       0.5,
-      1
+      0.95
      ],
-     "energy": 6,
-     "range": 18
+     "energy": 2.5,
+     "range": 14
     }
    },
    "N": {
-    "name": "Terävä sali",
-    "one_liner": "Matala sali, jota halkovat kapeat kallioterät, jotka pakottavat kiemurtelemaan.",
+    "name": "Blade Loft",
+    "one_liner": "Thin rock fins split a high loft into narrow lanes, each lane closed with a sheet of web.",
     "mission": "stealth",
     "main": {
      "kind": "fins",
@@ -2256,45 +2354,46 @@
     "support": [
      {
       "class": "geology",
-      "what": "leikkaavan terävät kalliolevyt"
+      "what": "sharp vertical fins of dark rock"
      },
      {
       "class": "creatures",
-      "what": "seinällä sukeltavia jäkälänpeittämiä kolkkoja"
+      "what": "small dry husks hang in the sheets between the fins"
      }
     ],
     "entrance": {
      "from": "E"
     },
     "structure": {
-     "covers": 4,
-     "lookouts": 0,
+     "covers": 3,
+     "lookouts": 1,
      "hazards": [],
      "escape_edges": [
       "E",
-      "R"
+      "R",
+      "F"
      ]
     },
     "senses": {
-     "sound": "vihellys terien välissä",
-     "light": "hämärä, ohut valo ylhäältä",
+     "sound": "nothing at all, until something moves",
+     "light": "dark; a pale glow from one corner",
      "airflow": [
       0,
       -1
      ],
-     "floor": "gravel"
+     "floor": "stone"
     },
-    "story": "Terien välissä näkee vain muutaman metrin: sama pitää myös sinut piilossa.",
+    "story": "The sheets are rebuilt every night: whatever breaks them is noticed.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "kills",
-        "gte": 5
+        "counter": "observations",
+        "gte": 8
        }
       ]
      },
-     "effect": "yhdestä terästä on lohjennut pala, ja uusi väylä aukeaa"
+     "effect": "a lane between the fins has been left open"
     },
     "rhythm": {
      "size": "tight",
@@ -2310,29 +2409,29 @@
     },
     "glow": {
      "color": [
-      0.5,
-      0.7,
-      0.6
+      0.62,
+      0.84,
+      0.76
      ],
-     "energy": 1.5,
-     "range": 12
+     "energy": 1.0,
+     "range": 10
     }
    },
    "L": {
-    "name": "Harjanne",
-    "one_liner": "Valtava, avara kammio, jonka keskellä kohoaa pitkä, pehmeä harjanne.",
+    "name": "The Mound Hall",
+    "one_liner": "A wide hall at the bottom of the rift, a low mound in its middle covered in a white blanket of silk.",
     "mission": "fight",
     "main": {
      "kind": "mound"
     },
     "support": [
      {
-      "class": "history",
-      "what": "harjanteen juurella palaneita nuotion jälkiä"
+      "class": "creatures",
+      "what": "the blanket of silk on the mound rises and falls slowly"
      },
      {
-      "class": "phenomenon",
-      "what": "lattiasta nousee lämpöä"
+      "class": "history",
+      "what": "bones of large animals lie half buried at the walls"
      }
     ],
     "entrance": {
@@ -2341,32 +2440,37 @@
     "structure": {
      "covers": 2,
      "lookouts": 1,
-     "hazards": [],
+     "hazards": [
+      "the largest weaver"
+     ],
      "escape_edges": [
       "R",
-      "W"
+      "W",
+      "B",
+      "C",
+      "T"
      ]
     },
     "senses": {
-     "sound": "ontto, matala kaiku",
-     "light": "himmeä oranssi hehku lattiasta",
+     "sound": "slow breathing too large for the room",
+     "light": "a faint white sheen from the silk on the mound",
      "airflow": [
       0,
-      -1
+      1
      ],
      "floor": "dirt"
     },
-    "story": "Harjanteen laella on tasainen paikka, jolta näkee koko kammion: joku on vartioinut täältä.",
+    "story": "Everything that falls from the bridge ends up here, sooner or later.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "kills",
-        "gte": 8
+        "gte": 4
        }
       ]
      },
-     "effect": "hehku lattiassa vaimenee"
+     "effect": "the blanket on the mound has been torn and spun again"
     },
     "rhythm": {
      "size": "wide",
@@ -2374,25 +2478,25 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
-     "warm": true,
+     "dark": true,
+     "warm": false,
      "shelter": 0.6,
      "high_ledge": true,
-     "rough_walls": false
+     "rough_walls": true
     },
     "glow": {
      "color": [
-      1,
-      0.5,
-      0.25
+      0.85,
+      0.88,
+      0.82
      ],
-     "energy": 3.5,
-     "range": 20
+     "energy": 1.6,
+     "range": 18
     }
    },
    "P": {
     "name": "Split Boulder",
-    "one_liner": "A huge boulder lies cleaved in two, with a narrow passage between the halves.",
+    "one_liner": "A huge boulder has split in two, and the gap between the halves is packed with web.",
     "mission": "stealth",
     "main": {
      "kind": "split_boulder"
@@ -2400,15 +2504,11 @@
     "support": [
      {
       "class": "geology",
-      "what": "the two halves still fit together, clean as a cut"
+      "what": "the rock of the boulder is faintly warm, as if something burns deep inside it"
      },
      {
-      "class": "history",
-      "what": "old scratch marks run along the passage"
-     },
-     {
-      "class": "phenomenon",
-      "what": "warm air rises from the fissure and trails into the gap"
+      "class": "creatures",
+      "what": "tiny threads run from the gap to every wall"
      }
     ],
     "entrance": {
@@ -2416,7 +2516,7 @@
     },
     "structure": {
      "covers": 3,
-     "lookouts": 1,
+     "lookouts": 0,
      "hazards": [],
      "escape_edges": [
       "R",
@@ -2424,25 +2524,25 @@
      ]
     },
     "senses": {
-     "sound": "dry stone ticking as it cools",
-     "light": "dim, red light seeping from the rift",
+     "sound": "a dry crackle like fat in a pan",
+     "light": "none",
      "airflow": [
       1,
       0
      ],
-     "floor": "stone"
+     "floor": "gravel"
     },
-    "story": "Something big was split here long ago, and everything since has had to squeeze through the gap.",
+    "story": "The gap is a doorway, but only for things with eight legs.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "kills",
-        "gte": 3
+        "counter": "observations",
+        "gte": 6
        }
       ]
      },
-     "effect": "a slab has slid, widening the gap"
+     "effect": "the web in the gap has been pulled wider"
     },
     "rhythm": {
      "size": "tight",
@@ -2455,20 +2555,11 @@
      "shelter": 0.7,
      "high_ledge": false,
      "rough_walls": true
-    },
-    "glow": {
-     "color": [
-      0.8,
-      0.45,
-      0.3
-     ],
-     "energy": 1.4,
-     "range": 11
     }
    },
    "Q": {
     "name": "Hanging Teeth",
-    "one_liner": "A low chamber whose ceiling bristles with hanging stone teeth.",
+    "one_liner": "Stalactites crowd the ceiling, and from each tip hangs a single long thread.",
     "mission": "route",
     "main": {
      "kind": "stalactites",
@@ -2477,45 +2568,47 @@
     "support": [
      {
       "class": "geology",
-      "what": "pale mineral crust has grown down the teeth"
+      "what": "long pale stalactites"
      },
      {
       "class": "phenomenon",
-      "what": "drops fall in an uneven rhythm"
+      "what": "the threads sway even when the air is still"
      }
     ],
     "entrance": {
      "from": "R"
     },
     "structure": {
-     "covers": 3,
-     "lookouts": 0,
+     "covers": 1,
+     "lookouts": 1,
      "hazards": [],
      "escape_edges": [
       "R",
-      "X"
+      "U",
+      "X",
+      "H"
      ]
     },
     "senses": {
-     "sound": "slow dripping, each drop a different note",
-     "light": "grey, thin light from cracks above",
+     "sound": "drips, and now and then a thread snapping",
+     "light": "dim and grey",
      "airflow": [
       0,
       -1
      ],
-     "floor": "gravel"
+     "floor": "stone"
     },
-    "story": "The teeth are brittle: a careless step overhead would rain stone, so everything here moves quietly.",
+    "story": "Count the threads before you cross: if one is missing, something is climbing it.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "observations",
-        "gte": 4
+        "gte": 7
        }
       ]
      },
-     "effect": "a few teeth have fallen, opening a clearer line"
+     "effect": "one stalactite has broken and lies on the floor"
     },
     "rhythm": {
      "size": "open",
@@ -2523,25 +2616,16 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
+     "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.45,
      "high_ledge": false,
-     "rough_walls": false
-    },
-    "glow": {
-     "color": [
-      0.6,
-      0.65,
-      0.8
-     ],
-     "energy": 1.3,
-     "range": 12
+     "rough_walls": true
     }
    },
    "S": {
     "name": "Ash Dunes",
-    "one_liner": "Soft mounds of grey ash fill a wide chamber like frozen dunes.",
+    "one_liner": "Soft grey dust has drifted into dunes, and across them run lines of tiny tracks.",
     "mission": "rest",
     "main": {
      "kind": "dunes"
@@ -2549,15 +2633,11 @@
     "support": [
      {
       "class": "geology",
-      "what": "fine ash drifts in the faint warm air"
+      "what": "fine grey dust, soft underfoot"
      },
      {
       "class": "creatures",
-      "what": "small tracks cross the ash and vanish into it"
-     },
-     {
-      "class": "phenomenon",
-      "what": "mineral grains collect where the warm air settles"
+      "what": "many-legged tracks cross the dunes in straight lines"
      }
     ],
     "entrance": {
@@ -2569,29 +2649,30 @@
      "hazards": [],
      "escape_edges": [
       "R",
-      "E"
+      "E",
+      "F"
      ]
     },
     "senses": {
-     "sound": "hush: ash swallows every footstep",
-     "light": "warm, dull orange from below",
+     "sound": "muffled; footsteps make no sound in the dust",
+     "light": "dim",
      "airflow": [
-      1,
-      1
+      -1,
+      0
      ],
      "floor": "dirt"
     },
-    "story": "Nothing echoes here. It is the quietest place in the rift, and the tracks show it is not a secret.",
+    "story": "The tracks always go somewhere and always come back.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "kills",
-        "gte": 6
+        "counter": "observations",
+        "gte": 5
        }
       ]
      },
-     "effect": "fresh tracks lead into the dunes"
+     "effect": "the tracks are new and lead east"
     },
     "rhythm": {
      "size": "open",
@@ -2599,61 +2680,55 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
-     "warm": true,
+     "dark": true,
+     "warm": false,
      "shelter": 0.5,
      "high_ledge": false,
-     "rough_walls": false
-    },
-    "glow": {
-     "color": [
-      0.95,
-      0.55,
-      0.3
-     ],
-     "energy": 1.8,
-     "range": 13
+     "rough_walls": true
     }
    },
    "U": {
     "name": "Rib Hall",
-    "one_liner": "Stone ribs arch across a high hall like the inside of a great animal.",
+    "one_liner": "Stone arches stand like the ribs of an animal, and webs hang between every rib.",
     "mission": "lookout",
     "main": {
      "kind": "rib_arches"
     },
     "support": [
      {
-      "class": "history",
-      "what": "the ribs are worked, not natural"
+      "class": "geology",
+      "what": "curved arches of pale rock"
      },
      {
-      "class": "phenomenon",
-      "what": "a faint hum rises and falls between the arches"
+      "class": "creatures",
+      "what": "egg cases are glued high on the ribs"
      }
     ],
     "entrance": {
      "from": "Q"
     },
     "structure": {
-     "covers": 2,
+     "covers": 1,
      "lookouts": 2,
-     "hazards": [],
+     "hazards": [
+      "drop from the ledge"
+     ],
      "escape_edges": [
       "Q",
-      "R"
+      "R",
+      "H"
      ]
     },
     "senses": {
-     "sound": "low hum between the arches",
-     "light": "pale, from a long crack in the roof",
+     "sound": "a soft, steady creak from the webs",
+     "light": "a little grey light from above",
      "airflow": [
-      0,
-      1
+      1,
+      0
      ],
      "floor": "stone"
     },
-    "story": "Someone built a hall here and then left. Its height gives a clear view down over the rift.",
+    "story": "From up here you can see the whole hall below, and everything that waits in it.",
     "change": {
      "when": {
       "all": [
@@ -2663,7 +2738,7 @@
        }
       ]
      },
-     "effect": "the hum stops, and a draught reveals a side crack"
+     "effect": "the egg cases on one rib have hatched"
     },
     "rhythm": {
      "size": "open",
@@ -2671,75 +2746,74 @@
     },
     "attrs": {
      "water": false,
-     "dark": false,
+     "dark": true,
      "warm": false,
-     "shelter": 0.3,
+     "shelter": 0.5,
      "high_ledge": true,
-     "rough_walls": false
+     "rough_walls": true
     },
     "glow": {
      "color": [
-      0.7,
-      0.7,
-      0.9
+      0.66,
+      0.72,
+      0.82
      ],
-     "energy": 1.6,
-     "range": 14
+     "energy": 1.2,
+     "range": 12
     }
    },
    "X": {
     "name": "Fallen Vault",
-    "one_liner": "Part of a vault has collapsed here, leaving piles of cut stone in a low chamber.",
+    "one_liner": "Part of the ceiling has fallen, and the broken slabs are bound together with thick cords of silk.",
     "mission": "fight",
     "main": {
      "kind": "fallen_vault"
     },
     "support": [
      {
-      "class": "history",
-      "what": "cut blocks with old tool marks lie among the rubble"
+      "class": "geology",
+      "what": "broken ceiling slabs lie in a heap"
      },
      {
       "class": "creatures",
-      "what": "something has made a nest of scraps between the stones"
-     },
-     {
-      "class": "phenomenon",
-      "what": "a warm draft slips through from the split stone"
+      "what": "thick cords hold the slabs from sliding"
      }
     ],
     "entrance": {
      "from": "P"
     },
     "structure": {
-     "covers": 4,
+     "covers": 3,
      "lookouts": 0,
-     "hazards": [],
+     "hazards": [
+      "loose slabs"
+     ],
      "escape_edges": [
       "P",
-      "Q"
+      "Q",
+      "M"
      ]
     },
     "senses": {
-     "sound": "stone settling now and then",
-     "light": "gloomy, a little light through the broken vault",
+     "sound": "a creak of rock against silk",
+     "light": "none",
      "airflow": [
-      -1,
-      0
+      0,
+      1
      ],
-     "floor": "stone"
+     "floor": "gravel"
     },
-    "story": "The piles give cover and ambush spots alike. Whoever fights here wants the stones on their side.",
+    "story": "The weavers did not move the slabs; they tied them where they fell.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "kills",
-        "gte": 10
+        "gte": 3
        }
       ]
      },
-     "effect": "another block has come loose, opening a way behind the pile"
+     "effect": "a cord has snapped and a slab has shifted"
     },
     "rhythm": {
      "size": "tight",
@@ -2748,24 +2822,15 @@
     "attrs": {
      "water": false,
      "dark": true,
-     "warm": true,
+     "warm": false,
      "shelter": 0.9,
      "high_ledge": false,
      "rough_walls": true
-    },
-    "glow": {
-     "color": [
-      0.75,
-      0.5,
-      0.4
-     ],
-     "energy": 1.2,
-     "range": 10
     }
    },
    "G": {
     "name": "Stone Crown",
-    "one_liner": "A ring of squat stones sits in the chamber like a half buried crown.",
+    "one_liner": "A ring of squat stones sits in the chamber, each stone tied to the next with a thread.",
     "mission": "rest",
     "main": {
      "kind": "lone_crown",
@@ -2786,8 +2851,8 @@
       "what": "the stones are rounded and pale"
      },
      {
-      "class": "history",
-      "what": "one stone carries an old chipped mark"
+      "class": "creatures",
+      "what": "a single thread runs round the whole ring"
      }
     ],
     "entrance": {
@@ -2799,7 +2864,10 @@
      "hazards": [],
      "escape_edges": [
       "E",
-      "R"
+      "R",
+      "H",
+      "I",
+      "J"
      ]
     },
     "senses": {
@@ -2811,7 +2879,7 @@
      ],
      "floor": "stone"
     },
-    "story": "Somebody once set these down to mark a place to stop.",
+    "story": "Touch the thread and something far away will know.",
     "change": {
      "when": {
       "all": [
@@ -2821,7 +2889,7 @@
        }
       ]
      },
-     "effect": "a fall of loose stone has changed the way through"
+     "effect": "the thread round the ring has been cut"
     },
     "rhythm": {
      "size": "tight",
@@ -2831,7 +2899,7 @@
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.5,
      "high_ledge": false,
      "rough_walls": true
     },
@@ -2853,17 +2921,17 @@
     },
     "glow": {
      "color": [
-      0.9,
-      0.65,
-      0.4
+      0.8,
+      0.7,
+      0.55
      ],
-     "energy": 1.2,
-     "range": 10
+     "energy": 0.9,
+     "range": 9
     }
    },
    "H": {
     "name": "Crescent",
-    "one_liner": "A curved wall of fallen rock shelters one side of the chamber.",
+    "one_liner": "A curved wall of stones shelters one side of the chamber like a blind.",
     "mission": "stealth",
     "main": {
      "kind": "crescent_wall",
@@ -2883,45 +2951,49 @@
     "support": [
      {
       "class": "geology",
-      "what": "layers of dark rock curl inward"
+      "what": "stones set in a crescent"
      },
      {
       "class": "creatures",
-      "what": "gnawed scraps lie behind the curve"
+      "what": "the hollow behind the crescent is lined with soft silk"
      }
     ],
     "entrance": {
      "from": "Q"
     },
     "structure": {
-     "covers": 1,
-     "lookouts": 1,
+     "covers": 3,
+     "lookouts": 0,
      "hazards": [],
      "escape_edges": [
       "Q",
-      "G"
+      "G",
+      "J",
+      "K",
+      "Y",
+      "U"
      ]
     },
     "senses": {
-     "sound": "quiet drips and small echoes",
-     "light": "dim, with a faint mineral glimmer",
+     "sound": "a whisper of air through the gaps in the wall",
+     "light": "none",
      "airflow": [
-      0,
-      -1
+      1,
+      0
      ],
-     "floor": "gravel"
+     "floor": "dirt"
     },
-    "story": "The curve hides whatever lies behind it from the entrance.",
+    "story": "Something sleeps behind the crescent by day.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "observations",
-        "gte": 8
+        "gte": 6
        }
       ]
      },
-     "effect": "a fall of loose stone has changed the way through"
+     "effect": "the silk behind the crescent is empty and cold"
     },
     "rhythm": {
      "size": "tight",
@@ -2931,7 +3003,7 @@
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.7,
      "high_ledge": false,
      "rough_walls": true
     },
@@ -2954,7 +3026,7 @@
    },
    "I": {
     "name": "Twin Watch",
-    "one_liner": "Two thick columns rise side by side and frame the far wall.",
+    "one_liner": "Two tall columns stand at the far end, and between them hangs a dense web like a door.",
     "mission": "lookout",
     "main": {
      "kind": "twin_columns",
@@ -2973,11 +3045,11 @@
     "support": [
      {
       "class": "geology",
-      "what": "both columns are ribbed with mineral seams"
+      "what": "two columns of dark rock"
      },
      {
-      "class": "phenomenon",
-      "what": "a draught whistles between them"
+      "class": "creatures",
+      "what": "the web door is thick with old catches"
      }
     ],
     "entrance": {
@@ -2985,33 +3057,34 @@
     },
     "structure": {
      "covers": 2,
-     "lookouts": 0,
+     "lookouts": 1,
      "hazards": [],
      "escape_edges": [
       "G",
-      "E"
+      "E",
+      "V"
      ]
     },
     "senses": {
-     "sound": "quiet drips and small echoes",
-     "light": "dim, with a faint mineral glimmer",
+     "sound": "a low hum through the web when the air moves",
+     "light": "none",
      "airflow": [
-      1,
-      -1
+      0,
+      1
      ],
      "floor": "stone"
     },
-    "story": "From behind the columns one can watch the way in.",
+    "story": "Whatever passes the columns has to break the web, and that is heard.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "observations",
-        "gte": 8
+        "gte": 7
        }
       ]
      },
-     "effect": "a fall of loose stone has changed the way through"
+     "effect": "the web door hangs torn"
     },
     "rhythm": {
      "size": "open",
@@ -3021,7 +3094,7 @@
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.7,
      "high_ledge": false,
      "rough_walls": true
     },
@@ -3043,31 +3116,30 @@
     }
    },
    "J": {
-    "name": "Low Crest",
-    "one_liner": "A broken crest of low steps crosses the chamber from wall to wall.",
+    "name": "Silk Pillars",
+    "one_liner": "Thin pillars rise from floor to ceiling, so wrapped in silk that they look like strands themselves.",
     "mission": "route",
     "main": {
-     "kind": "step_crest",
+     "kind": "silk_pillars",
      "shape": {
-      "p": "row",
-      "n": 5,
-      "gap": 1.7,
-      "back": 2.2,
+      "p": "cluster",
+      "n": 6,
+      "R": 3.4,
       "s": [
-       0.9,
-       0.5,
-       0.8
+       0.3,
+       2.6,
+       0.3
       ]
      }
     },
     "support": [
      {
       "class": "geology",
-      "what": "the steps break along straight cracks"
+      "what": "thin pillars of stone inside the silk"
      },
      {
-      "class": "history",
-      "what": "scrape marks run over the top"
+      "class": "phenomenon",
+      "what": "the pillars sway very slightly"
      }
     ],
     "entrance": {
@@ -3078,30 +3150,32 @@
      "lookouts": 0,
      "hazards": [],
      "escape_edges": [
+      "G",
+      "K",
       "H",
-      "G"
+      "V"
      ]
     },
     "senses": {
-     "sound": "quiet drips and small echoes",
-     "light": "dim, with a faint mineral glimmer",
+     "sound": "creaking, like rigging",
+     "light": "a faint violet glow",
      "airflow": [
-      0,
-      1
+      1,
+      -1
      ],
      "floor": "stone"
     },
-    "story": "Whatever lives here walks over the crest the same way every time.",
+    "story": "Some of the pillars are not stone at all, only silk spun thick enough to stand.",
     "change": {
      "when": {
       "all": [
        {
         "counter": "observations",
-        "gte": 4
+        "gte": 7
        }
       ]
      },
-     "effect": "a fall of loose stone has changed the way through"
+     "effect": "a pillar of silk has fallen across the floor"
     },
     "rhythm": {
      "size": "open",
@@ -3111,7 +3185,7 @@
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.5,
      "high_ledge": false,
      "rough_walls": true
     },
@@ -3137,13 +3211,13 @@
       0.55,
       0.95
      ],
-     "energy": 1.2,
+     "energy": 1.0,
      "range": 10
     }
    },
    "K": {
     "name": "Needles",
-    "one_liner": "Thin needles of stone stand scattered across the floor.",
+    "one_liner": "Thin needles of rock bristle from the floor, and webs stretch between their points.",
     "mission": "fight",
     "main": {
      "kind": "needle_field",
@@ -3161,45 +3235,48 @@
     "support": [
      {
       "class": "geology",
-      "what": "the needles grew where water once dripped"
+      "what": "a field of thin rock needles"
      },
      {
       "class": "creatures",
-      "what": "tiny tracks weave between them"
+      "what": "small catches hang in the webs between the needles"
      }
     ],
     "entrance": {
      "from": "J"
     },
     "structure": {
-     "covers": 2,
-     "lookouts": 1,
-     "hazards": [],
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [
+      "needles"
+     ],
      "escape_edges": [
       "J",
-      "H"
+      "H",
+      "Z"
      ]
     },
     "senses": {
-     "sound": "quiet drips and small echoes",
-     "light": "dim, with a faint mineral glimmer",
+     "sound": "a click of something walking on rock",
+     "light": "none",
      "airflow": [
-      -1,
+      0,
       -1
      ],
      "floor": "gravel"
     },
-    "story": "Moving quickly here is not wise.",
+    "story": "The needles make a perfect trap for anything larger than a weaver.",
     "change": {
      "when": {
       "all": [
        {
-        "counter": "observations",
-        "gte": 6
+        "counter": "kills",
+        "gte": 3
        }
       ]
      },
-     "effect": "a fall of loose stone has changed the way through"
+     "effect": "the webs between the needles are spun again"
     },
     "rhythm": {
      "size": "tight",
@@ -3209,7 +3286,7 @@
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.4,
+     "shelter": 0.75,
      "high_ledge": false,
      "rough_walls": true
     },
@@ -3229,23 +3306,938 @@
       "H"
      ]
     }
+   },
+   "A": {
+    "name": "Silk Gallery",
+    "one_liner": "A long gallery whose walls are hung with layer on layer of old web, like grey curtains.",
+    "mission": "stealth",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the curtains are many years of web on top of each other"
+     },
+     {
+      "class": "geology",
+      "what": "pairs of thin rock posts hold the curtains up"
+     }
+    ],
+    "senses": {
+     "sound": "a dry whisper as the curtains move",
+     "light": "none",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Push through the curtains slowly and they hardly move at all.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a curtain has been torn down"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "W",
+      "B"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "curtain_posts",
+     "shape": {
+      "p": "pairs",
+      "n": 2,
+      "off": 2.6,
+      "back": 2.0,
+      "s": [
+       0.45,
+       3.0,
+       0.45
+      ]
+     }
+    },
+    "ext": {
+     "pos": [
+      -42,
+      17,
+      32
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "W"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "W"
+    }
+   },
+   "B": {
+    "name": "Drop Hall",
+    "one_liner": "Pale sacs hang from the ceiling of this hall on long threads, each one the size of a goblin.",
+    "mission": "escape",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the hanging sacs twitch now and then"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the threads are warm to the touch"
+     }
+    ],
+    "senses": {
+     "sound": "a slow creak of threads under weight",
+     "light": "a faint pale glow from inside the sacs",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "The guards drop from here onto whatever walks below.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "one of the sacs has been cut down and lies open"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "wild"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [
+      "drop from above"
+     ],
+     "escape_edges": [
+      "A",
+      "L",
+      "C"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.62,
+      0.84,
+      0.76
+     ],
+     "energy": 1.1,
+     "range": 12
+    },
+    "main": {
+     "kind": "hanging_sacs",
+     "shape": {
+      "p": "hang",
+      "n": 6
+     }
+    },
+    "ext": {
+     "pos": [
+      -18,
+      6,
+      42
+     ],
+     "r": [
+      6.0,
+      6.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "A",
+      "L"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "A"
+    }
+   },
+   "C": {
+    "name": "Hatchery",
+    "one_liner": "A low ring of egg mounds fills the hall, every mound wrapped in silk and quietly warm.",
+    "mission": "stealth",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "small shapes move inside the mounds"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the air here is warmer than anywhere else in the region"
+     }
+    ],
+    "senses": {
+     "sound": "a constant soft scratching from the mounds",
+     "light": "a dim glow from the mounds",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "The young are kept here, as close to the largest weaver as they can be.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "some of the mounds are empty and torn open"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "calm"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "L",
+      "D",
+      "T"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.75,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.62,
+      0.84,
+      0.76
+     ],
+     "energy": 1.4,
+     "range": 14
+    },
+    "main": {
+     "kind": "brood_ring",
+     "shape": {
+      "p": "ring",
+      "n": 8,
+      "R": 3.4,
+      "s": [
+       0.6,
+       0.6,
+       0.6
+      ]
+     }
+    },
+    "ext": {
+     "pos": [
+      8,
+      1,
+      44
+     ],
+     "r": [
+      6.5,
+      6.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "B",
+      "L"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "B"
+    }
+   },
+   "D": {
+    "name": "Larder",
+    "one_liner": "Two rows of thin posts hold cocoons upright like stores in a cellar.",
+    "mission": "stealth",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the cocoons are the shapes of animals"
+     },
+     {
+      "class": "history",
+      "what": "one cocoon holds something with a sword"
+     }
+    ],
+    "senses": {
+     "sound": "nothing; the cocoons are very still",
+     "light": "none",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "The weavers keep what they catch for later.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "a new cocoon stands at the end of a row"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "C",
+      "F"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "larder_posts",
+     "shape": {
+      "p": "lines",
+      "n": 2,
+      "off": 2.8,
+      "s": [
+       0.4,
+       2.6,
+       0.4
+      ]
+     }
+    },
+    "ext": {
+     "pos": [
+      30,
+      4,
+      44
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "C"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "C"
+    }
+   },
+   "F": {
+    "name": "Spinner's Frame",
+    "one_liner": "Two posts and a lintel of rock form a frame, and in the frame hangs one perfect web.",
+    "mission": "route",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the web in the frame is spun anew every night"
+     },
+     {
+      "class": "geology",
+      "what": "the frame is natural, worn smooth by threads"
+     }
+    ],
+    "senses": {
+     "sound": "a hum like a plucked string",
+     "light": "a pale glow from dew on the web",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Something rebuilds this web every night without fail.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 7
+       }
+      ]
+     },
+     "effect": "the web in the frame is broken and not yet spun again"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "tense"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "S",
+      "N",
+      "D"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.65,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.62,
+      0.84,
+      0.76
+     ],
+     "energy": 1.0,
+     "range": 10
+    },
+    "main": {
+     "kind": "spinner_frame",
+     "shape": {
+      "p": "frame",
+      "back": 2.4
+     }
+    },
+    "ext": {
+     "pos": [
+      44,
+      16,
+      30
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "S",
+      "N",
+      "D"
+     ],
+     "ramp": true,
+     "ends": {
+      "N": [
+       17.6,
+       21.5
+      ]
+     },
+     "via": {
+      "N": [
+       [
+        22,
+        28
+       ],
+       [
+        30,
+        34
+       ]
+      ]
+     }
+    },
+    "entrance": {
+     "from": "S"
+    }
+   },
+   "M": {
+    "name": "Husk Pit",
+    "one_liner": "A shallow pit in the middle of the floor is filled with empty husks and shed skins.",
+    "mission": "rest",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the husks crunch underfoot"
+     },
+     {
+      "class": "geology",
+      "what": "the pit is a flat, sunken disc of rock"
+     }
+    ],
+    "senses": {
+     "sound": "the crackle of dry husks",
+     "light": "none",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "gravel"
+    },
+    "story": "Everything here has been eaten long ago and left to dry.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "fresh husks lie on top of the old ones"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "X",
+      "Y"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "husk_disc",
+     "shape": {
+      "p": "disc",
+      "back": 2.0
+     }
+    },
+    "ext": {
+     "pos": [
+      -46,
+      3,
+      -36
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "X"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "X"
+    }
+   },
+   "Y": {
+    "name": "Spiral Well",
+    "one_liner": "Stones spiral into the middle of a tall well, and threads run up from them into the dark.",
+    "mission": "route",
+    "support": [
+     {
+      "class": "geology",
+      "what": "a spiral of stones on the floor"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the threads hum in a draught from far above"
+     }
+    ],
+    "senses": {
+     "sound": "a low moan of air",
+     "light": "none",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "The threads lead up; the weavers come and go that way.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "one of the threads has been pulled taut"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "wild"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "H",
+      "M",
+      "Z"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "well_spiral",
+     "shape": {
+      "p": "spiral",
+      "n": 10,
+      "s": [
+       0.5,
+       0.5,
+       0.5
+      ]
+     }
+    },
+    "ext": {
+     "pos": [
+      -26,
+      16,
+      -54
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "H",
+      "M"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "H"
+    }
+   },
+   "Z": {
+    "name": "Anchor Horns",
+    "one_liner": "Two horns of rock curve up from the floor, and the strongest threads in the region are tied to them.",
+    "mission": "fight",
+    "support": [
+     {
+      "class": "geology",
+      "what": "two curved horns of rock"
+     },
+     {
+      "class": "creatures",
+      "what": "the threads tied to the horns are as thick as a finger"
+     }
+    ],
+    "senses": {
+     "sound": "a deep thrum when a thread is touched",
+     "light": "none",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "Cut these threads and half the region would hang loose.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "kills",
+        "gte": 3
+       }
+      ]
+     },
+     "effect": "one of the great threads has been cut"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "K",
+      "Y"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "anchor_horns",
+     "shape": {
+      "p": "horns",
+      "back": 2.4
+     }
+    },
+    "ext": {
+     "pos": [
+      -6,
+      16,
+      -66
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "K",
+      "Y"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "K"
+    }
+   },
+   "V": {
+    "name": "Bone Gully",
+    "one_liner": "Teeth of rock stand in rows down a narrow gully, each one hung with small bones.",
+    "mission": "escape",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "small bones tied to the rocks with silk"
+     },
+     {
+      "class": "geology",
+      "what": "rows of short rock teeth"
+     }
+    ],
+    "senses": {
+     "sound": "bones knocking softly together",
+     "light": "none",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "Anything that walks the gully rattles the bones, and the weavers come.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 7
+       }
+      ]
+     },
+     "effect": "the bones have been taken down"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "wild"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "I",
+      "J"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.75,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "main": {
+     "kind": "bone_teeth",
+     "shape": {
+      "p": "grid",
+      "n": 3,
+      "off": 2.0,
+      "s": [
+       0.35,
+       1.0,
+       0.35
+      ]
+     }
+    },
+    "ext": {
+     "pos": [
+      46,
+      16,
+      -42
+     ],
+     "r": [
+      5.5,
+      5.5
+     ],
+     "low": 3.0,
+     "parents": [
+      "I",
+      "J"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "I"
+    }
+   },
+   "T": {
+    "name": "Moth Hall",
+    "one_liner": "Three pillars of uneven height stand in a quiet hall where pale moths circle in the dark.",
+    "mission": "rest",
+    "support": [
+     {
+      "class": "creatures",
+      "what": "pale moths drift between the pillars"
+     },
+     {
+      "class": "phenomenon",
+      "what": "the moths gather wherever there is the least light"
+     }
+    ],
+    "senses": {
+     "sound": "the faint patter of wings",
+     "light": "a faint glow from the moths",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "The weavers never hunt here; the moths are kept for something else.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "the moths are gone"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "safe"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "L",
+      "C"
+     ]
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.65,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.85,
+      0.85,
+      0.7
+     ],
+     "energy": 0.8,
+     "range": 9
+    },
+    "main": {
+     "kind": "moth_pillars",
+     "shape": {
+      "p": "trio",
+      "back": 2.6
+     }
+    },
+    "ext": {
+     "pos": [
+      34,
+      -6,
+      30
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "L",
+      "C"
+     ],
+     "ramp": true
+    },
+    "entrance": {
+     "from": "L"
+    }
    }
   },
   "nests": {
-   "n1": {
-    "space": "L",
-    "angle_deg": 215,
-    "radius": 5,
-    "species": "elder_spider",
-    "type": "yhdyskunta",
-    "status": "established",
-    "route_to": "W",
-    "territory": 18,
-    "den": "fissures",
-    "night_route_to": "L",
-    "territory_id": "elder",
-    "style": "web"
-   },
    "n2": {
     "space": "P",
     "angle_deg": 300,
@@ -3254,40 +4246,10 @@
     "type": "kolo",
     "status": "new",
     "route_to": "X",
-    "den": "shaft",
-    "night_route_to": "P",
-    "territory_id": "web",
+    "den": "burrow",
+    "night_route_to": "M",
+    "territory_id": "west",
     "leader": "web_spider",
-    "leader_chance": 0.5,
-    "style": "web"
-   },
-   "n3": {
-    "space": "X",
-    "angle_deg": 120,
-    "radius": 3,
-    "species": "gloom_spider",
-    "type": "kolo",
-    "status": "new",
-    "route_to": "P",
-    "den": "fissures",
-    "night_route_to": "X",
-    "territory_id": "web",
-    "leader": "shade_spider",
-    "leader_chance": 0.5,
-    "style": "web"
-   },
-   "n4": {
-    "space": "N",
-    "angle_deg": 200,
-    "radius": 4,
-    "species": "cellar_spider",
-    "type": "kolo",
-    "status": "new",
-    "route_to": "E",
-    "den": "shaft",
-    "night_route_to": "N",
-    "territory_id": "cellar",
-    "leader": "glow_spider",
     "leader_chance": 0.5,
     "style": "web"
    }
@@ -3298,97 +4260,63 @@
     "species": "slag_spider",
     "space": "P",
     "route_to": "X",
-    "territory_id": "web"
+    "territory_id": "west"
    },
    {
     "id": "w6",
-    "species": "slag_spider",
+    "species": "rock_spider",
     "space": "X",
-    "route_to": "P",
-    "territory_id": "web"
-   },
-   {
-    "id": "w7",
-    "species": "slag_spider",
-    "space": "P",
-    "route_to": "X",
-    "territory_id": "web",
-    "off": [
-     -2.5,
-     -1.5
-    ]
+    "route_to": "M",
+    "territory_id": "west"
    },
    {
     "id": "w8",
-    "species": "gloom_spider",
-    "space": "X",
-    "route_to": "P",
-    "territory_id": "web",
-    "off": [
-     -2.5,
-     -1.5
-    ]
-   },
-   {
-    "id": "w9",
-    "species": "rock_spider",
-    "space": "N",
-    "route_to": "E",
-    "territory_id": "cellar"
+    "species": "web_spider",
+    "space": "H",
+    "route_to": "Z",
+    "territory_id": "north"
    },
    {
     "id": "w10",
-    "species": "web_spider",
-    "space": "X",
-    "route_to": "P",
-    "territory_id": "web",
-    "off": [
-     -1.5,
-     3.0
-    ]
-   },
-   {
-    "id": "w11",
-    "species": "glow_spider",
-    "space": "N",
-    "route_to": "E",
-    "territory_id": "cellar",
-    "off": [
-     -2.5,
-     -1.5
-    ]
+    "species": "shade_spider",
+    "space": "K",
+    "route_to": "Y",
+    "territory_id": "north"
    },
    {
     "id": "w12",
-    "species": "shade_spider",
-    "space": "P",
-    "route_to": "X",
-    "territory_id": "web",
-    "off": [
-     -1.5,
-     3.0
-    ]
+    "species": "glow_spider",
+    "space": "Z",
+    "route_to": "J",
+    "territory_id": "north"
+   },
+   {
+    "id": "w11",
+    "species": "brood_warden",
+    "space": "I",
+    "route_to": "V",
+    "territory_id": "east"
    },
    {
     "id": "w13",
-    "species": "brood_warden",
-    "space": "X",
-    "route_to": "P",
-    "territory_id": "web",
+    "species": "reaver_spider",
+    "space": "N",
+    "route_to": "F",
+    "territory_id": "east",
     "off": [
-     3.0,
-     -2.5
+     -2.5,
+     -1.5
     ]
    },
    {
     "id": "w14",
-    "species": "reaver_spider",
-    "space": "N",
-    "route_to": "E",
-    "territory_id": "cellar",
+    "species": "glow_spider",
+    "space": "F",
+    "route_to": "S",
+    "territory_id": "east",
     "off": [
-     -1.5,
-     3.0
+     -2.5,
+     -1.5
     ]
    }
   ]
@@ -6809,20 +7737,7 @@
     "normal"
    ]
   ],
-  "nests": {
-   "n2": {
-    "space": "D",
-    "angle_deg": 100,
-    "radius": 5,
-    "species": "slag_spider",
-    "type": "kolo",
-    "status": "new",
-    "route_to": "C",
-    "territory": 15,
-    "den": "burrow",
-    "night_route_to": "F"
-   }
-  },
+  "nests": {},
   "wanderers": [
    {
     "id": "w1",

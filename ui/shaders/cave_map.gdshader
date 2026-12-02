@@ -18,7 +18,7 @@ uniform float box_y[8];
 uniform int n_pit = 0;
 uniform vec4 pit[8];
 uniform int n_sol = 0;
-uniform vec4 sol[96];
+uniform vec4 sol[128];
 uniform vec4 col_lo : source_color = vec4(0.18, 0.11, 0.07, 1.0);
 uniform vec4 col_mid : source_color = vec4(0.48, 0.31, 0.16, 1.0);
 uniform vec4 col_hi : source_color = vec4(0.84, 0.74, 0.58, 1.0);
@@ -82,7 +82,7 @@ void fragment() {
 		c = mix(c, vec3(0.78, 0.41, 0.18), rim * 0.8);
 		fill = max(fill, inside);
 	}
-	for (int i = 0; i < 96; i++) {
+	for (int i = 0; i < 128; i++) {
 		if (i >= n_sol) break;
 		float sd = ell_d(p, sol[i]);
 		c = mix(c, col_lo.rgb * 0.7, (1.0 - smoothstep(-px, px, sd)) * fill);

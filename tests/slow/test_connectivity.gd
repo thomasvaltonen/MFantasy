@@ -63,8 +63,29 @@ func _check_region(rid: String) -> Array:
 				ok = true
 				break
 		if not ok:
+			ok = _floor_reachable(r, map, start, hall)
+		if not ok:
 			bad.append("tila %s (%s, %s)" % [k, str(hall[0]), str(hall[2])])
 	return bad
+
+
+## Kammion todellinen lattia (luolan SDF, alaspäin salin keskikorkeudelta): pinnan kohina voi laskea lattian useita metrejä salin
+## suunnitellun korkeuden alle, jolloin korkeudelta hall_y - 2 haettu lähin verkkopiste osuu pääpiirteen päälle eikä lattiaan (3.12.2026, r2).
+func _floor_reachable(r: Region, map: RID, start: Vector3, hall: Array) -> bool:
+	var sdf: CaveSdf = (r.cave as CaveWorld).sdf
+	for off in [Vector2.ZERO, Vector2(0.4, 0), Vector2(-0.4, 0), Vector2(0, 0.4), Vector2(0, -0.4), Vector2(0.3, 0.3), Vector2(-0.3, -0.3)]:
+		var f := Vector3(float(hall[0]) + off.x * float(hall[3]), float(hall[1]) + 2.0, float(hall[2]) + off.y * float(hall[4]))
+		if sdf.air(f) >= 0.0:
+			continue
+		while sdf.air(f) < 0.0 and f.y > float(hall[1]) - 16.0:
+			f.y -= 0.1
+		var q := NavigationServer3D.map_get_closest_point(map, f + Vector3(0, 0.2, 0))
+		if q.distance_to(f) > 1.0:
+			continue
+		var path := NavigationServer3D.map_get_path(map, start, q, true)
+		if not path.is_empty() and (path[path.size() - 1] as Vector3).distance_to(q) < 1.5:
+			return true
+	return false
 
 
 func _assert_reachable(rid: String) -> void:

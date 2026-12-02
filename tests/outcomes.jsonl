@@ -482,3 +482,11 @@
 {"file":"tests/slow/test_connectivity.gd","test":"test_r2_important_points_reachable","date":"2026-12-02T21:40:26.372Z","group":"fast","class":"failure"}
 {"file":"tests/slow/test_connectivity.gd","test":"test_r6_important_points_reachable","date":"2026-12-02T21:40:26.372Z","group":"fast","class":"failure"}
 {"file":"tests/slow/test_r2_placement.gd","test":"test_r2_initial_spawns_respect_territory_spacing","date":"2026-12-02T21:43:57.021Z","group":"fast","class":"failure"}
+{"file":"tests/fast/test_map_screen.gd","test":"test_every_region_map_builds_with_shapes_within_shader_limits","date":"2026-12-02T22:41:11.658Z","group":"fast","class":"failure"}
+{"file":"tests/fast/test_r2_encounter_ecology.gd","test":"test_r2_occupants_fit_their_habitat_and_stay_in_territory","date":"2026-12-02T22:41:11.658Z","group":"fast","class":"failure"}
+{"file":"tests/fast/test_spaces.gd","test":"test_main_feature_is_visible_from_the_main_entrance","date":"2026-12-02T22:41:11.658Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_connectivity.gd","test":"test_r6_important_points_reachable","date":"2026-12-02T22:43:47.292Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_dens.gd","test":"test_every_den_has_its_own_form_placement_notice_and_encounter","date":"2026-12-02T22:56:07.597Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_dens.gd","test":"test_swapping_the_resident_species_breaks_the_den","date":"2026-12-02T23:06:58.018Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_dens.gd","test":"test_anchors_are_on_floor_zones_are_open_and_traces_are_absent","date":"2026-12-02T23:06:58.018Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_connectivity.gd","test":"test_r6_important_points_reachable","date":"2026-12-02T23:15:38.178Z","group":"fast","class":"failure"}
