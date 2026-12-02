@@ -2,10 +2,10 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
-## 2026-12-02 - Pelin nimeksi Gorbave
-Päätös (käyttäjä): pelin näkyvä nimi ja Windows-sovelluksen nimi on Gorbave.
-Syy: käyttäjän valinta.
-Vaikutus: aloitusnäytön otsikko, projektin nimi, Windows-tuotetiedot ja vientitiedoston nimi.
+## 2026-12-02 - Löydöt eivät muodosta kaksoiskätköjä
+Päätös: pienet satunnaislöydöt pidetään erillään kaikista käsin sijoitetuista kätköistä.
+Syy: lähtötilanteessa kätköjen yhdistämisratkaisu jätti yhden satunnaisen löydön kätkön viereen.
+Vaikutus: sijaintigeneraattori käyttää yhtä vähimmäisväliä pienlöydöille ja kätköille, ja muutos on testattu.
 
 ## 2026-12-01 - Toistuvan tappojen XP-vähennys poistettu
 Päätös (käyttäjä): saman lajin toistuva tappo ei enää vähennä XP-palkkiota.

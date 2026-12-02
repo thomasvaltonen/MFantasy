@@ -100,8 +100,6 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Työn alla
 
-**Pelin nimi.** Vaihda aloitusruudun nimi ja Windows-sovelluksen tiedot Gorbaveksi; vie tiedosto nimellä `build/Gorbave.exe`.
-
 **Aloitusruudun tausta (23.11., käyttäjä).** Tykkäsin vanhasta aloitusruudusta, jossa luolan muodot pyörivät taustalla. Nykyisen taustan voi ottaa kokonaan pois ja laittaa vanhan luolan muotojen pyörimisen taustalle. (Agentti B: tausta vaihdettu kameralennoksi pelin omassa luolassa vinjetilla; odottaa käyttäjän katsomista.)
 
 (agentti siirtää tähän tehtävän, kun aloittaa sen)
@@ -110,7 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
-- 1.12.2026 **Alkualueen tutkimuslöydöt:** kartta ja kiviaines ovat samassa kätkössä, ja pienlöydöt eivät sijoitu sen viereen kaksoiskätköksi. Testit: kätköt ja pienlöydöt.
+- 1.12.2026 **Alkualueen tutkimuslöydöt:** kartta ja kiviaines ovat samassa kätkössä, pienlöydöt eivät sijoitu kätköjen viereen kaksoiskätköiksi ja välimatka testataan. Testit: kätköt ja pienlöydöt.
 - 29.11.2026 **Kylään asukkaat:** 9 mallia riggattu, päivärytmi, vartijat; tunnistus huppua, etäisyyttä ja liikettä mukaan; vartijat yrittävät tappaa tunnistetun; kylä muistaa; vaihtokauppa. Ensin vain vartijoita voi vahingoittaa (kyläläiset myöhemmin). Pelitestaamatta.
 - 28.11.2026 **Heimopesät reagoivat kuolemiin:** pesä muistaa ja huomaa menetyksensä, reagoi omalla tavallaan, pysyy valppaana; kivi harhauttaa; yksin jäänyt johtaja heikkenee ja pesä toipuu ajan mittaan; syöminen kestää tuplasti. Pelitestaamatta; syyllisyyden lavastaminen jätetty myöhemmäksi.
 - 28.11.2026 **Kartta löytyy nopeammin (C2):** siirretty alun lähelle, aistivihje lähestyttäessä. Pelitestaamatta.

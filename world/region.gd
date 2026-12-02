@@ -752,13 +752,8 @@ func _spawn_discoveries(st: Dictionary) -> void:
 				if Vector2(x, z).distance_to(q) < float(sc["min_gap_m"]):
 					too_close = true
 					break
-			for cc in def.get("caches", []):
-				if bool(cc.get("map", false)):
-					var cx := float((cc["pos"] as Array)[0])
-					var cz := float((cc["pos"] as Array)[1])
-					if Vector2(x, z).distance_to(Vector2(cx, cz)) < 4.0:
-						too_close = true
-						break
+			if not too_close:
+				too_close = _too_close_to_cache(Vector2(x, z), def)
 			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.22):
 				continue   # löytö vaatii tasaisen lattian: muuten kivet ja säkit leijuvat tai uppoavat
 			placed.append(Vector2(x, z))
@@ -777,6 +772,17 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			if done:
 				sf.show_opened()
 			break
+
+
+## Pieni löytö ei tule käsin sijoitetun kätkön viereen kaksoislöydöksi.
+func _too_close_to_cache(at: Vector2, def: Dictionary) -> bool:
+	var sc: Dictionary = DataDB.survival["discoveries"]
+	var gap := maxf(float(sc["min_gap_m"]), 4.0)
+	for cc in def.get("caches", []):
+		var p: Array = cc["pos"]
+		if at.distance_to(Vector2(float(p[0]), float(p[1]))) < gap:
+			return true
+	return false
 
 
 ## Onko pisteen ympärillä tasaista lattiaa: kahdeksan suuntaa kahdella säteellä enintään `max_dy` korkeuseroa, ja yläpuolella ilmaa.

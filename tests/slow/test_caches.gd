@@ -19,3 +19,15 @@ func test_r1_map_cache_also_contains_minerals_and_is_unique() -> void:
 	)
 	assert_eq(map_caches.size(), 1, "kartta on vain yhdessä kätkössä")
 	assert_eq(int((map_caches[0].get("items", {}) as Dictionary).get("mineral", 0)), 3)
+
+func test_r1_small_finds_are_not_beside_caches() -> void:
+	var def := DataDB.region_def("r1")
+	var gap := 6.0
+	var region: Region = load("res://world/region.gd").new()
+	for cc in def.get("caches", []):
+		var p: Array = cc["pos"]
+		var at := Vector2(float(p[0]), float(p[1]))
+		assert_true(region._too_close_to_cache(at, def), "kätkön sijainti tunnistetaan")
+		var far := at + Vector2(gap + 1.0, 0.0)
+		assert_false(region._too_close_to_cache(far, def), "kätköstä riittävän kaukana oleva kohta kelpaa")
+	region.free()
