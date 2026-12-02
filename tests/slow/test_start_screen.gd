@@ -45,7 +45,7 @@ func test_main_menu_has_play_test_settings_credits_quit() -> void:
 	await get_tree().process_frame
 	var title_found := false
 	for label in s.find_children("*", "Label", true, false):
-		if (label as Label).text == "GORBAVE":
+		if (label as Label).text == "Gorbave":
 			title_found = true
 	assert_true(title_found, "aloitusnäytössä näkyy pelin nimi")
 	var t := _menu_texts(s)
