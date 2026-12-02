@@ -1988,47 +1988,26 @@
    ]
   ],
   "territories": {
-   "hearth": {
-    "faction": "hearth",
-    "home_spaces": [
-     "W",
-     "L"
-    ],
-    "spaces": [
-     "W",
-     "L",
-     "R"
-    ]
-   },
    "web": {
     "faction": "weavers",
     "home_spaces": [
      "P",
-     "X"
+     "X",
+     "N"
     ],
     "spaces": [
      "P",
-     "X"
+     "X",
+     "N"
     ]
    },
-   "mineral_grazer": {
-    "faction": "stone_kin",
+   "elder": {
+    "faction": "weavers",
     "home_spaces": [
-     "S"
+     "L"
     ],
     "spaces": [
-     "S",
-     "E"
-    ]
-   },
-   "rock_lizard": {
-    "faction": "wyrm",
-    "home_spaces": [
-     "K"
-    ],
-    "spaces": [
-     "J",
-     "K"
+     "L"
     ]
    }
   },
@@ -3248,49 +3227,59 @@
     "space": "L",
     "angle_deg": 215,
     "radius": 5,
-    "species": "ember_goblin",
+    "species": "elder_spider",
     "type": "yhdyskunta",
     "status": "established",
-    "route_to": "W",
+    "route_to": "L",
     "territory": 18,
-    "den": "fissures",
+    "den": "web",
     "night_route_to": "L",
-    "territory_id": "hearth"
+    "territory_id": "elder"
+   },
+   "n2": {
+    "space": "P",
+    "angle_deg": 300,
+    "radius": 3,
+    "species": "slag_spider",
+    "type": "web",
+    "status": "new",
+    "route_to": "X",
+    "den": "web",
+    "night_route_to": "X",
+    "territory_id": "web"
+   },
+   "n3": {
+    "space": "X",
+    "angle_deg": 120,
+    "radius": 3,
+    "species": "gloom_spider",
+    "type": "web",
+    "status": "new",
+    "route_to": "P",
+    "den": "web",
+    "night_route_to": "P",
+    "territory_id": "web"
+   },
+   "n4": {
+    "space": "N",
+    "angle_deg": 200,
+    "radius": 4,
+    "species": "cellar_spider",
+    "type": "web",
+    "status": "new",
+    "route_to": "N",
+    "den": "web",
+    "night_route_to": "N",
+    "territory_id": "web"
    }
   },
   "wanderers": [
-   {
-    "id": "w1",
-    "species": "ember_goblin",
-    "space": "W",
-    "route_to": "R",
-    "territory_id": "hearth"
-   },
    {
     "id": "w2",
     "species": "slag_spider",
     "space": "P",
     "route_to": "X",
     "territory_id": "web"
-   },
-   {
-    "id": "w4",
-    "species": "ember_goblin",
-    "space": "W",
-    "route_to": "R",
-    "off": [
-     -2.0,
-     -1.5
-    ],
-    "territory_id": "hearth"
-   },
-   {
-    "id": "w5",
-    "species": "earth_golem",
-    "space": "S",
-    "route_to": "E",
-    "grazing": true,
-    "territory_id": "mineral_grazer"
    },
    {
     "id": "w6",
@@ -3300,22 +3289,60 @@
     "territory_id": "web"
    },
    {
-    "id": "w8",
-    "species": "rock_lizard",
-    "space": "K",
-    "route_to": "J",
-    "territory_id": "rock_lizard"
+    "id": "w7",
+    "species": "slag_spider",
+    "space": "P",
+    "route_to": "X",
+    "territory_id": "web"
    },
    {
-    "id": "we1",
-    "space": "W",
-    "route_to": "R",
-    "species": "ember_goblin",
-    "off": [
-     2.0,
-     -2.5
-    ],
-    "territory_id": "hearth"
+    "id": "w8",
+    "species": "gloom_spider",
+    "space": "X",
+    "route_to": "P",
+    "territory_id": "web"
+   },
+   {
+    "id": "w9",
+    "species": "rock_spider",
+    "space": "N",
+    "route_to": "N",
+    "territory_id": "web"
+   },
+   {
+    "id": "w10",
+    "species": "web_spider",
+    "space": "X",
+    "route_to": "N",
+    "territory_id": "web"
+   },
+   {
+    "id": "w11",
+    "species": "glow_spider",
+    "space": "N",
+    "route_to": "P",
+    "territory_id": "web"
+   },
+   {
+    "id": "w12",
+    "species": "shade_spider",
+    "space": "P",
+    "route_to": "X",
+    "territory_id": "web"
+   },
+   {
+    "id": "w13",
+    "species": "brood_warden",
+    "space": "X",
+    "route_to": "N",
+    "territory_id": "web"
+   },
+   {
+    "id": "w14",
+    "species": "reaver_spider",
+    "space": "N",
+    "route_to": "P",
+    "territory_id": "web"
    }
   ]
  },

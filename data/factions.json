@@ -58,14 +58,15 @@
     "slag_spider",
     "gloom_spider",
     "widow_giant",
-    "cellar_spider",
-    "rock_spider",
-    "web_spider",
-    "glow_spider",
-    "shade_spider",
-    "brood_warden",
-    "reaver_spider"
-   ],
+     "cellar_spider",
+     "rock_spider",
+     "web_spider",
+     "glow_spider",
+     "shade_spider",
+     "brood_warden",
+     "reaver_spider",
+     "elder_spider"
+    ],
    "goal": "hunt",
    "desc": "Silent hunters who keep the dark as their own.",
    "form_affinity": -10

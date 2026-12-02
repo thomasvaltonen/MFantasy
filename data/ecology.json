@@ -816,6 +816,36 @@
     "climbs",
     "ambush"
    ]
+  },
+  "elder_spider": {
+   "rank": 6,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "slag_spider",
+    "gloom_spider",
+    "cellar_spider",
+    "crystal_goblin",
+    "test_enemy"
+   ],
+   "active": [
+    18,
+    6
+   ],
+   "birth_per_hour": 0.0,
+   "hunt_rate": 0.008,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   },
+   "bio": [
+    "climbs",
+    "ambush",
+    "warm"
+   ]
   }
  },
  "nest": {
