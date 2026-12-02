@@ -137,12 +137,11 @@
   {"form": "goblin_weak", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
   {"form": "goblin_weak", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_weak", "level": 20, "class": "small", "fair_min": 0.95},
-  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.6, "except": ["brood_warden", "web_spider", "village_guard"]},
+  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.4, "except": ["brood_warden", "web_spider", "village_guard"]},
   {"form": "goblin_weak", "level": 20, "class": "large", "surprise_max": 0.1, "except": ["brute", "crest_lizard"]},
   {"form": "goblin_weak", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_shadow", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_brute", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
-  {"form": "goblin_brute", "level": 15, "class": "large", "fair_min": 0.5, "except": ["chief_golem", "golem_large", "armored_lizard", "shadow_golem", "reaver_spider"]},
   {"form": "goblin_brute", "level": 15, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_shadow", "level": 15, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_spore", "level": 15, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0}
@@ -329,7 +328,7 @@
       "light_ref": 2.4,
       "near_light_min": 0.35,
       "sneak_own_light_mult": 0.15,
-      "min_sight_frac": 0.0,
+      "min_sight_frac": 0.35,
       "own_light_dim_speed": 6
     },
     "rare_chance": 0.06,

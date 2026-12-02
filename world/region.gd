@@ -1986,8 +1986,8 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 		var expected := float(hall[1]) - 3.2
 		for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
 			var f := floor_near(x + o.x, z + o.y, expected + 3.0)
-			if f.y != -INF and absf(f.y - expected) < 1.3:
-				return f
+			if f.y != -INF and absf(f.y - expected) < 1.3 and not _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(f.x, f.z)) < 2.0):
+				return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
 	return floor_at(x, z)
 
 
@@ -2005,8 +2005,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			spread_n += 1   # kaksi kulkijaa ei saa syntyä päällekkäin: päällekkäiset kapselit työnsivät pienemmän lattian läpi (F8 13:48:04)
 			wx = float(w["pos"][0]) + cos(float(spread_n) * 2.4) * 2.2 * float(spread_n)
 			wz = float(w["pos"][1]) + sin(float(spread_n) * 2.4) * 2.2 * float(spread_n)
-		_wander_taken.append(Vector2(wx, wz))
 		var home := _wander_floor(w, wx, wz)
+		_wander_taken.append(Vector2(home.x, home.z) if home.y != -INF else Vector2(wx, wz))
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
 		if home.y == -INF or goal.y == -INF:
 			continue

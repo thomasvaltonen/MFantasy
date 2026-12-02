@@ -340,7 +340,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7;   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
+  // 2.12.2026: r2 rebuilt as one faction's nest region (spaces.json r2): no separate giant, the largest resident lives in the bottom hall nest (n1)
+  R.r2.giants = [];
+  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "gloom_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }];
+  R.r2.nests = [{ id: "n1", species: "elder_spider", cap: 1, start: 1, guards: 0 }, { id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }, { id: "n3", species: "gloom_spider", cap: 4, start: 2, guards: 1 }, { id: "n4", species: "cellar_spider", cap: 3, start: 1, guards: 1 }];   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
   R.r2.lights = [{ pos: [0, 10, 0], color: [1.0, 0.45, 0.2], energy: 16, range: 60 }, { pos: [-28, 12, -4], color: [1.0, 0.55, 0.25], energy: 9, range: 40 }, { pos: [28, 12, 6], color: [0.95, 0.4, 0.2], energy: 9, range: 40 }, { pos: [0, -2, 16], color: [1.0, 0.3, 0.15], energy: 10, range: 36 }];
   R.r2.landmarks = [{ kind: "camp", pos: [-22, -6] }, { kind: "markers", pos: [36, 3] }];
 }

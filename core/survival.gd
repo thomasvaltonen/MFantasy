@@ -240,29 +240,3 @@ static func additive_kill_xp(base: float, rare_mult: float, threat_label: String
 
 # --- Aistit luolan fysiikan mukaan ------------------------------------------------------------------------------
 
-## Ilmavirran suunta (xz, yksikkövektori tai nolla) pisteessä: kehittäjän ohitus, muuten lähimmän tilan ilmavirta (spaces.json -> senses.airflow).
-static func wind_at(pos: Vector3) -> Vector2:
-	if GameState.wind_override != Vector2.ZERO:
-		return GameState.wind_override.normalized()
-	if GameState.world == null:
-		return Vector2.ZERO
-	var def := DataDB.region_def(GameState.world.current_region)
-	if not def.has("spaces"):
-		return Vector2.ZERO
-	var best := Vector2.ZERO
-	var best_d := INF
-	for k in def["spaces"]:
-		var sp: Dictionary = def["spaces"][k]
-		var h: Array = sp["hall"]
-		var d := Vector2(pos.x - float(h[0]), pos.z - float(h[2])).length()
-		if d < best_d:
-			best_d = d
-			best = Vector2(float(sp["senses"]["airflow"][0]), float(sp["senses"]["airflow"][1]))
-	return best.normalized() if best != Vector2.ZERO else Vector2.ZERO
-
-
-## Hajun kantaman kerroin: ilmavirta kantaa hajun pelaajalta saalistajalle (myötätuuli) tai pois (vastatuuli, hiipiminen vastatuuleen auttaa).
-static func scent_factor(wind: Vector2, from_player_to_enemy: Vector2) -> float:
-	if wind == Vector2.ZERO or from_player_to_enemy == Vector2.ZERO:
-		return 1.0
-	return clampf(1.0 + float(cfg()["hunt"]["wind_scent_gain"]) * wind.normalized().dot(from_player_to_enemy.normalized()), 0.3, 1.6)

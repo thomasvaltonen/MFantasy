@@ -19,9 +19,8 @@ const STATIONS := [
 	["9  Rest spot safety", "The left spot is safe, the right one dangerous (light, carcass, den nearby). Wound yourself on the plate and rest with Z; the sign shows the risk (test only)", "_station_rest"],
 	["10  Species edges", "Step on the plate: a leaper and a ranged attacker. Cover (a wall) stops both; the advance warning shows as a glow", "_station_advantages"],
 	["11  Intro", "Step on the plate to watch the intro again (skip: hold the key); you return here after the intro", "_station_intro"],
-	["12  Satiety", "The left predator is sated (lies passive), the right one hungry (smells and hunts you); states are on the sign, Appraisal (F) shows the state", "_station_satiety"],
-	["13  Airflow", "The plates switch the airflow direction: scent carries farther downwind, sneaking upwind helps; a hungry predator in the east, readings on the sign", "_station_airflow"],
-	["14  AI models", "Step on the plate: two imported (AI-generated, procedurally rigged) enemy models appear in front of you and move; you see the walk, attack and death animations", "_station_generated"],
+	["12  Satiety", "The left predator is sated and passive; the hungry one waits without a scent signal. States are on the sign, Appraisal (F) shows the state", "_station_satiety"],
+	["13  AI models", "Step on the plate: two imported (AI-generated, procedurally rigged) enemy models appear in front of you and move; you see the walk, attack and death animations", "_station_generated"],
 ]
 
 var player: Player
@@ -66,7 +65,6 @@ func _on_rest_visitor(pos: Vector3, src: Dictionary, close: bool) -> void:
 
 
 func _exit_tree() -> void:
-	GameState.wind_override = Vector2.ZERO
 	if Events.rest_visitor_requested.is_connected(_on_rest_visitor):
 		Events.rest_visitor_requested.disconnect(_on_rest_visitor)
 	GameState.autosave_enabled = true
@@ -393,26 +391,6 @@ func _station_satiety(o: Vector3) -> void:
 	_sign(o + Vector3(9, 2.2, -10), "hungry")
 	_readout(o + Vector3(0, 2.4, 2), func() -> String:
 		return "vasen: %s %.2f | oikea: %s %.2f" % [Enemy.S.keys()[fed.state], fed.satiety, Enemy.S.keys()[hungry.state], hungry.satiety])
-
-
-func _station_airflow(o: Vector3) -> void:
-	var hunter := Enemy.new()
-	hunter.monster_id = "skirmisher"
-	hunter.region_id = "testworld"
-	hunter.roamer_id = "t_wind"
-	add_child(hunter)
-	hunter.global_position = o + Vector3(20, 0.1, 0)
-	hunter.set_presence("home", hunter.global_position)
-	hunter.satiety = 0.05
-	_pad(o + Vector3(-8, 0, 4), func() -> void: GameState.wind_override = Vector2(1, 0))    # tuuli itään: haju kantaa saalistajalle
-	_pad(o + Vector3(0, 0, 4), func() -> void: GameState.wind_override = Vector2(-1, 0))   # tuuli länteen: haju poispäin
-	_pad(o + Vector3(8, 0, 4), func() -> void: GameState.wind_override = Vector2.ZERO)
-	_sign(o + Vector3(-8, 1.6, 4), "wind east")
-	_sign(o + Vector3(0, 1.6, 4), "wind west")
-	_sign(o + Vector3(8, 1.6, 4), "ei tuulta")
-	_readout(o + Vector3(0, 2.4, 8), func() -> String:
-		var f := Survival.scent_factor(Survival.wind_at(hunter.global_position), Vector2(hunter.global_position.x - player.global_position.x, hunter.global_position.z - player.global_position.z))
-		return "tuuli %s | hajun kantama x%.2f | saalistaja %s" % [str(GameState.wind_override), f, Enemy.S.keys()[hunter.state]])
 
 
 func _station_placement(o: Vector3) -> void:

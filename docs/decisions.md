@@ -547,3 +547,9 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 29.11.2026: **Lajit huomaavat toisensa (käyttäjä hyväksyi).** Sodassa olevat ryhmät eivät seiso enää vierekkäin reagoimatta; yhteenotot ovat hitaita (puremaväli 1,2 s, vahinko 40 %), rajattuja (12 m) ja jäähtyvät, jotta pelaaja ehtii käyttää niitä hyväkseen eikä alue tyhjene itsestään. Sijoittelusääntö: kulkija ei synny sodassa olevan lajin viereen (alle 12 m) eikä toisen ryhmän heimopesään.
 
 29.11.2026: **Ei E-tutkittavia pieniä merkkejä (käyttäjä).** Tutkiminen kuuluu F-konseptille; satunnaiset kivi- ja luumerkit poistettiin eikä niitä korvattu. Pienet löydöt näyttävät sisältönsä ikkunassa, josta pelaaja poimii itse.
+
+2.12.2026: **Hiipivä isku ×4 (käyttäjä vahvisti).** Copilotin 1.12. tekemä puolitus (`combat.sneak_attack_mult` 8 → 4) pidetään. `size_limits`: heikon goblinin L20 yllätysraja vertaisia vastaan 0,6 → 0,4 (mitattu 0,42–0,49). Kilon 2.12. lisäämä rivi "goblin_brute L15 voittaa suuret ≥ 0,5" poistettu: arvio antoi 0,01–0,16 (stone_golem 0,12), joten väite "voitettavissa tasolla 15" ei pidä; jos se halutaan, tarvitaan oikea tasapainotus.
+
+2.12.2026: **Ei erillistä hajujälkeä eikä ilmavirtaa (Kilo, otettu käyttöön).** Pelaajan askeljälki ja tilojen ilmavirtaan perustuva hajun kantama poistettu; nälkäiset saalistajat seuraavat vain raatojen ja raahatun saaliin hajua (`survival.json` `hunt.corpse_scent_*`, `drag_scent_*`). Testimaailman ilmavirta-asema poistettu. Käyttäjä ei ole vielä pelitestannut.
+
+2.12.2026: **r2 yhden ryhmittymän pesäalueena (Kilo, korjattu generaattoriin).** r2:n sisältö on nyt `tools/gen_regions.js`:ssä ja `spaces.json`:ssa (Kilo muokkasi alun perin vain generoitua `regions.json`:ia, joka oli myös väärin koodattu). Erillistä jättiläistä ei ole; alimman salin pesä (n1) on alueen suurin asukas (cap 1, start 1). Reviirit: web (P, X), cellar (N, E), elder (L, W). Pesien johtajat 50 % todennäköisyydellä.

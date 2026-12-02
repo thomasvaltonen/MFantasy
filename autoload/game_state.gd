@@ -5,8 +5,8 @@ extends Node
 var seed_value: int = 0
 var rng := RandomNumberGenerator.new()
 var warm_neighbors := true   # naapurialueiden taustalämmitys (testit kytkevät pois: säikeet jumittivat ja hidastivat ajoa)
-var wind_override := Vector2.ZERO   # kehittäjän ilmavirta (testimaailma); nolla = käytetään tilan dataa
-var trail: Array = []          # pelaajan jäljet [paikka, aika]: saalistajat seuraavat tuoreita jälkiä
+var corpse_scent_marks: Array[Dictionary] = []
+var drag_scent_trail: Array[Dictionary] = []
 var noise_pos := Vector3.ZERO   # viimeisin taistelun ääni (lepopaikan turvallisuus)
 var noise_t := -1.0e9
 var run_started_msec: int = 0
@@ -87,6 +87,8 @@ func new_run(p_seed: int = -1) -> void:
 	var use_save := not pending_load.is_empty()
 	if use_save:
 		p_seed = int(pending_load["seed"])
+	corpse_scent_marks.clear()
+	drag_scent_trail.clear()
 	seed_value = p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
 	won = false
 	_dead = false
@@ -176,25 +178,61 @@ func run_seconds() -> float:
 	return (Time.get_ticks_msec() - run_started_msec) / 1000.0
 
 
-func note_trail(pos: Vector3) -> void:
+func note_corpse_scent(pos: Vector3, region_id: String) -> void:
 	var h: Dictionary = DataDB.survival["hunt"]
 	var now := Time.get_ticks_msec() / 1000.0
-	if trail.is_empty() or (trail[-1][0] as Vector3).distance_to(pos) >= float(h["trail_step_m"]):
-		trail.append([pos, now])
-		if trail.size() > int(h["trail_max"]):
-			trail.pop_front()
+	corpse_scent_marks.append({"pos": pos, "time": now, "region": region_id})
+	while corpse_scent_marks.size() > int(h["corpse_scent_max"]):
+		corpse_scent_marks.pop_front()
 
 
-## Tuorein jälki enintään range metrin päässä pisteestä (null, jos ei ole).
-func freshest_trail(from: Vector3, range_m: float, max_age: float) -> Variant:
+func note_drag_scent(pos: Vector3, region_id: String) -> void:
+	var h: Dictionary = DataDB.survival["hunt"]
+	if not drag_scent_trail.is_empty():
+		var last: Dictionary = drag_scent_trail.back()
+		if str(last["region"]) == region_id and (last["pos"] as Vector3).distance_to(pos) < float(h["drag_scent_step_m"]):
+			return
+	var now := Time.get_ticks_msec() / 1000.0
+	drag_scent_trail.append({"pos": pos, "time": now, "region": region_id})
+	while drag_scent_trail.size() > int(h["drag_scent_max"]):
+		drag_scent_trail.pop_front()
+
+
+func nearest_corpse_scent(from: Vector3, region_id: String, ignored: Array[Dictionary]) -> Variant:
+	var h: Dictionary = DataDB.survival["hunt"]
+	return _scent_mark(corpse_scent_marks, from, region_id, float(h["corpse_scent_range"]), float(h["corpse_scent_age_s"]), ignored, false)
+
+
+func freshest_drag_scent(from: Vector3, region_id: String, ignored: Array[Dictionary]) -> Variant:
+	var h: Dictionary = DataDB.survival["hunt"]
+	return _scent_mark(drag_scent_trail, from, region_id, float(h["drag_scent_range"]), float(h["drag_scent_age_s"]), ignored, true)
+
+
+func _scent_mark(marks: Array[Dictionary], from: Vector3, region_id: String, range_m: float, max_age: float, ignored: Array[Dictionary], prefer_freshest: bool) -> Variant:
 	var now := Time.get_ticks_msec() / 1000.0
 	var best: Variant = null
-	var best_age := INF
-	for t in trail:
-		var age := now - float(t[1])
-		if age <= max_age and age < best_age and (t[0] as Vector3).distance_to(from) <= range_m:
-			best_age = age
-			best = t[0]
+	var best_value := INF
+	for mark in marks:
+		if str(mark["region"]) != region_id:
+			continue
+		var age := now - float(mark["time"])
+		if age < 0.0 or age > max_age:
+			continue
+		var pos: Vector3 = mark["pos"]
+		var distance := pos.distance_to(from)
+		if distance > range_m:
+			continue
+		var was_investigated := false
+		for entry in ignored:
+			if float(entry["until"]) > now and (entry["pos"] as Vector3).distance_to(pos) < 1.0:
+				was_investigated = true
+				break
+		if was_investigated:
+			continue
+		var value := age if prefer_freshest else distance
+		if value < best_value:
+			best_value = value
+			best = pos
 	return best
 
 

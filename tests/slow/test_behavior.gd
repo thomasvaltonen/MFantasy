@@ -1,25 +1,5 @@
 extends GutTest
-## Vihollisten käytös: kylläisyys näkyy käytöksessä, ääni kulkee käytäviä pitkin (ei kiven läpi), haju ilmavirran mukana, pelon maisema.
-
-func test_scent_factor_follows_the_wind() -> void:
-	var east := Vector2(1, 0)
-	assert_gt(Survival.scent_factor(east, Vector2(1, 0)), 1.2, "myötätuuleen haju kantaa kauemmas")
-	assert_lt(Survival.scent_factor(east, Vector2(-1, 0)), 0.8, "vastatuuleen haju ei kanna")
-	assert_almost_eq(Survival.scent_factor(east, Vector2(0, 1)), 1.0, 0.01, "sivutuuli ei vaikuta")
-	assert_eq(Survival.scent_factor(Vector2.ZERO, Vector2(1, 0)), 1.0)
-
-
-func test_every_start_space_defines_a_wind_direction_and_wind_lookup_uses_it() -> void:
-	GameState.new_world(5)
-	for k in DataDB.region_def("r1")["spaces"]:
-		var af: Array = DataDB.region_def("r1")["spaces"][k]["senses"]["airflow"]
-		var h: Array = DataDB.region_def("r1")["spaces"][k]["hall"]
-		var w := Survival.wind_at(Vector3(float(h[0]), 0.0, float(h[2])))
-		assert_gt(w.length(), 0.9, "%s: ilmavirta" % k)
-		assert_almost_eq(w.x, Vector2(float(af[0]), float(af[1])).normalized().x, 0.01)
-	GameState.wind_override = Vector2(0, 5)
-	assert_eq(Survival.wind_at(Vector3.ZERO), Vector2(0, 1), "kehittäjän ohitus")
-	GameState.wind_override = Vector2.ZERO
+## Vihollisten käytös: kylläisyys, rajatut aistivihjeet, äänen kulku ja pelon maisema.
 
 
 var _room: Node
@@ -43,7 +23,6 @@ func _scene() -> Array:
 	var p: Player = get_tree().get_first_node_in_group("player")
 	p.vitals.hp = p.vitals.max_hp
 	p.resting = false
-	GameState.wind_override = Vector2.ZERO
 	GameState.world.play_seconds = 0.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()

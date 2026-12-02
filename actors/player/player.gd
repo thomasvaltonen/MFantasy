@@ -90,6 +90,8 @@ var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--godmode") or OS.get_environment("GORBAVE_GODMODE") == "1":
+		immortal = true
 	Events.enemy_killed.connect(_on_enemy_killed_heal)
 	Events.dealt_damage.connect(_note_combat)
 	Events.safe_rest.connect(func() -> void: vitals.heal(99999.0))
@@ -503,7 +505,7 @@ func _physics_process(delta: float) -> void:
 	_threat_cd = maxf(0.0, _threat_cd - delta)
 	_clock += delta
 	var starve_dps := run.tick_hunger(delta)
-	if starve_dps > 0.0 and state != State.DEAD:
+	if starve_dps > 0.0 and state != State.DEAD and not immortal:
 		vitals.damage(starve_dps * delta)
 		if vitals.is_dead():
 			_die("Hunger")
@@ -1300,7 +1302,7 @@ func _tick_air(delta: float) -> void:
 	if head_submerged():
 		Events.counter.emit("swim_seconds", delta)
 		air = maxf(0.0, air - delta / float(c["seconds"]) * (1.0 - clampf(mod("air_save"), 0.0, 0.8)))
-		if air <= 0.0:
+		if air <= 0.0 and not immortal:
 			vitals.damage(float(c["drown_dps"]) * delta)
 			if vitals.is_dead():
 				_die("Drowned")
@@ -1373,6 +1375,10 @@ func _tick_dodge(delta: float) -> void:
 
 
 func is_invulnerable() -> bool:
+	if OS.get_cmdline_user_args().has("--no-damage") or OS.get_environment("GORBAVE_NO_DAMAGE") == "1":
+		return true
+	if OS.get_cmdline_user_args().has("--godmode") or OS.get_environment("GORBAVE_GODMODE") == "1":
+		return true
 	return state == State.DEAD or (state == State.DODGE and _dodge_t < float(cfg["dodge_iframes"]) + mod("dodge_iframes_add"))
 
 

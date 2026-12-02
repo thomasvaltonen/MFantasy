@@ -14,7 +14,8 @@ func _scene() -> void:
 		await get_tree().physics_frame
 	p = tw.player
 	p.global_position = Vector3(-25, 0.3, 20)
-	GameState.trail = []
+	GameState.corpse_scent_marks.clear()
+	GameState.drag_scent_trail.clear()
 
 
 func _enemy(species: String, pos: Vector3) -> Enemy:
