@@ -1786,10 +1786,34 @@
    }
   },
   "wanderers": [
-   {"id": "w1", "species": "test_enemy", "space": "B", "route_to": "C"},
-   {"id": "w10", "species": "test_enemy", "space": "B", "route_to": "C", "off": [0.8, 2.6]},
-   {"id": "w11", "species": "skirmisher", "space": "U", "route_to": "U"},
-   {"id": "w3", "species": "test_enemy", "space": "C", "route_to": "B"},
+   {
+    "id": "w1",
+    "species": "test_enemy",
+    "space": "B",
+    "route_to": "C"
+   },
+   {
+    "id": "w10",
+    "species": "test_enemy",
+    "space": "B",
+    "route_to": "C",
+    "off": [
+     0.8,
+     2.6
+    ]
+   },
+   {
+    "id": "w11",
+    "species": "skirmisher",
+    "space": "U",
+    "route_to": "U"
+   },
+   {
+    "id": "w3",
+    "species": "test_enemy",
+    "space": "C",
+    "route_to": "B"
+   },
    {
     "id": "w4",
     "species": "test_enemy",
@@ -1802,18 +1826,42 @@
     "space": "E",
     "route_to": "K"
    },
-   {"id": "w8", "species": "rock_lizard", "space": "T", "route_to": "L", "grazing": true, "grazing_spots": [[34.0, 22.0]]},
-   {"id": "w6", "species": "rock_lizard", "space": "L", "route_to": "T", "off": [-1.5, -1.5]},
+   {
+    "id": "w8",
+    "species": "slag_spider",
+    "space": "T",
+    "route_to": "L",
+    "grazing": true,
+    "grazing_spots": [
+     [
+      34.0,
+      22.0
+     ]
+    ],
+    "nest_id": "n3"
+   },
    {
     "id": "w9",
     "species": "skirmisher",
     "space": "N",
     "route_to": "O"
-   },
-   {"id": "w12", "species": "crest_lizard", "space": "L", "route_to": "K", "temper": "territorial", "off": [-1.5, 1.0]}
+   }
   ],
   "sentinels": [
-   {"id": "s1", "species": "golem_large", "space": "G", "pos": [-10.8, -35.8], "angle_deg": 150, "facing": [-0.1, 0.99]}
+   {
+    "id": "s1",
+    "species": "golem_large",
+    "space": "G",
+    "pos": [
+     -10.8,
+     -35.8
+    ],
+    "angle_deg": 150,
+    "facing": [
+     -0.1,
+     0.99
+    ]
+   }
   ]
  },
  "r2": {
@@ -3218,17 +3266,39 @@
     "route_to": "R",
     "territory_id": "hearth"
    },
-   {"id": "w2", "species": "slag_spider", "space": "P", "route_to": "X", "territory_id": "web"},
+   {
+    "id": "w2",
+    "species": "slag_spider",
+    "space": "P",
+    "route_to": "X",
+    "territory_id": "web"
+   },
    {
     "id": "w4",
     "species": "ember_goblin",
     "space": "W",
     "route_to": "R",
-    "off": [-2.0, -1.5],
+    "off": [
+     -2.0,
+     -1.5
+    ],
     "territory_id": "hearth"
    },
-   {"id": "w5", "species": "earth_golem", "space": "S", "route_to": "E", "grazing": true, "territory_id": "mineral_grazer"},
-   {"id": "w6", "species": "slag_spider", "space": "X", "route_to": "P", "territory_id": "web"},
+   {
+    "id": "w5",
+    "species": "earth_golem",
+    "space": "S",
+    "route_to": "E",
+    "grazing": true,
+    "territory_id": "mineral_grazer"
+   },
+   {
+    "id": "w6",
+    "species": "slag_spider",
+    "space": "X",
+    "route_to": "P",
+    "territory_id": "web"
+   },
    {
     "id": "w8",
     "species": "rock_lizard",
@@ -3241,7 +3311,10 @@
     "space": "W",
     "route_to": "R",
     "species": "ember_goblin",
-    "off": [2.0, -2.5],
+    "off": [
+     2.0,
+     -2.5
+    ],
     "territory_id": "hearth"
    }
   ]
@@ -4960,19 +5033,31 @@
     "route_to": "P"
    },
    {
-    "id": "w4", "off": [-2.5, -3.0],
+    "id": "w4",
+    "off": [
+     -2.5,
+     -3.0
+    ],
     "species": "skirmisher",
     "space": "G",
     "route_to": "N"
    },
    {
-    "id": "w5", "off": [-2.0, -2.5],
+    "id": "w5",
+    "off": [
+     -2.0,
+     -2.5
+    ],
     "species": "crystal_goblin",
     "space": "S",
     "route_to": "Q"
    },
    {
-    "id": "w6", "off": [-3.0, -2.5],
+    "id": "w6",
+    "off": [
+     -3.0,
+     -2.5
+    ],
     "species": "rock_lizard",
     "space": "Q",
     "route_to": "H"

@@ -301,34 +301,6 @@
    "speed_mult": -0.015
   }
  },
- "shockwave": {
-  "name": "Shockwave",
-  "type": "active",
-  "max_level": 10,
-  "desc": "Strikes the ground and hurls nearby foes backward. Costs MP.",
-  "buy": {
-   "cost": 3,
-   "when": {
-    "stat": "level",
-    "gte": 2
-   }
-  },
-  "mastery": {
-   "use_shockwave": 2
-  },
-  "active": {
-   "cooldown": 7,
-   "mp": 8,
-   "stamina": 0,
-   "effect": {
-    "type": "burst",
-    "radius": 3.2,
-    "damage": 7,
-    "knockback": 9
-   },
-   "scale_per_level": 0.12
-  }
- },
  "frenzy": {
   "name": "Frenzy",
   "type": "active",
