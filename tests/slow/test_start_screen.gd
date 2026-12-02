@@ -43,6 +43,11 @@ func test_main_menu_has_play_test_settings_credits_quit() -> void:
 	var s: StartScreen = load("res://ui/start_screen.tscn").instantiate()
 	add_child_autofree(s)
 	await get_tree().process_frame
+	var title_found := false
+	for label in s.find_children("*", "Label", true, false):
+		if (label as Label).text == "GORBAVE":
+			title_found = true
+	assert_true(title_found, "aloitusnäytössä näkyy pelin nimi")
 	var t := _menu_texts(s)
 	assert_eq(t[0], "Play")
 	assert_false("Continue" in t, "Jatka ei ole päävalikossa (se on maailmalistassa)")

@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-02 - Pelin nimeksi Gorbave
+Päätös (käyttäjä): pelin näkyvä nimi ja Windows-sovelluksen nimi on Gorbave.
+Syy: käyttäjän valinta.
+Vaikutus: aloitusnäytön otsikko, projektin nimi, Windows-tuotetiedot ja vientitiedoston nimi.
+
 ## 2026-12-01 - Toistuvan tappojen XP-vähennys poistettu
 Päätös (käyttäjä): saman lajin toistuva tappo ei enää vähennä XP-palkkiota.
 Syy: mekanismi koettiin huonoksi.

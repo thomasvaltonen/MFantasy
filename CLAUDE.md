@@ -107,6 +107,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 ## 8. Nykytila (21.11.2026)
 
 Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vaiheistus on arkistossa (`docs/archive/`). Järjestelmätasolla:
+- Pelin nimi on Gorbave (aloitusnäytön otsikko ja Windows-sovelluksen nimi; päätös 2.12.2026).
 - Liikkuva goblin, taistelu, väistö, hiiviskely, tila-automaatilla ja navigoinnilla toimivat viholliset (13 lajia), kolme kokoluokkaa: tavalliset, suuret ja jättiläiset (ei aluepomoja).
 - Taso, osaaminen, 38 taitoa (4 piilotettua, 4 yhdistymistä), Arviointi, järjestelmäviestit, HUD, tallennus ja autosave.
 - Evoluutio: ehtokieli, evoluutioruutu, 10 muotoa 4 tasolla (tasot 0–3), 1 data-merkitty piilotettu haara; nälkä, syöminen, esineet, varustejärjestelmä (5 paikkaa, ikonit, arkut/loot-ikkuna; varusteet eivät näy hahmomallilla, ks. decisions.md 22.11.).
@@ -290,7 +291,6 @@ Alkuperäiset vaiheet 0–6 on toteutettu ja vaihe 7 osittain; alkuperäinen vai
 7. **Taitomäärä ja piilotetut:** 38 taitoa, joista 4 piilotettua (tavoite noin kolmasosa) — lisää piilotettuja tai päätä muuttaa tavoitetta.
 8. **Ryhmittymiä 4 → 4–6** ja ulkomaailman sisällön laajentaminen (pääjuonen yhteydessä); alueita 6 (tavoite 6–10).
 9. **F9-debugtila** (F8-bugiraportti on toteutettu) tai poista maininta, jos ei tarvita.
-10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
 11. **Luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.
 12. **Torni-alue (r5), yläkerrokset (korjattu 22.11., pelitestaamatta):** syy oli ramppien ja kehän päällekkäisyys (kehän ilma söi rampin lattian). Kehä on nyt puolikas, spiraalit leveämmät, sivukammio siirretty, ja kulkuyhteystesti kattaa koko alueen ilman ohitusta. Esineet yläkerroksissa (`item_max_y` poistettu). Jäljellä: kammiot yläkerroksiin. R2:n länsinen sivukammio on asutuksessa (22.11., oma ramppi); itäinen matala yläkammio on edelleen poissa (3 ramppiyritystä ei yhdistänyt sitä; kammion lattia on y 24,5 ja reitti vaatisi yli 55 m pitkän loivan rampin; mittaustyökalu `debug/nav_probe2.tscn`).
 13. **Ulkoalue ja kylä:** kylässä ei ole vielä asukkaita eikä sisätiloja (talot ovat umpinaisia ulkoa katsottuina, ovi auki); lisää asukkaat ja dialogi (liittyy kohtaan 1). Ulkoalueen suorituskyky ja ulkoasu vaativat käyttäjän testauksen.

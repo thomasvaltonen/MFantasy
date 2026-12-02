@@ -100,6 +100,8 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Työn alla
 
+**Pelin nimi.** Vaihda aloitusruudun nimi ja Windows-sovelluksen tiedot Gorbaveksi; vie tiedosto nimellä `build/Gorbave.exe`.
+
 **Aloitusruudun tausta (23.11., käyttäjä).** Tykkäsin vanhasta aloitusruudusta, jossa luolan muodot pyörivät taustalla. Nykyisen taustan voi ottaa kokonaan pois ja laittaa vanhan luolan muotojen pyörimisen taustalle. (Agentti B: tausta vaihdettu kameralennoksi pelin omassa luolassa vinjetilla; odottaa käyttäjän katsomista.)
 
 (agentti siirtää tähän tehtävän, kun aloittaa sen)

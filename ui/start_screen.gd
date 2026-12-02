@@ -210,7 +210,7 @@ void fragment() { vec2 uv = UV - 0.5; float v = smoothstep(0.2, 0.85, length(uv 
 	_ui.add_child(vig)
 
 	var title := Label.new()
-	title.text = str(DataDB.balance.get("ui", {}).get("title", "GOBLIN"))
+	title.text = str(DataDB.balance.get("ui", {}).get("title", "GORBAVE"))
 	title.add_theme_font_override("font", Noir.caps_font(18, 700))
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_color_override("font_color", Noir.SEL)
