@@ -30,43 +30,65 @@ func _enemy(species: String, pos: Vector3) -> Enemy:
 
 func test_hungry_predator_hunts_the_player_but_a_sated_one_does_not() -> void:
 	await _scene()
+	GameState.corpse_scent_marks.clear()
+	GameState.drag_scent_trail.clear()
 	var hungry := _enemy("skirmisher", Vector3(-25, 0.1, 2))
 	hungry.satiety = 0.1
 	var sated := _enemy("skirmisher", Vector3(-40, 0.1, 2))
 	sated.satiety = 1.0
-	for _i in 90:
+	for _i in 30:
 		await get_tree().physics_frame
 		p.global_position = Vector3(-25, 0.3, 20)
-	assert_true(hungry.state in [Enemy.S.HUNT, Enemy.S.CHASE], "nälkäinen saalistaja lähtee metsästämään pelaajaa (tila %d)" % hungry.state)
-	assert_eq(hungry.presence_reason, "hunting", "metsästys on läsnäolon syy")
+	assert_true(hungry.state in [Enemy.S.IDLE, Enemy.S.WANDER], "normaali liike ei houkuttele nälkäistäkään hajulla (tila %d)" % hungry.state)
+	GameState.note_corpse_scent(Vector3(-25, 0, 6), hungry.region_id)
+	for _i in 30:
+		await get_tree().physics_frame
+	assert_true(hungry.state in [Enemy.S.HUNT, Enemy.S.CHASE, Enemy.S.SEARCH], "nälkäinen saalistaja tutkii ruumishajun (tila %d)" % hungry.state)
 	assert_true(sated.state in [Enemy.S.IDLE, Enemy.S.WANDER], "kylläinen on passiivinen (tila %d)" % sated.state)
 
 
 func test_only_starving_non_predators_hunt() -> void:
 	await _scene()
+	GameState.corpse_scent_marks.clear()
+	GameState.drag_scent_trail.clear()
 	var peaceful := _enemy("test_enemy", Vector3(-25, 0.1, 5))
 	peaceful.satiety = 0.4
 	var starving := _enemy("test_enemy", Vector3(-35, 0.1, 5))
 	starving.satiety = 0.05
-	for _i in 90:
+	GameState.note_corpse_scent(Vector3(-35, 0, 8), starving.region_id)
+	for _i in 30:
 		await get_tree().physics_frame
 		p.global_position = Vector3(-25, 0.3, 20)
 		peaceful.satiety = 0.4
-	assert_true(starving.state in [Enemy.S.HUNT, Enemy.S.CHASE], "nälkiintynyt ottaa riskin (tila %d)" % starving.state)
+	assert_true(starving.state in [Enemy.S.HUNT, Enemy.S.CHASE, Enemy.S.SEARCH], "nälkiintynyt ottaa riskin ja tutkii hajun (tila %d)" % starving.state)
+	assert_true(peaceful.state in [Enemy.S.IDLE, Enemy.S.WANDER], "ei-nälkiintynyt ei lähde hajun perään (tila %d)" % peaceful.state)
 
 
 func test_fresh_trail_attracts_hunters_but_old_trail_does_not() -> void:
 	await _scene()
 	var e := _enemy("skirmisher", Vector3(-25, 0.1, 0))
 	e._find_player()
-	GameState.wind_override = Vector2(1, 0)   # sivutuuli: hajun kantama ei muutu
-	p.global_position = Vector3(-25, 0.3, 28)   # kaukana: ei hajua eikä ääntä
+	p.global_position = Vector3(-25, 0.3, 28)   # kaukana: ei näköä eikä ääntä
+	assert_null(e._scent_target(), "normaali liike tai paikallaanolo ei jätä hajujälkeä")
+
+	GameState.corpse_scent_marks.clear()
+	GameState.drag_scent_trail.clear()
 	var now := Time.get_ticks_msec() / 1000.0
-	GameState.trail = [[Vector3(-25, 0, 8), now - 5.0]]
-	assert_not_null(e._scent_target(), "tuore jälki houkuttelee")
-	GameState.trail = [[Vector3(-25, 0, 8), now - 500.0]]
-	assert_null(e._scent_target(), "vanha jälki ei houkuttele")
-	GameState.wind_override = Vector2.ZERO
+	var corpse_pos := Vector3(-25, 0, 6)
+	GameState.corpse_scent_marks.append({"pos": corpse_pos, "time": now - 5.0, "region": e.region_id})
+	assert_eq(e._scent_target(), corpse_pos, "tuore ruumis houkuttelee tutkimaan ruumiin sijaintia")
+
+	GameState.corpse_scent_marks.clear()
+	GameState.corpse_scent_marks.append({"pos": corpse_pos, "time": now - 500.0, "region": e.region_id})
+	assert_null(e._scent_target(), "vanha ruumishaju ei houkuttele")
+
+	var drag_pos := Vector3(-25, 0, 7)
+	GameState.drag_scent_trail.append({"pos": drag_pos, "time": now - 2.0, "region": e.region_id})
+	assert_eq(e._scent_target(), drag_pos, "tuore raahausjälki houkuttelee")
+
+	GameState.drag_scent_trail.clear()
+	GameState.drag_scent_trail.append({"pos": drag_pos, "time": now - 500.0, "region": e.region_id})
+	assert_null(e._scent_target(), "vanha raahausjälki ei houkuttele")
 
 
 func test_territorial_defender_does_not_follow_beyond_its_territory_but_a_hunter_does() -> void:

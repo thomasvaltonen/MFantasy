@@ -330,10 +330,10 @@ func _can_notice_player() -> bool:
 # --- Päivitys ---------------------------------------------------------------
 
 var satiety := 1.0            # kylläisyys 0..1: syönyt saalistaja on passiivinen, nälkäinen ottaa riskejä (data/survival.json -> hunt)
-var _hunt_player := false
+var _investigating_scent := false
 var _hunt_goal := Vector3.ZERO
 var _hunt_scan_t := 0.0
-var _saved_presence: Array = []
+var _investigated_scent_positions: Array[Dictionary] = []
 var _prev_state := S.IDLE
 var _end_reason := "muu"
 
@@ -1580,7 +1580,7 @@ func _lunge_aim(lp: Dictionary) -> Vector3:
 
 
 func _begin_search() -> void:
-	_end_player_hunt()
+	_end_scent_investigation()
 	state = S.SEARCH
 	_t = 0.0
 
@@ -1593,7 +1593,7 @@ func _tick_search(delta: float) -> void:
 	if _scavenge_tick(delta):
 		return
 	if _learn_fx("search_mult") > 1.0 and _player_alive():
-		var tr: Variant = GameState.freshest_trail(global_position, float(DataDB.survival["hunt"]["trail_range"]), float(DataDB.survival["hunt"]["trail_age_s"]))
+		var tr: Variant = GameState.freshest_drag_scent(global_position, region_id, _investigated_scent_positions)
 		if tr != null:
 			_search_pos = tr   # oppinut seuraa jälkiä
 	var d := _search_pos - global_position
@@ -2065,6 +2065,7 @@ func _die() -> void:
 	get_tree().create_timer(3.2).timeout.connect(_ground_corpse)
 	if cfg.has("corpse") and get_parent() != null:
 		Pickup.spawn_corpse(get_parent(), self, str(cfg["corpse"]))
+		GameState.note_corpse_scent(global_position, region_id)
 		_corpse_tween = create_tween()
 		_corpse_tween.tween_interval(CORPSE_TIME * (6.0 if tribe_watch != null else 1.0))   # heimon ruumis säilyy, kunnes ehditään löytää
 		_corpse_tween.tween_callback(queue_free)
@@ -2768,9 +2769,9 @@ func _eco_scan() -> void:
 		if foe != null:
 			_start_war(foe)
 			return
-	# 1b) pelaaja on saalis: nälkäinen laji metsästää häntä (haju, ääni ja jäljet houkuttelevat)
+	# 1b) nälkäinen laji tutkii lähellä olevan ruhon tai raahausjäljen
 	_hunt_scan_t -= 0.5
-	if _try_hunt_player():
+	if _try_investigate_scent():
 		return
 	# 2) saalistaja etsii saalista
 	if (my_info.get("prey", []) as Array).is_empty() or _is_resting() or not (state == S.IDLE or state == S.WANDER):
@@ -2795,22 +2796,15 @@ func _eco_scan() -> void:
 		_bite_t = 0.0
 
 
-## Metsästys on läsnäolon syy: haju (kantama, hiipiessä puolet), pelaajan ääni ja tuoreet jäljet houkuttelevat nälkäistä.
 func _scent_target() -> Variant:
-	var h: Dictionary = DataDB.survival["hunt"]
-	var d := global_position.distance_to(_player.global_position)
-	var scent := float(h["scent_range"]) * (float(h["sneak_scent_mult"]) if _player.sneaking else 1.0)
-	if _player.is_carrying():
-		scent *= float(DataDB.survival["carry"]["scent_mult"])   # kannettu ruho haisee ja jättää verijäljen
-	var to_enemy := Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z)
-	scent *= Survival.scent_factor(Survival.wind_at(global_position), to_enemy)   # ilmavirta kantaa hajun myötätuuleen
-	if d <= maxf(scent, _player.noise_radius() * float(h["noise_mult"])):
-		return _player.global_position
-	return GameState.freshest_trail(global_position, float(h["trail_range"]), float(h["trail_age_s"]))
+	var corpse: Variant = GameState.nearest_corpse_scent(global_position, region_id, _investigated_scent_positions)
+	if corpse != null:
+		return corpse
+	return GameState.freshest_drag_scent(global_position, region_id, _investigated_scent_positions)
 
 
-func _try_hunt_player() -> bool:
-	if _hunt_player or _is_resting() or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or (_react() != "normal" and not is_hungry()) or is_friendly_to_player():
+func _try_investigate_scent() -> bool:
+	if _investigating_scent or _is_resting() or not (state == S.IDLE or state == S.WANDER) or not _player_alive() or (_react() != "normal" and not is_hungry()) or is_friendly_to_player():
 		return false
 	var h: Dictionary = DataDB.survival["hunt"]
 	var predator := not (Ecology.species(monster_id).get("prey", []) as Array).is_empty()
@@ -2819,42 +2813,57 @@ func _try_hunt_player() -> bool:
 	var goal: Variant = _scent_target()
 	if goal == null:
 		return false
-	_hunt_player = true
+	_investigating_scent = true
 	_hunt_goal = goal
-	_saved_presence = [presence_reason, presence_anchor, has_anchor]
-	set_presence("hunting", _player.global_position)
 	_prey = null
 	state = S.HUNT
 	_t = 0.0
 	return true
 
 
-func _end_player_hunt() -> void:
-	if not _hunt_player:
+func _remember_scent_goal() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	_investigated_scent_positions = _investigated_scent_positions.filter(func(mark: Dictionary) -> bool: return float(mark["until"]) > now)
+	for mark in _investigated_scent_positions:
+		if (mark["pos"] as Vector3).distance_to(_hunt_goal) < 1.0:
+			return
+	var ignore_s := float(DataDB.survival["hunt"]["scent_ignore_s"])
+	_investigated_scent_positions.append({"pos": _hunt_goal, "until": now + ignore_s})
+	while _investigated_scent_positions.size() > int(DataDB.survival["hunt"]["drag_scent_max"]):
+		_investigated_scent_positions.pop_front()
+
+
+func _end_scent_investigation(search_last_signal := false) -> void:
+	if not _investigating_scent:
 		return
-	_hunt_player = false
-	if not _saved_presence.is_empty():
-		presence_reason = str(_saved_presence[0])
-		presence_anchor = _saved_presence[1]
-		has_anchor = bool(_saved_presence[2])
-		_saved_presence = []
+	_investigating_scent = false
+	if search_last_signal:
+		_search_pos = _hunt_goal
+		state = S.SEARCH
+	else:
+		state = S.IDLE
+	_t = 0.0 if search_last_signal else 2.0
 
 
-func _tick_player_hunt(delta: float) -> void:
+func _tick_scent_investigation(delta: float) -> void:
+	var h: Dictionary = DataDB.survival["hunt"]
 	_hunt_scan_t -= delta
 	if _hunt_scan_t <= 0.0:
-		_hunt_scan_t = float(DataDB.survival["hunt"]["scan_interval_s"])
+		_hunt_scan_t = float(h["scent_scan_s"])
 		var g: Variant = _scent_target()
-		if g != null:
-			_hunt_goal = g
-			_t = minf(_t, float(DataDB.survival["hunt"]["give_up_s"]) * 0.5)   # tuore jälki pitää metsästyksen käynnissä
-	var tenacity := float(Survival.chase_params(monster_id, "hunting")["tenacity"])
-	if _t > float(DataDB.survival["hunt"]["give_up_s"]) * tenacity or _is_resting() or global_position.distance_to(_hunt_goal) < 1.5:
-		_end_player_hunt()
-		state = S.IDLE
-		_t = 2.0
+		if g == null:
+			_end_scent_investigation(true)
+			return
+		_hunt_goal = g
+	if _t > float(h["scent_investigate_s"]) or _is_resting():
+		_remember_scent_goal()
+		_end_scent_investigation(true)
 		return
-	_move_to(_hunt_goal, _chase_speed() * float(DataDB.survival["hunt"]["move_mult"]), delta)
+	if global_position.distance_to(_hunt_goal) < 1.5:
+		_remember_scent_goal()
+		_end_scent_investigation(true)
+		return
+	_move_to(_hunt_goal, _chase_speed() * float(h["scent_move_mult"]), delta)
 
 
 func _tick_hunt(delta: float) -> void:
@@ -2862,8 +2871,8 @@ func _tick_hunt(delta: float) -> void:
 	if _can_notice_player():
 		_notice()
 		return
-	if _hunt_player:
-		_tick_player_hunt(delta)
+	if _investigating_scent:
+		_tick_scent_investigation(delta)
 		return
 	var w: Dictionary = DataDB.survival["war"]
 	var tired := _war and (_t > float(w["giveup_s"]) or global_position.distance_to(_war_from) > float(w["leash"]))
@@ -2916,7 +2925,7 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attac
 		_die()
 		return
 	# pelaajan kanssa kiinni oleva ei käänny muualle
-	if attacker == null or not is_instance_valid(attacker) or is_giant or not (state in [S.IDLE, S.WANDER, S.HUNT]) or _hunt_player:
+	if attacker == null or not is_instance_valid(attacker) or is_giant or not (state in [S.IDLE, S.WANDER, S.HUNT]) or _investigating_scent:
 		return
 	if _prey != attacker:
 		_start_war(attacker)
