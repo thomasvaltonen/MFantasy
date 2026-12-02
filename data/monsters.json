@@ -498,7 +498,7 @@
   "strike_time": 0.22,
   "strike_speed": 1.5,
   "recover_time": 1.2,
-  "damage": 28,
+  "damage": 15,
   "knockback": 11,
   "color": [
    0.55,
