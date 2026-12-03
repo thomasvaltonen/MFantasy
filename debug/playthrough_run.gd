@@ -1,0 +1,219 @@
+extends Node
+## Läpipeluun mittari (yötyö 4.12.2026): uusi peli -> kriittinen reitti luolan läpi ulos (r1 -> r2 -> r3 -> r6) kävelyverkkoa pitkin.
+## Siirtymät käynnistetään kuten pelaajan E-painallus (World._on_transition), kun botti on siirtymän vieressä.
+## Mittaa: siirtymät ja latausajat, jumit (paikka ei vaihdu), jumisiirrot, putoamiset alueen alle, vahingon (pelaaja on kuolematon,
+## mutta "kuolettavat hetket" = HP olisi mennyt nollaan), tallennus -> lataus kesken reitin, checkpointin kirjoituksen ulkona,
+## kuoleman checkpointin jälkeen ja paluun. Tulostaa rivin "PLAYTHROUGH {json}". Lokivirheet laskee kääre tools/playthrough.js.
+## Käyttö: godot --headless --path . debug/playthrough_run.tscn -- <siemen> [aikaraja_s_per_alue]
+
+const ROUTE := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r6"]]
+
+var w: World
+var rep := {"seed": 0, "finished": false, "stopped_at": "", "why": "", "regions": [], "falls": 0, "lethal_moments": 0, "damage": 0.0, "save_load": {}, "checkpoint": {}, "death_return": {}}
+var _seg: Dictionary = {}
+var _limit := 420.0
+var _hp_window: Array = []
+
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	var s := int(a[0]) if a.size() > 0 else 1
+	_limit = float(a[1]) if a.size() > 1 else 420.0
+	rep["seed"] = s
+	Intro.prologue_enabled = false
+	Instinct.enabled = false
+	GameState.new_world(s)
+	GameState.intro_pending = false
+	w = load("res://world/world.tscn").instantiate()
+	add_child(w)
+	Events.took_damage.connect(_on_damage)
+	_run.call_deferred()
+
+
+func _on_damage(_t: String, amount: float) -> void:
+	rep["damage"] = float(rep["damage"]) + amount
+	if _seg.has("region"):
+		_seg["damage"] = float(_seg.get("damage", 0.0)) + amount
+	var now := Time.get_ticks_msec() / 1000.0
+	_hp_window.append([now, amount])
+	while not _hp_window.is_empty() and now - float(_hp_window[0][0]) > 20.0:
+		_hp_window.pop_front()
+	var sum := 0.0
+	for x in _hp_window:
+		sum += float(x[1])
+	if w.player != null and sum >= w.player.vitals.max_hp:   # 20 s:n sisällä koko HP:n verran: olisi kuollut (ellei paennut/levännyt)
+		rep["lethal_moments"] = int(rep["lethal_moments"]) + 1
+		_hp_window.clear()
+		if _seg.has("region"):
+			_seg["lethal"] = int(_seg.get("lethal", 0)) + 1
+			(_seg["lethal_at"] as Array).append([w.region.id if w.region != null else "", _snap(w.player.global_position)])
+
+
+func _snap(v: Vector3) -> Array:
+	return [snappedf(v.x, 0.1), snappedf(v.y, 0.1), snappedf(v.z, 0.1)]
+
+
+func _wait_ready() -> bool:
+	var g := 0
+	while (w.region == null or w.player == null or w._traveling or not w._build_done) and g < 20000:
+		g += 1
+		if w.player != null:
+			w.player.immortal = true
+		await get_tree().physics_frame
+	for _i in 30:
+		await get_tree().physics_frame
+	return w.region != null and w.player != null
+
+
+func _run() -> void:
+	var t0 := Time.get_ticks_msec()
+	if not await _wait_ready():
+		return _finish("start", "world did not build")
+	rep["start_load_s"] = (Time.get_ticks_msec() - t0) / 1000.0
+	w.player.immortal = true
+	for i in ROUTE.size():
+		var rid: String = ROUTE[i][0]
+		var tid: String = ROUTE[i][1]
+		if w.region.id != rid:
+			return _finish(rid, "expected region %s, in %s" % [rid, w.region.id])
+		if rid == "r3":
+			await _save_load_check()
+		var ok: bool = await _walk_to(rid, tid)
+		rep["regions"].append(_seg)
+		if not ok:
+			return _finish(rid, str(_seg.get("why", "")))
+		var tr := _transition(tid)
+		var tl := Time.get_ticks_msec()
+		w._on_transition(tr)
+		await get_tree().process_frame
+		if not await _wait_ready():
+			return _finish(rid, "next region did not build")
+		_seg["load_s"] = (Time.get_ticks_msec() - tl) / 1000.0
+	if w.region.id != "r6":
+		return _finish(w.region.id, "not outside")
+	await get_tree().create_timer(3.0).timeout
+	rep["checkpoint"] = {"written": GameState.has_checkpoint()}
+	await _death_check()
+	rep["finished"] = true
+	_finish("", "")
+
+
+func _transition(tid: String) -> Transition:
+	for n in get_tree().get_nodes_in_group("transitions"):
+		var tr := n as Transition
+		if tr != null and str(tr.def.get("id", "")) == tid:
+			return tr
+	return null
+
+
+## Kävelee siirtymälle kävelyverkkoa pitkin. Jumi = paikka ei vaihdu 4 s; jumisiirto vie 4 m reittiä eteenpäin (kirjataan).
+func _walk_to(rid: String, tid: String) -> bool:
+	_seg = {"region": rid, "to": tid, "stuck": [], "nudges": 0, "lethal": 0, "lethal_at": [], "damage": 0.0, "time_s": 0.0}
+	var tr := _transition(tid)
+	if tr == null:
+		_seg["why"] = "transition %s missing" % tid
+		return false
+	var p := w.player
+	var goal: Vector3 = tr.global_position
+	var map: RID = w.region.get_world_3d().navigation_map
+	var t := 0.0
+	var last := p.global_position
+	var still := 0.0
+	var fails := 0
+	var ymin: float = w.region.cave.sdf.bounds_min.y - 2.0 if w.region.cave != null else -1000.0
+	while t < _limit:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		if p.global_position.y < ymin:
+			rep["falls"] = int(rep["falls"]) + 1
+			_seg["why"] = "fell below the area at %s" % str(_snap(p.global_position))
+			_release()
+			return false
+		var gp := NavigationServer3D.map_get_closest_point(map, goal)
+		if p.global_position.distance_to(goal) < 3.0 or (p.global_position.distance_to(gp) < 1.5 and p.global_position.distance_to(goal) < 5.0):
+			_release()
+			_seg["time_s"] = snappedf(t, 0.1)
+			return true
+		var path := NavigationServer3D.map_get_path(map, p.global_position, gp, true)
+		var dir := Vector3.ZERO
+		for q in path:
+			if (q as Vector3).distance_to(p.global_position) > 1.2:
+				dir = (q as Vector3) - p.global_position
+				break
+		if path.size() < 2 and p.global_position.distance_to(gp) > 3.0:
+			_seg["why"] = "no walk path from %s to %s" % [str(_snap(p.global_position)), tid]
+			_release()
+			return false
+		dir.y = 0.0
+		if dir.length() < 0.01:
+			dir = goal - p.global_position
+			dir.y = 0.0
+		p._yaw = atan2(-dir.x, -dir.z)
+		Input.action_press("move_forward")
+		if p.state == Player.State.MOVE and int(t) % 4 == 0:
+			Input.action_press("sprint")
+		else:
+			Input.action_release("sprint")
+		still += dt
+		if still >= 4.0:
+			if p.global_position.distance_to(last) < 1.0:
+				fails += 1
+				(_seg["stuck"] as Array).append(_snap(p.global_position))
+				var acc := 0.0
+				var prev := p.global_position
+				for q in path:
+					acc += (q as Vector3).distance_to(prev)
+					prev = q
+					if acc >= 4.0:
+						p.global_position = (q as Vector3) + Vector3(0, 0.3, 0)
+						p.velocity = Vector3.ZERO
+						_seg["nudges"] = int(_seg["nudges"]) + 1
+						break
+				if fails >= 12:
+					_seg["why"] = "stuck for good near %s" % str(_snap(p.global_position))
+					_release()
+					return false
+			last = p.global_position
+			still = 0.0
+	_seg["why"] = "time limit %.0f s, %.0f m from %s" % [_limit, p.global_position.distance_to(goal), tid]
+	_release()
+	return false
+
+
+func _release() -> void:
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+
+
+## Tallennus -> lataus kesken reitin: kirjoita, lue takaisin ja vertaa alue, sijainti ja tila.
+func _save_load_check() -> void:
+	GameState.saving_enabled = true
+	var pos := w.player.global_position
+	var lvl := GameState.run.progression.level
+	var ok_save := GameState.autosave()
+	var data := Save.read()
+	var ws := WorldState.read()
+	var extra: Dictionary = data.get("extra", {})
+	var pp: Array = extra.get("player_pos", [])
+	rep["save_load"] = {"saved": ok_save, "region": ws.current_region if ws != null else "",
+		"pos_ok": pp.size() == 3 and Vector3(pp[0], pp[1], pp[2]).distance_to(pos) < 0.5,
+		"valid": Save.validate(data, DataDB.forms, DataDB.skills) == "", "level_ok": int(data.get("level", lvl)) == lvl}
+
+
+## Kuolema checkpointin jälkeen: kirjoitetut tiedostot palautuvat ja seuraava aloitus on ulkona.
+func _death_check() -> void:
+	if not GameState.has_checkpoint():
+		rep["death_return"] = {"ok": false, "why": "no checkpoint"}
+		return
+	GameState._on_player_died("playthrough")
+	GameState.restart_after_death()
+	rep["death_return"] = {"ok": GameState.world != null and GameState.world.current_region == "r6", "region": GameState.world.current_region if GameState.world != null else ""}
+
+
+func _finish(at: String, why: String) -> void:
+	_release()
+	rep["stopped_at"] = at
+	rep["why"] = why
+	print("PLAYTHROUGH " + JSON.stringify(rep))
+	get_tree().quit(0)

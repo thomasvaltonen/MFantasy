@@ -35,3 +35,5 @@ assets/Icons/Generated_Owner/
 
 # Muiden agenttityökalujen paikalliset asetukset
 .kilo/
+debug/playthrough_*.log
+debug/playthrough_report.json
