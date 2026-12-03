@@ -4,7 +4,8 @@
  "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
  "places": {
   "standing_stones": {"region": "forest", "x": 660, "z_off": -8, "radius": 9},
-  "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9}
+  "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9},
+  "scorched_pass": {"region": "r6", "x": 22, "z": -53, "radius": 6}
  },
  "quests": {
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
@@ -17,6 +18,7 @@
   "ember_watch": {"title": "The boarded mouth", "giver": "Ember Scout", "after": "ember_food", "goal": {"type": "visit", "place": "mine_mouth"}, "reward": {"skill_points": 1, "rep": {"hearth": 5}}},
   "deep_fire": {"title": "What sleeps below", "giver": "Ember Shaman", "after": "ember_watch", "goal": {"type": "deliver", "item": "mineral", "count": 3}, "reward": {"rep": {"hearth": 10}, "message": "[The boards of the old mine are broken open. Something warm settles on your skin: the blessing of the old fire]"}},
   "ridge_wings": {"title": "Wings over the pasture", "giver": "Villager", "rank": 1, "goal": {"type": "kill", "species": "wyvern", "count": 1}, "reward": {"standing": 2, "gear": 2, "skill_points": 1, "rep": {"humans": 8}, "message": "[The pasture is quiet. Nothing circles over it tonight]"}},
+  "chief_trail": {"title": "Where the ground smoked", "giver": "Ember Scout", "goal": {"type": "visit", "place": "scorched_pass"}, "reward": {"skill_points": 1, "rep": {"hearth": 6}, "message": "[You stood where the chief stood last. The prints end, but the way he took is not closed for ever]"}},
   "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
  }
 }

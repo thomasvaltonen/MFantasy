@@ -639,7 +639,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 9 },
     // kohteet (O5 luolansuun kerronta, O6 sivupoukamat): kind, pos [x, z], tyhjä aukio (säde) metsälle
     outcrops: outcrops6,
-    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 }] };
+    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },
+      // 3.12.2026 (näytös II): päällikön lähtöjälki leiristä etelän solaan; palaneet askeleet maastossa (decal), kuolleet puut, palanut kivikko solassa (tehtävän paikka scorched_pass)
+      { kind: "scorched_trail", pos: [22, -53], clear: 6, path: [[17, -23], [17, -30], [19, -40], [21, -48], [22, -53]] }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
   // kätköt kumpareiden laella kalliopaljastumien vieressä (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)

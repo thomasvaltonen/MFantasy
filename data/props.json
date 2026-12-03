@@ -423,6 +423,9 @@
    "Similar stones form a ring around the opening.",
    "People do not want anything to come out."
   ],
+  "scorched_print": ["Burnt Footprint", "A print far larger than any goblin's, burnt into the earth.", "The grass around it has not grown back.", "The next one is a long stride further on, always pointing the same way."],
+  "scorched_tree": ["Dead Tree", "The bark is charred on the side that faces the trail.", "Nothing nests in it.", "Whatever passed here was hot enough to kill a tree by walking past it."],
+  "scorched_end": ["Burnt Stones", "The prints end here, in a ring of cracked, blackened stone.", "Under the ash something still glows faintly, as if the ground remembers.", "Beyond the stones there is no trail. Only the smell of smoke, and the feeling of a door that was opened and shut."],
   "old_camp": [
    "Abandoned Camp",
    "At the fire pit are cold ash, hay bales, and firewood.",

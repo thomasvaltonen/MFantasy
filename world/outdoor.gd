@@ -553,6 +553,8 @@ func _sites() -> void:
 				_site_ember_camp(c)
 			"view":
 				_site_view(c)
+			"scorched_trail":
+				_site_scorched(c, st.get("path", []))
 
 
 ## Laudoitettu vanha kaivoksen suu: kivikehys, ristiin naulatut laudat, kaatunut kärry, varoituskivet ja tarjoukset (tarina: kaivos suljettiin).
@@ -883,6 +885,91 @@ func _site_view(c: Vector2) -> void:
 	var vc := village_center
 	_place("stone_bench", c, atan2(vc.x - c.x, vc.y - c.y), 1.0, "view_stone")
 	_place("hay_bale", c + Vector2(2.6, -1.0), 0.3)
+
+
+## Päällikön lähtöjälki (tarina: hän kulki heimon edellä, ja maa savusi hänen jalkojensa alla): palaneet askeleet maastoon heijastettuina
+## (Decal myötäilee rinnettä), harvat kuolleet puut polun varrella ja solan päässä palanut kivikko, jossa hiillos vielä hehkuu.
+func _site_scorched(end: Vector2, path: Array) -> void:
+	var pts: Array[Vector2] = []
+	for q in path:
+		pts.append(Vector2(float(q[0]), float(q[1])))
+	if pts.is_empty() or pts.back() != end:
+		pts.append(end)
+	var tex := _scorch_texture()
+	var step := 2.6   # suuren olennon askelväli
+	var side := 1.0
+	var walked := 0.0
+	var dead_at := 0.0
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var dir := (b - a).normalized()
+		var perp := Vector2(-dir.y, dir.x)
+		var seg := a.distance_to(b)
+		var d := fposmod(-walked, step)
+		while d < seg:
+			var at := a + dir * d + perp * side * 0.75
+			avoid.append([at, 1.4])   # ruoho ei kasva askeleissa
+			var g: Variant = ground_at(at.x, at.y)
+			if g != null:
+				var dc := Decal.new()
+				dc.texture_albedo = tex
+				dc.size = Vector3(1.3, 1.2, 2.1)
+				dc.modulate = Color(1, 1, 1, 0.9)
+				dc.position = (g as Vector3) + Vector3(0, 0.4, 0)
+				dc.rotation.y = atan2(dir.x, dir.y) + side * 0.12
+				dc.set_meta("prop_role", "scorched_print")
+				add_child(dc)
+			side = -side
+			d += step
+		walked += seg
+		while dead_at < walked:   # kuollut puu polun vierellä noin 9 m välein, vuorotellen puolin
+			var t := clampf((dead_at - (walked - seg)) / maxf(seg, 0.01), 0.0, 1.0)
+			var tp := a.lerp(b, t) + perp * (3.4 if int(dead_at / 9.0) % 2 == 0 else -3.6)
+			if dead_at > 4.0:
+				_place("dead_leafless_tree", tp, rng.randf() * TAU, rng.randf_range(0.7, 1.0), "scorched_tree")
+			dead_at += 9.0
+	# solan pää: palanut kivikko ja hehkuva hiillos
+	_place("stone_pillar", end + Vector2(1.8, 0.6), 0.6, 1.1, "scorched_end", 0.25)
+	_place("stone_pillar", end + Vector2(-1.6, -0.4), -0.5, 0.9, "scorched_end", -0.35)
+	var g_end: Variant = ground_at(end.x, end.y)
+	if g_end != null:
+		var big := Decal.new()
+		big.texture_albedo = tex
+		big.size = Vector3(4.5, 1.4, 4.5)   # matala projektio: ei leviä taustan rinteeseen
+		big.position = (g_end as Vector3) + Vector3(0, 0.3, 0)
+		big.set_meta("prop_role", "scorched_end")
+		add_child(big)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.35, 0.12)
+		glow.omni_range = 4.5
+		glow.light_energy = 0.9
+		glow.shadow_enabled = false
+		glow.position = (g_end as Vector3) + Vector3(0, 0.3, 0)
+		glow.add_to_group("light_sources")
+		add_child(glow)
+		avoid.append([end, 3.0])
+		var tw := glow.create_tween().set_loops()
+		tw.tween_property(glow, "light_energy", 1.3, 1.4)
+		tw.tween_property(glow, "light_energy", 0.7, 1.9)
+
+
+static var _scorch_tex: Texture2D
+static func _scorch_texture() -> Texture2D:
+	if _scorch_tex != null:
+		return _scorch_tex
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0.02, 0.015, 0.012, 1.0), Color(0.07, 0.04, 0.025, 0.95), Color(0.1, 0.08, 0.06, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.72, 1.0])   # selvä reuna: askel erottuu ruohosta
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 64
+	t.height = 64
+	_scorch_tex = t
+	return t
 
 
 # --- Tien tukko: kylään kuljetaan vain metsätien kautta ----------------------------------
