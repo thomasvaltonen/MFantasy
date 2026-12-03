@@ -101,7 +101,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - **Evoluutio & varusteet:** ehtokieli, 10 muotoa (tasot 0–3), nälkä/syöminen, esineet ja varustejärjestelmä (5 paikkaa).
 - **Maailma & ekosysteemi:** 6 aluetta, WorldState, taustalämmitys, kartta, pesät (world/dens/), aarrehuoneet, 4 ryhmittymää, kuolema palauttaa lepopaikkaan.
 - **Tyyli & alueet:** noir-UI (ui/theme_noir.tres), r1–r4 viety uudelle tyylille/luolageologialle, r5–r6 kesken; ulkoalueen 8-osainen uudelleensuunnittelu toteutettu (pelitestaamatta).
-- **r2 uudistettu (3.12.):** 25 tilaa, kaikki kävellen saavutettavissa, yhtenäinen teema, heimopesä ja palautettu jättiläinen, 1 pesä, 8 kulkijaa; r4:n sisäänkäynnin eteen pieni leiri (decisions.md 3.12.). Pelitestaamatta: tuntuma, mittakaava, valaistus, käytävien jyrkkyys.
+- **r2 uudistettu (3.12.):** 25 tilaa, kaikki kävellen saavutettavissa, yhtenäinen teema, heimopesä ja palautettu jättiläinen, 1 pesä, 8 kulkijaa; r4:n sisäänkäynnin eteen pieni leiri ja r4:lle ei-hämähäkkipesä (jokainen pesärakenne kerran) (decisions.md 3.12.). Pelitestaamatta: tuntuma, mittakaava, valaistus, käytävien jyrkkyys.
 - **Tasapainotus (2.12.):** jättiläiset voittamattomia loppuvaiheessa (muoto 1, taso ~12–15); hiipivä isku ×4 (käyttäjä vahvisti); väite "suuret voitettavissa tasolla 15" ei pidä arvion mukaan (decisions.md 2.12.). Kilon/Copilotin muutokset: hajujälki ja ilmavirta poistettu (vain raato- ja raahausjälki), r2 uudistettu yhden ryhmittymän pesäalueeksi generaattorissa, `--godmode`/`--no-damage`-kehittäjäliput (myös ympäristömuuttujina, toimivat viennissä).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
