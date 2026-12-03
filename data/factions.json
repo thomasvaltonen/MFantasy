@@ -51,6 +51,17 @@
    "desc": "Small, quiet, and strong among them. They grow their camps.",
    "form_affinity": 15
   },
+  "demons": {
+   "name": "Ashen Brood",
+   "species": [
+    "cinder_imp",
+    "crystal_imp",
+    "ash_fiend"
+   ],
+   "goal": "expand",
+   "desc": "Fire-blooded things of the deep fissures. The small ones swarm; the large ones command.",
+   "form_affinity": -15
+  },
   "weavers": {
    "name": "Web Folk",
    "species": [
@@ -118,6 +129,12 @@
   }
  },
  "relations": [
+  {"a": "demons", "b": "weavers", "score": -80, "kind": "sota"},
+  {"a": "demons", "b": "stone_kin", "score": 10, "kind": "kauppa"},
+  {"a": "demons", "b": "wyrm", "score": -60, "kind": "sota"},
+  {"a": "demons", "b": "humans", "score": 0, "kind": "välinpitämätön"},
+  {"a": "demons", "b": "wardens", "score": 0, "kind": "välinpitämätön"},
+  {"a": "demons", "b": "hearth", "score": -40, "kind": "sota"},
   {
    "a": "hearth",
    "b": "weavers",

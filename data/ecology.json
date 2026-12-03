@@ -255,13 +255,66 @@
     "walks"
    ]
   },
+  "cinder_imp": {
+   "flee_home": true,
+   "rank": 3,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    4,
+    17
+   ],
+   "birth_per_hour": 0.35,
+   "social": true,
+   "communicates": false,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   },
+   "bio": [
+    "social",
+    "warm",
+    "walks"
+   ]
+  },
+  "ash_fiend": {
+   "flee_home": true,
+   "rank": 5,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    4,
+    17
+   ],
+   "birth_per_hour": 0,
+   "social": true,
+   "communicates": false,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   },
+   "bio": [
+    "social",
+    "warm",
+    "walks"
+   ]
+  },
   "slag_spider": {
    "rank": 3,
    "diet": [
     "corpse"
    ],
    "prey": [
-    "ember_goblin"
+    "ember_goblin",
+    "cinder_imp"
    ],
    "active": [
     17,
@@ -327,6 +380,31 @@
     "tools"
    ]
   },
+  "crystal_imp": {
+   "flee_home": true,
+   "rank": 3,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    8,
+    22
+   ],
+   "birth_per_hour": 0.35,
+   "social": true,
+   "communicates": false,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "dark": true
+   },
+   "bio": [
+    "social",
+    "tools"
+   ]
+  },
   "gloom_spider": {
    "rank": 3,
    "diet": [
@@ -334,6 +412,7 @@
    ],
    "prey": [
     "crystal_goblin",
+    "crystal_imp",
     "test_enemy"
    ],
    "active": [
@@ -379,7 +458,8 @@
     "corpse"
    ],
    "prey": [
-    "ember_goblin"
+    "ember_goblin",
+    "cinder_imp"
    ],
    "active": [
     8,
@@ -523,6 +603,7 @@
    ],
    "prey": [
     "crystal_goblin",
+    "crystal_imp",
     "test_enemy"
    ],
    "active": [
@@ -576,6 +657,7 @@
    ],
    "prey": [
     "crystal_goblin",
+    "crystal_imp",
     "test_enemy"
    ],
    "active": [
@@ -627,7 +709,8 @@
    ],
    "prey": [
     "test_enemy",
-    "ember_goblin"
+    "ember_goblin",
+    "cinder_imp"
    ],
    "active": [
     8,
@@ -797,6 +880,7 @@
    ],
    "prey": [
     "crystal_goblin",
+    "crystal_imp",
     "test_enemy"
    ],
    "active": [
@@ -827,6 +911,7 @@
     "gloom_spider",
     "cellar_spider",
     "crystal_goblin",
+    "crystal_imp",
     "test_enemy"
    ],
    "active": [

@@ -5993,7 +5993,7 @@
     "space": "P",
     "angle_deg": 150,
     "radius": 5,
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "N",
@@ -6017,7 +6017,7 @@
   "wanderers": [
    {
     "id": "w1",
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "space": "E",
     "route_to": "J"
    },
@@ -6029,7 +6029,7 @@
    },
    {
     "id": "w3",
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "space": "O",
     "route_to": "P"
    },
@@ -6049,7 +6049,7 @@
      -2.0,
      -2.5
     ],
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "space": "S",
     "route_to": "Q"
    },
@@ -6067,19 +6067,19 @@
     "id": "we1",
     "space": "M",
     "route_to": "G",
-    "species": "crystal_goblin"
+    "species": "crystal_imp"
    },
    {
     "id": "we2",
     "space": "M",
     "route_to": "T",
-    "species": "crystal_goblin"
+    "species": "crystal_imp"
    },
    {
     "id": "we3",
     "space": "O",
     "route_to": "T",
-    "species": "crystal_goblin"
+    "species": "crystal_imp"
    }
   ],
   "sentinels": [
@@ -7741,13 +7741,15 @@
     "space": "D",
     "angle_deg": 100,
     "radius": 5,
-    "species": "ember_goblin",
+    "species": "cinder_imp",
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "I",
     "territory": 18,
     "den": "fissures",
-    "night_route_to": "F"
+    "night_route_to": "F",
+    "leader": "ash_fiend",
+    "leader_chance": 0.5
    }
   },
   "wanderers": [
@@ -7760,13 +7762,13 @@
    },
    {
     "id": "w2",
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "space": "Z",
     "route_to": "K"
    },
    {
     "id": "w3",
-    "species": "crystal_goblin",
+    "species": "crystal_imp",
     "space": "E",
     "route_to": "C"
    },
@@ -7796,7 +7798,7 @@
     "id": "we1",
     "space": "M",
     "route_to": "W",
-    "species": "crystal_goblin"
+    "species": "crystal_imp"
    },
    {
     "id": "we3",

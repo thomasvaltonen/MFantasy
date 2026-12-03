@@ -2083,5 +2083,101 @@
   },
   "_comment": "3.12.2026: käyttäjän epäkuollut nekromantti (Feyloom Skeleton Necromancer, Unity-paketti; tools/prep_necromancer.gd). Unrealin mannekiinin luut = UAL suoraan; sauva oikeassa kädessä.",
   "ue_axes": true
+ },
+ "imp_crystal": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/monsters/imp.glb",
+  "scale": 0.85,
+  "tint": [
+   0.55,
+   0.75,
+   1.15
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "Walk",
+   "jog": "mx_Running",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Right_Hand_Sword_Slash",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "mx_Idle",
+   "mx_Running"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.2
+ },
+ "imp_cinder": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/monsters/imp.glb",
+  "scale": 0.85,
+  "tint": [
+   1.0,
+   0.7,
+   0.5
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "Walk",
+   "jog": "mx_Running",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Right_Hand_Sword_Slash",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "mx_Idle",
+   "mx_Running"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.2
+ },
+ "imp_fiend": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/monsters/imp.glb",
+  "scale": 1.45,
+  "tint": [
+   0.75,
+   0.4,
+   0.35
+  ],
+  "yaw": 180,
+  "move_ref": 2.4,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "Walk",
+   "jog": "mx_Running",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Right_Hand_Sword_Slash",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "mx_Idle",
+   "mx_Running"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.2
  }
 }

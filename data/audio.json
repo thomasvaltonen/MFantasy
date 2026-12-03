@@ -37,7 +37,10 @@
    "wyvern": "roar",
    "test_enemy": "voice_goblin",
    "ember_goblin": "voice_goblin",
+   "cinder_imp": "voice_goblin",
+   "ash_fiend": "voice_goblin",
    "crystal_goblin": "voice_goblin",
+   "crystal_imp": "voice_goblin",
    "ork": "growl_medium",
    "young_golem": "growl_medium",
    "earth_golem": "growl_medium",
@@ -54,7 +57,10 @@
   "pitch": {
    "test_enemy": 1.2,
    "ember_goblin": 0.9,
+   "cinder_imp": 0.9,
+   "ash_fiend": 0.9,
    "crystal_goblin": 1.05,
+   "crystal_imp": 1.05,
    "skirmisher": 1.2,
    "ork": 1.0
   },

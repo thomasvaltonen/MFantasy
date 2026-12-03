@@ -35,3 +35,4 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 - **Avoimet kysymykset:** metsän suorituskyky 1 km:llä (instanssointi, alueen pilkkominen), oma ryhmittymä Kekäleen heimolle (`factions.json`), seikkailijoiden/kärryjen liike (reittiseuraaja, ei vihollinen), tapon seuraukset (maine).
 
 - **Epäkuolleiden kampanja ulkomaailmassa (käyttäjä 3.12.2026):** luolassa epäkuolleet keskittyvät r1:lle; ulkomaailmassa voisi olla iso kampanja niitä vastaan (näytös II). Ks. `docs/suunnitelma_heimot.md`.
+- **Demonien iso ryhmittymä ulkomaailmassa (käyttäjä 3.12.2026):** impeistä (`demons`, Ashen Brood) voisi tehdä isomman demoniryhmittymän luolan ulkopuolelle; luolassa vain pieni etuvartio r3:lla ja r4:llä. Ks. `docs/suunnitelma_heimot.md`.

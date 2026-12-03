@@ -243,6 +243,130 @@
    }
   }
  },
+ "cinder_imp": {
+  "size_class": "peer", "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "imp_cinder",
+  "corpse": "raw_meat",
+  "radius": 0.45,
+  "height": 1.5,
+  "drops": [],
+  "family": "imp",
+  "name": "Cinder Imp",
+  "max_hp": 38,
+  "poise": 8,
+  "xp": 34,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.6,
+  "chase_speed": 4.2,
+  "sight_range": 13,
+  "close_range": 3,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 11,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.55,
+  "strike_time": 0.18,
+  "strike_speed": 8,
+  "recover_time": 0.8,
+  "damage": 10,
+  "knockback": 5,
+  "color": [
+   1,
+   0.55,
+   0.25
+  ],
+  "scale": 1.05,
+  "appraise_weakness": "Hot-headed: rarely flees, but is utterly exhausted by a long chase.",
+  "appraise_secret": "Withstands fire but not a heavy blow.",
+  "temper": "territorial",
+  "trigger_range": 5.5,
+  "style": {
+   "anims": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "telegraph": "Sword_Attack",
+    "jog": "Sprint"
+   },
+   "strike_at": 0.25,
+   "attack_len": 0.53,
+   "step": {
+    "sound": "step_dirt",
+    "db": -6.0,
+    "pitch": 1.0,
+    "shake": 0,
+    "range": 10
+   }
+  }
+ },
+ "ash_fiend": {
+  "size_class": "large", "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "imp_fiend",
+  "corpse": "raw_meat",
+  "radius": 0.7,
+  "height": 2.4,
+  "drops": [],
+  "family": "imp",
+  "name": "Ash Fiend",
+  "max_hp": 240,
+  "poise": 45,
+  "xp": 220,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.6,
+  "chase_speed": 3.8,
+  "sight_range": 16,
+  "close_range": 3,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 11,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.55,
+  "strike_time": 0.18,
+  "strike_speed": 8,
+  "recover_time": 0.8,
+  "damage": 24,
+  "knockback": 9,
+  "color": [
+   1,
+   0.55,
+   0.25
+  ],
+  "scale": 1.05,
+  "appraise_weakness": "Commands the lesser ones; without it they scatter.",
+  "appraise_secret": "Slow to turn once it commits to a blow.",
+  "temper": "territorial",
+  "trigger_range": 5.5,
+  "style": {
+   "anims": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "telegraph": "Sword_Attack",
+    "jog": "Sprint"
+   },
+   "strike_at": 0.25,
+   "attack_len": 0.53,
+   "step": {
+    "sound": "step_dirt",
+    "db": -6.0,
+    "pitch": 1.0,
+    "shake": 0,
+    "range": 10
+   }
+  }
+ },
  "slag_spider": {
   "size_class": "small", "presence": {
    "cue_radius": 32.0,
@@ -403,6 +527,68 @@
     "jog": "Walk_Formal",
     "telegraph": "Sword_Attack"
    },
+   "strike_at": 0.4,
+   "attack_len": 1.0,
+   "step": {
+    "sound": "step_stone",
+    "db": -7.0,
+    "pitch": 0.95,
+    "shake": 0,
+    "range": 9
+   }
+  }
+ },
+ "crystal_imp": {
+  "size_class": "peer", "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "imp_crystal",
+  "corpse": "raw_meat",
+  "radius": 0.4,
+  "height": 1.3,
+  "drops": [
+   {
+    "item": "mineral",
+    "chance": 0.5,
+    "count": 1
+   }
+  ],
+  "family": "imp",
+  "name": "Crystal Imp",
+  "max_hp": 60,
+  "poise": 12,
+  "xp": 50,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.6,
+  "chase_speed": 4,
+  "sight_range": 13,
+  "close_range": 3,
+  "fov_deg": 120,
+  "lose_range": 20,
+  "lose_time": 5,
+  "chase_time": 12,
+  "search_time": 5,
+  "attack_range": 1.8,
+  "telegraph_time": 0.55,
+  "strike_time": 0.18,
+  "strike_speed": 8,
+  "recover_time": 0.8,
+  "damage": 13,
+  "knockback": 6,
+  "color": [
+   0.5,
+   0.7,
+   1
+  ],
+  "scale": 1.1,
+  "appraise_weakness": "Its crystal shell resists light blows.",
+  "appraise_secret": "A heavy blow splits the shell.",
+  "temper": "territorial",
+  "trigger_range": 6,
+  "style": {
    "strike_at": 0.4,
    "attack_len": 1.0,
    "step": {
