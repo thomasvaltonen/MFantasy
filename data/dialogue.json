@@ -1010,8 +1010,62 @@
        "goto": "trade"
       },
       {
+       "text": "Eight stones and four mushrooms for the piece you keep under the counter.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 8
+         },
+         {
+          "pouch": "glow_mushroom",
+          "gte": 4
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 8
+        },
+        {
+         "take": "glow_mushroom",
+         "count": 4
+        },
+        {
+         "gear": 3
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "What do you keep under the counter?",
+       "when": {
+        "rank": true,
+        "lt": 2
+       },
+       "goto": "counter_no"
+      },
+      {
        "text": "That is all.",
        "goto": "start"
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "rank": true,
+        "gte": 2
+       },
+       "text": "For you, the better shelf too. Show me what you carry."
       }
      ]
     },
@@ -1079,6 +1133,15 @@
       {
        "text": "Not now.",
        "goto": "start"
+      }
+     ]
+    },
+    "counter_no": {
+     "text": "Things I sell to people the village knows. Do some good around here first, and we will see.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "trade"
       }
      ]
     }
