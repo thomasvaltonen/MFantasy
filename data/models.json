@@ -2055,7 +2055,7 @@
    1,
    1
   ],
-  "yaw": 0,
+  "yaw": 180,
   "move_ref": 1.6,
   "anims": {
    "idle": "Spell_Simple_Idle",
@@ -2190,7 +2190,7 @@
    1,
    1
   ],
-  "yaw": 0,
+  "yaw": 180,
   "move_ref": 1.8,
   "keep_color": true,
   "anims": {
@@ -2222,7 +2222,7 @@
    1,
    1
   ],
-  "yaw": 0,
+  "yaw": 180,
   "move_ref": 1.8,
   "keep_color": true,
   "anims": {
@@ -2253,7 +2253,7 @@
    0.74,
    0.86
   ],
-  "yaw": 0,
+  "yaw": 180,
   "move_ref": 1.8,
   "keep_color": true,
   "anims": {
@@ -2284,7 +2284,7 @@
    1,
    1
   ],
-  "yaw": 0,
+  "yaw": 180,
   "move_ref": 1.8,
   "keep_color": true,
   "anims": {
