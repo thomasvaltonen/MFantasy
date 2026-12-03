@@ -32,6 +32,26 @@
      "text": "You walk like one of the cursed, yet you look at me like one of us. Which are you?",
      "choices": [
       {
+       "text": "I have lit a fire of my own.",
+       "when": {
+        "all": [
+         {
+          "community": "founded",
+          "eq": 1
+         },
+         {
+          "quest": "ember_food",
+          "eq": 4
+         },
+         {
+          "community": "resident:ember_crafter",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "own_fire_offer"
+      },
+      {
        "text": "I was thrown into the pit. I climbed out.",
        "goto": "pit",
        "do": [
@@ -555,6 +575,28 @@
        "goto": "start"
       }
      ]
+    },
+    "own_fire_offer": {
+     "text": "Your own? Then you will need hands. We are too many mouths around one fire and too few hunters. The crafter goes with you, if you feed the fire. And one of ours went east after deer and did not come back.",
+     "choices": [
+      {
+       "text": "Send the crafter.",
+       "do": [
+        {
+         "community": "invite",
+         "resident": "ember_crafter"
+        }
+       ],
+       "goto": "own_fire_sent"
+      },
+      {
+       "text": "Not yet.",
+       "goto": "start"
+      }
+     ]
+    },
+    "own_fire_sent": {
+     "text": "The crafter walks to your fire tonight. Do not let it go out."
     }
    }
   },
@@ -2077,6 +2119,359 @@
        "text": "Goodbye."
       }
      ]
+    }
+   }
+  },
+  "camp_site_hollow": {
+   "speaker": "Cold fire ring",
+   "nodes": {
+    "start": {
+     "text": "Stones in a ring, black inside. Low ground: the wind passes over, and the hills hide the smoke. Nobody has burned anything here for a long time.",
+     "choices": [
+      {
+       "text": "Light a fire here. This will be my place.",
+       "do": [
+        {
+         "community": "found",
+         "site": "hollow"
+        },
+        {
+         "community": "influence",
+         "add": 0
+        }
+       ],
+       "goto": "lit"
+      },
+      {
+       "text": "Not here."
+      }
+     ]
+    },
+    "lit": {
+     "text": "The first flames catch. It is a small fire, and it is yours."
+    }
+   }
+  },
+  "camp_site_east_rise": {
+   "speaker": "Cold fire ring",
+   "nodes": {
+    "start": {
+     "text": "Stones in a ring on the rise. The grass is trampled by animals; the wolves' paths pass close. Nobody has burned anything here for a long time.",
+     "choices": [
+      {
+       "text": "Light a fire here. This will be my place.",
+       "do": [
+        {
+         "community": "found",
+         "site": "east_rise"
+        },
+        {
+         "community": "influence",
+         "add": 0
+        }
+       ],
+       "goto": "lit"
+      },
+      {
+       "text": "Not here."
+      }
+     ]
+    },
+    "lit": {
+     "text": "The first flames catch. It is a small fire, and it is yours."
+    }
+   }
+  },
+  "own_fire": {
+   "speaker": "Your fire",
+   "nodes": {
+    "start": {
+     "text": "Your fire burns low. It is quiet here.",
+     "alt": [
+      {
+       "when": {
+        "community": "stage",
+        "gte": 2
+       },
+       "text": "The fire crackles. Tools lie where the crafter left them, and someone has hung meat to dry."
+      },
+      {
+       "when": {
+        "community": "stage",
+        "gte": 1
+       },
+       "text": "The fire is not only yours any more. Others sleep around it."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Rest by the fire.",
+       "do": [
+        {
+         "heal": 1
+        },
+        {
+         "message": "[You sleep by your own fire]"
+        }
+       ]
+      },
+      {
+       "text": "Leave."
+      }
+     ]
+    }
+   }
+  },
+  "own_crafter": {
+   "speaker": "Ember Crafter",
+   "nodes": {
+    "start": {
+     "text": "The scout said you had a fire and no hands. I have hands.",
+     "alt": [
+      {
+       "when": {
+        "community": "rank",
+        "gte": 3
+       },
+       "text": "They listen to you now, around the fire. I make what you ask."
+      },
+      {
+       "when": {
+        "community": "rank",
+        "gte": 2
+       },
+       "text": "Bring me what the land gives. I make it into something."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Make me something to wear. (3 minerals, 2 raw meat)",
+       "when": {
+        "all": [
+         {
+          "pouch": "mineral",
+          "gte": 3
+         },
+         {
+          "pouch": "raw_meat",
+          "gte": 2
+         },
+         {
+          "community": "rank",
+          "lt": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 3
+        },
+        {
+         "take": "raw_meat",
+         "count": 2
+        },
+        {
+         "gear": 1
+        },
+        {
+         "community": "stage",
+         "to": 2
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "made"
+      },
+      {
+       "text": "Make me something to wear. (3 minerals, 2 raw meat)",
+       "when": {
+        "all": [
+         {
+          "pouch": "mineral",
+          "gte": 3
+         },
+         {
+          "pouch": "raw_meat",
+          "gte": 2
+         },
+         {
+          "community": "rank",
+          "gte": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 3
+        },
+        {
+         "take": "raw_meat",
+         "count": 2
+        },
+        {
+         "gear": 2
+        },
+        {
+         "community": "stage",
+         "to": 2
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "made_well"
+      },
+      {
+       "text": "What do you need to work?",
+       "goto": "needs"
+      },
+      {
+       "text": "Leave."
+      }
+     ]
+    },
+    "needs": {
+     "text": "Stone that holds an edge. Meat for my belly while I work. Three of stone, two of meat. Nothing else. I do not count coins.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "made": {
+     "text": "Rough. It will hold. The next will be better, when the others trust your fire enough to feed it."
+    },
+    "made_well": {
+     "text": "This one I made slowly. A fire that is listened to deserves good work."
+    }
+   }
+  },
+  "own_tracker": {
+   "speaker": "Ember Tracker",
+   "nodes": {
+    "start": {
+     "text": "I hunt. The fire eats. That is the whole of it.",
+     "alt": [
+      {
+       "when": {
+        "community": "pressure",
+        "gte": 0.6
+       },
+       "text": "The game is thinning. I walk further every day, and the wolves smell what we leave."
+      },
+      {
+       "when": {
+        "community": "pressure",
+        "gte": 0.3
+       },
+       "text": "Fewer tracks near the fire than when we came. Still enough."
+      }
+     ],
+     "choices": [
+      {
+       "text": "How is the hunting?",
+       "goto": "hunting"
+      },
+      {
+       "text": "Leave."
+      }
+     ]
+    },
+    "hunting": {
+     "text": "Every animal I take near the fire is one fewer near the fire. Hunt long enough in one place and the place goes quiet, and something bigger comes to see why.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "ember_tracker_stranded": {
+   "speaker": "Ember Tracker",
+   "nodes": {
+    "start": {
+     "text": "Quiet. They circle. Two grey ones, and they know I am alone. I went after the deer and could not come back.",
+     "choices": [
+      {
+       "text": "I will deal with the wolves.",
+       "when": {
+        "quest": "tracker_wolves",
+        "eq": 1
+       },
+       "do": [
+        {
+         "quest": "tracker_wolves",
+         "action": "accept"
+        }
+       ],
+       "goto": "wait"
+      },
+      {
+       "text": "The wolves are dead. I have a fire. Come.",
+       "when": {
+        "quest": "tracker_wolves",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "tracker_wolves",
+         "action": "claim"
+        },
+        {
+         "community": "invite",
+         "resident": "ember_tracker"
+        }
+       ],
+       "goto": "done"
+      },
+      {
+       "text": "Leave."
+      }
+     ]
+    },
+    "wait": {
+     "text": "I will be here. I have nowhere else to be."
+    },
+    "done": {
+     "text": "A fire of your own? Then I hunt for it. I will find the way."
+    }
+   }
+  },
+  "camp_site_west_meadow": {
+   "speaker": "Cold fire ring",
+   "nodes": {
+    "start": {
+     "text": "Stones in a ring at the meadow's edge, under the western hills. The road is far; nobody passes by chance. Nobody has burned anything here for a long time.",
+     "choices": [
+      {
+       "text": "Light a fire here. This will be my place.",
+       "do": [
+        {
+         "community": "found",
+         "site": "west_meadow"
+        },
+        {
+         "community": "influence",
+         "add": 0
+        }
+       ],
+       "goto": "lit"
+      },
+      {
+       "text": "Not here."
+      }
+     ]
+    },
+    "lit": {
+     "text": "The first flames catch. It is a small fire, and it is yours."
     }
    }
   }

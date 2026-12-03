@@ -450,6 +450,42 @@
    "There is dust and leaves on the threshold, but no tracks: no one has lived here for a long time.",
    "The window shutters are closed from the inside."
   ],
+  "cold_fire_ring": [
+   "Cold Fire Ring",
+   "A ring of blackened stones. Nobody has burned anything here in a long time.",
+   "Someone chose this spot once: there is shelter, water not far, a view of what comes.",
+   "A fire could be lit here again."
+  ],
+  "own_fire": [
+   "Your Fire",
+   "A small fire in a ring of stones. You lit it.",
+   "The smoke rises where anyone can see it. So does the light at night.",
+   "Others who have no fire may come to it."
+  ],
+  "own_bed": [
+   "Bedding",
+   "Dry grass pressed flat by sleeping.",
+   "It smells of smoke and of you.",
+   "Here you rest."
+  ],
+  "own_tent": [
+   "Tent",
+   "Hides over bent poles, tied the way the old camp ties them.",
+   "Someone sleeps here because of your fire.",
+   "It was not here before they came."
+  ],
+  "own_work": [
+   "Work Crate",
+   "Stone chips, sinew and half-finished straps.",
+   "The crafter's tools are kept in order.",
+   "Things are made here from what the land gives."
+  ],
+  "own_resident": [
+   "Goblin of Your Fire",
+   "One of the old fire's kin, now at yours.",
+   "They keep to their work and do not follow you.",
+   "They came because the fire was there."
+  ],
   "ember_fire": [
    "Camp Fire",
    "A fire burns within a ring of stones, tended for a long time.",

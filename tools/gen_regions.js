@@ -632,7 +632,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
   c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
   c.c.outdoor = { sand_y: 11.5, route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 1.6 } };   // route: reitin sävy shaderissa (O3)                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
-  c.c.ground_flat = [{ center: [44, 44], radius: 22 }, { center: [-11, -14], radius: 9 }, { center: [14, -14], radius: 17 }, { center: [36, 8], radius: 6 }];  // tasainen maa kylälle ja kohteille (laudoitettu aukko, leiri, näköalapaikka; suunnitelma O5-O6)
+  c.c.ground_flat = [{ center: [44, 44], radius: 22 }, { center: [-11, -14], radius: 9 }, { center: [14, -14], radius: 17 }, { center: [36, 8], radius: 6 },
+    { center: [-18, 18], radius: 9 }, { center: [-41, 16], radius: 8 }, { center: [47, 3], radius: 8 }];  // 4.12.2026: oman leirin ehdokaspaikat (data/community.json sites)
+  //  // tasainen maa kylälle ja kohteille (laudoitettu aukko, leiri, näköalapaikka; suunnitelma O5-O6)
   const sA = stub(c, [-9, 0], 11, [-1, 0]);
   R.r6.cave = c.bounds({ ymin: -4, ymax: 44 });
   c.c.bounds.min = [-70, -4, -70]; c.c.bounds.max = [70, 44, 70];
@@ -646,7 +648,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     outcrops: outcrops6,
     sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },
       // 3.12.2026 (näytös II): päällikön lähtöjälki leiristä etelän solaan; palaneet askeleet maastossa (decal), kuolleet puut, palanut kivikko solassa (tehtävän paikka scorched_pass)
-      { kind: "scorched_trail", pos: [23, -48], clear: 6, path: [[17, -23], [17, -30], [19, -38], [23, -48]] }] };
+      { kind: "scorched_trail", pos: [23, -48], clear: 6, path: [[17, -23], [17, -30], [19, -38], [23, -48]] },
+      { kind: "camp_site", id: "hollow", pos: [-18, 18], clear: 10 }, { kind: "camp_site", id: "west_meadow", pos: [-41, 16], clear: 10 }, { kind: "camp_site", id: "east_rise", pos: [47, 3], clear: 10 }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
   // kätköt kumpareiden rinteillä tasaisimmissa kohdissa kalliopaljastumien lähellä (debug/slope_probe.gd) (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)

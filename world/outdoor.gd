@@ -26,6 +26,8 @@ var _env: Environment
 var _sun_base := 1.5
 var _sun_yaw := 38.0
 var _clock_wait := 0.0
+var camp_sites := {}            ## oman leirin ehdokaspaikat: id -> Vector2 (data: outdoor.sites kind camp_site)
+var own_camp: OwnCamp
 static var _mesh_cache: Dictionary = {}
 static var _asset_defs: Dictionary = {}
 static var _aabb_cache: Dictionary = {}
@@ -323,7 +325,7 @@ func _forest() -> void:
 		if rd < float(cfg.get("route", {}).get("width", 9.0)) * 0.5:
 			continue   # reitti on puuton
 		var dense := rd < 14.0   # reitin reunoilla tiheä metsä (väli 4 m), kauempana harva (väli spacing) ja kohinan mukaan laikuittain
-		if (not dense and noise.get_noise_2d(x, z) < -0.1) or _blocked(x, z, 6.0):
+		if (not dense and noise.get_noise_2d(x, z) < -0.1) or _blocked(x, z, 2.5 if dense else 6.0):   # reunametsä saa tulla lähemmäs kohteita (6 m vara söi 80 % reunan yrityksistä)
 			continue
 		var sp := 4.0 if dense else spacing
 		var ok := true
@@ -555,6 +557,13 @@ func _sites() -> void:
 				_site_view(c)
 			"scorched_trail":
 				_site_scorched(c, st.get("path", []))
+			"camp_site":
+				camp_sites[str(st["id"])] = c
+	if not camp_sites.is_empty():
+		own_camp = OwnCamp.new()
+		own_camp.name = "OwnCamp"
+		add_child(own_camp)
+		own_camp.setup(self, camp_sites)
 
 
 ## Laudoitettu vanha kaivoksen suu: kivikehys, ristiin naulatut laudat, kaatunut kärry, varoituskivet ja tarjoukset (tarina: kaivos suljettiin).

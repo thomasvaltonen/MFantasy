@@ -3,12 +3,88 @@
  "found_message": "[This is your fire now. Rest here when you can.]",
  "rank_message": "[At your fire they now see you as: %s]",
  "ranks": [
-  {"at": 0, "name": "Alone by the fire"},
-  {"at": 1, "name": "One of the fire"},
-  {"at": 4, "name": "Trusted"},
-  {"at": 7, "name": "A voice at the fire"},
-  {"at": 11, "name": "Firekeeper"}
+  {
+   "at": 0,
+   "name": "Alone by the fire"
+  },
+  {
+   "at": 1,
+   "name": "One of the fire"
+  },
+  {
+   "at": 4,
+   "name": "Trusted"
+  },
+  {
+   "at": 7,
+   "name": "A voice at the fire"
+  },
+  {
+   "at": 11,
+   "name": "Firekeeper"
+  }
  ],
- "sites": {},
- "residents": {}
+ "sites": {
+  "hollow": {
+   "name": "The sheltered hollow",
+   "pos": [
+    -18,
+    18
+   ],
+   "game": 0.8,
+   "seen": 0.5
+  },
+  "east_rise": {
+   "name": "The eastern rise",
+   "pos": [
+    47,
+    3
+   ],
+   "game": 1.0,
+   "seen": 0.8
+  },
+  "west_meadow": {
+   "name": "The western meadow",
+   "pos": [
+    -41,
+    16
+   ],
+   "game": 0.7,
+   "seen": 0.6
+  }
+ },
+ "residents": {
+  "ember_crafter": {
+   "path": "goblin",
+   "name": "Ember Crafter",
+   "dialogue": "own_crafter",
+   "model": "",
+   "scale": 0.62,
+   "tint": 2,
+   "stage": 1,
+   "influence": 1,
+   "role": "crafter"
+  },
+  "ember_tracker": {
+   "path": "goblin",
+   "name": "Ember Tracker",
+   "dialogue": "own_tracker",
+   "model": "",
+   "scale": 0.66,
+   "tint": 3,
+   "stage": 1,
+   "influence": 1,
+   "role": "hunter"
+  }
+ },
+ "stranded": {
+  "_comment": "Kiinni jäänyt jäljittäjä (toinen ensiasukas): näkyy, kun leiri on perustettu eikä hän ole vielä asukas. Sudet (r6 o3/o4) kulkevat paikan ohi.",
+  "resident": "ember_tracker",
+  "pos": [
+   36,
+   -6
+  ],
+  "dialogue": "ember_tracker_stranded",
+  "name": "Ember Tracker"
+ }
 }

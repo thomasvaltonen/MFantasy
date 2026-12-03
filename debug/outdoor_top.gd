@@ -8,6 +8,13 @@ func _ready() -> void:
 	if OS.get_environment("SHOT_HOUR") != "":   # vuorokauden kohta (pelikello alkaa klo 8, 90 s / tunti)
 		GameState.world.play_seconds = fposmod((float(OS.get_environment("SHOT_HOUR")) - 8.0) * 90.0, 24.0 * 90.0)
 	GameState.autosave_enabled = false
+	if OS.get_environment("SHOT_CAMP") != "":   # oma leiri: SHOT_CAMP=<paikka>[,<vaihe>] perustaa leirin ja kutsuu asukkaat
+		var sc := OS.get_environment("SHOT_CAMP").split(",")
+		Community.found(GameState.world, sc[0])
+		if sc.size() > 1 and int(sc[1]) >= 1:
+			for rid in DataDB.community["residents"]:
+				Community.invite(GameState.world, rid)
+			Community.set_stage(GameState.world, int(sc[1]))
 	var w: Node = load("res://world/world.tscn").instantiate()
 	add_child(w)
 	var waited := 0
