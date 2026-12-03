@@ -5826,6 +5826,522 @@
      "energy": 1.2,
      "range": 10
     }
+   },
+   "B": {
+    "name": "Basking Ring",
+    "one_liner": "Flat stones lie in a ring around a bare, worn centre.",
+    "mission": "fight",
+    "main": {
+     "kind": "basking_ring",
+     "shape": {
+      "p": "ring",
+      "n": 8,
+      "R": 3.4,
+      "s": [
+       0.9,
+       0.35,
+       0.9
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the stones are polished smooth by bellies"
+     },
+     {
+      "class": "history",
+      "what": "shed scales are piled against the wall"
+     }
+    ],
+    "entrance": {
+     "from": "A"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "A",
+      "C",
+      "D"
+     ]
+    },
+    "senses": {
+     "sound": "slow breathing and the scrape of claws",
+     "light": "dim, warm-toned",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "stone"
+    },
+    "story": "Something warms itself here every day.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": true,
+     "shelter": 0.5,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      0.0,
+      11.0,
+      -72.0
+     ],
+     "r": [
+      5.6,
+      5.6
+     ],
+     "low": 3.0,
+     "parents": [
+      "A"
+     ]
+    }
+   },
+   "C": {
+    "name": "Scale Posts",
+    "one_liner": "Short stone posts stand in rows, each scraped bare on one side.",
+    "mission": "stealth",
+    "main": {
+     "kind": "scale_posts",
+     "shape": {
+      "p": "grid",
+      "n": 3,
+      "off": 2.2,
+      "s": [
+       0.4,
+       1.1,
+       0.4
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "the posts are used for rubbing off old skin"
+     },
+     {
+      "class": "geology",
+      "what": "the posts are the stumps of a fallen column"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "V",
+      "U"
+     ]
+    },
+    "senses": {
+     "sound": "dry rustling",
+     "light": "dark, with a faint mineral glimmer",
+     "airflow": [
+      -1,
+      0
+     ],
+     "floor": "dirt"
+    },
+    "story": "Old skin hangs on every post.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -22.0,
+      10.0,
+      -72.0
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "V",
+      "B"
+     ]
+    }
+   },
+   "D": {
+    "name": "Watch Horns",
+    "one_liner": "Two curved horns of rock frame a gap that looks back toward the east halls.",
+    "mission": "lookout",
+    "main": {
+     "kind": "watch_horns",
+     "shape": {
+      "p": "horns",
+      "back": 2.4
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "claw marks face the eastern passage"
+     },
+     {
+      "class": "geology",
+      "what": "the horns are the remains of a split arch"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 2,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "T"
+     ]
+    },
+    "senses": {
+     "sound": "a long hiss now and then",
+     "light": "dim, with a faint mineral glimmer",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "stone"
+    },
+    "story": "From here the east is watched.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 5
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "medium",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": true,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      22.0,
+      12.0,
+      -70.0
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "B",
+      "T"
+     ]
+    }
+   },
+   "F": {
+    "name": "Warm Sand Disc",
+    "one_liner": "A raised disc of sand fills the chamber, warm to the touch.",
+    "mission": "rest",
+    "main": {
+     "kind": "sand_disc",
+     "shape": {
+      "p": "disc",
+      "back": 2.0
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "shallow scoops are dug into the sand"
+     },
+     {
+      "class": "geology",
+      "what": "heat rises through cracks under the sand"
+     }
+    ],
+    "entrance": {
+     "from": "Y"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "Y",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "a soft ticking from the sand",
+     "light": "dark",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "dirt"
+    },
+    "story": "The sand is turned over often.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "medium",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": true,
+     "shelter": 0.7,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -42.0,
+      10.0,
+      -58.0
+     ],
+     "r": [
+      5.2,
+      5.2
+     ],
+     "low": 3.0,
+     "parents": [
+      "Y",
+      "C"
+     ]
+    }
+   },
+   "L": {
+    "name": "Brood Spires",
+    "one_liner": "Tall spires rise at the back of a quiet, sandy chamber.",
+    "mission": "stealth",
+    "main": {
+     "kind": "brood_spires",
+     "shape": {
+      "p": "trio",
+      "back": 2.6
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "eggshell is piled in the shelter of the spires"
+     },
+     {
+      "class": "history",
+      "what": "the hollows have been dug deeper over many seasons"
+     }
+    ],
+    "entrance": {
+     "from": "B"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "B",
+      "U"
+     ]
+    },
+    "senses": {
+     "sound": "almost silent",
+     "light": "dark",
+     "airflow": [
+      0,
+      -1
+     ],
+     "floor": "dirt"
+    },
+    "story": "Whatever is kept here is kept carefully.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": true,
+     "shelter": 0.8,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      0.0,
+      11.0,
+      -90.0
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "B"
+     ]
+    }
+   },
+   "U": {
+    "name": "Shed Lines",
+    "one_liner": "Long low ridges of shed skin and gravel run along the floor.",
+    "mission": "route",
+    "main": {
+     "kind": "shed_lines",
+     "shape": {
+      "p": "lines",
+      "n": 2,
+      "off": 2.6,
+      "s": [
+       0.4,
+       0.6,
+       3.0
+      ]
+     }
+    },
+    "support": [
+     {
+      "class": "creatures",
+      "what": "trails lead out toward the gathering grounds"
+     },
+     {
+      "class": "history",
+      "what": "the ridges are swept into lines on purpose"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "C",
+      "L"
+     ]
+    },
+    "senses": {
+     "sound": "scraping and the patter of small feet",
+     "light": "dim",
+     "airflow": [
+      1,
+      0
+     ],
+     "floor": "gravel"
+    },
+    "story": "The tribe passes through here to feed.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "the scales on the floor have been swept into new heaps"
+    },
+    "rhythm": {
+     "size": "open",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.4,
+     "high_ledge": false,
+     "rough_walls": true
+    },
+    "ext": {
+     "pos": [
+      -22.0,
+      10.0,
+      -90.0
+     ],
+     "r": [
+      5.0,
+      5.0
+     ],
+     "low": 3.0,
+     "parents": [
+      "C",
+      "L"
+     ]
+    }
    }
   },
   "links": [
@@ -5988,6 +6504,56 @@
     "W",
     "Y",
     "normal"
+   ],
+   [
+    "A",
+    "B",
+    "normal"
+   ],
+   [
+    "V",
+    "C",
+    "normal"
+   ],
+   [
+    "B",
+    "C",
+    "normal"
+   ],
+   [
+    "B",
+    "D",
+    "normal"
+   ],
+   [
+    "T",
+    "D",
+    "normal"
+   ],
+   [
+    "Y",
+    "F",
+    "normal"
+   ],
+   [
+    "C",
+    "F",
+    "normal"
+   ],
+   [
+    "B",
+    "L",
+    "normal"
+   ],
+   [
+    "C",
+    "U",
+    "normal"
+   ],
+   [
+    "L",
+    "U",
+    "normal"
    ]
   ],
   "nests": {
@@ -6057,13 +6623,9 @@
    },
    {
     "id": "w6",
-    "off": [
-     -3.0,
-     -2.5
-    ],
     "species": "rock_lizard",
-    "space": "Q",
-    "route_to": "H"
+    "space": "F",
+    "route_to": "Y"
    },
    {
     "id": "we1",

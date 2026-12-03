@@ -96,12 +96,22 @@
     "inner_members": [
      {
       "species": "armored_lizard",
-      "count": 1
+      "count": 2
      }
     ],
     "chambers": [
      {
       "space": "V",
+      "role": "young",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 3
+       }
+      ]
+     },
+     {
+      "space": "L",
       "role": "young",
       "members": [
        {
@@ -129,6 +139,68 @@
         "count": 2
        }
       ]
+     },
+     {
+      "space": "U",
+      "role": "gatherers",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "F",
+      "role": "young",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "B",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "C",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "D",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "armored_lizard",
+        "count": 1
+       }
+      ]
      }
     ]
    },
@@ -141,11 +213,11 @@
     "react": "fortify",
     "notice": "messenger",
     "dress": "spider",
-    "inner": "N",
+    "inner": "Q",
     "inner_members": [],
     "chambers": [
      {
-      "space": "R",
+      "space": "H",
       "role": "guards",
       "members": [
        {
@@ -155,7 +227,7 @@
       ]
      },
      {
-      "space": "I",
+      "space": "J",
       "role": "young",
       "members": [
        {
@@ -165,7 +237,7 @@
       ]
      },
      {
-      "space": "K",
+      "space": "E",
       "role": "gatherers",
       "members": [
        {

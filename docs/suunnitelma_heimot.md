@@ -29,6 +29,7 @@ Toteutus heimojärjestelmällä (`data/tribes.json` r2): Elderin heimo (giant), 
 
 ## r3: liskoheimo (toteutus 2)
 Abyss Hydra on heimon pää (A). Laajennus: 6 uutta tilaa eteläpuoliskolle, heimo noin 10 tilaan: Hydran sali (henkivartijat Stone-Shelled Lizard), 3 pesää Crest Lizard -sotureineen, muninta-alue, nuoret, kerääjät, tähystys. Hämähäkkiheimo luoteisnurkkaan (Q, H, J). Liskolajeja vain 3; `Reptile_base.glb` (B:n luovutus) mahdollinen neljäs.
+**Toteutettu 3.12.:** 6 uutta tilaa etelään (B Basking Ring, C Scale Posts, D Watch Horns, F Warm Sand Disc, L Brood Spires, U Shed Lines; `spaces.json` `ext`), r3:lla 24 tilaa. Heimo 10 tilassa: A (Hydra + Stone-Shelled x2), siirtokunnat B, C, D (kussakin Crest Lizard -soturi; D tähystää itään imppien suuntaan), nuoret V, L, F, vartijat W, kerääjät Y, U; noin 28 liskoa. Hämähäkkiheimo siirretty: sisin Q, vartijat H, nuoret J, kerääjät E. Kulkija w6 siirretty F -> Y. Testi `tests/slow/test_lizard_tribe.gd`. Kaikki uudet yhteydet kävellen kuljettavia (`debug/room_reach.tscn -- r3`); vanhat huomiot M ja W (tilapisteen valinta, lattiapisteet saavutettavissa) ennallaan.
 
 ## r5: kirottujen torni (toteutus 3, suunnitelma hyväksytettävä)
 Elder ja r5:n hämähäkkiheimo poistuvat jo vaiheessa 1. Tornin sisältö, kirottujen lajit ja tarinalöydöt suunnitellaan ja näytetään käyttäjälle ennen toteutusta.
