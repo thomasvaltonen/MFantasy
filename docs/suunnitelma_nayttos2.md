@@ -1,6 +1,6 @@
 # Näytös II: yhteisö, ekosysteemi ja vaikutusvalta (käyttäjän visio 3.12.2026)
 
-Tila: **kirjattu, ei toteutettu.** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/story.md` (Ulkomaailma), `docs/systems.md` 5.9 ja 5.12, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_heimot.md`, `docs/ideas.md` (epäkuolleiden kampanja).
+Tila: **kirjattu, ei toteutettu; käyttäjän päätökset 3.12.2026 alla (osio Päätökset).** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/story.md` (Ulkomaailma), `docs/systems.md` 5.9 ja 5.12, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_heimot.md`, `docs/ideas.md` (epäkuolleiden kampanja).
 
 ## Pelin ydinidentiteetti
 Kolmannen persoonan action RPG, jossa Ember Tribestä (Kekäleen heimo) hylätty goblin kehittyy heikosta olennosta vaikutusvaltaiseksi johtajaksi, rakentaa oman yhteisönsä ja muokkaa elävän maailman tasapainoa – **ilman että pelistä tehdään raskasta RTS- tai kaupunkirakennuspeliä.**
@@ -46,3 +46,10 @@ Tukikohta ja ryhmät toimivat osana ekosysteemiä, eivät irrallisina kulisseina
 5. **"Ei RTS:ää" -raja käytännössä:** ei resurssilaskureita UI:ssa, ei rakennusten sijoittelua ruudukolle; yhteisö kasvaa tehtävien, asukkaiden saapumisen ja pelaajan tekojen kautta (palvelu avautuu, kun sen tekijä on houkuteltu/pelastettu).
 
 **Ehdotettu ensimmäinen toteutusaskel (käyttäjän toteutusjärjestyksen mukaan):** ulkomaailman checkpoint (kohta 4). Pieni, testattava ja hyödyllinen jo nyt: kuolema ulkona ei palauta luolaan.
+
+## Päätökset (käyttäjä 3.12.2026)
+Käyttäjä hyväksyi agentin huomiot 1–3 ja ratkaisi roolikysymyksen. **Ei toteutusta ennen käyttäjän erillistä pyyntöä.**
+1. **Laajuus:** yksi yhteisöpolku viedään ensin läpi asti (paikka -> leiri -> ensiasukas -> yksi palvelu -> yksi ekosysteemivaikutus), toinen polku samalle perustalle; sekayhteisö ja poliittiset suunnat vasta kun kaksi polkua toimii. "Ei RTS:ää": ei resurssilaskureita UI:ssa eikä rakennusten ruudukkosijoittelua; yhteisö kasvaa tehtävien, asukkaiden saapumisen ja pelaajan tekojen kautta.
+2. **Checkpoint:** ulos saapuminen on kertaluonteinen, nimetty tapahtuma: lepopaikka siirtyy ulkomaailmaan ja peli tallentaa kerran. "Lepo on tallennus" pysyy muuten voimassa; jatkuvaa autosavea ei tule.
+3. **Seuraajat:** yhteisön asukkaat, soturit ja retkikunnat toimivat omista syistään eivätkä seuraa pelaajaa taisteluun. Seuraajien poisto (systems.md 5.9) pysyy voimassa.
+4. **Roolikysymys / johtaminen:** johtajuus kasvaa luonnollisesti eikä ole valinta. Aluksi pelaaja on vain mukana yhteisössä; kun hänestä tulee keskeinen tilanteissa ja hän saa valtaa (teot, maine, ratkaisut), hän voi alkaa päättää avoimesti. Ei "valitse johtaja" -hetkeä. Toteutusajatus: valta/asema on maineen kaltainen kertyvä arvo yhteisökohtaisesti; avoimen päätösvallan muodot (päätökset yhteisön suunnasta, myöhemmin poliittinen suunta) avautuvat kynnysten mukaan. Ihmisten parissa huppu ja salailu kuuluvat alkuvaiheeseen; avoimuus seuraa vallasta.
