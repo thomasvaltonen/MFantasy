@@ -203,9 +203,10 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 		var best := sh
 		var bd := 0.0
 		var min_y := float(cfg.get("arm_min_y", 0.0)) * H
+		var max_y := float(cfg.get("arm_max_y", 0.62)) * H   # T-asennon malleilla kädet ovat olkapään korkeudella (esim. 0,9)
 		for sf in surfaces:
 			for v in (sf["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				if sgn * v.x > arm_thr and v.y < 0.62 * H and v.y >= min_y:
+				if sgn * v.x > arm_thr and v.y < max_y and v.y >= min_y:
 					var d := v.distance_to(sh)
 					if d > bd:
 						bd = d

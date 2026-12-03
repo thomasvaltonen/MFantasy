@@ -163,5 +163,28 @@
   "arm_min_x": 0.28,
   "arm_min_y": 0.12,
   "rigid": true
+ },
+ "skel_bonefoot": {
+  "static": "res://assets/generated/undead/skel_bonefoot.glb",
+  "out": "res://assets/generated/undead/skel_bonefoot_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "skel_frostbone": {
+  "static": "res://assets/generated/undead/skel_frostbone.glb",
+  "out": "res://assets/generated/undead/skel_frostbone_rigged.scn",
+  "shoulder_x": 0.12,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
+ },
+ "skel_boneknight": {
+  "static": "res://assets/generated/undead/skel_boneknight.glb",
+  "out": "res://assets/generated/undead/skel_boneknight_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
  }
 }

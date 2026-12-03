@@ -2182,97 +2182,8 @@
  },
  "undead_minion": {
   "kind": "scene",
-  "scene": "res://assets/generated/undead/skeleton_minion.scn",
-  "scale": 0.75,
-  "tint": [
-   1,
-   1,
-   1
-  ],
-  "yaw": 0,
-  "move_ref": 1.8,
-  "keep_color": true,
-  "anims": {
-   "idle": "Idle",
-   "walk": "Walking_D_Skeletons",
-   "jog": "Running_A",
-   "sprint": "Running_A",
-   "telegraph": "1H_Melee_Attack_Chop",
-   "hit": "Hit_A",
-   "death": "Death_C_Skeletons"
-  },
-  "loop": [
-   "Idle",
-   "Walking_D_Skeletons",
-   "Running_A",
-   "Walking_A"
-  ],
-  "strike_at": 0.45,
-  "attack_len": 1.0
- },
- "undead_rogue": {
-  "kind": "scene",
-  "scene": "res://assets/generated/undead/skeleton_rogue.scn",
-  "scale": 0.8,
-  "tint": [
-   1,
-   1,
-   1
-  ],
-  "yaw": 0,
-  "move_ref": 1.8,
-  "keep_color": true,
-  "anims": {
-   "idle": "Idle",
-   "walk": "Walking_D_Skeletons",
-   "jog": "Running_A",
-   "sprint": "Running_A",
-   "telegraph": "Dualwield_Melee_Attack_Stab",
-   "hit": "Hit_A",
-   "death": "Death_C_Skeletons"
-  },
-  "loop": [
-   "Idle",
-   "Walking_D_Skeletons",
-   "Running_A",
-   "Walking_A"
-  ],
-  "strike_at": 0.45,
-  "attack_len": 1.0
- },
- "undead_mage": {
-  "kind": "scene",
-  "scene": "res://assets/generated/undead/skeleton_mage.scn",
-  "scale": 0.8,
-  "tint": [
-   1,
-   1,
-   1
-  ],
-  "yaw": 0,
-  "move_ref": 1.8,
-  "keep_color": true,
-  "anims": {
-   "idle": "Idle",
-   "walk": "Walking_D_Skeletons",
-   "jog": "Running_A",
-   "sprint": "Running_A",
-   "telegraph": "Spellcast_Shoot",
-   "hit": "Hit_A",
-   "death": "Death_C_Skeletons"
-  },
-  "loop": [
-   "Idle",
-   "Walking_D_Skeletons",
-   "Running_A",
-   "Walking_A"
-  ],
-  "strike_at": 0.45,
-  "attack_len": 1.0
- },
- "undead_warrior": {
-  "kind": "scene",
-  "scene": "res://assets/generated/undead/skeleton_warrior.scn",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_bonefoot_rigged.scn",
   "scale": 0.95,
   "tint": [
    1,
@@ -2284,18 +2195,112 @@
   "keep_color": true,
   "anims": {
    "idle": "Idle",
-   "walk": "Walking_D_Skeletons",
-   "jog": "Running_A",
-   "sprint": "Running_A",
-   "telegraph": "1H_Melee_Attack_Chop",
-   "hit": "Hit_A",
-   "death": "Death_C_Skeletons"
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01"
   },
   "loop": [
    "Idle",
-   "Walking_D_Skeletons",
-   "Running_A",
-   "Walking_A"
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9,
+  "_comment": "3.12.2026: KayKit-luurangot korvattu käyttäjän Meshy-luurangoilla (assets/_source/Meshy_AI/New; blender_process humanoid + bake_autorig, data/autorig.json skel_*)."
+ },
+ "undead_rogue": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_frostbone_rigged.scn",
+  "scale": 0.97,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Melee_Hook",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.6,
+  "attack_len": 1.2
+ },
+ "undead_mage": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_bonefoot_rigged.scn",
+  "scale": 1.0,
+  "tint": [
+   0.78,
+   0.74,
+   0.86
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Punch_Cross",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.35,
+  "attack_len": 0.9
+ },
+ "undead_warrior": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_boneknight_rigged.scn",
+  "scale": 1.1,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
   ],
   "strike_at": 0.45,
   "attack_len": 1.0

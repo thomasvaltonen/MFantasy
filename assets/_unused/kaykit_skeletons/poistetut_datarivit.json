@@ -1,0 +1,122 @@
+{
+ "undead_minion": {
+  "kind": "scene",
+  "scene": "res://assets/generated/undead/skeleton_minion.scn",
+  "scale": 0.75,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking_D_Skeletons",
+   "jog": "Running_A",
+   "sprint": "Running_A",
+   "telegraph": "1H_Melee_Attack_Chop",
+   "hit": "Hit_A",
+   "death": "Death_C_Skeletons"
+  },
+  "loop": [
+   "Idle",
+   "Walking_D_Skeletons",
+   "Running_A",
+   "Walking_A"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0
+ },
+ "undead_rogue": {
+  "kind": "scene",
+  "scene": "res://assets/generated/undead/skeleton_rogue.scn",
+  "scale": 0.8,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking_D_Skeletons",
+   "jog": "Running_A",
+   "sprint": "Running_A",
+   "telegraph": "Dualwield_Melee_Attack_Stab",
+   "hit": "Hit_A",
+   "death": "Death_C_Skeletons"
+  },
+  "loop": [
+   "Idle",
+   "Walking_D_Skeletons",
+   "Running_A",
+   "Walking_A"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0
+ },
+ "undead_mage": {
+  "kind": "scene",
+  "scene": "res://assets/generated/undead/skeleton_mage.scn",
+  "scale": 0.8,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking_D_Skeletons",
+   "jog": "Running_A",
+   "sprint": "Running_A",
+   "telegraph": "Spellcast_Shoot",
+   "hit": "Hit_A",
+   "death": "Death_C_Skeletons"
+  },
+  "loop": [
+   "Idle",
+   "Walking_D_Skeletons",
+   "Running_A",
+   "Walking_A"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0
+ },
+ "undead_warrior": {
+  "kind": "scene",
+  "scene": "res://assets/generated/undead/skeleton_warrior.scn",
+  "scale": 0.95,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking_D_Skeletons",
+   "jog": "Running_A",
+   "sprint": "Running_A",
+   "telegraph": "1H_Melee_Attack_Chop",
+   "hit": "Hit_A",
+   "death": "Death_C_Skeletons"
+  },
+  "loop": [
+   "Idle",
+   "Walking_D_Skeletons",
+   "Running_A",
+   "Walking_A"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0
+ }
+}

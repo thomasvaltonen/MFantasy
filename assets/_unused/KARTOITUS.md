@@ -26,11 +26,23 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `
 - `skills/ceiling_ear.png`: taidon ikoni. Poistettu 28.11.2026 ympäristöansojen mukana käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 - `skills/quick_learner.png`: taidon ikoni. Taito poistettu 27.11.2026 käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 
+### kaykit_skeletons/ (KayKit-luurangot, siirretty 3.12.2026)
+Käyttäjän päätös: piirroshahmotyyliset KayKit-hahmot pois pelistä; tilalle käyttäjän Meshy-luurangot (`assets/generated/undead/skel_*`, autorig UAL).
+
+| Tiedosto | Mikä | Miksi ei käytössä |
+|---|---|---|
+| `kaykit_skeletons/source/` | KayKit Character Pack: Skeletons 1.0 (4 hahmoa, aseet, tekstuurit, lisenssi CC0) | Tyyli liian piirroshahmomainen (käyttäjä). |
+| `kaykit_skeletons/generated/skeleton_*.scn` | Valmiit kohtaukset aseineen (`prep_undead.gd`) | Korvattu Meshy-malleilla. |
+| `kaykit_skeletons/prep_undead.gd` | Kohtausten tekotyökalu | Ei tarvita. |
+| `kaykit_skeletons/poistetut_datarivit.json` | Neljän mallin vanhat `models.json`-rivit | Palautusta varten. |
+
+Palautus: `git mv` `source/` -> `assets/monsters/undead/`, `generated/*.scn` -> `assets/generated/undead/`, työkalu -> `tools/`, mallirivit takaisin `models.json`:iin, `--import`.
+
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
-## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-11-26)
+## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-03)
 
-Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
+Yhteensä 347 tiedostoa, 116 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
 
 ### assets/Icons (65 tiedostoa)
 
@@ -261,12 +273,11 @@ Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `
 |---|---|---|
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/.DS_Store` | 0.0 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 
-### assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle (4 tiedostoa)
+### assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle (3 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle/.DS_Store` | 0.0 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
-| `assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle/bite-small.wav` | 0.1 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle/bite-small2.wav` | 0.1 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/RPG Sound Pack/NPC/beetle/bite-small3.wav` | 0.1 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 
@@ -440,6 +451,13 @@ Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `
 |---|---|---|
 | `assets/converted/golem_clean.glb` | 0.9 Mt | Vanha malli- tai tekstuuriversio: korvattu tuodulla ja käsitellyllä mallilla. |
 
+### assets/generated/hood (2 tiedostoa)
+
+| Tiedosto | Koko | Perustelu |
+|---|---|---|
+| `assets/generated/hood/cloak_0.png` | 1.7 Mt | Tekoälymallin lähdekuva tai vanha versio: korvattu myöhemmällä mallilla (`data/generated.json` `superseded`). |
+| `assets/generated/hood/hood_0.png` | 2.0 Mt | Tekoälymallin lähdekuva tai vanha versio: korvattu myöhemmällä mallilla (`data/generated.json` `superseded`). |
+
 ### assets/glTF (3 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
@@ -452,7 +470,7 @@ Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
-| `assets/intro/panels/p10.png` | 0.4 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
+| `assets/intro/panels/p10.png` | 0.9 Mt | Ei viittausta koodissa tai datassa (automaattitarkistus). Tarkista ennen poistoa; jos tarpeeton, siirrä `assets/_unused/`-kansioon. |
 
 ### assets/monsters (8 tiedostoa)
 
@@ -467,10 +485,11 @@ Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/monsters/puglin_T_Puglin_Normal.png` | 3.7 Mt | Mallin lisätekstuuri (normaali-, ORM- tai emissiivinen kartta), jota käytössä oleva materiaali ei käytä (tyylioppaan mukaan mattapinta ilman kuvakarttoja). |
 | `assets/monsters/puglin_T_Puglin_ORM.png` | 2.7 Mt | Mallin lisätekstuuri (normaali-, ORM- tai emissiivinen kartta), jota käytössä oleva materiaali ei käytä (tyylioppaan mukaan mattapinta ilman kuvakarttoja). |
 
-### assets/props (20 tiedostoa)
+### assets/props (21 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
+| `assets/props/FishBone.fbx` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_barrel-open.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_barrel.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_bedroll.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
@@ -492,21 +511,30 @@ Yhteensä 336 tiedostoa, 111 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/props/kenney_workbench-anvil.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/props/kenney_workbench.glb` | 0.0 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 
-### assets/ui/skill_icons (11 tiedostoa)
+### assets/ui/skill_icons (20 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/ui/skill_icons/endurance_00.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/endurance_05.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/endurance_06.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/endurance_07.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/senses_05.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/senses_06.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/senses_07.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/senses_11.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/senses_14.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/spores_03.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/spores_04.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/spores_05.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/spores_06.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/spores_07.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/spores_08.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/spores_11.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/spores_13.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/strikes_01.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 | `assets/ui/skill_icons/strikes_05.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
+| `assets/ui/skill_icons/strikes_10.png` | 0.1 Mt | Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä. |
 
 ### assets/village_kit (20 tiedostoa)
 
