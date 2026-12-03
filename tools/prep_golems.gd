@@ -1,15 +1,16 @@
 extends SceneTree
 ## Golem-mallit (käyttäjän Meshy-FBX:t, kansio assets/meshy_work/Golems): vaihe 1 `-- textures` kopioi tekstuurit (1024 px) assets/generated/meshy/golem_<tunnus>_a.jpg,
-## aja `--import`, vaihe 2 `-- scenes` tallentaa staattiset kohtaukset golem_<tunnus>_static.scn riggausta (tools/bake_autorig.gd) varten.
+## aja `--import`, vaihe 2 `-- scenes` (valinnainen toinen argumentti: tunnukset pilkuilla, esim. `-- scenes stone`) tallentaa staattiset kohtaukset golem_<tunnus>_static.scn riggausta (tools/bake_autorig.gd) varten.
 const SRC := "res://assets/meshy_work/Golems/"
 const OUT := "res://assets/generated/meshy/"
-const IDS := {"young": "Young_Golem", "earth": "Earth_Golem", "ice": "Ice_Golem", "shadow": "Shadow_Golem", "chief": "Chief_Golem"}
+const IDS := {"young": "Young_Golem.fbx", "earth": "Earth_Golem.fbx", "ice": "Ice_Golem.fbx", "shadow": "Shadow_Golem.fbx", "chief": "Chief_Golem.fbx", "stone": "Stone_Golem.glb"}   ## stone: 3.12.2026 (korvaa vanhan kivigolemin mallin)
 
 
 func _init() -> void:
 	var mode := OS.get_cmdline_user_args()[0]
-	for id in IDS:
-		var inst := (load(SRC + IDS[id] + ".fbx") as PackedScene).instantiate() as Node3D
+	var only: Array = Array(OS.get_cmdline_user_args()[1].split(",")) if OS.get_cmdline_user_args().size() > 1 else IDS.keys()   ## valinnainen: vain nämä tunnukset
+	for id in only:
+		var inst := (load(SRC + IDS[id]) as PackedScene).instantiate() as Node3D
 		for mi in inst.find_children("*", "MeshInstance3D", true, false):
 			var m := mi as MeshInstance3D
 			for s in m.mesh.get_surface_count():
@@ -17,7 +18,7 @@ func _init() -> void:
 				if mode == "textures":
 					var old := m.mesh.surface_get_material(s) as StandardMaterial3D
 					var tex: Texture2D = old.albedo_texture if old != null else null
-					var img: Image = tex.get_image() if tex != null else Image.load_from_file(ProjectSettings.globalize_path(SRC + IDS[id] + ".png"))
+					var img: Image = tex.get_image() if tex != null else Image.load_from_file(ProjectSettings.globalize_path(SRC + str(IDS[id]).get_basename() + ".png"))
 					if img.is_compressed():
 						img.decompress()
 					img.convert(Image.FORMAT_RGB8)

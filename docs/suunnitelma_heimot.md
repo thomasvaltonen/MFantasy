@@ -1,0 +1,41 @@
+# Suunnitelma: heimopesät r2, r3 ja r5, luolan goblinien korvaus (3.12.2026)
+
+Käyttäjän päätökset 3.12.2026 (chat). Toteutus vaiheittain, kukin vaihe oma commit. Spoilerit sallittu tässä tiedostossa.
+
+## Päätökset
+1. **Elder Spider siirtyy r5:ltä r2:lle**, ja r2:sta tehdään hämähäkkien ultimaattinen heimopesä: laaja hierarkia, hämähäkit näkyvät koko alueella.
+2. **Glowing Widow jää r2:lle kuningattareksi**, jolla on oma siipi. Elder on emo. **Widow'n tappaminen herättää Elderin ja raivostuttaa sen.**
+3. **Vaikeus "reunat ensin":** yläkerroksen reunoilla heikot ja pienet, syvemmällä hierarkia kovenee; Elderin ja Widow'n salit ovat loppupelin kohteita (näytös III). Alueen läpi pääsee hiipimällä.
+4. **Muut hämähäkit pysyvät muualla** (r1:n yksittäiset, r3:n hämähäkkiheimo). r3:n hämähäkkiheimo siirtyy pois alueen keskisalista luoteisnurkkaan.
+5. **Golem-heimon pieni vartio r2:lle** r4:n rajalle. Suhde hämähäkkeihin on jännitteinen (ei sotaa). **Jos pelaaja tuo hämähäkkejä vartion luo, golemit suuttuvat sekä hämähäkeille että pelaajalle ja hyökkäävät ensin hämähäkkien kimppuun** (tunnistavat ne vihollisiksi naapurireviirien vuoksi).
+6. **Taikahämähäkit ovat erityisiä** (käyttäjän nimet malleille): `spider_magic_1` (siniset viivat; lajit web_spider ja glow_spider) osaa pienen siistin kyvyn, esimerkiksi teleportin. `spider_magic_2` (paljon kultaa; laji shade_spider) on erittäin vaarallinen ja erikoinen: teleportti ja ehkä psykologinen kyky. Kyvyt työstetään myöhemmin; sijoittelussa magic_1 on harvinainen erikoisuus (1 per siirtokunta) ja magic_2 harvinainen eliitti vain syvällä.
+7. **r3:n liskoheimo isoksi** r2:n laajuuden mallilla: **r3:lle lisätään tiloja** (18 -> noin 24), ja heimo kattaa eteläpuoliskon.
+8. **r5 = kirottujen goblinien torni** (korvaa aiemman rintamaidean, ei konfliktia sisääntulossa). Pelaaja näkee siellä ensimmäistä kertaa muita goblineja ja saa tietää juuristaan: kirous ja legenda. Lisäksi joku muu legenda on joskus joutunut kaivoon ja jättänyt jälkensä. **Osa kirotuista puhuu** (vaatii dialogijärjestelmän, CLAUDE.md kohta 9 tehtävä 1a). **Tarinatekstit näytetään käyttäjälle luonnoksina ennen käyttöönottoa** (tarina on käyttäjän käsikirjoitus, `docs/story.md`).
+9. **Muut luolan goblinit korvataan muilla lajeilla**, jotta tarina pysyy johdonmukaisena: r1 (Little Goblin -pesä, örkkivartija, tulisijan Ember Goblin), r3 (Crystal Goblin -pesä ja kulkijat), r4 (Crystal Goblin -kulkijat, Ember Goblin -halkeamapesä). Ulkomaailman (r6) Ember Goblin säilyy (kekäleiden heimo asuu ulkona). **Agentti ehdottaa korvaavat lajit ensin, käyttäjä hyväksyy.**
+
+## r2: hämähäkkien heimopesä (toteutus 1)
+Kerrokset: yläkäytävät (noin y 16; sisäänkäynti r1:stä lännessä) ja syvä alakerros (y 6 ... -6). Suunta ylhäältä alas = reunoilta ytimeen.
+
+| Taso | Tilat | Asukkaat |
+|---|---|---|
+| 1 Reunat | A, W, P, Q, U, R (keskikuilu) | kulkijat: Little Cellar Spider, Slag Spider, Scratcher; P:n kolo (n2, Slag Spider, johtajana Web Spider 50 %) |
+| 2 Siirtokunnat (3) | pohjoinen H (J, K), itäinen F (N, S), läntinen Q:n alla X:n suulla -> sijoitus: pohjoinen H, itäinen F, läntinen B | kussakin **Reaver Spider** (soturi) + Rock Spider -vartijat + yksi Web Spider (magic_1) + Gloom Crawler / Slag Spider |
+| 3 Hovi | C (munat), D (ruokavarasto), T | Brood Warden -hoitajat, nuoret, Glow Spider -kerääjät (magic_1) |
+| 4a Emo | L (The Mound Hall) | **Elder Spider**, henkivartijat Rock Spider x2, Shade Spider x1 (magic_2) |
+| 4b Kuningatar | X (Fallen Vault) + M (Husk Pit) | **Glowing Widow**, Shade Spider x1, Web Spider x1; M: vartijat |
+| Golemvartio | I (Twin Watch, r4:n rajalla) | Moss Golem (earth_golem) + Young Golem x2, kivikehä |
+
+Toteutus heimojärjestelmällä (`data/tribes.json` r2): Elderin heimo (giant), Widow'n heimo (giant), golemvartio (`leader_species`). Uusi kammiorooli `colony` (siirtokunta: pesän ilme ja vartioivat asukkaat). Widow'n kuolema -> Elder herää ja raivostuu (koodi). Golemvartio: hämähäkki, joka jahtaa pelaajaa vartion säteellä, suututtaa vartion (kohteena ensin hämähäkit, sitten pelaaja).
+
+## r3: liskoheimo (toteutus 2)
+Abyss Hydra on heimon pää (A). Laajennus: 6 uutta tilaa eteläpuoliskolle, heimo noin 10 tilaan: Hydran sali (henkivartijat Stone-Shelled Lizard), 3 pesää Crest Lizard -sotureineen, muninta-alue, nuoret, kerääjät, tähystys. Hämähäkkiheimo luoteisnurkkaan (Q, H, J). Liskolajeja vain 3; `Reptile_base.glb` (B:n luovutus) mahdollinen neljäs.
+
+## r5: kirottujen torni (toteutus 3, suunnitelma hyväksytettävä)
+Elder ja r5:n hämähäkkiheimo poistuvat jo vaiheessa 1. Tornin sisältö, kirottujen lajit ja tarinalöydöt suunnitellaan ja näytetään käyttäjälle ennen toteutusta.
+
+## Goblinien korvaus (toteutus 4)
+- Käyttäjä hylkäsi rotat (3.12.). **r1:lle uusi ryhmittymä: epäkuolleet (Undead).** Tarinassa ne ovat **vanhoja kuolleita**: tuntemattomia, luolassa kauan sitten kuolleita (eivät kuiluun heitettyjä goblineja); tarina selviää myöhemmin, agentti ei kirjoita sitä oma-aloitteisesti.
+- **Luolassa epäkuolleet keskittyvät r1:lle.** Ulkomaailmassa voisi myöhemmin olla iso kampanja niitä vastaan (näytös II, idea; ei toteuteta nyt, kirjattu `docs/ideas.md`).
+- **Mallit: KayKit Skeletons (CC0, `assets/_library/kaykit/KayKit-Character-Pack-Skeletons-1.0`) ensin**: Minion, Warrior, Rogue, Mage + aseet; käyttäjä voi korvata omilla myöhemmin. Tyylin sopivuus tarkistetaan kuvasta ennen käyttöönottoa.
+- Hierarkia r1:llä: kätyrit (Minion) pesän joukkona ja kulkijoina, soturi (Warrior) pesän vartijana, vaanija (Rogue) ja taikoja (Mage) harvinaisempina.
+- **Avoin:** r3:n ja r4:n goblinit (Crystal Goblin -pesä ja kulkijat, Ember Goblin -halkeamapesä) tarvitsevat eri korvaajan; kysytään käyttäjältä.

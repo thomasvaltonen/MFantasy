@@ -377,8 +377,12 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7; R.r2.giants[0].cache_at = [1.5, 7];   // flat floor in the hall (the default offset lands on a slope)   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
-  // 3.12.2026: r2 is the weavers' region: the giant (regions_base g1) is the head of a tribe nest (data/tribes.json r2); one small nest and wanderers on the outer galleries
+  // 3.12.2026 (docs/suunnitelma_heimot.md): emo (Elder Spider, siirretty r5:ltä) alimmassa salissa L, kuningatar (Glowing Widow) omassa siivessään X; kuningattaren kuolema herättää ja raivostuttaa emon (`avenges`)
+  R.r2.giants = [
+    { id: "g1", species: "elder_spider", pos: [4, 9], y: -7, cache_at: [1.5, 7], hoard: { equipment: 3 }, avenges: "g2" },   // flat floor in the hall (the default offset lands on a slope)
+    { id: "g2", species: "widow_giant", pos: [-27, -24], y: 3, cache_at: [-30.5, -26.5], hoard: { equipment: 3 } },
+  ];
+  // 3.12.2026: r2 is the weavers' tribe nest (data/tribes.json r2: mother, queen, three colonies, court; golem border watch); one small nest and wanderers on the outer galleries
   R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }, { type: "rock_spider", weight: 2 }];
   R.r2.nests = [{ id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }];   // one nest: every nest in the cave has its own structure (test_dens); the burrow moved here from the r4 spider nest (removed 3.12.2026)
   R.r2.theme = { fog: [0.04, 0.05, 0.06], lava: false, tint: [0.80, 0.88, 0.92] };
@@ -570,7 +574,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     if (sp.glow) glows5.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces5[k] = sp;
   }
-  R.r5.giants = R.r5.giants || []; R.r5.giants.push({ id: "g1", pos: [9, 0], species: "elder_spider", hoard: { equipment: 3 } });   // tornin ylin sali: kolmas jättiläinen asuu siellä (ei aluepomo: oma koti ja kätkö, kaadettavissa kuten muut)
+  R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1]);
   R.r5.cave = c.bounds({ ymax: 40 });

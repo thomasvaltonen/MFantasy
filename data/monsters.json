@@ -464,7 +464,7 @@
   "specials": [
    {"id": "slam", "shape": "circle", "radius": 4.5, "range_min": 0, "range_max": 3.8, "telegraph": 1.4, "damage_mult": 1.1, "knockback": 12, "cooldown": 10, "shake": 0.55, "rear_deg": 24}
   ],
-  "size_class": "large", "model": "golem",
+  "size_class": "large", "model": "golem_stone",
   "radius": 0.6,
   "height": 1.8,
   "turn_rate": 2.6,
@@ -1117,7 +1117,7 @@
    1,
    1
   ],
-  "scale": 1.0,
+  "scale": 1.9,
   "appraise_weakness": "Old and slow to get moving, but precise. Enrages at half health.",
   "appraise_secret": "Its old web feels every tremor: sneaking only helps if you stand still.",
   "knockback_mult": 0,

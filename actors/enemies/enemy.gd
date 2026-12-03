@@ -2383,6 +2383,44 @@ func alarmed() -> void:
 		_chase_t = 0.0
 
 
+## Toinen jättiläinen kaatui (alueen `giants` `avenges`): herää, raivostuu ja lähtee pelaajan perään; karjaisu hälyttää heimon.
+func avenge() -> void:
+	if is_dead:
+		return
+	provoked = true
+	dormant = false
+	sleeping = false
+	if not enraged:
+		_enrage()
+	roar()
+	hunt_player()
+
+
+## Rajavartio (data/tribes.json `watch_against`): vartioitavan ryhmän olento jahtaa pelaajaa vartion säteellä. Ei sotaa ryhmien välillä, vain jännite.
+func _border_breach(intruder: Enemy) -> bool:
+	var watched := str(get_meta("watch_against", ""))
+	if watched == "" or intruder.faction_id() != watched:
+		return false
+	var centre: Vector3 = get_meta("watch_center", global_position)
+	return intruder.global_position.distance_to(centre) < float(get_meta("watch_radius", 16.0))
+
+
+## Pelaaja toi vartioitavia vartion luo: koko vartio suuttuu. Ensin hämähäkit (kohteena tunkeutuja), sitten pelaaja (provoked).
+func _border_anger(intruder: Enemy) -> void:
+	var gid := str(get_meta("tribe_of", ""))
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var kin := o as Enemy
+		if kin == null or kin.is_dead or kin.region_id != region_id or (kin != self and (gid == "" or str(kin.get_meta("tribe_of", "")) != gid)):
+			continue
+		kin.provoked = true
+		if kin != self and kin.state in [S.IDLE, S.WANDER]:
+			kin._prey = intruder
+			kin._war = false
+			kin.state = S.HUNT
+			kin._t = 0.0
+			kin._bite_t = 0.0
+
+
 func _enrage() -> void:
 	enraged = true
 	var b: Dictionary = cfg["enrage"]
@@ -2754,7 +2792,10 @@ func _eco_scan() -> void:
 			var intruder := o as Enemy
 			if intruder == null or intruder == self or intruder.is_dead or intruder.state != S.CHASE or intruder.faction_id() == faction_id():
 				continue
-			if Factions.at_war(faction_id(), intruder.faction_id()) and global_position.distance_to(intruder.global_position) < 9.0:
+			var border := _border_breach(intruder)
+			if border or (Factions.at_war(faction_id(), intruder.faction_id()) and global_position.distance_to(intruder.global_position) < 9.0):
+				if border:
+					_border_anger(intruder)
 				_prey = intruder
 				_war = false
 				state = S.HUNT

@@ -77,7 +77,10 @@
   "shoulder_x": 0.0,
   "arm_min_x": 0.28,
   "arm_min_y": 0.27,
-  "transfer_weights": false, "w_pow": 4.0, "w_off": 0.02, "tail_z": -0.16
+  "transfer_weights": false,
+  "w_pow": 4.0,
+  "w_off": 0.02,
+  "tail_z": -0.16
  },
  "lizard_3_fix": {
   "static": "res://assets/generated/meshy/lizard_3.scn",
@@ -85,15 +88,80 @@
   "shoulder_x": 0.0,
   "arm_min_x": 0.28,
   "arm_min_y": 0.27,
-  "transfer_weights": false, "w_pow": 4.0, "w_off": 0.02, "tail_z": -0.16
+  "transfer_weights": false,
+  "w_pow": 4.0,
+  "w_off": 0.02,
+  "tail_z": -0.16
  },
- "vil_villager_man": {"static": "res://assets/generated/villagers/villager_man.glb", "out": "res://assets/generated/villagers/villager_man_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_villager_woman": {"static": "res://assets/generated/villagers/villager_woman.glb", "out": "res://assets/generated/villagers/villager_woman_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_elder": {"static": "res://assets/generated/villagers/elder.glb", "out": "res://assets/generated/villagers/elder_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_blacksmith": {"static": "res://assets/generated/villagers/blacksmith.glb", "out": "res://assets/generated/villagers/blacksmith_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_hunter": {"static": "res://assets/generated/villagers/hunter.glb", "out": "res://assets/generated/villagers/hunter_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_boy": {"static": "res://assets/generated/villagers/boy.glb", "out": "res://assets/generated/villagers/boy_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_guard": {"static": "res://assets/generated/villagers/guard.glb", "out": "res://assets/generated/villagers/guard_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_monk": {"static": "res://assets/generated/villagers/monk.glb", "out": "res://assets/generated/villagers/monk_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3},
- "vil_merchant": {"static": "res://assets/generated/villagers/merchant.glb", "out": "res://assets/generated/villagers/merchant_rigged.scn", "shoulder_x": 0.0, "arm_min_x": 0.14, "arm_min_y": 0.3}
+ "vil_villager_man": {
+  "static": "res://assets/generated/villagers/villager_man.glb",
+  "out": "res://assets/generated/villagers/villager_man_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_villager_woman": {
+  "static": "res://assets/generated/villagers/villager_woman.glb",
+  "out": "res://assets/generated/villagers/villager_woman_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_elder": {
+  "static": "res://assets/generated/villagers/elder.glb",
+  "out": "res://assets/generated/villagers/elder_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_blacksmith": {
+  "static": "res://assets/generated/villagers/blacksmith.glb",
+  "out": "res://assets/generated/villagers/blacksmith_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_hunter": {
+  "static": "res://assets/generated/villagers/hunter.glb",
+  "out": "res://assets/generated/villagers/hunter_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_boy": {
+  "static": "res://assets/generated/villagers/boy.glb",
+  "out": "res://assets/generated/villagers/boy_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_guard": {
+  "static": "res://assets/generated/villagers/guard.glb",
+  "out": "res://assets/generated/villagers/guard_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_monk": {
+  "static": "res://assets/generated/villagers/monk.glb",
+  "out": "res://assets/generated/villagers/monk_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "vil_merchant": {
+  "static": "res://assets/generated/villagers/merchant.glb",
+  "out": "res://assets/generated/villagers/merchant_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.3
+ },
+ "golem_stone": {
+  "static": "res://assets/generated/meshy/golem_stone_static.scn",
+  "out": "res://assets/generated/golem_stone_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.28,
+  "arm_min_y": 0.12,
+  "rigid": true
+ }
 }

@@ -1,5 +1,6 @@
 extends GutTest
 ## The first giant a player can meet (docs/suunnitelma_luola.md V2): it lives in the second area, calm, under the main route, with side passages it cannot enter.
+## 3.12.2026: the second area is the spider tribe nest with two giants (mother g1 and queen g2, docs/suunnitelma_heimot.md); these checks follow the mother.
 
 var _region: Region
 
@@ -28,10 +29,10 @@ func before_each() -> void:
 
 func test_giant_lives_calmly_below_and_is_visible_from_above() -> void:
 	var giants: Array = get_tree().get_nodes_in_group("giants")
-	assert_eq(giants.size(), 1, "one giant in the second area")
-	if giants.is_empty():
+	assert_eq(giants.size(), 2, "mother and queen in the second area")
+	var g := _mother()
+	if g == null:
 		return
-	var g := giants[0] as Enemy
 	var def := DataDB.region_def("r2")
 	var home: Dictionary = def["giants"][0]
 	assert_lt(absf(g.global_position.y - float(home["y"])), 3.0, "on the lower level")
@@ -56,7 +57,7 @@ func test_giant_lives_calmly_below_and_is_visible_from_above() -> void:
 
 
 func test_it_cannot_enter_the_narrow_passages() -> void:
-	var g := (get_tree().get_nodes_in_group("giants")[0]) as Enemy
+	var g := _mother()
 	var narrow := 0
 	for t in DataDB.region_def("r2")["cave"]["tubes"]:
 		var r = t["radius"]
@@ -76,3 +77,10 @@ func test_its_hoard_lies_on_the_same_level() -> void:
 			near += 1
 			assert_lt(absf(float(c["pos"][1]) - float(home["y"])), 4.0, "cache beside the giant, not on the level above")
 	assert_eq(near, 1)
+
+
+func _mother() -> Enemy:
+	for n in get_tree().get_nodes_in_group("giants"):
+		if str((n as Enemy).get_meta("giant_id", "")) == "g1":
+			return n
+	return null

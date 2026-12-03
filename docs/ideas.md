@@ -33,3 +33,5 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 - **Reitti:** noin 1 km pitkä polku kylään kulkee oikean metsän läpi (nyt avoin pelto, jossa muutama puu).
 - **Metsä:** kohtaamisia: Kekäleen heimon suuri leiri (kekäleloordi) ja seikkailijat, jotka kulkevat polkua hevoskärryillä; heitä pitää väistää, ettei joudu tappamaan heitä (väistämismekaniikka, uusi).
 - **Avoimet kysymykset:** metsän suorituskyky 1 km:llä (instanssointi, alueen pilkkominen), oma ryhmittymä Kekäleen heimolle (`factions.json`), seikkailijoiden/kärryjen liike (reittiseuraaja, ei vihollinen), tapon seuraukset (maine).
+
+- **Epäkuolleiden kampanja ulkomaailmassa (käyttäjä 3.12.2026):** luolassa epäkuolleet keskittyvät r1:lle; ulkomaailmassa voisi olla iso kampanja niitä vastaan (näytös II). Ks. `docs/suunnitelma_heimot.md`.

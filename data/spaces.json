@@ -2087,44 +2087,44 @@
     "faction": "weavers",
     "home_spaces": [
      "P",
-     "X"
+     "W",
+     "A"
     ],
     "spaces": [
      "P",
-     "X",
-     "M"
+     "R",
+     "Q",
+     "W",
+     "A",
+     "U"
     ]
    },
    "north": {
     "faction": "weavers",
     "home_spaces": [
-     "H",
      "K",
-     "Z"
+     "Z",
+     "Y"
     ],
     "spaces": [
-     "H",
      "K",
      "Z",
      "Y",
-     "J",
-     "G"
+     "J"
     ]
    },
    "east": {
     "faction": "weavers",
     "home_spaces": [
+     "S",
      "N",
-     "F",
-     "I"
+     "E"
     ],
     "spaces": [
-     "N",
-     "F",
      "S",
+     "N",
      "E",
-     "I",
-     "V"
+     "G"
     ]
    }
   },
@@ -4245,9 +4245,9 @@
     "species": "slag_spider",
     "type": "kolo",
     "status": "new",
-    "route_to": "X",
+    "route_to": "R",
     "den": "burrow",
-    "night_route_to": "M",
+    "night_route_to": "W",
     "territory_id": "west",
     "leader": "web_spider",
     "leader_chance": 0.5,
@@ -4259,28 +4259,35 @@
     "id": "w2",
     "species": "slag_spider",
     "space": "P",
-    "route_to": "X",
+    "route_to": "Q",
     "territory_id": "west"
    },
    {
     "id": "w6",
+    "species": "cellar_spider",
+    "space": "W",
+    "route_to": "A",
+    "territory_id": "west"
+   },
+   {
+    "id": "w15",
     "species": "rock_spider",
-    "space": "X",
-    "route_to": "M",
+    "space": "A",
+    "route_to": "W",
     "territory_id": "west"
    },
    {
     "id": "w8",
-    "species": "web_spider",
-    "space": "H",
+    "species": "rock_spider",
+    "space": "K",
     "route_to": "Z",
     "territory_id": "north"
    },
    {
     "id": "w10",
-    "species": "shade_spider",
-    "space": "K",
-    "route_to": "Y",
+    "species": "cellar_spider",
+    "space": "Y",
+    "route_to": "Z",
     "territory_id": "north"
    },
    {
@@ -4292,32 +4299,24 @@
    },
    {
     "id": "w11",
-    "species": "brood_warden",
-    "space": "I",
-    "route_to": "V",
+    "species": "cellar_spider",
+    "space": "S",
+    "route_to": "E",
     "territory_id": "east"
    },
    {
     "id": "w13",
-    "species": "reaver_spider",
+    "species": "rock_spider",
     "space": "N",
-    "route_to": "F",
-    "territory_id": "east",
-    "off": [
-     -2.5,
-     -1.5
-    ]
+    "route_to": "S",
+    "territory_id": "east"
    },
    {
     "id": "w14",
-    "species": "glow_spider",
-    "space": "F",
-    "route_to": "S",
-    "territory_id": "east",
-    "off": [
-     -2.5,
-     -1.5
-    ]
+    "species": "rock_spider",
+    "space": "E",
+    "route_to": "G",
+    "territory_id": "east"
    }
   ]
  },

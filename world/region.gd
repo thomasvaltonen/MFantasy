@@ -1334,6 +1334,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 			boss.set_meta("tribe_of", gid)
 			boss.set_meta("tribe_leader", gid)
 			boss.set_meta("tribe_role", "inner")
+			_watch_meta(boss, tr, inner)
 			add_child(boss)
 			watch.add_member(leader_id, boss)
 			watch.set_leader(boss)
@@ -1382,8 +1383,17 @@ func _spawn_tribes(st: Dictionary) -> void:
 					e.set_meta("sentinel_id", mid)
 					e.set_meta("tribe_of", gid)
 					e.set_meta("tribe_role", str(room["role"]))
+					_watch_meta(e, tr, inner)
 					add_child(e)
 					watch.add_member(mid, e)
+
+
+## Rajavartion jäsen (data/tribes.json `watch_against`, `watch_radius`): suuttuu, jos pelaaja tuo vartioitavan ryhmän olentoja vartion luo (Enemy._border_breach).
+func _watch_meta(e: Enemy, tr: Dictionary, centre: Vector3) -> void:
+	if tr.has("watch_against"):
+		e.set_meta("watch_against", str(tr["watch_against"]))
+		e.set_meta("watch_center", centre)
+		e.set_meta("watch_radius", float(tr.get("watch_radius", 16.0)))
 
 
 func _add_transition(t: Dictionary) -> void:
@@ -1814,6 +1824,12 @@ func _on_enemy_killed(e: Node) -> void:
 		gl.append(str(en.get_meta("giant_id")))
 		world.region(id)["giants_dead"] = gl
 		Events.message.emit("[%s fell.]" % str(en.cfg["name"]), "highlight")
+		for g in def.get("giants", []):   # toinen jättiläinen kostaa (esim. kuningattaren kuolema herättää emon)
+			if str(g.get("avenges", "")) == str(en.get_meta("giant_id")):
+				for n in get_tree().get_nodes_in_group("giants"):
+					var av := n as Enemy
+					if av != null and not av.is_dead and av.region_id == id and str(av.get_meta("giant_id", "")) == str(g["id"]):
+						av.avenge()
 		if _all_giants_dead(world):
 			Events.message.emit("[The cave's giants have fallen. The depths are conquered.]", "highlight")
 			GameState.end_run(true)
