@@ -543,6 +543,7 @@ func _emit_cue() -> void:
 	match kind:
 		"skitter", "rustle":
 			_dust(Color(0.8, 0.8, 0.75, 0.5))
+			Sfx.play_at("voice_chitter", global_position, -2.0 if kind == "skitter" else -6.0, 0.5, 0.85 if kind == "skitter" else 0.7)   # väijytyksen varoitus kuuluu myös pimeässä
 		"rumble":
 			Fx.shake.emit(0.04, 0.5)
 			Sfx.play("step_stone")
@@ -551,8 +552,10 @@ func _emit_cue() -> void:
 			pass   # äänimerkki poistettu 22.11.: taisteluäänet eivät saa soida ilman tekoa (F8)
 		"scrabble":
 			_dust(Color(0.35, 0.3, 0.28, 0.5))
+			Sfx.play_at("voice_chitter", global_position, -4.0, 0.5, 0.6)
 		"thrum":
 			_dust(Color(0.85, 0.85, 0.8, 0.4))
+			Sfx.play_at("voice_chitter", global_position, -6.0, 0.5, 0.75)
 		"snore":
 			Sfx.play("breath_heavy", 0.5)   # matala rahina
 		"crackle":

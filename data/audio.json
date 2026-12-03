@@ -1,6 +1,7 @@
 {
  "moods": {
   "start": "dark_1",
+  "death": "dark_1",
   "intro": "dark_2",
   "default": "dark_1",
   "regions": {

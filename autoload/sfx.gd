@@ -48,9 +48,37 @@ func _ready() -> void:
 	Events.ate.connect(func() -> void: play("eat"))
 	Events.evolved.connect(func(_f: String) -> void: play("evolve"))
 	Events.enemy_killed.connect(func(_e: Node) -> void: play("kill", 0.2))
-	Events.player_died.connect(func(_c: String) -> void: play("death"))
+	Events.player_died.connect(_on_player_died)
 	Events.appraisal_report.connect(func(_l: Array) -> void: play("paper_rustle", 0.3))
 	Events.message.connect(_on_message)
+
+
+## Kuoleman jälkeen pelimaailman äänet (tappajan ääntely, iskut, askeleet, silmukat) vaimenevat ja tilalle tulee rauhallinen tunnelma;
+## vain kuolinääni ja käyttöliittymän äänet kuuluvat. Palautuu, kun maailma rakennetaan uudelleen (`end_death_quiet`, World._ready).
+var death_quiet := false
+
+
+func _on_player_died(_c: String) -> void:
+	play("death")
+	death_quiet = true
+	for p in _pool:
+		if p.playing and str(p.get_meta("sfx_id", "")) != "death":
+			create_tween().tween_property(p, "volume_db", -60.0, 0.6).finished.connect(p.stop)
+	for n in _loop_nodes:
+		if is_instance_valid(n):
+			(n as AudioStreamPlayer3D).stream_paused = true
+	drips_enabled = false
+	set_edge_mood("", 0.0)
+	set_mood(str(DataDB.audio["moods"].get("death", DataDB.audio["moods"]["start"])), 2.5)
+
+
+func end_death_quiet() -> void:
+	if not death_quiet:
+		return
+	death_quiet = false
+	for n in _loop_nodes:
+		if is_instance_valid(n):
+			(n as AudioStreamPlayer3D).stream_paused = silent
 
 
 func _on_message(_text: String, kind: String) -> void:
@@ -85,6 +113,8 @@ func _process(_delta: float) -> void:
 
 func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0, variant: int = -1) -> void:
 	if silent:
+		return
+	if death_quiet and id != "death" and not id.begins_with("ui_"):
 		return
 	if not _streams.has(id) and not _samples.has(id):
 		return
@@ -357,6 +387,8 @@ var _edge_amount := 0.0
 ## Alueen rajan tuntumassa naapurialueen tunnelma sekoittuu vähitellen (amount 0..1); 0 lopettaa sekoituksen.
 func set_edge_mood(mood_name: String, amount: float) -> void:
 	_edge_amount = clampf(amount, 0.0, 1.0)
+	if death_quiet:
+		_edge_amount = 0.0   # kuoleman jälkeen ei reunatunnelmaa
 	if _edge_amount < 0.02 or mood_name == "" or mood_name == _mood_name:
 		_edge_amount = 0.0
 		if _edge != null:

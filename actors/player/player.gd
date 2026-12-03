@@ -166,6 +166,11 @@ func _low_hp() -> bool:
 
 func _speed_mult() -> float:
 	var m := 1.0 + float(combat["speed_stat_scale"]) * (run.stat("speed") - float(combat["base_speed"])) + mod("speed_mult")
+	# nopeuden kasvu hidastuu polven jälkeen ja on katossa (nopeushaaran myöhäiset muodot karkasivat yli 2,5-kertaisiksi)
+	var knee := float(combat.get("speed_knee", 1.3))
+	if m > knee:
+		m = knee + (m - knee) * float(combat.get("speed_over_knee", 0.35))
+	m = minf(m, float(combat.get("max_speed_mult", 1.55)))
 	if _low_hp():
 		m += mod("low_hp_speed_mult")
 	if run.is_hungry():
