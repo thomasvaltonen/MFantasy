@@ -21,7 +21,7 @@ var run: RunState
 var choices: Array = []
 
 
-## Kahdeksankulmainen puun solmu: muotokuva (tai "???"), valittuna hiillosreuna, suljettuna katkoviiva.
+## Kahdeksankulmainen puun solmu: muodon ikoni (tai "???"), valittuna hiillosreuna, suljettuna katkoviiva.
 class TreeNode extends Button:
 	var selected := false
 	var locked := false
@@ -131,17 +131,17 @@ func _build_current(body: Control) -> void:
 	v.add_child(_centered("You, now", UiStyle.F_SMALL, UiStyle.MUTED))
 
 
-## Solmu puuhun: muotokuva solmun sisällä ja nimi alla.
+## Solmu puuhun: muodon ikoni solmun sisällä ja nimi alla.
 func _node(tree: Control, form_id: String, pos: Vector2, label: String, silhouette: bool) -> TreeNode:
 	var n := TreeNode.new()
 	n.position = pos
 	n.size = Vector2(NODE, NODE)
 	tree.add_child(n)
 	if form_id != "":
-		var p := FormPortrait.make(run, form_id, Vector2(NODE - 12.0, NODE - 12.0), false, 1.7)
-		p.position = Vector2(6, 6)
+		var p := FormIcon.new(form_id, NODE - 8.0)   # puussa ikoni; koko hahmo vain isoissa ruuduissa
+		p.position = Vector2(4, 4)
 		if silhouette:
-			p.modulate = Color(0.55, 0.46, 0.36)
+			p.tint = Color(0.55, 0.46, 0.36)
 		n.add_child(p)
 	else:
 		var q := _centered("???", 22, UiStyle.MUTED)
@@ -310,8 +310,8 @@ func _build_locked(body: Control) -> void:
 		var v := SkillWidgets.box(box)
 		v.add_child(_centered(str(run.forms[id]["name"]) if known else "???", UiStyle.F_SUB, UiStyle.TEXT))
 		if known:
-			var p := FormPortrait.make(run, id, Vector2(120, 110), false, 1.8)
-			p.modulate = Color(0.45, 0.38, 0.3)
+			var p := FormIcon.new(id, 96.0)
+			p.tint = Color(0.45, 0.38, 0.3)
 			p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			v.add_child(p)
 		var lock := SkillWidgets.Lock.new()
