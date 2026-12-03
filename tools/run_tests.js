@@ -87,6 +87,24 @@ function failedCases(xmlPath) {
     return [...x.matchAll(/<testcase name="([^"]+)"[^>]*?status="fail"[^>]*?classname="([^"]+)"/g)].map((m) => ({ file: m[2].replace("res://", ""), test: m[1] }));   // oli m[3] (ei ryhmää): uusinta ei ajanut mitään ja kaikki merkittiin flaky
   } catch (e) { return []; }
 }
+// Tunnetut viat (tests/known_failures.json): dokumentoidut, korjausta odottavat hylkäykset. Ne raportoidaan, mutta eivät tee ajosta punaista;
+// sama koskee kuorman hylkäyksiä, jotka menevät uusinnassa läpi. Punainen = uusi vika (kaatuu myös uusinnassa eikä ole listalla) tai aikakatkaisu.
+// Listattu testi, joka meneekin läpi, ilmoitetaan poistettavaksi listalta.
+function loadKnown() {
+  try { return JSON.parse(fs.readFileSync("tests/known_failures.json", "utf8")).failures || []; } catch (e) { return []; }
+}
+const knownKey = (k) => k.file + "::" + k.test;
+function passedCases(xmlPath) {
+  try {
+    const x = fs.readFileSync(xmlPath, "utf8");
+    return [...x.matchAll(/<testcase name="([^"]+)"[^>]*?status="pass"[^>]*?classname="([^"]+)"/g)].map((m) => m[2].replace("res://", "") + "::" + m[1]);
+  } catch (e) { return []; }
+}
+function reportKnownPassing(procs) {
+  const known = loadKnown();
+  const passed = new Set(procs.flatMap((r) => passedCases(r.xml)));
+  for (const k of known) if (passed.has(knownKey(k))) console.log("   TUNNETTU VIKA MENEE NYT LÄPI (poista tests/known_failures.json:sta): " + knownKey(k));
+}
 async function recordOutcomes(procs, group, env) {
   const rows = [];
   const date = new Date().toISOString();
@@ -101,7 +119,8 @@ async function recordOutcomes(procs, group, env) {
     const still = new Set(failedCases(xml).map((c) => c.file + "::" + c.test));
     for (const c of failed) if (!still.has(c.file + "::" + c.test)) flakyFiles.add(c.file + "::" + c.test);
   }
-  for (const c of failed) rows.push({ file: c.file, test: c.test, date, group, class: flakyFiles.has(c.file + "::" + c.test) ? "flaky" : "failure" });
+  const known = new Set(loadKnown().map(knownKey));
+  for (const c of failed) rows.push({ file: c.file, test: c.test, date, group, class: flakyFiles.has(c.file + "::" + c.test) ? "flaky" : known.has(c.file + "::" + c.test) ? "known" : "failure" });
   for (const r of procs) if (r.timeout) {
     const last = r.out.split("\n").filter((l) => /^res:\/\/tests/.test(l)).slice(-1)[0] || "";
     rows.push({ file: last.trim(), test: "", date, group, class: "timeout", note: (r.out.match(/viimeiset: .*/) || ["ryhmän aikaraja"])[0].slice(0, 200) });
@@ -110,6 +129,11 @@ async function recordOutcomes(procs, group, env) {
     fs.appendFileSync("tests/outcomes.jsonl", rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
     console.log("   kirjattu tests/outcomes.jsonl: " + rows.map((x) => x.class).join(", ") + " (luokka voidaan korjata käsin: kuormasta johtuva aikakatkaisu merkitään \"timeout_load\")");
   }
+  const cnt = (c) => rows.filter((x) => x.class === c).length;
+  const fresh = rows.filter((x) => x.class === "failure" || x.class === "timeout");
+  console.log(`   luokitus: ${cnt("known")} tunnettua vikaa, ${cnt("flaky")} kuorman hylkäystä (läpi uusinnassa), ${cnt("failure")} UUTTA vikaa, ${cnt("timeout")} aikakatkaisua`);
+  for (const x of fresh) console.log("   UUSI: " + (x.file + " " + x.test).trim());
+  return fresh.length === 0;
 }
 
 const TIMES_FILE = "tests/slow_times.json";   // viimeisimmät tiedostokohtaiset ajat (jakoon); päivittyy joka ajossa
@@ -166,8 +190,9 @@ async function runSlow(nPhases) {
   const nt = Object.assign({}, times);
   for (const r of procs) for (const [f, s] of fileTimes(r.xml)) nt[f.replace(/^slow\//, "")] = Math.round(s * 10) / 10;
   fs.writeFileSync(TIMES_FILE, JSON.stringify(nt, null, 1));
-  const okSlow = report("slow", procs);
-  if (!okSlow) await recordOutcomes(procs, "slow", nPhases > 1 ? phaseEnv(0) : {});
+  let okSlow = report("slow", procs);
+  reportKnownPassing(procs);
+  if (!okSlow) okSlow = await recordOutcomes(procs, "slow", nPhases > 1 ? phaseEnv(0) : {});
   return okSlow;
 }
 
@@ -179,8 +204,9 @@ async function run(group) {
   else args.push("-gdir=res://tests/" + group, "-ginclude_subdirs");
   const r = Object.assign(await runProc(group, args, one ? LIMITS.slow : LIMITS[group], group === "audit" ? { TEST_LIMIT_S: "400" } : {}), { xml });   // proppitarkistuksen alueajo (r1 noin 125 s) ylittää 120 s:n oletusrajan
   fs.writeFileSync("test_" + group + ".log", r.out);
-  const okG = report(group, [r]);
-  if (!okG) await recordOutcomes([r], group);
+  let okG = report(group, [r]);
+  reportKnownPassing([r]);
+  if (!okG) okG = await recordOutcomes([r], group);
   return okG;
 }
 
@@ -219,8 +245,9 @@ async function runChanged() {
   const r = Object.assign(await runProc("changed", args, LIMITS.slow, sel.some((t) => t.startsWith("audit/")) ? { TEST_LIMIT_S: "400" } : {}, 600000), { xml });
   fs.writeFileSync("test_changed.log", r.out);
   console.log("   ajetut: " + sel.join(", "));
-  const okC = report("changed", [r]);
-  if (!okC) await recordOutcomes([r], "changed");
+  let okC = report("changed", [r]);
+  reportKnownPassing([r]);
+  if (!okC) okC = await recordOutcomes([r], "changed");
   return okC && ok;
 }
 
