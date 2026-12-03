@@ -9,6 +9,13 @@ const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal
 
 ## Mixamo-luurankoisten Meshy-hahmojen yhteinen animaatiokirjasto (tools/bake_meshy.gd): animaatiot haetaan nimellä, luunimet mixamorig_*.
 const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
+## Unrealin mannekiinin luut, jotka UAL-klipeistä siirretään `ue_axes`-malleille (sama nimi lähteessä ja kohteessa)
+const UE_BONES := {"pelvis": "pelvis", "spine_01": "spine_01", "spine_02": "spine_02", "spine_03": "spine_03", "spine_04": "spine_04", "spine_05": "spine_05",
+	"neck_01": "neck_01", "neck_02": "neck_02", "head": "head", "Head": "head",
+	"clavicle_l": "clavicle_l", "upperarm_l": "upperarm_l", "lowerarm_l": "lowerarm_l", "hand_l": "hand_l",
+	"clavicle_r": "clavicle_r", "upperarm_r": "upperarm_r", "lowerarm_r": "lowerarm_r", "hand_r": "hand_r",
+	"thigh_l": "thigh_l", "calf_l": "calf_l", "foot_l": "foot_l", "ball_l": "ball_l",
+	"thigh_r": "thigh_r", "calf_r": "calf_r", "foot_r": "foot_r", "ball_r": "ball_r"}
 
 const GOBLIN_NAMES := {
 	"idle": "mx_Idle", "walk": "Walk", "jog": "mx_Running", "sprint": "mx_Running",
@@ -306,6 +313,13 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 				push_warning("EnemyModel: UAL-animaatiota ei löydy: " + n)
 				continue
 			src_ap = uap2
+		if def.get("ue_axes", false):
+			# Unrealin alkuperäiset luuakselit (esim. Unity-/Unreal-paketit): samat luunimet, eri paikalliset akselit -> maailmankierron kautta (MixamoRetarget)
+			var src_sk := usk if src_ap == uap else uap2.get_parent().find_child("Skeleton3D", true, false) as Skeleton3D
+			if src_sk == null:
+				src_sk = u2_root.find_child("Skeleton3D", true, false) as Skeleton3D
+			lib.add_animation(n, MixamoRetarget.retarget(src_ap.get_animation(n), sk, sk_path, String(def["scene"]) + "/ue/" + n, UE_BONES, src_sk, "pelvis", "pelvis"))
+			continue
 		var a: Animation = src_ap.get_animation(n).duplicate()
 		var drop := []
 		for ti in a.get_track_count():

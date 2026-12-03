@@ -280,6 +280,13 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 ## Golemit (26.11.2026)
 
 - Viisi golem-mallia: käyttäjän Meshy AI -generoinnit (`assets/_source/Meshy_AI/Characters/*Golem`), käsitelty `tools/prep_golems.gd` + `tools/bake_autorig.gd`.
+- Kuudes golem-malli (kivigolemi, 3.12.2026): käyttäjän Meshy AI -generointi (`assets/_source/Meshy_AI/Characters/Stone_Golem`), sama käsittely (`tools/prep_golems.gd -- ... stone`). ✅ käyttäjän tuotos.
+
+## Epäkuollut nekromantti (3.12.2026)
+
+| Tiedostot | Lähde | Lisenssi | Tila |
+|---|---|---|---|
+| `assets/generated/necromancer/` (malli, sauva, tekstuurit 4096 -> 1024 px) | Feyloom: Skeleton Necromancer (Unity-paketti, käyttäjän toimittama `assets/_source/Meshy_AI/Characters/Undead_necromancer`), käsitelty `tools/prep_necromancer.gd` | käyttäjän hankkima; lisenssiehdot kirjaamatta (ei-kaupallinen projekti) | ❓ |
 
 - Intron kuvat (`assets/intro/panels/`) terävöitetty ja suurennettu 2x (PIL, 26.11.2026); alkuperäiset `assets/_source/intro_panels_orig/` ja git-historiassa.
 

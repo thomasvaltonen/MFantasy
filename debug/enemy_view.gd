@@ -46,6 +46,11 @@ func _ready() -> void:
 				em.ap.seek(float(parts[1]), true)
 				em.ap.pause()
 		x += 4.4
+		if OS.get_environment("HAND_PROBE") != "":   # luun asento luurangon tilassa (esim. käteen kiinnitettävän esineen kierto)
+			var hsk := em.root.find_child("Skeleton3D", true, false) as Skeleton3D
+			var hb := hsk.find_bone(OS.get_environment("HAND_PROBE"))
+			hsk.force_update_all_bone_transforms()
+			print("BONEPOSE ", it, " ", hsk.get_bone_global_pose(hb).basis.get_rotation_quaternion())
 		if it == spec[0]:
 			var boxes: Array = []
 			Props._collect_bounds(em.root, Transform3D.IDENTITY, boxes)
