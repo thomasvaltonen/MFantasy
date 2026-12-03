@@ -143,3 +143,66 @@ func _build_camp(sid: String, c: Vector2, stage: int) -> void:
 			fig.add_child(t)
 			residents[rid] = fig
 		i += 1
+
+
+# --- Yöhyökkäys (V6): metsästyspaine houkuttaa petolauman leiriin kerran yössä -------------------------
+
+var raiders: Array = []
+var _raid_check := 0.0
+
+
+func hour() -> void:
+	var world: WorldState = GameState.world
+	var pc: Dictionary = Community.cfg().get("pressure", {})
+	if fire_light == null or world == null or not raiders.is_empty():
+		return
+	var st := Community.state(world)
+	var h := Ecology.hour_of(world.play_seconds)
+	var night := int(floor((world.play_seconds / 90.0 + 8.0 + 4.0) / 24.0))   # yö 21-5 lasketaan samaksi yöksi
+	if not Ecology.is_night(h) or float(st.get("pressure", 0.0)) < float(pc.get("raid_at", 1.0)) or int(st.get("raid_night", -1)) == night:
+		return
+	if raid(night) > 0:
+		Events.message.emit(str(pc.get("raid_message", "")), "warn")
+
+
+## Spawns the pack at the edge of the light, heading for the fire. Returns how many came.
+func raid(night: int = 0) -> int:
+	var pc: Dictionary = Community.cfg().get("pressure", {})
+	var region := get_parent().get_parent() as Region
+	if region == null or fire_light == null:
+		return 0
+	Community.state(GameState.world)["raid_night"] = night
+	var fire := fire_light.global_position
+	var from_dir := Vector2(1, 0).rotated(float(absi(hash(str(night) + str(GameState.world.world_seed))) % 628) / 100.0)
+	for i in int(pc.get("raid_count", 3)):
+		var off := from_dir * float(pc.get("raid_dist", 24.0)) + from_dir.orthogonal() * (float(i) - 1.0) * 2.5
+		var at := region.floor_at(fire.x + off.x, fire.z + off.y)
+		var goal := region.floor_at(fire.x + from_dir.x * 3.0, fire.z + from_dir.y * 3.0)
+		if at.y == -INF or goal.y == -INF:
+			continue
+		var e := Enemy.new()
+		e.monster_id = str(pc.get("raid_species", "gray_wolf"))
+		e.region_id = region.id
+		e.nest_pos = at
+		e.route = [goal]
+		e.set_presence("hunting", fire)
+		e.position = at + Vector3(0, 0.1, 0)
+		region.add_child(e)
+		raiders.append(e)
+	return raiders.size()
+
+
+func _process(delta: float) -> void:
+	if raiders.is_empty():
+		return
+	_raid_check += delta
+	if _raid_check < 1.0:
+		return
+	_raid_check = 0.0
+	for e in raiders.duplicate():
+		if not is_instance_valid(e) or (e as Enemy).is_dead:
+			raiders.erase(e)
+	if raiders.is_empty():   # lauma kaatui: leiri seisoo
+		var pc: Dictionary = Community.cfg().get("pressure", {})
+		Community.add_influence(GameState.world, float(pc.get("defend_influence", 2)))
+		Events.message.emit(str(pc.get("defend_message", "")), "highlight")

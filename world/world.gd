@@ -374,6 +374,9 @@ func _process(delta: float) -> void:
 	w.game_hours = Ecology.game_hours(w.play_seconds)
 	# kerran pelimaailman tunnissa: muut alueet simuloidaan abstraktisti
 	for _h in int(floor(w.game_hours)) - prev_h:
+		Community.step_hour(w)
+		if region != null and region.outdoor != null and region.outdoor.own_camp != null:
+			region.outdoor.own_camp.hour()
 		Ecosystem.step_other_regions(w, w.current_region)
 		Ecosystem.resettle_hour(w, w.current_region, DataDB.region_def(w.current_region).get("wanderers", []))
 		var cur := get_tree().get_first_node_in_group("regions")

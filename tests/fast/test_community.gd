@@ -48,3 +48,28 @@ func test_found_invite_and_decide_through_dialogue_effects() -> void:
 func test_unknown_action_is_a_data_error() -> void:
 	var errs := Dialogue._check_effect({"community": "nonsense"}, "t")
 	assert_eq(errs.size(), 1)
+
+
+func test_hunting_pressure_grows_thins_prey_and_the_decision_caps_it() -> void:
+	var w := GameState.world
+	var site := _site()
+	Community.found(w, site)
+	for _h in 10:
+		Community.step_hour(w)
+	assert_eq(float(Community.state(w)["pressure"]), 0.0, "ei metsästäjää, ei painetta")
+	Community.invite(w, "ember_tracker")
+	for _h in 40:
+		Community.step_hour(w)
+	assert_gt(float(Community.state(w)["pressure"]), 0.9, "metsästys verottaa")
+	var at := Vector2(float(DataDB.community["sites"][site]["pos"][0]), float(DataDB.community["sites"][site]["pos"][1]))
+	var away := 0
+	for i in 40:
+		if Community.keeps_away(w, "marsh_rat", "t%d" % i, at + Vector2(5, 0)):
+			away += 1
+	assert_gt(away, 30, "saalis kaikkoaa leirin läheltä")
+	assert_false(Community.keeps_away(w, "gray_wolf", "t1", at), "pedot eivät kaikkoa")
+	assert_false(Community.keeps_away(w, "marsh_rat", "t1", at + Vector2(80, 0)), "kaukana ei vaikutusta")
+	Community.decide(w, "game", 1)
+	for _h in 5:
+		Community.step_hour(w)
+	assert_lte(float(Community.state(w)["pressure"]), 0.45, "päätös rajaa painetta")

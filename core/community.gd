@@ -136,4 +136,36 @@ static func apply(world: WorldState, e: Dictionary) -> void:
 		"stage": set_stage(world, int(e.get("to", 1)))
 
 
+## Hunting pressure (V6): one game hour. Grows while a hunter lives at the fire, eases without; the "game" decision changes how fast and how far.
+static func step_hour(world: WorldState) -> void:
+	if not founded(world):
+		return
+	var pc: Dictionary = cfg().get("pressure", {})
+	var st := state(world)
+	var hunting := false
+	for rid in st.get("residents", {}):
+		if str((cfg()["residents"] as Dictionary).get(rid, {}).get("role", "")) == "hunter":
+			hunting = true
+	var p := float(st.get("pressure", 0.0))
+	var dk := str(decision(world, str(pc.get("decision", ""))))
+	if hunting:
+		p += float(pc.get("per_hour", 0.0)) * float((pc.get("decision_rate", {}) as Dictionary).get(dk, 1.0))
+		p = minf(p, float((pc.get("decision_cap", {}) as Dictionary).get(dk, 1.0)))
+	else:
+		p -= float(pc.get("decay_per_hour", 0.0))
+	st["pressure"] = clampf(p, 0.0, 1.0)
+
+
+## Prey that would roam near the fire stays away with the probability of the pressure (stable per creature and world).
+static func keeps_away(world: WorldState, species: String, wid: String, at: Vector2) -> bool:
+	var pc: Dictionary = cfg().get("pressure", {})
+	if not founded(world) or not (species in (pc.get("prey", []) as Array)):
+		return false
+	var site: Dictionary = site_def(world)
+	if site.is_empty() or at.distance_to(Vector2(float(site["pos"][0]), float(site["pos"][1]))) > float(pc.get("radius", 30.0)):
+		return false
+	var roll := float(absi(hash(wid + str(world.world_seed))) % 1000) / 1000.0
+	return roll < float(state(world).get("pressure", 0.0))
+
+
 const ACTIONS := ["found", "invite", "influence", "decide", "stage"]

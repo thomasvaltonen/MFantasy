@@ -69,3 +69,20 @@ func test_founding_lights_the_fire_and_residents_gather() -> void:
 		assert_lt((_camp().residents[rid] as Node3D).global_position.distance_to(fire), 6.0, "%s on tulen ääressä" % rid)
 	assert_gte(int(Community.state(GameState.world)["stage"]), 1)
 	assert_eq(str(Community.state(GameState.world)["path"]), "goblin")
+
+
+func test_a_pack_comes_to_the_fire_and_defending_it_gives_influence() -> void:
+	if _camp().fire_light == null:
+		Community.found(GameState.world, str(_camp().sites.keys()[0]))
+		_camp().rebuild()
+		await get_tree().process_frame
+	var n := _camp().raid(1)
+	assert_gt(n, 0, "lauma tulee")
+	for e in _camp().raiders:
+		assert_lt((e as Enemy).route[0].distance_to(_camp().fire_light.global_position), 6.0, "kohti tulta")
+	var before := Community.influence(GameState.world)
+	for e in _camp().raiders.duplicate():
+		(e as Enemy).queue_free()
+	await get_tree().create_timer(1.3).timeout
+	assert_eq(_camp().raiders.size(), 0)
+	assert_gt(Community.influence(GameState.world), before, "puolustus antaa valtaa")

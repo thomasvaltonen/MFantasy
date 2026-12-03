@@ -86,5 +86,36 @@
   ],
   "dialogue": "ember_tracker_stranded",
   "name": "Ember Tracker"
+ },
+ "pressure": {
+  "_comment": "Metsästyspaine (V6): kasvaa pelitunnissa, kun leirissä asuu metsästäjä (role hunter); laskee ilman. Saaliskulkijat (prey) jäävät syntymättä leirin säteellä paineen todennäköisyydellä. Yöllä paineen ylittäessä raid_at petolauma tulee leiriin kerran yössä; leirin puolustus antaa valtaa. Päätös 'game' (V7) muuttaa kasvua.",
+  "per_hour": 0.035,
+  "decay_per_hour": 0.02,
+  "radius": 30.0,
+  "prey": [
+   "marsh_rat",
+   "grass_viper",
+   "wild_horse",
+   "village_sheep",
+   "village_cow"
+  ],
+  "raid_at": 0.55,
+  "raid_species": "gray_wolf",
+  "raid_count": 3,
+  "raid_dist": 24.0,
+  "defend_influence": 2,
+  "raid_message": "[Howls from the dark, close to your fire]",
+  "defend_message": "[The fire still burns. Those who sleep by it saw who stood between them and the dark]",
+  "decision": "game",
+  "decision_rate": {
+   "1": 0.3,
+   "2": 0.6,
+   "3": 1.0
+  },
+  "decision_cap": {
+   "1": 0.45,
+   "2": 0.5,
+   "3": 1.0
+  }
  }
 }

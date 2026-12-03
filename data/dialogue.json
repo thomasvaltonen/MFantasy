@@ -2360,6 +2360,27 @@
      "alt": [
       {
        "when": {
+        "community": "decision:game",
+        "eq": 1
+       },
+       "text": "I hunt far now, past the hills. Less meat, fewer wolves. You chose it."
+      },
+      {
+       "when": {
+        "community": "decision:game",
+        "eq": 2
+       },
+       "text": "The snares hold. I take what the land can spare, no more."
+      },
+      {
+       "when": {
+        "community": "decision:game",
+        "eq": 3
+       },
+       "text": "I hunt where I like. When the grey ones come, we meet them at the fire."
+      },
+      {
+       "when": {
         "community": "pressure",
         "gte": 0.6
        },
@@ -2374,6 +2395,26 @@
       }
      ],
      "choices": [
+      {
+       "text": "The others say you wanted to ask me something.",
+       "when": {
+        "all": [
+         {
+          "community": "rank",
+          "gte": 2
+         },
+         {
+          "community": "pressure",
+          "gte": 0.3
+         },
+         {
+          "community": "decision:game",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "ask"
+      },
       {
        "text": "How is the hunting?",
        "goto": "hunting"
@@ -2391,6 +2432,69 @@
        "goto": "start"
       }
      ]
+    },
+    "ask": {
+     "text": "They look to you now, so I ask you. The game near the fire is thinning, and what we leave draws the wolves. How do we hunt?",
+     "choices": [
+      {
+       "text": "Hunt far from the fire. Let this place recover.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "game",
+         "option": 1
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "far"
+      },
+      {
+       "text": "Set snares and take only what the land can spare.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "game",
+         "option": 2
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "snares"
+      },
+      {
+       "text": "Hunt as we like. If wolves come, we kill them.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "game",
+         "option": 3
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "fight"
+      },
+      {
+       "text": "I need to think.",
+       "goto": "start"
+      }
+     ]
+    },
+    "far": {
+     "text": "Longer walks, thinner meals. The wolves will forget us. So be it."
+    },
+    "snares": {
+     "text": "Slow work, but the land keeps feeding us. The crafter will grumble about sinew."
+    },
+    "fight": {
+     "text": "Then sleep with a weapon close. They will come when the meat smell is strong."
     }
    }
   },

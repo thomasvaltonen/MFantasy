@@ -2044,6 +2044,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			spread_n += 1   # kaksi kulkijaa ei saa syntyä päällekkäin: päällekkäiset kapselit työnsivät pienemmän lattian läpi (F8 13:48:04)
 			wx = float(w["pos"][0]) + cos(float(spread_n) * 2.4) * 2.2 * float(spread_n)
 			wz = float(w["pos"][1]) + sin(float(spread_n) * 2.4) * 2.2 * float(spread_n)
+		if Community.keeps_away(GameState.world, str(w["species"]), str(w["id"]), Vector2(wx, wz)):
+			continue   # oman leirin metsästys on harventanut riistan tältä seudulta
 		var home := _wander_floor(w, wx, wz)
 		_wander_taken.append(Vector2(home.x, home.z) if home.y != -INF else Vector2(wx, wz))
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
