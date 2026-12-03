@@ -1,6 +1,6 @@
 # Näytös II: yhteisö, ekosysteemi ja vaikutusvalta (käyttäjän visio 3.12.2026)
 
-Tila: **kirjattu, ei toteutettu; käyttäjän päätökset 3.12.2026 alla (osio Päätökset).** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/story.md` (Ulkomaailma), `docs/systems.md` 5.9 ja 5.12, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_heimot.md`, `docs/ideas.md` (epäkuolleiden kampanja).
+Tila: **ensimmäinen polku (goblin-leiri) toteutettu 4.12.2026, ks. `docs/sprintti_nayttos2.md`; käyttäjän päätökset 3.12.2026 alla (osio Päätökset).** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/story.md` (Ulkomaailma), `docs/systems.md` 5.9 ja 5.12, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_heimot.md`, `docs/ideas.md` (epäkuolleiden kampanja).
 
 ## Pelin ydinidentiteetti
 Kolmannen persoonan action RPG, jossa Ember Tribestä (Kekäleen heimo) hylätty goblin kehittyy heikosta olennosta vaikutusvaltaiseksi johtajaksi, rakentaa oman yhteisönsä ja muokkaa elävän maailman tasapainoa – **ilman että pelistä tehdään raskasta RTS- tai kaupunkirakennuspeliä.**
