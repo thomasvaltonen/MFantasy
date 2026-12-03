@@ -7,7 +7,7 @@ extends RefCounted
 ## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered,
 ## and "alt" texts [{"when": condition, "text": ...}]: the first that holds replaces the node text (reactions to form, hood, deeds, standing).
 
-const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies"]
+const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies", "community"]
 
 var id := ""
 var def: Dictionary = {}
@@ -108,6 +108,8 @@ func apply_effect(e: Dictionary) -> void:
 		Events.safe_rest.emit()
 	if e.has("supplies"):
 		Quests.take_supplies(GameState.world, str(e["supplies"]))
+	if e.has("community"):
+		Community.apply(GameState.world, e)
 	if e.has("message"):
 		Events.message.emit(str(e["message"]), "info")
 
@@ -156,4 +158,6 @@ static func _check_effect(e: Variant, where: String) -> Array[String]:
 			known = true
 	if not known:
 		errs.append("%s: unknown effect %s" % [where, str(e)])
+	if (e as Dictionary).has("community") and not (str(e["community"]) in Community.ACTIONS):
+		errs.append("%s: unknown community action %s" % [where, str(e["community"])])
 	return errs

@@ -68,6 +68,7 @@ func ctx() -> Dictionary:
 	if world != null:
 		out["quests"] = Quests.states(world, self)
 		out["rank"] = Quests.rank(world)
+		out["community"] = Community.ctx(world)
 		out["supplies"] = {"ember": Quests.supplies_ready(world, "ember")}
 	return out
 

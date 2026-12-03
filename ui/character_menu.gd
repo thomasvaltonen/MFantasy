@@ -163,6 +163,8 @@ func _build_tasks() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
 	box.add_child(_label("In the village: %s" % Quests.rank_name(world), UiStyle.F_SUB, Noir.ACCENT))
+	if Community.founded(world):
+		box.add_child(_label("At your fire: %s" % Community.rank_name(world), UiStyle.F_SUB, Noir.ACCENT))
 	var allies: Array[String] = []
 	if Quests.claimed(world, "ember_food"):
 		allies.append("The keepers of the old fire: rest and supplies at their camp")

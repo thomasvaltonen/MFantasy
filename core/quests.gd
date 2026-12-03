@@ -113,6 +113,7 @@ static func claim(world: WorldState, run: RunState, id: String) -> bool:
 		return false
 	var q: Dictionary = defs()[id]
 	var before := rank(world)
+	var before_c := Community.rank(world)
 	var g: Dictionary = q["goal"]
 	if str(g["type"]) == "deliver" and run != null:
 		run.pouch[str(g["item"])] = int(run.pouch.get(str(g["item"]), 0)) - int(g["count"])
@@ -132,6 +133,7 @@ static func claim(world: WorldState, run: RunState, id: String) -> bool:
 			run.add_skill_points(int(r["skill_points"]))
 	if r.has("message"):
 		Events.message.emit(str(r["message"]), "highlight")
+	Community._announce_rank(world, before_c)
 	if rank(world) > before:
 		Events.message.emit("[The village now sees you as: %s]" % rank_name(world), "milestone")
 	return true

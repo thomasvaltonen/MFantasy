@@ -20,6 +20,7 @@ var tribes: Dictionary = {}   # heimopesät: jättiläisen kansa (data/tribes.js
 var props: Dictionary = {}
 var survival: Dictionary = {}
 var quests: Dictionary = {}
+var community: Dictionary = {}
 var audio: Dictionary = {}
 var dialogue: Dictionary = {}
 var errors: Array[String] = []
@@ -52,6 +53,7 @@ func _ready() -> void:
 	props = _load_json("res://data/props.json")
 	survival = _load_json("res://data/survival.json")
 	quests = _load_json("res://data/quests.json")
+	community = _load_json("res://data/community.json")
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
 	var life := _load_json("res://data/outdoor_life.json")
