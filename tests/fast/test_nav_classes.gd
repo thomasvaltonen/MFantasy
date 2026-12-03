@@ -5,7 +5,7 @@ extends GutTest
 func test_every_species_gets_a_mesh_at_least_its_size() -> void:
 	for sid in DataDB.monsters:
 		var cfg: Dictionary = DataDB.monsters[sid]
-		var s := float(cfg["scale"]) * 1.22   # harvinainen yksilö on isompi
+		var s := float(cfg["scale"]) * float(DataDB.balance["world"].get("rare_scale", 1.08))   # harvinainen yksilö on hieman isompi
 		var r := float(cfg["radius"]) * s
 		var h := maxf(float(cfg["height"]) * s, r * 2.0 + 0.01)
 		var c := Region.nav_class(r, h)

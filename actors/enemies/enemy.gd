@@ -143,7 +143,7 @@ func _ready() -> void:
 
 
 func _build_body() -> void:
-	var s: float = float(cfg["scale"]) * (1.22 if rare else 1.0)   # harvinainen yksilö on isompi
+	var s: float = float(cfg["scale"]) * (float(DataDB.balance["world"].get("rare_scale", 1.08)) if rare else 1.0)   # harvinainen yksilö on hieman isompi (tunnistetaan ensisijaisesti kultaisesta sävystä)
 	var col: Array = cfg["color"]
 	_base_color = Color(col[0], col[1], col[2])
 	var tint := EnemyModel.species_tint(cfg)
