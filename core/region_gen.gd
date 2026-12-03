@@ -120,6 +120,8 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	for lm in def.get("landmarks", []):
 		if str(lm["kind"]) == "ruin":
 			site_avoid.append(Vector3(float(lm["pos"][0]), 0.0, float(lm["pos"][1])))
+	for cc in def.get("caches", []):   # kätköjen kohdat vapaiksi irtoesineistä (proppitarkistus: esine kätkön päällä)
+		taken.append(Vector3(float(cc["pos"][0]), 0.0, float(cc["pos"][1])))
 	for item_type in items:
 		for _i in int(items[item_type]):
 			var p: Variant = pick_floor(sdf, rng, site_avoid, 7.5, taken, MIN_SPACING, true)   # ei pesäalustan reunalla (pinnan meshaus pyöristää jyrkän reunan)
@@ -170,13 +172,19 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 							if Vector2(float(other["pos"][0]) - mx, float(other["pos"][2]) - mz).length() < 1.0:
 								too_close = true   # kivi-ainekset eivät leikkaa toisiaan (proppitarkistus)
 								break
+						for cc in def.get("caches", []):
+							if Vector2(float(cc["pos"][0]) - mx, float(cc["pos"][1]) - mz).length() < 1.5:
+								too_close = true   # ei kätkön päälle
+						if too_close:
+							continue
 						if too_close:
 							continue
 						(st["items"] as Array).append({"id": world.new_id(), "type": "mineral", "pos": [mx, my - Placement.SINK, mz]})
 						break
 	# jättiläisten kätkö: jättiläisen elintilassa on aarre (palkinto, jonka vuoksi sinne kannattaa palata); ei kuoleman pudotusta eikä areenaa
 	for g in def.get("giants", []):
-		_add_cache(st, sdf, def, rng, g, world, float(g["pos"][0]) + 3.5, float(g["pos"][1]) + 2.0)
+		var at: Array = g.get("cache_at", [float(g["pos"][0]) + 3.5, float(g["pos"][1]) + 2.0])   # cache_at: käsin valittu tasainen kohta (oletuskohta voi osua rinteeseen)
+		_add_cache(st, sdf, def, rng, g, world, float(at[0]), float(at[1]))
 	# vartijan takana olevan kammion kätkö
 	for sn in def.get("sentinels", []):
 		_add_cache(st, sdf, def, rng, sn, world, float(sn["hoard_pos"][0]), float(sn["hoard_pos"][1]))

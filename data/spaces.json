@@ -6371,7 +6371,7 @@
     "attrs": {
      "water": false,
      "dark": true,
-     "warm": false,
+     "warm": true,
      "shelter": 0.7,
      "high_ledge": false,
      "rough_walls": true
@@ -7737,7 +7737,20 @@
     "normal"
    ]
   ],
-  "nests": {},
+  "nests": {
+   "n2": {
+    "space": "D",
+    "angle_deg": 100,
+    "radius": 5,
+    "species": "ember_goblin",
+    "type": "yhdyskunta",
+    "status": "established",
+    "route_to": "C",
+    "territory": 18,
+    "den": "fissures",
+    "night_route_to": "F"
+   }
+  },
   "wanderers": [
    {
     "id": "w1",

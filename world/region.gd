@@ -754,6 +754,11 @@ func _spawn_discoveries(st: Dictionary) -> void:
 					break
 			if not too_close:
 				too_close = _too_close_to_cache(Vector2(x, z), def)
+			if not too_close and GameState.world != null:
+				for it in GameState.world.region(id)["items"]:   # ei maassa olevan esineen päälle (proppitarkistus)
+					if Vector2(float(it["pos"][0]) - x, float(it["pos"][2]) - z).length() < 1.2:
+						too_close = true
+						break
 			if too_close or Region.water_level_at(get_tree(), g) != -INF or not _flat_spot(g, 1.2, 0.22):
 				continue   # löytö vaatii tasaisen lattian: muuten kivet ja säkit leijuvat tai uppoavat
 			placed.append(Vector2(x, z))
@@ -781,6 +786,13 @@ func _too_close_to_cache(at: Vector2, def: Dictionary) -> bool:
 	for cc in def.get("caches", []):
 		var p: Array = cc["pos"]
 		if at.distance_to(Vector2(float(p[0]), float(p[1]))) < gap:
+			return true
+	for g in def.get("giants", []):   # jättiläisen kätkö (sama kohta kuin RegionGen: cache_at tai oletussiirtymä)
+		var gp: Array = g.get("cache_at", [float(g["pos"][0]) + 3.5, float(g["pos"][1]) + 2.0])
+		if at.distance_to(Vector2(float(gp[0]), float(gp[1]))) < gap:
+			return true
+	for sn in def.get("sentinels", []):
+		if at.distance_to(Vector2(float(sn["hoard_pos"][0]), float(sn["hoard_pos"][1]))) < gap:
 			return true
 	return false
 
