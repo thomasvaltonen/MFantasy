@@ -62,6 +62,7 @@ func ctx() -> Dictionary:
 		sk[id] = skills.level(id)
 	var st := Stats.all(stat_table, progression.level)
 	st["tier"] = float(forms[form_id]["tier"]) if forms.has(form_id) else 0.0
+	st["size"] = form_size()   # dialogi ja ehdot: muodon koko (huppu kätkee vain pienet, ks. world.village.hood_max_size)
 	var out := {"counters": counters, "skills": sk, "stats": st, "form": form_id, "flags": flags, "pouch": pouch}
 	var world: WorldState = GameState.world
 	if world != null:
@@ -81,6 +82,16 @@ func mod(key: String) -> float:
 
 func defense_value() -> float:
 	return CombatMath.defense(stat("defense"), mod("defense_add"))
+
+
+## Muodon pelikoko (sama kuin Player._form_scale): `size`, muuten ulkoasun skaala, muuten 1.
+func form_size() -> float:
+	if not forms.has(form_id):
+		return 1.0
+	var f: Dictionary = forms[form_id]
+	if f.has("size"):
+		return float(f["size"])
+	return float(f.get("appearance", {}).get("scale", 1.0))
 
 
 func form_name() -> String:

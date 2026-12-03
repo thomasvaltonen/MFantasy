@@ -1,5 +1,5 @@
 {
- "_comment": "Dialogue graphs (core/dialogue.gd). nodes.start is required; choices: text, optional when (condition language), do (effects: counter/add, rep/delta, give/count, message), goto (node id; no goto ends the talk). Counters act as flags (counter >= 1).",
+ "_comment": "Dialogue graphs (core/dialogue.gd). nodes.start is required; choices: text, optional when (condition language), do (effects: counter/add, rep/delta, give/count, message), goto (node id; no goto ends the talk). Counters act as flags (counter >= 1). Nodes may have alt texts [{when, text}]: the first whose condition holds replaces the node text (stat \"size\" and \"tier\" describe the current form).",
  "speakers": {
   "village": [
    {
@@ -175,6 +175,29 @@
       },
       {
        "text": "Nothing. I am leaving."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "giants_end",
+        "eq": 4
+       },
+       "text": "The old embers walk in you now. Go. The chief will feel you coming."
+      },
+      {
+       "when": {
+        "stat": "tier",
+        "gte": 3
+       },
+       "text": "You have outgrown the pit many times over. The prophecy did not lie, then."
+      },
+      {
+       "when": {
+        "stat": "tier",
+        "gte": 1
+       },
+       "text": "You have changed since the pit, but the colour stayed. Which are you now: cursed, or the one the old fire spoke of?"
       }
      ]
     },
@@ -427,6 +450,29 @@
       {
        "text": "Goodbye."
       }
+     ],
+     "alt": [
+      {
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "text": "Back. The gate is closed to strangers until the village calms."
+      },
+      {
+       "when": {
+        "quest": "lost_carts",
+        "eq": 4
+       },
+       "text": "The carts come through again. Pass. Keep your hands where I can see them, out of habit."
+      },
+      {
+       "when": {
+        "rank": true,
+        "gte": 3
+       },
+       "text": "Warden. The gate is yours."
+      }
      ]
     },
     "road": {
@@ -654,6 +700,36 @@
       {
        "text": "Nothing, thanks."
       }
+     ],
+     "alt": [
+      {
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "text": "Not today. The whole village is on edge, and so am I."
+      },
+      {
+       "when": {
+        "quest": "road_beast",
+        "eq": 4
+       },
+       "text": "The one who opened the road. Ask twice for what you need: the first time I pretend not to hear, out of habit."
+      },
+      {
+       "when": {
+        "rank": true,
+        "gte": 2
+       },
+       "text": "Our adventurer. Goods, news, and for you, now and then, credit."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "Put that hood up. I have goods and news, but not for a face like that in the open."
+      }
      ]
     },
     "news": {
@@ -870,6 +946,29 @@
       {
        "text": "Goodbye."
       }
+     ],
+     "alt": [
+      {
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "text": "Go away. Please. Not today."
+      },
+      {
+       "when": {
+        "quest": "mine_vermin",
+        "eq": 4
+       },
+       "text": "The scratching has stopped. I sleep through the night now. Thank you."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "Oh. Oh, no. Mind the mud. I did not see anything."
+      }
      ]
     },
     "mine_vermin_offer": {
@@ -979,6 +1078,29 @@
       },
       {
        "text": "Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "road_beast",
+        "eq": 4
+       },
+       "text": "You and I stood under the same beast and walked away. That makes us something. Not friends. Something."
+      },
+      {
+       "when": {
+        "stat": "tier",
+        "gte": 2
+       },
+       "text": "You have grown. Not the way people grow. Keep the hood low and I will keep my mouth shut."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "So that is what moves so quietly. I have hunted worse. Keep the hood up near the others."
       }
      ]
     },
@@ -1097,6 +1219,29 @@
       {
        "text": "Goodbye."
       }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "old_stones",
+        "eq": 4
+       },
+       "text": "Sit. The stones did not swallow you. That is already more than most can say."
+      },
+      {
+       "when": {
+        "stat": "tier",
+        "gte": 2
+       },
+       "text": "You carry yourself like something that has changed more than once. The old songs had a word for that. I forget it on purpose."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "I am too old to be frightened of faces. Sit a moment, if your legs are not in a hurry."
+      }
      ]
     },
     "old_stones_offer": {
@@ -1206,6 +1351,22 @@
       },
       {
        "text": "Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "giants_end",
+        "eq": 4
+       },
+       "text": "The fire no longer spits at you. It leans toward you."
+      },
+      {
+       "when": {
+        "stat": "tier",
+        "gte": 2
+       },
+       "text": "The fire spits harder each time you come. It knows what you are becoming."
       }
      ]
     },

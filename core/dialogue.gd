@@ -4,7 +4,8 @@ extends RefCounted
 ## ("when", the same condition language as skills and evolutions) and effects ("do"), and lead to another node ("goto") or end the talk (no goto).
 ## Effects: {"counter": name, "add": n} (also used as flags: a counter >= 1), {"rep": faction, "delta": n}, {"give": item, "count": n},
 ## {"take": item, "count": n} (barter: removes from the pouch), {"gear": tier} (a random piece of gear), {"message": text},
-## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered.
+## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered,
+## and "alt" texts [{"when": condition, "text": ...}]: the first that holds replaces the node text (reactions to form, hood, deeds, standing).
 
 const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies"]
 
@@ -37,8 +38,15 @@ func _node() -> Dictionary:
 	return (def.get("nodes", {}) as Dictionary).get(node_id, {})
 
 
+## Solmun teksti. `alt`: [{"when": ehto, "text": ...}] — ensimmäinen täyttyvä vaihtoehto korvaa tekstin (hahmo reagoi muotoon, huppuun, tekoihin ja asemaan).
 func text() -> String:
-	return str(_node().get("text", ""))
+	var n := _node()
+	if n.has("alt"):
+		var ctx: Dictionary = _ctx_fn.call()
+		for a in n["alt"]:
+			if Conditions.evaluate((a as Dictionary).get("when", {}), ctx):
+				return str(a["text"])
+	return str(n.get("text", ""))
 
 
 func _enter(nid: String) -> void:
@@ -119,6 +127,11 @@ static func validate_all(data: Dictionary) -> Array[String]:
 				errs.append("dialogue %s.%s: empty text" % [did, nid])
 			for e in n.get("do", []):
 				errs.append_array(_check_effect(e, "%s.%s" % [did, nid]))
+			for ai in (n.get("alt", []) as Array).size():
+				var alt: Dictionary = (n["alt"] as Array)[ai]
+				if str(alt.get("text", "")) == "":
+					errs.append("dialogue %s.%s.alt%d: empty text" % [did, nid, ai])
+				errs.append_array(Conditions.validate(alt.get("when", {}), "%s.%s.alt%d" % [did, nid, ai]))
 			for i in (n.get("choices", []) as Array).size():
 				var c: Dictionary = (n["choices"] as Array)[i]
 				var where := "%s.%s.choice%d" % [did, nid, i]

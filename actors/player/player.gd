@@ -388,12 +388,7 @@ func _form_camera(key: String) -> float:
 
 ## Muodon koko (data: evolutions.json -> size tai appearance.scale), jonka mukaan kamera skaalautuu.
 func _form_scale() -> float:
-	if run == null or not run.forms.has(run.form_id):
-		return 1.0
-	var f: Dictionary = run.forms[run.form_id]
-	if f.has("size"):
-		return float(f["size"])   # muodon mallilla on oma koko; `size` on vain pelin koko (kamera, vihollisen suhtautuminen), ei ulkoasun skaala
-	return float(f.get("appearance", {}).get("scale", 1.0))
+	return run.form_size() if run != null else 1.0   # muodon mallilla on oma koko; `size` on vain pelin koko (kamera, vihollisen suhtautuminen), ei ulkoasun skaala
 
 
 func _build_camera() -> void:

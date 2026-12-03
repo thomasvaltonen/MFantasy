@@ -117,3 +117,19 @@ func test_flag_condition_and_hood_choice() -> void:
 		texts.append(str(c["text"]))
 	assert_true(texts.any(func(t: String) -> bool: return t.begins_with("(Hood up)")), "hood-up choice is offered when hooded")
 	assert_false(texts.any(func(t: String) -> bool: return t.begins_with("(Hood down)")), "hood-down choice is hidden when hooded")
+
+
+func test_alt_text_reacts_to_form_and_hood() -> void:
+	var stats := {"tier": 0.0}
+	var flags := {"hooded": true}
+	var ctx := func() -> Dictionary: return {"counters": {}, "skills": {}, "stats": stats, "flags": flags, "quests": {}, "rank": 0}
+	var d := Dialogue.new("village_hunter", ctx)
+	var plain: String = d.text()
+	assert_eq(plain, str(DataDB.dialogue["dialogues"]["village_hunter"]["nodes"]["start"]["text"]), "no reaction: the node's own text")
+	flags["hooded"] = false
+	assert_ne(d.text(), plain, "a bare face changes the greeting")
+	var bare: String = d.text()
+	stats["tier"] = 2.0
+	assert_ne(d.text(), bare, "a grown form is noticed before the face (first matching alt wins)")
+	var e := Dialogue.new("ember_scout", ctx)
+	assert_ne(e.text(), str(DataDB.dialogue["dialogues"]["ember_scout"]["nodes"]["start"]["text"]), "the camp notices the change too")
