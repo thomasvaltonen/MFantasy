@@ -65,6 +65,7 @@ var _clock := 0.0
 var _atk: Dictionary = {}
 var _atk_t := 0.0
 var _atk_hit_done := false
+var _stand_after_hit := false   # hyökkäys alkoi kyyrystä: noustaan vasta iskun jälkeen
 var _atk_heavy := false
 var _buffered := ""
 var _dodge_t := 0.0
@@ -715,7 +716,9 @@ func stand_up() -> void:
 func _start_attack(kind: String) -> void:
 	if swimming:
 		return
-	stand_up()
+	# Kyyky päättyy vasta, kun isku on osunut (_tick_attack): jos pelaaja nousisi jo iskun alussa, vihollinen huomaisi
+	# hänet nostovaiheen aikana ja kääntyisi, eikä väijytysisku ehtisi koskaan osua (pelitesti 3.12.2026, regressio).
+	_stand_after_hit = sneaking
 	var base: Dictionary = cfg[kind]
 	if not vitals.spend_stamina(base["cost"]):
 		return
@@ -789,6 +792,9 @@ func _tick_attack(delta: float) -> void:
 		_noise_override = DataDB.balance["noise"]["combat"]
 		_noise_override_t = 0.6
 		_do_hit()
+		if _stand_after_hit:
+			_stand_after_hit = false
+			stand_up()
 
 	# Puskuroi seuraava hyökkäys / väistö toipumisvaiheessa
 	if _atk_t > windup + recovery * 0.4:
