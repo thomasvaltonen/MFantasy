@@ -18,6 +18,12 @@ var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei ma
 var ground_amp := 2.5
 var pits: Array = []     # {c: Vector3, r: Vector3}
 var solids: Array = []   # {c: Vector3, r: Vector3}  kallio takaisin ilmaan
+var hills: Array = []    # maanpinnan kumpareet ja harjanteet (vain ulkoalue): {c: Vector2, h, rx, rz, cs, sn}; korottavat maanpinnan pehmeästi (ei ulokkeita)
+var hill_max := 0.0      # korkein kumpare (maanpinnan haut alkavat näin paljon korkeammalta)
+var _hill_grid := PackedFloat32Array()   # kumpareiden korkeus 1 m ruudukossa (laskettu kerran; SDF:n arvio on muuten liian hidas)
+var _hg_min := Vector2.ZERO
+var _hg_n := Vector2i.ZERO
+const HILL_CELL := 1.0
 var amp_big := 3.0
 var amp_small := 0.5
 var _noise_big := FastNoiseLite.new()
@@ -65,6 +71,11 @@ func _init(d: Dictionary) -> void:
 		var rr := maxf(minf(sr.x, sr.z) * 0.85, MIN_SOLID_R)
 		var half := maxf(sr.y - rr, 0.0)
 		solids.append({"c": sc, "r": sr, "pillar": pillar, "maxr": (maxf(sr.y, rr) + rr) if pillar else maxf(sr.x, maxf(sr.y, sr.z)), "a": sc - Vector3(0, half, 0), "b": sc + Vector3(0, half, 0), "rr": rr})
+	for hl in d.get("hills", []):
+		var a := deg_to_rad(float(hl.get("angle", 0.0)))
+		var hr: Array = hl["radii"]
+		hills.append({"c": Vector2(float(hl["center"][0]), float(hl["center"][1])), "h": float(hl["height"]), "rx": float(hr[0]), "rz": float(hr[1]), "cs": cos(a), "sn": sin(a)})
+		hill_max = maxf(hill_max, float(hl["height"]) * 1.3)
 	ground_y = float(d.get("ground_y", 1000.0))
 	ground_amp = float(d.get("ground_amp", 2.5))
 	var nz: Dictionary = d.get("noise", {})
@@ -80,6 +91,8 @@ func _init(d: Dictionary) -> void:
 	if d.has("bounds"):
 		bounds_min = _v(d["bounds"]["min"])
 		bounds_max = _v(d["bounds"]["max"])
+	if not hills.is_empty():
+		_bake_hills()
 
 
 static func _v(a: Array) -> Vector3:
@@ -119,7 +132,7 @@ static func segment_dist(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: floa
 func base(p: Vector3) -> float:
 	var d := 1000.0
 	if ground_y < 999.0:
-		var gy := ground_y + _noise_big.get_noise_2d(p.x * 1.7, p.z * 1.7) * ground_amp * flat_factor(p)
+		var gy := ground_y + _noise_big.get_noise_2d(p.x * 1.7, p.z * 1.7) * ground_amp * flat_factor(p) + hill_height(p.x, p.z) * flat_factor(p)   # kylä ja kohteet pysyvät tasaisina
 		d = gy - p.y
 	for h in halls:
 		var c: Vector3 = h["c"]
@@ -235,6 +248,51 @@ func _solid_calm(p: Vector3) -> float:
 
 
 ## 0 tasaisen vyöhykkeen keskellä, 1 sen ulkopuolella (pehmeä reuna).
+## Kumpareiden korkeus ruudukosta (bilineaarinen); ruudukon ulkopuolella suora laskenta.
+func hill_height(x: float, z: float) -> float:
+	if _hill_grid.is_empty():
+		return _hill_exact(x, z)
+	var fx := (x - _hg_min.x) / HILL_CELL
+	var fz := (z - _hg_min.y) / HILL_CELL
+	if fx < 0.0 or fz < 0.0 or fx >= _hg_n.x - 1 or fz >= _hg_n.y - 1:
+		return _hill_exact(x, z)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var i0 := iz * _hg_n.x + ix
+	var a := lerpf(_hill_grid[i0], _hill_grid[i0 + 1], tx)
+	var b := lerpf(_hill_grid[i0 + _hg_n.x], _hill_grid[i0 + _hg_n.x + 1], tx)
+	return lerpf(a, b, tz)
+
+
+func _bake_hills() -> void:
+	_hg_min = Vector2(bounds_min.x, bounds_min.z) - Vector2(2, 2)
+	_hg_n = Vector2i(int(ceil((bounds_max.x - bounds_min.x + 4.0) / HILL_CELL)) + 1, int(ceil((bounds_max.z - bounds_min.z + 4.0) / HILL_CELL)) + 1)
+	_hill_grid.resize(_hg_n.x * _hg_n.y)
+	for iz in _hg_n.y:
+		for ix in _hg_n.x:
+			_hill_grid[iz * _hg_n.x + ix] = _hill_exact(_hg_min.x + ix * HILL_CELL, _hg_min.y + iz * HILL_CELL)
+
+
+## Kumpareiden yhteiskorkeus (x, z): gaussinen kohouma kiertyvällä soikiopohjalla, korkeutta vaihtelee kohina (ei kahta samanmuotoista rinnettä).
+func _hill_exact(x: float, z: float) -> float:
+	var hsum := 0.0
+	for hl in hills:
+		var c: Vector2 = hl["c"]
+		var dx := x - c.x
+		var dz := z - c.y
+		var u := (dx * float(hl["cs"]) + dz * float(hl["sn"])) / float(hl["rx"])
+		var v := (-dx * float(hl["sn"]) + dz * float(hl["cs"])) / float(hl["rz"])
+		var q := u * u + v * v
+		if q > 9.0:
+			continue
+		hsum += float(hl["h"]) * exp(-q)
+	if hsum > 0.0:
+		hsum *= 1.0 + 0.3 * _noise_big.get_noise_2d(x * 2.3 + 71.0, z * 2.3 - 13.0)
+	return hsum
+
+
 func flat_factor(p: Vector3) -> float:
 	var f := 1.0
 	for z in flats:

@@ -3,7 +3,7 @@
 Käyttäjän linja: tarvitaan **rakenne** (selkeä tarina, reitti, metsä, kylä) ja **pieni ohjaus**; ei opasteketjuja, pakollisia maamerkkejä tai tehtävämerkkejä. Pelaajalle ei saa tulla oloa, että "minne pitää mennä". Chatissa tästä kerrotaan vain järjestelmätasolla (docs/ ei ole käyttäjän luettavaa).
 
 ## Lähtötilanne
-- Alue r6, rajat x,z ±70, maanpinta y 14, SDF-maasto (pehmeästi kumpuileva), 6 kalliotornia (22,12), (34,−8), (−18,−24), (10,−30), (−40,−6), (28,30), kallio luolansuun vieressä (6,−6).
+- Alue r6, rajat x,z ±70, maanpinta y 14, SDF-maasto (pehmeästi kumpuileva). **3.12.2026: kalliotornit, luolansuun kupoli ja reunan pylväät poistettu** (käyttäjä: luonnottomia "Mario-pylväitä"); tilalle luonnollinen maasto: `cave.hills` (gaussiset kumpareet kiertyvällä soikiopohjalla, kylä ja kohteet tasaisina `flat_factor`illa), reunaa kiertävä vuorirengas (12 kumparetta sivua kohti, 11–18 m), kaivoksen takana maastovuori (18 m) ja kalliopaljastumat (`outdoor.outcrops`, kallio-malli osittain maahan upotettuna, 22 kpl). Alla mainitut tornit ovat historiaa.
 - Sisäänkäynti luolasta: tunnelinpää (−9,0), pelaajan syntypiste (−4,0). Kylä (44,44), säde 18, 5 rengastaloa + reunarakennukset (talli, torni), aita, kaivo, kärryt.
 - Tyyli: tyylitelty maasto (cave.look), Meshy-mallit (data/outdoor_assets.json), metsä 70 puuta tasaisesti satunnaisesti, ruoho 1800.
 - Puute: metsä ja maasto ovat tasaisen satunnaista, joten mikään suunta ei erotu; kylä on 60 m päässä sisäänkäynnistä ilman muotoa, joka johtaisi sinne.

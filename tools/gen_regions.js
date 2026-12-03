@@ -588,7 +588,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-9, -1], y: 13.6 }, { kind: "mark_top", pos: [12.5, -5], y: 22 }, { kind: "stone_bed", pos: [9.5, 2.5], y: 22 }];
 }
 
-// ---------- r6: ulkoalue (kumpuileva maasto, kalliotornit, rotko, luolansuu) ----------
+// ---------- r6: ulkoalue (kumpuileva maasto, kumpareet ja kallioharjanteet, luolansuu) ----------
 {
   const c = new Cave(7733);
   c.hall(0, 10, 0, 14, 6, 14, 4);
@@ -596,9 +596,34 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.c.ground_y = 14; c.c.ground_amp = 3.2;
   c.c.noise = { amp_big: 0.9, amp_small: 0.25, freq_big: 0.03, freq_small: 0.12 };   // pehmeä, kumpuileva maasto
   c.pit(-30, 14.8, 22, 6, 2.2, 20);   // matala painanne (ei ansaa: syvyys alle hypyn ja loiva reuna)
-  for (const [x, z, h] of [[21, 20, 13], [34, -8, 16], [-18, -24, 11], [10, -30, 14], [-40, -6, 18], [1, 27, 12]]) c.solid(x, 14 + h * 0.4, z, 3 + rnd() * 2, h, 3 + rnd() * 2);  // kalliotornit
-  c.solid(6, 14, -6, 5, 5, 4);        // kallio luolansuun vieressä
-  for (const [x, z] of [[-60, -40], [-60, 22], [-58, 48], [-30, 60], [2, 62], [20, -58], [50, -52], [62, -20], [62, 8], [-62, -14]]) c.solid(x, 14 + 6, z, 4.5, 15, 4.5);   // reunavyöhykkeen kalliot (O2): alueen reunat eivät lopu tyhjään
+  // 3.12.2026 (user: the free-standing rock towers and edge columns looked artificial, "like platforming geometry"): natural landforms instead.
+  // Hills raise the ground itself (core/cave_sdf.gd hill_height: smooth rises without overhangs; steep slopes take the rock colour in the shader),
+  // and rocky outcrops are rock models placed by world/outdoor.gd (`outcrops`). The old towers consumed 12 random numbers; keep consuming them so later regions do not shift.
+  for (let i = 0; i < 12; i++) rnd();
+  const hills6 = [];
+  const hill = (x, z, h, rx, rz, angle = 0) => hills6.push({ center: [x, z], height: h, radii: [rx, rz], angle });
+  // edge rim: a ring of high, overlapping hillsides so the valley closes naturally (was: ten tall columns)
+  let hs = 9;
+  const hj = () => { hs = (hs * 1103515245 + 12345) & 0x7fffffff; return hs / 0x7fffffff; };
+  for (let t = -66; t <= 66; t += 17) {
+    hill(t + (hj() - 0.5) * 6, -68 + hj() * 4, 11 + hj() * 7, 15 + hj() * 5, 9 + hj() * 3, 0);
+    hill(t + (hj() - 0.5) * 6, 68 - hj() * 4, 11 + hj() * 7, 15 + hj() * 5, 9 + hj() * 3, 0);
+    hill(-68 + hj() * 4, t + (hj() - 0.5) * 6, 11 + hj() * 7, 9 + hj() * 3, 15 + hj() * 5, 0);
+    hill(68 - hj() * 4, t + (hj() - 0.5) * 6, 11 + hj() * 7, 9 + hj() * 3, 15 + hj() * 5, 0);
+  }
+  // valley hills (height / radius at most about 0.6, so they read as rises and not as domes): a broad rocky hill in the west, rolling rises in the south and north-west, a long low ridge in the east,
+  // and two rocky shoulders on either side of the route halfway to the village (the "gate" of the earlier plan, now as landform)
+  hill(-42, -8, 8, 16, 12, 20); hill(-23, -37, 18, 15, 13, 64);   // the second: the mountain behind the old mine mouth (-11, -14), the mine sits at its foot (was a heap of scaled rock props); far enough back that its slope does not reach the flat yard in front of the mine (a wider base sank the yard into a closed bowl)
+  hill(-36, -26, 7, 12, 10, 20); hill(-6, -44, 7, 13, 10, 0); hill(8, -40, 6, 14, 10, 10); hill(40, -14, 5, 14, 8, 70);
+  hill(41, 24, 5, 10, 7, 30); hill(-1, 31, 4.5, 11, 8, -20);   // (41, 24): kept clear of the ramp out of the cave-mouth hollow (tube end (30, 19); a hill on it buried the exit)
+  hill(-34, 32, 6, 13, 10, 15); hill(-46, 48, 8, 15, 12, 0); hill(-14, 54, 6, 13, 10, 40);
+  c.c.hills = hills6;
+  // rocky outcrops: natural layered rock models (world/outdoor.gd _outcrops, asset `mountain_rock` at small scale, half-buried, random turn);
+  // smooth SDF boulders looked like blobs. Each row: [x, z, scale (x 7 m), yaw]
+  const outcrops6 = [[-42, -8, 0.55, 0.4], [-39, -6, 0.32, 2.1], [-44, -4, 0.28, 4.0], [-23, -37, 0.7, 1.2], [-20, -33, 0.42, 3.3], [-26, -40, 0.36, 5.1], [-18, -30, 0.45, 0.6],
+    [40, 23, 0.42, 2.6], [42.5, 25.5, 0.26, 0.2], [-1, 31, 0.4, 1.7], [-3, 33, 0.24, 4.4], [8, -40, 0.5, 3.0], [11, -39, 0.3, 0.9], [7, -7, 0.5, 2.2], [4.5, -5, 0.3, 5.5],
+    [-46, 48, 0.55, 1.4], [40, -14, 0.38, 2.4], [-58, -40, 0.7, 0.3], [56, -50, 0.6, 2.8], [-30, 58, 0.6, 4.2], [-6, -44, 0.45, 1.9], [-36, -26, 0.4, 3.6]];
+
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
   c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
   c.c.outdoor = { sand_y: 11.5, route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 1.6 } };   // route: reitin sävy shaderissa (O3)                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
@@ -613,9 +638,13 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     // reitti luolansuulta kylän portille (ulkoalueen suunnitelma O1): keskilinja, leveys (m); metsä tiheä reitin reunoilla, reitti puuton
     route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 9 },
     // kohteet (O5 luolansuun kerronta, O6 sivupoukamat): kind, pos [x, z], tyhjä aukio (säde) metsälle
+    outcrops: outcrops6,
     sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
+  // kätköt kumpareiden laella kalliopaljastumien vieressä (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)
+  R.r6.caches = [{ pos: [-43, -11.5], hoard: { equipment: 1 }, style: 'niche' }, { pos: [-43.5, 45.5], hoard: { equipment: 1 }, items: { glow_mushroom: 3 }, style: 'remains' },
+    { pos: [42.5, -11.5], hoard: { equipment: 2 }, style: 'remains' }, { pos: [10.5, -42.5], hoard: { equipment: 1 }, items: { mineral: 2 }, style: 'dig' }];
 }
 
 // ---------- Rakennetut kohteet: pesäalustat, reitit ja aarrehuoneet (17.11.) ----------

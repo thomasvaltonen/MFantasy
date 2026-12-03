@@ -40,6 +40,7 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 		village_radius = float(v.get("radius", 16.0))
 		_village(v)
 	_sites()
+	_outcrops()
 	_barrier()
 	_forest()
 	_grass()
@@ -86,7 +87,7 @@ func _sun(e: Environment) -> void:
 
 ## Lattiapiste (x, z) ulkoalueen maanpinnalta tai null, jos kohta ei ole avointa maata (kuilu, kallio, luolansuu).
 func ground_at(x: float, z: float) -> Variant:
-	var top := ground_y + 14.0
+	var top := ground_y + 14.0 + (sdf.hill_height(x, z) if not sdf.hills.is_empty() else 0.0)   # haku alkaa paikallisen kumpareen yläpuolelta (koko alueen korkein kumpare hidasti jokaista hakua)
 	var y := sdf.floor_y(x, z, top, ground_y - 9.0, 0.5)
 	if y == -INF or y < ground_y - 3.0:
 		return null
@@ -237,7 +238,7 @@ func _forest() -> void:
 	var has_route := (cfg.get("route", {}).get("points", []) as Array).size() >= 2
 	var b0 := sdf.bounds_min
 	var b1 := sdf.bounds_max
-	for _try in want * 14:
+	for _try in want * 20:
 		if stats["trees"] >= want:
 			break
 		var x := rng.randf_range(b0.x + 4.0, b1.x - 4.0)
@@ -261,7 +262,7 @@ func _forest() -> void:
 		if not ok:
 			continue
 		var g: Variant = ground_at(x, z)
-		if g == null or not _gentle(g, 0.9):
+		if g == null or not _gentle(g, 0.82):
 			continue
 		if g.y < float(cfg.get("sand_y", -1000.0)) + 1.0:
 			continue   # ei puita hiekalla
@@ -295,7 +296,7 @@ func _grass() -> void:
 		if _blocked(x, z, 1.0):
 			continue
 		var g: Variant = ground_at(x, z)
-		if g == null or g.y < sand_y + 0.8 or not _gentle(g, 0.88):
+		if g == null or g.y < sand_y + 0.8 or not _gentle(g, 0.8):
 			continue
 		var small := rng.randf() < 0.12
 		var pool: Array = SMALL if small else GRASS
@@ -511,6 +512,8 @@ const MOUNTAIN := [[5.0, 0.0, 1.9, 0.4], [5.5, 8.5, 1.5, 2.0], [5.5, -8.5, 1.6, 
 func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
 	avoid.append([c - fwd * 18.0, 26.0])   # metsä ja ruoho väistävät vuorta
 	for m in MOUNTAIN:
+		if float(m[0]) > 6.0:
+			continue   # 3.12.2026: the mountain itself is terrain now (r6 hills); only the nearest rock row frames the mine as a cliff face
 		var q: Vector2 = c - fwd * float(m[0]) + side * float(m[1])
 		var g: Variant = ground_at(q.x, q.y)
 		if g == null:
@@ -521,6 +524,24 @@ func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
 		n.rotation.y = float(m[3])
 		n.set_meta("backdrop", true)   # taustavuori: tarkoituksella osin maan sisässä kuljettavan alueen takana
 		add_child(n)
+
+
+## Kallionkielekkeet kumpareilla (data `outcrops`: [x, z, mittakaava, kierto]): luonnollinen kerroksellinen kivimalli pienenä ja puoliksi maassa
+## (3.12.2026: korvasi maaston sileät soikiolohkareet, jotka näyttivät möykyiltä). Metsä ja ruoho väistävät.
+func _outcrops() -> void:
+	for o in cfg.get("outcrops", []):
+		var q := Vector2(float(o[0]), float(o[1]))
+		var g: Variant = ground_at(q.x, q.y)
+		if g == null:
+			continue
+		var mult := float(o[2])
+		var n := _meshy_piece("mountain_rock", mult)
+		n.position = (g as Vector3) - Vector3(0, 0.22 * 7.0 * mult, 0)
+		n.rotation.y = float(o[3])
+		n.set_meta("backdrop", true)   # tarkoituksella osin maan sisässä (kallion juuri)
+		n.set_meta("outcrop", true)
+		add_child(n)
+		avoid.append([q, 7.0 * mult * 0.6])
 
 
 ## Hylätty leiri (sivupoukama): nuotion paikka, heinäpaaleja ja polttopuita.

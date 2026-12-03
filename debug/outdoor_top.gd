@@ -63,7 +63,11 @@ func _ready() -> void:
 			pos = Vector2(float(parts[0]), float(parts[1]))
 			yaw = float(parts[2])
 		var g: Variant = reg.outdoor.ground_at(pos.x, pos.y)
-		p.global_position = ((g as Vector3) if g != null else Vector3(pos.x, 0.0, pos.y)) + Vector3(0, 0.6, 0)
+		if g == null:   # luolansuun kuoppa tms. (ground_at hylkää matalan lattian): suora lattiahaku
+			var fy: float = reg.outdoor.sdf.floor_y(pos.x, pos.y, 60.0, -10.0, 0.5)
+			g = Vector3(pos.x, fy, pos.y) if fy != -INF else null
+		p.global_position = ((g as Vector3) if g != null else Vector3(pos.x, 14.0, pos.y)) + Vector3(0, 0.6, 0)
+		p.velocity = Vector3.ZERO
 		p._yaw = yaw
 		p._pitch = -0.1
 	if a.size() > 2:
@@ -77,5 +81,13 @@ func _ready() -> void:
 		print("SITE ", st["kind"], " ground ", reg.outdoor.ground_at(float(st["pos"][0]), float(st["pos"][1])))
 	for _i in 40:
 		await get_tree().process_frame
+	if OS.get_environment("NEAR_PROBE") != "":   # mikä geometria on kameran ja pelaajan välissä (kelluvan kohteen tunnistus)
+		var cp: Vector3 = get_viewport().get_camera_3d().global_position
+		var tp: Vector3 = p.global_position + Vector3(0, 0.8, 0)
+		print("CAM ", cp, " -> ", tp)
+		for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			if gi.is_visible_in_tree() and gi.get_aabb().size.length() < 30.0 and (gi.global_transform * gi.get_aabb()).intersects_segment(cp, tp):
+				print("BETWEEN ", gi.get_class(), " ", gi.global_transform * gi.get_aabb(), " ", ((gi as MultiMeshInstance3D).multimesh.mesh.resource_path + " n=" + str((gi as MultiMeshInstance3D).multimesh.instance_count) + " vis " + str(gi.visibility_range_begin) + "-" + str(gi.visibility_range_end)) if gi is MultiMeshInstance3D else "")
 	get_viewport().get_texture().get_image().save_png(a[0])
 	get_tree().quit()

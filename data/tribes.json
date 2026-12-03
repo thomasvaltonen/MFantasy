@@ -237,14 +237,15 @@
       ]
      },
      {
-      "space": "E",
+      "space": "S",
       "role": "gatherers",
       "members": [
        {
         "species": "glow_spider",
         "count": 2
        }
-      ]
+      ],
+      "_comment": "3.12.2026: E -> S (E is the threshold chamber at the arrival from r2; gatherers there saw the player arrive)"
      }
     ],
     "leader_species": "reaver_spider"
