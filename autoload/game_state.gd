@@ -275,6 +275,8 @@ func _on_enemy_killed(enemy: Node) -> void:
 		_count("kills_while_hidden")
 	if enemy.get("cfg") != null and str(enemy.cfg.get("family", "")) != "":
 		_count("kills_" + str(enemy.cfg["family"]))   # lajiryhmäkohtainen kaato (taitojen avautuminen)
+	if enemy.has_meta("kill_counter") and not enemy.get("killed_by_enemy"):
+		_count(str(enemy.get_meta("kill_counter")))   # yksilön oma laskuri (data: wanderers kill_counter; dialogin ehdot)
 	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()))
 
 

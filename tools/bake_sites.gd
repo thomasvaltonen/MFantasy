@@ -90,6 +90,8 @@ func _initialize() -> void:
 				if dist < best:
 					best = dist
 					yg = float(h["center"][1]) - float(h.get("radius_low", 3.0))
+			if lm.has("y"):
+				yg = float(lm["y"])   # datan korkeusvihje (kerroksellinen torni: lähin sali voi olla eri kerroksessa); toistuva leivonta pysyy samassa lattiassa
 			var fy := sdf2.floor_y(float(lm["pos"][0]), float(lm["pos"][1]), yg + 4.0, yg - 8.0, 0.1)
 			if fy != -INF:
 				lm["y"] = snappedf(fy, 0.01)

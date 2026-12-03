@@ -9361,6 +9361,194 @@
       "A"
      ]
     }
+   },
+   "N": {
+    "name": "Sleeping Ledges",
+    "one_liner": "Narrow ledges are cut into the wall, each worn smooth by a body.",
+    "mission": "stealth",
+    "main": {
+     "kind": "sleeping_ledges"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "a name-mark is scratched above every ledge"
+     },
+     {
+      "class": "creatures",
+      "what": "some ledges are still warm"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "slow breathing and a low muttering",
+     "light": "dim",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Those who still know themselves sleep here.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "new scratches have been added to the wall"
+    },
+    "rhythm": {
+     "size": "tight",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": true,
+     "rough_walls": true
+    }
+   },
+   "O": {
+    "name": "Counting Wall",
+    "one_liner": "One wall is covered from floor to ceiling in rows of short cuts.",
+    "mission": "rest",
+    "main": {
+     "kind": "counting_wall"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the cuts are grouped by fives, row after row"
+     },
+     {
+      "class": "creatures",
+      "what": "a worn seat faces the wall"
+     }
+    ],
+    "entrance": {
+     "from": "D"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "D",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "a scratch, then silence, then a scratch",
+     "light": "dim",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Somebody has counted for a very long time.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 4
+       }
+      ]
+     },
+     "effect": "new scratches have been added to the wall"
+    },
+    "rhythm": {
+     "size": "medium",
+     "tone": "calm"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.6,
+     "high_ledge": false,
+     "rough_walls": true
+    }
+   },
+   "P": {
+    "name": "Crown Hall",
+    "one_liner": "The ramps end on a high landing under the dome, with a single mark cut on the wall.",
+    "mission": "lookout",
+    "main": {
+     "kind": "crown_hall"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the last mark points up and out"
+     },
+     {
+      "class": "creatures",
+      "what": "an empty bed of stones lies under the mark"
+     }
+    ],
+    "entrance": {
+     "from": "O"
+    },
+    "structure": {
+     "covers": 3,
+     "lookouts": 2,
+     "hazards": [],
+     "escape_edges": [
+      "O",
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "wind somewhere above",
+     "light": "dim, with a cold glimmer from above",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "The marks end here.",
+    "change": {
+     "when": {
+      "all": [
+       {
+        "counter": "observations",
+        "gte": 6
+       }
+      ]
+     },
+     "effect": "new scratches have been added to the wall"
+    },
+    "rhythm": {
+     "size": "wide",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.5,
+     "high_ledge": true,
+     "rough_walls": true
+    }
    }
   },
   "links": [
@@ -9473,6 +9661,31 @@
     "A",
     "M",
     "normal"
+   ],
+   [
+    "C",
+    "N",
+    "climb"
+   ],
+   [
+    "D",
+    "O",
+    "climb"
+   ],
+   [
+    "N",
+    "O",
+    "normal"
+   ],
+   [
+    "O",
+    "P",
+    "climb"
+   ],
+   [
+    "P",
+    "C",
+    "climb"
    ]
   ],
   "nests": {
@@ -9480,7 +9693,7 @@
     "space": "C",
     "angle_deg": 160,
     "radius": 5,
-    "species": "young_golem",
+    "species": "cursed_goblin",
     "type": "leiri",
     "status": "established",
     "route_to": "B",
@@ -9492,48 +9705,120 @@
   "wanderers": [
    {
     "id": "w1",
-    "species": "shadow_golem",
-    "space": "D",
-    "route_to": "B",
-    "grazing": true
+    "species": "cursed_goblin",
+    "space": "A",
+    "route_to": "D"
    },
    {
     "id": "w2",
-    "species": "skirmisher",
-    "space": "A",
-    "route_to": "C"
+    "species": "cursed_goblin",
+    "space": "G",
+    "route_to": "H"
    },
    {
     "id": "w3",
-    "species": "skirmisher",
-    "space": "A",
-    "route_to": "D"
+    "species": "cursed_goblin",
+    "space": "F",
+    "route_to": "M"
    },
    {
     "id": "w4",
-    "species": "gloom_spider",
-    "space": "B",
-    "route_to": "D"
-   },
-   {
-    "id": "w5",
-    "species": "skirmisher",
+    "species": "cursed_goblin",
     "space": "E",
     "route_to": "C"
    },
    {
-    "id": "we1",
-    "space": "I",
-    "route_to": "J",
-    "species": "skirmisher"
+    "id": "w5",
+    "species": "cursed_goblin",
+    "space": "J",
+    "route_to": "K"
    },
    {
-    "id": "we2",
-    "space": "H",
-    "route_to": "G",
-    "species": "gloom_spider"
+    "id": "we1",
+    "species": "cursed_goblin",
+    "space": "I",
+    "route_to": "J"
+   },
+   {
+    "id": "m1",
+    "species": "hollow_eyed_goblin",
+    "space": "N",
+    "route_to": "N",
+    "stay": true,
+    "kill_counter": "killed_lucid"
+   },
+   {
+    "id": "m2",
+    "species": "hollow_eyed_goblin",
+    "space": "N",
+    "route_to": "N",
+    "stay": true,
+    "off": [
+     -2.0,
+     -1.5
+    ],
+    "kill_counter": "killed_lucid"
+   },
+   {
+    "id": "s_counter",
+    "species": "hollow_eyed_goblin",
+    "space": "O",
+    "route_to": "O",
+    "stay": true,
+    "temper": "passive",
+    "off": [
+     1.5,
+     1.0
+    ],
+    "talk": {
+     "dialogue": "cursed_counter",
+     "name": "The Counter"
+    }
+   },
+   {
+    "id": "s_keeper",
+    "species": "hollow_eyed_goblin",
+    "space": "P",
+    "route_to": "P",
+    "stay": true,
+    "temper": "passive",
+    "off": [
+     6.5,
+     -6.0
+    ],
+    "talk": {
+     "dialogue": "cursed_keeper",
+     "name": "Stair Keeper"
+    }
+   },
+   {
+    "id": "s_whisper",
+    "species": "hollow_eyed_goblin",
+    "space": "P",
+    "route_to": "P",
+    "stay": true,
+    "temper": "passive",
+    "off": [
+     11.0,
+     -3.0
+    ],
+    "talk": {
+     "dialogue": "cursed_whisperer",
+     "name": "The Whisperer"
+    }
+   },
+   {
+    "id": "t1",
+    "species": "hollow_eyed_goblin",
+    "space": "P",
+    "route_to": "P",
+    "stay": true,
+    "temper": "passive",
+    "off": [
+     12.0,
+     1.5
+    ]
    }
-  ],
-  "sentinels": []
+  ]
  }
 }

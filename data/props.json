@@ -413,6 +413,10 @@
    "Inside are dried food and a burnt candle stub.",
    "This was left for someone who will not come to collect it."
   ],
+  "lm_mark_root": ["Scratched Mark", "A small figure is scratched into the stone, coloured in with something bright.", "Under it, a row of cuts climbs the wall and turns toward the ramps.", "The scratches are older than the mad ones' scrawl around them."],
+  "lm_mark_mid": ["Climbing Marks", "The same small bright figure, cut again, higher up.", "Every few steps there is another cut. They lead upward.", "Whoever made these did it calmly. The lines are straight."],
+  "lm_mark_top": ["Last Mark", "The bright figure stands at the mouth of a shaft, looking up.", "Beside it a single word is cut deep: WAIT.", "The last cut points up and out."],
+  "lm_stone_bed": ["Empty Bed", "A bed of flat stones, long unused.", "The stones are arranged with care, facing the last mark.", "Nothing has slept here for a very long time."],
   "warning_stone": [
    "Warning Stone",
    "A cross is chiseled into the stone, with three lines beneath it.",

@@ -28,6 +28,13 @@ const RUIN_PARTS := [
 
 
 func appraise_lines(level: int) -> Array:
+	var data: Array = (DataDB.props.get("inspect", {}) as Dictionary).get("lm_" + kind, [])   # tekstit datassa (data/props.json inspect `lm_<laji>`: otsikko ja rivit Arvioinnin tasoittain)
+	if not data.is_empty():
+		var dl: Array = [str(data[0])]
+		for i in range(1, data.size()):
+			if level >= i + 1:
+				dl.append(str(data[i]))
+		return dl
 	if kind == "ruin":
 		var rl: Array = ["Ruined hall"]
 		if level >= 2:
@@ -98,6 +105,25 @@ func _ready() -> void:
 		st.rotation.y = _facing_yaw(rng.randf() * TAU)   # patsas vartioi: katse käytävän (siirtymän) suuntaan
 		add_child(st)
 		Props.add_box_collider(st, 0.6)
+	elif kind.begins_with("mark_"):   # kaiverrettu merkkikivi: yksi pystylaatta
+		var slab := PropKit.make("rock", rng, 0.9, "width", Vector3(0.9, 2.4, 0.35))
+		slab.rotation_degrees = Vector3(rng.randf_range(-4, 4), rng.randf() * 360.0, rng.randf_range(-3, 3))
+		add_child(slab)
+		if slab.has_meta("radius") and slab.has_meta("height"):
+			var sb := StaticBody3D.new()
+			sb.collision_layer = 1
+			var scs := CollisionShape3D.new()
+			var sbs := BoxShape3D.new()
+			sbs.size = Vector3(float(slab.get_meta("radius")) * 0.6, float(slab.get_meta("height")), float(slab.get_meta("radius")) * 0.6)
+			scs.shape = sbs
+			scs.position.y = sbs.size.y * 0.5
+			sb.add_child(scs)
+			slab.add_child(sb)
+	elif kind == "stone_bed":   # litteistä kivistä koottu makuusija
+		for i in 7:
+			var fs := PropKit.make("pebble", rng, 0.6, "width")
+			fs.position = Vector3(float(i % 2) * 0.55 - 0.27, 0.0, float(i) * 0.3 - 0.9)
+			add_child(fs)
 	elif kind == "camp":
 		for i in 8:
 			var a := TAU * float(i) / 8.0

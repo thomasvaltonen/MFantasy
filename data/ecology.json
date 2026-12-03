@@ -179,6 +179,50 @@
     "walks"
    ]
   },
+  "hollow_eyed_goblin": {
+   "flee_home": true,
+   "rank": 2,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    20
+   ],
+   "birth_per_hour": 0.35,
+   "hunger_rate": 0,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.4},
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ]
+  },
+  "cursed_goblin": {
+   "flee_home": true,
+   "rank": 2,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    20
+   ],
+   "birth_per_hour": 0.35,
+   "hunger_rate": 0,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.4},
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ]
+  },
   "robed_skeleton": {
    "flee_home": true,
    "rank": 2.5,

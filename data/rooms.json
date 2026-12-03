@@ -115,7 +115,7 @@
   "r5": {
    "t1": {
     "guard": {
-     "species": "skirmisher",
+     "species": "cursed_goblin",
      "distance": 3.5
     },
     "lock": {

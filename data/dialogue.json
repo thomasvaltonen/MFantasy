@@ -1284,6 +1284,262 @@
      ]
     }
    }
+  },
+  "cursed_counter": {
+   "speaker": "The Counter",
+   "nodes": {
+    "start": {
+     "text": "Another one. Down the shaft, into the water, up through the bones. I count them all.",
+     "choices": [
+      {
+       "text": "Who are you?",
+       "goto": "who",
+       "do": [
+        {
+         "counter": "met_counter",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Your colour is like mine.",
+       "goto": "colour",
+       "do": [
+        {
+         "counter": "met_counter",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "who": {
+     "text": "One of the thrown. We were thrown for our colour. Most of us earned the name they gave us.",
+     "choices": [
+      {
+       "text": "Earned it how?",
+       "goto": "earned"
+      },
+      {
+       "text": "Your colour is like mine.",
+       "goto": "colour"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "earned": {
+     "text": "The cursed lose themselves. Slowly, then all at once. Listen to the ones below.",
+     "choices": [
+      {
+       "text": "Your colour is like mine.",
+       "goto": "colour"
+      },
+      {
+       "text": "Goodbye.",
+       "do": [
+        {
+         "rep": "cursed",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    },
+    "colour": {
+     "text": "No. Look again. Yours is too bright. The last one that bright did not stay.",
+     "choices": [
+      {
+       "text": "Who are you?",
+       "goto": "who"
+      },
+      {
+       "text": "Goodbye.",
+       "do": [
+        {
+         "rep": "cursed",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "cursed_keeper": {
+   "speaker": "Stair Keeper",
+   "nodes": {
+    "start": {
+     "text": "Stop. The lucid sleep above. Prove your head is clear.",
+     "choices": [
+      {
+       "text": "I kept my word.",
+       "when": {
+        "all": [
+         {
+          "counter": "keeper_promise",
+          "gte": 1
+         },
+         {
+          "counter": "killed_lucid",
+          "lte": 0
+         }
+        ]
+       },
+       "goto": "kept",
+       "do": [
+        {
+         "counter": "keeper_trust",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "I mean no harm.",
+       "when": {
+        "counter": "keeper_promise",
+        "lte": 0
+       },
+       "goto": "promise",
+       "do": [
+        {
+         "counter": "keeper_promise",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Out of my way.",
+       "goto": "refuse",
+       "do": [
+        {
+         "rep": "cursed",
+         "delta": -30
+        }
+       ]
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "promise": {
+     "text": "Words are easy. The mad ones say them too. Show me: leave the ones below alive.",
+     "choices": [
+      {
+       "text": "I will."
+      }
+     ]
+    },
+    "kept": {
+     "text": "You kept your word. Go up.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "do": [
+        {
+         "rep": "cursed",
+         "delta": 10
+        }
+       ]
+      }
+     ]
+    },
+    "refuse": {
+     "text": "Then you are no different from the ones below.",
+     "choices": [
+      {
+       "text": "..."
+      }
+     ]
+    }
+   }
+  },
+  "cursed_whisperer": {
+   "speaker": "The Whisperer",
+   "nodes": {
+    "start": {
+     "text": "You came up the marks. Good. Few read them.",
+     "choices": [
+      {
+       "text": "Tell me about the marks.",
+       "goto": "legend",
+       "do": [
+        {
+         "counter": "heard_legend",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "What is the curse?",
+       "goto": "curse"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "legend": {
+     "text": "Long before me, one fell who was not cursed. Bright like you. He did not lose himself.",
+     "choices": [
+      {
+       "text": "What happened to him?",
+       "goto": "legend2"
+      }
+     ]
+    },
+    "legend2": {
+     "text": "He climbed. He carved. He waited for something, and then he was gone. The marks end at the top.",
+     "choices": [
+      {
+       "text": "Where did he go?",
+       "goto": "where"
+      },
+      {
+       "text": "What is the curse?",
+       "goto": "curse"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "where": {
+     "text": "Out. Or further in. The marks do not say. He wrote one word: wait.",
+     "choices": [
+      {
+       "text": "What is the curse?",
+       "goto": "curse"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    "curse": {
+     "text": "We do not know. We only know who throws us down, and who tells them to.",
+     "choices": [
+      {
+       "text": "Tell me about the marks.",
+       "goto": "legend",
+       "do": [
+        {
+         "counter": "heard_legend",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    }
+   }
   }
  },
  "first_exit": [

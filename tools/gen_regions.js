@@ -546,7 +546,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   const hh5 = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
   // Expansion 26.11.: two more chambers outside the lower ring (appended after the old halls so old indices stay)
   c.hall(31, 10.5, 6, 6, 3.2, 6, 2.5); c.hall(-31, 10.5, -6, 6, 3.2, 6, 2.5);
-  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2), E: hh5(7), F: hh5(8) };
+  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2), E: hh5(7), F: hh5(8), N: hh5(4), O: hh5(5), P: hh5(0) };   // N, O: keskitason salit, P: yläsali (3.12.2026, kirottujen torni, docs/suunnitelma_r5.md)
   let sj5 = 5151; const j5 = (a) => { sj5 = (sj5 * 1103515245 + 12345) & 0x7fffffff; return (sj5 / 0x7fffffff - 0.5) * 2 * a; };
   c.wind([5, 10, -34], [14, 10.5, -3], 2.4, 2, 3, 0, j5);     // sisääntulokammio -> itäkammio
   c.wind([-5, 10, -34], [-14, 10.5, -3], 2.4, 2, 3, 0, j5);   // sisääntulokammio -> länsikammio
@@ -581,7 +581,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];
   R.r5.lights = [{ pos: [0, 12, 0], color: [0.7, 0.5, 1.0], energy: 14, range: 50 }, { pos: [0, 24, 0], color: [0.4, 0.9, 1.0], energy: 12, range: 40 }, { pos: [17, 10, 0], color: [0.6, 0.6, 1.0], energy: 8, range: 28 }];
-  R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] }];
+  R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] },
+    // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, keskitaso, huippu ja tyhjä makuusija; y = lattian korkeusvihje (kerroksellinen torni); ylin kohta on rampin pään tasanne (y noin 22), yläsalin pohjoinen tasanne ei ole kävellen saavutettavissa
+    { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-9, -1], y: 13.6 }, { kind: "mark_top", pos: [12.5, -5], y: 22 }, { kind: "stone_bed", pos: [9.5, 2.5], y: 22 }];
 }
 
 // ---------- r6: ulkoalue (kumpuileva maasto, kalliotornit, rotko, luolansuu) ----------
@@ -804,7 +806,10 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     const off = w.off || [2.0, 1.5];   // saman salin toinen kulkija omalle kohdalleen (ei päällekkäisiä kapseleita)
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: [[g[0], g[2]]] };
-    if (w.temper) out.temper = w.temper;   // a single individual may warn first instead of charging
+    if (w.temper) out.temper = w.temper;
+    if (w.stay) out.stay = true;   // pysyy kotipaikallaan (puhuvat hahmot ja vartiopaikat)
+    if (w.talk) out.talk = w.talk;   // puhuttava hahmo: { dialogue, name } (data/dialogue.json)
+    if (w.kill_counter) out.kill_counter = w.kill_counter;   // tappo kasvattaa tätä laskuria (dialogin ehdot)   // a single individual may warn first instead of charging
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)
     if (w.grazing) { out.grazing = [[+(a[0] - a[3] * 0.25).toFixed(2), +(a[2] + a[4] * 0.1).toFixed(2)], [+(g[0] + g[3] * 0.25).toFixed(2), +(g[2] - g[4] * 0.1).toFixed(2)]]; out.reason = "feeding"; out.route_to = w.route_to; if (w.grazing_spots) out.grazing = w.grazing_spots; }   // grazing_spots: käsin valitut laidunpaikat (tasaista lattiaa on vähän)
     return out;

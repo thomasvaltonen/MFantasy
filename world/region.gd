@@ -2050,8 +2050,21 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		e.set_presence(str(w.get("reason", "patrol")), home)
 		if w.has("temper"):
 			e.set_meta("temper", str(w["temper"]))
+		if bool(w.get("stay", false)):   # pysyy kotipaikallaan (puhuvat hahmot, vartiopaikat): ei reittiä
+			e.route = []
+			e.post = home
+			var hall: Array = (def.get("spaces", {}) as Dictionary).get(str(w.get("space", "")), {}).get("hall", [])
+			e.post_look = Vector3(float(hall[0]), home.y, float(hall[2])) if hall.size() >= 3 else home + Vector3(0, 0, 1)
+		if w.has("kill_counter"):
+			e.set_meta("kill_counter", str(w["kill_counter"]))   # GameState: tappo kasvattaa laskuria (dialogin ehdot)
 		e.position = home + Vector3(0, 0.1, 0)
 		add_child(e)
+		if w.has("talk"):   # puhuttava hahmo (data/dialogue.json)
+			var talk := DialogueTrigger.new()
+			talk.dialogue_id = str(w["talk"]["dialogue"])
+			talk.speaker = str(w["talk"]["name"])
+			talk.position = Vector3(0, 0.9, 0)
+			e.add_child(talk)
 		for gs in w.get("grazing", []):
 			_grazing_site(Vector3(float(gs[0]), home.y + 1.2, float(gs[1])))
 

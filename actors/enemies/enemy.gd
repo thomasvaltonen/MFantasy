@@ -1143,6 +1143,22 @@ func _voice() -> void:
 	_voice_cd = now + float(v["cooldown_s"])
 	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, v["default"]))
 	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else -1.0)
+	_bark(now)
+
+
+static var _bark_next := 0.0   ## yhteinen tauko: huudahduksia ei tule jonona usealta olennolta
+
+
+## Huudahdus tekstityksenä (data: monsters.json `barks`, `bark_chance`): harvoin, vain lähellä pelaajaa.
+func _bark(now: float) -> void:
+	var lines: Array = cfg.get("barks", [])
+	if lines.is_empty() or now < _bark_next or randf() > float(cfg.get("bark_chance", 0.3)):
+		return
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	if pl == null or pl.global_position.distance_to(global_position) > 16.0:
+		return
+	_bark_next = now + 20.0
+	Events.message.emit(str(lines[randi() % lines.size()]), "quiet")
 
 
 func _notice() -> void:

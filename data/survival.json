@@ -167,7 +167,11 @@
   "ceiling_probe": 6.0,
   "species_tenacity": {
    "test_enemy": 1.0,
+   "cursed_goblin": 1.0,
+   "hollow_eyed_goblin": 1.0,
    "test_enemy": 1.0,
+   "cursed_goblin": 1.0,
+   "hollow_eyed_goblin": 1.0,
    "robed_skeleton": 1.0,
    "skirmisher": 1.2,
    "brute": 1.3,
@@ -374,7 +378,11 @@
   "sidestep_s": 0.25,
   "reactions": {
    "test_enemy": "retreat",
+   "cursed_goblin": "retreat",
+   "hollow_eyed_goblin": "retreat",
    "test_enemy": "retreat",
+   "cursed_goblin": "retreat",
+   "hollow_eyed_goblin": "retreat",
    "robed_skeleton": "retreat",
    "skirmisher": "sidestep",
    "crystal_goblin": "retreat",

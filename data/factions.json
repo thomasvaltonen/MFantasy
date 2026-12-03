@@ -51,6 +51,16 @@
    "desc": "Small, quiet, and strong among them. They grow their camps.",
    "form_affinity": 15
   },
+  "cursed": {
+   "name": "The Thrown",
+   "species": [
+    "cursed_goblin",
+    "hollow_eyed_goblin"
+   ],
+   "goal": "defend",
+   "desc": "Goblins thrown down the shaft. Most have lost themselves; a few still keep their heads at the top of the tower.",
+   "form_affinity": 10
+  },
   "undead": {
    "name": "The Old Dead",
    "species": [
@@ -142,6 +152,14 @@
   }
  },
  "relations": [
+  {"a": "cursed", "b": "undead", "score": -60, "kind": "sota"},
+  {"a": "cursed", "b": "weavers", "score": -50, "kind": "sota"},
+  {"a": "cursed", "b": "hearth", "score": -40, "kind": "sota"},
+  {"a": "cursed", "b": "demons", "score": -20, "kind": "välinpitämätön"},
+  {"a": "cursed", "b": "stone_kin", "score": 0, "kind": "välinpitämätön"},
+  {"a": "cursed", "b": "wyrm", "score": -20, "kind": "välinpitämätön"},
+  {"a": "cursed", "b": "humans", "score": 0, "kind": "välinpitämätön"},
+  {"a": "cursed", "b": "wardens", "score": 0, "kind": "välinpitämätön"},
   {"a": "undead", "b": "weavers", "score": -80, "kind": "sota"},
   {"a": "undead", "b": "hearth", "score": -60, "kind": "sota"},
   {"a": "undead", "b": "demons", "score": -40, "kind": "sota"},

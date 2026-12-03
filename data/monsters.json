@@ -2589,5 +2589,125 @@
    "cue_interval_s": 7.5,
    "wake_radius": 0.0
   }
+ },
+ "cursed_goblin": {
+  "size_class": "peer", "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "goblin",
+  "corpse": "raw_meat",
+  "radius": 0.4,
+  "height": 1.3,
+  "drops": [],
+  "family": "cursed",
+  "name": "Cursed Goblin",
+  "max_hp": 26,
+  "poise": 6,
+  "xp": 20,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.3,
+  "chase_speed": 3.7,
+  "sight_range": 12,
+  "close_range": 2.5,
+  "fov_deg": 110,
+  "lose_range": 18,
+  "lose_time": 4,
+  "chase_time": 9,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.65,
+  "strike_time": 0.18,
+  "strike_speed": 7.5,
+  "recover_time": 0.9,
+  "damage": 8,
+  "knockback": 5,
+  "color": [
+   0.72,
+   0.6,
+   0.86
+  ],
+  "scale": 1,
+  "appraise_weakness": "It lunges without thinking and leaves itself open.",
+  "appraise_secret": "Shouts give it away long before it arrives.",
+  "temper": "aggressive",
+  "barks": ["\"Down, down, down.\"", "\"Not my colour. Not mine.\"", "\"The water remembers.\""],
+  "bark_chance": 0.35,
+  "style": {
+   "anims": {
+    "walk": "Walk",
+    "telegraph": "Sword_Attack"
+   },
+   "strike_at": 0.38,
+   "attack_len": 0.87,
+   "step": {
+    "sound": "step_dirt",
+    "db": -9.0,
+    "pitch": 1.05,
+    "shake": 0,
+    "range": 8
+   }
+  }
+ },
+ "hollow_eyed_goblin": {
+  "size_class": "peer", "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "goblin",
+  "corpse": "raw_meat",
+  "radius": 0.4,
+  "height": 1.3,
+  "drops": [],
+  "family": "cursed",
+  "name": "Hollow-Eyed Goblin",
+  "max_hp": 34,
+  "poise": 6,
+  "xp": 20,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.3,
+  "chase_speed": 3.7,
+  "sight_range": 12,
+  "close_range": 2.5,
+  "fov_deg": 110,
+  "lose_range": 18,
+  "lose_time": 4,
+  "chase_time": 9,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.65,
+  "strike_time": 0.18,
+  "strike_speed": 7.5,
+  "recover_time": 0.9,
+  "damage": 9,
+  "knockback": 5,
+  "color": [
+   0.62,
+   0.66,
+   0.84
+  ],
+  "scale": 1,
+  "appraise_weakness": "Slow to anger; it watches before it acts.",
+  "appraise_secret": "Leaves you be if you keep your distance.",
+  "temper": "territorial",
+  "style": {
+   "anims": {
+    "walk": "Walk",
+    "telegraph": "Sword_Attack"
+   },
+   "strike_at": 0.38,
+   "attack_len": 0.87,
+   "step": {
+    "sound": "step_dirt",
+    "db": -9.0,
+    "pitch": 1.05,
+    "shake": 0,
+    "range": 8
+   }
+  }
  }
 }
