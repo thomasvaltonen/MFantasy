@@ -315,8 +315,8 @@ func _forest() -> void:
 			break
 		var x := rng.randf_range(b0.x + 4.0, b1.x - 4.0)
 		var z := rng.randf_range(b0.z + 4.0, b1.z - 4.0)
-		if has_route and _try % 5 < 3:
-			var rp := _route_point(rng.randf(), rng.randf_range(4.6, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))   # 60 % yrityksistä reitin reunametsään
+		if has_route and _try % 10 < 7:
+			var rp := _route_point(rng.randf(), rng.randf_range(4.6, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))   # 70 % yrityksistä reitin reunametsään
 			x = rp.x
 			z = rp.y
 		var rd := _route_dist(x, z)
@@ -569,7 +569,9 @@ func _site_mine(c: Vector2) -> void:
 	_mountain(c, fwd, side)
 	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
 	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
-	_place("handcart", c - fwd * 5.8 + side * 1.5, yaw + 0.7, 1.0, "mine_cart")   # aukon takaosa: kuopan reuna on edessä (fwd)
+	var cart := _place("handcart", c + fwd * 2.2 - side * 4.5, yaw + 0.7, 1.0, "mine_cart")
+	if cart != null:
+		cart.position.y -= 0.25   # pyörät painuneet multaan   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)
 	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")
@@ -926,12 +928,15 @@ func _site_scorched(end: Vector2, path: Array) -> void:
 		while dead_at < walked:   # kuollut puu polun vierellä noin 9 m välein, vuorotellen puolin
 			var t := clampf((dead_at - (walked - seg)) / maxf(seg, 0.01), 0.0, 1.0)
 			var tp := a.lerp(b, t) + perp * (3.4 if int(dead_at / 9.0) % 2 == 0 else -3.6)
-			if dead_at > 4.0:
+			var tg: Variant = ground_at(tp.x, tp.y)
+			if dead_at > 4.0 and tg != null and _gentle(tg as Vector3, 0.9):   # vain loivalle maalle (rinteessä puun juuri jäisi ilmaan)
 				_place("dead_leafless_tree", tp, rng.randf() * TAU, rng.randf_range(0.7, 1.0), "scorched_tree")
 			dead_at += 9.0
 	# solan pää: palanut kivikko ja hehkuva hiillos
-	_place("stone_pillar", end + Vector2(1.8, 0.6), 0.6, 1.1, "scorched_end", 0.25)
-	_place("stone_pillar", end + Vector2(-1.6, -0.4), -0.5, 0.9, "scorched_end", -0.35)
+	for pl in [[Vector2(1.8, 0.6), 0.6, 1.1], [Vector2(-1.6, -0.4), -0.5, 0.9]]:
+		var pn := _place("stone_pillar", end + (pl[0] as Vector2), float(pl[1]), float(pl[2]), "scorched_end")
+		if pn != null:
+			pn.position.y -= 0.33   # rinteessä: murtunut pylväs on painunut maahan (alamäen puoli ei jää ilmaan)
 	var g_end: Variant = ground_at(end.x, end.y)
 	if g_end != null:
 		var big := Decal.new()

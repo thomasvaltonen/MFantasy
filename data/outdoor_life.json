@@ -607,7 +607,7 @@
   "r6": {
    "houses": 10,
    "radius": 24.0,
-   "ground_flat_radius": 31.0,
+   "ground_flat_radius": 36.0,
    "route_end": [
     23.5,
     41.5

@@ -611,6 +611,11 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     hill(-68 + hj() * 4, t + (hj() - 0.5) * 6, 11 + hj() * 7, 9 + hj() * 3, 15 + hj() * 5, 0);
     hill(68 - hj() * 4, t + (hj() - 0.5) * 6, 11 + hj() * 7, 9 + hj() * 3, 15 + hj() * 5, 0);
   }
+  // the village (44, 44) sits near the north-east corner: rim hills close to it move 7 m outward, so their slopes do not reach the village fence (props there floated, prop audit)
+  for (const h of hills6) {
+    const [hx, hz] = h.center;
+    if (Math.hypot(hx - 44, hz - 44) < 34) { if (Math.abs(hx) > Math.abs(hz)) h.center[0] = hx + Math.sign(hx) * 7; else h.center[1] = hz + Math.sign(hz) * 7; }
+  }
   // valley hills (height / radius at most about 0.6, so they read as rises and not as domes): a broad rocky hill in the west, rolling rises in the south and north-west, a long low ridge in the east,
   // and two rocky shoulders on either side of the route halfway to the village (the "gate" of the earlier plan, now as landform)
   hill(-42, -8, 8, 16, 12, 20); hill(-23, -37, 18, 15, 13, 64);   // the second: the mountain behind the old mine mouth (-11, -14), the mine sits at its foot (was a heap of scaled rock props); far enough back that its slope does not reach the flat yard in front of the mine (a wider base sank the yard into a closed bowl)
@@ -641,12 +646,12 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     outcrops: outcrops6,
     sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },
       // 3.12.2026 (näytös II): päällikön lähtöjälki leiristä etelän solaan; palaneet askeleet maastossa (decal), kuolleet puut, palanut kivikko solassa (tehtävän paikka scorched_pass)
-      { kind: "scorched_trail", pos: [22, -53], clear: 6, path: [[17, -23], [17, -30], [19, -40], [21, -48], [22, -53]] }] };
+      { kind: "scorched_trail", pos: [23, -48], clear: 6, path: [[17, -23], [17, -30], [19, -38], [23, -48]] }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
-  // kätköt kumpareiden laella kalliopaljastumien vieressä (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)
-  R.r6.caches = [{ pos: [-43, -11.5], hoard: { equipment: 1 }, style: 'niche' }, { pos: [-43.5, 45.5], hoard: { equipment: 1 }, items: { glow_mushroom: 3 }, style: 'remains' },
-    { pos: [42.5, -11.5], hoard: { equipment: 2 }, style: 'remains' }, { pos: [10.5, -42.5], hoard: { equipment: 1 }, items: { mineral: 2 }, style: 'dig' }];
+  // kätköt kumpareiden rinteillä tasaisimmissa kohdissa kalliopaljastumien lähellä (debug/slope_probe.gd) (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)
+  R.r6.caches = [{ pos: [-43, -16.5], hoard: { equipment: 1 }, style: 'niche' }, { pos: [-38.5, 43.5], hoard: { equipment: 1 }, items: { glow_mushroom: 3 }, style: 'remains' },
+    { pos: [37.5, -14.5], hoard: { equipment: 2 }, style: 'remains' }, { pos: [13.5, -40.6], hoard: { equipment: 1 }, items: { mineral: 2 }, style: 'dig' }];
 }
 
 // ---------- Rakennetut kohteet: pesäalustat, reitit ja aarrehuoneet (17.11.) ----------

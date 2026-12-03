@@ -18,6 +18,12 @@
    "float_max": 0.45,
    "why": "Luolan suun lauta-aidat on kallistettu ja nojaavat kaareen: alareunassa voi olla ilmaa enintaan 0,45 m."
   },
+  "scorched_end": {
+   "float_max": 0.35,
+   "sink_max": 0.4,
+   "embed_max": 0.35,
+   "why": "Palaneen solan murtuneet kivipylväät seisovat rinteessä ja ovat painuneet maahan: ylämäen puoli upoksissa ja alamäen reunassa vähän ilmaa (enintään 0,35 m); pylvään juurella on palanut maa (decal)."
+  },
   "ember_banner": {
    "float_max": 0.45,
    "why": "Lippusalko seisoo rinteessa: jalan reunoissa voi olla ilmaa enintaan 0,45 m."

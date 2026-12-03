@@ -1,43 +1,52 @@
-extends Node
-## Rinnemittaus: kuinka moni lähtöpiste pelaajan ympärillä pääsee navigointiverkolla pelaajan luo (kokoluokittain). Käyttö:
-## godot --headless --path . debug/slope_probe.tscn -- r4 25.0,1.8,-14.8
-func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
-	GameState.new_world(99)
-	var vp := SubViewport.new()
-	vp.own_world_3d = true
-	add_child(vp)
-	var r := Region.new()
-	vp.add_child(r)
-	r.build(args[0], false)
-	for _i in 30:
-		await get_tree().physics_frame
-	var tc := args[1].split(",")
-	var target := Vector3(float(tc[0]), float(tc[1]), float(tc[2]))
-	var sdf: CaveSdf = (r.cave as CaveWorld).sdf
-	for ci in r.nav_maps.size():
-		var map: RID = r.nav_maps[ci]
-		NavigationServer3D.map_force_update(map)
-		var tn: Vector3 = NavigationServer3D.map_get_closest_point(map, target)
-		var ok := 0
-		var total := 0
-		var bad := []
-		for rad in [4.0, 6.0, 8.0, 10.0, 12.0]:
-			for k in 12:
-				var a := TAU * float(k) / 12.0
-				var f := Vector3(target.x + cos(a) * rad, target.y + 3.0, target.z + sin(a) * rad)
-				var fy: float = sdf.floor_y(f.x, f.z, target.y + 6.0, target.y - 6.0)
-				if fy == -INF:
-					continue
-				f.y = fy + 0.15
-				var q: Vector3 = NavigationServer3D.map_get_closest_point(map, f)
-				if q.distance_to(f) > 1.6:
-					continue   # ei verkolla: ei kelpaa lähtöpisteeksi
-				total += 1
-				var path := NavigationServer3D.map_get_path(map, q, tn, true)
-				if path.size() > 1 and (path[path.size() - 1] as Vector3).distance_to(tn) < 1.5:
-					ok += 1
-				else:
-					bad.append("%.1f m, korkeusero %.1f" % [rad, f.y - target.y])
-		print("SLOPE luokka %d: %d / %d lähtöpisteestä pääsee perille; epäonnistuneet: %s" % [ci, ok, total, str(bad.slice(0, 8))])
-	get_tree().quit()
+extends SceneTree
+## Kehittäjätyökalu: maanpinnan korkeus ja kaltevuus pisteissä (ulkoalueen sijoittelu: kätköt, rekvisiitta).
+## Käyttö: godot --headless --path . -s debug/slope_probe.gd -- r6 x,z[,r] x,z[,r] ...   (r = tarkistussäde, oletus 1.5 m)
+## Tulostaa keskipisteen korkeuden ja suurimman korkeuseron kehällä.
+func _init() -> void:
+	var a := OS.get_cmdline_user_args()
+	var f := FileAccess.open("res://data/regions.json", FileAccess.READ)
+	var def: Dictionary = JSON.parse_string(f.get_as_text())["regions"][a[0]]
+	var sdf := CaveSdf.new(def["cave"])
+	var top := float(def["cave"]["bounds"]["max"][1]) - 1.0
+	for i in range(1, a.size()):
+		var p := a[i].split(",")
+		var x := float(p[0])
+		var z := float(p[1])
+		var r := float(p[2]) if p.size() > 2 else 1.5
+		if p.size() > 3:   # x,z,r,haku: tasaisin kohta hakusäteellä (1 m ruudukko)
+			var best := INF
+			var bp := Vector2(x, z)
+			var R := float(p[3])
+			for gx in range(-int(R), int(R) + 1):
+				for gz in range(-int(R), int(R) + 1):
+					if Vector2(gx, gz).length() > R:
+						continue
+					var inside := false
+					for o in def.get("outdoor", {}).get("outcrops", []):   # ei kalliopaljastuman sisään
+						if Vector2(x + gx, z + gz).distance_to(Vector2(float(o[0]), float(o[1]))) < 7.0 * float(o[2]) * 0.6 + 0.8:
+							inside = true
+					if inside:
+						continue
+					var sp := _spread(sdf, x + gx, z + gz, r, top)
+					if sp < best:
+						best = sp
+						bp = Vector2(x + gx, z + gz)
+			print("BEST %s,%s -> %.1f,%.1f spread=%.2f" % [p[0], p[1], bp.x, bp.y, best])
+			continue
+		var c := sdf.floor_y(x, z, top, -4.0, 0.5)
+		var spread := 0.0
+		for k in 8:
+			var ang := TAU * k / 8.0
+			var y := sdf.floor_y(x + cos(ang) * r, z + sin(ang) * r, top, -4.0, 0.5)
+			spread = maxf(spread, absf(y - c))
+		print("SLOPE %s,%s y=%.2f spread=%.2f" % [p[0], p[1], c, spread])
+	quit()
+
+
+func _spread(sdf: CaveSdf, x: float, z: float, r: float, top: float) -> float:
+	var c := sdf.floor_y(x, z, top, -4.0, 0.5)
+	var spread := 0.0
+	for k in 8:
+		var ang := TAU * k / 8.0
+		spread = maxf(spread, absf(sdf.floor_y(x + cos(ang) * r, z + sin(ang) * r, top, -4.0, 0.5) - c))
+	return spread

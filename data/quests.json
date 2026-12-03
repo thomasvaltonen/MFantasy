@@ -5,7 +5,7 @@
  "places": {
   "standing_stones": {"region": "forest", "x": 660, "z_off": -8, "radius": 9},
   "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9},
-  "scorched_pass": {"region": "r6", "x": 22, "z": -53, "radius": 6}
+  "scorched_pass": {"region": "r6", "x": 23, "z": -48, "radius": 6}
  },
  "quests": {
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
