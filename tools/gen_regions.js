@@ -377,7 +377,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7; R.r2.giants[0].cache_at = [3, 15];   // flat floor in the hall (the default offset lands on a slope)   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
+  R.r2.giants[0].pos = [4, 9]; R.r2.giants[0].y = -7; R.r2.giants[0].cache_at = [1.5, 7];   // flat floor in the hall (the default offset lands on a slope)   // lower hall under the chasm: seen from the bridge on the main route, narrow side passages it cannot follow into (first encounter, docs/suunnitelma_luola.md V2)
   // 3.12.2026: r2 is the weavers' region: the giant (regions_base g1) is the head of a tribe nest (data/tribes.json r2); one small nest and wanderers on the outer galleries
   R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }, { type: "rock_spider", weight: 2 }];
   R.r2.nests = [{ id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }];   // one nest: every nest in the cave has its own structure (test_dens); the burrow moved here from the r4 spider nest (removed 3.12.2026)
