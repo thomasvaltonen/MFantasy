@@ -1993,6 +1993,7 @@
   "appraise_secret": "Flees when the fight turns."
  },
  "road_drake": {
+  "corpse": "raw_meat",
   "size_class": "giant",
   "model": "dragon",
   "radius": 1.2,
@@ -2128,11 +2129,6 @@
     "item": "mineral",
     "chance": 1,
     "count": 3
-   },
-   {
-    "item": "raw_meat",
-    "chance": 1,
-    "count": 4
    }
   ],
   "presence": {
