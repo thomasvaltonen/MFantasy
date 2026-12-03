@@ -38,7 +38,7 @@
    "test_enemy": "voice_goblin",
    "ember_goblin": "voice_goblin",
    "cinder_imp": "voice_goblin",
-   "ash_fiend": "voice_goblin",
+   "ash_fiend": "growl_medium",
    "crystal_goblin": "voice_goblin",
    "crystal_imp": "voice_goblin",
    "ork": "growl_medium",
@@ -48,7 +48,7 @@
    "shadow_golem": "growl_medium",
    "chief_golem": "growl_medium",
    "brood_warden": "growl_low",
-   "reaver_spider": "growl_low"
+   "reaver_spider": "growl_low", "rattling_skeleton": "growl_low", "hooded_skeleton": "growl_low", "robed_skeleton": "growl_low", "helmed_skeleton": "growl_low", "grave_lich": "growl_low"
   },
   "cooldown_s": 3.0,
   "max_distance": 38.0,
@@ -58,7 +58,7 @@
    "test_enemy": 1.2,
    "ember_goblin": 0.9,
    "cinder_imp": 0.9,
-   "ash_fiend": 0.9,
+   "ash_fiend": 0.75,
    "crystal_goblin": 1.05,
    "crystal_imp": 1.05,
    "skirmisher": 1.2,

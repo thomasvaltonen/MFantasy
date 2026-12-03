@@ -179,6 +179,60 @@
     "walks"
    ]
   },
+  "robed_skeleton": {
+   "flee_home": true,
+   "rank": 2.5,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    20
+   ],
+   "birth_per_hour": 0.35,
+   "hunger_rate": 0,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5,
+    "water_near": true,
+    "min_link_dist_from_predators": 2
+   },
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ]
+  },
+  "rattling_skeleton": {
+   "flee_home": true,
+   "rank": 2,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    6,
+    20
+   ],
+   "birth_per_hour": 0.35,
+   "hunger_rate": 0,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "leiri",
+    "min_shelter": 0.5,
+    "water_near": true,
+    "min_link_dist_from_predators": 2
+   },
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ]
+  },
   "skirmisher": {
    "rank": 2.5,
    "diet": [
@@ -380,6 +434,31 @@
     "tools"
    ]
   },
+  "hooded_skeleton": {
+   "flee_home": true,
+   "rank": 3.2,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    8,
+    22
+   ],
+   "birth_per_hour": 0.1,
+   "social": true,
+   "communicates": false,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "dark": true
+   },
+   "bio": [
+    "social",
+    "tools"
+   ]
+  },
   "crystal_imp": {
    "flee_home": true,
    "rank": 3,
@@ -503,7 +582,57 @@
    ],
    "nest_type": "yhdyskunta"
   },
+  "helmed_skeleton": {
+   "rank": 3.4,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    4,
+    17
+   ],
+   "birth_per_hour": 0.35,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   },
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ],
+   "nest_type": "yhdyskunta"
+  },
   "ork_chief": {
+   "rank": 4.4,
+   "diet": [
+    "glow_mushroom"
+   ],
+   "prey": [],
+   "active": [
+    4,
+    17
+   ],
+   "birth_per_hour": 0,
+   "social": true,
+   "nest_style": "camp",
+   "habitat": {
+    "nest_type": "yhdyskunta",
+    "min_shelter": 0.5,
+    "warm": true
+   },
+   "bio": [
+    "social",
+    "tools",
+    "walks"
+   ],
+   "communicates": false
+  },
+  "grave_lich": {
    "rank": 4.4,
    "diet": [
     "glow_mushroom"

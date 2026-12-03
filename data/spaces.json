@@ -1754,7 +1754,7 @@
     "space": "D",
     "angle_deg": -70,
     "radius": 5,
-    "species": "test_enemy",
+    "species": "rattling_skeleton",
     "type": "yhdyskunta",
     "status": "established",
     "route_to": "H",
@@ -1762,13 +1762,15 @@
     "territory": 18,
     "den": "sprawl",
     "cast": {
-     "guard": "ork",
-     "hearth": "ember_goblin",
+     "guard": "helmed_skeleton",
+     "hearth": "robed_skeleton",
      "hearth_share": 0.25
     },
     "ignore_nbrs": [
      "M"
-    ]
+    ],
+    "leader": "grave_lich",
+    "leader_chance": 0.3
    },
    "n3": {
     "space": "F",
@@ -1788,13 +1790,13 @@
   "wanderers": [
    {
     "id": "w1",
-    "species": "test_enemy",
+    "species": "rattling_skeleton",
     "space": "B",
     "route_to": "C"
    },
    {
     "id": "w10",
-    "species": "test_enemy",
+    "species": "rattling_skeleton",
     "space": "B",
     "route_to": "C",
     "off": [
@@ -1810,13 +1812,13 @@
    },
    {
     "id": "w3",
-    "species": "test_enemy",
+    "species": "rattling_skeleton",
     "space": "C",
     "route_to": "B"
    },
    {
     "id": "w4",
-    "species": "test_enemy",
+    "species": "hooded_skeleton",
     "space": "H",
     "route_to": "D"
    },

@@ -51,6 +51,19 @@
    "desc": "Small, quiet, and strong among them. They grow their camps.",
    "form_affinity": 15
   },
+  "undead": {
+   "name": "The Old Dead",
+   "species": [
+    "rattling_skeleton",
+    "hooded_skeleton",
+    "robed_skeleton",
+    "helmed_skeleton",
+    "grave_lich"
+   ],
+   "goal": "defend",
+   "desc": "Bones that should have stayed still. They keep to the hall where they rose.",
+   "form_affinity": -20
+  },
   "demons": {
    "name": "Ashen Brood",
    "species": [
@@ -129,6 +142,13 @@
   }
  },
  "relations": [
+  {"a": "undead", "b": "weavers", "score": -80, "kind": "sota"},
+  {"a": "undead", "b": "hearth", "score": -60, "kind": "sota"},
+  {"a": "undead", "b": "demons", "score": -40, "kind": "sota"},
+  {"a": "undead", "b": "stone_kin", "score": 0, "kind": "välinpitämätön"},
+  {"a": "undead", "b": "wyrm", "score": -30, "kind": "sota"},
+  {"a": "undead", "b": "humans", "score": -60, "kind": "sota"},
+  {"a": "undead", "b": "wardens", "score": 0, "kind": "välinpitämätön"},
   {"a": "demons", "b": "weavers", "score": -80, "kind": "sota"},
   {"a": "demons", "b": "stone_kin", "score": 10, "kind": "kauppa"},
   {"a": "demons", "b": "wyrm", "score": -60, "kind": "sota"},

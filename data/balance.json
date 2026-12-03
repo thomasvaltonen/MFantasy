@@ -133,7 +133,7 @@
   {"form": "goblin_baby", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
   {"form": "goblin_baby", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_weak", "level": 1, "class": "small", "fair_min": 0.6},
-  {"form": "goblin_weak", "level": 1, "class": "peer", "fair_max": 0.4, "except": ["test_enemy"]},
+  {"form": "goblin_weak", "level": 1, "class": "peer", "fair_max": 0.4, "except": ["test_enemy", "rattling_skeleton"]},
   {"form": "goblin_weak", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
   {"form": "goblin_weak", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_weak", "level": 20, "class": "small", "fair_min": 0.95},
