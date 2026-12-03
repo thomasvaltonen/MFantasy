@@ -268,7 +268,7 @@
       "count": 2
      },
      {
-      "species": "shade_spider",
+      "species": "web_spider",
       "count": 1
      }
     ],
@@ -312,9 +312,9 @@
       ]
      },
      {
-      "space": "H",
+      "space": "Z",
       "role": "colony",
-      "_comment": "pohjoinen siirtokunta",
+      "_comment": "pohjoinen siirtokunta (3.12.2026 siirretty H -> Z: H on läpikulkureitin vieressä)",
       "members": [
        {
         "species": "reaver_spider",
@@ -390,7 +390,7 @@
      },
      {
       "species": "web_spider",
-      "count": 1
+      "count": 2
      }
     ],
     "chambers": [
@@ -404,7 +404,8 @@
        }
       ]
      }
-    ]
+    ],
+    "_comment": "3.12.2026: the widow's hall X (vast, pillared, dais at the back). The one shade spider of the cave lives only here: a rare elite with a teleport (survival.json advantages.blink) and dread (phantom sounds, survival.json dread); it is not a bodyguard of the mother any more."
    },
    "watch": {
     "weak": [],

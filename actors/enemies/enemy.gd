@@ -493,8 +493,13 @@ func _physics_process(delta: float) -> void:
 		_tick_skittish()
 	if _zone != null and state != S.TELEGRAPH:
 		_clear_zone()
+	if _blink_mark != null and state != S.ADV:
+		_clear_blink_mark()
+		_blink_to = Vector3.INF
 	if giant != null and provoked:
 		giant.tick_angry(delta)
+	if cfg.get("dread", false):
+		_tick_dread(delta)
 	var at_ease := giant != null and not provoked and state in [S.IDLE, S.WANDER]
 	if at_ease:
 		giant.tick_calm(delta)
@@ -1424,6 +1429,10 @@ var _adv_cd := -1.0
 var _adv_t := 0.0
 var _adv_dir := Vector3.ZERO
 var _adv_hit := false
+var _blink_to := Vector3.INF      ## teleportin kohde (lukitaan ennakkovaroituksen alussa ja näkyy maassa)
+var _blink_mark: AttackZone
+var _dread_t := 3.0
+var _dread_told := false
 
 
 func advantage() -> String:
@@ -1452,6 +1461,8 @@ func _try_advantage(dist: float) -> bool:
 	if not _has_los_to_player() or not _can_notice_player():   # suoja ja pimeys estävät
 		return false
 	if advantage() == "leap" and _clear_cached < float(a["min_clearance"]):   # matala katto estää ponnahduksen
+		return false
+	if advantage() == "blink" and not _plan_blink(a):
 		return false
 	state = S.ADV
 	_adv_t = 0.0
@@ -1482,6 +1493,9 @@ func _tick_adv(delta: float) -> void:
 	if _adv_dir == Vector3.ZERO:
 		_adv_dir = -Vector3(sin(_facing), 0, cos(_facing))
 	_set_glow(Color.BLACK)
+	if advantage() == "blink":
+		_do_blink()
+		return
 	if advantage() == "leap":
 		var dur := float(a["duration_s"])
 		velocity.x = _adv_dir.x * float(a["speed"])
@@ -1494,6 +1508,70 @@ func _tick_adv(delta: float) -> void:
 	else:
 		EnemyProjectile.launch(get_parent(), global_position + Vector3(0, 0.9 * float(cfg.get("scale", 1.0)), 0), _adv_dir, float(a["projectile_speed"]), damage_value() * float(a["damage_mult"]), str(cfg["name"]), _player)
 		_end_adv()
+
+
+## Teleportti (survival.json advantages.blink): kohde pelaajan toisella puolella, kävelyverkolla ja samalla tasolla; kohta hohtaa maassa koko varoituksen ajan.
+func _plan_blink(a: Dictionary) -> bool:
+	var away := _player.global_position - global_position
+	away.y = 0.0
+	if away.length() < 0.1:
+		return false
+	var want := _player.global_position + away.normalized() * float(a["behind_m"])
+	var map := get_world_3d().navigation_map
+	var p := NavigationServer3D.map_get_closest_point(map, want)
+	if Vector2(p.x - want.x, p.z - want.z).length() > 1.2 or absf(p.y - _player.global_position.y) > 1.5:
+		return false
+	_blink_to = p
+	_clear_blink_mark()
+	_blink_mark = AttackZone.create(float(a["marker_r"]), PI)
+	get_parent().add_child(_blink_mark)
+	_blink_mark.top_level = true
+	_blink_mark.global_position = p
+	_blink_mark.drape(PI, float(a["marker_r"]))
+	_blink_mark.set_strength(0.6)
+	_set_glow(Color(0.65, 0.35, 1.0), 0.9)
+	Sfx.play_at("telegraph", p, 0.0, 0.2)   # kohta kuuluu sieltä, minne olento ilmestyy
+	return true
+
+
+func _clear_blink_mark() -> void:
+	if _blink_mark != null and is_instance_valid(_blink_mark):
+		_blink_mark.queue_free()
+	_blink_mark = null
+
+
+func _do_blink() -> void:
+	_clear_blink_mark()
+	if _blink_to != Vector3.INF:
+		global_position = _blink_to + Vector3(0, 0.05, 0)
+		velocity = Vector3.ZERO
+		Sfx.play_at("voice_chitter", _blink_to, 2.0, 0.2)
+	_blink_to = Vector3.INF
+	_adv_cd = float(_adv_cfg()["cooldown_s"]) * GameState.rng.randf_range(0.9, 1.2)
+	var to := _player.global_position - global_position
+	_facing = atan2(-to.x, -to.z)
+	_begin_telegraph()   # saapumisen jälkeen tavallinen iskun ennakko
+
+
+## Kauhu (survival.json dread): jahdatessaan olento saa pelaajan kuulemaan ääniä suunnista, joissa ei ole mitään.
+func _tick_dread(delta: float) -> void:
+	if not _player_alive() or not is_aware_of_player():
+		return
+	var d: Dictionary = DataDB.survival["dread"]
+	if global_position.distance_to(_player.global_position) > float(d["radius"]):
+		return
+	_dread_t -= delta
+	if _dread_t > 0.0:
+		return
+	var ev: Array = d["every_s"]
+	_dread_t = GameState.rng.randf_range(float(ev[0]), float(ev[1]))
+	var pm: Array = d["phantom_m"]
+	var ang := GameState.rng.randf() * TAU
+	var at := _player.global_position + Vector3(cos(ang), 0.3, sin(ang)) * GameState.rng.randf_range(float(pm[0]), float(pm[1]))
+	Sfx.play_at(str(d["sound"]), at, float(d["db"]), 0.0)
+	if not _dread_told:
+		_dread_told = true
+		Events.message.emit(str(d["message"]), "info")
 
 
 func _end_adv() -> void:
@@ -2061,6 +2139,7 @@ func threat_text_at(hp_for_ratio: float) -> String:
 
 func _die() -> void:
 	_clear_zone()
+	_clear_blink_mark()
 	if special != null:
 		special.clear()
 	is_dead = true

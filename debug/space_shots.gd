@@ -22,8 +22,20 @@ func _ready() -> void:
 	for _i in 6:
 		await get_tree().process_frame
 	var spaces: Dictionary = r.def["spaces"]
+	var only := OS.get_environment("SHOT_ONLY")   # yksi tila: SHOT_ONLY=X (otetaan myös kuva salin keskeltä)
 	for k in spaces:
+		if only != "" and k != only:
+			continue
 		var s: Dictionary = spaces[k]
+		if only != "":
+			var h: Array = s["hall"]
+			var fc: Array = s["main"]["focus"]
+			cam.global_position = Vector3(float(h[0]), float(fc[1]) + 1.0, float(h[2]) + float(h[4]) * 0.5)
+			cam.look_at(Vector3(fc[0], fc[1], fc[2]))
+			own.global_position = cam.global_position
+			for _f in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://debug/spaces/%s_%s_center.png" % [rid, k]))
 		var e: Array = s["entrance"]["pos"]
 		var f: Array = s["main"]["focus"]
 		cam.global_position = Vector3(e[0], e[1] + 1.5, e[2])

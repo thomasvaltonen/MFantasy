@@ -325,8 +325,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.hall(-16, 16, -24, 6, 4, 6, 3); c.wind([-16, 14, -8], [-16, 16, -24], 3.0, 2, 3);      // Q: north-west chamber
   c.hall(58, 16, 18, 6, 4, 6, 3); c.tube([[52, 14, -4], [55, 14.6, 4], [57, 15.2, 11], [58, 15.8, 15]], 3.0);            // S: south-east chamber
   c.hall(-4, 26, -22, 5, 3.5, 5, 2.5); c.tube([[-14, 16, -24], [-10, 20, -24], [-6, 24, -22]], 2.4);   // U: upper chamber above Q (climb)
-  c.hall(-26, 3, -24, 6, 4, 6, 3); c.tube([[-46, 15, -16], [-40, 11, -20], [-33, 6, -23], [-27, 3.5, -24]], 3.0);   // X: low chamber below P
-  c.tube([[-18, 15, -26], [-22, 10, -26], [-24, 5, -25]], 2.6);
+  // X (3.12.2026, user: grander): the widow's hall, a vast low nave below P and Q (floor about -2, ceiling about 12); passages from P and Q come down to its floor
+  c.hall(-26, 1, -31, 12, 10, 11.5, 3); c.tube([[-46, 15, -16], [-40, 11, -20], [-33, 6, -23], [-29, 2.5, -25], [-28, 0.5, -27]], 3.0);
+  c.tube([[-18, 15, -26], [-22, 10, -26], [-24, 5, -26], [-26, 1.5, -28]], 2.6);
   c.tube([[54, 15, 14], [48, 14.6, 8], [41, 14.2, 1]], 2.8);                                  // second route S -> east rift
   c.tube([[-6, 25, -20], [-8, 22, -14], [-12, 17, -10], [-14, 14.5, -8]], 2.4);               // second route U -> west rift (climb)                              // second route Q -> X (steep)
   c.area(55, 12, 4, 5, 8); c.area(58, 12, 15, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
@@ -341,9 +342,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   if (!SKIP.includes("tubes")) c.wind([14, 24, 24], [24, 16, -14], 2.0, 2, 4);     // yläpoukama -> itäkielekkeet (ahdas)
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
-  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 3, -24, 6, 6, 3] };
+  const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 1, -31, 12, 11.5, 3] };
   // measured floors (debug/room_floors.tscn, 3.12.2026): the noise lowers the floors by several metres from cy - low, so the walkable passages land on the real floor
-  const F2 = { A: 10.8, B: 0.4, C: 1.0, D: -0.9, E: 10.0, F: 7.6, G: 10.1, H: 10.1, I: 12.2, J: 9.5, K: 10.1, L: -9.5, M: 0.9, N: 18.2, P: 12.3, Q: 10.6, R: 9.1, S: 13.6, T: -11.5, U: 16.9, V: 15.7, W: 7.4, X: 1.9, Y: 13.6, Z: 8.4 };
+  const F2 = { A: 10.8, B: 0.4, C: 1.0, D: -0.9, E: 10.0, F: 7.6, G: 10.1, H: 10.1, I: 12.2, J: 9.5, K: 10.1, L: -9.5, M: 0.9, N: 18.2, P: 12.3, Q: 10.6, R: 9.1, S: 13.6, T: -11.5, U: 16.9, V: 15.7, W: 7.4, X: -2.0, Y: 13.6, Z: 8.4 };
   extHalls(c, H2, SP2, 2222, F2);
   c.c.platforms = c.c.platforms || []; c.c.platforms.push({ center: [14, 24], y: 18.2, radius: 5.0, height: 4.0 });   // N: one flat floor at the level of the old shaft (the floor was a jumble of 18-26 m)
   rampLink(c, [-4.1, F2.H, -38.1 + 3.3], [-4, F2.U, -22 - 3.0], 2.6, [], 1);   // 3.12.2026: walkable way up to the upper chamber U (before: climb only)
@@ -362,6 +363,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     else if (m.kind === "stalactites") { let sd = 4242 + k.charCodeAt(0); const rg = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; }; for (let i = 0; i < m.count; i++) { const a = rg() * Math.PI * 2, rr = 0.3 + 0.5 * rg(); c.solid(x + Math.cos(a) * rx * rr, cy + 3.0, z + Math.sin(a) * rz * rr, 0.6, 1.9, 0.6); } focus = [x, fl + 1.6, z]; }
     else if (m.kind === "dunes") { [[-2.5, -1.5, 3.5, 3.0], [2.8, 1.2, 3.0, 2.6], [0.5, 3.8, 2.6, 2.0], [-1.5, -4.2, 2.4, 2.2]].forEach(d => c.solid(x + d[0], fl - 0.3, z + d[1], d[2], 1.2, d[3])); focus = [x, fl + 1.2, z]; }
     else if (m.kind === "rib_arches") { for (let i = 0; i < 2; i++) { const zz = z - 3.5 + 7 * i; c.solid(x - 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x + 3.5, cy, zz, 0.7, 4.2, 0.7); c.solid(x, cy + 2.2, zz, 3.8, 0.7, 0.7); } focus = [x, fl + 1.8, z]; }
+    else if (m.kind === "silk_nave") { const f0 = H2[sp.entrance.from], ea = Math.atan2(f0[2] - z, f0[0] - x), near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.5; for (let i = 0; i < 8; i++) { const a = Math.PI * 2 * i / 8 + Math.PI / 8; if (near(a, ea) || near(a, -Math.PI / 2)) continue; c.solid(x + Math.cos(a) * rx * 0.62, fl + 6.5, z + Math.sin(a) * rz * 0.62, 0.95, 8.0, 0.95); } c.solid(x, fl - 0.6, z - rz * 0.62, 6.0, 1.4, 4.2); focus = [x, fl + 2.6, z - rz * 0.62]; }   // ring of pillars (floor to ceiling; the ones in the line of sight from the entrance and in front of the dais are left out) and a broad dais at the far (south) end
     else if (m.kind === "fallen_vault") { c.solid(x + 1.8, fl + 0.8, z - 1, 2.0, 1.4, 2); c.solid(x + 3.2, fl + 1.4, z + 1.5, 1.6, 1.9, 1.8); c.solid(x + 1.0, fl + 0.4, z + 3.8, 2.6, 0.9, 1.4); focus = [x - 0.6, fl + 2.0, z - 1.0]; }
     if (m.shape) { const f0 = H2[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
     m.focus = focus.map(v => +v.toFixed(2));
@@ -380,10 +382,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // 3.12.2026 (docs/suunnitelma_heimot.md): emo (Elder Spider, siirretty r5:ltä) alimmassa salissa L, kuningatar (Glowing Widow) omassa siivessään X; kuningattaren kuolema herättää ja raivostuttaa emon (`avenges`)
   R.r2.giants = [
     { id: "g1", species: "elder_spider", pos: [4, 9], y: -7, cache_at: [1.5, 7], hoard: { equipment: 3 }, avenges: "g2" },   // flat floor in the hall (the default offset lands on a slope)
-    { id: "g2", species: "widow_giant", pos: [-27, -24], y: 3, cache_at: [-30.5, -26.5], hoard: { equipment: 3 } },
+    { id: "g2", species: "widow_giant", pos: [-26, -38], y: 0, cache_at: [-26, -33], hoard: { equipment: 3 } },   // on the dais of the widow's hall X
   ];
   // 3.12.2026: r2 is the weavers' tribe nest (data/tribes.json r2: mother, queen, three colonies, court; golem border watch); one small nest and wanderers on the outer galleries
-  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 2 }, { type: "rock_spider", weight: 2 }];
+  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 3 }];   // 3.12.2026: only small, outrunnable spiders along the through-route (user: the region was impassable)
   R.r2.nests = [{ id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }];   // one nest: every nest in the cave has its own structure (test_dens); the burrow moved here from the r4 spider nest (removed 3.12.2026)
   R.r2.theme = { fog: [0.04, 0.05, 0.06], lava: false, tint: [0.80, 0.88, 0.92] };
   R.r2.landmarks = [{ kind: "markers", pos: [36, 3] }];   // no camp: nobody but the weavers lives here

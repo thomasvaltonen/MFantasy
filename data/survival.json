@@ -235,9 +235,33 @@
     "cover",
     "darkness"
    ]
+  },
+  "blink": {
+   "_comment": "3.12.2026: teleport to the far side of the player. The destination shimmers for the whole warning, then the normal strike warning follows the arrival.",
+   "range_min": 3.0,
+   "range_max": 14.0,
+   "cooldown_s": 12,
+   "initial_s": 4,
+   "telegraph_s": 1.0,
+   "behind_m": 2.6,
+   "marker_r": 1.1,
+   "counters": [
+    "watch the shimmer",
+    "keep moving"
+   ]
   }
  },
+ "dread": {
+  "_comment": "3.12.2026: psychological effect of the deep elite (monsters.json `dread`): while it hunts the player, phantom sounds come from the wrong directions",
+  "radius": 16.0,
+  "every_s": [2.2, 4.0],
+  "phantom_m": [6.0, 11.0],
+  "sound": "voice_chitter",
+  "db": -2.0,
+  "message": "[Sounds come from where nothing moves.]"
+ },
  "species_advantages": {
+  "shade_spider": "blink",
   "skirmisher": "leap",
   "gloom_spider": "leap",
   "slag_spider": "ranged",

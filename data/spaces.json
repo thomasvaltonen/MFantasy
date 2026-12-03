@@ -2767,30 +2767,30 @@
     }
    },
    "X": {
-    "name": "Fallen Vault",
-    "one_liner": "Part of the ceiling has fallen, and the broken slabs are bound together with thick cords of silk.",
+    "name": "The Silk Nave",
+    "one_liner": "A vast hall held up by a ring of silk-wrapped pillars, with a raised mound of glowing web at its far end.",
     "mission": "fight",
     "main": {
-     "kind": "fallen_vault"
+     "kind": "silk_nave"
     },
     "support": [
      {
       "class": "geology",
-      "what": "broken ceiling slabs lie in a heap"
+      "what": "the ceiling rises far out of the light, ribbed like the inside of a shell"
      },
      {
       "class": "creatures",
-      "what": "thick cords hold the slabs from sliding"
+      "what": "silk is wound thick around every pillar and hangs between them like curtains"
      }
     ],
     "entrance": {
      "from": "P"
     },
     "structure": {
-     "covers": 3,
-     "lookouts": 0,
+     "covers": 6,
+     "lookouts": 1,
      "hazards": [
-      "loose slabs"
+      "open floor in front of the mound"
      ],
      "escape_edges": [
       "P",
@@ -2799,15 +2799,15 @@
      ]
     },
     "senses": {
-     "sound": "a creak of rock against silk",
-     "light": "none",
+     "sound": "a slow creak of silk under a great weight",
+     "light": "a pale glow from the mound",
      "airflow": [
       0,
       1
      ],
-     "floor": "gravel"
+     "floor": "stone"
     },
-    "story": "The weavers did not move the slabs; they tied them where they fell.",
+    "story": "The weavers hollowed this hall for their queen and wound the pillars until the rock disappeared.",
     "change": {
      "when": {
       "all": [
@@ -2817,19 +2817,28 @@
        }
       ]
      },
-     "effect": "a cord has snapped and a slab has shifted"
+     "effect": "a curtain of silk has been torn down between two pillars"
     },
     "rhythm": {
-     "size": "tight",
-     "tone": "wild"
+     "size": "vast",
+     "tone": "danger"
     },
     "attrs": {
      "water": false,
      "dark": true,
      "warm": false,
-     "shelter": 0.9,
+     "shelter": 0.6,
      "high_ledge": false,
      "rough_walls": true
+    },
+    "glow": {
+     "color": [
+      0.78,
+      0.86,
+      0.95
+     ],
+     "energy": 2.6,
+     "range": 32.0
     }
    },
    "G": {
@@ -3967,7 +3976,10 @@
       "H",
       "M"
      ],
-     "ramp": true
+     "ramp": true,
+     "swing": {
+      "M": -1
+     }
     },
     "entrance": {
      "from": "H"
@@ -4253,8 +4265,6 @@
     "den": "burrow",
     "night_route_to": "W",
     "territory_id": "west",
-    "leader": "web_spider",
-    "leader_chance": 0.5,
     "style": "web"
    }
   },
@@ -4275,7 +4285,7 @@
    },
    {
     "id": "w15",
-    "species": "rock_spider",
+    "species": "cellar_spider",
     "space": "A",
     "route_to": "W",
     "territory_id": "west"
@@ -4310,14 +4320,14 @@
    },
    {
     "id": "w13",
-    "species": "rock_spider",
+    "species": "cellar_spider",
     "space": "N",
     "route_to": "S",
     "territory_id": "east"
    },
    {
     "id": "w14",
-    "species": "rock_spider",
+    "species": "cellar_spider",
     "space": "E",
     "route_to": "G",
     "territory_id": "east"
