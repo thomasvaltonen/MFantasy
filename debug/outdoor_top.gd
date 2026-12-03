@@ -5,6 +5,8 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	GameState.new_world(194454)
 	GameState.world.current_region = "r6"
+	if OS.get_environment("SHOT_HOUR") != "":   # vuorokauden kohta (pelikello alkaa klo 8, 90 s / tunti)
+		GameState.world.play_seconds = fposmod((float(OS.get_environment("SHOT_HOUR")) - 8.0) * 90.0, 24.0 * 90.0)
 	GameState.autosave_enabled = false
 	var w: Node = load("res://world/world.tscn").instantiate()
 	add_child(w)

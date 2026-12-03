@@ -19,6 +19,13 @@ var avoid: Array = []          # Vector2-pisteet, joiden ympäriltä kasvillisuu
 var tree_points: Array = []    # puiden paikat (Vector2), testit ja reittitarkistus
 var houses: Array = []         # kylän talojen jalanjäljet: {pos: Vector3, w: float, d: float, yaw: float}
 var stats := {"trees": 0, "grass": 0, "small": 0, "houses": 0, "ms": 0}
+var night_lights: Array = []    # kylän ovilyhdyt: syttyvät illalla (vuorokausi, _apply_hour)
+var _sun_node: DirectionalLight3D
+var _sky_mat: ProceduralSkyMaterial
+var _env: Environment
+var _sun_base := 1.5
+var _sun_yaw := 38.0
+var _clock_wait := 0.0
 static var _mesh_cache: Dictionary = {}
 static var _asset_defs: Dictionary = {}
 static var _aabb_cache: Dictionary = {}
@@ -39,12 +46,16 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 		village_center = Vector2(float(v["center"][0]), float(v["center"][1]))
 		village_radius = float(v.get("radius", 16.0))
 		_village(v)
+	var parts := {"village": Time.get_ticks_msec() - t0}
 	_sites()
 	_outcrops()
 	_barrier()
+	parts["sites"] = Time.get_ticks_msec() - t0
 	_forest()
+	parts["forest"] = Time.get_ticks_msec() - t0
 	_grass()
 	stats["ms"] = Time.get_ticks_msec() - t0
+	stats["ms_parts"] = parts   # kertymä vaiheittain (rakennusajan seuranta)
 
 
 # --- Valo ------------------------------------------------------------------------------
@@ -61,6 +72,10 @@ func _sun(e: Environment) -> void:
 		var dz := float(rp[rp.size() - 1][1]) - float(rp[0][1])
 		sun_yaw = rad_to_deg(atan2(-dx, -dz)) + 12.0
 	sun.rotation_degrees = Vector3(-50, sun_yaw, 0)
+	_sun_node = sun
+	_sun_base = sun.light_energy
+	_sun_yaw = sun_yaw
+	_env = e
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -71,6 +86,7 @@ func _sun(e: Environment) -> void:
 	sky_mat.ground_horizon_color = Color(0.55, 0.58, 0.55)
 	sky_mat.ground_bottom_color = Color(0.2, 0.24, 0.2)
 	sky_mat.sun_angle_max = 25.0
+	_sky_mat = sky_mat
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	if e != null:
@@ -81,6 +97,62 @@ func _sun(e: Environment) -> void:
 		e.fog_light_color = Color(0.62, 0.7, 0.8)
 		e.fog_density = 0.0025
 		e.volumetric_fog_enabled = false
+
+
+# --- Vuorokausi ------------------------------------------------------------------------
+# Aurinko kiertää pelikellon mukaan (Ecology.hour_of; yö 21-5, data ecology.json clock): korkeus, väri ja voimakkuus, taivaan ja sumun sävy.
+# Ympäristövalo tulee taivaasta (ambient_light_source = SKY), joten tumma taivas pimentää myös varjot. Kylän ovilyhdyt syttyvät hämärissä.
+
+const SKY_DAY := [Color(0.22, 0.4, 0.72), Color(0.7, 0.78, 0.86)]       # [yläosa, horisontti]
+const SKY_DUSK := [Color(0.2, 0.22, 0.42), Color(0.86, 0.58, 0.42)]
+const SKY_NIGHT := [Color(0.025, 0.035, 0.08), Color(0.07, 0.09, 0.15)]
+const SUN_DAY := Color(1.0, 0.93, 0.8)
+const SUN_LOW := Color(1.0, 0.66, 0.42)
+const MOON := Color(0.55, 0.64, 0.95)
+
+
+func _process(delta: float) -> void:
+	_clock_wait -= delta
+	if _clock_wait > 0.0 or _sun_node == null or GameState.world == null:
+		return
+	_clock_wait = 0.5
+	apply_hour(Ecology.hour_of(GameState.world.play_seconds))
+
+
+## Päivänvalon määrä tunnilla h: 0 yöllä, 1 keskipäivällä (aurinko nousee 5 ja laskee 21).
+static func daylight(h: float) -> float:
+	if h < 5.0 or h >= 21.0:
+		return 0.0
+	return sin(PI * (h - 5.0) / 16.0)
+
+
+func apply_hour(h: float) -> void:
+	var el := daylight(h)
+	var k := smoothstep(0.0, 0.35, el)          # 0 yö .. 1 täysi päivä
+	var low := 1.0 - smoothstep(0.1, 0.45, el)  # matala aurinko: lämmin sävy
+	if el > 0.0:
+		var arc := (h - 5.0) / 16.0
+		_sun_node.rotation_degrees = Vector3(-lerpf(8.0, 62.0, el), _sun_yaw + (arc - 0.5) * 90.0, 0.0)
+		_sun_node.light_color = SUN_DAY.lerp(SUN_LOW, low)
+		_sun_node.light_energy = lerpf(0.18, _sun_base, k)
+	else:
+		_sun_node.rotation_degrees = Vector3(-42.0, _sun_yaw + 150.0, 0.0)   # kuu: korkealla, eri suunnasta
+		_sun_node.light_color = MOON
+		_sun_node.light_energy = 0.18
+	if _sky_mat != null:
+		var dusk := (1.0 - k) * (1.0 if el > 0.0 else 0.0)
+		var top: Color = (SKY_NIGHT[0] as Color).lerp(SKY_DAY[0], k).lerp(SKY_DUSK[0], dusk * 0.6)
+		var hor: Color = (SKY_NIGHT[1] as Color).lerp(SKY_DAY[1], k).lerp(SKY_DUSK[1], dusk * 0.8)
+		_sky_mat.sky_top_color = top
+		_sky_mat.sky_horizon_color = hor
+		_sky_mat.ground_horizon_color = hor.darkened(0.2)
+		_sky_mat.ground_bottom_color = Color(0.2, 0.24, 0.2).lerp(Color(0.02, 0.03, 0.04), 1.0 - k)
+	if _env != null:
+		_env.fog_light_color = Color(0.06, 0.08, 0.13).lerp(Color(0.62, 0.7, 0.8), k)
+	var lit := k < 0.4
+	for l in night_lights:
+		if is_instance_valid(l):
+			(l as OmniLight3D).visible = lit
 
 
 # --- Apurit ----------------------------------------------------------------------------
@@ -1084,6 +1156,17 @@ func _villagers(c: Vector2) -> void:
 		if d != null:
 			doors.append(d)
 			spots.append([d, Vector3(pos.x, (d as Vector3).y, pos.z), "idle"])
+			var lamp := OmniLight3D.new()   # oven lyhty / ikkunan kajo: syttyy hämärissä (apply_hour); valonlähde näkee hiiviskelijän
+			lamp.light_color = Color(1.0, 0.62, 0.3)
+			lamp.omni_range = 7.0
+			lamp.light_energy = 1.6
+			lamp.shadow_enabled = false
+			lamp.visible = false
+			lamp.add_to_group("light_sources")
+			add_child(lamp)
+			var lp := (d as Vector3) + Vector3(0, 2.2, 0) - Vector3(sin(yaw), 0, cos(yaw)) * 0.6
+			lamp.position = to_local(lp) if is_inside_tree() else lp
+			night_lights.append(lamp)
 	if spots.is_empty():
 		return
 	var who := ["vil_villager_man", "vil_villager_woman", "vil_elder", "vil_blacksmith", "vil_hunter", "vil_boy", "vil_monk", "vil_merchant",

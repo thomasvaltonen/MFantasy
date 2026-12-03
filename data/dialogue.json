@@ -174,6 +174,14 @@
        "goto": "start"
       },
       {
+       "text": "Could the camp trade with the village for me?",
+       "when": {
+        "quest": "ember_food",
+        "eq": 4
+       },
+       "goto": "middle"
+      },
+      {
        "text": "Nothing. I am leaving."
       }
      ],
@@ -184,6 +192,13 @@
         "eq": 4
        },
        "text": "The old embers walk in you now. Go. The chief will feel you coming."
+      },
+      {
+       "when": {
+        "stat": "size",
+        "gt": 1.2
+       },
+       "text": "You have grown past any hood. The village will run from you now. We will not."
       },
       {
        "when": {
@@ -375,6 +390,101 @@
      "choices": [
       {
        "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "middle": {
+     "text": "They buy hides from us at the fence when the light goes. They do not ask who skinned them. Bring what you would sell; we keep a share.",
+     "alt": [
+      {
+       "when": {
+        "stat": "size",
+        "gt": 1.2
+       },
+       "text": "No gate will open for a shape like yours. But they buy hides from us at the fence when the light goes, and they do not ask who skinned them. Bring what you would sell; we keep a share."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Show me.",
+       "goto": "middle_trade"
+      },
+      {
+       "text": "Another time.",
+       "goto": "start"
+      }
+     ]
+    },
+    "middle_trade": {
+     "text": "Lay it out by the fire. The traders will take it tonight.",
+     "choices": [
+      {
+       "text": "Six glowing mushrooms for something to wear.",
+       "when": {
+        "pouch": "glow_mushroom",
+        "gte": 6
+       },
+       "do": [
+        {
+         "take": "glow_mushroom",
+         "count": 6
+        },
+        {
+         "gear": 1
+        },
+        {
+         "counter": "trades_camp",
+         "add": 1
+        }
+       ],
+       "goto": "middle_trade"
+      },
+      {
+       "text": "Four cuts of meat for something finer.",
+       "when": {
+        "pouch": "raw_meat",
+        "gte": 4
+       },
+       "do": [
+        {
+         "take": "raw_meat",
+         "count": 4
+        },
+        {
+         "gear": 2
+        },
+        {
+         "counter": "trades_camp",
+         "add": 1
+        }
+       ],
+       "goto": "middle_trade"
+      },
+      {
+       "text": "Eight stones for two cuts of meat.",
+       "when": {
+        "pouch": "mineral",
+        "gte": 8
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 8
+        },
+        {
+         "give": "raw_meat",
+         "count": 2
+        },
+        {
+         "counter": "trades_camp",
+         "add": 1
+        }
+       ],
+       "goto": "middle_trade"
+      },
+      {
+       "text": "That is all.",
        "goto": "start"
       }
      ]
@@ -944,6 +1054,36 @@
        "goto": "mine_vermin_done"
       },
       {
+       "text": "Nothing will circle over the pasture again.",
+       "when": {
+        "quest": "ridge_wings",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "ridge_wings",
+         "action": "claim"
+        }
+       ],
+       "goto": "ridge_wings_done"
+      },
+      {
+       "text": "About the winged thing.",
+       "when": {
+        "quest": "ridge_wings",
+        "eq": 2
+       },
+       "goto": "ridge_wings_wait"
+      },
+      {
+       "text": "You keep looking at the sky.",
+       "when": {
+        "quest": "ridge_wings",
+        "eq": 1
+       },
+       "goto": "ridge_wings_offer"
+      },
+      {
        "text": "Goodbye."
       }
      ],
@@ -1001,6 +1141,43 @@
     },
     "mine_vermin_done": {
      "text": "You did? Here, take this. It was meant for the dog we no longer have.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ridge_wings_offer": {
+     "text": "Something with wings nests out past the old fire camp, to the south-east. It takes the dead first: a lamb, a dog. Then it got braver. Nobody here goes out there, and nobody wants to.",
+     "choices": [
+      {
+       "text": "I will go up there.",
+       "do": [
+        {
+         "quest": "ridge_wings",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ridge_wings_wait": {
+     "text": "It was over the pasture again at dusk. Low. Watching.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "ridge_wings_done": {
+     "text": "You went out there? And came back? Take this. My husband's. He would want it used.",
      "choices": [
       {
        "text": "Back.",
@@ -1217,6 +1394,18 @@
        "goto": "old_stones_done"
       },
       {
+       "text": "Tell me about the valley.",
+       "goto": "valley"
+      },
+      {
+       "text": "Who keeps the fire south of here?",
+       "when": {
+        "counter": "elder_valley",
+        "gte": 1
+       },
+       "goto": "fire"
+      },
+      {
        "text": "Goodbye."
       }
      ],
@@ -1274,6 +1463,65 @@
     },
     "old_stones_done": {
      "text": "Then listen, because I only say this once.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "valley": {
+     "text": "Shepherd country, once. Rings of hills, one road through. The shepherds hid what they could not carry under the stones on the hilltops, where wolves do not dig. Some never came back for it.",
+     "do": [
+      {
+       "counter": "elder_valley",
+       "add": 1
+      }
+     ],
+     "choices": [
+      {
+       "text": "Why did they not come back?",
+       "goto": "valley_why"
+      },
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "valley_why": {
+     "text": "The fire people came down from the north, a whole tribe of them, and the shepherds moved inside the fence. Then one autumn most of the fire people left again, all at once, following someone large. Only a few stayed by the old fire.",
+     "choices": [
+      {
+       "text": "Following whom?",
+       "goto": "valley_who"
+      },
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "valley_who": {
+     "text": "I saw him once, from the wall. He walked in front and did not look back. The ground smoked where he stood. I do not want to see him again.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "fire": {
+     "text": "What is left of the fire people. They do not come near the fence, and we do not go near their fire. It has been a fair arrangement.",
+     "alt": [
+      {
+       "when": {
+        "quest": "ember_food",
+        "eq": 4
+       },
+       "text": "Your people, it seems. They trade hides at the fence at dusk now. I suspect you had a hand in that."
+      }
+     ],
      "choices": [
       {
        "text": "Back.",

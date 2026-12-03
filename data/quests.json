@@ -16,6 +16,7 @@
   "ember_food": {"title": "Food for the old fire", "giver": "Ember Scout", "goal": {"type": "deliver", "item": "raw_meat", "count": 5}, "reward": {"rep": {"hearth": 25}, "message": "[The fire's keepers count you as one of their own again]"}},
   "ember_watch": {"title": "The boarded mouth", "giver": "Ember Scout", "after": "ember_food", "goal": {"type": "visit", "place": "mine_mouth"}, "reward": {"skill_points": 1, "rep": {"hearth": 5}}},
   "deep_fire": {"title": "What sleeps below", "giver": "Ember Shaman", "after": "ember_watch", "goal": {"type": "deliver", "item": "mineral", "count": 3}, "reward": {"rep": {"hearth": 10}, "message": "[The boards of the old mine are broken open. Something warm settles on your skin: the blessing of the old fire]"}},
+  "ridge_wings": {"title": "Wings over the pasture", "giver": "Villager", "rank": 1, "goal": {"type": "kill", "species": "wyvern", "count": 1}, "reward": {"standing": 2, "gear": 2, "skill_points": 1, "rep": {"humans": 8}, "message": "[The pasture is quiet. Nothing circles over it tonight]"}},
   "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
  }
 }

@@ -540,6 +540,40 @@
       ]
      ],
      "reason": "patrol"
+    },
+    {
+     "id": "o10",
+     "species": "road_bandit",
+     "pos": [
+      -33,
+      29
+     ],
+     "route": [
+      [
+       -37,
+       34
+      ],
+      [
+       -30,
+       36
+      ]
+     ],
+     "reason": "patrol"
+    },
+    {
+     "id": "o11",
+     "species": "road_bandit",
+     "pos": [
+      -36,
+      31
+     ],
+     "route": [
+      [
+       -32,
+       27
+      ]
+     ],
+     "reason": "patrol"
     }
    ]
   },
