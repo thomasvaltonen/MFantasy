@@ -188,6 +188,32 @@ func test_milestone_messages_show_a_big_banner() -> void:
 	assert_eq(hud._milestone_box.get_child_count(), 1, "vain virstanpylväs saa ison ilmoituksen")
 
 
+func test_big_announcements_take_turns_with_a_pause_between() -> void:
+	for _i in 4:
+		await get_tree().process_frame
+	Events.message.emit("[Level up: 2. Skill points available: 1.]", "levelup")
+	Events.message.emit("[Uusi taito saavutettu: Testi.]", "skill")
+	var t := 0.0
+	var level_seen := -1.0
+	var skill_seen := -1.0
+	var level_gone := -1.0
+	while t < 15.0 and skill_seen < 0.0:
+		await get_tree().create_timer(0.05).timeout
+		t += 0.05
+		var banner := hud._root.get_node_or_null("LevelBanner") != null
+		var skill := hud._milestone_box != null and hud._milestone_box.get_child_count() > 0
+		assert_false(banner and skill, "kaksi isoa ilmoitusta ei näy yhtä aikaa")
+		if banner and level_seen < 0.0:
+			level_seen = t
+		if not banner and level_seen >= 0.0 and level_gone < 0.0:
+			level_gone = t
+		if skill and skill_seen < 0.0:
+			skill_seen = t
+		assert_true(hud.busy() or skill_seen >= 0.0, "ohjeet odottavat koko jonon ajan")
+	assert_true(level_seen >= 0.0 and skill_seen > level_seen, "tapahtumisjärjestyksessä")
+	assert_gte(skill_seen - level_gone, hud.ANNOUNCE_BREATHER_S - 0.3, "hiljainen hetki välissä")
+
+
 func test_skills_tab_opens_merge_screen_and_merges() -> void:
 	var run := GameState.run
 	var rid := ""

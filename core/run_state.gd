@@ -129,6 +129,9 @@ func discover(type_id: String) -> bool:
 	discovered[type_id] = true
 	var tier := discovery_tier(type_id)
 	var xp := float(balance["progression"][{"creature": "discovery_xp", "observation": "discovery_xp_observation", "object": "discovery_xp_object"}[tier]])
+	if form_id == "goblin_baby" and not discovered.has("baby_first_discovery"):
+		discovered["baby_first_discovery"] = true
+		xp = maxf(xp, float(balance["progression"]["baby_first_discovery_xp"]))   # vauvan ensimmäinen tutkiminen opettaa eniten (käyttäjän linja 3.12.)
 	add_xp(xp)
 	message.emit("[New discovery: %s inspected. +%d XP]" % [tier, int(xp)], "info")
 	return true
@@ -251,24 +254,10 @@ func eat(item_id: String, family: String = "", hunger_mult: float = 1.0) -> Dict
 	hunger = minf(hunger_max(), hunger + float(it["hunger"]) * hunger_mult)
 	add_counter("ate", 1.0)
 	add_counter("ate_" + item_id, 1.0)
-	discovered["baby_ate"] = true
-	grow_baby()
 	if family != "":
 		add_counter("ate_from_" + family, 1.0)   # syöty tietyn lajiryhmän ruumista (taitojen avautuminen)
 	message.emit("[You ate: %s.]" % str(it["name"]), "quiet")
 	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
-
-
-## Vauvan ensimmäinen taso: ensimmäinen tutkiminen antaa puolet ja ensimmäinen syöminen toisen puolen. Hahmon oma sääntö (ei alkuohjauksen),
-## joten se toimii myös kuoleman jälkeen, kun ohjausta ei näytetä.
-func grow_baby() -> void:
-	if form_id != "goblin_baby" or progression.at_cap():
-		return
-	var steps := int(discovered.has("first_inspect")) + int(discovered.has("baby_ate"))
-	var frac := 0.5 * float(steps)
-	var missing := progression.xp_needed() * frac - progression.xp
-	if steps > 0 and missing > 0.0:
-		add_xp(missing + (0.001 if steps >= 2 else 0.0))
 
 
 func _on_unlocked(id: String) -> void:

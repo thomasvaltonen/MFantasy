@@ -416,8 +416,8 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "saved":
 		_show_saved()
 		return
-	if kind == "milestone" or kind == "skill":
-		_queue_milestone(text)
+	if kind == "milestone" or kind == "skill" or kind == "levelup":
+		_announce_q.append({"kind": kind, "text": text})   # isot hetket jonoon: yksi kerrallaan, hiljainen hetki välissä
 		return
 	_post_message(text, kind)
 
@@ -464,8 +464,13 @@ func spoke() -> void:
 	_quiet_t = 0.0
 
 
-## Onko ruudulla juuri iso ilmoitus (tason nousu, virstanpylväs, hätäviesti): ohjeet ja vihjeet odottavat, jottei kaikki tule yhtä aikaa.
+## Onko ruudulla juuri iso ilmoitus (tason nousu, virstanpylväs, hätäviesti), odottaako jonossa seuraava tai onko menossa hiljainen
+## hetki ilmoitusten välissä: ohjeet, vihjeet ja evoluutiokehote odottavat, jottei kaikki tule yhtä aikaa.
 func busy() -> bool:
+	return _showing_big() or not _announce_q.is_empty() or _breather_t > 0.0
+
+
+func _showing_big() -> bool:
 	if _root.get_node_or_null("LevelBanner") != null:
 		return true
 	if _milestone_box != null and _milestone_box.get_child_count() > 0:
@@ -518,13 +523,24 @@ var _milestone_waiting: Array = []
 var _milestone_box: VBoxContainer
 
 
-## Virstanpylväs näytetään pienen viiveen jälkeen: jos samasta teosta tuli myös tason nousu (esim. syöminen: taito ja taso), tason nousu näkyy ensin yksin.
-func _queue_milestone(text: String) -> void:
-	await get_tree().create_timer(0.35).timeout
-	if _root.get_node_or_null("LevelBanner") != null:
-		await get_tree().create_timer(3.8).timeout
-	if is_inside_tree():
-		_post_message(text, "milestone")
+## Ilmoitusjono: isot hetket (tason nousu, uusi taito, virstanpylväs) näytetään yksi kerrallaan tapahtumisjärjestyksessä, ja jokaisen jälkeen
+## on hiljainen hetki (`ANNOUNCE_BREATHER_S`). Hätäviesti ohittaa jonon ja pysäyttää sen näkyessään. Evoluutiokehote tulee vasta jonon jälkeen.
+const ANNOUNCE_BREATHER_S := 1.5
+var _announce_q: Array = []
+var _breather_t := 0.0
+
+
+func _update_announcements(delta: float) -> void:
+	if _showing_big():
+		_breather_t = ANNOUNCE_BREATHER_S
+		return
+	if _breather_t > 0.0:
+		_breather_t -= delta
+		return
+	if not _announce_q.is_empty():
+		var a: Dictionary = _announce_q.pop_front()
+		_post_message(str(a["text"]), "levelup" if a["kind"] == "levelup" else "milestone")
+		_breather_t = ANNOUNCE_BREATHER_S
 
 
 ## Tason nousu: iso kultainen teksti ruudun yläosassa, lyhyt kultainen välähdys koko näytöllä ja tasoluvun sykäys vasemmassa alakulmassa.
@@ -640,8 +656,11 @@ func _update_evolution_hint(delta: float) -> void:
 		_evo_check_t = 0.5
 		var run: RunState = GameState.run
 		var ready := run != null and player != null and player.evolving == "" and run.can_evolve() and not GameState.hold_evolution_prompt
-		_evo_wait = _evo_wait + 0.5 if ready else 0.0
-		ready = ready and _evo_wait >= 4.0   # tason nousu saa ensin näkyä yksin
+		if not ready or (not _evo_plate.visible and busy()):
+			_evo_wait = 0.0   # kehote odottaa ilmoitusjonon ja sen jälkeisen hiljaisen hetken
+		elif not _evo_plate.visible:
+			_evo_wait += 0.5
+		ready = ready and (_evo_plate.visible or _evo_wait >= 1.0)
 		if ready:
 			_evo_plate.text = "▲  EVOLUTION READY  ·  press %s" % KeyBindings.key_name("evolve")
 		_evo_plate.visible = ready
@@ -681,6 +700,7 @@ func _show_urgent(text: String) -> void:
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
 	if not get_tree().paused:
+		_update_announcements(delta)
 		_quiet_t += delta
 		if Instinct.speaking or (_appraise_panel != null and _appraise_panel.visible) or _root.get_node_or_null("LevelBanner") != null:
 			spoke()

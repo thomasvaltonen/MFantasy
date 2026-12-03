@@ -16,6 +16,8 @@ var step: int = Step.SWIM
 var _plate: BandLabel
 var _t := 0.0
 var _ate := false
+var _eaten := 0           ## syötyjä sieniä ohjeen aikana
+var _away_t := 0.0        ## aika poissa syötävien luota syömisen jälkeen
 var _food_seen := false   ## syötävää on tutkittu
 var _food_t := 0.0        ## aika syötävien luona tutkimisen jälkeen
 var _eat_waited := 0.0    ## kauanko syömiskehote on ollut näkyvissä
@@ -56,6 +58,7 @@ func _exit_tree() -> void:
 
 func _on_ate() -> void:
 	_ate = true
+	_eaten += 1
 
 
 func _on_report(_lines: Array) -> void:
@@ -133,13 +136,15 @@ func _process(delta: float) -> void:
 			if _t >= BREATHE_S:
 				_go(Step.EXPLORE)
 		Step.EXPLORE:
-			if _ate and run.discovered.has("first_inspect"):
+			# Syöminen on oma hetkensä: muutama sieni (taito tulee kolmannesta), tai pelaaja lähtee itse muualle.
+			_away_t = 0.0 if _near_food() else _away_t + delta
+			var fed := _eaten >= int(_wait("eat_count")) or (_ate and _away_t >= _wait("leave_food_s"))
+			if fed and run.discovered.has("first_inspect"):
 				_go(Step.SNEAK)
 			else:
 				var warning := _danger_line(delta)
 				_say(warning if warning != "" else _food_line(delta, run), warning != "")
 				if _eat_waited > _wait("eat_fallback_s") and run.discovered.has("first_inspect"):
-					_top_up(run, 1.0)
 					_go(Step.SNEAK)
 		Step.SNEAK:
 			GameState.hold_evolution_prompt = true
@@ -155,6 +160,9 @@ func _process(delta: float) -> void:
 				_say("", true)   # valikko puhuu puolestaan
 			elif run.can_evolve() and _t >= _wait("before_evolve_s"):
 				_say("Your body wants to change.  Find a quiet spot and press %s" % _key("evolve"))
+			elif not run.can_evolve() and _t >= _wait("inspect_hint_s"):
+				var warning := _danger_line(delta)   # kasvu tulee tutkimisesta: neuvo tutkimaan olentoa kaukaa
+				_say(warning if warning != "" else "You learn by looking.  Find a creature, hold %s and press %s to inspect it from afar" % [_key("zoom"), _key("appraise")], warning != "")
 			else:
 				_say("")
 		Step.BECOMING:
@@ -228,7 +236,12 @@ func _danger_line(delta: float) -> String:
 ## Syötävien luona: tutki, sitten syö.
 func _food_line(delta: float, run: RunState) -> String:
 	if _ate:
-		return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise") if _near_food() and not run.discovered.has("first_inspect") else ""
+		if not _near_food():
+			return ""
+		if not run.discovered.has("first_inspect"):
+			return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise")
+		return "Eat a few more.  Your body learns from what it eats"
+
 	if not _near_food():
 		return ""
 	if not run.discovered.has("first_inspect"):
@@ -263,15 +276,6 @@ func _sees(e: Enemy) -> bool:
 	q.exclude = [player.get_rid(), e.get_rid()]
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.is_empty() or hit["collider"] is Enemy
-
-
-## Nostaa kokemuksen osuuteen `frac` tarvittavasta (ei koskaan vähennä).
-func _top_up(run: RunState, frac: float) -> void:
-	if run.progression.at_cap():
-		return
-	var missing := run.progression.xp_needed() * frac - run.progression.xp
-	if missing > 0.0:
-		run.add_xp(missing + (0.001 if frac >= 1.0 else 0.0))
 
 
 ## Maihin noustessa vauva kyyristyy hetkeksi ja haukkoo henkeä.

@@ -178,6 +178,7 @@
     "discovery_xp": 15,
     "discovery_xp_observation": 8,
     "discovery_xp_object": 3,
+    "baby_first_discovery_xp": 8,
     "observation_kinds": ["landmark", "nest", "gate", "prop_footprint", "prop_warning_stone", "prop_view_stone", "prop_gate_sign", "prop_abandoned_door", "prop_mine_mouth", "prop_mine_cart", "prop_old_camp", "prop_offering", "prop_camp_work", "prop_bone_pile", "prop_cocoon", "prop_web_sheet", "prop_web_mat", "prop_egg", "prop_ash", "prop_ember", "prop_ember_fire", "prop_ember_tent", "prop_ember_banner", "prop_ember_gate", "prop_ember_chief", "prop_ember_shaman", "prop_ember_goblin", "prop_ember_throne"],
     "skill_level_xp": 3
   },

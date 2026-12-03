@@ -621,7 +621,7 @@
   "desc": "Glow mushrooms feed magic: MP and its recovery grow.",
   "unlock": {
    "counter": "ate_glow_mushroom",
-   "gte": 1
+   "gte": 3
   },
   "mastery": {
    "ate_glow_mushroom": 1

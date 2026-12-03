@@ -1212,8 +1212,7 @@ func _appraise() -> void:
 	vitals.spend_mp(look_cost)
 	if not run.discovered.has("first_inspect"):
 		run.discovered["first_inspect"] = true
-		run.grow_baby.call_deferred()   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
-		vitals.mp = 0.0
+		vitals.mp = 0.0   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
 		Events.message.emit("[Your first inspection drained all your strength]", "info")
 	if target != null:
 		_alert_near_appraise(ac)

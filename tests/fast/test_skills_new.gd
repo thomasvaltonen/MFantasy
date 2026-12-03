@@ -53,13 +53,18 @@ func test_short_key_names_fit_the_hotbar_key_box() -> void:
 	assert_eq(KeyBindings.short_text({"mouse": MOUSE_BUTTON_RIGHT}), "RMB")
 
 
-func test_baby_reaches_its_first_level_by_inspecting_and_eating_without_the_guide() -> void:
+func test_baby_grows_by_inspecting_not_by_eating() -> void:
 	var before := RunState.start_form
 	RunState.start_form = "goblin_baby"
 	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
 	RunState.start_form = before
-	run.discovered["first_inspect"] = true
-	run.grow_baby()
-	assert_false(run.progression.at_cap(), "tutkiminen antaa vasta puolet")
+	run.discover("obj_glow_mushroom")
+	assert_eq(run.progression.xp, float(DataDB.balance["progression"]["baby_first_discovery_xp"]), "ensimmäinen tutkiminen antaa vauvalle enemmän")
 	run.eat("glow_mushroom")
-	assert_true(run.progression.at_cap(), "tutkiminen ja syöminen riittävät ensimmäiseen evoluutioon")
+	run.eat("glow_mushroom")
+	assert_false(run.skills.owned.has("mushroom_taste"), "kaksi sientä ei vielä opeta taitoa")
+	run.eat("glow_mushroom")
+	assert_true(run.skills.owned.has("mushroom_taste"), "kolmas sieni opettaa taidon")
+	assert_false(run.progression.at_cap(), "syöminen ei kasvata tasoa")
+	run.discover("some_creature")
+	assert_true(run.progression.at_cap(), "ensimmäisen olennon tutkiminen riittää ensimmäiseen evoluutioon")
