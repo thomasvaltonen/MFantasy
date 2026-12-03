@@ -1,0 +1,126 @@
+"""Syntetisoi äänet, joille ei ole valmista lähdettä (oma työ, CC0), ja tuo omista paketeista käyttämättömät lajiäänet.
+Tulos: assets/audio/sfx/<tunnus>_<n>_cc0.wav (sama nimeämis- ja tasoitussääntö kuin tools/import_owner_sfx.py).
+Aja: python tools/synth_sfx.py   (korvaa saman tunnuksen aiemmat synteesitiedostot)"""
+import os, sys, glob
+import numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+from import_owner_sfx import process, write, ROOT, RPG, TARGET_RMS_DB, PEAK_DB
+
+SR = 44100
+
+
+def band_noise(n, lo, hi, rng):
+    """Valkoinen kohina rajattuna taajuuskaistalle (FFT-suodatus, pehmeät reunat)."""
+    x = rng.standard_normal(n)
+    f = np.fft.rfft(x)
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    w = np.clip((fr - lo * 0.8) / (lo * 0.2 + 1e-9), 0, 1) * np.clip((hi * 1.2 - fr) / (hi * 0.2 + 1e-9), 0, 1)
+    return np.fft.irfft(f * w, n)
+
+
+def env(n, att, rel):
+    e = np.ones(n)
+    a = max(int(att * SR), 1)
+    r = max(int(rel * SR), 1)
+    e[:a] = np.linspace(0, 1, a) ** 1.5
+    e[-r:] *= np.linspace(1, 0, r) ** 2
+    return e
+
+
+def hiss(rng):
+    """Liskon sihinä: korkea kohinakaista, nopea nousu, värisevä voimakkuus, pehmeä häivytys; matala kurkkukaista alla."""
+    dur = rng.uniform(0.5, 0.85)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    hi = band_noise(n, rng.uniform(2800, 3800), rng.uniform(7000, 9500), rng)
+    throat = band_noise(n, 700, 1600, rng) * 0.25
+    trem = 1.0 + 0.18 * np.sin(2 * np.pi * rng.uniform(9, 16) * t + rng.uniform(0, 6))
+    # sihinä voimistuu ensin ja hiipuu (puhallus)
+    shape = np.minimum(1.0, t / (dur * 0.25)) * (1.0 - 0.55 * np.clip((t - dur * 0.4) / (dur * 0.6), 0, 1))
+    return (hi + throat) * trem * shape * env(n, 0.03, 0.12)
+
+
+def click(rng, f_lo, f_hi, dec_lo, dec_hi):
+    """Yksi kova naksahdus: 2-3 vaimenevaa resonanssia + lyhyt kohinapurske."""
+    dur = 0.06
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    for _ in range(rng.integers(2, 4)):
+        f = rng.uniform(f_lo, f_hi)
+        s += np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * np.exp(-t / rng.uniform(dec_lo, dec_hi)) * rng.uniform(0.5, 1.0)
+    burst = rng.standard_normal(n) * np.exp(-t / 0.002) * 0.6
+    return s + burst
+
+
+def rattle(rng):
+    """Luiden kalina: 10-22 naksahdusta ryppäinä 0,4-0,7 s aikana, voimakkuus hiipuu."""
+    dur = rng.uniform(0.4, 0.7)
+    n = int((dur + 0.08) * SR)
+    out = np.zeros(n)
+    k = rng.integers(10, 23)
+    times = np.sort(np.concatenate([rng.uniform(0, dur * 0.35, k // 2), rng.uniform(dur * 0.2, dur, k - k // 2)]))
+    for tt in times:
+        c = click(rng, 1200, 4200, 0.006, 0.02) * rng.uniform(0.35, 1.0) * (1.0 - 0.6 * tt / dur)
+        i = int(tt * SR)
+        out[i:i + len(c)] += c[: n - i]
+    return out
+
+
+def chitter(rng):
+    """Hämähäkin naksutus: nopea pienten naksahdusten sarja (25-45 /s), kahdessa purskeessa."""
+    dur = rng.uniform(0.3, 0.55)
+    n = int((dur + 0.05) * SR)
+    out = np.zeros(n)
+    rate = rng.uniform(25, 45)
+    tt = 0.0
+    gap = rng.uniform(0.35, 0.6) * dur
+    while tt < dur:
+        if not (gap < tt < gap + 0.06):
+            c = click(rng, 3000, 6500, 0.002, 0.005) * rng.uniform(0.5, 1.0)
+            i = int(tt * SR)
+            out[i:i + len(c)] += c[: n - i]
+        tt += rng.uniform(0.7, 1.3) / rate
+    return out
+
+
+def level(v):
+    rms = float(np.sqrt(np.mean(v ** 2)) + 1e-9)
+    g = 10 ** (TARGET_RMS_DB / 20) / rms
+    pk = float(np.abs(v).max() * g)
+    lim = 10 ** (PEAK_DB / 20)
+    if pk > lim:
+        g *= lim / pk
+    return v * g
+
+
+SYNTH = [("voice_hiss", hiss, 5, 11), ("voice_rattle", rattle, 5, 23), ("voice_chitter", chitter, 4, 37)]
+# omista paketeista (CC0, RPG Sound Pack): käyttämättömät haamuäänet ja kovakuoriaisen puraisut
+OWNED = [
+    ("voice_wraith", [(RPG + f"NPC/shade/shade{i}.wav", 1.0) for i in (3, 5, 7, 9, 11, 13)]),
+    ("voice_chitter", [(RPG + f"NPC/beetle/bite-small{s}.wav", 0.5) for s in ("", "2", "3")]),
+]
+
+if __name__ == "__main__":
+    for sid in {s[0] for s in SYNTH} | {o[0] for o in OWNED}:
+        for f in glob.glob(f"{ROOT}{sid}_*_cc0.wav"):
+            os.remove(f)
+    for sid, fn, count, seed in SYNTH:
+        rng = np.random.default_rng(seed)
+        for k in range(count):
+            out = f"{ROOT}{sid}_{k + 1}_cc0.wav"
+            v = level(fn(rng))
+            write(v, SR, out)
+            print(out, round(len(v) / SR, 2), "s (synteesi)")
+    for sid, files in OWNED:
+        n = len(glob.glob(f"{ROOT}{sid}_*_cc0.wav")) + 1
+        for path, mx in files:
+            r = process(path, mx)
+            if r is None:
+                print("TYHJÄ", path)
+                continue
+            v, sr = r
+            out = f"{ROOT}{sid}_{n}_cc0.wav"
+            write(v, sr, out)
+            print(out, round(len(v) / sr, 2), "s", os.path.basename(path))
+            n += 1

@@ -28,9 +28,10 @@
  "voices": {
   "default": "growl_medium",
   "species": {
-   "skirmisher": "growl_low",
-   "slag_spider": "growl_low",
-   "gloom_spider": "growl_low",
+   "skirmisher": "voice_chitter",
+   "slag_spider": "voice_chitter",
+   "gloom_spider": "voice_chitter",
+   "elder_spider": "growl_low",
    "brute": "growl_medium",
    "stone_golem": "growl_medium",
    "magma_golem": "growl_medium",
@@ -48,8 +49,10 @@
    "shadow_golem": "growl_medium",
    "chief_golem": "growl_medium",
    "brood_warden": "growl_low",
-   "reaver_spider": "growl_low", "rattling_skeleton": "growl_low", "hooded_skeleton": "growl_low", "robed_skeleton": "growl_low", "helmed_skeleton": "growl_low", "grave_lich": "growl_low"
+   "reaver_spider": "growl_low", "rattling_skeleton": "voice_rattle", "hooded_skeleton": "voice_wraith", "robed_skeleton": "voice_wraith", "helmed_skeleton": "voice_rattle", "grave_lich": "voice_wraith"
   },
+  "_families": "Perheen oletusääni, kun lajilla ei ole omaa riviä (species ensin).",
+  "families": {"spider": "voice_chitter", "lizard": "voice_hiss", "undead": "voice_rattle"},
   "cooldown_s": 3.0,
   "max_distance": 38.0,
   "db_per_m": 0.9,
@@ -62,6 +65,7 @@
    "crystal_goblin": 1.05,
    "crystal_imp": 1.05,
    "skirmisher": 1.2,
+   "rock_spider": 0.8, "armored_lizard": 0.8, "crest_lizard": 1.1, "helmed_skeleton": 0.85, "grave_lich": 0.75, "hooded_skeleton": 1.1,
    "ork": 1.0
   },
   "max_len_s": 0.9
@@ -109,6 +113,10 @@
   "dissolve",
   "collapse",
   "voice_goblin",
+  "voice_hiss",
+  "voice_rattle",
+  "voice_chitter",
+  "voice_wraith",
   "ui_hover",
   "ui_click",
   "ui_open",

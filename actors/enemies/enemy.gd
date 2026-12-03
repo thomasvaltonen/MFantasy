@@ -1143,7 +1143,7 @@ func _voice() -> void:
 		return
 	var v: Dictionary = DataDB.audio["voices"]
 	_voice_cd = now + float(v["cooldown_s"])
-	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, v["default"]))
+	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, (v.get("families", {}) as Dictionary).get(str(cfg.get("family", "")), v["default"])))
 	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else -1.0)
 	_bark(now)
 
