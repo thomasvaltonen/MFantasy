@@ -258,6 +258,7 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 	if region.def.has("outdoor") and GameState.run != null and not GameState.run.discovered.has("first_exit"):
 		GameState.run.discovered["first_exit"] = true
 		_first_exit_scene()
+		_first_exit_checkpoint.call_deferred()
 	_warm_neighbors()
 
 
@@ -270,6 +271,13 @@ func _first_exit_scene() -> void:
 			return
 		Events.message.emit(str(b[1]).replace("{hood}", KeyBindings.key_name("hood")), str(b[2]))
 	Events.counter.emit("left_cave", 1.0)
+
+
+## Ulos pääseminen siirtää checkpointin ulos (4.12., käyttäjä): kerran, kun pelaaja on maassa.
+func _first_exit_checkpoint() -> void:
+	await get_tree().create_timer(1.0).timeout
+	if is_inside_tree() and GameState.write_checkpoint():
+		Events.message.emit("[The way back now begins here.]", "highlight")
 
 
 static func data_first_exit() -> Array:

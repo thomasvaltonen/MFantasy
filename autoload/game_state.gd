@@ -55,6 +55,7 @@ func begin_world() -> void:
 func new_world(p_seed: int = -1) -> void:
 	WorldState.delete()
 	Save.delete()
+	_delete_checkpoint()
 	var s := p_seed if p_seed >= 0 else int(Time.get_unix_time_from_system()) % 1000000
 	world = WorldState.create(s, str(DataDB.regions["start_region"]))
 	world.name = Worlds.pending_name
@@ -118,6 +119,9 @@ func new_run(p_seed: int = -1) -> void:
 func _reset_slot() -> void:
 	if world == null or not saving_enabled:
 		return
+	if has_checkpoint():   # 4.12. (käyttäjä): ulos päässeen kuolema palauttaa checkpointiin; jatkamistallenne = checkpoint
+		_restore_checkpoint_files()
+		return
 	Save.delete()
 	var fresh := WorldState.create(int(Time.get_unix_time_from_system()) % 1000000, str(DataDB.regions["start_region"]))
 	fresh.name = world.name
@@ -125,6 +129,9 @@ func _reset_slot() -> void:
 
 
 func restart_after_death() -> void:
+	if has_checkpoint():
+		respawn_at_checkpoint()
+		return
 	if world != null:
 		Worlds.pending_name = world.name   # uusi alku samalla nimellä
 	var seen: Array = [] if run == null else run.discovered.keys().filter(func(k: Variant) -> bool: return str(k).begins_with("hint_"))
@@ -150,14 +157,63 @@ func autosave() -> bool:
 		return false
 	var ok := world.write()
 	if run != null and not run_is_dead():
-		var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
-		var extra := {"region": world.current_region}
-		if player != null and (player as Player).state != Player.State.DEAD:   # kuolleen sijaintia ei tallenneta uuteen alkuun
-			var p: Vector3 = player.global_position
-			extra["player_pos"] = [p.x, p.y, p.z]
-		extra["explored"] = Exploration.serialize()
-		Save.write(Save.serialize(run, seed_value, extra))
+		Save.write(_save_payload())
 	return ok
+
+
+func _save_payload() -> Dictionary:
+	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	var extra := {"region": world.current_region}
+	if player != null and (player as Player).state != Player.State.DEAD:   # kuolleen sijaintia ei tallenneta uuteen alkuun
+		var p: Vector3 = player.global_position
+		extra["player_pos"] = [p.x, p.y, p.z]
+	extra["explored"] = Exploration.serialize()
+	return Save.serialize(run, seed_value, extra)
+
+
+# --- Checkpoint (4.12.2026, käyttäjä: ulos pääseminen siirtää checkpointin ulos, kertaluonteinen tapahtuma) ---
+# Erilliset tiedostot jatkamistallenteen vieressä. Lepo ei päivitä checkpointia. Kuolema checkpointin jälkeen kopioi sen
+# jatkamistallenteeksi ja palauttaa siihen; ennen checkpointia kuolema aloittaa alusta (25.11.).
+
+static func _cp_path(base: String) -> String:
+	return base.get_base_dir().path_join("checkpoint_" + base.get_file())
+
+
+func _cp_world() -> String:
+	return _cp_path(WorldState._path())
+
+
+func _cp_save() -> String:
+	return _cp_path(Save._p(""))
+
+
+func has_checkpoint() -> bool:
+	return saving_enabled and FileAccess.file_exists(_cp_world()) and FileAccess.file_exists(_cp_save())
+
+
+func write_checkpoint() -> bool:
+	if not saving_enabled or world == null or run == null or _dead:
+		return false
+	var f := FileAccess.open(_cp_world(), FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(world.serialize()))
+	f.close()
+	if not Save.write(_save_payload(), _cp_save()):
+		return false
+	autosave()   # jatkamistallenne samaan kohtaan
+	return true
+
+
+func _restore_checkpoint_files() -> void:
+	for pair in [[_cp_world(), WorldState._path()], [_cp_save(), Save._p("")]]:
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(pair[0]), ProjectSettings.globalize_path(pair[1]))
+
+
+func _delete_checkpoint() -> void:
+	for p in [_cp_world(), _cp_save()]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 var _dead := false

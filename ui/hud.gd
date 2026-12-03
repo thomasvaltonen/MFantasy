@@ -1246,7 +1246,7 @@ func _end_screen(title: String, lines: Array, prompt: String) -> void:
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_theme_constant_override("separation", 24)
-		for it in [["Start over", _restart_now], ["Main menu", _to_main_menu], ["Quit", _quit_game]]:
+		for it in [["Return" if GameState.has_checkpoint() else "Start over", _restart_now], ["Main menu", _to_main_menu], ["Quit", _quit_game]]:
 			var b := Button.new()
 			b.text = it[0]
 			b.pressed.connect(it[1])
@@ -1284,7 +1284,9 @@ func _on_dialogue_requested(dialogue_id: String, speaker_name: String) -> void:
 func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
-	_end_screen("You died.", [[run.form_name(), "Level %d" % run.progression.level, _region_name], cause, "Everything starts over: the world resets, and you are born in another place in the cave."], "[R] or [Enter] to start over")
+	var cp := GameState.has_checkpoint()
+	var after := "You wake where you first came out under the sky. What you did since then is lost." if cp else "Everything starts over: the world resets, and you are born in another place in the cave."
+	_end_screen("You died.", [[run.form_name(), "Level %d" % run.progression.level, _region_name], cause, after], "[R] or [Enter] to return" if cp else "[R] or [Enter] to start over")
 
 
 ## Voitto ei lopeta peliä eikä palauta lepopaikkaan: pelaaja jatkaa samasta kohdasta (loppukaari ja paluu ulkomaailmasta ovat vielä toteuttamatta).
