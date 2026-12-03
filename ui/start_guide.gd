@@ -24,6 +24,7 @@ var _danger := false      ## vartijan varoitus on voimassa
 var _unseen_t := 0.0
 var _looked_t := -1.0     ## aika vartijan tutkimisesta (-1 = ei tutkittu)
 var _gap_t := 0.0         ## tauko ennen seuraavaa riviä
+var _shown_t := 0.0       ## kauanko nykyinen rivi on ollut näkyvissä (luettavissa)
 var _sneak_moved := 0.0   ## kauanko on hiivitty liikkeessä
 var _sneak_tip := 0.0     ## kauanko viimeinen hiiviskelyneuvo on näkynyt
 
@@ -81,13 +82,17 @@ func _wait(id: String) -> float:
 	return float(_cfg()[id])
 
 
+## Tasainen rytmi: rivi pysyy näkyvissä vähintään `min_line_s` ennen kuin se vaihtuu tai katoaa (paitsi kiireellinen), ja rivien väliin jää lyhyt tauko.
 func _say(text: String, urgent := false) -> void:
 	if _plate.text != text:
+		if not urgent and _plate.text != "" and _shown_t < _wait("min_line_s"):
+			return   # edellinen rivi on vielä kesken lukemisen
 		if not urgent and text != "" and _plate.text != "":
 			_gap_t = _wait("line_gap_s")   # vanha rivi pois ja hetki hiljaista ennen uutta
 			_plate.text = ""
 		elif urgent or _gap_t <= 0.0 or text == "":
 			_plate.text = text
+			_shown_t = 0.0
 	_plate.visible = _plate.text != ""
 
 
@@ -111,6 +116,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _plate.visible:
 		hud.spoke()
+		_shown_t += delta
 	var evolved := run.form_id != "goblin_baby"
 	if evolved and step < Step.AFTER:
 		_go(Step.AFTER)
@@ -132,7 +138,7 @@ func _process(delta: float) -> void:
 			else:
 				var warning := _danger_line(delta)
 				_say(warning if warning != "" else _food_line(delta, run), warning != "")
-				if _eat_waited > 90.0 and run.discovered.has("first_inspect"):
+				if _eat_waited > _wait("eat_fallback_s") and run.discovered.has("first_inspect"):
 					_top_up(run, 1.0)
 					_go(Step.SNEAK)
 		Step.SNEAK:
@@ -146,7 +152,7 @@ func _process(delta: float) -> void:
 			if player.evolving != "":
 				_go(Step.BECOMING)
 			elif hud._evo_menu.visible:
-				_say("")   # valikko puhuu puolestaan
+				_say("", true)   # valikko puhuu puolestaan
 			elif run.can_evolve() and _t >= _wait("before_evolve_s"):
 				_say("Your body wants to change.  Find a quiet spot and press %s" % _key("evolve"))
 			else:

@@ -25,7 +25,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [x] **A2. Ulkona render piirtää lähellä olevat kohteet väärin.** (Korjattu 28.11.: alle 40 m:n rajoihin ei enää kosketa; pelitarkistamatta.)
   - Todennäköinen: etäisyys mitataan kohteen keskipisteestä (isoilla ryhmillä kaukana, vaikka osa on vieressä), ja kolmiobudjetti kutistaa tarkkuusrajat ulkona jopa viidesosaan sekä keventää myös lähimallit.
   - Tehtävä: toista kuvilla; lähietäisyydelle alaraja, jota budjetti ei saa alittaa; ryhmät pienemmiksi; kuvat ennen ja jälkeen, kuvataajuus mitattuna.
-- [ ] **A3. Ember goblin syöksyy liian pitkälle eikä osu paikallaan seisovaan.** (28.11.: ei toistunut testissä, kaikki iskut osuivat; syöksy pysähtyy nyt kohteen kohdalle. Tarvitaan pelissä tehty havainto.)
+- [x] **A3. Ember goblin syöksyy liian pitkälle eikä osu paikallaan seisovaan.** (28.11.: ei toistunut testissä, kaikki iskut osuivat; syöksy pysähtyy nyt kohteen kohdalle. Käyttäjä vahvisti pelissä 3.12.2026.)
   - Todennäköinen: yleinen syöksyhyökkäys vie eteenpäin sekä latauksen että iskun aikana (yhteensä useita metrejä) eikä pysähdy kohteen kohdalle.
   - Tehtävä: syöksy päättyy kohteen etäisyydelle; tarkista sama kaikilta lajeilta; testi paikallaan seisovaan pelaajaan.
 - [x] **A4. Tab sulkee kaikki ruudut.** (Tehty 28.11.)
@@ -63,8 +63,6 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 - [x] **D3. Isojen pomojen hyökkäykset: osuvampia ja näyttävämpiä.** (Tehty 28.11.: jättiläisillä kolme ja suurilla 1–2 omaa hyökkäystä näkyvin merkein, pöly, tärähdys ja ääni; pelitarkistamatta.)
   - Koodista: useimmilla on vain yksi lyönti yleisellä animaatiolla, ja osuma tarkistetaan etäisyyden ja suunnan mukaan.
   - Tehtävä: jokaiselle 2–3 omaa hyökkäystä, näkyvä ennakko, osuma-alue samaksi kuin näkyvä liike, tärähdys, pöly ja ääni; yksi pomo ensin hyväksyttäväksi.
-
-[KYSY] **Mekanismit (25.11., käyttäjän lista).** (1) Goblinin pitää olla heikompi (jokainen tappo on ihme, opportunismin tärkeys), eikä goblin saa pystyä tappamaan kaikkia ekassa paikassa ennen siirtymistä seuraavaan alueeseen: heikoimmat saa yllättämällä ja sitten siirrytään eteenpäin (muita alueita ei heikennetä). (2) Ensimmäinen tarkkailu vie kaikki MP. [TEHTY 25.11.] (3) Kuolemasta joutuu kokonaan alkuun (paitsi että syntyy eri kohtaan luolaa). [ristiriidassa päätöslokin 18.11. kanssa: kysytty] (4) Pelaajalle varustepaikat: kädet, torso, pää, amuletti, kaksi sormusta, vyö, saappaat, ase. (5) Hyökkäyksen visualisointi vain, kun isku tekisi yli 5 % vahinkoa. [TEHTY 25.11.] (6) Kartta vain kerää tietoa eikä kartoita kaikkia alueita valmiiksi.
 
 [ENNEN F8-bugit] **Alueiden laajennus: noin 3 kertaa enemmän huoneita (22.11.).** Korvaa työjärjestyksen kohdan "luolan tasojen suurentaminen" (15 % suurempi kammio) tällä; tehdään siinä kohdassa, eli alueiden r2–r6 työn jälkeen ja ennen F8-bugeja. Tee ensin aloitusalueelle; muille alueille vasta kun käyttäjä on pelannut sen ja hyväksynyt.
 
@@ -108,6 +106,8 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 3.12.2026 **Opetuksen rytmi:** tasaisempi rivien ajoitus (jokainen rivi pysyy luettavana vähintään 3 s, lyhyempi tauko välissä), alun ja ensimmäistä evoluutiota edeltävät odotukset lyhennetty. Pelitestaamatta.
+- 3.12.2026 **Pelitestin syöksyvika (A3) ja mekanismilista 25.11.:** käyttäjä tarkisti pelissä, toimivat. Alkuperäinen merkintä: [KYSY] **Mekanismit (25.11., käyttäjän lista).** (1) Goblinin pitää olla heikompi (jokainen tappo on ihme, opportunismin tärkeys), eikä goblin saa pystyä tappamaan kaikkia ekassa paikassa ennen siirtymistä seuraavaan alueeseen: heikoimmat saa yllättämällä ja sitten siirrytään eteenpäin (muita alueita ei heikennetä). (2) Ensimmäinen tarkkailu vie kaikki MP. [TEHTY 25.11.] (3) Kuolemasta joutuu kokonaan alkuun (paitsi että syntyy eri kohtaan luolaa). [ristiriidassa päätöslokin 18.11. kanssa: kysytty] (4) Pelaajalle varustepaikat: kädet, torso, pää, amuletti, kaksi sormusta, vyö, saappaat, ase. (5) Hyökkäyksen visualisointi vain, kun isku tekisi yli 5 % vahinkoa. [TEHTY 25.11.] (6) Kartta vain kerää tietoa eikä kartoita kaikkia alueita valmiiksi.
 - 1.12.2026 **Alkualueen tutkimuslöydöt:** kartta ja kiviaines ovat samassa kätkössä, pienlöydöt eivät sijoitu kätköjen viereen kaksoiskätköiksi ja välimatka testataan. Testit: kätköt ja pienlöydöt.
 - 29.11.2026 **Kylään asukkaat:** 9 mallia riggattu, päivärytmi, vartijat; tunnistus huppua, etäisyyttä ja liikettä mukaan; vartijat yrittävät tappaa tunnistetun; kylä muistaa; vaihtokauppa. Ensin vain vartijoita voi vahingoittaa (kyläläiset myöhemmin). Pelitestaamatta.
 - 28.11.2026 **Heimopesät reagoivat kuolemiin:** pesä muistaa ja huomaa menetyksensä, reagoi omalla tavallaan, pysyy valppaana; kivi harhauttaa; yksin jäänyt johtaja heikkenee ja pesä toipuu ajan mittaan; syöminen kestää tuplasti. Pelitestaamatta; syyllisyyden lavastaminen jätetty myöhemmäksi.
