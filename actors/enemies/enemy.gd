@@ -355,18 +355,20 @@ var _lod_frozen := false
 
 ## Suorituskyky: kaukana oleva jättiläinen (iso törmäyskapseli luolan kolmioverkkoa vasten maksaa fysiikassa paljon) ei päivity, kun pelaaja on kaukana eikä se ole jahdissa.
 ## Hystereesi: jäätyy kauempana kuin `giant_freeze_dist` ja jatkaa lähempänä kuin `giant_resume_dist`. Jättiläiset elävät omassa elintilassaan, joten paikallaan pysyminen ei näy pelaajalle.
+## Muut rauhalliset (IDLE/WANDER, ei provosoitu) jäätyvät samoin `freeze_dist`/`freeze_resume_dist`-rajoilla (piirtoetäisyyden takana, ei näy pelaajalle).
 func _lod_skip() -> bool:
-	if not is_giant or _player == null or not is_instance_valid(_player):
+	if _player == null or not is_instance_valid(_player):
 		return false
-	if state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT, S.FLEE]:
+	if state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.HUNT, S.FLEE] or (not is_giant and (provoked or _aggro_t > 0.0 or not (state == S.IDLE or state == S.WANDER))):
 		_lod_frozen = false
 		return false
 	var lc: Dictionary = DataDB.balance["world"]["enemy_lod"]
 	var d := global_position.distance_to(_player.global_position)
+	var pre := "giant_" if is_giant else ""
 	if _lod_frozen:
-		_lod_frozen = d > float(lc["giant_resume_dist"])
+		_lod_frozen = d > float(lc[pre + ("resume_dist" if is_giant else "freeze_resume_dist")])
 	else:
-		_lod_frozen = d > float(lc["giant_freeze_dist"])
+		_lod_frozen = d > float(lc[pre + "freeze_dist"])
 	return _lod_frozen
 
 

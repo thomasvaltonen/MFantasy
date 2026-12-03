@@ -44,9 +44,14 @@ func _ready() -> void:
 	var n := 0
 	var sum := 0.0
 	var t0 := Time.get_ticks_msec()
+	var phys_sum := 0.0
+	var proc_sum := 0.0
 	while Time.get_ticks_msec() - t0 < 5000:
 		await get_tree().process_frame
 		n += 1
+		phys_sum += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		proc_sum += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	print("FPSPROBE_AVG prosessi_ms=", snappedf(proc_sum / n, 0.01), " fysiikka_ms=", snappedf(phys_sum / n, 0.01))
 	print("FPSPROBE_CPU prosessi_ms=", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01), " fysiikka_ms=", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01), " navi_ms=", snappedf(Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0, 0.01))
 	var pl := get_tree().get_first_node_in_group("player") as Node3D
 	for e in get_tree().get_nodes_in_group("enemies"):

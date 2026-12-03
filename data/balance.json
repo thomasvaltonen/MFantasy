@@ -280,15 +280,17 @@
     "climb": {"speed": 2.8, "min_rise": 1.0, "max_rise": 28.0, "max_dist": 18.0, "path_gap": 2.0, "probe": 0.5, "give_up_s": 4.0, "stranded_s": 3.0},
     "drop_down": {"min_height": 0.8, "max_drop": 7.0, "probe": [0.7, 1.8], "path_gap": 2.0, "check_s": 0.25, "duration_s": 2.5},
     "enemy_lod": {
-      "giant_freeze_dist": 70.0,
-      "giant_resume_dist": 60.0,
+      "giant_freeze_dist": 60.0,
+      "giant_resume_dist": 52.0,
+      "freeze_dist": 48.0,
+      "freeze_resume_dist": 42.0,
       "mid_dist": 14, "mid_resume_dist": 12, "mid_stride": 2,
    "reduced_dist": 30.0,
       "reduced_resume_dist": 25.0,
       "reduced_stride": 3,
       "shadow_dist": 16.0,
       "anim_dist": 32.0,
-      "hide_dist": 55.0,
+      "hide_dist": 46.0,
       "giant_view_mult": 2.5
     },
     "exposure": {
