@@ -711,9 +711,16 @@ func _nearest_enemy(max_dist: float) -> Node3D:
 	return best
 
 
+## Kyyky päättyy automaattisesti, kun pelaaja hyökkää tai häneen hyökätään.
+func stand_up() -> void:
+	_sneak_toggle = false
+	sneaking = false
+
+
 func _start_attack(kind: String) -> void:
 	if swimming:
 		return
+	stand_up()
 	var base: Dictionary = cfg[kind]
 	if not vitals.spend_stamina(base["cost"]):
 		return
@@ -1419,6 +1426,7 @@ var last_hurt_msec := -100000   ## viimeisin osuma (tallennus ei tapahdu heti ta
 
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:
+	stand_up()
 	last_hurt_msec = Time.get_ticks_msec()
 	if immortal:
 		Events.took_damage.emit(type, amount)
