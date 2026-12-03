@@ -6037,8 +6037,8 @@
    {
     "id": "w4",
     "off": [
-     -2.5,
-     -3.0
+     2.0,
+     2.0
     ],
     "species": "skirmisher",
     "space": "G",
@@ -7745,7 +7745,7 @@
     "species": "ember_goblin",
     "type": "yhdyskunta",
     "status": "established",
-    "route_to": "C",
+    "route_to": "I",
     "territory": 18,
     "den": "fissures",
     "night_route_to": "F"
