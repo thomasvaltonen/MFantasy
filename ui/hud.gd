@@ -506,7 +506,18 @@ func spoke() -> void:
 ## Onko ruudulla juuri iso ilmoitus (tason nousu, virstanpylväs, hätäviesti), odottaako jonossa seuraava tai onko menossa hiljainen
 ## hetki ilmoitusten välissä: ohjeet, vihjeet ja evoluutiokehote odottavat, jottei kaikki tule yhtä aikaa.
 func busy() -> bool:
-	return _showing_big() or not _announce_q.is_empty() or _breather_t > 0.0
+	return _showing_big() or (not _announce_q.is_empty() and not _queue_held()) or _breather_t > 0.0
+
+
+## Alussa evoluutio ensin (käyttäjän linja 3.12.): kun vauva voi kehittyä, jonossa odottavat taidot ja virstanpylväät eivät työnnä
+## evoluutiokehotetta myöhemmäksi, vaan näytetään evoluution jälkeen. Tason nousu menee silti aina ensin.
+func _evolve_first() -> bool:
+	var run: RunState = GameState.run
+	return run != null and run.form_id == "goblin_baby" and run.can_evolve()
+
+
+func _queue_held() -> bool:
+	return _evolve_first() and not _announce_q.any(func(a: Dictionary) -> bool: return a["kind"] == "levelup")
 
 
 func _showing_big() -> bool:
@@ -580,7 +591,7 @@ func _update_announcements(delta: float) -> void:
 		for m in _after_level:   # tason nousun aikana tulleet tavalliset viestit, kun se on ohi
 			_post_message(str(m[0]), str(m[1]))
 		_after_level.clear()
-	if not _announce_q.is_empty():
+	if not _announce_q.is_empty() and not _queue_held():
 		var a: Dictionary = _announce_q.pop_front()
 		_post_message(str(a["text"]), "levelup" if a["kind"] == "levelup" else "milestone")
 		_breather_t = ANNOUNCE_BREATHER_S

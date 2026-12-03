@@ -237,6 +237,40 @@ func test_level_up_always_comes_first() -> void:
 	assert_true(skill_seen, "taito näkyy tason nousun jälkeen")
 
 
+## Alussa evoluutio ensin (3.12.): kun vauva voi kehittyä, taitoilmoitukset odottavat eivätkä pidä HUD:ia varattuna (kehote ei viivästy).
+func test_skill_news_wait_while_the_baby_can_evolve() -> void:
+	for _i in 4:
+		await get_tree().process_frame
+	var run := GameState.run
+	var form := run.form_id
+	var lvl := run.progression.level
+	var cap := run.progression.cap_override
+	run.form_id = "goblin_baby"
+	run.progression.cap_override = 2
+	run.progression.level = 2
+	if not run.can_evolve():
+		run.form_id = form
+		run.progression.cap_override = cap
+		run.progression.level = lvl
+		pending("vauvalla ei ole evoluutiota tässä maailmassa")
+		return
+	Events.message.emit("[Taito nousi tasolle 2]", "skill")
+	for _i in 30:
+		await get_tree().process_frame
+	assert_false(hud.busy(), "taitoilmoitus ei pidä HUD:ia varattuna, kun evoluutio odottaa")
+	assert_true(hud._milestone_box == null or hud._milestone_box.get_child_count() == 0, "taito odottaa evoluution jälkeen")
+	run.form_id = form
+	run.progression.cap_override = cap
+	run.progression.level = lvl
+	var t := 0.0
+	var shown := false
+	while t < 5.0 and not shown:
+		await get_tree().create_timer(0.05).timeout
+		t += 0.05
+		shown = hud._milestone_box != null and hud._milestone_box.get_child_count() > 0
+	assert_true(shown, "evoluution jälkeen taito näytetään")
+
+
 func test_skills_tab_opens_merge_screen_and_merges() -> void:
 	var run := GameState.run
 	var rid := ""
