@@ -237,7 +237,7 @@
       ]
      },
      {
-      "space": "S",
+      "space": "I",
       "role": "gatherers",
       "members": [
        {
@@ -245,7 +245,7 @@
         "count": 2
        }
       ],
-      "_comment": "3.12.2026: E -> S (E is the threshold chamber at the arrival from r2; gatherers there saw the player arrive)"
+      "_comment": "3.12.2026: E -> I (E is the threshold chamber at the arrival from r2, where gatherers saw the player arrive; S holds another species' wanderer, W, V and the others belong to the other tribe or sit beside an arrival)"
      }
     ],
     "leader_species": "reaver_spider"

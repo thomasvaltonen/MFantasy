@@ -1328,7 +1328,16 @@ func _spawn_tribes(st: Dictionary) -> void:
 			var boss := Enemy.new()
 			boss.monster_id = str(tr["leader_species"])
 			boss.region_id = id
-			boss.position = inner + Vector3(0, 0.1, 0)
+			var stand := inner
+			for nd in def.get("nests", []):   # toisen lajin pesä samassa kammiossa: päämies seisoo sen vastakkaisella puolella (ei synny pesän asukkaiden päälle)
+				var np := Vector2(float(nd["pos"][0]), float(nd["pos"][2]))
+				var away := Vector2(inner.x, inner.z) - np
+				if away.length() < 9.0 and away.length() > 0.01:
+					var q := Vector2(inner.x, inner.z) + away.normalized() * (9.0 - away.length())
+					var f := floor_near(q.x, q.y, inner.y + 1.0)
+					if f.y != -INF and absf(f.y - inner.y) < 1.5:
+						stand = f
+			boss.position = stand + Vector3(0, 0.1, 0)
 			boss.set_presence("home", inner)
 			boss.set_meta("sentinel_id", leader_id)
 			boss.set_meta("tribe_of", gid)
