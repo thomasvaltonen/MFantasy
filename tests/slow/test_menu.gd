@@ -214,6 +214,29 @@ func test_big_announcements_take_turns_with_a_pause_between() -> void:
 	assert_gte(skill_seen - level_gone, hud.ANNOUNCE_BREATHER_S - 0.3, "hiljainen hetki välissä")
 
 
+## Tason nousu tulee aina ensin (3.12.): vaikka saman teon taito ilmoitettiin ennen sitä, ja saman hetken tavallinen viesti odottaa sen jälkeen.
+func test_level_up_always_comes_first() -> void:
+	for _i in 4:
+		await get_tree().process_frame
+	Events.message.emit("[Uusi taito saavutettu: Testi.]", "skill")
+	Events.message.emit("[Tavallinen viesti samalta hetkeltä.]", "info")
+	Events.message.emit("[Level up: 2. Skill points available: 1.]", "levelup")
+	await get_tree().process_frame
+	assert_not_null(hud._root.get_node_or_null("LevelBanner"), "tason nousu näkyy heti")
+	assert_true(hud._milestone_box == null or hud._milestone_box.get_child_count() == 0, "taito odottaa")
+	assert_false(hud._log_items.any(func(it: Dictionary) -> bool: return str(it["label"].text).contains("samalta hetkeltä")), "tavallinen viesti odottaa")
+	var t := 0.0
+	var info_seen := false
+	var skill_seen := false
+	while t < 15.0 and not (info_seen and skill_seen):
+		await get_tree().create_timer(0.05).timeout
+		t += 0.05
+		info_seen = info_seen or hud._log_items.any(func(it: Dictionary) -> bool: return is_instance_valid(it["label"]) and str(it["label"].text).contains("samalta hetkeltä"))
+		skill_seen = skill_seen or (hud._milestone_box != null and hud._milestone_box.get_child_count() > 0)
+	assert_true(info_seen, "tavallinen viesti näkyy tason nousun jälkeen")
+	assert_true(skill_seen, "taito näkyy tason nousun jälkeen")
+
+
 func test_skills_tab_opens_merge_screen_and_merges() -> void:
 	var run := GameState.run
 	var rid := ""

@@ -1,5 +1,5 @@
 extends GutTest
-## Opening guide (ui/start_guide.gd): lines follow where the player has gone: nothing at the landing place, inspect and eat by the food, a warning by the guard.
+## Opening guide (ui/start_guide.gd): lines follow where the player has gone: nothing at the landing place, by the food only "eat a few more" after the first meal, a warning by the guard.
 
 var world: World
 var player: Player
@@ -46,10 +46,10 @@ func test_lines_follow_where_the_player_goes() -> void:
 	assert_eq(guide._plate.text, "", "nothing where the player comes ashore")
 	var spot: Array = DataDB.region_def("r1")["start_mushrooms"][0]
 	await _stand(Vector3(float(spot[0]) + 1.4, 5.0, float(spot[1]) + 0.6))
-	assert_string_contains(guide._plate.text, "inspect", "food: look at it first")
-	GameState.run.discovered["first_inspect"] = true
-	await get_tree().create_timer(4.0).timeout   # rivien välissä on tauko
-	assert_string_contains(guide._plate.text, "eat", "food: then eat it")
+	assert_eq(guide._plate.text, "", "food: no prompt before the first meal, the player finds out (3.12.)")
+	guide._on_ate()
+	await get_tree().create_timer(4.0).timeout
+	assert_string_contains(guide._plate.text, "Eat a few more", "after the first meal: eat a few more")
 	await _stand(Vector3(-38.4, 8.4, 25.3))
 	assert_string_contains(guide._plate.text, "Danger", "the guard in sight: a warning")
 	assert_string_contains(guide._plate.text, "zoom")

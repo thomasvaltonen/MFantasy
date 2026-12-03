@@ -18,8 +18,6 @@ var _t := 0.0
 var _ate := false
 var _eaten := 0           ## syötyjä sieniä ohjeen aikana
 var _away_t := 0.0        ## aika poissa syötävien luota syömisen jälkeen
-var _food_seen := false   ## syötävää on tutkittu
-var _food_t := 0.0        ## aika syötävien luona tutkimisen jälkeen
 var _eat_waited := 0.0    ## kauanko syömiskehote on ollut näkyvissä
 var _guard: Enemy
 var _danger := false      ## vartijan varoitus on voimassa
@@ -35,7 +33,6 @@ func _ready() -> void:
 	GameState.hold_evolution_prompt = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.ate.connect(_on_ate)
-	Events.appraisal_report.connect(_on_report)
 	Events.appraised.connect(_on_appraised)
 	_plate = BandLabel.new(30, Color("ffe0a0"), 0.8)
 	_plate.name = "GuideHint"
@@ -59,13 +56,6 @@ func _exit_tree() -> void:
 func _on_ate() -> void:
 	_ate = true
 	_eaten += 1
-
-
-func _on_report(_lines: Array) -> void:
-	if player != null and player.aimed_enemy() == null:
-		var pk := player._aimed_inspectable() as Pickup
-		if pk != null and pk.item_id == GlowSpot.ITEM:
-			_food_seen = true
 
 
 func _on_appraised(monster_id: String) -> void:
@@ -139,12 +129,12 @@ func _process(delta: float) -> void:
 			# Syöminen on oma hetkensä: muutama sieni (taito tulee kolmannesta), tai pelaaja lähtee itse muualle.
 			_away_t = 0.0 if _near_food() else _away_t + delta
 			var fed := _eaten >= int(_wait("eat_count")) or (_ate and _away_t >= _wait("leave_food_s"))
-			if fed and run.discovered.has("first_inspect"):
+			if fed:
 				_go(Step.SNEAK)
 			else:
 				var warning := _danger_line(delta)
 				_say(warning if warning != "" else _food_line(delta, run), warning != "")
-				if _eat_waited > _wait("eat_fallback_s") and run.discovered.has("first_inspect"):
+				if _eat_waited > _wait("eat_fallback_s"):
 					_go(Step.SNEAK)
 		Step.SNEAK:
 			GameState.hold_evolution_prompt = true
@@ -233,24 +223,15 @@ func _danger_line(delta: float) -> String:
 	return "Danger!  Come no closer.  Hold %s to zoom, then press %s to inspect it" % [_key("zoom"), _key("appraise")]
 
 
-## Syötävien luona: tutki, sitten syö.
-func _food_line(delta: float, run: RunState) -> String:
-	if _ate:
-		if not _near_food():
-			return ""
-		if not run.discovered.has("first_inspect"):
-			return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise")
-		return "Eat a few more.  Your body learns from what it eats"
-
+## Syötävien luona: ei kehotetta ennen ensimmäistä syöntiä (käyttäjän linja 3.12.: pelaaja keksii itse, ei ylikuormitusta; tutkiminen opetetaan
+## myöhemmin ensimmäisen olennon kohdalla), syönnin jälkeen kehote syödä muutama lisää.
+func _food_line(delta: float, _run: RunState) -> String:
 	if not _near_food():
 		return ""
-	if not run.discovered.has("first_inspect"):
-		return "Glowing mushrooms!  Aim at one and press %s to inspect it" % _key("appraise")
-	_food_t += delta
-	if _food_seen and _food_t < _wait("before_eat_s"):
-		return ""
-	_eat_waited += delta
-	return "Now eat one:  walk up to a mushroom and press %s" % _key("interact")
+	if _ate:
+		return "Eat a few more.  Your body learns from what it eats"
+	_eat_waited += delta   # ohje jatkuu hiiviskelyyn, jos pelaaja ei syö
+	return ""
 
 
 func _near_food() -> bool:

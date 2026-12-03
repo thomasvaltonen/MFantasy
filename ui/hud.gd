@@ -416,10 +416,49 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "saved":
 		_show_saved()
 		return
-	if kind == "milestone" or kind == "skill" or kind == "levelup":
+	if kind == "levelup":
+		_level_first(text)
+		return
+	if kind == "milestone" or kind == "skill":
 		_announce_q.append({"kind": kind, "text": text})   # isot hetket jonoon: yksi kerrallaan, hiljainen hetki välissä
 		return
+	if _level_pending():
+		_after_level.append([text, kind])   # tason nousu ensin yksin; saman hetken muut viestit sen jälkeen
+		return
 	_post_message(text, kind)
+
+
+## Tason nousu tulee aina ensin (käyttäjän linja 3.12.): se ohittaa jonon ja hiljaisen hetken, jotta teko, josta taso nousi, saa suoran
+## signaalin. Ruudulla jo oleva virstanpylväs palaa jonoon tason nousun jälkeen; muut samaan aikaan tulleet viestit odottavat.
+func _level_first(text: String) -> void:
+	if _root.get_node_or_null("LevelBanner") != null:
+		_announce_q.push_front({"kind": "levelup", "text": text})   # edellinen tason nousu on vielä ruudulla
+		return
+	if _milestone_box != null:
+		for plate in _milestone_box.get_children():
+			_announce_q.push_front({"kind": "milestone", "text": "[" + str((plate as BandLabel).text) + "]"})
+			_milestone_box.remove_child(plate)
+			plate.queue_free()
+		for t in _milestone_waiting:
+			_announce_q.append({"kind": "milestone", "text": str(t)})
+		_milestone_waiting.clear()
+	for it in _log_items.duplicate():   # saman hetken (sama kehys) tavallinen viesti siirtyy tason nousun jälkeen
+		if int(it.get("frame", -1)) == Engine.get_process_frames():
+			_after_level.append([str(it["label"].text), str(it.get("kind", "info"))])
+			_log_items.erase(it)
+			it["label"].queue_free()
+	_breather_t = 0.0
+	_post_message(text, "levelup")
+	_breather_t = ANNOUNCE_BREATHER_S
+
+
+var _after_level: Array = []   ## tason nousun aikana tulleet tavalliset viestit: näytetään sen jälkeen
+
+
+func _level_pending() -> bool:
+	if _root.get_node_or_null("LevelBanner") != null:
+		return true
+	return _announce_q.any(func(a: Dictionary) -> bool: return a["kind"] == "levelup")
 
 
 func _post_message(text: String, kind: String) -> void:
@@ -450,7 +489,7 @@ func _post_message(text: String, kind: String) -> void:
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.text = text
 	_log_box.add_child(plate)
-	_log_items.append({"label": plate, "age": -8.0 if kind == "hint" else 0.0})   # vihje ehditään lukea
+	_log_items.append({"label": plate, "age": -8.0 if kind == "hint" else 0.0, "frame": Engine.get_process_frames(), "kind": kind})   # vihje ehditään lukea
 	while _log_items.size() > LOG_MAX:
 		var old: Dictionary = _log_items.pop_front()
 		old["label"].queue_free()
@@ -537,6 +576,10 @@ func _update_announcements(delta: float) -> void:
 	if _breather_t > 0.0:
 		_breather_t -= delta
 		return
+	if not _after_level.is_empty() and not _level_pending():
+		for m in _after_level:   # tason nousun aikana tulleet tavalliset viestit, kun se on ohi
+			_post_message(str(m[0]), str(m[1]))
+		_after_level.clear()
 	if not _announce_q.is_empty():
 		var a: Dictionary = _announce_q.pop_front()
 		_post_message(str(a["text"]), "levelup" if a["kind"] == "levelup" else "milestone")
