@@ -1186,7 +1186,7 @@ func _raise_alarm() -> void:
 var _pass_cd := 0.0
 
 
-## Huomaamatta ohittaminen hiipien kasvattaa osaamista ja kokemusta, jotta varovainen pelityyli ei jää jälkeen.
+## Huomaamatta ohittaminen hiipien kasvattaa hiiviskelytaitojen osaamista. Ei kokemusta (käyttäjän linja 3.12.): ohittaminen ei ole teko, josta taso nousee.
 func _check_stealth_pass(delta: float) -> void:
 	_pass_cd = maxf(0.0, _pass_cd - delta)
 	if _pass_cd > 0.0 or is_giant or _player == null or not (_player is Player) or not _player_alive() or not (_player as Player).sneaking:
@@ -1197,8 +1197,6 @@ func _check_stealth_pass(delta: float) -> void:
 	_pass_cd = float(a["pass_cooldown_s"])
 	Events.counter.emit("unnoticed_passes", 1.0)
 	Events.activity.emit("stealth_pass", 1.0)
-	if GameState.run != null:
-		GameState.run.add_xp(float(a["xp_per_pass"]))
 
 
 ## Valppausmittari (0..1): havainto ei muuta vihollista heti jahtaajaksi. Kaukana avoimessa valppaus nousee hitaasti ja vihollinen muuttuu epäileväksi (seisahtuu, katsoo kohti, ei hyökkää);
