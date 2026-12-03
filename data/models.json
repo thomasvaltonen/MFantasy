@@ -2049,7 +2049,7 @@
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/generated/necromancer/necromancer.scn",
-  "scale": 1.0,
+  "scale": 0.72,
   "tint": [
    1,
    1,
@@ -2184,7 +2184,7 @@
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/generated/undead/skel_bonefoot_rigged.scn",
-  "scale": 0.95,
+  "scale": 0.8,
   "tint": [
    1,
    1,
@@ -2216,7 +2216,7 @@
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/generated/undead/skel_frostbone_rigged.scn",
-  "scale": 0.97,
+  "scale": 1.0,
   "tint": [
    1,
    1,
@@ -2247,7 +2247,7 @@
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/generated/undead/skel_bonefoot_rigged.scn",
-  "scale": 1.0,
+  "scale": 0.85,
   "tint": [
    0.78,
    0.74,
@@ -2278,7 +2278,7 @@
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/generated/undead/skel_boneknight_rigged.scn",
-  "scale": 1.1,
+  "scale": 0.8,
   "tint": [
    1,
    1,

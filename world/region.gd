@@ -1567,6 +1567,8 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 		e.monster_id = str(cast["guard"])
 	elif not guard and cast.has("hearth") and rng.randf() < float(cast.get("hearth_share", 0.25)):
 		e.monster_id = str(cast["hearth"])
+	elif not guard and cast.has("variant") and rng.randf() < float(cast.get("variant_share", 0.3)):
+		e.monster_id = str(cast["variant"])   # saman joukon muunnelma (vaihtelua tavallisiin asukkaisiin)
 	e.rare = (not guard) and rng.randf() < float(DataDB.balance["world"]["rare_chance"])   # harvinainen yksilö (erottuu ulkonäöltä)
 	e.nest_id = str(n["id"])
 	e.nest_pos = nest_p

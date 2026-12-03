@@ -1762,15 +1762,17 @@
     "territory": 18,
     "den": "sprawl",
     "cast": {
-     "guard": "helmed_skeleton",
+     "guard": "hooded_skeleton",
      "hearth": "robed_skeleton",
-     "hearth_share": 0.25
+     "hearth_share": 0.25,
+     "variant": "helmed_skeleton",
+     "variant_share": 0.35
     },
     "ignore_nbrs": [
      "M"
     ],
     "leader": "grave_lich",
-    "leader_chance": 0.3
+    "leader_chance": 0.5
    },
    "n3": {
     "space": "F",
@@ -1818,7 +1820,7 @@
    },
    {
     "id": "w4",
-    "species": "hooded_skeleton",
+    "species": "helmed_skeleton",
     "space": "H",
     "route_to": "D"
    },
