@@ -74,12 +74,6 @@
    "reason": "r6:n siirtymä ei saavutettavissa"
   },
   {
-   "file": "tests/slow/test_species_spacing.gd",
-   "test": "test_hostile_species_keep_apart_at_the_start",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
    "file": "tests/slow/test_intro.gd",
    "test": "test_prologue_hands_over_to_the_waking_intro",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",

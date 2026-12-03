@@ -7775,7 +7775,11 @@
     "id": "w4",
     "species": "skirmisher",
     "space": "F",
-    "route_to": "D"
+    "route_to": "D",
+    "off": [
+     -4.0,
+     1.5
+    ]
    },
    {
     "id": "w5",

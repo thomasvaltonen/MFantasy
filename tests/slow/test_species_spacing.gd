@@ -36,6 +36,8 @@ func test_hostile_species_keep_apart_at_the_start() -> void:
 				var b := foes[j] as Enemy
 				if a.monster_id == b.monster_id:
 					continue
+				if a.nest_id != "" and a.nest_id == b.nest_id:
+					continue   # sekapesä (nests cast: vartija ja tulisijan asukas) asuu tarkoituksella yhdessä
 				var flat := Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
 				if absf(a.global_position.y - b.global_position.y) > 3.0:
 					continue
