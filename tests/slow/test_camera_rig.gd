@@ -35,4 +35,5 @@ func test_player_camera_uses_the_rig_and_resizes_smoothly() -> void:
 	p.camera_mult = 1.8
 	for _i in 300:
 		await get_tree().process_frame
-	assert_almost_eq(p._cam_dist, float(CameraRig.params(1.0, 1.8)["distance"]), 0.1, "kertoimen vaihto näkyy (nimellinen etäisyys; jousen pituus voi olla seinän rajaama)")
+	var want := float(CameraRig.params(p._form_scale(), 1.8 * p._form_camera("camera_mult"))["distance"]) + p._cam_extra   # muodon oma kerroin ja ison olennon lisäetäisyys mukana
+	assert_almost_eq(p._cam_dist, want, 0.1, "kertoimen vaihto näkyy (nimellinen etäisyys; jousen pituus voi olla seinän rajaama)")

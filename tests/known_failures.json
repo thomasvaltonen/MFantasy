@@ -68,12 +68,6 @@
    "reason": "selvittämättä"
   },
   {
-   "file": "tests/slow/test_camera_rig.gd",
-   "test": "test_player_camera_uses_the_rig_and_resizes_smoothly",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "etäisyys 4.69 vs raja 4.5"
-  },
-  {
    "file": "tests/slow/test_connectivity.gd",
    "test": "test_r6_important_points_reachable",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
