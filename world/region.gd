@@ -1673,7 +1673,7 @@ func _spawn_leader(n: Dictionary) -> void:
 		e.nest_pos = nest_p
 		e.position = nest_p + Vector3(0, 0.1, 0)
 	else:
-		e.position = _leader_spot(nest_p, str(n["leader"])) + Vector3(0, 0.1, 0)
+		e.position = _leader_spot(nest_p, str(n["leader"]), 1.0 if nn != null else 0.0) + Vector3(0, 0.1, 0)
 	e.set_presence("guarding", nest_p)
 	add_child(e)
 	if nn != null and not on_floor:
@@ -1682,7 +1682,9 @@ func _spawn_leader(n: Dictionary) -> void:
 
 ## Johtajan paikka pesän vierestä: törmäyskapseli pudotetaan useaan lähikohtaan ja valitaan se, jossa se asettuu alimmas
 ## (leveä johtaja jäi muuten seinän kielekkeen varaan ilmaan tai osin kallion sisään). Lähempi voittaa tasatilanteessa.
-func _leader_spot(nest_p: Vector3, species: String) -> Vector3:
+## `keep_out`: pesän oman törmäyslieriön säde (Nest, 1 m). Samassa kuvassa lisätty kappale ei näy vielä kyselyille, joten johtaja syntyi
+## lieriön sisään ja herätessään irtosi siitä seinän sisään (test_spawns, siemen 153746); lieriön ala ohitetaan siksi suoraan.
+func _leader_spot(nest_p: Vector3, species: String, keep_out := 0.0) -> Vector3:
 	var cfg: Dictionary = DataDB.monsters.get(species, {})
 	var sc := float(cfg.get("scale", 1.0))
 	var r := float(cfg.get("radius", 0.5)) * sc
@@ -1697,6 +1699,8 @@ func _leader_spot(nest_p: Vector3, species: String) -> Vector3:
 	var best := nest_p
 	var best_score := INF
 	for dist in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]:
+		if keep_out > 0.0 and dist < keep_out + r + 0.1:
+			continue
 		for k in (1 if dist == 0.0 else 12):
 			var a := TAU * float(k) / 12.0
 			var from := Vector3(nest_p.x + cos(a) * dist, nest_p.y + 3.0 + h * 0.5, nest_p.z + sin(a) * dist)

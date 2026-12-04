@@ -32,18 +32,6 @@
    "reason": "selvittämättä"
   },
   {
-   "file": "tests/slow/test_survival.gd",
-   "test": "test_rest_restores_over_time_and_interruption_keeps_only_a_part",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_survival.gd",
-   "test": "test_leap_is_warned_in_advance_and_cover_prevents_it",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
    "file": "tests/slow/test_flee.gd",
    "test": "test_fleeing_enemy_moves_away_and_does_not_stay_stuck",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
@@ -76,12 +64,6 @@
   {
    "file": "tests/slow/test_intro.gd",
    "test": "test_prologue_hands_over_to_the_waking_intro",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_posture.gd",
-   "test": "test_posture_modifier_bends_spine_over_animation_and_blends",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
    "reason": "selvittämättä"
   }
