@@ -788,8 +788,10 @@ func _site_mine(c: Vector2) -> void:
 	if arch != null:
 		arch.set_meta("prop_role", "mine_arch")
 	_mountain(c, fwd, side)
-	_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
-	_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
+	var bar := GameState.world != null and float((GameState.world.flags.get("story", {}) as Dictionary).get("mine_bar", 0.0)) >= 1.0
+	if not bar:   # V5: laudat irti, kun pelaajalla on rautakanki (oikotie syvälle luolaan, `shafts`)
+		_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
+		_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
 	var cart := _place("handcart", c + fwd * 2.2 - side * 4.5, yaw + 0.7, 1.0, "mine_cart")
 	if cart != null:
 		cart.position.y -= 0.25   # pyörät painuneet multaan   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)

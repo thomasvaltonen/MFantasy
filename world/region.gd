@@ -1544,7 +1544,7 @@ func _spawn_transitions() -> void:
 		var road: Dictionary = (t as Dictionary).duplicate()
 		road["style"] = str(road.get("style", "road"))
 		_add_transition(road)
-	for t in def.get("transitions", []):
+	for t in def.get("transitions", []) + def.get("shafts", []):   # shafts: yksisuuntaiset oikotiet (V5: kaivos), ei vastaparia kohteessa
 		var tr := Transition.new()
 		tr.def = t
 		tr.region_id = id

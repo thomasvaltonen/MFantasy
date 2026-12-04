@@ -50,7 +50,7 @@ Huppu- ja epäilyjärjestelmä (kohta 3.2), majatalo sisätilana, asukkaiden pä
 ### V4. Ristiriita leirin ja kylän välillä (noin 2 sessiota) — tehty 4.12. (4 ratkaisua, pysyvät seuraukset, partio)
 Konkreettiset tarpeet törmäävät (suunnitelma_nayttos2 kohta 2): leirin metsästys harventaa kylän riistaa, kylä lähettää metsään partion, leiriltä katoaa jotain kylään. Pelaajalle 3 tapaa ratkaista (toinen puoli, sovittelu, salaa molemmille), jokaisella pysyvä seuraus (partiot tiellä, leirin ansat, kauppareitin sulkeutuminen tai avautuminen). Ensimmäinen askel poliittisiin suuntiin ilman erillistä järjestelmää. Tavoite +10 min, uudelleenpeluuarvo.
 
-### V5. Retket ja huipennus (noin 2 sessiota)
+### V5. Retket ja huipennus (noin 2 sessiota) — tehty 4.12. (kaivoksen oikotie, solan koukku, huipun tehtävä, laitumen lentäjä)
 Harjanne ja sen lentäjä (tehtävä on, reitti ja paikka viimeistellään), poltettu sola päällikön jäljille (tarinan koukku loppuun), kaivoksen suun avaaminen ja yhteys luolaan (näytöksen III silta, oikotie), vuoren jättiläisen kiivettävä reitti (päätös 26.11.). **Käyttäjän lisäys 4.12.:** luolansuu nostetaan metsän tasolle ja upotetaan luolan yläpuolella olevaan kivirakenteeseen; kivirakenne laajennetaan vuoreksi, jonka huipulla on lohikäärme (yksi jättiläisistä); **tehty 4.12.** (sisäinen käytävä kraateriin). Tavoite +10 min.
 
 ### V6. Elävä tie ja vuorokausi (noin 1–2 sessiota)

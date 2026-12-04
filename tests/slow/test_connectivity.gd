@@ -39,6 +39,10 @@ func _check_region(rid: String) -> Array:
 		targets.append(["chest", Vector3(c["pos"][0], c["pos"][1], c["pos"][2])])
 	for a in r.arrival.values():
 		targets.append(["siirtymä", a])
+	for n in r.get_children():   # yksisuuntaiset oikotiet (shafts): suun eteen pääsee kävellen (E toimii Transition.reach-etäisyydeltä laudoituksen takaa)
+		if n is Transition and DataDB.region_def(rid).get("shafts", []).any(func(sd: Dictionary) -> bool: return sd["id"] == (n as Transition).def.get("id", "")):
+			var inw: Array = (n as Transition).def.get("inward", [0, 1])
+			targets.append(["oikotie", (n as Node3D).global_position + Vector3(float(inw[0]), 0, float(inw[1])).normalized() * ((n as Transition).reach - 0.4)])
 	var bad: Array = []
 	var skip_above := INF
 	if r.forest != null:   # metsätie: laakson verkko vie tien alkuun (solaan), tiellä kävellään maastoa pitkin ilman verkkoa

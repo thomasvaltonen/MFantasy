@@ -277,6 +277,13 @@
      "alt": [
       {
        "when": {
+        "story": "mine_bar",
+        "gte": 1
+       },
+       "text": "You have the bar. I can see it in how you walk. The mine will open for you. I will not follow."
+      },
+      {
+       "when": {
         "quest": "giants_end",
         "eq": 4
        },
@@ -2441,6 +2448,28 @@
        "goto": "rite_wait"
       },
       {
+       "text": "I stood at the burned pass.",
+       "when": {
+        "all": [
+         {
+          "quest": "chief_trail",
+          "eq": 4
+         },
+         {
+          "story": "pass_told",
+          "eq": 0
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "pass_told",
+         "set": 1
+        }
+       ],
+       "goto": "pass"
+      },
+      {
        "text": "Goodbye."
       }
      ],
@@ -2645,6 +2674,28 @@
      "choices": [
       {
        "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "pass": {
+     "text": "Then you saw where the ground turned to glass. He did not walk away from us. He went down, into fire, and most of the tribe went after him. To follow him you would have to be stronger than the giants under the mountain.",
+     "choices": [
+      {
+       "text": "Then I will be.",
+       "goto": "pass2"
+      },
+      {
+       "text": "...",
+       "goto": "pass2"
+      }
+     ]
+    },
+    "pass2": {
+     "text": "The old mine goes down to them. It was boarded because things came up. Pull the boards, and you go down to the giants by the short way. Come back stronger, or do not come back.",
+     "choices": [
+      {
+       "text": "I understand.",
        "goto": "start"
       }
      ]
@@ -3230,6 +3281,48 @@
        "goto": "crafter_glow_done"
       },
       {
+       "text": "Can you make a bar to tear the boards off the old mine? (5 minerals)",
+       "when": {
+        "all": [
+         {
+          "any": [
+           {
+            "quest": "ember_watch",
+            "eq": 4
+           },
+           {
+            "quest": "chief_trail",
+            "eq": 4
+           }
+          ]
+         },
+         {
+          "story": "mine_bar",
+          "eq": 0
+         },
+         {
+          "pouch": "mineral",
+          "gte": 5
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 5
+        },
+        {
+         "story": "mine_bar",
+         "set": 1
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "bar_made"
+      },
+      {
        "text": "Leave."
       }
      ]
@@ -3282,6 +3375,15 @@
      "choices": [
       {
        "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bar_made": {
+     "text": "Bent iron from the old carts, a hooked end. It will pull nails. What is behind them, I do not want to know.",
+     "choices": [
+      {
+       "text": "Thank you.",
        "goto": "start"
       }
      ]
@@ -4608,6 +4710,48 @@
        "goto": "smith_caps_done"
       },
       {
+       "text": "I need a pry bar. For the old mine.",
+       "when": {
+        "all": [
+         {
+          "any": [
+           {
+            "quest": "ember_watch",
+            "eq": 4
+           },
+           {
+            "quest": "chief_trail",
+            "eq": 4
+           }
+          ]
+         },
+         {
+          "story": "mine_bar",
+          "eq": 0
+         },
+         {
+          "rank": true,
+          "gte": 1
+         },
+         {
+          "pouch": "mineral",
+          "gte": 8
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 8
+        },
+        {
+         "story": "mine_bar",
+         "set": 1
+        }
+       ],
+       "goto": "bar_sold"
+      },
+      {
        "text": "Nothing."
       }
      ],
@@ -4827,6 +4971,15 @@
        "goto": "start"
       }
      ]
+    },
+    "bar_sold": {
+     "text": "Eight stones. And if something comes up out of that hole, you never bought it here.",
+     "choices": [
+      {
+       "text": "Agreed.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -4899,6 +5052,36 @@
        "goto": "start"
       },
       {
+       "text": "What is on the mountain?",
+       "when": {
+        "quest": "summit_watch",
+        "eq": 1
+       },
+       "goto": "summit_offer"
+      },
+      {
+       "text": "About the mountain.",
+       "when": {
+        "quest": "summit_watch",
+        "eq": 2
+       },
+       "goto": "summit_wait"
+      },
+      {
+       "text": "I have been to the top.",
+       "when": {
+        "quest": "summit_watch",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "summit_watch",
+         "action": "claim"
+        }
+       ],
+       "goto": "summit_done"
+      },
+      {
        "text": "Peace."
       }
      ],
@@ -4955,6 +5138,43 @@
      "choices": [
       {
        "text": "I understand.",
+       "goto": "start"
+      }
+     ]
+    },
+    "summit_offer": {
+     "text": "Smoke on still days, from a mountain with no fire. The old names say something sleeps in its crown. Nobody has looked in my lifetime. You are small, and quiet. Look, and come back.",
+     "choices": [
+      {
+       "text": "I will look.",
+       "do": [
+        {
+         "quest": "summit_watch",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not my concern.",
+       "goto": "start"
+      }
+     ]
+    },
+    "summit_wait": {
+     "text": "There is a way up from the inside, they used to say. The miners knew it before the mine was boarded.",
+     "choices": [
+      {
+       "text": "I will find it.",
+       "goto": "start"
+      }
+     ]
+    },
+    "summit_done": {
+     "text": "Then the old names were right. I will write it down, and I will not sleep tonight.",
+     "choices": [
+      {
+       "text": "...",
        "goto": "start"
       }
      ]

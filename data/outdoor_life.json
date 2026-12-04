@@ -1,5 +1,5 @@
 {
- "_comment": "Hand-written additions on top of data/regions.json (which tools/gen_regions.js overwrites). `extra`: areas that are not caves (not part of the cave map or region loops). `patch`: keys merged into a generated region. In the forest, wanderer z values are offsets from the road centre line.",
+ "_comment": "Hand-written additions on top of data/regions.json (which tools/gen_regions.js overwrites). `extra`: areas that are not caves (not part of the cave map or region loops). `patch`: keys merged into a generated region. In the forest, wanderer z values are offsets from the road centre line. `shafts` (patch): one-way shortcuts (Transition with requires; arrival at to_id in the target region, no pair needed).",
  "extra": {},
  "patch": {
   "r6": {
@@ -165,6 +165,30 @@
      ],
      "reason": "patrol",
      "stay": true
+    },
+    {
+     "id": "w1",
+     "species": "wyvern",
+     "pos": [
+      -30,
+      -38
+     ],
+     "route": [
+      [
+       -30,
+       -38
+      ],
+      [
+       -42,
+       -30
+      ],
+      [
+       -22,
+       -30
+      ]
+     ],
+     "reason": "patrol",
+     "temper": "territorial"
     }
    ],
    "strip": {
@@ -873,7 +897,28 @@
       }
      }
     ]
-   }
+   },
+   "shafts": [
+    {
+     "id": "mine_shaft",
+     "pos": [
+      -11.2,
+      -15.2
+     ],
+     "inward": [
+      0.2,
+      0.98
+     ],
+     "to": "r4",
+     "to_id": "from_r2",
+     "style": "hollow",
+     "requires": {
+      "story": "mine_bar",
+      "gte": 1
+     },
+     "blocked": "[Boards nailed over fallen rock. Bare hands will not move them]"
+    }
+   ]
   },
   "r3": {
    "roads": [
