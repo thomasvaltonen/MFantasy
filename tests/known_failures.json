@@ -38,12 +38,6 @@
    "reason": "selvittämättä"
   },
   {
-   "file": "tests/slow/test_instinct.gd",
-   "test": "test_first_creature_stays_calm_and_the_lines_follow_what_is_missing",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "alun ohjausrivit muuttuneet"
-  },
-  {
    "file": "tests/slow/test_damage_reaction.gd",
    "test": "test_temper_decides_fight_or_flee",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
