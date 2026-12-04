@@ -106,6 +106,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 4.12.2026 **Ulkoalueen kasvillisuus ja yhteisöpolku:** maaston pikkukasvit harvennettu ja liimatun näköiset pensas- ja kukkamallit poistettu; kärry kulkee tien suuntaisesti ja maata myöten; oman leirin perustaminen korvattu liittymisellä olemassa olevaan leiriin (yhteisön muut osat ennallaan). Pelitestaamatta.
 - 4.12.2026 **Kilometrin metsätie luolansuulta kylään:** ulkoalueelta pääsee nyt suoraan noin 1 km metsätielle ilman siirtymää tai muuria, ja kylä on tien päässä (ei enää näkyvissä luolansuulta). Pelitestaamatta.
 - 4.12.2026 **Yötyö (korjauksia luolasta ulos -reitille):** läpipeluumittari kolmella siemenellä (reitti läpi kaikilla), uudelle alueelle saapuminen ei enää laskeudu vihollisen viereen, alueen lataus useita sekunteja nopeampi, yksi syntypaikkavika ja yksi tallennusvaroitus korjattu. Pelitestaamatta.
 - 4.12.2026 **Näytös II, ensimmäinen yhteisöpolku:** ulos pääseminen tekee kertaluonteisen checkpointin (kuolema sen jälkeen palaa siihen), oma leiri valittavaan paikkaan, 2 ensiasukasta, 1 palvelu, metsästyksen vaikutus ympäristöön ja yöhyökkäykset, valta kasvaa teoista ja avaa ensimmäisen päätöksen. Pelitestaamatta.

@@ -66,16 +66,8 @@ func _run() -> void:
 			rep["unreachable"].append([tg[0], [snappedf(at.x, 0.1), snappedf(at.y, 0.1), snappedf(at.z, 0.1)]])
 	# (2) leirin kulku dialogien kautta
 	var world: WorldState = GameState.world
-	var site := str((DataDB.community["sites"] as Dictionary).keys()[0])
-	var d := Dialogue.new("camp_site_" + site)
-	d.choose(0)
-	_ok("found_by_dialogue", Community.founded(world))
-	await get_tree().process_frame
-	await get_tree().process_frame
 	var camp: OwnCamp = w.region.outdoor.own_camp
-	_ok("fire_lit", camp.fire_light != null)
-	_ok("fire_rest_dialogue", Dialogue.exists("own_fire"))
-	# liittolaisuus: lihaa tiedustelijalle
+	# liittolaisuus: lihaa tiedustelijalle, sitten liittyminen leiriin
 	GameState.run.pouch["raw_meat"] = 5
 	var sc := Dialogue.new("ember_scout")
 	_pick(sc, "Do the old ones eat well?")
@@ -84,7 +76,14 @@ func _run() -> void:
 	_pick(sc, "I brought meat.")
 	_ok("ember_food_claimed", Quests.claimed(world, "ember_food"))
 	sc = Dialogue.new("ember_scout")
-	_ok("crafter_offer_visible", _pick(sc, "I have lit a fire of my own."))
+	_pick(sc, "Let me stay at your fire.")
+	_ok("found_by_dialogue", Community.founded(world))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_ok("fire_lit", camp.fire_light != null)
+	_ok("fire_rest_dialogue", Dialogue.exists("own_fire"))
+	sc = Dialogue.new("ember_scout")
+	_ok("crafter_offer_visible", _pick(sc, "I sit at your fire now."))
 	_pick(sc, "Send the crafter.")
 	_ok("crafter_resident", Community.has_resident(world, "ember_crafter"))
 	await get_tree().process_frame

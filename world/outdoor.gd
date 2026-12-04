@@ -642,12 +642,13 @@ func _sites() -> void:
 				_site_camp(c)
 			"ember_camp":
 				_site_ember_camp(c)
+				camp_sites["ember_camp"] = c   # yhteisö = liittyminen tähän leiriin (decisions.md 4.12.)
 			"view":
 				_site_view(c)
 			"scorched_trail":
 				_site_scorched(c, st.get("path", []))
 			"camp_site":
-				camp_sites[str(st["id"])] = c
+				pass   # vanha oman leirin ehdokaspaikka: jää aukioksi
 	if not camp_sites.is_empty():
 		own_camp = OwnCamp.new()
 		own_camp.name = "OwnCamp"

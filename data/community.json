@@ -1,11 +1,11 @@
 {
  "_comment": "Oma yhteisö (näytös II, docs/sprintti_nayttos2.md; core/community.gd). Ensimmäinen polku: goblin-leiri. Paikat (sites) tunnistetaan maailmasta vanhoista nuotiokehistä; leiri kasvaa vaiheittain (stage 0 nuotio ja makuualusta, 1 asukkaiden teltat, 2 työpiste). Valta (influence) kertyy teoista; portaat avaavat päätöksiä. Ei laskureita ruudulla, ei seuraajia.",
- "found_message": "[This is your fire now. Rest here when you can.]",
+ "found_message": "[The old ones make room for you at their fire. Rest here when you can.]",
  "rank_message": "[At your fire they now see you as: %s]",
  "ranks": [
   {
    "at": 0,
-   "name": "Alone by the fire"
+   "name": "Newcomer at the fire"
   },
   {
    "at": 1,
@@ -25,32 +25,14 @@
   }
  ],
  "sites": {
-  "hollow": {
-   "name": "The sheltered hollow",
+  "ember_camp": {
+   "name": "The ember camp",
    "pos": [
-    -18,
-    18
+    14,
+    -14
    ],
-   "game": 0.8,
-   "seen": 0.5
-  },
-  "east_rise": {
-   "name": "The eastern rise",
-   "pos": [
-    47,
-    3
-   ],
-   "game": 1.0,
-   "seen": 0.8
-  },
-  "west_meadow": {
-   "name": "The western meadow",
-   "pos": [
-    -41,
-    16
-   ],
-   "game": 0.7,
-   "seen": 0.6
+   "game": 0.9,
+   "seen": 0.7
   }
  },
  "residents": {

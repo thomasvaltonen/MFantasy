@@ -52,6 +52,32 @@
        "goto": "own_fire_offer"
       },
       {
+       "text": "Let me stay at your fire.",
+       "when": {
+        "all": [
+         {
+          "quest": "ember_food",
+          "eq": 4
+         },
+         {
+          "community": "founded",
+          "eq": 0
+         }
+        ]
+       },
+       "do": [
+        {
+         "community": "found",
+         "site": "ember_camp"
+        },
+        {
+         "community": "influence",
+         "add": 0
+        }
+       ],
+       "goto": "joined"
+      },
+      {
        "text": "I was thrown into the pit. I climbed out.",
        "goto": "pit",
        "do": [
@@ -577,7 +603,7 @@
      ]
     },
     "own_fire_offer": {
-     "text": "Your own? Then you will need hands. We are too many mouths around one fire and too few hunters. The crafter goes with you, if you feed the fire. And one of ours went east after deer and did not come back.",
+     "text": "Then you will need hands of your own. We are too many mouths and too few hunters. The crafter will work for you, if you keep the fire fed. And one of ours went east after deer and did not come back.",
      "choices": [
       {
        "text": "Send the crafter.",
@@ -596,7 +622,10 @@
      ]
     },
     "own_fire_sent": {
-     "text": "The crafter walks to your fire tonight. Do not let it go out."
+     "text": "The crafter will sit with you tonight. Do not let the fire go out."
+    },
+    "joined": {
+     "text": "You fed the old ones. That is enough for a place by the fire. Sleep at the edge, where the smoke is thin, and the hunters will learn your smell."
     }
    }
   },
@@ -2122,71 +2151,11 @@
     }
    }
   },
-  "camp_site_hollow": {
-   "speaker": "Cold fire ring",
-   "nodes": {
-    "start": {
-     "text": "Stones in a ring, black inside. Low ground: the wind passes over, and the hills hide the smoke. Nobody has burned anything here for a long time.",
-     "choices": [
-      {
-       "text": "Light a fire here. This will be my place.",
-       "do": [
-        {
-         "community": "found",
-         "site": "hollow"
-        },
-        {
-         "community": "influence",
-         "add": 0
-        }
-       ],
-       "goto": "lit"
-      },
-      {
-       "text": "Not here."
-      }
-     ]
-    },
-    "lit": {
-     "text": "The first flames catch. It is a small fire, and it is yours."
-    }
-   }
-  },
-  "camp_site_east_rise": {
-   "speaker": "Cold fire ring",
-   "nodes": {
-    "start": {
-     "text": "Stones in a ring on the rise. The grass is trampled by animals; the wolves' paths pass close. Nobody has burned anything here for a long time.",
-     "choices": [
-      {
-       "text": "Light a fire here. This will be my place.",
-       "do": [
-        {
-         "community": "found",
-         "site": "east_rise"
-        },
-        {
-         "community": "influence",
-         "add": 0
-        }
-       ],
-       "goto": "lit"
-      },
-      {
-       "text": "Not here."
-      }
-     ]
-    },
-    "lit": {
-     "text": "The first flames catch. It is a small fire, and it is yours."
-    }
-   }
-  },
   "own_fire": {
    "speaker": "Your fire",
    "nodes": {
     "start": {
-     "text": "Your fire burns low. It is quiet here.",
+     "text": "The fire burns low. Your place at its edge is quiet.",
      "alt": [
       {
        "when": {
@@ -2200,7 +2169,7 @@
         "community": "stage",
         "gte": 1
        },
-       "text": "The fire is not only yours any more. Others sleep around it."
+       "text": "Your corner of the fire is not quiet any more. Others sleep beside you."
       }
      ],
      "choices": [
@@ -2226,7 +2195,7 @@
    "speaker": "Ember Crafter",
    "nodes": {
     "start": {
-     "text": "The scout said you had a fire and no hands. I have hands.",
+     "text": "The scout said you sit at the fire with no hands. I have hands.",
      "alt": [
       {
        "when": {
@@ -2519,7 +2488,7 @@
        "goto": "wait"
       },
       {
-       "text": "The wolves are dead. I have a fire. Come.",
+       "text": "The wolves are dead. The fire waits. Come.",
        "when": {
         "quest": "tracker_wolves",
         "eq": 3
@@ -2545,37 +2514,7 @@
      "text": "I will be here. I have nowhere else to be."
     },
     "done": {
-     "text": "A fire of your own? Then I hunt for it. I will find the way."
-    }
-   }
-  },
-  "camp_site_west_meadow": {
-   "speaker": "Cold fire ring",
-   "nodes": {
-    "start": {
-     "text": "Stones in a ring at the meadow's edge, under the western hills. The road is far; nobody passes by chance. Nobody has burned anything here for a long time.",
-     "choices": [
-      {
-       "text": "Light a fire here. This will be my place.",
-       "do": [
-        {
-         "community": "found",
-         "site": "west_meadow"
-        },
-        {
-         "community": "influence",
-         "add": 0
-        }
-       ],
-       "goto": "lit"
-      },
-      {
-       "text": "Not here."
-      }
-     ]
-    },
-    "lit": {
-     "text": "The first flames catch. It is a small fire, and it is yours."
+     "text": "You sit at the fire now? Then I hunt for it. I will find the way."
     }
    }
   }

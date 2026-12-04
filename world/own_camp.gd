@@ -37,7 +37,7 @@ func rebuild() -> void:
 		var c: Vector2 = sites[sid]
 		if sid == cur:
 			_build_camp(str(sid), c, int(Community.state(world).get("stage", 0)))
-		else:
+		elif sid != "ember_camp":
 			_cold_ring(str(sid), c, cur == "")
 	_stranded(world, cur != "")
 	outdoor._ember_taken.resize(taken)
@@ -81,6 +81,9 @@ func _cold_ring(sid: String, c: Vector2, claimable: bool) -> void:
 
 
 func _build_camp(sid: String, c: Vector2, stage: int) -> void:
+	if sid == "ember_camp":
+		_join_ember(c, stage)
+		return
 	var fire := _take(outdoor._place("orc_campfire", c, 0.3, 1.0, "own_fire"))
 	if fire == null:
 		return
@@ -126,8 +129,36 @@ func _build_camp(sid: String, c: Vector2, stage: int) -> void:
 		_take(outdoor._place("wooden_crate", c + side * 5.5 - away * 1.0, 0.5, 1.0, "own_work"))
 		_take(outdoor._place("wooden_barrel", c + side * 6.3 + away * 0.6, 0.0, 1.0))
 		_take(outdoor._place("clay_pot", c + side * 4.8 + away * 1.4, 0.0, 1.0))
-	var fire_pos := fire.global_position
-	var spots := [c - side * 2.4 + away * 1.6, c + side * 2.2 - away * 2.0, c - away * 2.6 + side * 0.4]
+	_residents(fire.global_position, [c - side * 2.4 + away * 1.6, c + side * 2.2 - away * 2.0, c - away * 2.6 + side * 0.4])
+
+
+## Liittyminen goblinien leiriin: ei omaa tulta, vaan pelaajan paikka leirin nuotion äärellä. Leirin tuli on yhteisön tuli
+## (lepo, yöhyökkäys), ja vaiheet tuovat tavarat ja asukkaat sen ympärille vapaille paikoille (eivät telttojen päälle).
+func _join_ember(c: Vector2, stage: int) -> void:
+	fire_light = outdoor.ember_light
+	if fire_light == null:
+		return
+	if not fire_light.is_in_group("light_sources"):
+		fire_light.add_to_group("light_sources")
+	var fire_pos := fire_light.global_position - Vector3(0, fire_light.position.y, 0)
+	var spawn := Vector2(float(outdoor.cfg["route"]["points"][0][0]), float(outdoor.cfg["route"]["points"][0][1]))
+	var away := (spawn - c).normalized() if spawn.distance_to(c) > 1.0 else Vector2(1, 0)   # leirin avoin puoli (sisäänkäynti)
+	var side := Vector2(away.y, -away.x)
+	var talk := DialogueTrigger.new()
+	talk.dialogue_id = "own_fire"
+	talk.speaker = "The fire"
+	add_child(talk)
+	talk.global_position = fire_pos + Vector3(0, 0.6, 0)
+	_take(outdoor._ember_piece("hay_bale", c + side * 4.5 + away * 2.5, c, "own_bed"))
+	if stage >= 1:
+		_take(outdoor._ember_piece("wooden_bench", c + side * 3.2 - away * 1.5, c, "own_bench"))
+	if stage >= 2:
+		_take(outdoor._ember_piece("wooden_crate", c + side * 6.5 - away * 0.5, c, "own_work"))
+		_take(outdoor._ember_piece("wooden_barrel", c + side * 7.0 + away * 1.5, c, "own_work"))
+	_residents(fire_pos, [c + side * 2.6 + away * 2.0, c + side * 2.2 - away * 2.6, c + away * 3.0 - side * 0.8])
+
+
+func _residents(fire_pos: Vector3, spots: Array) -> void:
 	var i := 0
 	var rdefs: Dictionary = Community.cfg().get("residents", {})
 	for rid in Community.state(GameState.world).get("residents", {}):

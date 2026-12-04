@@ -1,5 +1,5 @@
 extends GutTest
-## Oma leiri ulkona (world/own_camp.gd): ehdokaspaikat kylminä nuotiokehinä, perustaminen sytyttää valitun (valonlähde, lepo),
+## Yhteisö ulkona (world/own_camp.gd): pelaaja liittyy goblinien leiriin, jonka tuli on yhteisön tuli (valonlähde, lepo),
 ## asukkaat ilmestyvät tulen ääreen eivätkä seuraa pelaajaa, kiinni jäänyt asukas näkyy vain perustamisen jälkeen.
 
 var region: Region
@@ -29,22 +29,12 @@ func _triggers() -> Array:
 	return out
 
 
-func test_sites_are_cold_rings_before_founding() -> void:
+func test_joining_happens_at_the_goblin_camp_and_needs_no_cold_rings() -> void:
 	assert_not_null(_camp())
-	assert_eq(_camp().sites.size(), (DataDB.community["sites"] as Dictionary).size(), "jokainen data-paikka on maailmassa")
-	for sid in _camp().sites:
-		assert_has(_triggers(), "camp_site_" + str(sid))
-		assert_true(Dialogue.exists("camp_site_" + str(sid)))
+	assert_eq(_camp().sites.keys(), ["ember_camp"], "ainoa paikka on goblinien leiri")
+	assert_true(DataDB.community["sites"].has("ember_camp"))
+	assert_eq(_camp().find_children("*", "DialogueTrigger", true, false).size(), 0, "ei kylmiä nuotiokehiä")
 	assert_null(_camp().fire_light)
-	for sid in _camp().sites:   # paikka on tasainen
-		var c: Vector2 = _camp().sites[sid]
-		var lo := INF
-		var hi := -INF
-		for o in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 4), Vector2(0, -4)]:
-			var g: Variant = region.outdoor.ground_at(c.x + o.x, c.y + o.y)
-			lo = minf(lo, (g as Vector3).y)
-			hi = maxf(hi, (g as Vector3).y)
-		assert_lt(hi - lo, 0.6, "%s on tasainen" % sid)
 
 
 func test_founding_lights_the_fire_and_residents_gather() -> void:
@@ -55,7 +45,7 @@ func test_founding_lights_the_fire_and_residents_gather() -> void:
 	assert_not_null(_camp().fire_light, "tuli palaa")
 	assert_true(_camp().fire_light.is_in_group("light_sources"))
 	assert_has(_triggers(), "own_fire")
-	assert_does_not_have(_triggers(), "camp_site_" + sid, "perustettua ei voi perustaa uudelleen")
+	assert_eq(_camp().fire_light, region.outdoor.ember_light, "yhteisön tuli on leirin tuli")
 	assert_true(_camp().residents.has("stranded"), "kiinni jäänyt näkyy perustamisen jälkeen")
 	Community.invite(GameState.world, "ember_crafter")
 	Community.invite(GameState.world, "ember_tracker")
