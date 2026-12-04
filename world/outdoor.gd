@@ -305,9 +305,13 @@ func _trunk(pos: Vector3, radius: float, height: float) -> void:
 
 # --- Metsä -----------------------------------------------------------------------------
 
+var groves: Array = []   ## puuryhmät [keskus Vector2, säde]: metsä massoina (4.12. käyttäjä: puut eivät saa seistä yksin nurmella)
+
+
+## Metsä puuryhminä: latvukset limittyvät ryhmän sisällä (väli 2,6-3,6 m, isoja ja pieniä sekaisin), ryhmän alla tumma metsänpohja
+## (heijaste, Decal) ja reunalla matala aluskasvivyö, joka peittää runkojen tyvet. Reitin varsilla ryhmät tiheämmin (metsän seinä).
 func _forest() -> void:
 	var want := int(cfg.get("trees", 70))
-	var spacing := float(cfg.get("tree_spacing", 7.0))
 	var noise := FastNoiseLite.new()
 	noise.seed = rng.seed
 	noise.frequency = 0.03
@@ -315,48 +319,154 @@ func _forest() -> void:
 	var placed: Array = []
 	var trees := _ids("tree")
 	var has_route := (cfg.get("route", {}).get("points", []) as Array).size() >= 2
+	var half_route := float(cfg.get("route", {}).get("width", 9.0)) * 0.5
 	var b0 := sdf.bounds_min
 	var b1 := sdf.bounds_max
-	for _try in want * 20:
+	for _g in 400:
 		if stats["trees"] >= want:
 			break
-		var x := rng.randf_range(b0.x + 4.0, b1.x - 4.0)
-		var z := rng.randf_range(b0.z + 4.0, b1.z - 4.0)
-		if has_route and _try % 10 < 7:
-			var rp := _route_point(rng.randf(), rng.randf_range(4.6, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))   # 70 % yrityksistä reitin reunametsään
-			x = rp.x
-			z = rp.y
-		var rd := _route_dist(x, z)
-		if rd < float(cfg.get("route", {}).get("width", 9.0)) * 0.5:
-			continue   # reitti on puuton
-		var dense := rd < 14.0   # reitin reunoilla tiheä metsä (väli 4 m), kauempana harva (väli spacing) ja kohinan mukaan laikuittain
-		if (not dense and noise.get_noise_2d(x, z) < -0.1) or _blocked(x, z, 2.5 if dense else 6.0):   # reunametsä saa tulla lähemmäs kohteita (6 m vara söi 80 % reunan yrityksistä)
+		var c := Vector2(rng.randf_range(b0.x + 8.0, b1.x - 8.0), rng.randf_range(b0.z + 8.0, b1.z - 8.0))
+		if has_route and rng.randf() < 0.6:
+			c = _route_point(rng.randf(), rng.randf_range(half_route + 6.0, 18.0) * (1.0 if rng.randf() < 0.5 else -1.0))
+		elif noise.get_noise_2d(c.x, c.y) < 0.0:
 			continue
-		var sp := 4.0 if dense else spacing
-		var ok := true
-		for q in placed:
-			if Vector2(x, z).distance_to(q) < sp:
-				ok = false
+		var r := rng.randf_range(4.5, 9.0)
+		if _blocked(c.x, c.y, r * 0.6):
+			continue
+		var crowded := false
+		for gv in groves:
+			if c.distance_to(gv[0]) < (r + float(gv[1])) * 0.85:
+				crowded = true
 				break
-		if not ok:
+		if crowded:
 			continue
-		var g: Variant = ground_at(x, z)
-		if g == null or not _gentle(g, 0.82):
-			continue
-		if g.y < float(cfg.get("sand_y", -1000.0)) + 1.0:
-			continue   # ei puita hiekalla
-		placed.append(Vector2(x, z))
-		tree_points.append(Vector2(x, z))
-		var name_v: String = trees[rng.randi() % trees.size()]
-		var size_v := float(asset_defs()[name_v]["size"]) * rng.randf_range(0.85, 1.2)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)
-		if not per.has(name_v):
-			per[name_v] = []
-		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.1, 0)))   # mallin pohja lattiaan (origo voi poiketa pohjasta), upotus 10 cm
-		_trunk(g, clampf(size_v * 0.035, 0.25, 0.5), minf(size_v, 9.0) * 0.5)
-		stats["trees"] += 1
+		var n_here := 0
+		for _t in int(r * r * 0.5):
+			var q := c + Vector2.from_angle(rng.randf() * TAU) * r * sqrt(rng.randf())
+			if _route_dist(q.x, q.y) < half_route + 1.0 or _blocked(q.x, q.y, 1.5):
+				continue
+			var ok := true
+			for pq in placed:
+				if q.distance_to(pq) < 2.8:
+					ok = false
+					break
+			if not ok:
+				continue
+			var g: Variant = ground_at(q.x, q.y)
+			if g == null or not _gentle(g, 0.82) or g.y < float(cfg.get("sand_y", -1000.0)) + 1.0:
+				continue
+			placed.append(q)
+			tree_points.append(q)
+			var name_v: String = trees[rng.randi() % trees.size()]
+			var edge := q.distance_to(c) / r   # reunalla pienempiä, keskellä isoja: ryhmä kohoaa keskeltä
+			var size_v := float(asset_defs()[name_v]["size"]) * lerpf(rng.randf_range(1.0, 1.25), rng.randf_range(0.55, 0.85), edge)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)
+			if not per.has(name_v):
+				per[name_v] = []
+			(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.25, 0)))
+			_trunk(g, clampf(size_v * 0.035, 0.25, 0.5), minf(size_v, 9.0) * 0.5)
+			stats["trees"] += 1
+			n_here += 1
+		if n_here >= 2:
+			groves.append([c, r])
 	for n in per:
 		_multimesh(_mesh_of(MESHY + str(n) + ".glb"), per[n], true, 150.0, 55.0, 24.0)
+	_grove_floor()
+	_grove_undergrowth()
+
+
+## Tumma metsänpohja jokaisen ryhmän alle: pehmeäreunainen heijaste maahan (varjo + multa), jolloin ryhmä istuu maassa.
+func _grove_floor() -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.16, 0.14, 0.08, 0.85))
+	grad.set_color(1, Color(0.16, 0.14, 0.08, 0.0))
+	grad.add_point(0.55, Color(0.16, 0.14, 0.08, 0.7))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	for gv in groves:
+		var c: Vector2 = gv[0]
+		var r: float = gv[1]
+		var g: Variant = ground_at(c.x, c.y)
+		if g == null:
+			continue
+		var d := Decal.new()
+		d.texture_albedo = tex
+		d.size = Vector3(r * 2.0 + 7.0, 8.0, r * 2.0 + 7.0)
+		d.upper_fade = 0.2
+		d.lower_fade = 0.2
+		d.cull_mask = 1
+		d.distance_fade_enabled = true
+		d.distance_fade_begin = 140.0
+		d.distance_fade_length = 20.0
+		add_child(d)
+		d.position = to_local(g) if is_inside_tree() else g
+		d.rotation.y = rng.randf() * TAU
+
+
+## Aluskasvivyö ryhmän reunalle (isot, osin maahan upotetut pensaat ja lehtikasvit) ja varjokasvit ryhmän sisälle runkojen juurille.
+const UNDERGROWTH := ["Bush_Common", "Bush_Common", "Bush_Common", "Fern_1"]
+
+
+func _grove_undergrowth() -> void:
+	var per: Dictionary = {}
+	var half_route := float(cfg.get("route", {}).get("width", 9.0)) * 0.5
+	for gv in groves:
+		var c: Vector2 = gv[0]
+		var r: float = gv[1]
+		var n := int(TAU * r / 1.3)
+		for i in n:
+			var ang := TAU * float(i) / float(n) + rng.randf_range(-0.2, 0.2)
+			var q := c + Vector2.from_angle(ang) * (r + rng.randf_range(-1.2, 0.8))
+			_undergrowth_at(per, q, half_route, rng.randf_range(1.3, 2.1))
+		for tp in tree_points:
+			if (tp as Vector2).distance_to(c) < r + 0.5 and rng.randf() < 0.7:
+				_undergrowth_at(per, tp + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.6, 1.4), half_route, rng.randf_range(0.9, 1.4))
+	for name_v in per:
+		var mesh := _mesh_of(NATURE + str(name_v) + ".gltf")
+		if name_v == "Bush_Common":
+			mesh = _green_leaves(mesh)
+		_multimesh(mesh, per[name_v], true, 90.0, 35.0, 20.0)
+
+
+## Pensasmallin lehtitekstuuri on punertava (kierrepuun lehdet); vihreä kopio puiden lehtitekstuurilla, jotta aluskasvit ovat samaa metsää.
+static func _green_leaves(mesh: Mesh) -> Mesh:
+	if mesh == null:
+		return null
+	var out := mesh.duplicate() as Mesh
+	var tex := load(NATURE + "Leaves_GiantPine_C.png") as Texture2D
+	for i in out.get_surface_count():
+		var m := out.surface_get_material(i) as BaseMaterial3D
+		if m != null and m.albedo_texture != null and m.albedo_texture.resource_path.contains("Leaves"):
+			m = m.duplicate() as BaseMaterial3D
+			m.albedo_texture = tex
+			m.albedo_color = Color(0.85, 0.95, 0.8)
+			out.surface_set_material(i, m)
+	return out
+
+
+func _undergrowth_at(per: Dictionary, q: Vector2, half_route: float, sc: float) -> void:
+	if _route_dist(q.x, q.y) < half_route + 0.5 or _blocked(q.x, q.y, 0.5):
+		return
+	var g: Variant = ground_at(q.x, q.y)
+	if g == null or not _gentle(g, 0.7):
+		return
+	var name_v: String = UNDERGROWTH[rng.randi() % UNDERGROWTH.size()]
+	if name_v == "Fern_1":
+		sc *= 0.7
+	var up := Vector3.UP.lerp(_ground_normal(g), 0.7).normalized()
+	var right := up.cross(Vector3.FORWARD).normalized()
+	var basis := (Basis(right, up, right.cross(up)).orthonormalized() * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.0), sc))
+	var h := _aabb_height(NATURE + name_v + ".gltf") * sc
+	var at: Vector3 = (g as Vector3) + up * (_base_offset(NATURE + name_v + ".gltf") * sc) - Vector3(0, h * 0.3, 0)   # kolmannes maan sisään: ei liimattua pohjaa
+	if not per.has(name_v):
+		per[name_v] = []
+	(per[name_v] as Array).append(Transform3D(basis, at))
+	stats["small"] += 1
 
 
 # --- Ruoho ja pienkasvillisuus -----------------------------------------------------------
@@ -367,8 +477,8 @@ func _grass() -> void:
 	var per: Dictionary = {}
 	var b0 := sdf.bounds_min
 	var b1 := sdf.bounds_max
-	for _try in want * 3:
-		if stats["grass"] + stats["small"] >= want:
+	for _try in want * 8:
+		if stats["grass"] >= want:
 			break
 		var x := rng.randf_range(b0.x + 3.0, b1.x - 3.0)
 		var z := rng.randf_range(b0.z + 3.0, b1.z - 3.0)
@@ -377,6 +487,8 @@ func _grass() -> void:
 		var g: Variant = ground_at(x, z)
 		if g == null or g.y < sand_y + 0.8 or not _gentle(g, 0.8):
 			continue
+		if not _near_grove(Vector2(x, z), 4.0):
+			continue   # avoin nurmi pysyy puhtaana: ruoho vain metsän reunoilla
 		var small := false   # pensaat, kukat, kivet ja sienet ryhminä (_clumps), eivät tasaisesti siroteltuina
 		var pool: Array = GRASS
 		var name_v: String = pool[rng.randi() % pool.size()]
@@ -399,6 +511,13 @@ func _grass() -> void:
 ## Pienet kasvit ja kivet ryhminä luonteville paikoille (4.12.2026, käyttäjä: tasaisesti siroteltuina ne näyttivät päälle liimatuilta):
 ## pensaat ja saniaiset puiden juurelle, sienet varjoon puiden viereen, kukat avoimille niityille laikkuina, kivet rinteisiin ja kalliopaljastumien juurelle.
 ## Jokainen kallistuu maan mukaan ja painuu osittain maahan (kivet syvemmälle), koko vaihtelee ryhmän sisällä.
+func _near_grove(p: Vector2, extra: float) -> bool:
+	for gv in groves:
+		if p.distance_to(gv[0]) < float(gv[1]) + extra:
+			return true
+	return false
+
+
 func _clumps(per: Dictionary, want: int) -> void:
 	var b0 := sdf.bounds_min
 	var b1 := sdf.bounds_max
