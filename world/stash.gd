@@ -66,7 +66,7 @@ func _settle_flat() -> void:
 		for k in 8:
 			var a := TAU * float(k) / 8.0
 			var at := base + Vector3(cos(a), 0.0, sin(a)) * float(r)
-			var g := region.floor_physical(at.x, at.z, base.y + 1.0)
+			var g := _ray_floor(region, at.x, at.z, base.y + 1.0)
 			if g.y == -INF or absf(g.y - base.y) > 0.7:
 				continue
 			var score := _slope_at(region, g) + float(r) * 0.04
@@ -77,12 +77,21 @@ func _settle_flat() -> void:
 	global_position = Vector3(best.x, f.y if f.y != -INF else best.y, best.z)
 
 
+## Lattia suoraan säteellä `top`-korkeudelta 2 m alas. Kaikki kätkön kyselyt hyväksyvät vain alle 0,8 m:n poikkeaman, joten SDF-lattiahakua
+## (Region.floor_physical, noin 1 ms/kutsu) ei tarvita; satoja kyselyjä per kätkö teki alueen latauksesta 3–4 s hitaamman (yötyö 4.12.).
+func _ray_floor(region: Region, x: float, z: float, top: float) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, top, z), Vector3(x, top - 2.0, z), 1)
+	q.hit_back_faces = false
+	var hit := region.get_world_3d().direct_space_state.intersect_ray(q)
+	return Vector3(x, -INF, z) if hit.is_empty() else Vector3(x, (hit["position"] as Vector3).y, z)
+
+
 ## Suurin korkeusero 0,7 m säteellä (m).
 func _slope_at(region: Region, at: Vector3) -> float:
 	var worst := 0.0
 	for k in 8:
 		var a := TAU * float(k) / 8.0
-		var g := region.floor_physical(at.x + cos(a) * 0.7, at.z + sin(a) * 0.7, at.y + 1.0)
+		var g := _ray_floor(region, at.x + cos(a) * 0.7, at.z + sin(a) * 0.7, at.y + 1.0)
 		worst = maxf(worst, 1.5 if g.y == -INF else absf(g.y - at.y))
 	return worst
 
@@ -240,7 +249,7 @@ func _ground(local: Vector3) -> float:
 	if region == null or not is_inside_tree():
 		return 0.0
 	var w := global_transform * local
-	var g := region.floor_physical(w.x, w.z, global_position.y + 0.9)
+	var g := _ray_floor(region, w.x, w.z, global_position.y + 0.9)
 	if g.y == -INF or absf(g.y - global_position.y) > 0.8:
 		return 0.0
 	return g.y - global_position.y

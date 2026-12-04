@@ -104,6 +104,9 @@ func _run() -> void:
 		if not ok:
 			return _finish(rid, str(_seg.get("why", "")))
 		var tr := _transition(tid)
+		var nd: Dictionary = DataDB.region_def(str(tr.def["to"]))
+		_seg["next_cached"] = nd.has("cave") and CaveWorld.is_cached(nd["cave"], "region_" + str(tr.def["to"]))
+		_seg["warming"] = w._warm_thread != null and w._warm_thread.is_alive()
 		var tl := Time.get_ticks_msec()
 		w._on_transition(tr)
 		await get_tree().process_frame
