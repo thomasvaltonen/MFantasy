@@ -807,6 +807,341 @@
        "eq": 1
       },
       "temper": "territorial"
+     },
+     {
+      "id": "e_wounded",
+      "species": "road_traveller",
+      "pos": [
+       205,
+       5
+      ],
+      "route": [
+       [
+        205,
+        5
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "passive",
+      "hours": [
+       6,
+       19
+      ],
+      "chance": 0.6,
+      "talk": {
+       "dialogue": "road_wounded",
+       "name": "Traveller"
+      }
+     },
+     {
+      "id": "e_rob1",
+      "species": "road_bandit",
+      "pos": [
+       248,
+       -3
+      ],
+      "route": [
+       [
+        248,
+        -3
+       ],
+       [
+        254,
+        -2
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "aggressive",
+      "hours": [
+       8,
+       20
+      ],
+      "chance": 0.5,
+      "chance_key": "robbery",
+      "kill_counter": "robbery_bandits"
+     },
+     {
+      "id": "e_rob2",
+      "species": "road_bandit",
+      "pos": [
+       256,
+       4
+      ],
+      "route": [
+       [
+        256,
+        4
+       ],
+       [
+        250,
+        3
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "aggressive",
+      "hours": [
+       8,
+       20
+      ],
+      "chance": 0.5,
+      "chance_key": "robbery",
+      "kill_counter": "robbery_bandits"
+     },
+     {
+      "id": "e_rob3",
+      "species": "road_traveller",
+      "pos": [
+       252,
+       1
+      ],
+      "route": [
+       [
+        252,
+        1
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "passive",
+      "hours": [
+       8,
+       20
+      ],
+      "chance": 0.5,
+      "chance_key": "robbery",
+      "talk": {
+       "dialogue": "road_robbed",
+       "name": "Traveller"
+      }
+     },
+     {
+      "id": "e_nw1",
+      "species": "gray_wolf",
+      "pos": [
+       330,
+       2
+      ],
+      "route": [
+       [
+        330,
+        2
+       ],
+       [
+        316,
+        -2
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "territorial",
+      "hours": [
+       21,
+       5
+      ],
+      "chance": 0.7,
+      "chance_key": "night_wolves"
+     },
+     {
+      "id": "e_nw2",
+      "species": "gray_wolf",
+      "pos": [
+       333,
+       -3
+      ],
+      "route": [
+       [
+        318,
+        3
+       ],
+       [
+        334,
+        0
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "territorial",
+      "hours": [
+       21,
+       5
+      ],
+      "chance": 0.7,
+      "chance_key": "night_wolves"
+     },
+     {
+      "id": "e_nw3",
+      "species": "gray_wolf",
+      "pos": [
+       327,
+       5
+      ],
+      "route": [
+       [
+        327,
+        5
+       ],
+       [
+        340,
+        1
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "territorial",
+      "hours": [
+       21,
+       5
+      ],
+      "chance": 0.7,
+      "chance_key": "night_wolves"
+     },
+     {
+      "id": "e_nf1",
+      "species": "road_bandit",
+      "pos": [
+       182,
+       -12
+      ],
+      "route": [
+       [
+        182,
+        -12
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "territorial",
+      "hours": [
+       20,
+       4
+      ],
+      "chance": 0.5,
+      "chance_key": "night_fire"
+     },
+     {
+      "id": "e_nf2",
+      "species": "road_bandit",
+      "pos": [
+       185,
+       -14
+      ],
+      "route": [
+       [
+        185,
+        -14
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "territorial",
+      "hours": [
+       20,
+       4
+      ],
+      "chance": 0.5,
+      "chance_key": "night_fire"
+     },
+     {
+      "id": "e_h1",
+      "species": "wild_horse",
+      "pos": [
+       120,
+       16
+      ],
+      "route": [
+       [
+        120,
+        16
+       ],
+       [
+        128,
+        20
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "passive",
+      "hours": [
+       6,
+       18
+      ],
+      "chance": 0.8,
+      "chance_key": "herd"
+     },
+     {
+      "id": "e_h2",
+      "species": "wild_horse",
+      "pos": [
+       124,
+       19
+      ],
+      "route": [
+       [
+        124,
+        19
+       ],
+       [
+        116,
+        15
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "passive",
+      "hours": [
+       6,
+       18
+      ],
+      "chance": 0.8,
+      "chance_key": "herd"
+     },
+     {
+      "id": "e_h3",
+      "species": "wild_horse",
+      "pos": [
+       118,
+       20
+      ],
+      "route": [
+       [
+        118,
+        20
+       ],
+       [
+        126,
+        14
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "passive",
+      "hours": [
+       6,
+       18
+      ],
+      "chance": 0.8,
+      "chance_key": "herd"
+     },
+     {
+      "id": "e_pilgrim",
+      "species": "road_pilgrim",
+      "pos": [
+       266,
+       -18
+      ],
+      "route": [
+       [
+        266,
+        -18
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "passive",
+      "hours": [
+       16,
+       22
+      ],
+      "chance": 0.5,
+      "talk": {
+       "dialogue": "road_pilgrim",
+       "name": "Pilgrim"
+      }
      }
     ],
     "rooms": [

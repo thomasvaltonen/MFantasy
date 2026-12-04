@@ -141,3 +141,21 @@ func test_the_forest_feud_has_four_endings_and_a_story_can_undo_a_decision() -> 
 	assert_eq(Community.decision(w, "traps"), 1, "a council decision stays")
 	Community.decide(w, "traps", 0, true)
 	assert_eq(Community.decision(w, "traps"), 0, "a story consequence can undo it")
+
+
+func test_road_events_roll_together_and_keep_their_hours() -> void:
+	var w := _world()
+	GameState.world = w
+	var group: Array = []
+	for wd in DataDB.region_def("r6")["strip"]["wanderers"]:
+		if str(wd.get("chance_key", "")) == "robbery":
+			group.append(wd)
+	assert_eq(group.size(), 3)
+	w.game_hours = 12.0
+	var first := Region.wanderer_present(group[0])
+	for wd in group:
+		assert_eq(Region.wanderer_present(wd), first, "a road event appears whole or not at all")
+	w.game_hours = 2.0
+	for wd in group:
+		assert_false(Region.wanderer_present(wd), "the robbery happens by day")
+	GameState.world = null

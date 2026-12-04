@@ -2254,7 +2254,7 @@ static func wanderer_present(w: Dictionary) -> bool:
 			return false
 	if w.has("chance"):
 		var sd := int(GameState.world.world_seed) if GameState.world != null else 0
-		if float(absi(hash(str(w["id"]) + "|" + str(sd))) % 1000) / 1000.0 >= float(w["chance"]):
+		if float(absi(hash(str(w.get("chance_key", w["id"])) + "|" + str(sd))) % 1000) / 1000.0 >= float(w["chance"]):   # chance_key: ryhmä arpoo yhdessä (tien tapahtuma)
 			return false
 	return true
 

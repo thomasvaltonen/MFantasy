@@ -776,6 +776,21 @@
       },
       {
        "when": {
+        "all": [
+         {
+          "time": "night",
+          "gte": 1
+         },
+         {
+          "rank": true,
+          "lt": 2
+         }
+        ]
+       },
+       "text": "Gate's barred after dark for strangers. You can stand there all night, or you can come back at dawn."
+      },
+      {
+       "when": {
         "flag": "village_wary",
         "gte": 1
        },
@@ -965,14 +980,22 @@
        "when": {
         "all": [
          {
-          "flag": "hooded",
-          "gte": 1
+          "time": "night",
+          "eq": 0
          },
          {
-          "not": {
-           "flag": "village_wary",
-           "gte": 1
-          }
+          "all": [
+           {
+            "flag": "hooded",
+            "gte": 1
+           },
+           {
+            "not": {
+             "flag": "village_wary",
+             "gte": 1
+            }
+           }
+          ]
          }
         ]
        },
@@ -1055,16 +1078,24 @@
        "when": {
         "all": [
          {
-          "rank": true,
-          "gte": 2
+          "time": "night",
+          "eq": 0
          },
          {
-          "flag": "hooded",
-          "gte": 1
-         },
-         {
-          "pouch": "mineral",
-          "gte": 10
+          "all": [
+           {
+            "rank": true,
+            "gte": 2
+           },
+           {
+            "flag": "hooded",
+            "gte": 1
+           },
+           {
+            "pouch": "mineral",
+            "gte": 10
+           }
+          ]
          }
         ]
        },
@@ -1136,16 +1167,24 @@
        "when": {
         "all": [
          {
-          "story": "feud_end",
-          "eq": 2
+          "time": "night",
+          "eq": 0
          },
          {
-          "rank": true,
-          "lt": 2
-         },
-         {
-          "pouch": "mineral",
-          "gte": 12
+          "all": [
+           {
+            "story": "feud_end",
+            "eq": 2
+           },
+           {
+            "rank": true,
+            "lt": 2
+           },
+           {
+            "pouch": "mineral",
+            "gte": 12
+           }
+          ]
          }
         ]
        },
@@ -1169,6 +1208,13 @@
       }
      ],
      "alt": [
+      {
+       "when": {
+        "time": "night",
+        "gte": 1
+       },
+       "text": "Shutters are down. Come back by daylight, or try the inn: it never closes."
+      },
       {
        "when": {
         "story": "feud_end",
@@ -4429,6 +4475,13 @@
         "gte": 2
        },
        "text": "Back again. You have a usual seat now. Do not let it go to your head."
+      },
+      {
+       "when": {
+        "time": "night",
+        "gte": 1
+       },
+       "text": "Late. Good. The late ones drink less and pay more. Sit."
       }
      ]
     },
@@ -4654,18 +4707,26 @@
        "when": {
         "all": [
          {
-          "flag": "hooded",
-          "gte": 1
+          "time": "night",
+          "eq": 0
          },
          {
-          "not": {
-           "flag": "village_wary",
-           "gte": 1
-          }
-         },
-         {
-          "rank": true,
-          "gte": 1
+          "all": [
+           {
+            "flag": "hooded",
+            "gte": 1
+           },
+           {
+            "not": {
+             "flag": "village_wary",
+             "gte": 1
+            }
+           },
+           {
+            "rank": true,
+            "gte": 1
+           }
+          ]
          }
         ]
        },
@@ -4714,28 +4775,36 @@
        "when": {
         "all": [
          {
-          "any": [
-           {
-            "quest": "ember_watch",
-            "eq": 4
-           },
-           {
-            "quest": "chief_trail",
-            "eq": 4
-           }
-          ]
-         },
-         {
-          "story": "mine_bar",
+          "time": "night",
           "eq": 0
          },
          {
-          "rank": true,
-          "gte": 1
-         },
-         {
-          "pouch": "mineral",
-          "gte": 8
+          "all": [
+           {
+            "any": [
+             {
+              "quest": "ember_watch",
+              "eq": 4
+             },
+             {
+              "quest": "chief_trail",
+              "eq": 4
+             }
+            ]
+           },
+           {
+            "story": "mine_bar",
+            "eq": 0
+           },
+           {
+            "rank": true,
+            "gte": 1
+           },
+           {
+            "pouch": "mineral",
+            "gte": 8
+           }
+          ]
          }
         ]
        },
@@ -4756,6 +4825,13 @@
       }
      ],
      "alt": [
+      {
+       "when": {
+        "time": "night",
+        "gte": 1
+       },
+       "text": "Shutters are down. Come back by daylight, or try the inn: it never closes."
+      },
       {
        "when": {
         "flag": "village_wary",
@@ -5271,6 +5347,200 @@
      "choices": [
       {
        "text": "Keep it safe.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "road_wounded": {
+   "speaker": "Traveller",
+   "nodes": {
+    "start": {
+     "text": "Stay back. Or don't. I cannot run anyway. Something bit me on the road and I have been sitting here since dawn.",
+     "choices": [
+      {
+       "text": "Bind the wound. (2 glowing caps)",
+       "when": {
+        "all": [
+         {
+          "counter": "helped_wounded",
+          "eq": 0
+         },
+         {
+          "pouch": "glow_mushroom",
+          "gte": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "glow_mushroom",
+         "count": 2
+        },
+        {
+         "counter": "helped_wounded",
+         "add": 1
+        },
+        {
+         "give": "mineral",
+         "count": 4
+        },
+        {
+         "rep": "humans",
+         "delta": 4
+        }
+       ],
+       "goto": "thanks"
+      },
+      {
+       "text": "Where did it bite you?",
+       "goto": "where"
+      },
+      {
+       "text": "Leave him."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "counter": "helped_wounded",
+        "gte": 1
+       },
+       "text": "You again. The leg holds. I will tell the village a stranger in a hood did a kind thing."
+      }
+     ]
+    },
+    "where": {
+     "text": "Past the stones, where the trees close in. Grey, low, fast. More than one at night, they say.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "thanks": {
+     "text": "That stings, and then it does not. Here. It is not much. It is more than I would have given a goblin yesterday.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "road_robbed": {
+   "speaker": "Traveller",
+   "nodes": {
+    "start": {
+     "text": "Help! They want the cart, and then they want me!",
+     "choices": [
+      {
+       "text": "It is over. They are down.",
+       "when": {
+        "all": [
+         {
+          "counter": "robbery_bandits",
+          "gte": 2
+         },
+         {
+          "counter": "saved_traveller",
+          "eq": 0
+         }
+        ]
+       },
+       "do": [
+        {
+         "counter": "saved_traveller",
+         "add": 1
+        },
+        {
+         "gear": 1
+        },
+        {
+         "rep": "humans",
+         "delta": 6
+        },
+        {
+         "message": "[The traveller presses something into your hands and runs for the village]"
+        }
+       ],
+       "goto": "saved"
+      },
+      {
+       "text": "Not my fight."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "counter": "saved_traveller",
+        "gte": 1
+       },
+       "text": "You. You saved my neck. The village will hear it from me."
+      },
+      {
+       "when": {
+        "counter": "robbery_bandits",
+        "gte": 2
+       },
+       "text": "Are they... are they dead? Gods. Thank you. Thank you."
+      }
+     ]
+    },
+    "saved": {
+     "text": "Take it, take it. I was carrying it to the smith anyway.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "road_pilgrim": {
+   "speaker": "Pilgrim",
+   "nodes": {
+    "start": {
+     "text": "The stones were raised by people who were afraid of something. I walk here at dusk to remember being afraid.",
+     "choices": [
+      {
+       "text": "Afraid of what?",
+       "goto": "lore"
+      },
+      {
+       "text": "Rest with me a while.",
+       "when": {
+        "counter": "pilgrim_rest",
+        "eq": 0
+       },
+       "do": [
+        {
+         "counter": "pilgrim_rest",
+         "add": 1
+        },
+        {
+         "heal": 1
+        },
+        {
+         "message": "[You sit by the stones until the ache leaves]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Safe road."
+      }
+     ]
+    },
+    "lore": {
+     "text": "Of what came out of the mountain, the first time. And of what went into the ground, the last time. Both, I think, will come back.",
+     "choices": [
+      {
+       "text": "...",
        "goto": "start"
       }
      ]

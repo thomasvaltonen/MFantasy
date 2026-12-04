@@ -70,6 +70,8 @@ func ctx() -> Dictionary:
 		out["rank"] = Quests.rank(world)
 		out["community"] = Community.ctx(world)
 		out["story"] = world.flags.get("story", {})
+		var hr := Ecology.hour_of(world.play_seconds)
+		out["time"] = {"hour": hr, "night": 1.0 if Ecology.is_night(hr) else 0.0}
 		out["supplies"] = {"ember": Quests.supplies_ready(world, "ember"), "rite": Quests.supplies_ready(world, "rite")}
 	return out
 

@@ -175,6 +175,8 @@ func trust_mult() -> float:
 	var m := float(tm[mini(Quests.rank(GameState.world), tm.size() - 1)])
 	if float((GameState.world.flags.get("story", {}) as Dictionary).get("vouched", 0.0)) >= 1.0:
 		m *= float(cfg().get("vouched_mult", 1.0))   # joku luotettu on puhunut puolesta
+	if Ecology.is_night(Ecology.hour_of(GameState.world.play_seconds)) and Quests.rank(GameState.world) < 2:
+		m *= float(cfg().get("night_stranger_mult", 1.0))   # V6: portti on yöllä kiinni vierailta; tuntematon kulkija pimeällä herättää epäilyksiä nopeammin
 	var feud := str(int(float((GameState.world.flags.get("story", {}) as Dictionary).get("feud_end", 0.0))))
 	return m * float((cfg().get("feud_mult", {}) as Dictionary).get(feud, 1.0))   # V4: leirin puolelle asettunut tunnetaan kylässä
 

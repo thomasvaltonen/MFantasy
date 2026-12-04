@@ -53,7 +53,7 @@ Konkreettiset tarpeet törmäävät (suunnitelma_nayttos2 kohta 2): leirin mets�
 ### V5. Retket ja huipennus (noin 2 sessiota) — tehty 4.12. (kaivoksen oikotie, solan koukku, huipun tehtävä, laitumen lentäjä)
 Harjanne ja sen lentäjä (tehtävä on, reitti ja paikka viimeistellään), poltettu sola päällikön jäljille (tarinan koukku loppuun), kaivoksen suun avaaminen ja yhteys luolaan (näytöksen III silta, oikotie), vuoren jättiläisen kiivettävä reitti (päätös 26.11.). **Käyttäjän lisäys 4.12.:** luolansuu nostetaan metsän tasolle ja upotetaan luolan yläpuolella olevaan kivirakenteeseen; kivirakenne laajennetaan vuoreksi, jonka huipulla on lohikäärme (yksi jättiläisistä); **tehty 4.12.** (sisäinen käytävä kraateriin). Tavoite +10 min.
 
-### V6. Elävä tie ja vuorokausi (noin 1–2 sessiota)
+### V6. Elävä tie ja vuorokausi (noin 1–2 sessiota) — tehty 4.12. (6 tien tapahtumaa, kauppa ja epäily vuorokauden mukaan)
 Tien tapahtumat (3.5), päivä/yö-erot sisällössä (eri kulkijat, eri tehtävät, leirin yötuli, kylän portti kiinni yöllä), saaliseläinten laumat aukioilla. Ei koriste-efektejä (käyttäjän linja), vain pelillisiä eroja.
 
 ### V7. Tasapaino ja tahti (jatkuva, vahvimmin lopussa)
