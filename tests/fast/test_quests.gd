@@ -95,3 +95,31 @@ func test_the_smoke_names_a_form_the_current_one_can_grow_into() -> void:
 			hints.append(str(DataDB.forms[fid].get("hint", "")))
 	var said := Dialogue.rite_hint(run)
 	assert_true(hints.any(func(h: String) -> bool: return said.contains(h)) or said.contains("cannot read"), said)
+
+
+func test_a_search_counts_only_after_the_task_is_taken() -> void:
+	var w := _world()
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	Quests.record_visit(w, "child_hollow")   # kävi paikalla ennen tehtävää: ei löytöä
+	Quests.accept(w, "lost_child")
+	assert_eq(Quests.state(w, run, "lost_child"), Quests.ACTIVE)
+	Quests.record_visit(w, "child_hollow")
+	assert_eq(Quests.state(w, run, "lost_child"), Quests.READY)
+
+
+func test_villagers_keep_a_daily_rhythm() -> void:
+	var v := Villager.new()
+	var work := [Vector3(1, 0, 0), Vector3.ZERO, "work"]
+	var idle := [Vector3(2, 0, 0), Vector3.ZERO, "idle"]
+	var inn_seat := [Vector3(9, 0, 9), Vector3.ZERO, "idle"]
+	v.spots = [work, idle]
+	v.evening = [inn_seat]
+	assert_eq(v.pick_spot(18.5), inn_seat, "evenings at the inn")
+	var works := 0
+	for i in 40:
+		if v.pick_spot(8.0) == work:
+			works += 1
+	assert_gt(works, 20, "mornings mostly at work")
+	v.wary = true
+	assert_ne(v.pick_spot(18.5), inn_seat, "a wary village stays out of the inn")
+	v.free()

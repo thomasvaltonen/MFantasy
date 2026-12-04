@@ -72,6 +72,18 @@ func _ready() -> void:
 		fc.look_at(Vector3(float(cv[3]), float(cv[4]), float(cv[5])))
 		fc.current = true
 		p.visible = false   # pelaaja jää aloituspaikkaan (kohteen viereen siirretty pelaaja voi joutua taisteluun ja kuolla, jolloin kuva ei valmistu)
+	elif mode.begins_with("inn:"):   # majatalo: inn:<x>,<y>,<z>,<kohde x>,<kohde y>,<kohde z> rakennuksen omissa koordinaateissa (ovi +z)
+		var iv := mode.substr(4).split(",")
+		var inn: Inn = reg.outdoor.inn
+		print("INN ", inn.global_position, " yaw ", inn.rotation.y)
+		var ic := Camera3D.new()
+		ic.far = 220.0
+		ic.fov = 70.0
+		add_child(ic)
+		ic.global_position = inn.global_transform * Vector3(float(iv[0]), float(iv[1]), float(iv[2]))
+		ic.look_at(inn.global_transform * Vector3(float(iv[3]), float(iv[4]), float(iv[5])))
+		ic.current = true
+		p.visible = false
 	elif mode.begins_with("top"):   # top tai top:<x>,<z>,<koko>
 		var cam := Camera3D.new()
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL

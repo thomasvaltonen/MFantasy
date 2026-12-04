@@ -1,5 +1,5 @@
 {
- "_comment": "Tasks that grow out of the world (core/quests.gd). A giver offers them through dialogue; deeds count even before accepting. goal types: kill {species,count}, deliver {item,count}, visit {place}, giants {count}, story {story,value} (saved story mark), counter {counter,count} (run counter, e.g. a wanderer kill_counter). starts_on: place that starts the task without a giver (start_message). requires: condition over story marks and counters. Places: region + x/z, x/z_off (forest strip) or room (forest room). Prerequisites: after (claimed task), rank (index in ranks). Reward: standing, rep{faction:delta}, give{item:count}, gear tier, skill_points, message.",
+ "_comment": "Tasks that grow out of the world (core/quests.gd). A giver offers them through dialogue; deeds count even before accepting. goal types: kill {species,count}, deliver {item,count}, visit {place, fresh: only after accepting; found_message}, giants {count}, story {story,value} (saved story mark), counter {counter,count} (run counter, e.g. a wanderer kill_counter). starts_on: place that starts the task without a giver (start_message). requires: condition over story marks and counters. Places: region + x/z, x/z_off (forest strip) or room (forest room). Prerequisites: after (claimed task), rank (index in ranks). Reward: standing, rep{faction:delta}, give{item:count}, gear tier, skill_points, message.",
  "blessing_vs_giants": 0.3,
  "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
  "places": {
@@ -9,7 +9,8 @@
   "overturned_cart": {"region": "r6", "x": 132, "z_off": 7, "radius": 7},
   "bandit_hideout": {"region": "r6", "room": "hideout", "radius": 10},
   "far_clearing": {"region": "r6", "room": "cache", "radius": 8},
-  "bark_hall": {"region": "r6", "room": "guardian_hall", "radius": 12}
+  "bark_hall": {"region": "r6", "room": "guardian_hall", "radius": 12},
+  "child_hollow": {"region": "r6", "x": 314, "z_off": 34, "radius": 6}
  },
  "quests": {
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
@@ -30,6 +31,9 @@
   "tracker_vipers": {"title": "Snakes in the grass", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "kill", "species": "grass_viper", "count": 2}, "reward": {"influence": 1, "give": {"raw_meat": 2}, "rep": {"hearth": 3}}},
   "bark_hall": {"title": "The hall of bark", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "visit", "place": "bark_hall"}, "reward": {"influence": 1, "skill_points": 1, "rep": {"hearth": 3}, "message": "[You have seen the hall. The tracker will not ask how close you came]"}},
   "mend_wounded": {"title": "Bitten in the dark", "giver": "Ember Tracker", "requires": {"story": "raid_seen", "gte": 1}, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 3}, "reward": {"influence": 2, "give": {"raw_meat": 1}, "rep": {"hearth": 5}, "message": "[The camp sleeps easier. They saw who fed the wound]"}},
-  "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
+  "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}},
+  "lost_child": {"title": "Berries past the clearing", "giver": "Boy", "goal": {"type": "visit", "place": "child_hollow", "fresh": true}, "found_message": "[A small shape under the roots. She stares, then runs for the road without a word]", "reward": {"standing": 2, "give": {"mineral": 3}, "rep": {"humans": 8}, "message": "[The village will hear about this, one way or another]"}},
+  "guard_doubt": {"title": "A word at the gate", "giver": "Gate Guard", "rank": 1, "goal": {"type": "story", "story": "vouched", "value": 1}, "reward": {"standing": 1, "rep": {"humans": 6}, "message": "[The guards will look twice before they shout]"}},
+  "smith_caps": {"title": "Caps for the quench", "giver": "Smith", "rank": 1, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 4}}}
  }
 }

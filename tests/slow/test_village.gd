@@ -16,7 +16,19 @@ func test_village_has_residents_and_passive_guards() -> void:
 			early.set_physics_process(false)
 			early.global_position = Vector3(-60, 40, -60)   # kaukana, ettei kylä näe vielä
 	var villagers := get_tree().get_nodes_in_group("villagers")
-	assert_eq(villagers.size(), 12)
+	assert_eq(villagers.size(), 13, "12 asukasta ja majatalon isäntä")
+	var inn := get_tree().get_first_node_in_group("inns") as Inn
+	assert_not_null(inn, "kylässä on sisätila")
+	if inn != null:
+		var keeper: Array = villagers.filter(func(v: Node) -> bool: return (v as Villager).keeper)
+		assert_eq(keeper.size(), 1)
+		var region := inn.get_parent().get_parent() as Region
+		var door := inn.global_transform * inn.door_local
+		var seat: Vector3 = inn.global_transform * (inn.inside_spots[0][0] as Vector3)   # pöydän vieri (isännän oma vartalo peittää tiskin takaisen kohdan verkosta)
+		var path := NavigationServer3D.map_get_path(region.nav_maps[0], door, seat, true)
+		assert_gt(path.size(), 1, "oviaukosta pääsee navigointiverkkoa sisään")
+		if path.size() > 1:
+			assert_lt(path[path.size() - 1].distance_to(seat), 1.2, "reitti päättyy pöydän viereen")
 	var guards: Array = get_tree().get_nodes_in_group("enemies").filter(func(n: Node) -> bool: return (n as Enemy).monster_id == "village_guard")
 	assert_eq(guards.size(), 2)
 	for v in villagers:

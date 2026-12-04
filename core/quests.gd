@@ -76,7 +76,10 @@ static func progress(world: WorldState, run: RunState, id: String) -> Array:
 		"deliver":
 			have = int(run.pouch.get(str(g["item"]), 0)) if run != null else 0
 		"visit":
-			have = 1 if (world.flags.get("visited_places", {}) as Dictionary).has(str(g["place"])) else 0
+			if bool(g.get("fresh", false)):   # vain hyväksymisen jälkeen tehty käynti (etsintä: ei löydy etukäteen)
+				have = 1 if (world.flags.get("fresh_visits", {}) as Dictionary).has(id) else 0
+			else:
+				have = 1 if (world.flags.get("visited_places", {}) as Dictionary).has(str(g["place"])) else 0
 		"counter":
 			have = int(float(run.counters.get(str(g["counter"]), 0.0))) if run != null else 0
 		"story":
@@ -154,7 +157,15 @@ static func record_kill(world: WorldState, species: String) -> void:
 
 
 static func record_visit(world: WorldState, place: String) -> void:
-	if world == null or (world.flags.get("visited_places", {}) as Dictionary).has(place):
+	if world == null:
+		return
+	for id in defs():   # etsintätehtävä (goal.fresh): käynti lasketaan vain hyväksytylle tehtävälle; löytöviesti kerran
+		var g: Dictionary = defs()[id]["goal"]
+		if str(g.get("type", "")) == "visit" and str(g.get("place", "")) == place and bool(g.get("fresh", false)) and accepted(world, id) 				and not (world.flags.get("fresh_visits", {}) as Dictionary).has(id):
+			_store(world, "fresh_visits")[id] = true
+			if defs()[id].has("found_message"):
+				Events.message.emit(str(defs()[id]["found_message"]), "highlight")
+	if (world.flags.get("visited_places", {}) as Dictionary).has(place):
 		return
 	_store(world, "visited_places")[place] = true
 	for id in defs():   # tasks that start from what the player finds, not from a giver

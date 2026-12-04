@@ -16,6 +16,7 @@ var _save_t := 0.0
 
 
 func _ready() -> void:
+	add_to_group("village_watch")
 	var now := _now()
 	mind = TribeMind.new(cfg()["mind"], "rounds", now)
 	var saved: Dictionary = GameState.world.region(region.id).get("village", {})
@@ -156,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		doubt = maxf(0.0, doubt - dt / float(cfg()["recognise_s"]))
 		_doubt_said = _doubt_said and doubt > 0.0
 		return
-	doubt = minf(1.0, doubt + dt / (float(cfg()["recognise_s"]) * (1.0 - 0.5 * wariness())))
+	doubt = minf(1.0, doubt + dt * trust_mult() / (float(cfg()["recognise_s"]) * (1.0 - 0.5 * wariness())))
 	if who is Villager:
 		(who as Villager).look_at_player(player.global_position)
 	if doubt > 0.35 and not _doubt_said:
@@ -164,6 +165,17 @@ func _physics_process(delta: float) -> void:
 		Events.message.emit("[Someone is staring at you]", "warn")
 	if doubt >= 1.0:
 		raise_alarm(who)
+
+
+## Kylän maine (V3): tunnettu kulkija herättää epäilyksiä hitaammin (balance `world.village.trust_mult`, porras -> kerroin).
+func trust_mult() -> float:
+	if GameState.world == null:
+		return 1.0
+	var tm: Array = cfg().get("trust_mult", [1.0])
+	var m := float(tm[mini(Quests.rank(GameState.world), tm.size() - 1)])
+	if float((GameState.world.flags.get("story", {}) as Dictionary).get("vouched", 0.0)) >= 1.0:
+		m *= float(cfg().get("vouched_mult", 1.0))   # joku luotettu on puhunut puolesta
+	return m
 
 
 func _sees_any(player: Player, reach: float) -> bool:

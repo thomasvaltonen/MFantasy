@@ -1317,6 +1317,31 @@ func _add_house(id: String, pos: Vector2, yaw: float, smoke: bool = false, board
 	return true
 
 
+var inn: Inn
+
+
+## Majatalo (world/inn.gd): lattia jalanjäljen korkeimman maan tasolle, sokkeli peittää rinteen. Jalanjälki `houses`-listaan (koristeet ja kasvit väistävät).
+func _add_inn(pos: Vector2, yaw: float) -> bool:
+	var top := -INF
+	for sx in [-1.0, 0.0, 1.0]:
+		for sz in [-1.0, 0.0, 1.0]:
+			var l := Vector2(sx * Inn.W * 0.5, sz * Inn.D * 0.5).rotated(-yaw)
+			var g: Variant = ground_at(pos.x + l.x, pos.y + l.y)
+			if g == null:
+				return false
+			top = maxf(top, (g as Vector3).y)
+	inn = Inn.new()
+	inn.name = "Inn"
+	inn.position = Vector3(pos.x, top + 0.05, pos.y)
+	inn.rotation.y = yaw
+	add_child(inn)
+	_smoke(inn, Vector3(2.3, Inn.WALL_H + 4.89 - 1.376 * 2.3 + 2.9, -Inn.D * 0.5 + 1.2))
+	houses.append({"pos": inn.position, "w": Inn.W + 0.6, "d": Inn.D + 0.6, "yaw": yaw, "smoke": true, "boarded": false, "inn": true})
+	avoid.append([pos, Inn.D * 0.5 + 2.0])
+	stats["houses"] += 1
+	return true
+
+
 ## Rakennuksen jalanjälki (kulmat ja reunojen keskipisteet) on tasainen: maan korkeusero enintään tol (rinteessä rakennus leijuisi).
 func _footprint_flat(id: String, pos: Vector2, yaw: float, tol: float) -> bool:
 	var bb := _aabb_of(id)
@@ -1347,6 +1372,8 @@ func _village(v: Dictionary) -> void:
 		var rad := village_radius * rng.randf_range(0.44, 0.52) if n > 5 else village_radius * rng.randf_range(0.55, 0.72)
 		var pos := Vector2(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
 		var yaw := atan2(c.x - pos.x, c.y - pos.y)   # ovi kohti keskustaa
+		if i == 0 and inn == null and _add_inn(pos, yaw):
+			continue   # ensimmäisen talon paikalla majatalo (V3: sisätila)
 		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0, i % 2 == 1)   # parilliset talot asuttuja: savu piipusta (O4); parittomat hylättyjä: ovi laudoitettu (O7)
 	# ulkokehä: sisäkehän talojen väliin, portin suunta ja tien tukko vapaina, tasaiselle maalle
 	var gp: Variant = _gate_point()
@@ -1479,7 +1506,7 @@ func _villagers(c: Vector2) -> void:
 			spots.append([at, look, it[2]])
 	var doors: Array = []
 	for h in houses:
-		if bool(h.get("boarded", false)):
+		if bool(h.get("boarded", false)) or bool(h.get("inn", false)):
 			continue
 		var pos: Vector3 = h["pos"]
 		var yaw: float = h["yaw"]
@@ -1513,6 +1540,8 @@ func _villagers(c: Vector2) -> void:
 		v.spots = spots
 		v.home = doors[i % doors.size()] if not doors.is_empty() else (spots[0][0] as Vector3)
 		v.position = (spots[i % spots.size()][0] as Vector3) + Vector3(0.4 * float(i % 3), 0.0, 0.3 * float(i % 2))
+		if inn != null and i % 2 == 0:
+			v.evening = _inn_spots()   # joka toinen asukas viettää illan majatalossa
 		add_child(v)
 		for entry in (DataDB.dialogue.get("speakers", {}) as Dictionary).get("village", []):   # puhuttavat asukkaat datasta
 			if str(entry["model"]) == who[i] and i < 8:
@@ -1521,6 +1550,7 @@ func _villagers(c: Vector2) -> void:
 				talk.speaker = str(entry["name"])
 				talk.position = Vector3(0, 0.9, 0)
 				v.add_child(talk)
+	_inn_keeper()
 	# vartiopaikat: portti (reitin suunnasta) ja kierros kylän läpi
 	var gate_dir := Vector2(1, 0)
 	var gp: Variant = _gate_point()
@@ -1531,6 +1561,37 @@ func _villagers(c: Vector2) -> void:
 	if gate != null and outside != null:
 		guard_posts.append([gate, outside, []])
 		guard_posts.append([spots[2 % spots.size()][0], gate, [spots[2 % spots.size()][0], spots[0][0], spots[1 % spots.size()][0]]])
+
+
+## Majatalon iltapaikat maailmassa [paikka, katseen kohde, animaatio].
+func _inn_spots() -> Array:
+	var out: Array = []
+	for sp in inn.inside_spots:
+		out.append([inn.world_of(sp[0]), inn.world_of(sp[1]), sp[2]])
+	return out
+
+
+## Majatalon isäntä tiskin takana (puhuja `speakers.inn`); kylän valppaus ei aja häntä sisään.
+func _inn_keeper() -> void:
+	if inn == null:
+		return
+	var at := inn.world_of(inn.keeper_spot)
+	var look := inn.world_of(inn.keeper_spot + Vector3(0, 0, 2.0))
+	var v := Villager.new()
+	v.model_id = "vil_villager_man"
+	v.tint = Color(0.95, 0.85, 0.7)
+	v.region = get_parent() as Region
+	v.keeper = true
+	v.spots = [[at, look, "idle"]]
+	v.home = at
+	v.position = at
+	add_child(v)
+	for entry in (DataDB.dialogue.get("speakers", {}) as Dictionary).get("inn", []):
+		var talk := DialogueTrigger.new()
+		talk.dialogue_id = str(entry["dialogue"])
+		talk.speaker = str(entry["name"])
+		talk.position = Vector3(0, 0.9, 0)
+		v.add_child(talk)
 
 
 ## Kylän koristeet: kaivo, kärryt, pöytä ja kyltti keskustan lähellä sekä tynnyreitä, laatikoita, polttopuita ja lyhtyjä talojen ovien vieressä. Oma satunnaislukugeneraattori (ei siirrä kasvillisuutta).

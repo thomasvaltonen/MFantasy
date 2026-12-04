@@ -56,6 +56,9 @@ var _target_name: Label
 var _target_bar: ProgressBar
 var _target_hp: Label
 var _appraise_panel: PanelContainer
+var _doubt_panel: PanelContainer
+var _doubt_label: Label
+var _doubt_bar: ProgressBar
 var _appraise_box: VBoxContainer
 var _appraise_t := 0.0
 var _hunger_fill: Control
@@ -249,6 +252,28 @@ func _ready() -> void:
 	_target_hp.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	_target_hp.add_theme_color_override("font_color", UiStyle.MUTED)
 	tv.add_child(_target_hp)
+
+	# Kylän epäily (V3): näkyy, kun joku ihmisistä katsoo ja miettii (VillageWatch.doubt); hälytyksessä punainen teksti
+	_doubt_panel = PanelContainer.new()
+	_doubt_panel.theme_type_variation = &"HudPlate"
+	_doubt_panel.custom_minimum_size = Vector2(240, 0)
+	_doubt_panel.visible = false
+	_doubt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_doubt_panel.name = "DoubtPanel"
+	_top_center.add_child(_doubt_panel)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 4)
+	_doubt_panel.add_child(dv)
+	_doubt_label = Label.new()
+	_doubt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_doubt_label.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
+	_doubt_label.add_theme_color_override("font_color", UiStyle.GOLD)
+	dv.add_child(_doubt_label)
+	_doubt_bar = ProgressBar.new()
+	_doubt_bar.show_percentage = false
+	_doubt_bar.custom_minimum_size = Vector2(0, 7)
+	_doubt_bar.max_value = 1.0
+	dv.add_child(_doubt_bar)
 
 	# Arvioinnin tulos: läpinäkyvä laatikko ylhäällä, hieman keskustan yläpuolella
 	_appraise_panel = PanelContainer.new()
@@ -646,6 +671,18 @@ func _celebrate_level() -> void:
 		pt.tween_property(_level_num, "scale", Vector2.ONE, 0.25)
 
 
+## Kylän epäilymittari: täyttyy, kun ihmiset katsovat; hälytyksen aikana teksti kertoo, että vartijat etsivät.
+func _update_doubt() -> void:
+	var w := get_tree().get_first_node_in_group("village_watch") as VillageWatch
+	if w == null or (w.doubt < 0.03 and not w.alarmed):
+		_doubt_panel.visible = false
+		return
+	_doubt_panel.visible = true
+	_doubt_bar.value = 1.0 if w.alarmed else w.doubt
+	_doubt_label.text = "THE VILLAGE IS ROUSED" if w.alarmed else ("SOMEONE IS STARING" if w.doubt > 0.6 else "WATCHED")
+	_doubt_label.add_theme_color_override("font_color", Color("ff7a5a") if w.alarmed or w.doubt > 0.6 else UiStyle.GOLD)
+
+
 var _hold_bar: ProgressBar
 
 
@@ -778,6 +815,7 @@ func _process(delta: float) -> void:
 		return
 	_update_evolution_hint(delta)
 	_update_hold_bar()
+	_update_doubt()
 	var v := player.vitals
 	var run := GameState.run
 	var hp_w := BAR_W * v.hp / v.max_hp

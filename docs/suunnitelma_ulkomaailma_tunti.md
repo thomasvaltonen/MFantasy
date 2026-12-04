@@ -44,7 +44,7 @@ Jokainen on yhteinen perusta, jota sisältö käyttää; yksikään ei ole uusi 
 ### V2. Leiri tarinan keskuksena (noin 2 sessiota) — tehty 4.12. (käänne, riitti, vartiotuli- ja ansapäätös, sisään kävelevät asukkaat, haavoittunut asukas)
 Tarinan käänne: miksi leiri on pieni (heimo lähti päällikön mukana), shamaanin ja jääneiden suhtautuminen pelaajaan ("kirottu" palaa elävänä), päällikön jälki poltetulla solalla. Asukkaat kävelevät leiriin (nyt ilmestyvät), toinen palvelu (shamaanin riitti: vihje seuraavaan evoluutioon tai väliaikainen siunaus), 2 uutta päätöstä näkyvin seurauksin (vartiotuli, ansat metsään, metsästyssuunta), yöhyökkäyksen seuraus (haavoittunut asukas, korjattava). Tavoite +8 min.
 
-### V3. Kylä eläväksi (noin 3 sessiota)
+### V3. Kylä eläväksi (noin 3 sessiota) — tehty 4.12. (majatalo, päivärytmi, 4 puhujaa, osto ja myynti, 3 tehtävää, maineen portaat, epäilymittari)
 Huppu- ja epäilyjärjestelmä (kohta 3.2), majatalo sisätilana, asukkaiden päivärytmi, 4 uutta puhujaa (yhteensä ~9), kauppa osto ja myynti, kylän omat ongelmat tehtävinä (kadonnut lapsi metsässä, vartijan epäilys, kauppiaan kärry), ensimmäinen ihmisten maineen porras (pääsy, alennus, vartijoiden luottamus). Tavoite +10 min.
 
 ### V4. Ristiriita leirin ja kylän välillä (noin 2 sessiota)

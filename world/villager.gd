@@ -22,6 +22,8 @@ var _rng := RandomNumberGenerator.new()
 var _body: CollisionShape3D
 var _fleeing := false
 var wary := false          ## valpas kylä: sisään jo hämärissä, ulkona lyhyempiä hetkiä
+var evening: Array = []    ## iltapaikat (majatalo) [paikka, katseen kohde, animaatio]; tyhjä = ei käy illalla majatalossa
+var keeper := false        ## majatalon isäntä: pysyy paikallaan spots[0]:ssa vuorokauden ympäri (ei mene kotiin)
 
 
 func is_inside() -> bool:
@@ -44,7 +46,7 @@ func look_at_player(at: Vector3) -> void:
 
 
 func flee_home() -> void:
-	if _inside:
+	if _inside or keeper:
 		return
 	_fleeing = true
 	_go(home, [])
@@ -117,15 +119,38 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0:
 		return
+	if keeper:
+		if not spots.is_empty() and global_position.distance_to(spots[0][0]) > 0.6:
+			_go(spots[0][0], spots[0])
+		else:
+			_wait = 6.0
+		return
 	if is_night():
 		if global_position.distance_to(home) < 1.2:
 			_set_inside(true)
 		else:
 			_go(home, [])
 		return
-	if not spots.is_empty():
-		var s: Array = spots[_rng.randi() % spots.size()]
+	var s: Variant = pick_spot(hour_now())
+	if s != null:
 		_go(s[0], s)
+
+
+func hour_now() -> float:
+	return Ecology.hour_of(GameState.world.play_seconds) if GameState.world != null else 12.0
+
+
+## Päivärytmi (V3): aamulla töihin (työpisteet), päivällä mihin tahansa, illalla (17-21) majataloon, jos asukas käy siellä; yöllä kotona (is_night).
+func pick_spot(h: float) -> Variant:
+	if h >= 17.0 and not evening.is_empty() and not wary:
+		return evening[_rng.randi() % evening.size()]
+	if spots.is_empty():
+		return null
+	if h < 11.0:
+		var work := spots.filter(func(x: Array) -> bool: return str(x[2]) == "work")
+		if not work.is_empty() and _rng.randf() < 0.75:
+			return work[_rng.randi() % work.size()]
+	return spots[_rng.randi() % spots.size()]
 
 
 func _go(to: Vector3, task: Array) -> void:

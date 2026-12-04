@@ -21,6 +21,27 @@
     "model": "vil_elder",
     "dialogue": "village_elder",
     "name": "Elder"
+   },
+   {
+    "model": "vil_blacksmith",
+    "dialogue": "village_smith",
+    "name": "Smith"
+   },
+   {
+    "model": "vil_monk",
+    "dialogue": "village_monk",
+    "name": "Monk"
+   },
+   {
+    "model": "vil_boy",
+    "dialogue": "village_boy",
+    "name": "Boy"
+   }
+  ],
+  "inn": [
+   {
+    "dialogue": "village_inn",
+    "name": "Innkeeper"
    }
   ]
  },
@@ -705,6 +726,36 @@
        "goto": "lost_carts_done"
       },
       {
+       "text": "You keep watching me.",
+       "when": {
+        "quest": "guard_doubt",
+        "eq": 1
+       },
+       "goto": "guard_doubt_offer"
+      },
+      {
+       "text": "About your doubts.",
+       "when": {
+        "quest": "guard_doubt",
+        "eq": 2
+       },
+       "goto": "guard_doubt_wait"
+      },
+      {
+       "text": "Someone has spoken for me.",
+       "when": {
+        "quest": "guard_doubt",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "guard_doubt",
+         "action": "claim"
+        }
+       ],
+       "goto": "guard_doubt_done"
+      },
+      {
        "text": "Goodbye."
       }
      ],
@@ -736,6 +787,13 @@
         "gte": 3
        },
        "text": "Warden. The gate is yours."
+      },
+      {
+       "when": {
+        "quest": "guard_doubt",
+        "eq": 4
+       },
+       "text": "You again. The monk's friend. Pass, and keep that hood up for the others' sake."
       }
      ]
     },
@@ -830,6 +888,52 @@
      "choices": [
       {
        "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "guard_doubt_offer": {
+     "text": "I do. Something walks into my village in a hood and does good deeds. That is how the worst stories start. Get someone I trust to speak for you, and I will stop watching. Mostly.",
+     "choices": [
+      {
+       "text": "Who do you trust?",
+       "do": [
+        {
+         "quest": "guard_doubt",
+         "action": "accept"
+        }
+       ],
+       "goto": "guard_doubt_who"
+      },
+      {
+       "text": "Watch all you like.",
+       "goto": "start"
+      }
+     ]
+    },
+    "guard_doubt_who": {
+     "text": "The monk. He has never lied to me, which is more than I can say for my mother.",
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "guard_doubt_wait": {
+     "text": "No word from anyone yet. I am still watching.",
+     "choices": [
+      {
+       "text": "Understood.",
+       "goto": "start"
+      }
+     ]
+    },
+    "guard_doubt_done": {
+     "text": "The monk came by. Fine. My men will look twice before they shout. Do not make me regret it.",
+     "choices": [
+      {
+       "text": "You will not.",
        "goto": "start"
       }
      ]
@@ -3376,6 +3480,844 @@
       },
       {
        "text": "Not like this.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_inn": {
+   "speaker": "Innkeeper",
+   "nodes": {
+    "start": {
+     "text": "Sit, drink, keep your hood up and your voice down. That is the whole house rule.",
+     "choices": [
+      {
+       "text": "A bed for the night.",
+       "when": {
+        "all": [
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "not": {
+           "flag": "village_wary",
+           "gte": 1
+          }
+         },
+         {
+          "rank": true,
+          "gte": 1
+         }
+        ]
+       },
+       "goto": "bed_free"
+      },
+      {
+       "text": "A bed for the night.",
+       "when": {
+        "all": [
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "not": {
+           "flag": "village_wary",
+           "gte": 1
+          }
+         },
+         {
+          "rank": true,
+          "lt": 1
+         }
+        ]
+       },
+       "goto": "bed_pay"
+      },
+      {
+       "text": "Buying or selling?",
+       "when": {
+        "all": [
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "not": {
+           "flag": "village_wary",
+           "gte": 1
+          }
+         }
+        ]
+       },
+       "goto": "trade"
+      },
+      {
+       "text": "What are people talking about?",
+       "goto": "gossip"
+      },
+      {
+       "text": "Who here needs help?",
+       "goto": "work"
+      },
+      {
+       "text": "Nothing. Just warming up."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "text": "Not tonight. Half the village is at the windows. Drink up and go."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "Hood. Up. Now. I have a roof to keep, and that face will bring it down."
+      },
+      {
+       "when": {
+        "rank": true,
+        "gte": 3
+       },
+       "text": "The warden of the road under my roof. The good corner is yours."
+      },
+      {
+       "when": {
+        "rank": true,
+        "gte": 2
+       },
+       "text": "Back again. You have a usual seat now. Do not let it go to your head."
+      }
+     ]
+    },
+    "bed_free": {
+     "text": "For you, no charge. You have done this village more good than most who pay.",
+     "choices": [
+      {
+       "text": "Sleep.",
+       "do": [
+        {
+         "heal": 1
+        },
+        {
+         "message": "[You sleep under a real roof and wake whole]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not yet.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bed_pay": {
+     "text": "Four stones. Strangers pay first; it saves arguments in the morning.",
+     "choices": [
+      {
+       "text": "Four stones. Sleep.",
+       "when": {
+        "pouch": "mineral",
+        "gte": 4
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 4
+        },
+        {
+         "heal": 1
+        },
+        {
+         "message": "[You sleep under a real roof and wake whole]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "I will find a cheaper floor.",
+       "goto": "start"
+      }
+     ]
+    },
+    "trade": {
+     "text": "The kitchen always wants meat and the glowing caps. I pay in stones. I sell a hot cut if you have the stones.",
+     "choices": [
+      {
+       "text": "Sell two cuts of meat for three stones.",
+       "when": {
+        "pouch": "raw_meat",
+        "gte": 2
+       },
+       "do": [
+        {
+         "take": "raw_meat",
+         "count": 2
+        },
+        {
+         "give": "mineral",
+         "count": 3
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "Sell three glowing caps for two stones.",
+       "when": {
+        "pouch": "glow_mushroom",
+        "gte": 3
+       },
+       "do": [
+        {
+         "take": "glow_mushroom",
+         "count": 3
+        },
+        {
+         "give": "mineral",
+         "count": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "Buy a cut of meat for three stones.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "lt": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 3
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 3
+        },
+        {
+         "give": "raw_meat",
+         "count": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "Buy a cut of meat for two stones (regular's price).",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 2
+        },
+        {
+         "give": "raw_meat",
+         "count": 1
+        }
+       ],
+       "goto": "trade"
+      },
+      {
+       "text": "That is all.",
+       "goto": "start"
+      }
+     ]
+    },
+    "gossip": {
+     "text": "The smith is short of tempers and short of help. The monk keeps the old stories and says too little of them. And the gate guard trusts nobody, least of all the ones who are kind to him.",
+     "choices": [
+      {
+       "text": "And the woods?",
+       "goto": "gossip_woods"
+      },
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "story": "raid_seen",
+        "gte": 1
+       },
+       "text": "Hunters heard screaming from the goblin fires two nights back. Nobody went to look. Nobody here would."
+      },
+      {
+       "when": {
+        "story": "bandit_deal",
+        "gte": 1
+       },
+       "text": "The men in the trees drink somewhere else now, and they pay in other people's silver. Someone made them a deal, they say. Someone short."
+      },
+      {
+       "when": {
+        "quest": "lost_child",
+        "eq": 2
+       },
+       "text": "The boy's sister is still out there. Every hour she is gone the boy gets quieter. I hate a quiet child."
+      }
+     ]
+    },
+    "gossip_woods": {
+     "text": "The woods belong to whoever is hungriest that week. Lately that is not us.",
+     "choices": [
+      {
+       "text": "I see.",
+       "goto": "start"
+      }
+     ]
+    },
+    "work": {
+     "text": "Ask the boy by the well, if you have a heart. Ask the guard, if you have a reputation to mend. Ask the smith, if you have stones.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_smith": {
+   "speaker": "Smith",
+   "nodes": {
+    "start": {
+     "text": "Mind the sparks. What do you want, small one?",
+     "choices": [
+      {
+       "text": "I want to buy.",
+       "when": {
+        "all": [
+         {
+          "flag": "hooded",
+          "gte": 1
+         },
+         {
+          "not": {
+           "flag": "village_wary",
+           "gte": 1
+          }
+         },
+         {
+          "rank": true,
+          "gte": 1
+         }
+        ]
+       },
+       "goto": "buy"
+      },
+      {
+       "text": "I want to buy.",
+       "when": {
+        "rank": true,
+        "lt": 1
+       },
+       "goto": "buy_no"
+      },
+      {
+       "text": "Need anything?",
+       "when": {
+        "quest": "smith_caps",
+        "eq": 1
+       },
+       "goto": "smith_caps_offer"
+      },
+      {
+       "text": "About the caps.",
+       "when": {
+        "quest": "smith_caps",
+        "eq": 2
+       },
+       "goto": "smith_caps_wait"
+      },
+      {
+       "text": "Here are the caps.",
+       "when": {
+        "quest": "smith_caps",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "smith_caps",
+         "action": "claim"
+        }
+       ],
+       "goto": "smith_caps_done"
+      },
+      {
+       "text": "Nothing."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "flag": "village_wary",
+        "gte": 1
+       },
+       "text": "Forge is shut. So is my mouth. Go."
+      },
+      {
+       "when": {
+        "rank": true,
+        "gte": 2
+       },
+       "text": "You. Good. You pay, you do not haggle, you do not steal. Rare."
+      }
+     ]
+    },
+    "buy_no": {
+     "text": "I sell to people the village knows. Do something for somebody first, then come back.",
+     "choices": [
+      {
+       "text": "Fair.",
+       "goto": "start"
+      }
+     ]
+    },
+    "buy": {
+     "text": "Stones for iron. Prices on the wall, if you can read.",
+     "choices": [
+      {
+       "text": "Something to wear: ten stones.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "lt": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 10
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 10
+        },
+        {
+         "gear": 1
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "buy"
+      },
+      {
+       "text": "Something to wear: seven stones (known face).",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 7
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 7
+        },
+        {
+         "gear": 1
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "buy"
+      },
+      {
+       "text": "Better work: eighteen stones.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "lt": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 18
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 18
+        },
+        {
+         "gear": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "buy"
+      },
+      {
+       "text": "Better work: thirteen stones (known face).",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 13
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 13
+        },
+        {
+         "gear": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "buy"
+      },
+      {
+       "text": "The piece on the back wall: twenty stones.",
+       "when": {
+        "all": [
+         {
+          "rank": true,
+          "gte": 3
+         },
+         {
+          "pouch": "mineral",
+          "gte": 20
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 20
+        },
+        {
+         "gear": 3
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "buy"
+      },
+      {
+       "text": "That is all.",
+       "goto": "start"
+      }
+     ]
+    },
+    "smith_caps_offer": {
+     "text": "The glowing caps from the woods. Crushed into the quench, they keep the rust off. Four of them and you get the next piece at cost.",
+     "choices": [
+      {
+       "text": "I will bring them.",
+       "do": [
+        {
+         "quest": "smith_caps",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "smith_caps_wait": {
+     "text": "Four caps. Not three. I count.",
+     "choices": [
+      {
+       "text": "Soon.",
+       "goto": "start"
+      }
+     ]
+    },
+    "smith_caps_done": {
+     "text": "Good. Here: it was going to someone ruder.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_monk": {
+   "speaker": "Monk",
+   "nodes": {
+    "start": {
+     "text": "Peace, traveller. Few stop to speak to me; fewer under a hood.",
+     "choices": [
+      {
+       "text": "Will you speak for me at the gate?",
+       "when": {
+        "all": [
+         {
+          "quest": "guard_doubt",
+          "eq": 2
+         },
+         {
+          "rank": true,
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "vouched",
+         "set": 1
+        }
+       ],
+       "goto": "vouch"
+      },
+      {
+       "text": "Will you speak for me at the gate?",
+       "when": {
+        "all": [
+         {
+          "quest": "guard_doubt",
+          "eq": 2
+         },
+         {
+          "rank": true,
+          "lt": 1
+         }
+        ]
+       },
+       "goto": "vouch_no"
+      },
+      {
+       "text": "What do you keep here?",
+       "goto": "keep"
+      },
+      {
+       "text": "A blessing?",
+       "when": {
+        "pouch": "mineral",
+        "gte": 2
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 2
+        },
+        {
+         "heal": 1
+        },
+        {
+         "message": "[The monk's words are dull, but your wounds close anyway]"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Peace."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "story": "vouched",
+        "gte": 1
+       },
+       "text": "I spoke for you. Do not make a liar of an old man."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "Ah. That is why the hood. Sit; I have seen stranger faces in the mirror."
+      }
+     ]
+    },
+    "keep": {
+     "text": "Names. Who was born, who was lost, who came back from the mine. The list of the lost is longer than it was.",
+     "choices": [
+      {
+       "text": "Who came back from the mine?",
+       "goto": "keep2"
+      },
+      {
+       "text": "I see.",
+       "goto": "start"
+      }
+     ]
+    },
+    "keep2": {
+     "text": "Nobody, these last years. Things come out of it instead. You would know better than I.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "vouch": {
+     "text": "You have helped this village with your hands. I will tell the guard so, and he will grumble and believe me.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    },
+    "vouch_no": {
+     "text": "I cannot vouch for someone the village does not yet know. Do a kindness here first. Then ask again.",
+     "choices": [
+      {
+       "text": "I understand.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_boy": {
+   "speaker": "Boy",
+   "nodes": {
+    "start": {
+     "text": "Are you a hunter? You have a hunter's shape.",
+     "choices": [
+      {
+       "text": "What is wrong?",
+       "when": {
+        "quest": "lost_child",
+        "eq": 1
+       },
+       "goto": "lost_child_offer"
+      },
+      {
+       "text": "I am still looking.",
+       "when": {
+        "quest": "lost_child",
+        "eq": 2
+       },
+       "goto": "lost_child_wait"
+      },
+      {
+       "text": "I found her. She is on her way back.",
+       "when": {
+        "quest": "lost_child",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "lost_child",
+         "action": "claim"
+        }
+       ],
+       "goto": "lost_child_done"
+      },
+      {
+       "text": "No. Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "lost_child",
+        "eq": 4
+       },
+       "text": "She says a goblin found her. Nobody believes her. I do."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "You are a goblin. A real one! Do not tell my mother I talked to you."
+      }
+     ]
+    },
+    "lost_child_offer": {
+     "text": "My sister went into the trees for berries. Past the big clearing, where the animal tracks are. She has not come back since yesterday.",
+     "choices": [
+      {
+       "text": "I will look for her.",
+       "do": [
+        {
+         "quest": "lost_child",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "The woods are not my business.",
+       "goto": "start"
+      }
+     ]
+    },
+    "lost_child_wait": {
+     "text": "Past the big clearing. She hides when she is scared. She hides very well.",
+     "choices": [
+      {
+       "text": "I will keep looking.",
+       "goto": "start"
+      }
+     ]
+    },
+    "lost_child_done": {
+     "text": "You found her! Here, take this, it is all I have.",
+     "choices": [
+      {
+       "text": "Keep it safe.",
        "goto": "start"
       }
      ]
