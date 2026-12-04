@@ -48,18 +48,6 @@
    "test": "test_menu_open_buy_and_close_does_not_hang",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
    "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_connectivity.gd",
-   "test": "test_r6_important_points_reachable",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "r6:n siirtymä ei saavutettavissa"
-  },
-  {
-   "file": "tests/slow/test_intro.gd",
-   "test": "test_prologue_hands_over_to_the_waking_intro",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
   }
  ]
 }

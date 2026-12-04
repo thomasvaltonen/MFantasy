@@ -20,6 +20,8 @@ func _build(rid: String) -> Region:
 
 func _is_terrain(c: Object) -> bool:
 	var n := c as Node
+	if n != null and n.get_parent() is ForestRoute:   # metsätien ja kylän maasto (paloittain rakennettu törmäys, ei CaveWorldin alla)
+		return (n.get_parent() as ForestRoute)._terrain_bodies.values().has(n)
 	return n != null and n.get_parent() != null and n.get_parent().get_parent() is CaveWorld
 
 
@@ -132,6 +134,8 @@ func test_outdoor_village_props_rest_on_the_ground() -> void:
 		else:
 			pieces.append(ch)
 	for ch in pieces:
+		if ch is Inn or (ch is Villager and (ch as Villager).keeper):
+			continue   # majatalon sokkeli on tarkoituksella rinteen sisässä ja isäntä seisoo sen omalla lattialla (sisäänpääsy: test_village)
 		if ch is Node3D and not (ch is MultiMeshInstance3D) and not (ch is CollisionObject3D) and not (ch is Light3D) and not ch.has_meta("backdrop"):
 			_check(r, ch as Node3D, "ulko", bad, 2.5)
 			total += 1

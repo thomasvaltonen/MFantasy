@@ -137,7 +137,7 @@
   {"form": "goblin_weak", "level": 1, "class": "large", "fair_max": 0.05, "surprise_max": 0.05},
   {"form": "goblin_weak", "level": 1, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_weak", "level": 20, "class": "small", "fair_min": 0.95},
-  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.4, "except": ["brood_warden", "web_spider", "village_guard", "shade_spider"]},
+  {"form": "goblin_weak", "level": 20, "class": "peer", "surprise_min": 0.4, "except": ["brood_warden", "web_spider", "village_guard", "village_patrol", "shade_spider"]},
   {"form": "goblin_weak", "level": 20, "class": "large", "surprise_max": 0.1, "except": ["brute", "crest_lizard"]},
   {"form": "goblin_weak", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},
   {"form": "goblin_shadow", "level": 20, "class": "giant", "fair_max": 0.0, "surprise_max": 0.0},

@@ -794,7 +794,7 @@ func _site_mine(c: Vector2) -> void:
 		_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
 	var cart := _place("handcart", c + fwd * 2.2 - side * 4.5, yaw + 0.7, 1.0, "mine_cart")
 	if cart != null:
-		cart.position.y -= 0.25   # pyörät painuneet multaan   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)
+		cart.position.y -= 0.55   # pyörät painuneet multaan (vuoren rinne nousee kärryn takana; 0,25 jätti raon)   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)
 	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
 	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")
