@@ -75,7 +75,7 @@
   ]
  },
  "pressure": {
-  "_comment": "Metsästyspaine (V6): kasvaa pelitunnissa, kun leirissä asuu metsästäjä (role hunter); laskee ilman. Saaliskulkijat (prey) jäävät syntymättä leirin säteellä paineen todennäköisyydellä. Yöllä paineen ylittäessä raid_at petolauma tulee leiriin kerran yössä; leirin puolustus antaa valtaa. Päätös 'game' (V7) muuttaa kasvua.",
+  "_comment": "Metsästyspaine (V6): kasvaa pelitunnissa, kun leirissä asuu metsästäjä (role hunter); laskee ilman. Saaliskulkijat (prey) jäävät syntymättä leirin säteellä paineen todennäköisyydellä. Yöllä paineen ylittäessä raid_at petolauma tulee leiriin kerran yössä; leirin puolustus antaa valtaa. Päätös 'game' (V7) muuttaa kasvua. V4: feud_rate (tarinamerkki feud_end -> kasvukerroin): kylän puoli 0,5, sovittelu 0,75.",
   "per_hour": 0.035,
   "decay_per_hour": 0.02,
   "radius": 30.0,
@@ -104,6 +104,10 @@
    "2": 0.5,
    "3": 1.0
   },
-  "watch_fewer": 1
+  "watch_fewer": 1,
+  "feud_rate": {
+   "2": 0.5,
+   "3": 0.75
+  }
  }
 }

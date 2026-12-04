@@ -123,3 +123,21 @@ func test_villagers_keep_a_daily_rhythm() -> void:
 	v.wary = true
 	assert_ne(v.pick_spot(18.5), inn_seat, "a wary village stays out of the inn")
 	v.free()
+
+
+func test_the_forest_feud_has_four_endings_and_a_story_can_undo_a_decision() -> void:
+	var ends := {}
+	for did in ["village_hunter", "own_tracker"]:
+		for nid in DataDB.dialogue["dialogues"][did]["nodes"]:
+			for ch in DataDB.dialogue["dialogues"][did]["nodes"][nid].get("choices", []):
+				for e in ch.get("do", []):
+					if str(e.get("story", "")) == "feud_end":
+						ends[int(e["set"])] = true
+	assert_eq(ends.keys().size(), 4, "camp side, village side, shared woods, a lie to both")
+	var w := _world()
+	Community.found(w, "ember_camp")
+	Community.decide(w, "traps", 1)
+	Community.decide(w, "traps", 0)
+	assert_eq(Community.decision(w, "traps"), 1, "a council decision stays")
+	Community.decide(w, "traps", 0, true)
+	assert_eq(Community.decision(w, "traps"), 0, "a story consequence can undo it")

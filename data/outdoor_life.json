@@ -651,6 +651,138 @@
        }
       ],
       "kill_counter": "hideout_bandits"
+     },
+     {
+      "id": "vp1",
+      "species": "village_patrol",
+      "pos": [
+       150,
+       8
+      ],
+      "route": [
+       [
+        150,
+        8
+       ],
+       [
+        170,
+        12
+       ]
+      ],
+      "reason": "patrol",
+      "when": {
+       "all": [
+        {
+         "story": "feud",
+         "gte": 1
+        },
+        {
+         "story": "feud_end",
+         "eq": 0
+        }
+       ]
+      },
+      "temper": "passive",
+      "tempers": [
+       {
+        "when": {
+         "story": "feud_side",
+         "gte": 1
+        },
+        "temper": "territorial"
+       }
+      ],
+      "kill_counter": "patrol_down"
+     },
+     {
+      "id": "vp2",
+      "species": "village_patrol",
+      "pos": [
+       152,
+       6
+      ],
+      "route": [
+       [
+        166,
+        6
+       ],
+       [
+        146,
+        10
+       ]
+      ],
+      "reason": "patrol",
+      "when": {
+       "all": [
+        {
+         "story": "feud",
+         "gte": 1
+        },
+        {
+         "story": "feud_end",
+         "eq": 0
+        }
+       ]
+      },
+      "temper": "passive",
+      "tempers": [
+       {
+        "when": {
+         "story": "feud_side",
+         "gte": 1
+        },
+        "temper": "territorial"
+       }
+      ],
+      "kill_counter": "patrol_down"
+     },
+     {
+      "id": "vq1",
+      "species": "village_patrol",
+      "pos": [
+       392,
+       3
+      ],
+      "route": [
+       [
+        372,
+        3
+       ],
+       [
+        414,
+        4
+       ]
+      ],
+      "reason": "patrol",
+      "when": {
+       "story": "feud_end",
+       "eq": 1
+      },
+      "temper": "territorial"
+     },
+     {
+      "id": "vq2",
+      "species": "village_patrol",
+      "pos": [
+       396,
+       -3
+      ],
+      "route": [
+       [
+        414,
+        -3
+       ],
+       [
+        376,
+        -2
+       ]
+      ],
+      "reason": "patrol",
+      "when": {
+       "story": "feud_end",
+       "eq": 1
+      },
+      "temper": "territorial"
      }
     ],
     "rooms": [

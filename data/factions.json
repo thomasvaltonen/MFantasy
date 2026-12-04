@@ -134,7 +134,7 @@
   },
   "humans": {
    "name": "Villagers",
-   "species": ["village_guard"],
+   "species": ["village_guard", "village_patrol"],
    "goal": "trade",
    "desc": "Wary folk behind a fence. They judge by what they can see.",
    "form_affinity": -5

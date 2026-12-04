@@ -47,7 +47,7 @@ Tarinan käänne: miksi leiri on pieni (heimo lähti päällikön mukana), shama
 ### V3. Kylä eläväksi (noin 3 sessiota) — tehty 4.12. (majatalo, päivärytmi, 4 puhujaa, osto ja myynti, 3 tehtävää, maineen portaat, epäilymittari)
 Huppu- ja epäilyjärjestelmä (kohta 3.2), majatalo sisätilana, asukkaiden päivärytmi, 4 uutta puhujaa (yhteensä ~9), kauppa osto ja myynti, kylän omat ongelmat tehtävinä (kadonnut lapsi metsässä, vartijan epäilys, kauppiaan kärry), ensimmäinen ihmisten maineen porras (pääsy, alennus, vartijoiden luottamus). Tavoite +10 min.
 
-### V4. Ristiriita leirin ja kylän välillä (noin 2 sessiota)
+### V4. Ristiriita leirin ja kylän välillä (noin 2 sessiota) — tehty 4.12. (4 ratkaisua, pysyvät seuraukset, partio)
 Konkreettiset tarpeet törmäävät (suunnitelma_nayttos2 kohta 2): leirin metsästys harventaa kylän riistaa, kylä lähettää metsään partion, leiriltä katoaa jotain kylään. Pelaajalle 3 tapaa ratkaista (toinen puoli, sovittelu, salaa molemmille), jokaisella pysyvä seuraus (partiot tiellä, leirin ansat, kauppareitin sulkeutuminen tai avautuminen). Ensimmäinen askel poliittisiin suuntiin ilman erillistä järjestelmää. Tavoite +10 min, uudelleenpeluuarvo.
 
 ### V5. Retket ja huipennus (noin 2 sessiota)

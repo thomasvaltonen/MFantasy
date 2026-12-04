@@ -100,7 +100,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 **Aloitusruudun tausta (23.11., käyttäjä).** Tykkäsin vanhasta aloitusruudusta, jossa luolan muodot pyörivät taustalla. Nykyisen taustan voi ottaa kokonaan pois ja laittaa vanhan luolan muotojen pyörimisen taustalle. (Agentti B: tausta vaihdettu kameralennoksi pelin omassa luolassa vinjetilla; odottaa käyttäjän katsomista.)
 
-**Ulkomaailmaan tunti pelattavaa (4.12., käyttäjä: toteuta koko suunnitelma itsenäisesti).** Vaiheet V1–V7; V1, V2 ja V3 tehty sekä luolansuu ja vuori, muut työn alla.
+**Ulkomaailmaan tunti pelattavaa (4.12., käyttäjä: toteuta koko suunnitelma itsenäisesti).** Vaiheet V1–V7; V1–V4 tehty sekä luolansuu ja vuori, muut työn alla.
 
 (agentti siirtää tähän tehtävän, kun aloittaa sen)
 
@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 4.12.2026 **Leirin ja kylän ristiriita (ulkomaailman suunnitelman V4):** ristiriita alkaa kummalta puolelta tahansa, kun pelaaja on molempien tuntema; 4 ratkaisua (kumpikin puoli, sovittelu, molempien harhautus), joilla on pysyvät seuraukset (partiot tiellä, ansat, metsästyspaine, kaupan alennus, epäilyn nopeus, puhujien suhtautuminen). Pelitestaamatta.
 - 4.12.2026 **Kylä eläväksi (ulkomaailman suunnitelman V3):** kylään 1 sisätila (lepo, kaupankäynti, juorut), asukkaiden päivärytmi (aamu, päivä, ilta, yö), 4 uutta puhujaa, osto ja myynti, 3 uutta tehtävää, kylän maineen portaat (pääsy, alennus, vartijoiden luottamus) ja näkyvä epäilymittari. Pelitestaamatta.
 - 4.12.2026 **Leiri tarinan keskuksena (ulkomaailman suunnitelman V2):** tarinan käänne kerrotaan leirissä, uusi palvelu (kerran päivässä), 2 uutta päätöstä näkyvin seurauksin, uudet asukkaat kävelevät leiriin, yöhyökkäyksellä on jälkiseuraus ja oma tehtävä. Pelitestaamatta.
 - 4.12.2026 **Luolansuu ja vuori:** luolansuu on nyt maanpinnan tasolla kallion sisässä, kallio jatkuu vuoreksi, jonka huipulle pääsee vuoren sisäistä reittiä, ja huipulla on yksi jättiläisistä. Pelitestaamatta: kiipeämisen tuntuma, mittakaava, valaistus vuoren sisällä, kohtaamisen vaikeus.

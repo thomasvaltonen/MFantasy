@@ -168,6 +168,7 @@
   ]
  },
   "village_guard": {"rank": 3, "diet": [], "prey": [], "active": [0, 24], "birth_per_hour": 0, "nest_style": "camp", "bio": ["solitary", "walks"]},
+  "village_patrol": {"rank": 3, "diet": [], "prey": [], "active": [0, 24], "birth_per_hour": 0, "nest_style": "camp", "bio": ["solitary", "walks"]},
   "test_enemy": {
    "flee_home": true,
    "rank": 2,

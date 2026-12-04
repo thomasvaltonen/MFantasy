@@ -59,7 +59,8 @@ static func available(world: WorldState, id: String) -> bool:
 	if q.has("after") and not claimed(world, str(q["after"])):
 		return false
 	if q.has("requires"):   # story marks and the run's counters only (the full context would ask the tasks again)
-		var ctx := {"story": world.flags.get("story", {}), "counters": GameState.run.counters if GameState.run != null else {}}
+		var ctx := {"story": world.flags.get("story", {}), "counters": GameState.run.counters if GameState.run != null else {},
+			"community": Community.ctx(world), "rank": rank(world)}   # ei run.ctx(): se kysyy tehtävien tilat (kehä)
 		if not Conditions.evaluate(q["requires"], ctx):
 			return false
 	return rank(world) >= int(q.get("rank", 0))

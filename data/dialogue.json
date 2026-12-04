@@ -762,6 +762,13 @@
      "alt": [
       {
        "when": {
+        "story": "feud_end",
+        "eq": 1
+       },
+       "text": "Two of ours came back from the woods with holes in them. If I could prove it was you, you would be dead. Walk on, slowly."
+      },
+      {
+       "when": {
         "flag": "village_wary",
         "gte": 1
        },
@@ -1118,10 +1125,50 @@
        "goto": "hideout_goods_done"
       },
       {
+       "text": "Since the woods are open again: the good shelf?",
+       "when": {
+        "all": [
+         {
+          "story": "feud_end",
+          "eq": 2
+         },
+         {
+          "rank": true,
+          "lt": 2
+         },
+         {
+          "pouch": "mineral",
+          "gte": 12
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 12
+        },
+        {
+         "gear": 2
+        },
+        {
+         "counter": "trades",
+         "add": 1
+        }
+       ],
+       "goto": "start"
+      },
+      {
        "text": "Nothing, thanks."
       }
      ],
      "alt": [
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 2
+       },
+       "text": "The woods are safe for carts again, they say, and they say it was you. For you, the good shelf."
+      },
       {
        "when": {
         "flag": "village_wary",
@@ -1704,10 +1751,141 @@
        "goto": "road_beast_done"
       },
       {
+       "text": "The woods have been quiet for game.",
+       "when": {
+        "all": [
+         {
+          "community": "founded",
+          "gte": 1
+         },
+         {
+          "story": "feud",
+          "eq": 0
+         },
+         {
+          "any": [
+           {
+            "rank": true,
+            "gte": 1
+           },
+           {
+            "community": "pressure",
+            "gte": 0.3
+           }
+          ]
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud",
+         "set": 1
+        },
+        {
+         "quest": "feud",
+         "action": "accept"
+        }
+       ],
+       "goto": "feud_open"
+      },
+      {
+       "text": "About the snares in the woods.",
+       "when": {
+        "all": [
+         {
+          "story": "feud",
+          "gte": 1
+         },
+         {
+          "story": "feud_end",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "feud_opts"
+      },
+      {
+       "text": "Your patrol and the fire have agreed on the woods.",
+       "when": {
+        "all": [
+         {
+          "all": [
+           {
+            "story": "feud",
+            "gte": 1
+           },
+           {
+            "story": "feud_end",
+            "eq": 0
+           }
+          ]
+         },
+         {
+          "story": "feud_hunter_ok",
+          "gte": 1
+         },
+         {
+          "story": "feud_tracker_ok",
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_end",
+         "set": 3
+        },
+        {
+         "quest": "feud",
+         "action": "claim"
+        },
+        {
+         "community": "influence",
+         "add": 2
+        },
+        {
+         "rep": "humans",
+         "delta": 6
+        },
+        {
+         "message": "[North of the road for the fire, south for the village. Neither side likes it. Both will keep it]"
+        }
+       ],
+       "goto": "feud_mediated"
+      },
+      {
        "text": "Goodbye."
       }
      ],
      "alt": [
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 1
+       },
+       "text": "You. I know where you sleep now, and whose side you took. Buy what you need and go."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 2
+       },
+       "text": "The woods are ours again, thanks to you. The hares came back in a week."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 3
+       },
+       "text": "South of the road. I keep to it. I hear they keep to theirs."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 4
+       },
+       "text": "We walked that ridge for three days. Nothing. Funny thing: the snares are gone anyway."
+      },
       {
        "when": {
         "quest": "road_beast",
@@ -1804,6 +1982,155 @@
        "goto": "start"
       }
      ]
+    },
+    "feud_open": {
+     "text": "Quiet, because something is taking it first. Snares north of the road, goblin knots. The elder has sent men to walk the woods and cut every one they find. And to find whoever ties them.",
+     "choices": [
+      {
+       "text": "What will they do if they find them?",
+       "goto": "feud_opts"
+      },
+      {
+       "text": "I will keep my eyes open.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_opts": {
+     "text": "What we always do. The forest feeds a village or it feeds them; it will not feed both.",
+     "choices": [
+      {
+       "text": "I will show you where the snares are.",
+       "do": [
+        {
+         "story": "feud_end",
+         "set": 2
+        },
+        {
+         "quest": "feud",
+         "action": "claim"
+        },
+        {
+         "community": "decide",
+         "decision": "traps",
+         "option": 0,
+         "force": true
+        },
+        {
+         "community": "influence",
+         "add": -3
+        },
+        {
+         "rep": "humans",
+         "delta": 12
+        },
+        {
+         "rep": "hearth",
+         "delta": -10
+        },
+        {
+         "give": "mineral",
+         "count": 4
+        },
+        {
+         "message": "[By nightfall the snares are cut. The fire will know who showed the way]"
+        }
+       ],
+       "goto": "feud_village"
+      },
+      {
+       "text": "For the hares they took: three cuts of meat. Let them have the north.",
+       "when": {
+        "all": [
+         {
+          "story": "feud_hunter_ok",
+          "eq": 0
+         },
+         {
+          "pouch": "raw_meat",
+          "gte": 3
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "raw_meat",
+         "count": 3
+        },
+        {
+         "story": "feud_hunter_ok",
+         "set": 1
+        }
+       ],
+       "goto": "feud_hunter_ok"
+      },
+      {
+       "text": "The snares are up on the ridge, by the old stones.",
+       "when": {
+        "all": [
+         {
+          "story": "feud_lie",
+          "eq": 0
+         },
+         {
+          "story": "feud_side",
+          "eq": 0
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_lie",
+         "set": 1
+        },
+        {
+         "give": "mineral",
+         "count": 2
+        }
+       ],
+       "goto": "feud_lied"
+      },
+      {
+       "text": "I have to think.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_village": {
+     "text": "Good. Here, for your trouble. The elder will hear your name, and only good things with it.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_hunter_ok": {
+     "text": "Meat for meat. Fair. If their fire keeps north of the road, I will keep the men south of it. Tell them.",
+     "choices": [
+      {
+       "text": "I will.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_lied": {
+     "text": "The ridge. Of course. Here, something for your eyes. We go at first light.",
+     "choices": [
+      {
+       "text": "Good hunting.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_mediated": {
+     "text": "Then it is settled, and I hope I never have to say so twice.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -1860,6 +2187,20 @@
       }
      ],
      "alt": [
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 2
+       },
+       "text": "The hunters speak well of you. The forest is ours again. I do not ask what it cost the ones who tied the snares."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 3
+       },
+       "text": "A treaty, with goblins, over hares. I have lived long enough to see it. I am not sure I wanted to."
+      },
       {
        "when": {
         "quest": "old_stones",
@@ -2104,6 +2445,20 @@
       }
      ],
      "alt": [
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 4
+       },
+       "text": "The smoke saw you on both sides of the road. It says nothing. Neither will I. Yet."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 2
+       },
+       "text": "You showed the village our snares. The smoke is bitter tonight."
+      },
       {
        "when": {
         "story": "chief_known",
@@ -2941,6 +3296,49 @@
      "alt": [
       {
        "when": {
+        "story": "feud_end",
+        "eq": 1
+       },
+       "text": "The north woods are ours. The village knows it now. So do I: you stood with the fire."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 2
+       },
+       "text": "Every snare cut. Somebody showed them where. I hunt alone now, and I hunt little."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 3
+       },
+       "text": "North of the road. It is enough, if we are careful."
+      },
+      {
+       "when": {
+        "story": "feud_end",
+        "eq": 4
+       },
+       "text": "They went up the ridge, you said. They have not come back down. Good."
+      },
+      {
+       "when": {
+        "all": [
+         {
+          "story": "feud",
+          "gte": 1
+         },
+         {
+          "story": "feud_end",
+          "eq": 0
+         }
+        ]
+       },
+       "text": "Men with spears walk where our snares were. They cut them. And the crafter's skinning knife is gone from the rack."
+      },
+      {
+       "when": {
         "all": [
          {
           "story": "raid_seen",
@@ -2991,6 +3389,207 @@
       }
      ],
      "choices": [
+      {
+       "text": "The hunting is thinner.",
+       "when": {
+        "all": [
+         {
+          "community": "founded",
+          "gte": 1
+         },
+         {
+          "story": "feud",
+          "eq": 0
+         },
+         {
+          "any": [
+           {
+            "rank": true,
+            "gte": 1
+           },
+           {
+            "community": "pressure",
+            "gte": 0.3
+           }
+          ]
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud",
+         "set": 1
+        },
+        {
+         "quest": "feud",
+         "action": "accept"
+        }
+       ],
+       "goto": "feud_open"
+      },
+      {
+       "text": "About the men in the woods.",
+       "when": {
+        "all": [
+         {
+          "story": "feud",
+          "gte": 1
+         },
+         {
+          "story": "feud_end",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "feud_opts"
+      },
+      {
+       "text": "The patrol will not come back.",
+       "when": {
+        "all": [
+         {
+          "all": [
+           {
+            "story": "feud",
+            "gte": 1
+           },
+           {
+            "story": "feud_end",
+            "eq": 0
+           }
+          ]
+         },
+         {
+          "story": "feud_side",
+          "gte": 1
+         },
+         {
+          "counter": "patrol_down",
+          "gte": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_end",
+         "set": 1
+        },
+        {
+         "quest": "feud",
+         "action": "claim"
+        },
+        {
+         "community": "influence",
+         "add": 3
+        },
+        {
+         "rep": "hearth",
+         "delta": 10
+        },
+        {
+         "rep": "humans",
+         "delta": -15
+        },
+        {
+         "message": "[The fire keeps the north woods. The village will send more than two next time]"
+        }
+       ],
+       "goto": "feud_camp_done"
+      },
+      {
+       "text": "The village hunters agreed to keep south of the road.",
+       "when": {
+        "all": [
+         {
+          "all": [
+           {
+            "story": "feud",
+            "gte": 1
+           },
+           {
+            "story": "feud_end",
+            "eq": 0
+           }
+          ]
+         },
+         {
+          "story": "feud_hunter_ok",
+          "gte": 1
+         },
+         {
+          "story": "feud_tracker_ok",
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_end",
+         "set": 3
+        },
+        {
+         "quest": "feud",
+         "action": "claim"
+        },
+        {
+         "community": "influence",
+         "add": 2
+        },
+        {
+         "rep": "humans",
+         "delta": 6
+        },
+        {
+         "message": "[North of the road for the fire, south for the village. Neither side likes it. Both will keep it]"
+        }
+       ],
+       "goto": "feud_mediated"
+      },
+      {
+       "text": "The men are gone. I sent them up the ridge.",
+       "when": {
+        "all": [
+         {
+          "all": [
+           {
+            "story": "feud",
+            "gte": 1
+           },
+           {
+            "story": "feud_end",
+            "eq": 0
+           }
+          ]
+         },
+         {
+          "story": "feud_lie",
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_end",
+         "set": 4
+        },
+        {
+         "quest": "feud",
+         "action": "claim"
+        },
+        {
+         "give": "raw_meat",
+         "count": 2
+        },
+        {
+         "rep": "hearth",
+         "delta": 3
+        },
+        {
+         "message": "[Both sides think you helped them. Keep it that way]"
+        }
+       ],
+       "goto": "feud_lie_done"
+      },
       {
        "text": "The others say you wanted to ask me something.",
        "when": {
@@ -3289,6 +3888,140 @@
      "choices": [
       {
        "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_open": {
+     "text": "Thinner, and now men with spears walk where our snares were. They cut them. One took the crafter's skinning knife from the drying rack. The village hunts these woods too, and they think the woods are theirs.",
+     "choices": [
+      {
+       "text": "What do we do?",
+       "goto": "feud_opts"
+      },
+      {
+       "text": "Let me think.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_opts": {
+     "text": "You have a voice at the fire. Use it.",
+     "choices": [
+      {
+       "text": "We drive them out of our woods.",
+       "when": {
+        "story": "feud_side",
+        "eq": 0
+       },
+       "do": [
+        {
+         "story": "feud_side",
+         "set": 1
+        },
+        {
+         "provoke": "vp"
+        },
+        {
+         "message": "[The tracker goes for the spears. Two men walk the path near the camp]"
+        }
+       ],
+       "goto": "feud_fight"
+      },
+      {
+       "text": "Let us share the woods. I will speak to their hunter.",
+       "when": {
+        "all": [
+         {
+          "story": "feud_tracker_ok",
+          "eq": 0
+         },
+         {
+          "community": "rank",
+          "gte": 2
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "feud_tracker_ok",
+         "set": 1
+        }
+       ],
+       "goto": "feud_share"
+      },
+      {
+       "text": "Let us share the woods.",
+       "when": {
+        "all": [
+         {
+          "story": "feud_tracker_ok",
+          "eq": 0
+         },
+         {
+          "community": "rank",
+          "lt": 2
+         }
+        ]
+       },
+       "goto": "feud_share_no"
+      },
+      {
+       "text": "Not yet.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_fight": {
+     "text": "Two of them, near the path. Spears, not swords. Bring them down and the rest will think twice.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_share": {
+     "text": "North of the road for us, south for them. If their hunter swears to it, I will. He will want something for the hares.",
+     "choices": [
+      {
+       "text": "I will ask him.",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_share_no": {
+     "text": "Share? You are new at this fire. Earn a voice first, then ask me to give away the woods.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_camp_done": {
+     "text": "They ran. The ones who could. Here, the crafter's knife: it was on one of them.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_mediated": {
+     "text": "Then it is settled. I do not like it. I like it better than spears.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "feud_lie_done": {
+     "text": "Clever. I will not ask how. Eat.",
+     "choices": [
+      {
+       "text": "...",
        "goto": "start"
       }
      ]

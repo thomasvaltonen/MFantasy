@@ -34,6 +34,7 @@
   "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}},
   "lost_child": {"title": "Berries past the clearing", "giver": "Boy", "goal": {"type": "visit", "place": "child_hollow", "fresh": true}, "found_message": "[A small shape under the roots. She stares, then runs for the road without a word]", "reward": {"standing": 2, "give": {"mineral": 3}, "rep": {"humans": 8}, "message": "[The village will hear about this, one way or another]"}},
   "guard_doubt": {"title": "A word at the gate", "giver": "Gate Guard", "rank": 1, "goal": {"type": "story", "story": "vouched", "value": 1}, "reward": {"standing": 1, "rep": {"humans": 6}, "message": "[The guards will look twice before they shout]"}},
-  "smith_caps": {"title": "Caps for the quench", "giver": "Smith", "rank": 1, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 4}}}
+  "smith_caps": {"title": "Caps for the quench", "giver": "Smith", "rank": 1, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 4}}},
+  "feud": {"title": "Two fires, one forest", "giver": "Ember Tracker", "goal": {"type": "story", "story": "feud_end", "value": 1}, "reward": {"standing": 1, "message": "[The woods are settled, one way or another. Both sides will remember how]"}}
  }
 }

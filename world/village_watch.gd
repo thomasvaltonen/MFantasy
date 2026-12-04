@@ -175,7 +175,8 @@ func trust_mult() -> float:
 	var m := float(tm[mini(Quests.rank(GameState.world), tm.size() - 1)])
 	if float((GameState.world.flags.get("story", {}) as Dictionary).get("vouched", 0.0)) >= 1.0:
 		m *= float(cfg().get("vouched_mult", 1.0))   # joku luotettu on puhunut puolesta
-	return m
+	var feud := str(int(float((GameState.world.flags.get("story", {}) as Dictionary).get("feud_end", 0.0))))
+	return m * float((cfg().get("feud_mult", {}) as Dictionary).get(feud, 1.0))   # V4: leirin puolelle asettunut tunnetaan kylässä
 
 
 func _sees_any(player: Player, reach: float) -> bool:

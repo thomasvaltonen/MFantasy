@@ -114,9 +114,9 @@ static func invite(world: WorldState, rid: String) -> void:
 	Events.community_changed.emit()
 
 
-static func decide(world: WorldState, did: String, option: int) -> void:
+static func decide(world: WorldState, did: String, option: int, force: bool = false) -> void:
 	var st := state(world)
-	if (st["decisions"] as Dictionary).has(did):
+	if (st["decisions"] as Dictionary).has(did) and not force:   # force: tarinan seuraus kumoaa päätöksen (V4: kylän puoli purkaa ansat)
 		return
 	(st["decisions"] as Dictionary)[did] = option
 	Events.community_changed.emit()
@@ -143,7 +143,7 @@ static func apply(world: WorldState, e: Dictionary) -> void:
 		"found": found(world, str(e.get("site", "")))
 		"invite": invite(world, str(e.get("resident", "")))
 		"influence": add_influence(world, float(e.get("add", 1.0)))
-		"decide": decide(world, str(e.get("decision", "")), int(e.get("option", 1)))
+		"decide": decide(world, str(e.get("decision", "")), int(e.get("option", 1)), bool(e.get("force", false)))
 		"stage": set_stage(world, int(e.get("to", 1)))
 
 
@@ -160,7 +160,8 @@ static func step_hour(world: WorldState) -> void:
 	var p := float(st.get("pressure", 0.0))
 	var dk := str(decision(world, str(pc.get("decision", ""))))
 	if hunting:
-		p += float(pc.get("per_hour", 0.0)) * float((pc.get("decision_rate", {}) as Dictionary).get(dk, 1.0))
+		var feud := str(int(float((world.flags.get("story", {}) as Dictionary).get("feud_end", 0.0))))   # V4: ristiriidan ratkaisu jakaa metsän
+		p += float(pc.get("per_hour", 0.0)) * float((pc.get("decision_rate", {}) as Dictionary).get(dk, 1.0)) * float((pc.get("feud_rate", {}) as Dictionary).get(feud, 1.0))
 		p = minf(p, float((pc.get("decision_cap", {}) as Dictionary).get(dk, 1.0)))
 	else:
 		p -= float(pc.get("decay_per_hour", 0.0))
