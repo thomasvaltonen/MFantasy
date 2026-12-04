@@ -14,6 +14,9 @@ var _waiting := false
 var _called_out := false
 var _wait_t := 0.0
 var _anims: Array = []       # AnimationPlayers of the walkers
+var ground: Callable         # (x, z) -> Vector3 tai null: maanpinta (kärry ja kulkijat seuraavat maan korkeutta, kärry kallistuu rinteen mukaan)
+var cart: Node3D             # kärryn malli (kallistus)
+var walkers: Array = []      # kulkijoiden mallit (kukin omalle maan korkeudelleen)
 
 
 func _ready() -> void:
@@ -48,6 +51,7 @@ func _physics_process(delta: float) -> void:
 		position += dir * step
 		if dir.length() > 0.0:
 			rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), minf(1.0, 4.0 * delta))
+		_follow_ground()
 		if to.length() < 0.4:
 			_i += _dir
 			if _i >= route.size():
@@ -61,6 +65,28 @@ func _physics_process(delta: float) -> void:
 			var want := "Idle" if _waiting else "Walk"
 			if ap.has_animation(want) and ap.current_animation != want:
 				ap.play(want)
+
+
+func _follow_ground() -> void:
+	if not ground.is_valid():
+		return
+	var g: Variant = ground.call(global_position.x, global_position.z)
+	if g == null:
+		return
+	global_position.y = (g as Vector3).y
+	var fwd := -global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	if cart != null:   # kallistus: maan korkeusero kärryn etu- ja takapään välillä
+		var a: Variant = ground.call(global_position.x + fwd.x * 1.1, global_position.z + fwd.z * 1.1)
+		var b: Variant = ground.call(global_position.x - fwd.x * 1.1, global_position.z - fwd.z * 1.1)
+		if a != null and b != null:
+			cart.rotation.x = atan2((a as Vector3).y - (b as Vector3).y, 2.2)
+	for wk in walkers:
+		var n := wk as Node3D
+		var q: Variant = ground.call(n.global_position.x, n.global_position.z)
+		if q != null:
+			n.position.y = (q as Vector3).y - global_position.y
 
 
 static func _cross2(a: Vector3, b: Vector3) -> float:

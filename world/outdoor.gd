@@ -377,8 +377,8 @@ func _grass() -> void:
 		var g: Variant = ground_at(x, z)
 		if g == null or g.y < sand_y + 0.8 or not _gentle(g, 0.8):
 			continue
-		var small := rng.randf() < 0.12
-		var pool: Array = SMALL if small else GRASS
+		var small := false   # pensaat, kukat, kivet ja sienet ryhminä (_clumps), eivät tasaisesti siroteltuina
+		var pool: Array = GRASS
 		var name_v: String = pool[rng.randi() % pool.size()]
 		var s := rng.randf_range(0.8, 1.5) if not small else rng.randf_range(0.7, 1.1)
 		if name_v == "Fern_1":
@@ -388,9 +388,96 @@ func _grass() -> void:
 			per[name_v] = []
 		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.04, 0)))
 		stats["small" if small else "grass"] += 1
+	var tc := Time.get_ticks_msec()
+	_clumps(per, int(want * 0.12))
+	stats["clumps_ms"] = Time.get_ticks_msec() - tc
 	for n in per:
 		var is_small := SMALL.has(n)
 		_multimesh(_mesh_of(NATURE + str(n) + ".gltf"), per[n], is_small, 56.0, 20.0, 14.0)
+
+
+## Pienet kasvit ja kivet ryhminä luonteville paikoille (4.12.2026, käyttäjä: tasaisesti siroteltuina ne näyttivät päälle liimatuilta):
+## pensaat ja saniaiset puiden juurelle, sienet varjoon puiden viereen, kukat avoimille niityille laikkuina, kivet rinteisiin ja kalliopaljastumien juurelle.
+## Jokainen kallistuu maan mukaan ja painuu osittain maahan (kivet syvemmälle), koko vaihtelee ryhmän sisällä.
+func _clumps(per: Dictionary, want: int) -> void:
+	var b0 := sdf.bounds_min
+	var b1 := sdf.bounds_max
+	var placed := 0
+	var outcrop_pts: Array = []
+	for o in cfg.get("outcrops", []):
+		outcrop_pts.append([Vector2(float(o[0]), float(o[1])), 7.0 * float(o[2])])
+	for _c in want:
+		if placed >= want:
+			break
+		var kind := rng.randf()
+		var center := Vector2.ZERO
+		var pool: Array
+		var sink := 0.06
+		var tilt := 0.6
+		var spread := 1.6
+		if kind < 0.4 and not tree_points.is_empty():   # pensaat ja saniaiset puun juurella
+			var tp: Vector2 = tree_points[rng.randi() % tree_points.size()]
+			center = tp + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.5, 3.5)
+			pool = ["Bush_Common", "Bush_Common", "Bush_Common_Flowers", "Fern_1"]
+		elif kind < 0.55 and not tree_points.is_empty():   # sienet varjossa
+			var tp2: Vector2 = tree_points[rng.randi() % tree_points.size()]
+			center = tp2 + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.8, 1.8)
+			pool = ["Mushroom_Common"]
+			spread = 0.7
+		elif kind < 0.8:   # kukkalaikku niityllä
+			center = Vector2(rng.randf_range(b0.x + 6.0, b1.x - 6.0), rng.randf_range(b0.z + 6.0, b1.z - 6.0))
+			pool = ["Flower_3_Group", "Flower_4_Group", "Flower_4_Group"]
+			spread = 2.4
+		else:   # kivet rinteessä tai kallion juurella
+			if not outcrop_pts.is_empty() and rng.randf() < 0.6:
+				var op: Array = outcrop_pts[rng.randi() % outcrop_pts.size()]
+				center = (op[0] as Vector2) + Vector2.from_angle(rng.randf() * TAU) * (float(op[1]) * 0.6 + rng.randf_range(0.5, 2.5))
+			else:
+				center = Vector2(rng.randf_range(b0.x + 6.0, b1.x - 6.0), rng.randf_range(b0.z + 6.0, b1.z - 6.0))
+			pool = ["Rock_Medium_1", "Rock_Medium_2"]
+			sink = 0.3
+			tilt = 1.0
+			spread = 1.2
+		var n := rng.randi_range(2, 5)
+		var base_s := rng.randf_range(0.8, 1.1)
+		for _k in n:
+			var q := center + Vector2(rng.randfn(0.0, spread), rng.randfn(0.0, spread))
+			if _blocked(q.x, q.y, 0.5) or _route_dist(q.x, q.y) < float(cfg.get("route", {}).get("width", 9.0)) * 0.5:
+				continue
+			var g: Variant = ground_at(q.x, q.y)
+			if g == null or not _gentle(g, 0.72):
+				continue
+			var name_v: String = pool[rng.randi() % pool.size()]
+			var sc := base_s * rng.randf_range(0.6, 1.25)
+			if name_v == "Fern_1":
+				sc *= 0.45
+			var up := Vector3.UP.lerp(_ground_normal(g), tilt).normalized()   # kallistus maan mukaan (kivet täysin, kasvit osittain)
+			var right := up.cross(Vector3.FORWARD).normalized()
+			var basis := Basis(right, up, right.cross(up)).orthonormalized() * Basis(Vector3.UP, rng.randf() * TAU)
+			if pool[0] == "Rock_Medium_1":
+				basis = basis * Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3))
+			basis = basis.scaled(Vector3.ONE * sc)
+			var h := _aabb_height(NATURE + name_v + ".gltf") * sc
+			var at: Vector3 = (g as Vector3) + up * (_base_offset(NATURE + name_v + ".gltf") * sc) - Vector3(0, maxf(0.04, h * sink), 0)
+			if not per.has(name_v):
+				per[name_v] = []
+			(per[name_v] as Array).append(Transform3D(basis, at))
+			stats["small"] += 1
+			placed += 1
+
+
+func _ground_normal(p: Vector3) -> Vector3:
+	if strip != null and strip.owns_world(p.x, p.z):
+		return strip.normal_world(p.x, p.z)
+	var e := 0.5
+	var q := p + Vector3(0, 0.3, 0)
+	var g := Vector3(sdf.air(q + Vector3(e, 0, 0)) - sdf.air(q - Vector3(e, 0, 0)), sdf.air(q + Vector3(0, e, 0)) - sdf.air(q - Vector3(0, e, 0)), sdf.air(q + Vector3(0, 0, e)) - sdf.air(q - Vector3(0, 0, e)))
+	return Vector3.UP if g.length() < 0.0001 else -g.normalized()
+
+
+static func _aabb_height(path: String) -> float:
+	var m := _mesh_of(path)
+	return m.get_aabb().size.y if m != null else 0.5
 
 
 # --- Meshy-mallit -----------------------------------------------------------------------
@@ -1214,9 +1301,13 @@ func _caravan() -> void:
 	var van := Caravan.new()
 	van.route = route
 	van.name = "Caravan"
+	var cart_holder := Node3D.new()   # kallistus kääntämättömän akselin ympäri; malli itse käännetään kulkusuuntaan
+	van.add_child(cart_holder)
 	var cart := _meshy_piece("handcart")
-	cart.position = Vector3(0, 0, 0)
-	van.add_child(cart)
+	cart.rotation.y = PI * 0.5   # mallin pitkä akseli on x: aisat edelle kulkusuuntaan (-z)
+	cart_holder.add_child(cart)
+	van.cart = cart_holder
+	van.ground = ground_at
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	var box := CollisionShape3D.new()
@@ -1231,6 +1322,7 @@ func _caravan() -> void:
 		rig.scale = Vector3.ONE * 1.05
 		rig.position = Vector3(-1.1 + 2.2 * float(k), 0, 1.6 - 0.8 * float(k))
 		van.add_child(rig)
+		van.walkers.append(rig)
 		var ap := GoblinRig.anim_player(rig)
 		if ap != null:
 			van._anims.append(ap)
