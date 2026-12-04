@@ -34,6 +34,12 @@ func _on_damage(_t: String, amount: float) -> void:
 	rep["damage"] = float(rep["damage"]) + amount
 	if _seg.has("region"):
 		_seg["damage"] = float(_seg.get("damage", 0.0)) + amount
+		var hitters: Dictionary = _seg["hitters"]
+		var near := _nearest_enemy()
+		hitters[near] = int(hitters.get(near, 0)) + 1
+		if not _seg.has("first_hit_s"):
+			_seg["first_hit_s"] = snappedf(Time.get_ticks_msec() / 1000.0 - float(_seg["t0"]), 0.1)
+			_seg["first_hit_by"] = near
 	var now := Time.get_ticks_msec() / 1000.0
 	_hp_window.append([now, amount])
 	while not _hp_window.is_empty() and now - float(_hp_window[0][0]) > 20.0:
@@ -47,6 +53,21 @@ func _on_damage(_t: String, amount: float) -> void:
 		if _seg.has("region"):
 			_seg["lethal"] = int(_seg.get("lethal", 0)) + 1
 			(_seg["lethal_at"] as Array).append([w.region.id if w.region != null else "", _snap(w.player.global_position)])
+
+
+## Lähin elävä vihollinen (laji ja etäisyys metreinä): kuka luultavasti osui.
+func _nearest_enemy() -> String:
+	var best := ""
+	var bd := INF
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en == null or en.is_dead or w.player == null:
+			continue
+		var d := en.global_position.distance_to(w.player.global_position)
+		if d < bd:
+			bd = d
+			best = en.monster_id
+	return "%s@%dm" % [best, int(bd)] if best != "" else "?"
 
 
 func _snap(v: Vector3) -> Array:
@@ -108,7 +129,7 @@ func _transition(tid: String) -> Transition:
 
 ## Kävelee siirtymälle kävelyverkkoa pitkin. Jumi = paikka ei vaihdu 4 s; jumisiirto vie 4 m reittiä eteenpäin (kirjataan).
 func _walk_to(rid: String, tid: String) -> bool:
-	_seg = {"region": rid, "to": tid, "stuck": [], "nudges": 0, "lethal": 0, "lethal_at": [], "damage": 0.0, "time_s": 0.0}
+	_seg = {"region": rid, "to": tid, "stuck": [], "nudges": 0, "lethal": 0, "lethal_at": [], "damage": 0.0, "time_s": 0.0, "hitters": {}, "t0": Time.get_ticks_msec() / 1000.0}
 	var tr := _transition(tid)
 	if tr == null:
 		_seg["why"] = "transition %s missing" % tid

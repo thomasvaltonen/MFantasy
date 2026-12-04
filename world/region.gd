@@ -2057,6 +2057,16 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 	return floor_at(x, z)
 
 
+const ARRIVAL_CLEAR := 8.0   ## kulkija ei aloita tätä lähempänä siirtymän saapumispistettä
+
+
+func _near_arrival(p: Vector3, r: float) -> bool:
+	for tid in arrival:
+		if Vector2(p.x, p.z).distance_to(Vector2((arrival[tid] as Vector3).x, (arrival[tid] as Vector3).z)) < r and absf(p.y - (arrival[tid] as Vector3).y) < 4.0:
+			return true
+	return false
+
+
 func _spawn_wanderers(st: Dictionary) -> void:
 	var dead: Array = st.get("wanderers_dead", [])
 	var arriving: Array = st.get("wanderers_arriving", [])
@@ -2098,6 +2108,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		if w.has("kill_counter"):
 			e.set_meta("kill_counter", str(w["kill_counter"]))   # GameState: tappo kasvattaa laskuria (dialogin ehdot)
 		e.position = home + Vector3(0, 0.1, 0)
+		if not bool(w.get("stay", false)) and _near_arrival(home, ARRIVAL_CLEAR):
+			e.position = goal + Vector3(0, 0.1, 0)   # kulkija aloittaa reittinsä toisesta päästä: saapuva pelaaja ei laskeudu sen viereen (yötyö 4.12.: isku 1,6 s saapumisesta)
 		add_child(e)
 		if w.has("talk"):   # puhuttava hahmo (data/dialogue.json)
 			var talk := DialogueTrigger.new()
