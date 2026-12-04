@@ -1546,7 +1546,7 @@ func _villagers(c: Vector2) -> void:
 			v.evening = _inn_spots()   # joka toinen asukas viettää illan majatalossa
 		add_child(v)
 		for entry in (DataDB.dialogue.get("speakers", {}) as Dictionary).get("village", []):   # puhuttavat asukkaat datasta
-			if str(entry["model"]) == who[i] and i < 8:
+			if (entry.has("index") and int(entry["index"]) == i) or (not entry.has("index") and str(entry["model"]) == who[i] and i < 8):   # index: tietty asukas (sävytetyt toistot)
 				var talk := DialogueTrigger.new()
 				talk.dialogue_id = str(entry["dialogue"])
 				talk.speaker = str(entry["name"])

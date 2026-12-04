@@ -37,6 +37,7 @@
   "guard_doubt": {"title": "A word at the gate", "giver": "Gate Guard", "rank": 1, "goal": {"type": "story", "story": "vouched", "value": 1}, "reward": {"standing": 1, "rep": {"humans": 6}, "message": "[The guards will look twice before they shout]"}},
   "smith_caps": {"title": "Caps for the quench", "giver": "Smith", "rank": 1, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 4}}},
   "feud": {"title": "Two fires, one forest", "giver": "Ember Tracker", "goal": {"type": "story", "story": "feud_end", "value": 1}, "reward": {"standing": 1, "message": "[The woods are settled, one way or another. Both sides will remember how]"}},
-  "summit_watch": {"title": "The thing on the mountain", "giver": "Monk", "rank": 1, "goal": {"type": "visit", "place": "summit"}, "reward": {"standing": 1, "skill_points": 1, "rep": {"humans": 4}, "message": "[You saw it, and it let you go. The monk will want every word]"}}
+  "summit_watch": {"title": "The thing on the mountain", "giver": "Monk", "rank": 1, "goal": {"type": "visit", "place": "summit"}, "reward": {"standing": 1, "skill_points": 1, "rep": {"humans": 4}, "message": "[You saw it, and it let you go. The monk will want every word]"}},
+  "pasture_wolves": {"title": "Wolves at the fold", "giver": "Farmer", "after": "road_wolves", "goal": {"type": "kill", "species": "gray_wolf", "count": 6}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 5}}}
  }
 }

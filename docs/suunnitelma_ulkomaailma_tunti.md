@@ -56,7 +56,7 @@ Harjanne ja sen lentäjä (tehtävä on, reitti ja paikka viimeistellään), pol
 ### V6. Elävä tie ja vuorokausi (noin 1–2 sessiota) — tehty 4.12. (6 tien tapahtumaa, kauppa ja epäily vuorokauden mukaan)
 Tien tapahtumat (3.5), päivä/yö-erot sisällössä (eri kulkijat, eri tehtävät, leirin yötuli, kylän portti kiinni yöllä), saaliseläinten laumat aukioilla. Ei koriste-efektejä (käyttäjän linja), vain pelillisiä eroja.
 
-### V7. Tasapaino ja tahti (jatkuva, vahvimmin lopussa)
+### V7. Tasapaino ja tahti (jatkuva, vahvimmin lopussa) — mitattu 4.12. (`tools/outdoor_pacing.py`; XP-käyrä odottaa pelitestiä)
 XP-tahti niin, että yksi evoluutio osuu ulkona noin 35–45 min kohdalla; kohtaamisten vaikeus tason 12–16 muodoille (ilman tasoskaalausta: vaara tulee lajista ja paikasta); palkintojen rytmi (varuste, taito, valta tai maine vähintään joka 5. minuutti); läpipeluumittari ja käyttäjän pelitesti jokaisen vaiheen jälkeen.
 
 ## 5. Mitä ei tehdä

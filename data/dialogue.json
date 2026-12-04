@@ -36,6 +36,23 @@
     "model": "vil_boy",
     "dialogue": "village_boy",
     "name": "Boy"
+   },
+   {
+    "model": "vil_villager_man",
+    "dialogue": "village_farmer",
+    "name": "Farmer"
+   },
+   {
+    "model": "vil_villager_man",
+    "index": 8,
+    "dialogue": "village_drover",
+    "name": "Drover"
+   },
+   {
+    "model": "vil_villager_woman",
+    "index": 10,
+    "dialogue": "village_mother",
+    "name": "Mother"
    }
   ],
   "inn": [
@@ -5538,6 +5555,215 @@
     },
     "lore": {
      "text": "Of what came out of the mountain, the first time. And of what went into the ground, the last time. Both, I think, will come back.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_farmer": {
+   "speaker": "Farmer",
+   "nodes": {
+    "start": {
+     "text": "Mind the furrows. Everything that walks out of those woods tramples them.",
+     "choices": [
+      {
+       "text": "Something bothering your flock?",
+       "when": {
+        "quest": "pasture_wolves",
+        "eq": 1
+       },
+       "goto": "pw_offer"
+      },
+      {
+       "text": "About the wolves.",
+       "when": {
+        "quest": "pasture_wolves",
+        "eq": 2
+       },
+       "goto": "pw_wait"
+      },
+      {
+       "text": "The wolves are thinned.",
+       "when": {
+        "quest": "pasture_wolves",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "pasture_wolves",
+         "action": "claim"
+        }
+       ],
+       "goto": "pw_done"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "pasture_wolves",
+        "eq": 4
+       },
+       "text": "Not one sheep lost this moon. I do not ask what you are. I ask if you want soup."
+      },
+      {
+       "when": {
+        "time": "night",
+        "gte": 1
+       },
+       "text": "Out late. So am I. The wolves sing at night, and I count my sheep twice."
+      }
+     ]
+    },
+    "pw_offer": {
+     "text": "Grey ones, at night, on the road and past it. They take a sheep a week. Thin them out and I will pay in meat.",
+     "choices": [
+      {
+       "text": "I will thin them.",
+       "do": [
+        {
+         "quest": "pasture_wolves",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "pw_wait": {
+     "text": "They come out after dark. Day hunting will not find them.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "pw_done": {
+     "text": "Meat, as I said. And a good word to the elder.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_drover": {
+   "speaker": "Drover",
+   "nodes": {
+    "start": {
+     "text": "I move animals for a living. The road is a different road every day lately.",
+     "choices": [
+      {
+       "text": "Different how?",
+       "goto": "road"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "counter": "saved_traveller",
+        "gte": 1
+       },
+       "text": "They say a hooded thing pulled a man out of a robbery on the road. If that was you, drinks are on me at the inn."
+      }
+     ]
+    },
+    "road": {
+     "text": "Horses in the clearings by day. Robbers some days, not others. Wolves after dark, always. And a pilgrim at the old stones every dusk, though nobody knows where he sleeps.",
+     "choices": [
+      {
+       "text": "Thank you.",
+       "goto": "start"
+      }
+     ]
+    }
+   }
+  },
+  "village_mother": {
+   "speaker": "Mother",
+   "nodes": {
+    "start": {
+     "text": "Have you seen a girl? Small, red scarf, berries all down her front?",
+     "choices": [
+      {
+       "text": "I will look for her.",
+       "when": {
+        "quest": "lost_child",
+        "lt": 3
+       },
+       "goto": "look"
+      },
+      {
+       "text": "She is safe. She ran home.",
+       "when": {
+        "all": [
+         {
+          "quest": "lost_child",
+          "gte": 3
+         },
+         {
+          "counter": "mother_thanks",
+          "eq": 0
+         }
+        ]
+       },
+       "do": [
+        {
+         "counter": "mother_thanks",
+         "add": 1
+        },
+        {
+         "give": "raw_meat",
+         "count": 2
+        },
+        {
+         "rep": "humans",
+         "delta": 3
+        }
+       ],
+       "goto": "thanks"
+      },
+      {
+       "text": "Goodbye."
+      }
+     ],
+     "alt": [
+      {
+       "when": {
+        "quest": "lost_child",
+        "gte": 3
+       },
+       "text": "She is home. She will not stop talking about you. Neither will I."
+      }
+     ]
+    },
+    "look": {
+     "text": "Her brother is by the well. He knows where she goes. Please.",
+     "choices": [
+      {
+       "text": "...",
+       "goto": "start"
+      }
+     ]
+    },
+    "thanks": {
+     "text": "Take this. Eat it somewhere warm. And if anyone in this village says a word against you, they will answer to me.",
      "choices": [
       {
        "text": "...",
