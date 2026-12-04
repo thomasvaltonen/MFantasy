@@ -389,7 +389,7 @@ func _grass() -> void:
 		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.04, 0)))
 		stats["small" if small else "grass"] += 1
 	var tc := Time.get_ticks_msec()
-	_clumps(per, int(want * 0.12))
+	_clumps(per, int(want * 0.06))
 	stats["clumps_ms"] = Time.get_ticks_msec() - tc
 	for n in per:
 		var is_small := SMALL.has(n)
@@ -415,19 +415,16 @@ func _clumps(per: Dictionary, want: int) -> void:
 		var sink := 0.06
 		var tilt := 0.6
 		var spread := 1.6
-		if kind < 0.4 and not tree_points.is_empty():   # pensaat ja saniaiset puun juurella
+		# 4.12.2026 (käyttäjä): pensas- ja kukkamallit näyttivät päälle liimatuilta, joten niitä ei käytetä; saniaiset puiden juurella ja kivet jäävät, ryhmiä harvemmin
+		if kind < 0.35 and not tree_points.is_empty():   # saniaiset puun juurella
 			var tp: Vector2 = tree_points[rng.randi() % tree_points.size()]
 			center = tp + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.5, 3.5)
-			pool = ["Bush_Common", "Bush_Common", "Bush_Common_Flowers", "Fern_1"]
-		elif kind < 0.55 and not tree_points.is_empty():   # sienet varjossa
+			pool = ["Fern_1"]
+		elif kind < 0.5 and not tree_points.is_empty():   # sienet varjossa
 			var tp2: Vector2 = tree_points[rng.randi() % tree_points.size()]
 			center = tp2 + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.8, 1.8)
 			pool = ["Mushroom_Common"]
 			spread = 0.7
-		elif kind < 0.8:   # kukkalaikku niityllä
-			center = Vector2(rng.randf_range(b0.x + 6.0, b1.x - 6.0), rng.randf_range(b0.z + 6.0, b1.z - 6.0))
-			pool = ["Flower_3_Group", "Flower_4_Group", "Flower_4_Group"]
-			spread = 2.4
 		else:   # kivet rinteessä tai kallion juurella
 			if not outcrop_pts.is_empty() and rng.randf() < 0.6:
 				var op: Array = outcrop_pts[rng.randi() % outcrop_pts.size()]
