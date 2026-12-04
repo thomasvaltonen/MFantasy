@@ -713,7 +713,7 @@
   "scale": 0.74,
   "arm_adduct": -25,
   "arm_flex": -12,
-  "hand_roll": 45,
+  "hand_align": 0.8,
   "tint": [
    1,
    1,

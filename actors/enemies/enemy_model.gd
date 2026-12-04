@@ -342,8 +342,8 @@ func _ual_library(inst: Node3D) -> AnimationLibrary:
 			a.remove_track(ti)
 		if float(def.get("arm_spread", 0.0)) != 0.0:
 			_spread_arms(a, sk, sk_path, float(def["arm_spread"]))
-		if def.has("arm_adduct") or def.has("arm_flex") or def.has("hand_roll") or def.has("hand_pitch"):
-			_fix_arms(a, sk, sk_path, float(def.get("arm_adduct", 0.0)), float(def.get("arm_flex", 0.0)), float(def.get("hand_roll", 0.0)), float(def.get("hand_pitch", 0.0)))
+		if def.has("arm_adduct") or def.has("arm_flex") or def.has("hand_roll") or def.has("hand_pitch") or def.has("hand_dev") or def.has("hand_align"):
+			_fix_arms(a, sk, sk_path, float(def.get("arm_adduct", 0.0)), float(def.get("arm_flex", 0.0)), float(def.get("hand_roll", 0.0)), float(def.get("hand_pitch", 0.0)), float(def.get("hand_dev", 0.0)), float(def.get("hand_align", 0.0)))
 		lib.add_animation(n, a)
 	for cname in def.get("custom_anims", {}):
 		lib.add_animation(cname, _build_pose_anim(sk, sk_path, def["custom_anims"][cname]))
@@ -428,8 +428,8 @@ func _spread_arms(a: Animation, sk: Skeleton3D, sk_path: String, deg: float) -> 
 
 ## Käsien korjaus vartalon omissa akseleissa (ei oleta luurangon Z:ta eteenpäin):
 ## adduct = olkavarren kierto vartalon etuakselin ympäri (- = kohti kylkeä), roll = kämmenen kierto käsivarren pituusakselin ympäri,
-## flex = olkavarren heilautus sivuakselin ympäri (- = eteen), pitch = ranteen taivutus eteen/taakse. Asteina, vasen ja oikea peilattuina.
-func _fix_arms(a: Animation, sk: Skeleton3D, sk_path: String, adduct: float, flex: float, roll: float, pitch: float) -> void:
+## flex = olkavarren heilautus sivuakselin ympäri (- = eteen), pitch = ranteen taivutus eteen/taakse, dev = ranteen taivutus sivulle (+ = sormet kohti kylkeä), align = osuus (0..1), jolla verkon taitettu kämmen suoristetaan kyynärvarren linjaan. Asteina, vasen ja oikea peilattuina.
+func _fix_arms(a: Animation, sk: Skeleton3D, sk_path: String, adduct: float, flex: float, roll: float, pitch: float, dev: float = 0.0, align: float = 0.0) -> void:
 	var g := func(b: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(b)).origin
 	var lateral: Vector3 = (g.call("upperarm_l") - g.call("upperarm_r")).normalized()   # hahmon vasemmalle
 	var up: Vector3 = (g.call("Head") - g.call("pelvis")).normalized()
@@ -443,12 +443,51 @@ func _fix_arms(a: Animation, sk: Skeleton3D, sk_path: String, adduct: float, fle
 			var pr := _rest_g(sk, "clavicle_" + str(side[0]))
 			pre = (pr.inverse() * Quaternion(lateral, deg_to_rad(flex)) * Quaternion(fwd, deg_to_rad(-adduct * s)) * pr).normalized()
 			_rot_track(a, sk_path, bone, pre, Quaternion.IDENTITY)
-		if roll != 0.0 or pitch != 0.0:
+		if roll != 0.0 or pitch != 0.0 or dev != 0.0 or align != 0.0:
 			var hr := _rest_g(sk, "hand_" + str(side[0]))
 			var arm_axis: Vector3 = (g.call("hand_" + str(side[0])) - g.call("lowerarm_" + str(side[0]))).normalized()
-			var gq := Quaternion(arm_axis, deg_to_rad(roll * s)) * Quaternion(lateral, deg_to_rad(pitch))
+			var gq := Quaternion(arm_axis, deg_to_rad(roll * s)) * Quaternion(lateral, deg_to_rad(pitch)) * Quaternion(fwd, deg_to_rad(dev * s))
+			if align != 0.0:
+				# Verkon kämmen voi olla muotoiltu taitetuksi kyynärvarteen nähden: käännetään sormenpäiden suunta kyynärvarren linjaan
+				var tip := _hand_tip_dir(sk, "hand_" + str(side[0]))
+				if tip != Vector3.ZERO:
+					gq = gq * Quaternion.IDENTITY.slerp(Quaternion(tip, arm_axis), align)
 			post = (hr.inverse() * gq * hr).normalized()
 			_rot_track(a, sk_path, "hand_" + str(side[0]), Quaternion.IDENTITY, post)
+
+
+## Kämmenen suunta lepoasennossa (luurankoavaruus): ranteesta kauimpaan verkon pisteeseen, jonka pääpaino on kämmenluulla.
+func _hand_tip_dir(sk: Skeleton3D, bone: String) -> Vector3:
+	var hb := sk.find_bone(bone)
+	var rest := sk.get_bone_global_rest(hb)
+	var tip := Vector3.ZERO
+	var best := -1.0
+	for n in sk.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		if m.mesh == null or m.skin == null:
+			continue
+		var skin := m.skin
+		var binds := {}
+		for b in skin.get_bind_count():
+			binds[b] = skin.get_bind_bone(b) if skin.get_bind_bone(b) >= 0 else sk.find_bone(skin.get_bind_name(b))
+		for si in m.mesh.get_surface_count():
+			var arr := m.mesh.surface_get_arrays(si)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+			if bones.is_empty():
+				continue
+			var stride := bones.size() / verts.size()
+			for vi in verts.size():
+				var bind := bones[vi * stride]
+				if binds.get(bind, -1) != hb or w[vi * stride] < 0.6:
+					continue
+				var pg := rest * (skin.get_bind_pose(bind) * verts[vi])
+				var d := pg.distance_to(rest.origin)
+				if d > best:
+					best = d
+					tip = pg
+	return (tip - rest.origin).normalized() if best > 0.0 else Vector3.ZERO
 
 
 func _rot_track(a: Animation, sk_path: String, bone: String, pre: Quaternion, post: Quaternion) -> void:
