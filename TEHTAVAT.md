@@ -100,7 +100,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 **Aloitusruudun tausta (23.11., käyttäjä).** Tykkäsin vanhasta aloitusruudusta, jossa luolan muodot pyörivät taustalla. Nykyisen taustan voi ottaa kokonaan pois ja laittaa vanhan luolan muotojen pyörimisen taustalle. (Agentti B: tausta vaihdettu kameralennoksi pelin omassa luolassa vinjetilla; odottaa käyttäjän katsomista.)
 
-**Ulkomaailmaan tunti pelattavaa (4.12., käyttäjä: toteuta koko suunnitelma itsenäisesti).** Vaiheet V1–V7; V1 tehty, muut työn alla.
+**Ulkomaailmaan tunti pelattavaa (4.12., käyttäjä: toteuta koko suunnitelma itsenäisesti).** Vaiheet V1–V7; V1 ja V2 tehty sekä luolansuu ja vuori, muut työn alla.
 
 (agentti siirtää tähän tehtävän, kun aloittaa sen)
 
@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 4.12.2026 **Leiri tarinan keskuksena (ulkomaailman suunnitelman V2):** tarinan käänne kerrotaan leirissä, uusi palvelu (kerran päivässä), 2 uutta päätöstä näkyvin seurauksin, uudet asukkaat kävelevät leiriin, yöhyökkäyksellä on jälkiseuraus ja oma tehtävä. Pelitestaamatta.
 - 4.12.2026 **Luolansuu ja vuori:** luolansuu on nyt maanpinnan tasolla kallion sisässä, kallio jatkuu vuoreksi, jonka huipulle pääsee vuoren sisäistä reittiä, ja huipulla on yksi jättiläisistä. Pelitestaamatta: kiipeämisen tuntuma, mittakaava, valaistus vuoren sisällä, kohtaamisen vaikeus.
 - 4.12.2026 **Metsän huoneet täyteen (ulkomaailman suunnitelman V1):** tehtävä voi alkaa löydöstä ilman antajaa, valinnat tallentuvat pysyvinä ja ohjaavat tehtäviä, dialogia ja olentojen käytöstä; kulkijoille vuorokaudenaika- ja arvontaehdot; arkut ja kätköt metsään. Sisältöä: 1 uusi puhuva hahmo pysyvällä valinnalla, jonka seuraus näkyy kylässä, 5 uutta tehtävää, 3 löydettävää kätköä/arkkua. Pelitestaamatta.
 - 4.12.2026 **Metsän rakenne:** metsä jaettu kävelykelpoisiin saleihin ja tiheikköihin, tieltä sivupolut kuuteen huoneeseen, goblinien leiri siirretty metsään, yksi käyttämätön olentomalli otettu käyttöön omassa salissaan. Pelitestaamatta; seuraavaksi tekemistä huoneisiin.

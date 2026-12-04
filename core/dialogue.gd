@@ -7,7 +7,7 @@ extends RefCounted
 ## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered,
 ## and "alt" texts [{"when": condition, "text": ...}]: the first that holds replaces the node text (reactions to form, hood, deeds, standing).
 
-const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies", "community", "story", "provoke"]
+const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies", "community", "story", "provoke", "rite"]
 
 var id := ""
 var def: Dictionary = {}
@@ -120,8 +120,29 @@ func apply_effect(e: Dictionary) -> void:
 				if foe != null and foe.wander_id.begins_with(str(e["provoke"])):
 					foe.set_meta("temper", "aggressive")
 					foe.provoked = true
+	if e.has("rite"):   # shamaanin riitti: lepo ja vihje seuraavasta muodosta (sen ehdon kuvaus, ei ehtoa itseään)
+		Events.safe_rest.emit()
+		Events.message.emit(rite_hint(GameState.run), "highlight")
 	if e.has("message"):
 		Events.message.emit(str(e["message"]), "info")
+
+
+## Smoke reading: one form the current one can grow into (its hint text); hidden branches read vaguer. Day-seeded, so asking twice gives the same answer.
+static func rite_hint(run: RunState) -> String:
+	if run == null:
+		return "[The smoke says nothing.]"
+	var next: Array = []
+	for fid in DataDB.forms:
+		if str(run.form_id) in (DataDB.forms[fid].get("from", []) as Array):
+			next.append(fid)
+	if next.is_empty():
+		return "[The shaman watches the smoke for a long time. \"Nothing in you is waiting to grow. Only to be used.\"]"
+	next.sort()
+	var day := int(GameState.world.game_hours / 24.0) if GameState.world != null else 0
+	var f: Dictionary = DataDB.forms[next[day % next.size()]]
+	if bool(f.get("hidden", false)):
+		return "[The smoke curls the wrong way. \"There is a path in you I cannot read. You will find it by doing what no one does.\"]"
+	return "[The shaman reads the smoke: \"%s\"]" % str(f.get("hint", "Grow."))
 
 
 ## Data check used by DataDB: every goto exists, every condition and effect is valid, every dialogue has a start node.

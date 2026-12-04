@@ -354,7 +354,11 @@
         -10
        ]
       ],
-      "reason": "patrol"
+      "reason": "patrol",
+      "when": {
+       "community": "decision:traps",
+       "lt": 1
+      }
      },
      {
       "id": "f8",
@@ -369,7 +373,11 @@
         -14
        ]
       ],
-      "reason": "patrol"
+      "reason": "patrol",
+      "when": {
+       "community": "decision:traps",
+       "lt": 1
+      }
      },
      {
       "id": "f9",

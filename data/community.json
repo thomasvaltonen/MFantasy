@@ -1,5 +1,5 @@
 {
- "_comment": "Oma yhteisö (näytös II, docs/sprintti_nayttos2.md; core/community.gd). Ensimmäinen polku: goblin-leiri. Paikat (sites) tunnistetaan maailmasta vanhoista nuotiokehistä; leiri kasvaa vaiheittain (stage 0 nuotio ja makuualusta, 1 asukkaiden teltat, 2 työpiste). Valta (influence) kertyy teoista; portaat avaavat päätöksiä. Ei laskureita ruudulla, ei seuraajia.",
+ "_comment": "Oma yhteisö (näytös II, docs/sprintti_nayttos2.md; core/community.gd). Ensimmäinen polku: goblin-leiri. Paikat (sites) tunnistetaan maailmasta vanhoista nuotiokehistä; leiri kasvaa vaiheittain (stage 0 nuotio ja makuualusta, 1 asukkaiden teltat, 2 työpiste). Valta (influence) kertyy teoista; portaat avaavat päätöksiä. Ei laskureita ruudulla, ei seuraajia. Päätökset (V2 4.12.): game (metsästys), watch (1 vartiotuli: yöhyökkäyksessä watch_fewer vähemmän petoja, 2 matala tuli), traps (1 ansat metsätiellä: tien susipari ei synny).",
  "found_message": "[The old ones make room for you at their fire. Rest here when you can.]",
  "rank_message": "[At your fire they now see you as: %s]",
  "ranks": [
@@ -103,6 +103,7 @@
    "1": 0.45,
    "2": 0.5,
    "3": 1.0
-  }
+  },
+  "watch_fewer": 1
  }
 }

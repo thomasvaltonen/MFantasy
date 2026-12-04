@@ -84,3 +84,14 @@ func test_wanderers_can_keep_hours_and_seeded_chances() -> void:
 	assert_between(seen, 60, 140, "about half appear")
 	assert_eq(Region.wanderer_present({"id": "w7", "chance": 0.5}), Region.wanderer_present({"id": "w7", "chance": 0.5}), "same world, same road")
 	GameState.world = old_w
+
+
+func test_the_smoke_names_a_form_the_current_one_can_grow_into() -> void:
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	run.form_id = "goblin_weak"
+	var hints: Array = []
+	for fid in DataDB.forms:
+		if "goblin_weak" in (DataDB.forms[fid].get("from", []) as Array):
+			hints.append(str(DataDB.forms[fid].get("hint", "")))
+	var said := Dialogue.rite_hint(run)
+	assert_true(hints.any(func(h: String) -> bool: return said.contains(h)) or said.contains("cannot read"), said)

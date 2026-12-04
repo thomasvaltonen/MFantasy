@@ -29,6 +29,7 @@
   "crafter_glow": {"title": "Light for the crafter", "giver": "Ember Crafter", "after": "ember_food", "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"influence": 1, "gear": 1, "rep": {"hearth": 4}, "message": "[The crafter works late now, by a cold green light]"}},
   "tracker_vipers": {"title": "Snakes in the grass", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "kill", "species": "grass_viper", "count": 2}, "reward": {"influence": 1, "give": {"raw_meat": 2}, "rep": {"hearth": 3}}},
   "bark_hall": {"title": "The hall of bark", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "visit", "place": "bark_hall"}, "reward": {"influence": 1, "skill_points": 1, "rep": {"hearth": 3}, "message": "[You have seen the hall. The tracker will not ask how close you came]"}},
+  "mend_wounded": {"title": "Bitten in the dark", "giver": "Ember Tracker", "requires": {"story": "raid_seen", "gte": 1}, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 3}, "reward": {"influence": 2, "give": {"raw_meat": 1}, "rep": {"hearth": 5}, "message": "[The camp sleeps easier. They saw who fed the wound]"}},
   "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
  }
 }

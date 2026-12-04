@@ -338,6 +338,15 @@
        "text": "Back.",
        "goto": "start"
       }
+     ],
+     "alt": [
+      {
+       "when": {
+        "story": "chief_known",
+        "gte": 1
+       },
+       "text": "You have heard it from the shaman, then. Gone below, and most of us with him. Those who stayed keep the old fire."
+      }
      ]
     },
     "need": {
@@ -1935,10 +1944,69 @@
        "goto": "giants_end_done"
       },
       {
+       "text": "You named me cursed.",
+       "when": {
+        "story": "shaman_named",
+        "eq": 0
+       },
+       "goto": "named"
+      },
+      {
+       "text": "Where did the tribe go?",
+       "goto": "tribe"
+      },
+      {
+       "text": "Read the smoke for me.",
+       "when": {
+        "all": [
+         {
+          "community": "founded",
+          "eq": 1
+         },
+         {
+          "supplies": "rite",
+          "gte": 1
+         }
+        ]
+       },
+       "do": [
+        {
+         "supplies": "rite"
+        },
+        {
+         "rite": true
+        }
+       ],
+       "goto": "rite"
+      },
+      {
+       "text": "Read the smoke for me.",
+       "when": {
+        "all": [
+         {
+          "community": "founded",
+          "eq": 1
+         },
+         {
+          "supplies": "rite",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "rite_wait"
+      },
+      {
        "text": "Goodbye."
       }
      ],
      "alt": [
+      {
+       "when": {
+        "story": "chief_known",
+        "gte": 1
+       },
+       "text": "The fire still spits when you come near. I have stopped pretending I do not know why."
+      },
       {
        "when": {
         "quest": "giants_end",
@@ -2022,6 +2090,99 @@
     },
     "giants_end_done": {
      "text": "I felt each one wake. Now we can speak of where the Chief went.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "named": {
+     "text": "I did. I read your mark the way the Chief wanted it read, and I spoke the word, and they threw you down. I stayed behind when he went, because someone had to watch the pit and see what came out of it.",
+     "choices": [
+      {
+       "text": "And what came out?",
+       "goto": "named2"
+      },
+      {
+       "text": "I have nothing to say to you.",
+       "do": [
+        {
+         "story": "shaman_named",
+         "set": 2
+        }
+       ]
+      }
+     ]
+    },
+    "named2": {
+     "text": "You. Breathing. The cursed do not climb out. Whatever the mark is, it is not that. I will not ask you to forgive it. Use me instead; I still know the old fire.",
+     "choices": [
+      {
+       "text": "Then be useful.",
+       "do": [
+        {
+         "story": "shaman_named",
+         "set": 1
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ],
+       "goto": "start"
+      }
+     ]
+    },
+    "tribe": {
+     "text": "Down. The Chief grew past anything the deep ever held, and every beast with teeth began to answer him. Under the burnt pass he opened a way into a world that burns, and most of the tribe walked into it singing.",
+     "choices": [
+      {
+       "text": "What is he now?",
+       "goto": "tribe2"
+      },
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "tribe2": {
+     "text": "The humans have a name for him already: Demon King. We do not say it near the fire. He might still be listening for it.",
+     "choices": [
+      {
+       "text": "Then I will be the one he hears.",
+       "do": [
+        {
+         "story": "chief_known",
+         "set": 1
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Back.",
+       "do": [
+        {
+         "story": "chief_known",
+         "set": 1
+        }
+       ],
+       "goto": "start"
+      }
+     ]
+    },
+    "rite": {
+     "text": "Sit. Breathe the smoke, not the air. There. Rest a while; the fire keeps you warm while it speaks.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "rite_wait": {
+     "text": "The smoke has spoken once today. Ask it again and it lies.",
      "choices": [
       {
        "text": "Back.",
@@ -2295,6 +2456,20 @@
      "alt": [
       {
        "when": {
+        "community": "decision:watch",
+        "eq": 1
+       },
+       "text": "Two fires now: this one, and the watch fire at the mouth of the clearing. The dark is further away than it was."
+      },
+      {
+       "when": {
+        "community": "decision:watch",
+        "eq": 2
+       },
+       "text": "The fire is banked low. From the road you would not know anyone sleeps here."
+      },
+      {
+       "when": {
         "community": "stage",
         "gte": 2
        },
@@ -2321,7 +2496,122 @@
        ]
       },
       {
+       "text": "(Council) How do we guard the fire at night?",
+       "when": {
+        "all": [
+         {
+          "community": "rank",
+          "gte": 2
+         },
+         {
+          "community": "decision:watch",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "watch"
+      },
+      {
+       "text": "(Council) The road wolves come close. Do we set snares on the forest road?",
+       "when": {
+        "all": [
+         {
+          "community": "rank",
+          "gte": 3
+         },
+         {
+          "community": "decision:traps",
+          "eq": 0
+         }
+        ]
+       },
+       "goto": "traps"
+      },
+      {
        "text": "Leave."
+      }
+     ]
+    },
+    "watch": {
+     "text": "The others wait for you to speak. A watch fire at the mouth of the clearing would show the wolves where we are, and the humans too. A low fire hides us, but the night comes closer.",
+     "choices": [
+      {
+       "text": "Light a watch fire. Fewer will dare come.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "watch",
+         "option": 1
+        },
+        {
+         "community": "influence",
+         "add": 1
+        },
+        {
+         "message": "[A second fire is laid at the mouth of the clearing]"
+        }
+       ]
+      },
+      {
+       "text": "Bank the fire low. Let no one see us from the road.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "watch",
+         "option": 2
+        },
+        {
+         "community": "influence",
+         "add": 1
+        },
+        {
+         "message": "[The fire is banked low. The clearing grows dark]"
+        }
+       ]
+      },
+      {
+       "text": "I need to think.",
+       "goto": "start"
+      }
+     ]
+    },
+    "traps": {
+     "text": "Snares on the road would thin the wolves that circle us. But the humans walk that road, and their hunter will find our knots.",
+     "choices": [
+      {
+       "text": "Set the snares.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "traps",
+         "option": 1
+        },
+        {
+         "community": "influence",
+         "add": 1
+        },
+        {
+         "message": "[Snares are set along the forest road. The wolves will learn, or die]"
+        }
+       ]
+      },
+      {
+       "text": "Leave the road to the humans.",
+       "do": [
+        {
+         "community": "decide",
+         "decision": "traps",
+         "option": 2
+        },
+        {
+         "community": "influence",
+         "add": 1
+        }
+       ]
+      },
+      {
+       "text": "I need to think.",
+       "goto": "start"
       }
      ]
     }
@@ -2333,6 +2623,21 @@
     "start": {
      "text": "The scout said you sit at the fire with no hands. I have hands.",
      "alt": [
+      {
+       "when": {
+        "all": [
+         {
+          "story": "raid_seen",
+          "gte": 1
+         },
+         {
+          "quest": "mend_wounded",
+          "lt": 4
+         }
+        ]
+       },
+       "text": "My arm is no use today. The grey ones came in the night. Ask the tracker."
+      },
       {
        "when": {
         "community": "rank",
@@ -2532,6 +2837,21 @@
      "alt": [
       {
        "when": {
+        "all": [
+         {
+          "story": "raid_seen",
+          "gte": 1
+         },
+         {
+          "quest": "mend_wounded",
+          "lt": 4
+         }
+        ]
+       },
+       "text": "A grey one caught the crafter's arm in the dark. It will heal, if someone feeds the wound."
+      },
+      {
+       "when": {
         "community": "decision:game",
         "eq": 1
        },
@@ -2650,6 +2970,36 @@
         }
        ],
        "goto": "bark_hall_done"
+      },
+      {
+       "text": "Who was hurt in the night?",
+       "when": {
+        "quest": "mend_wounded",
+        "eq": 1
+       },
+       "goto": "mend_offer"
+      },
+      {
+       "text": "About the wound.",
+       "when": {
+        "quest": "mend_wounded",
+        "eq": 2
+       },
+       "goto": "mend_wait"
+      },
+      {
+       "text": "Here, for the crafter.",
+       "when": {
+        "quest": "mend_wounded",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "mend_wounded",
+         "action": "claim"
+        }
+       ],
+       "goto": "mend_done"
       },
       {
        "text": "Leave."
@@ -2795,6 +3145,43 @@
     },
     "bark_hall_done": {
      "text": "You came back. That is the important part. If you ever want to fell it, its roots have kept things for a long time.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "mend_offer": {
+     "text": "The crafter. Bitten through the arm by the last of the grey ones. Glowing caps draw the poison and meat brings the strength back. Three caps, two cuts of meat.",
+     "choices": [
+      {
+       "text": "I will bring them.",
+       "do": [
+        {
+         "quest": "mend_wounded",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "mend_wait": {
+     "text": "The arm is swelling. Three caps, two cuts.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "mend_done": {
+     "text": "The swelling is down by morning. The crafter says nothing, which is how the crafter says thank you.",
      "choices": [
       {
        "text": "Back.",

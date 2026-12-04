@@ -41,7 +41,7 @@ Jokainen on yhteinen perusta, jota sisältö käyttää; yksikään ei ole uusi 
 ### V1. Metsän huoneet täyteen (noin 2 sessiota) — tehty 4.12. (piilo, kätköt, salin palkinto, leirin ja kylän tehtävät, tarinamerkit)
 `docs/suunnitelma_metsa_hauska.md` vaiheet 2–4: rosvojen piilo (hiivi/taistele, varastettu tavara -> kylän tehtävä), pystykivien arvoitus omalla aukiollaan, pedon reviiri jälkineen, syrjäinen kätkö, vartijan salin palkinto ja kohtaamisen viimeistely (tasapaino tason 14 muodolle), metsästys- ja keräilytehtävät leirille, rosvovalinnan seuraus kylässä. Tavoite +12 min.
 
-### V2. Leiri tarinan keskuksena (noin 2 sessiota)
+### V2. Leiri tarinan keskuksena (noin 2 sessiota) — tehty 4.12. (käänne, riitti, vartiotuli- ja ansapäätös, sisään kävelevät asukkaat, haavoittunut asukas)
 Tarinan käänne: miksi leiri on pieni (heimo lähti päällikön mukana), shamaanin ja jääneiden suhtautuminen pelaajaan ("kirottu" palaa elävänä), päällikön jälki poltetulla solalla. Asukkaat kävelevät leiriin (nyt ilmestyvät), toinen palvelu (shamaanin riitti: vihje seuraavaan evoluutioon tai väliaikainen siunaus), 2 uutta päätöstä näkyvin seurauksin (vartiotuli, ansat metsään, metsästyssuunta), yöhyökkäyksen seuraus (haavoittunut asukas, korjattava). Tavoite +8 min.
 
 ### V3. Kylä eläväksi (noin 3 sessiota)

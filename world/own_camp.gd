@@ -9,6 +9,9 @@ var outdoor: Outdoor
 var sites := {}     ## id -> Vector2
 var fire_light: OmniLight3D
 var residents := {}  ## id -> Node3D
+var _seen := {}      ## asukkaat, jotka olivat jo leirissä edellisessä rakennuksessa (uusi tulija kävelee sisään)
+var _built_once := false
+var _entrance := Vector2.INF
 
 
 func setup(o: Outdoor, site_points: Dictionary) -> void:
@@ -43,6 +46,7 @@ func rebuild() -> void:
 			_cold_ring(str(sid), c, cur == "")
 	_stranded(world, cur != "")
 	outdoor._ember_taken.resize(taken)
+	_built_once = true
 
 
 ## Kiinni jäänyt toinen ensiasukas (community.json stranded): näkyy, kun leiri on perustettu eikä hän ole vielä asukas.
@@ -148,6 +152,7 @@ func _join_ember(c: Vector2, stage: int) -> void:
 	var fire_pos := fire_light.global_position - Vector3(0, fire_light.position.y, 0)
 	var away := (outdoor.ember_face - c).normalized() if outdoor.ember_face.distance_to(c) > 1.0 else Vector2(1, 0)   # leirin avoin puoli (sisäänkäynti)
 	var side := Vector2(away.y, -away.x)
+	_entrance = c + away * 15.0
 	var talk := DialogueTrigger.new()
 	talk.dialogue_id = "own_fire"
 	talk.speaker = "The fire"
@@ -160,6 +165,22 @@ func _join_ember(c: Vector2, stage: int) -> void:
 		_take(outdoor._ember_piece("wooden_crate", c + side * 6.5 - away * 0.5, c, "own_work"))
 		_take(outdoor._ember_piece("wooden_barrel", c + side * 7.0 + away * 1.5, c, "own_work"))
 	_residents(fire_pos, [c + side * 2.6 + away * 2.0, c + side * 2.2 - away * 2.6, c + away * 3.0 - side * 0.8])
+	var watch := Community.decision(GameState.world, "watch")
+	if watch == 1:   # vartiotuli leirin suulla: yöhyökkäys pienempi, mutta tuli näkyy kauas (data community.json pressure.watch_*)
+		var wp := c + away * 9.0 + side * 2.5
+		_take(outdoor._ember_piece("firewood_stack", wp, c, "own_watch"))
+		var g: Variant = outdoor.ground_at(wp.x, wp.y)
+		if g != null:
+			var wl := OmniLight3D.new()
+			wl.light_color = Color(1.0, 0.6, 0.25)
+			wl.omni_range = 10.0
+			wl.light_energy = 2.2
+			wl.shadow_enabled = false
+			add_child(wl)
+			wl.global_position = (g as Vector3) + Vector3(0, 1.4, 0)
+			wl.add_to_group("light_sources")
+	elif watch == 2:   # pimeä leiri: tuli pidetään matalana
+		fire_light.omni_range = 9.0
 
 
 func _residents(fire_pos: Vector3, spots: Array) -> void:
@@ -170,6 +191,9 @@ func _residents(fire_pos: Vector3, spots: Array) -> void:
 			continue
 		var rd: Dictionary = rdefs[rid]
 		var fig := _take(outdoor._ember_figure(str(rd.get("model", "")), spots[i], fire_pos, "own_resident", float(rd.get("scale", 0.62)), int(rd.get("tint", i))))
+		if fig != null and _built_once and not _seen.has(rid) and _entrance != Vector2.INF:
+			_walk_in(fig, spots[i], fire_pos)   # uusi asukas saapuu leiriin metsästä (ei ilmesty tulelle)
+		_seen[rid] = true
 		if fig != null:
 			var t := DialogueTrigger.new()
 			t.dialogue_id = str(rd["dialogue"])
@@ -178,6 +202,36 @@ func _residents(fire_pos: Vector3, spots: Array) -> void:
 			fig.add_child(t)
 			residents[rid] = fig
 		i += 1
+
+
+## Uusi asukas kävelee leirin suulta paikalleen (noin 1,3 m/s), katsoo kulkusuuntaan ja kääntyy lopuksi tulta kohti.
+func _walk_in(fig: Node3D, spot: Vector2, fire_pos: Vector3) -> void:
+	var g0: Variant = outdoor.ground_at(_entrance.x, _entrance.y)
+	if g0 == null:
+		return
+	var end := fig.global_position
+	fig.global_position = g0
+	var dir := Vector3(spot.x - _entrance.x, 0, spot.y - _entrance.y)
+	fig.rotation.y = atan2(dir.x, dir.z) + PI
+	var ap := GoblinRig.anim_player(fig)
+	if ap != null and ap.has_animation("Walk"):
+		ap.play("Walk")
+	var tw := fig.create_tween()   # sidottu hahmoon: leirin uudelleenrakennus vapauttaa hahmon ja tween loppuu sen mukana
+	var dur := _entrance.distance_to(spot) / 1.3
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(fig):
+			return
+		var q := _entrance.lerp(spot, t)
+		var g: Variant = outdoor.ground_at(q.x, q.y)
+		fig.global_position = (g as Vector3) if g != null else end.lerp(end, t), 0.0, 1.0, dur)
+	tw.tween_callback(func() -> void:
+		if not is_instance_valid(fig):
+			return
+		fig.global_position = end
+		var fd := fire_pos - end
+		fig.rotation.y = atan2(-fd.x, -fd.z)
+		if ap != null and ap.has_animation("Idle"):
+			ap.play("Idle"))
 
 
 # --- Yöhyökkäys (V6): metsästyspaine houkuttaa petolauman leiriin kerran yössä -------------------------
@@ -207,9 +261,11 @@ func raid(night: int = 0) -> int:
 	if region == null or fire_light == null:
 		return 0
 	Community.state(GameState.world)["raid_night"] = night
+	Quests.set_story(GameState.world, "raid_seen", 1.0)   # yöhyökkäyksen jälki: haavoittunut asukas (tehtävä mend_wounded)
 	var fire := fire_light.global_position
+	var count := int(pc.get("raid_count", 3)) - (int(pc.get("watch_fewer", 1)) if Community.decision(GameState.world, "watch") == 1 else 0)
 	var from_dir := Vector2(1, 0).rotated(float(absi(hash(str(night) + str(GameState.world.world_seed))) % 628) / 100.0)
-	for i in int(pc.get("raid_count", 3)):
+	for i in count:
 		var off := from_dir * float(pc.get("raid_dist", 24.0)) + from_dir.orthogonal() * (float(i) - 1.0) * 2.5
 		var at := region.floor_at(fire.x + off.x, fire.z + off.y)
 		var goal := region.floor_at(fire.x + from_dir.x * 3.0, fire.z + from_dir.y * 3.0)
