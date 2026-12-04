@@ -78,7 +78,7 @@ func test_route_leads_through_the_forest_road_to_the_village_gate() -> void:
 	assert_lt(last.distance_to(Vector2(start.x, start.z)), 20.0, "laakson reitti päättyy metsätien alkuun")
 	var gate := f.road_world(float(region.def["strip"]["village_x"]) - o.village_radius, 0.0)
 	assert_lt(Vector2(gate.x, gate.z).distance_to(o.village_center), o.village_radius + 2.0, "metsätie päättyy kylän portille")
-	assert_gt(o.village_center.distance_to(Vector2(region.spawn_point().x, region.spawn_point().z)), 900.0, "kylä on noin kilometrin päässä luolansuusta")
+	assert_gt(o.village_center.distance_to(Vector2(region.spawn_point().x, region.spawn_point().z)), 350.0, "kylä on noin 400 m päässä luolansuusta")
 	assert_gt(last.distance_to(o.village_center), o.village_radius * 0.7, "portti on kylän reunalla")
 
 

@@ -152,48 +152,48 @@
     }
    ],
    "strip": {
-    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`).",
+    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä.",
     "pass": [
      70,
      14
     ],
-    "length": 1090,
-    "road_end": 1000,
-    "start_straight": 80,
+    "length": 490,
+    "road_end": 400,
+    "start_straight": 40,
     "start_blend": 20,
-    "village_x": 1042,
+    "village_x": 442,
     "village_flat": 36,
     "half_width": 50,
-    "trees_per_100m": 240,
+    "trees_per_100m": 200,
     "grass_per_100m": 140,
     "sites": {
      "camp": [
       [
-       525,
+       210,
        12
       ]
      ],
      "cart": [
       [
-       330,
+       132,
        7
       ]
      ],
      "stones": [
       [
-       660,
+       264,
        -8
       ]
      ],
      "wreck": [
       [
-       744,
+       298,
        12
       ]
      ],
      "bones": [
       [
-       752,
+       301,
        15
       ]
      ]
@@ -203,7 +203,7 @@
     },
     "clearings": [
      [
-      760,
+      304,
       24,
       17
      ]
@@ -212,7 +212,7 @@
      "model": "vil_hunter",
      "quest": "road_beast",
      "target": "road_drake",
-     "x": 772,
+     "x": 309,
      "z_off": 36,
      "every_s": 4.5,
      "damage": 14,
@@ -223,12 +223,12 @@
       "id": "f1",
       "species": "wild_horse",
       "pos": [
-       110,
+       44,
        14
       ],
       "route": [
        [
-        130,
+        52,
         18
        ]
       ],
@@ -238,12 +238,12 @@
       "id": "f2",
       "species": "wild_horse",
       "pos": [
-       116,
+       46,
        18
       ],
       "route": [
        [
-        132,
+        53,
         8
        ]
       ],
@@ -253,12 +253,12 @@
       "id": "f3",
       "species": "marsh_rat",
       "pos": [
-       190,
+       76,
        -9
       ],
       "route": [
        [
-        198,
+        79,
         -6
        ]
       ],
@@ -268,12 +268,12 @@
       "id": "f4",
       "species": "marsh_rat",
       "pos": [
-       194,
+       78,
        -12
       ],
       "route": [
        [
-        186,
+        74,
         -8
        ]
       ],
@@ -283,12 +283,12 @@
       "id": "f5",
       "species": "marsh_rat",
       "pos": [
-       197,
+       79,
        -8
       ],
       "route": [
        [
-        190,
+        76,
         -14
        ]
       ],
@@ -298,12 +298,12 @@
       "id": "f6",
       "species": "grass_viper",
       "pos": [
-       270,
+       108,
        5
       ],
       "route": [
        [
-        274,
+        110,
         4
        ]
       ],
@@ -313,12 +313,12 @@
       "id": "f7",
       "species": "gray_wolf",
       "pos": [
-       380,
+       152,
        -16
       ],
       "route": [
        [
-        400,
+        160,
         -10
        ]
       ],
@@ -328,12 +328,12 @@
       "id": "f8",
       "species": "gray_wolf",
       "pos": [
-       386,
+       154,
        -20
       ],
       "route": [
        [
-        404,
+        162,
         -14
        ]
       ],
@@ -343,12 +343,12 @@
       "id": "f9",
       "species": "road_bandit",
       "pos": [
-       520,
+       208,
        6
       ],
       "route": [
        [
-        540,
+        216,
         3
        ]
       ],
@@ -358,12 +358,12 @@
       "id": "f10",
       "species": "road_bandit",
       "pos": [
-       524,
+       210,
        10
       ],
       "route": [
        [
-        505,
+        202,
         5
        ]
       ],
@@ -373,12 +373,12 @@
       "id": "f11",
       "species": "wild_horse",
       "pos": [
-       620,
+       248,
        -18
       ],
       "route": [
        [
-        640,
+        256,
         -12
        ]
       ],
@@ -388,12 +388,12 @@
       "id": "f12",
       "species": "grass_viper",
       "pos": [
-       700,
+       280,
        -6
       ],
       "route": [
        [
-        704,
+        282,
         -8
        ]
       ],
@@ -403,12 +403,12 @@
       "id": "f13",
       "species": "gray_wolf",
       "pos": [
-       790,
+       316,
        18
       ],
       "route": [
        [
-        815,
+        326,
         12
        ]
       ],
@@ -418,12 +418,12 @@
       "id": "f14",
       "species": "gray_wolf",
       "pos": [
-       796,
+       318,
        22
       ],
       "route": [
        [
-        770,
+        308,
         16
        ]
       ],
@@ -433,12 +433,12 @@
       "id": "f15",
       "species": "gray_wolf",
       "pos": [
-       802,
+       321,
        16
       ],
       "route": [
        [
-        820,
+        328,
         20
        ]
       ],
@@ -448,12 +448,12 @@
       "id": "f16",
       "species": "road_bandit",
       "pos": [
-       900,
+       360,
        -5
       ],
       "route": [
        [
-        880,
+        352,
         -3
        ]
       ],
@@ -463,12 +463,12 @@
       "id": "beast",
       "species": "road_drake",
       "pos": [
-       760,
+       304,
        24
       ],
       "route": [
        [
-        761,
+        304,
         25
        ]
       ],
@@ -478,12 +478,12 @@
       "id": "o7",
       "species": "village_cow",
       "pos": [
-       1076,
+       430,
        30
       ],
       "route": [
        [
-        1072,
+        429,
         34
        ]
       ],
@@ -493,12 +493,12 @@
       "id": "o8",
       "species": "village_sheep",
       "pos": [
-       1074,
+       430,
        -30
       ],
       "route": [
        [
-        1070,
+        428,
         -34
        ]
       ],
@@ -508,12 +508,12 @@
       "id": "o9",
       "species": "village_sheep",
       "pos": [
-       1079,
+       432,
        -26
       ],
       "route": [
        [
-        1075,
+        430,
         -28
        ]
       ],

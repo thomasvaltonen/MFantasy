@@ -9,7 +9,7 @@ const HALF_W := 60.0
 const CELL := 2.0
 const STREAM_R := 70.0       # terrain collision around the player
 const TRUNK_R := 35.0        # trunk colliders around the player
-const VIS_END := 90.0        # tree chunks beyond this are culled
+const VIS_END := 130.0       # tree chunks beyond this are culled
 const PATH_HALF := 3.0       # sand path half width
 const FREE_HALF := 5.0       # no trees closer than this to the path centre
 
@@ -49,7 +49,7 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 	var chunks := int(ceil(length / CHUNK))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	var ids: Array = Outdoor._ids("tree")
+	var ids: Array = [Outdoor.FOREST_TREE]
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
@@ -191,13 +191,16 @@ func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void
 		if clearings.any(func(c: Array) -> bool: return Vector2(x - float(c[0]), z - (path_z(float(c[0])) + float(c[1]))).length() < float(c[2])):
 			continue
 		var id: String = ids[rng.randi() % ids.size()]
-		var sz := float(Outdoor.asset_defs()[id]["size"]) * rng.randf_range(0.85, 1.2)
+		var giant := rng.randf() < 0.4 and absf(z - path_z(x)) > 14.0   # jättipuut: rungot kuin salin pylväät, latvukset sulkeutuvat tien yllä (4.12. käyttäjä: "kuin olisi suuressa salissa")
+		if giant and list.any(func(t: Array) -> bool: return bool(t[3]) and Vector2(x, z).distance_to(Vector2((t[0] as Vector3).x, (t[0] as Vector3).z)) < 14.0):
+			giant = false
+		var sz := float(Outdoor.asset_defs()[id]["size"]) * (rng.randf_range(2.2, 3.0) if giant else rng.randf_range(0.7, 1.1))
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sz)
 		var y := height_at(x, z)
 		if not per.has(id):
 			per[id] = []
 		(per[id] as Array).append(Transform3D(b, Vector3(x, y + Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1, z)))
-		list.append([Vector3(x, y, z), clampf(sz * 0.035, 0.25, 0.5), minf(sz, 9.0) * 0.5])
+		list.append([Vector3(x, y, z), clampf(sz * 0.035, 0.25, 1.1), minf(sz, 24.0) * 0.5, giant])
 		stats["trees"] += 1
 	_chunk_trees[ci] = list
 	for id in per:

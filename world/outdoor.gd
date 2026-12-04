@@ -7,6 +7,7 @@ extends Node3D
 const NATURE := "res://assets/glTF/"
 const MESHY := "res://assets/outdoor_meshy/"   # Meshy-mallit (data/outdoor_assets.json: koko, rooli, törmäys)
 const GRASS := ["Grass_Wispy_Short", "Grass_Common_Short"]   ## vain matala ruoho (4.12.: korkeat tupsut ja saniaiset näyttivät pensasmatolta)
+const FOREST_TREE := "ancient_broad_oak"   ## 4.12. käyttäjä: yksi puulaji, yhtenäinen metsä (ei lajien sekamelskaa)
 const SMALL := ["Bush_Common", "Bush_Common_Flowers", "Flower_3_Group", "Flower_4_Group", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
 
 var sdf: CaveSdf
@@ -317,7 +318,7 @@ func _forest() -> void:
 	noise.frequency = 0.03
 	var per: Dictionary = {}
 	var placed: Array = []
-	var trees := _ids("tree")
+	var trees := [FOREST_TREE]
 	var has_route := (cfg.get("route", {}).get("points", []) as Array).size() >= 2
 	var half_route := float(cfg.get("route", {}).get("width", 9.0)) * 0.5
 	var b0 := sdf.bounds_min
@@ -347,7 +348,7 @@ func _forest() -> void:
 				continue
 			var ok := true
 			for pq in placed:
-				if q.distance_to(pq) < 2.8:
+				if q.distance_to(pq) < 3.6:
 					ok = false
 					break
 			if not ok:
@@ -359,12 +360,12 @@ func _forest() -> void:
 			tree_points.append(q)
 			var name_v: String = trees[rng.randi() % trees.size()]
 			var edge := q.distance_to(c) / r   # reunalla pienempiä, keskellä isoja: ryhmä kohoaa keskeltä
-			var size_v := float(asset_defs()[name_v]["size"]) * lerpf(rng.randf_range(1.0, 1.25), rng.randf_range(0.55, 0.85), edge)
+			var size_v := float(asset_defs()[name_v]["size"]) * lerpf(rng.randf_range(1.7, 2.3), rng.randf_range(0.7, 1.0), edge)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)
 			if not per.has(name_v):
 				per[name_v] = []
 			(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.25, 0)))
-			_trunk(g, clampf(size_v * 0.035, 0.25, 0.5), minf(size_v, 9.0) * 0.5)
+			_trunk(g, clampf(size_v * 0.035, 0.25, 1.0), minf(size_v, 20.0) * 0.5)
 			stats["trees"] += 1
 			n_here += 1
 		if n_here >= 2:
