@@ -125,7 +125,13 @@ func test_outdoor_village_props_rest_on_the_ground() -> void:
 		await get_tree().physics_frame
 	var bad: Array = []
 	var total := 0
+	var pieces: Array = []
 	for ch in r.outdoor.get_children():
+		if ch is OwnCamp:
+			pieces.append_array(ch.get_children())   # oman leirin säiliö: tarkistetaan sen osat, ei koko leiriä yhtenä kappaleena
+		else:
+			pieces.append(ch)
+	for ch in pieces:
 		if ch is Node3D and not (ch is MultiMeshInstance3D) and not (ch is CollisionObject3D) and not (ch is Light3D) and not ch.has_meta("backdrop"):
 			_check(r, ch as Node3D, "ulko", bad, 2.5)
 			total += 1

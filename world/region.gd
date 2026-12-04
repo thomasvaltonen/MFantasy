@@ -1261,6 +1261,28 @@ func spawn_tribe_member(gid: String, member_id: String, species: String, role: S
 	return e
 
 
+## Kohta, jossa ei jo seiso toisen lajin olentoa (pesien asukkaat syntyvät ennen heimoja): kierretään kehiä ulospäin samalla tasolla.
+func _clear_of_others(at: Vector3, species: String, level_y: float) -> Vector3:
+	var others: Array = []
+	for c in get_children():
+		if c is Enemy and (c as Enemy).monster_id != species:
+			others.append((c as Enemy).position)
+	var free := func(q: Vector3) -> bool:
+		for o in others:
+			if absf((o as Vector3).y - q.y) < 3.0 and Vector2(o.x - q.x, o.z - q.z).length() < 2.6:
+				return false
+		return true
+	if free.call(at):
+		return at
+	for r in [2.5, 3.5, 4.5, 6.0]:
+		for k in 12:
+			var ang := float(k) * TAU / 12.0
+			var f := floor_near(at.x + cos(ang) * r, at.z + sin(ang) * r, level_y + 1.0)
+			if f.y != -INF and absf(f.y - level_y) < 1.5 and free.call(f):
+				return f
+	return at
+
+
 ## Jättiläinen on heimonsa johtaja (syntyy erikseen).
 func _link_giant_heads() -> void:
 	for n in get_tree().get_nodes_in_group("giants"):
@@ -1337,6 +1359,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 					var f := floor_near(q.x, q.y, inner.y + 1.0)
 					if f.y != -INF and absf(f.y - inner.y) < 1.5:
 						stand = f
+			stand = _clear_of_others(stand, str(tr["leader_species"]), inner.y)
 			boss.position = stand + Vector3(0, 0.1, 0)
 			boss.set_presence("home", inner)
 			boss.set_meta("sentinel_id", leader_id)

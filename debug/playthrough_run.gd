@@ -55,7 +55,7 @@ func _snap(v: Vector3) -> Array:
 
 func _wait_ready() -> bool:
 	var g := 0
-	while (w.region == null or w.player == null or w._traveling or not w._build_done) and g < 20000:
+	while (w.region == null or w.player == null or w._traveling or not _built()) and g < 20000:
 		g += 1
 		if w.player != null:
 			w.player.immortal = true
@@ -217,3 +217,8 @@ func _finish(at: String, why: String) -> void:
 	rep["why"] = why
 	print("PLAYTHROUGH " + JSON.stringify(rep))
 	get_tree().quit(0)
+
+
+## Alue on rakennettu loppuun (Region kytkee kuolemansignaalin viimeisenä ennen build_finished-signaalia).
+func _built() -> bool:
+	return w.region != null and Events.enemy_died.is_connected(w.region._on_enemy_died)

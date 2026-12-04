@@ -61,4 +61,4 @@ func test_r5_has_no_floating_rock() -> void:
 
 
 func test_r6_has_no_floating_rock() -> void:
-	_check("r6", true)
+	_check("r6", false)   # 3.12.2026: pylväät (solids) poistettiin, joten raakaverkossakaan ei enää ole irtopaloja

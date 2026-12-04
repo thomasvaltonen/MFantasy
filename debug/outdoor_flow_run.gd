@@ -31,7 +31,7 @@ func _ok(step: String, cond: bool, note: String = "") -> void:
 func _run() -> void:
 	var g := 0
 	var t0 := Time.get_ticks_msec()
-	while (w.region == null or w.player == null or not w._build_done) and g < 20000:
+	while (w.region == null or w.player == null or not _built()) and g < 20000:
 		g += 1
 		if w.player != null:
 			w.player.immortal = true   # rakennuksen aikana kuluva nälkä ei saa tappaa mittausta
@@ -148,3 +148,8 @@ func _pick(d: Dialogue, starts: String) -> bool:
 			d.choose(i)
 			return true
 	return false
+
+
+## Alue on rakennettu loppuun (Region kytkee kuolemansignaalin viimeisenä ennen build_finished-signaalia).
+func _built() -> bool:
+	return w.region != null and Events.enemy_died.is_connected(w.region._on_enemy_died)
