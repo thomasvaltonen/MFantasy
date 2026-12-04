@@ -31,8 +31,13 @@ func _process(delta: float) -> void:
 		var p: Dictionary = places[pid]
 		if str(p["region"]) != world.region.id:
 			continue
-		var z := float(p["z"]) if p.has("z") else world.region.forest.path_z(float(p["x"])) + float(p["z_off"])
-		if Vector2(pos.x - float(p["x"]), pos.z - z).length() <= float(p["radius"]):
+		var at := Vector2(float(p["x"]), float(p.get("z", 0.0)))
+		if p.has("z_off"):   # metsätien kohta: kaistan omat koordinaatit (x tien suunnassa, poikkeama tiestä)
+			if world.region.forest == null:
+				continue
+			var w := world.region.forest.road_world(float(p["x"]), float(p["z_off"]))
+			at = Vector2(w.x, w.z)
+		if Vector2(pos.x, pos.z).distance_to(at) <= float(p["radius"]):
 			Quests.record_visit(GameState.world, str(pid))
 	for id in Quests.defs():
 		if _told.has(id) or not Quests.accepted(GameState.world, id):

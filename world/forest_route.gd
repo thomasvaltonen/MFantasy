@@ -22,6 +22,13 @@ var seed_v := 7
 var trees_per_100m := 390
 var stats := {"chunks": 0, "trees": 0}
 var player: Node3D = null
+## Liitetty kaista (osa ulkoaluetta, ei oma alue): tie lähtee laakson reunasta suoraan (`start_straight` m), alun maasto liukuu laakson reunan korkeuteen
+## (`seam`: paikalliset z -> korkeus, `start_blend` m) ja tien päässä on tasainen aukio (`end_flat`: {x, r, blend}), jonka kohdalla tie ei enää mutkittele.
+var start_straight := 0.0
+var start_blend := 0.0
+var seam: Array = []          ## [[z, korkeus], ...] nousevassa z-järjestyksessä (paikalliset koordinaatit)
+var end_flat: Dictionary = {}
+var road_end := INF           ## tien mutkittelu loppuu tähän x:ään
 
 var _noise := FastNoiseLite.new()
 var _path_noise := FastNoiseLite.new()
@@ -58,12 +65,59 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 
 ## Centre line of the road: x along the route, z a slow wander.
 func path_z(x: float) -> float:
-	return _path_noise.get_noise_1d(x) * 40.0
+	var xc := minf(x, road_end)
+	if start_straight <= 0.0:
+		return _path_noise.get_noise_1d(xc) * 40.0
+	return (_path_noise.get_noise_1d(xc) - _path_noise.get_noise_1d(0.0)) * 40.0 * smoothstep(0.0, start_straight, xc)
 
 
 func height_at(x: float, z: float) -> float:
 	var dz := absf(z - path_z(x))
-	return _noise.get_noise_2d(x, z) * 5.0 + minf(dz, 40.0) * 0.03 - 0.4 * (1.0 - smoothstep(0.0, PATH_HALF, dz))   # the road sits slightly lower
+	var h := _noise.get_noise_2d(x, z) * 5.0 + minf(dz, 40.0) * 0.03
+	if start_blend > 0.0 and x < start_blend:
+		h = lerpf(_seam_y(z), h, smoothstep(0.0, start_blend, x))
+	if not end_flat.is_empty():
+		var c := Vector2(float(end_flat["x"]), path_z(float(end_flat["x"])))
+		var hc := _noise.get_noise_2d(c.x, c.y) * 5.0
+		var t := smoothstep(float(end_flat["r"]), float(end_flat["r"]) + float(end_flat.get("blend", 12.0)), Vector2(x, z).distance_to(c))
+		h = lerpf(hc, h, t)
+	return h - 0.4 * (1.0 - smoothstep(0.0, PATH_HALF, dz))   # the road sits slightly lower
+
+
+func _seam_y(z: float) -> float:
+	if seam.is_empty():
+		return 0.0
+	if z <= float(seam[0][0]):
+		return float(seam[0][1])
+	for i in seam.size() - 1:
+		var a: Array = seam[i]
+		var b: Array = seam[i + 1]
+		if z <= float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), (z - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001))
+	return float(seam[seam.size() - 1][1])
+
+
+## Maailman koordinaatit (kaista voi olla siirretty solmuna; ei kiertoa).
+func owns_world(x: float, z: float) -> bool:
+	var l := Vector2(x - position.x, z - position.z)
+	return l.x >= 0.0 and l.x <= length and absf(l.y - path_z(l.x)) <= half_w
+
+
+func ground_world(x: float, z: float) -> Variant:
+	var g: Variant = ground_at(x - position.x, z - position.z)
+	return (g as Vector3) + position if g != null else null
+
+
+## Paikallinen piste (x tien suunnassa, poikkeama tien keskilinjasta) maailman koordinaatteihin (korkeus mukana).
+func road_world(x: float, off: float) -> Vector3:
+	return Vector3(x, height_at(x, path_z(x) + off), path_z(x) + off) + position
+
+
+func normal_world(x: float, z: float) -> Vector3:
+	var lx := x - position.x
+	var lz := z - position.z
+	var e := 0.5
+	return Vector3(height_at(lx - e, lz) - height_at(lx + e, lz), 2.0 * e, height_at(lx, lz - e) - height_at(lx, lz + e)).normalized()
 
 
 ## Ground position (x, z) -> Vector3, or null outside the strip.
@@ -132,6 +186,8 @@ func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void
 		var z := path_z(x) + rng.randf_range(-half_w, half_w)
 		if absf(z - path_z(x)) < FREE_HALF + 1.5 * _noise.get_noise_1d(x * 0.5):
 			continue   # the road stays free of trees
+		if not end_flat.is_empty() and Vector2(x - float(end_flat["x"]), z - path_z(float(end_flat["x"]))).length() < float(end_flat["r"]) + 4.0:
+			continue   # tien pään aukio (kylä) pysyy puuttomana
 		if clearings.any(func(c: Array) -> bool: return Vector2(x - float(c[0]), z - (path_z(float(c[0])) + float(c[1]))).length() < float(c[2])):
 			continue
 		var id: String = ids[rng.randi() % ids.size()]
@@ -165,12 +221,15 @@ func _process(delta: float) -> void:
 	if _t < 0.4:
 		return
 	_t = 0.0
+	if player == null or not is_instance_valid(player):
+		player = get_tree().get_first_node_in_group("player") as Node3D   # runkojen törmäykset seuraavat pelaajaa
 	if player != null and is_instance_valid(player):
 		stream_around(player.global_position)
 
 
 ## Keeps terrain and trunk collision only near the given position (called every 0.4 s for the player; directly callable in tests).
-func stream_around(pos: Vector3) -> void:
+func stream_around(pos_w: Vector3) -> void:
+	var pos := pos_w - position
 	var c_lo := maxi(0, int(floor((pos.x - STREAM_R) / CHUNK)))
 	var c_hi := mini(int(stats["chunks"]) - 1, int(floor((pos.x + STREAM_R) / CHUNK)))
 	for ci in _terrain_meshes:
@@ -219,6 +278,8 @@ func _build_chunk_grass(ci: int, rng: RandomNumberGenerator) -> void:
 		var x := x0 + rng.randf() * CHUNK
 		var off := rng.randf_range(PATH_HALF, minf(half_w, 22.0)) * (1.0 if rng.randf() < 0.5 else -1.0)
 		var z := path_z(x) + off
+		if not end_flat.is_empty() and Vector2(x - float(end_flat["x"]), z - path_z(float(end_flat["x"]))).length() < float(end_flat["r"]):
+			continue
 		var name_v: String = Outdoor.GRASS[rng.randi() % Outdoor.GRASS.size()]
 		if not per.has(name_v):
 			per[name_v] = []
@@ -241,7 +302,7 @@ func _build_chunk_grass(ci: int, rng: RandomNumberGenerator) -> void:
 
 
 ## Näkymättömät reunat kaistan sivuille ja päihin: metsään ei voi eksyä eikä maan reunalta pudota.
-func add_edges() -> void:
+func add_edges(open_start := false) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	add_child(body)
@@ -254,7 +315,7 @@ func add_edges() -> void:
 			var b := Vector3(x + step, 0.0, path_z(x + step) + side * edge)
 			_wall(body, a, b)
 		x += step
-	for end_x in [0.5, length - 0.5]:
+	for end_x in ([length - 0.5] if open_start else [0.5, length - 0.5]):
 		_wall(body, Vector3(end_x, 0.0, path_z(end_x) - edge), Vector3(end_x, 0.0, path_z(end_x) + edge))
 
 

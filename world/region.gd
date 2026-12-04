@@ -49,14 +49,13 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 		add_to_group("regions")   # uudelleenasutus: World kutsuu arrive_wanderers tunnin vaihtuessa
 	def = DataDB.region_def(id)
 	_make_nav_maps()
-	if def.has("forest"):
-		await _build_forest()
-		return
 	cave = CaveWorld.new()
 	add_child(cave)
 	cave.build(def["cave"], "region_" + id)
 	_environment()
 	_lights()
+	if def.has("strip"):
+		_build_strip()
 	_compute_arrivals()
 	_spawn_outdoor()
 	_spawn_space_features()
@@ -81,6 +80,8 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	await _spawn_discoveries(st)
 	await _slice("löydöt")
 	_spawn_items(st)
+	if forest != null:
+		_strip_items(st)
 	await _slice("esineet")
 	_spawn_start_patches(st)
 	await _slice("alkusienet")
@@ -99,7 +100,12 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_room_guards(st)
 	_spawn_roamers(st)
 	await _slice("kulkijat")
+	if forest != null:
+		_strip_wanderers()
 	await _spawn_wanderers(st)
+	if forest != null:
+		_strip_sites()
+		_strip_ally()
 	await _slice("vaeltajat")
 	_spawn_danger_signs(st)
 	for nid in _nest_nodes:
@@ -121,75 +127,78 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 
 
 var outdoor: Outdoor
-var forest: ForestRoute   ## metsätie (outdoor_life.json): maasto ilman luolaa
+var forest: ForestRoute   ## metsätie (outdoor_life.json patch -> strip): laakson reunasta alkava maastokaista, osa ulkoaluetta
+static var open_strip: ForestRoute   ## nykyisen alueen metsätie: sillä ei ole navigointiverkkoa, joten olennot kulkevat siellä suoraan (Enemy._open_ground)
 
 
-## Metsätie: pitkä maastokaista (ForestRoute) luolansuun ja kylän välissä. Ei luolaa, pesiä eikä navigointiverkkoa: olennot liikkuvat suoraan.
-func _build_forest() -> void:
-	var f: Dictionary = def["forest"]
+## Metsätie osana ulkoaluetta (docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta ja kulkee noin 1 km kylään.
+## Alun maasto liukuu laakson reunan korkeuteen, ja tien päässä on tasainen aukio kylälle (Outdoor rakentaa kylän sille).
+func _build_strip() -> void:
+	var f: Dictionary = def["strip"]
 	forest = ForestRoute.new()
+	forest.name = "ForestRoad"
 	forest.half_w = float(f["half_width"])
 	forest.trees_per_100m = int(f["trees_per_100m"])
 	forest.grass_per_100m = int(f["grass_per_100m"])
 	forest.clearings = f.get("clearings", [])
 	forest.stream_all = true   # olennot koko matkalla tarvitsevat lattian, eivät vain pelaajan lähellä
+	forest.start_straight = float(f.get("start_straight", 0.0))
+	forest.start_blend = float(f.get("start_blend", 0.0))
+	forest.road_end = float(f.get("road_end", INF))
+	forest.end_flat = {"x": float(f["village_x"]), "r": float(f.get("village_flat", 36.0)), "blend": 12.0}
+	var pass_p := Vector2(float(f["pass"][0]), float(f["pass"][1]))
+	# luolakentän verkko ulottuu rajan yli kokonaisiin paloihin asti (CaveGen: palan leveys = solu x palan solut): kaista alkaa verkon reunasta
+	var span := float(def["cave"].get("cell", 0.7)) * float(def["cave"].get("chunk", 16))
+	var mesh_end: float = cave.sdf.bounds_min.x + ceilf((cave.sdf.bounds_max.x - cave.sdf.bounds_min.x) / span) * span
+	pass_p.x = maxf(pass_p.x, mesh_end)
+	var sx := pass_p.x - 0.5
+	var py := cave.sdf.floor_y(sx, pass_p.y, _top(), cave.sdf.bounds_min.y)
+	if py == -INF:
+		py = cave.sdf.ground_y
+	forest.position = Vector3(pass_p.x, py, pass_p.y)
+	var seam: Array = []
+	var zz := -forest.half_w
+	while zz <= forest.half_w:
+		var y := cave.sdf.floor_y(sx, pass_p.y + zz, _top(), cave.sdf.bounds_min.y)
+		if y != -INF:
+			seam.append([zz, y - py])
+		zz += 2.0
+	forest.seam = seam
 	add_child(forest)
-	forest.build(float(f["length"]), hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0))
-	forest.stream_around(Vector3.ZERO)
-	forest.add_edges()
-	env = Environment.new()
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
-	ambient_floor = 0.9   # päivänvalo: pimeänäkö ei himmennä ulkoilmaa
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	var light := Outdoor.new()   # sama aurinko ja taivas kuin ulkoalueella
-	add_child(light)
-	light._sun(env)
-	for t in def["roads"]:
-		var inward := Vector3(float(t["inward"][0]), 0.0, float(t["inward"][1])).normalized()
-		var p := floor_at(float(t["x"]), forest.path_z(float(t["x"])))
-		arrival[str(t["id"])] = floor_at(p.x + inward.x * 6.0, forest.path_z(p.x + inward.x * 6.0)) + Vector3(0, 0.2, 0)
-	if decor_only:
-		return
-	var st := GameState.world.region(id)
-	st["visited"] = true
-	core_ready.emit()
-	await _slice("metsä")
-	for t in def["roads"]:
-		var d: Dictionary = (t as Dictionary).duplicate()
-		d["pos"] = [float(t["x"]), forest.path_z(float(t["x"]))]
-		d["style"] = "road"
-		_add_transition(d)
-	_forest_sites(light)
-	_forest_items(st)
-	for w in def.get("wanderers", []):   # z on poikkeama tien keskilinjasta
+	forest.build(float(f["length"]), hash(id + "_strip") + (int(GameState.world.world_seed) if GameState.world != null else 0))
+	forest.stream_around(forest.position)
+	forest.add_edges(true)
+	if not decor_only:
+		open_strip = forest
+
+
+## Kylän keskipiste tien päässä (maailman koordinaatit).
+func strip_village_center() -> Vector2:
+	var vx := float(def["strip"]["village_x"])
+	var w := forest.road_world(vx, 0.0)
+	return Vector2(w.x, w.z)
+
+
+## Kulkijat tiellä: kaistan koordinaatit (x tien suunnassa, z poikkeama tiestä) maailman koordinaateiksi ja alueen kulkijoiden joukkoon.
+func _strip_wanderers() -> void:
+	var all: Array = (def.get("wanderers", []) as Array).duplicate()
+	for w in def["strip"].get("wanderers", []):
 		var spawn: Dictionary = (w as Dictionary).duplicate(true)
-		spawn["pos"][1] = forest.path_z(float(spawn["pos"][0])) + float(spawn["pos"][1])
-		spawn["route"][0][1] = forest.path_z(float(spawn["route"][0][0])) + float(spawn["route"][0][1])
-		_forest_wanderers.append(spawn)
-	await _slice("tien kohteet")
+		var p := forest.road_world(float(spawn["pos"][0]), float(spawn["pos"][1]))
+		spawn["pos"] = [p.x, p.z]
+		var route: Array = []
+		for r in spawn.get("route", []):
+			var q := forest.road_world(float(r[0]), float(r[1]))
+			route.append([q.x, q.z])
+		spawn["route"] = route
+		all.append(spawn)
 	def = def.duplicate()
-	def["wanderers"] = _forest_wanderers
-	await _spawn_wanderers(st)
-	var ally: Dictionary = def["forest"].get("ally", {})
-	if not ally.is_empty():
-		var archer := AllyArcher.new()
-		archer.cfg = ally
-		var ax := float(ally["x"])
-		archer.position = floor_at(ax, forest.path_z(ax) + float(ally["z_off"]))
-		add_child(archer)
-	Events.enemy_died.connect(_on_enemy_died)
-	build_finished.emit()
-
-
-var _forest_wanderers: Array = []
+	def["wanderers"] = all
 
 
 ## Kiintopisteet matkan varrella: hylätty leiri, kaatunut kärry ja seisovat kivet.
-func _forest_sites(maker: Outdoor) -> void:
-	var sites: Dictionary = def["forest"].get("sites", {})
+func _strip_sites() -> void:
+	var sites: Dictionary = def["strip"].get("sites", {})
 	var pieces := {"camp": [["stone_bench", 0.0, 0.0], ["firewood_stack", 2.2, 1.0], ["wooden_crate", -2.0, 1.4], ["wooden_barrel", -1.4, -2.0]],
 		"cart": [["handcart", 0.0, 0.0], ["wooden_crate", 1.8, 0.6], ["clay_pot", 1.2, -1.4]],
 		"stones": [["stone_well", 0.0, 0.0], ["stone_bench", 3.0, 0.0]],
@@ -197,31 +206,41 @@ func _forest_sites(maker: Outdoor) -> void:
 		"bones": [["clay_pot", 0.0, 0.0], ["wooden_fence", 1.6, 1.2]]}
 	for kind in sites:
 		for at in sites[kind]:
-			var x := float(at[0])
-			var z := forest.path_z(x) + float(at[1])
 			for pc in pieces.get(kind, []):
-				var n := maker._meshy_piece(str(pc[0]))
-				n.position = floor_at(x + float(pc[1]), z + float(pc[2]))
+				var n := outdoor._meshy_piece(str(pc[0]))
+				var w := forest.road_world(float(at[0]) + float(pc[1]), float(at[1]) + float(pc[2]))
+				n.position = w
 				n.rotation.y = float(pc[1]) * 1.7
 				add_child(n)
 
 
-## Syötävää matkan varrelle: lisätään alueen tilaan kerran (syödyt eivät palaa), sitten sama polku kuin luolan esineillä.
-func _forest_items(st: Dictionary) -> void:
+func _strip_ally() -> void:
+	var ally: Dictionary = def["strip"].get("ally", {})
+	if ally.is_empty():
+		return
+	var archer := AllyArcher.new()
+	archer.cfg = ally
+	archer.position = forest.road_world(float(ally["x"]), float(ally["z_off"]))
+	add_child(archer)
+
+
+## Syötävää matkan varrelle: lisätään alueen tilaan kerran (syödyt eivät palaa); myöhemmillä käynneillä ne tulevat alueen tavallisten esineiden mukana.
+func _strip_items(st: Dictionary) -> void:
 	var changes: Dictionary = st.get("changes", {})
 	st["changes"] = changes
-	if not changes.has("forest_items"):
-		changes["forest_items"] = true
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(id) + 5
-		var counts: Dictionary = def["forest"].get("items", {})
-		for kind in counts:
-			for i in int(counts[kind]):
-				var x := rng.randf_range(30.0, forest.length - 30.0)
-				var p := floor_at(x, forest.path_z(x) + rng.randf_range(4.0, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))
-				Pickup.spawn_persistent(self, id, str(kind), p + Vector3(0, 0.1, 0))
-	else:
-		_spawn_items(st)
+	if changes.has("strip_items"):
+		return
+	changes["strip_items"] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) + 5
+	var counts: Dictionary = def["strip"].get("items", {})
+	for kind in counts:
+		for i in int(counts[kind]):
+			var x := rng.randf_range(30.0, float(def["strip"]["road_end"]) - 30.0)
+			var p := forest.road_world(x, rng.randf_range(4.0, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))
+			Pickup.spawn_persistent(self, id, str(kind), p + Vector3(0, 0.1, 0))
+
+
 var _blends: Array = []   # rajan tuntuma: {pos: Vector2, radius: float, mood: String}
 
 
@@ -363,12 +382,26 @@ func _spawn_outdoor() -> void:
 	for k in ["barrier", "roads"]:
 		if def.has(k):
 			ocfg[k] = def[k]
+	if forest != null:   # kylä on metsätien päässä
+		outdoor.strip = forest
+		var v: Dictionary = (ocfg.get("village", {}) as Dictionary).duplicate()
+		var vc := strip_village_center()
+		v["center"] = [vc.x, vc.y]
+		ocfg["village"] = v
+		var vx := float(def["strip"]["village_x"])
+		var gf := forest.road_world(vx - 40.0, 0.0)
+		ocfg["gate_from"] = [gf.x, gf.z]
+		var road: Array = []
+		var x := 6.0
+		while x < vx - float(v.get("radius", 20.0)) - 4.0:
+			var q := forest.road_world(x, 0.0)
+			road.append([q.x, q.z])
+			x += 20.0
+		ocfg["strip_route"] = road
 	outdoor.build(cave.sdf, ocfg, hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0), env, avoid)
 
 
 func spawn_point() -> Vector3:
-	if forest != null:
-		return floor_at(10.0, forest.path_z(10.0)) + Vector3(0, 0.2, 0)
 	var sp: Array = def["spawn"]
 	var y := cave.sdf.floor_y(float(sp[0]), float(sp[1]), _top(), cave.sdf.bounds_min.y)
 	return Vector3(float(sp[0]), y + 0.1, float(sp[1]))
@@ -376,8 +409,6 @@ func spawn_point() -> Vector3:
 
 ## Satunnainen syntymäpaikka (kuoleman jälkeen): jonkin tilan tasainen lattia kaukana tavallisesta aloituspaikasta (altaasta); siemen määrää paikan.
 func random_spawn(seed_v: int) -> Vector3:
-	if forest != null:
-		return spawn_point()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v * 7919 + 13
 	var sp := Vector2(float(def["spawn"][0]), float(def["spawn"][1]))
@@ -408,7 +439,7 @@ func _top() -> float:
 
 ## Lattia pisteessä (x, z) annetun korkeusvihjeen kohdalta (hint alkaa ilmasta ja haku etenee alaspäin): oikea kerros myös monikerroksisissa tiloissa.
 func floor_near(x: float, z: float, hint: float) -> Vector3:
-	if forest != null:
+	if forest != null and forest.owns_world(x, z):
 		return floor_at(x, z)
 	return Vector3(x, cave.sdf.floor_y(x, z, minf(hint, _top()), cave.sdf.bounds_min.y), z)
 
@@ -428,8 +459,8 @@ func floor_physical(x: float, z: float, hint: float) -> Vector3:
 
 
 func floor_at(x: float, z: float) -> Vector3:
-	if forest != null:
-		var g: Variant = forest.ground_at(x, z)
+	if forest != null and forest.owns_world(x, z):
+		var g: Variant = forest.ground_world(x, z)
 		return g if g != null else Vector3(x, -INF, z)
 	return Vector3(x, cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), z)
 
@@ -1477,6 +1508,8 @@ func _make_nav_maps() -> void:
 
 
 func _exit_tree() -> void:
+	if open_strip == forest:
+		open_strip = null
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 	for rr in _nav_server_regions:
@@ -1512,49 +1545,61 @@ func _bake_navigation() -> void:
 	probe.geometry_collision_mask = 1
 	NavigationServer3D.parse_source_geometry_data(probe, src, self)   # geometria jäsennetään kerran, kaikki luokat leivotaan samasta
 	await _slice("navigointi: jäsennys")
-	for i in NAV_CLASSES.size():
-		await _slice("navigointi: luokka " + str(i))
-		var nm := NavigationMesh.new()
-		nm.agent_radius = float(NAV_CLASSES[i]["r"])
-		nm.agent_height = float(NAV_CLASSES[i]["h"])
-		var cell_i := float(NAV_CLASSES[i].get("cell", 0.25))
-		var slope_i := float(NAV_CLASSES[i].get("slope", 50.0))   # karkea 1 m ruudukko ei esitä jyrkkää rinnettä: matalampi rinneraja
-		nm.agent_max_slope = slope_i
-		# Askelkorkeus 0,75 kaikille luokille: sen laskeminen olennon nousukorkeuteen (0,5) katkaisi r3:n yhteyksiä (testi test_connectivity: pesiä ja esineitä jäi saavuttamattomiin),
-		# eli verkon pitää sallia pidemmät nousut kuin askelnosto; rinteet ja nousut hoitaa lattian kaltevuus (floor_max_angle) ja jatkuva liike.
-		nm.agent_max_climb = 0.75
-		nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
-		nm.filter_low_hanging_obstacles = false
-		nm.filter_ledge_spans = false
-		nm.filter_walkable_low_height_spans = true
-		nm.region_min_size = 4.0
-		nm.region_merge_size = 20.0
-		nm.cell_height = 0.25
-		nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-		nm.geometry_collision_mask = 1
-		if async_build:
-			# leivonta palvelimen omassa säikeessä (tulos vain tähän nm:ään); verkko otetaan käyttöön pääsäikeessä, kun leivonta on valmis. Luokat leivotaan peräkkäin (sama lähdedata).
-			_bake_done = false
-			NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void: _bake_done = true)
-			while not _bake_done:
-				await get_tree().process_frame
-			_slice_ms = Time.get_ticks_msec()
-		else:
-			NavigationServer3D.bake_from_source_geometry_data(nm, src)
-		if i == 0:
-			var region := NavigationRegion3D.new()
-			add_child(region)
-			region.navigation_mesh = nm
-			if nm.get_polygon_count() == 0:
-				push_warning("Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
-		else:
-			# isommat luokat: palvelimen alue omalla kartallaan (ei solmua, jotta alue ei liity oletuskarttaan)
-			var rr := NavigationServer3D.region_create()
-			NavigationServer3D.region_set_map(rr, nav_maps[i])
-			NavigationServer3D.region_set_navigation_mesh(rr, nm)
-			NavigationServer3D.region_set_transform(rr, Transform3D.IDENTITY)
-			NavigationServer3D.region_set_enabled(rr, true)
-			_nav_server_regions.append(rr)
+	# leivontarajat: luolakenttä; metsätien alueella vain kylän aukio (muu tie ilman verkkoa, olennot kulkevat siellä suoraan)
+	var zones: Array = [AABB()]
+	if forest != null:
+		var zmax := cave.sdf.bounds_max
+		zmax.x = forest.position.x   # luolakentän verkko ulottuu rajan yli metsätien alkuun asti
+		zones[0] = AABB(cave.sdf.bounds_min, zmax - cave.sdf.bounds_min)
+		var vc := strip_village_center()
+		var vy := forest.road_world(float(def["strip"]["village_x"]), 0.0).y
+		var vr := float(def["strip"].get("village_flat", 36.0)) + 8.0
+		zones.append(AABB(Vector3(vc.x - vr, vy - 10.0, vc.y - vr), Vector3(vr * 2.0, 30.0, vr * 2.0)))
+	for zi in zones.size():
+		for i in NAV_CLASSES.size():
+			await _slice("navigointi: luokka " + str(i))
+			var nm := NavigationMesh.new()
+			nm.agent_radius = float(NAV_CLASSES[i]["r"])
+			nm.agent_height = float(NAV_CLASSES[i]["h"])
+			var slope_i := float(NAV_CLASSES[i].get("slope", 50.0))   # karkea 1 m ruudukko ei esitä jyrkkää rinnettä: matalampi rinneraja
+			nm.agent_max_slope = slope_i
+			# Askelkorkeus 0,75 kaikille luokille: sen laskeminen olennon nousukorkeuteen (0,5) katkaisi r3:n yhteyksiä (testi test_connectivity: pesiä ja esineitä jäi saavuttamattomiin),
+			# eli verkon pitää sallia pidemmät nousut kuin askelnosto; rinteet ja nousut hoitaa lattian kaltevuus (floor_max_angle) ja jatkuva liike.
+			nm.agent_max_climb = 0.75
+			nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
+			nm.filter_low_hanging_obstacles = false
+			nm.filter_ledge_spans = false
+			nm.filter_walkable_low_height_spans = true
+			nm.region_min_size = 4.0
+			nm.region_merge_size = 20.0
+			nm.cell_height = 0.25
+			nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+			nm.geometry_collision_mask = 1
+			if (zones[zi] as AABB).has_volume():
+				nm.filter_baking_aabb = zones[zi]
+			if async_build:
+				# leivonta palvelimen omassa säikeessä (tulos vain tähän nm:ään); verkko otetaan käyttöön pääsäikeessä, kun leivonta on valmis. Luokat leivotaan peräkkäin (sama lähdedata).
+				_bake_done = false
+				NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void: _bake_done = true)
+				while not _bake_done:
+					await get_tree().process_frame
+				_slice_ms = Time.get_ticks_msec()
+			else:
+				NavigationServer3D.bake_from_source_geometry_data(nm, src)
+			if i == 0:
+				var region := NavigationRegion3D.new()
+				add_child(region)
+				region.navigation_mesh = nm
+				if nm.get_polygon_count() == 0:
+					push_warning("Alueen navigointimeshin leivonta tuotti 0 polygonia, viholliset liikkuvat suoraan.")
+			else:
+				# isommat luokat: palvelimen alue omalla kartallaan (ei solmua, jotta alue ei liity oletuskarttaan)
+				var rr := NavigationServer3D.region_create()
+				NavigationServer3D.region_set_map(rr, nav_maps[i])
+				NavigationServer3D.region_set_navigation_mesh(rr, nm)
+				NavigationServer3D.region_set_transform(rr, Transform3D.IDENTITY)
+				NavigationServer3D.region_set_enabled(rr, true)
+				_nav_server_regions.append(rr)
 
 
 var _nav_server_regions: Array = []
@@ -1631,8 +1676,8 @@ func _reachable_goal(start: Vector3, goal: Vector3, species: String) -> Vector3:
 	var r := float(cfg.get("radius", 0.5)) * sc
 	var h := maxf(float(cfg.get("height", 1.75)) * sc, r * 2.0 + 0.01)
 	var cls := Region.nav_class(r, h)
-	if cls >= nav_maps.size():
-		return goal
+	if cls >= nav_maps.size() or (forest != null and forest.owns_world(goal.x, goal.z)):
+		return goal   # metsätiellä ei ole verkkoa: olento kulkee suoraan
 	var m: RID = nav_maps[cls]
 	var path := NavigationServer3D.map_get_path(m, start, goal, true)
 	if path.size() < 2:
@@ -2044,7 +2089,7 @@ var _wander_taken: Array = []
 ## Kulkijan kotipiste: tilan oikea lattia (ei kuoppa tai syvempi taso): lattia saa poiketa tilan lattiakorkeudesta enintään 1,3 m, muuten kokeillaan viereisiä pisteitä.
 ## (F8 13:48:04: kaksi kulkijaa syntyi kuoppaan eivätkä päässeet sieltä pois.)
 func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
-	if forest != null:
+	if forest != null and forest.owns_world(x, z):
 		return floor_at(x, z) + Vector3(0, 0.6, 0)   # kahden metrin ruudukko voi olla korkeusfunktiota ylempänä
 	var spaces: Dictionary = def.get("spaces", {})
 	if spaces.has(str(w.get("space", ""))):

@@ -37,13 +37,33 @@ func _ready() -> void:
 		pass
 	var mode: String = a[1] if a.size() > 1 else "top"
 	var p := get_tree().get_first_node_in_group("player") as Player
-	if mode == "top":
+	if mode.begins_with("road:"):   # metsätie: road:<x tien suunnassa>[:<poikkeama>][:back]
+		var rp := mode.split(":")
+		var rx := float(rp[1])
+		var off := float(rp[2]) if rp.size() > 2 else 0.0
+		var g := reg.forest.road_world(rx, off)
+		var ahead := reg.forest.road_world(rx + (-6.0 if rp.size() > 3 else 6.0), off)
+		p.global_position = reg.floor_at(g.x, g.z) + Vector3(0, 0.6, 0)
+		p.velocity = Vector3.ZERO
+		p._yaw = atan2(ahead.x - g.x, ahead.z - g.z) + PI
+		p.facing = p._yaw
+		p._pitch = -0.1
+	elif mode.begins_with("top"):   # top tai top:<x>,<z>,<koko>
 		var cam := Camera3D.new()
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		var tc := Vector3(0, 120, 0)
 		cam.size = 150.0
+		if mode == "top_village":
+			var vc := reg.strip_village_center()
+			tc = Vector3(vc.x, 160, vc.y)
+			cam.size = 120.0
+		elif mode.begins_with("top:"):
+			var tp := mode.substr(4).split(",")
+			tc = Vector3(float(tp[0]), 160, float(tp[1]))
+			cam.size = float(tp[2])
 		cam.far = 400.0
 		add_child(cam)
-		cam.global_position = Vector3(0, 120, 0)
+		cam.global_position = tc
 		cam.rotation_degrees = Vector3(-90, 0, 0)
 		cam.current = true
 		p.visible = false

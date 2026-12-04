@@ -14,6 +14,7 @@ var cfg: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 var ground_y := 14.0
 var village_center := Vector2(1e6, 1e6)
+var strip: ForestRoute   ## metsätie (Region._build_strip): kaistan maa korvaa luolakentän maan sen alueella; kylä on tien päässä
 var village_radius := 0.0
 var avoid: Array = []          # Vector2-pisteet, joiden ympäriltä kasvillisuus pidetään pois: [pos, säde]
 var tree_points: Array = []    # puiden paikat (Vector2), testit ja reittitarkistus
@@ -161,6 +162,8 @@ func apply_hour(h: float) -> void:
 
 ## Lattiapiste (x, z) ulkoalueen maanpinnalta tai null, jos kohta ei ole avointa maata (kuilu, kallio, luolansuu).
 func ground_at(x: float, z: float) -> Variant:
+	if strip != null and strip.owns_world(x, z):
+		return strip.ground_world(x, z)
 	var top := ground_y + 14.0 + (sdf.hill_height(x, z) if not sdf.hills.is_empty() else 0.0)   # haku alkaa paikallisen kumpareen yläpuolelta (koko alueen korkein kumpare hidasti jokaista hakua)
 	var y := sdf.floor_y(x, z, top, ground_y - 9.0, 0.5)
 	if y == -INF or y < ground_y - 3.0:
@@ -205,6 +208,8 @@ func _route_dist(x: float, z: float) -> float:
 
 
 func _gentle(p: Vector3, min_up: float = 0.93) -> bool:
+	if strip != null and strip.owns_world(p.x, p.z):
+		return strip.normal_world(p.x, p.z).y >= min_up
 	var e := 0.5
 	var q := p + Vector3(0, 0.3, 0)
 	var g := Vector3(
@@ -1135,8 +1140,8 @@ func _village(v: Dictionary) -> void:
 		var yaw := atan2(c.x - pos.x, c.y - pos.y)   # ovi kohti keskustaa
 		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0, i % 2 == 1)   # parilliset talot asuttuja: savu piipusta (O4); parittomat hylättyjä: ovi laudoitettu (O7)
 	# ulkokehä: sisäkehän talojen väliin, portin suunta ja tien tukko vapaina, tasaiselle maalle
-	var road: Array = cfg.get("route", {}).get("points", [])
-	var gate_ang := atan2(float(road[road.size() - 1][1]) - c.y, float(road[road.size() - 1][0]) - c.x) if road.size() >= 2 else 0.0
+	var gp: Variant = _gate_point()
+	var gate_ang := atan2((gp as Vector2).y - c.y, (gp as Vector2).x - c.x) if gp != null else 0.0
 	var placed := 0
 	for i in 24:
 		if placed >= n - inner:
@@ -1195,6 +1200,8 @@ func _village(v: Dictionary) -> void:
 ## Travellers with a handcart walking the road between the cave mouth and the village (Caravan: route follower, yields to the player).
 func _caravan() -> void:
 	var pts: Array = (cfg.get("route", {}) as Dictionary).get("points", [])
+	if strip != null and cfg.has("strip_route"):
+		pts = cfg["strip_route"]   # metsätien liikenne: tie solasta kylän portille
 	if pts.size() < 2:
 		return
 	var route: Array = []
@@ -1232,6 +1239,16 @@ func _caravan() -> void:
 
 ## Asukkaat (world/villager.gd): kulkevat kaivon, kojun, penkin ja talojen ovien väliä; yöksi asuttuihin taloihin. Vartiopaikat portille (`guard_posts`).
 var guard_posts: Array = []      ## [paikka, katseen kohde, kierroksen pisteet]
+
+
+## Kohta, josta tie tulee kylään (portin suunta): metsätien kylää edeltävä kohta tai ulkoalueen reitin pää.
+func _gate_point() -> Variant:
+	if cfg.has("gate_from"):
+		return Vector2(float(cfg["gate_from"][0]), float(cfg["gate_from"][1]))
+	var road: Array = cfg.get("route", {}).get("points", [])
+	if road.size() >= 2:
+		return Vector2(float(road[road.size() - 1][0]), float(road[road.size() - 1][1]))
+	return null
 
 
 func _ground_point(xz: Vector2) -> Variant:
@@ -1292,9 +1309,9 @@ func _villagers(c: Vector2) -> void:
 				v.add_child(talk)
 	# vartiopaikat: portti (reitin suunnasta) ja kierros kylän läpi
 	var gate_dir := Vector2(1, 0)
-	var route: Array = (DataDB.region_def("r6").get("outdoor", {}).get("route", {}) as Dictionary).get("points", [])
-	if route.size() >= 2:
-		gate_dir = (Vector2(float(route[route.size() - 1][0]), float(route[route.size() - 1][1])) - c).normalized()   # sama suunta kuin aidan aukolla
+	var gp: Variant = _gate_point()
+	if gp != null:
+		gate_dir = ((gp as Vector2) - c).normalized()   # sama suunta kuin aidan aukolla
 	var gate: Variant = ground_at((c + gate_dir * village_radius * 0.9).x, (c + gate_dir * village_radius * 0.9).y)
 	var outside: Variant = ground_at((c + gate_dir * village_radius * 1.6).x, (c + gate_dir * village_radius * 1.6).y)
 	if gate != null and outside != null:
@@ -1374,10 +1391,10 @@ func _village_dressing(c: Vector2) -> void:
 func _fence(c: Vector2, radius: float) -> void:
 	var seg := float(asset_defs()["wooden_fence"]["size"])
 	var n := int(radius * TAU / seg)
-	var rp: Array = cfg.get("route", {}).get("points", [])
 	var gate_ang := NAN
-	if rp.size() >= 2:
-		var ge := Vector2(float(rp[rp.size() - 1][0]), float(rp[rp.size() - 1][1]))
+	var gp: Variant = _gate_point()
+	if gp != null:
+		var ge: Vector2 = gp
 		gate_ang = atan2(ge.y - c.y, ge.x - c.x)   # portti aidassa reitin päässä (O7)
 		var gdir := Vector2(cos(gate_ang), sin(gate_ang))
 		_place("wooden_signpost", c + gdir * (radius + 1.3) + Vector2(-gdir.y, gdir.x) * 3.2, atan2(gdir.x, gdir.y), 1.0, "gate_sign")

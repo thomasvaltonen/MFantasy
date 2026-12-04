@@ -41,8 +41,17 @@ func _check_region(rid: String) -> Array:
 		targets.append(["siirtymä", a])
 	var bad: Array = []
 	var skip_above := INF
+	if r.forest != null:   # metsätie: laakson verkko vie tien alkuun (solaan), tiellä kävellään maastoa pitkin ilman verkkoa
+		var rs := r.forest.road_world(0.0, 0.0)
+		targets.append(["metsätien alku", r.floor_at(rs.x - 3.0, rs.z)])
 	for t in targets:
 		if (t[1] as Vector3).y > skip_above:
+			continue
+		var tp: Vector3 = t[1]
+		if r.forest != null and r.forest.owns_world(tp.x, tp.z):
+			var g := r.floor_at(tp.x, tp.z)
+			if absf(g.y - tp.y) > 1.5 or r.forest.normal_world(tp.x, tp.z).y < 0.75:
+				bad.append("%s %s (metsätie)" % [t[0], t[1]])
 			continue
 		var path := NavigationServer3D.map_get_path(map, start, t[1], true)
 		if path.is_empty() or (path[path.size() - 1] as Vector3).distance_to(t[1]) > 2.5:

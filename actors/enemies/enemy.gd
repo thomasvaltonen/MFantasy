@@ -786,6 +786,18 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 				print("   ", e)
 
 
+## Metsätiellä ei ole navigointiverkkoa (vain kylän aukiolla): siellä kuljetaan suoraan, eikä verkon puuttumista tulkita jumiksi tai saavuttamattomuudeksi.
+func _open_ground() -> bool:
+	var strip := Region.open_strip
+	if strip == null or not is_instance_valid(strip) or not strip.owns_world(global_position.x, global_position.z):
+		return false
+	var nmap := nav.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(nmap) == 0:
+		return true
+	var cp := NavigationServer3D.map_get_closest_point(nmap, global_position)
+	return Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 2.0
+
+
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	if HuntLog.enabled:
 		_measure_spin(p, delta)
@@ -812,7 +824,7 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	var d := Vector3.ZERO
 	var branch := "none"
 	var nmap := nmap0
-	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty()
+	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty() and not _open_ground()
 	if flat < 1.2 or not has_mesh:   # lähellä tai ei verkkoa lainkaan (testimaailma, ensimmäinen kuva): suoraan
 		d = p - global_position
 		branch = "direct"
@@ -975,7 +987,7 @@ func _check_stranded(delta: float) -> void:
 ## Onko paikasta kävelyreitti kotiin: paikan on oltava navigointiverkolla (kiven laki ei ole) ja reitin päätyttävä kodin luo.
 func _walks_home(at: Vector3) -> bool:
 	var nmap := nav.get_navigation_map()
-	if NavigationServer3D.map_get_iteration_id(nmap) == 0 or NavigationServer3D.map_get_regions(nmap).is_empty():
+	if NavigationServer3D.map_get_iteration_id(nmap) == 0 or NavigationServer3D.map_get_regions(nmap).is_empty() or _open_ground():
 		return true
 	var cp := NavigationServer3D.map_get_closest_point(nmap, at)
 	if absf(at.y - cp.y) > 0.6 or Vector2(at.x - cp.x, at.z - cp.z).length() > 0.8:
@@ -1031,6 +1043,9 @@ func _fit_nav_class(delta: float) -> void:
 	var own := nav.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(own) == 0 or NavigationServer3D.map_get_regions(own).is_empty():
 		return   # verkko ei ole vielä valmis
+	if _open_ground():
+		_nav_fitted = true
+		return
 	if _nav_class == 0 or NavigationServer3D.map_get_closest_point(own, _home).distance_to(_home) <= 2.0:
 		_nav_fitted = true
 		return
@@ -2065,8 +2080,8 @@ func _tick_flee(delta: float) -> void:
 ## Pakenemisen päämäärä: oma pesä (pelokkaat lajit, `flee_home`) tai verkon piste, jonne reitti ei kulje uhkan läpi ja joka on uhkasta kauempana kuin nykyinen paikka. Vector3.INF = ei reittiä (nurkassa).
 func _pick_flee_goal() -> Vector3:
 	var nmap := nav.get_navigation_map()
-	if NavigationServer3D.map_get_iteration_id(nmap) <= 0 or NavigationServer3D.map_get_regions(nmap).is_empty():
-		return global_position + (global_position - _threat.global_position).normalized() * 8.0   # ei verkkoa (testimaailma): suoraan poispäin
+	if NavigationServer3D.map_get_iteration_id(nmap) <= 0 or NavigationServer3D.map_get_regions(nmap).is_empty() or _open_ground():
+		return global_position + (global_position - _threat.global_position).normalized() * 8.0   # ei verkkoa (testimaailma, metsätie): suoraan poispäin
 	var tp := _threat.global_position
 	var cands: Array = []
 	var homeward := nest_id != "" and bool(Ecology.species(monster_id).get("flee_home", false))

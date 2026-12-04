@@ -117,6 +117,16 @@ func _run() -> void:
 		return _finish(w.region.id, "not outside")
 	await get_tree().create_timer(3.0).timeout
 	rep["checkpoint"] = {"written": GameState.has_checkpoint()}
+	if w.region.forest != null:   # metsätie luolansuulta kylän portille jalan (4.12.2026)
+		var rs := w.region.forest.road_world(0.0, 0.0)
+		var ok_v: bool = await _walk_to("r6", "road_start", w.region.floor_at(rs.x - 3.0, rs.z))
+		rep["regions"].append(_seg)
+		if not ok_v:
+			return _finish("r6", "valley: " + str(_seg.get("why", "")))
+		ok_v = await _walk_road()
+		rep["regions"].append(_seg)
+		if not ok_v:
+			return _finish("r6", "forest road: " + str(_seg.get("why", "")))
 	await _death_check()
 	rep["finished"] = true
 	_finish("", "")
@@ -131,14 +141,16 @@ func _transition(tid: String) -> Transition:
 
 
 ## Kävelee siirtymälle kävelyverkkoa pitkin. Jumi = paikka ei vaihdu 4 s; jumisiirto vie 4 m reittiä eteenpäin (kirjataan).
-func _walk_to(rid: String, tid: String) -> bool:
+func _walk_to(rid: String, tid: String, goal_v := Vector3.INF) -> bool:
 	_seg = {"region": rid, "to": tid, "stuck": [], "nudges": 0, "lethal": 0, "lethal_at": [], "damage": 0.0, "time_s": 0.0, "hitters": {}, "t0": Time.get_ticks_msec() / 1000.0}
-	var tr := _transition(tid)
-	if tr == null:
-		_seg["why"] = "transition %s missing" % tid
-		return false
+	var goal: Vector3 = goal_v
+	if goal_v == Vector3.INF:
+		var tr := _transition(tid)
+		if tr == null:
+			_seg["why"] = "transition %s missing" % tid
+			return false
+		goal = tr.global_position
 	var p := w.player
-	var goal: Vector3 = tr.global_position
 	var map: RID = w.region.get_world_3d().navigation_map
 	var t := 0.0
 	var last := p.global_position
@@ -201,6 +213,59 @@ func _walk_to(rid: String, tid: String) -> bool:
 			last = p.global_position
 			still = 0.0
 	_seg["why"] = "time limit %.0f s, %.0f m from %s" % [_limit, p.global_position.distance_to(goal), tid]
+	_release()
+	return false
+
+
+## Metsätie: suoraan tien keskilinjan pisteitä kohti (tiellä ei ole verkkoa); jumi -> 4 m eteenpäin tiellä.
+func _walk_road() -> bool:
+	_seg = {"region": "r6", "to": "village_gate", "stuck": [], "nudges": 0, "lethal": 0, "lethal_at": [], "damage": 0.0, "time_s": 0.0, "hitters": {}, "t0": Time.get_ticks_msec() / 1000.0}
+	var f: ForestRoute = w.region.forest
+	var p := w.player
+	var gate_x := float(w.region.def["strip"]["village_x"]) - w.region.outdoor.village_radius
+	var t := 0.0
+	var last := p.global_position
+	var still := 0.0
+	var fails := 0
+	while t < _limit * 2.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		var lx := p.global_position.x - f.position.x
+		if p.global_position.y < f.position.y - 30.0:
+			rep["falls"] = int(rep["falls"]) + 1
+			_seg["why"] = "fell through the road at %s" % str(_snap(p.global_position))
+			_release()
+			return false
+		if lx >= gate_x:
+			_release()
+			_seg["time_s"] = snappedf(t, 0.1)
+			_seg["metres"] = snappedf(gate_x, 1.0)
+			return true
+		var aim := f.road_world(minf(lx + 6.0, gate_x + 2.0), 0.0)
+		var dir := aim - p.global_position
+		dir.y = 0.0
+		p._yaw = atan2(-dir.x, -dir.z)
+		Input.action_press("move_forward")
+		if p.state == Player.State.MOVE and int(t) % 4 == 0:
+			Input.action_press("sprint")
+		else:
+			Input.action_release("sprint")
+		still += dt
+		if still >= 4.0:
+			if p.global_position.distance_to(last) < 1.0:
+				fails += 1
+				(_seg["stuck"] as Array).append(_snap(p.global_position))
+				p.global_position = w.region.floor_at(f.road_world(lx + 4.0, 0.0).x, f.road_world(lx + 4.0, 0.0).z) + Vector3(0, 0.3, 0)
+				p.velocity = Vector3.ZERO
+				_seg["nudges"] = int(_seg["nudges"]) + 1
+				if fails >= 12:
+					_seg["why"] = "stuck for good near %s" % str(_snap(p.global_position))
+					_release()
+					return false
+			last = p.global_position
+			still = 0.0
+	_seg["why"] = "time limit on the road at %.0f m" % (p.global_position.x - f.position.x)
 	_release()
 	return false
 

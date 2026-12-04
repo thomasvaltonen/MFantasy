@@ -90,6 +90,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 	var w := WorldState.new()
 	w.world_seed = int(d.get("seed", 0))
 	w.current_region = str(d.get("current_region", ""))
+	if w.current_region == "forest":
+		w.current_region = "r6"   # 4.12.2026: metsätie on nyt osa ulkoaluetta (vanha erillinen alue)
 	w.regions = d.get("regions", {})
 	w.flags = d.get("flags", {})
 	w.reputation = d.get("reputation", {})

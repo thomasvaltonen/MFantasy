@@ -616,6 +616,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     const [hx, hz] = h.center;
     if (Math.hypot(hx - 44, hz - 44) < 34) { if (Math.abs(hx) > Math.abs(hz)) h.center[0] = hx + Math.sign(hx) * 7; else h.center[1] = hz + Math.sign(hz) * 7; }
   }
+  // 4.12.2026: the forest road (data/outdoor_life.json patch.r6.strip) leaves the valley through a pass in the east rim at z = 14: the rim hills there are left out
+  for (let i = hills6.length - 1; i >= 0; i--) { const [hx, hz] = hills6[i].center; if (hx > 55 && Math.abs(hz - 14) < 20) hills6.splice(i, 1); }
   // valley hills (height / radius at most about 0.6, so they read as rises and not as domes): a broad rocky hill in the west, rolling rises in the south and north-west, a long low ridge in the east,
   // and two rocky shoulders on either side of the route halfway to the village (the "gate" of the earlier plan, now as landform)
   hill(-42, -8, 8, 16, 12, 20); hill(-23, -37, 18, 15, 13, 64);   // the second: the mountain behind the old mine mouth (-11, -14), the mine sits at its foot (was a heap of scaled rock props); far enough back that its slope does not reach the flat yard in front of the mine (a wider base sank the yard into a closed bowl)
@@ -631,7 +633,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
   c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
-  c.c.outdoor = { sand_y: 11.5, route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 1.6 } };   // route: reitin sävy shaderissa (O3)                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
+  c.c.outdoor = { sand_y: 11.5, route: { points: [[-4, 0], [12, 8], [22, 14], [30, 19], [44, 15], [58, 14], [70, 14]], width: 1.6 } };   // 4.12.2026: from the cave mouth to the east pass, where the forest road begins   // route: reitin sävy shaderissa (O3)                       // ulkoalueen maasto: ruoho, alavilla mailla hiekka
   c.c.ground_flat = [{ center: [44, 44], radius: 22 }, { center: [-11, -14], radius: 9 }, { center: [14, -14], radius: 17 }, { center: [36, 8], radius: 6 },
     { center: [-18, 18], radius: 9 }, { center: [-41, 16], radius: 8 }, { center: [47, 3], radius: 8 }];  // 4.12.2026: oman leirin ehdokaspaikat (data/community.json sites)
   //  // tasainen maa kylälle ja kohteille (laudoitettu aukko, leiri, näköalapaikka; suunnitelma O5-O6)
@@ -643,7 +645,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r6.moon = false;
   R.r6.outdoor = { village: { center: [44, 44], radius: 18, houses: 5 }, trees: 150, tree_spacing: 8, grass: 1800, sand_y: 11.5, sun_energy: 1.5,
     // reitti luolansuulta kylän portille (ulkoalueen suunnitelma O1): keskilinja, leveys (m); metsä tiheä reitin reunoilla, reitti puuton
-    route: { points: [[-4, 0], [6, 10], [12, 24], [18, 38], [28, 44]], width: 9 },
+    route: { points: [[-4, 0], [12, 8], [22, 14], [30, 19], [44, 15], [58, 14], [70, 14]], width: 9 },   // 4.12.2026: to the east pass (forest road; the village is at the road's end)
     // kohteet (O5 luolansuun kerronta, O6 sivupoukamat): kind, pos [x, z], tyhjä aukio (säde) metsälle
     outcrops: outcrops6,
     sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },

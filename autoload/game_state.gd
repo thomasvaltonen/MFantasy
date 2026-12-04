@@ -105,7 +105,7 @@ func new_run(p_seed: int = -1) -> void:
 		var extra: Dictionary = pending_load.get("extra", {})
 		Exploration.restore(extra.get("explored", {}))
 		var pos: Variant = extra.get("player_pos")
-		if pos is Array and pos.size() == 3:
+		if pos is Array and pos.size() == 3 and str(extra.get("region", "")) != "forest":   # vanhan erillisen metsätien koordinaatit eivät päde: aloitus luolansuulta
 			player_start_override = Vector3(pos[0], pos[1], pos[2])
 		pending_load = {}
 		Events.message.emit("[World loaded]", "quiet")

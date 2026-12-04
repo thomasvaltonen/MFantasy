@@ -29,7 +29,7 @@ func test_village_ground_is_flat() -> void:
 	var hi := -INF
 	for dx in [-8.0, 0.0, 8.0]:
 		for dz in [-8.0, 0.0, 8.0]:
-			var y := region.cave.sdf.floor_y(c.x + dx, c.y + dz, region.cave.sdf.bounds_max.y - 1.0, region.cave.sdf.bounds_min.y)
+			var y := region.floor_at(c.x + dx, c.y + dz).y   # kylä on metsätien päässä (kaistan maa)
 			lo = minf(lo, y)
 			hi = maxf(hi, y)
 	assert_lt(hi - lo, 1.2, "kylän maa on tasaista")
@@ -67,11 +67,18 @@ func test_route_is_free_of_trees_and_forest_lines_it() -> void:
 	assert_gte(near, 10, "reitin reunoilla on metsää (%d puuta 14 m:n sisällä); ulkoalueen tie on lyhyt, pitkä metsätie on oma alueensa" % near)
 
 
-func test_route_ends_at_the_village_gate() -> void:
+## 4.12.2026: laakson reitti päättyy solaan, josta metsätie (noin 1 km) jatkuu kylän portille; kylä ei ole laaksossa.
+func test_route_leads_through_the_forest_road_to_the_village_gate() -> void:
 	var o: Outdoor = region.outdoor
+	var f: ForestRoute = region.forest
+	assert_not_null(f, "metsätie on osa ulkoaluetta")
 	var pts: Array = o.cfg["route"]["points"]
 	var last := Vector2(float(pts[pts.size() - 1][0]), float(pts[pts.size() - 1][1]))
-	assert_lt(last.distance_to(o.village_center), o.village_radius + 2.0, "reitti päättyy kylän portille")
+	var start := f.road_world(0.0, 0.0)
+	assert_lt(last.distance_to(Vector2(start.x, start.z)), 20.0, "laakson reitti päättyy metsätien alkuun")
+	var gate := f.road_world(float(region.def["strip"]["village_x"]) - o.village_radius, 0.0)
+	assert_lt(Vector2(gate.x, gate.z).distance_to(o.village_center), o.village_radius + 2.0, "metsätie päättyy kylän portille")
+	assert_gt(o.village_center.distance_to(Vector2(region.spawn_point().x, region.spawn_point().z)), 900.0, "kylä on noin kilometrin päässä luolansuusta")
 	assert_gt(last.distance_to(o.village_center), o.village_radius * 0.7, "portti on kylän reunalla")
 
 

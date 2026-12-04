@@ -3,7 +3,7 @@
  "blessing_vs_giants": 0.3,
  "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
  "places": {
-  "standing_stones": {"region": "forest", "x": 660, "z_off": -8, "radius": 9},
+  "standing_stones": {"region": "r6", "x": 660, "z_off": -8, "radius": 9},
   "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9},
   "scorched_pass": {"region": "r6", "x": 23, "z": -48, "radius": 6}
  },
