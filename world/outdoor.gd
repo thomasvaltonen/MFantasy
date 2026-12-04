@@ -6,7 +6,7 @@ extends Node3D
 
 const NATURE := "res://assets/glTF/"
 const MESHY := "res://assets/outdoor_meshy/"   # Meshy-mallit (data/outdoor_assets.json: koko, rooli, törmäys)
-const GRASS := ["Grass_Common_Tall", "Grass_Wispy_Short", "Grass_Common_Short", "Fern_1"]
+const GRASS := ["Grass_Wispy_Short", "Grass_Common_Short"]   ## vain matala ruoho (4.12.: korkeat tupsut ja saniaiset näyttivät pensasmatolta)
 const SMALL := ["Bush_Common", "Bush_Common_Flowers", "Flower_3_Group", "Flower_4_Group", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
 
 var sdf: CaveSdf
@@ -362,7 +362,7 @@ func _forest() -> void:
 # --- Ruoho ja pienkasvillisuus -----------------------------------------------------------
 
 func _grass() -> void:
-	var want := int(cfg.get("grass", 1800))
+	var want := int(float(cfg.get("grass", 1800)) * 0.35)   # harva: maa näkyy tupsujen välistä
 	var sand_y := float(cfg.get("sand_y", -1000.0))
 	var per: Dictionary = {}
 	var b0 := sdf.bounds_min
@@ -380,7 +380,7 @@ func _grass() -> void:
 		var small := false   # pensaat, kukat, kivet ja sienet ryhminä (_clumps), eivät tasaisesti siroteltuina
 		var pool: Array = GRASS
 		var name_v: String = pool[rng.randi() % pool.size()]
-		var s := rng.randf_range(0.8, 1.5) if not small else rng.randf_range(0.7, 1.1)
+		var s := rng.randf_range(0.6, 1.0) if not small else rng.randf_range(0.7, 1.1)
 		if name_v == "Fern_1":
 			s *= 0.4
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
@@ -389,7 +389,7 @@ func _grass() -> void:
 		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.04, 0)))
 		stats["small" if small else "grass"] += 1
 	var tc := Time.get_ticks_msec()
-	_clumps(per, int(want * 0.06))
+	_clumps(per, int(want * 0.12))
 	stats["clumps_ms"] = Time.get_ticks_msec() - tc
 	for n in per:
 		var is_small := SMALL.has(n)

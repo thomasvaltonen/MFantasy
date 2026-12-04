@@ -165,7 +165,7 @@
     "village_flat": 36,
     "half_width": 50,
     "trees_per_100m": 240,
-    "grass_per_100m": 420,
+    "grass_per_100m": 140,
     "sites": {
      "camp": [
       [
