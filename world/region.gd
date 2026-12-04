@@ -465,7 +465,8 @@ func _spawn_outdoor() -> void:
 
 func spawn_point() -> Vector3:
 	var sp: Array = def["spawn"]
-	var y := cave.sdf.floor_y(float(sp[0]), float(sp[1]), _top(), cave.sdf.bounds_min.y)
+	var top := float(sp[2]) if sp.size() > 2 else _top()   # kolmas arvo: haun alku (aloitussali kallion alla, ulkoalueen luolansuu)
+	var y := cave.sdf.floor_y(float(sp[0]), float(sp[1]), top, cave.sdf.bounds_min.y)
 	return Vector3(float(sp[0]), y + 0.1, float(sp[1]))
 
 
@@ -496,6 +497,8 @@ func random_spawn(seed_v: int) -> Vector3:
 
 
 func _top() -> float:
+	if def.has("outdoor"):   # ulkoalue: vuoren huippu on korkealla (4.12.2026), haku alkaa taivaalta
+		return cave.sdf.bounds_max.y - 1.0
 	return minf(cave.sdf.bounds_max.y - 1.0, 40.0)
 
 
@@ -529,10 +532,14 @@ func floor_at(x: float, z: float) -> Vector3:
 
 ## Saapumispiste siirtymälle: sen paikka siirrettynä sisäänpäin.
 func _compute_arrivals() -> void:
+	var sp: Array = def.get("spawn", [])
+	var hint := float(sp[2]) if sp.size() > 2 else INF   # tunnelit kallion alla: haku alkaa aloitussalin korkeudelta, ei vuoren pinnalta
 	for t in def.get("transitions", []) + def.get("roads", []):
-		var p := floor_at(float(t["pos"][0]), float(t["pos"][1]))
+		var p := floor_at(float(t["pos"][0]), float(t["pos"][1])) if hint == INF or not bool(t.get("tunnel", false)) else floor_near(float(t["pos"][0]), float(t["pos"][1]), hint)
 		var inward := Vector3(float(t.get("inward", [0, 1])[0]), 0.0, float(t.get("inward", [0, 1])[1])).normalized()
-		var a := floor_at(p.x + inward.x * float(t.get("arrive", 5.0)), p.z + inward.z * float(t.get("arrive", 5.0)))
+		var ax := p.x + inward.x * float(t.get("arrive", 5.0))
+		var az := p.z + inward.z * float(t.get("arrive", 5.0))
+		var a := floor_at(ax, az) if hint == INF or not bool(t.get("tunnel", false)) else floor_near(ax, az, hint)
 		arrival[str(t["id"])] = Vector3(a.x, a.y + 0.1, a.z)
 
 

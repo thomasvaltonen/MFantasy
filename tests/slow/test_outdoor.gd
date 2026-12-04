@@ -20,6 +20,7 @@ func test_outdoor_has_forest_grass_and_village() -> void:
 	assert_gte(int(st["trees"]), 30, "metsää")
 	assert_gte(int(st["grass"]), 500, "ruohoa")
 	assert_gte(int(st["houses"]), 3, "kylän taloja")
+	print("OUTDOOR_MS ", st["ms"], " ", st.get("ms_parts", {}), " clumps ", st.get("clumps_ms", 0))
 	assert_lt(int(st["ms"]), 8000, "ulkoalueen rakennus kohtuullisessa ajassa")
 
 

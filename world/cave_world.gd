@@ -37,6 +37,7 @@ static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> Sh
 		m.set_shader_parameter("path_w", float(outdoor["route"].get("width", 1.6)))
 	if not outdoor.is_empty():
 		m.set_shader_parameter("sand_y", float(outdoor.get("sand_y", -1000.0)))   # alavan maan hiekka (maaston korkeus alle tämän)
+		m.set_shader_parameter("rock_y", float(outdoor.get("rock_y", 1000.0)))   # vuoren paljas kallio (maaston korkeus yli tämän)
 	return m
 
 

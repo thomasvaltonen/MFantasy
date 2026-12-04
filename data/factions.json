@@ -23,7 +23,8 @@
    "wild_horse",
    "village_cow",
    "village_sheep",
-    "road_drake"
+    "road_drake",
+    "mountain_dragon"
   ],
   "goal": "defend",
   "desc": "Animals of the open land.",

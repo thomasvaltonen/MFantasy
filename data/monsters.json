@@ -2782,5 +2782,151 @@
   },
   "size": "large",
   "_comment": "4.12.2026: metsätien salin vartija (data/outdoor_life.json strip rooms guardian_hall), ainoa tien varren olento, joka on uhka tason ~14 muodolle; arvot arvioita, pelitestaamatta."
+ },
+ "mountain_dragon": {
+  "corpse": "raw_meat",
+  "size_class": "giant",
+  "model": "dragon",
+  "radius": 2.2,
+  "height": 5.0,
+  "turn_rate": 2.8,
+  "accel": 8,
+  "shake_on_strike": 0.3,
+  "family": "drake",
+  "name": "Mountain Dragon",
+  "max_hp": 2600,
+  "poise": 260,
+  "xp": 9000,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.6,
+  "chase_speed": 5.0,
+  "sight_range": 50,
+  "close_range": 12,
+  "fov_deg": 360,
+  "lose_range": 70,
+  "lose_time": 60,
+  "chase_time": 999,
+  "search_time": 6,
+  "attack_range": 4.0,
+  "telegraph_time": 1,
+  "strike_time": 0.3,
+  "strike_speed": 2,
+  "recover_time": 1.5,
+  "damage": 48,
+  "knockback": 16,
+  "color": [
+   0.62,
+   0.56,
+   0.66
+  ],
+  "scale": 3.0,
+  "appraise_weakness": "It is slow to turn its great body; stay at its flank.",
+  "appraise_secret": "It has never needed to notice anything small.",
+  "knockback_mult": 0,
+  "temper": "indifferent",
+  "size": "giant",
+  "enrage": {
+   "enrage_hp_frac": 0.5,
+   "enrage_speed": 1.35,
+   "enrage_telegraph": 0.75
+  },
+  "specials": [
+   {
+    "id": "sweep",
+    "shape": "cone",
+    "radius": 13.5,
+    "range_min": 2.0,
+    "range_max": 12.0,
+    "telegraph": 1.2,
+    "damage_mult": 0.9,
+    "knockback": 10,
+    "cooldown": 8,
+    "half_angle": 1.2,
+    "shake": 0.5,
+    "rear_deg": 20
+   },
+   {
+    "id": "wings",
+    "shape": "circle",
+    "radius": 11.2,
+    "range_min": 0,
+    "range_max": 9.0,
+    "telegraph": 1.4,
+    "damage_mult": 0.8,
+    "knockback": 13,
+    "cooldown": 12,
+    "shake": 0.7,
+    "rear_deg": 16
+   },
+   {
+    "id": "dive",
+    "shape": "pounce",
+    "radius": 6.0,
+    "range_min": 7,
+    "range_max": 27.0,
+    "telegraph": 1.1,
+    "damage_mult": 1.0,
+    "knockback": 12,
+    "cooldown": 10,
+    "leap_s": 0.7,
+    "leap_height": 6.0,
+    "shake": 0.6,
+    "rear_deg": 20
+   }
+  ],
+  "attention": {
+   "_comment": "Ignores small things (actors/enemies/giant_life.gd). All distances (m) and times (s) are first guesses, not playtested.",
+   "notice_m": 26,
+   "warn_m": 16,
+   "anger_m": 9,
+   "anger_hold_s": 1.6,
+   "sleep_range_mult": 0.6,
+   "level_diff_m": 6,
+   "give_up_m": 28,
+   "calm_lost_s": 5,
+   "leash_m": 30,
+   "min_angry_s": 3,
+   "return_s": 25,
+   "food_guard_m": 12,
+   "hear_m": 40,
+   "sleep_sound_s": 7,
+   "feed_sound_s": 2.6,
+   "warn_repeat_s": 4,
+   "warn_shake": 0.25,
+   "step_shake": 0.22,
+   "stride_m": 2.4,
+   "shake_range_m": 40,
+   "notice_turn_rate": 0.5,
+   "warn_turn_rate": 1.6,
+   "roam_m": 6,
+   "routine": [
+    {
+     "do": "sleep",
+     "s": 90
+    },
+    {
+     "do": "feed",
+     "s": 45
+    },
+    {
+     "do": "walk",
+     "s": 40
+    }
+   ]
+  },
+  "drops": [
+   {
+    "item": "mineral",
+    "chance": 1,
+    "count": 3
+   }
+  ],
+  "presence": {
+   "cue_radius": 55.0,
+   "cue_interval_s": 7.0,
+   "wake_radius": 0.0
+  },
+  "_comment": "4.12.2026 (user): the dragon on the mountain top, the one giant of the outer world (decisions.md 26.11.: not a region boss, not in the cave giants count; reached only through the passage inside the mountain). Values are guesses, not playtested."
  }
 }

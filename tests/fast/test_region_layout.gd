@@ -5,8 +5,8 @@ func _sdf(rid: String) -> CaveSdf:
 	return CaveSdf.new(DataDB.region_def(rid)["cave"])
 
 
-func _standable(s: CaveSdf, x: float, z: float) -> bool:
-	var y := s.floor_y(x, z, s.bounds_max.y - 1.0, s.bounds_min.y)
+func _standable(s: CaveSdf, x: float, z: float, top: float = INF) -> bool:
+	var y := s.floor_y(x, z, minf(top, s.bounds_max.y - 1.0), s.bounds_min.y)
 	return y != -INF and s.air(Vector3(x, y + 1.0, z)) < 0.0
 
 
@@ -14,7 +14,7 @@ func test_key_points_standable() -> void:
 	for rid in DataDB.regions["regions"]:
 		var d: Dictionary = DataDB.region_def(rid)
 		var s := _sdf(rid)
-		assert_true(_standable(s, float(d["spawn"][0]), float(d["spawn"][1])), "%s spawn" % rid)
+		assert_true(_standable(s, float(d["spawn"][0]), float(d["spawn"][1]), float(d["spawn"][2]) if (d["spawn"] as Array).size() > 2 else INF), "%s spawn" % rid)
 		for t in d["transitions"]:
 			assert_true(_standable(s, float(t["pos"][0]), float(t["pos"][1])), "%s siirtymä %s" % [rid, t["id"]])
 			var inw: Array = t["inward"]

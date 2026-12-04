@@ -44,6 +44,8 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 	rng.seed = seed_v
 	ground_y = sdf.ground_y
 	avoid = avoid_pts.duplicate()
+	for b in cfg.get("bare", []):   # paljas kallio (vuori ja luolansuun olkapää): ei puita eikä ruohoa
+		avoid.append([Vector2(float(b[0]), float(b[1])), float(b[2])])
 	_sun(env)
 	var v: Dictionary = cfg.get("village", {})
 	if not v.is_empty():

@@ -62,6 +62,16 @@ func _ready() -> void:
 		p._yaw = atan2(ahead.x - g.x, ahead.z - g.z) + PI
 		p.facing = p._yaw
 		p._pitch = -0.1
+	elif mode.begins_with("cam:"):   # vapaa kamera: cam:<x>,<y>,<z>,<kohde x>,<kohde y>,<kohde z> (maisemat, vuori)
+		var cv := mode.substr(4).split(",")
+		var fc := Camera3D.new()
+		fc.far = 220.0
+		fc.fov = 60.0
+		add_child(fc)
+		fc.global_position = Vector3(float(cv[0]), float(cv[1]), float(cv[2]))
+		fc.look_at(Vector3(float(cv[3]), float(cv[4]), float(cv[5])))
+		fc.current = true
+		p.visible = false   # pelaaja jää aloituspaikkaan (kohteen viereen siirretty pelaaja voi joutua taisteluun ja kuolla, jolloin kuva ei valmistu)
 	elif mode.begins_with("top"):   # top tai top:<x>,<z>,<koko>
 		var cam := Camera3D.new()
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL

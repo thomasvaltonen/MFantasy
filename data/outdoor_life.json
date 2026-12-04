@@ -30,13 +30,13 @@
      "id": "o1",
      "species": "marsh_rat",
      "pos": [
-      -4,
-      14
+      6,
+      16
      ],
      "route": [
       [
-       -10,
-       18
+       10,
+       20
       ]
      ],
      "reason": "patrol"
@@ -45,13 +45,13 @@
      "id": "o2",
      "species": "marsh_rat",
      "pos": [
-      -6,
-      17
+      4,
+      19
      ],
      "route": [
       [
-       -2,
-       12
+       8,
+       13
       ]
      ],
      "reason": "patrol"
@@ -90,13 +90,13 @@
      "id": "o5",
      "species": "grass_viper",
      "pos": [
-      -16,
-      12
+      8,
+      22
      ],
      "route": [
       [
-       -18,
-       14
+       11,
+       25
       ]
      ],
      "reason": "patrol"
@@ -120,17 +120,17 @@
      "id": "o10",
      "species": "road_bandit",
      "pos": [
-      -33,
-      29
+      -20,
+      42
      ],
      "route": [
       [
-       -37,
-       34
+       -24,
+       46
       ],
       [
-       -30,
-       36
+       -16,
+       45
       ]
      ],
      "reason": "patrol"
@@ -139,16 +139,32 @@
      "id": "o11",
      "species": "road_bandit",
      "pos": [
-      -36,
-      31
+      -23,
+      44
      ],
      "route": [
       [
-       -32,
-       27
+       -19,
+       40
       ]
      ],
      "reason": "patrol"
+    },
+    {
+     "id": "summit_dragon",
+     "species": "mountain_dragon",
+     "pos": [
+      -40,
+      10
+     ],
+     "route": [
+      [
+       -40,
+       10
+      ]
+     ],
+     "reason": "patrol",
+     "stay": true
     }
    ],
    "strip": {

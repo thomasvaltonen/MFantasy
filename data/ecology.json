@@ -24,6 +24,22 @@
   "flee_at": 1.0
  },
  "species": {
+ "mountain_dragon": {
+  "rank": 7,
+  "diet": [
+   "meat"
+  ],
+  "prey": [],
+  "active": [
+   0,
+   24
+  ],
+  "birth_per_hour": 0,
+  "bio": [
+   "solitary",
+   "walks"
+  ]
+ },
  "road_drake": {
   "rank": 5,
   "diet": [
