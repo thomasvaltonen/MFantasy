@@ -62,6 +62,8 @@ func _build_scene(tint: Color) -> void:
 			bb = bb.merge(boxes[i])
 		inst.position.y = -bb.position.y
 	root.add_child(inst)
+	if def.has("arm_pad_thin"):
+		_thin_arm_pads(inst, float(def["arm_pad_thin"]))
 	if def.get("spider_proc", false):
 		ap = AnimationPlayer.new()
 		inst.add_child(ap)
@@ -456,6 +458,139 @@ func _fix_arms(a: Animation, sk: Skeleton3D, sk_path: String, adduct: float, fle
 			_rot_track(a, sk_path, "hand_" + str(side[0]), Quaternion.IDENTITY, post)
 
 
+## Pisteen hallitseva luu (painopaikat eivät ole järjestyksessä): [sidontaindeksi, paino].
+static func _dom_bone(bones: PackedInt32Array, w: PackedFloat32Array, vi: int, stride: int) -> Array:
+	var bi := bones[vi * stride]
+	var bw := w[vi * stride]
+	for k in range(1, stride):
+		if w[vi * stride + k] > bw:
+			bw = w[vi * stride + k]
+			bi = bones[vi * stride + k]
+	return [bi, bw]
+
+
+static func _seg_t(v: Vector3, seg: Array) -> float:
+	var s0: Vector3 = seg[0]
+	var d: Vector3 = seg[1] - s0
+	return clampf((v - s0).dot(d) / maxf(d.length_squared(), 1e-6), 0.0, 1.0)
+
+
+static var _thinned_meshes := {}   # lähdeverkko + kerroin -> ohennettu verkko (jaetaan kaikkien saman mallin olioiden kesken)
+
+## Ohentaa kyynärvarren suojat (Meshy-mallissa suoja on käsivarren omaa pintaa, tunnistetaan tekstuurin ei-vihreästä väristä):
+## kyynärvarren pisteet suojan pituusvälillä skaalataan säteittäin kohti luun akselia, päät liukuen. keep = jäljelle jäävä säde (0..1).
+func _thin_arm_pads(inst: Node3D, keep: float) -> void:
+	for n in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		if m.mesh == null or m.skin == null or m.mesh.get_surface_count() != 1:
+			continue
+		var key := "%s|%.3f" % [m.mesh.resource_path + str(m.mesh.get_instance_id()), keep]
+		if not _thinned_meshes.has(key):
+			_thinned_meshes[key] = _build_thin_mesh(m, keep)
+		if _thinned_meshes[key] != null:
+			m.mesh = _thinned_meshes[key]
+
+
+func _build_thin_mesh(m: MeshInstance3D, keep: float) -> Mesh:
+	var sk := m.get_node_or_null(m.skeleton) as Skeleton3D
+	if sk == null:
+		sk = m.get_parent() as Skeleton3D
+	var mat := m.mesh.surface_get_material(0) as BaseMaterial3D
+	if sk == null or mat == null or mat.albedo_texture == null:
+		return null
+	var img := mat.albedo_texture.get_image()
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	var skin := m.skin
+	var arr := m.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var stride := bones.size() / verts.size()
+	# Käsivarren luut ja niiden akselit mesh-avaruudessa (sidonta-asento)
+	var segs := {}   # sidontaindeksi -> [alku, loppu]
+	var upper_binds := {}
+	for b in skin.get_bind_count():
+		var bn := skin.get_bind_name(b) if skin.get_bind_name(b) != &"" else StringName(sk.get_bone_name(skin.get_bind_bone(b)))
+		var child: String = {"upperarm_l": "lowerarm_l", "upperarm_r": "lowerarm_r", "lowerarm_l": "hand_l", "lowerarm_r": "hand_r"}.get(String(bn), "")
+		if child == "":
+			continue
+		var cb := -1
+		for b2 in skin.get_bind_count():
+			var bn2 := skin.get_bind_name(b2) if skin.get_bind_name(b2) != &"" else StringName(sk.get_bone_name(skin.get_bind_bone(b2)))
+			if String(bn2) == child:
+				cb = b2
+		var a0 := skin.get_bind_pose(b).affine_inverse().origin
+		var a1 := skin.get_bind_pose(cb).affine_inverse().origin if cb >= 0 else a0
+		segs[b] = [a0, a1]
+		if String(bn).begins_with("upperarm"):
+			upper_binds[b] = true
+	if segs.is_empty():
+		return null
+	var w := img.get_width()
+	var h := img.get_height()
+	var info: Array = []   # [pisteindeksi, sidonta, akselipiste, säde, ruskea]
+	var skin_r := {}       # sidonta -> ihon säteet
+	var wts: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+	for vi in verts.size():
+		var b: int = _dom_bone(bones, wts, vi, stride)[0]
+		if not segs.has(b):
+			continue
+		var s0: Vector3 = segs[b][0]
+		var s1: Vector3 = segs[b][1]
+		var d := s1 - s0
+		var t := clampf((verts[vi] - s0).dot(d) / maxf(d.length_squared(), 1e-6), 0.0, 1.0)
+		var ax := s0 + d * t
+		var uv := uvs[vi]
+		var c := img.get_pixel(clampi(int(fposmod(uv.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(uv.y, 1.0) * h), 0, h - 1))
+		var brown := not (c.g > c.r * 1.08 and c.g > c.b)   # iho on selvästi vihreä
+		var r := verts[vi].distance_to(ax)
+		info.append([vi, b, ax, r, brown])
+		if not brown:
+			if not skin_r.has(b):
+				skin_r[b] = []
+			skin_r[b].append(r)
+	for b in skin_r:
+		var lst: Array = skin_r[b]
+		lst.sort()
+		skin_r[b] = lst[lst.size() / 2]
+	# Suojan pituusväli kunkin kyynärvarren luulla (ruskeiden pisteiden t-väli)
+	var span := {}   # sidonta -> [t_min, t_max]
+	for it in info:
+		var b: int = it[1]
+		if upper_binds.has(b) or not it[4]:
+			continue
+		var t := _seg_t(verts[it[0]], segs[b])
+		if not span.has(b):
+			span[b] = [t, t]
+		span[b] = [minf(span[b][0], t), maxf(span[b][1], t)]
+	var changed := 0
+	for it in info:
+		var b: int = it[1]
+		if not span.has(b):
+			continue
+		var vi: int = it[0]
+		var t := _seg_t(verts[vi], segs[b])
+		var t0: float = span[b][0]
+		var t1: float = span[b][1]
+		var f := smoothstep(t0 - 0.08, t0 + 0.06, t) * (1.0 - smoothstep(t1 - 0.06, t1 + 0.08, t))
+		var k := lerpf(1.0, keep, f)
+		if k >= 0.999:
+			continue
+		var ax: Vector3 = it[2]
+		verts[vi] = ax + (verts[vi] - ax) * k
+		changed += 1
+	if changed == 0:
+		return null
+	arr[Mesh.ARRAY_VERTEX] = verts
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if stride == 8 else 0)
+	out.surface_set_material(0, m.mesh.surface_get_material(0))
+	return out
+
+
 ## Kämmenen suunta lepoasennossa (luurankoavaruus): ranteesta kauimpaan verkon pisteeseen, jonka pääpaino on kämmenluulla.
 func _hand_tip_dir(sk: Skeleton3D, bone: String) -> Vector3:
 	var hb := sk.find_bone(bone)
@@ -479,8 +614,9 @@ func _hand_tip_dir(sk: Skeleton3D, bone: String) -> Vector3:
 				continue
 			var stride := bones.size() / verts.size()
 			for vi in verts.size():
-				var bind := bones[vi * stride]
-				if binds.get(bind, -1) != hb or w[vi * stride] < 0.6:
+				var dom := _dom_bone(bones, w, vi, stride)
+				var bind: int = dom[0]
+				if binds.get(bind, -1) != hb or float(dom[1]) < 0.6:
 					continue
 				var pg := rest * (skin.get_bind_pose(bind) * verts[vi])
 				var d := pg.distance_to(rest.origin)
