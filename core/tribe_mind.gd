@@ -107,7 +107,16 @@ func unknown_bodies() -> Array:
 
 func serialize() -> Dictionary:
 	return {"alert": alert, "phase": phase, "spot": [] if spot == Vector3.INF else [spot.x, spot.y, spot.z],
-		"dead": dead.duplicate(true), "alarm_until": _alarm_until, "checked": _checked_h, "clock": _clock}
+		"dead": dead.duplicate(true), "alarm_until": _fin(_alarm_until), "checked": _checked_h, "clock": _fin(_clock)}
+
+
+## JSON kirjoittaa -INF:n muotoon -1e99999, jonka lukeminen tulostaa varoituksen jokaisesta heimosta; tallennetaan äärellisenä ja palautetaan.
+static func _fin(x: float) -> float:
+	return -1.0e9 if x <= -1.0e9 else x
+
+
+static func _unfin(x: float) -> float:
+	return -INF if x <= -1.0e9 else x
 
 
 func restore(d: Dictionary) -> void:
@@ -116,6 +125,6 @@ func restore(d: Dictionary) -> void:
 	var s: Array = d.get("spot", [])
 	spot = _v(s) if s.size() == 3 else Vector3.INF
 	dead = (d.get("dead", {}) as Dictionary).duplicate(true)
-	_alarm_until = float(d.get("alarm_until", -INF))
+	_alarm_until = _unfin(float(d.get("alarm_until", -1.0e9)))
 	_checked_h = float(d.get("checked", _checked_h))
-	_clock = float(d.get("clock", _clock))
+	_clock = _unfin(float(d.get("clock", _clock)))

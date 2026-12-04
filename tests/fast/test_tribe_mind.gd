@@ -55,3 +55,14 @@ func test_state_survives_saving() -> void:
 	assert_almost_eq(other.alert, m.alert, 0.001)
 	assert_eq(other.spot, Vector3(2, 0, 3))
 	assert_true(other.dead.has("a"))
+
+
+func test_a_calm_tribe_saves_without_infinite_numbers() -> void:
+	# -INF kirjoittui muotoon -1e99999 ja jokainen lataus tulosti varoituksen heimoa kohden (yötyö 4.12.)
+	var m := _mind("rounds")
+	var txt := JSON.stringify(m.serialize())
+	assert_false("e9999" in txt, txt)
+	var other := _mind("rounds")
+	other.restore(JSON.parse_string(txt))
+	assert_eq(other.phase, TribeMind.Phase.CALM)
+	assert_eq(other._alarm_until, -INF)
