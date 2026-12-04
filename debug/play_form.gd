@@ -9,7 +9,7 @@ func _ready() -> void:
 	var rid: String = a[2] if a.size() > 2 else "r1"
 	Intro.prologue_enabled = false
 	Instinct.enabled = false
-	RunState.start_form = "goblin_weak"
+	RunState.start_form = "goblin_baby"
 	GameState.saving_enabled = false
 	GameState.autosave_enabled = false
 	GameState.new_world(int(Time.get_unix_time_from_system()) % 100000)
@@ -26,8 +26,20 @@ func _ready() -> void:
 	var run := GameState.run
 	var cap := int(run.forms[form]["level_cap"])
 	var lvl: int = int(a[1]) if a.size() > 1 else cap
-	run.form_id = form
-	run.progression.cap_override = cap
+	# Sama polku kuin pelissä: jokainen edeltävä muoto kasvatetaan tasokattoon ja kehitetään (bonus, kasvu ja muodon taidot),
+	# kohdemuoto sitten pyydettyyn tasoon. Pelkkä form_id:n vaihto jätti heikon goblinin statit (4.12. käyttäjä).
+	var chain: Array = [form]
+	while str(chain[0]) != run.form_id:
+		var prev: Array = run.forms[chain[0]].get("from", [])
+		if prev.is_empty():
+			break
+		chain.push_front(str(prev[0]))
+	if str(chain[0]) == run.form_id:
+		chain.pop_front()
+	for fid in chain:
+		while not run.progression.at_cap():
+			run.add_xp(run.progression.xp_needed() + 1.0)
+		run.force_evolve(str(fid))
 	while run.progression.level < lvl:
 		run.add_xp(run.progression.xp_needed() + 1.0)
 	w.player._apply_form()

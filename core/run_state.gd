@@ -187,6 +187,15 @@ func preview_evolution(id: String) -> Dictionary:
 func evolve(id: String) -> bool:
 	if not can_evolve() or not id in available_forms():
 		return false
+	return _apply_evolution(id)
+
+
+## Evoluutio ilman ehtotarkistusta (kehittäjäkäynnistin `debug/play_form.gd`: sama statien laskenta kuin pelissä).
+func force_evolve(id: String) -> bool:
+	return forms.has(id) and _apply_evolution(id)
+
+
+func _apply_evolution(id: String) -> bool:
 	var f: Dictionary = forms[id]
 	if forms.has(form_id) and (forms[form_id].get("stat_mult", {}) as Dictionary).size() > 0:
 		stat_table = (balance["stats"] as Dictionary).duplicate(true)   # vauva kasvaa: heikennys poistuu
