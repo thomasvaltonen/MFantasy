@@ -41,3 +41,46 @@ func test_delivery_takes_the_goods() -> void:
 	run.pouch["raw_meat"] = 6
 	assert_true(Quests.claim(w, run, "ember_food"))
 	assert_eq(int(run.pouch["raw_meat"]), 1)
+
+
+func test_a_found_place_starts_its_task_and_story_marks_steer_tasks() -> void:
+	var w := _world()
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	var old_w := GameState.world
+	var old_r := GameState.run
+	GameState.world = w
+	GameState.run = run
+	Quests.record_visit(w, "overturned_cart")
+	assert_true(Quests.accepted(w, "cart_trail"), "seeing the place starts the task without a giver")
+	Quests.record_visit(w, "bandit_hideout")
+	assert_eq(Quests.state(w, run, "cart_trail"), Quests.READY)
+	assert_true(Quests.claim(w, run, "cart_trail"))
+	assert_eq(Quests.state(w, run, "hideout_goods"), Quests.OFFERED)
+	run.counters["hideout_bandits"] = 3.0
+	assert_eq(Quests.state(w, run, "hideout_goods"), Quests.READY, "a counter goal counts the run's counter")
+	Quests.set_story(w, "bandit_deal", 1.0)
+	var w2 := _world()
+	GameState.world = w2
+	(w2.flags.get_or_add("quests", {}) as Dictionary)["cart_trail"] = "done"
+	Quests.set_story(w2, "bandit_deal", 1.0)
+	assert_eq(Quests.state(w2, run, "hideout_goods"), Quests.NONE, "a deal with the robbers closes the task")
+	assert_true(Conditions.evaluate({"story": "bandit_deal", "gte": 1}, run.ctx()), "story marks are a condition source")
+	GameState.world = old_w
+	GameState.run = old_r
+
+
+func test_wanderers_can_keep_hours_and_seeded_chances() -> void:
+	var w := _world()
+	var old_w := GameState.world
+	GameState.world = w
+	w.game_hours = 12.0
+	assert_false(Region.wanderer_present({"id": "a", "hours": [20, 5]}), "night-only wanderer is away at noon")
+	w.game_hours = 23.0
+	assert_true(Region.wanderer_present({"id": "a", "hours": [20, 5]}))
+	var seen := 0
+	for i in 200:
+		if Region.wanderer_present({"id": "w%d" % i, "chance": 0.5}):
+			seen += 1
+	assert_between(seen, 60, 140, "about half appear")
+	assert_eq(Region.wanderer_present({"id": "w7", "chance": 0.5}), Region.wanderer_present({"id": "w7", "chance": 0.5}), "same world, same road")
+	GameState.world = old_w

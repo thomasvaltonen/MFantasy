@@ -1,11 +1,15 @@
 {
- "_comment": "Tasks that grow out of the world (core/quests.gd). A giver offers them through dialogue; deeds count even before accepting. goal types: kill {species,count}, deliver {item,count}, visit {place}, giants {count}. Prerequisites: after (claimed task), rank (index in ranks). Reward: standing, rep{faction:delta}, give{item:count}, gear tier, skill_points, message.",
+ "_comment": "Tasks that grow out of the world (core/quests.gd). A giver offers them through dialogue; deeds count even before accepting. goal types: kill {species,count}, deliver {item,count}, visit {place}, giants {count}, story {story,value} (saved story mark), counter {counter,count} (run counter, e.g. a wanderer kill_counter). starts_on: place that starts the task without a giver (start_message). requires: condition over story marks and counters. Places: region + x/z, x/z_off (forest strip) or room (forest room). Prerequisites: after (claimed task), rank (index in ranks). Reward: standing, rep{faction:delta}, give{item:count}, gear tier, skill_points, message.",
  "blessing_vs_giants": 0.3,
  "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
  "places": {
   "standing_stones": {"region": "r6", "x": 268, "z_off": -28, "radius": 9},
   "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9},
-  "scorched_pass": {"region": "r6", "x": 23, "z": -48, "radius": 6}
+  "scorched_pass": {"region": "r6", "x": 23, "z": -48, "radius": 6},
+  "overturned_cart": {"region": "r6", "x": 132, "z_off": 7, "radius": 7},
+  "bandit_hideout": {"region": "r6", "room": "hideout", "radius": 10},
+  "far_clearing": {"region": "r6", "room": "cache", "radius": 8},
+  "bark_hall": {"region": "r6", "room": "guardian_hall", "radius": 12}
  },
  "quests": {
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
@@ -20,6 +24,11 @@
   "ridge_wings": {"title": "Wings over the pasture", "giver": "Villager", "rank": 1, "goal": {"type": "kill", "species": "wyvern", "count": 1}, "reward": {"standing": 2, "gear": 2, "skill_points": 1, "rep": {"humans": 8}, "message": "[The pasture is quiet. Nothing circles over it tonight]"}},
   "chief_trail": {"title": "Where the ground smoked", "giver": "Ember Scout", "goal": {"type": "visit", "place": "scorched_pass"}, "reward": {"skill_points": 1, "rep": {"hearth": 6}, "message": "[You stood where the chief stood last. The prints end, but the way he took is not closed for ever]"}},
   "tracker_wolves": {"title": "Two grey ones", "giver": "Ember Tracker", "goal": {"type": "kill", "species": "gray_wolf", "count": 2}, "reward": {"influence": 1, "rep": {"hearth": 4}, "message": "[The tracker walks to your fire]"}},
+  "cart_trail": {"title": "The overturned cart", "giver": "Merchant", "starts_on": "overturned_cart", "start_message": "[The cart was not overturned by an animal. Boot prints lead off the road, into the trees on the far side]", "goal": {"type": "visit", "place": "bandit_hideout"}, "reward": {"standing": 1, "rep": {"humans": 4}, "message": "[The merchant writes something down. It may be your name]"}},
+  "hideout_goods": {"title": "What the cart carried", "giver": "Merchant", "after": "cart_trail", "requires": {"story": "bandit_deal", "eq": 0}, "goal": {"type": "counter", "counter": "hideout_bandits", "count": 3}, "reward": {"standing": 2, "gear": 2, "rep": {"humans": 10}, "message": "[Carts will roll on the forest road again]"}},
+  "crafter_glow": {"title": "Light for the crafter", "giver": "Ember Crafter", "after": "ember_food", "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"influence": 1, "gear": 1, "rep": {"hearth": 4}, "message": "[The crafter works late now, by a cold green light]"}},
+  "tracker_vipers": {"title": "Snakes in the grass", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "kill", "species": "grass_viper", "count": 2}, "reward": {"influence": 1, "give": {"raw_meat": 2}, "rep": {"hearth": 3}}},
+  "bark_hall": {"title": "The hall of bark", "giver": "Ember Tracker", "after": "tracker_wolves", "goal": {"type": "visit", "place": "bark_hall"}, "reward": {"influence": 1, "skill_points": 1, "rep": {"hearth": 3}, "message": "[You have seen the hall. The tracker will not ask how close you came]"}},
   "giants_end": {"title": "The old embers", "giver": "Ember Shaman", "after": "deep_fire", "goal": {"type": "giants", "count": 3}, "reward": {"skill_points": 5, "gear": 3, "rep": {"hearth": 30}, "message": "[The old embers burn in you now. The road after the Chief lies open]"}}
  }
 }

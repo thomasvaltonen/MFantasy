@@ -31,8 +31,15 @@ func _process(delta: float) -> void:
 		var p: Dictionary = places[pid]
 		if str(p["region"]) != world.region.id:
 			continue
-		var at := Vector2(float(p["x"]), float(p.get("z", 0.0)))
-		if p.has("z_off"):   # metsätien kohta: kaistan omat koordinaatit (x tien suunnassa, poikkeama tiestä)
+		var at := Vector2(float(p.get("x", 0.0)), float(p.get("z", 0.0)))
+		if p.has("room"):   # metsän huone nimellä
+			if world.region.forest == null:
+				continue
+			var rw: Variant = world.region.forest.room_world(str(p["room"]))
+			if rw == null:
+				continue
+			at = Vector2((rw as Vector3).x, (rw as Vector3).z)
+		elif p.has("z_off"):   # metsätien kohta: kaistan omat koordinaatit (x tien suunnassa, poikkeama tiestä)
 			if world.region.forest == null:
 				continue
 			var w := world.region.forest.road_world(float(p["x"]), float(p["z_off"]))

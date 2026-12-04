@@ -152,7 +152,7 @@
     }
    ],
    "strip": {
-    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä. 4.12. ilta: huoneet (`rooms`, docs/suunnitelma_metsa_hauska.md): aukiot sivupolkujen päässä, sali (hall) ja leiri (ember_camp) metsässä.",
+    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä. 4.12. ilta: huoneet (`rooms`, docs/suunnitelma_metsa_hauska.md): aukiot sivupolkujen päässä, sali (hall) ja leiri (ember_camp) metsässä. Huoneiden sisältö (V1, docs/suunnitelma_ulkomaailma_tunti.md): `sites` voi viitata huoneeseen [huone, dx, dz]; `caches` kätköt ja arkut kaistalla (Region._strip_caches); kulkijoiden `tempers`, `when`, `hours`, `chance` (Region.wanderer_present).",
     "pass": [
      70,
      14
@@ -195,6 +195,28 @@
       [
        301,
        15
+      ],
+      [
+       "cache",
+       2.0,
+       -1.5
+      ],
+      [
+       303,
+       19
+      ]
+     ],
+     "hideout": [
+      [
+       "hideout",
+       0,
+       0
+      ]
+     ],
+     "lookout": [
+      [
+       99,
+       -7
       ]
      ]
     },
@@ -531,6 +553,80 @@
        ]
       ],
       "reason": "patrol"
+     },
+     {
+      "id": "hx1",
+      "species": "road_bandit",
+      "pos": [
+       111,
+       -25
+      ],
+      "route": [
+       [
+        111,
+        -25
+       ]
+      ],
+      "reason": "patrol",
+      "stay": true,
+      "temper": "passive",
+      "kill_counter": "hideout_bandits",
+      "talk": {
+       "dialogue": "hideout_orrin",
+       "name": "Orrin"
+      }
+     },
+     {
+      "id": "hx2",
+      "species": "road_bandit",
+      "pos": [
+       104,
+       -30
+      ],
+      "route": [
+       [
+        114,
+        -31
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "territorial",
+      "tempers": [
+       {
+        "when": {
+         "story": "bandit_deal",
+         "gte": 1
+        },
+        "temper": "passive"
+       }
+      ],
+      "kill_counter": "hideout_bandits"
+     },
+     {
+      "id": "hx3",
+      "species": "road_bandit",
+      "pos": [
+       116,
+       -20
+      ],
+      "route": [
+       [
+        106,
+        -21
+       ]
+      ],
+      "reason": "patrol",
+      "temper": "territorial",
+      "tempers": [
+       {
+        "when": {
+         "story": "bandit_deal",
+         "gte": 1
+        },
+        "temper": "passive"
+       }
+      ],
+      "kill_counter": "hideout_bandits"
      }
     ],
     "rooms": [
@@ -571,6 +667,54 @@
       "x": 350,
       "off": -28,
       "r": 9
+     }
+    ],
+    "caches": [
+     {
+      "id": "hideout_goods",
+      "room": "hideout",
+      "at": [
+       -3.5,
+       3.0
+      ],
+      "kind": "chest",
+      "label": "Stolen goods",
+      "yaw": 0.6,
+      "equipment": 1,
+      "tier": 3,
+      "items": {
+       "raw_meat": 3,
+       "mineral": 2
+      }
+     },
+     {
+      "id": "far_cache",
+      "room": "cache",
+      "at": [
+       -1.0,
+       1.0
+      ],
+      "kind": "cache",
+      "equipment": 2,
+      "tier": 3,
+      "items": {
+       "mineral": 3
+      }
+     },
+     {
+      "id": "hall_roots",
+      "room": "guardian_hall",
+      "at": [
+       7.0,
+       -8.0
+      ],
+      "kind": "cache",
+      "style": "dig",
+      "equipment": 1,
+      "tier": 3,
+      "items": {
+       "glow_mushroom": 3
+      }
      }
     ]
    }

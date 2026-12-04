@@ -38,7 +38,7 @@ Jokainen on yhteinen perusta, jota sisältö käyttää; yksikään ei ole uusi 
 7. **Läpipeluumittari ulkomaailmalle:** botti kiertää kaaren (laakso -> huoneet -> leiri -> kylä -> retket) ja mittaa ajan, kohtaamiset ja tehtävät; raportti kertoo minuutit per vaihe ja "tyhjät" yli 2 min jaksot.
 
 ## 4. Vaiheet (sprintit; jokainen pelattava, kuvat ja mittari ennen raporttia)
-### V1. Metsän huoneet täyteen (noin 2 sessiota)
+### V1. Metsän huoneet täyteen (noin 2 sessiota) — tehty 4.12. (piilo, kätköt, salin palkinto, leirin ja kylän tehtävät, tarinamerkit)
 `docs/suunnitelma_metsa_hauska.md` vaiheet 2–4: rosvojen piilo (hiivi/taistele, varastettu tavara -> kylän tehtävä), pystykivien arvoitus omalla aukiollaan, pedon reviiri jälkineen, syrjäinen kätkö, vartijan salin palkinto ja kohtaamisen viimeistely (tasapaino tason 14 muodolle), metsästys- ja keräilytehtävät leirille, rosvovalinnan seuraus kylässä. Tavoite +12 min.
 
 ### V2. Leiri tarinan keskuksena (noin 2 sessiota)
@@ -51,7 +51,7 @@ Huppu- ja epäilyjärjestelmä (kohta 3.2), majatalo sisätilana, asukkaiden pä
 Konkreettiset tarpeet törmäävät (suunnitelma_nayttos2 kohta 2): leirin metsästys harventaa kylän riistaa, kylä lähettää metsään partion, leiriltä katoaa jotain kylään. Pelaajalle 3 tapaa ratkaista (toinen puoli, sovittelu, salaa molemmille), jokaisella pysyvä seuraus (partiot tiellä, leirin ansat, kauppareitin sulkeutuminen tai avautuminen). Ensimmäinen askel poliittisiin suuntiin ilman erillistä järjestelmää. Tavoite +10 min, uudelleenpeluuarvo.
 
 ### V5. Retket ja huipennus (noin 2 sessiota)
-Harjanne ja sen lentäjä (tehtävä on, reitti ja paikka viimeistellään), poltettu sola päällikön jäljille (tarinan koukku loppuun), kaivoksen suun avaaminen ja yhteys luolaan (näytöksen III silta, oikotie), vuoren jättiläisen kiivettävä reitti (päätös 26.11.). Tavoite +10 min.
+Harjanne ja sen lentäjä (tehtävä on, reitti ja paikka viimeistellään), poltettu sola päällikön jäljille (tarinan koukku loppuun), kaivoksen suun avaaminen ja yhteys luolaan (näytöksen III silta, oikotie), vuoren jättiläisen kiivettävä reitti (päätös 26.11.). **Käyttäjän lisäys 4.12.:** luolansuu nostetaan metsän tasolle ja upotetaan luolan yläpuolella olevaan kivirakenteeseen; kivirakenne laajennetaan vuoreksi, jonka huipulla on lohikäärme (yksi jättiläisistä). Tavoite +10 min.
 
 ### V6. Elävä tie ja vuorokausi (noin 1–2 sessiota)
 Tien tapahtumat (3.5), päivä/yö-erot sisällössä (eri kulkijat, eri tehtävät, leirin yötuli, kylän portti kiinni yöllä), saaliseläinten laumat aukioilla. Ei koriste-efektejä (käyttäjän linja), vain pelillisiä eroja.

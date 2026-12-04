@@ -7,7 +7,7 @@ extends RefCounted
 ## {"quest": id, "action": "accept"|"claim"}, {"heal": 1} (a safe night: full health), {"supplies": source} (daily ally gift taken). A node may have its own "do" effects, run when the node is entered,
 ## and "alt" texts [{"when": condition, "text": ...}]: the first that holds replaces the node text (reactions to form, hood, deeds, standing).
 
-const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies", "community"]
+const EFFECT_KEYS := ["counter", "rep", "give", "take", "gear", "message", "quest", "heal", "supplies", "community", "story", "provoke"]
 
 var id := ""
 var def: Dictionary = {}
@@ -110,6 +110,16 @@ func apply_effect(e: Dictionary) -> void:
 		Quests.take_supplies(GameState.world, str(e["supplies"]))
 	if e.has("community"):
 		Community.apply(GameState.world, e)
+	if e.has("story"):
+		Quests.set_story(GameState.world, str(e["story"]), float(e.get("set", 1.0)))
+	if e.has("provoke"):   # wanderers whose id starts with the given prefix turn on the player (a talk that ends in a fight)
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null:
+			for n in tree.get_nodes_in_group("enemies"):
+				var foe := n as Enemy
+				if foe != null and foe.wander_id.begins_with(str(e["provoke"])):
+					foe.set_meta("temper", "aggressive")
+					foe.provoked = true
 	if e.has("message"):
 		Events.message.emit(str(e["message"]), "info")
 

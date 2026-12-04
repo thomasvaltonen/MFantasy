@@ -82,6 +82,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_items(st)
 	if forest != null:
 		_strip_items(st)
+		_strip_caches(st)
 	await _slice("esineet")
 	_spawn_start_patches(st)
 	await _slice("alkusienet")
@@ -204,12 +205,24 @@ func _strip_sites() -> void:
 		"cart": [["handcart", 0.0, 0.0], ["wooden_crate", 1.8, 0.6], ["clay_pot", 1.2, -1.4]],
 		"stones": [["stone_well", 0.0, 0.0], ["stone_bench", 3.0, 0.0]],
 		"wreck": [["handcart", 0.0, 0.0], ["wooden_crate", 2.4, -0.8], ["wooden_barrel", -1.8, 1.6]],
-		"bones": [["clay_pot", 0.0, 0.0], ["wooden_fence", 1.6, 1.2]]}
+		"bones": [["clay_pot", 0.0, 0.0], ["wooden_fence", 1.6, 1.2]],
+		"hideout": [["firewood_stack", 0.0, 0.0], ["wooden_crate", 2.6, 1.2], ["wooden_crate", 3.4, -0.6], ["wooden_barrel", -2.4, 1.8], ["handcart", -4.2, -2.6], ["clay_pot", 1.4, -2.4]],
+		"lookout": [["wooden_fence", 0.0, 0.0], ["wooden_crate", 1.2, 0.8]]}
 	for kind in sites:
 		for at in sites[kind]:
+			var base := Vector3.INF   # huoneen kohde: [huone, dx, dz] huoneen keskipisteestä (maailman akseleilla)
+			if at[0] is String:
+				var rc: Variant = forest.room_world(str(at[0]))
+				if rc == null:
+					continue
+				base = (rc as Vector3) + Vector3(float(at[1]), 0.0, float(at[2]))
 			for pc in pieces.get(kind, []):
 				var n := outdoor._meshy_piece(str(pc[0]))
-				var w := forest.road_world(float(at[0]) + float(pc[1]), float(at[1]) + float(pc[2]))
+				var w: Vector3
+				if base != Vector3.INF:
+					w = floor_at(base.x + float(pc[1]), base.z + float(pc[2]))
+				else:
+					w = forest.road_world(float(at[0]) + float(pc[1]), float(at[1]) + float(pc[2]))
 				n.position = w
 				n.rotation.y = float(pc[1]) * 1.7
 				add_child(n)
@@ -240,6 +253,41 @@ func _strip_items(st: Dictionary) -> void:
 			var x := rng.randf_range(30.0, float(def["strip"]["road_end"]) - 30.0)
 			var p := forest.road_world(x, rng.randf_range(4.0, 14.0) * (1.0 if rng.randf() < 0.5 else -1.0))
 			Pickup.spawn_persistent(self, id, str(kind), p + Vector3(0, 0.1, 0))
+
+
+## Metsän kätköt ja arkut (strip.caches): kaistan koordinaateissa (`at` [x, poikkeama] tai `room` + `at` suhteessa huoneen keskipisteeseen),
+## lisätään alueen tilaan kerran; korkeus metsän maastosta (SDF ei kata kaistaa). `kind` cache (piilotettu) tai chest (näkyvä arkku).
+func _strip_caches(st: Dictionary) -> void:
+	var changes: Dictionary = st["changes"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) + 11
+	for c in def["strip"].get("caches", []):
+		var key := "strip_cache_" + str(c["id"])
+		if changes.has(key):
+			continue
+		changes[key] = true
+		var off: Array = c.get("at", [0.0, 0.0])
+		var w: Vector3
+		if c.has("room"):
+			var rc: Variant = forest.room_world(str(c["room"]))
+			if rc == null:
+				continue
+			w = (rc as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
+		else:
+			w = forest.road_world(float(off[0]), float(off[1]))
+		var f := floor_at(w.x, w.z)
+		if f.y == -INF:
+			continue
+		var loot: Array = []
+		for _k in int(c.get("equipment", 0)):
+			loot.append({"kind": "equip", "id": RegionGen.pick_equipment(rng, int(c.get("tier", int(def.get("equipment_tier", 1)) + 1)))})
+		for item_id in c.get("items", {}):
+			loot.append({"kind": "item", "id": str(item_id), "count": int(c["items"][item_id])})
+		var chest := {"id": GameState.world.new_id(), "pos": [f.x, f.y, f.z], "yaw": float(c.get("yaw", 0.0)), "opened": false,
+			"kind": str(c.get("kind", "cache")), "label": str(c.get("label", "Cache")), "contents": loot, "room": ""}
+		if c.has("style"):
+			chest["style"] = str(c["style"])
+		(st["chests"] as Array).append(chest)
 
 
 var _blends: Array = []   # rajan tuntuma: {pos: Vector2, radius: float, mood: String}
@@ -2133,6 +2181,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		await _slice("kulkija")
 		if str(w["id"]) in dead or str(w["id"]) in arriving:
 			continue   # kuollut tai vasta saapumassa (tulee siirtymän kautta, ks. arrive_wanderers)
+		if not wanderer_present(w):
+			continue
 		var wx := float(w["pos"][0])
 		var wz := float(w["pos"][1])
 		var spread_n := 0
@@ -2159,6 +2209,10 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		e.set_presence(str(w.get("reason", "patrol")), home)
 		if w.has("temper"):
 			e.set_meta("temper", str(w["temper"]))
+		for tw in w.get("tempers", []):   # luonne tarinan mukaan: ensimmäinen voimassa oleva [{when, temper}]
+			if GameState.run != null and Conditions.evaluate(tw["when"], GameState.run.ctx()):
+				e.set_meta("temper", str(tw["temper"]))
+				break
 		if bool(w.get("stay", false)):   # pysyy kotipaikallaan (puhuvat hahmot, vartiopaikat): ei reittiä
 			e.route = []
 			e.post = home
@@ -2178,6 +2232,24 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			e.add_child(talk)
 		for gs in w.get("grazing", []):
 			_grazing_site(Vector3(float(gs[0]), home.y + 1.2, float(gs[1])))
+
+
+## Kulkijan läsnäolon ehdot (ulkomaailman tapahtumat): `when` (ehtokieli, esim. tarinan merkit), `hours` [alku, loppu] vuorokauden tunteina
+## (yli puolenyön, jos alku > loppu) ja `chance` (maailman siemenen mukaan pysyvä arvonta: sama maailma, sama tie).
+static func wanderer_present(w: Dictionary) -> bool:
+	if w.has("when") and GameState.run != null and not Conditions.evaluate(w["when"], GameState.run.ctx()):
+		return false
+	if w.has("hours") and GameState.world != null:
+		var h := fmod(float(GameState.world.game_hours), 24.0)
+		var a := float(w["hours"][0])
+		var b := float(w["hours"][1])
+		if (a <= b and (h < a or h >= b)) or (a > b and h < a and h >= b):
+			return false
+	if w.has("chance"):
+		var sd := int(GameState.world.world_seed) if GameState.world != null else 0
+		if float(absi(hash(str(w["id"]) + "|" + str(sd))) % 1000) / 1000.0 >= float(w["chance"]):
+			return false
+	return true
 
 
 ## Uudelleenasutus: odottavat tulijat astuvat alueelle siirtymän kautta, kun pelaaja on kaukana eikä näe paikkaa. Jos sopivaa hetkeä ei ole, tulija odottaa seuraavaan tuntiin.

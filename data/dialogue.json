@@ -709,6 +709,13 @@
       },
       {
        "when": {
+        "story": "bandit_deal",
+        "gte": 1
+       },
+       "text": "Word is a goblin was seen leaving the robbers' camp with full hands. Keep walking, and keep them where I can see them."
+      },
+      {
+       "when": {
         "quest": "lost_carts",
         "eq": 4
        },
@@ -946,6 +953,58 @@
        "goto": "start"
       },
       {
+       "text": "About your cart on the forest road.",
+       "when": {
+        "quest": "cart_trail",
+        "eq": 2
+       },
+       "goto": "cart_trail_wait"
+      },
+      {
+       "text": "I found where your cart went.",
+       "when": {
+        "quest": "cart_trail",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "cart_trail",
+         "action": "claim"
+        }
+       ],
+       "goto": "cart_trail_done"
+      },
+      {
+       "text": "About the men in the trees.",
+       "when": {
+        "quest": "hideout_goods",
+        "eq": 1
+       },
+       "goto": "hideout_goods_offer"
+      },
+      {
+       "text": "About the men in the trees.",
+       "when": {
+        "quest": "hideout_goods",
+        "eq": 2
+       },
+       "goto": "hideout_goods_wait"
+      },
+      {
+       "text": "The men in the trees will rob no one.",
+       "when": {
+        "quest": "hideout_goods",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "hideout_goods",
+         "action": "claim"
+        }
+       ],
+       "goto": "hideout_goods_done"
+      },
+      {
        "text": "Nothing, thanks."
       }
      ],
@@ -956,6 +1015,28 @@
         "gte": 1
        },
        "text": "Not today. The whole village is on edge, and so am I."
+      },
+      {
+       "when": {
+        "all": [
+         {
+          "story": "bandit_deal",
+          "gte": 1
+         },
+         {
+          "quest": "hideout_goods",
+          "lt": 4
+         }
+        ]
+       },
+       "text": "You came back from the trees with new gear, and my cart still has not come home. I am not stupid. I am only careful."
+      },
+      {
+       "when": {
+        "quest": "hideout_goods",
+        "eq": 4
+       },
+       "text": "The carts come through the trees again, and I know whose doing it is. Goods and news, friend, and the good goods first."
       },
       {
        "when": {
@@ -1213,6 +1294,61 @@
       {
        "text": "Back.",
        "goto": "trade"
+      }
+     ]
+    },
+    "cart_trail_wait": {
+     "text": "Overturned, you say? Then someone overturned it. Find where they went and tell me.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "cart_trail_done": {
+     "text": "A camp in the trees, a day's walk from my door. Three men, you say. I know two of them. They used to buy flour here.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "hideout_goods_offer": {
+     "text": "I cannot send the guards into that forest, they will not go past the stones. If those three were to stop robbing, I would not ask how.",
+     "choices": [
+      {
+       "text": "I will see to it.",
+       "do": [
+        {
+         "quest": "hideout_goods",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "hideout_goods_wait": {
+     "text": "The last cart I sent never reached the bend. Come back when the trees are quiet.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "hideout_goods_done": {
+     "text": "Then it is done. I will not light a candle for them. Take this, and come to me first when you want anything.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
       }
      ]
     }
@@ -2300,6 +2436,36 @@
        "goto": "needs"
       },
       {
+       "text": "You said the dark slows your work.",
+       "when": {
+        "quest": "crafter_glow",
+        "eq": 1
+       },
+       "goto": "crafter_glow_offer"
+      },
+      {
+       "text": "About the light.",
+       "when": {
+        "quest": "crafter_glow",
+        "eq": 2
+       },
+       "goto": "crafter_glow_wait"
+      },
+      {
+       "text": "Here, the glowing caps.",
+       "when": {
+        "quest": "crafter_glow",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "crafter_glow",
+         "action": "claim"
+        }
+       ],
+       "goto": "crafter_glow_done"
+      },
+      {
        "text": "Leave."
       }
      ]
@@ -2318,6 +2484,43 @@
     },
     "made_well": {
      "text": "This one I made slowly. A fire that is listened to deserves good work."
+    },
+    "crafter_glow_offer": {
+     "text": "The fire is for warmth, not for fine work. In the dark of the big trees grow caps that shine. Four of them and I can work through the night.",
+     "choices": [
+      {
+       "text": "I will find them.",
+       "do": [
+        {
+         "quest": "crafter_glow",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "crafter_glow_wait": {
+     "text": "Four. Under the oldest trees, where the light never reaches.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "crafter_glow_done": {
+     "text": "Good. Now I can see what my hands do. Here, made by green light. Wear it.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -2387,6 +2590,66 @@
       {
        "text": "How is the hunting?",
        "goto": "hunting"
+      },
+      {
+       "text": "Is there more hunting to do?",
+       "when": {
+        "quest": "tracker_vipers",
+        "eq": 1
+       },
+       "goto": "tracker_vipers_offer"
+      },
+      {
+       "text": "About the snakes.",
+       "when": {
+        "quest": "tracker_vipers",
+        "eq": 2
+       },
+       "goto": "tracker_vipers_wait"
+      },
+      {
+       "text": "The snakes are dead.",
+       "when": {
+        "quest": "tracker_vipers",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "tracker_vipers",
+         "action": "claim"
+        }
+       ],
+       "goto": "tracker_vipers_done"
+      },
+      {
+       "text": "What lives south of the road?",
+       "when": {
+        "quest": "bark_hall",
+        "eq": 1
+       },
+       "goto": "bark_hall_offer"
+      },
+      {
+       "text": "About the south trees.",
+       "when": {
+        "quest": "bark_hall",
+        "eq": 2
+       },
+       "goto": "bark_hall_wait"
+      },
+      {
+       "text": "I have seen the hall of bark.",
+       "when": {
+        "quest": "bark_hall",
+        "eq": 3
+       },
+       "do": [
+        {
+         "quest": "bark_hall",
+         "action": "claim"
+        }
+       ],
+       "goto": "bark_hall_done"
       },
       {
        "text": "Leave."
@@ -2464,6 +2727,80 @@
     },
     "fight": {
      "text": "Then sleep with a weapon close. They will come when the meat smell is strong."
+    },
+    "tracker_vipers_offer": {
+     "text": "Snakes lie in the warm grass by the road. They bit the last two who went for water. Two of them dead and we drink in peace.",
+     "choices": [
+      {
+       "text": "I will do it.",
+       "do": [
+        {
+         "quest": "tracker_vipers",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "tracker_vipers_wait": {
+     "text": "Look where the grass is short and the sun is on the stones.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "tracker_vipers_done": {
+     "text": "Good. The meat is yours. I took it from a horse that was not as quick as you.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bark_hall_offer": {
+     "text": "South of the road, past the robbers' fire, the trees stand like pillars. Something walks between them that is not a tree, but wears bark. Go and look. Only look.",
+     "choices": [
+      {
+       "text": "I will look.",
+       "do": [
+        {
+         "quest": "bark_hall",
+         "action": "accept"
+        }
+       ],
+       "goto": "start"
+      },
+      {
+       "text": "Not now.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bark_hall_wait": {
+     "text": "Go in daylight. It is slow. You are not.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "bark_hall_done": {
+     "text": "You came back. That is the important part. If you ever want to fell it, its roots have kept things for a long time.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
     }
    }
   },
@@ -2515,6 +2852,146 @@
     },
     "done": {
      "text": "You sit at the fire now? Then I hunt for it. I will find the way."
+    }
+   }
+  },
+  "hideout_orrin": {
+   "speaker": "Orrin",
+   "nodes": {
+    "start": {
+     "text": "Easy. Nobody draws here. You walked a long way into the trees to find three tired men and a stolen cart.",
+     "alt": [
+      {
+       "when": {
+        "story": "bandit_deal",
+        "gte": 1
+       },
+       "text": "Our silent partner. The road is generous this month. Your share is in your pocket, remember that when the merchant asks."
+      },
+      {
+       "when": {
+        "stat": "size",
+        "gte": 1.6
+       },
+       "text": "Gods. Nobody move. Big one, we are only resting here, we have nothing you would want to eat."
+      },
+      {
+       "when": {
+        "flag": "hooded",
+        "eq": 0
+       },
+       "text": "A goblin. Walking into my camp, bold as a tax man. Speak before my friends decide what you are."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Whose cart is that?",
+       "goto": "cart",
+       "when": {
+        "story": "bandit_deal",
+        "eq": 0
+       }
+      },
+      {
+       "text": "The village wants its goods back.",
+       "goto": "warn",
+       "when": {
+        "story": "bandit_deal",
+        "eq": 0
+       }
+      },
+      {
+       "text": "Give me a share and nobody hears of this place.",
+       "goto": "deal",
+       "when": {
+        "story": "bandit_deal",
+        "eq": 0
+       }
+      },
+      {
+       "text": "Why rob the road at all?",
+       "goto": "why"
+      },
+      {
+       "text": "Leave."
+      }
+     ]
+    },
+    "cart": {
+     "text": "It was the merchant's. Now it is ours. Flour, salt, a few good blades nobody in that village knows how to hold.",
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "why": {
+     "text": "The lord's men took the farms by the ridge when the flyer came. We asked for help. We got a rope offered. So we took the road instead.",
+     "alt": [
+      {
+       "when": {
+        "story": "bandit_deal",
+        "gte": 1
+       },
+       "text": "Same reason as before. Hunger has a long memory."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "warn": {
+     "text": "Does it now. Then the village can come and fetch it. Or you can try, little errand runner.",
+     "choices": [
+      {
+       "text": "I will.",
+       "do": [
+        {
+         "provoke": "hx"
+        },
+        {
+         "story": "bandit_fight",
+         "set": 1
+        }
+       ]
+      },
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "deal": {
+     "text": "Ha. A goblin who bargains. Fine. Take your pick from the top of the crate, and if you ever bring the guards here, I will know who sent them.",
+     "choices": [
+      {
+       "text": "Agreed.",
+       "do": [
+        {
+         "story": "bandit_deal",
+         "set": 1
+        },
+        {
+         "gear": 2
+        },
+        {
+         "rep": "humans",
+         "delta": -8
+        },
+        {
+         "message": "[You leave with your share. Somewhere behind you a cart that never arrived is forgotten]"
+        }
+       ]
+      },
+      {
+       "text": "Not like this.",
+       "goto": "start"
+      }
+     ]
     }
    }
   }

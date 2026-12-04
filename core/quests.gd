@@ -58,6 +58,10 @@ static func available(world: WorldState, id: String) -> bool:
 		return false
 	if q.has("after") and not claimed(world, str(q["after"])):
 		return false
+	if q.has("requires"):   # story marks and the run's counters only (the full context would ask the tasks again)
+		var ctx := {"story": world.flags.get("story", {}), "counters": GameState.run.counters if GameState.run != null else {}}
+		if not Conditions.evaluate(q["requires"], ctx):
+			return false
 	return rank(world) >= int(q.get("rank", 0))
 
 
@@ -73,6 +77,10 @@ static func progress(world: WorldState, run: RunState, id: String) -> Array:
 			have = int(run.pouch.get(str(g["item"]), 0)) if run != null else 0
 		"visit":
 			have = 1 if (world.flags.get("visited_places", {}) as Dictionary).has(str(g["place"])) else 0
+		"counter":
+			have = int(float(run.counters.get(str(g["counter"]), 0.0))) if run != null else 0
+		"story":
+			have = 1 if float((world.flags.get("story", {}) as Dictionary).get(str(g["story"]), 0.0)) >= float(g.get("value", 1.0)) else 0
 		"giants":
 			for rid in world.regions:
 				have += (world.regions[rid].get("giants_dead", []) as Array).size()
@@ -146,8 +154,21 @@ static func record_kill(world: WorldState, species: String) -> void:
 
 
 static func record_visit(world: WorldState, place: String) -> void:
+	if world == null or (world.flags.get("visited_places", {}) as Dictionary).has(place):
+		return
+	_store(world, "visited_places")[place] = true
+	for id in defs():   # tasks that start from what the player finds, not from a giver
+		var q: Dictionary = defs()[id]
+		if str(q.get("starts_on", "")) == place and not accepted(world, id) and available(world, id):
+			if q.has("start_message"):
+				Events.message.emit(str(q["start_message"]), "highlight")
+			accept(world, id)
+
+
+## Saved story marks (dialogue effect "story", condition source "story", goal type "story").
+static func set_story(world: WorldState, key: String, value: float) -> void:
 	if world != null:
-		_store(world, "visited_places")[place] = true
+		_store(world, "story")[key] = value
 
 
 ## Daily supplies from an ally: true once per game day per source.
@@ -168,6 +189,8 @@ static func validate() -> Array[String]:
 		for key in ["title", "giver", "goal", "reward"]:
 			if not q.has(key):
 				errs.append("quests.%s: '%s' missing" % [id, key])
+		if q.has("starts_on") and not places.has(str(q["starts_on"])):
+			errs.append("quests.%s: unknown place in 'starts_on'" % id)
 		if q.has("after") and not defs().has(str(q["after"])):
 			errs.append("quests.%s: unknown task in 'after'" % id)
 		var g: Dictionary = q.get("goal", {})
@@ -181,7 +204,7 @@ static func validate() -> Array[String]:
 			"visit":
 				if not places.has(str(g.get("place", ""))):
 					errs.append("quests.%s: unknown place" % id)
-			"giants":
+			"giants", "story", "counter":
 				pass
 			_:
 				errs.append("quests.%s: unknown goal type" % id)
