@@ -139,7 +139,7 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 	var foot_r := []
 	for sf in surfaces:
 		for v in (sf["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
-			if v.y < lo.y + 0.05 * H:
+			if v.y < lo.y + 0.05 * H and absf(v.x) < float(cfg.get("foot_max_x", 10.0)) * H:   # foot_max_x: maahan asti roikkuvat kädet eivät ole jalkoja
 				(foot_l if v.x > 0.0 else foot_r).append(v)
 	var cx := 0.0
 	var cz := 0.0
@@ -161,7 +161,8 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 	for c in sk.get_children():
 		c.free()   # mannekiinin verkko pois
 	# (1) Tasainen skaalaus mannekiinista verkon korkeuteen (kaikki luiden paikalliset siirtymät)
-	var s := H / MANNEQUIN_H
+	var bh := float(cfg.get("body_h", 1.0))   # vartalon osuus korkeudesta (esim. pitkä pää kuten metsänvartijalla: luuranko vain pään alle)
+	var s := H * bh / MANNEQUIN_H
 	for i in sk.get_bone_count():
 		var r := sk.get_bone_rest(i)
 		sk.set_bone_rest(i, Transform3D(r.basis, r.origin * s))
@@ -187,7 +188,7 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 	var sh_band_x := 0.0
 	for sf in surfaces:
 		for v in (sf["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
-			if v.y > 0.72 * H and v.y < 0.82 * H:
+			if v.y > 0.72 * H * bh and v.y < 0.82 * H * bh:
 				sh_band_x = maxf(sh_band_x, absf(v.x))
 	var sh_x := float(cfg.get("shoulder_x", 0.0)) * H if float(cfg.get("shoulder_x", 0.0)) > 0.0 else 0.72 * sh_band_x
 	var sh_y := float(cfg.get("shoulder_y", 0.79)) * H
@@ -244,7 +245,7 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 		var ysum := 0.0
 		for sf in surfaces:
 			for v in (sf["arrays"][Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				if v.y > float(sp[1]) * H and v.y < float(sp[2]) * H and absf(v.x) < 0.15 * H:
+				if v.y > float(sp[1]) * H * bh and v.y < float(sp[2]) * H * bh and absf(v.x) < 0.15 * H:
 					zsum += v.z
 					zn += 1
 		if zn > 20:

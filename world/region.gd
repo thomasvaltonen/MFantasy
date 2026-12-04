@@ -141,6 +141,7 @@ func _build_strip() -> void:
 	forest.trees_per_100m = int(f["trees_per_100m"])
 	forest.grass_per_100m = int(f["grass_per_100m"])
 	forest.clearings = f.get("clearings", [])
+	forest.rooms = f.get("rooms", [])
 	forest.stream_all = true   # olennot koko matkalla tarvitsevat lattian, eivät vain pelaajan lähellä
 	forest.start_straight = float(f.get("start_straight", 0.0))
 	forest.start_blend = float(f.get("start_blend", 0.0))
@@ -398,6 +399,19 @@ func _spawn_outdoor() -> void:
 			road.append([q.x, q.z])
 			x += 20.0
 		ocfg["strip_route"] = road
+		var camp_w: Variant = forest.room_world("ember_camp")
+		if camp_w != null:   # goblinien leiri metsän aukiolla (4.12. käyttäjä), sisäänkäynti kohti tietä
+			var rm_x := 0.0
+			for rm in forest.rooms:
+				if str(rm.get("id", "")) == "ember_camp":
+					rm_x = float(rm["x"])
+			var face := forest.road_world(rm_x - 12.0, 0.0)
+			var sites: Array = []
+			for st in ocfg.get("sites", []):
+				if str(st["kind"]) != "ember_camp":
+					sites.append(st)
+			sites.append({"kind": "ember_camp", "pos": [(camp_w as Vector3).x, (camp_w as Vector3).z], "clear": 12, "face": [face.x, face.z]})
+			ocfg["sites"] = sites
 	outdoor.build(cave.sdf, ocfg, hash(id) + (int(GameState.world.world_seed) if GameState.world != null else 0), env, avoid)
 
 

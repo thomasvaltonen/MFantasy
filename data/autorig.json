@@ -186,5 +186,17 @@
   "arm_min_x": 0.14,
   "arm_min_y": 0.6,
   "arm_max_y": 0.92
+ },
+ "forest_guardian": {
+  "static": "res://assets/generated/forest_guardian/forest_guardian_static.glb",
+  "out": "res://assets/generated/forest_guardian/forest_guardian_rigged.scn",
+  "body_h": 0.57,
+  "shoulder_y": 0.45,
+  "shoulder_x": 0.12,
+  "arm_min_x": 0.13,
+  "arm_min_y": 0.0,
+  "arm_max_y": 0.42,
+  "hand_len": 0.06,
+  "foot_max_x": 0.12
  }
 }

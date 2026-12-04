@@ -106,6 +106,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 4.12.2026 **Metsän rakenne:** metsä jaettu kävelykelpoisiin saleihin ja tiheikköihin, tieltä sivupolut kuuteen huoneeseen, goblinien leiri siirretty metsään, yksi käyttämätön olentomalli otettu käyttöön omassa salissaan. Pelitestaamatta; seuraavaksi tekemistä huoneisiin.
 - 4.12.2026 **Metsän ilme ja tien pituus:** metsä yhdellä puulajilla ja isoilla puilla, laaksossa puuryhmät aluskasvillisuuksineen, tiellä latvukset sulkeutuvat yläpuolelle; metsätie lyhennetty noin 400 metriin. Pelitestaamatta.
 - 4.12.2026 **Ulkoalueen kasvillisuus ja yhteisöpolku:** maaston pikkukasvit harvennettu ja liimatun näköiset pensas- ja kukkamallit poistettu; kärry kulkee tien suuntaisesti ja maata myöten; oman leirin perustaminen korvattu liittymisellä olemassa olevaan leiriin (yhteisön muut osat ennallaan). Pelitestaamatta.
 - 4.12.2026 **Kilometrin metsätie luolansuulta kylään:** ulkoalueelta pääsee nyt suoraan noin 1 km metsätielle ilman siirtymää tai muuria, ja kylä on tien päässä (ei enää näkyvissä luolansuulta). Pelitestaamatta.

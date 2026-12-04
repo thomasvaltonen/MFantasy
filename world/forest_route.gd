@@ -29,9 +29,14 @@ var start_blend := 0.0
 var seam: Array = []          ## [[z, korkeus], ...] nousevassa z-järjestyksessä (paikalliset koordinaatit)
 var end_flat: Dictionary = {}
 var road_end := INF           ## tien mutkittelu loppuu tähän x:ään
+## Metsän huoneet (docs/suunnitelma_metsa_hauska.md): {id, x, off, r, flat?, hall?, path? (oletus true)}. Aukio = puuton, latvuskatossa aukko
+## (jättipuut vähintään r + 7 m päässä); sali (hall) = vain isoja jättipuita väljästi; flat = tasoitettu maa (leiri). Jokaiseen johtaa sivupolku tieltä.
+var rooms: Array = []
+var side_paths: Array = []    ## [[a: Vector2, b: Vector2], ...] paikallisina, laskettu buildissa
 
 var _noise := FastNoiseLite.new()
 var _path_noise := FastNoiseLite.new()
+var _thicket := FastNoiseLite.new()
 var _chunk_trees: Dictionary = {}     # chunk index -> Array[[Vector3 pos, float radius, float height]]
 var _terrain_bodies: Dictionary = {}  # chunk index -> StaticBody3D
 var _terrain_meshes: Dictionary = {}  # chunk index -> ArrayMesh
@@ -46,6 +51,15 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 	_noise.frequency = 0.012
 	_path_noise.seed = seed_v + 1
 	_path_noise.frequency = 0.004
+	_thicket.seed = seed_v + 2
+	_thicket.frequency = 0.035
+	side_paths.clear()
+	for rm in rooms:
+		if not bool(rm.get("path", true)):
+			continue
+		var c := room_center(rm)
+		var sx := float(rm["x"]) - absf(float(rm["off"])) * 0.45   # polku lähtee tieltä hieman ennen huonetta ja kaartaa sinne vinosti
+		side_paths.append([Vector2(sx, path_z(sx)), c])
 	var chunks := int(ceil(length / CHUNK))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
@@ -60,6 +74,17 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 		if grass_per_100m > 0:
 			_build_chunk_grass(ci, rng)
 	stats["chunks"] = chunks
+	for rm in rooms:   # salin keskelle valoa latvuskaton aukosta (sali on muuten pimeä)
+		if bool(rm.get("hall", false)):
+			var c := room_center(rm)
+			var l := OmniLight3D.new()
+			l.light_color = Color(0.85, 0.95, 0.75)
+			l.omni_range = float(rm["r"]) * 1.8
+			l.light_energy = 1.6
+			l.omni_attenuation = 0.6
+			l.shadow_enabled = false
+			l.position = Vector3(c.x, height_at(c.x, c.y) + 9.0, c.y)
+			add_child(l)
 	set_process(true)
 
 
@@ -81,7 +106,49 @@ func height_at(x: float, z: float) -> float:
 		var hc := _noise.get_noise_2d(c.x, c.y) * 5.0
 		var t := smoothstep(float(end_flat["r"]), float(end_flat["r"]) + float(end_flat.get("blend", 12.0)), Vector2(x, z).distance_to(c))
 		h = lerpf(hc, h, t)
+	for rm in rooms:
+		if bool(rm.get("flat", false)):
+			var rc := room_center(rm)
+			var rh := _noise.get_noise_2d(rc.x, rc.y) * 5.0 + minf(absf(float(rm["off"])), 40.0) * 0.03
+			h = lerpf(rh, h, smoothstep(float(rm["r"]), float(rm["r"]) + 8.0, Vector2(x, z).distance_to(rc)))
 	return h - 0.4 * (1.0 - smoothstep(0.0, PATH_HALF, dz))   # the road sits slightly lower
+
+
+func room_center(rm: Dictionary) -> Vector2:
+	var x := float(rm["x"])
+	return Vector2(x, path_z(x) + float(rm["off"]))
+
+
+func room_world(id: String) -> Variant:
+	for rm in rooms:
+		if str(rm.get("id", "")) == id:
+			var c := room_center(rm)
+			return Vector3(c.x, height_at(c.x, c.y), c.y) + position
+	return null
+
+
+func side_path_dist(p: Vector2) -> float:
+	var best := INF
+	for sp in side_paths:
+		var a: Vector2 = sp[0]
+		var b: Vector2 = sp[1]
+		var t := clampf((p - a).dot(b - a) / maxf((b - a).length_squared(), 0.001), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + (b - a) * t))
+	return best
+
+
+## Missä huoneessa piste on (tyhjä, jos ei missään); marg laajentaa sädettä.
+func room_at(p: Vector2, marg := 0.0) -> Dictionary:
+	for rm in rooms:
+		if p.distance_to(room_center(rm)) < float(rm["r"]) + marg:
+			return rm
+	return {}
+
+
+## Tiheikkö: kaistan reunavyö ja kohinan laikut; muualla metsä on avointa jättipuusalia.
+func is_thicket(x: float, z: float) -> bool:
+	var off := absf(z - path_z(x))
+	return off > half_w - 16.0 or (off > FREE_HALF + 6.0 and _thicket.get_noise_2d(x, z) > 0.32)
 
 
 func _seam_y(z: float) -> float:
@@ -161,6 +228,12 @@ func _build_chunk_mesh(ci: int, mat: Material) -> void:
 			p11.y = height_at(p11.x, p11.z)
 			var dz := absf(off + CELL * 0.5)
 			var col := sand.lerp(grass, smoothstep(PATH_HALF - 0.5, PATH_HALF + 1.5, dz))
+			var mid := Vector2((xa + xb) * 0.5, path_z((xa + xb) * 0.5) + off + CELL * 0.5)
+			if not side_paths.is_empty():
+				col = sand.lerp(col, smoothstep(0.9, 2.2, side_path_dist(mid)))   # sivupolku samaa hiekkaa kuin tie
+			var rm := room_at(mid)
+			if not rm.is_empty() and not bool(rm.get("hall", false)):
+				col = col.lerp(Color(0.3, 0.4, 0.18), 1.0 - smoothstep(float(rm["r"]) * 0.6, float(rm["r"]), mid.distance_to(room_center(rm))))   # aukion valoisa nurmi
 			for tri in [[p00, p10, p01], [p10, p11, p01]]:   # myötäpäivään ylhäältä katsottuna (Godotin etupinta)
 				var n: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
 				for v in tri:
@@ -176,47 +249,85 @@ func _build_chunk_mesh(ci: int, mat: Material) -> void:
 	add_child(mi)
 
 
+var _bush_mesh: Mesh = null
+
+
 func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void:
 	var x0 := float(ci) * CHUNK
 	var per: Dictionary = {}
 	var list: Array = []
-	var count := int(float(trees_per_100m) * CHUNK / 100.0)
+	var bushes: Array = []
+	var count := int(float(trees_per_100m) * CHUNK / 100.0) * 2
 	for _i in count:
 		var x := x0 + rng.randf() * CHUNK
 		var z := path_z(x) + rng.randf_range(-half_w, half_w)
-		if absf(z - path_z(x)) < FREE_HALF + 1.5 * _noise.get_noise_1d(x * 0.5):
+		var p2 := Vector2(x, z)
+		var off := absf(z - path_z(x))
+		if off < FREE_HALF + 1.5 * _noise.get_noise_1d(x * 0.5):
 			continue   # the road stays free of trees
 		if not end_flat.is_empty() and Vector2(x - float(end_flat["x"]), z - path_z(float(end_flat["x"]))).length() < float(end_flat["r"]) + 4.0:
 			continue   # tien pään aukio (kylä) pysyy puuttomana
 		if clearings.any(func(c: Array) -> bool: return Vector2(x - float(c[0]), z - (path_z(float(c[0])) + float(c[1]))).length() < float(c[2])):
 			continue
-		var id: String = ids[rng.randi() % ids.size()]
-		var giant := rng.randf() < 0.4 and absf(z - path_z(x)) > 14.0   # jättipuut: rungot kuin salin pylväät, latvukset sulkeutuvat tien yllä (4.12. käyttäjä: "kuin olisi suuressa salissa")
-		if giant and list.any(func(t: Array) -> bool: return bool(t[3]) and Vector2(x, z).distance_to(Vector2((t[0] as Vector3).x, (t[0] as Vector3).z)) < 14.0):
+		if not side_paths.is_empty() and side_path_dist(p2) < 3.2:
+			continue   # sivupolut pysyvät auki
+		var rm := room_at(p2, 7.0)
+		var in_hall := not rm.is_empty() and bool(rm.get("hall", false))
+		if not rm.is_empty() and not in_hall:
+			continue   # aukio ja sen latvusaukko
+		if in_hall and p2.distance_to(room_center(rm)) < float(rm["r"]) * 0.6:
+			continue   # salin keskusta avoin taivaalle: valo putoaa keskelle, jättipuut kehänä ympärillä
+		var thick := not in_hall and is_thicket(x, z)
+		var giant := in_hall or (not thick and off > 14.0)
+		var gap := 16.0 if in_hall else 12.0
+		if giant and list.any(func(t: Array) -> bool: return bool(t[3]) and p2.distance_to(Vector2((t[0] as Vector3).x, (t[0] as Vector3).z)) < gap):
 			giant = false
-		var sz := float(Outdoor.asset_defs()[id]["size"]) * (rng.randf_range(2.2, 3.0) if giant else rng.randf_range(0.7, 1.1))
+		if not giant and not thick:
+			continue   # salissa ei pieniä puita: pylväiden välissä kävelee vapaasti
+		if not giant and list.any(func(t: Array) -> bool: return p2.distance_to(Vector2((t[0] as Vector3).x, (t[0] as Vector3).z)) < 3.0):
+			continue
+		var id: String = ids[rng.randi() % ids.size()]
+		var sz := float(Outdoor.asset_defs()[id]["size"]) * (rng.randf_range(3.0, 3.5) if in_hall else rng.randf_range(2.2, 3.0) if giant else rng.randf_range(0.55, 0.9))
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sz)
 		var y := height_at(x, z)
 		if not per.has(id):
 			per[id] = []
 		(per[id] as Array).append(Transform3D(b, Vector3(x, y + Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1, z)))
-		list.append([Vector3(x, y, z), clampf(sz * 0.035, 0.25, 1.1), minf(sz, 24.0) * 0.5, giant])
+		list.append([Vector3(x, y, z), clampf(sz * 0.035, 0.25, 1.2), minf(sz, 24.0) * 0.5, giant, sz * 0.085 if giant else 0.0])   # jättipuulla juurakon levyinen tyvi (ei kävellä juurien läpi)
 		stats["trees"] += 1
+		if thick:   # tiheikön pensaskerros: rungot katoavat pensaisiin, tiheikkö on näkyvä seinä
+			for _k in 2:
+				var q := p2 + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.8, 2.4)
+				if absf(q.y - path_z(q.x)) < FREE_HALF + 1.0 or (not side_paths.is_empty() and side_path_dist(q) < 2.5):
+					continue
+				var bs := rng.randf_range(1.6, 2.4)
+				var bb := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(bs, bs * rng.randf_range(0.7, 1.0), bs))
+				bushes.append(Transform3D(bb, Vector3(q.x, height_at(q.x, q.y) - 0.35 * bs, q.y)))
 	_chunk_trees[ci] = list
 	for id in per:
 		var mesh := Outdoor._mesh_of(Outdoor.MESHY + str(id) + ".glb")
 		if mesh == null:
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = (per[id] as Array).size()
-		for i in (per[id] as Array).size():
-			mm.set_instance_transform(i, (per[id] as Array)[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.visibility_range_end = VIS_END
-		add_child(mmi)
+		_add_mm(mesh, per[id], VIS_END, true)
+	if not bushes.is_empty():
+		if _bush_mesh == null:
+			_bush_mesh = Outdoor._green_leaves(Outdoor._mesh_of(Outdoor.NATURE + "Bush_Common.gltf"))
+		_add_mm(_bush_mesh, bushes, 70.0, false)
+
+
+func _add_mm(mesh: Mesh, xforms: Array, vis_end: float, shadows: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.visibility_range_end = vis_end
+	if not shadows:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 
 func _process(delta: float) -> void:
@@ -264,6 +375,14 @@ func stream_around(pos_w: Vector3) -> void:
 				cs2.shape = cyl
 				cs2.position.y = float(tr[2])
 				b.add_child(cs2)
+				if (tr as Array).size() > 4 and float(tr[4]) > 0.0:
+					var cs3 := CollisionShape3D.new()
+					var root_cyl := CylinderShape3D.new()
+					root_cyl.radius = float(tr[4])
+					root_cyl.height = 2.4
+					cs3.shape = root_cyl
+					cs3.position.y = 0.6
+					b.add_child(cs3)
 				b.position = tr[0]
 				holder.add_child(b)
 			add_child(holder)
@@ -282,6 +401,8 @@ func _build_chunk_grass(ci: int, rng: RandomNumberGenerator) -> void:
 		var off := rng.randf_range(PATH_HALF, minf(half_w, 22.0)) * (1.0 if rng.randf() < 0.5 else -1.0)
 		var z := path_z(x) + off
 		if not end_flat.is_empty() and Vector2(x - float(end_flat["x"]), z - path_z(float(end_flat["x"]))).length() < float(end_flat["r"]):
+			continue
+		if not side_paths.is_empty() and side_path_dist(Vector2(x, z)) < 1.8:
 			continue
 		var name_v: String = Outdoor.GRASS[rng.randi() % Outdoor.GRASS.size()]
 		if not per.has(name_v):

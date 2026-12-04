@@ -32,7 +32,8 @@
     -14
    ],
    "game": 0.9,
-   "seen": 0.7
+   "seen": 0.7,
+   "strip_room": "ember_camp"
   }
  },
  "residents": {
@@ -60,14 +61,18 @@
   }
  },
  "stranded": {
-  "_comment": "Kiinni jäänyt jäljittäjä (toinen ensiasukas): näkyy, kun leiri on perustettu eikä hän ole vielä asukas. Sudet (r6 o3/o4) kulkevat paikan ohi.",
+  "_comment": "Kiinni jäänyt jäljittäjä (toinen ensiasukas): näkyy, kun leiriin on liitytty eikä hän ole vielä asukas. Metsätiellä (strip: x, poikkeama tiestä) susiparin (f7/f8) lähellä; pos on varapaikka ilman kaistaa.",
   "resident": "ember_tracker",
   "pos": [
    36,
    -6
   ],
   "dialogue": "ember_tracker_stranded",
-  "name": "Ember Tracker"
+  "name": "Ember Tracker",
+  "strip": [
+   148,
+   -22
+  ]
  },
  "pressure": {
   "_comment": "Metsästyspaine (V6): kasvaa pelitunnissa, kun leirissä asuu metsästäjä (role hunter); laskee ilman. Saaliskulkijat (prey) jäävät syntymättä leirin säteellä paineen todennäköisyydellä. Yöllä paineen ylittäessä raid_at petolauma tulee leiriin kerran yössä; leirin puolustus antaa valtaa. Päätös 'game' (V7) muuttaa kasvua.",

@@ -14,6 +14,8 @@ var residents := {}  ## id -> Node3D
 func setup(o: Outdoor, site_points: Dictionary) -> void:
 	outdoor = o
 	sites = site_points
+	for sid in sites:
+		Community.live_pos[sid] = sites[sid]
 	if not Events.community_changed.is_connected(_on_changed):
 		Events.community_changed.connect(_on_changed)
 	rebuild()
@@ -49,6 +51,9 @@ func _stranded(world: WorldState, founded: bool) -> void:
 	if sd.is_empty() or not founded or Community.has_resident(world, str(sd["resident"])):
 		return
 	var at := Vector2(float(sd["pos"][0]), float(sd["pos"][1]))
+	if sd.has("strip") and outdoor.strip != null:   # metsätiellä: kaistan koordinaatit
+		var sw := outdoor.strip.road_world(float(sd["strip"][0]), float(sd["strip"][1]))
+		at = Vector2(sw.x, sw.z)
 	var rd: Dictionary = (Community.cfg().get("residents", {}) as Dictionary).get(str(sd["resident"]), {})
 	var look: Variant = outdoor.ground_at(at.x + 3.0, at.y - 2.0)
 	if look == null:
@@ -141,8 +146,7 @@ func _join_ember(c: Vector2, stage: int) -> void:
 	if not fire_light.is_in_group("light_sources"):
 		fire_light.add_to_group("light_sources")
 	var fire_pos := fire_light.global_position - Vector3(0, fire_light.position.y, 0)
-	var spawn := Vector2(float(outdoor.cfg["route"]["points"][0][0]), float(outdoor.cfg["route"]["points"][0][1]))
-	var away := (spawn - c).normalized() if spawn.distance_to(c) > 1.0 else Vector2(1, 0)   # leirin avoin puoli (sisäänkäynti)
+	var away := (outdoor.ember_face - c).normalized() if outdoor.ember_face.distance_to(c) > 1.0 else Vector2(1, 0)   # leirin avoin puoli (sisäänkäynti)
 	var side := Vector2(away.y, -away.x)
 	var talk := DialogueTrigger.new()
 	talk.dialogue_id = "own_fire"

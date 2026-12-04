@@ -2307,5 +2307,43 @@
   ],
   "strike_at": 0.45,
   "attack_len": 1.0
+ },
+ "forest_guardian": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/forest_guardian/forest_guardian_rigged.scn",
+  "scale": 2.7,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "keep_color": true,
+  "yaw": 180,
+  "move_ref": 2,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "Walk",
+   "jog": "Walk",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "mx_Idle",
+   "Walk",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "step": {
+   "sound": "step_stone",
+   "db": -2.0,
+   "pitch": 0.45,
+   "shake": 0.08,
+   "range": 18
+  },
+  "_comment": "4.12.2026: käyttäjän paketti assets/_source/forest_guardian_owner (CC0), muunnos tools/convert_forest_guardian.py (aseet pois), UAL-riggaus data/autorig.json forest_guardian (body_h: pitkä pää)"
  }
 }

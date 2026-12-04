@@ -761,7 +761,7 @@ func _sites() -> void:
 			"camp":
 				_site_camp(c)
 			"ember_camp":
-				_site_ember_camp(c)
+				_site_ember_camp(c, Vector2(float(st["face"][0]), float(st["face"][1])) if st.has("face") else Vector2.INF)
 				camp_sites["ember_camp"] = c   # yhteisö = liittyminen tähän leiriin (decisions.md 4.12.)
 			"view":
 				_site_view(c)
@@ -855,11 +855,13 @@ const EMBER_SHAMAN_MODEL := "goblin_magic_2"
 
 var ember_light: OmniLight3D   ## leirin nuotion valo (intro käyttää)
 var ember_figures := {}        ## rooli -> hahmo (päällikkö, shamaani)
+var ember_face := Vector2.ZERO  ## piste, jota kohti leirin sisäänkäynti avautuu (tie tai luolansuu)
 
 
-func _site_ember_camp(c: Vector2) -> void:
-	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1]))
-	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # sisäänkäynti kohti luolansuuta
+func _site_ember_camp(c: Vector2, face := Vector2.INF) -> void:
+	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1])) if face == Vector2.INF else face
+	ember_face = spawn
+	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # sisäänkäynti kohti luolansuuta tai tietä
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
 	var gy: Variant = ground_at(c.x, c.y)

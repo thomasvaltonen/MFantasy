@@ -2710,5 +2710,77 @@
     "range": 8
    }
   }
+ },
+ "forest_guardian": {
+  "specials": [
+   {
+    "id": "slam",
+    "shape": "circle",
+    "radius": 6.5,
+    "range_min": 0,
+    "range_max": 5.0,
+    "telegraph": 1.5,
+    "damage_mult": 1.15,
+    "knockback": 14,
+    "cooldown": 9,
+    "shake": 0.7,
+    "rear_deg": 24
+   }
+  ],
+  "size_class": "large",
+  "model": "forest_guardian",
+  "radius": 1.0,
+  "height": 5.2,
+  "turn_rate": 2.6,
+  "accel": 7,
+  "shake_on_strike": 0.45,
+  "drops": [
+   {
+    "item": "mineral",
+    "chance": 1,
+    "count": 4
+   }
+  ],
+  "family": "golem",
+  "name": "Forest Warden",
+  "max_hp": 1100,
+  "poise": 90,
+  "xp": 3000,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.0,
+  "chase_speed": 3.4,
+  "sight_range": 16,
+  "close_range": 5,
+  "fov_deg": 140,
+  "lose_range": 32,
+  "lose_time": 8,
+  "chase_time": 20,
+  "search_time": 6,
+  "attack_range": 4.5,
+  "telegraph_time": 1,
+  "strike_time": 0.22,
+  "strike_speed": 1.5,
+  "recover_time": 1.2,
+  "damage": 34,
+  "knockback": 14,
+  "color": [
+   1,
+   1,
+   1
+  ],
+  "scale": 1.0,
+  "appraise_weakness": "Its roots hold it near the old trees; it will not follow far from its hall.",
+  "appraise_secret": "It was here before the road, and it remembers who cut the first trees.",
+  "temper": "territorial",
+  "trigger_range": 14,
+  "knockback_mult": 0,
+  "presence": {
+   "cue_radius": 40.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "size": "large",
+  "_comment": "4.12.2026: metsätien salin vartija (data/outdoor_life.json strip rooms guardian_hall), ainoa tien varren olento, joka on uhka tason ~14 muodolle; arvot arvioita, pelitestaamatta."
  }
 }

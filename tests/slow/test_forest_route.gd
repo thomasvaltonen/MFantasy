@@ -46,3 +46,30 @@ func test_collision_is_streamed_around_the_player_only() -> void:
 	forest.stream_around(Vector3(40.0, 0.0, forest.path_z(40.0)))
 	await get_tree().process_frame
 	assert_lte(forest.streamed_terrain_chunks(), 8, "chunks behind are dropped")
+
+
+## Metsän huoneet (docs/suunnitelma_metsa_hauska.md): jokaiseen aukioon johtaa sivupolku, jolla ei kasva puita; aukio on puuton ja
+## latvusaukko (ei jättipuuta r + 6 m sisällä); salissa vain jättipuita; tasoitettu huone on tasainen.
+func test_rooms_have_open_side_paths_and_clear_clearings() -> void:
+	var f := ForestRoute.new()
+	f.rooms = [{"id": "a", "x": 80, "off": -24, "r": 10}, {"id": "b", "x": 160, "off": 22, "r": 14, "flat": true}, {"id": "h", "x": 240, "off": -24, "r": 17, "hall": true}]
+	add_child(f)
+	f.build(300.0, 5)
+	assert_eq(f.side_paths.size(), 3, "joka huoneeseen sivupolku")
+	for ci in f._chunk_trees:
+		for tr in f._chunk_trees[ci]:
+			var p := Vector2((tr[0] as Vector3).x, (tr[0] as Vector3).z)
+			assert_gt(f.side_path_dist(p), 3.0, "sivupolulla ei puuta")
+			for rm in f.rooms:
+				var d := p.distance_to(f.room_center(rm))
+				if bool(rm.get("hall", false)):
+					if d < float(rm["r"]):
+						assert_true(bool(tr[3]), "salissa vain jättipuita")
+				else:
+					assert_gt(d, float(rm["r"]), "aukio on puuton")
+	var c := f.room_center(f.rooms[1])
+	var hs: Array = []
+	for o in [Vector2.ZERO, Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+		hs.append(f.height_at(c.x + o.x, c.y + o.y))
+	assert_lt(hs.max() - hs.min(), 0.3, "leiriaukio on tasainen")
+	f.free()

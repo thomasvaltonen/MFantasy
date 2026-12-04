@@ -152,7 +152,7 @@
     }
    ],
    "strip": {
-    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä.",
+    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä. 4.12. ilta: huoneet (`rooms`, docs/suunnitelma_metsa_hauska.md): aukiot sivupolkujen päässä, sali (hall) ja leiri (ember_camp) metsässä.",
     "pass": [
      70,
      14
@@ -181,8 +181,8 @@
      ],
      "stones": [
       [
-       264,
-       -8
+       268,
+       -28
       ]
      ],
      "wreck": [
@@ -201,19 +201,13 @@
     "items": {
      "glow_mushroom": 14
     },
-    "clearings": [
-     [
-      304,
-      24,
-      17
-     ]
-    ],
+    "clearings": [],
     "ally": {
      "model": "vil_hunter",
      "quest": "road_beast",
      "target": "road_drake",
-     "x": 309,
-     "z_off": 36,
+     "x": 296,
+     "z_off": 10,
      "every_s": 4.5,
      "damage": 14,
      "range": 40
@@ -518,6 +512,65 @@
        ]
       ],
       "reason": "patrol"
+     },
+     {
+      "id": "g1",
+      "species": "forest_guardian",
+      "pos": [
+       222,
+       -24
+      ],
+      "route": [
+       [
+        230,
+        -20
+       ],
+       [
+        214,
+        -28
+       ]
+      ],
+      "reason": "patrol"
+     }
+    ],
+    "rooms": [
+     {
+      "id": "hideout",
+      "x": 110,
+      "off": -26,
+      "r": 11
+     },
+     {
+      "id": "ember_camp",
+      "x": 160,
+      "off": 24,
+      "r": 14,
+      "flat": true
+     },
+     {
+      "id": "guardian_hall",
+      "x": 222,
+      "off": -24,
+      "r": 17,
+      "hall": true
+     },
+     {
+      "id": "stones",
+      "x": 268,
+      "off": -28,
+      "r": 10
+     },
+     {
+      "id": "beast",
+      "x": 304,
+      "off": 24,
+      "r": 17
+     },
+     {
+      "id": "cache",
+      "x": 350,
+      "off": -28,
+      "r": 9
      }
     ]
    }

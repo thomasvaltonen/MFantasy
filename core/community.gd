@@ -23,6 +23,17 @@ static func founded(world: WorldState) -> bool:
 	return world != null and str(state(world).get("site", "")) != ""
 
 
+## Paikan todellinen sijainti, kun se riippuu maailman siemenestä (metsätien huone): OwnCamp asettaa rakentaessaan.
+static var live_pos := {}
+
+
+static func site_pos(sid: String) -> Vector2:
+	if live_pos.has(sid):
+		return live_pos[sid]
+	var sd: Dictionary = (cfg().get("sites", {}) as Dictionary).get(sid, {})
+	return Vector2(float(sd["pos"][0]), float(sd["pos"][1])) if sd.has("pos") else Vector2.INF
+
+
 static func site_def(world: WorldState) -> Dictionary:
 	var sid := str(state(world).get("site", ""))
 	return (cfg().get("sites", {}) as Dictionary).get(sid, {})
@@ -162,7 +173,7 @@ static func keeps_away(world: WorldState, species: String, wid: String, at: Vect
 	if not founded(world) or not (species in (pc.get("prey", []) as Array)):
 		return false
 	var site: Dictionary = site_def(world)
-	if site.is_empty() or at.distance_to(Vector2(float(site["pos"][0]), float(site["pos"][1]))) > float(pc.get("radius", 30.0)):
+	if site.is_empty() or at.distance_to(site_pos(str(state(world).get("site", "")))) > float(pc.get("radius", 30.0)):
 		return false
 	var roll := float(absi(hash(wid + str(world.world_seed))) % 1000) / 1000.0
 	return roll < float(state(world).get("pressure", 0.0))

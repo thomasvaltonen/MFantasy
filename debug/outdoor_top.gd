@@ -37,7 +37,21 @@ func _ready() -> void:
 		pass
 	var mode: String = a[1] if a.size() > 1 else "top"
 	var p := get_tree().get_first_node_in_group("player") as Player
-	if mode.begins_with("road:"):   # metsätie: road:<x tien suunnassa>[:<poikkeama>][:back]
+	if mode.begins_with("room:"):   # metsän huone: room:<id>[:<etäisyys keskeltä tien puolelta>] katsoen huoneen keskelle
+		var rq := mode.split(":")
+		var c: Vector3 = reg.forest.room_world(rq[1])
+		var road_pt := reg.forest.road_world(float(rq[3]) if rq.size() > 3 else 0.0, 0.0)
+		for rm in reg.forest.rooms:
+			if str(rm["id"]) == rq[1]:
+				road_pt = reg.forest.road_world(float(rm["x"]), 0.0)
+		var back := Vector3(road_pt.x - c.x, 0, road_pt.z - c.z).normalized() * (float(rq[2]) if rq.size() > 2 else 14.0)
+		var at := c + back
+		p.global_position = reg.floor_at(at.x, at.z) + Vector3(0, 0.6, 0)
+		p.velocity = Vector3.ZERO
+		p._yaw = atan2(c.x - at.x, c.z - at.z) + PI
+		p.facing = p._yaw
+		p._pitch = -0.05
+	elif mode.begins_with("road:"):   # metsätie: road:<x tien suunnassa>[:<poikkeama>][:back]
 		var rp := mode.split(":")
 		var rx := float(rp[1])
 		var off := float(rp[2]) if rp.size() > 2 else 0.0
