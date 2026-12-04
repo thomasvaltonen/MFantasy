@@ -711,7 +711,9 @@
   "ual": true,
   "scene": "res://assets/generated/goblin_strength_1_rigged.scn",
   "scale": 0.74,
-  "arm_spread": -28,
+  "arm_adduct": -25,
+  "arm_flex": -12,
+  "hand_roll": 45,
   "tint": [
    1,
    1,
