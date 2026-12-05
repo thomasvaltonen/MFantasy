@@ -72,3 +72,22 @@ func test_killing_the_lucid_below_breaks_the_keepers_trust() -> void:
 	var after := float(GameState.run.counters.get("killed_lucid", 0.0))
 	assert_eq(after, before + 1.0)
 	assert_true(Dialogue.exists("cursed_keeper") and Dialogue.exists("cursed_counter") and Dialogue.exists("cursed_whisperer"))
+
+
+func test_floors_grow_saner_upward() -> void:
+	# versio 2 (T2): juuren onkalossa riivattuja, kerroksessa 3 selväjärkisten hiillos (lepopaikka: valo, ei pesää lähellä)
+	var root_possessed := 0
+	for e in _mine():
+		var y := (e as Enemy).global_position.y
+		if (e as Enemy).monster_id == "cursed_goblin" and y < 12.0 and Vector2((e as Enemy).global_position.x, (e as Enemy).global_position.z).length() < 6.0:
+			root_possessed += 1
+	assert_gte(root_possessed, 1, "juuren onkalossa asuu riivattuja")
+	var hearth: Node3D = null
+	for lm in get_tree().get_nodes_in_group("landmarks"):
+		if reg.is_ancestor_of(lm) and lm.kind == "hearth":
+			hearth = lm
+	assert_not_null(hearth, "kerroksen 3 hiillos")
+	if hearth != null:
+		assert_between(hearth.global_position.y, 22.0, 26.0, "hiillos kerroksessa 3")
+		var ctx := Survival.scan(get_tree(), hearth.global_position + Vector3(1.2, 0, 0), 12.0, 999.0, Vector3.ZERO)
+		assert_lt(float(Survival.rest_risk(ctx)["risk"]), 0.35, "hiilloksen äärellä on turvallista levätä")

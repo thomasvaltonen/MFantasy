@@ -166,6 +166,22 @@ func _ready() -> void:
 			var fs := PropKit.make("pebble", rng, 0.6, "width")
 			fs.position = Vector3(float(i % 2) * 0.55 - 0.27, 0.0, float(i) * 0.3 - 0.9)
 			add_child(fs)
+	elif kind == "hearth":   # 6.12.2026 (docs/suunnitelma_torni.md): selväjärkisten ylläpitämä pieni hiillos kivisyvennyksessä; tornin ensimmäinen turvallinen lepopaikka
+		for i in 7:
+			var a := TAU * float(i) / 7.0
+			var m := PropKit.make("pebble", rng, 0.4, "width")
+			m.position = Vector3(cos(a) * 0.6, 0.0, sin(a) * 0.6)
+			add_child(m)
+		add_child(PropKit.make("ash", rng, 0.9))
+		var em := OmniLight3D.new()
+		em.light_color = Color(1.0, 0.45, 0.2)
+		em.light_energy = 1.1
+		em.omni_range = 5.5
+		em.omni_attenuation = 1.4
+		em.shadow_enabled = false
+		em.position = Vector3(0, 0.35, 0)
+		em.add_to_group("light_sources")
+		add_child(em)
 	elif kind == "camp":
 		for i in 8:
 			var a := TAU * float(i) / 8.0

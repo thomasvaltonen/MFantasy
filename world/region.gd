@@ -2241,6 +2241,19 @@ var _wander_taken: Array = []
 
 ## Kulkijan kotipiste: tilan oikea lattia (ei kuoppa tai syvempi taso): lattia saa poiketa tilan lattiakorkeudesta enintään 1,3 m, muuten kokeillaan viereisiä pisteitä.
 ## (F8 13:48:04: kaksi kulkijaa syntyi kuoppaan eivätkä päässeet sieltä pois.)
+## Varattu kulkijan kohta lähellä (vaakasuunnassa alle 2 m ja samassa kerroksessa: tornin kerrokset ovat päällekkäin, 6.12.2026).
+func _taken_near(x: float, y: float, z: float) -> bool:
+	return _wander_taken.any(func(t: Vector3) -> bool: return Vector2(t.x, t.z).distance_to(Vector2(x, z)) < 2.0 and (is_inf(y) or is_inf(t.y) or absf(t.y - y) < 3.0))
+
+
+## Kulkijan tilan odotettu lattiakorkeus (salin keskipiste - 3,2), tai INF, jos tilaa ei ole.
+func _space_floor_y(w: Dictionary) -> float:
+	var spaces: Dictionary = def.get("spaces", {})
+	if spaces.has(str(w.get("space", ""))):
+		return float(spaces[str(w["space"])]["hall"][1]) - 3.2
+	return INF
+
+
 func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 	if forest != null and forest.owns_world(x, z):
 		return floor_at(x, z) + Vector3(0, 0.6, 0)   # kahden metrin ruudukko voi olla korkeusfunktiota ylempänä
@@ -2251,7 +2264,7 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 		for flat in [true, false]:   # ensin tasainen kohta: jyrkällä rinteellä seinän vieressä seisova olento painui kallion pintaan (test_spawns 5.12.)
 			for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
 				var f := floor_near(x + o.x, z + o.y, expected + 3.0)
-				if f.y != -INF and absf(f.y - expected) < 1.3 and not _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(f.x, f.z)) < 2.0) 						and (not flat or _flat_spot(f, 0.6, 0.25)):
+				if f.y != -INF and absf(f.y - expected) < 1.3 and not _taken_near(f.x, f.y, f.z) 						and (not flat or _flat_spot(f, 0.6, 0.25)):
 					return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
 	return floor_at(x, z)
 
@@ -2278,14 +2291,15 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		var wx := float(w["pos"][0])
 		var wz := float(w["pos"][1])
 		var spread_n := 0
-		while spread_n < 8 and _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(wx, wz)) < 2.0):
+		var sp_y := _space_floor_y(w)
+		while spread_n < 8 and _taken_near(wx, sp_y, wz):
 			spread_n += 1   # kaksi kulkijaa ei saa syntyä päällekkäin: päällekkäiset kapselit työnsivät pienemmän lattian läpi (F8 13:48:04)
 			wx = float(w["pos"][0]) + cos(float(spread_n) * 2.4) * 2.2 * float(spread_n)
 			wz = float(w["pos"][1]) + sin(float(spread_n) * 2.4) * 2.2 * float(spread_n)
 		if Community.keeps_away(GameState.world, str(w["species"]), str(w["id"]), Vector2(wx, wz)):
 			continue   # oman leirin metsästys on harventanut riistan tältä seudulta
 		var home := _wander_floor(w, wx, wz)
-		_wander_taken.append(Vector2(home.x, home.z) if home.y != -INF else Vector2(wx, wz))
+		_wander_taken.append(home if home.y != -INF else Vector3(wx, sp_y, wz))
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
 		if home.y == -INF or goal.y == -INF:
 			continue

@@ -9799,7 +9799,7 @@
     "status": "established",
     "route_to": "B",
     "territory": 15,
-    "den": "ossuary",
+    "den": "sprawl",
     "night_route_to": "A"
    }
   },
@@ -9839,6 +9839,27 @@
     "species": "cursed_goblin",
     "space": "I",
     "route_to": "J"
+   },
+   {
+    "id": "r1",
+    "species": "cursed_goblin",
+    "space": "R",
+    "route_to": "C",
+    "off": [0.8, 0.6]
+   },
+   {
+    "id": "r2",
+    "species": "cursed_goblin",
+    "space": "R",
+    "route_to": "R",
+    "off": [-0.9, -0.7]
+   },
+   {
+    "id": "n_stray",
+    "species": "cursed_goblin",
+    "space": "N",
+    "route_to": "R",
+    "off": [-1.2, 1.1]
    },
    {
     "id": "m1",

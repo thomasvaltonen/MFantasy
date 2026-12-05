@@ -663,7 +663,9 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 
   R.r5.lights = [{ pos: [3, 48, -2], color: [0.55, 0.7, 1.0], energy: 6, range: 30 }, { pos: [-19, 13, 9], color: [0.7, 0.5, 1.0], energy: 7, range: 24 }, { pos: [18, 12, -9], color: [0.6, 0.6, 1.0], energy: 6, range: 22 }];
   R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] },
     // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, kerros 3 (laskijan seinä), laki ja tyhjä makuusija; y = kerroksen lattia (tornin kerrokset ovat päällekkäin)
-    { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-1.4, 1.4], y: +(tf.O[1] - 3.2).toFixed(2) }, { kind: "mark_top", pos: [2.6, -2.2], y: +(tf.P[1] - 3.2).toFixed(2) }, { kind: "stone_bed", pos: [-2.4, 2.0], y: +(tf.P[1] - 3.2).toFixed(2) }];
+    { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-1.4, 1.4], y: +(tf.O[1] - 3.2).toFixed(2) }, { kind: "mark_top", pos: [2.6, -2.2], y: +(tf.P[1] - 3.2).toFixed(2) }, { kind: "stone_bed", pos: [-2.4, 2.0], y: +(tf.P[1] - 3.2).toFixed(2) },
+    // kerroksen 3 hiillos (T2): selväjärkisten tuli ikkunan puolella, tornin ensimmäinen turvallinen lepopaikka
+    { kind: "hearth", pos: [1.0, 1.1], y: +(tf.O[1] - 3.2).toFixed(2) }];
 }
 
 // ---------- r6: ulkoalue (kumpuileva maasto, kumpareet ja kallioharjanteet, luolansuu) ----------

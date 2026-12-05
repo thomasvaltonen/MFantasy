@@ -56,4 +56,4 @@ Format: question, chosen default, how to change it.
 28. Uusia ääniä ei lisätty: kaukaa kuuluvat vihjeet ovat olemassa (läsnäolon hengitys ja tärähdys) ja V1 lisäsi askeleet, murahdukset ja syömisäänet.
 
 ## Yötyö 4.12.2026
-29. Tornialueen (r5) pesä n2: asukaslaji on sosiaalinen, mutta pesätyyppi (`ossuary`) vaatii yksineläjää (`test_dens` kaatuu). Yötyö ei muuttanut sisältöä. Vaihtoehdot: pesätyypiksi sosiaalinen (`sprawl`/`adit`, vaatii `gen_regions.js` + `bake_sites.gd`) tai asukkaaksi yksineläjä. Turvallisin oletus: jätetty ennalleen, ei vaikuta kriittiseen reittiin.
+29. **Ratkaistu 6.12. (T2): pesätyyppi `sprawl`, `test_dens` vihreä.** Tornialueen (r5) pesä n2: asukaslaji on sosiaalinen, mutta pesätyyppi (`ossuary`) vaatii yksineläjää (`test_dens` kaatuu). Yötyö ei muuttanut sisältöä. Vaihtoehdot: pesätyypiksi sosiaalinen (`sprawl`/`adit`, vaatii `gen_regions.js` + `bake_sites.gd`) tai asukkaaksi yksineläjä. Turvallisin oletus: jätetty ennalleen, ei vaikuta kriittiseen reittiin.
