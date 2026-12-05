@@ -773,6 +773,34 @@ const DENS = {
     n.den = { spots, posts };
     n.zones = spots.map(s => ({ kind: "lying", off: [+(s[0] - hx).toFixed(2), +(s[1] - hz).toFixed(2)] })).concat(posts.map(s => ({ kind: "guard", off: [+(s[0] - hx).toFixed(2), +(s[1] - hz).toFixed(2)] })));
   },
+  // hautakumpu: kuolleet nousevat haudoistaan. Hautarivit salin reunoilla kivikehän ja seinän välissä (ei käytävien suilla), kivikehän keskellä alttarikivi,
+  // ja salin laidalta laskeutuu ramppi kallion alle hautakammioon, jossa johtaja lepää (np.crypt: putken pisteet [x, dy, z] lattiasta, kammio [x, z, rx, ry, rz]).
+  barrow({ np, n, sp, cave, links }) {
+    const [hx, hy, hz, rx, rz] = sp[np.space].hall, fl = hy - 3.2, cr = np.crypt;
+    const la = links.filter(l => (l[0] === np.space || l[1] === np.space) && !(np.ignore_nbrs || []).includes(l[0] === np.space ? l[1] : l[0])).map(l => { const o = sp[l[0] === np.space ? l[1] : l[0]].hall; return Math.atan2(o[2] - hz, o[0] - hx); });
+    const tp = cr.tube.map(q => [q[0], fl + q[1], q[2]]);
+    cave.tubes.push({ points: tp, radius: tp.map(() => cr.tube_r) });
+    const cy = fl + cr.floor_dy + cr.radius_low, cfl = +(fl + cr.floor_dy).toFixed(2);
+    cave.halls.push({ center: [cr.hall[0], cy, cr.hall[1]], radii: [cr.hall[2], cr.hall[3], cr.hall[4]], radius_low: cr.radius_low });
+    const ma = Math.atan2(tp[0][2] - hz, tp[0][0] - hx);   // rampin suun suunta salista
+    const graves = [];
+    for (let k = 0; k < 18 && graves.length < 10; k++) {
+      const a = k * 2 * Math.PI / 18 + 0.1;
+      if (!la.every(q => angdiff(a, q) > 0.5) || angdiff(a, ma) < 0.5) continue;
+      graves.push([+(hx + Math.cos(a) * rx * 0.72).toFixed(2), +(hz + Math.sin(a) * rz * 0.72).toFixed(2), +a.toFixed(3)]);
+    }
+    for (let k = 0; k < 4; k++) {   // sisäkehä: neljä hautaa kivikehän sisällä alttarikiven ympärillä (kehän kivien väleihin osoittaen)
+      const a = Math.PI / 8 + k * Math.PI / 2;
+      graves.push([+(hx + Math.cos(a) * 3.3).toFixed(2), +(hz + Math.sin(a) * 3.3).toFixed(2), +a.toFixed(3)]);
+    }
+    const posts = [[+(hx + Math.cos(la[0]) * rx * 0.55).toFixed(2), +(hz + Math.sin(la[0]) * rz * 0.55).toFixed(2)],
+      [+(tp[0][0] + (hx - tp[0][0]) * 0.25).toFixed(2), +(tp[0][2] + (hz - tp[0][2]) * 0.25).toFixed(2)]];   // pääsisäänkäynti ja rampin suu
+    n.pos = [hx, +fl.toFixed(2), hz];
+    n.cap = 10; n.start = 9; n.guards = 2; n.platform_r = 3.2;   // keskellä tasainen kehä (alttarikivi)   // laajennettu 5.12.: kaksi vartijaa, enemmän asukkaita
+    n.den = { graves, posts, core_r: +(Math.max(rx, rz) + 1.5).toFixed(2), mouth: [+tp[0][0].toFixed(2), +tp[0][2].toFixed(2)],
+      ramp: tp.map(q => [+q[0].toFixed(2), +(q[1] - cr.tube_r).toFixed(2), +q[2].toFixed(2)]), crypt: [cr.hall[0], cfl, cr.hall[1]], crypt_r: Math.min(cr.hall[2], cr.hall[4]) };
+    n.zones = graves.map(g => ({ kind: "lying", off: [+(g[0] - hx).toFixed(2), +(g[1] - hz).toFixed(2)] })).concat(posts.map(s => ({ kind: "guard", off: [+(s[0] - hx).toFixed(2), +(s[1] - hz).toFixed(2)] })));
+  },
   // pystysuora kuilu salin reunasta ylös, pesä kuilun yläpäässä (ulottumattomissa); asukkaat väijyvät ylhäältä
   shaft({ np, n, sp, cave }) {
     const [hx, hy, hz, rx, rz] = sp[np.space].hall, fl = hy - 3.2, a = np.angle_deg * Math.PI / 180;

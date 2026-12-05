@@ -26,6 +26,14 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `
 - `skills/ceiling_ear.png`: taidon ikoni. Poistettu 28.11.2026 ympäristöansojen mukana käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 - `skills/quick_learner.png`: taidon ikoni. Taito poistettu 27.11.2026 käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 
+### undead_skel_warrior/ (luurankosoturin malli, siirretty 5.12.2026)
+Käyttäjän palaute 5.12.: uusin luurankomalli on liian piirroshahmomainen eikä sovi muihin luurankoihin (iso kallo, paksut kädet, sileä varjostus), ja sen laji näytti liian samalta kuin r1:n tavallinen luuranko. Laji `robed_skeleton` poistettiin pelistä; sen paikka r1:n hautakummun asukkaissa annettiin sarvipäiselle luurangolle (`horned_boneguard`).
+
+| Tiedosto | Mikä | Miksi ei käytössä |
+|---|---|---|
+| `skel_warrior.glb`, `skel_warrior_rigged.scn`, `skel_warrior_Image_*.jpg` | Käyttäjän Meshy-luurankosoturi, UAL-riggi (`autorig.json` `skel_warrior`) | Tyyli liian piirroshahmomainen (käyttäjä 5.12.). |
+| `poistetut_datarivit.json` | Lajin `robed_skeleton` ja mallin `undead_skel_warrior` datarivit (monsters, ecology, models, autorig, survival, factions, audio, pesän kasti) | Palautus: `git mv` tiedostot takaisin `assets/generated/undead/` ja rivit takaisin datatiedostoihin. |
+
 ### kaykit_skeletons/ (KayKit-luurangot, siirretty 3.12.2026)
 Käyttäjän päätös: piirroshahmotyyliset KayKit-hahmot pois pelistä; tilalle käyttäjän Meshy-luurangot (`assets/generated/undead/skel_*`, autorig UAL).
 

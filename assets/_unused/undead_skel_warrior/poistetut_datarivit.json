@@ -1,0 +1,130 @@
+{
+ "data/monsters.json:robed_skeleton": {
+  "size_class": "peer",
+  "presence": {
+   "cue_radius": 32.0,
+   "cue_interval_s": 8.0,
+   "wake_radius": 0.0
+  },
+  "model": "undead_skel_warrior",
+  "corpse": "raw_meat",
+  "radius": 0.4,
+  "height": 1.3,
+  "drops": [],
+  "family": "undead",
+  "name": "Skeleton Warrior",
+  "max_hp": 30,
+  "poise": 6,
+  "xp": 30,
+  "aggressive": true,
+  "flee_hp_frac": 0,
+  "walk_speed": 1.3,
+  "chase_speed": 3.7,
+  "sight_range": 12,
+  "close_range": 2.5,
+  "fov_deg": 110,
+  "lose_range": 18,
+  "lose_time": 4,
+  "chase_time": 9,
+  "search_time": 5,
+  "attack_range": 1.7,
+  "telegraph_time": 0.65,
+  "strike_time": 0.18,
+  "strike_speed": 7.5,
+  "recover_time": 0.9,
+  "damage": 9,
+  "knockback": 5,
+  "color": [
+   1,
+   1,
+   1
+  ],
+  "scale": 1,
+  "appraise_weakness": "Frail once you reach it.",
+  "appraise_secret": "Keeps its distance from fire.",
+  "temper": "aggressive",
+  "style": {
+   "strike_at": 0.38,
+   "attack_len": 0.87,
+   "step": {
+    "sound": "step_dirt",
+    "db": -9.0,
+    "pitch": 1.05,
+    "shake": 0,
+    "range": 8
+   }
+  }
+ },
+ "data/ecology.json:robed_skeleton": {
+  "flee_home": true,
+  "rank": 2.5,
+  "diet": [
+   "glow_mushroom"
+  ],
+  "prey": [],
+  "active": [
+   6,
+   20
+  ],
+  "birth_per_hour": 0.35,
+  "hunger_rate": 0,
+  "social": true,
+  "nest_style": "camp",
+  "habitat": {
+   "nest_type": "leiri",
+   "min_shelter": 0.5,
+   "water_near": true,
+   "min_link_dist_from_predators": 2
+  },
+  "bio": [
+   "social",
+   "tools",
+   "walks"
+  ]
+ },
+ "data/models.json:undead_skel_warrior": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_warrior_rigged.scn",
+  "scale": 0.85,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), blender_process humanoid + bake_autorig (data/autorig.json)."
+ },
+ "data/autorig.json:skel_warrior": {
+  "static": "res://assets/generated/undead/skel_warrior.glb",
+  "out": "res://assets/generated/undead/skel_warrior_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
+ },
+ "data/survival.json:chase.species_tenacity.robed_skeleton": 1.0,
+ "data/survival.json:poise.reactions.robed_skeleton": "retreat",
+ "data/factions.json:undead.species": "robed_skeleton",
+ "data/audio.json:voices.robed_skeleton": "voice_wraith",
+ "data/spaces.json:r1.nests.n1.cast.hearth": "robed_skeleton"
+}

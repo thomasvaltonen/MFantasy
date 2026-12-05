@@ -65,6 +65,10 @@ var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector
 var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee pesältä tälle ruokapaikalle päivän reitin sijaan
 var _route_leg := 0
 var is_guard := false
+var den_node: Node = null          ## oma pesäsolmu, jos pesä ohjaa hälytystä itse (DenBarrow.resident_alert)
+var defend_center := Vector3.INF   ## pesän puolustaja: jahtaa tämän alueen sisällä eikä luovu reviirirajalla (0 = ei käytössä)
+var defend_radius := 0.0
+var _spawn_pos := Vector3.ZERO
 var is_leader := false
 var killed_by_enemy := false
 var killed_by_player := false
@@ -125,6 +129,7 @@ func _ready() -> void:
 	floor_stop_on_slope = true
 	collision_mask = 1 | 2 | 4
 	_home = nest_pos if nest_id != "" else global_position
+	_spawn_pos = global_position
 	_turn = float(cfg.get("turn_rate", 10.0))
 	_accel = float(cfg.get("accel", 30.0))
 	_facing = GameState.rng.randf() * TAU
@@ -279,7 +284,10 @@ func _can_notice_player() -> bool:
 	to_p.y = 0.0
 	# Reviiriään puolustava ei lähde perään pelaajan perässä reviirin ulkopuolelle (ei edestakaista vilkuilua rajalla); metsästäjä ja nälkäinen eivät rajaa.
 	var lp := Survival.chase_params(monster_id, presence_reason)
-	if float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_giant:
+	if defend_radius > 0.0:
+		if _player.global_position.distance_to(defend_center) > defend_radius:
+			return false
+	elif float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_giant:
 		if _player.global_position.distance_to(_leash_center()) > _leash_limit(float(lp["leash"])) + 3.0:
 			return false
 	# Kylläinen saalistaja on passiivinen: reagoi vain aivan läheltä.
@@ -1203,6 +1211,9 @@ func _notice() -> void:
 
 ## Pesän tyyli voi hälyttää muut asukkaat (laumalajit): ensimmäisen huomio kuuluu koko pesälle.
 func _raise_alarm() -> void:
+	if den_node != null and is_instance_valid(den_node) and den_node.has_method("resident_alert"):
+		den_node.resident_alert(self)   # pesä päättää: lähellä koko pesä, kauempana partio
+		return
 	# Territorial guards pass the word on: kin of the same faction nearby (a guard line, not one lone guard) set off together when one notices an intruder
 	if temper_of() == "territorial" and not is_giant and faction_id() != "":
 		var rad := float(DataDB.survival["territory"]["kin_alarm_radius"])
@@ -1623,7 +1634,11 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_giant:
+	if defend_radius > 0.0:
+		if _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
+			_return_to_post()   # puolustaja palaa paikalleen kasvot uhkaan päin (ei etsintää, joka näytti pakenemiselta)
+			return
+	elif leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_giant:
 		_disengage_t = 4.0
 		_end_reason = "territory limit"
 		_begin_search()
@@ -2492,10 +2507,35 @@ func alarmed() -> void:
 	if is_dead or ambusher or dormant or (giant != null and not provoked):
 		return
 	sleeping = false
+	_find_player()
+	if _player_alive():
+		_search_pos = _player.global_position   # hälytys kertoo, missä tunkeutuja on: ilman tätä herätetyt jahtasivat vanhaa etsintäpistettä ja kävelivät muualle
+		_aggro_t = maxf(_aggro_t, float(DataDB.ecology["nest"].get("aggro_memory", 6.0)))
 	if state != S.CHASE and state != S.FLEE and state != S.STRIKE and state != S.TELEGRAPH:
 		state = S.CHASE
 		_lost_t = 0.0
 		_chase_t = 0.0
+
+
+## Pesän partio (DenBarrow): käy tutkimassa paikan, josta toveri huomasi jotain. Ei vielä jahtaa: huomaa pelaajan matkalla tavalliseen tapaan.
+func investigate(pos: Vector3) -> void:
+	if is_dead or dormant:
+		return
+	sleeping = false
+	if state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.SPECIAL]:
+		return
+	_search_pos = pos
+	state = S.SEARCH
+	_t = 0.0
+
+
+## Puolustaja palaa paikalleen (vartiopaikka tai pesä), kun pelaaja poistuu puolustettavalta alueelta.
+func _return_to_post() -> void:
+	_disengage_t = 3.0
+	_end_reason = "defend limit"
+	_wander_target = _spawn_pos if is_guard else nest_pos
+	state = S.WANDER
+	_t = 15.0
 
 
 ## Toinen jättiläinen kaatui (alueen `giants` `avenges`): herää, raivostuu ja lähtee pelaajan perään; karjaisu hälyttää heimon.
@@ -2612,8 +2652,9 @@ func _is_resting() -> bool:
 
 
 func _react() -> String:
-	if is_giant or GameState.run == null:
-		return "normal"
+	if is_giant or GameState.run == null or bool(Ecology.species(monster_id).get("fearless", false)):
+		_caution = 0.0
+		return "normal"   # mielettömät (epäkuolleet) eivät pelkää eivätkä väistä vahvempaa
 	_react_t -= get_physics_process_delta_time()
 	if _react_t <= 0.0:
 		_react_t = 1.0

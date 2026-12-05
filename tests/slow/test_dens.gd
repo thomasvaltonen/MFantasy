@@ -35,7 +35,7 @@ func test_every_den_has_its_own_form_placement_notice_and_encounter() -> void:
 
 func test_den_classes_share_no_geometry_code() -> void:
 	# jokainen pesämuoto on oma luokkansa; Nest on vain ankkuri: muotojen rakennusfunktiot eivät ole yhteisiä
-	var kinds := {"sprawl": DenSprawl, "shaft": DenShaft, "fissures": DenFissures, "adit": DenAdit, "lattice": DenLattice, "burrow": DenBurrow, "ossuary": DenOssuary}
+	var kinds := {"sprawl": DenSprawl, "shaft": DenShaft, "fissures": DenFissures, "adit": DenAdit, "lattice": DenLattice, "burrow": DenBurrow, "ossuary": DenOssuary, "barrow": DenBarrow}
 	for k in kinds:
 		var script: Script = kinds[k]
 		assert_true(script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_build_den"), "%s: oma _build_den" % k)
@@ -97,7 +97,7 @@ func test_dens_build_in_a_region_and_residents_follow_their_den_rules() -> void:
 				nodes += 1
 				var kind := str((nn as Nest).den_data.get("kind", ""))
 				assert_ne(kind, "", "pesällä on muoto")
-				assert_true(nn.get_script().get_global_name() in ["DenSprawl", "DenShaft", "DenFissures", "DenAdit", "DenLattice", "DenBurrow", "DenOssuary"], "oma pesäluokka (ei Nest-oletus)")
+				assert_true(nn.get_script().get_global_name() in ["DenSprawl", "DenShaft", "DenFissures", "DenAdit", "DenLattice", "DenBurrow", "DenOssuary", "DenBarrow"], "oma pesäluokka (ei Nest-oletus)")
 		assert_eq(nodes, (r.def["nests"] as Array).size())
 		var wanderers := 0
 		for e in get_tree().get_nodes_in_group("enemies"):
@@ -153,31 +153,34 @@ func test_den_parts_rest_on_the_floor_and_beds_stay_out_of_pillars() -> void:
 				bad.append("luu %s rako %.2f" % [str(nd.global_position.snapped(Vector3(0.1, 0.1, 0.1))), gap])
 		assert_gt(checked, 0, "siemen %d: luita tarkistettiin" % sd)
 		assert_eq(bad.size(), 0, "siemen %d: luut eivät leiju: %s" % [sd, str(bad.slice(0, 5))])
-		# petipaikat (teltat) eivät ole pilareiden sisällä
+		# haudat eivät ole kallion sisällä
 		var sdf: CaveSdf = reg.cave.sdf
 		for nest in get_tree().get_nodes_in_group("nests"):
-			if nest is DenSprawl and reg.is_ancestor_of(nest):
-				for nk in (nest as DenSprawl)._spots:
-					var p := (nk as Node3D).global_position
-					assert_lt(sdf.air(p + Vector3(0, 1.0, 0)), -0.4, "siemen %d: petipaikka %s ei ole kallion sisällä" % [sd, str(p.snapped(Vector3(0.1, 0.1, 0.1)))])
+			if nest is DenBarrow and reg.is_ancestor_of(nest):
+				for g in (nest as DenBarrow)._graves:
+					var p := (g["node"] as Node3D).global_position
+					assert_lt(sdf.air(p + Vector3(0, 1.0, 0)), -0.4, "siemen %d: hauta %s ei ole kallion sisällä" % [sd, str(p.snapped(Vector3(0.1, 0.1, 0.1)))])
 		_free_world(w)
 
 
-func test_hitting_a_sprawl_den_does_not_move_its_beds() -> void:
-	# F8 13:54:17: isku skaalasi koko pesän ydintä pesän keskipisteen ympäri, jolloin teltat siirtyivät kohti salin keskustaa.
+func test_barrow_has_graves_crypt_and_leader_below() -> void:
+	# r1:n hautakumpu (5.12.): haudat salissa, johtaja hautakammiossa rampin alla; isku ei siirrä hautoja
 	var w: World = await _build_world(175176)
-	var den: DenSprawl = null
+	var den: DenBarrow = null
 	for nest in get_tree().get_nodes_in_group("nests"):
-		if nest is DenSprawl and w.region.is_ancestor_of(nest):
+		if nest is DenBarrow and w.region.is_ancestor_of(nest):
 			den = nest
 			break
-	assert_not_null(den, "hajautettu pesä löytyi")
+	assert_not_null(den, "hautakumpu löytyi")
+	assert_gte(den._graves.size(), 6, "hautoja riittävästi")
+	assert_ne(den.leader_home(), Vector3.INF, "hautakammion lattia löytyi")
+	assert_lt(den.leader_home().y, den.global_position.y - 2.5, "hautakammio on salin lattian alapuolella")
 	var before: Array = []
-	for nk in den._spots:
-		before.append((nk as Node3D).global_position)
+	for g in den._graves:
+		before.append((g["node"] as Node3D).global_position)
 	den.hit(1.0)
 	for _i in 30:
 		await get_tree().physics_frame
-	for i in den._spots.size():
-		assert_lt(((den._spots[i] as Node3D).global_position - before[i]).length(), 0.05, "petipaikka %d pysyy paikallaan iskun jälkeen" % i)
+	for i in den._graves.size():
+		assert_lt(((den._graves[i]["node"] as Node3D).global_position - before[i]).length(), 0.05, "hauta %d pysyy paikallaan iskun jälkeen" % i)
 	_free_world(w)

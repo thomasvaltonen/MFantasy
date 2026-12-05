@@ -195,14 +195,6 @@
   "arm_min_y": 0.6,
   "arm_max_y": 0.92
  },
- "skel_warrior": {
-  "static": "res://assets/generated/undead/skel_warrior.glb",
-  "out": "res://assets/generated/undead/skel_warrior_rigged.scn",
-  "shoulder_x": 0.0,
-  "arm_min_x": 0.14,
-  "arm_min_y": 0.6,
-  "arm_max_y": 0.92
- },
  "death_knight": {
   "static": "res://assets/generated/undead/death_knight.glb",
   "out": "res://assets/generated/undead/death_knight_rigged.scn",

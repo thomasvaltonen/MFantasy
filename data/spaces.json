@@ -285,8 +285,8 @@
     }
    },
    "D": {
-    "name": "Areena",
-    "one_liner": "Kivipölkkyjen kehä muistuttaa areenaa, jossa joku on ennen taistellut yleisön edessä.",
+    "name": "Hautakumpu",
+    "one_liner": "Kivikehän sisällä on hautoja rivissä, ja kehän laidalta portaat vievät alas kallion alle.",
     "mission": "fight",
     "main": {
      "kind": "ring_arena",
@@ -350,15 +350,7 @@
      "high_ledge": false,
      "rough_walls": true
     },
-    "glow": {
-     "color": [
-      1,
-      0.6,
-      0.3
-     ],
-     "energy": 1.6,
-     "range": 11
-    }
+    "glow": {"color": [0.45, 0.85, 0.6], "energy": 1.1, "range": 11}
    },
    "E": {
     "name": "Sortuma",
@@ -1760,19 +1752,14 @@
     "route_to": "H",
     "night_route_to": "C",
     "territory": 18,
-    "den": "sprawl",
-    "cast": {
-     "guard": "hooded_skeleton",
-     "hearth": "robed_skeleton",
-     "hearth_share": 0.25,
-     "variant": "helmed_skeleton",
-     "variant_share": 0.35
-    },
+    "den": "barrow",
+    "cast": {"guard": "hooded_skeleton", "hearth": "horned_boneguard", "hearth_share": 0.3, "variant": "helmed_skeleton", "variant_share": 0.35},
     "ignore_nbrs": [
      "M"
     ],
     "leader": "grave_lich",
-    "leader_chance": 0.5
+    "leader_chance": 1.0,
+    "crypt": {"tube": [[15.4, -1.2, 16.6], [12.8, -3.0, 21.6], [15.0, -4.5, 25.8], [19.0, -5.2, 25.0]], "tube_r": 2.5, "hall": [20.8, 22.6, 5.6, 3.2, 5.0], "radius_low": 1.8, "floor_dy": -6.5}
    },
    "n3": {
     "space": "F",

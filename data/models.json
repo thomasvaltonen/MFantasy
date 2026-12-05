@@ -2573,38 +2573,6 @@
   "strike_at": 0.45,
   "attack_len": 1.0
  },
- "undead_skel_warrior": {
-  "kind": "scene",
-  "ual": true,
-  "scene": "res://assets/generated/undead/skel_warrior_rigged.scn",
-  "scale": 0.85,
-  "tint": [
-   1,
-   1,
-   1
-  ],
-  "yaw": 180,
-  "move_ref": 1.8,
-  "keep_color": true,
-  "anims": {
-   "idle": "Idle",
-   "walk": "Walk",
-   "jog": "Jog_Fwd",
-   "sprint": "Sprint",
-   "telegraph": "Sword_Attack",
-   "hit": "Hit_Chest",
-   "death": "Death01"
-  },
-  "loop": [
-   "Idle",
-   "Walk",
-   "Jog_Fwd",
-   "Sprint"
-  ],
-  "strike_at": 0.45,
-  "attack_len": 1.0,
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), blender_process humanoid + bake_autorig (data/autorig.json)."
- },
  "undead_horned": {
   "kind": "scene",
   "ual": true,

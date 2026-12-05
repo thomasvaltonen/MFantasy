@@ -55,6 +55,16 @@ func _ready() -> void:
 				var mo2: Array = den["mounds"]
 				var m0 := Vector3(mo2[0][0], den["floor_y"], mo2[0][1])
 				shots = {"far": [a + Vector3(0, 1.5, 0) + (a - m0).normalized() * 4.0, m0 + Vector3(0, 0.8, 0)], "near": [m0 + (a - m0).normalized() * 3.2, m0 + Vector3(0, 0.6, 0)]}
+			"barrow":
+				var gr: Array = den["graves"]
+				var g0 := Vector3(gr[0][0], a.y, gr[0][1])
+				var mo3: Array = den["mouth"]
+				var mv := Vector3(mo3[0], a.y, mo3[1])
+				var cr: Array = den["crypt"]
+				var cv := Vector3(cr[0], cr[1], cr[2])
+				var rp: Array = den["ramp"]
+				var r2v := Vector3(rp[2][0], rp[2][1], rp[2][2])
+				shots = {"far": [a + (a - g0).normalized() * 6.0 + Vector3(0, 1.6, 0), g0 + Vector3(0, 0.6, 0)], "graves": [g0 + (a - g0).normalized() * 3.5 + Vector3(0, 1.4, 0), g0], "mouth": [a + (a - mv).normalized() * 2.5 + Vector3(0, 2.2, 0), mv + Vector3(0, 0.5, 0)], "ramp": [r2v + Vector3(0, 1.5, 0), cv + Vector3(0, 0.8, 0)], "crypt": [cv + (r2v - cv).normalized() * 3.0 + Vector3(0, 1.5, 0), cv + Vector3(0, 0.6, 0) - (r2v - cv).normalized() * 3.0]}
 			"ossuary":
 				var he: Array = den["heaps"]
 				var bd: Array = den["bed"]

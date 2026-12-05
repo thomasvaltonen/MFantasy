@@ -774,6 +774,8 @@ func _spawn_nests(st: Dictionary) -> void:
 				node = DenBurrow.new()
 			"ossuary":
 				node = DenOssuary.new()
+			"barrow":
+				node = DenBarrow.new()
 			_:
 				node = Nest.new()
 		node.nest_id = str(n["id"])
@@ -1819,6 +1821,10 @@ func _spawn_leader(n: Dictionary) -> void:
 		var base: Array = den.get("base", [nest_p.x, nest_p.z])
 		nest_p = Vector3(float(base[0]), float(den.get("base_y", nest_p.y)), float(base[1]))
 		nest_p = _leader_spot(nest_p, str(n["leader"]))
+		e.nest_pos = nest_p
+		e.position = nest_p + Vector3(0, 0.1, 0)
+	elif nn is DenBarrow and (nn as DenBarrow).leader_home() != Vector3.INF:
+		nest_p = _leader_spot((nn as DenBarrow).leader_home(), str(n["leader"]))   # hautakummun johtaja lepää hautakammiossa rampin alla
 		e.nest_pos = nest_p
 		e.position = nest_p + Vector3(0, 0.1, 0)
 	else:

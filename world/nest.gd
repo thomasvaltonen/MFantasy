@@ -562,7 +562,9 @@ func _emit_cue() -> void:
 			Sfx.play("breath_heavy", 0.5)   # matala rahina
 		"crackle":
 			pass
-	if _fire != null and kind in ["crackle", "snore"]:
+		"grave_whisper":
+			Sfx.play_at("voice_wraith", global_position, -12.0, 0.5, 0.5)   # hautakumpu: matala kuiskaus ja lyhdyn värähdys, ei tulta eikä savua
+	if _fire != null and kind in ["crackle", "snore", "grave_whisper"]:
 		var tw := create_tween()
 		tw.tween_property(_fire, "light_energy", _fire.light_energy * 1.6, 0.15)
 		tw.tween_property(_fire, "light_energy", _fire.light_energy, 0.4)

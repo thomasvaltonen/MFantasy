@@ -2520,10 +2520,10 @@
    }
   ],
   "family": "undead",
-  "name": "Hooded Skeleton",
-  "max_hp": 45,
-  "poise": 12,
-  "xp": 50,
+  "name": "Grave Warden",
+  "max_hp": 60,
+  "poise": 22,
+  "xp": 70,
   "aggressive": true,
   "flee_hp_frac": 0,
   "walk_speed": 1.6,
@@ -2536,7 +2536,7 @@
   "chase_time": 12,
   "search_time": 5,
   "attack_range": 1.8,
-  "telegraph_time": 0.55,
+  "telegraph_time": 0.6,
   "strike_time": 0.18,
   "strike_speed": 8,
   "recover_time": 0.8,
@@ -2547,9 +2547,9 @@
    1,
    1
   ],
-  "scale": 1.1,
-  "appraise_weakness": "Fast, but its blades are light.",
-  "appraise_secret": "Moves without a sound.",
+  "scale": 1.2,
+  "appraise_weakness": "Turns slowly once it commits to a swing; get behind it.",
+  "appraise_secret": "It never strays far from the graves it keeps.",
   "temper": "territorial",
   "trigger_range": 6,
   "style": {
@@ -2561,61 +2561,6 @@
     "pitch": 0.95,
     "shake": 0,
     "range": 9
-   }
-  }
- },
- "robed_skeleton": {
-  "size_class": "peer", "presence": {
-   "cue_radius": 32.0,
-   "cue_interval_s": 8.0,
-   "wake_radius": 0.0
-  },
-  "model": "undead_skel_warrior",
-  "corpse": "raw_meat",
-  "radius": 0.4,
-  "height": 1.3,
-  "drops": [],
-  "family": "undead",
-  "name": "Skeleton Warrior",
-  "max_hp": 30,
-  "poise": 6,
-  "xp": 30,
-  "aggressive": true,
-  "flee_hp_frac": 0,
-  "walk_speed": 1.3,
-  "chase_speed": 3.7,
-  "sight_range": 12,
-  "close_range": 2.5,
-  "fov_deg": 110,
-  "lose_range": 18,
-  "lose_time": 4,
-  "chase_time": 9,
-  "search_time": 5,
-  "attack_range": 1.7,
-  "telegraph_time": 0.65,
-  "strike_time": 0.18,
-  "strike_speed": 7.5,
-  "recover_time": 0.9,
-  "damage": 9,
-  "knockback": 5,
-  "color": [
-   1,
-   1,
-   1
-  ],
-  "scale": 1,
-  "appraise_weakness": "Frail once you reach it.",
-  "appraise_secret": "Keeps its distance from fire.",
-  "temper": "aggressive",
-  "style": {
-   "strike_at": 0.38,
-   "attack_len": 0.87,
-   "step": {
-    "sound": "step_dirt",
-    "db": -9.0,
-    "pitch": 1.05,
-    "shake": 0,
-    "range": 8
    }
   }
  },
@@ -2631,9 +2576,9 @@
   "height": 1.3,
   "drops": [],
   "family": "undead",
-  "name": "Helmed Skeleton",
-  "max_hp": 26,
-  "poise": 7,
+  "name": "Armoured Skeleton",
+  "max_hp": 32,
+  "poise": 9,
   "xp": 24,
   "aggressive": true,
   "flee_hp_frac": 0,
@@ -2659,7 +2604,7 @@
    1
   ],
   "scale": 1,
-  "appraise_weakness": "The shield covers only its front.",
+  "appraise_weakness": "The plates cover its chest, not its legs.",
   "appraise_secret": "Never leaves its post for long.",
   "temper": "aggressive",
   "trigger_range": 5.5
@@ -2772,19 +2717,16 @@
   ]
  },
  "grave_lich": {
-  "specials": [
-   {"id": "slam", "shape": "circle", "radius": 4.0, "range_min": 0, "range_max": 3.0, "telegraph": 1.0, "damage_mult": 0.9, "knockback": 12, "cooldown": 9, "shake": 0.4, "rear_deg": 24},
-   {"id": "pounce", "shape": "pounce", "radius": 3.0, "range_min": 5.0, "range_max": 12, "telegraph": 0.9, "damage_mult": 0.9, "knockback": 12, "cooldown": 11, "leap_s": 0.6, "leap_height": 3.0, "shake": 0.45, "rear_deg": 18}
-  ],
+  "specials": [{"id": "slam", "shape": "circle", "radius": 4.0, "range_min": 0, "range_max": 3.0, "telegraph": 1.1, "damage_mult": 0.9, "knockback": 12, "cooldown": 9, "shake": 0.4, "rear_deg": 24}],
   "size_class": "large", "model": "undead_necromancer",
   "corpse": "raw_meat",
-  "radius": 0.5,
-  "height": 1.7,
+  "radius": 0.3,
+  "height": 1.08,
   "drops": [],
   "family": "undead",
   "name": "Grave Lich",
-  "max_hp": 170,
-  "poise": 50,
+  "max_hp": 140,
+  "poise": 40,
   "xp": 330,
   "aggressive": true,
   "flee_hp_frac": 0,
@@ -2802,17 +2744,17 @@
   "strike_time": 0.18,
   "strike_speed": 8,
   "recover_time": 0.8,
-  "damage": 21,
+  "damage": 14,
   "knockback": 5,
   "color": [
    1,
    1,
    1
   ],
-  "scale": 1,
-  "appraise_weakness": "Without the bones around it, it is slow and alone.",
-  "appraise_secret": "The others answer when it calls.",
-  "temper": "territorial",
+  "scale": 1.6,
+  "appraise_weakness": "Alone it is slower than it looks. Its servants are its strength.",
+  "appraise_secret": "While it stands, the fallen rise again from their graves. Strike a glowing grave to stop it.",
+  "temper": "aggressive",
   "trigger_range": 5.5,
   "size": "large",
   "presence": {

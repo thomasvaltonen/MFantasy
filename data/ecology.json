@@ -246,35 +246,7 @@
    ]
   },
   "hollow_wraith": {"flee_home": true, "rank": 2, "diet": ["glow_mushroom"], "prey": [], "active": [6, 20], "birth_per_hour": 0.35, "hunger_rate": 0, "social": true, "nest_style": "camp", "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.4}, "bio": ["social", "tools", "walks"]},
-  "robed_skeleton": {
-   "flee_home": true,
-   "rank": 2.5,
-   "diet": [
-    "glow_mushroom"
-   ],
-   "prey": [],
-   "active": [
-    6,
-    20
-   ],
-   "birth_per_hour": 0.35,
-   "hunger_rate": 0,
-   "social": true,
-   "nest_style": "camp",
-   "habitat": {
-    "nest_type": "leiri",
-    "min_shelter": 0.5,
-    "water_near": true,
-    "min_link_dist_from_predators": 2
-   },
-   "bio": [
-    "social",
-    "tools",
-    "walks"
-   ]
-  },
   "rattling_skeleton": {
-   "flee_home": true,
    "rank": 2,
    "diet": [
     "glow_mushroom"
@@ -298,7 +270,8 @@
     "social",
     "tools",
     "walks"
-   ]
+   ],
+   "fearless": true
   },
   "skirmisher": {
    "rank": 2.5,
@@ -502,7 +475,6 @@
    ]
   },
   "hooded_skeleton": {
-   "flee_home": true,
    "rank": 3.2,
    "diet": [
     "glow_mushroom"
@@ -524,7 +496,8 @@
    "bio": [
     "social",
     "tools"
-   ]
+   ],
+   "fearless": true
   },
   "crystal_imp": {
    "flee_home": true,
@@ -672,10 +645,11 @@
     "tools",
     "walks"
    ],
-   "nest_type": "yhdyskunta"
+   "nest_type": "yhdyskunta",
+   "fearless": true
   },
-  "horned_boneguard": {"rank": 3.4, "diet": ["glow_mushroom"], "prey": [], "active": [4, 17], "birth_per_hour": 0.35, "social": true, "nest_style": "camp", "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.5, "warm": true}, "bio": ["social", "tools", "walks"], "nest_type": "yhdyskunta"},
-  "death_knight": {"rank": 3.4, "diet": ["glow_mushroom"], "prey": [], "active": [4, 17], "birth_per_hour": 0.35, "social": true, "nest_style": "camp", "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.5, "warm": true}, "bio": ["solitary", "walks"], "nest_type": "yhdyskunta"},
+  "horned_boneguard": {"rank": 3.4, "diet": ["glow_mushroom"], "prey": [], "active": [4, 17], "birth_per_hour": 0.35, "social": true, "nest_style": "camp", "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.5, "warm": true}, "bio": ["social", "tools", "walks"], "nest_type": "yhdyskunta", "fearless": true},
+  "death_knight": {"rank": 3.4, "diet": ["glow_mushroom"], "prey": [], "active": [4, 17], "birth_per_hour": 0.35, "social": true, "nest_style": "camp", "habitat": {"nest_type": "yhdyskunta", "min_shelter": 0.5, "warm": true}, "bio": ["solitary", "walks"], "nest_type": "yhdyskunta", "fearless": true},
   "ork_chief": {
    "rank": 4.4,
    "diet": [
@@ -724,7 +698,8 @@
     "tools",
     "walks"
    ],
-   "communicates": false
+   "communicates": false,
+   "fearless": true
   },
   "golem_large": {
    "rank": 5.5,
@@ -1255,7 +1230,8 @@
    "ambush": false,
    "dormant": false,
    "cue": "snore"
-  }
+  },
+  "barrow": {"warn_radius": 16, "trigger_radius": 0, "alarm": false, "sleep": false, "ambush": false, "dormant": false, "cue": "grave_whisper"}
  },
  "dens": {
   "sprawl": {
@@ -1299,6 +1275,7 @@
     "solitary",
     "walks"
    ]
-  }
+  },
+  "barrow": {"requires": ["social"]}
  }
 }

@@ -143,7 +143,14 @@
    "res://assets/weapons/monster_hammer_10.fbx",
    "res://assets/weapons/monster_hammer_11.fbx",
    "res://assets/weapons/monster_hammer_12.fbx"
-  ]
+  ],
+  "gravestone": ["res://assets/cemetery/prop_tomb_1.glb", "res://assets/cemetery/prop_tomb_2.glb", "res://assets/cemetery/prop_tomb_3.glb", "res://assets/cemetery/prop_tomb_4.glb", "res://assets/cemetery/prop_tomb_5.glb"],
+  "grave_slab": ["res://assets/cemetery/tomb_1.glb", "res://assets/cemetery/tomb_2.glb", "res://assets/cemetery/tomb_3.glb"],
+  "coffin": ["res://assets/cemetery/coffin.glb", "res://assets/cemetery/coffin_2.glb"],
+  "crypt_column": ["res://assets/cemetery/column_1.glb", "res://assets/cemetery/column_2.glb"],
+  "grave_statue": ["res://assets/cemetery/tomb_statue.glb"],
+  "grave_lamp": ["res://assets/cemetery/lamp_001.glb"],
+  "sarcophagus": ["res://assets/cemetery/coffin_2.glb"]
  },
  "missing": {},
  "procedural": [
@@ -532,6 +539,13 @@
    "A seat built of hides, bones, and wood.",
    "The seat is made for someone larger than anyone in the tribe. A hollow is pressed into the hides.",
    "It is empty although the chieftain is near: he does not sit, he stands."
-  ]
+  ],
+  "gravestone": ["Gravestone", "A worn headstone. The name has been scraped off.", "The earth in front of it has been turned from below.", "Something here did not stay buried."],
+  "grave_slab": ["Grave marker", "A squat stone at the heart of the ring.", "Old wax has dripped down its sides in green streaks.", "The graves around it all face this way."],
+  "coffin": ["Coffin", "An open coffin, its lid pushed aside.", "Scratches run along the inside of the lid.", "It was opened from within."],
+  "crypt_column": ["Crypt pillar", "A carved pillar guarding the way down.", "The stairs between the pillars are worn smooth.", "Cold air rises from below."],
+  "grave_statue": ["Grave statue", "A hooded figure in stone, head bowed.", "Its hands rest on a sword that is not there.", "Someone has scratched marks at its feet."],
+  "grave_lamp": ["Grave lantern", "An iron lantern with a cold green flame.", "It gives no warmth at all.", "Nobody here needs light, yet it burns."],
+  "sarcophagus": ["Sarcophagus", "A heavy stone coffin at the back of the crypt.", "The lid is cracked and shifted.", "Whatever lay here is not lying here now."]
  }
 }
