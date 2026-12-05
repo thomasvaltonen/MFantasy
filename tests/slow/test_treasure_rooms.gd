@@ -1,94 +1,101 @@
 extends GutTest
-## Aarrehuoneet: oma suljettu kohtaus palakokoonpanona; SDF-kaiverrus on huonetta isompi, tunneli päättyy kehykseen,
-## luolan pinta ei näy huoneen sisällä, ja variaatiot syntyvät palojen yhdistelmistä.
+## The stone kin's vault (6.12.2026), the cave's only treasure room (world/ruin_vault.gd): carved space, the chest inside, two mechanisms
+## (bracket -> outer door, both statues facing the way in -> inner door) and their state kept in WorldState.flags.
 
 
 func _build(rid: String) -> Region:
-	GameState.new_world(321)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	add_child_autofree(vp)
 	var r := Region.new()
 	vp.add_child(r)
+	var done := [false]
+	r.build_finished.connect(func() -> void: done[0] = true)
 	r.build(rid, false)
+	var frames := 0
+	while not done[0] and frames < 6000:
+		frames += 1
+		await get_tree().physics_frame
 	return r
 
 
-func test_carved_void_is_larger_than_the_room_so_rock_cannot_reach_the_walls() -> void:
-	var margin := float(DataDB.rooms["margin"])
-	for rid in DataDB.regions["regions"]:
-		var d := DataDB.region_def(rid)
-		var sdf := CaveSdf.new(d["cave"])
-		for tr in d["treasure_rooms"]:
-			var c := Vector3(float(tr["pos"][0]), float(tr["pos"][1]), float(tr["pos"][2]))
-			var hx := float(tr["w"]) * 0.5 + margin - 1.0
-			var hz := float(tr["d"]) * 0.5 + margin - 1.0
-			for fx in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-				for fz in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-					for y in [0.7, 1.6, 2.6, 3.4, 4.2]:
-						var p := c + Vector3(hx * fx, y, hz * fz)
-						assert_lt(sdf.air(p), 0.0, "%s %s: tyhjää tilaa huoneen ympärillä (%s)" % [rid, tr["id"], str(p)])
+func _vault(r: Region) -> RuinVault:
+	for c in r.get_children():
+		if c is RuinVault:
+			return c
+	return null
 
 
-func test_tunnel_ends_at_the_door_frame_which_covers_the_seam() -> void:
-	var margin := float(DataDB.rooms["margin"])
-	for rid in DataDB.regions["regions"]:
-		var d := DataDB.region_def(rid)
-		for i in (d["treasure_rooms"] as Array).size():
-			var tr: Dictionary = d["treasure_rooms"][i]
-			var site: Dictionary = {}
-			for rs in d["sites"]["rooms"]:
-				if rs.has("tr") and int(rs["tr"]) == i:
-					site = rs
-			var tube: Dictionary = d["cave"]["tubes"][int(site["tube"])]
-			var p0: Array = tube["points"][0]
-			var out := {"+x": Vector2(1, 0), "-x": Vector2(-1, 0), "+z": Vector2(0, 1), "-z": Vector2(0, -1)}[str(tr["door"])] as Vector2
-			var rel := Vector2(float(p0[0]) - float(tr["pos"][0]), float(p0[2]) - float(tr["pos"][2]))
-			var half_out := (float(tr["w"]) if absf(out.x) > 0.5 else float(tr["d"])) * 0.5
-			assert_almost_eq(rel.dot(out), half_out + margin - 0.1, 0.05, "%s %s: tunneli alkaa kehyksen kohdalta" % [rid, tr["id"]])
-			assert_lt(absf(rel.dot(Vector2(-out.y, out.x))), 0.05, "tunneli on oven akselilla")
-			assert_lte(float(tube["radius"][0]), 1.8 + 0.001, "tunnelin suu mahtuu kehyksen (6,4 x 4,2 m) taakse")
-
-
-func test_variants_are_piece_combinations_and_vary_between_rooms() -> void:
-	var combos := {}
-	var total := 0
+func test_one_vault_in_the_whole_cave() -> void:
+	var n := 0
 	for rid in DataDB.regions["regions"]:
 		for tr in DataDB.region_def(rid)["treasure_rooms"]:
-			var v := TreasureRoom.pick_variant(str(tr["style"]), hash(rid + str(tr["id"])))
-			var again := TreasureRoom.pick_variant(str(tr["style"]), hash(rid + str(tr["id"])))
-			assert_eq(JSON.stringify(v), JSON.stringify(again), "sama siemen, sama yhdistelmä")
-			combos[JSON.stringify(v)] = true
-			total += 1
-	assert_gte(combos.size(), mini(4, total), "huoneet eroavat palojen yhdistelmillä (%d / %d)" % [combos.size(), total])
+			n += 1
+			assert_eq(str(tr["style"]), "vault", "%s %s: the only treasure room is the vault" % [rid, tr["id"]])
+	assert_eq(n, 1, "one treasure room in the cave")
 
 
-func test_no_cave_surface_inside_the_room() -> void:
-	for rid in ["r1", "r5"]:
-		var r := _build(rid)
-		for _i in 3:
-			await get_tree().physics_frame
-		var space := r.get_world_3d().direct_space_state
-		var rooms := 0
-		for tr in DataDB.region_def(rid)["treasure_rooms"]:
-			rooms += 1
-			var c := Vector3(float(tr["pos"][0]), float(tr["pos"][1]) + 1.2, float(tr["pos"][2]))
-			var door_dir := {"+x": Vector3(1, 0, 0), "-x": Vector3(-1, 0, 0), "+z": Vector3(0, 0, 1), "-z": Vector3(0, 0, -1)}[str(tr["door"])] as Vector3
-			var dirs: Array = [Vector3.UP]
-			for k in 16:
-				var a := TAU * float(k) / 16.0
-				var dir := Vector3(cos(a), 0, sin(a))
-				if dir.dot(door_dir) > 0.8:
-					continue   # oviaukon suunta avautuu tunneliin
-				dirs.append(dir)
-			for dir in dirs:
-				var q := PhysicsRayQueryParameters3D.create(c, c + (dir as Vector3) * 14.0, 1)
-				var hit := space.intersect_ray(q)
-				assert_false(hit.is_empty(), "%s %s: huone on suljettu (%s)" % [rid, tr["id"], str(dir)])
-				if not hit.is_empty():
-					var col := hit["collider"] as Node
-					var terrain := col.get_parent() != null and col.get_parent().get_parent() is CaveWorld
-					if str(tr["style"]) == "cave":
-						continue   # luolakitin huoneessa kattona ja ritiläportin takana on tarkoituksella SDF:n kallio (tyylitelty luolashader)
-					assert_false(terrain, "%s %s: luolan pinta ei näy huoneessa (%s)" % [rid, tr["id"], str(dir)])
-		assert_gt(rooms, 0)
+func test_vault_is_carved_and_walkable_from_the_hall_door_to_the_chest() -> void:
+	var d := DataDB.region_def("r4")
+	var sdf := CaveSdf.new(d["cave"])
+	var tr: Dictionary = d["treasure_rooms"][0]
+	var o: Array = tr["origin"]
+	var fy := float(o[1])
+	# along the axis from the hall door to the chest: air at head height, floor at the vault's level
+	var z := float(o[2]) + 0.6
+	while z < float(tr["pos"][2]):
+		var x := float(o[0])
+		assert_lt(sdf.air(Vector3(x, fy + 1.2, z)), 0.0, "air at z %.1f" % z)
+		var fl := sdf.floor_y(x, z, fy + 1.0, fy - 2.0, 0.05)
+		assert_lt(absf(fl - fy), 0.25, "level floor at z %.1f (%.2f vs %.2f)" % [z, fl, fy])
+		z += 0.5
+
+
+func test_mechanisms_open_the_doors_and_the_state_is_kept() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	var v := _vault(r)
+	assert_not_null(v, "the vault is built in r4")
+	if v == null:
+		return
+	var chest: LootChest = null
+	for c in r.get_children():
+		if c is LootChest and str((c as LootChest)._state().get("room", "")) == "t1":
+			chest = c
+	assert_not_null(chest, "the vault's chest exists")
+	if chest != null:
+		assert_eq(chest.open_role, "chest_stone_open", "the vault's chest is the stone kit's chest")
+	var lever: VaultLever = null
+	var statues: Array = []
+	for c in v.get_children():
+		if c is VaultLever:
+			lever = c
+		elif c is VaultStatue:
+			statues.append(c)
+	assert_not_null(lever)
+	assert_eq(statues.size(), 2)
+	assert_false(v.outer_open())
+	assert_false(v.inner_open())
+	assert_ne(lever.prompt(), "", "the bracket can be pulled")
+	lever.interact(null)
+	assert_true(v.outer_open(), "the bracket opens the outer door")
+	assert_eq(lever.prompt(), "", "pulled once")
+	for st in statues:
+		var guard := 0
+		while (st as VaultStatue).turns % 4 != 0 and guard < 4:
+			guard += 1
+			(st as VaultStatue).interact(null)
+			await get_tree().create_timer(0.9).timeout   # the quarter turn takes 0.7 s
+	assert_true(v.inner_open(), "both guardians facing the way in open the inner door")
+	for st in statues:
+		assert_eq((st as VaultStatue).prompt(), "", "solved: the statues no longer turn")
+	# a new build of the region from the same world keeps the doors open (the first build stays until the test ends: freeing a freshly
+	# tinted mesh mid-test makes the renderer warn)
+	var flags: Dictionary = GameState.world.flags.duplicate()
+	var r2: Region = await _build("r4")
+	var v2 := _vault(r2)
+	assert_eq(GameState.world.flags, flags)
+	assert_true(v2.outer_open() and v2.inner_open(), "opened doors stay open")
+	for c in v2.get_children():
+		if c is Node3D and (c as Node3D).has_meta("slab"):
+			assert_false((c as Node3D).visible, "an open door's slab is gone")

@@ -84,7 +84,7 @@ const HALL_PARTS := [
 	["dwarf_stone_brazier", 1.5, 5.8, 2.0, 0.0, true], ["dwarf_stone_brazier", 1.5, 5.8, -2.0, 0.0, true],
 	["dwarf_stone_bowl", 0.5, 4.9, 0.9, 0.0, false],
 	["dwarf_stone_pedestal", 1.1, 6.6, 4.6, 0.0, true], ["dwarf_stone_urn", 0.9, 5.6, 5.2, 0.3, true],
-	["dwarf_stone_sarcophagus", 1.1, -0.4, 5.6, 0.0, true], ["dwarf_stone_jar", 0.8, -2.2, 5.9, 0.0, true],
+	["dwarf_stone_sarcophagus", 1.1, -4.4, 5.4, 0.3, true], ["dwarf_stone_jar", 0.8, -2.6, 6.8, 0.0, true],   # the aisle to the vault door (north wall, x 0) stays clear
 	["dwarf_stone_staircase", 1.8, 3.4, 6.0, PI, true],
 	["dwarf_stone_table", 0.9, -2.0, -5.6, 0.0, true], ["dwarf_stone_bench", 0.5, -2.0, -4.6, 0.0, true], ["dwarf_stone_bench", 0.5, -2.0, -6.6, PI, true],
 	["dwarf_stone_workbench_anvil", 1.3, 3.4, -6.0, PI, true], ["dwarf_stone_fire_pit", 0.45, 5.2, -5.4, 0.0, true],
@@ -229,6 +229,15 @@ func _settle_parts() -> void:
 		if node == null or node.has_meta("grounded") or node is Light3D or node is CollisionObject3D:
 			continue
 		node.set_meta("grounded", true)
+		if node.has_meta("flat") and node.is_inside_tree():   # thin floor tiles rest on the drawn floor (the SDF estimate is a few cm low: the aisle sank)
+			var reg: Node = get_parent()
+			while reg != null and not (reg is Region):
+				reg = reg.get_parent()
+			if reg != null:
+				var rg := reg as Region
+				var by := global_position.y + 1.2
+				if Placement.seat_tile(node, func(x: float, z: float) -> Vector3: return rg.floor_physical(x, z, by)):
+					continue
 		if not Placement.settle_node(node, local, 1.2, INF if not node.has_meta("flat") else 0.3, true):
 			node.visible = false   # ei lattiaa alla (kuilun reuna) tai laatta portaan päällä: osaa ei jätetä leijumaan (piilotus, ei vapautus: tuore sävytetty verkko varoittaa)
 			for c in node.get_children():

@@ -9,6 +9,7 @@ var kind := "chest"      # chest | cache
 var label := "Chest"
 var opened := false
 var reach := 2.6
+var open_role := "chest_open"   # avatun arkun malli (kivikansan holvissa kivikitin avattu arkku)
 const inspect_kind := "chest"
 
 
@@ -40,7 +41,7 @@ func show_opened() -> void:
 		if c is Node3D and not (c is StaticBody3D) and c.has_meta("closed_model"):
 			c.queue_free()
 	if kind == "chest":
-		var o := PropKit.make("chest_open", RandomNumberGenerator.new(), 0.95, "width")
+		var o := PropKit.make(open_role, RandomNumberGenerator.new(), 0.95, "width")
 		o.set_meta("opened_model", true)
 		add_child(o)
 

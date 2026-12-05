@@ -80,20 +80,6 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
 Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pelissä.
 
 
-[ENNEN F8-bugit] **Aarrehuoneet harvinaisiksi löydöiksi (22.11.).** Tehdään alueiden laajennuksen yhteydessä (sama kohta työjärjestyksessä).
-
-**Tavoite:** koko luolassa noin 2 aarrehuonetta (nyt 8: r1 2, r2 2, r3 2, r4 1, r5 1), ja jokaisen pitää tuntua oikealta löydöltä, ei reitin varrelta osuvalta huoneelta. Esimerkki käyttäjältä: r5:n toinen kerros (liittyy r5:n yläkerrosten kammioihin, jotka ovat vielä tekemättä).
-
-**Muutos:**
-- Sijoitus vaikeasti löydettäviin, tutkimista vaativiin paikkoihin: yläkerrokset, piilotetut sivureitit, kulku joka pitää ensin huomata tai avata (esim. ympäristön laukaisin, ryömintärako, kiipeäminen). Ei pääreitin varrelle.
-- Realistinen syy: jokaisella huoneella on oma tarina siitä, miksi se on siellä ja kuka sen rakensi tai kätki; vihjeitä ja jälkiä ympäristössä ennen löytöä (tutkimisen palkinto: tieto ja historia).
-- Molemmat huoneet ovat ainutkertaisia ulkoasultaan, vartioinniltaan ja lukitukseltaan (lukitus- ja vartiointijärjestelmä on jo olemassa, `rooms.json` `security`).
-- Palkinto vastaa harvinaisuutta (selvästi arvokkaampi kuin muut löydöt).
-- Poistettujen aarrehuoneiden tilalle muuta löydettävää (kätköt, irtoesineet, raadot), jotta tutkiminen palkitsee edelleen tasaisin välein.
-
-Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, ja kerro, mitä testaan pelissä.
-
-
 ---
 
 ## Työn alla
@@ -108,6 +94,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 6.12.2026 **Aarrehuoneet uusiksi (chat-pyyntö, korvaa 22.11. tehtävän "Aarrehuoneet harvinaisiksi löydöiksi"):** koko luolassa yksi rakennettu aarrehuone, joka on osa yhtä raunioiden kokonaisuutta; kaksi yksinkertaista mekanismia, ei vihollisia sisällä; vanhat 2 huonetta ja niiden vihjeet, ahdas rako ja vartija poistettu. Pelitestaamatta.
 - 5.12.2026 **Aloitusalueen luurankopesä uusittu (chat-pyyntö):** uusi pesätyyppi, noin kaksinkertainen asukasmäärä ja oma alakammio johtajalle; lähellä taisteltaessa koko pesä hyökkää, kauempana 2 partiolaista tutkii (partiolaisen kaatuminen hälyttää pesän); vartijat ja johtaja eivät enää peräänny taistelusta; johtaja nostaa kaatuneita (estettävissä); lajit erottuvat ulkonäöltä, 1 tyyliin sopimaton malli pois käytöstä, voimatasot säädetty. Pelitestaamatta.
 - 4.12.2026 **Tahti (ulkomaailman suunnitelman V7):** tahtimittari (`python tools/outdoor_pacing.py`): metsätiellä 24 kohtaa, pisin väli kävellen noin 17 s; tehtäviä 25/25, puhuvia hahmoja ulkona 22/30, kohtaamisryhmiä 15/8, pysyviä valintoja 6/3, sisätiloja 1/1. XP-käyrään ei koskettu (odottaa pelikokemusta). Lisätty 3 kyläläisen puhetta ja 1 tehtävä. Pelitestaamatta.
 - 4.12.2026 **Elävä tie ja vuorokausi (ulkomaailman suunnitelman V6):** 6 tien tapahtumaa, jotka arvotaan maailman siemenestä ja osuvat tiettyihin vuorokaudenaikoihin (osa avaa pienen palkinnon), sekä pelilliset päivä/yö-erot kylässä (kauppa kiinni yöllä, majatalo auki, vieraan epäily nopeampi pimeällä). Pelitestaamatta.

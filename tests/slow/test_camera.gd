@@ -1,5 +1,5 @@
 extends GutTest
-## Kamera ei karkaa rakennettujen tilojen kattojen läpi: aarrehuoneen sisällä, ovella ja ahtaassa käytävässä kameran korkeus pysyy tilan sisällä.
+## Kamera ei karkaa kattojen läpi eikä jää kallion sisään matalien kattojen alla (aarrehuoneiden kattotestit poistettu 6.12.2026: erilliset huoneet korvattiin kivikansan holvilla).
 
 var room: Node3D
 var player: Player
@@ -48,37 +48,6 @@ func _cam_after(pos: Vector3, yaw: float, pitch: float) -> Vector3:
 		await get_tree().physics_frame
 		await get_tree().process_frame
 	return player._camera.global_position
-
-
-func test_camera_stays_below_treasure_room_ceiling() -> void:
-	var tr: Dictionary = DataDB.region_def("r1")["treasure_rooms"][0]
-	var fy := float(tr["pos"][1])
-	var center := Vector3(float(tr["pos"][0]), fy + 0.1, float(tr["pos"][2]))
-	var half := Vector2(float(tr["w"]), float(tr["d"])) * 0.5
-	# Raja tulee todellisesta geometriasta, ei vakiosta: huoneen katto on kaivetun tilan yläreuna (SDF), ja kameran on oltava sen alapuolella ja ilmassa.
-	# (Aiempi vakioraja 3,5 m oli luolatyylisen, 5,2 m korkean huoneen kohdalla väärä; tiilihuoneen oikea katto 3,1 m on vakiota tiukempi.)
-	var ceil_y := _ceiling_y(center)
-	assert_lt(ceil_y - fy, 6.0, "huoneen katto löytyi")
-	for yaw in [0.0, 1.6, 3.1, 4.7]:
-		for pitch in [-0.9, -0.4, 0.2, 0.6]:
-			var cam: Vector3 = await _cam_after(center, yaw, pitch)
-			assert_lt(cam.y, ceil_y - 0.1, "kamera ei mene huoneen katon yläpuolelle (yaw %.1f pitch %.1f, y %.2f, katto %.2f)" % [yaw, pitch, cam.y - fy, ceil_y - fy])
-			assert_lt(room.region.cave.sdf.air(cam), AIR_TOL, "kamera on ilmassa (yaw %.1f pitch %.1f)" % [yaw, pitch])
-
-
-func test_camera_at_door_and_corridor_stays_inside_space() -> void:
-	var tr: Dictionary = DataDB.region_def("r1")["treasure_rooms"][0]
-	var fy := float(tr["pos"][1])
-	var door := Vector3(float(tr["pos"][0]), fy + 0.1, float(tr["pos"][2]))
-	match str(tr["door"]):
-		"+x": door.x += float(tr["w"]) * 0.5
-		"-x": door.x -= float(tr["w"]) * 0.5
-		"+z": door.z += float(tr["d"]) * 0.5
-		"-z": door.z -= float(tr["d"]) * 0.5
-	for pitch in [-0.8, 0.5]:
-		var cam: Vector3 = await _cam_after(door, 0.5, pitch)
-		assert_lt(cam.y, _ceiling_y(door) - 0.1, "kamera ovella ei karkaa katon läpi (y %.2f)" % (cam.y - fy))
-		assert_lt(room.region.cave.sdf.air(cam), AIR_TOL, "kamera on ilmassa eikä kallion sisällä (air %.2f)" % room.region.cave.sdf.air(cam))
 
 
 func test_camera_spring_uses_shape_and_world_mask() -> void:

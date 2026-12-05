@@ -966,10 +966,8 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
   }
 }
 // aarrehuoneet: [alue, salin indeksi, keskipiste, leveys, syvyys, tyyli, pylväitä, soihtuja, kartta]
-const ROOM_PLAN = [
-  ["r1", 24, [76, 32], 12, 12, "cave", 0, 2, false],   // aloitusalueen ainoa huone (23.11.): piilotettu, kammion X takana (hall-indeksi 24 = X)
-  ["r5", 6, [22, -50], 12, 10, "cave", 0, 2, false],   // the cave's second hidden room (26.11.: about 2 in the whole cave; r2-r4 rooms became hidden caches)
-];
+// 6.12.2026: the separate rooms (r1, r5) were removed; the cave's only treasure room is the stone kin's vault behind the ruined hall (below).
+const ROOM_PLAN = [];
 R.r2.caches = [{ pos: [30.5, 31.5], y: -6, hoard: { equipment: 1 } }, { pos: [24, -14], hoard: { equipment: 1 } }];   // the deep dead-end chamber (flat floor, 3.12.) and the split boulder chamber
 R.r3.caches = [{ pos: [-25, -27], hoard: { equipment: 1 } }, { pos: [2, 40.5], hoard: { equipment: 1 } }];
 R.r4.caches = [{ pos: [-10, -24], hoard: { equipment: 1 } }];
@@ -997,6 +995,18 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   R[rid].sites = R[rid].sites || { nests: [], rooms: [] };
   R[rid].sites.rooms.push({ room: cave.rooms.length - 1, tube: cave.tubes.length - 1, tr: R[rid].treasure_rooms.length, hall: [h.center[0], h.center[2]] });
   R[rid].treasure_rooms.push({ id: "t" + (R[rid].treasure_rooms.length + 1), pos: [c[0], fy, c[1]], w, d, door, style, pillars, torches, map });
+}
+// 6.12.2026 (decisions.md): the stone kin's vault, the cave's only treasure room, built from the stone kit as one whole with the gate and the
+// ruined hall. Four carved boxes north of the hall: a passage from a sealed door in the hall's north wall, an antechamber (two turnable
+// guardian statues open the inner door), a short neck and the vault with the chest. The floor meets the hall's slope at the door
+// (the hall is a bowl; fy = its floor at x -50, z 18). The narrow boxes reach about 1 m into the wide ones: each box rounds its edges
+// (0.8 m), and where two boxes only touched, the rounding left a knee-high ridge across the floor. Mechanisms and pieces: world/ruin_vault.gd.
+{
+  const cave = R.r4.cave; cave.rooms = cave.rooms || [];
+  const fy = 8.95;
+  for (const [x, z, hx, hy, hz] of [[-50, 22.0, 1.6, 1.9, 3.3], [-50, 28.5, 4.2, 2.2, 4.2], [-50, 33.75, 1.6, 1.9, 2.0], [-50, 40.0, 4.2, 2.5, 5.2]])
+    cave.rooms.push({ center: [x, fy + hy, z], half: [hx, hy, hz] });
+  R.r4.treasure_rooms.push({ id: "t1", pos: [-50, fy, 42.4], w: 8, d: 10, door: "-z", style: "vault", pillars: 0, torches: 0, map: false, origin: [-50, fy, 18.7] });
 }
 for (const rid in R) { delete R[rid].chest_chance; delete R[rid].map_chest; }
 

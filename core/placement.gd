@@ -87,3 +87,22 @@ static func settle_node(node: Node3D, ground: Callable, max_radius: float = 0.8,
 		return false   # liian kalteva tai epätasainen paikka
 	node.global_position.y += ry - bb.position.y
 	return true
+
+## A thin floor tile (about 1 m, a few cm thick) rests on the highest of its centre and corners, so no corner hides under a faceted floor;
+## false (and nothing moved) when the floor under it rises more than `max_spread` (a step or a slope too steep for a flat tile).
+static func seat_tile(node: Node3D, ground: Callable, half: float = 0.45, max_spread: float = 0.3) -> bool:
+	if not ground.is_valid() or not node.is_inside_tree():
+		return false
+	var c := node.global_position
+	var lo := INF
+	var hi := -INF
+	for o in [Vector2.ZERO, Vector2(half, half), Vector2(-half, half), Vector2(half, -half), Vector2(-half, -half)]:
+		var g: Vector3 = ground.call(c.x + o.x, c.z + o.y)
+		if g.y == -INF:
+			return false
+		lo = minf(lo, g.y)
+		hi = maxf(hi, g.y)
+	if hi - lo > max_spread:
+		return false
+	node.global_position.y = hi + 0.01
+	return true

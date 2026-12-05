@@ -90,7 +90,6 @@
       ],
       "tests": [
         "slow/test_treasure_rooms.gd",
-        "slow/test_room_security.gd",
         "slow/test_loot.gd"
       ]
     },

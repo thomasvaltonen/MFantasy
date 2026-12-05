@@ -1176,6 +1176,14 @@ func _spawn_start_patches(st: Dictionary) -> void:
 func _spawn_treasure_rooms() -> void:
 	for tr in def.get("treasure_rooms", []):
 		await _slice("huone " + str(tr["id"]))
+		if str(tr["style"]) == "vault":   # kivikansan holvi (6.12.2026): kivikitin kokonaisuus ja mekanismit, world/ruin_vault.gd
+			var vault := RuinVault.new()
+			vault.region_id = id
+			vault.ground = Callable(self, "floor_physical")   # the drawn floor, not the SDF estimate: the thin floor tiles sank under it
+			var o: Array = tr["origin"]
+			vault.position = Vector3(float(o[0]), float(o[1]), float(o[2]))
+			add_child(vault)
+			continue
 		var room := TreasureRoom.new()
 		room.w = float(tr["w"])
 		room.d = float(tr["d"])
@@ -1214,7 +1222,10 @@ func _make_container(c: Dictionary) -> LootChest:
 	add_child(box)
 	if box.kind == "chest":
 		# arkku: kitin Chest_Closed (tai Chest_Ingots, kun sisältöä on paljon), avattuna Chest_Open
-		var role := "chest_closed"   # suljettu arkku näyttää aina suljetulta (aiempi "ingots"-malli näytti avoimelta)
+		var stone := str(c.get("style", "")) == "stone"   # kivikansan holvin arkku (6.12.2026): kivikitin arkku osana kokonaisuutta
+		var role := "chest_stone" if stone else "chest_closed"   # suljettu arkku näyttää aina suljetulta (aiempi "ingots"-malli näytti avoimelta)
+		if stone:
+			box.open_role = "chest_stone_open"
 		var prop := PropKit.make(role, RandomNumberGenerator.new(), 0.95, "width")
 		prop.set_meta("closed_model", true)
 		box.add_child(prop)

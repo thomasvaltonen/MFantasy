@@ -40,7 +40,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Arkut ovat säiliöitä (`contents`) ja ne sijoitetaan **vain aarrehuoneisiin** (`treasure_rooms`), ei satunnaisesti. Pesien ja vartijoiden aarteet (kätkö) kuuluvat pesään. Irtoesineet (ruoka, mineraalit) vain tasaisille paikoille (`RegionGen.is_flat`).
 
 ## Aarrehuoneet (`treasure_rooms`) ja pesät (`nests`)
-- `ROOM_PLAN` (`gen_regions.js`): alue, yhdistävä sali, keskipiste, koko (parittomia moduuleja: 6 tai 10 m, jotta ovi on keskellä), tyyli (`brick`/`wood`), pylväät, soihdut, `map`. Generaattori kaivertaa huoneen (`cave.rooms`) ja yhdistää sen saliin 2,5 m säteisellä tunnelilla. Vaihtele kokoa, tyyliä ja koristelua; älä tee kahta samanlaista.
+- 6.12.2026: luolassa on yksi aarrehuone, kivikansan holvi r4:n rauniosalin takana (`treasure_rooms` tyyli `vault`, `origin`; rakennus ja mekanismit `world/ruin_vault.gd`, tila `WorldState.flags` `vault_r4_*`). `ROOM_PLAN` on tyhjä; vanha rakentaja (`TreasureRoom`, tyylit `brick`/`cave`) säilyy käyttämättömänä. Uutta aarrehuonetta ei lisätä ilman käyttäjää (käyttäjän valinta: yksi holvi).
 - `NEST_PLAN`: pesän paikka on salin lattialla (tai ulkoalueen tasaisella maalla), alustan säde 5,5 m; `route` on ruokapaikka (toisen salin keskipiste). Lajin pesätyyli (`nest_style`: camp, web, bones, stones, roost) on `ecology.json`:ssa.
 - Pesillä ja huoneilla on oltava tilaa: aja `tests/test_region_layout.gd` ja `tests/test_connectivity.gd` muutosten jälkeen.
 

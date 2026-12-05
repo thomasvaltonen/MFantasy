@@ -80,6 +80,12 @@
   "chest_open": [
    "res://assets/props/Chest_Open.fbx"
   ],
+  "chest_stone": [
+   "res://assets/props_meshy/dwarf_stone_chest.glb"
+  ],
+  "chest_stone_open": [
+   "res://assets/props_meshy/dwarf_open_stone_chest.glb"
+  ],
   "coin": [
    "res://assets/props/Coin.fbx"
   ],
@@ -278,6 +284,18 @@
    "Opened Chest",
    "A chest with its lid open.",
    "The contents have been searched.",
+   "Empty or nearly empty."
+  ],
+  "chest_stone": [
+   "Stone chest",
+   "A chest carved from one block of stone, the lid a slab of its own.",
+   "The carving matches the hall's pillars: made by the same hands.",
+   "Heavy enough that nobody ever carried it away."
+  ],
+  "chest_stone_open": [
+   "Opened stone chest",
+   "The stone lid has been pushed aside.",
+   "The inside is smooth and dry; it kept its contents well.",
    "Empty or nearly empty."
   ],
   "coin": [

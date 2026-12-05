@@ -19,7 +19,7 @@ Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to impleme
 - Pelaaja astuu korkeaan pystysuoraan luolaonteloon, jonka keskellä nousee luonnon kalliotorni (veden ja ajan kovertama kivipilari) lähes kattoon asti. Torni näkyy kokonaisuutena heti sisääntulosta (tavoite ja mittakaava yhdellä silmäyksellä).
 - Nousu on alueen rakenne: jokainen kerros on selvästi oma tilansa, ja hulluus vähenee ylöspäin (juuri: riivatut laumat; keskikerrokset: puoliksi selväjärkiset; huippu: viimeinen selväjärkisten piiri).
 - Hulluus on vaara ja tilaisuus: riivatut ovat arvaamattomia, mutta niiden kohtaukset avaavat hiiviskelyn, ohituksen ja yllyttämisen (näytös I kohta f, oveluus opportunismina).
-- Huipulla tarinan palkinto (legenda, merkit ylös ja ulos) ja yksi luolan harvinaisista aarrehuoneista toisessa kerroksessa (käyttäjän oma esimerkki).
+- Huipulla tarinan palkinto (legenda, merkit ylös ja ulos) ja toisessa kerroksessa piilotettu kätkö (käyttäjän esimerkki oli aarrehuone; 6.12. luolan ainoa aarrehuone on kivikansan holvi, joten tässä kätkö).
 
 ## 4. Ratkaisu lyhyesti
 1. **Luonnon kalliotorni luolaontelossa.** Torni on kallio, ei rakennelma: vesi on koverranut pilarin sisään kammioita, kuiluja ja ikkunamaisia aukkoja, ja ulkopinnalla on luonnon hyllyjä. Kirotut ovat vain **muokanneet** sitä karkeasti omilla voimillaan: pinotut kiviaskelmat jyrkissä kohdissa, kaivetut jalansijat, kivikasabarrikadit, luukasat, raapustukset, lohkotut makuuhyllyt. Ei puuta (luola vain kiveä, päätös 25.11.), ei kittejä eikä muurattuja rakenteita. Perustelu (sopii luontevasti): kallio on vanhempi kuin kirotut; he nousevat sen sisällä, koska ylempänä on suojaa alhaalla riehuvilta.
@@ -33,7 +33,7 @@ Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to impleme
 |---|---|---|---|
 | Juuri | y 9 | A–M (nykyiset) + ontelon pohja tornin ympärillä | Riivatut laumoina, pesä tornin juurella (sosiaalinen pesätyyppi), `mark_root`. Pimeä; valo vain pesän tulesta. |
 | Kerros 1 (pohja) | y 10–14 | pilarin juuren onkalo, matala sisäänkäynti | Riivattuja, kivikasabarrikadit, luukasat. Ensimmäinen nousu sisäkuilua pinottuja kiviaskelmia pitkin; yksi romahtanut kohta pakottaa kiertämään ulkohyllyn kautta. |
-| Kerros 2 | y 18–20 | sisäkammio + ikkuna-aukot ulkohyllylle | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu aarrehuone** (rooms.json `security`: vartija + avausehto; luonnon onkalo, pääsy ahtaasta ryömintäraosta, ei rakennettua ovea). Riivattuja yksittäin. |
+| Kerros 2 | y 18–20 | sisäkammio + ikkuna-aukot ulkohyllylle | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu kätkö** luonnon onkalossa, pääsy ahtaasta ryömintäraosta (6.12. muutos: ei aarrehuonetta, koska käyttäjä valitsi luolaan yhden aarrehuoneen, kivikansan holvin; decisions.md 6.12.). Riivattuja yksittäin. |
 | Kerros 3 | y 26–28 | Laskuria seinä (O) | Laskija, `mark_mid`, **lepopaikka** (selväjärkisten alue: ensimmäinen turvallinen tallennus tornissa). |
 | Kerros 4 | y 34–36 | portaat huipulle | Portaiden vartija ja koe (versio 1:n ehdot). |
 | Huippu | y 42–44 | pilarin laki ontelon katon alla (avoin hylly) | Kuiskaaja, `mark_top`, `stone_bed`; merkki osoittaa ylös ja ulos. Yksisuuntainen liuku tai pudotus syvään veteen ontelon pohjalle (ei paluukävelyä alas; uinti on jo olemassa). |
@@ -68,7 +68,7 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 | T1 | Ontelo + kalliopilari (kerrokset, sisänousut, ulkohyllyt, ikkuna-aukot), tilat, navigointi | `test_cursed_tower` (päivitetty: jokainen kerros saavutettavissa), `room_reach r5`, kuvat jokaisesta kerroksesta pelaajan kulmasta (`space_shots`), proppitarkistus r5 |
 | T2 | Asukkaat kerroksittain, pesä, versio 1:n tarina ja merkit kerroksiin, lepopaikka | `test_dens`, `test_dialogue`, `test_cursed_tower` |
 | T3 | Hulluus-järjestelmä | `test_madness` (uusi), `fast` |
-| T4 | Aarrehuone kerrokseen 2 (lukitus/vartija), yksisuuntainen paluu huipulta | `test_cursed_tower`, kuvat |
+| T4 | Piilotettu kätkö kerrokseen 2 (ryömintärako; ei aarrehuonetta, ks. kerros 2), yksisuuntainen paluu huipulta | `test_cursed_tower`, kuvat |
 | T5 | Valo, ääni, tunnelma | kuvat; ääniä ei voi kuunnella |
 | T6 | Läpipeluumittari r3 -> r5 -> huippu (`debug/playthrough_run.tscn` sivuhaara), fps (`debug/fps_probe.tscn`), rakennusaika (`SLICE_LOG=1`), dokumentit (CLAUDE.md, status, decisions), koko sarja testikopiossa, vienti | `node tools/run_tests.js all` kerran |
 
