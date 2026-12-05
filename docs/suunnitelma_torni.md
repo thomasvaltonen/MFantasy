@@ -32,11 +32,11 @@ Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to impleme
 | Taso | Korkeus (arvio) | Tila | Asukkaat ja sisältö |
 |---|---|---|---|
 | Juuri | y 9 | A–M (nykyiset) + ontelon pohja tornin ympärillä | Riivatut laumoina, pesä tornin juurella (sosiaalinen pesätyyppi), `mark_root`. Pimeä; valo vain pesän tulesta. |
-| Kerros 1 (pohja) | y 10–14 | pilarin juuren onkalo, matala sisäänkäynti | Riivattuja, kivikasabarrikadit, luukasat. Ensimmäinen nousu sisäkuilua pinottuja kiviaskelmia pitkin; yksi romahtanut kohta pakottaa kiertämään ulkohyllyn kautta. |
-| Kerros 2 | y 18–20 | sisäkammio + ikkuna-aukot ulkohyllylle | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu kätkö** luonnon onkalossa, pääsy ahtaasta ryömintäraosta (6.12. muutos: ei aarrehuonetta, koska käyttäjä valitsi luolaan yhden aarrehuoneen, kivikansan holvin; decisions.md 6.12.). Riivattuja yksittäin. |
-| Kerros 3 | y 26–28 | Laskuria seinä (O) | Laskija, `mark_mid`, **lepopaikka** (selväjärkisten alue: ensimmäinen turvallinen tallennus tornissa). |
-| Kerros 4 | y 34–36 | portaat huipulle | Portaiden vartija ja koe (versio 1:n ehdot). |
-| Huippu | y 42–44 | pilarin laki ontelon katon alla (avoin hylly) | Kuiskaaja, `mark_top`, `stone_bed`; merkki osoittaa ylös ja ulos. Yksisuuntainen liuku tai pudotus syvään veteen ontelon pohjalle (ei paluukävelyä alas; uinti on jo olemassa). |
+| Kerros 1 (pohja) | y 9–12 | juuren onkalo (R), matala tunneli ontelon pohjalta pilarin sisään | Riivattuja, kivikasabarrikadit, luukasat. **Toteutus T1 (6.12.):** nousu kiertää pilarin ulkopintaan kaiverrettua puoliavointa hyllyuraa (2 kierrosta, nousu 16 m/kierros), josta kerroskammiot avautuvat ovi-aukoin; ei sisäkuilua eikä romahtanutta kohtaa (ks. decisions.md 6.12. ilta). |
+| Kerros 2 | y 15–19 (N) | sisäkammio + ikkuna-aukot ulkohyllylle | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu kätkö** luonnon onkalossa, pääsy ahtaasta ryömintäraosta (6.12. muutos: ei aarrehuonetta, koska käyttäjä valitsi luolaan yhden aarrehuoneen, kivikansan holvin; decisions.md 6.12.). Riivattuja yksittäin. |
+| Kerros 3 | y 23–27 (O) | Laskuria seinä (O) | Laskija, `mark_mid`, **lepopaikka** (selväjärkisten alue: ensimmäinen turvallinen tallennus tornissa). |
+| Kerros 4 | y 31–35 (Q) | portaat huipulle | Portaiden vartija ja koe (versio 1:n ehdot). |
+| Huippu | y 39–45 (P) | pilarin laki ontelon katon alla (avoin hylly) | Kuiskaaja, `mark_top`, `stone_bed`; merkki osoittaa ylös ja ulos. Yksisuuntainen liuku tai pudotus syvään veteen ontelon pohjalle (ei paluukävelyä alas; uinti on jo olemassa). |
 
 Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat tilat. Kulkijoiden ja merkkien koordinaatit lasketaan tornin datasta, ei kovakoodata.
 

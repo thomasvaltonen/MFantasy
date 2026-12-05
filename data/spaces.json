@@ -9363,7 +9363,7 @@
    },
    "N": {
     "name": "Sleeping Ledges",
-    "one_liner": "Narrow ledges are cut into the wall, each worn smooth by a body.",
+    "one_liner": "A small chamber hollowed out of the rock, with narrow ledges worn smooth by sleeping bodies.",
     "mission": "stealth",
     "main": {
      "kind": "sleeping_ledges"
@@ -9441,15 +9441,15 @@
      }
     ],
     "entrance": {
-     "from": "D"
+     "from": "N"
     },
     "structure": {
      "covers": 2,
      "lookouts": 1,
      "hazards": [],
      "escape_edges": [
-      "D",
-      "P"
+      "N",
+      "Q"
      ]
     },
     "senses": {
@@ -9488,7 +9488,7 @@
    },
    "P": {
     "name": "Crown Hall",
-    "one_liner": "The ramps end on a high landing under the dome, with a single mark cut on the wall.",
+    "one_liner": "The path ends on the flat top of the rock, under the cavern roof, with a single mark cut into the stone.",
     "mission": "lookout",
     "main": {
      "kind": "crown_hall"
@@ -9504,15 +9504,14 @@
      }
     ],
     "entrance": {
-     "from": "O"
+     "from": "Q"
     },
     "structure": {
      "covers": 3,
      "lookouts": 2,
      "hazards": [],
      "escape_edges": [
-      "O",
-      "C"
+      "Q"
      ]
     },
     "senses": {
@@ -9546,6 +9545,109 @@
      "warm": false,
      "shelter": 0.5,
      "high_ledge": true,
+     "rough_walls": true
+    }
+   },
+   "Q": {
+    "name": "Keeper's Turn",
+    "one_liner": "The ledge path turns into the rock one last time; a chamber watches the final climb.",
+    "mission": "stealth",
+    "main": {
+     "kind": "stair_watch"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the step stones at the door were stacked by hand"
+     },
+     {
+      "class": "creatures",
+      "what": "someone sits here every day; the floor is worn in one spot"
+     }
+    ],
+    "entrance": {
+     "from": "O"
+    },
+    "structure": {
+     "covers": 1,
+     "lookouts": 1,
+     "hazards": [],
+     "escape_edges": [
+      "O",
+      "P"
+     ]
+    },
+    "senses": {
+     "sound": "wind along the ledge outside",
+     "light": "dim",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "Nobody goes higher without passing this door.",
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.7,
+     "high_ledge": true,
+     "rough_walls": true
+    }
+   },
+   "R": {
+    "name": "Root Hollow",
+    "one_liner": "A low hollow under the rock, its mouth half blocked with piled stones and old bones.",
+    "mission": "stealth",
+    "main": {
+     "kind": "root_hollow"
+    },
+    "support": [
+     {
+      "class": "history",
+      "what": "the stones in the mouth were piled, not fallen"
+     },
+     {
+      "class": "creatures",
+      "what": "the bones are gnawed and recent"
+     }
+    ],
+    "entrance": {
+     "from": "C"
+    },
+    "structure": {
+     "covers": 2,
+     "lookouts": 0,
+     "hazards": [],
+     "escape_edges": [
+      "C"
+     ]
+    },
+    "senses": {
+     "sound": "muttering echoes inside the rock",
+     "light": "dark",
+     "airflow": [
+      0,
+      1
+     ],
+     "floor": "stone"
+    },
+    "story": "The mad ones crawl in here when the fits pass.",
+    "rhythm": {
+     "size": "tight",
+     "tone": "tense"
+    },
+    "attrs": {
+     "water": false,
+     "dark": true,
+     "warm": false,
+     "shelter": 0.8,
+     "high_ledge": false,
      "rough_walls": true
     }
    }
@@ -9663,27 +9765,27 @@
    ],
    [
     "C",
-    "N",
-    "climb"
-   ],
-   [
-    "D",
-    "O",
-    "climb"
-   ],
-   [
-    "N",
-    "O",
+    "R",
     "normal"
    ],
    [
-    "O",
-    "P",
+    "C",
+    "N",
     "climb"
    ],
    [
+    "N",
+    "O",
+    "climb"
+   ],
+   [
+    "O",
+    "Q",
+    "climb"
+   ],
+   [
+    "Q",
     "P",
-    "C",
     "climb"
    ]
   ],
@@ -9744,7 +9846,11 @@
     "space": "N",
     "route_to": "N",
     "stay": true,
-    "kill_counter": "killed_lucid"
+    "kill_counter": "killed_lucid",
+    "off": [
+     1.0,
+     1.0
+    ]
    },
    {
     "id": "m2",
@@ -9753,8 +9859,8 @@
     "route_to": "N",
     "stay": true,
     "off": [
-     -2.0,
-     -1.5
+     -1.0,
+     -0.8
     ],
     "kill_counter": "killed_lucid"
    },
@@ -9766,8 +9872,8 @@
     "stay": true,
     "temper": "passive",
     "off": [
-     1.5,
-     1.0
+     0.9,
+     -0.9
     ],
     "talk": {
      "dialogue": "cursed_counter",
@@ -9777,13 +9883,13 @@
    {
     "id": "s_keeper",
     "species": "hollow_eyed_goblin",
-    "space": "P",
-    "route_to": "P",
+    "space": "Q",
+    "route_to": "Q",
     "stay": true,
     "temper": "passive",
     "off": [
-     6.5,
-     -6.0
+     0.8,
+     0.6
     ],
     "talk": {
      "dialogue": "cursed_keeper",
@@ -9798,8 +9904,8 @@
     "stay": true,
     "temper": "passive",
     "off": [
-     11.0,
-     -3.0
+     1.5,
+     1.2
     ],
     "talk": {
      "dialogue": "cursed_whisperer",
@@ -9814,8 +9920,8 @@
     "stay": true,
     "temper": "passive",
     "off": [
-     12.0,
-     1.5
+     -2.0,
+     -1.5
     ]
    }
   ]

@@ -570,35 +570,61 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r4.landmarks = [{ kind: "markers", pos: [6, 7] }, { kind: "dwarf_hall", pos: [-50, 10], y: 7.8 }];
 }
 
-// ---------- r5: kerroksellinen torni (kolme tasoa, kehäkäytävät, spiraalirampit, keskikuilu) ----------
+// ---------- r5: hullujen goblinien torni, versio 2 (6.12.2026, docs/suunnitelma_torni.md): luonnon kalliotorni korkeassa ontelossa ----------
+// Ontelo (sali 0) korvaa version 1 kehät, spiraalit, keskikuilun ja yläsalin; vanhat alatason kammiot (B, C, D) jäävät ontelon pohjan laidoille.
+// Torni on kalliopilari (pystykapseli: sisus on kohinaltaan tyyni, joten kaiverrukset pysyvät muodossaan) ja sen kyljessä kohinallisia
+// kallioulokkeita (juuren levennys, kylkikielekkeet). Nousu on pilarin kylkeen kaiverrettu hyllypolku (myöhäinen kaiverrus, bores), joka kiertää
+// kaksi kierrosta ontelon pohjalta laelle; jokaisen puolikierroksen kohdalla pilarin sisään on kaiverrettu kerroksen kammio ja siitä ikkuna-aukko.
+const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 2, turns: 2 };   // a0: polku alkaa etelästä (sisääntulon puolelta näkyy nousun alku)
 {
   const c = new Cave(6612);
-  const ring = (r, y, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return pts; };
-  c.tube(ring(17, 9), 3.5);           // alataso
-  c.tube(ring(12, 19).slice(2, 7), 3.5);   // keskitaso: vain puolikas (z>0); toinen puoli on spiraalin aluetta, ja täysi kehä söi spiraalin lattian (rampin lattia ei erottunut kehän ilmasta)
-  c.hall(0, 30, 0, 13, 6, 13, 4);     // yläsali
-  c.tube([[0, 9, 0], [0, 20, 0], [0, 31, 0]], 3.6);     // keskikuilu
-  c.tube([[0, 12, 0], [8, 12, 0], [15, 11, 0]], 2.4);   // alatason keskiyhteys
-  // spiraalirampit: alataso -> keskitaso -> yläsali kaaria pitkin
-  const spiral = (r, y0, y1, a0, a1, n = 9) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + (a1 - a0) * t; pts.push([Math.cos(a) * r, y0 + (y1 - y0) * t, Math.sin(a) * r]); } return pts; };
-  c.tube(spiral(15, 9, 19, 0, Math.PI), 4.6);
-  c.tube(spiral(11, 19, 30, Math.PI, Math.PI * 2), 4.6);
-  c.tube([[11, 29.5, 0], [6, 29.8, 0], [0, 30, 0]], 4.4);   // rampin päätyosa avautuu salin kuoppaan (sali on kaareva: rampin lattia jäi sen reunan alapuolelle)
-  // kammiot kehien varrella
-  c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5);   // (etelän puoleinen rengaskammio puuttuu: spiraaliramppi kulkee siitä)
-  c.hall(11, 20.5, 8, 4.5, 3.2, 4.5, 2.3); c.hall(-12, 20.5, 0, 4.5, 3.2, 4.5, 2.3);
+  const T = TOWER5;
+  c.hall(0, 10.5, 0, 22, 41, 22, 3, false);   // ontelo: matala, lähes tasainen pohja (y noin 7,5), korkea kupoli (laki noin 51)
+  c.area(0, 9, 0, 20, 20);
+  // kammiot ontelon pohjan laidoilla (version 1:n alatason kammiot; salien järjestys säilyy: 1 C, 2 D, 3 B)
+  c.hall(17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(-17, 10.5, 0, 5, 3.5, 5, 2.5); c.hall(0, 10.5, -17, 5, 3.5, 5, 2.5);
+  // kalliopilari: ydin pystykapselina (säde T.r), laki noin y 43 (lattea huippu kaiverretaan, ks. alla)
+  c.solid(0, 23, 0, T.r / 0.85, 20, T.r / 0.85);
+  // juuren levennys: kohinalliset kalliot pilarin tyvellä (torni kasvaa kalliosta, ei seiso lattialla)
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.4; c.solid(Math.cos(a) * 7.6, 9.0, Math.sin(a) * 7.6, 3.4, 3.0 + (i % 3) * 0.6, 3.4); }
+  // kylkikielekkeet: ulokkeet hyllypolun kierrosten välissä (polku on 16 m välein; kieleke puolivälissä ei osu siihen)
+  const galY = (th) => T.base + th / (Math.PI * 2) * T.pitch;   // hyllypolun lattia kulmassa th (alusta mitattuna)
+  for (let i = 0; i < 9; i++) { const th = 0.9 + i * 1.35, a = T.a0 + th; const y = galY(th) + 8.6; if (y > 38) continue; c.solid(Math.cos(a) * 8.0, y, Math.sin(a) * 8.0, 2.6, 2.0 + (i % 2) * 0.6, 2.6); }
+  // hyllypolku: kaiverrettu kylkeen (keskiviiva pilarin pinnan sisäpuolella, joten lattia on kalliota ja ulkoreuna aukeaa onteloon)
+  // alku: polku nousee ontelon pohjalta juuren kallioiden ohi (ilman tätä polku alkoi juuren kallion sisältä eikä yhtynyt lattiaan)
+  const gal = [[+(Math.cos(T.a0 - 0.75) * 12.5).toFixed(2), T.base + T.tr - 0.2, +(Math.sin(T.a0 - 0.75) * 12.5).toFixed(2)], [+(Math.cos(T.a0 - 0.4) * 9.2).toFixed(2), T.base + T.tr - 0.1, +(Math.sin(T.a0 - 0.4) * 9.2).toFixed(2)]];
+  for (let th = 0; th <= T.turns * Math.PI * 2 + 0.001; th += Math.PI / 9) { const a = T.a0 + th; gal.push([+(Math.cos(a) * T.gr).toFixed(2), +(galY(th) + T.tr).toFixed(2), +(Math.sin(a) * T.gr).toFixed(2)]); }
+  c.boreTube(gal, T.tr);
+  // kerrosten kammiot: polun puolikierroksen kohdalla (kulma th), oviaukko polulta ja ikkuna-aukko vastakkaiseen suuntaan
+  T.floors = {};
+  for (const [k, th] of [["N", Math.PI], ["O", Math.PI * 2], ["Q", Math.PI * 3]]) {
+    const a = T.a0 + th, y = galY(th);
+    c.boreBox(0, y + 1.6, 0, 2.3, 1.6, 2.3);
+    c.boreTube([[Math.cos(a) * 1.5, y + 1.4, Math.sin(a) * 1.5], [Math.cos(a) * 5.6, y + 1.4, Math.sin(a) * 5.6]], 1.4);
+    c.boreTube([[-Math.cos(a) * 1.5, y + 1.5, -Math.sin(a) * 1.5], [-Math.cos(a) * 9.5, y + 1.5, -Math.sin(a) * 9.5]], 0.85);
+    T.floors[k] = [0, +(y + 3.2).toFixed(2), 0, 2.3, 2.3, 3.2];
+  }
+  // juuren onkalo: matala sisäänkäynti pohjoisesta ontelon pohjalta (polku kulkee pohjoisen kohdalla jo 8 m korkeammalla)
+  c.boreBox(0, T.base + 1.5, 0.5, 2.4, 1.5, 2.6);
+  c.boreTube([[0, T.base + 1.6, 2.0], [0, T.base + 1.6, 9.0], [0, T.base + 1.7, 13.0]], 1.75);
+  c.c.calm = (c.c.calm || []).concat([{ center: [0, T.base + 1.5, 11.5], radius: 4.5, min: 0.15 }, { center: [+(Math.cos(T.a0 - 0.6) * 11).toFixed(2), T.base + 1.5, +(Math.sin(T.a0 - 0.6) * 11).toFixed(2)], radius: 4.5, min: 0.2 }]);   // suuaukot ontelon pohjaan: kohina ei saa nostaa kynnystä (juuren onkalon suulla 3 m kumpu)
+  T.floors.R = [0, +(T.base + 3.2).toFixed(2), 0.5, 2.4, 2.6, 3.2];
+  // laki: lattea kallio (kaiverrus leikkaa pyöreän laen tasaiseksi), polku päättyy sen reunalle
+  const topY = galY(T.turns * Math.PI * 2);
+  c.boreBox(0, topY + 3.0, 0, 9.5, 3.0, 9.5);
+  T.floors.P = [0, +(topY + 3.2).toFixed(2), 0, 5, 5, 3.2];
   // sisääntulokammio etelässä
   c.hall(0, 10, -36, 7, 4, 7, 3);
   c.tube([[0, 9, -14], [0, 9, -26], [0, 9.5, -34]], 3.4);
   // Tyyli (21.11.): oma geologia (violetti kristallikallio) ja pehmeämpi kohina
   c.c.noise = { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.30, 0.26, 0.38], wall: [0.24, 0.20, 0.34], ceil: [0.13, 0.11, 0.22], accent: [0.70, 0.55, 0.95], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.3 };
-  // Tilat (data/spaces.json r5): neljä alatason kammiota (yläkerrokset ovat tunnetusti navigoimattomia, ks. CLAUDE.md avoimet); kammiot c.c.halls: 6, 3, 1, 2
+  // Tilat (data/spaces.json r5): ontelon laidan kammiot (c.c.halls: A 4, B 3, C 1, D 2, E 5, F 6) ja tornin kerrokset (TOWER5.floors: R juuri, N, O, Q, P laki)
   const SP5 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r5;
   const hh5 = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
   // Expansion 26.11.: two more chambers outside the lower ring (appended after the old halls so old indices stay)
   c.hall(31, 10.5, 6, 6, 3.2, 6, 2.5); c.hall(-31, 10.5, -6, 6, 3.2, 6, 2.5);
-  const H5 = { A: hh5(6), B: hh5(3), C: hh5(1), D: hh5(2), E: hh5(7), F: hh5(8), N: hh5(4), O: hh5(5), P: hh5(0) };   // N, O: keskitason salit, P: yläsali (3.12.2026, kirottujen torni, docs/suunnitelma_r5.md)
+  const H5 = { A: hh5(4), B: hh5(3), C: hh5(1), D: hh5(2), E: hh5(5), F: hh5(6), R: T.floors.R, N: T.floors.N, O: T.floors.O, Q: T.floors.Q, P: T.floors.P };   // tornin kerrokset: [x, lattia + 3,2, z, rx, rz, 3,2] (kulkijan lattiahaku käyttää tätä korkeutta)
   let sj5 = 5151; const j5 = (a) => { sj5 = (sj5 * 1103515245 + 12345) & 0x7fffffff; return (sj5 / 0x7fffffff - 0.5) * 2 * a; };
   c.wind([5, 10, -34], [14, 10.5, -3], 2.4, 2, 3, 0, j5);     // sisääntulokammio -> itäkammio
   c.wind([-5, 10, -34], [-14, 10.5, -3], 2.4, 2, 3, 0, j5);   // sisääntulokammio -> länsikammio
@@ -629,13 +655,15 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1], 10, "overhang", -1);
-  R.r5.cave = c.bounds({ ymax: 40 });
+  R.r5.cave = c.bounds({ ymax: 54 });
   setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];
-  R.r5.lights = [{ pos: [0, 12, 0], color: [0.7, 0.5, 1.0], energy: 14, range: 50 }, { pos: [0, 24, 0], color: [0.4, 0.9, 1.0], energy: 12, range: 40 }, { pos: [17, 10, 0], color: [0.6, 0.6, 1.0], energy: 8, range: 28 }];
+  const tf = T.floors;
+  // valo (T5 tarkentaa): kylmä kajo ontelon katon raosta tornin laen yllä (vihje "ylös ja ulos"); kristallit vain ontelon seinissä
+  R.r5.lights = [{ pos: [3, 48, -2], color: [0.55, 0.7, 1.0], energy: 6, range: 30 }, { pos: [-19, 13, 9], color: [0.7, 0.5, 1.0], energy: 7, range: 24 }, { pos: [18, 12, -9], color: [0.6, 0.6, 1.0], energy: 6, range: 22 }];
   R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] },
-    // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, keskitaso, huippu ja tyhjä makuusija; y = lattian korkeusvihje (kerroksellinen torni); ylin kohta on rampin pään tasanne (y noin 22), yläsalin pohjoinen tasanne ei ole kävellen saavutettavissa
-    { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-9, -1], y: 13.6 }, { kind: "mark_top", pos: [12.5, -5], y: 22 }, { kind: "stone_bed", pos: [9.5, 2.5], y: 22 }];
+    // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, kerros 3 (laskijan seinä), laki ja tyhjä makuusija; y = kerroksen lattia (tornin kerrokset ovat päällekkäin)
+    { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-1.4, 1.4], y: +(tf.O[1] - 3.2).toFixed(2) }, { kind: "mark_top", pos: [2.6, -2.2], y: +(tf.P[1] - 3.2).toFixed(2) }, { kind: "stone_bed", pos: [-2.4, 2.0], y: +(tf.P[1] - 3.2).toFixed(2) }];
 }
 
 // ---------- r6: ulkoalue (kumpuileva maasto, kumpareet ja kallioharjanteet, luolansuu) ----------

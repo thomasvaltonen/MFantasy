@@ -1,5 +1,6 @@
 extends Node3D
 ## Kehittäjätyökalu: kuva alueen kohdasta. Käyttö: godot --path . debug/point_shot.tscn -- <kuva> <alue> <x> <y> <z> <katse x> <katse y> <katse z> [<kuva> <x> <y> <z> <kx> <ky> <kz> ...]
+## SHOT_LAMP="energia,kantama" (oletus 2.2,16; laajat yleiskuvat), SHOT_AMBIENT=0.3 (alueen ambientin alaraja).
 ## Ympäristömuuttuja SHOT_FLAGS="a,b": maailman liput päälle ennen rakennusta (esim. vault_r4_outer,vault_r4_inner: holvin ovet auki).
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -7,7 +8,7 @@ func _ready() -> void:
 	for f in OS.get_environment("SHOT_FLAGS").split(",", false):
 		GameState.world.flags[f] = true
 	var r := Region.new()
-	r.ambient_floor = 0.3
+	r.ambient_floor = float(OS.get_environment("SHOT_AMBIENT")) if OS.get_environment("SHOT_AMBIENT") != "" else 0.3
 	add_child(r)
 	var done := [false]
 	r.build_finished.connect(func() -> void: done[0] = true)
@@ -18,8 +19,9 @@ func _ready() -> void:
 	cam.current = true
 	var own := OmniLight3D.new()
 	own.light_color = Color(1.0, 0.85, 0.65)
-	own.light_energy = 2.2
-	own.omni_range = 16.0
+	var lamp := OS.get_environment("SHOT_LAMP").split(",", false)
+	own.light_energy = float(lamp[0]) if lamp.size() > 0 else 2.2
+	own.omni_range = float(lamp[1]) if lamp.size() > 1 else 16.0
 	add_child(own)
 	var guard := 0
 	while not done[0] and guard < 6000:

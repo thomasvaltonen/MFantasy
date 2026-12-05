@@ -38,7 +38,7 @@ func test_only_the_thrown_live_in_the_tower() -> void:
 
 
 func test_speakers_stand_on_their_floors() -> void:
-	var want := {"cursed_counter": [12.0, 19.0], "cursed_keeper": [17.0, 23.0], "cursed_whisperer": [20.5, 24.5]}   # keskitaso ja rampin pään tasanne (ylin kävellen saavutettava kohta)
+	var want := {"cursed_counter": [21.0, 27.0], "cursed_keeper": [29.0, 35.0], "cursed_whisperer": [37.0, 45.0]}   # versio 2 (docs/suunnitelma_torni.md): 2., 3. kerros ja huippu
 	var found := {}
 	for e in _mine():
 		for c in (e as Node).get_children():
