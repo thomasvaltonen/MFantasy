@@ -1,6 +1,6 @@
 # Suunnitelma: hullujen goblinien torni (r5, versio 2)
 
-Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to implement the mad goblin tower"), ei toteutettu. Pohja: versio 1 (`docs/suunnitelma_r5.md`, toteutettu 3.12.), tarina `docs/story.md`, heimosuunnitelma `docs/suunnitelma_heimot.md` kohta 8. Versio 1:n hyväksytyt tekstit, puhujat, merkit ja vartijan koe säilyvät; tämä suunnitelma vaihtaa paikan, rakenteen ja hulluuden pelillisyyden.
+Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to implement the mad goblin tower"), ei toteutettu. **Käyttäjän päätökset 6.12.: ei rakennettua kivitornia (kirotut eivät pystyisi rakentamaan sellaista), luonnon kalliotorni; alue pysyy vapaaehtoisena sivupolkuna.** Pohja: versio 1 (`docs/suunnitelma_r5.md`, toteutettu 3.12.), tarina `docs/story.md`, heimosuunnitelma `docs/suunnitelma_heimot.md` kohta 8. Versio 1:n hyväksytyt tekstit, puhujat, merkit ja vartijan koe säilyvät; tämä suunnitelma vaihtaa paikan, rakenteen ja hulluuden pelillisyyden.
 
 ## 1. Lähtötilanne (versio 1)
 - Geometria (`tools/gen_regions.js` r5): SDF-luola, jossa alakehä (y 9), puolikas keskikehä (y 19), yläsali (y 30), keskikuilu ja kaksi spiraaliramppia; 15 tilaa (A–M alakehällä ja sen ulkopuolella, N/O keskitasolla, P yläsali).
@@ -16,26 +16,27 @@ Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to impleme
 6. **Ei syytä tulla:** r5 on r3:n sivuhaara ilman palkintoa (r5:n aarrehuone poistettiin 6.12. keskeneräisessä työssä; TEHTAVAT.md:n esimerkki aarrehuoneesta oli juuri "r5:n toinen kerros").
 
 ## 3. Tavoite (pelikokemus)
-- Pelaaja astuu korkeaan pystysuoraan luolaonteloon, jonka keskellä seisoo sortuva kivitorni. Torni näkyy kokonaisuutena heti sisääntulosta (tavoite ja mittakaava yhdellä silmäyksellä).
+- Pelaaja astuu korkeaan pystysuoraan luolaonteloon, jonka keskellä nousee luonnon kalliotorni (veden ja ajan kovertama kivipilari) lähes kattoon asti. Torni näkyy kokonaisuutena heti sisääntulosta (tavoite ja mittakaava yhdellä silmäyksellä).
 - Nousu on alueen rakenne: jokainen kerros on selvästi oma tilansa, ja hulluus vähenee ylöspäin (juuri: riivatut laumat; keskikerrokset: puoliksi selväjärkiset; huippu: viimeinen selväjärkisten piiri).
 - Hulluus on vaara ja tilaisuus: riivatut ovat arvaamattomia, mutta niiden kohtaukset avaavat hiiviskelyn, ohituksen ja yllyttämisen (näytös I kohta f, oveluus opportunismina).
 - Huipulla tarinan palkinto (legenda, merkit ylös ja ulos) ja yksi luolan harvinaisista aarrehuoneista toisessa kerroksessa (käyttäjän oma esimerkki).
 
 ## 4. Ratkaisu lyhyesti
-1. **Rakennettu torni luolaontelossa.** Kings Temple -kitin Modular Temple (`assets/_source/could_use/kings_temple_kit_owner/`, 213 osaa: kaarevat lattiat, tornin parvekkeet, siltarampit, isot pylväät, sortuneet lattiapalat, rauniot, liput, matot, maljakot, mekanismiosat) käytetään **yhtenä kokonaisuutena tässä yhdessä paikassa** (sääntö: kitit kokonaisuuksina, `docs/style.md`). Perustelu paikalle (sääntö "sopii luontevasti"): muinainen temppelitorni on vanhempi kuin kirotut; heitetyt hakeutuivat sen suojaan, ja hulluus näkyy sen pinnassa (raapustukset, luukasat, barrikadit, revityt liput). Kirottujen rakentajia ei nimetä (kirouksen alkuperä pysyy auki).
-2. **SDF-luola vain ontelona ja juurena.** Alakehän ulkopuoliset kammiot (A–M) jäävät juureksi; keskikuilu, spiraalit, keskikehä ja yläsali korvataan yhdellä korkealla ontelolla (säde noin 24 m, korkeus noin 50 m), jonka pohjalla torni seisoo.
-3. **Hulluus järjestelmänä** `Enemy`-tilakoneessa, data `monsters.json`/`survival.json` (luku 6).
-4. **Versio 1:n tarina siirretään kerroksiin** (puhujat, merkit, vartijan koe ennallaan).
+1. **Luonnon kalliotorni luolaontelossa.** Torni on kallio, ei rakennelma: vesi on koverranut pilarin sisään kammioita, kuiluja ja ikkunamaisia aukkoja, ja ulkopinnalla on luonnon hyllyjä. Kirotut ovat vain **muokanneet** sitä karkeasti omilla voimillaan: pinotut kiviaskelmat jyrkissä kohdissa, kaivetut jalansijat, kivikasabarrikadit, luukasat, raapustukset, lohkotut makuuhyllyt. Ei puuta (luola vain kiveä, päätös 25.11.), ei kittejä eikä muurattuja rakenteita. Perustelu (sopii luontevasti): kallio on vanhempi kuin kirotut; he nousevat sen sisällä, koska ylempänä on suojaa alhaalla riehuvilta.
+2. **Kaikki SDF-geometriana.** Alakehän ulkopuoliset kammiot (A–M) jäävät juureksi; versio 1:n keskikuilu, spiraalit, keskikehä ja yläsali korvataan yhdellä korkealla ontelolla (säde noin 24 m, korkeus noin 50 m) ja sen keskelle kalliopilarilla (säde noin 10–12 m), jonka sisään kerrokset kaiverretaan. Koska kerrokset ovat kiinteän kallion sisällä, rampit eivät enää syö lattioita (versio 1:n vika).
+3. **Vapaaehtoinen sivupolku** r3:lta kuten nyt; kriittinen reitti ei kulje tornin kautta.
+4. **Hulluus järjestelmänä** `Enemy`-tilakoneessa, data `monsters.json`/`survival.json` (luku 6).
+5. **Versio 1:n tarina siirretään kerroksiin** (puhujat, merkit, vartijan koe ennallaan).
 
 ## 5. Rakenne
 | Taso | Korkeus (arvio) | Tila | Asukkaat ja sisältö |
 |---|---|---|---|
 | Juuri | y 9 | A–M (nykyiset) + ontelon pohja tornin ympärillä | Riivatut laumoina, pesä tornin juurella (sosiaalinen pesätyyppi), `mark_root`. Pimeä; valo vain pesän tulesta. |
-| Kerros 1 (pohja) | y 10–14 | tornin sisäpiha, sortunut ovi | Riivattuja, barrikadit, luukasat. Ensimmäinen ramppi ylös; yksi sortunut lattia pakottaa kiertämään ulkoparveketta. |
-| Kerros 2 | y 18–20 | kaareva lattia + parvekekehä | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu aarrehuone** (rooms.json `security`: vartija + avausehto; pääsy vain sortuneen lattian alta ryömimällä tai mekanismilla). Riivattuja yksittäin. |
+| Kerros 1 (pohja) | y 10–14 | pilarin juuren onkalo, matala sisäänkäynti | Riivattuja, kivikasabarrikadit, luukasat. Ensimmäinen nousu sisäkuilua pinottuja kiviaskelmia pitkin; yksi romahtanut kohta pakottaa kiertämään ulkohyllyn kautta. |
+| Kerros 2 | y 18–20 | sisäkammio + ikkuna-aukot ulkohyllylle | Puoliksi selväjärkiset (N:n `killed_lucid`), **piilotettu aarrehuone** (rooms.json `security`: vartija + avausehto; luonnon onkalo, pääsy ahtaasta ryömintäraosta, ei rakennettua ovea). Riivattuja yksittäin. |
 | Kerros 3 | y 26–28 | Laskuria seinä (O) | Laskija, `mark_mid`, **lepopaikka** (selväjärkisten alue: ensimmäinen turvallinen tallennus tornissa). |
 | Kerros 4 | y 34–36 | portaat huipulle | Portaiden vartija ja koe (versio 1:n ehdot). |
-| Huippu | y 42–44 | avoin parveke ontelon katon alla | Kuiskaaja, `mark_top`, `stone_bed`; merkki osoittaa ylös ja ulos. Yksisuuntainen pudotus/liuku takaisin juurelle (ei paluukävelyä alas). |
+| Huippu | y 42–44 | pilarin laki ontelon katon alla (avoin hylly) | Kuiskaaja, `mark_top`, `stone_bed`; merkki osoittaa ylös ja ulos. Yksisuuntainen liuku tai pudotus syvään veteen ontelon pohjalle (ei paluukävelyä alas; uinti on jo olemassa). |
 
 Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat tilat. Kulkijoiden ja merkkien koordinaatit lasketaan tornin datasta, ei kovakoodata.
 
@@ -50,21 +51,21 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 - Testi: `tests/fast/test_madness.gd` (kohtauksen valinta siemenellä, oma vahinko vain frenzyssä, epäröinti kerran, freeze heikentää aisteja).
 
 ## 7. Tekninen toteutus
-- **Kitin tuonti:** obj -> glb Blenderillä (`tools/blender_process.py`), **kitin oma mittakaava säilytetään** (ei 1 m normalisointia; modulaarinen ruudukko mitataan ensin). Tuodut `assets/props_meshy/temple_*.glb`; lähteet `could_use/` -> `used/`; CREDITS.md (lue kitin lisenssi; omistajan paketti, hyväksytty). Esikatselu `debug/tower_preview.tscn`.
-- **Torni datana:** `data/tower.json` (kerrokset: korkeus, kaaren lohkot, sortuneet kohdat, rampit, parvekkeet, proppien paikat) ja kokoaja `world/mad_tower.gd` (malli `world/ruin_vault.gd`: osien lista, yksi solmu, tila WorldState-lipuissa). Toistuvat osat MultiMeshinä, törmäykset StaticBody-kerros 1, jolloin `Region._bake_navigation` jäsentää ne (PARSED_GEOMETRY_STATIC_COLLIDERS).
-- **Rampit ja navigointi:** rampin kaltevuus alle luokkien `slope`-rajan (tarkista `NAV_CLASSES`); kerroksen reunoille kaiteet (kitin railing) myös törmäyksinä, ettei olento putoa. Tarkistus `debug/room_reach.tscn`, `debug/nav_probe2.tscn`.
-- **Tilat rakennetussa paikassa:** `spaces.json`-tilat sidotaan nyt SDF-saleihin (`H5` = `c.c.halls`). Lisää tilalle mahdollisuus kiinteään keskipisteeseen ja säteeseen (`hall_override`), jotta tornin kerrokset ovat tiloja.
-- **Geometria (`gen_regions.js` r5):** poista keskikuilu, spiraalit, keskikehä ja yläsali; lisää ontelo; säilytä sisääntulo, siirtymä `from_r3`, alakehän kammiot ja niiden `wind`-käytävät (satunnaislukujen kulutus säilytettävä, jotta r6 ei siirry; ks. r6:n `rnd()`-kommentti). Ajon jälkeen `bake_sites.gd`.
+- **Kiven kaiverrus kallion sisään (uusi SDF-ominaisuus):** `core/cave_sdf.gd` täyttää nyt `solids`-kalliot ilmatilan **jälkeen** (`d = -smin(-d, sd)`), joten pilarin sisään ei voi kaivertaa käytäviä nykyisillä `tube`/`hall`-primitiiveillä. Lisätään myöhäinen kaiverrus (`bores`: putket ja salit, jotka vähennetään kallioista; sama muoto kuin `tubes`/`halls`, käsitellään solidien ja laattojen jälkeen). Testit `test_cave_mesh`, `test_cave_islands` (audit) vain tälle muutokselle.
+- **Pilari:** yksi leveä pystykapseli (`solid`, pillar-sääntö sr.y >= 1,8 x leveys) tai pinottu kapselisarja, jonka kohina tekee pinnasta epäsäännöllisen; ulkohyllyt pieninä vaakasoikioina pilarin kylkeen (kalliouloke = oikea lattia), ikkuna-aukot lyhyinä bore-putkina ulkopintaan.
+- **Kerrokset ja nousu:** kerrokset bore-saleina, nousut bore-putkina (kierre tai siksak pilarin sisällä), kaltevuus alle navigointiluokkien `slope`-rajan (`NAV_CLASSES`); jyrkimmät kohdat pinottuina kiviaskelmina (`stepping_stones`-tyyppiset matalat soikiot tai olemassa olevat 24 kytkemätöntä kivimallia `assets/props_meshy/`, ks. CLAUDE.md B:n tehtävät (2)). Kirottujen muokkaukset rekvisiittana (`props.json`: kivikasat, luut, raapustukset), ei uusia malleja.
+- **Tilat:** `spaces.json`-tilat sidotaan SDF-saleihin (`H5` = `c.c.halls`); bore-salit lisätään samaan luetteloon tai tilalle annetaan kiinteä keskipiste ja säde (`hall_override`), jotta kerrokset ovat tiloja.
+- **Geometria (`gen_regions.js` r5):** poista keskikuilu, spiraalit, keskikehä ja yläsali; lisää ontelo, pilari ja bore-kerrokset; säilytä sisääntulo, siirtymä `from_r3`, alakehän kammiot ja niiden `wind`-käytävät (satunnaislukujen kulutus säilytettävä, jotta r6 ei siirry; ks. r6:n `rnd()`-kommentti). Ajon jälkeen `bake_sites.gd`.
 - **Pesä:** n2 sosiaaliseen pesätyyppiin (`sprawl` tai `adit`) tornin juurelle; `test_dens` vihreäksi.
-- **Valo (perusteltu):** juuri pimeä; selväjärkisten kerroksissa hiilloksia (he pitävät tulta), huipulla ontelon katon raosta heikko kajo (vihje "ylös ja ulos"). Kristallivalot pois tai enintään 1.
+- **Valo (perusteltu):** juuri pimeä; selväjärkisten kerroksissa pieniä hiilloksia kivisyvennyksissä (he pitävät tulta), ikkuna-aukoista ontelon heikko kajo, huipulla katon raosta valojuova (vihje "ylös ja ulos"). Kristallivalot pois tai enintään 1.
 - **Ääni:** perheääni `voices.families.cursed` (mutina, nauru, kuiskaus; `tools/synth_sfx.py` + pakettien käyttämättömät), ontelon kaiku tunnelmaan.
 - **Malli (valinnainen, viimeisenä):** kirottujen erottuvuus pimeässä: sävy + hehkuvat silmät tai käyttäjältä uusi malli; ei ennen pelitestiä.
 
 ## 8. Vaiheet (kukin pelattava lopussa)
 | # | Työ | Testit ja tarkistus |
 |---|---|---|
-| T0 | Kitin tuonti, mittaus, esikatselu, CREDITS | kuvat esikatselusta; `audit_assets.py --check` |
-| T1 | Ontelo + torni (kerrokset, rampit, parvekkeet, sortumat), tilat, navigointi | `test_cursed_tower` (päivitetty: jokainen kerros saavutettavissa), `room_reach r5`, kuvat jokaisesta kerroksesta pelaajan kulmasta (`space_shots`), proppitarkistus r5 |
+| T0 | Myöhäinen kaiverrus (`bores`) SDF:ään + pieni koepilari testimaailmassa | `test_cave_mesh`, kuva koepilarista |
+| T1 | Ontelo + kalliopilari (kerrokset, sisänousut, ulkohyllyt, ikkuna-aukot), tilat, navigointi | `test_cursed_tower` (päivitetty: jokainen kerros saavutettavissa), `room_reach r5`, kuvat jokaisesta kerroksesta pelaajan kulmasta (`space_shots`), proppitarkistus r5 |
 | T2 | Asukkaat kerroksittain, pesä, versio 1:n tarina ja merkit kerroksiin, lepopaikka | `test_dens`, `test_dialogue`, `test_cursed_tower` |
 | T3 | Hulluus-järjestelmä | `test_madness` (uusi), `fast` |
 | T4 | Aarrehuone kerrokseen 2 (lukitus/vartija), yksisuuntainen paluu huipulta | `test_cursed_tower`, kuvat |
@@ -72,12 +73,12 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 | T6 | Läpipeluumittari r3 -> r5 -> huippu (`debug/playthrough_run.tscn` sivuhaara), fps (`debug/fps_probe.tscn`), rakennusaika (`SLICE_LOG=1`), dokumentit (CLAUDE.md, status, decisions), koko sarja testikopiossa, vienti | `node tools/run_tests.js all` kerran |
 
 ## 9. Riskit
-- Kitin osien törmäys ja navigointiverkko (kaarevat lattiat, rampit): mitataan T1:ssä ennen sisältöä.
-- Suorituskyky: noin 150–250 osaa; MultiMesh + piirtoraja, mittaus T6.
-- Kahden muinaisen kitin tyylit (r4:n kivikansan kitti ja tämä): vertailukuvat T0:ssa; tarvittaessa yhteinen sävytys (`TINT`).
+- Bore-kaiverrus voi tehdä ohuita seiniä tai irrallisia kalliosaaria (verkon reiät, `test_cave_islands`): pidä seinämäpaksuus vähintään 2 m, tarkista kuvista ulko- ja sisäpuolelta.
+- Navigointi jyrkissä sisänousuissa ja pinotuissa askelmissa: mitataan T1:ssä ennen sisältöä (`room_reach`, `nav_probe2`).
+- Rakennusaika ja verkon koko: korkea ontelo kasvattaa SDF-aluetta (`bounds ymax`); mittaus `SLICE_LOG=1`.
+- Mittakaava: pilarin pitää näyttää tornilta eikä tavalliselta tukipilarilta (korkeus/leveys noin 4:1, juurelta näkyy laki); kuvat juurelta ja sisääntulosta.
 - Keskeneräinen työpuu 6.12. (aarrehuoneiden poisto, `world/region.gd`, `gen_regions.js`): aloita vasta, kun se on commitoitu, ettei muutokset sekoitu.
 
-## 10. Kysymykset käyttäjälle (spoilerittomat)
-1. Rakennettu kivitorni ison luolaontelon sisällä (suositus) vai luonnon kalliosta muotoutunut torni?
-2. Pysyykö alue vapaaehtoisena sivupolkuna (suositus) vai tuleeko siitä pakollinen osa reittiä?
-Oletukset, jos vastausta ei tule: 1 = rakennettu, 2 = vapaaehtoinen.
+## 10. Käyttäjän päätökset (6.12.2026)
+1. Ei rakennettua kivitornia: kirotut eivät pystyisi rakentamaan sellaista. Torni on luonnon kalliota, jota kirotut ovat vain karkeasti muokanneet.
+2. Alue pysyy vapaaehtoisena sivupolkuna.
