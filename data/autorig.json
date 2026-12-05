@@ -187,6 +187,30 @@
   "arm_min_y": 0.6,
   "arm_max_y": 0.92
  },
+ "skel_horned": {
+  "static": "res://assets/generated/undead/skel_horned.glb",
+  "out": "res://assets/generated/undead/skel_horned_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
+ },
+ "skel_warrior": {
+  "static": "res://assets/generated/undead/skel_warrior.glb",
+  "out": "res://assets/generated/undead/skel_warrior_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
+ },
+ "death_knight": {
+  "static": "res://assets/generated/undead/death_knight.glb",
+  "out": "res://assets/generated/undead/death_knight_rigged.scn",
+  "shoulder_x": 0.0,
+  "arm_min_x": 0.14,
+  "arm_min_y": 0.6,
+  "arm_max_y": 0.92
+ },
  "forest_guardian": {
   "static": "res://assets/generated/forest_guardian/forest_guardian_static.glb",
   "out": "res://assets/generated/forest_guardian/forest_guardian_rigged.scn",

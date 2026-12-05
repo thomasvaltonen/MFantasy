@@ -234,6 +234,40 @@
    0
   ]
  },
+ "beast_crystal_dragon": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/crystal_dragon.glb",
+  "scale": 3.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 0,
+  "move_ref": 2,
+  "blend_scale": 2,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Walk",
+   "sprint": "Walk",
+   "telegraph": "Attack",
+   "death": "Die"
+  },
+  "loop": [
+   "Idle",
+   "Walk"
+  ],
+  "strike_at": 0.95,
+  "attack_len": 1.708,
+  "death_rot": [
+   -90,
+   0,
+   0
+  ],
+  "keep_color": true,
+  "_comment": "5.12.2026: käyttäjän Meshy-lohikäärme (assets/_source/used/Meshy_AI/Characters/), kevennetty 20 k kolmioon ja riggattu vanhan lohikäärmeen luurangolla ja animaatioilla (tools/rig_beast.py, luurangon pää -Y)."
+ },
  "spider": {
   "kind": "scene",
   "scene": "res://assets/converted/spider.glb",
@@ -427,6 +461,39 @@
   ],
   "scene": "res://assets/generated/hydra.glb",
   "scale": 0.75
+ },
+ "cursed_wraith": {
+  "kind": "scene",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.6,
+  "anims": {
+   "idle": "IDLE",
+   "walk": "WALK",
+   "jog": "WALK",
+   "sprint": "WALK",
+   "telegraph": "ATTACK",
+   "death": "DIE"
+  },
+  "loop": [
+   "IDLE",
+   "WALK"
+  ],
+  "strike_at": 0.5,
+  "attack_len": 1.25,
+  "death_rot": [
+   0,
+   0,
+   0
+  ],
+  "scene": "res://assets/generated/ember_wraith.glb",
+  "scale": 0.92,
+  "lift": 0.18,
+  "_comment": "5.12.2026: käyttäjän Meshy-aave (assets/_source/used/Meshy_AI/Characters/), blender_process creature: kevennys 12 k, proseduraalinen selkärankaketju ja animaatiot."
  },
  "orc": {
   "kind": "scene",
@@ -1973,7 +2040,7 @@
  "beast_magma_gecko": {
   "kind": "scene",
   "scene": "res://assets/generated/beasts/magma_gecko.glb",
-  "scale": 0.25,
+  "scale": 0.48,
   "tint": [
    1,
    1,
@@ -2505,6 +2572,102 @@
   ],
   "strike_at": 0.45,
   "attack_len": 1.0
+ },
+ "undead_skel_warrior": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_warrior_rigged.scn",
+  "scale": 0.85,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), blender_process humanoid + bake_autorig (data/autorig.json)."
+ },
+ "undead_horned": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/skel_horned_rigged.scn",
+  "scale": 0.85,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.8,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), blender_process humanoid + bake_autorig (data/autorig.json)."
+ },
+ "undead_death_knight": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/undead/death_knight_rigged.scn",
+  "scale": 1.05,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 1.6,
+  "keep_color": true,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), blender_process humanoid + bake_autorig (data/autorig.json)."
  },
  "forest_guardian": {
   "kind": "scene",

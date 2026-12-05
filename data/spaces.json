@@ -1798,7 +1798,7 @@
    },
    {
     "id": "w10",
-    "species": "rattling_skeleton",
+    "species": "horned_boneguard",
     "space": "B",
     "route_to": "C",
     "off": [
@@ -1820,7 +1820,7 @@
    },
    {
     "id": "w4",
-    "species": "helmed_skeleton",
+    "species": "death_knight",
     "space": "H",
     "route_to": "D"
    },
@@ -9741,7 +9741,7 @@
    },
    {
     "id": "w5",
-    "species": "cursed_goblin",
+    "species": "hollow_wraith",
     "space": "J",
     "route_to": "K"
    },

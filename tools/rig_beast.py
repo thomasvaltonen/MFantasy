@@ -12,13 +12,22 @@ head_dir = argv[4] if len(argv) > 4 else "-y"
 rig_head = argv[5] if len(argv) > 5 else "+x"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=rig_src)
+if rig_src.lower().endswith((".glb", ".gltf")):
+    bpy.ops.import_scene.gltf(filepath=rig_src)
+else:
+    bpy.ops.import_scene.fbx(filepath=rig_src)
+budget = int(argv[6]) if len(argv) > 6 else 20000
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+if arm.parent is not None:   # glTF: luuranko tyhjän solmun alla; irrotetaan maailmasijainti säilyttäen
+    mw = arm.matrix_world.copy(); arm.parent = None; arm.matrix_world = mw
+    bpy.context.view_layer.update()
 # työskentelykehys: luurangon pää +X; käännetään lopuksi takaisin, jotta pelin yaw pysyy vanhan eläimen arvossa
 if rig_head == "-y":
-    arm.rotation_euler.z += 1.5707963
+    arm.matrix_world = Matrix.Rotation(1.5707963, 4, "Z") @ arm.matrix_world
     bpy.context.view_layer.update()
-old = [o for o in bpy.data.objects if o.type == "MESH"]
+old = [o for o in bpy.data.objects if o.type == "MESH" and o.parent is not None]   # glTF-tuonnin luunäyttöpallo (ei vanhempaa) pois mitoista
+for o in [o for o in bpy.data.objects if o.type == "MESH" and o.parent is None]:
+    bpy.data.objects.remove(o, do_unlink=True)
 pts = [o.matrix_world @ Vector(c) for o in old for v in [None] for c in o.bound_box]
 o_min = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 o_max = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -33,8 +42,10 @@ o_half = sum(abs(p.y - o_cy) for p in feet) / len(feet)
 for o in old:
     bpy.data.objects.remove(o, do_unlink=True)
 
+before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=new_src)
-ms = [o for o in bpy.data.objects if o.type == "MESH"]
+new_objs = [o for o in bpy.data.objects if o not in before]
+ms = [o for o in new_objs if o.type == "MESH"]
 bpy.ops.object.select_all(action="DESELECT")
 for o in ms:
     o.select_set(True)
@@ -45,9 +56,14 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 if len(ms) > 1:
     bpy.ops.object.join()
 mesh = bpy.context.view_layer.objects.active
-for o in list(bpy.data.objects):
-    if o.type == "EMPTY":
+for o in new_objs:
+    if o.type == "EMPTY" and o.name in bpy.data.objects:
         bpy.data.objects.remove(o, do_unlink=True)
+tris = sum(len(p.vertices) - 2 for p in mesh.data.polygons)
+if tris > budget:
+    dm = mesh.modifiers.new("dec", "DECIMATE"); dm.ratio = budget / tris
+    bpy.ops.object.modifier_apply(modifier="dec")
+    print("DECIMATED", tris, "->", sum(len(p.vertices) - 2 for p in mesh.data.polygons))
 if head_dir == "+y":
     mesh.data.transform(Matrix.Rotation(3.14159265, 4, "Z"))
     mesh.data.update()
@@ -65,7 +81,13 @@ vs = [v.co for v in mesh.data.vertices]
 n_min = min(v.x for v in vs); n_max = max(v.x for v in vs)
 low = [v for v in vs if v.z < o_min.z + 0.08 * (max(w.z for w in vs) - o_min.z)]
 mid = (n_min + n_max) / 2
-fr = [v for v in low if v.x > mid]; hd = [v for v in low if v.x <= mid]
+# etu- ja takajalat: kahden ryhmän k-keskiarvo x-suunnassa (pitkä häntä siirtää keskikohtaa)
+ca, cb = min(v.x for v in low), max(v.x for v in low)
+for _ in range(20):
+    hd = [v for v in low if abs(v.x - ca) <= abs(v.x - cb)]; fr = [v for v in low if abs(v.x - ca) > abs(v.x - cb)]
+    if not hd or not fr:
+        break
+    ca = sum(v.x for v in hd) / len(hd); cb = sum(v.x for v in fr) / len(fr)
 n_front = sum(v.x for v in fr) / len(fr); n_hind = sum(v.x for v in hd) / len(hd)
 n_half = sum(abs(v.y - o_cy) for v in low) / len(low)
 print("LANDMARKS old", round(o_min.x, 2), round(o_hind, 2), round(o_front, 2), round(o_max.x, 2), "half", round(o_half, 2),
@@ -129,7 +151,7 @@ for img in bpy.data.images:
     if img.size[0] > tex_px:
         img.scale(tex_px, int(img.size[1] * tex_px / img.size[0]))
 if rig_head == "-y":
-    arm.rotation_euler.z -= 1.5707963
+    arm.matrix_world = Matrix.Rotation(-1.5707963, 4, "Z") @ arm.matrix_world
     bpy.context.view_layer.update()
 for a in bpy.data.actions:
     a.name = a.name.split("|")[-1]   # "WolfArmature|WolfArmature|Idle" -> "Idle"
