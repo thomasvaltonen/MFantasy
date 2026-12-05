@@ -1,11 +1,11 @@
 """Tekoälymallien tuontiputki. Käyttö: python tools/import_generated.py [tiedostonimi_osa]
-Lukee kansion `assets/_source/generated/` GLB-tiedostot. Jokaisen vieressä on samanniminen .txt, jossa on kolme riviä:
+Lukee kansion `assets/_source/incoming/` (5.12.2026; aiemmin _source/generated) GLB-tiedostot. Jokaisen vieressä on samanniminen .txt, jossa on kolme riviä:
   1. mikä (esim. "Spider Queen")   2. työkalu (esim. "TRELLIS.2")   3. ihmismäinen: kyllä / ei
 Jos .txt puuttuu, se luodaan: mikä tiedostonimestä, työkalu TRELLIS.2, ihmismäisyys "ei" (tarkista malli ja korjaa tarvittaessa).
-Vaiheet: (1) alkuperäinen kopioidaan kansioon assets/_source/generated/, (2) Blender käsittelee (tools/blender_process.py: kevennys,
+Vaiheet: (1) alkuperäinen kopioidaan kansioon assets/_source/incoming/, (2) Blender käsittelee (tools/blender_process.py: kevennys,
 tekstuurit, matta materiaali, origo, mittakaava, riggaus rakenteen mukaan) -> assets/generated/<tunnus>.glb, (3) tila kirjataan
 data/generated.json:iin (tunnus, tyyppi, kolmiot, mitat, rigi, tila: valmis / tarvitsee_mixamon / epäonnistui + syy).
-Ihmismäiset: Mixamo-valmistelu (tools/export_for_mixamo.py) kansioon assets/_source/generated/mixamo/; tila "tarvitsee_mixamon".
+Ihmismäiset: Mixamo-valmistelu (tools/export_for_mixamo.py) kansioon assets/_source/incoming/mixamo/; tila "tarvitsee_mixamon".
 Pelikäyttö (models.json, monsters.json) ja CREDITS.md ovat käsin hallittuja ja tarkistetaan testissä (tests/fast/test_generated.gd)."""
 import json
 import os
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEEP_DIR = os.path.join(ROOT, "assets", "_source", "generated")
+KEEP_DIR = os.path.join(ROOT, "assets", "_source", "incoming")
 SRC_DIR = KEEP_DIR   # sisääntulokansio ja arkisto ovat sama (22.11.: erillinen "generated glb models" oli kaksoiskappale); lisää uusi <nimi>.glb ja <nimi>.txt tähän
 OUT_DIR = os.path.join(ROOT, "assets", "generated")
 REG = os.path.join(ROOT, "data", "generated.json")
@@ -76,7 +76,7 @@ def main():
             md = os.path.join(KEEP_DIR, "mixamo")
             r = run_blender([os.path.join(ROOT, "tools", "export_for_mixamo.py"), "--", os.path.join(SRC_DIR, fn), md, mid, "20000"])
             entry["status"] = "tarvitsee_mixamon" if r.returncode == 0 else "epäonnistui"
-            entry["reason"] = "ihmismäinen: lataa %s Mixamoon (kansio assets/_source/generated/mixamo), vie rigattuna ja animaatioiden kanssa takaisin" % mid
+            entry["reason"] = "ihmismäinen: lataa %s Mixamoon (kansio assets/_source/incoming/mixamo), vie rigattuna ja animaatioiden kanssa takaisin" % mid
         else:
             r = run_blender([os.path.join(ROOT, "tools", "blender_process.py"), "--", os.path.join(SRC_DIR, fn), out, kind, rep_path])
             if r.returncode != 0 or not os.path.exists(out):

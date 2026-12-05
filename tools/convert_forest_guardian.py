@@ -1,4 +1,4 @@
-"""Metsänvartijan (assets/_source/forest_guardian_owner, CC0) muunnos peliin: FBX -> yksi verkko, tekstuurit, 1,83 m korkeus, origo jalkojen välissä,
+"""Metsänvartijan (assets/_source/forest_guardian_owner, CC0; lähde poistettu 5.12.2026, tulos assets/generated/forest_guardian; palautus gitin historiasta) muunnos peliin: FBX -> yksi verkko, tekstuurit, 1,83 m korkeus, origo jalkojen välissä,
 kasvot -Y (Blenderissä; Godotissa +Z). Tulos: assets/generated/forest_guardian/forest_guardian_static.glb (+ esikatselukuvat argumentin kansioon).
 Käyttö: blender -b --python tools/convert_forest_guardian.py -- <repo-juuri> [esikatselukansio]"""
 import bpy, sys, os, mathutils, math

@@ -1,4 +1,4 @@
-"""Meshy-esinemallien eräkäsittely (puut, talot, kylän esineet): assets/_source/Meshy_AI/<kansio>/Meshy_AI_model.glb
+"""Meshy-esinemallien eräkäsittely (puut, talot, kylän esineet): assets/_source/incoming/<kansio>/Meshy_AI_model.glb (5.12.2026: tuodut lähteet poistettu, uudet tähän)
 -> Blender (tools/blender_process.py, tyyppi object: kevennys, 512 px, matta, origo pohjaan, pisin mitta 1 m) -> assets/<ulos>/<tunnus>.glb.
 Käyttö: python tools/import_meshy_props.py [--out outdoor_meshy] [--match 10k_Low_Poly|Clean_Big] [--force] [--only tunnus1,tunnus2]
 Tunnus: kansion nimestä ilman etuliitettä Meshy_AI_(10k_Low_Poly_), päivämäärää ja hajautetta, pienellä. Mittakaava (metriä) ei ole tässä: se on datassa (data/outdoor_assets.json)."""
@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "assets", "_source", "Meshy_AI")
+SRC = os.path.join(ROOT, "assets", "_source", "incoming")
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
 args = sys.argv[1:]
 out_name = args[args.index("--out") + 1] if "--out" in args else "outdoor_meshy"
