@@ -1,7 +1,7 @@
 # Assettien lähteet ja lisenssit
 
 
-> 5.12.2026: `assets/_source/` järjestettiin kahteen kansioon (`could_use/`, `incoming/`); peliin tuotujen assettien lähteet poistettiin. Alla mainitut lähdepolut `assets/_source/...` ovat historiallisia: tuomattomat lähteet ovat nyt kansiossa `assets/_source/could_use/` samalla alipolulla.
+> 5.12.2026: `assets/_source/` järjestettiin kolmeen kansioon (`used/` peliin tuotujen alkuperäiset, `could_use/` tuomattomat, `incoming/` uudet). Alla mainitut lähdepolut `assets/_source/X` ovat nyt `assets/_source/used/X` tai `assets/_source/could_use/X` (irralliset vanhat tiedostot `used/early_models/`).
 
 **Linja (17.11.2026):** kaikki vapaasti käytettävät ja ei-kaupalliset lisenssit kelpaavat, mutta jokaisen assetin lisenssi kirjataan tähän, jotta tiedetään, mitkä pitää vaihtaa ennen julkista tai kaupallista julkaisua (ilmainen Steam-julkaisu harkinnassa).
 

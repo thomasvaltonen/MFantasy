@@ -29,8 +29,9 @@ assets/meshy_work/
 # Meshy-lähteet (23.11.2026): alkuperäiset 55 Mt:n mallit ja kuva-arkit pysyvät paikallisina; käytössä käsitellyt versiot (assets/props_meshy, assets/ui/loading, assets/ui/skill_icons)
 assets/_source/could_use/Meshy_AI/
 assets/_source/could_use/references/
+assets/_source/used/Meshy_AI/
 
-# assets/_source (5.12.2026): vain kaksi kansiota. could_use = mahdollisesti myöhemmin käytettävät lähteet (ei vielä pelissä),
+# assets/_source (5.12.2026): kolme kansiota. used = peliin tuotujen assettien alkuperäiset, could_use = mahdollisesti myöhemmin käytettävät lähteet (ei vielä pelissä),
 # incoming = käyttäjän uudet tuotavat mallit (paikallinen; tuonti tools/import_generated.py ja tools/import_meshy_props.py).
 # Peliin tuodut lähteet on poistettu: käsitellyt versiot ovat assets/-kansiossa.
 assets/_source/incoming/

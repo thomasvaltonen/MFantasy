@@ -1,11 +1,11 @@
-"""Metsänvartijan (assets/_source/forest_guardian_owner, CC0; lähde poistettu 5.12.2026, tulos assets/generated/forest_guardian; palautus gitin historiasta) muunnos peliin: FBX -> yksi verkko, tekstuurit, 1,83 m korkeus, origo jalkojen välissä,
+"""Metsänvartijan (assets/_source/forest_guardian_owner, CC0; lähde 5.12.2026 alkaen assets/_source/used/forest_guardian_owner) muunnos peliin: FBX -> yksi verkko, tekstuurit, 1,83 m korkeus, origo jalkojen välissä,
 kasvot -Y (Blenderissä; Godotissa +Z). Tulos: assets/generated/forest_guardian/forest_guardian_static.glb (+ esikatselukuvat argumentin kansioon).
 Käyttö: blender -b --python tools/convert_forest_guardian.py -- <repo-juuri> [esikatselukansio]"""
 import bpy, sys, os, mathutils, math
 args = sys.argv[sys.argv.index("--") + 1:]
 root = args[0]
 prev = args[1] if len(args) > 1 else ""
-src = os.path.join(root, "assets/_source/forest_guardian_owner")
+src = os.path.join(root, "assets/_source/used/forest_guardian_owner")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=os.path.join(src, "source/modelo final.fbx"))
 tex = {"matt1": ("Mat1_Color_final.jpg", "Mat1_Normal.jpg"), "matt2": ("Mat2_Color_final.jpg", "Mat2_Normal.jpg")}

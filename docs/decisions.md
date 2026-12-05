@@ -2,10 +2,10 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
-## 2026-12-05 - Lähdevarasto assets/_source kahteen kansioon (käyttäjä)
-Päätös: `assets/_source/` sisältää vain kaksi kansiota: `could_use/` (ei vielä peliin tuodut lähteet, jotka voidaan ottaa käyttöön: kitit, Meshy-mallit, referenssikuvat, vanhat animaatiot) ja `incoming/` (käyttäjän uudet tuotavat mallit ja kuvat). Peliin tuodut lähteet poistettiin (noin 1,8 Gt): ei-gitissä olleet roskakoriin, gitissä olleet `git rm` (palautus historiasta). Tuontityökalut (`import_generated.py`, `import_meshy_props.py`, `slice_icon_sheets.py`) lukevat kansiota `incoming/`.
+## 2026-12-05 - Lähdevarasto assets/_source kolmeen kansioon (käyttäjä)
+Päätös (tarkennettu samana päivänä: alkuperäiset palautettu kansioon `used/`, ei poisteta): `assets/_source/` sisältää vain kolme kansiota: `used/` (peliin tuotujen assettien alkuperäiset),  `could_use/` (ei vielä peliin tuodut lähteet, jotka voidaan ottaa käyttöön: kitit, Meshy-mallit, referenssikuvat, vanhat animaatiot) ja `incoming/` (käyttäjän uudet tuotavat mallit ja kuvat). Tuontityökalut (`import_generated.py`, `import_meshy_props.py`, `slice_icon_sheets.py`) lukevat kansiota `incoming/`.
 Syy: käyttäjä halusi siistin varaston: yksi kansio mahdollisesti käytettäville ja yksi uusille.
-Vaikutus: jo tuotua assettia ei voi käsitellä uudelleen alkuperäisestä (esim. eri kolmiomäärä tai uusi riggi) ilman gitin historiaa tai käyttäjän alkuperäistä; ikoniarkkien uudelleenleikkaus vaatii arkin tuomisen `incoming/`:iin.
+Vaikutus: tuotu asset voidaan käsitellä uudelleen alkuperäisestä (`used/`); tuonnin jälkeen alkuperäinen siirretään `incoming/` -> `used/`.
 
 ## 2026-12-05 - Siirtymäaukot: "jos se sopii luontevasti, se on OK" (käyttäjä)
 Päätös (käyttäjä, kumoaa 26.11. "ei hehkua" ja tarkentaa 17.11./26.11. "ei porttia eikä kehystä"): (1) Valo ei ole itseisarvo eikä kielletty: aukolla voi olla valo, jos se sopii paikkaan (esim. lämmin liekki syvennyksessä, kylmä valo toisesta päästä näkyvästä tilasta); pelkässä luonnontunnelissa ei ole valoa ilman syytä. (2) Puutikkaita ei käytetä (luolan rakennettu ympäristö on kiveä, 25.11.). (3) Kehykset ja portit sallitaan, kun ympäristö perustelee ne (vanhat rauniot, jotka johtavat raunioalueelle tai aarrehuoneeseen); muuten ei kehyksiä eikä portteja. Yleisperiaate koko pelille: kun jokin sopii paikkaan luontevasti, se on OK; jos ei, sitä ei tehdä.

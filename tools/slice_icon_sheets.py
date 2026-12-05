@@ -1,11 +1,11 @@
-"""Leikkaa Meshy-ikoniarkit (5.12.2026 alkaen assets/_source/incoming; leikatut arkit poistettu) taito- ja esineikoneiksi.
+"""Leikkaa Meshy-ikoniarkit (5.12.2026 alkaen assets/_source/used/Meshy_AI/Icons) taito- ja esineikoneiksi.
 Ajo: python tools/slice_icon_sheets.py [montaasi.png]. Kartoitus: (rivi, sarake) arkin ruudukossa."""
 import glob
 import json
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
-SRC = "assets/_source/incoming/"   # 5.12.2026: leikatut arkit poistettu; uusi arkki tuodaan tähän
+SRC = "assets/_source/used/Meshy_AI/Icons/"   # 5.12.2026: leikatut arkit; uusi arkki tuodaan incoming/-kansioon ja siirretään tänne
 
 
 def lin(a, b, n):
