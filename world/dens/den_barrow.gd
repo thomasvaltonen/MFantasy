@@ -12,6 +12,7 @@ extends Nest
 var den: Dictionary = {}
 var _graves: Array = []        # [{node: Node3D, pos: Vector3 (maailma), light: OmniLight3D, rising: float (-1 = ei)}]
 var _crypt_pos := Vector3.INF
+var _crypt_taken: Array = []   # kammion esineet [xz kammion keskeltä, säde]: löytö ja kallot niiden ohi
 var _roused_t := 0.0
 var _patrol: Array = []        # tällä hetkellä tutkimassa olevat asukkaat
 var _full := false             # koko kumpu hälytetty
@@ -69,7 +70,8 @@ func _build_grave(xz: Vector2, ang: float, grng: RandomNumberGenerator) -> void:
 	stone.rotation.y = PI + grng.randf_range(-0.2, 0.2)
 	settle_part(stone)
 	var glow: Array = stone.find_children("*", "MeshInstance3D", true, false)   # nousun hehku hautakiven päälle (overlay)
-	if grng.randf() < 0.35:
+	var inner := Vector2(xz.x - global_position.x, xz.y - global_position.z).length() < 4.5   # sisäkehän haudan arkku osoittaisi alttarikiveen
+	if not inner and grng.randf() < 0.35:
 		var cof := PropKit.make("coffin", grng, 1.7, "width")   # avattu hauta: joku on jo noussut
 		node.add_child(cof)
 		cof.position = Vector3(grng.randf_range(-0.9, 0.9), 0.0, -1.6)
@@ -79,10 +81,11 @@ func _build_grave(xz: Vector2, ang: float, grng: RandomNumberGenerator) -> void:
 	for k in 2:
 		var bn := PropKit.make("bone", grng, grng.randf_range(0.35, 0.6), "width")
 		node.add_child(bn)
-		bn.position = Vector3(grng.randf_range(-1.0, 1.0), 0.03, grng.randf_range(-1.4, 0.3))
+		bn.position = Vector3(grng.randf_range(-0.9, 0.9), 0.03, grng.randf_range(-1.6, -0.5))   # hautakiven edessä: kiven törmäyslaatikko ei peitä luuta
 		bn.rotation.y = grng.randf() * TAU
-		if ground.is_valid() and not Placement.settle_node(bn, ground, 1.0, 0.5, true):
-			bn.queue_free()
+		var reg: Object = ground.get_object() if ground.is_valid() else null
+		if ground.is_valid() and (not Placement.settle_node(bn, ground, 1.0, 0.15, true) or (reg != null and reg.has_method("_flat_spot") and not reg.call("_flat_spot", bn.global_position, 0.3, 0.06))):
+			bn.queue_free()   # luu vain tasaiselle kohdalle: rinteessä se uppoaa toisesta päästään
 	var l := OmniLight3D.new()   # haudan oma valo: sammunut, syttyy vihreäksi nousun alkaessa
 	l.light_color = Color(0.45, 1.0, 0.6)
 	l.light_energy = 0.0
@@ -117,9 +120,12 @@ func _build_altar(grng: RandomNumberGenerator) -> void:
 	_put(_mound, slab, 0.0, 0.0)
 	slab.rotation.y = grng.randf() * TAU
 	for k in 2:
-		var a := grng.randf() * TAU
+		var a := PI * 0.375 + PI * float(k)   # sisäkehän hautojen väleihin, alttarikiven ohi
+		var lp := _flat_along(Vector3.ZERO, Vector3(cos(a), 0, sin(a)), 2.2, 0.5)
+		if lp.x == INF:
+			continue
 		var lamp := PropKit.make("grave_lamp", grng, 0.9, "height")
-		_put(_decor, lamp, cos(a) * 1.4, sin(a) * 1.4)
+		_put(_decor, lamp, lp.x, lp.z)
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.55, 0.95, 0.7)
 		l.light_energy = 0.7
@@ -128,12 +134,13 @@ func _build_altar(grng: RandomNumberGenerator) -> void:
 		l.position = lamp.position + Vector3(0, 0.8, 0)
 		l.add_to_group("light_sources")
 		add_child(l)
-		if k == 0:
+		if _fire == null:
 			_fire = l   # varoitusvihje välkyttää tätä
 	for k in 4:
 		var sk := PropKit.make("skull", grng, 0.22, "width")
 		var a := grng.randf() * TAU
-		_put(_decor, sk, cos(a) * grng.randf_range(1.2, 2.4), sin(a) * grng.randf_range(1.2, 2.4))
+		var rr := grng.randf_range(1.2, 1.6)
+		_put(_decor, sk, cos(a) * rr, sin(a) * rr)
 		sk.rotation.y = grng.randf() * TAU
 
 
@@ -148,13 +155,30 @@ func _build_mouth(grng: RandomNumberGenerator) -> void:
 	inward = inward.normalized()
 	var side := Vector3(-inward.z, 0, inward.x)
 	for s: float in [-1.0, 1.0]:
-		var p := mouth + inward * 1.6 + side * 2.3 * s
+		var p := _flat_along(mouth + side * 2.3 * s, inward, 1.6, 0.7)
+		if p.x == INF:
+			continue
 		var col := PropKit.make("crypt_column", grng, 3.2, "height")
 		_put(_decor, col, p.x, p.z)
-	var st := PropKit.make("grave_statue", grng, 2.0, "height")
-	var sp := mouth + inward * 3.2 + side * 3.4
-	_put(_decor, st, sp.x, sp.z)
-	st.rotation.y = atan2(inward.x, inward.z)
+	var sp := _flat_along(mouth + side * 3.4, inward, 3.2, 0.8)
+	if sp.x != INF:
+		var st := PropKit.make("grave_statue", grng, 2.0, "height")
+		_put(_decor, st, sp.x, sp.z)
+		st.rotation.y = atan2(inward.x, inward.z)
+
+
+## Ensimmäinen tasainen kohta suunnassa `dir` (rampin suu viettää: pylväs ei saa leijua eikä upota). Paikallinen koordinaatisto; INF jos ei löydy.
+func _flat_along(start: Vector3, dir: Vector3, from: float, r: float) -> Vector3:
+	var reg: Object = ground.get_object() if ground.is_valid() else null
+	for k in 8:
+		var p := start + dir * (from + 0.5 * float(k))
+		var wp := to_global(p)
+		var g: Vector3 = ground.call(wp.x, wp.z) if ground.is_valid() else wp
+		if g.y == -INF:
+			continue
+		if reg == null or not reg.has_method("_flat_spot") or reg.call("_flat_spot", g, r, 0.15):
+			return p
+	return Vector3(INF, 0, 0)
 
 
 ## Hautakammio kallion alla: sarkofagi, patsaat, luukasat ja lyhdyt. Johtajan paikka.
@@ -179,24 +203,52 @@ func _build_crypt(grng: RandomNumberGenerator) -> void:
 	var r := float(den.get("crypt_r", 4.0))
 	var parts := [["sarcophagus", 2.4, "width", Vector2(0.0, -r * 0.45)], ["grave_statue", 1.8, "height", Vector2(-r * 0.55, -r * 0.4)],
 		["grave_statue", 1.8, "height", Vector2(r * 0.55, -r * 0.4)], ["bone_pile", 1.4, "width", Vector2(-r * 0.6, r * 0.2)],
-		["bone_pile", 1.2, "width", Vector2(r * 0.65, r * 0.1)], ["coffin", 1.8, "width", Vector2(r * 0.35, r * 0.35)]]
+		["bone_pile", 1.2, "width", Vector2(r * 0.65, r * 0.1)], ["coffin", 1.8, "width", Vector2(-r * 0.15, r * 0.5)]]
 	var mouth: Array = den.get("ramp", [])
 	var face := 0.0
 	if mouth.size() > 0:
 		var last: Array = mouth[mouth.size() - 1]
 		face = atan2(float(last[0]) - cx, float(last[2]) - cz)   # kammion "etuosa" rampin puolella; sarkofagi takaseinällä
+	var taken: Array = []   # [paikka xz, säde]: kallo ei osu sarkofagiin
 	for p in parts:
-		var o: Vector2 = (p[3] as Vector2).rotated(-face)
+		var o0: Vector2 = (p[3] as Vector2).rotated(-face)
+		var rad := float(p[1]) * 0.5
+		var o := Vector2(INF, INF)
+		for f: float in [1.0, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0.0]:   # kammion lattia on kuppi: haetaan tasaisin kohta seinältä keskustaa kohti
+			var g2 := _crypt_floor(g.x + o0.x * f, g.z + o0.y * f)
+			if g2.y != -INF and (reg == null or not reg.has_method("_flat_spot") or reg.call("_flat_spot", g2, rad, 0.12)):
+				o = o0 * f
+				break
+		if o.x == INF:
+			if str(p[0]) != "sarcophagus":
+				continue   # koriste jää pois, ei leiju
+			var best := INF   # sarkofagi on pakollinen: tasaisin ehdokas kammion takaosasta keskustaan
+			for f: float in [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]:
+				var hs := Placement.heights(Callable(self, "_crypt_floor"), g.x + o0.x * f, g.z + o0.y * f, rad)
+				var sp := Placement.spread(hs)
+				if sp < best:
+					best = sp
+					o = o0 * f
 		var n := PropKit.make(str(p[0]), grng, float(p[1]), str(p[2]))
 		holder.add_child(n)
 		n.position = Vector3(o.x, 0.0, o.y)
 		n.rotation.y = face + PI
 		Placement.settle_node(n, Callable(self, "_crypt_floor"), 1.0, INF, true)
+		if str(p[0]) == "sarcophagus":   # raskas sarkofagi painuu lattiaan: ei ilmaa alla
+			var bb := Placement.bounds_of(n)
+			var hs2 := Placement.heights(Callable(self, "_crypt_floor"), bb.get_center().x, bb.get_center().z, minf(bb.size.x, bb.size.z) * 0.45)
+			n.global_position.y -= Placement.spread(hs2) * 0.5
+		taken.append([o, rad + 0.3])
+	_crypt_taken = taken
 	for k in 3:
 		var sk := PropKit.make("skull", grng, 0.22, "width")
 		holder.add_child(sk)
 		sk.position = Vector3(grng.randf_range(-r * 0.6, r * 0.6), 0.02, grng.randf_range(-r * 0.6, r * 0.6))
-		if not Placement.settle_node(sk, Callable(self, "_crypt_floor"), 1.0, 0.3, true):
+		var hit := false
+		for t in taken:
+			if Vector2(sk.position.x, sk.position.z).distance_to(t[0]) < float(t[1]):
+				hit = true
+		if hit or not Placement.settle_node(sk, Callable(self, "_crypt_floor"), 1.0, 0.15, true):
 			sk.queue_free()
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.5, 0.95, 0.65)
@@ -206,6 +258,27 @@ func _build_crypt(grng: RandomNumberGenerator) -> void:
 	l.position = Vector3(0, 1.6, 0)
 	l.add_to_group("light_sources")
 	holder.add_child(l)
+
+
+## Pesän löytö (Region._spawn_nest_find): johtajan kammiossa, tasaisella kohdalla kammion esineiden välissä. INF jos ei löydy.
+func find_spot() -> Vector3:
+	if _crypt_pos == Vector3.INF or not ground.is_valid():
+		return Vector3.INF
+	var reg: Object = ground.get_object()
+	for rr: float in [1.8, 2.4, 1.2]:
+		for k in 8:
+			var o := Vector2(rr, 0).rotated(TAU * float(k) / 8.0)
+			var hit := false
+			for t in _crypt_taken:
+				if o.distance_to(t[0]) < float(t[1]) + 0.8:
+					hit = true
+					break
+			if hit:
+				continue
+			var g := _crypt_floor(_crypt_pos.x + o.x, _crypt_pos.z + o.y)
+			if g.y != -INF and (reg == null or not reg.has_method("_flat_spot") or reg.call("_flat_spot", g, 0.75, 0.15)):
+				return g
+	return Vector3.INF
 
 
 func _crypt_floor(x: float, z: float) -> Vector3:

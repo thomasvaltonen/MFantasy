@@ -315,7 +315,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.transitions.find(x => x.id === "to_r2").blend = 30;   // geologia, ääni ja valo vaihtuvat vähitellen rajan tuntumassa
   R.r1.spawn = [-28, 0];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
-  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "markers", pos: [18, 10] }, { kind: "ruin", pos: [28, 28], y: 7.3 }];   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
+  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "ruin", pos: [28, 28], y: 7.3 }];   // 5.12.: hautakummun keskikivi korvaa pystykivimerkit (päällekkäin pesän kanssa)   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
   // Herätysallas (25.11.): iso uimaallas aloituskammion keskellä (spawn = altaan keskipiste), josta pelaaja uiden nousee rannalle (Player.swimming, Intro)
   { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -28.0, pz = 0.0;
     const dx = (px - sh.c[0]) / sh.rx, dz = (pz - sh.c[2]) / sh.rz, pf = +(sh.c[1] - sh.low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0))).toFixed(2);
@@ -782,6 +782,8 @@ const DENS = {
     cave.tubes.push({ points: tp, radius: tp.map(() => cr.tube_r) });
     const cy = fl + cr.floor_dy + cr.radius_low, cfl = +(fl + cr.floor_dy).toFixed(2);
     cave.halls.push({ center: [cr.hall[0], cy, cr.hall[1]], radii: [cr.hall[2], cr.hall[3], cr.hall[4]], radius_low: cr.radius_low });
+    const cfl2 = +(cfl + 0.4).toFixed(2);   // kammion pohjalle tasainen kivilaatta: kupin pohja täyttyy, lattia on tasainen (sarkofagi ja patsaat eivät leiju)
+    cave.slabs = cave.slabs || []; cave.slabs.push({ center: [cr.hall[0], +(cfl2 - 0.8).toFixed(2), cr.hall[1]], half: [+(cr.hall[2] * 0.62).toFixed(2), 0.8, +(cr.hall[4] * 0.62).toFixed(2)], rot: [0, 0, 0] });
     const ma = Math.atan2(tp[0][2] - hz, tp[0][0] - hx);   // rampin suun suunta salista
     const graves = [];
     for (let k = 0; k < 18 && graves.length < 10; k++) {
@@ -798,7 +800,7 @@ const DENS = {
     n.pos = [hx, +fl.toFixed(2), hz];
     n.cap = 10; n.start = 9; n.guards = 2; n.platform_r = 3.2;   // keskellä tasainen kehä (alttarikivi)   // laajennettu 5.12.: kaksi vartijaa, enemmän asukkaita
     n.den = { graves, posts, core_r: +(Math.max(rx, rz) + 1.5).toFixed(2), mouth: [+tp[0][0].toFixed(2), +tp[0][2].toFixed(2)],
-      ramp: tp.map(q => [+q[0].toFixed(2), +(q[1] - cr.tube_r).toFixed(2), +q[2].toFixed(2)]), crypt: [cr.hall[0], cfl, cr.hall[1]], crypt_r: Math.min(cr.hall[2], cr.hall[4]) };
+      ramp: tp.map(q => [+q[0].toFixed(2), +(q[1] - cr.tube_r).toFixed(2), +q[2].toFixed(2)]), crypt: [cr.hall[0], cfl2, cr.hall[1]], crypt_r: Math.min(cr.hall[2], cr.hall[4]) };
     n.zones = graves.map(g => ({ kind: "lying", off: [+(g[0] - hx).toFixed(2), +(g[1] - hz).toFixed(2)] })).concat(posts.map(s => ({ kind: "guard", off: [+(s[0] - hx).toFixed(2), +(s[1] - hz).toFixed(2)] })));
   },
   // pystysuora kuilu salin reunasta ylös, pesä kuilun yläpäässä (ulottumattomissa); asukkaat väijyvät ylhäältä

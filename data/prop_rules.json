@@ -50,6 +50,11 @@
    "embed_max": 0.3,
    "why": "Seisovat kivet ja lohkareet uppoavat rinteessä jalkansa verran (korkeintaan 0,3 m)."
   },
+  "sarcophagus": {
+   "sink_max": 0.65,
+   "embed_max": 0.65,
+   "why": "Hautakammion kivinen sarkofagi on raskas ja painunut kammion epätasaiseen lattiaan (5.12.): toinen pää upoksissa enintään 0,65 m, ei ilmaa alla."
+  },
   "bone": {
    "embed_max": 0.35,
    "why": "Luut makaavat jäänteiden seassa ja uppoavat osin maahan."

@@ -889,6 +889,12 @@ func _spawn_discoveries(st: Dictionary) -> void:
 					break
 			if not too_close:
 				too_close = _too_close_to_cache(Vector2(x, z), def)
+			if not too_close:
+				for nd in def.get("nests", []):   # pesä, joka täyttää koko salin (hautakumpu), ei jaa lattiaansa löydön kanssa
+					var dd: Dictionary = nd.get("den", {})
+					if dd.has("core_r") and Vector2(x - float(nd["pos"][0]), z - float(nd["pos"][2])).length() < float(dd["core_r"]):
+						too_close = true
+						break
 			if not too_close and GameState.world != null:
 				for it in GameState.world.region(id)["items"]:   # ei maassa olevan esineen päälle (proppitarkistus)
 					if Vector2(float(it["pos"][0]) - x, float(it["pos"][2]) - z).length() < 1.2:
@@ -1937,6 +1943,21 @@ func _spawn_nest_find(node: Nest) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(find_id) ^ (GameState.world.world_seed if GameState.world != null else 0)
 	if rng.randf() >= float(DataDB.ecology["nest"]["find_chance"]):
+		return
+	if node.has_method("find_spot"):   # pesä valitsee löydön paikan itse (hautakumpu: johtajan kammio, ei täysi keskusta)
+		var fp: Vector3 = node.call("find_spot")
+		if fp.x != INF:
+			var fst := Stash.new()
+			fst.small_find = find_id
+			fst.sure_gear = true
+			fst.region_id = id
+			fst.gear_tier = int(def.get("equipment_tier", 1)) + 1
+			fst.style = Stash.pick_style("find_styles", hash(find_id))
+			fst.position = fp
+			fst.set_meta("nest_find", node.nest_id)
+			add_child(fst)
+			if find_id in (GameState.world.region(id).get("found", []) as Array):
+				fst.show_opened()
 		return
 	var start := rng.randf() * TAU
 	var taken := _prop_boxes()
