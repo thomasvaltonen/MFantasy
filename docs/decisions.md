@@ -28,7 +28,7 @@ Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippu
 Vaikutus: vihollisten tappopalkki, bottisimulaation XP ja taistelutasapainotestit.
 
 ## 2026-12-05 - Vaarallinen-raja nostettiin uudelleen
-Päätös (käyttäjä, pelitesti): "Dangerous" oli yhä liian helppo. `dangerous_ratio` 3.0 -> 4.0; `overwhelming_ratio` (5.0) ja `even_ratio` (2.0) ennallaan. Sivuvaikutus: vaarallisen tapon XP-kerroin (2.0) tulee nyt harvemmin.
+Päätös (käyttäjä, pelitesti): "Dangerous" oli yhä liian helppo. `dangerous_ratio` 3.0 -> 4.0 ja samassa suhteessa `overwhelming_ratio` 5.0 -> 6.5 (käyttäjä hyväksyi); `even_ratio` (2.0) ennallaan. Samana päivänä: jokainen hehkusieni saa oman pienen valon (`Pickup._add_glow_light`, ei varjoja, häivytys 28 m; ei alun ryppään vieressä, jossa on GlowSpot). Sivuvaikutus: vaarallisen tapon XP-kerroin (2.0) tulee nyt harvemmin.
 Vaikutus: `data/survival.json` `threat`.
 
 ## 2026-12-01 - Arvioinnin uhkarajat nostettiin

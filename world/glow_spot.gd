@@ -7,6 +7,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	add_to_group("glow_spots")
 	light_color = Color(0.4, 0.95, 0.65)
 	light_energy = 1.4
 	omni_range = 7.0

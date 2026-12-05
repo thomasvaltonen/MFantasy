@@ -193,7 +193,7 @@
   }
  },
  "threat": {
-  "overwhelming_ratio": 5.0,
+  "overwhelming_ratio": 6.5,
   "dangerous_ratio": 4.0,
   "even_ratio": 2.0,
   "kill_xp": {

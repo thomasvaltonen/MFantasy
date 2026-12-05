@@ -103,7 +103,29 @@ func _build() -> void:
 	add_child(node)
 	var g: Variant = def.get("glow")
 	if g is Array:
-		_glow_models(node, Color(g[0], g[1], g[2]))   # hehkuvat esineet erottuvat pimeässä (ei erillisiä valoja: valonlähteitä rajataan)
+		_glow_models(node, Color(g[0], g[1], g[2]))   # hehkuvat esineet erottuvat pimeässä
+	if item_id == GlowSpot.ITEM:
+		_add_glow_light.call_deferred()   # 5.12. käyttäjä: jokainen hehkusieni valaisee kuten alun ryväs (ryppään omaa valoa ei tuplata)
+
+
+## Pieni oma valo hehkusienelle; ei varjoja ja häivytys etäisyyden mukaan (monta valoa alueella). Ei kuulu ryhmään light_sources (kuten GlowSpot).
+func _add_glow_light() -> void:
+	if not is_inside_tree():
+		return
+	for gs in get_tree().get_nodes_in_group("glow_spots"):
+		if Vector2((gs as Node3D).global_position.x - global_position.x, (gs as Node3D).global_position.z - global_position.z).length() < 2.0:
+			return
+	var l := OmniLight3D.new()
+	l.name = "GlowLight"
+	l.light_color = Color(0.4, 0.95, 0.65)
+	l.light_energy = 0.9
+	l.omni_range = 4.5
+	l.shadow_enabled = false
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 28.0
+	l.distance_fade_length = 8.0
+	l.position = Vector3(0, 0.5, 0)
+	add_child(l)
 
 
 func _glow_models(root: Node, col: Color) -> void:
