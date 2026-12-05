@@ -27,6 +27,10 @@ Päätös (käyttäjä): Arvioinnin luokitusten mukaan tappopalkkioon lisättiin
 Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippumatta.
 Vaikutus: vihollisten tappopalkki, bottisimulaation XP ja taistelutasapainotestit.
 
+## 2026-12-05 - Vaarallinen-raja nostettiin uudelleen
+Päätös (käyttäjä, pelitesti): "Dangerous" oli yhä liian helppo. `dangerous_ratio` 3.0 -> 4.0; `overwhelming_ratio` (5.0) ja `even_ratio` (2.0) ennallaan. Sivuvaikutus: vaarallisen tapon XP-kerroin (2.0) tulee nyt harvemmin.
+Vaikutus: `data/survival.json` `threat`.
+
 ## 2026-12-01 - Arvioinnin uhkarajat nostettiin
 Päätös (käyttäjä): olennon voimakkuusluokituksen vaatimukset nostettiin, jotta pelissä annetut nimet vastaavat paremmin todellista tasoa. `overwhelming_ratio` 5.0:aan, `dangerous_ratio` 3.0:aan ja `even_ratio` 2.0:aan.
 Syy: nykyiset rajat ylivoimaistivat ja vaarallistivat vastustajia liian helposti suhteessa todelliseen pelituntumaan.
