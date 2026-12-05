@@ -59,7 +59,7 @@
   }
  },
  "skirmisher": {
-  "size_class": "small", "model": "spider",
+  "size_class": "small", "model": "spider_magic_2",
   "corpse": "raw_meat",
   "radius": 0.4,
   "height": 0.5,
@@ -94,7 +94,7 @@
    0.5,
    0.2
   ],
-  "scale": 0.7,
+  "scale": 0.95,
   "appraise_weakness": "Merciless. Flees when things go badly.",
   "appraise_secret": "Returns once it has recovered.",
   "temper": "aggressive"
@@ -373,7 +373,7 @@
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
   },
-  "model": "spider",
+  "model": "spider_basic_2",
   "corpse": "raw_meat",
   "radius": 0.4,
   "height": 0.5,
@@ -408,7 +408,7 @@
    0.4,
    0.3
   ],
-  "scale": 0.9,
+  "scale": 0.8,
   "appraise_weakness": "Fast but frail.",
   "appraise_secret": "Always attacks the nearest first.",
   "temper": "aggressive"
@@ -1118,11 +1118,7 @@
   "recover_time": 0.55,
   "damage": 12,
   "knockback": 4,
-  "color": [
-   1,
-   1,
-   1
-  ],
+  "color": [0.72, 0.78, 0.9],
   "scale": 1.7,
   "appraise_weakness": "Cannot stand a long chase.",
   "appraise_secret": "Hides in rock crevices when wounded.",
@@ -1134,7 +1130,7 @@
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
   },
-  "model": "spider_magic_1",
+  "model": "spider_basic_1",
   "corpse": "raw_meat",
   "radius": 0.55,
   "height": 0.7,
@@ -1164,12 +1160,8 @@
   "recover_time": 0.55,
   "damage": 13,
   "knockback": 3,
-  "color": [
-   1,
-   1,
-   1
-  ],
-  "scale": 1.15,
+  "color": [1.0, 0.72, 0.42],
+  "scale": 1.2,
   "appraise_weakness": "Slow to turn.",
   "appraise_secret": "Moves surely in its own web, but not outside it.",
   "temper": "aggressive"

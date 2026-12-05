@@ -27,6 +27,10 @@ Päätös (käyttäjä): Arvioinnin luokitusten mukaan tappopalkkioon lisättiin
 Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippumatta.
 Vaikutus: vihollisten tappopalkki, bottisimulaation XP ja taistelutasapainotestit.
 
+## 2026-12-05 - Hämähäkkilajien mallit erotettu
+Päätös (käyttäjä, pelitesti: slag_spider ja skirmisher sekoittuivat). Samoilla alueilla esiintyvät hämähäkit eivät jaa mallia, paitsi kun koko- ja sävyero on selvä. skirmisher -> spider_magic_2 (ei koskaan r2:ssa, jossa shade_spider käyttää samaa), slag_spider -> spider_basic_2 (pieni, reaver_spider iso), web_spider -> spider_basic_1 (pieni, meripihkan sävy; brood_warden iso), rock_spider harmaansininen sävy (cellar_spider samaa mallia pienenä). gloom_spider ainoana vanhalla matalapolymallilla. Kuva: `debug/species_lineup.tscn`.
+Vaikutus: `data/monsters.json` (model, scale, color).
+
 ## 2026-12-05 - Vaarallinen-raja nostettiin uudelleen
 Päätös (käyttäjä, pelitesti): "Dangerous" oli yhä liian helppo. `dangerous_ratio` 3.0 -> 4.0 ja samassa suhteessa `overwhelming_ratio` 5.0 -> 6.5 (käyttäjä hyväksyi); `even_ratio` (2.0) ennallaan. Samana päivänä: jokainen hehkusieni saa oman pienen valon (`Pickup._add_glow_light`, ei varjoja, häivytys 28 m; ei alun ryppään vieressä, jossa on GlowSpot). Sivuvaikutus: vaarallisen tapon XP-kerroin (2.0) tulee nyt harvemmin.
 Vaikutus: `data/survival.json` `threat`.
