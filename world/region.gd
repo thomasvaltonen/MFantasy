@@ -2324,6 +2324,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			e.post = home
 			var hall: Array = (def.get("spaces", {}) as Dictionary).get(str(w.get("space", "")), {}).get("hall", [])
 			e.post_look = Vector3(float(hall[0]), home.y, float(hall[2])) if hall.size() >= 3 else home + Vector3(0, 0, 1)
+		if w.has("madness"):
+			e.set_meta("madness", float(w["madness"]))   # selkeys kerroksittain (core/madness.gd)
 		if w.has("kill_counter"):
 			e.set_meta("kill_counter", str(w["kill_counter"]))   # GameState: tappo kasvattaa laskuria (dialogin ehdot)
 		e.position = home + Vector3(0, 0.1, 0)

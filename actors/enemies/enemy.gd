@@ -142,6 +142,10 @@ func _ready() -> void:
 	nav.set_navigation_map(Region.nav_map_for(self, _nav_class))   # oman kokoluokan kartta
 	_t = GameState.rng.randf_range(0.5, 2.0)
 	_nerve = GameState.rng.randf()
+	_madness = Madness.of(monster_id)
+	if not _madness.is_empty():
+		_mrng.seed = hash(str(get_meta("madness_seed", "")) + str(get_instance_id()))
+		_mad_wait = Madness.next_wait(_madness, _mrng)
 	if temper_of() == "indifferent":
 		giant = GiantLife.new(self, get_meta("routine", []))
 		Events.ate.connect(_on_player_ate)
@@ -305,10 +309,11 @@ func _can_notice_player() -> bool:
 	to.y = 0.0
 	var dist := to.length()
 	# Kuulo: ääni kulkee käytäviä pitkin, ei kiven läpi (reitin pituus), ja toimii valosta riippumatta.
-	var hear := _player.noise_radius() * (0.5 if _is_resting() else 1.0)
+	var mad_sense := Madness.sense_mult(_madness, madness_kind) if not _madness.is_empty() else 1.0   # mutiseva kohtaus heikentää aisteja
+	var hear := _player.noise_radius() * (0.5 if _is_resting() else 1.0) * mad_sense
 	if dist < hear and _sound_path_len(dist) <= hear * float(DataDB.survival["hunt"]["hearing_path_mult"]):
 		return true
-	var sight: float = cfg["sight_range"]
+	var sight: float = float(cfg["sight_range"]) * mad_sense
 	if _player.sneaking:
 		sight *= 0.5
 	if _player.sneaking and Vector2(_player.velocity.x, _player.velocity.z).length() < 0.25:
@@ -494,6 +499,12 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			_update_visuals(delta)
 			return
+	if not _madness.is_empty() and _tick_madness(delta):
+		_step_up()
+		move_and_slide()
+		Separation.resolve(self, delta)
+		_update_visuals(delta)
+		return
 	_eco_t -= delta
 	if _eco_t <= 0.0:
 		_eco_t = 0.5
@@ -1199,6 +1210,10 @@ func _notice() -> void:
 		_begin_flee(_player, 4.0, false)
 		return
 	sleeping = false
+	madness_kind = ""
+	if not _madness.is_empty():
+		_hesitate_t = Madness.hesitation(_madness, _hesitated, _mrng)   # tunnistaa värin: epäröi kerran yksilöä kohden
+		_hesitated = true
 	_voice()
 	if not is_giant:
 		Sfx.play_at("notice", global_position, 0.0, 0.5)   # huomaamisen terävä ääni (lajiääni on erikseen)
@@ -1611,6 +1626,12 @@ func _tick_chase(delta: float) -> void:
 		state = S.IDLE
 		_t = 2.0
 		return
+	if _hesitate_t > 0.0:
+		_hesitate_t -= delta
+		_face_player(delta)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
 	var dist := global_position.distance_to(_player.global_position)
 	_chase_t += delta
 	var near_sense := dist < 4.0   # aivan lähellä pelaaja tuntuu kuulolla ja hajulla, vaikka väliin tulisi este
@@ -1898,6 +1919,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if is_dead:
 		return
 	calm_t = 0.0
+	madness_kind = ""
 	killed_by_player = attacker is Player
 	if state == S.RECOVER:
 		_learn_note("punished_recover")
@@ -3153,6 +3175,127 @@ func is_friendly_to_player() -> bool:
 
 
 ## Aggressiivisuus: "aggressive" (hyökkää heti havaittuaan), "territorial" (vain jos tulet liian lähelle) tai "passive" (vain provosoituna).
+# --- Hulluus (core/madness.gd, docs/suunnitelma_torni.md kohta 6) ----------------------------------
+
+var _madness: Dictionary = {}
+var _mrng := RandomNumberGenerator.new()
+var madness_kind := ""          ## käynnissä oleva kohtaus: frenzy | freeze | wail | ""
+var _mad_t := 0.0
+var _mad_wait := 0.0
+var _mad_dir := Vector3.ZERO
+var _mad_hit_cd := 0.0
+var _hesitate_t := 0.0
+var _hesitated := false
+
+
+func _mad_mult() -> float:
+	return float(get_meta("madness", 1.0))
+
+
+## Kohtaukset vain levossa ja kulkiessa (ei kesken taistelun). Palauttaa true, kun kohtaus ohjaa liikettä tällä ruudulla.
+func _tick_madness(delta: float) -> bool:
+	if madness_kind == "":
+		if (state != S.IDLE and state != S.WANDER) or sleeping or dormant:
+			return false
+		_mad_wait -= delta
+		if _mad_wait > 0.0:
+			return false
+		_mad_wait = Madness.next_wait(_madness, _mrng)
+		var k := Madness.pick(_madness, _mrng, _mad_mult())
+		if k == "":
+			return false
+		start_fit(k)
+	_mad_t -= delta
+	if _mad_t <= 0.0:
+		madness_kind = ""
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return false
+	if madness_kind == "frenzy":
+		_tick_frenzy(delta)
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if madness_kind == "freeze" and _can_notice_player():   # mutiseva huomaa vain aivan läheltä (aistit heikkoina)
+			madness_kind = ""
+			_notice()
+			return false
+	return true
+
+
+## Kohtauksen aloitus (myös testeistä): frenzy ryntää satunnaiseen suuntaan, freeze pysähtyy mutisemaan, wail herättää lähellä olevat omat.
+func start_fit(kind: String) -> void:
+	madness_kind = kind
+	_mad_t = Madness.duration(_madness, kind, _mrng)
+	var a := _mrng.randf() * TAU
+	_mad_dir = Vector3(cos(a), 0.0, sin(a))
+	_mad_hit_cd = 0.4
+	if kind == "wail":
+		_voice()
+		var r := float(_madness.get("wail_radius", 14.0))
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var e := o as Enemy
+			if e != null and e != self and not e.is_dead and e.faction_id() == faction_id() and e.global_position.distance_to(global_position) < r:
+				e.wake()   # valppaaksi, ei vielä hyökkää
+		_find_player()
+		var lines: Array = _madness.get("wail_lines", [])
+		if _player_alive() and not lines.is_empty() and _player.global_position.distance_to(global_position) < 18.0 \
+				and _mrng.randf() < float(_madness.get("wail_line_chance", 0.25)):
+			Events.message.emit(str(lines[_mrng.randi() % lines.size()]), "quiet")
+
+
+func _tick_frenzy(delta: float) -> void:
+	if _wall_ahead(_mad_dir, 0.6, 1.2):
+		var a := _mrng.randf() * TAU
+		_mad_dir = Vector3(cos(a), 0.0, sin(a))
+	_facing = lerp_angle(_facing, atan2(-_mad_dir.x, -_mad_dir.z), minf(1.0, _turn * delta))
+	var sp := float(cfg["chase_speed"]) * 0.8
+	velocity.x = _mad_dir.x * sp
+	velocity.z = _mad_dir.z * sp
+	_mad_hit_cd -= delta
+	if _mad_hit_cd > 0.0:
+		return
+	_mad_hit_cd = 0.8
+	var reach := float(_madness.get("frenzy_hit_r", 1.7))
+	if _player_alive() and _player.global_position.distance_to(global_position) < reach and not is_friendly_to_player():
+		madness_kind = ""   # pelaaja tielle: raivo kääntyy pelaajaan
+		_notice()
+		return
+	var best: Enemy = null
+	var bd := reach
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null or e == self or e.is_dead:
+			continue
+		var d := e.global_position.distance_to(global_position)
+		if d < bd:
+			bd = d
+			best = e
+	if best != null:
+		var to := best.global_position - global_position
+		_facing = atan2(-to.x, -to.z)
+		_em.play("telegraph", 1.4, 0.05, true)
+		best.madness_hurt(damage_value() * float(_madness.get("frenzy_damage_mult", 0.6)), global_position)
+
+
+## Raivoavan toverin isku (oma vahinko sallittu vain raivokohtauksessa): ei provosoi pelaajaa vastaan eikä hälytä pesää.
+func madness_hurt(amount: float, from_pos: Vector3) -> void:
+	if is_dead:
+		return
+	hp -= amount
+	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "hit")
+	_flash(Color(1, 0.6, 0.6), 0.15)
+	var away := global_position - from_pos
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	velocity.x = away.x * 3.0
+	velocity.z = away.z * 3.0
+	if hp <= 0.0:
+		killed_by_player = false
+		killed_by_enemy = true   # ei pelaajan tappo: ei kokemusta, laskureita eikä ryhmittymän vihaa
+		_die()
+
+
 func temper_of() -> String:
 	if has_meta("temper"):
 		return str(get_meta("temper"))

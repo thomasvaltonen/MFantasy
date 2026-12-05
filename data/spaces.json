@@ -9511,8 +9511,9 @@
      "lookouts": 2,
      "hazards": [],
      "escape_edges": [
-      "Q"
-     ]
+      "Q",
+      "C"
+    ]
     },
     "senses": {
      "sound": "wind somewhere above",
@@ -9551,6 +9552,7 @@
    "Q": {
     "name": "Keeper's Turn",
     "one_liner": "The ledge path turns into the rock one last time; a chamber watches the final climb.",
+    "change": {"when": {"all": [{"counter": "killed_lucid", "gte": 1}]}, "effect": "the stones on the step have been pushed across the way up"},
     "mission": "stealth",
     "main": {
      "kind": "stair_watch"
@@ -9603,6 +9605,7 @@
    "R": {
     "name": "Root Hollow",
     "one_liner": "A low hollow under the rock, its mouth half blocked with piled stones and old bones.",
+    "change": {"when": {"all": [{"counter": "kills_cursed", "gte": 3}]}, "effect": "fresh bones have been dragged into the mouth"},
     "mission": "stealth",
     "main": {
      "kind": "root_hollow"
@@ -9625,8 +9628,9 @@
      "lookouts": 0,
      "hazards": [],
      "escape_edges": [
-      "C"
-     ]
+      "C",
+      "B"
+    ]
     },
     "senses": {
      "sound": "muttering echoes inside the rock",
@@ -9769,6 +9773,11 @@
     "normal"
    ],
    [
+    "B",
+    "R",
+    "crawl"
+   ],
+   [
     "C",
     "N",
     "climb"
@@ -9787,6 +9796,11 @@
     "Q",
     "P",
     "climb"
+   ],
+   [
+    "C",
+    "P",
+    "wet"
    ]
   ],
   "nests": {
@@ -9799,6 +9813,7 @@
     "status": "established",
     "route_to": "B",
     "territory": 15,
+    "platform_r": 3.0,
     "den": "sprawl",
     "night_route_to": "A"
    }
@@ -9862,6 +9877,7 @@
     "off": [-1.2, 1.1]
    },
    {
+    "madness": 0.5,
     "id": "m1",
     "species": "hollow_eyed_goblin",
     "space": "N",
@@ -9874,6 +9890,7 @@
     ]
    },
    {
+    "madness": 0.5,
     "id": "m2",
     "species": "hollow_eyed_goblin",
     "space": "N",
@@ -9886,6 +9903,7 @@
     "kill_counter": "killed_lucid"
    },
    {
+    "madness": 0,
     "id": "s_counter",
     "species": "hollow_eyed_goblin",
     "space": "O",
@@ -9902,6 +9920,7 @@
     }
    },
    {
+    "madness": 0,
     "id": "s_keeper",
     "species": "hollow_eyed_goblin",
     "space": "Q",
@@ -9918,6 +9937,7 @@
     }
    },
    {
+    "madness": 0,
     "id": "s_whisper",
     "species": "hollow_eyed_goblin",
     "space": "P",
@@ -9934,6 +9954,7 @@
     }
    },
    {
+    "madness": 0.2,
     "id": "t1",
     "species": "hollow_eyed_goblin",
     "space": "P",

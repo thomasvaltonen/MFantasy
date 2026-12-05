@@ -604,10 +604,18 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 
     c.boreTube([[-Math.cos(a) * 1.5, y + 1.5, -Math.sin(a) * 1.5], [-Math.cos(a) * 9.5, y + 1.5, -Math.sin(a) * 9.5]], 0.85);
     T.floors[k] = [0, +(y + 3.2).toFixed(2), 0, 2.3, 2.3, 3.2];
   }
+  // kerroksen 2 piilokätkö (T4, 6.12.): ahdas ryömintärako kammion länsiseinästä pieneen luonnon onkaloon (yllä polun seuraava kierros 2 m kiven takana)
+  { const y = galY(Math.PI);
+    c.boreTube([[-1.9, y + 0.75, 0.3], [-3.2, y + 0.75, 0.3]], 0.9);
+    c.boreHall(-4.2, y + 0.5, 0.3, 1.3, 1.15, 1.3, 0.5);
+    T.cache = [-4.2, 0.3, +y.toFixed(2)]; }
   // juuren onkalo: matala sisäänkäynti pohjoisesta ontelon pohjalta (polku kulkee pohjoisen kohdalla jo 8 m korkeammalla)
   c.boreBox(0, T.base + 1.5, 0.5, 2.4, 1.5, 2.6);
   c.boreTube([[0, T.base + 1.6, 2.0], [0, T.base + 1.6, 9.0], [0, T.base + 1.7, 13.0]], 1.75);
   c.c.calm = (c.c.calm || []).concat([{ center: [0, T.base + 1.5, 11.5], radius: 4.5, min: 0.15 }, { center: [+(Math.cos(T.a0 - 0.6) * 11).toFixed(2), T.base + 1.5, +(Math.sin(T.a0 - 0.6) * 11).toFixed(2)], radius: 4.5, min: 0.2 }]);   // suuaukot ontelon pohjaan: kohina ei saa nostaa kynnystä (juuren onkalon suulla 3 m kumpu)
+  // takaryömintä (T3 6.12.): ahdas rako juuren onkalosta länteen ontelon pohjalle (toinen reitti: riivatut pakenevat tätä kautta, pelaaja voi hiipiä sisään)
+  c.boreTube([[-1.6, T.base + 1.0, 0.2], [-6.0, T.base + 0.95, -0.3], [-10.2, T.base + 1.05, -0.8]], 1.05);
+  c.c.calm.push({ center: [-9.8, T.base + 1.0, -0.8], radius: 3.5, min: 0.15 });
   T.floors.R = [0, +(T.base + 3.2).toFixed(2), 0.5, 2.4, 2.6, 3.2];
   // laki: lattea kallio (kaiverrus leikkaa pyöreän laen tasaiseksi), polku päättyy sen reunalle
   const topY = galY(T.turns * Math.PI * 2);
@@ -655,7 +663,12 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 
   R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1], 10, "overhang", -1);
+  // yksisuuntainen paluu huipulta (T4, 6.12.): syvä allas ontelon pohjalla laen itäreunan alla; pudotus veteen, uiden rantaan (pudotusvahinkoa ei ole)
+  const POOL5 = { c: [10.3, 10.3], y: 9.0, r: 5.6 };
+  c.c.basins = [{ center: POOL5.c, y: POOL5.y, radius: POOL5.r, depth: 3.2, bucket: 0.6, swim: true }];
   R.r5.cave = c.bounds({ ymax: 54 });
+  R.r5.cave.water = [{ center: POOL5.c, radius: 3.4, y: +(POOL5.y - 0.35).toFixed(2), basin: 0 }];
+  R.r5.caches = [{ pos: [T.cache[0], T.cache[1]], y: T.cache[2], hoard: { equipment: 1 }, items: { mineral: 2 }, style: "remains" }];
   setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];
   const tf = T.floors;
@@ -953,6 +966,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     if (!DENS[np.den]) throw new Error("tuntematon pesämuoto: " + np.den);
     DENS[np.den](ctx);
     n.den.kind = np.den;
+    if (np.platform_r) n.platform_r = np.platform_r;   // pienen kammion pesä: leveämpi tasainen alusta (r5 n2, test_region_layout)
     if (np.style) n.style = np.style;
     cave.platforms.push({ center: [n.pos[0], n.pos[2]], y: n.pos[1], radius: n.platform_r || 1.6, height: 3.0 });
     R[RID].sites.nests.push({ id, platform: cave.platforms.length - 1 });
@@ -978,6 +992,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const off = w.off || [2.0, 1.5];   // saman salin toinen kulkija omalle kohdalleen (ei päällekkäisiä kapseleita)
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: [[g[0], g[2]]] };
     if (w.temper) out.temper = w.temper;
+    if (w.madness !== undefined) out.madness = w.madness;   // hulluuden kerroin (selkeys kerroksittain, docs/suunnitelma_torni.md kohta 6; 0 = ei kohtauksia)
     if (w.stay) out.stay = true;   // pysyy kotipaikallaan (puhuvat hahmot ja vartiopaikat)
     if (w.talk) out.talk = w.talk;   // puhuttava hahmo: { dialogue, name } (data/dialogue.json)
     if (w.kill_counter) out.kill_counter = w.kill_counter;   // tappo kasvattaa tätä laskuria (dialogin ehdot)   // a single individual may warn first instead of charging

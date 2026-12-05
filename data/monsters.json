@@ -2805,7 +2805,7 @@
   "scale": 1,
   "appraise_weakness": "It lunges without thinking and leaves itself open.",
   "appraise_secret": "Shouts give it away long before it arrives.",
-  "temper": "aggressive",
+  "madness": {"interval_s": [14, 28], "chance": 0.6, "kinds": {"frenzy": {"weight": 2, "dur": [2.5, 4.0]}, "freeze": {"weight": 3, "dur": [2.0, 4.0]}, "wail": {"weight": 2, "dur": [1.2, 2.0]}}, "freeze_sense": 0.35, "frenzy_hit_r": 1.7, "frenzy_damage_mult": 0.6, "wail_radius": 14, "wail_line_chance": 0.25, "wail_lines": ["A voice howls somewhere close: \"Down! Down! It is coming up!\"", "Someone shrieks at nothing. Others answer.", "A wail rises and breaks into laughter."], "hesitate_s": [1.0, 2.0]}, "temper": "aggressive",
   "barks": ["\"Down, down, down.\"", "\"Not my colour. Not mine.\"", "\"The water remembers.\""],
   "bark_chance": 0.35,
   "style": {
@@ -2866,7 +2866,7 @@
   "scale": 1,
   "appraise_weakness": "Slow to anger; it watches before it acts.",
   "appraise_secret": "Leaves you be if you keep your distance.",
-  "temper": "territorial",
+  "madness": {"interval_s": [30, 60], "chance": 0.35, "kinds": {"freeze": {"weight": 3, "dur": [2.0, 3.5]}, "wail": {"weight": 1, "dur": [1.0, 1.6]}}, "freeze_sense": 0.45, "wail_radius": 10, "wail_line_chance": 0.15, "wail_lines": ["Someone mutters a count under their breath and loses it.", "A thin voice: \"Not yet. Not yet. Hold.\""], "hesitate_s": [1.5, 2.5]}, "temper": "territorial",
   "style": {
    "anims": {
     "walk": "Walk",

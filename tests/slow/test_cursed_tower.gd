@@ -91,3 +91,19 @@ func test_floors_grow_saner_upward() -> void:
 		assert_between(hearth.global_position.y, 22.0, 26.0, "hiillos kerroksessa 3")
 		var ctx := Survival.scan(get_tree(), hearth.global_position + Vector3(1.2, 0, 0), 12.0, 999.0, Vector3.ZERO)
 		assert_lt(float(Survival.rest_risk(ctx)["risk"]), 0.35, "hiilloksen äärellä on turvallista levätä")
+
+
+func test_hidden_cache_and_the_way_down_from_the_summit() -> void:
+	# T4: kerroksen 2 piilokätkö ahtaan raon takana ja syvä allas laen reunan alla (yksisuuntainen paluu)
+	var d := DataDB.region_def("r5")
+	var sdf := CaveSdf.new(d["cave"])
+	assert_eq((d["caches"] as Array).size(), 1, "tornissa yksi piilokätkö")
+	var cc: Dictionary = d["caches"][0]
+	var fl := sdf.floor_y(float(cc["pos"][0]), float(cc["pos"][1]), float(cc["y"]) + 1.5, float(cc["y"]) - 1.5, 0.05)
+	assert_lt(absf(fl - float(cc["y"])), 0.5, "kätkö on kerroksen 2 tasolla")
+	var w: Dictionary = d["cave"]["water"][0]
+	var wc := Vector2(float(w["center"][0]), float(w["center"][1]))
+	var bottom := sdf.floor_y(wc.x, wc.y, 12.0, 0.0, 0.05)
+	assert_gt(float(w["y"]) - bottom, 1.5, "allas on uintisyvä")
+	var top := sdf.floor_y(wc.normalized().x * 6.0, wc.normalized().y * 6.0, 48.0, 30.0, 0.05)
+	assert_gt(top - float(w["y"]), 25.0, "laki on altaan yläpuolella")
