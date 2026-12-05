@@ -24,7 +24,7 @@ static func step_hour(nests: Array) -> void:
 		if str(n.get("status", "")) == "abandoned":
 			continue
 		if bool(n["destroyed"]):
-			n["pop"] = maxf(0.0, float(n["pop"]) - 0.5)
+			n["pop"] = maxf(0.0, float(n["pop"]) - maxf(0.5, float(n["cap"]) / 8.0))   # iso pesä (hautakumpu 10) tyhjenee samassa ajassa kuin pieni
 			continue
 		var info: Dictionary = Ecology.species(str(n["species"]))
 		var pop := float(n["pop"])

@@ -903,6 +903,9 @@ func _spawn_discoveries(st: Dictionary) -> void:
 					if dd.has("core_r") and Vector2(x - float(nd["pos"][0]), z - float(nd["pos"][2])).length() < float(dd["core_r"]):
 						too_close = true
 						break
+					if dd.has("crypt") and Vector2(x - float(dd["crypt"][0]), z - float(dd["crypt"][2])).length() < float(dd.get("crypt_r", 5.0)) + 2.0:
+						too_close = true   # pesän alakammio (oma kätkö ja kalusteet) ei jaa lattiaansa löydön kanssa
+						break
 			if not too_close and GameState.world != null:
 				for it in GameState.world.region(id)["items"]:   # ei maassa olevan esineen päälle (proppitarkistus)
 					if Vector2(float(it["pos"][0]) - x, float(it["pos"][2]) - z).length() < 1.2:
