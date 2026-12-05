@@ -118,7 +118,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var site_avoid: Array = nest_pos.duplicate()   # rakennetut kokonaisuudet (rauniot) pidetään vapaina irtoesineistä
 	site_avoid.append_array(pool_pts)
 	for lm in def.get("landmarks", []):
-		if str(lm["kind"]) == "ruin":
+		if str(lm["kind"]) == "ruin" or str(lm["kind"]) == "dwarf_hall":
 			site_avoid.append(Vector3(float(lm["pos"][0]), 0.0, float(lm["pos"][1])))
 	for cc in def.get("caches", []):   # kätköjen kohdat vapaiksi irtoesineistä (proppitarkistus: esine kätkön päällä)
 		taken.append(Vector3(float(cc["pos"][0]), 0.0, float(cc["pos"][1])))

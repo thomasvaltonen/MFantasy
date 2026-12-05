@@ -124,6 +124,8 @@ func _build_scene(rng: RandomNumberGenerator, rock: Material) -> void:
 		fv.material = fm
 		fv.position = deep_l + run * 1.0
 		add_child(fv)
+	if str(def.get("scene", "")) == "ruin":
+		_build_ruin_gate.call_deferred()
 	# rubble closing a locked way: piled in the mouth
 	_rubble = Node3D.new()
 	for i in 12:
@@ -140,6 +142,70 @@ func _build_scene(rng: RandomNumberGenerator, rock: Material) -> void:
 	if _veil == null:
 		_veil = MeshInstance3D.new()
 		add_child(_veil)
+
+
+const DWARF := "res://assets/props_meshy/dwarf_%s.glb"
+## The ruin gate (5.12.2026, decisions.md): the stone kit used as one whole, not as single props. Old dwarf masonry fronts the passage: an arch
+## over the mouth with wall sections set into the rock beside it, a worn cobbled floor running in, broken pillars and a fallen lintel on the
+## hall side, an empty torch bracket. On the ruined halls' own side a guardian statue watches the arch. Local frame: +z into the hall, the passage
+## runs to -z. Pieces: [model, height m, x, z, yaw, collider: "" | "box" | "legs"].
+const RUIN_GATE := [
+	["stone_arch", 3.7, 0.0, -0.4, 0.0, "legs"],
+	["stone_wall", 2.6, -2.75, -0.1, 0.0, "box"], ["stone_wall", 2.6, 2.75, -0.1, 0.0, "box"],
+	["stone_wall", 1.7, -4.3, 0.6, 0.35, "box"],
+	["broken_stone_pillar", 2.2, 3.1, 2.6, 0.4, "box"], ["stone_pillar", 3.0, -3.0, 2.4, 0.0, "box"],
+	["fallen_ruins", 0.8, 1.6, 3.6, 0.9, "box"],
+	["stone_torch_bracket", 0.9, -1.45, -0.7, PI * 0.5, ""],
+]
+
+
+func _build_ruin_gate() -> void:
+	var reg := get_parent()
+	if reg == null or not reg.has_method("floor_near"):
+		return
+	var base_y := position.y + 1.6
+	var ground := func(x: float, z: float) -> Vector3: return reg.call("floor_near", x, z, base_y)
+	var holder := Node3D.new()
+	holder.name = "RuinGate"
+	add_child(holder)
+	var tint := Color(0.62, 0.6, 0.6)
+	var parts: Array = RUIN_GATE.duplicate()
+	if region_id == str(def.get("to", "")) or str(def.get("id", "")).begins_with("from_"):
+		parts.append(["guardian_statue", 2.6, -2.2, 5.2, PI + 0.35, "box"])   # the ruined halls' side: the guardian watches the arch
+	for p in parts:
+		var n := Props.make_scene(DWARF % str(p[0]), float(p[1]), tint)
+		n.position = Vector3(float(p[2]), 0.0, float(p[3]))
+		n.rotation.y = float(p[4])
+		holder.add_child(n)
+		if not Placement.settle_node(n, ground, 1.0, INF, true):
+			n.visible = false
+			continue
+		match str(p[5]):
+			"box":
+				Props.add_box_collider(n, 0.8)
+			"legs":   # the arch: only its two legs are solid, the way through stays open
+				var sz: Vector3 = n.get_meta("size") if n.has_meta("size") else Vector3(3.6, 3.7, 1.0)
+				for side in [-1.0, 1.0]:
+					var body := StaticBody3D.new()
+					body.collision_layer = 1
+					var cs := CollisionShape3D.new()
+					var bx := BoxShape3D.new()
+					bx.size = Vector3(sz.x * 0.16, sz.y, sz.z * 0.8)
+					cs.shape = bx
+					cs.position = Vector3(side * sz.x * 0.42, sz.y * 0.5, 0.0)
+					body.add_child(cs)
+					n.add_child(body)
+	# a worn cobbled floor running in under the arch (flat tiles, no collision)
+	for i in 6:
+		for j in 3:
+			var tile := Props.make_scene(DWARF % "cobblestone_floor_tile", 0.07, tint)
+			var x := float(j - 1) * 1.05
+			var z := 2.2 - float(i) * 1.05
+			tile.position = Vector3(x, 0.0, z)
+			tile.rotation.y = float((i + j) % 4) * PI * 0.5
+			holder.add_child(tile)
+			if (i * 3 + j) % 5 == 4 or not Placement.settle_node(tile, ground, 0.6, 0.35, true):
+				tile.visible = false   # a few missing: old, broken floor; none over a step (hidden, not freed: freeing a fresh tinted mesh warns in the renderer)
 
 
 ## Walking round the bend into the dark travels (once per approach); the E prompt at the mouth works as before.

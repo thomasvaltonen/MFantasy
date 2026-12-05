@@ -26,10 +26,11 @@
    "res://assets/props/Skull2.fbx"
   ],
   "branch": [
-   "res://assets/props_meshy/dwarf_broken_stone_pillar.glb"
+   "res://assets/cemetery/bones_1.glb",
+   "res://assets/cemetery/bones_2.glb"
   ],
   "pole": [
-   "res://assets/props_meshy/dwarf_stone_pillar.glb"
+   "res://assets/glTF/Rock_Medium_3.gltf"
   ],
   "sack": [
    "res://assets/props/Bag.fbx",
@@ -71,13 +72,13 @@
    "res://assets/glTF/Plant_1.gltf"
   ],
   "chest_closed": [
-   "res://assets/props_meshy/dwarf_stone_chest.glb"
+   "res://assets/props/Chest_Closed.fbx"
   ],
   "chest_ingots": [
-   "res://assets/props_meshy/dwarf_stone_chest.glb"
+   "res://assets/props/Chest_Ingots.fbx"
   ],
   "chest_open": [
-   "res://assets/props_meshy/dwarf_open_stone_chest.glb"
+   "res://assets/props/Chest_Open.fbx"
   ],
   "coin": [
    "res://assets/props/Coin.fbx"
@@ -89,10 +90,9 @@
    "res://assets/props/Chalice.fbx"
   ],
   "camp_goods": [
-   "res://assets/props_meshy/dwarf_stone_jar.glb",
-   "res://assets/props_meshy/dwarf_stone_urn.glb",
-   "res://assets/props_meshy/dwarf_stone_bowl.glb",
-   "res://assets/props_meshy/dwarf_stone_barrel.glb"
+   "res://assets/props/Bag.fbx",
+   "res://assets/props/Pouch.fbx",
+   "res://assets/props/Skull.fbx"
   ],
   "camp_tool": [
    "res://assets/weapons/axe_A.gltf",
@@ -101,8 +101,7 @@
    "res://assets/weapons/axe_B.gltf"
   ],
   "camp_work": [
-   "res://assets/props_meshy/dwarf_stone_workbench_anvil.glb",
-   "res://assets/props_meshy/dwarf_stone_fire_pit.glb"
+   "res://assets/glTF/Rock_Medium_2.gltf"
   ],
   "weapon": [
    "res://assets/weapons/axe_A.gltf",

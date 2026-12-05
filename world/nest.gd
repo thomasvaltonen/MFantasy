@@ -175,8 +175,10 @@ func _prop(role: String, size: float, mode := "height", stretch := Vector3.ONE) 
 ## Leiri: totemi keskellä, tulisija, teltat ja tukkipenkit.
 func _build_camp() -> void:
 	_glow = _mat(Color(1.0, 0.55, 0.2), 0.8, 2.5)
-	_put(_mound, _prop("pole", 2.6), 0.0, 0.0)
-	_put(_mound, _prop("skull", 0.4), 0.0, 0.0, 2.6)
+	var totem := _prop("pole", 0.9, "width", Vector3(0.8, 2.8, 0.7))   # pystyyn nostettu kivi totemina (kivikitti vain raunioissa, decisions.md 5.12.)
+	_put(_mound, totem, 0.0, 0.0)
+	var th := float(totem.get_meta("height")) if totem.has_meta("height") else 2.6
+	_put(_mound, _prop("skull", 0.4), 0.0, 0.0, th)
 	for i in 3:
 		var ang := TAU * i / 3.0 + 0.4
 		var tent := _prop("hide_shelter", 2.0, "width")
@@ -188,10 +190,9 @@ func _build_camp() -> void:
 		_put(_decor, _prop("pebble", 0.4, "width"), 1.6 + cos(a) * 0.55, sin(a) * 0.55)
 	_put(_decor, PropKit.make("flame", _rng, 0.8, "height", Vector3.ONE, _glow), 1.6, 0.0, 0.1)
 	for i in 3:
-		var log := _prop("branch", 1.3, "height")
-		_put(_decor, log, 1.6 + cos(float(i) * 2.1) * 1.9, sin(float(i) * 2.1) * 1.9, 0.12)
-		log.rotation = Vector3(0, float(i) * 1.1, PI * 0.5)
-		log.set_meta("grounded", true)
+		var seat := _prop("rock", 0.9, "width", Vector3(1.0, 0.45, 0.6))   # istuinkivet nuotion ympärillä
+		_put(_decor, seat, 1.6 + cos(float(i) * 2.1) * 1.9, sin(float(i) * 2.1) * 1.9)
+		seat.rotation.y = float(i) * 1.1
 	_light(Color(1.0, 0.6, 0.25), 2.6, 11.0, 1.2)
 	_fire.position.x = 1.6
 	Sfx.attach_loop("fire_loop", self, Vector3(1.6, 0.6, 0.0))   # nuotion ääni kuuluu vain lähellä
@@ -262,11 +263,12 @@ func _build_roost() -> void:
 	_glow = _mat(Color(0.85, 0.8, 0.65), 0.7, 0.4)
 	for i in 14:
 		var ang := TAU * i / 14.0
-		var tw := _prop("branch" if i % 3 != 0 else "bone", 1.6, "height" if i % 3 != 0 else "width")
+		var tw := _prop("branch" if i % 3 != 0 else "bone", 0.9 if i % 3 != 0 else 1.6, "width")   # kehä luukasoista ja luista
 		_put(_decor, tw, cos(ang) * 2.0, sin(ang) * 2.0)
-		tw.rotation = Vector3(PI * 0.5 + 0.3, 0, 0)
-		tw.rotation.y = -ang
-		tw.set_meta("grounded", true)   # kallistettu osa asetetaan lattiaan kierron jälkeisen pohjan mukaan (_settle)
+		if i % 3 == 0:
+			tw.rotation = Vector3(PI * 0.5 + 0.3, 0, 0)
+			tw.set_meta("grounded", true)
+		tw.rotation.y = -ang   # kallistettu osa asetetaan lattiaan kierron jälkeisen pohjan mukaan (_settle)
 	for i in 3:
 		var a2 := TAU * i / 3.0
 		_put(_mound, PropKit.make("egg", _rng, 0.8, "height", Vector3.ONE, _glow), cos(a2) * 0.55, sin(a2) * 0.55)

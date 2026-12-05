@@ -60,6 +60,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_outdoor()
 	_spawn_space_features()
 	_setup_blends()
+	_setup_passage_dark()
 	if decor_only:
 		return
 	var world: WorldState = GameState.world
@@ -288,6 +289,38 @@ func _strip_caches(st: Dictionary) -> void:
 		if c.has("style"):
 			chest["style"] = str(c["style"])
 		(st["chests"] as Array).append(chest)
+
+
+## Passage darkness (5.12.2026): each way on that turns out of sight past its mouth darkens toward its far end in the rock shader
+## (cave_stylized dark_a/dark_b), so it reads as a passage into the dark, not a lit dead end. Not for a way out with daylight round the bend.
+func _setup_passage_dark() -> void:
+	if cave == null or cave.material == null:
+		return
+	var aa: Array = []
+	var bb: Array = []
+	for t in def.get("transitions", []):
+		if not t.has("deep") or str(t.get("light", "")) == "far" or aa.size() >= 4:
+			continue
+		var dp: Array = t["deep"]
+		var cp: Array = t.get("corner", dp)
+		var deep := Vector3(float(dp[0]), float(dp[1]), float(dp[2]))
+		var corner := Vector3(float(cp[0]), float(cp[1]), float(cp[2]))
+		var mouth := Vector3(float(t["pos"][0]), corner.y, float(t["pos"][1]))
+		var run := Vector3(deep.x - corner.x, 0.0, deep.z - corner.z).normalized()
+		var a := mouth.lerp(corner, 0.45)
+		var b := deep + run * 2.0
+		aa.append(Vector4(a.x, a.y, a.z, 2.8))
+		bb.append(Vector4(b.x, b.y, b.z, 3.6))
+	while aa.size() < 4:
+		aa.append(Vector4.ZERO)
+		bb.append(Vector4.ZERO)
+	var n := 0
+	for v in aa:
+		if (v as Vector4) != Vector4.ZERO:
+			n += 1
+	cave.material.set_shader_parameter("dark_a", PackedVector4Array(aa))
+	cave.material.set_shader_parameter("dark_b", PackedVector4Array(bb))
+	cave.material.set_shader_parameter("dark_n", n)
 
 
 var _blends: Array = []   # rajan tuntuma: {pos: Vector2, radius: float, mood: String}

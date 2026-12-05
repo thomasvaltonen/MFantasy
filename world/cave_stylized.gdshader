@@ -23,6 +23,12 @@ uniform vec3 edge_floor : source_color = vec3(0.2);
 uniform vec3 edge_wall : source_color = vec3(0.2);
 uniform vec3 edge_ceil : source_color = vec3(0.1);
 
+// Passage darkness (transitions, 5.12.2026): past the bend of a way on, the rock itself turns black toward the far end, so the opening reads as a
+// passage into the dark even without volumetric fog (off in the game). Segment a -> b (xyz, w = radius); the dark deepens from a to b and stays black past b.
+uniform vec4 dark_a[4];
+uniform vec4 dark_b[4];
+uniform int dark_n = 0;
+
 varying vec3 wpos;
 varying vec3 wnorm;
 
@@ -103,6 +109,16 @@ void fragment() {
 	vec3 col_c = paint(mix(ceil_col, edge_ceil, ef), wpos, 9.0);
 	vec3 col = mix(col_w, col_f, up);
 	col = mix(col, col_c, down);
+	for (int i = 0; i < 4; i++) {
+		if (i >= dark_n) break;
+		vec3 a = dark_a[i].xyz;
+		vec3 ab = dark_b[i].xyz - a;
+		float t = dot(wpos - a, ab) / max(dot(ab, ab), 0.0001);
+		vec3 q = a + ab * clamp(t, 0.0, 1.0);
+		float r = mix(dark_a[i].w, dark_b[i].w, clamp(t, 0.0, 1.0));
+		float k = smoothstep(0.0, 1.0, t) * (1.0 - smoothstep(r * 0.75, r, distance(wpos, q)));
+		col *= 1.0 - 0.97 * k;
+	}
 	ALBEDO = col;
 	ROUGHNESS = 0.95;
 	METALLIC = 0.0;

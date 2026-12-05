@@ -134,8 +134,9 @@ function stub(cave, m, y, dir, L = 10, scene = "", side = 1) {
   const yaw = +(Math.atan2(F[0], F[1]) * 180 / Math.PI).toFixed(1);
   const wide = scene === "ruin";
   const drop = scene === "overhang" ? 1.1 : 0.4;
-  const c1 = W(0, 1.45, 3.0), c2 = W(side * 4.6, 1.45 - drop, 4.0);
-  cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.2, e[1]], c1, c2], [2.5, 2.2, wide ? 2.2 : 2.0, wide ? 1.9 : 1.5, wide ? 1.8 : 1.35]);
+  const c1 = W(0, 1.45, 3.0), c2 = W(side * 4.6, 1.45 - drop, 4.0), c3 = W(side * 8.0, 1.25 - drop, 5.0);
+  // the passage runs on past the trigger (c2) and fades into the rock shader's darkness (region.gd _setup_passage_dark): no lit dead end in view
+  cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.2, e[1]], c1, c2, c3], [2.5, 2.2, wide ? 2.2 : 2.0, wide ? 1.9 : 1.5, wide ? 1.8 : 1.35, wide ? 1.6 : 1.25]);
   cave.c.slabs = cave.c.slabs || [];
   cave.c.calm = cave.c.calm || [];
   cave.c.calm.push({ center: W(0, 1.5, 1.5), radius: 9, min: 0.15 });   // the noise would shift the floor and roof by up to 2 m and bury or float the set piece
@@ -551,12 +552,18 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces4[k] = sp;
   }
   R.r4.spaces = spaces4; R.r4.space_links = SP4.links; R.r4._lt = {}; R.r4.glows = glows4;
-  const sA = stub(c, [-33, 0], 9, [-1, 0], 10, "ruin", -1);   // the ruined halls' own side; gate models pending
+  // 5.12.2026: the hall of the stone kin behind the ruin gate (decisions.md): a tall chamber west of J1, reached by a wide passage; the gate
+  // opens from its west wall. Appended after the spaces so the space indices stay put; no jitter (the other passages keep their shapes).
+  c.hall(-50, 10.2, 10, 10.5, 5.5, 9.5, 2.4);
+  c.wind([-30, 9.2, 0], [-50, 9.6, 10], 2.3, 2, 3, 0, () => 0);
+  c.c.calm = c.c.calm || [];
+  c.c.calm.push({ center: [-50, 9.0, 10], radius: 12, min: 0.15 });   // a level built floor: the noise would heave the cobbles and pillars
+  const sA = stub(c, [-59.5, 10], 10.2, [-1, 0], 4, "ruin", -1);   // the ruined halls' own side: the gate in the west wall of the hall
   R.r4.cave = c.bounds({ ymax: 26 });
   setTransition("r4", "from_r2", sA); R.r4.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r4").blend = 30;
   R.r4.spawn = [-28, 1];
   R.r4.lights = [{ pos: [2, 6, 4], color: [0.6, 0.7, 1.0], energy: 10, range: 34 }, { pos: [-14, 6, 10], color: [0.8, 0.6, 1.0], energy: 7, range: 26 }, { pos: [16, 5, 8], color: [0.5, 0.9, 1.0], energy: 7, range: 26 }];
-  R.r4.landmarks = [{ kind: "markers", pos: [6, 7] }];
+  R.r4.landmarks = [{ kind: "markers", pos: [6, 7] }, { kind: "dwarf_hall", pos: [-50, 10], y: 7.8 }];
 }
 
 // ---------- r5: kerroksellinen torni (kolme tasoa, kehäkäytävät, spiraalirampit, keskikuilu) ----------
@@ -693,7 +700,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     c.hall(mx, crater_floor + 5, mz, 13, 14, 13, 5, false);   // the summit crater, open to the sky
     R.r6.summit = { pos: [mx, mz], floor: crater_floor, entrance: pts[0] };
   }
-  const sA = stub(c, [-9, 0], 16.5, [-1, 0], 11);
+  const sA = stub(c, [-9, 0], 16.5, [-1, 0], 11, "split", 1);   // 5.12.2026: the way into the cave is a crack in the rock running into the dark (was a black patch on a closed wall)
   R.r6.cave = c.bounds({ ymin: -4, ymax: 80 });
   c.c.bounds.min = [-70, -4, -70]; c.c.bounds.max = [70, 80, 70];
   setTransition("r6", "from_r3", sA);

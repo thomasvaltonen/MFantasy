@@ -684,11 +684,13 @@ static func _foot_radius(id: String, mult: float = 1.0) -> float:
 func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 	var d: Dictionary = asset_defs()[id]
 	var sz := float(d["size"]) * mult
+	var st: Array = d.get("stretch", [1.0, 1.0, 1.0])   # luonnonkivi pystykiveksi tai istuinkiveksi (akselikohtainen venytys)
+	var sv := Vector3(float(st[0]), float(st[1]), float(st[2]))
 	var holder: Node3D = PropHolder.new() if role != "" else Node3D.new()   # rooli = tutkittava (F), tekstit props.json inspect
 	if role != "":
 		holder.set_meta("prop_role", role)
 	var inst := (load(_asset_path(id)) as PackedScene).instantiate() as Node3D
-	inst.scale = Vector3.ONE * sz
+	inst.scale = sv * sz
 	holder.add_child(inst)
 	if d.has("lite") or not bool(d.get("shadow", true)):   # pienet toistuvat esineet kevyempinä (kylässä satoja tuhansia kolmioita aidoista)
 		for n in inst.find_children("*", "MeshInstance3D", true, false):
@@ -707,8 +709,8 @@ func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 		var cs := CollisionShape3D.new()
 		if kind == "cylinder":
 			var cyl := CylinderShape3D.new()
-			cyl.radius = (bb.size.x + bb.size.z) * 0.25 * sz
-			cyl.height = bb.size.y * sz
+			cyl.radius = (bb.size.x * sv.x + bb.size.z * sv.z) * 0.25 * sz
+			cyl.height = bb.size.y * sv.y * sz
 			cs.shape = cyl
 		elif str(d["kind"]) == "house":
 			# talo: törmäys seinien lattiatason jalanjäljen kokoinen (räystäs ei estä lähestymistä), korkeus koko mallin
@@ -722,9 +724,9 @@ func _meshy_piece(id: String, mult: float = 1.0, role: String = "") -> Node3D:
 			return holder
 		else:
 			var bx := BoxShape3D.new()
-			bx.size = bb.size * sz
+			bx.size = bb.size * sv * sz
 			cs.shape = bx
-		cs.position = (bb.position + bb.size * 0.5) * sz
+		cs.position = (bb.position + bb.size * 0.5) * sv * sz
 		body.add_child(cs)
 		holder.add_child(body)
 	return holder

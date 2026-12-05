@@ -153,23 +153,19 @@
    "size": 1.7,
    "collider": "box"
   },
-  "stone_door_frame": {
-   "kind": "prop",
-   "size": 3.4,
-   "collider": "none",
-   "path": "res://assets/props_meshy/dwarf_stone_door_frame.glb"
-  },
   "stone_pillar": {
    "kind": "prop",
-   "size": 1.7,
+   "size": 0.55,
+   "stretch": [0.5, 1.5, 0.5],
    "collider": "cylinder",
-   "path": "res://assets/props_meshy/dwarf_broken_stone_pillar.glb"
+   "path": "res://assets/glTF/Rock_Medium_3.gltf"
   },
   "stone_bench": {
    "kind": "prop",
-   "size": 1.9,
+   "size": 0.6,
+   "stretch": [1.0, 0.45, 0.6],
    "collider": "box",
-   "path": "res://assets/props_meshy/dwarf_stone_bench.glb"
+   "path": "res://assets/glTF/Rock_Medium_2.gltf"
   },
   "common_dwelling_tent_a": {
    "kind": "prop",
