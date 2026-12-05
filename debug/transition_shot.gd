@@ -18,13 +18,29 @@ func _ready() -> void:
 	add_child(own)
 	for _i in 8:
 		await get_tree().process_frame
-	var tr := get_tree().get_nodes_in_group("transitions")[int(a[2]) if a.size() > 2 else 0] as Node3D
-	print("SHOT transition ", tr.def.get("id", ""), " style ", tr.def.get("style", ""), " light ", tr.def.get("light", ""))
+	var want := a[2] if a.size() > 2 else "0"
+	var tr: Node3D = null
+	for n in get_tree().get_nodes_in_group("transitions"):
+		if str(n.def.get("id", "")) == want:
+			tr = n
+	if tr == null:
+		tr = get_tree().get_nodes_in_group("transitions")[int(want) if want.is_valid_int() else 0] as Node3D
+	print("SHOT transition ", tr.def.get("id", ""), " scene ", tr.def.get("scene", ""), " light ", tr.def.get("light", ""))
 	var fwd := tr.global_transform.basis.z
-	cam.global_position = tr.global_position + fwd * 6.0 + Vector3(0, 1.7, 0)
+	# view 1: the approach (7 m back, eye height); view 2 (`_mouth` file): standing in the mouth looking at the bend
+	cam.global_position = tr.global_position + fwd * 7.0 + Vector3(0, 1.6, 0)
 	own.global_position = cam.global_position
-	cam.look_at(tr.global_position + Vector3(0, 1.5, 0))
-	for _i in 6:
+	cam.look_at(tr.global_position + Vector3(0, 1.4, 0))
+	for _i in 8:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(a[0])
+	if tr.def.has("corner"):
+		var cp: Array = tr.def["corner"]
+		var dp: Array = tr.def["deep"]
+		cam.global_position = tr.global_position + fwd * 1.0 + Vector3(0, 1.5, 0)
+		own.global_position = cam.global_position
+		cam.look_at(Vector3(float(dp[0]), float(dp[1]), float(dp[2])))
+		for _i in 8:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(a[0].replace(".png", "_mouth.png"))
 	get_tree().quit()

@@ -18,6 +18,8 @@ var ground_y := 1000.0   # maanpinnan korkeus; yläpuolella taivas (1000 = ei ma
 var ground_amp := 2.5
 var pits: Array = []     # {c: Vector3, r: Vector3}
 var solids: Array = []   # {c: Vector3, r: Vector3}  kallio takaisin ilmaan
+var calms: Array = []    # kohinan vaimennus pallona (siirtymäaukon kohtaus pysyy suunnitellun muotoisena): {c: Vector3, r: float, min: float}
+var slabs: Array = []    # kallioon kuuluvat kallistuneet laatat ja lohkot (siirtymäaukkojen kohtaukset, 5.12.): {c, inv: Basis, h: puolikkaat mitat, maxr}; tasaiset pinnat, kohina vaimea
 var hills: Array = []    # maanpinnan kumpareet ja harjanteet (vain ulkoalue): {c: Vector2, h, rx, rz, cs, sn}; korottavat maanpinnan pehmeästi (ei ulokkeita)
 var hill_max := 0.0      # korkein kumpare (maanpinnan haut alkavat näin paljon korkeammalta)
 var _hill_grid := PackedFloat32Array()   # kumpareiden korkeus 1 m ruudukossa (laskettu kerran; SDF:n arvio on muuten liian hidas)
@@ -71,6 +73,13 @@ func _init(d: Dictionary) -> void:
 		var rr := maxf(minf(sr.x, sr.z) * 0.85, MIN_SOLID_R)
 		var half := maxf(sr.y - rr, 0.0)
 		solids.append({"c": sc, "r": sr, "pillar": pillar, "maxr": (maxf(sr.y, rr) + rr) if pillar else maxf(sr.x, maxf(sr.y, sr.z)), "a": sc - Vector3(0, half, 0), "b": sc + Vector3(0, half, 0), "rr": rr})
+	for cz in d.get("calm", []):
+		calms.append({"c": _v(cz["center"]), "r": float(cz["radius"]), "min": float(cz.get("min", 0.25))})
+	for sl in d.get("slabs", []):
+		var rot: Array = sl.get("rot", [0, 0, 0])
+		var b := Basis.from_euler(Vector3(deg_to_rad(float(rot[0])), deg_to_rad(float(rot[1])), deg_to_rad(float(rot[2]))))
+		var hh := _v(sl["half"])
+		slabs.append({"c": _v(sl["center"]), "inv": b.inverse(), "h": hh, "maxr": hh.length()})
 	for hl in d.get("hills", []):
 		var a := deg_to_rad(float(hl.get("angle", 0.0)))
 		var hr: Array = hl["radii"]
@@ -105,6 +114,9 @@ const MIN_SOLID_R := 0.72
 const CALM_R := 2.0
 const CALM_MIN := 0.15
 const PLATFORM_K := 0.25
+const SLAB_K := 0.35     # laatan liitos kallioon: kapea pyöristys, särmät jäävät
+const SLAB_R := 0.12
+const SLAB_CALM_R := 1.6
 
 
 static func smin(a: float, b: float, k: float) -> float:
@@ -192,7 +204,28 @@ func base(p: Vector3) -> float:
 			continue
 		var sd: float = segment_dist(p, s["a"], s["b"], float(s["rr"]), float(s["rr"])) if bool(s["pillar"]) else ellipsoid(p, sc, s["r"])
 		d = -smin(-d, sd, SOLID_K if bool(s["pillar"]) else BLOB_K)   # kasat ja ulokkeet liitetään leveämmin: pinottujen soikioiden askelmat sulautuvat rinteeksi   # pehmeä vähennys: pilarin ja lattian/katon liitos ei jää terävään särmään eikä ohueksi rakoneulaksi (F8-raportit)
+	for sl in slabs:
+		var lc: Vector3 = sl["c"]
+		if float(sl["maxr"]) + SLAB_K - (p - lc).length() <= d:
+			continue
+		d = -smin(-d, _slab_dist(p, sl), SLAB_K)
 	return d
+
+
+## Kallistetun laatan (pyöristetty laatikko) etäisyys.
+func _slab_dist(p: Vector3, sl: Dictionary) -> float:
+	var q: Vector3 = ((sl["inv"] as Basis) * (p - (sl["c"] as Vector3))).abs() - ((sl["h"] as Vector3) - Vector3(SLAB_R, SLAB_R, SLAB_R))
+	return Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0) - SLAB_R
+
+
+## Laattojen lähellä kohina vaimenee, jotta lohkon tasaiset pinnat ja terävät särmät säilyvät (matalapolygoninen kallio).
+func _slab_calm(p: Vector3) -> float:
+	var m := 99.0
+	for sl in slabs:
+		if (p - (sl["c"] as Vector3)).length() > float(sl["maxr"]) + SLAB_CALM_R:
+			continue
+		m = minf(m, absf(_slab_dist(p, sl)))
+	return lerpf(0.1, 1.0, clampf(m / SLAB_CALM_R, 0.0, 1.0)) if m < SLAB_CALM_R else 1.0
 
 
 ## Altaan reunan epäsäännöllisyys: säteen kerroin kulman mukaan (kolme sinikomponenttia, vaihe altaan keskipisteestä). Vesipinta käyttää samaa.
@@ -231,6 +264,13 @@ func air(p: Vector3) -> float:
 	var f := flat_factor(p) if not flats.is_empty() else 1.0
 	if not solids.is_empty():
 		f *= _solid_calm(p)
+	if not slabs.is_empty():
+		f *= _slab_calm(p)
+	for cz in calms:
+		var cr := float(cz["r"])
+		var dd := (p - (cz["c"] as Vector3)).length()
+		if dd < cr:
+			f *= lerpf(float(cz["min"]), 1.0, smoothstep(cr * 0.55, cr, dd))
 	return base(p) + (_noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small) * f
 
 

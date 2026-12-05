@@ -114,17 +114,51 @@ function shapeFeature(c, sh, x, fl, cy, z, ux, uz) {
   return null;
 }
 // Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
-// style "ruin": the end stays wide and high for an old masonry gate (decisions.md 5.12.2026: frames only where ruins give a reason); otherwise a natural pinch.
-function stub(cave, m, y, dir, L = 10, style = "") {
+// Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir. Ilman kohtausta (scene) se kapenee umpeen (vanha rako; ulkoalue).
+// Laatat eivät saa ulottua aukon kohdalle (z < 0.4): alueen lattiahaku löytäisi laatan päältä lattian.
+// Kohtaus (5.12.2026, decisions.md): käytävä jatkuu aukon ohi ja kääntyy sivuun näkyvistä pimeyteen (`deep`), ja aukon muodostaa kallio itse
+// (kallistuneet laatat `slabs`): "slump" (katosta pudonnut laatta nojaa seinään, alta pääsee), "split" (kallio haljennut kapeaksi raoksi),
+// "choke" (sortuneet lohkot, polku kiemurtelee niiden välistä), "overhang" (raskas kallioreuna painuu matalaksi, käytävä laskee alas),
+// "ruin" (leveä käytävä odottaa raunioportin malleja). side = kääntymisen suunta (+1 oikealle tulijan katsoessa aukkoa).
+function stub(cave, m, y, dir, L = 10, scene = "", side = 1) {
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
   const q = [m[0] + dir[0] * (L - 3.5), m[1] + dir[1] * (L - 3.5)];
-  if (style === "ruin") cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y, e[1]]], [2.5, 2.4, 2.1]);
-  else cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.5, e[1]]], [2.5, 2.2, 1.35]);   // the passage narrows to a low dark crack at its end (natural pinch, no gate)
   const st = { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
-  if (style) st.style = style;
+  if (!scene) {
+    cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.5, e[1]]], [2.5, 2.2, 1.35]);   // the passage narrows to a low dark crack at its end (natural pinch, no gate)
+    return st;
+  }
+  const F = dir, S = [dir[1], -dir[0]];   // S = local x (matches the slab basis: yaw turns +z to F, +x to S)
+  const f0 = y - 2.2;                      // floor height at the mouth
+  const W = (x, yy, z) => [+(e[0] + S[0] * x + F[0] * z).toFixed(2), +(f0 + yy).toFixed(2), +(e[1] + S[1] * x + F[1] * z).toFixed(2)];
+  const yaw = +(Math.atan2(F[0], F[1]) * 180 / Math.PI).toFixed(1);
+  const wide = scene === "ruin";
+  const drop = scene === "overhang" ? 1.1 : 0.4;
+  const c1 = W(0, 1.45, 3.0), c2 = W(side * 4.6, 1.45 - drop, 4.0);
+  cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.2, e[1]], c1, c2], [2.5, 2.2, wide ? 2.2 : 2.0, wide ? 1.9 : 1.5, wide ? 1.8 : 1.35]);
+  cave.c.slabs = cave.c.slabs || [];
+  cave.c.calm = cave.c.calm || [];
+  cave.c.calm.push({ center: W(0, 1.5, 1.5), radius: 9, min: 0.15 });   // the noise would shift the floor and roof by up to 2 m and bury or float the set piece
+  const slab = (x, yy, z, hx, hy, hz, pitch = 0, roll = 0, dyaw = 0) => cave.c.slabs.push({ center: W(x, yy, z), half: [hx, hy, hz], rot: [pitch, +(yaw + dyaw).toFixed(1), roll] });
+  if (scene === "slump") {
+    slab(-side * 1.2, 1.6, 2.5, 3.1, 0.8, 2.0, 3, side * 35, side * 5);    // the fallen roof slab: its low end sunk in the floor, the high end wedged into the far wall; the way on is under the raised end
+    slab(-side * 1.7, 0.4, -0.9, 1.0, 0.7, 0.9, 12, -side * 16, 25);     // a broken-off chunk at its foot, half buried
+  } else if (scene === "split") {
+    slab(-1.5, 2.5, 0.6, 0.7, 2.8, 1.1, 0, -7, -4);    // the rock has split: two leaning faces pinch into a tall crack
+    slab(1.55, 2.5, 1.2, 0.7, 2.8, 1.1, 0, 8, 5);
+  } else if (scene === "choke") {
+    slab(side * 1.25, 0.55, -3.4, 0.8, 0.8, 1.0, 10, side * 14, 18);     // fallen blocks; the path weaves between them
+    slab(-side * 1.25, 0.6, -1.2, 0.85, 0.85, 0.9, -8, -side * 10, -22);
+    slab(side * 1.2, 0.7, 1.1, 0.8, 0.9, 0.9, 6, side * 16, 12);
+  } else if (scene === "overhang") {
+    slab(0, 3.4, 2.7, 3.2, 1.2, 2.0, -9, side * 4, 0);   // a heavy lip of rock presses the roof down (sunk into roof and walls, underside about 2.2 m); the passage beyond slopes away
+  }
+  st.scene = scene;
+  st.deep = c2;
+  st.corner = c1;
   return st;
 }
-function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; if (st.style) t.style = st.style; if (st.light) t.light = st.light; }
+function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; for (const k of ["scene", "deep", "corner", "light"]) if (st[k] !== undefined) t[k] = st[k]; }
 
 // ---------- r1: käytäväsokkelo (ei isoa salia: monta pientä kammiota, mutkaisia silmukoita) ----------
 {
@@ -273,7 +307,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     }
   }
   c.c.ground_y = 46; c.c.ground_amp = 2.0;
-  const sA = stub(c, [62, 2], 9.5, [1, 0]);   // east wall of the merged eastern space (the old spot at H+4 ended up in the middle of open air after the expansion)
+  const sA = stub(c, [62, 2], 9.5, [1, 0], 10, "slump", 1);   // east wall of the merged eastern space (the old spot at H+4 ended up in the middle of open air after the expansion)
   R.r1.cave = c.bounds({ ymax: 54 });
   R.r1.cave.bounds.min = [-56, -8, -57];   // alaraja lukitaan (vain max kasvaa): lopullinen [-62,-8,-63] (huoneiden käsittely vähentää 6 m); pintaverkon ruudukko ja vanhat kammiot pysyvät samoina
   setTransition("r1", "to_r2", sA);
@@ -336,9 +370,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.tube([[54, 15, 14], [48, 14.6, 8], [41, 14.2, 1]], 2.8);                                  // second route S -> east rift
   c.tube([[-6, 25, -20], [-8, 22, -14], [-12, 17, -10], [-14, 14.5, -8]], 2.4);               // second route U -> west rift (climb)                              // second route Q -> X (steep)
   c.area(55, 12, 4, 5, 8); c.area(58, 12, 15, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
-  const sW = stub(c, [-48, 10], 14, [-1, 0]);
-  const sE = stub(c, [50, -4], 14, [1, 0]);
-  const sS = stub(c, [24, -18], 16, [0, -1], 10, "ruin");   // old gate towards the ruined golem halls (r4)
+  const sW = stub(c, [-48, 10], 14, [-1, 0], 10, "slump", -1);
+  const sE = stub(c, [50, -4], 14, [1, 0], 10, "split", 1);
+  const sS = stub(c, [24, -18], 16, [0, -1], 10, "ruin", 1);   // towards the ruined halls (r4); gate models pending
   // Tyyli: oma geologia (lämmin, punertava ja voimakkaasti kerroksellinen kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
   c.c.noise = SKIP.includes("noise") ? { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 } : { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.29, 0.29, 0.30], wall: [0.23, 0.23, 0.26], ceil: [0.11, 0.11, 0.14], accent: [0.74, 0.77, 0.70], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.35 };   // 3.12.2026: the weavers' region: cold, grey rock with a pale silk accent (was warm red)
@@ -456,9 +490,9 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces3[k] = sp;
   }
   R.r3.spaces = spaces3; R.r3.space_links = SP3.links; R.r3._lt = {}; R.r3.glows = glows3;
-  const sN = stub(c, [0, 48], 11, [0, 1]);
-  const sW = stub(c, [-31, -24], 11, [-1, 0]);
-  const sE = stub(c, [8, -46], 14, [1, 0]); sE.light = "far";   // daylight shows from the far end: the way out
+  const sN = stub(c, [0, 48], 11, [0, 1], 10, "split", -1);
+  const sW = stub(c, [-31, -24], 11, [-1, 0], 10, "split", 1);   // ends in a small chamber with a cache in its middle: no roof slab here
+  const sE = stub(c, [8, -46], 14, [1, 0], 10, "choke", -1); sE.light = "far";   // daylight comes round the bend: the way out
   R.r3.cave = c.bounds({ ymax: 38 });
   setTransition("r3", "from_r2", sN); R.r3.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r3").blend = 30; setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
@@ -517,7 +551,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces4[k] = sp;
   }
   R.r4.spaces = spaces4; R.r4.space_links = SP4.links; R.r4._lt = {}; R.r4.glows = glows4;
-  const sA = stub(c, [-33, 0], 9, [-1, 0], 10, "ruin");   // arrival through the old gate of the ruined halls
+  const sA = stub(c, [-33, 0], 9, [-1, 0], 10, "ruin", -1);   // the ruined halls' own side; gate models pending
   R.r4.cave = c.bounds({ ymax: 26 });
   setTransition("r4", "from_r2", sA); R.r4.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r4").blend = 30;
   R.r4.spawn = [-28, 1];
@@ -583,7 +617,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   }
   R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
-  const sA = stub(c, [0, -40], 11.5, [0, -1]);
+  const sA = stub(c, [0, -40], 11.5, [0, -1], 10, "overhang", -1);
   R.r5.cave = c.bounds({ ymax: 40 });
   setTransition("r5", "from_r3", sA); R.r5.transitions.find(x => x.id === "from_r3").blend = 30; R.r3.transitions.find(x => x.id === "to_r5").blend = 30;
   R.r5.spawn = [0, -34];

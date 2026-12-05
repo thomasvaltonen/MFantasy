@@ -1551,6 +1551,8 @@ func _spawn_transitions() -> void:
 		tr.requires = t.get("requires", {})
 		tr.blocked_msg = str(t.get("blocked", ""))
 		var p := floor_at(float(t["pos"][0]), float(t["pos"][1]))
+		if t.has("corner"):   # set-piece opening: the floor of the passage, not the top of a slab above it
+			p = floor_near(float(t["pos"][0]), float(t["pos"][1]), float(t["corner"][1]) + 1.0)
 		tr.position = p
 		add_child(tr)
 		tr.triggered.connect(func(x: Transition) -> void: transition_requested.emit(x))

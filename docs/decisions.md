@@ -7,6 +7,11 @@ Päätös (käyttäjä, kumoaa 26.11. "ei hehkua" ja tarkentaa 17.11./26.11. "ei
 Syy: käyttäjän referenssikuvat `assets/_source/Meshy_AI/Environment/Passages/` (2 arkkia, 20 näkymää): ensimmäinen arkki luonnollisia kallioaukkoja (isot viistepintaiset lohkareet, rakoja, lohkaretunneli, matala rako laatan alla), toinen rakennettuja elementtejä (kivialtaat tulella, muuraus, kivisilta, vesiputous, luukaari, koristeltu porttikaari).
 Vaikutus: `world/transition.gd` (aukon tyylit, valo ja kehys tyylin ja ympäristön mukaan), `tools/gen_regions.js`/`data/regions.json` (`style` siirtymäkohtaisesti).
 
+## 2026-12-05 - Siirtymäaukot luolan omana kalliona, pimeys mutkan takana (käyttäjä)
+Päätös (käyttäjä): aukot sulautuvat ympäristöön (eivät erotu kaukaa), luolan muotoa saa muuttaa aukkojen ympärillä, käyttäjä generoi tarvittavat mallit (raunioportti), ja aukon vuorovaikutusosa saa olla aukkokohtainen. Toteutus: koodissa kootut lohkareet ja kivipalikat poistettu (käyttäjä: "ei kivipallopalikoita"); aukko on kohtaus luolan SDF:ssä (kallistetut laatat `slabs`, kohinan vaimennus `calm`), käytävä jatkuu ja kääntyy sivuun pimeyteen (absorboiva FogVolume, ei maalattua mustaa muotoa), ja mutkan taakse käveleminen siirtää (E suulla toimii yhä).
+Syy: edellinen versio oli irrallisia primitiivejä tunnelin edessä; referensseissä aukon muodostaa kallio itse.
+Vaikutus: `core/cave_sdf.gd` (slabs, calm), `tools/gen_regions.js` (`stub`-kohtaukset), `world/transition.gd`, `world/region.gd` (kohtausaukon lattia käytävän tasolta), `data/regions.json`.
+
 ## 2026-12-02 - Löydöt eivät muodosta kaksoiskätköjä
 Päätös: pienet satunnaislöydöt pidetään erillään kaikista käsin sijoitetuista kätköistä.
 Syy: lähtötilanteessa kätköjen yhdistämisratkaisu jätti yhden satunnaisen löydön kätkön viereen.
