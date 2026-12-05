@@ -83,12 +83,17 @@ func test_floors_grow_saner_upward() -> void:
 			root_possessed += 1
 	assert_gte(root_possessed, 1, "juuren onkalossa asuu riivattuja")
 	var hearth: Node3D = null
+	var upper := false
 	for lm in get_tree().get_nodes_in_group("landmarks"):
 		if reg.is_ancestor_of(lm) and lm.kind == "hearth":
-			hearth = lm
+			var hy := (lm as Node3D).global_position.y
+			if hy > 22.0 and hy < 26.0:
+				hearth = lm
+			elif hy > 30.0 and hy < 34.0:
+				upper = true
 	assert_not_null(hearth, "kerroksen 3 hiillos")
+	assert_true(upper, "kerroksen 4 hiillos (vartijan tuli)")
 	if hearth != null:
-		assert_between(hearth.global_position.y, 22.0, 26.0, "hiillos kerroksessa 3")
 		var ctx := Survival.scan(get_tree(), hearth.global_position + Vector3(1.2, 0, 0), 12.0, 999.0, Vector3.ZERO)
 		assert_lt(float(Survival.rest_risk(ctx)["risk"]), 0.35, "hiilloksen äärellä on turvallista levätä")
 
