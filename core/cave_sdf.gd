@@ -19,6 +19,7 @@ var ground_amp := 2.5
 var pits: Array = []     # {c: Vector3, r: Vector3}
 var solids: Array = []   # {c: Vector3, r: Vector3}  kallio takaisin ilmaan
 var calms: Array = []    # kohinan vaimennus pallona (siirtymäaukon kohtaus pysyy suunnitellun muotoisena): {c: Vector3, r: float, min: float}
+var bores: Array = []    # myöhäinen kaiverrus (6.12.2026, r5:n kalliotorni): putket, salit ja tasalattiaiset laatikot, jotka kaivetaan kallioon kallioiden (solids, slabs) JÄLKEEN; kerrokset ja nousut kiinteän pilarin sisään: {kind: tube|hall|box, ...}
 var slabs: Array = []    # kallioon kuuluvat kallistuneet laatat ja lohkot (siirtymäaukkojen kohtaukset, 5.12.): {c, inv: Basis, h: puolikkaat mitat, maxr}; tasaiset pinnat, kohina vaimea
 var hills: Array = []    # maanpinnan kumpareet ja harjanteet (vain ulkoalue): {c: Vector2, h, rx, rz, cs, sn}; korottavat maanpinnan pehmeästi (ei ulokkeita)
 var hill_max := 0.0      # korkein kumpare (maanpinnan haut alkavat näin paljon korkeammalta)
@@ -73,6 +74,25 @@ func _init(d: Dictionary) -> void:
 		var rr := maxf(minf(sr.x, sr.z) * 0.85, MIN_SOLID_R)
 		var half := maxf(sr.y - rr, 0.0)
 		solids.append({"c": sc, "r": sr, "pillar": pillar, "maxr": (maxf(sr.y, rr) + rr) if pillar else maxf(sr.x, maxf(sr.y, sr.z)), "a": sc - Vector3(0, half, 0), "b": sc + Vector3(0, half, 0), "rr": rr})
+	for bo in d.get("bores", []):
+		var kind := str(bo.get("kind", "tube"))
+		if kind == "tube":
+			var bpts: Array = []
+			for p in bo["points"]:
+				bpts.append(_v(p))
+			var bb2 := AABB(bpts[0], Vector3.ZERO)
+			var rmax2 := 0.0
+			var radii2: Array = bo["radius"] if bo["radius"] is Array else bpts.map(func(_q: Variant) -> float: return float(bo["radius"]))
+			for i in bpts.size():
+				bb2 = bb2.expand(bpts[i])
+				rmax2 = maxf(rmax2, float(radii2[i]))
+			bores.append({"kind": "tube", "pts": bpts, "radii": radii2, "bc": bb2.get_center(), "br": bb2.size.length() * 0.5 + rmax2})
+		elif kind == "hall":
+			var br := _v(bo["radii"])
+			bores.append({"kind": "hall", "c": _v(bo["center"]), "r": br, "r_low": float(bo.get("radius_low", br.y)), "bc": _v(bo["center"]), "br": maxf(br.x, maxf(br.y, br.z))})
+		else:
+			var bh := _v(bo["half"])
+			bores.append({"kind": "box", "c": _v(bo["center"]), "h": bh, "bc": _v(bo["center"]), "br": bh.length()})
 	for cz in d.get("calm", []):
 		calms.append({"c": _v(cz["center"]), "r": float(cz["radius"]), "min": float(cz.get("min", 0.25))})
 	for sl in d.get("slabs", []):
@@ -117,6 +137,7 @@ const PLATFORM_K := 0.25
 const SLAB_K := 0.35     # laatan liitos kallioon: kapea pyöristys, särmät jäävät
 const SLAB_R := 0.12
 const SLAB_CALM_R := 1.6
+const BORE_K := 1.2      # myöhäisen kaiverruksen liitos: pehmeä kuin käytävien, jotta kerroksen ja nousun sauma ei jää särmäksi
 
 
 static func smin(a: float, b: float, k: float) -> float:
@@ -209,7 +230,32 @@ func base(p: Vector3) -> float:
 		if float(sl["maxr"]) + SLAB_K - (p - lc).length() <= d:
 			continue
 		d = -smin(-d, _slab_dist(p, sl), SLAB_K)
+	for bo in bores:
+		if (p - (bo["bc"] as Vector3)).length() - float(bo["br"]) > d + BORE_K:
+			continue
+		d = smin(d, _bore_dist(p, bo), BORE_K)
 	return d
+
+
+## Myöhäisen kaiverruksen etäisyys (negatiivinen = kaiverrettua ilmaa).
+func _bore_dist(p: Vector3, bo: Dictionary) -> float:
+	match str(bo["kind"]):
+		"tube":
+			var pts: Array = bo["pts"]
+			var radii: Array = bo["radii"]
+			var e := 1000.0
+			for i in pts.size() - 1:
+				e = minf(e, segment_dist(p, pts[i], pts[i + 1], float(radii[i]), float(radii[i + 1])))
+			return e
+		"hall":
+			var r: Vector3 = bo["r"]
+			if p.y < (bo["c"] as Vector3).y:
+				r = Vector3(r.x, float(bo["r_low"]), r.z)
+			return ellipsoid(p, bo["c"], r)
+		_:
+			# tasalattiainen laatikko (kuten rooms): pyöristys 0,8
+			var q: Vector3 = (p - (bo["c"] as Vector3)).abs() - ((bo["h"] as Vector3) - Vector3(0.8, 0.8, 0.8))
+			return Vector3(maxf(q.x, 0.0), maxf(q.y, 0.0), maxf(q.z, 0.0)).length() + minf(maxf(q.x, maxf(q.y, q.z)), 0.0) - 0.8
 
 
 ## Kallistetun laatan (pyöristetty laatikko) etäisyys.

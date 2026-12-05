@@ -21,6 +21,10 @@ class Cave {
   }
   pit(x, y, z, rx, ry, rz) { this.c.pits.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
   solid(x, y, z, rx, ry, rz) { this.c.solids.push({ center: [x, y, z], radii: [rx, ry, rz] }); }
+  // late carving (6.12.2026): carved after the solids, so floors and climbs can be cut into a solid rock pillar (core/cave_sdf.gd bores)
+  boreTube(points, radius) { (this.c.bores = this.c.bores || []).push({ kind: "tube", points, radius }); points.forEach(p => this.pts.push([p[0], p[2]])); }
+  boreHall(x, y, z, rx, ry, rz, low) { (this.c.bores = this.c.bores || []).push({ kind: "hall", center: [x, y, z], radii: [rx, ry, rz], radius_low: low }); }
+  boreBox(x, y, z, hx, hy, hz) { (this.c.bores = this.c.bores || []).push({ kind: "box", center: [x, y, z], half: [hx, hy, hz] }); }
   area(x, y, z, rx, rz) { this.c.areas.push({ center: [x, y, z], radii: [rx, 10, rz], radius_low: 4 }); }
   bounds(extra = {}) {
     let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
