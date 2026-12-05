@@ -1839,6 +1839,171 @@
   ],
   "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/), riggattu vanhan susimallin luurangolla ja animaatioilla (tools/rig_beast.py); korvaa animal_wolf-mallin lajilla gray_wolf."
  },
+ "beast_bonefang": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/bonefang.glb",
+  "scale": 0.15,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 90,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Walking",
+   "telegraph": "Walking"
+  },
+  "loop": [
+   "Idle",
+   "Walking"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ],
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+ },
+ "beast_fire_bear": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/fire_bear.glb",
+  "scale": 0.16,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 90,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Walking",
+   "telegraph": "Walking"
+  },
+  "loop": [
+   "Idle",
+   "Walking"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ],
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+ },
+ "beast_winged_lion": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/winged_lion.glb",
+  "scale": 0.17,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 90,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walking",
+   "jog": "Walking",
+   "telegraph": "Walking"
+  },
+  "loop": [
+   "Idle",
+   "Walking"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ],
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+ },
+ "beast_fire_stag": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/fire_stag.glb",
+  "scale": 0.165,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Idle",
+   "walk": "Walk",
+   "jog": "Run",
+   "sprint": "Run",
+   "death": "Death",
+   "telegraph": "Jump"
+  },
+  "loop": [
+   "Idle",
+   "Walk",
+   "Run"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ],
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+ },
+ "beast_magma_gecko": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/magma_gecko.glb",
+  "scale": 0.25,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "keep_color": true,
+  "lift": 0.0,
+  "anims": {
+   "idle": "Rat_Idle",
+   "walk": "Rat_Walk",
+   "jog": "Rat_Run",
+   "telegraph": "Rat_Attack",
+   "death": "Rat_Death"
+  },
+  "loop": [
+   "Rat_Idle",
+   "Rat_Walk",
+   "Rat_Run"
+  ],
+  "strike_at": 0.3,
+  "attack_len": 0.8,
+  "death_rot": [
+   0,
+   0,
+   90
+  ],
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+ },
  "animal_rat": {
   "kind": "scene",
   "scene": "res://assets/animals/rat.fbx",

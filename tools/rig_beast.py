@@ -1,5 +1,5 @@
 """Fantasiapedon riggaus olemassa olevan eläimen luurangolla (5.12.2026).
-Käyttö: blender -b --python tools/rig_beast.py -- <luuranko.fbx> <uusi.glb> <ulos.glb> [tekstuuri_px]
+Käyttö: blender -b --python tools/rig_beast.py -- <luuranko.fbx> <uusi.glb> <ulos.glb> [tekstuuri_px] [-y|+y (uuden mallin pään suunta)] [+x|-y (luurangon pään suunta)]
 Vaiheet: lähde-eläimen verkko poistetaan, uusi malli käännetään luurangon suuntaan (pää +X), skaalataan saman pituiseksi,
 luut siirretään paloittain lineaarisesti uuden mallin maamerkkeihin (hännänpää, takajalat, etujalat, kuono; sivusuunnassa
 jalkojen leveys), verkko sidotaan automaattisilla painoilla ja animaatiot säilyvät. Uuden mallin oletettu etusuunta: -Y (Meshy)."""
@@ -8,10 +8,16 @@ from mathutils import Vector, Matrix
 argv = sys.argv[sys.argv.index("--") + 1:]
 rig_src, new_src, dst = argv[0], argv[1], argv[2]
 tex_px = int(argv[3]) if len(argv) > 3 else 1024
+head_dir = argv[4] if len(argv) > 4 else "-y"
+rig_head = argv[5] if len(argv) > 5 else "+x"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=rig_src)
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+# työskentelykehys: luurangon pää +X; käännetään lopuksi takaisin, jotta pelin yaw pysyy vanhan eläimen arvossa
+if rig_head == "-y":
+    arm.rotation_euler.z += 1.5707963
+    bpy.context.view_layer.update()
 old = [o for o in bpy.data.objects if o.type == "MESH"]
 pts = [o.matrix_world @ Vector(c) for o in old for v in [None] for c in o.bound_box]
 o_min = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
@@ -19,7 +25,7 @@ o_max = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in p
 W = arm.matrix_world
 bones = {b.name: (W @ b.head_local) for b in arm.data.bones}
 # vanhan rungon maamerkit (maailmassa): jalkojen x (alimmat luut), keskilinja y
-feet = [p for n, p in bones.items() if p.z < 0.3 and not n.startswith("IK")]
+feet = [p for n, p in bones.items() if p.z < o_min.z + 0.08 * (o_max.z - o_min.z) and not n.startswith("IK") and not n.endswith("_end")]
 o_front = sum(p.x for p in feet if p.x > (o_min.x + o_max.x) / 2) / max(1, len([p for p in feet if p.x > (o_min.x + o_max.x) / 2]))
 o_hind = sum(p.x for p in feet if p.x <= (o_min.x + o_max.x) / 2) / max(1, len([p for p in feet if p.x <= (o_min.x + o_max.x) / 2]))
 o_cy = sum(p.y for p in feet) / len(feet)
@@ -42,6 +48,9 @@ mesh = bpy.context.view_layer.objects.active
 for o in list(bpy.data.objects):
     if o.type == "EMPTY":
         bpy.data.objects.remove(o, do_unlink=True)
+if head_dir == "+y":
+    mesh.data.transform(Matrix.Rotation(3.14159265, 4, "Z"))
+    mesh.data.update()
 vs = [v.co.copy() for v in mesh.data.vertices]
 ymin, ymax = min(v.y for v in vs), max(v.y for v in vs)
 zmin, zmax = min(v.z for v in vs), max(v.z for v in vs)
@@ -69,6 +78,8 @@ def fx(x):
             t = (x - a) / (b - a)
             return xs_new[i] + t * (xs_new[i + 1] - xs_new[i])
 ky = n_half / o_half if o_half > 1e-4 else 1.0
+kz = (max(v.z for v in vs) - o_min.z) / (o_max.z - o_min.z)
+print("KZ", round(kz, 2), "KY", round(ky, 2))
 Wi = W.inverted()
 bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = arm
@@ -77,7 +88,7 @@ bpy.ops.object.mode_set(mode="EDIT")
 for eb in arm.data.edit_bones:
     for attr in ("head", "tail"):
         p = W @ getattr(eb, attr)
-        q = Vector((fx(p.x), o_cy + (p.y - o_cy) * ky, p.z))
+        q = Vector((fx(p.x), o_cy + (p.y - o_cy) * ky, o_min.z + (p.z - o_min.z) * kz))
         setattr(eb, attr, Wi @ q)
 bpy.ops.object.mode_set(mode="OBJECT")
 # sidonta: Blenderin lämpöpainotus ei toimi tekoälyverkoilla (ei umpinainen), joten painot lasketaan suoraan:
@@ -117,6 +128,9 @@ for mat in mesh.data.materials:
 for img in bpy.data.images:
     if img.size[0] > tex_px:
         img.scale(tex_px, int(img.size[1] * tex_px / img.size[0]))
+if rig_head == "-y":
+    arm.rotation_euler.z -= 1.5707963
+    bpy.context.view_layer.update()
 for a in bpy.data.actions:
     a.name = a.name.split("|")[-1]   # "WolfArmature|WolfArmature|Idle" -> "Idle"
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_animations=True, export_apply=False)

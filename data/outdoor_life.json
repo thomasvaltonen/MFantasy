@@ -435,7 +435,7 @@
      },
      {
       "id": "f11",
-      "species": "wild_horse",
+      "species": "winged_lion",
       "pos": [
        248,
        -18
@@ -450,7 +450,7 @@
      },
      {
       "id": "f12",
-      "species": "grass_viper",
+      "species": "fire_bear",
       "pos": [
        280,
        -6
@@ -465,7 +465,7 @@
      },
      {
       "id": "f13",
-      "species": "gray_wolf",
+      "species": "bonefang",
       "pos": [
        316,
        18
@@ -480,7 +480,7 @@
      },
      {
       "id": "f14",
-      "species": "gray_wolf",
+      "species": "bonefang",
       "pos": [
        318,
        22
@@ -495,7 +495,7 @@
      },
      {
       "id": "f15",
-      "species": "gray_wolf",
+      "species": "bonefang",
       "pos": [
        321,
        16

@@ -73,6 +73,9 @@
    "walks"
   ]
  },
+ "bonefang": {"rank": 2, "diet": ["meat", "corpse"], "prey": [], "active": [0, 24], "birth_per_hour": 0, "bio": ["pack", "walks"]},
+ "fire_bear": {"rank": 2, "diet": ["meat", "corpse"], "prey": [], "active": [0, 24], "birth_per_hour": 0, "bio": ["solitary", "walks"]},
+ "winged_lion": {"rank": 3, "diet": ["meat", "corpse"], "prey": [], "active": [0, 24], "birth_per_hour": 0, "bio": ["solitary", "walks"]},
  "marsh_rat": {
   "rank": 1,
   "diet": [
