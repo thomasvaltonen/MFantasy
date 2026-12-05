@@ -405,8 +405,10 @@ func _on_enemy_died(e: Node) -> void:
 
 func _leader() -> Enemy:
 	for e in residents:
+		if not is_instance_valid(e):
+			continue   # vapautettu asukas (alueen purku): cast ennen tarkistusta kaatuu
 		var en := e as Enemy
-		if en != null and is_instance_valid(en) and en.is_leader and not en.is_dead:
+		if en != null and en.is_leader and not en.is_dead:
 			return en
 	return null
 

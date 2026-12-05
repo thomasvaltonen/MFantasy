@@ -879,6 +879,14 @@ func _spawn_discoveries(st: Dictionary) -> void:
 			var z := float(c[2]) + rng.randf_range(-0.6, 0.6) * float(a["radii"][2])
 			if Vector2(x, z).distance_to(sp) < 12.0:
 				continue
+			for nd in def.get("nests", []):   # salin täyttävä pesä (hautakumpu): löytö siirretään pesän reunan taakse, ettei tila menetä löytöään
+				var cr := float((nd.get("den", {}) as Dictionary).get("core_r", 0.0))
+				var off := Vector2(x - float(nd["pos"][0]), z - float(nd["pos"][2]))
+				if cr > 0.0 and off.length() < cr:
+					var dir := off.normalized() if off.length() > 0.1 else Vector2.from_angle(rng.randf() * TAU)
+					var out := Vector2(float(nd["pos"][0]), float(nd["pos"][2])) + dir * (cr + 1.0 + rng.randf() * 2.0)
+					x = out.x
+					z = out.y
 			var g := floor_near(x, z, float(c[1]) + 2.0)
 			if g.y == -INF or not (cave.sdf.air(g + Vector3(0, 1.4, 0)) < 0.0):
 				continue
@@ -2226,10 +2234,11 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 	if spaces.has(str(w.get("space", ""))):
 		var hall: Array = spaces[str(w["space"])]["hall"]
 		var expected := float(hall[1]) - 3.2
-		for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
-			var f := floor_near(x + o.x, z + o.y, expected + 3.0)
-			if f.y != -INF and absf(f.y - expected) < 1.3 and not _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(f.x, f.z)) < 2.0):
-				return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
+		for flat in [true, false]:   # ensin tasainen kohta: jyrkällä rinteellä seinän vieressä seisova olento painui kallion pintaan (test_spawns 5.12.)
+			for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
+				var f := floor_near(x + o.x, z + o.y, expected + 3.0)
+				if f.y != -INF and absf(f.y - expected) < 1.3 and not _wander_taken.any(func(t: Vector2) -> bool: return t.distance_to(Vector2(f.x, f.z)) < 2.0) 						and (not flat or _flat_spot(f, 0.6, 0.25)):
+					return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
 	return floor_at(x, z)
 
 

@@ -20,6 +20,8 @@ func before_each() -> void:
 		var en := e as Enemy
 		if not en.is_giant and not en.is_dead:
 			list.append(en)
+	# pakenemistesti tarvitsee lajin, joka voi paeta: pelottomat (epäkuolleet, 5.12.) eivät pakene, joten ne eivät käy vertailulajiksi
+	list.sort_custom(func(x: Enemy, y: Enemy) -> bool: return int(bool(Ecology.species(x.monster_id).get("fearless", false))) < int(bool(Ecology.species(y.monster_id).get("fearless", false))))
 	assert_gte(list.size(), 3, "alueella on vähintään kolme tavallista vihollista")
 	a = list[0]
 	b = list[1]
