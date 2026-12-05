@@ -108,6 +108,7 @@ Raportoi järjestelmätasolla paljastamatta huoneiden paikkoja tai sisältöä, 
 
 ## Tehty
 
+- 5.12.2026 **Aloitusalueen luurankopesä uusittu (chat-pyyntö):** uusi pesätyyppi, noin kaksinkertainen asukasmäärä ja oma alakammio johtajalle; lähellä taisteltaessa koko pesä hyökkää, kauempana 2 partiolaista tutkii (partiolaisen kaatuminen hälyttää pesän); vartijat ja johtaja eivät enää peräänny taistelusta; johtaja nostaa kaatuneita (estettävissä); lajit erottuvat ulkonäöltä, 1 tyyliin sopimaton malli pois käytöstä, voimatasot säädetty. Pelitestaamatta.
 - 4.12.2026 **Tahti (ulkomaailman suunnitelman V7):** tahtimittari (`python tools/outdoor_pacing.py`): metsätiellä 24 kohtaa, pisin väli kävellen noin 17 s; tehtäviä 25/25, puhuvia hahmoja ulkona 22/30, kohtaamisryhmiä 15/8, pysyviä valintoja 6/3, sisätiloja 1/1. XP-käyrään ei koskettu (odottaa pelikokemusta). Lisätty 3 kyläläisen puhetta ja 1 tehtävä. Pelitestaamatta.
 - 4.12.2026 **Elävä tie ja vuorokausi (ulkomaailman suunnitelman V6):** 6 tien tapahtumaa, jotka arvotaan maailman siemenestä ja osuvat tiettyihin vuorokaudenaikoihin (osa avaa pienen palkinnon), sekä pelilliset päivä/yö-erot kylässä (kauppa kiinni yöllä, majatalo auki, vieraan epäily nopeampi pimeällä). Pelitestaamatta.
 - 4.12.2026 **Retket ja huipennus (ulkomaailman suunnitelman V5):** yksisuuntainen oikotie syvälle luolaan (avataan työkalulla, jonka saa leiristä tai kylästä), tarinan koukku näytökseen III, vuoren huipun tehtävä ja tähän asti puuttunut kohtaaminen tehtävälle, joka ei ollut suoritettavissa. Pelitestaamatta.
