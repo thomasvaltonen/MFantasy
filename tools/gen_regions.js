@@ -114,12 +114,17 @@ function shapeFeature(c, sh, x, fl, cy, z, ux, uz) {
   return null;
 }
 // Pysäkki (siirtymän tunnelin pää): lähtee kammion seinästä suuntaan dir ja päättyy umpeen. Palauttaa siirtymän tiedot.
-function stub(cave, m, y, dir, L = 10) {
+// style "ruin": the end stays wide and high for an old masonry gate (decisions.md 5.12.2026: frames only where ruins give a reason); otherwise a natural pinch.
+function stub(cave, m, y, dir, L = 10, style = "") {
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
-  const q = [m[0] + dir[0] * (L - 3.5), m[1] + dir[1] * (L - 3.5)]; cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.5, e[1]]], [2.5, 2.2, 1.35]);   // the passage narrows to a low dark crack at its end (natural pinch, no gate)
-  return { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
+  const q = [m[0] + dir[0] * (L - 3.5), m[1] + dir[1] * (L - 3.5)];
+  if (style === "ruin") cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y, e[1]]], [2.5, 2.4, 2.1]);
+  else cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.5, e[1]]], [2.5, 2.2, 1.35]);   // the passage narrows to a low dark crack at its end (natural pinch, no gate)
+  const st = { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
+  if (style) st.style = style;
+  return st;
 }
-function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; }
+function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.id === id); t.pos = st.pos; t.inward = st.inward; t.arrive = st.arrive; t.tunnel = true; if (st.style) t.style = st.style; if (st.light) t.light = st.light; }
 
 // ---------- r1: käytäväsokkelo (ei isoa salia: monta pientä kammiota, mutkaisia silmukoita) ----------
 {
@@ -333,7 +338,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.area(55, 12, 4, 5, 8); c.area(58, 12, 15, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0]);
   const sE = stub(c, [50, -4], 14, [1, 0]);
-  const sS = stub(c, [24, -18], 16, [0, -1]);
+  const sS = stub(c, [24, -18], 16, [0, -1], 10, "ruin");   // old gate towards the ruined golem halls (r4)
   // Tyyli: oma geologia (lämmin, punertava ja voimakkaasti kerroksellinen kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
   c.c.noise = SKIP.includes("noise") ? { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 } : { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.29, 0.29, 0.30], wall: [0.23, 0.23, 0.26], ceil: [0.11, 0.11, 0.14], accent: [0.74, 0.77, 0.70], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.35 };   // 3.12.2026: the weavers' region: cold, grey rock with a pale silk accent (was warm red)
@@ -453,7 +458,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.spaces = spaces3; R.r3.space_links = SP3.links; R.r3._lt = {}; R.r3.glows = glows3;
   const sN = stub(c, [0, 48], 11, [0, 1]);
   const sW = stub(c, [-31, -24], 11, [-1, 0]);
-  const sE = stub(c, [8, -46], 14, [1, 0]);
+  const sE = stub(c, [8, -46], 14, [1, 0]); sE.light = "far";   // daylight shows from the far end: the way out
   R.r3.cave = c.bounds({ ymax: 38 });
   setTransition("r3", "from_r2", sN); R.r3.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r3").blend = 30; setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
@@ -512,7 +517,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     spaces4[k] = sp;
   }
   R.r4.spaces = spaces4; R.r4.space_links = SP4.links; R.r4._lt = {}; R.r4.glows = glows4;
-  const sA = stub(c, [-33, 0], 9, [-1, 0]);
+  const sA = stub(c, [-33, 0], 9, [-1, 0], 10, "ruin");   // arrival through the old gate of the ruined halls
   R.r4.cave = c.bounds({ ymax: 26 });
   setTransition("r4", "from_r2", sA); R.r4.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r4").blend = 30;
   R.r4.spawn = [-28, 1];

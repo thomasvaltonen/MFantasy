@@ -19,6 +19,7 @@ func _ready() -> void:
 	for _i in 8:
 		await get_tree().process_frame
 	var tr := get_tree().get_nodes_in_group("transitions")[int(a[2]) if a.size() > 2 else 0] as Node3D
+	print("SHOT transition ", tr.def.get("id", ""), " style ", tr.def.get("style", ""), " light ", tr.def.get("light", ""))
 	var fwd := tr.global_transform.basis.z
 	cam.global_position = tr.global_position + fwd * 6.0 + Vector3(0, 1.7, 0)
 	own.global_position = cam.global_position
