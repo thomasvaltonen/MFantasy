@@ -53,7 +53,7 @@
    "reaver_spider": "growl_low", "rattling_skeleton": "voice_rattle", "hooded_skeleton": "voice_wraith", "helmed_skeleton": "voice_rattle", "horned_boneguard": "voice_rattle", "death_knight": "voice_rattle", "grave_lich": "voice_wraith"
   },
   "_families": "Perheen oletusääni, kun lajilla ei ole omaa riviä (species ensin).",
-  "families": {"spider": "voice_chitter", "lizard": "voice_hiss", "undead": "voice_rattle"},
+  "families": {"spider": "voice_chitter", "lizard": "voice_hiss", "undead": "voice_rattle", "cursed": "voice_cursed"},
   "cooldown_s": 3.0,
   "max_distance": 38.0,
   "db_per_m": 0.9,

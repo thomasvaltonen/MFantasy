@@ -673,12 +673,13 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 
   R.r5.spawn = [0, -34];
   const tf = T.floors;
   // valo (T5 tarkentaa): kylmä kajo ontelon katon raosta tornin laen yllä (vihje "ylös ja ulos"); kristallit vain ontelon seinissä
-  R.r5.lights = [{ pos: [3, 48, -2], color: [0.55, 0.7, 1.0], energy: 6, range: 30 }, { pos: [-19, 13, 9], color: [0.7, 0.5, 1.0], energy: 7, range: 24 }, { pos: [18, 12, -9], color: [0.6, 0.6, 1.0], energy: 6, range: 22 }];
+  R.r5.lights = [{ pos: [3, 48, -2], color: [0.55, 0.7, 1.0], energy: 6, range: 30 }, { pos: [-19, 13, 9], color: [0.7, 0.5, 1.0], energy: 7, range: 24 }];   // T5: kristallivaloista vain yksi (suunnitelma: juuri pimeä, valo selväjärkisten tulista ja laen raosta)
   R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] },
     // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, kerros 3 (laskijan seinä), laki ja tyhjä makuusija; y = kerroksen lattia (tornin kerrokset ovat päällekkäin)
     { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-1.4, 1.4], y: +(tf.O[1] - 3.2).toFixed(2) }, { kind: "mark_top", pos: [2.6, -2.2], y: +(tf.P[1] - 3.2).toFixed(2) }, { kind: "stone_bed", pos: [-2.4, 2.0], y: +(tf.P[1] - 3.2).toFixed(2) },
     // kerroksen 3 hiillos (T2): selväjärkisten tuli ikkunan puolella, tornin ensimmäinen turvallinen lepopaikka
-    { kind: "hearth", pos: [1.0, 1.1], y: +(tf.O[1] - 3.2).toFixed(2) }];
+    { kind: "hearth", pos: [1.0, 1.1], y: +(tf.O[1] - 3.2).toFixed(2) },
+    { kind: "hearth", pos: [-1.0, -1.1], y: +(tf.Q[1] - 3.2).toFixed(2) }];   // T5: portaiden vartijan tuli ikkunan puolella
 }
 
 // ---------- r6: ulkoalue (kumpuileva maasto, kumpareet ja kallioharjanteet, luolansuu) ----------
@@ -1062,7 +1063,7 @@ for (const rid in R) { delete R[rid].chest_chance; delete R[rid].map_chest; }
 // Valaistus (17.11.): kristallit ovat harkittuja korostuksia, ei tasaisesti joka paikassa. Pimeä luola on oletus;
 // muu valo tulee pesien tulista, aarrehuoneiden soihduista ja maamerkeistä (ks. data/CLAUDE.md).
 for (const rid in R) {
-  const keep = { r3: 1, r5: 3 }[rid] || 0;   // montako kristallivaloa alueella säilytetään
+  const keep = { r3: 1, r5: 2 }[rid] || 0;   // r5: laen raon valojuova + yksi seinäkristalli (T5)   // montako kristallivaloa alueella säilytetään
   R[rid].lights = (R[rid].lights || []).slice(0, keep).map(l => Object.assign({}, l, { crystal: true }));
 }
 // Verkotuksen palakoko 32 ruutua: pehmennys ja siivous laskevat reunan yli viisi näytekerrosta, joten isompi pala vähentää päällekkäistä laskentaa (aika noin puolet).

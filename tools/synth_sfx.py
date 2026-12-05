@@ -101,6 +101,26 @@ OWNED = [
     ("voice_chitter", [(RPG + f"NPC/beetle/bite-small{s}.wav", 0.5) for s in ("", "2", "3")]),
 ]
 
+# Johdetut äänet (6.12.2026, docs/suunnitelma_torni.md T5): kirottujen perheääni goblinin äänistä (CC-BY, nimeäminen kuten lähteellä):
+# takaperin ja hidastettuna (mutina, joka ei ole puhetta) + kuiskaava kohinakerros tavujen tahdissa.
+def cursed_from(path, rng):
+    import wave as _w
+    w = _w.open(path, "rb"); sr = w.getframerate(); raw = w.readframes(w.getnframes()); ch = w.getnchannels(); w.close()
+    v = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+    if ch > 1:
+        v = v.reshape(-1, ch).mean(axis=1)
+    v = v[::-1]
+    slow = rng.uniform(0.74, 0.86)
+    idx = np.arange(0, len(v) - 1, slow)
+    v = np.interp(idx, np.arange(len(v)), v)
+    n = len(v)
+    syl = 0.5 + 0.5 * np.sin(np.arange(n) / sr * 2 * np.pi * rng.uniform(4.0, 6.5))
+    breath = band_noise(n, 1800, 5200, rng) * syl * 0.25 * float(np.abs(v).max() + 1e-6)
+    return np.resize(v + breath, n) * env(n, 0.02, 0.12), sr
+
+
+DERIVED = [("voice_cursed", "by", [ROOT + f"voice_goblin_{i}_by.wav" for i in range(1, 6)], 61)]
+
 if __name__ == "__main__":
     for sid in {s[0] for s in SYNTH} | {o[0] for o in OWNED}:
         for f in glob.glob(f"{ROOT}{sid}_*_cc0.wav"):
@@ -112,6 +132,15 @@ if __name__ == "__main__":
             v = level(fn(rng))
             write(v, SR, out)
             print(out, round(len(v) / SR, 2), "s (synteesi)")
+    for sid, lic, files, seed in DERIVED:
+        for f in glob.glob(f"{ROOT}{sid}_*_{lic}.wav"):
+            os.remove(f)
+        rng = np.random.default_rng(seed)
+        for k, path in enumerate(files):
+            v, sr = cursed_from(path, rng)
+            out = f"{ROOT}{sid}_{k + 1}_{lic}.wav"
+            write(level(v), sr, out)
+            print(out, round(len(v) / sr, 2), "s (johdettu)", os.path.basename(path))
     for sid, files in OWNED:
         n = len(glob.glob(f"{ROOT}{sid}_*_cc0.wav")) + 1
         for path, mx in files:
