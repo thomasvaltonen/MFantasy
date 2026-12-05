@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-05 - Siirtymäaukot: "jos se sopii luontevasti, se on OK" (käyttäjä)
+Päätös (käyttäjä, kumoaa 26.11. "ei hehkua" ja tarkentaa 17.11./26.11. "ei porttia eikä kehystä"): (1) Valo ei ole itseisarvo eikä kielletty: aukolla voi olla valo, jos se sopii paikkaan (esim. lämmin liekki syvennyksessä, kylmä valo toisesta päästä näkyvästä tilasta); pelkässä luonnontunnelissa ei ole valoa ilman syytä. (2) Puutikkaita ei käytetä (luolan rakennettu ympäristö on kiveä, 25.11.). (3) Kehykset ja portit sallitaan, kun ympäristö perustelee ne (vanhat rauniot, jotka johtavat raunioalueelle tai aarrehuoneeseen); muuten ei kehyksiä eikä portteja. Yleisperiaate koko pelille: kun jokin sopii paikkaan luontevasti, se on OK; jos ei, sitä ei tehdä.
+Syy: käyttäjän referenssikuvat `assets/_source/Meshy_AI/Environment/Passages/` (2 arkkia, 20 näkymää): ensimmäinen arkki luonnollisia kallioaukkoja (isot viistepintaiset lohkareet, rakoja, lohkaretunneli, matala rako laatan alla), toinen rakennettuja elementtejä (kivialtaat tulella, muuraus, kivisilta, vesiputous, luukaari, koristeltu porttikaari).
+Vaikutus: `world/transition.gd` (aukon tyylit, valo ja kehys tyylin ja ympäristön mukaan), `tools/gen_regions.js`/`data/regions.json` (`style` siirtymäkohtaisesti).
+
 ## 2026-12-02 - Löydöt eivät muodosta kaksoiskätköjä
 Päätös: pienet satunnaislöydöt pidetään erillään kaikista käsin sijoitetuista kätköistä.
 Syy: lähtötilanteessa kätköjen yhdistämisratkaisu jätti yhden satunnaisen löydön kätkön viereen.
