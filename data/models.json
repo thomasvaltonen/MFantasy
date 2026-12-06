@@ -2101,16 +2101,17 @@
   "keep_color": true,
   "lift": 0.0,
   "anims": {
-   "idle": "Rat_Idle",
-   "walk": "Rat_Walk",
-   "jog": "Rat_Run",
-   "telegraph": "Rat_Attack",
-   "death": "Rat_Death"
+   "idle": "idle",
+   "walk": "walk",
+   "jog": "run",
+   "sprint": "run",
+   "telegraph": "attack",
+   "hit": "hit"
   },
   "loop": [
-   "Rat_Idle",
-   "Rat_Walk",
-   "Rat_Run"
+   "idle",
+   "walk",
+   "run"
   ],
   "strike_at": 0.3,
   "attack_len": 0.8,
@@ -2119,7 +2120,8 @@
    0,
    90
   ],
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+  "_comment": "6.12.2026: own lizard skeleton from the mesh (tools/rig_lizard.py) and procedural gait (actors/enemies/lizard_gait.gd), like the spiders; the earlier animal skeleton and animations (tools/rig_beast.py) did not fit the sprawling body.",
+  "lizard_proc": true
  },
  "animal_rat": {
   "kind": "scene",

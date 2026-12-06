@@ -375,8 +375,8 @@
   },
   "model": "spider",
   "corpse": "raw_meat",
-  "radius": 0.4,
-  "height": 0.5,
+  "radius": 0.55,
+  "height": 0.7,
   "turn_rate": 14,
   "accel": 45,
   "drops": [],
@@ -408,7 +408,7 @@
    0.4,
    0.3
   ],
-  "scale": 0.8,
+  "scale": 1.15,
   "appraise_weakness": "Fast but frail.",
   "appraise_secret": "Always attacks the nearest first.",
   "temper": "aggressive"
