@@ -1,7 +1,8 @@
 class_name DenBarrow
 extends Nest
-## Hautakumpu: kuolleiden lepopaikka. Salin reunoilla hautarivit (hautakivi, matala multakumpu, luita), kivikehän keskellä alttarikivi, ja salin laidalta
-## laskeutuu ramppi kallion alle hautakammioon, jossa johtaja lepää sarkofagin ääressä. Ei tulta, ei savua, ei vuoteita: vain kylmä, vihertävä lyhdyn valo.
+## Necromancerin pyhäkkö (7.12.2026, aiemmin hautakumpu): salin reunoilla nostopaikat (riimuobeliski tai pata, luita), keskellä riimuobeliski ja sitä kiertävä
+## patarengas, ja salin laidalta laskeutuu ramppi kallion alle kammioon, jossa johtaja lepää sarkofagin ääressä. Ei savua, ei vuoteita: vain kylmä, vihertävä
+## liekki. Jokaisella esineellä on tarkoitus (rituaali); irtonaisia koristekasoja ei ole.
 ##
 ## Kohtaaminen (käyttäjän linja 5.12.):
 ## - Lähellä (pelaaja salissa, `core_r`): koko kumpu herää, myös vartijat ja johtaja, ja ne puolustavat salia (eivät luovuta reviirirajalla).
@@ -64,13 +65,18 @@ func _build_grave(xz: Vector2, ang: float, grng: RandomNumberGenerator) -> void:
 	node.position = base
 	node.rotation.y = -ang + PI * 0.5   # hautakivi seinän puolella, kumpu salin keskustaa kohti
 	_mound.add_child(node)
-	var stone := PropKit.make("gravestone", grng, grng.randf_range(0.9, 1.25), "height")
+	var stone: Node3D
+	if _graves.size() % 2 == 0:
+		stone = PropKit.make("necro_obelisk", grng, grng.randf_range(1.5, 2.0), "height")   # nostopaikan riimuobeliski seinän puolella
+		stone.rotation.y = PI + grng.randf_range(-0.2, 0.2)
+	else:
+		stone = _cauldron(grng, 0.95)   # nostopaikan pata: kylmä liekki sytytetään nousun aikana
+		stone.rotation.y = grng.randf() * TAU
 	node.add_child(stone)
 	stone.position = Vector3(0, 0, 0.9)
-	stone.rotation.y = PI + grng.randf_range(-0.2, 0.2)
 	settle_part(stone)
 	var glow: Array = stone.find_children("*", "MeshInstance3D", true, false)   # nousun hehku hautakiven päälle (overlay)
-	var inner := Vector2(xz.x - global_position.x, xz.y - global_position.z).length() < 4.5   # sisäkehän haudan arkku osoittaisi alttarikiveen
+	var inner := Vector2(xz.x - global_position.x, xz.y - global_position.z).length() < 4.5   # sisäkehän paikan arkku osoittaisi keskiobeliskiin
 	if not inner and grng.randf() < 0.35:
 		var cof := PropKit.make("coffin", grng, 1.7, "width")   # avattu hauta: joku on jo noussut
 		node.add_child(cof)
@@ -114,37 +120,47 @@ func _clear_of_wall(xz: Vector2) -> Vector2:
 	return Vector2(INF, INF)
 
 
-## Kivikehän keskellä matala hautalaatta ja kaksi kylmää lyhtyä: kummun sydän.
+## Pyhäkön sydän: riimuobeliski keskellä, sitä kiertää neljä pataa (kaksi niistä valaisee salin) ja niiden välissä uhriluukasat.
 func _build_altar(grng: RandomNumberGenerator) -> void:
-	var slab := PropKit.make("grave_slab", grng, 1.9, "height")   # hautamerkki kehän keskellä (matala kivipaasi)
-	_put(_mound, slab, 0.0, 0.0)
-	slab.rotation.y = grng.randf() * TAU
-	for k in 2:
-		var a := PI * 0.375 + PI * float(k)   # sisäkehän hautojen väleihin, alttarikiven ohi
-		var lp := _flat_along(Vector3.ZERO, Vector3(cos(a), 0, sin(a)), 2.2, 0.5)
-		if lp.x == INF:
-			continue
-		var lamp := PropKit.make("grave_lamp", grng, 0.9, "height")
-		_put(_decor, lamp, lp.x, lp.z)
-		var l := OmniLight3D.new()
-		l.light_color = Color(0.55, 0.95, 0.7)
-		l.light_energy = 0.7
-		l.omni_range = 7.0
-		l.shadow_enabled = false
-		l.position = lamp.position + Vector3(0, 0.8, 0)
-		l.add_to_group("light_sources")
-		add_child(l)
-		if _fire == null:
-			_fire = l   # varoitusvihje välkyttää tätä
+	var ob := PropKit.make("necro_obelisk", grng, 2.8, "height")
+	_put(_mound, ob, 0.0, 0.0)
+	ob.rotation.y = grng.randf() * TAU
 	for k in 4:
-		var sk := PropKit.make("skull", grng, 0.22, "width")
-		var a := grng.randf() * TAU
-		var rr := grng.randf_range(1.2, 1.6)
-		_put(_decor, sk, cos(a) * rr, sin(a) * rr)
-		sk.rotation.y = grng.randf() * TAU
+		var a := PI * 0.25 + PI * 0.5 * float(k)
+		var cp := _flat_along(Vector3.ZERO, Vector3(cos(a), 0, sin(a)), 2.3, 0.6)
+		if cp.x == INF:
+			continue
+		var cd := _cauldron(grng, 1.0)
+		_put(_decor, cd, cp.x, cp.z)
+		if k % 2 == 0:
+			var l := OmniLight3D.new()
+			l.light_color = Color(0.55, 0.95, 0.7)
+			l.light_energy = 0.7
+			l.omni_range = 7.0
+			l.shadow_enabled = false
+			l.position = cd.position + Vector3(0, 1.1, 0)
+			l.add_to_group("light_sources")
+			add_child(l)
+			if _fire == null:
+				_fire = l   # varoitusvihje välkyttää tätä
+		var ba := a + PI * 0.25
+		var bp := _flat_along(Vector3.ZERO, Vector3(cos(ba), 0, sin(ba)), 2.2, 0.6)
+		if bp.x != INF:
+			var bpile := PropKit.make("bone_pile", grng, 1.0, "width")   # uhrin jäänteet patojen välissä
+			_put(_decor, bpile, bp.x, bp.z)
+			bpile.rotation.y = grng.randf() * TAU
 
 
-## Rampin suu: kaksi pylvästä ja patsas kertovat, että alas mennään johonkin tärkeään.
+## Pata ja sen kylmä liekki (vihreä, ei lämpöä): pyhäkön rituaaliesine, ei koriste.
+func _cauldron(grng: RandomNumberGenerator, h: float) -> Node3D:
+	var c := PropKit.make("necro_cauldron", grng, h, "height")
+	var fl := PropKit.make("flame", grng, h * 0.55, "height", Vector3.ONE, _glow)
+	c.add_child(fl)
+	fl.position = Vector3(0, h * 0.6, 0)
+	return c
+
+
+## Rampin suu: kaksi riimuobeliskia kertoo, että alas mennään johonkin tärkeään.
 func _build_mouth(grng: RandomNumberGenerator) -> void:
 	var m: Array = den.get("mouth", [])
 	if m.size() < 2:
@@ -158,13 +174,8 @@ func _build_mouth(grng: RandomNumberGenerator) -> void:
 		var p := _flat_along(mouth + side * 2.3 * s, inward, 1.6, 0.7)
 		if p.x == INF:
 			continue
-		var col := PropKit.make("crypt_column", grng, 3.2, "height")
+		var col := PropKit.make("necro_obelisk", grng, 2.6, "height")   # riimuobeliskit kertovat, että alas mennään pyhäkön sydämeen
 		_put(_decor, col, p.x, p.z)
-	var sp := _flat_along(mouth + side * 3.4, inward, 3.2, 0.8)
-	if sp.x != INF:
-		var st := PropKit.make("grave_statue", grng, 2.0, "height")
-		_put(_decor, st, sp.x, sp.z)
-		st.rotation.y = atan2(inward.x, inward.z)
 
 
 ## Ensimmäinen tasainen kohta suunnassa `dir` (rampin suu viettää: pylväs ei saa leijua eikä upota). Paikallinen koordinaatisto; INF jos ei löydy.
@@ -201,9 +212,9 @@ func _build_crypt(grng: RandomNumberGenerator) -> void:
 	add_child(holder)
 	holder.global_position = g
 	var r := float(den.get("crypt_r", 4.0))
-	var parts := [["sarcophagus", 2.4, "width", Vector2(0.0, -r * 0.45)], ["grave_statue", 1.8, "height", Vector2(-r * 0.55, -r * 0.4)],
-		["grave_statue", 1.8, "height", Vector2(r * 0.55, -r * 0.4)], ["bone_pile", 1.4, "width", Vector2(-r * 0.6, r * 0.2)],
-		["bone_pile", 1.2, "width", Vector2(r * 0.65, r * 0.1)], ["coffin", 1.8, "width", Vector2(-r * 0.15, r * 0.5)]]
+	var parts := [["sarcophagus", 2.4, "width", Vector2(0.0, -r * 0.45)], ["necro_obelisk", 2.0, "height", Vector2(-r * 0.55, -r * 0.4)],
+		["necro_obelisk", 2.0, "height", Vector2(r * 0.55, -r * 0.4)], ["necro_cauldron", 1.0, "height", Vector2(-r * 0.6, r * 0.2)],
+		["necro_cauldron", 1.0, "height", Vector2(r * 0.65, r * 0.1)], ["bone_pile", 1.2, "width", Vector2(-r * 0.15, r * 0.5)]]
 	var mouth: Array = den.get("ramp", [])
 	var face := 0.0
 	if mouth.size() > 0:
@@ -229,7 +240,7 @@ func _build_crypt(grng: RandomNumberGenerator) -> void:
 				if sp < best:
 					best = sp
 					o = o0 * f
-		var n := PropKit.make(str(p[0]), grng, float(p[1]), str(p[2]))
+		var n := _cauldron(grng, float(p[1])) if str(p[0]) == "necro_cauldron" else PropKit.make(str(p[0]), grng, float(p[1]), str(p[2]))
 		holder.add_child(n)
 		n.position = Vector3(o.x, 0.0, o.y)
 		n.rotation.y = face + PI
@@ -240,16 +251,6 @@ func _build_crypt(grng: RandomNumberGenerator) -> void:
 			n.global_position.y -= Placement.spread(hs2) * 0.5
 		taken.append([o, rad + 0.3])
 	_crypt_taken = taken
-	for k in 3:
-		var sk := PropKit.make("skull", grng, 0.22, "width")
-		holder.add_child(sk)
-		sk.position = Vector3(grng.randf_range(-r * 0.6, r * 0.6), 0.02, grng.randf_range(-r * 0.6, r * 0.6))
-		var hit := false
-		for t in taken:
-			if Vector2(sk.position.x, sk.position.z).distance_to(t[0]) < float(t[1]):
-				hit = true
-		if hit or not Placement.settle_node(sk, Callable(self, "_crypt_floor"), 1.0, 0.15, true):
-			sk.queue_free()
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.5, 0.95, 0.65)
 	l.light_energy = 1.0

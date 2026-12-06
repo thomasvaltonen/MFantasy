@@ -50,8 +50,12 @@ obj.data.calc_loop_triangles()
 report["tris_before"] = len(obj.data.loop_triangles)
 
 # kevennys
-target = BUDGET[kind]
+target = int(os.environ.get("BLENDER_BUDGET", BUDGET[kind]))   # BLENDER_BUDGET: yksittäisen mallin oma kolmiobudjetti (tarkka malli, jonka 4000 kolmiota hajottaa)
 if report["tris_before"] > target:
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=0.0003)   # saumakohtien kaksoispisteet yhteen: muuten kevennys repii mallin palasiksi
+    bpy.ops.object.mode_set(mode="OBJECT")
     mod = obj.modifiers.new("Decimate", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
     mod.ratio = target / report["tris_before"]

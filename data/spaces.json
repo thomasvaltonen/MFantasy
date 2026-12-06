@@ -1806,12 +1806,6 @@
     "route_to": "B"
    },
    {
-    "id": "w4",
-    "species": "death_knight",
-    "space": "H",
-    "route_to": "D"
-   },
-   {
     "id": "w5",
     "species": "slag_spider",
     "space": "E",

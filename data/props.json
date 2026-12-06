@@ -156,6 +156,8 @@
   "crypt_column": ["res://assets/cemetery/column_1.glb", "res://assets/cemetery/column_2.glb"],
   "grave_statue": ["res://assets/cemetery/tomb_statue.glb"],
   "grave_lamp": ["res://assets/cemetery/lamp_001.glb"],
+  "necro_obelisk": ["res://assets/props_meshy/necromancer_obelisk.glb"],
+  "necro_cauldron": ["res://assets/props_meshy/necromancer_cauldron.glb"],
   "sarcophagus": ["res://assets/cemetery/coffin_2.glb"]
  },
  "missing": {},
@@ -565,6 +567,8 @@
   "crypt_column": ["Crypt pillar", "A carved pillar guarding the way down.", "The stairs between the pillars are worn smooth.", "Cold air rises from below."],
   "grave_statue": ["Grave statue", "A hooded figure in stone, head bowed.", "Its hands rest on a sword that is not there.", "Someone has scratched marks at its feet."],
   "grave_lamp": ["Grave lantern", "An iron lantern with a cold green flame.", "It gives no warmth at all.", "Nobody here needs light, yet it burns."],
+  "necro_obelisk": ["Rune obelisk", "A black spire, red runes burned into its faces.", "The runes are fresh. The dust around the base is not disturbed.", "Whoever kept this place did not let it go quiet."],
+  "necro_cauldron": ["Skull cauldron", "A spiked iron cauldron on four legs, cold green flame in its bowl.", "The flame burns without fuel. The rim is stained.", "The bowl is stirred, not left."],
   "sarcophagus": ["Sarcophagus", "A heavy stone coffin at the back of the crypt.", "The lid is cracked and shifted.", "Whatever lay here is not lying here now."]
  }
 }

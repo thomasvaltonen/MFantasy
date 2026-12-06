@@ -16,14 +16,10 @@ const STATUES := {
 }
 
 
-## Rauniosali: rakennettu kokonaisuus (dwarf castle -kivikitti); patsas on osa kokonaisuutta. [malli, korkeus, x, z, kierto (rad), törmäys]
+## Rauniosali: patsas ja alttari (7.12.2026: käyttäjän linja, ei tarkoituksettomia raunioesineitä lattialla: kaatunut kivi, pylväs, malja ja penkki poistettu). [malli, korkeus, x, z, kierto (rad), törmäys]
 const RUIN_PARTS := [
 	["dwarf_guardian_statue", 2.4, 0.0, 3.6, PI, true],
 	["dwarf_stone_altar", 1.45, 0.0, -3.2, 0.0, true],
-	["dwarf_fallen_ruins", 0.65, 2.0, -3.4, 0.6, true],
-	["dwarf_broken_stone_pillar", 2.2, 4.4, -2.8, 0.0, true],
-	["dwarf_stone_bowl", 1.05, 3.6, 2.8, 0.0, false],
-	["dwarf_stone_bench", 0.6, -2.4, -3.2, 0.0, true],
 ]
 
 
@@ -45,7 +41,7 @@ func appraise_lines(level: int) -> Array:
 	if kind == "ruin":
 		var rl: Array = ["Ruined hall"]
 		if level >= 2:
-			rl.append("The stone arch has collapsed, but the threshold and benches are still in place: this was once a used space.")
+			rl.append("Only the guardian and the altar are left standing: this was once a used space.")
 		if level >= 3:
 			rl.append("The statue gazes at the threshold. The altar stone is worn in the middle: many have stood before it.")
 		return rl

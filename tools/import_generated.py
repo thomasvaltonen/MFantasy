@@ -22,7 +22,7 @@ REG = os.path.join(ROOT, "data", "generated.json")
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe")
 
 BOSS_WORDS = ("queen", "king", "lord", "hydra", "dragon", "boss", "titan", "colossus")
-OBJECT_WORDS = ("chest", "barrel", "crate", "torch", "statue", "altar", "table", "chair", "lamp", "sword", "shield")
+OBJECT_WORDS = ("chest", "barrel", "crate", "torch", "statue", "altar", "table", "chair", "lamp", "sword", "shield", "cauldron", "obelisk", "brazier")
 
 
 def slug(name):
