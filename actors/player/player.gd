@@ -1015,8 +1015,7 @@ func _do_hit() -> void:
 			dmg *= float(a.get("side_damage_frac", 0.33))
 			kb *= float(a.get("side_knockback_frac", 0.4))
 		if is_ambush:
-			dmg *= 1.75 + mod("crit_mult")   # väijytys on aina kriittinen
-			_flash(Color(1.0, 0.95, 0.6), 0.15)
+			pass   # väijytys: vain hiipimisiskun kerroin (sneak_attack_mult), ei kriittistä (käyttäjä 6.12.)
 		elif randf() < mod("crit_chance"):
 			dmg *= 1.75 + mod("crit_mult")   # kriittinen osuma
 			_flash(Color(1.0, 0.95, 0.6), 0.15)
