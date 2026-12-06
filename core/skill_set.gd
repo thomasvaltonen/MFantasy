@@ -42,7 +42,10 @@ func mp_cost(id: String, base: float) -> float:
 
 func mastery_needed(id: String) -> float:
 	var l := level(id)
-	return float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), maxi(l - 1, 0)) * float(defs[id].get("mastery_scale", 1.0))
+	var need := float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), maxi(l - 1, 0)) * float(defs[id].get("mastery_scale", 1.0))
+	if l == 1:
+		need += float(defs[id].get("mastery_first_offset", 0.0))   # vain ensimmäinen taso (esim. -10 = taso 2 kymmenen osaamispistettä aiemmin)
+	return maxf(need, 1.0)
 
 
 ## Taidon laji: "active" (aktiivinen) tai "passive" (passiivinen ja vastustus).
@@ -169,6 +172,8 @@ func total_mastery(id: String) -> float:
 	var scale := float(defs[id].get("mastery_scale", 1.0))
 	for l in range(1, level(id)):
 		total += float(mastery_cfg["base"]) * pow(float(mastery_cfg["growth"]), l - 1) * scale
+		if l == 1:
+			total += float(defs[id].get("mastery_first_offset", 0.0))
 	return total
 
 
