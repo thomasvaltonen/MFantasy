@@ -97,3 +97,15 @@ func test_no_space_mixes_wanderers_of_two_factions() -> void:
 			by_space[sp][str(fac.get(str(w["species"]), "?"))] = true
 		for sp in by_space:
 			assert_eq((by_space[sp] as Dictionary).size(), 1, "%s %s: yksi ryhmittymä tilassa (%s)" % [rid, sp, str(by_space[sp].keys())])
+
+
+func test_route_waypoints_stay_within_the_factions_reach() -> void:
+	var fac := _faction_of()
+	for rid in CAVE:
+		var homes := _homes(rid, fac)
+		for w in _wanderers(rid):
+			var f := str(fac.get(str(w["species"]), ""))
+			if not homes.has(f):
+				continue
+			for vk in w.get("route_via", []):
+				assert_lte(_dist(rid, str(vk), homes[f]), 3, "%s %s: waypoint %s is within reach of the home of %s" % [rid, w["id"], vk, f])

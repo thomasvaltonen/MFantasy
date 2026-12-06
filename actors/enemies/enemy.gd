@@ -63,7 +63,8 @@ var is_wanderer := false      # pesätön yksilö: kulkee kiinteää reittiä ko
 var wander_id := ""
 var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector3-pisteet); asukas kulkee vuorotellen pesälle ja reitin päähän
 var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee pesältä tälle ruokapaikalle päivän reitin sijaan
-var _route_leg := 0
+var _route_idx := 0            # kohta reittijonossa [koti, piste 1, piste 2, ...]: kulkee edestakaisin (0 = koti)
+var _route_dir := 1
 var is_guard := false
 var den_node: Node = null          ## oma pesäsolmu, jos pesä ohjaa hälytystä itse (DenBarrow.resident_alert)
 var defend_center := Vector3.INF   ## pesän puolustaja: jahtaa tämän alueen sisällä eikä luovu reviirirajalla (0 = ei käytössä)
@@ -249,7 +250,10 @@ func _sound_path_len(straight: float) -> float:
 
 ## Reviirin raja: syyn raja plus reitin pituus (partioiva ja ruokaileva liikkuu reittinsä päässä ilman, että se lasketaan reviirin ylitykseksi).
 func _leash_limit(leash: float) -> float:
-	return leash + (nest_pos.distance_to(route[0]) if not route.is_empty() else 0.0)
+	var far := 0.0
+	for rp in route:
+		far = maxf(far, nest_pos.distance_to(rp as Vector3))
+	return leash + far
 
 
 ## Reviirin keskus: pesän asukkaalla pesä, muilla läsnäolon ankkuri.
@@ -2843,10 +2847,18 @@ func _pick_wander_target() -> void:
 			return
 	if not route.is_empty() and not is_guard and not is_leader and (nest_id != "" or is_wanderer):
 		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
-		_route_leg = 1 - _route_leg
-		var goal: Vector3 = (active_route()[0] as Vector3) if _route_leg == 1 else nest_pos
-		if _route_leg == 1 and _predator_near(goal):
-			_route_leg = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
+		var seq: Array = [nest_pos] + active_route()   # koti ja reittipisteet; monipisteinen reitti kulkee pisteet järjestyksessä ja takaisin
+		_route_idx += _route_dir
+		if _route_idx >= seq.size():
+			_route_dir = -1
+			_route_idx = maxi(seq.size() - 2, 0)
+		elif _route_idx < 0:
+			_route_dir = 1
+			_route_idx = mini(1, seq.size() - 1)
+		var goal: Vector3 = seq[_route_idx]
+		if _route_idx > 0 and _predator_near(goal):
+			_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
+			_route_dir = 1
 			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
 			state = S.WANDER
 			_t = float(DataDB.survival["fear"]["stay_s"])

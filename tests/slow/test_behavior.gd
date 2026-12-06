@@ -110,7 +110,7 @@ func test_prey_avoids_the_route_when_a_predator_is_near() -> void:
 	pred.satiety = 0.5
 	await get_tree().physics_frame
 	assert_true(prey._predator_near(goal), "valveilla oleva saalistaja on reitin päässä")
-	prey._route_leg = 0
+	prey._route_idx = 0
 	prey._pick_wander_target()
-	assert_eq(prey._route_leg, 0, "saalislaji vaihtaa reittiä eikä mene saalistajaa kohti")
+	assert_eq(prey._route_idx, 0, "saalislaji vaihtaa reittiä eikä mene saalistajaa kohti")
 	assert_lt(prey._wander_target.distance_to(home), 4.0, "pysyy kotona")

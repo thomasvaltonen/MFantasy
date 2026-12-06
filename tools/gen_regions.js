@@ -991,7 +991,8 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
   R[RID].wanderers = JSON.parse(fs.readFileSync("data/spaces.json", "utf8"))[RID].wanderers.map(w => {
     const a = sp[w.space].hall, g = sp[w.route_to].hall;
     const off = w.off || [2.0, 1.5];   // saman salin toinen kulkija omalle kohdalleen (ei päällekkäisiä kapseleita)
-    const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: [[g[0], g[2]]] };
+    const via = (w.route_via || []).map(k => [sp[k].hall[0], sp[k].hall[2]]);   // välipisteet: kulkija käy tilat järjestyksessä ja palaa
+    const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: via.concat([[g[0], g[2]]]) };
     if (w.temper) out.temper = w.temper;
     if (w.madness !== undefined) out.madness = w.madness;   // hulluuden kerroin (selkeys kerroksittain, docs/suunnitelma_torni.md kohta 6; 0 = ei kohtauksia)
     if (w.stay) out.stay = true;   // pysyy kotipaikallaan (puhuvat hahmot ja vartiopaikat)

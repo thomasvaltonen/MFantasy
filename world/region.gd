@@ -2314,6 +2314,11 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		if home.y == -INF or goal.y == -INF:
 			continue
 		goal = _reachable_goal(home, goal, str(w["species"]))   # reittipiste, johon lajin kokoluokan verkko oikeasti vie (muuten olento jää seisomaan reitin päähän)
+		var legs: Array = [goal]   # lisäpisteet (`route` on useampi piste): kulkija käy ne järjestyksessä
+		for ri in range(1, (w["route"] as Array).size()):
+			var gx := floor_at(float(w["route"][ri][0]), float(w["route"][ri][1]))
+			if gx.y != -INF:
+				legs.append(_reachable_goal(home, gx, str(w["species"])))
 		var e := Enemy.new()
 		e.monster_id = str(w["species"])
 		e.region_id = id
@@ -2321,7 +2326,7 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		e.rare = float(absi(hash(str(w["id"]) + id + str(GameState.world.world_seed if GameState.world != null else 0))) % 1000) / 1000.0 < float(DataDB.balance["world"]["rare_chance"])
 		e.wander_id = str(w["id"])
 		e.nest_pos = home
-		e.route = [goal]
+		e.route = legs
 		e.set_presence(str(w.get("reason", "patrol")), home)
 		if w.has("temper"):
 			e.set_meta("temper", str(w["temper"]))

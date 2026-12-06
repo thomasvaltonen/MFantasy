@@ -1781,13 +1781,15 @@
     "id": "w1",
     "species": "rattling_skeleton",
     "space": "B",
-    "route_to": "C"
+    "route_to": "H",
+    "route_via": ["C"]
    },
    {
     "id": "w10",
     "species": "horned_boneguard",
     "space": "B",
-    "route_to": "C",
+    "route_to": "O",
+    "route_via": ["C"],
     "off": [
      0.8,
      2.6
@@ -1803,7 +1805,8 @@
     "id": "w3",
     "species": "rattling_skeleton",
     "space": "C",
-    "route_to": "B"
+    "route_to": "S",
+    "route_via": ["B"]
    },
    {
     "id": "w12",
@@ -1819,7 +1822,8 @@
     "id": "w13",
     "species": "rattling_skeleton",
     "space": "O",
-    "route_to": "V",
+    "route_to": "X",
+    "route_via": ["V"],
     "off": [
      0.6,
      2.8
@@ -1829,7 +1833,7 @@
     "id": "w14",
     "species": "helmed_skeleton",
     "space": "O",
-    "route_to": "V",
+    "route_to": "P",
     "off": [
      -1.4,
      0.8
