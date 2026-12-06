@@ -275,7 +275,21 @@ func _territory_trigger() -> float:
 	var run := float(DataDB.balance["player"]["run_speed"])
 	var v := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var frac := clampf((v - walk) / maxf(run - walk, 0.1), 0.0, 1.0)
-	return base * (1.0 + float(DataDB.survival["territory"]["runner_mult"]) * frac)
+	var sneak_k := float(DataDB.survival["territory"]["sneak_wake_mult"]) if _player.sneaking else 1.0   # sneaking shrinks the guard's zone
+	return base * (1.0 + float(DataDB.survival["territory"]["runner_mult"]) * frac) * sneak_k
+
+
+## A territorial guard only reacts to what it can see: line of sight plus its field of view. A sneaking player behind it is
+## noticed only at touching distance (hearing); in the open it still sees you in front as before.
+func _territory_sees_player(to_p: Vector3) -> bool:
+	if not _has_line_of_sight():
+		return false
+	var d := to_p.length()
+	var close := 1.2 if _player.sneaking else 2.5
+	if d < close:
+		return true
+	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
+	return fwd.dot(to_p / maxf(d, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
 
 
 func _can_notice_player() -> bool:
@@ -311,7 +325,7 @@ func _can_notice_player() -> bool:
 			return false
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
-			return to_p.length() < _territory_trigger() and _has_line_of_sight()
+			return to_p.length() < _territory_trigger() and _territory_sees_player(to_p)
 	if _holds_back() and not provoked and not is_hungry():
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	var to := _player.global_position - global_position
@@ -1392,11 +1406,11 @@ func _territorial_warning(delta: float) -> bool:
 	if provoked or temper_of() != "territorial" or attitude() == "hostile" or not _player_alive() or is_giant:
 		return false
 	var tw: Dictionary = DataDB.balance["world"]["territory_warning"]
-	var trig := float(cfg.get("trigger_range", 4.5))
+	var trig := _territory_trigger()
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var d := to.length()
-	if d >= trig * float(tw["zone_mult"]) or d < trig or not _has_line_of_sight():
+	if d >= trig * float(tw["zone_mult"]) or d < trig or not _territory_sees_player(to):
 		_warn_growl_t = 0.0
 		return false
 	_stop(delta)
