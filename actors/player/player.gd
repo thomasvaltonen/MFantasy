@@ -2034,7 +2034,14 @@ func _nearest_interactable(max_dist: float) -> Node3D:
 			continue
 		if n.has_method("visible_to") and not n.visible_to(self):
 			continue
-		var d := global_position.distance_to((n as Node3D).global_position)
+		var at := (n as Node3D).global_position
+		if n.has_method("focus_point"):
+			at = n.focus_point()   # an opening is used at its dark part, not at its origin
+			if n.has_method("seen_from") and not n.seen_from(self):
+				continue
+		var d := global_position.distance_to(at)
+		if n.has_method("focus_point"):
+			d = Vector2(at.x - global_position.x, at.z - global_position.z).length() + maxf(0.0, absf(at.y - global_position.y) - 1.8)
 		var reach: Variant = n.get("reach")
 		var limit := float(reach) if reach != null else max_dist
 		if d < limit and d < best_d:

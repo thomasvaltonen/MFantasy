@@ -11,7 +11,7 @@ var region_id := ""
 var requires: Dictionary = {}
 var blocked_msg := ""
 var enabled_at := 0.0
-var reach := 3.4  # kuinka läheltä E toimii
+var reach := 4.2  # how close to the dark part E works (measured to focus_point())
 
 var _veil: MeshInstance3D
 var _veil_mat: Material
@@ -245,6 +245,27 @@ func _refresh_look() -> void:
 func _process(_delta: float) -> void:
 	_refresh_look()
 	_check_deep()
+
+
+## Where the way on actually is: the dark part. The E prompt is measured to this point (not to the mouth's origin, which for a set-piece opening
+## lies several metres from the dark round the bend) and needs the player to be looking towards it.
+func focus_point() -> Vector3:
+	if _deep != Vector3.INF:
+		var reg := get_parent() as Node3D
+		return reg.to_global(_deep) if reg != null and reg.is_inside_tree() else _deep
+	if _veil != null and _veil.mesh != null and _veil.is_inside_tree():
+		return _veil.global_position
+	return global_position
+
+
+func seen_from(player: Node3D) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var to := focus_point() - cam.global_position
+	if Vector2(to.x, to.z).length() < 1.2:
+		return true   # standing in the dark itself
+	return (-cam.global_transform.basis.z).dot(to.normalized()) > 0.55   # within about 57 degrees of the view centre
 
 
 func prompt() -> String:
