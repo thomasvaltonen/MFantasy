@@ -1,0 +1,257 @@
+extends Node
+## Encounter census, one fight per run (docs/suunnitelma_ekosysteemi.md): load the region, put the player at a spot, let one creature notice it and
+## fight back like the profile in balance.json encounter.probe (stands still, swings at the nearest creature in reach). Every creature that joins
+## is recorded with the moment it reached the player, through every real path (its group, its nest's response, combat noise, alarms, leaders,
+## rising dead), so the roster is the actual encounter, not one creature or one nest on its own. The roster is then judged for every profile
+## in balance.json encounter.profiles (core/encounter.gd).
+## Use: godot --headless --fixed-fps 60 --path . debug/encounter_probe.tscn -- <region> list|<anchor id> [seed]
+## Prints one line "ANCHORS [...]" (list) or "ENCOUNTER {...}" (one fight). tools/encounter_census.js runs them all.
+
+const CHASE_STATES := [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER, Enemy.S.STAGGER, Enemy.S.HUNT, Enemy.S.ADV, Enemy.S.SPECIAL]
+const ATTACK_STATES := [Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER]
+
+var _player: Player
+var _world: Node
+var _cfg: Dictionary
+var _form := "goblin_weak"
+var _level := 15
+var _t := 0.0
+var _swing_t := 0.0
+var _clear_t := -1.0
+var _rec: Dictionary = {}       # instance id -> {species, kind, chase, at, until, dist0, died}
+var _damage := 0.0              # damage after the profile's defense (no dodging: the probe stands still)
+var _die_at := -1.0
+var _peak := 0
+var _attack_hist: Dictionary = {}   # attackers at once -> seconds
+var _anchor: Dictionary = {}
+var _hit := 0.0
+var _max_hp := 0.0
+var _rng := RandomNumberGenerator.new()
+var _running := false
+var _swings := 0
+var _landed := 0
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var region_id: String = args[0] if args.size() > 0 else "r1"
+	var anchor_id: String = args[1] if args.size() > 1 else "list"
+	var seed_v := int(args[2]) if args.size() > 2 else 1
+	_cfg = DataDB.balance["encounter"]["probe"]
+	_form = str(_cfg["form"])
+	_level = int(_cfg["level"])
+	_rng.seed = seed_v
+	Intro.prologue_enabled = false
+	Instinct.enabled = false
+	GameState.new_world(seed_v)
+	GameState.intro_pending = false
+	GameState.autosave_enabled = false
+	if region_id != "r1":
+		GameState.world.current_region = region_id
+	_world = load("res://world/world.tscn").instantiate()
+	add_child(_world)
+	while _world.get("region") == null:
+		await get_tree().physics_frame
+	var reg: Region = _world.region
+	if not Events.enemy_died.is_connected(reg._on_enemy_died):
+		await reg.build_finished
+	for _i in 30:
+		await get_tree().physics_frame
+	_player = get_tree().get_first_node_in_group("player")
+	_player.immortal = true
+	_player.run.progression.level = _level
+	var me := Matchup.fighter(_form, _level)
+	_hit = float(me["hit"])
+	_max_hp = float(me["hp"])
+	var anchors := _anchors(reg)
+	if anchor_id == "list":
+		print("ANCHORS ", JSON.stringify(anchors.map(func(a: Dictionary) -> String: return str(a["id"]))))
+		get_tree().quit()
+		return
+	for a in anchors:
+		if str(a["id"]) == anchor_id:
+			_anchor = a
+	if _anchor.is_empty():
+		print("ENCOUNTER ", JSON.stringify({"anchor": anchor_id, "error": "no such anchor"}))
+		get_tree().quit()
+		return
+	var target: Enemy = _anchor["target"]
+	var at: Vector3 = _anchor["at"]
+	var nav := reg.get_world_3d().navigation_map
+	at = NavigationServer3D.map_get_closest_point(nav, at)
+	_player.global_position = at + Vector3(0, 0.5, 0)
+	_player.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+	Events.took_damage.connect(_on_hurt)
+	target.sleeping = false
+	target.dormant = false
+	target._find_player()
+	target._notice()
+	_running = true
+
+
+## Spots to fight at: every wanderer and sentinel where it stands, and every nest from its outer edge (one outer resident notices) and from its core.
+func _anchors(reg: Region) -> Array:
+	var out: Array = []
+	var enemies: Array = get_tree().get_nodes_in_group("enemies").filter(func(o: Node) -> bool: return o is Enemy and not (o as Enemy).is_dead)
+	for o in enemies:
+		var e := o as Enemy
+		if e.is_wanderer and e.wander_id != "":
+			out.append({"id": "w:" + e.wander_id, "target": e, "at": _beside(e.global_position, e.global_position + Vector3(3, 0, 0))})
+		elif e.has_meta("sentinel_id") and e.nest_id == "":
+			out.append({"id": "s:" + str(e.get_meta("sentinel_id")), "target": e, "at": _beside(e.global_position, e.global_position + Vector3(4, 0, 0))})
+	for n in get_tree().get_nodes_in_group("nests"):
+		var nest := n as Nest
+		if nest == null or nest.is_destroyed or nest.abandoned:
+			continue
+		var res: Array = enemies.filter(func(o: Node) -> bool: return (o as Enemy).nest_id == nest.nest_id)
+		if res.is_empty():
+			continue
+		var c := nest.global_position
+		var outer: Enemy = null
+		for o in res:
+			var e := o as Enemy
+			if e.is_guard or e.is_leader:
+				continue
+			if outer == null or Vector2(e.global_position.x - c.x, e.global_position.z - c.z).length() > Vector2(outer.global_position.x - c.x, outer.global_position.z - c.z).length():
+				outer = e
+		if outer == null:
+			outer = res[0]
+		var away := Vector3(outer.global_position.x - c.x, 0, outer.global_position.z - c.z)
+		away = away.normalized() if away.length() > 0.5 else Vector3(1, 0, 0)
+		out.append({"id": "n:%s:outer" % nest.nest_id, "target": outer, "at": _beside(outer.global_position, outer.global_position + away * 5.0)})
+		var near: Enemy = res[0]
+		for o in res:
+			if (o as Enemy).global_position.distance_to(c) < near.global_position.distance_to(c):
+				near = o
+		out.append({"id": "n:%s:core" % nest.nest_id, "target": near, "at": c + Vector3(1.5, 0, 1.5)})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
+	return out
+
+
+## A spot near `want` on the floor the creature stands on (falls back to the creature's own spot).
+func _beside(origin: Vector3, want: Vector3) -> Vector3:
+	var nav := (_world.region as Region).get_world_3d().navigation_map
+	var p := NavigationServer3D.map_get_closest_point(nav, want)
+	if absf(p.y - origin.y) > 2.5 or p.distance_to(origin) > 8.0:
+		return NavigationServer3D.map_get_closest_point(nav, origin + Vector3(1.5, 0, 0))
+	return p
+
+
+var _hits: Array = []
+
+
+func _on_hurt(type: String, amount: float) -> void:
+	_damage += _player.expected_damage(amount)
+	if _hits.size() < 40:
+		_hits.append([snappedf(_t, 0.01), type, snappedf(amount, 0.1), snappedf(_player.expected_damage(amount), 0.1)])
+	if _die_at < 0.0 and _damage >= _max_hp:
+		_die_at = _t
+
+
+func _physics_process(delta: float) -> void:
+	if not _running:
+		return
+	_t += delta
+	_player.run.progression.level = _level   # kills give experience: the profile stays the same
+	_player.velocity = Vector3.ZERO
+	var pp := _player.global_position
+	var attacking := 0
+	var fighting := 0
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null:
+			continue
+		var k := e.get_instance_id()
+		var r: Dictionary = _rec.get(k, {})
+		if e.is_dead:
+			if not r.is_empty() and float(r["died"]) < 0.0:
+				r["died"] = _t
+			continue
+		var d := e.global_position.distance_to(pp)
+		if e.state in CHASE_STATES and d < 60.0:
+			if r.is_empty():
+				r = {"species": e.monster_id, "kind": _kind(e), "chase": _t, "at": -1.0, "until": -1.0, "dist0": d, "died": -1.0, "strikes": 0, "near_s": 0.0, "hp": e.max_hp, "last": -1}
+				_rec[k] = r
+			fighting += 1
+		if r.is_empty():
+			continue
+		if float(r["at"]) < 0.0 and (e.state == Enemy.S.TELEGRAPH or (e.state in CHASE_STATES and d < float(_cfg["reach_m"]) + 0.5)):
+			r["at"] = _t
+		if float(r["at"]) >= 0.0 and float(r["until"]) < 0.0 and e.state == Enemy.S.FLEE:
+			r["until"] = _t
+		if e.state in ATTACK_STATES and d < float(_cfg["attack_m"]) + 8.0:
+			attacking += 1
+		if float(r["at"]) >= 0.0 and float(r["until"]) < 0.0:
+			r["near_s"] = float(r["near_s"]) + delta   # time in the fight: strikes / near_s is its real attack rhythm
+		if e.state == Enemy.S.STRIKE and int(r["last"]) != Enemy.S.STRIKE:
+			r["strikes"] = int(r["strikes"]) + 1
+		r["last"] = e.state
+	_peak = maxi(_peak, attacking)
+	_attack_hist[attacking] = float(_attack_hist.get(attacking, 0.0)) + delta
+	if _t >= _swing_t:
+		_swing_t = _t + float(DataDB.balance["matchup"]["player_swing_s"])
+		var tgt := _nearest_foe(pp)
+		if tgt != null:
+			_swings += 1
+			if _rng.randf() < float(DataDB.balance["matchup"]["player_hit_chance"]):
+				_landed += 1
+				tgt.take_hit(_hit, pp, 0.0, false, false, false, _player)
+	if fighting == 0 and not _rec.is_empty():
+		if _clear_t < 0.0:
+			_clear_t = _t
+		elif _t - _clear_t > float(_cfg["after_clear_s"]):
+			_finish()
+	else:
+		_clear_t = -1.0
+	if _t >= float(_cfg["secs"]):
+		_finish()
+
+
+func _kind(e: Enemy) -> String:
+	if e.is_leader:
+		return "leader"
+	if e.is_guard:
+		return "guard"
+	if e.nest_id != "":
+		return "resident"
+	if e.has_meta("sentinel_id"):
+		return "sentinel"
+	if e.is_wanderer:
+		return "wanderer"
+	return "other"
+
+
+func _nearest_foe(pp: Vector3) -> Enemy:
+	var best: Enemy = null
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null or e.is_dead or not _rec.has(e.get_instance_id()):
+			continue
+		var d := e.global_position.distance_to(pp)
+		if d <= float(_cfg["reach_m"]) and (best == null or d < best.global_position.distance_to(pp)):
+			best = e
+	return best
+
+
+func _finish() -> void:
+	_running = false
+	var roster: Array = []
+	var joined: Array = []
+	for k in _rec:
+		var r: Dictionary = _rec[k]
+		joined.append(r)
+		if float(r["at"]) >= 0.0:
+			var cyc := float(r["near_s"]) / float(r["strikes"]) if int(r["strikes"]) >= 2 else 0.0
+			roster.append({"species": r["species"], "at": r["at"], "until": r["until"] if float(r["until"]) >= 0.0 else INF, "cycle": cyc})
+	var judged := {}
+	for p in DataDB.balance["encounter"]["profiles"]:
+		var ev := Encounter.evaluate(str(p[0]), int(p[1]), roster)
+		judged["%s %d" % [p[0], p[1]]] = {"class": ev["class"], "win": snappedf(ev["win"], 0.01), "hp_left": snappedf(ev["hp_left"], 0.01)}
+	var hist := {}
+	for n in _attack_hist:
+		hist[str(n)] = snappedf(float(_attack_hist[n]), 0.1)
+	print("ENCOUNTER ", JSON.stringify({"anchor": _anchor["id"], "joined": joined.size(), "engaged": roster.size(), "roster": joined,
+		"measured": {"secs": snappedf(_t, 0.1), "damage_share": snappedf(_damage / _max_hp, 0.01), "would_die_s": snappedf(_die_at, 0.1),
+			"peak_attacking": _peak, "attacking_s": hist, "max_hp": _max_hp, "player_hit": _hit, "swings": _swings, "landed": _landed, "hits": _hits}, "judged": judged}))
+	get_tree().quit()

@@ -1,0 +1,55 @@
+# Ekosysteemin ja kohtaamisten uudistus (6.12.2026)
+
+Käyttäjän suunnitelma: `docs/suunnitelma_ecosysteemi_uudistus.txt` (englanniksi, alkuperäinen). Tämä tiedosto on agentin toteutussuunnitelma ja tila.
+
+## Käyttäjän linjaukset 6.12.2026
+
+- **Ei hyökkäysvuorojärjestelmää (attack slots) nyt.** Samanaikaisten hyökkääjien määrä hallitaan hälytysportailla, ryhmärakenteella ja sillä, että pelaaja näkee vaaran ja pystyy välttämään tilanteen, jossa 3+ hyökkää yhtä aikaa. Taistelukoordinaatio (kiertäminen, vuorot, lajikohtaiset erot) myöhemmin.
+- **Vaikeus arvioidaan kohtaamisena, ei siiloissa:** yksilö, sen ryhmä, pesä ja niiden vuorovaikutus (hälytys, apujoukot, taistelun ääni, ohikulkijat) yhdessä: kuinka vaikea todellinen tilanne on pelaajalle.
+- 3.12. etenemisanalyysi (1. evoluution jälkeen kaikki tavalliset voitettavissa) on väärä, koska se katsoi yksilöitä; 1. evoluutio kuolee ryhmille.
+- Ensimmäinen iteraatio r1:ssä; ydinlogiikka (hälytysportaat, ryhmät, pesäluokat, mittaus) yhteistä koodia koko pelille.
+- Olemassa olevia pesiä saa muokata vapaasti. Nykyinen uudelleenasutus (immigraatio, lisääntyminen) riittää farmauksen rajaksi.
+- "Taso 15 heikko goblin" -profiilin yksityiskohdat (taidot, varusteet) eivät ole olennaisia; mittari käyttää profiilia balance.json `encounter.probe`.
+
+## V1 mittaus (tehty 6.12.)
+
+- `core/encounter.gd`: koko taistelun arvio rosterille [{species, at, until, cycle}] -> voitto-osuus, HP jäljellä, luokka favorable / challenging / dangerous / overwhelming (rajat balance.json `encounter.classes`). `core/matchup.gd`: yhteiset apufunktiot `fighter`, `damage_taken`, `enemy_cycle_s`.
+- `debug/encounter_probe.tscn -- <alue> list|<ankkuri> [siemen]`: lataa alueen, pelaaja ankkuriin (kulkija, vartija, pesän ulkoreuna, pesän ydin), yksi olento huomaa, pelaaja lyö takaisin profiilin vahingolla seisten paikallaan. Kirjaa jokaisen mukaan tulevan (laji, rooli, milloin jahtiin, milloin pelaajan luo, kuoli, pakeni, iskujen todellinen tahti), samanaikaiset hyökkääjät ja vahingon ilman väistöjä. Rosteri arvioidaan kaikille `encounter.profiles`-profiileille.
+- `node tools/encounter_census.js [alue] [siemen] [rinnakkain]`: kaikki ankkurit, tulos `debug/encounters/<alue>_s<siemen>.json` ja taulukko. r1: 15 ankkuria, noin 2,5 min (3 rinnakkain).
+- **Löydös:** pelissä tavallinen olento iskee noin 1,0 s välein (RECOVER -> suoraan uusi TELEGRAPH, ei taukoa); Matchupin oletus 2,3 s (`enemy_gap_s` 0,8 + datan ajat). Matchup ja 3.12. analyysi aliarvioivat vihollisen vahinkotahdin 2–3-kertaisesti. Encounter käyttää mitattua tahtia (`cycle`).
+
+### Lähtötaso r1, siemen 1 (mitattu tahti)
+
+| Profiili | favorable | challenging | dangerous | overwhelming |
+|---|---|---|---|---|
+| goblin_weak L15 | 5 | 0 | 3 | 7 |
+| goblin_weak L20 | 5 | 1 | 3 | 6 |
+| goblin_brute L1 | 7 | 2 | 1 | 5 |
+| goblin_shadow L1 | 5 | 3 | 1 | 6 |
+| goblin_brute L10 | 10 | 0 | 0 | 5 |
+
+Havainnot: favorable-kohteet ovat vain pieniä yksittäisiä kulkijoita (2 skirmisher, 2 slag_spider, 1 rattling_skeleton). n1:n (hautakumpu) ulkoreuna vetää 11 olentoa ja 7 hyökkää yhtä aikaa (kuolema noin 2 s); n3 (gloom_spider-kolo, 3–4 asukasta) on ulkoreunaltakin overwhelming jopa brute L10:lle. Kulkija w1 kulkee hautakummun ohi ja tuo 3 mukanaan. Raskaat yksittäiset (horned_boneguard, helmed_skeleton) ovat L15:lle dangerous.
+
+## Nykyiset hälytyspolut (ennen V2:ta)
+
+1. `Enemy._raise_alarm`: pesätyyli `alarm: true` (camp, sprawl, adit) -> ensimmäinen huomio herättää koko pesän; hautakumpu (`DenBarrow.resident_alert`): ydin -> koko pesä, ulompana 2 olennon partio, partiolaisen kaatuminen -> 90 s valppaus.
+2. Reviirivartijat (`territorial`): saman ryhmittymän olennot `kin_alarm_radius` sisällä.
+3. `Enemy._alert_kin` (taistelun ääni): saman lajin kaikki 14 m sisällä heräävät ja tulevat (pesässä käytännössä koko pesä).
+4. `roar` (heimon johtaja, jättiläinen): koko heimo 70 m.
+5. `Awareness.broadcast("death")`: toverin kuolema lähellä (johtajan kaatuminen hajottaa joukon).
+6. Väijytys-/uinuvat pesät (`trigger_radius`): koko pesä laukeaa, kun pelaaja tulee lähelle.
+
+## V2 hälytysportaat (yhteinen, kaikki pesät)
+
+Tiedosto `data/organization.json` (ladataan ajossa, ei vaadi `gen_regions.js`-ajoa): pesäluokat ja alueiden pesien luokka, ryhmät (V3).
+- Pesäluokka `minor` / `established` / `stronghold` (`tiers`): `investigate` (montako lähtee ensimmäiseen huomioon huomaajan lisäksi), `reinforce` (montako lisää, kun taistelu jatkuu reviirillä), `reinforce_cd_s`, `full_on` (mikä nostaa koko pesän: ydin, vartija/johtaja huomaa, kaatuneita N).
+- Portaat: 1 normaali; 2 epäily (olennon oma `_alert`, ennallaan); 3 paikallinen: huomaaja + sen ryhmä + `investigate` lähintä; 4 rajattu apu: taistelun ääni tai osuma reviirillä pyytää pesältä `reinforce` lisää (jäähdytys), ei koko pesää; 5 koko pesä: pelaaja ytimessä, vartija/johtaja mukana (stronghold) tai kaatuneita `full_after_deaths`.
+- `Enemy._alert_kin`: pesän asukas ei herätä lajitovereitaan suoraan, vaan pyytää pesältä apua (porras 4); pesättömät herättävät oman ryhmänsä ja pesättömät lajitoverit.
+- Lajien omat mekaniikat säilyvät: väijytyspesät laukeavat lähietäisyydeltä (ydin = porras 5), hautakummun nousut, johtajan kaatumisen hajoaminen, heimojen karjaisu.
+
+## V3 ryhmät, V4 yksinäiset, V5 pesärakenne, V6 tavoitteet
+
+- V3: `organization.json` `groups`: {id, region, members (kulkija-id:t), leader, behavior (patrol / pack / scavengers …)}. Liikkuvat yhdessä (seuraajat johtajan reitillä muodostelmassa), hälyttävät yhdessä (porras 3). Lajikohtainen käytös myöhemmin taistelukoordinaation kanssa.
+- V4: r1:n yksinäiset saaliit reviirien väliin uskottaviin elinympäristöihin (nuoret, pienet saalistajat, raadonsyöjät, eksyneet epäkuolleet); tavoite alla.
+- V5: r1:n pesät luokkiin; hautakumpu pysyy linnakkeena (overwhelming L15:lle), kolo `minor`.
+- V6 tavoitteet (census r1, goblin_weak L15): vähintään 8 favorable/challenging -ankkuria ilman pesää; pesän ulkoreuna ei vedä koko pesää (paitsi linnake ytimestä); linnakkeen ydin overwhelming L15 ja L20, mutta ei 2. tason muodolle. Lisätään profiili tasolle 2, kun V5 tehdään.

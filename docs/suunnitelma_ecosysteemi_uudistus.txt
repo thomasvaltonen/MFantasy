@@ -1,0 +1,215 @@
+# MFantasy – Enemy Ecosystem and Encounter Progression Overhaul
+
+## Objective
+
+Redesign and improve the existing enemy ecosystem, encounter organization and combat difficulty distribution.
+
+The central problem is that the level 15 weak goblin currently has too few meaningful enemies it can hunt. Individual enemies may be manageable, but encounters involving several enemies, especially nest inhabitants, become disproportionately difficult.
+
+The solution is NOT to weaken the entire world or scale enemies to the player.
+
+The world should contain genuinely dangerous enemies, major strongholds and powerful leaders that the player cannot defeat initially. These should remain meaningful long-term progression goals.
+
+Instead, create a richer ecosystem with more accessible hunting opportunities, better-organized small groups and more deliberate encounter difficulty.
+
+## 1. Preserve the existing world difficulty hierarchy
+
+- Keep major strongholds and their powerful leaders genuinely dangerous.
+- The main undead stronghold and Grave Lich must remain overwhelming for the level 15 weak goblin.
+- Players should be able to discover and observe locations that are beyond their current capabilities.
+- Do not automatically scale enemy stats to player level.
+- Preserve meaningful long-term progression through returning to previously inaccessible challenges.
+
+## 2. Separate enemy population, organization and encounters
+
+Establish clear distinctions between:
+
+- Population: all creatures inhabiting a location.
+- Organization: how inhabitants are divided into groups and assigned roles.
+- Encounter: the enemies actively participating in a particular fight.
+
+A nest containing ten inhabitants should not automatically become a ten-enemy simultaneous combat encounter.
+
+Introduce reusable encounter groups with:
+- Group identity.
+- Members and roles.
+- Optional leader.
+- Coordination level.
+- Behavior type.
+- Alert and reinforcement relationships.
+
+Avoid duplicating existing functionality. Extend the current architecture where possible.
+
+## 3. Create more solitary hunting opportunities
+
+Audit the existing enemy distribution throughout the regions.
+
+Introduce more suitable solitary enemies, especially in the early game.
+
+Examples include:
+- Young creatures.
+- Small predators.
+- Scavengers.
+- Isolated undead.
+- Stragglers.
+- Creatures that live between major territories.
+
+Use existing wandering and population systems where appropriate.
+
+These creatures must have believable habitats, locations and ecological roles.
+
+The level 15 weak goblin should have multiple favorable hunting opportunities without needing to attack a nest.
+
+## 4. Introduce structured small groups
+
+Create more deliberate two-to-three-member encounters.
+
+Examples:
+- Spider hunting pairs.
+- Skeleton patrols.
+- Goblin scouts.
+- Small territorial groups.
+
+Give these groups appropriate coordination and combat behaviors.
+
+Different species should have different group behaviors. A spider hunting party should not behave exactly like a goblin patrol.
+
+## 5. Improve group combat and alert propagation
+
+Review existing mechanics in:
+- actors/enemies/enemy.gd
+- world/nest.gd
+- world/dens/den_barrow.gd
+- world/dens/den_shaft.gd
+
+Introduce a consistent staged alert system:
+
+1. Normal activity.
+2. Suspicion and investigation.
+3. Local group engagement.
+4. Limited reinforcement.
+5. Full nest or faction alarm.
+
+Avoid automatically activating every inhabitant when the player encounters one outer enemy.
+
+Preserve dangerous full-alarm encounters where appropriate.
+
+Improve combat coordination so that several enemies do not necessarily attack simultaneously. Additional enemies can reposition, flank, circle or wait for openings.
+
+Experiment with limiting ordinary simultaneous attackers to approximately two, but do not implement an arbitrary global cap that removes the danger of larger encounters.
+
+Preserve existing species-specific mechanics such as undead resurrection, spider ambushes and leader-death reactions.
+
+## 6. Improve nest organization
+
+Introduce distinct organizational structures:
+
+- Minor nests.
+- Established nests.
+- Major strongholds.
+
+Do not simply create weaker copies of existing nests.
+
+Give nests believable defensive organization:
+- Outer population.
+- Patrols.
+- Guards.
+- Specialists.
+- Leaders.
+- Reinforcements.
+
+Not every nest needs a leader or a full defensive hierarchy.
+
+Keep major strongholds genuinely challenging.
+
+## 7. Introduce encounter-level difficulty evaluation
+
+Extend core/matchup.gd or create an appropriate complementary system.
+
+Individual matchup calculations should remain available.
+
+Add evaluation of complete encounters, considering:
+- Number of enemies.
+- Individual enemy strength.
+- Combined damage output.
+- Attack frequency.
+- Simultaneous attackers.
+- Enemy abilities and roles.
+- Group coordination.
+- Reinforcement potential.
+- Player combat capabilities.
+
+Introduce useful threat classifications such as favorable, challenging, dangerous and overwhelming.
+
+Create automated test scenarios for important progression stages, particularly the level 15 weak goblin.
+
+## 8. Improve ecological organization
+
+Review the relationships between species and their territories.
+
+Establish believable social structures:
+- Solitary populations.
+- Hunting groups.
+- Colonies.
+- Tribes.
+- Hierarchical undead.
+- Territorial guardians.
+- Human settlements and military organizations.
+
+Avoid randomly placing unrelated species together.
+
+Consider predator-prey relationships, territorial boundaries, scavengers and competition between populations.
+
+Keep the implementation appropriately lightweight. Do not build an unnecessarily complicated ecosystem simulation.
+
+## 9. Preserve and improve progression incentives
+
+Make hunting different creatures worthwhile through appropriate XP, materials, resources and other rewards.
+
+Avoid unlimited easy XP farming.
+
+Use existing population, immigration and reproduction mechanics where appropriate.
+
+The player should gradually progress from hunting individual creatures to defeating small groups, established nests and eventually major strongholds.
+
+Do not enforce this progression through artificial level restrictions.
+
+## 10. Implementation approach
+
+Work incrementally.
+
+First inspect the current implementation and identify which existing systems can be extended.
+
+Implement in this order:
+
+1. Encounter and group architecture.
+2. Solitary hunting population.
+3. Small groups and patrols.
+4. Nest organization and staged alarms.
+5. Encounter-level balancing and automated tests.
+6. Ecosystem and progression polish.
+
+Do not rewrite unrelated systems or unnecessarily duplicate existing functionality.
+
+Keep existing save compatibility and ensure all existing tests continue to pass.
+
+## 11. Acceptance criteria
+
+- The level 15 weak goblin has multiple meaningful hunting opportunities.
+- Solo enemies and small groups provide a natural progression path.
+- Ordinary groups do not become disproportionately difficult solely because of simultaneous attacks.
+- Enemies have coherent organizational structures.
+- Nest populations are separated from active encounter groups.
+- Major strongholds remain genuinely dangerous.
+- The main undead stronghold remains overwhelming for the level 15 weak goblin.
+- Returning at a higher level makes previously impossible challenges achievable.
+- Different species retain distinct ecological and combat identities.
+- Population mechanics, enemy spawning and existing nest mechanics continue working correctly.
+
+## Final design principle
+
+Build a dangerous but populated world.
+
+The player should always have something meaningful to hunt, but should never feel that every enemy or location has been designed specifically for their current strength.
+
+The world has its own hierarchy. The player's journey is about gradually climbing it.

@@ -10,15 +10,12 @@ static func evaluate(form: String, level: int, species: String, seed_v := 1) -> 
 	var bal: Dictionary = DataDB.balance
 	var cfg: Dictionary = bal["matchup"]
 	var combat: Dictionary = bal["combat"]
-	var st := stats_of(form, level)
+	var me := fighter(form, level)
 	var m: Dictionary = DataDB.monsters[species]
-	var attack := 1.0 + float(combat["attack_stat_scale"]) * (float(st["attack"]) - float(combat["base_attack"]))
-	var defense := 1.0 + float(combat["defense_stat_scale"]) * (float(st["defense"]) - float(combat["base_defense"]))
-	var hit := float(bal["player"]["light"]["damage"]) * maxf(attack, 0.1)
-	var raw := CombatMath.enemy_damage(m)
-	var taken := maxf(raw / maxf(defense, 0.1), raw * float(combat["min_damage_taken_mult"]))
-	var hp := float(st["max_hp"])
-	var enemy_cycle := float(m["telegraph_time"]) + float(m["strike_time"]) + float(m["recover_time"]) + float(cfg["enemy_gap_s"])
+	var hit := float(me["hit"])
+	var taken := damage_taken(me, species)
+	var hp := float(me["hp"])
+	var enemy_cycle := enemy_cycle_s(species)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	var out := {"survives": int(ceil(hp / maxf(taken, 0.001))) - 1}
@@ -46,6 +43,27 @@ static func evaluate(form: String, level: int, species: String, seed_v := 1) -> 
 				wins += 1
 		out["surprise" if surprise else "fair"] = float(wins) / float(rounds)
 	return out
+
+
+## The player side of a fight: hp, damage of one light swing, defense multiplier. Shared with Encounter (group fights).
+static func fighter(form: String, level: int) -> Dictionary:
+	var combat: Dictionary = DataDB.balance["combat"]
+	var st := stats_of(form, level)
+	var attack := 1.0 + float(combat["attack_stat_scale"]) * (float(st["attack"]) - float(combat["base_attack"]))
+	var defense := 1.0 + float(combat["defense_stat_scale"]) * (float(st["defense"]) - float(combat["base_defense"]))
+	return {"hp": float(st["max_hp"]), "hit": float(DataDB.balance["player"]["light"]["damage"]) * maxf(attack, 0.1), "defense": defense}
+
+
+## Damage one hit of the species does to this fighter (defense and the minimum share applied).
+static func damage_taken(me: Dictionary, species: String) -> float:
+	var raw := CombatMath.enemy_damage(DataDB.monsters[species])
+	return maxf(raw / maxf(float(me["defense"]), 0.1), raw * float(DataDB.balance["combat"]["min_damage_taken_mult"]))
+
+
+## Seconds between the species' attacks (wind-up, strike, recovery and the assumed pause between attacks).
+static func enemy_cycle_s(species: String) -> float:
+	var m: Dictionary = DataDB.monsters[species]
+	return float(m["telegraph_time"]) + float(m["strike_time"]) + float(m["recover_time"]) + float(DataDB.balance["matchup"]["enemy_gap_s"])
 
 
 ## The form's stat table, grown the same way as RunState.evolve: each earlier form is taken to its level cap before evolving.
