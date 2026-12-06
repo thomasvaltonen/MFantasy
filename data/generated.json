@@ -29,6 +29,7 @@
   "humanoid": false,
   "type": "boss",
   "id": "spider_queen",
+  "path": "res://assets/creatures/spider/queen/spider_queen.glb",
   "status": "valmis",
   "tris": 20000,
   "tris_before": 287995,

@@ -6,6 +6,7 @@ var monsters: Dictionary = {}
 var skills: Dictionary = {}
 var models: Dictionary = {}
 var forms: Dictionary = {}
+var organization: Dictionary = {}   ## kohtaamisten organisaatio: pesäluokat, hälytysportaat, ryhmät (data/organization.json)
 var items: Dictionary = {}
 var regions: Dictionary = {}
 var ecology: Dictionary = {}
@@ -48,6 +49,7 @@ func _ready() -> void:
 	presence = _load_json("res://data/presence.json")
 	rooms = _load_json("res://data/rooms.json")
 	tribes = _load_json("res://data/tribes.json")
+	organization = _load_json("res://data/organization.json")
 	stashes = _load_json("res://data/stashes.json")
 	hints = _load_json("res://data/hints.json")
 	props = _load_json("res://data/props.json")

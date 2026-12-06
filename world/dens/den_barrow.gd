@@ -14,16 +14,9 @@ var den: Dictionary = {}
 var _graves: Array = []        # [{node: Node3D, pos: Vector3 (maailma), light: OmniLight3D, rising: float (-1 = ei)}]
 var _crypt_pos := Vector3.INF
 var _crypt_taken: Array = []   # kammion esineet [xz kammion keskeltä, säde]: löytö ja kallot niiden ohi
-var _roused_t := 0.0
-var _patrol: Array = []        # tällä hetkellä tutkimassa olevat asukkaat
-var _full := false             # koko kumpu hälytetty
-var _calm_t := 0.0
 var _raises_left := 0
 var _grave_mat: StandardMaterial3D
 
-const PATROL_SIZE := 2
-const OUTER_R := 34.0          # tämän ulkopuolelta huomio ei liikuta pesää lainkaan
-const ROUSED_S := 90.0
 const RAISE_DELAY_S := 6.0     # kaatumisesta haudan hehkuun
 const RAISE_TELE_S := 4.0      # hehkusta nousuun: aikaa estää
 const RAISE_MAX := 4           # nousuja kumpua kohden (latauskerta)
@@ -336,66 +329,15 @@ func _in_core(p: Vector3) -> bool:
 	return _crypt_pos != Vector3.INF and p.distance_to(_crypt_pos) < float(den.get("crypt_r", 4.0)) + 6.0
 
 
-## Asukas huomasi pelaajan (Enemy._raise_alarm). Lähellä koko kumpu herää; kauempana partio lähtee tutkimaan.
-func resident_alert(src: Enemy) -> void:
-	if is_destroyed:
-		return
-	var pl := _player()
-	if pl == null:
-		return
-	if _in_core(pl.global_position) or _roused_t > 0.0 or src.is_guard or src.is_leader:
-		_full_alarm(src)
-		return
-	if _flat_to_player(pl) > OUTER_R:
-		return
-	_send_patrol(pl.global_position, src)
-
-
-func _full_alarm(src: Enemy) -> void:
-	if _full:
-		return
-	_full = true
-	_calm_t = 0.0
-	cue_emitted.emit("alarm")
-	Sfx.play_at("voice_wraith", src.global_position, -2.0, 0.5, 0.7)   # kummun huuto
-	for e in residents:
-		if not is_instance_valid(e):
-			continue
-		var en := e as Enemy
-		if en == null or en == src or en.is_dead:
-			continue
-		var delay := en.global_position.distance_to(src.global_position) / 12.0
-		get_tree().create_timer(delay).timeout.connect(func() -> void:
-			if is_instance_valid(en) and not en.is_dead:
-				en.alarmed())
-
-
-func _send_patrol(pos: Vector3, src: Enemy) -> void:
-	_patrol = _patrol.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not (x as Enemy).is_dead)
-	if not _patrol.is_empty():
-		return   # partio on jo liikkeellä
-	var cands: Array = []
-	for e in residents:
-		var en := e as Enemy
-		if en == null or not is_instance_valid(en) or en.is_dead or en == src or en.is_guard or en.is_leader:
-			continue
-		if en.state in [Enemy.S.IDLE, Enemy.S.WANDER, Enemy.S.SEARCH]:
-			cands.append(en)
-	cands.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(pos) < b.global_position.distance_to(pos))
-	for i in mini(PATROL_SIZE, cands.size()):
-		var en: Enemy = cands[i]
-		_patrol.append(en)
-		en.investigate(pos)
-	if is_instance_valid(src):
-		_patrol.append(src)
+## Kummun huuto koko pesän hälytyksessä (hälytysportaat: Nest.resident_alert; tämä pesä on linnake, data/organization.json).
+func _alarm_voice(src: Enemy) -> void:
+	Sfx.play_at("voice_wraith", src.global_position, -2.0, 0.5, 0.7)
 
 
 func _on_enemy_died(e: Node) -> void:
 	var en := e as Enemy
 	if en == null or not residents.has(en) or is_destroyed:
 		return
-	if _patrol.has(en) and not _full:
-		_roused_t = ROUSED_S   # partio ei palannut: kumpu valvoo
 	if en.is_leader:
 		_raises_left = 0
 		for g in _graves:
@@ -464,18 +406,6 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_destroyed:
 		return
-	_roused_t = maxf(0.0, _roused_t - delta)
-	# hälytyksen loppu: kukaan ei jahtaa 15 s
-	if _full:
-		var any := false
-		for e in residents:
-			var en := e as Enemy
-			if en != null and is_instance_valid(en) and not en.is_dead and en.state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SEARCH]:
-				any = true
-				break
-		_calm_t = 0.0 if any else _calm_t + delta
-		if _calm_t > 15.0:
-			_full = false
 	var pl := _player()
 	for g in _graves:
 		var t := float(g["rising"])

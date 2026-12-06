@@ -270,8 +270,8 @@
  },
  "spider": {
   "kind": "scene",
-  "scene": "res://assets/converted/spider.glb",
-  "texture": "res://assets/spider.png",
+  "scene": "res://assets/creatures/spider/base/spider.glb",
+  "texture": "res://assets/creatures/spider/base/spider.png",
   "scale": 0.06,
   "tint": [
    1,
@@ -428,7 +428,7 @@
    0,
    0
   ],
-  "scene": "res://assets/generated/spider_queen.glb",
+  "scene": "res://assets/creatures/spider/queen/spider_queen.glb",
   "scale": 0.4
  },
  "hydra": {
@@ -1062,7 +1062,7 @@
  "spider_basic_0": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_basic_0.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_basic_0.scn",
   "scale": 0.3,
   "tint": [
    1,
@@ -1094,7 +1094,7 @@
  "spider_basic_1": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_basic_1.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_basic_1.scn",
   "scale": 0.34,
   "tint": [
    1,
@@ -1126,7 +1126,7 @@
  "spider_basic_2": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_basic_2.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_basic_2.scn",
   "scale": 0.4,
   "tint": [
    1,
@@ -1158,7 +1158,7 @@
  "spider_basic_3": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_basic_3.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_basic_3.scn",
   "scale": 1.1,
   "tint": [
    1,
@@ -1190,7 +1190,7 @@
  "spider_magic_1": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_magic_1.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_magic_1.scn",
   "scale": 0.36,
   "tint": [
    1,
@@ -1222,7 +1222,7 @@
  "spider_magic_2": {
   "kind": "scene",
   "spider_proc": true,
-  "scene": "res://assets/generated/meshy/spider_magic_2.scn",
+  "scene": "res://assets/creatures/spider/meshy/spider_magic_2.scn",
   "scale": 0.32,
   "tint": [
    1,

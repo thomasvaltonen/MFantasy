@@ -95,7 +95,7 @@ func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
 	var nests := _nests("r3")
 	var prey_alone := _nests("r3")
 	for n in prey_alone:
-		if str(n["species"]) == "gloom_spider":
+		if str(n["species"]) == "glow_spider":
 			n["destroyed"] = true
 	for _i in 300:
 		Ecosystem.step_hour(nests)
@@ -165,7 +165,7 @@ func test_nest_lifecycle_new_established_abandoned_destroyed_occupied() -> void:
 func test_removing_the_predator_lets_prey_recover_to_capacity() -> void:
 	var nests := _nests("r1")
 	for n in nests:
-		if str(n["species"]) == "gloom_spider":
+		if str(n["species"]) == "glow_spider":
 			n["destroyed"] = true
 	for _i in 300:
 		Ecosystem.step_hour(nests)
@@ -292,7 +292,7 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:
 	await _enter_world()
 	var e := Enemy.new()
-	e.monster_id = "cellar_spider"   # heikko laji: aloittava goblin ei pelota sitä, tasokattoon kasvanut pelottaa (test_enemy on nyt yhtä vahva kuin tasokaton goblin)
+	e.monster_id = "skirmisher"   # heikko laji: aloittava goblin ei pelota sitä, tasokattoon kasvanut pelottaa (test_enemy on nyt yhtä vahva kuin tasokaton goblin)
 	world.region.add_child(e)
 	e.nest_id = "x"
 	e.global_position = world.player.global_position + Vector3(3, 0.2, 0)

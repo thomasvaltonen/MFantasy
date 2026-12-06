@@ -1,11 +1,17 @@
 extends SceneTree
 ## Meshy-humanoidien käsittely (Mixamo-luurankoiset FBX:t): pienennetyt tekstuurit, animaatiot erilliseen kirjastoon, kevyt .scn ilman animaatioita.
-## Vaihe 1: `tools\godot.cmd --headless --path . -s tools/bake_meshy.gd -- textures`  -> assets/generated/meshy/<tunnus>_a.jpg ja _n.jpg + animaatiokirjasto
-## (aja sen jälkeen `--import`)  Vaihe 2: `... -- scenes` -> assets/generated/meshy/<tunnus>.scn (materiaalit viittaavat vaiheen 1 kuviin).
+## Vaihe 1: `tools\godot.cmd --headless --path . -s tools/bake_meshy.gd -- textures`  -> assets/generated/meshy/<tunnus> (hämähäkit: assets/creatures/spider/meshy/)_a.jpg ja _n.jpg + animaatiokirjasto
+## (aja sen jälkeen `--import`)  Vaihe 2: `... -- scenes` -> assets/generated/meshy/<tunnus> (hämähäkit: assets/creatures/spider/meshy/).scn (materiaalit viittaavat vaiheen 1 kuviin).
 ## Lähteet: assets/meshy_work/Meshy_AI/<kansio>/*.fbx (paikallinen varasto, ei gitissä).
 
 const SRC := "res://assets/meshy_work/Meshy_AI/"
 const OUT := "res://assets/generated/meshy/"
+const SPIDER_OUT := "res://assets/creatures/spider/meshy/"
+
+
+## Spider models live under assets/creatures/spider/; others stay in OUT.
+func _out(id: String) -> String:
+	return SPIDER_OUT if id.begins_with("spider_") else OUT
 const TEX_SIZE := 1024
 ## tunnus -> lähdekansio (laji, haara, taso nimessä)
 const MODELS := {
@@ -79,7 +85,7 @@ func _textures() -> void:
 					img.convert(Image.FORMAT_RGB8)
 					var sz := TEX_SIZE if pair[0] != "e" else TEX_SIZE / 2
 					img.resize(sz, sz, Image.INTERPOLATE_LANCZOS)
-					img.save_jpg(ProjectSettings.globalize_path(OUT + "%s_%s.jpg" % [id, pair[0]]), 0.9)
+					img.save_jpg(ProjectSettings.globalize_path(_out(id) + "%s_%s.jpg" % [id, pair[0]]), 0.9)
 					done[pair[0]] = true
 		print(id, ": tekstuurit ", done.keys())
 		# animaatiot: kirjasto kerää kaikki nimet (ensimmäinen löytö voittaa); raitojen polku muodossa "S:<luu>"
@@ -137,14 +143,14 @@ func _scenes() -> void:
 			for s in m.mesh.get_surface_count():
 				var old := m.mesh.surface_get_material(s) as StandardMaterial3D
 				var mat := StandardMaterial3D.new()
-				var ta := OUT + "%s_a.jpg" % id
-				var tn := OUT + "%s_n.jpg" % id
+				var ta := _out(id) + "%s_a.jpg" % id
+				var tn := _out(id) + "%s_n.jpg" % id
 				if ResourceLoader.exists(ta):
 					mat.albedo_texture = load(ta)
 				if ResourceLoader.exists(tn):
 					mat.normal_enabled = true
 					mat.normal_texture = load(tn)
-				var te := OUT + "%s_e.jpg" % id
+				var te := _out(id) + "%s_e.jpg" % id
 				if ResourceLoader.exists(te) and old != null and old.emission_enabled:
 					mat.emission_enabled = true
 					mat.emission_texture = load(te)
@@ -157,6 +163,6 @@ func _scenes() -> void:
 				m.set_surface_override_material(s, null)
 		var ps := PackedScene.new()
 		ps.pack(inst)
-		ResourceSaver.save(ps, OUT + id + ".scn")
+		ResourceSaver.save(ps, _out(id) + id + ".scn")
 		print(id, ": tallennettu")
 		inst.free()

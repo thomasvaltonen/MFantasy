@@ -77,6 +77,9 @@ func _ready() -> void:
 		return
 	var target: Enemy = _anchor["target"]
 	var at: Vector3 = _anchor["at"]
+	if _anchor.has("move_to"):
+		target.global_position = (_anchor["move_to"] as Vector3) + Vector3(0, 0.3, 0)
+		target.velocity = Vector3.ZERO
 	var nav := reg.get_world_3d().navigation_map
 	at = NavigationServer3D.map_get_closest_point(nav, at)
 	_player.global_position = at + Vector3(0, 0.5, 0)
@@ -120,6 +123,16 @@ func _anchors(reg: Region) -> Array:
 		var away := Vector3(outer.global_position.x - c.x, 0, outer.global_position.z - c.z)
 		away = away.normalized() if away.length() > 0.5 else Vector3(1, 0, 0)
 		out.append({"id": "n:%s:outer" % nest.nest_id, "target": outer, "at": _beside(outer.global_position, outer.global_position + away * 5.0)})
+		var ndef: Dictionary = {}
+		for nd in reg.def.get("nests", []):
+			if str(nd["id"]) == nest.nest_id:
+				ndef = nd
+		var rt: Array = ndef.get("route", [])
+		if not rt.is_empty() and outer != null:
+			# a resident met out on its foraging route, away from home (the nest's outer population)
+			var rp := reg.floor_at(float(rt[0][0]), float(rt[0][1]))
+			if rp.y != -INF:
+				out.append({"id": "n:%s:route" % nest.nest_id, "target": outer, "move_to": rp, "at": _beside(rp, rp + Vector3(3, 0, 0))})
 		var near: Enemy = res[0]
 		for o in res:
 			if (o as Enemy).global_position.distance_to(c) < near.global_position.distance_to(c):

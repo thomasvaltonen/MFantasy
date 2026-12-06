@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bnuv7h05l2xnv"
-path="res://.godot/imported/spider_queen.glb-46e3275494b7f9f65d69fe85a979ded9.scn"
+path="res://.godot/imported/spider_queen.glb-3d7c1c266c107a2e7ce119d8f64977a4.scn"
 
 [deps]
 
-source_file="res://assets/generated/spider_queen.glb"
-dest_files=["res://.godot/imported/spider_queen.glb-46e3275494b7f9f65d69fe85a979ded9.scn"]
+source_file="res://assets/creatures/spider/queen/spider_queen.glb"
+dest_files=["res://.godot/imported/spider_queen.glb-3d7c1c266c107a2e7ce119d8f64977a4.scn"]
 
 [params]
 

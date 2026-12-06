@@ -31,7 +31,6 @@
   "species": {
    "skirmisher": "voice_chitter",
    "slag_spider": "voice_chitter",
-   "gloom_spider": "voice_chitter",
    "elder_spider": "growl_low",
    "brute": "growl_medium",
    "stone_golem": "growl_medium",

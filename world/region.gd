@@ -792,6 +792,7 @@ func _spawn_nests(st: Dictionary) -> void:
 		node.hp = float(n["hp"])
 		node.style = den_kind if den_kind != "" else str(ndef.get("style", DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp")))
 		node.den_data = ndef.get("den", {})
+		node.org = Organization.tier_of(id, node.nest_id, float(ndef.get("cap", n.get("cap", 6.0))))   # hälytysportaat (data/organization.json)
 		node.zones = ndef.get("zones", [])
 		node.abandoned = str(n.get("status", "")) == "abandoned"
 		node.ground = Callable(self, "floor_near").bind(float(n["pos"][1]) + 3.0)   # oikea kerros korkeusvihjeellä

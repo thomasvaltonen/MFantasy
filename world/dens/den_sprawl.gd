@@ -9,7 +9,7 @@ var den: Dictionary = {}
 var _spots: Array = []
 var _taken_spots: Array[Vector2] = []   # jo sijoitetut petipaikat (xz)
 var _alarm_sent := false
-var _calm_t := 0.0
+var _fire_calm_t := 0.0
 
 
 func _build_den() -> void:
@@ -194,11 +194,11 @@ func _physics_process(delta: float) -> void:
 			break
 	if any_chasing and not _alarm_sent:
 		_alarm_sent = true
-		_calm_t = 0.0
+		_fire_calm_t = 0.0
 		_raise_alarm()
 	elif not any_chasing and _alarm_sent:
-		_calm_t += delta
-		if _calm_t > 10.0:
+		_fire_calm_t += delta
+		if _fire_calm_t > 10.0:
 			_alarm_sent = false
 	# savun ja hiilloksen vihje: lähestyessä salia hiillos humisee
 	var pl := get_tree().get_first_node_in_group("player") as Node3D
@@ -210,7 +210,7 @@ func _physics_process(delta: float) -> void:
 			_emit_cue()
 
 
-## Ketjuhälytys: huuto etenee salin yli, joten kauimmaiset heräävät viiveellä; jokainen asukas, joka ehtii, jahtaa.
+## Ketjuhälytys pesän hälytysportaiden kautta: laidalla muutama tulee katsomaan, ytimessä huuto etenee salin yli (Nest._full_alarm).
 func _raise_alarm() -> void:
 	var src: Enemy = null
 	for e in residents:
@@ -222,13 +222,4 @@ func _raise_alarm() -> void:
 			break
 	if src == null:
 		return
-	for e in residents:
-		if not is_instance_valid(e):
-			continue
-		var en2 := e as Enemy
-		if en2 == null or en2 == src or en2.is_dead:
-			continue
-		var delay := en2.global_position.distance_to(src.global_position) / 14.0
-		get_tree().create_timer(delay).timeout.connect(func() -> void:
-			if is_instance_valid(en2) and not en2.is_dead:
-				en2.alarmed())
+	resident_alert(src)   # hälytysportaat (Nest.resident_alert): leirin laidalla muutama, ytimessä koko leiri (6.12.2026; ennen koko leiri aina)

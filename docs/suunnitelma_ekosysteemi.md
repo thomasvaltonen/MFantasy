@@ -39,13 +39,19 @@ Havainnot: favorable-kohteet ovat vain pieniä yksittäisiä kulkijoita (2 skirm
 5. `Awareness.broadcast("death")`: toverin kuolema lähellä (johtajan kaatuminen hajottaa joukon).
 6. Väijytys-/uinuvat pesät (`trigger_radius`): koko pesä laukeaa, kun pelaaja tulee lähelle.
 
-## V2 hälytysportaat (yhteinen, kaikki pesät)
+## V2 hälytysportaat (yhteinen, kaikki pesät; tehty 6.12.)
 
 Tiedosto `data/organization.json` (ladataan ajossa, ei vaadi `gen_regions.js`-ajoa): pesäluokat ja alueiden pesien luokka, ryhmät (V3).
 - Pesäluokka `minor` / `established` / `stronghold` (`tiers`): `investigate` (montako lähtee ensimmäiseen huomioon huomaajan lisäksi), `reinforce` (montako lisää, kun taistelu jatkuu reviirillä), `reinforce_cd_s`, `full_on` (mikä nostaa koko pesän: ydin, vartija/johtaja huomaa, kaatuneita N).
 - Portaat: 1 normaali; 2 epäily (olennon oma `_alert`, ennallaan); 3 paikallinen: huomaaja + sen ryhmä + `investigate` lähintä; 4 rajattu apu: taistelun ääni tai osuma reviirillä pyytää pesältä `reinforce` lisää (jäähdytys), ei koko pesää; 5 koko pesä: pelaaja ytimessä, vartija/johtaja mukana (stronghold) tai kaatuneita `full_after_deaths`.
 - `Enemy._alert_kin`: pesän asukas ei herätä lajitovereitaan suoraan, vaan pyytää pesältä apua (porras 4); pesättömät herättävät oman ryhmänsä ja pesättömät lajitoverit.
 - Lajien omat mekaniikat säilyvät: väijytyspesät laukeavat lähietäisyydeltä (ydin = porras 5), hautakummun nousut, johtajan kaatumisen hajoaminen, heimojen karjaisu.
+
+Toteutus 6.12.: `core/organization.gd`, `Nest.resident_alert / combat_heard / _full_alarm / _rouse / _org_tick` (perusluokassa, kaikki pesämuodot; asukkaan `den_node` asetetaan `Nest.configure`ssa), hautakummun oma partio- ja valppauslogiikka poistettu (perii perusluokan, säilyttää nousut ja huudon `_alarm_voice`), leiripesän (sprawl) ketjuhälytys kulkee portaiden kautta, `Enemy._raise_alarm`in pesätyylin koko pesän herätys poistettu (`alarm`-lippu ei enää käytössä), `Enemy._alert_kin` pyytää pesältä apua eikä herätä asukkaita. Väijyjät laukeavat pyydettäessä (`spring`), uinuvat heräävät koko pesän hälytyksessä. Kartoitukseen lisätty ankkuri `n:<pesä>:route` (asukas tavataan ruokareitillään kaukana kotoa).
+
+Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas tuo 4 (ennen koko pesä 10–12); pienen pesän laita tuo vain huomaajan, ydin koko pesän (3); linnakkeen salin laidalla vartijat näkevät pelaajan ja koko linnake nousee (tarkoituksellinen). Kahden tavallisen olennon yhtäaikainen hyökkäys on L15:lle edelleen dangerous–overwhelming: ryhmäkoko ratkaisee enemmän kuin yksilön arvot (iskutahti ~1 s).
+
+**Hämähäkkilajien karsinta (käyttäjä 6.12.):** käyttäjä vaihtoi hämähäkkien mallit, kokoja ja nimen ja merkitsi kolme ylimääräistä lajia poistettaviksi. Korvaukset (kaikki käytöt, vanhat tallennukset `WorldState.SPECIES_REPLACED`): gloom_spider -> glow_spider (r1 n3, pienen pesän laji), cellar_spider -> slag_spider (r2:n läpikulkureitti: pieni, pelaajaa hitaampi; skirmisher on pelaajaa nopeampi ja tarvitsee vettä), web_spider -> rock_spider (r2 heimon soturit). slag_spider sai cellar_spiderin elinympäristön (min_shelter 0,5, ei `warm`-vaatimusta; `warm` ei ole pelin käytössä, vain r2:n elinympäristötestissä).
 
 ## V3 ryhmät, V4 yksinäiset, V5 pesärakenne, V6 tavoitteet
 

@@ -66,7 +66,7 @@ var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee 
 var _route_idx := 0            # kohta reittijonossa [koti, piste 1, piste 2, ...]: kulkee edestakaisin (0 = koti)
 var _route_dir := 1
 var is_guard := false
-var den_node: Node = null          ## oma pesäsolmu, jos pesä ohjaa hälytystä itse (DenBarrow.resident_alert)
+var den_node: Node = null          ## oma pesäsolmu: huomio ja taistelun ääni kulkevat pesän hälytysportaiden kautta (Nest.resident_alert, combat_heard)
 var defend_center := Vector3.INF   ## pesän puolustaja: jahtaa tämän alueen sisällä eikä luovu reviirirajalla (0 = ei käytössä)
 var defend_radius := 0.0
 var _spawn_pos := Vector3.ZERO
@@ -1228,10 +1228,11 @@ func _notice() -> void:
 	_flash(Color(1, 0.9, 0.3), 0.2)
 
 
-## Pesän tyyli voi hälyttää muut asukkaat (laumalajit): ensimmäisen huomio kuuluu koko pesälle.
+## Huomio leviää: pesän asukkaalla pesän hälytysportaiden kautta (Nest.resident_alert: muutama tulee katsomaan, koko pesä vain ytimestä,
+## linnakkeen vartijalta tai valppaana), reviirivartijoilla vartioketjua pitkin.
 func _raise_alarm() -> void:
 	if den_node != null and is_instance_valid(den_node) and den_node.has_method("resident_alert"):
-		den_node.resident_alert(self)   # pesä päättää: lähellä koko pesä, kauempana partio
+		den_node.resident_alert(self)
 		return
 	# Territorial guards pass the word on: kin of the same faction nearby (a guard line, not one lone guard) set off together when one notices an intruder
 	if temper_of() == "territorial" and not is_giant and faction_id() != "":
@@ -1240,15 +1241,6 @@ func _raise_alarm() -> void:
 			var kin := o as Enemy
 			if kin != null and kin != self and not kin.is_dead and kin.region_id == region_id and kin.faction_id() == faction_id() and kin.global_position.distance_to(global_position) < rad:
 				kin.alarmed()
-	if nest_id == "" or is_giant:
-		return
-	var style := str(DataDB.ecology["species"].get(monster_id, {}).get("nest_style", ""))
-	if not bool(DataDB.ecology.get("nest_styles", {}).get(style, {}).get("alarm", false)):
-		return
-	for o in get_tree().get_nodes_in_group("enemies"):
-		var en := o as Enemy
-		if en != null and en != self and en.nest_id == nest_id and en.region_id == region_id:
-			en.alarmed()
 
 
 var _pass_cd := 0.0
@@ -2049,13 +2041,19 @@ func _chase_after_damage() -> void:
 		_chase_t = 0.0
 
 
-## Taistelun ääni: saman lajin yksilöt kuuloetäisyydellä heräävät ja reagoivat luonteensa mukaan.
+## Taistelun ääni: saman lajin pesättömät yksilöt kuuloetäisyydellä heräävät ja reagoivat luonteensa mukaan. Pesän asukkaiden puolesta päättää
+## pesä (rajattu apu, Nest.combat_heard), jottei yksi taistelu pesän laidalla herätä koko pesää.
 func _alert_kin() -> void:
+	var own := den_node != null and is_instance_valid(den_node) and den_node.has_method("combat_heard")
+	if own:
+		den_node.combat_heard(self)
 	var r := float(DataDB.ecology["nest"].get("combat_alert_radius", 14.0))
 	for o in get_tree().get_nodes_in_group("enemies"):
 		var en := o as Enemy
 		if en == null or en == self or en.is_dead or en.monster_id != monster_id or en.region_id != region_id:
 			continue
+		if en.den_node != null and is_instance_valid(en.den_node) and en.den_node.has_method("combat_heard"):
+			continue   # toisen (tai saman) pesän asukas: pesä päättää
 		if en.global_position.distance_to(global_position) <= r:
 			en.heard_combat()
 

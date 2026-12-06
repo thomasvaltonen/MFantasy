@@ -429,7 +429,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
     { id: "g2", species: "widow_giant", pos: [-26, -38], y: 0, cache_at: [-26, -33], hoard: { equipment: 3 } },   // on the dais of the widow's hall X
   ];
   // 3.12.2026: r2 is the weavers' tribe nest (data/tribes.json r2: mother, queen, three colonies, court; golem border watch); one small nest and wanderers on the outer galleries
-  R.r2.monsters = [{ type: "slag_spider", weight: 3 }, { type: "cellar_spider", weight: 3 }];   // 3.12.2026: only small, outrunnable spiders along the through-route (user: the region was impassable)
+  R.r2.monsters = [{ type: "slag_spider", weight: 3 }];   // 3.12.2026: only small, outrunnable spiders along the through-route (user: the region was impassable)
   R.r2.nests = [{ id: "n2", species: "slag_spider", cap: 4, start: 2, guards: 1 }];   // one nest: every nest in the cave has its own structure (test_dens); the burrow moved here from the r4 spider nest (removed 3.12.2026)
   R.r2.theme = { fog: [0.04, 0.05, 0.06], lava: false, tint: [0.80, 0.88, 0.92] };
   R.r2.landmarks = [{ kind: "markers", pos: [36, 3] }];   // no camp: nobody but the weavers lives here

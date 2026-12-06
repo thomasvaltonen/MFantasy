@@ -1765,7 +1765,7 @@
     "space": "F",
     "angle_deg": 90,
     "radius": 5,
-    "species": "gloom_spider",
+    "species": "glow_spider",
     "type": "kolo",
     "status": "new",
     "route_to": "B",
@@ -4293,14 +4293,14 @@
    },
    {
     "id": "w6",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "W",
     "route_to": "A",
     "territory_id": "west"
    },
    {
     "id": "w15",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "A",
     "route_to": "W",
     "territory_id": "west"
@@ -4314,7 +4314,7 @@
    },
    {
     "id": "w10",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "Y",
     "route_to": "Z",
     "territory_id": "north"
@@ -4328,21 +4328,21 @@
    },
    {
     "id": "w11",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "S",
     "route_to": "E",
     "territory_id": "east"
    },
    {
     "id": "w13",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "N",
     "route_to": "S",
     "territory_id": "east"
    },
    {
     "id": "w14",
-    "species": "cellar_spider",
+    "species": "slag_spider",
     "space": "E",
     "route_to": "G",
     "territory_id": "east"
@@ -6600,7 +6600,7 @@
     "space": "Q",
     "angle_deg": 20,
     "radius": 5,
-    "species": "gloom_spider",
+    "species": "glow_spider",
     "type": "kolo",
     "status": "new",
     "route_to": "E",

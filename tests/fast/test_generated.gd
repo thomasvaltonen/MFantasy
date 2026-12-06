@@ -17,7 +17,7 @@ func test_every_processed_model_loads_within_budget_and_stands_on_the_ground() -
 		if str(e["status"]) != "valmis":
 			continue
 		done += 1
-		var scn := load("res://assets/generated/%s.glb" % id) as PackedScene
+		var scn := load(_scene_of(id, e)) as PackedScene
 		assert_not_null(scn, "%s: latautuu" % id)
 		var inst := scn.instantiate() as Node3D
 		add_child_autofree(inst)
@@ -51,6 +51,11 @@ func test_models_are_credited_and_wired() -> void:
 			for mid in DataDB.models:
 				var sc := str(DataDB.models[mid].get("scene", ""))
 				var base: String = str(id).trim_suffix("_static")   # riggaamaton verkko -> <tunnus>_rigged.scn (tools/bake_autorig.gd)
-				if sc == "res://assets/generated/%s.glb" % id or sc == "res://assets/generated/%s_rigged.scn" % base:
+				if sc == _scene_of(id, e) or sc == "res://assets/generated/%s_rigged.scn" % base:
 					used = true
 			assert_true(used, "%s: kytketty mallidataan" % id)
+
+
+## Mallin polku: oletuksena assets/generated/<tunnus>.glb; siirretyllä mallilla oma `path` (generated.json).
+func _scene_of(id: String, e: Dictionary) -> String:
+	return str(e.get("path", "res://assets/generated/%s.glb" % id))

@@ -25,6 +25,13 @@ var residents: Array = []           # pesän asukkaat (Enemy), joita tyylin koht
 var triggered := false
 var _cue_t := 0.0
 var _enc: Dictionary = {}          # kohtaamisen asetukset (ecology.json -> nest_styles)
+var org: Dictionary = {}           # pesäluokka ja hälytysportaat (core/organization.gd, data/organization.json)
+var _full := false                 # koko pesä hälytetty (porras 5)
+var _roused_t := 0.0               # asukas kaatui taistelussa: pesä valvoo, uusi huomio nostaa koko pesän (luokan mukaan)
+var _reinf_cd := 0.0
+var _calm_t := 0.0
+var _engaged: Array = []           # asukkaat, joiden huomio aloitti nykyisen kohtaamisen
+var _sent: Array = []              # pesän lähettämät (tutkimaan tai avuksi): niiden huomio ei värvää lisää
 const PLATFORM_R := 5.5
 
 
@@ -46,6 +53,9 @@ func _ready() -> void:
 	_decor = Node3D.new()
 	add_child(_decor)
 	_glow = StandardMaterial3D.new()
+	if org.is_empty():
+		org = Organization.tier_of("", nest_id, 6.0)
+	Events.enemy_died.connect(_org_resident_died)
 	_build_den()
 
 
@@ -502,7 +512,7 @@ func appraise_lines(level: int) -> Array:
 #   ambush: asukkaat piilossa ja hyökkäävät yhtäkkiä, kun pelaaja astuu sisään (trigger_radius), mutta varoitusvihjeet kuuluvat jo ennen (warn_radius)
 #   sleep: asukkaat nukkuvat (huomaavat huonosti; hiipimällä pääsee pitkälle)
 #   dormant: asukkaat seisovat liikkumatta kuin kiveä, kunnes pelaaja tulee liian lähelle
-#   alarm: ensimmäisen huomio hälyttää koko pesän
+#   alarm: ei enää käytössä (6.12.2026): huomio leviää pesäluokan hälytysportain (data/organization.json, resident_alert)
 # Tuhottu pesä ei enää väijytä eikä varoita.
 
 ## Asettaa asukkaan tyylin mukaiseen alkutilaan.
@@ -511,6 +521,7 @@ func configure(e: Enemy, is_guard: bool) -> void:
 		return
 	if not residents.has(e):
 		residents.append(e)
+	e.den_node = self   # asukkaan huomio ja taistelun ääni kulkevat pesän kautta (resident_alert, combat_heard)
 	if bool(_enc.get("ambush", false)) and not triggered:
 		e.hide_for_ambush()
 	elif bool(_enc.get("sleep", false)):
@@ -520,6 +531,7 @@ func configure(e: Enemy, is_guard: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_org_tick(delta)
 	if is_destroyed or _enc.is_empty():
 		return
 	var pl := get_tree().get_first_node_in_group("player") as Node3D
@@ -613,3 +625,139 @@ func _trigger() -> void:
 				if is_instance_valid(en):
 					en.wake()
 					en.alarmed())
+
+
+# --- Hälytysportaat (docs/suunnitelma_ekosysteemi.md V2) -------------------------------------------------
+# 1 normaali, 2 epäily (olennon oma valppaus), 3 paikallinen: huomaaja ja `investigate` lähintä tulevat katsomaan,
+# 4 rajattu apu: taistelu pesän maalla tuo `reinforce` lisää jäähdytyksen välein, 5 koko pesä: ydin, linnakkeen vartija tai johtaja, valpas pesä.
+
+func _player_node() -> Node3D:
+	return get_tree().get_first_node_in_group("player") as Node3D
+
+
+func _flat_dist(p: Vector3) -> float:
+	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
+
+
+## Pesän ydin: tunkeutuja täällä nostaa koko pesän. Pesämuoto voi määritellä oman (esim. hautakammio).
+func _in_core(p: Vector3) -> bool:
+	return _flat_dist(p) < float(den_data.get("core_r", org.get("core_r", 5.0))) and absf(p.y - global_position.y) < 6.0
+
+
+func _alive_residents() -> Array:
+	return residents.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not (x as Enemy).is_dead)
+
+
+## Asukas huomasi pelaajan (Enemy._raise_alarm).
+func resident_alert(src: Enemy) -> void:
+	if is_destroyed or _full:
+		return
+	var pl := _player_node()
+	if pl == null:
+		return
+	if _in_core(pl.global_position) or (bool(org.get("full_on_guard", false)) and (src.is_guard or src.is_leader)) \
+			or (_roused_t > 0.0 and bool(org.get("full_when_roused", false))):
+		_full_alarm(src)
+		return
+	if _flat_dist(pl.global_position) > float(org.get("respond_r", 26.0)) or _sent.has(src):
+		return   # kaukana pesästä huomaaja on yksin; pesän lähettämä ei värvää lisää
+	_engaged = _engaged.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not (x as Enemy).is_dead)
+	if not _engaged.is_empty():
+		combat_heard(src)   # kohtaaminen on jo käynnissä: uusi huomio on avunpyyntö (porras 4), ei uusi partio
+		return
+	_engaged.append(src)
+	_calm_t = 0.0
+	for en in _nearest_free(src, int(org.get("investigate", 1)), pl.global_position):
+		_sent.append(en)
+		if en.ambusher:
+			en.spring()
+		else:
+			en.investigate(pl.global_position)
+
+
+## Taistelu pesän maalla (asukkaaseen osui, se pakeni tai kaatui): rajattu apu jäähdytyksen välein.
+func combat_heard(src: Enemy) -> void:
+	if is_destroyed or _full or _reinf_cd > 0.0 or int(org.get("reinforce", 0)) <= 0:
+		return
+	var pl := _player_node()
+	if pl == null or _flat_dist(pl.global_position) > float(org.get("respond_r", 26.0)):
+		return
+	_reinf_cd = float(org.get("reinforce_cd_s", 8.0))
+	_calm_t = 0.0
+	if _engaged.is_empty() and src != null:
+		_engaged.append(src)
+	for en in _nearest_free(src, int(org.get("reinforce", 1)), pl.global_position):
+		_sent.append(en)
+		_rouse(en)
+
+
+## Valveilla olevat, vapaat asukkaat lähimmästä alkaen (vartija ja johtaja pysyvät paikoillaan; nukkuvat ja piilossa olevat heräävät omista aisteistaan).
+func _nearest_free(src: Enemy, n: int, pos: Vector3) -> Array:
+	var cands: Array = []
+	for x in _alive_residents():
+		var en := x as Enemy
+		if en == src or en.is_guard or en.is_leader or en.sleeping or en.dormant or _sent.has(en) or _engaged.has(en):
+			continue
+		if en.ambusher or en.state in [Enemy.S.IDLE, Enemy.S.WANDER, Enemy.S.SEARCH]:
+			cands.append(en)   # piilossa väijyvä laukeaa (lajin väijytys säilyy, mutta vain pyydetty määrä)
+	cands.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(pos) < b.global_position.distance_to(pos))
+	return cands.slice(0, maxi(n, 0))
+
+
+func _full_alarm(src: Enemy) -> void:
+	if _full:
+		return
+	_full = true
+	_calm_t = 0.0
+	cue_emitted.emit("alarm")
+	_alarm_voice(src)
+	for x in _alive_residents():
+		var en := x as Enemy
+		if en == src:
+			continue
+		var delay := en.global_position.distance_to(src.global_position) / 12.0   # sana kulkee pesän läpi
+		get_tree().create_timer(delay).timeout.connect(func() -> void:
+			if is_instance_valid(en) and not en.is_dead:
+				_rouse(en))
+
+
+## Herättää asukkaan taisteluun sen tilan mukaan: väijyjä laukeaa, uinuva herää, muut tulevat tietäen tunkeutujan paikan.
+func _rouse(en: Enemy) -> void:
+	if en.ambusher:
+		en.spring()
+		return
+	if en.dormant:
+		en.wake()
+	en.alarmed()
+
+
+## Koko pesän hälytyksen ääni (pesämuoto voi antaa omansa).
+func _alarm_voice(_src: Enemy) -> void:
+	pass
+
+
+func _org_resident_died(e: Node) -> void:
+	var en := e as Enemy
+	if en == null or is_destroyed or not residents.has(en):
+		return
+	var pl := _player_node()
+	if pl != null and _flat_dist(pl.global_position) < float(org.get("respond_r", 26.0)) and float(org.get("roused_s", 0.0)) > 0.0 and not _full:
+		_roused_t = float(org["roused_s"])   # toveri ei palannut: pesä valvoo
+	combat_heard(en)
+
+
+func _org_tick(delta: float) -> void:
+	_roused_t = maxf(0.0, _roused_t - delta)
+	_reinf_cd = maxf(0.0, _reinf_cd - delta)
+	if not _full and _engaged.is_empty() and _sent.is_empty():
+		return
+	var any := false
+	for x in _alive_residents():
+		if (x as Enemy).state in [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER, Enemy.S.SEARCH, Enemy.S.STAGGER]:
+			any = true
+			break
+	_calm_t = 0.0 if any else _calm_t + delta
+	if _calm_t > Organization.calm_s():
+		_full = false
+		_engaged.clear()
+		_sent.clear()

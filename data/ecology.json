@@ -421,7 +421,7 @@
    "nest_style": "web",
    "habitat": {
     "nest_type": "kolo",
-    "min_shelter": 0.6,
+    "min_shelter": 0.5,
     "dark": true,
     "rough_walls": true
    },
@@ -524,34 +524,6 @@
    "bio": [
     "social",
     "tools"
-   ]
-  },
-  "gloom_spider": {
-   "rank": 3,
-   "diet": [
-    "corpse"
-   ],
-   "prey": [
-    "crystal_goblin",
-    "crystal_imp",
-    "test_enemy"
-   ],
-   "active": [
-    20,
-    8
-   ],
-   "birth_per_hour": 0.3,
-   "hunt_rate": 0.012,
-   "nest_style": "web",
-   "habitat": {
-    "nest_type": "kolo",
-    "min_shelter": 0.6,
-    "dark": true,
-    "rough_walls": true
-   },
-   "bio": [
-    "climbs",
-    "ambush"
    ]
   },
   "stone_golem": {
@@ -722,29 +694,6 @@
     "slow"
    ]
   },
-  "cellar_spider": {
-   "rank": 1.6,
-   "diet": [
-    "corpse"
-   ],
-   "prey": [],
-   "active": [
-    18,
-    8
-   ],
-   "birth_per_hour": 0.2,
-   "nest_style": "web",
-   "habitat": {
-    "nest_type": "kolo",
-    "min_shelter": 0.5,
-    "dark": true,
-    "rough_walls": true
-   },
-   "bio": [
-    "climbs",
-    "ambush"
-   ]
-  },
   "rock_spider": {
    "rank": 2.4,
    "diet": [
@@ -763,34 +712,6 @@
    "habitat": {
     "nest_type": "kolo",
     "min_shelter": 0.55,
-    "dark": true,
-    "rough_walls": true
-   },
-   "bio": [
-    "climbs",
-    "ambush"
-   ]
-  },
-  "web_spider": {
-   "rank": 3.6,
-   "diet": [
-    "corpse"
-   ],
-   "prey": [
-    "crystal_goblin",
-    "crystal_imp",
-    "test_enemy"
-   ],
-   "active": [
-    20,
-    8
-   ],
-   "birth_per_hour": 0.2,
-   "hunt_rate": 0.012,
-   "nest_style": "web",
-   "habitat": {
-    "nest_type": "kolo",
-    "min_shelter": 0.65,
     "dark": true,
     "rough_walls": true
    },
@@ -1083,8 +1004,6 @@
    ],
    "prey": [
     "slag_spider",
-    "gloom_spider",
-    "cellar_spider",
     "crystal_goblin",
     "crystal_imp",
     "test_enemy"

@@ -1,0 +1,13 @@
+{
+  "_comment": "Encounter organization (docs/suunnitelma_ekosysteemi.md, core/organization.gd). A nest answers a resident's notice in stages instead of waking everyone: investigate = how many come to look with the one that noticed; reinforce = how many more join when a fight on its ground goes on (at most once per reinforce_cd_s); roused_s = after a resident falls in a fight the nest stays watchful this long, and a new notice then raises the whole nest (if full_when_roused); full_on_guard = a guard or the leader noticing raises the whole nest; respond_r = beyond this (m, flat) from the nest the nest does not answer at all; the core (den core_r or core_r here) always raises the whole nest. calm_s: no resident fighting this long ends the alarm. tier_by_cap: tier when the region does not name one.",
+  "tiers": {
+    "minor": {"investigate": 1, "reinforce": 1, "reinforce_cd_s": 15.0, "roused_s": 0.0, "full_when_roused": false, "full_on_guard": false, "respond_r": 18.0, "core_r": 4.5},
+    "established": {"investigate": 1, "reinforce": 1, "reinforce_cd_s": 12.0, "roused_s": 45.0, "full_when_roused": true, "full_on_guard": false, "respond_r": 26.0, "core_r": 5.5},
+    "stronghold": {"investigate": 2, "reinforce": 1, "reinforce_cd_s": 10.0, "roused_s": 90.0, "full_when_roused": true, "full_on_guard": true, "respond_r": 34.0, "core_r": 7.0}
+  },
+  "tier_by_cap": [[4, "minor"], [8, "established"], [1000, "stronghold"]],
+  "calm_s": 15.0,
+  "regions": {
+    "r1": {"nests": {"n1": "stronghold", "n3": "minor"}}
+  }
+}

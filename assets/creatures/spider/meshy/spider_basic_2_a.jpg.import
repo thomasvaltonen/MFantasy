@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bav3o0qithkoi"
-path="res://.godot/imported/spider_basic_2_a.jpg-7684c20d1f78045d8e4b278bcfa97304.ctex"
+path="res://.godot/imported/spider_basic_2_a.jpg-b28d44b17479c7f08671a328d56234e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/generated/meshy/spider_basic_2_a.jpg"
-dest_files=["res://.godot/imported/spider_basic_2_a.jpg-7684c20d1f78045d8e4b278bcfa97304.ctex"]
+source_file="res://assets/creatures/spider/meshy/spider_basic_2_a.jpg"
+dest_files=["res://.godot/imported/spider_basic_2_a.jpg-b28d44b17479c7f08671a328d56234e4.ctex"]
 
 [params]
 

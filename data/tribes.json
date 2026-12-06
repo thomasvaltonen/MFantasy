@@ -232,7 +232,7 @@
       "role": "young",
       "members": [
        {
-        "species": "cellar_spider",
+        "species": "slag_spider",
         "count": 4
        }
       ]
@@ -270,7 +270,7 @@
       "count": 2
      },
      {
-      "species": "web_spider",
+      "species": "rock_spider",
       "count": 1
      }
     ],
@@ -280,7 +280,7 @@
       "role": "young",
       "members": [
        {
-        "species": "cellar_spider",
+        "species": "slag_spider",
         "count": 4
        },
        {
@@ -308,7 +308,7 @@
         "count": 1
        },
        {
-        "species": "gloom_spider",
+        "species": "glow_spider",
         "count": 2
        }
       ]
@@ -327,7 +327,7 @@
         "count": 2
        },
        {
-        "species": "web_spider",
+        "species": "rock_spider",
         "count": 1
        }
       ]
@@ -346,11 +346,11 @@
         "count": 1
        },
        {
-        "species": "web_spider",
+        "species": "rock_spider",
         "count": 1
        },
        {
-        "species": "gloom_spider",
+        "species": "glow_spider",
         "count": 2
        }
       ]
@@ -391,7 +391,7 @@
       "count": 1
      },
      {
-      "species": "web_spider",
+      "species": "rock_spider",
       "count": 2
      }
     ],

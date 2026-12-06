@@ -80,10 +80,29 @@ func test_sleepers_notice_poorly_and_wake_on_notice() -> void:
 	assert_false(e.sleeping, "isku herättää")
 
 
-func test_camp_alarm_alerts_nest_mates() -> void:
+## Hälytysportaat (docs/suunnitelma_ekosysteemi.md V2): ytimen ulkopuolella yksi huomio lähettää vain pesäluokan `investigate` verran katsomaan.
+func test_notice_outside_core_sends_only_a_few() -> void:
 	var nest := _nest("camp", "test_enemy", Vector3(20.0, 0, 0))
 	var a := _resident(nest, "test_enemy", nest.global_position + Vector3(1, 0.1, 0))
 	var b := _resident(nest, "test_enemy", nest.global_position + Vector3(-1, 0.1, 0))
+	var c := _resident(nest, "test_enemy", nest.global_position + Vector3(0, 0.1, 1.5))
 	b.state = Enemy.S.IDLE
+	c.state = Enemy.S.IDLE
 	a._notice()
-	assert_eq(b.state, Enemy.S.CHASE, "hälytys kuuluu koko pesälle")
+	var looking := [b, c].filter(func(x: Enemy) -> bool: return x.state == Enemy.S.SEARCH).size()
+	assert_eq(looking, int(nest.org["investigate"]), "vain pesäluokan verran tulee katsomaan")
+	assert_false(b.state == Enemy.S.CHASE or c.state == Enemy.S.CHASE, "koko pesä ei herää yhdestä huomiosta")
+
+
+func test_core_intruder_raises_whole_nest() -> void:
+	var nest := _nest("camp", "test_enemy", Vector3(1.5, 0, 0))
+	var a := _resident(nest, "test_enemy", nest.global_position + Vector3(1, 0.1, 0))
+	var b := _resident(nest, "test_enemy", nest.global_position + Vector3(-1, 0.1, 0))
+	var c := _resident(nest, "test_enemy", nest.global_position + Vector3(0, 0.1, 1.5))
+	b.state = Enemy.S.IDLE
+	c.state = Enemy.S.IDLE
+	a._notice()
+	await wait_seconds(0.5)
+	var fighting := [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER]
+	assert_true(b.state in fighting, "ytimessä koko pesä")
+	assert_true(c.state in fighting, "ytimessä koko pesä")

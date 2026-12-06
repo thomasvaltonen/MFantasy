@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ds3385fddq3w4"
-path="res://.godot/imported/spider.glb-71021f0ce1b9e66c633f123185b73f85.scn"
+path="res://.godot/imported/spider.glb-58dc8468e78a9c0468745db88223a644.scn"
 
 [deps]
 
-source_file="res://assets/converted/spider.glb"
-dest_files=["res://.godot/imported/spider.glb-71021f0ce1b9e66c633f123185b73f85.scn"]
+source_file="res://assets/creatures/spider/base/spider.glb"
+dest_files=["res://.godot/imported/spider.glb-58dc8468e78a9c0468745db88223a644.scn"]
 
 [params]
 

@@ -92,7 +92,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.current_region = str(d.get("current_region", ""))
 	if w.current_region == "forest":
 		w.current_region = "r6"   # 4.12.2026: metsätie on nyt osa ulkoaluetta (vanha erillinen alue)
-	w.regions = d.get("regions", {})
+	w.regions = _renamed_species(d.get("regions", {}))
 	w.flags = d.get("flags", {})
 	w.reputation = d.get("reputation", {})
 	w.play_seconds = float(d.get("play_seconds", 0.0))
@@ -102,6 +102,22 @@ static func from_dict(d: Dictionary) -> WorldState:
 	w.last_played = int(d.get("last_played", 0))
 	w._normalize_ids()
 	return w
+
+
+## Poistetut lajit vanhoissa tallennuksissa (pesät, kulkijat, heimot): korvaava laji. 6.12.2026: käyttäjä karsi kolme hämähäkkilajia.
+const SPECIES_REPLACED := {"gloom_spider": "glow_spider", "cellar_spider": "slag_spider", "web_spider": "rock_spider"}
+
+
+static func _renamed_species(v: Variant) -> Variant:
+	if v is Dictionary:
+		for k in (v as Dictionary).keys():
+			(v as Dictionary)[k] = _renamed_species((v as Dictionary)[k])
+	elif v is Array:
+		for i in (v as Array).size():
+			(v as Array)[i] = _renamed_species((v as Array)[i])
+	elif v is String and SPECIES_REPLACED.has(v):
+		return SPECIES_REPLACED[v]
+	return v
 
 
 # --- Levy ----------------------------------------------------------------------------

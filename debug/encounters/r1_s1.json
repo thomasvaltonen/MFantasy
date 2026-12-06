@@ -1,458 +1,6 @@
 [
  {
   "anchor": "n:n1:core",
-  "engaged": 12,
-  "joined": 12,
-  "judged": {
-   "goblin_brute 1": {
-    "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
-   },
-   "goblin_brute 10": {
-    "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
-   },
-   "goblin_shadow 1": {
-    "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
-   },
-   "goblin_weak 15": {
-    "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
-   },
-   "goblin_weak 20": {
-    "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
-   }
-  },
-  "measured": {
-   "attacking_s": {
-    "0": 0,
-    "1": 0.3,
-    "2": 0.4,
-    "3": 0.3,
-    "4": 1.7,
-    "5": 11.8,
-    "6": 22,
-    "7": 8.5
-   },
-   "damage_share": 58.63,
-   "hits": [
-    [
-     0.68,
-     "physical",
-     10,
-     10
-    ],
-    [
-     1.12,
-     "physical",
-     8.8,
-     8.8
-    ],
-    [
-     1.52,
-     "physical",
-     8.8,
-     8.8
-    ],
-    [
-     1.55,
-     "physical",
-     10,
-     10
-    ],
-    [
-     1.7,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     1.87,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     1.88,
-     "physical",
-     11.3,
-     11.2
-    ],
-    [
-     2.53,
-     "physical",
-     10,
-     10
-    ],
-    [
-     2.95,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     3.35,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     3.38,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     3.47,
-     "physical",
-     10,
-     10
-    ],
-    [
-     3.52,
-     "physical",
-     11.3,
-     11.2
-    ],
-    [
-     3.55,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     4.4,
-     "physical",
-     10,
-     9.9
-    ],
-    [
-     4.78,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     5.07,
-     "physical",
-     13.8,
-     13.6
-    ],
-    [
-     5.15,
-     "physical",
-     11.3,
-     11.1
-    ],
-    [
-     5.18,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     5.23,
-     "physical",
-     13.8,
-     13.6
-    ],
-    [
-     5.33,
-     "physical",
-     10,
-     9.9
-    ],
-    [
-     6,
-     "physical",
-     23.8,
-     23.6
-    ],
-    [
-     6.62,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     6.75,
-     "physical",
-     13.8,
-     13.6
-    ],
-    [
-     6.78,
-     "physical",
-     11.3,
-     11.1
-    ],
-    [
-     6.92,
-     "physical",
-     13.8,
-     13.6
-    ],
-    [
-     7.02,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     8.07,
-     "physical",
-     21.4,
-     21.2
-    ],
-    [
-     8.42,
-     "physical",
-     11.3,
-     11.1
-    ],
-    [
-     8.43,
-     "physical",
-     13.8,
-     13.5
-    ],
-    [
-     8.45,
-     "physical",
-     8.8,
-     8.6
-    ],
-    [
-     8.6,
-     "physical",
-     13.8,
-     13.5
-    ],
-    [
-     8.7,
-     "physical",
-     8.8,
-     8.6
-    ],
-    [
-     9.65,
-     "physical",
-     23.8,
-     23.4
-    ],
-    [
-     10.05,
-     "physical",
-     11.3,
-     11.1
-    ],
-    [
-     10.12,
-     "physical",
-     13.8,
-     13.5
-    ],
-    [
-     10.28,
-     "physical",
-     13.8,
-     13.5
-    ],
-    [
-     10.28,
-     "physical",
-     8.8,
-     8.6
-    ],
-    [
-     10.5,
-     "physical",
-     8.8,
-     8.6
-    ],
-    [
-     11.28,
-     "physical",
-     23.8,
-     23.4
-    ]
-   ],
-   "landed": 85,
-   "max_hp": 35.8954,
-   "peak_attacking": 7,
-   "player_hit": 2.795816,
-   "secs": 45,
-   "swings": 98,
-   "would_die_s": 1.5
-  },
-  "roster": [
-   {
-    "at": 0.0166666666666667,
-    "chase": 0.0166666666666667,
-    "died": 6.08333333333332,
-    "dist0": 2.1493194103241,
-    "hp": 32,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 6.06666666666665,
-    "species": "helmed_skeleton",
-    "strikes": 6,
-    "until": -1
-   },
-   {
-    "at": 0.766666666666667,
-    "chase": 0.283333333333333,
-    "died": 10.6500000000001,
-    "dist0": 4.6222710609436,
-    "hp": 20,
-    "kind": "resident",
-    "last": 5,
-    "near_s": 9.8833333333334,
-    "species": "rattling_skeleton",
-    "strikes": 6,
-    "until": -1
-   },
-   {
-    "at": 1,
-    "chase": 0.35,
-    "died": -1,
-    "dist0": 5.39995145797729,
-    "hp": 60,
-    "kind": "guard",
-    "last": 4,
-    "near_s": 44.0333333333321,
-    "species": "hooded_skeleton",
-    "strikes": 26,
-    "until": -1
-   },
-   {
-    "at": 0.35,
-    "chase": 0.35,
-    "died": -1,
-    "dist0": 2.45996832847595,
-    "hp": 20,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 44.6833333333321,
-    "species": "rattling_skeleton",
-    "strikes": 25,
-    "until": -1
-   },
-   {
-    "at": 1.16666666666667,
-    "chase": 0.45,
-    "died": 22.5833333333333,
-    "dist0": 5.73159503936768,
-    "hp": 60,
-    "kind": "guard",
-    "last": 4,
-    "near_s": 21.4166666666667,
-    "species": "hooded_skeleton",
-    "strikes": 17,
-    "until": -1
-   },
-   {
-    "at": 1.18333333333333,
-    "chase": 0.466666666666667,
-    "died": -1,
-    "dist0": 5.16527080535889,
-    "hp": 34,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 43.8499999999988,
-    "species": "horned_boneguard",
-    "strikes": 27,
-    "until": -1
-   },
-   {
-    "at": 5.34999999999999,
-    "chase": 1.45,
-    "died": -1,
-    "dist0": 15.2063455581665,
-    "hp": 140,
-    "kind": "leader",
-    "last": 5,
-    "near_s": 39.6833333333324,
-    "species": "grave_lich",
-    "strikes": 20,
-    "until": -1
-   },
-   {
-    "at": 16.066666666667,
-    "chase": 16.066666666667,
-    "died": -1,
-    "dist0": 2.08960032463074,
-    "hp": 20,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 28.9666666666663,
-    "species": "rattling_skeleton",
-    "strikes": 17,
-    "until": -1
-   },
-   {
-    "at": 21.0333333333334,
-    "chase": 20.6333333333334,
-    "died": 29.1166666666663,
-    "dist0": 4.4244441986084,
-    "hp": 34,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 8.08333333333331,
-    "species": "horned_boneguard",
-    "strikes": 8,
-    "until": -1
-   },
-   {
-    "at": 32.2999999999995,
-    "chase": 29.5833333333329,
-    "died": 37.0499999999992,
-    "dist0": 13.6240386962891,
-    "hp": 20,
-    "kind": "wanderer",
-    "last": 6,
-    "near_s": 4.74999999999999,
-    "species": "rattling_skeleton",
-    "strikes": 5,
-    "until": -1
-   },
-   {
-    "at": 32.5666666666661,
-    "chase": 32.5666666666661,
-    "died": 41.7166666666656,
-    "dist0": 2.08960032463074,
-    "hp": 20,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 9.15000000000003,
-    "species": "rattling_skeleton",
-    "strikes": 6,
-    "until": -1
-   },
-   {
-    "at": 39.499999999999,
-    "chase": 39.0999999999991,
-    "died": -1,
-    "dist0": 4.4244441986084,
-    "hp": 32,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 5.53333333333332,
-    "species": "helmed_skeleton",
-    "strikes": 5,
-    "until": -1
-   }
-  ]
- },
- {
-  "anchor": "n:n1:outer",
   "engaged": 11,
   "joined": 11,
   "judged": {
@@ -484,55 +32,61 @@
   },
   "measured": {
    "attacking_s": {
-    "0": 0.3,
-    "1": 0.1,
-    "2": 1.1,
-    "3": 1.7,
-    "4": 2.3,
-    "5": 16,
-    "6": 21.8,
-    "7": 1.7
+    "0": 0,
+    "1": 0.8,
+    "2": 0.3,
+    "3": 0.1,
+    "4": 3.8,
+    "5": 16.2,
+    "6": 21,
+    "7": 2.8
    },
-   "damage_share": 56.19,
+   "damage_share": 57.51,
    "hits": [
     [
-     1,
+     0.73,
      "physical",
      13.8,
      13.8
     ],
     [
-     1.05,
+     1.48,
      "physical",
-     13.8,
-     13.8
+     10,
+     10
     ],
     [
-     2.12,
+     1.6,
      "physical",
      13.8,
      13.7
     ],
     [
-     2.22,
+     1.75,
+     "physical",
+     10,
+     10
+    ],
+    [
+     1.88,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     2.53,
+     "physical",
+     10,
+     10
+    ],
+    [
+     2.72,
      "physical",
      8.8,
      8.7
     ],
     [
-     2.58,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     2.95,
-     "physical",
-     11.3,
-     11.2
-    ],
-    [
-     2.98,
+     2.92,
      "physical",
      8.8,
      8.7
@@ -540,188 +94,567 @@
     [
      3.23,
      "physical",
-     23.8,
-     23.7
+     13.8,
+     13.7
     ],
     [
-     3.8,
+     3.38,
+     "physical",
+     10,
+     10
+    ],
+    [
+     3.42,
+     "physical",
+     10,
+     10
+    ],
+    [
+     3.57,
      "physical",
      13.8,
      13.7
     ],
     [
-     4.03,
+     4.4,
+     "physical",
+     10,
+     10
+    ],
+    [
+     4.55,
      "physical",
      8.8,
      8.7
     ],
     [
-     4.05,
+     4.75,
      "physical",
      8.8,
      8.7
     ],
     [
-     4.27,
-     "physical",
-     13.8,
-     13.7
-    ],
-    [
-     4.58,
-     "physical",
-     11.3,
-     11.1
-    ],
-    [
-     4.72,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     4.97,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     5.3,
-     "physical",
-     21.4,
-     21.2
-    ],
-    [
-     5.48,
+     4.92,
      "physical",
      13.8,
      13.6
     ],
     [
-     5.88,
+     5.02,
      "physical",
-     8.8,
-     8.7
+     10,
+     9.9
     ],
     [
-     5.9,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     5.95,
+     5.25,
      "physical",
      13.8,
      13.6
     ],
     [
-     6.22,
+     5.33,
      "physical",
-     11.3,
-     11.1
+     10,
+     9.9
     ],
     [
-     6.55,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     6.83,
-     "physical",
-     8.8,
-     8.7
-    ],
-    [
-     6.88,
+     6.12,
      "physical",
      23.8,
      23.6
     ],
     [
-     7.17,
+     6.27,
      "physical",
-     13.8,
-     13.6
+     10,
+     9.9
     ],
     [
-     7.63,
-     "physical",
-     13.8,
-     13.6
-    ],
-    [
-     7.72,
+     6.38,
      "physical",
      8.8,
      8.7
     ],
     [
-     7.85,
+     6.58,
      "physical",
-     11.3,
-     11.1
+     8.8,
+     8.7
     ],
     [
-     8.38,
+     6.6,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     6.65,
+     "physical",
+     10,
+     9.9
+    ],
+    [
+     6.93,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     7.2,
+     "physical",
+     10,
+     9.9
+    ],
+    [
+     8.18,
+     "physical",
+     21.4,
+     21.2
+    ],
+    [
+     8.22,
      "physical",
      8.8,
      8.6
     ],
     [
-     8.52,
+     8.28,
+     "physical",
+     13.8,
+     13.5
+    ],
+    [
+     8.28,
+     "physical",
+     10,
+     9.9
+    ],
+    [
+     8.42,
+     "physical",
+     8.8,
+     8.6
+    ],
+    [
+     8.62,
+     "physical",
+     13.8,
+     13.5
+    ],
+    [
+     9.5,
+     "physical",
+     10,
+     9.9
+    ],
+    [
+     9.77,
      "physical",
      23.8,
      23.4
     ],
     [
-     8.85,
+     9.97,
      "physical",
      13.8,
      13.5
     ],
     [
-     9.1,
+     10.05,
+     "physical",
+     8.8,
+     8.6
+    ],
+    [
+     10.25,
+     "physical",
+     8.8,
+     8.6
+    ],
+    [
+     10.3,
      "physical",
      13.8,
      13.5
     ],
     [
-     9.48,
+     10.4,
+     "physical",
+     10,
+     9.9
+    ]
+   ],
+   "landed": 85,
+   "max_hp": 35.8954,
+   "peak_attacking": 7,
+   "player_hit": 2.795816,
+   "secs": 45,
+   "swings": 98,
+   "would_die_s": 1.6
+  },
+  "roster": [
+   {
+    "at": 0.0166666666666667,
+    "chase": 0.0166666666666667,
+    "died": 41.7166666666656,
+    "dist0": 1.32904493808746,
+    "hp": 60,
+    "kind": "guard",
+    "last": 4,
+    "near_s": 41.6999999999989,
+    "species": "hooded_skeleton",
+    "strikes": 29,
+    "until": -1
+   },
+   {
+    "at": 1.18333333333333,
+    "chase": 0.35,
+    "died": -1,
+    "dist0": 6.01160526275635,
+    "hp": 60,
+    "kind": "guard",
+    "last": 4,
+    "near_s": 43.8499999999988,
+    "species": "hooded_skeleton",
+    "strikes": 27,
+    "until": -1
+   },
+   {
+    "at": 0.833333333333334,
+    "chase": 0.35,
+    "died": 8.4,
+    "dist0": 4.66575860977173,
+    "hp": 32,
+    "kind": "resident",
+    "last": 4,
+    "near_s": 7.56666666666665,
+    "species": "helmed_skeleton",
+    "strikes": 7,
+    "until": -1
+   },
+   {
+    "at": 0.983333333333335,
+    "chase": 0.45,
+    "died": 18.8500000000002,
+    "dist0": 4.39838743209839,
+    "hp": 32,
+    "kind": "resident",
+    "last": 4,
+    "near_s": 17.8666666666669,
+    "species": "helmed_skeleton",
+    "strikes": 13,
+    "until": -1
+   },
+   {
+    "at": 1.96666666666666,
+    "chase": 0.633333333333334,
+    "died": 13.3500000000002,
+    "dist0": 7.82900476455688,
+    "hp": 20,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 11.3833333333335,
+    "species": "rattling_skeleton",
+    "strikes": 7,
+    "until": -1
+   },
+   {
+    "at": 2.16666666666666,
+    "chase": 0.750000000000001,
+    "died": -1,
+    "dist0": 7.80188465118408,
+    "hp": 20,
+    "kind": "resident",
+    "last": 5,
+    "near_s": 42.8666666666655,
+    "species": "rattling_skeleton",
+    "strikes": 24,
+    "until": -1
+   },
+   {
+    "at": 5.46666666666665,
+    "chase": 1.35,
+    "died": -1,
+    "dist0": 15.9028720855713,
+    "hp": 140,
+    "kind": "leader",
+    "last": 4,
+    "near_s": 39.5666666666657,
+    "species": "grave_lich",
+    "strikes": 19,
+    "until": -1
+   },
+   {
+    "at": 18.3833333333336,
+    "chase": 18.3833333333336,
+    "died": 24.9166666666665,
+    "dist0": 2.08960032463074,
+    "hp": 34,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 6.53333333333332,
+    "species": "horned_boneguard",
+    "strikes": 7,
+    "until": -1
+   },
+   {
+    "at": 23.3333333333333,
+    "chase": 23.3333333333333,
+    "died": -1,
+    "dist0": 3.06199979782104,
+    "hp": 34,
+    "kind": "resident",
+    "last": 4,
+    "near_s": 21.7,
+    "species": "horned_boneguard",
+    "strikes": 13,
+    "until": -1
+   },
+   {
+    "at": 28.833333333333,
+    "chase": 28.833333333333,
+    "died": 36.1166666666659,
+    "dist0": 2.08960032463074,
+    "hp": 32,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 7.28333333333331,
+    "species": "helmed_skeleton",
+    "strikes": 6,
+    "until": -1
+   },
+   {
+    "at": 34.8999999999993,
+    "chase": 34.8999999999993,
+    "died": -1,
+    "dist0": 3.06199979782104,
+    "hp": 20,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 10.1333333333334,
+    "species": "rattling_skeleton",
+    "strikes": 6,
+    "until": -1
+   }
+  ]
+ },
+ {
+  "anchor": "n:n1:outer",
+  "engaged": 9,
+  "joined": 10,
+  "judged": {
+   "goblin_brute 1": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   },
+   "goblin_brute 10": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   },
+   "goblin_shadow 1": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   },
+   "goblin_weak 15": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   },
+   "goblin_weak 20": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   }
+  },
+  "measured": {
+   "attacking_s": {
+    "0": 1.1,
+    "1": 1.1,
+    "2": 0.3,
+    "3": 1,
+    "4": 7.9,
+    "5": 15.3,
+    "6": 14.5,
+    "7": 3.7
+   },
+   "damage_share": 55.36,
+   "hits": [
+    [
+     1.8,
+     "physical",
+     13.8,
+     13.8
+    ],
+    [
+     2.93,
+     "physical",
+     8.8,
+     8.8
+    ],
+    [
+     3,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     3.18,
+     "physical",
+     11.3,
+     11.2
+    ],
+    [
+     3.78,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     3.98,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     4.67,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     4.77,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     4.82,
+     "physical",
+     11.3,
+     11.2
+    ],
+    [
+     4.92,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     5.62,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     5.85,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     6.35,
+     "physical",
+     13.8,
+     13.7
+    ],
+    [
+     6.45,
      "physical",
      11.3,
      11.1
     ],
     [
-     9.55,
+     6.6,
      "physical",
      8.8,
-     8.6
+     8.7
     ],
     [
-     9.95,
+     6.78,
      "physical",
      13.8,
-     13.5
+     13.6
     ],
     [
-     10.15,
+     7.45,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     7.72,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     8.03,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     8.08,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     8.42,
+     "physical",
+     14.3,
+     14.1
+    ],
+    [
+     8.43,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     8.65,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     9.28,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     9.72,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     9.72,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     10,
+     "physical",
+     13.8,
+     13.6
+    ],
+    [
+     10.27,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     10.57,
      "physical",
      23.8,
      23.4
-    ],
-    [
-     10.22,
-     "physical",
-     8.8,
-     8.6
-    ],
-    [
-     10.53,
-     "physical",
-     13.8,
-     13.5
     ],
     [
      10.9,
@@ -732,168 +665,209 @@
     [
      11.12,
      "physical",
+     8.8,
+     8.6
+    ],
+    [
+     11.35,
+     "physical",
      11.3,
      11.1
+    ],
+    [
+     11.4,
+     "physical",
+     13.8,
+     13.5
+    ],
+    [
+     11.8,
+     "physical",
+     13.8,
+     13.5
+    ],
+    [
+     12.1,
+     "physical",
+     8.8,
+     8.6
+    ],
+    [
+     12.63,
+     "physical",
+     21.4,
+     21.1
+    ],
+    [
+     12.7,
+     "physical",
+     13.8,
+     13.5
+    ],
+    [
+     12.95,
+     "physical",
+     8.8,
+     8.6
+    ],
+    [
+     12.98,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     13.08,
+     "physical",
+     13.8,
+     13.5
     ]
    ],
-   "landed": 84,
+   "landed": 82,
    "max_hp": 35.8954,
    "peak_attacking": 7,
    "player_hit": 2.795816,
    "secs": 45,
-   "swings": 97,
-   "would_die_s": 2.1
+   "swings": 95,
+   "would_die_s": 3
   },
   "roster": [
    {
-    "at": 3.96666666666666,
+    "at": -1,
     "chase": 0.0166666666666667,
     "died": -1,
-    "dist0": 4.38379287719727,
+    "dist0": 4.91577482223511,
+    "hp": 54.4,
+    "kind": "resident",
+    "last": 2,
+    "near_s": 0,
+    "species": "horned_boneguard",
+    "strikes": 0,
+    "until": -1
+   },
+   {
+    "at": 1.1,
+    "chase": 0.383333333333333,
+    "died": 12.9000000000002,
+    "dist0": 6.28008127212524,
+    "hp": 60,
+    "kind": "guard",
+    "last": 6,
+    "near_s": 11.8000000000002,
+    "species": "hooded_skeleton",
+    "strikes": 12,
+    "until": -1
+   },
+   {
+    "at": 2.18333333333333,
+    "chase": 0.4,
+    "died": 16.9833333333337,
+    "dist0": 9.01432800292969,
     "hp": 20,
     "kind": "resident",
-    "last": 5,
-    "near_s": 41.0666666666656,
+    "last": 6,
+    "near_s": 14.8000000000003,
+    "species": "rattling_skeleton",
+    "strikes": 9,
+    "until": -1
+   },
+   {
+    "at": 2.53333333333333,
+    "chase": 0.45,
+    "died": -1,
+    "dist0": 9.25630378723145,
+    "hp": 34,
+    "kind": "resident",
+    "last": 4,
+    "near_s": 42.4999999999989,
+    "species": "horned_boneguard",
+    "strikes": 26,
+    "until": -1
+   },
+   {
+    "at": 3.03333333333333,
+    "chase": 0.566666666666667,
+    "died": -1,
+    "dist0": 11.1446266174316,
+    "hp": 20,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 41.9999999999989,
     "species": "rattling_skeleton",
     "strikes": 23,
     "until": -1
    },
    {
-    "at": 1.35,
-    "chase": 0.266666666666667,
-    "died": 21.1833333333334,
-    "dist0": 6.82854080200195,
+    "at": 3.96666666666666,
+    "chase": 0.883333333333334,
+    "died": -1,
+    "dist0": 15.0408382415771,
+    "hp": 60,
+    "kind": "guard",
+    "last": 5,
+    "near_s": 41.0666666666656,
+    "species": "hooded_skeleton",
+    "strikes": 25,
+    "until": -1
+   },
+   {
+    "at": 9.91666666666674,
+    "chase": 1.7,
+    "died": -1,
+    "dist0": 24.0078678131104,
+    "hp": 140,
+    "kind": "leader",
+    "last": 12,
+    "near_s": 35.116666666666,
+    "species": "grave_lich",
+    "strikes": 26,
+    "until": -1
+   },
+   {
+    "at": 22.8833333333333,
+    "chase": 22.8833333333333,
+    "died": -1,
+    "dist0": 1.7995138168335,
     "hp": 20,
     "kind": "resident",
     "last": 4,
-    "near_s": 19.8333333333335,
+    "near_s": 22.15,
     "species": "rattling_skeleton",
     "strikes": 12,
     "until": -1
    },
    {
-    "at": 0.283333333333333,
-    "chase": 0.283333333333333,
-    "died": 16.9833333333337,
-    "dist0": 2.06570768356323,
-    "hp": 60,
-    "kind": "guard",
-    "last": 4,
-    "near_s": 16.7000000000003,
-    "species": "hooded_skeleton",
-    "strikes": 14,
-    "until": -1
-   },
-   {
-    "at": 0.333333333333333,
-    "chase": 0.333333333333333,
-    "died": -1,
-    "dist0": 1.13037741184235,
-    "hp": 60,
-    "kind": "guard",
-    "last": 6,
-    "near_s": 44.6999999999987,
-    "species": "hooded_skeleton",
-    "strikes": 27,
-    "until": -1
-   },
-   {
-    "at": 1.96666666666666,
-    "chase": 0.35,
-    "died": 34.2499999999993,
-    "dist0": 7.7249231338501,
-    "hp": 34,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 32.2833333333328,
-    "species": "horned_boneguard",
-    "strikes": 22,
-    "until": -1
-   },
-   {
-    "at": 1.96666666666666,
-    "chase": 0.366666666666667,
-    "died": 7.01666666666665,
-    "dist0": 8.13521289825439,
-    "hp": 20,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 5.04999999999999,
-    "species": "rattling_skeleton",
-    "strikes": 5,
-    "until": -1
-   },
-   {
-    "at": 2.58333333333333,
-    "chase": 1.15,
-    "died": -1,
-    "dist0": 8.9313383102417,
-    "hp": 140,
-    "kind": "leader",
-    "last": 4,
-    "near_s": 42.4499999999989,
-    "species": "grave_lich",
-    "strikes": 21,
-    "until": -1
-   },
-   {
-    "at": 17.4333333333336,
-    "chase": 17.0000000000003,
-    "died": 26.7833333333331,
-    "dist0": 4.71759223937988,
-    "hp": 32,
-    "kind": "resident",
-    "last": 6,
-    "near_s": 9.35000000000004,
-    "species": "helmed_skeleton",
-    "strikes": 8,
-    "until": -1
-   },
-   {
-    "at": 28.533333333333,
+    "at": 26.9666666666664,
     "chase": 26.9666666666664,
     "died": -1,
-    "dist0": 8.86353492736816,
-    "hp": 32,
+    "dist0": 2.33275818824768,
+    "hp": 34,
     "kind": "resident",
-    "last": 6,
-    "near_s": 16.5000000000003,
-    "species": "rattling_skeleton",
+    "last": 4,
+    "near_s": 18.0666666666669,
+    "species": "horned_boneguard",
     "strikes": 11,
     "until": -1
    },
    {
-    "at": 31.5999999999995,
-    "chase": 31.1666666666662,
-    "died": -1,
-    "dist0": 4.71759223937988,
-    "hp": 32,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 13.4333333333336,
-    "species": "helmed_skeleton",
-    "strikes": 8,
-    "until": -1
-   },
-   {
-    "at": 38.3666666666658,
-    "chase": 36.7666666666659,
-    "died": -1,
-    "dist0": 8.51173782348633,
-    "hp": 32,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 6.66666666666665,
+    "at": 28.833333333333,
+    "chase": 27.5999999999997,
+    "died": 32.8499999999994,
+    "dist0": 7.39679908752441,
+    "hp": 20,
+    "kind": "wanderer",
+    "last": 6,
+    "near_s": 4.01666666666666,
     "species": "rattling_skeleton",
-    "strikes": 5,
+    "strikes": 4,
     "until": -1
    }
   ]
  },
  {
-  "anchor": "n:n3:core",
-  "engaged": 3,
-  "joined": 3,
+  "anchor": "n:n1:route",
+  "engaged": 4,
+  "joined": 4,
   "judged": {
    "goblin_brute 1": {
     "class": "overwhelming",
@@ -902,7 +876,7 @@
    },
    "goblin_brute 10": {
     "class": "overwhelming",
-    "hp_left": 0.07,
+    "hp_left": 0.16,
     "win": 0.02
    },
    "goblin_shadow 1": {
@@ -923,276 +897,525 @@
   },
   "measured": {
    "attacking_s": {
-    "0": 8.4,
-    "1": 8.6,
-    "2": 7.2,
-    "3": 5.5
+    "0": 8,
+    "1": 12,
+    "2": 6.5,
+    "3": 5.5,
+    "4": 0.4
    },
-   "damage_share": 9.13,
+   "damage_share": 10.3,
    "hits": [
     [
-     0.7,
+     0.68,
      "physical",
-     10,
-     10
+     11.3,
+     11.3
     ],
     [
-     1.72,
+     1.6,
      "physical",
-     10,
-     10
+     11.3,
+     11.3
     ],
     [
-     1.88,
+     2.48,
      "physical",
-     10,
-     10
+     11.3,
+     11.3
     ],
     [
-     2.05,
+     3.47,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     3.02,
+     4.4,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     3.08,
+     5.8,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     3.42,
+     6.18,
      "physical",
-     10,
-     10
+     8.8,
+     8.7
     ],
     [
-     3.95,
+     6.62,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     4.45,
+     6.73,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     4.78,
+     7.22,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     5.32,
+     8.02,
      "physical",
-     10,
-     10
+     8.8,
+     8.7
     ],
     [
-     5.82,
+     8.13,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     6.15,
+     8.25,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     6.28,
+     9.15,
      "physical",
-     10,
-     10
+     8.8,
+     8.7
     ],
     [
-     7.18,
+     9.77,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     7.52,
+     9.88,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     8.55,
+     10.95,
      "physical",
-     10,
-     9.9
+     8.8,
+     8.7
     ],
     [
-     8.88,
+     11.4,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     9.78,
+     11.52,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     10.25,
+     13.03,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     10.87,
+     13.15,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     11.62,
+     13.95,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     11.77,
+     14.78,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     12.67,
+     14.9,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     12.98,
+     16.25,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     13.57,
+     16.42,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     14.35,
+     17.17,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     15.72,
+     18.05,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     16.98,
+     19.5,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     18.12,
+     20.38,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     19.05,
+     21.37,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     19.98,
+     22.3,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     20.92,
+     23.23,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
+    ],
+    [
+     24.17,
+     "physical",
+     11.3,
+     11.1
     ]
    ],
-   "landed": 42,
+   "landed": 47,
    "max_hp": 35.8954,
-   "peak_attacking": 3,
+   "peak_attacking": 4,
    "player_hit": 2.795816,
-   "secs": 29.7,
-   "swings": 48,
-   "would_die_s": 2
+   "secs": 32.5,
+   "swings": 53,
+   "would_die_s": 3.5
   },
   "roster": [
    {
     "at": 0.0166666666666667,
     "chase": 0.0166666666666667,
     "died": 7.01666666666665,
-    "dist0": 2.40129637718201,
-    "hp": 38,
+    "dist0": 2.76958632469177,
+    "hp": 34,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 6.99999999999998,
+    "species": "horned_boneguard",
+    "strikes": 7,
+    "until": -1
+   },
+   {
+    "at": 6.56666666666665,
+    "chase": 0.5,
+    "died": 17.9166666666669,
+    "dist0": 22.7765636444092,
+    "hp": 34,
     "kind": "resident",
     "last": 4,
-    "near_s": 6.99999999999998,
+    "near_s": 11.3500000000001,
+    "species": "horned_boneguard",
+    "strikes": 9,
+    "until": -1
+   },
+   {
+    "at": 5.43333333333332,
+    "chase": 0.783333333333334,
+    "died": 12.0000000000002,
+    "dist0": 18.6231956481934,
+    "hp": 20,
+    "kind": "resident",
+    "last": 4,
+    "near_s": 6.56666666666665,
+    "species": "rattling_skeleton",
+    "strikes": 4,
+    "until": -1
+   },
+   {
+    "at": 5.96666666666665,
+    "chase": 1.61666666666667,
+    "died": 24.4499999999999,
+    "dist0": 16.9433937072754,
+    "hp": 34,
+    "kind": "resident",
+    "last": 6,
+    "near_s": 18.4833333333336,
+    "species": "horned_boneguard",
+    "strikes": 14,
+    "until": -1
+   }
+  ]
+ },
+ {
+  "anchor": "n:n3:core",
+  "engaged": 2,
+  "joined": 3,
+  "judged": {
+   "goblin_brute 1": {
+    "class": "dangerous",
+    "hp_left": 0.24,
+    "win": 0.25
+   },
+   "goblin_brute 10": {
+    "class": "challenging",
+    "hp_left": 0.38,
+    "win": 0.99
+   },
+   "goblin_shadow 1": {
+    "class": "overwhelming",
+    "hp_left": 0.27,
+    "win": 0.04
+   },
+   "goblin_weak 15": {
+    "class": "overwhelming",
+    "hp_left": 0,
+    "win": 0
+   },
+   "goblin_weak 20": {
+    "class": "overwhelming",
+    "hp_left": 0.15,
+    "win": 0.02
+   }
+  },
+  "measured": {
+   "attacking_s": {
+    "0": 30.9,
+    "1": 14,
+    "2": 0.1
+   },
+   "damage_share": 3.61,
+   "hits": [
+    [
+     1.17,
+     "physical",
+     10,
+     10
+    ],
+    [
+     2.35,
+     "physical",
+     10,
+     10
+    ],
+    [
+     3.48,
+     "physical",
+     10,
+     10
+    ],
+    [
+     4.42,
+     "physical",
+     10,
+     10
+    ],
+    [
+     5.78,
+     "physical",
+     10,
+     10
+    ],
+    [
+     6.75,
+     "physical",
+     10,
+     10
+    ],
+    [
+     8.07,
+     "physical",
+     10,
+     10
+    ],
+    [
+     9.07,
+     "physical",
+     10,
+     10
+    ],
+    [
+     10.23,
+     "physical",
+     10,
+     10
+    ],
+    [
+     11.32,
+     "physical",
+     10,
+     10
+    ],
+    [
+     12.22,
+     "physical",
+     10,
+     10
+    ],
+    [
+     13.12,
+     "physical",
+     10,
+     10
+    ],
+    [
+     14.02,
+     "physical",
+     10,
+     10
+    ]
+   ],
+   "landed": 28,
+   "max_hp": 35.8954,
+   "peak_attacking": 2,
+   "player_hit": 2.795816,
+   "secs": 45,
+   "swings": 32,
+   "would_die_s": 4.4
+  },
+  "roster": [
+   {
+    "at": 0.0333333333333333,
+    "chase": 0.0166666666666667,
+    "died": 7.48333333333331,
+    "dist0": 3.21206068992615,
+    "hp": 38,
+    "kind": "guard",
+    "last": 4,
+    "near_s": 7.44999999999998,
     "species": "gloom_spider",
     "strikes": 6,
     "until": -1
    },
    {
-    "at": 1.05,
-    "chase": 0.0333333333333333,
-    "died": 14.2500000000003,
-    "dist0": 6.02832221984863,
+    "at": -1,
+    "chase": 0.750000000000001,
+    "died": -1,
+    "dist0": 11.6536302566528,
     "hp": 38,
-    "kind": "guard",
-    "last": 4,
-    "near_s": 13.2000000000002,
+    "kind": "resident",
+    "last": 2,
+    "near_s": 0,
     "species": "gloom_spider",
-    "strikes": 11,
+    "strikes": 0,
     "until": -1
    },
    {
-    "at": 1.38333333333333,
-    "chase": 0.0333333333333333,
-    "died": 21.6500000000001,
-    "dist0": 9.64901161193848,
+    "at": 7.39999999999998,
+    "chase": 0.816666666666668,
+    "died": 14.7000000000003,
+    "dist0": 12.2816381454468,
     "hp": 38,
     "kind": "resident",
     "last": 4,
-    "near_s": 20.2666666666668,
+    "near_s": 7.29999999999998,
     "species": "gloom_spider",
-    "strikes": 16,
+    "strikes": 7,
     "until": -1
    }
   ]
  },
  {
   "anchor": "n:n3:outer",
-  "engaged": 3,
+  "engaged": 0,
+  "joined": 1,
+  "judged": {
+   "goblin_brute 1": {
+    "class": "favorable",
+    "hp_left": 1,
+    "win": 1
+   },
+   "goblin_brute 10": {
+    "class": "favorable",
+    "hp_left": 1,
+    "win": 1
+   },
+   "goblin_shadow 1": {
+    "class": "favorable",
+    "hp_left": 1,
+    "win": 1
+   },
+   "goblin_weak 15": {
+    "class": "favorable",
+    "hp_left": 1,
+    "win": 1
+   },
+   "goblin_weak 20": {
+    "class": "favorable",
+    "hp_left": 1,
+    "win": 1
+   }
+  },
+  "measured": {
+   "attacking_s": {
+    "0": 45
+   },
+   "damage_share": 0,
+   "hits": [],
+   "landed": 0,
+   "max_hp": 35.8954,
+   "peak_attacking": 0,
+   "player_hit": 2.795816,
+   "secs": 45,
+   "swings": 0,
+   "would_die_s": -1
+  },
+  "roster": [
+   {
+    "at": -1,
+    "chase": 0.0166666666666667,
+    "died": -1,
+    "dist0": 4.8089747428894,
+    "hp": 38,
+    "kind": "resident",
+    "last": 2,
+    "near_s": 0,
+    "species": "gloom_spider",
+    "strikes": 0,
+    "until": -1
+   }
+  ]
+ },
+ {
+  "anchor": "n:n3:route",
+  "engaged": 4,
   "joined": 4,
   "judged": {
    "goblin_brute 1": {
     "class": "overwhelming",
-    "hp_left": 0,
-    "win": 0
+    "hp_left": 0.26,
+    "win": 0.01
    },
    "goblin_brute 10": {
-    "class": "overwhelming",
-    "hp_left": 0.12,
-    "win": 0.07
+    "class": "dangerous",
+    "hp_left": 0.14,
+    "win": 0.26
    },
    "goblin_shadow 1": {
     "class": "overwhelming",
@@ -1212,187 +1435,258 @@
   },
   "measured": {
    "attacking_s": {
-    "0": 31.3,
-    "1": 5.7,
-    "2": 6.7,
-    "3": 1.3
+    "0": 8.9,
+    "1": 15.6,
+    "2": 10.3
    },
-   "damage_share": 5.27,
+   "damage_share": 9.24,
    "hits": [
     [
      1.17,
      "physical",
-     10,
-     10
+     11.5,
+     11.5
     ],
     [
      2.35,
      "physical",
-     10,
-     10
+     11.5,
+     11.5
     ],
     [
-     2.92,
+     2.37,
      "physical",
-     10,
-     10
+     11.3,
+     11.3
     ],
     [
-     3.22,
+     3.48,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     3.72,
+     4,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     3.95,
+     4.42,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     5.08,
+     5.63,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
-     5.15,
+     5.78,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     6.45,
+     6.75,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     6.52,
+     7.27,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
      7.68,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     7.82,
+     8.9,
      "physical",
-     10,
-     10
+     11.3,
+     11.2
     ],
     [
      9.05,
      "physical",
-     10,
-     10
-    ],
-    [
-     9.18,
-     "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
      9.97,
      "physical",
-     10,
-     10
+     11.5,
+     11.4
     ],
     [
-     10.55,
+     10.53,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
+    ],
+    [
+     10.87,
+     "physical",
+     11.5,
+     11.4
     ],
     [
      11.77,
      "physical",
-     10,
-     9.9
+     11.5,
+     11.4
     ],
     [
-     12.67,
+     12.17,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
     ],
     [
-     13.57,
+     13.1,
      "physical",
-     10,
-     9.9
+     11.3,
+     11.1
+    ],
+    [
+     13.95,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     14.9,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     16.25,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     17.17,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     18.1,
+     "physical",
+     11.3,
+     11.1
+    ],
+    [
+     20.13,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     21.47,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     22.4,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     23.62,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     24.73,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     25.67,
+     "physical",
+     8.8,
+     8.7
+    ],
+    [
+     26.6,
+     "physical",
+     8.8,
+     8.7
     ]
    ],
-   "landed": 42,
+   "landed": 51,
    "max_hp": 35.8954,
-   "peak_attacking": 3,
+   "peak_attacking": 2,
    "player_hit": 2.795816,
-   "secs": 45,
-   "swings": 48,
-   "would_die_s": 3.2
+   "secs": 34.8,
+   "swings": 57,
+   "would_die_s": 3.5
   },
   "roster": [
    {
-    "at": 0.1,
+    "at": 0.0166666666666667,
     "chase": 0.0166666666666667,
-    "died": 14.7000000000003,
-    "dist0": 3.27455973625183,
-    "hp": 38,
+    "died": 12.0000000000002,
+    "dist0": 3.00984930992126,
+    "hp": 60.8,
     "kind": "resident",
-    "last": 5,
-    "near_s": 14.6000000000003,
+    "last": 6,
+    "near_s": 11.9833333333335,
     "species": "gloom_spider",
-    "strikes": 12,
+    "strikes": 11,
     "until": -1
    },
    {
-    "at": 2.55,
-    "chase": 0.5,
-    "died": 22.1166666666667,
-    "dist0": 13.7493305206299,
-    "hp": 38,
-    "kind": "guard",
-    "last": 3,
-    "near_s": 19.5666666666668,
-    "species": "gloom_spider",
-    "strikes": 1,
-    "until": -1
-   },
-   {
-    "at": 2.25,
-    "chase": 0.5,
-    "died": 10.6500000000001,
-    "dist0": 12.3276605606079,
-    "hp": 38,
-    "kind": "resident",
-    "last": 4,
-    "near_s": 8.4,
-    "species": "gloom_spider",
-    "strikes": 7,
-    "until": -1
-   },
-   {
-    "at": -1,
-    "chase": 24.7333333333332,
-    "died": -1,
-    "dist0": 19.5139312744141,
-    "hp": 10,
+    "at": 1.71666666666667,
+    "chase": 0.416666666666667,
+    "died": 18.8500000000002,
+    "dist0": 7.61866140365601,
+    "hp": 34,
     "kind": "wanderer",
-    "last": 2,
-    "near_s": 0,
-    "species": "skirmisher",
-    "strikes": 0,
+    "last": 6,
+    "near_s": 17.1333333333336,
+    "species": "horned_boneguard",
+    "strikes": 13,
+    "until": -1
+   },
+   {
+    "at": 19.3833333333335,
+    "chase": 17.8500000000003,
+    "died": 23.05,
+    "dist0": 8.47448348999023,
+    "hp": 20,
+    "kind": "wanderer",
+    "last": 4,
+    "near_s": 3.66666666666666,
+    "species": "rattling_skeleton",
+    "strikes": 3,
+    "until": -1
+   },
+   {
+    "at": 22.8666666666666,
+    "chase": 19.7833333333335,
+    "died": 26.7833333333331,
+    "dist0": 14.2253789901733,
+    "hp": 20,
+    "kind": "wanderer",
+    "last": 6,
+    "near_s": 3.91666666666666,
+    "species": "rattling_skeleton",
+    "strikes": 4,
     "until": -1
    }
   ]
@@ -1616,30 +1910,30 @@
    },
    "goblin_brute 10": {
     "class": "favorable",
-    "hp_left": 0.43,
+    "hp_left": 0.45,
     "win": 0.99
    },
    "goblin_shadow 1": {
     "class": "overwhelming",
-    "hp_left": 0.19,
+    "hp_left": 0.15,
     "win": 0.02
    },
    "goblin_weak 15": {
     "class": "overwhelming",
-    "hp_left": 0.2,
+    "hp_left": 0.11,
     "win": 0.01
    },
    "goblin_weak 20": {
     "class": "overwhelming",
-    "hp_left": 0.07,
+    "hp_left": 0.13,
     "win": 0.01
    }
   },
   "measured": {
    "attacking_s": {
     "0": 14.5,
-    "1": 12.5,
-    "2": 3.2
+    "1": 12.6,
+    "2": 3
    },
    "damage_share": 4.37,
    "hits": [
@@ -1692,7 +1986,7 @@
      11.2
     ],
     [
-     15.48,
+     15.62,
      "physical",
      8.8,
      8.7
@@ -1710,7 +2004,7 @@
      11.2
     ],
     [
-     17.32,
+     17.45,
      "physical",
      8.8,
      8.7
@@ -1776,14 +2070,14 @@
     "until": -1
    },
    {
-    "at": 14.7333333333336,
-    "chase": 12.4333333333335,
+    "at": 14.866666666667,
+    "chase": 12.6333333333335,
     "died": 22.1166666666667,
-    "dist0": 11.3397483825684,
+    "dist0": 11.1349391937256,
     "hp": 20,
     "kind": "wanderer",
     "last": 6,
-    "near_s": 7.38333333333331,
+    "near_s": 7.24999999999998,
     "species": "rattling_skeleton",
     "strikes": 6,
     "until": -1
@@ -2389,7 +2683,7 @@
     "at": 0.0166666666666667,
     "chase": 0.0166666666666667,
     "died": 3.74999999999999,
-    "dist0": 2.86791396141052,
+    "dist0": 2.86790442466736,
     "hp": 20,
     "kind": "wanderer",
     "last": 4,

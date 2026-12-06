@@ -241,7 +241,7 @@ func test_only_social_species_can_be_gifted_or_threatened() -> void:
 		(x as Enemy).free()
 	assert_true(Ecology.is_social("test_enemy"))
 	assert_false(Ecology.is_social("brute"))
-	assert_false(Ecology.is_social("gloom_spider"))
+	assert_false(Ecology.is_social("glow_spider"))
 	GameState.run.pouch["mineral"] = 2
 	var golem := await _member("brute")
 	var rep_before := Factions.reputation(GameState.world, "stone_kin")
