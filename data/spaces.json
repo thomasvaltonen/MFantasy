@@ -1806,6 +1806,36 @@
     "route_to": "B"
    },
    {
+    "id": "w12",
+    "species": "rattling_skeleton",
+    "space": "O",
+    "route_to": "V",
+    "off": [
+     2.0,
+     1.5
+    ]
+   },
+   {
+    "id": "w13",
+    "species": "rattling_skeleton",
+    "space": "O",
+    "route_to": "V",
+    "off": [
+     0.6,
+     2.8
+    ]
+   },
+   {
+    "id": "w14",
+    "species": "helmed_skeleton",
+    "space": "O",
+    "route_to": "V",
+    "off": [
+     -1.4,
+     0.8
+    ]
+   },
+   {
     "id": "w5",
     "species": "slag_spider",
     "space": "E",

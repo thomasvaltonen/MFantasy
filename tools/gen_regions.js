@@ -846,7 +846,7 @@ const DENS = {
     const posts = [[+(hx + Math.cos(la[0]) * rx * 0.55).toFixed(2), +(hz + Math.sin(la[0]) * rz * 0.55).toFixed(2)],
       [+(tp[0][0] + (hx - tp[0][0]) * 0.25).toFixed(2), +(tp[0][2] + (hz - tp[0][2]) * 0.25).toFixed(2)]];   // pääsisäänkäynti ja rampin suu
     n.pos = [hx, +fl.toFixed(2), hz];
-    n.cap = 10; n.start = 9; n.guards = 2; n.platform_r = 3.2;   // keskellä tasainen kehä (alttarikivi)   // laajennettu 5.12.: kaksi vartijaa, enemmän asukkaita
+    n.cap = 7; n.start = 6; n.guards = 2; n.platform_r = 3.2;   // keskellä tasainen kehä (alttarikivi)   // laajennettu 5.12.: kaksi vartijaa, enemmän asukkaita
     n.den = { graves, posts, core_r: +(Math.max(rx, rz) + 1.5).toFixed(2), mouth: [+tp[0][0].toFixed(2), +tp[0][2].toFixed(2)],
       ramp: tp.map(q => [+q[0].toFixed(2), +(q[1] - cr.tube_r).toFixed(2), +q[2].toFixed(2)]), crypt: [cr.hall[0], cfl2, cr.hall[1]], crypt_r: Math.min(cr.hall[2], cr.hall[4]) };
     n.zones = graves.map(g => ({ kind: "lying", off: [+(g[0] - hx).toFixed(2), +(g[1] - hz).toFixed(2)] })).concat(posts.map(s => ({ kind: "guard", off: [+(s[0] - hx).toFixed(2), +(s[1] - hz).toFixed(2)] })));
