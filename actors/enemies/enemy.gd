@@ -3454,6 +3454,12 @@ func _ground_corpse() -> void:
 		var p := sk.global_transform * sk.get_bone_global_pose(i).origin
 		low = minf(low, p.y)
 	var margin := 0.06 * float(cfg.get("scale", 1.0))
-	var gap := low - global_position.y - margin
+	# lattia mitataan säteellä ruumiin alta (ruumis voi olla ilmassa, rinteellä tai kannettu): ei oleteta, että juuri on lattialla
+	var floor_y := global_position.y
+	var rq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), global_position + Vector3(0, -10.0, 0), 1)
+	var rh := get_world_3d().direct_space_state.intersect_ray(rq)
+	if not rh.is_empty():
+		floor_y = (rh["position"] as Vector3).y
+	var gap := low - floor_y - margin
 	if gap > 0.02:
 		create_tween().tween_property(_model, "position:y", _model.position.y - gap, 0.35)

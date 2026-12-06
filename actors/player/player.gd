@@ -213,9 +213,21 @@ func _drop_carry(silent := false) -> void:
 	if is_instance_valid(pk):
 		if pk.source != null and is_instance_valid(pk.source):
 			(pk.source as Node3D).global_position = pk.global_position
+			_settle_corpse(pk.source as Node3D)   # ruumis lattialle, ei ilmaan
 		pk._snap_to_ground.call_deferred()
 		if not silent:
 			Events.message.emit(str(DataDB.survival["carry"]["msg_drop"]), "quiet")
+
+
+## Ruumis lattialle: säde alas ruumiin kohdalta, ja kuolleen vihollisen malli lasketaan lattiaan (Enemy._ground_corpse).
+func _settle_corpse(body: Node3D) -> void:
+	var from := body.global_position + Vector3(0, 1.0, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -14.0, 0), 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		body.global_position.y = (hit["position"] as Vector3).y
+	if body.has_method("_ground_corpse"):
+		body.call("_ground_corpse")
 
 
 func _tick_carry(delta: float) -> void:
@@ -226,10 +238,19 @@ func _tick_carry(delta: float) -> void:
 		return
 	var c: Dictionary = DataDB.survival["carry"]
 	var fwd := forward()
-	var pos := global_position - fwd * float(c["drag_distance"]) if _carry_drag else global_position + Vector3(0, 0.85, 0) - fwd * 0.1
+	# raahaus: ruumis makaa maassa takana, pää pelaajaa kohti, ja kulkee lattiaa pitkin (kevyetkin raahataan, vain nopeuskerroin eroaa)
+	var pos := global_position - fwd * float(c["drag_distance"]) * (1.0 if _carry_drag else 0.8)
+	var ray_from := pos + Vector3(0, 1.0, 0)
+	var rq := PhysicsRayQueryParameters3D.create(ray_from, ray_from + Vector3(0, -6.0, 0), 1)
+	var rh := get_world_3d().direct_space_state.intersect_ray(rq)
+	pos.y = (rh["position"] as Vector3).y if not rh.is_empty() else global_position.y
 	_carry.global_position = pos
 	if _carry.source != null and is_instance_valid(_carry.source):
-		(_carry.source as Node3D).global_position = pos
+		var body := _carry.source as Node3D
+		body.global_position = pos
+		var bm: Variant = body.get("_model")
+		if bm is Node3D and is_instance_valid(bm):
+			(bm as Node3D).rotation.y = lerp_angle((bm as Node3D).rotation.y, facing + PI, minf(1.0, 8.0 * delta))
 	var moved := Vector2(velocity.x, velocity.z).length() * delta
 	if moved > 0.0:
 		run.add_counter("carried_m", moved * float(c["counter_per_m"]))
