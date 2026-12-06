@@ -21,6 +21,13 @@
         {"id": "r1_slag_pair", "behavior": "pack", "leader": "w5", "members": ["w22"], "_comment": "spider hunting pair on the collapse"},
         {"id": "r1_scavengers", "behavior": "scavengers", "leader": "w26", "members": ["w27"], "_comment": "scavengers at the ruin by the warm chimneys"}
       ]
+    },
+    "r2": {
+      "groups": [
+        {"id": "r2_north_hunters", "behavior": "pack", "leader": "w12", "members": ["w8"], "_comment": "hunting pair out of the northern colony, off the through-route (fast: avoid, do not outrun)"},
+        {"id": "r2_east_route_pair", "behavior": "pack", "leader": "w13", "members": ["w35"], "_comment": "slow pair on the eastern stretch of the through-route (slower than the player)"},
+        {"id": "r2_scavengers", "behavior": "scavengers", "leader": "w38", "members": ["w37"], "_comment": "two scavengers between the territories, weak prey that answers together"}
+      ]
     }
   }
 }

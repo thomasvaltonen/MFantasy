@@ -51,7 +51,7 @@ Toteutus 6.12.: `core/organization.gd`, `Nest.resident_alert / combat_heard / _f
 
 Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas tuo 4 (ennen koko pesä 10–12); pienen pesän laita tuo vain huomaajan, ydin koko pesän (3); linnakkeen salin laidalla vartijat näkevät pelaajan ja koko linnake nousee (tarkoituksellinen). Kahden tavallisen olennon yhtäaikainen hyökkäys on L15:lle edelleen dangerous–overwhelming: ryhmäkoko ratkaisee enemmän kuin yksilön arvot (iskutahti ~1 s).
 
-**Hämähäkkilajien karsinta (käyttäjä 6.12.):** käyttäjä vaihtoi hämähäkkien mallit, kokoja ja nimen ja merkitsi kolme ylimääräistä lajia poistettaviksi. Korvaukset (kaikki käytöt, vanhat tallennukset `WorldState.SPECIES_REPLACED`): gloom_spider -> glow_spider (r1 n3, pienen pesän laji), cellar_spider -> slag_spider (r2:n läpikulkureitti: pieni, pelaajaa hitaampi; skirmisher on pelaajaa nopeampi ja tarvitsee vettä), web_spider -> rock_spider (r2 heimon soturit). slag_spider sai cellar_spiderin elinympäristön (min_shelter 0,5, ei `warm`-vaatimusta; `warm` ei ole pelin käytössä, vain r2:n elinympäristötestissä).
+**Hämähäkkilajien karsinta (käyttäjä 6.12.):** käyttäjä vaihtoi hämähäkkien mallit, kokoja ja nimen ja merkitsi kolme ylimääräistä lajia poistettaviksi. Korvaukset (kaikki käytöt, vanhat tallennukset `WorldState.SPECIES_REPLACED`): gloom_spider -> glow_spider (r1 n3, pienen pesän laji), cellar_spider -> slag_spider (r2:n läpikulkureitti: pieni, pelaajaa hitaampi; skirmisher on pelaajaa nopeampi ja tarvitsee vettä), web_spider -> rock_spider (r2 heimon soturit). slag_spider sai cellar_spiderin elinympäristön (min_shelter 0,5). Sen bio-merkintä `warm` säilyi (kuuma kolopesä vaatii sen), ja se tarkoittaa nyt kuumuuden sietoa, ei tarvetta: lämmön tarve on `habitat.warm` (r2:n elinympäristötesti tulkitsee näin 6.12.).
 
 ## V3 ryhmät ja V4 yksinäiset saaliit r1:ssä (tehty 6.12.)
 
@@ -60,6 +60,14 @@ Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas 
 - r1 yksinäiset: w20 (skirmisher, I), w21 (slag_spider, R) hämähäkkien reviirillä; reviirien välissä (`between: true`): w23 (eksynyt rattling_skeleton, U), w24 (eksynyt, V), w25 (skirmisher, W), raadonsyöjät T. Sääntöpoikkeus data/CLAUDE.md ja `test_faction_territories`.
 - Census r1 (siemen 1, 25 ankkuria) goblin_weak L15: favorable 8, challenging 2 kulkijoista ilman pesää (ennen 5 + 0); hämähäkkipari challenging brute L1:lle, partio challenging brute L10:lle. Kupolin (C) yksinäinen w3 vetää nyt partion mukaan (naapuritila O, taistelun ääni + ryhmähälytys): jätetty tarkoituksella, koska C on linnakkeen vieressä oleva solmukohta.
 - Avoin V5:lle: pienen pesän (n3) ydin on overwhelming vielä brute L10:lle (3 glow_spideria + johtaja, iskutahti ~1 s); laji vaihtui käyttäjän karsinnassa vahvempaan.
+
+## V3–V4 r2:ssa (tehty 6.12., käyttäjä: "muutama partio ja paljon yksinäisiä, jotka pelaaja voi kaataa")
+
+- Läpikulkureitin kuusi hidasta hämähäkkiä jäivät yksinäisiksi saaliiksi, ja niitä lisättiin; jokainen asuu omassa huoneessaan reviirin kotitiloissa (reviirien kotitilat: länsi P, W, A, U; pohjoinen K, Z, Y, J; itä S, N, E, G). Yksinäiset: w2 (U), w6 (W), w15 (A), w10 (Y), w34 (J), w11 (S), w14 (G).
+- Ryhmät (`organization.json` regions.r2): pohjoisen nopea metsästyspari w12 + w8 (pack, koti K siirtokunnan vieressä, ei Z:ssa: lajit eivät pinoudu ja pari tuo 3 eikä 6–8), idän hidas reittipari w13 + w35 (pack, N), raadonsyöjäpari w38 + w37 (scavengers, H, `between`).
+- Census r2 (siemen 1, 28 ankkuria) goblin_weak L15: favorable 9, challenging 4, overwhelming 15. Yksinäiset ilman pesää favorable 5 (w2, w10, w11, w15, w34) ja challenging 2 (w6; w14, jonka taisteluun raadonsyöjät ehtivät myöhemmin), raadonsyöjäpari challenging (L20 96–98 %). Reittipari overwhelming L15:lle, favorable brute L10:lle (partio 1. evoluution jälkeen). Metsästyspari overwhelming kaikille (nopeampi kuin pelaaja: vältettävä). Heimon salit, vartio ja luolat overwhelming kaikille profiileille.
+- Mittarin korjaus: olento, joka jahtaa toista olentoa (ryhmittymien sota, saalis), ei ole pelaajan taistelun liittyjä (`debug/encounter_probe.gd`). Heimosalien ankkurit `t:<heimo>:<tila>`.
+- Avoin: heimon oma hälytys (johtajan karjaisu 70 m) ei vielä kulje hälytysportaiden kautta.
 
 ## V5 pesärakenne, V6 tavoitteet
 

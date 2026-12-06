@@ -99,6 +99,8 @@ func _anchors(reg: Region) -> Array:
 	var enemies: Array = get_tree().get_nodes_in_group("enemies").filter(func(o: Node) -> bool: return o is Enemy and not (o as Enemy).is_dead)
 	for o in enemies:
 		var e := o as Enemy
+		if e.has_meta("tribe_of"):
+			continue   # heimon jäsenet: kammiokohtaiset ankkurit alla
 		if e.is_wanderer and e.wander_id != "":
 			out.append({"id": "w:" + e.wander_id, "target": e, "at": _beside(e.global_position, e.global_position + Vector3(3, 0, 0))})
 		elif e.has_meta("sentinel_id") and e.nest_id == "":
@@ -138,8 +140,43 @@ func _anchors(reg: Region) -> Array:
 			if (o as Enemy).global_position.distance_to(c) < near.global_position.distance_to(c):
 				near = o
 		out.append({"id": "n:%s:core" % nest.nest_id, "target": near, "at": c + Vector3(1.5, 0, 1.5)})
+	# tribe chambers: a fight at each chamber, started by the member standing furthest out (the tribe's outer population)
+	var rooms := {}
+	for o in enemies:
+		var e := o as Enemy
+		if e.has_meta("tribe_of"):
+			var key := "t:%s:%s" % [str(e.get_meta("tribe_of")), _space_of(reg, e.global_position)]
+			rooms[key] = rooms.get(key, []) + [e]
+	for key in rooms:
+		var ms: Array = rooms[key]
+		var c := Vector3.ZERO
+		for m in ms:
+			c += (m as Enemy).global_position
+		c /= float(ms.size())
+		var far: Enemy = ms[0]
+		for m in ms:
+			if (m as Enemy).global_position.distance_to(c) > far.global_position.distance_to(c):
+				far = m
+		var away := far.global_position - c
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.5 else Vector3(1, 0, 0)
+		out.append({"id": key, "target": far, "at": _beside(far.global_position, far.global_position + away * 4.0)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
 	return out
+
+
+## The region space whose hall centre is nearest (tribe chambers are halls).
+func _space_of(reg: Region, p: Vector3) -> String:
+	var best := ""
+	var bd := INF
+	var spaces: Dictionary = reg.def.get("spaces", {})
+	for k in spaces:
+		var h: Array = spaces[k]["hall"]
+		var d := Vector3(float(h[0]), float(h[1]), float(h[2])).distance_to(p)
+		if d < bd:
+			bd = d
+			best = str(k)
+	return best
 
 
 ## A spot near `want` on the floor the creature stands on (falls back to the creature's own spot).
@@ -182,6 +219,8 @@ func _physics_process(delta: float) -> void:
 				r["died"] = _t
 			continue
 		var d := e.global_position.distance_to(pp)
+		if e._prey != null and is_instance_valid(e._prey):
+			continue   # jahtaa toista olentoa (ryhmittymien sota, saalis), ei pelaajaa
 		if e.state in CHASE_STATES and d < 60.0:
 			if r.is_empty():
 				r = {"species": e.monster_id, "kind": _kind(e), "chase": _t, "at": -1.0, "until": -1.0, "dist0": d, "died": -1.0, "strikes": 0, "near_s": 0.0, "hp": e.max_hp, "last": -1}
@@ -230,6 +269,10 @@ func _kind(e: Enemy) -> String:
 		return "resident"
 	if e.has_meta("sentinel_id"):
 		return "sentinel"
+	if e.has_meta("tribe_leader"):
+		return "tribe_leader"
+	if e.has_meta("tribe_of"):
+		return "tribe"
 	if e.is_wanderer:
 		return "wanderer"
 	return "other"

@@ -2173,7 +2173,7 @@
     "home_spaces": [
      "P",
      "W",
-     "A"
+     "A", "U"
     ],
     "spaces": [
      "P",
@@ -2189,7 +2189,7 @@
     "home_spaces": [
      "K",
      "Z",
-     "Y"
+     "Y", "J"
     ],
     "spaces": [
      "K",
@@ -2203,7 +2203,7 @@
     "home_spaces": [
      "S",
      "N",
-     "E"
+     "E", "G"
     ],
     "spaces": [
      "S",
@@ -4353,7 +4353,7 @@
    {
     "id": "w2",
     "species": "slag_spider",
-    "space": "P",
+    "space": "U",
     "route_to": "Q",
     "territory_id": "west"
    },
@@ -4361,7 +4361,7 @@
     "id": "w6",
     "species": "slag_spider",
     "space": "W",
-    "route_to": "A",
+    "route_to": "R",
     "territory_id": "west"
    },
    {
@@ -4388,8 +4388,8 @@
    {
     "id": "w12",
     "species": "glow_spider",
-    "space": "Z",
-    "route_to": "J",
+    "space": "K",
+    "route_to": "Z",
     "territory_id": "north"
    },
    {
@@ -4409,9 +4409,44 @@
    {
     "id": "w14",
     "species": "slag_spider",
-    "space": "E",
-    "route_to": "G",
+    "space": "G",
+    "route_to": "E",
     "territory_id": "east"
+   },
+   {
+    "id": "w34",
+    "species": "slag_spider",
+    "space": "J",
+    "route_to": "K",
+    "territory_id": "north"
+   },
+   {
+    "id": "w35",
+    "species": "slag_spider",
+    "space": "N",
+    "route_to": "S",
+    "territory_id": "east",
+    "off": [
+     -1.8,
+     2.4
+    ],
+    "_comment": "east route patrol with w13 (data/organization.json groups)"
+   },
+   {
+    "id": "w37",
+    "species": "marsh_rat",
+    "space": "H",
+    "route_to": "G",
+    "between": true,
+    "_comment": "follows the other scavenger of the crescent (group r2_scavengers)"
+   },
+   {
+    "id": "w38",
+    "species": "marsh_rat",
+    "space": "H",
+    "route_to": "G",
+    "between": true,
+    "_comment": "scavenger in the crescent, lives off the tribe's leavings"
    }
   ]
  },

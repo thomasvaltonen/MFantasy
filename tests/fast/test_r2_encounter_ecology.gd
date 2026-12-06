@@ -31,7 +31,11 @@ func test_r2_occupants_fit_their_habitat_and_stay_in_territory() -> void:
 			"route": nest["route_to"],
 			"territory_id": nest["territory_id"]
 		})
+	var between: Array = []
 	for wanderer in r2["wanderers"]:
+		if bool(wanderer.get("between", false)):
+			between.append(wanderer)   # reviirien välissä elävä (data/CLAUDE.md): ei reviiriä, tarkistetaan alla
+			continue
 		occupants.append({
 			"id": wanderer["id"],
 			"species": wanderer["species"],
@@ -61,6 +65,12 @@ func test_r2_occupants_fit_their_habitat_and_stay_in_territory() -> void:
 		if occupant["id"] in r2["nests"] and r2["nests"][occupant["id"]].has("night_route_to"):
 			var night_route := str(r2["nests"][occupant["id"]]["night_route_to"])
 			assert_true(_has_path_within(home, night_route, allowed, adjacency), "%s night route stays inside its territory" % occupant["id"])
+
+	for w in between:
+		var fb := Factions.of(str(w["species"]))
+		for o in occupied_by_space.get(str(w["space"]), []):
+			assert_false(Factions.at_war(fb, o["faction"]), "%s: a creature between territories does not start in a hostile faction's room" % w["id"])
+		assert_false(territory_spaces.has(str(w["space"])) and str(w["space"]) in territories[territory_spaces[str(w["space"])]]["home_spaces"], "%s: lives between territories, not in a home room" % w["id"])
 
 	for space_id in occupied_by_space:
 		var residents: Array = occupied_by_space[space_id]
@@ -100,8 +110,7 @@ func _habitat_fits(species: Dictionary, attrs: Dictionary) -> bool:
 		return false
 	if habitat.get("water_near", false) and not bool(attrs.get("water", false)):
 		return false
-	if "warm" in species.get("bio", []) and not bool(attrs.get("warm", false)):
-		return false
+	# bio "warm" = sietää kuumuutta (voi pesiä kuumassa kolossa), ei vaadi sitä; lämmön tarve on habitat.warm (yllä), 6.12.2026
 	return true
 
 
