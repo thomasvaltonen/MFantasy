@@ -22,3 +22,22 @@ static func tier_of(region_id: String, nest_id: String, cap: float) -> Dictionar
 
 static func calm_s() -> float:
 	return float(DataDB.organization.get("calm_s", 15.0))
+
+
+## The region's encounter groups (data/organization.json regions.<id>.groups): [{id, behavior, leader, members}].
+static func groups_of(region_id: String) -> Array:
+	return DataDB.organization.get("regions", {}).get(region_id, {}).get("groups", [])
+
+
+static func behavior(kind: String) -> Dictionary:
+	return DataDB.organization.get("behaviors", {}).get(kind, {})
+
+
+## A follower's place by its leader, in the leader's frame (x to the right, z behind): file = one behind another, loose = staggered sides.
+static func slot(kind: String, index: int) -> Vector3:
+	var b := behavior(kind)
+	var sp := float(b.get("spacing", 2.0))
+	if str(b.get("formation", "loose")) == "file":
+		return Vector3(0.0, 0.0, sp * float(index + 1))
+	var side := -1.0 if index % 2 == 0 else 1.0
+	return Vector3(side * sp * 0.8, 0.0, sp * (0.4 + 0.5 * floorf(float(index) / 2.0)))

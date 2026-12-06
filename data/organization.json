@@ -7,7 +7,20 @@
   },
   "tier_by_cap": [[4, "minor"], [8, "established"], [1000, "stronghold"]],
   "calm_s": 15.0,
+  "behaviors": {
+    "_comment": "Group behaviour by kind (core/organization.gd, Enemy group_*): followers keep a slot by their leader while it is calm (formation file = single file behind, loose = staggered to both sides, spacing m); when one member notices the player the others join after alarm_delay seconds [min, max] (a patrol answers at once, a hunting partner a moment later, so arrivals are staggered). The leader's fall scatters the followers (leader rout), except the fearless.",
+    "patrol": {"formation": "file", "spacing": 2.2, "alarm_delay": [0.0, 0.3]},
+    "pack": {"formation": "loose", "spacing": 2.6, "alarm_delay": [0.8, 1.8]},
+    "scavengers": {"formation": "loose", "spacing": 2.2, "alarm_delay": [0.3, 0.9]}
+  },
   "regions": {
-    "r1": {"nests": {"n1": "stronghold", "n3": "minor"}}
+    "r1": {
+      "nests": {"n1": "stronghold", "n3": "minor"},
+      "groups": [
+        {"id": "r1_bone_patrol", "behavior": "patrol", "leader": "w14", "members": ["w12", "w13"], "_comment": "three-skeleton patrol of the barrow's quiet side"},
+        {"id": "r1_slag_pair", "behavior": "pack", "leader": "w5", "members": ["w22"], "_comment": "spider hunting pair on the collapse"},
+        {"id": "r1_scavengers", "behavior": "scavengers", "leader": "w26", "members": ["w27"], "_comment": "scavengers at the ruin by the warm chimneys"}
+      ]
+    }
   }
 }

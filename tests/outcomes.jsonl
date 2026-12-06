@@ -626,3 +626,7 @@
 {"file":"tests/slow/test_factions.gd","test":"test_transition_is_a_clear_gate_used_with_e_and_shows_destination","date":"2026-12-06T12:02:01.128Z","group":"fast","class":"failure"}
 {"file":"tests/slow/test_dens.gd","test":"test_swapping_the_resident_species_breaks_the_den","date":"2026-12-06T12:04:53.182Z","group":"fast","class":"failure"}
 {"file":"tests/fast/test_r2_encounter_ecology.gd","test":"test_r2_occupants_fit_their_habitat_and_stay_in_territory","date":"2026-12-06T12:08:05.210Z","group":"fast","class":"failure"}
+{"file":"tests/fast/test_r2_encounter_ecology.gd","test":"test_r2_occupants_fit_their_habitat_and_stay_in_territory","date":"2026-12-06T12:49:23.691Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_species_spacing.gd","test":"test_hostile_species_keep_apart_at_the_start","date":"2026-12-06T12:50:27.174Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_resettle.gd","test":"test_arrival_enters_through_transition_away_from_player","date":"2026-12-06T12:51:55.850Z","group":"fast","class":"failure"}
+{"file":"tests/slow/test_species_spacing.gd","test":"test_hostile_species_keep_apart_at_the_start","date":"2026-12-06T12:56:53.792Z","group":"fast","class":"failure"}

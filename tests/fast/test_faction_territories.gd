@@ -1,7 +1,8 @@
 extends GutTest
 ## Viholliset ryhmittyminä (6.12.2026, decisions.md): jokaisella luolan kulkijalla on alueella oman ryhmittymänsä koti (pesä, heimon kammio
 ## tai jättiläinen), kulkija liikkuu enintään kahden tilan päässä sen kotitiloista, eikä samassa tilassa kulje kahden ryhmittymän kulkijoita.
-## Yksinäiset vartijat (sentinels) ja jättiläiset ovat omia tapauksiaan eivätkä tarvitse joukkoa.
+## Yksinäiset vartijat (sentinels) ja jättiläiset ovat omia tapauksiaan eivätkä tarvitse joukkoa. Kulkija `between: true` elää reviirien välissä
+## (yksinäiset saaliit, eksyneet, raadonsyöjät): ei tarvitse kotia alueella, mutta ei asu vieraan ryhmittymän kodin vieressä.
 
 const CAVE := ["r1", "r2", "r3", "r4", "r5"]
 
@@ -79,6 +80,12 @@ func test_every_wanderer_belongs_to_a_faction_at_home_in_the_area() -> void:
 		for w in _wanderers(rid):
 			var f := str(fac.get(str(w["species"]), ""))
 			assert_ne(f, "", "%s %s: laji kuuluu ryhmittymään" % [rid, w["id"]])
+			if bool(w.get("between", false)):
+				# reviirien välissä elävä yksinäinen (docs/suunnitelma_ekosysteemi.md V4): ei tarvitse kotia, mutta ei asu vieraan ryhmittymän kodin vieressä
+				for f2 in homes:
+					if f2 != f:
+						assert_gt(_dist(rid, str(w["space"]), homes[f2]), 1, "%s %s: reviirien välissä elävä ei asu ryhmittymän %s kodin vieressä" % [rid, w["id"], f2])
+				continue
 			assert_true(homes.has(f), "%s %s (%s): ryhmittymällä %s on alueella koti" % [rid, w["id"], w["species"], f])
 			if homes.has(f) and not whole_area:
 				assert_lte(_dist(rid, str(w["space"]), homes[f]), 2, "%s %s: kotipaikka %s on enintään kahden tilan päässä %s:n kodista" % [rid, w["id"], w["space"], f])
@@ -105,7 +112,7 @@ func test_route_waypoints_stay_within_the_factions_reach() -> void:
 		var homes := _homes(rid, fac)
 		for w in _wanderers(rid):
 			var f := str(fac.get(str(w["species"]), ""))
-			if not homes.has(f):
+			if not homes.has(f) or bool(w.get("between", false)):
 				continue
 			for vk in w.get("route_via", []):
 				assert_lte(_dist(rid, str(vk), homes[f]), 3, "%s %s: waypoint %s is within reach of the home of %s" % [rid, w["id"], vk, f])

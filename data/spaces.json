@@ -1864,6 +1864,72 @@
     "species": "skirmisher",
     "space": "K",
     "route_to": "L"
+   },
+   {
+    "id": "w20",
+    "species": "skirmisher",
+    "space": "I",
+    "route_to": "Q",
+    "_comment": "solitary small hunter on the western terraces (V4)"
+   },
+   {
+    "id": "w21",
+    "species": "slag_spider",
+    "space": "R",
+    "route_to": "J"
+   },
+   {
+    "id": "w22",
+    "species": "slag_spider",
+    "space": "E",
+    "route_to": "K",
+    "off": [
+     -1.6,
+     2.2
+    ],
+    "_comment": "hunting pair with w5 (data/organization.json groups)"
+   },
+   {
+    "id": "w23",
+    "species": "rattling_skeleton",
+    "space": "U",
+    "route_to": "S",
+    "between": true,
+    "_comment": "straggler strayed from the barrow, lives between territories"
+   },
+   {
+    "id": "w24",
+    "species": "rattling_skeleton",
+    "space": "V",
+    "route_to": "N",
+    "between": true
+   },
+   {
+    "id": "w25",
+    "species": "skirmisher",
+    "space": "W",
+    "route_to": "P",
+    "between": true,
+    "_comment": "solitary small hunter between territories"
+   },
+   {
+    "id": "w26",
+    "species": "marsh_rat",
+    "space": "T",
+    "route_to": "M",
+    "between": true,
+    "_comment": "scavenger pair at the ruin by the warm chimneys, lives off the barrow's leftovers (no faction home in r1)"
+   },
+   {
+    "id": "w27",
+    "species": "marsh_rat",
+    "space": "T",
+    "route_to": "M",
+    "between": true,
+    "off": [
+     -1.8,
+     2.4
+    ]
    }
   ],
   "sentinels": [

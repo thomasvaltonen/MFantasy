@@ -53,7 +53,15 @@ Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas 
 
 **Hämähäkkilajien karsinta (käyttäjä 6.12.):** käyttäjä vaihtoi hämähäkkien mallit, kokoja ja nimen ja merkitsi kolme ylimääräistä lajia poistettaviksi. Korvaukset (kaikki käytöt, vanhat tallennukset `WorldState.SPECIES_REPLACED`): gloom_spider -> glow_spider (r1 n3, pienen pesän laji), cellar_spider -> slag_spider (r2:n läpikulkureitti: pieni, pelaajaa hitaampi; skirmisher on pelaajaa nopeampi ja tarvitsee vettä), web_spider -> rock_spider (r2 heimon soturit). slag_spider sai cellar_spiderin elinympäristön (min_shelter 0,5, ei `warm`-vaatimusta; `warm` ei ole pelin käytössä, vain r2:n elinympäristötestissä).
 
-## V3 ryhmät, V4 yksinäiset, V5 pesärakenne, V6 tavoitteet
+## V3 ryhmät ja V4 yksinäiset saaliit r1:ssä (tehty 6.12.)
+
+- Ryhmät: `data/organization.json` `behaviors` (patrol: jono, heti; pack: väljä, kumppani 0,8–1,8 s viiveellä; scavengers: väljä, 0,3–0,9 s) ja `regions.r1.groups`. `Region._link_groups` liittää kulkijat johtajaansa latauksessa (seuraaja aloittaa johtajan vierestä) ja uudelleenasutuksessa. `Enemy`: `group_id/kind/head/leader/slot`; rauhallisena seuraaja pitää paikkansa johtajan vierellä (`_follows_group`, `_group_slot_pos`), huomio tai taistelu hälyttää ryhmän (`_alarm_group`, kerran `calm_s` ajaksi), johtaja on joukon johtaja (`_same_band`, `_is_band_leader`): kaatuminen hajottaa seuraajat (epäkuolleet `fearless` eivät hajoa).
+- r1 ryhmät: luurankopartio w14 (johtaja) + w12, w13; hämähäkkien metsästyspari w5 + uusi w22 (E); raadonsyöjäpari w26 + w27 (T, uusi laji alueelle: pieni raadonsyöjä `marsh_rat`, ryhmittymä beasts).
+- r1 yksinäiset: w20 (skirmisher, I), w21 (slag_spider, R) hämähäkkien reviirillä; reviirien välissä (`between: true`): w23 (eksynyt rattling_skeleton, U), w24 (eksynyt, V), w25 (skirmisher, W), raadonsyöjät T. Sääntöpoikkeus data/CLAUDE.md ja `test_faction_territories`.
+- Census r1 (siemen 1, 25 ankkuria) goblin_weak L15: favorable 8, challenging 2 kulkijoista ilman pesää (ennen 5 + 0); hämähäkkipari challenging brute L1:lle, partio challenging brute L10:lle. Kupolin (C) yksinäinen w3 vetää nyt partion mukaan (naapuritila O, taistelun ääni + ryhmähälytys): jätetty tarkoituksella, koska C on linnakkeen vieressä oleva solmukohta.
+- Avoin V5:lle: pienen pesän (n3) ydin on overwhelming vielä brute L10:lle (3 glow_spideria + johtaja, iskutahti ~1 s); laji vaihtui käyttäjän karsinnassa vahvempaan.
+
+## V5 pesärakenne, V6 tavoitteet
 
 - V3: `organization.json` `groups`: {id, region, members (kulkija-id:t), leader, behavior (patrol / pack / scavengers …)}. Liikkuvat yhdessä (seuraajat johtajan reitillä muodostelmassa), hälyttävät yhdessä (porras 3). Lajikohtainen käytös myöhemmin taistelukoordinaation kanssa.
 - V4: r1:n yksinäiset saaliit reviirien väliin uskottaviin elinympäristöihin (nuoret, pienet saalistajat, raadonsyöjät, eksyneet epäkuolleet); tavoite alla.

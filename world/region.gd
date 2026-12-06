@@ -105,6 +105,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	if forest != null:
 		_strip_wanderers()
 	await _spawn_wanderers(st)
+	_link_groups(true)
 	if forest != null:
 		_strip_sites()
 		_strip_ally()
@@ -2418,6 +2419,42 @@ func arrive_wanderers() -> void:
 		add_child(e)
 		arr.erase(wid)
 	st["wanderers_arriving"] = arr
+	_link_groups(false)
+
+
+## Kohtaamisryhmät (data/organization.json regions.<id>.groups): kulkijat liitetään johtajaansa. Alussa seuraaja aloittaa paikaltaan
+## johtajan vierestä; myöhemmin saapuva liittyy vain, jos johtaja elää (muuten kulkee omaa reittiään yksin).
+func _link_groups(place: bool) -> void:
+	var by_id := {}
+	for o in get_children():
+		var e := o as Enemy
+		if e != null and not e.is_dead and e.wander_id != "":
+			by_id[e.wander_id] = e
+	for g in Organization.groups_of(id):
+		var head: Enemy = by_id.get(str(g["leader"]), null)
+		var kind := str(g.get("behavior", "patrol"))
+		if head != null:
+			head.group_id = str(g["id"])
+			head.group_kind = kind
+			head.group_head = true
+		var idx := 0
+		for mid in g.get("members", []):
+			var m: Enemy = by_id.get(str(mid), null)
+			if m == null:
+				continue
+			m.group_id = str(g["id"])
+			m.group_kind = kind
+			m.group_slot = Organization.slot(kind, idx)
+			idx += 1
+			if head == null or m.group_leader == head:
+				continue
+			m.group_leader = head
+			if place and m.is_inside_tree() and head.is_inside_tree():
+				var p := m._group_slot_pos()
+				var f := floor_near(p.x, p.z, head.global_position.y + 1.5)
+				if f.y != -INF and absf(f.y - head.global_position.y) < 1.5:
+					m.global_position = f + Vector3(0, 0.1, 0)
+					m.nest_pos = f
 
 
 func _spawn_roamers(st: Dictionary) -> void:

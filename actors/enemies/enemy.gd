@@ -71,6 +71,11 @@ var defend_center := Vector3.INF   ## pesän puolustaja: jahtaa tämän alueen s
 var defend_radius := 0.0
 var _spawn_pos := Vector3.ZERO
 var is_leader := false
+var group_id := ""                  ## kohtaamisryhmä (data/organization.json groups): liikkuu ja hälyttää yhdessä
+var group_kind := ""                ## ryhmän käytös: patrol / pack / scavengers (organization.json behaviors)
+var group_head := false             ## ryhmän johtaja: seuraajat pitävät paikkansa sen vierellä
+var group_leader: Enemy = null      ## seuraajan johtaja (null johtajalla itsellään)
+var group_slot := Vector3.ZERO      ## seuraajan paikka johtajan suhteen (x oikealle, z taakse)
 var killed_by_enemy := false
 var killed_by_player := false
 var _prey: Enemy
@@ -1231,6 +1236,7 @@ func _notice() -> void:
 ## Huomio leviää: pesän asukkaalla pesän hälytysportaiden kautta (Nest.resident_alert: muutama tulee katsomaan, koko pesä vain ytimestä,
 ## linnakkeen vartijalta tai valppaana), reviirivartijoilla vartioketjua pitkin.
 func _raise_alarm() -> void:
+	_alarm_group()
 	if den_node != null and is_instance_valid(den_node) and den_node.has_method("resident_alert"):
 		den_node.resident_alert(self)
 		return
@@ -1436,8 +1442,18 @@ func _tick_wander(delta: float) -> void:
 	if _suspicious:
 		_suspicious_look(delta)   # seisahtuu katsomaan
 		return
-	_move_to(_wander_target, cfg["chase_speed"] * 0.7 if patrol_urgent else cfg["walk_speed"], delta)
-	if _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
+	var spd: float = cfg["chase_speed"] * 0.7 if patrol_urgent else cfg["walk_speed"]
+	var follows := _follows_group()
+	if follows:
+		_wander_target = _group_slot_pos()   # seuraaja pitää paikkansa johtajan vierellä
+		if global_position.distance_to(_wander_target) > 3.0:
+			spd = float(cfg["chase_speed"]) * 0.7
+	_move_to(_wander_target, spd, delta)
+	if follows and (global_position.distance_to(_wander_target) < 0.6 or _blocked_t > 0.6):
+		state = S.IDLE
+		_blocked_t = 0.0
+		_t = 0.3
+	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
 		state = S.IDLE
 		_blocked_t = 0.0
 		_t = GameState.rng.randf_range(1.5, 4.0)
@@ -2044,6 +2060,7 @@ func _chase_after_damage() -> void:
 ## Taistelun ääni: saman lajin pesättömät yksilöt kuuloetäisyydellä heräävät ja reagoivat luonteensa mukaan. Pesän asukkaiden puolesta päättää
 ## pesä (rajattu apu, Nest.combat_heard), jottei yksi taistelu pesän laidalla herätä koko pesää.
 func _alert_kin() -> void:
+	_alarm_group()
 	var own := den_node != null and is_instance_valid(den_node) and den_node.has_method("combat_heard")
 	if own:
 		den_node.combat_heard(self)
@@ -2689,6 +2706,56 @@ func _react() -> String:
 	return _react_cache
 
 
+# --- Kohtaamisryhmät (docs/suunnitelma_ekosysteemi.md V3) ------------------------------------------
+# Ryhmä liikkuu yhdessä (seuraajat johtajan vierellä, kun kaikki on rauhallista) ja hälyttää yhdessä: kun yksi huomaa tai joutuu
+# taisteluun, muut tulevat lajin tavalla (partio heti, metsästyspari hetken päästä). Johtajan kaatuminen hajottaa seuraajat (alla).
+
+func _follows_group() -> bool:
+	return group_leader != null and is_instance_valid(group_leader) and not group_leader.is_dead 		and group_leader.state in [S.IDLE, S.WANDER] and group_leader.global_position.distance_to(global_position) < 30.0
+
+
+## Seuraajan paikka maailmassa: johtajan suunnan mukaan käännetty `group_slot`, navigointiverkolla.
+func _group_slot_pos() -> Vector3:
+	var f := group_leader._facing
+	var fwd := Vector3(-sin(f), 0.0, -cos(f))
+	var right := fwd.cross(Vector3.UP)
+	var p := group_leader.global_position + right * group_slot.x - fwd * group_slot.z
+	var nav := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(nav) == 0:
+		return p   # verkko ei vielä valmis (alueen latauksen alku): paikka sellaisenaan
+	return NavigationServer3D.map_get_closest_point(nav, p)
+
+
+var _group_alarmed := false
+
+
+## Ryhmän muut jäsenet mukaan (kerran rauhoittumiseen asti): viive lajin käytöksen mukaan, jotta kaikki eivät saavu samalla hetkellä.
+func _alarm_group() -> void:
+	if group_id == "" or _group_alarmed:
+		return
+	var delay: Array = Organization.behavior(group_kind).get("alarm_delay", [0.0, 0.3])
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var m := o as Enemy
+		if m == null or m == self or m.is_dead or m.group_id != group_id or m.region_id != region_id:
+			continue
+		m._group_alarmed = true
+		var d := GameState.rng.randf_range(float(delay[0]), float(delay[1]))
+		get_tree().create_timer(d).timeout.connect(func() -> void:
+			if is_instance_valid(m) and not m.is_dead:
+				m.alarmed())
+	_group_alarmed = true
+	get_tree().create_timer(Organization.calm_s()).timeout.connect(func() -> void:
+		if is_instance_valid(self):
+			_reset_group_alarm())
+
+
+func _reset_group_alarm() -> void:
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var m := o as Enemy
+		if m != null and m.group_id == group_id and m.region_id == region_id:
+			m._group_alarmed = false
+
+
 # --- Johtaja ja seuraajat (6.12.2026, decisions.md) -------------------------------------------------
 # Pesän johtaja (is_leader) tai heimon johtaja (tribe_leader) ja saman pesän/heimon heikommat jäsenet: johtajan lähellä seuraajat eivät pakene,
 # ja johtajan kaatuessa lähellä olevat seuraajat hajoavat hetkeksi pakoon. Mielettömät (fearless) eivät pelkää kumpaakaan.
@@ -2696,18 +2763,20 @@ func _react() -> String:
 func _same_band(o: Enemy) -> bool:
 	if o == null or o == self:
 		return false
+	if group_id != "" and o.group_id == group_id:
+		return true
 	if nest_id != "" and o.nest_id == nest_id and o.region_id == region_id:
 		return true
 	return has_meta("tribe_of") and o.has_meta("tribe_of") and str(get_meta("tribe_of")) == str(o.get_meta("tribe_of"))
 
 
 func _is_band_leader(o: Enemy) -> bool:
-	return o != null and (o.is_leader or o.has_meta("tribe_leader"))
+	return o != null and (o.is_leader or o.has_meta("tribe_leader") or o.group_head)
 
 
 ## Elävä oman joukon johtaja lähellä (data/ecology.json awareness.leader_radius), tai null.
 func _leader_near() -> Enemy:
-	if is_leader or has_meta("tribe_leader") or (nest_id == "" and not has_meta("tribe_of")):
+	if is_leader or has_meta("tribe_leader") or group_head or (nest_id == "" and not has_meta("tribe_of") and group_id == ""):
 		return null
 	var r := float(Awareness.cfg().get("leader_radius", 14.0))
 	for o in get_tree().get_nodes_in_group("enemies"):
@@ -2719,7 +2788,7 @@ func _leader_near() -> Enemy:
 
 ## Kuoliko oman joukon johtaja: seuraaja pakenee hetken (ei johtaja itse, ei mieletön). Palauttaa true, jos reagoi.
 func _leader_fell(dead: Enemy) -> bool:
-	if dead == null or not _is_band_leader(dead) or not _same_band(dead) or is_leader or has_meta("tribe_leader"):
+	if dead == null or not _is_band_leader(dead) or not _same_band(dead) or is_leader or has_meta("tribe_leader") or group_head:
 		return false
 	if bool(Ecology.species(monster_id).get("fearless", false)):
 		return false
@@ -2801,6 +2870,16 @@ func _predator_near(goal: Vector3) -> bool:
 
 func _pick_wander_target() -> void:
 	if _mission_target():
+		return
+	if _follows_group():
+		if global_position.distance_to(_group_slot_pos()) > 0.8:
+			_wander_target = _group_slot_pos()
+			state = S.WANDER
+			_t = 3.0
+		else:
+			_facing = group_leader._facing   # seisoo johtajansa suuntaan
+			state = S.IDLE
+			_t = 0.4
 		return
 	if patrol.is_empty() and not patrol_loop.is_empty():
 		patrol = patrol_loop.duplicate()
