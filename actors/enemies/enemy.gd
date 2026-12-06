@@ -2396,7 +2396,7 @@ func xp_value() -> float:
 	var big := str(cfg.get("size", "")) in ["large", "giant"]
 	var mult := float(w.get("rare_xp_mult_big", 1.5)) if big else float(w.get("rare_xp_mult", 5.0))
 	var rare_mult := mult if rare else 1.0
-	return Survival.additive_kill_xp(float(cfg["xp"]), rare_mult, threat_text_at(max_hp))
+	return Survival.additive_kill_xp(float(cfg["xp"]), rare_mult, threat_text_at(max_hp)) * 1.2
 
 
 func _chase_speed() -> float:
@@ -3219,9 +3219,7 @@ func _tick_scent_investigation(delta: float) -> void:
 	_move_to(_hunt_goal, _chase_speed() * float(h["scent_move_mult"]), delta)
 
 
-func _tick_hunt(delta: float) -> void:
-	_t += delta
-	if _can_notice_player():
+	if (provoked or _aggro_t > 0.0) and _can_notice_player():
 		_notice()
 		return
 	if _investigating_scent:
