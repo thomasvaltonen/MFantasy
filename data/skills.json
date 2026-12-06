@@ -24,7 +24,7 @@
    "dark_seconds": 1
   },
   "mastery_scale": 5.5,
-  "mastery_first_offset": -10,
+  "mastery_first_offset": -20,
   "effects": {
    "night_vision": 0.1
   }

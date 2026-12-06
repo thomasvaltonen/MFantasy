@@ -1768,8 +1768,7 @@
     "species": "glow_spider",
     "type": "kolo",
     "status": "new",
-    "route_to": "B",
-    "night_route_to": "E",
+    "route_to": "E",
     "territory": 7,
     "den": "shaft",
     "cap": 2,
@@ -1789,9 +1788,8 @@
    {
     "id": "w10",
     "species": "horned_boneguard",
-    "space": "B",
+    "space": "H",
     "route_to": "O",
-    "route_via": ["C"],
     "off": [
      0.8,
      2.6
@@ -1801,14 +1799,13 @@
     "id": "w11",
     "species": "skirmisher",
     "space": "J",
-    "route_to": "F"
+    "route_to": "K"
    },
    {
     "id": "w3",
     "species": "rattling_skeleton",
     "space": "C",
-    "route_to": "S",
-    "route_via": ["B"]
+    "route_to": "G"
    },
    {
     "id": "w12",
@@ -1895,7 +1892,7 @@
     "id": "w23",
     "species": "rattling_skeleton",
     "space": "U",
-    "route_to": "S",
+    "route_to": "Q",
     "between": true,
     "_comment": "straggler strayed from the barrow, lives between territories"
    },
