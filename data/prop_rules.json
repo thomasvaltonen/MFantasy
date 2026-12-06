@@ -100,9 +100,9 @@
    "why": "Kiviheimon pystykivet on istutettu maahan jalastaan (rinteessä toinen reuna syvemmällä)."
   },
   "stash": {
-   "float_max": 0.55,
-   "sink_max": 0.55,
-   "embed_max": 0.55,
+   "float_max": 0.65,
+   "sink_max": 0.65,
+   "embed_max": 0.65,
    "why": "Kätkö on maahan kuuluva kohta (kaivettu maa, laatta, jäännökset): se on tarkoituksella osin maan sisässä ja myötäilee epätasaista lattiaa."
   },
   "chest": {

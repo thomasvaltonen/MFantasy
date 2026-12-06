@@ -17,6 +17,10 @@ func before_each() -> void:
 	while get_tree().get_first_node_in_group("player") == null and frames < 4000:
 		frames += 1
 		await get_tree().physics_frame
+	var g := 0   # alue rakentuu viipaleina: odota valmiiksi, muuten pesät ja vartijat ilmestyvät kesken testin
+	while (room.get("region") == null or not Events.enemy_died.is_connected(room.region._on_enemy_died)) and g < 20000:
+		g += 1
+		await get_tree().physics_frame
 	for _i in 40:
 		await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")

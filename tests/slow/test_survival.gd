@@ -199,6 +199,8 @@ func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behi
 		await get_tree().physics_frame
 	var p := tw.player
 	p.global_position = Vector3(-25, 0.3, 25)
+	p._yaw = 0.0   # eteenpäin = -z (poispäin jahtaajista); oletuskatse on nyt +z
+	await get_tree().physics_frame
 	var same := Enemy.new()
 	same.monster_id = "test_enemy"
 	same.region_id = "testworld"
