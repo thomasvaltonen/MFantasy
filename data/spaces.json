@@ -1752,7 +1752,7 @@
     "route_to": "H",
     "night_route_to": "C",
     "territory": 18,
-    "den": "barrow",
+    "den": "barrow", "cap": 4, "start": 3, "guards": 1,
     "cast": {"guard": "hooded_skeleton", "hearth": "horned_boneguard", "hearth_share": 0.3, "variant": "helmed_skeleton", "variant_share": 0.35},
     "ignore_nbrs": [
      "M"

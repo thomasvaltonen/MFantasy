@@ -19,7 +19,7 @@ var _grave_mat: StandardMaterial3D
 
 const RAISE_DELAY_S := 6.0     # kaatumisesta haudan hehkuun
 const RAISE_TELE_S := 4.0      # hehkusta nousuun: aikaa estää
-const RAISE_MAX := 4           # nousuja kumpua kohden (latauskerta)
+const RAISE_MAX := 2           # nousuja kumpua kohden (latauskerta)
 const STOMP_R := 2.0
 
 
