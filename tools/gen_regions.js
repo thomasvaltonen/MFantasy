@@ -575,7 +575,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 // Torni on kalliopilari (pystykapseli: sisus on kohinaltaan tyyni, joten kaiverrukset pysyvät muodossaan) ja sen kyljessä kohinallisia
 // kallioulokkeita (juuren levennys, kylkikielekkeet). Nousu on pilarin kylkeen kaiverrettu hyllypolku (myöhäinen kaiverrus, bores), joka kiertää
 // kaksi kierrosta ontelon pohjalta laelle; jokaisen puolikierroksen kohdalla pilarin sisään on kaiverrettu kerroksen kammio ja siitä ikkuna-aukko.
-const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.7, a0: -Math.PI / 2, turns: 2 };   // a0: polku alkaa etelästä (sisääntulon puolelta näkyy nousun alku)
+const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 2, turns: 2 };   // a0: polku alkaa etelästä (sisääntulon puolelta näkyy nousun alku)
 {
   const c = new Cave(6612);
   const T = TOWER5;

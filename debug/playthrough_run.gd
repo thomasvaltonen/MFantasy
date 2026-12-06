@@ -7,6 +7,8 @@ extends Node
 ## Käyttö: godot --headless --path . debug/playthrough_run.tscn -- <siemen> [aikaraja_s_per_alue]
 
 const ROUTE := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r6"]]
+## Sivuhaara (6.12.2026, docs/suunnitelma_torni.md T6): PLAY_BRANCH=r5 -> r3:sta torniin ja hyllypolkua laelle; ei ulkoaluetta.
+const BRANCH_R5 := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r5"]]
 
 var w: World
 var rep := {"seed": 0, "finished": false, "stopped_at": "", "why": "", "regions": [], "falls": 0, "lethal_moments": 0, "damage": 0.0, "save_load": {}, "checkpoint": {}, "death_return": {}}
@@ -92,9 +94,12 @@ func _run() -> void:
 		return _finish("start", "world did not build")
 	rep["start_load_s"] = (Time.get_ticks_msec() - t0) / 1000.0
 	w.player.immortal = true
-	for i in ROUTE.size():
-		var rid: String = ROUTE[i][0]
-		var tid: String = ROUTE[i][1]
+	var branch := OS.get_environment("PLAY_BRANCH")
+	rep["branch"] = branch
+	var route: Array = BRANCH_R5 if branch == "r5" else ROUTE
+	for i in route.size():
+		var rid: String = route[i][0]
+		var tid: String = route[i][1]
 		if w.region.id != rid:
 			return _finish(rid, "expected region %s, in %s" % [rid, w.region.id])
 		if rid == "r3":
@@ -113,6 +118,17 @@ func _run() -> void:
 		if not await _wait_ready():
 			return _finish(rid, "next region did not build")
 		_seg["load_s"] = (Time.get_ticks_msec() - tl) / 1000.0
+	if branch == "r5":
+		if w.region.id != "r5":
+			return _finish(w.region.id, "not in the tower area")
+		var top: Array = DataDB.region_def("r5")["spaces"]["P"]["hall"]
+		var ok_t: bool = await _walk_to("r5", "summit", w.region.floor_at(float(top[0]), float(top[2])))
+		rep["regions"].append(_seg)
+		if not ok_t:
+			return _finish("r5", "summit: " + str(_seg.get("why", "")))
+		rep["summit_y"] = snappedf(w.player.global_position.y, 0.1)
+		rep["finished"] = true
+		return _finish("", "")
 	if w.region.id != "r6":
 		return _finish(w.region.id, "not outside")
 	await get_tree().create_timer(3.0).timeout
