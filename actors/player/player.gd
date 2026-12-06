@@ -37,6 +37,7 @@ var _form_glow := Color.BLACK   # muodon oma hehku (0 mallillisilla muodoilla)
 static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): vihollisen jahti sitoutuu
 const SWIM_DEPTH := 0.45   ## uidessa jalat ovat näin paljon vesipinnan alla
 const HAS_CLUB := false   ## nuija pois (25.11., käyttäjän linja): hahmo ei kanna nuijaa; true palauttaa sen
+var _ambush_foe: Enemy   # väijytysiskun kohde (asetetaan iskun alussa, nollataan osumassa)
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
 var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
@@ -668,7 +669,7 @@ func _tick_move(delta: float) -> void:
 	elif Input.is_action_just_pressed("attack_light"):
 		_start_attack("light")
 	elif Input.is_action_just_pressed("attack_heavy"):
-		_start_attack("heavy")
+		_start_attack("heavy", _ambush_candidate())
 	elif Input.is_action_just_pressed("interact"):
 		_try_eat()
 	elif Input.is_action_just_pressed("rest"):
@@ -713,9 +714,10 @@ func stand_up() -> void:
 	sneaking = false
 
 
-func _start_attack(kind: String) -> void:
+func _start_attack(kind: String, ambush: Enemy = null) -> void:
 	if swimming:
 		return
+	_ambush_foe = null
 	# Kyyky päättyy vasta, kun isku on osunut (_tick_attack): jos pelaaja nousisi jo iskun alussa, vihollinen huomaisi
 	# hänet nostovaiheen aikana ja kääntyisi, eikä väijytysisku ehtisi koskaan osua (pelitesti 3.12.2026, regressio).
 	_stand_after_hit = sneaking
@@ -723,6 +725,7 @@ func _start_attack(kind: String) -> void:
 	if not vitals.spend_stamina(base["cost"]):
 		return
 	GameState.note_noise(global_position)
+	_ambush_foe = ambush
 	var a: Dictionary = base.duplicate()
 	_atk_heavy = kind == "heavy"
 	_atk_finisher = false
@@ -752,6 +755,8 @@ func _start_attack(kind: String) -> void:
 	# Tähtäysavustus: käänny lähimmän vihollisen suuntaan, jos se on edessä.
 	var dir := _input_dir_world()
 	var target := _nearest_enemy(a["assist_range"])
+	if _ambush_foe != null:
+		target = _ambush_foe   # väijytys tähtää aina väijytettävään, ei lähimpään
 	if target != null:
 		var to := target.global_position - global_position
 		to.y = 0.0
@@ -784,6 +789,15 @@ func _tick_attack(delta: float) -> void:
 	# Etenemisliike iskun aikana
 	var lunge: float = _atk["lunge_speed"] if _atk_t < windup + 0.1 else 0.0
 	var f := forward()
+	if _ambush_foe != null and is_instance_valid(_ambush_foe) and not _ambush_foe.is_dead:
+		# Väijytys: syöksy kulkee kohteeseen ja pysähtyy sen eteen, ei ohi.
+		var to_foe := _ambush_foe.global_position - global_position
+		to_foe.y = 0.0
+		if to_foe.length() <= 0.9 + _ambush_foe.body_radius:
+			lunge = 0.0
+		elif to_foe.length() > 0.01:
+			f = to_foe.normalized()
+			facing = atan2(-f.x, -f.z)
 	velocity.x = move_toward(velocity.x, f.x * lunge, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, f.z * lunge, 40.0 * delta)
 
@@ -815,6 +829,26 @@ func _tick_attack(delta: float) -> void:
 			_start_dodge()
 		elif b != "":
 			_start_attack(b)
+
+
+## Väijytys: hiipiessä huomaamattoman vihollisen takana lähellä. Palauttaa kohteen tai null. Kehote ja isku käyttävät samaa ehtoa.
+func _ambush_candidate() -> Enemy:
+	if not sneaking or swimming or state != State.MOVE:
+		return null
+	var best: Enemy = null
+	var best_d := float(combat.get("ambush_range", 2.8))
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.is_dead:
+			continue
+		var d := global_position.distance_to(e.global_position)
+		if d >= best_d or not _is_sneak_attack(e):
+			continue
+		best = e
+		best_d = d
+	if best != null and not _can_reach(best):
+		return null
+	return best
 
 
 ## Kohteen takaa tai sivulta tuleva isku huomaamattomaan viholliseen.
@@ -949,6 +983,20 @@ func _do_hit() -> void:
 		if not _can_reach(e):
 			continue
 		cands.append({"e": e, "d": dist})
+	var ambush := _ambush_foe
+	_ambush_foe = null
+	if ambush != null and not ambush.is_dead:
+		# Väijytys osuu aina: kohde nostetaan ensimmäiseksi kaaresta ja kantamasta riippumatta (lähtöetäisyys tarkistettiin jo aloituksessa).
+		var ad := ambush.global_position.distance_to(global_position)
+		for c in cands.duplicate():
+			if c["e"] == ambush:
+				cands.erase(c)
+		if ad <= float(combat.get("ambush_range", 2.8)) + 1.5:
+			cands.append({"e": ambush, "d": -1.0})
+		else:
+			ambush = null
+	else:
+		ambush = null
 	cands.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["d"]) < float(y["d"]))
 	var max_targets := int(a.get("max_targets", 99))
 	if _atk_finisher:
@@ -957,7 +1005,8 @@ func _do_hit() -> void:
 		var e: Enemy = cands[i]["e"]
 		var side := i > 0
 		var dmg := _damage_roll(a["damage"], _atk_heavy)
-		var sneak := _is_sneak_attack(e)
+		var is_ambush := e == ambush
+		var sneak := is_ambush or _is_sneak_attack(e)   # väijytys on aina hiipimisisku, vaikka kohde ehtisi kääntyä windupin aikana
 		if sneak and not side:
 			dmg *= float(combat["sneak_attack_mult"]) + mod("sneak_attack_mult")
 			Events.sneak_attack.emit()
@@ -965,7 +1014,10 @@ func _do_hit() -> void:
 		if side:
 			dmg *= float(a.get("side_damage_frac", 0.33))
 			kb *= float(a.get("side_knockback_frac", 0.4))
-		if randf() < mod("crit_chance"):
+		if is_ambush:
+			dmg *= 1.75 + mod("crit_mult")   # väijytys on aina kriittinen
+			_flash(Color(1.0, 0.95, 0.6), 0.15)
+		elif randf() < mod("crit_chance"):
 			dmg *= 1.75 + mod("crit_mult")   # kriittinen osuma
 			_flash(Color(1.0, 0.95, 0.6), 0.15)
 		dmg *= _situation_mult(e)
@@ -1730,6 +1782,8 @@ func _nearest_pickup(max_dist: float) -> Pickup:
 func interact_prompt() -> String:
 	if state != State.MOVE:
 		return ""
+	if _ambush_candidate() != null:
+		return "[RMB] Ambush"
 	var ch := _nearest_interactable(2.2)
 	if ch != null:
 		return ch.prompt()
