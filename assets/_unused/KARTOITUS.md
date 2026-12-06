@@ -48,9 +48,9 @@ Palautus: `git mv` `source/` -> `assets/monsters/undead/`, `generated/*.scn` -> 
 
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
-## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-03)
+## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-06)
 
-Yhteensä 347 tiedostoa, 116 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
+Yhteensä 358 tiedostoa, 117 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.
 
 ### assets/Icons (65 tiedostoa)
 
@@ -442,16 +442,28 @@ Yhteensä 347 tiedostoa, 116 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/audio/sfx/owner/UI and system sounds/Rise06.aif` | 0.7 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 | `assets/audio/sfx/owner/UI and system sounds/Rise07.aif` | 0.7 Mt | Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille. |
 
-### assets/cemetery (6 tiedostoa)
+### assets/cemetery (18 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/cemetery/bones_1_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/cemetery/bones_2_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/cemetery/bones_group_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/coffin_2_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/cemetery/coffin_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/column_1_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/column_2_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/cemetery/crate_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 | `assets/cemetery/lamp_001_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/prop_tomb_1_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/prop_tomb_2_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/prop_tomb_3_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/prop_tomb_4_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/prop_tomb_5_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/tomb_1_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/tomb_2_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/tomb_3_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
+| `assets/cemetery/tomb_statue_ColorPalette2.png` | 0.1 Mt | Esinepaketin (Kenney/KayKit/muu) esine, jota ei ole sijoitettu mihinkään; paketin loput esineet ovat käytössä. |
 
 ### assets/converted (1 tiedostoa)
 
@@ -466,12 +478,11 @@ Yhteensä 347 tiedostoa, 116 Mt. Perustelut tulevat säännöistä tiedostossa `
 | `assets/generated/hood/cloak_0.png` | 1.7 Mt | Tekoälymallin lähdekuva tai vanha versio: korvattu myöhemmällä mallilla (`data/generated.json` `superseded`). |
 | `assets/generated/hood/hood_0.png` | 2.0 Mt | Tekoälymallin lähdekuva tai vanha versio: korvattu myöhemmällä mallilla (`data/generated.json` `superseded`). |
 
-### assets/glTF (3 tiedostoa)
+### assets/glTF (2 tiedostoa)
 
 | Tiedosto | Koko | Perustelu |
 |---|---|---|
 | `assets/glTF/Leaf_Pine.png` | 0.1 Mt | Luonnonpaketin tekstuuri, joka ei kuulu käytössä oleviin malleihin (ulkoalueen puut ovat nykyään Meshy-malleja). |
-| `assets/glTF/Leaves_GiantPine_C.png` | 0.1 Mt | Luonnonpaketin tekstuuri, joka ei kuulu käytössä oleviin malleihin (ulkoalueen puut ovat nykyään Meshy-malleja). |
 | `assets/glTF/Rocks_Desert_Diffuse.png` | 2.1 Mt | Luonnonpaketin tekstuuri, joka ei kuulu käytössä oleviin malleihin (ulkoalueen puut ovat nykyään Meshy-malleja). |
 
 ### assets/intro/panels (1 tiedostoa)
