@@ -836,7 +836,7 @@ func _ambush_candidate() -> Enemy:
 	if not sneaking or swimming or state != State.MOVE:
 		return null
 	var best: Enemy = null
-	var best_d := float(combat.get("ambush_range", 2.8))
+	var best_d := float(combat.get("ambush_range", 3.3))
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e == null or e.is_dead:
@@ -991,7 +991,7 @@ func _do_hit() -> void:
 		for c in cands.duplicate():
 			if c["e"] == ambush:
 				cands.erase(c)
-		if ad <= float(combat.get("ambush_range", 2.8)) + 1.5:
+		if ad <= float(combat.get("ambush_range", 3.3)) + 1.5:
 			cands.append({"e": ambush, "d": -1.0})
 		else:
 			ambush = null
@@ -1791,7 +1791,7 @@ func interact_prompt() -> String:
 	if pk == null:
 		var m := _nearest_member(4.0)
 		var fighting := _is_hunted() or Time.get_ticks_msec() / 1000.0 - Player.last_combat_s < 8.0
-		if m != null and m.attitude() != "hostile" and not fighting:
+		if m != null and m.attitude() != "hostile" and not fighting and not sneaking:   # hiipiessä ei lahja-/uhkauskehotetta (käyttäjä 6.12.)
 			var s := "[G] Gift   [H] Threaten"
 			return "%s (%s)
 %s" % [str(Factions.cfg()["factions"][m.faction_id()]["name"]), _attitude_fi(m.attitude()), s]
