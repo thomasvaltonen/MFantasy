@@ -144,6 +144,6 @@ static func effects_text(def: Dictionary, lvl: int) -> String:
 		if not labels.has(k):
 			continue
 		var v := float(def["effects"][k]) * lvl
-		var amount := "%d %%" % int(round(absf(v) * 100.0)) if k in DataDB.equipment["pct"] else ("%.1f" % absf(v) if absf(v) < 1.0 else "%d" % int(round(absf(v))))
+		var amount := Equipment.amount_text(absf(v), k in DataDB.equipment["pct"])
 		parts.append("%s %s%s" % [labels[k], "+" if v > 0.0 else "−", amount])
 	return "  ·  ".join(parts)

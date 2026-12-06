@@ -97,6 +97,17 @@ func describe(id: String) -> String:
 	return "  ·  ".join(texts)
 
 
+## Vaikutuksen suuruus tekstinä; nollasta poikkeava arvo ei koskaan pyöristy nollaksi.
+static func amount_text(a: float, is_pct: bool) -> String:
+	if is_pct:
+		return "%d %%" % maxi(1, int(round(a * 100.0))) if a > 0.0 else "0 %"
+	if a > 0.0 and a < 0.095:
+		return "%.2f" % maxf(a, 0.01)
+	if a < 1.0 and a > 0.0 and not is_equal_approx(a, 1.0):
+		return "%.1f" % a
+	return "%d" % int(round(a))
+
+
 ## Esineen vaikutukset osina: {text: näkyvä teksti, help: selitys (hiiren vihje)}.
 func describe_parts(id: String) -> Array:
 	var d: Dictionary = defs[id]
@@ -107,7 +118,7 @@ func describe_parts(id: String) -> Array:
 	for k in d["effects"]:
 		var v := float(d["effects"][k])
 		var sign_s := "+" if v > 0.0 else "−"
-		var shown := ("%d %%" % int(round(absf(v) * 100.0))) if k in pct else ("%d" % int(round(absf(v))))
+		var shown := amount_text(absf(v), k in pct)
 		parts.append({"text": "%s %s%s" % [labels.get(k, k), sign_s, shown], "help": str(helps.get(k, ""))})
 	for sid in d.get("skill_levels", {}):
 		parts.append({"text": "Skill: %s +%d" % [str(skill_defs[sid]["name"]), int(d["skill_levels"][sid])], "help": str(helps.get("skill", ""))})

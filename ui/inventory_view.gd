@@ -264,9 +264,7 @@ func _format(mod_key: String, v: float) -> String:
 	if absf(v) < 0.0001:
 		return "0"
 	var sign_s := "+" if v > 0.0 else "−"
-	if mod_key in DataDB.equipment["pct"]:
-		return "%s%d %%" % [sign_s, int(round(absf(v) * 100.0))]
-	return sign_s + ("%.1f" % absf(v) if absf(v) < 1.0 and not is_equal_approx(absf(v), roundf(absf(v))) else "%d" % int(round(absf(v))))
+	return sign_s + Equipment.amount_text(absf(v), mod_key in DataDB.equipment["pct"])
 
 
 func effect_rows() -> Array:
