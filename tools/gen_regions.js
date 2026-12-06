@@ -558,10 +558,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r4.spaces = spaces4; R.r4.space_links = SP4.links; R.r4._lt = {}; R.r4.glows = glows4;
   // 5.12.2026: the hall of the stone kin behind the ruin gate (decisions.md): a tall chamber west of J1, reached by a wide passage; the gate
   // opens from its west wall. Appended after the spaces so the space indices stay put; no jitter (the other passages keep their shapes).
-  c.hall(-50, 10.2, 10, 10.5, 5.5, 9.5, 2.4);
-  c.wind([-30, 9.2, 0], [-50, 9.6, 10], 2.3, 2, 3, 0, () => 0);
+  c.hall(-47, 10.15, 6.5, 16, 6.0, 13, 1.2);   // 7.12.2026: widened from 21x19 m to a quarter-sized cavern: the ruined settlement (data/ruins.json) needs streets, houses and a temple
+  c.wind([-32, 11.2, 1.5], [-38, 11.2, 3.0], 2.3, 0, 2, 0, () => 0);   // short connector at the settlement floor level (the old long tube trenched the floor)
   c.c.calm = c.c.calm || [];
-  c.c.calm.push({ center: [-50, 9.0, 10], radius: 12, min: 0.15 });   // a level built floor: the noise would heave the cobbles and pillars
+  c.c.calm.push({ center: [-47, 9.0, 6.5], radius: 18, min: 0.03 });   // a level built floor: the noise would heave the cobbles and pillars
   const sA = stub(c, [-59.5, 10], 10.2, [-1, 0], 4, "ruin", -1);   // the ruined halls' own side: the gate in the west wall of the hall
   R.r4.cave = c.bounds({ ymax: 26 });
   setTransition("r4", "from_r2", sA); R.r4.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r4").blend = 30;

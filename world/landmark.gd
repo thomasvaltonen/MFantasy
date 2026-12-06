@@ -67,29 +67,19 @@ func appraise_lines(level: int) -> Array:
 	return l2
 
 
-## The ruined hall behind the ruin gate (5.12.2026, decisions.md): the whole stone kit as one built place, not single props. A colonnaded
-## hall runs east from the gate (-x) to an altar under the guardian; a tomb niche to the north, a forge corner and a table to the south,
-## a stair that once led up, pillars fallen across the floor. World axes, metres from the hall centre. [model, height, x, z, yaw, collide]
-const HALL_PARTS := [
-	["dwarf_stone_pillar", 3.6, -4.5, 3.4, 0.0, true], ["dwarf_stone_pillar", 3.6, -1.5, 3.4, 0.0, true],
-	["dwarf_broken_stone_pillar", 2.0, 1.5, 3.4, 0.5, true], ["dwarf_stone_pillar", 3.6, 4.5, 3.4, 0.0, true],
-	["dwarf_stone_pillar", 3.6, -4.5, -3.4, 0.0, true], ["dwarf_broken_stone_pillar", 1.6, -1.5, -3.4, 1.2, true],
-	["dwarf_stone_pillar", 3.6, 1.5, -3.4, 0.0, true], ["dwarf_stone_pillar", 3.6, 4.5, -3.4, 0.0, true],
-	["dwarf_fallen_ruins", 0.8, 0.2, 1.9, 0.4, true], ["dwarf_fallen_ruins", 0.7, -2.6, -1.8, 2.1, true],
-	["dwarf_stone_altar", 1.4, 6.0, 0.0, -PI * 0.5, true], ["dwarf_guardian_statue", 3.0, 7.4, 0.0, -PI * 0.5, true],
-	["dwarf_stone_brazier", 1.5, 5.8, 2.0, 0.0, true], ["dwarf_stone_brazier", 1.5, 5.8, -2.0, 0.0, true],
-	["dwarf_stone_bowl", 0.5, 4.9, 0.9, 0.0, false],
-	["dwarf_stone_pedestal", 1.1, 6.6, 4.6, 0.0, true], ["dwarf_stone_urn", 0.9, 5.6, 5.2, 0.3, true],
-	["dwarf_stone_sarcophagus", 1.1, -4.4, 5.4, 0.3, true], ["dwarf_stone_jar", 0.8, -2.6, 6.8, 0.0, true],   # the aisle to the vault door (north wall, x 0) stays clear
-	["dwarf_stone_staircase", 1.8, 3.4, 6.0, PI, true],
-	["dwarf_stone_table", 0.9, -2.0, -5.6, 0.0, true], ["dwarf_stone_bench", 0.5, -2.0, -4.6, 0.0, true], ["dwarf_stone_bench", 0.5, -2.0, -6.6, PI, true],
-	["dwarf_stone_workbench_anvil", 1.3, 3.4, -6.0, PI, true], ["dwarf_stone_fire_pit", 0.45, 5.2, -5.4, 0.0, true],
-	["dwarf_stone_barrel", 1.0, 1.8, -6.3, 0.4, true],
-	["dwarf_stone_chest", 0.8, 6.6, -4.4, -PI * 0.5, true], ["dwarf_open_stone_chest", 0.9, 0.4, -6.4, 0.2, true],
-	["dwarf_stone_wall", 1.8, -6.6, 4.6, 0.6, true], ["dwarf_stone_wall", 1.4, -6.6, -4.6, -0.6, true],
-	["dwarf_stone_door_frame", 3.2, 8.6, 3.0, -PI * 0.5, false],
-	["dwarf_stone_torch_bracket", 0.8, 4.5, 3.0, 0.0, false],
-]
+## The stone kin's quarter behind the ruin gate (7.12.2026, decisions.md): assembled as architecture by RuinTown from data/ruins.json.
+func _build_town() -> void:
+	var reg: Node = get_parent()
+	while reg != null and not (reg is Region):
+		reg = reg.get_parent()
+	if reg == null:
+		return
+	var rg := reg as Region
+	var origin := global_position
+	var floor_at := func(x: float, z: float) -> float:
+		var g: Vector3 = rg.floor_physical(origin.x + x, origin.z + z, origin.y + 3.5)
+		return g.y - origin.y if g.y != -INF else -INF
+	RuinTown.build(self, RuinTown.load_layout("stone_quarter"), floor_at)
 
 
 ## Vartiopatsas katsoo lähimmän tunnelinsuun (siirtymän) suuntaan: patsaat ovat vanhojen vartijoiden paikkoja käytävien suulla (data/lore.md).
@@ -120,23 +110,16 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	if kind == "ruin" or kind == "dwarf_hall":
-		for rp in (RUIN_PARTS if kind == "ruin" else HALL_PARTS):
-			var part := Props.make_scene("res://assets/props_meshy/%s.glb" % rp[0], float(rp[1]), Color(0.6, 0.6, 0.62))
-			part.position = Vector3(float(rp[2]), 0.0, float(rp[3]))
-			part.rotation.y = float(rp[4])
-			add_child(part)
-			if bool(rp[5]):
-				Props.add_box_collider(part, 0.7)
-		if kind == "dwarf_hall":   # the worn cobbled aisle from the gate to the altar; a few tiles missing
-			for i in 13:
-				for j in 3:
-					if (i * 7 + j * 3) % 6 == 5:
-						continue
-					var tile := Props.make_scene("res://assets/props_meshy/dwarf_cobblestone_floor_tile.glb", 0.07, Color(0.6, 0.6, 0.62))
-					tile.position = Vector3(float(i) * 1.02 - 7.0, 0.0, float(j - 1) * 1.02)
-					tile.rotation.y = float((i + j) % 4) * PI * 0.5
-					tile.set_meta("flat", true)
-					add_child(tile)
+		if kind == "dwarf_hall":
+			_build_town()   # the stone kin's quarter: buildings, walls, street and forecourt assembled from the kit (world/ruin_town.gd, data/ruins.json)
+		else:
+			for rp in RUIN_PARTS:
+				var part := Props.make_scene("res://assets/props_meshy/%s.glb" % rp[0], float(rp[1]), Color(0.6, 0.6, 0.62))
+				part.position = Vector3(float(rp[2]), 0.0, float(rp[3]))
+				part.rotation.y = float(rp[4])
+				add_child(part)
+				if bool(rp[5]):
+					Props.add_box_collider(part, 0.7)
 	elif STATUES.has(kind):
 		var cfg: Dictionary = STATUES[kind]
 		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))

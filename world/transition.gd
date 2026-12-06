@@ -125,7 +125,12 @@ func _build_scene(rng: RandomNumberGenerator, rock: Material) -> void:
 		fv.position = deep_l + run * 1.0
 		add_child(fv)
 	if str(def.get("scene", "")) == "ruin":
+		# The way on is the gate itself (7.12.2026): the E prompt and walking-through measure to the doorway under the arch, not to the dark
+		# far round the bend, and a dark threshold fills the arch so the interact point reads at a glance.
+		_deep = position + Basis(Vector3.UP, rotation.y) * Vector3(0.0, 1.3, -1.7)
 		_build_ruin_gate.call_deferred()
+		_veil = _arch_veil(rng)
+		add_child(_veil)
 	# rubble closing a locked way: piled in the mouth
 	_rubble = Node3D.new()
 	for i in 12:
@@ -142,6 +147,31 @@ func _build_scene(rng: RandomNumberGenerator, rock: Material) -> void:
 	if _veil == null:
 		_veil = MeshInstance3D.new()
 		add_child(_veil)
+
+
+## Darkness that fills the arch's opening and fades to nothing at its edge (same look as the natural openings).
+func _arch_veil(rng: RandomNumberGenerator) -> MeshInstance3D:
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform float seed = 0.0;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float d = length(vec2(p.x * 1.15, p.y * 0.8));
+	ALBEDO = vec3(0.0);
+	ALPHA = 1.0 - smoothstep(0.78, 1.0, d);
+}
+"
+	var vm := ShaderMaterial.new()
+	vm.shader = sh
+	vm.set_shader_parameter("seed", float(rng.randi() % 100))
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(2.3, 3.0)
+	mi.mesh = qm
+	mi.material_override = vm
+	mi.position = Vector3(0.0, 1.4, -0.45)
+	return mi
 
 
 const DWARF := "res://assets/props_meshy/dwarf_%s.glb"
