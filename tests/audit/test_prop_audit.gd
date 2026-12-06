@@ -18,8 +18,12 @@ func _audit_region(rid: String) -> Array:
 		add_child_autofree(vp)
 		var r := Region.new()
 		vp.add_child(r)
+		var done := [false]
+		r.build_finished.connect(func() -> void: done[0] = true)
 		r.build(rid, false)
-		for _i in 4:
+		var g := 0
+		while not done[0] and g < 6000:   # alue rakentuu viipaleina: tarkistus vasta valmiista alueesta
+			g += 1
 			await get_tree().physics_frame
 		await get_tree().create_timer(0.4).timeout
 		var fs := PropAudit.run(r, r.get_world_3d().direct_space_state)

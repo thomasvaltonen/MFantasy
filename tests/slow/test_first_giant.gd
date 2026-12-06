@@ -16,9 +16,9 @@ func before_each() -> void:
 	add_child_autofree(vp)
 	_region = Region.new()
 	vp.add_child(_region)
-	_region.build("r2", false)
 	var done := [false]
-	_region.build_finished.connect(func() -> void: done[0] = true)
+	_region.build_finished.connect(func() -> void: done[0] = true)   # ennen rakennusta: tahdistettu rakennus lähettää signaalin heti
+	_region.build("r2", false)
 	var frames := 0
 	while not done[0] and frames < 3000:
 		frames += 1

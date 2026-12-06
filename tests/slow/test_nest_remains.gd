@@ -9,9 +9,9 @@ func test_destroyed_nest_leaves_scattered_remains() -> void:
 	add_child_autofree(vp)
 	var r := Region.new()
 	vp.add_child(r)
-	r.build("r1", false)
 	var done := [false]
-	r.build_finished.connect(func() -> void: done[0] = true)
+	r.build_finished.connect(func() -> void: done[0] = true)   # ennen rakennusta: tahdistettu rakennus lähettää signaalin heti
+	r.build("r1", false)
 	var guard := 0
 	while not done[0] and guard < 6000:
 		guard += 1

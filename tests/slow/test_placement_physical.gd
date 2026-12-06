@@ -68,6 +68,8 @@ func _phys_floor(r: Region, bb: AABB, max_rad: float = 0.8) -> float:
 
 
 func _check(r: Region, node: Node3D, label: String, out: Array, max_rad: float = 0.8) -> void:
+	if node.is_inside_tree() and not node.is_visible_in_tree():
+		return   # piilotettu osa (ei lattiaa alla, esim. rauniosalin puuttuva laatta): ei näy eikä lepää missään
 	_own = []
 	for b in [node] + node.find_children("*", "CollisionObject3D", true, false):
 		if b is CollisionObject3D:

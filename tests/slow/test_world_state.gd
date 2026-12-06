@@ -34,7 +34,7 @@ func test_population_is_deterministic_for_seed() -> void:
 	RegionGen.populate(b, "r1", DataDB.region_def("r1"), _sdf("r1"))
 	assert_eq(JSON.stringify(a.region("r1")["nests"]), JSON.stringify(b.region("r1")["nests"]))
 	assert_eq((a.region("r1")["nests"] as Array).size(), 2, "kaikki pesät sijoitettu (harvinaisia: 2 omassa huoneessaan)")
-	assert_gt((a.region("r1")["items"] as Array).size(), 5)
+	assert_gt((a.region("r1")["items"] as Array).size(), 3, "irtotavaraa on (r1:n aarrehuone poistettiin 6.12.: holvi on vain r4:ssä)")
 
 
 func test_different_seeds_give_different_worlds() -> void:
@@ -144,7 +144,7 @@ func test_floor_height_is_precise_and_loose_items_sit_on_flat_ground() -> void:
 			assert_lt(absf(p.y + Placement.SINK - y), 0.03, "%s: esine kiinni lattiassa (ero %.3f)" % [rid, p.y + Placement.SINK - y])
 			assert_true(RegionGen.is_flat(sdf, Vector3(p.x, y, p.z)), "%s: irtotavara on tasaisella paikalla" % rid)
 			checked += 1
-		assert_gt(checked, 3)
+		assert_gte(checked, 3)
 
 
 func test_floor_y_refinement_matches_surface_within_two_centimeters() -> void:

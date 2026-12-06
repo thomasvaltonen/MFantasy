@@ -41,7 +41,7 @@ func test_rare_individuals_are_the_only_exception_and_look_different() -> void:
 	var common := _enemy("test_enemy", "r1")
 	var rare := _enemy("test_enemy", "r1", true)
 	assert_gt(rare.max_hp, common.max_hp, "harvinainen yksilö on vahvempi")
-	assert_gt(rare._em.root.scale.x, common._em.root.scale.x * 1.1, "harvinainen yksilö on isompi")
+	assert_gt(rare._em.root.scale.x, common._em.root.scale.x * 1.04, "harvinainen yksilö on hieman isompi (balance.world.rare_scale 1,08, 3.12.; tunnistetaan ensisijaisesti sävystä)")
 	for c in rare.get_children():
 		assert_false(c is OmniLight3D, "harvinaisella yksilöllä ei ole valoa (pimeys on OK)")
 	assert_true((rare.appraise_lines(2)[0] as String).contains("rare"), "Arviointi mainitsee harvinaisuuden")
@@ -63,7 +63,9 @@ func test_difficulty_grows_with_depth_through_species_not_multipliers() -> void:
 			if rid in ["r4", "r5", "r6"] and Ecology.species_strength(str(m["type"])) < 20.0:
 				weak_deep += 1
 		means.append(tot / wsum)
-	for i in range(1, 5):
+	# pääreitti r1 -> r4 kovenee; r5 on vapaaehtoinen sivuhaara (kirottujen torni, decisions.md 3.12. ja 6.12.), jonka vaara on hulluudessa
+	# ja korkeudessa eikä lajien voimassa, joten sitä ei verrata syvyysjärjestykseen
+	for i in range(1, 4):
 		assert_gt(float(means[i]), float(means[i - 1]) * 0.98, "%s ei ole selvästi helpompi kuin %s" % [order[i], order[i - 1]])
-	assert_gt(float(means[4]), float(means[0]) * 3.0, "syvä alue on selvästi vaikeampi kuin aloitusalue")
+	assert_gt(float(means[3]), float(means[0]) * 3.0, "syvä alue on selvästi vaikeampi kuin aloitusalue")
 	assert_gt(weak_deep, 0, "syvemmällä on myös heikkoja lajeja (helppoa saalista)")

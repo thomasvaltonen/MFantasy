@@ -1,5 +1,6 @@
 {
- "alarm_radius": 70.0,
+ "alarm_radius": 85.0,
+ "_alarm_note": "6.12.2026: 70 -> 85 m: heimot laajenivat 3.12. (kammioita yli 70 m:n päässä johtajasta), karjaisu kattaa koko kansan (test_tribes)",
  "mind": {
   "_comment": "Heimon muisti ja valppaus (core/tribe_mind.gd). Tunnit pelitunteja, etäisyydet metrejä, patrol_s todellisia sekunteja. Arvauksia.",
   "body_alert": 0.7,

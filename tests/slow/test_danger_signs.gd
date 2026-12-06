@@ -27,9 +27,10 @@ func test_remains_ring_the_dangerous_homes() -> void:
 		gut.p("SIGNS %s: %d" % [rid, signs.size()])
 		assert_gte(signs.size(), 2, "%s: the ground warns" % rid)
 		if rid == "r2":
-			var g: Dictionary = r.def["giants"][0]
-			for s in signs:
-				var d := Vector2(s.global_position.x - float(g["pos"][0]), s.global_position.z - float(g["pos"][1])).length()
+			for s in signs:   # r2:ssa on kaksi jättiläistä (3.12.): kasa rengastaa lähintä
+				var d := INF
+				for g in r.def["giants"]:
+					d = minf(d, Vector2(s.global_position.x - float(g["pos"][0]), s.global_position.z - float(g["pos"][1])).length())
 				assert_between(d, 5.0, 24.0, "a ring, not on top of it")
 		r.get_parent().queue_free()
 		await get_tree().physics_frame

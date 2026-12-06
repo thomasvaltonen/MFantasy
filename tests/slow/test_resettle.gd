@@ -53,12 +53,14 @@ func test_unique_creatures_do_not_return() -> void:
 
 func test_arrival_enters_through_transition_away_from_player() -> void:
 	GameState.new_world(13)
-	var room: Node3D = load("res://world/world.tscn").instantiate()
+	var room: World = load("res://world/world.tscn").instantiate()
 	add_child_autofree(room)
-	for _i in 4:
+	var g := 0   # alueen rakennus etenee viipaleina (saapumispisteet ja kulkijat valmistuvat vasta lopussa): odota kuten läpipeluumittari
+	while (room.region == null or not Events.enemy_died.is_connected(room.region._on_enemy_died)) and g < 20000:
+		g += 1
 		await get_tree().physics_frame
 	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var reg := get_tree().get_first_node_in_group("regions") as Region
+	var reg := room.region
 	assert_not_null(reg, "alue on ryhmässä regions")
 	var wid := _renewable_id()
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -66,6 +68,8 @@ func test_arrival_enters_through_transition_away_from_player() -> void:
 			(e as Enemy).queue_free()
 	await get_tree().physics_frame
 	GameState.world.region("r1")["wanderers_arriving"] = [wid]
+	var far := reg.floor_at(float(reg.def["spawn"][0]), float(reg.def["spawn"][1]))   # herätyspaikka voi olla lähellä siirtymää: tulija ei ilmesty pelaajan näkyviin
+	player.global_position = far + Vector3(0, 0.2, 0)
 	reg.arrive_wanderers()
 	await get_tree().physics_frame
 	var found: Enemy = null

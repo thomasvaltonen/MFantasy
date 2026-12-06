@@ -56,7 +56,15 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary 
 	hunger = float(balance.get("hunger", {}).get("start", 80.0))
 
 
-func ctx() -> Dictionary:
+## cached = true: maailman osa (tehtävät, yhteisö, tarina, aika) lasketaan enintään kerran ruudussa. Laskurit kasvavat monta kertaa
+## ruudussa (add_counter), ja jokainen kysyi ennen tehtävien tilat alusta (noin 0,7 ms kerta; bottiajo 44 s -> 20 min, 6.12.2026).
+## Tarkat kyselyt (dialogi, osto, evoluution valinta) käyttävät tuoretta kontekstia.
+var _wctx: Dictionary = {}
+var _wctx_frame := -1
+var _wctx_world: WorldState = null
+
+
+func ctx(cached := false) -> Dictionary:
 	var sk := {}
 	for id in skills.owned:
 		sk[id] = skills.level(id)
@@ -65,6 +73,9 @@ func ctx() -> Dictionary:
 	st["size"] = form_size()   # dialogi ja ehdot: muodon koko (huppu kätkee vain pienet, ks. world.village.hood_max_size)
 	var out := {"counters": counters, "skills": sk, "stats": st, "form": form_id, "flags": flags, "pouch": pouch}
 	var world: WorldState = GameState.world
+	if world != null and cached and world == _wctx_world and Engine.get_process_frames() == _wctx_frame:
+		out.merge(_wctx)
+		return out
 	if world != null:
 		out["quests"] = Quests.states(world, self)
 		out["rank"] = Quests.rank(world)
@@ -73,6 +84,11 @@ func ctx() -> Dictionary:
 		var hr := Ecology.hour_of(world.play_seconds)
 		out["time"] = {"hour": hr, "night": 1.0 if Ecology.is_night(hr) else 0.0}
 		out["supplies"] = {"ember": Quests.supplies_ready(world, "ember"), "rite": Quests.supplies_ready(world, "rite")}
+		_wctx = {}
+		for k in ["quests", "rank", "community", "story", "time", "supplies"]:
+			_wctx[k] = out[k]
+		_wctx_world = world
+		_wctx_frame = Engine.get_process_frames()
 	return out
 
 
@@ -104,8 +120,9 @@ func form_name() -> String:
 
 func add_counter(counter: String, delta: float = 1.0) -> void:
 	counters[counter] = float(counters.get(counter, 0.0)) + delta
-	skills.on_counter(counter, delta, ctx())
-	_check_evolution_ready()
+	var c := ctx(true)
+	skills.on_counter(counter, delta, c)
+	_check_evolution_ready(c)
 
 
 ## Lajin kaadoilla ei ole XP-alennusta. Jokainen tappo käyttää täyden palkinnon.
@@ -161,9 +178,10 @@ func discovery_tier(type_id: String) -> String:
 # --- Evoluutio --------------------------------------------------------------
 
 ## Muodot, joihin voi kehittyä nyt: lähtömuoto täsmää ja ehdot täyttyvät.
-func available_forms() -> Array[String]:
+func available_forms(c: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
-	var c := ctx()
+	if c.is_empty():
+		c = ctx()
 	for id in forms:
 		var f: Dictionary = forms[id]
 		if form_id in f.get("from", []) and Conditions.evaluate(f.get("conditions", {}), c):
@@ -227,10 +245,11 @@ func _apply_evolution(id: String) -> bool:
 	return true
 
 
-func _check_evolution_ready() -> void:
-	for id in available_forms():
+func _check_evolution_ready(c: Dictionary = {}) -> void:
+	var avail := available_forms(c)
+	for id in avail:
 		seen_forms[id] = true
-	if can_evolve() and not counters.get("_evo_notified_" + form_id, false):
+	if progression.at_cap() and not avail.is_empty() and not counters.get("_evo_notified_" + form_id, false):
 		counters["_evo_notified_" + form_id] = true
 		message.emit("[Evolution is possible. Press V.]", "evolve_ready")
 

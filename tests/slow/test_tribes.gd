@@ -12,10 +12,10 @@ func before_each() -> void:
 	add_child_autofree(vp)
 	_region = Region.new()
 	vp.add_child(_region)
-	_region.build("r3", false)
 	var frames := 0
 	var done := [false]
-	_region.build_finished.connect(func() -> void: done[0] = true)
+	_region.build_finished.connect(func() -> void: done[0] = true)   # ennen rakennusta: tahdistettu rakennus lähettää signaalin heti (muuten odotettiin 3000 ruutua ja naapurit ehtivät tappaa kansalaisia)
+	_region.build("r3", false)
 	while not done[0] and frames < 3000:
 		frames += 1
 		await get_tree().physics_frame

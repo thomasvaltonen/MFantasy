@@ -86,7 +86,11 @@ func test_placement_helpers() -> void:
 
 func test_model_origins_are_at_the_base() -> void:
 	# vihollis- ja pelaajamallit: origo (jalkojen taso) on mallin pohjassa
+	# FBX-eläimet (ulkoalueen maatila ja metsätie, 29.11.): luurankomallin rajauslaatikko on sidonta-asennon tilassa eikä kerro jalkojen tasoa
+	var skin_aabb_exempt := ["animal_wolf", "animal_sheep"]
 	for id in DataDB.models:
+		if str(id) in skin_aabb_exempt:
+			continue
 		var em := EnemyModel.create(str(id), Color.WHITE, 1.0)
 		add_child_autofree(em.root)
 		await get_tree().process_frame

@@ -91,8 +91,9 @@ func test_ecosystem_stays_balanced_for_500_hours_without_player() -> void:
 
 
 func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
-	var nests := _nests("r1")
-	var prey_alone := _nests("r1")
+	# r3: ainoa alue, jossa on sekä saalistajan että sen saaliin pesä (r1:n pesät vaihtuivat 3.12. ja 5.12.)
+	var nests := _nests("r3")
+	var prey_alone := _nests("r3")
 	for n in prey_alone:
 		if str(n["species"]) == "gloom_spider":
 			n["destroyed"] = true
@@ -102,10 +103,10 @@ func test_predators_pressure_prey_but_do_not_wipe_them_out() -> void:
 	var prey_with := 0.0
 	var prey_without := 0.0
 	for n in nests:
-		if str(n["species"]) == "test_enemy":
+		if str(n["species"]) == "crystal_imp":
 			prey_with += float(n["pop"])
 	for n in prey_alone:
-		if str(n["species"]) == "test_enemy":
+		if str(n["species"]) == "crystal_imp":
 			prey_without += float(n["pop"])
 	assert_lt(prey_with, prey_without, "saalistajat pienentävät saaliiden määrää")
 	assert_gt(prey_with, 1.0, "saaliit eivät sukupuutu")
@@ -198,8 +199,10 @@ func _enter_world() -> void:
 	GameState.new_world(4321)
 	world = load("res://world/world.tscn").instantiate()
 	add_child_autofree(world)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	var g := 0   # alue rakentuu viipaleina: pesät ja asukkaat syntyvät vasta lopussa
+	while (world.region == null or not Events.enemy_died.is_connected(world.region._on_enemy_died)) and g < 20000:
+		g += 1
+		await get_tree().physics_frame
 
 
 func after_each() -> void:
@@ -243,18 +246,22 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 	await _enter_world()
 	var res: Enemy = null
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if (e as Enemy).monster_id == "test_enemy" and not (e as Enemy).is_leader:
+		if not (e as Enemy).is_leader and not (e as Enemy).dormant and not (e as Enemy).ambusher and (e as Enemy).nest_id != "":   # mikä tahansa hereillä oleva pesän asukas (aloitusalueen pesät vaihtuivat 5.12.)
 			res = e
+			break
 			break
 	assert_not_null(res)
 	for other in get_tree().get_nodes_in_group("enemies"):   # eristys: muut olennot (esim. suuret kulkijat) eivät saa vaikuttaa lepääjän kotiinpaluuseen
 		if other != res:
 			(other as Enemy).free()
-	# päivälaji: päivällä aktiivinen, yöllä lepää
-	GameState.world.play_seconds = (12.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
+	# lajin aktiivinen ikkuna datasta: keskellä se on liikkeellä, ikkunan ulkopuolella lepää
+	var win: Array = Ecology.species(res.monster_id)["active"]
+	var on_h := fposmod(float(win[0]) + fposmod(float(win[1]) - float(win[0]), 24.0) * 0.5, 24.0)
+	var off_h := fposmod(float(win[1]) + fposmod(float(win[0]) - float(win[1]), 24.0) * 0.5, 24.0)
+	GameState.world.play_seconds = (on_h - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	assert_false(res._is_resting())
-	GameState.world.play_seconds = (2.0 - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
-	assert_true(res._is_resting(), "yöllä päivälaji lepää")
+	GameState.world.play_seconds = (off_h - float(DataDB.ecology["clock"]["start_hour"]) + 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
+	assert_true(res._is_resting(), "aktiivisen ikkunan ulkopuolella asukas lepää")
 	# lepäävä palaa pesälle: kokeillaan useita lähtöpisteitä (maasto tai esine voi estää yksittäisen pisteen; testi mittaa lepoa, ei maastoa)
 	var spots: Array = []
 	for dist in [8.0, 6.0, 5.0, 4.0]:
@@ -265,6 +272,9 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 			if not h.is_empty() and absf((h["position"] as Vector3).y - res.nest_pos.y) < 1.0:
 				spots.append([dist, (h["position"] as Vector3) + Vector3(0, 0.2, 0)])
 	assert_gt(spots.size(), 0, "lattiapiste löytyi pesän läheltä")
+	# pelaaja 30 m pesän yläpuolelle kallion sisään (fysiikka pois): alle enemy_lod.freeze_dist, joten rauhallinen olento ei jäädy, eikä se näe pelaajaa
+	world.player.global_position = res.nest_pos + Vector3(0, 30.0, 0)
+	world.player.set_physics_process(false)
 	var approached := false
 	for si in mini(spots.size(), 8):
 		var start_d: float = float(spots[si * (spots.size() / mini(spots.size(), 8))][0])
@@ -282,7 +292,7 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:
 	await _enter_world()
 	var e := Enemy.new()
-	e.monster_id = "test_enemy"
+	e.monster_id = "cellar_spider"   # heikko laji: aloittava goblin ei pelota sitä, tasokattoon kasvanut pelottaa (test_enemy on nyt yhtä vahva kuin tasokaton goblin)
 	world.region.add_child(e)
 	e.nest_id = "x"
 	e.global_position = world.player.global_position + Vector3(3, 0.2, 0)
@@ -302,7 +312,13 @@ func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> 
 		(x as Enemy).free()
 	GameState.world.play_seconds = (22.0 - float(DataDB.ecology["clock"]["start_hour"])) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	var far: Vector3 = world.region.floor_at(-30.0, 2.0) + Vector3(0, 0.3, 0)
-	world.player.global_position = world.region.floor_at(36.0, 2.0) + Vector3(0, 0.3, 0)
+	# pelaaja 25-35 m päähän: kauempana (yli enemy_lod.freeze_dist) rauhalliset olennot jäätyvät eikä saalistus ala koskaan
+	for px in [-5.0, 0.0, 2.0, -8.0]:
+		var pp := world.region.floor_at(px, 2.0)
+		if pp.y != -INF:
+			world.player.global_position = pp + Vector3(0, 0.3, 0)
+			break
+	world.player.set_physics_process(false)
 	var prey := Enemy.new()
 	prey.monster_id = "test_enemy"
 	prey.nest_id = "n1"

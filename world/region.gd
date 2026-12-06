@@ -556,6 +556,14 @@ func floor_physical(x: float, z: float, hint: float) -> Vector3:
 	return Vector3(x, (hit["position"] as Vector3).y, z)
 
 
+## Onko kohdan alla oikea törmäyspinta (ei vain SDF:n arvio): kallion sisään jäänyt tasku poistetaan verkosta (CaveIslands), mutta SDF näkee sen lattiana.
+func _solid_under(p: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.8, 0), p + Vector3(0, -1.2, 0), 1)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 func floor_at(x: float, z: float) -> Vector3:
 	if forest != null and forest.owns_world(x, z):
 		var g: Variant = forest.ground_world(x, z)
@@ -1552,6 +1560,8 @@ func _spawn_tribes(st: Dictionary) -> void:
 						var q := floor_near(c.x + cos(ang) * r, c.z + sin(ang) * r, c.y + 2.0)
 						if q.y == -INF or absf(q.y - c.y) >= 1.8:   # samalla tasolla: ei seinän taakse eikä hyllylle
 							continue
+						if not _solid_under(q):
+							continue   # SDF:n lattia kallion sisäisessä taskussa, jota verkossa ei ole: olento putosi maailman läpi (test_tribes 6.12.)
 						var gap := 99.0
 						for other in stood:
 							gap = minf(gap, q.distance_to(other))

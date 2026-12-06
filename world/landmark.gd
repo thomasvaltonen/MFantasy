@@ -237,8 +237,11 @@ func _settle_parts() -> void:
 	if not ground.is_valid():
 		return
 	var local := ground
+	# rauniosali on kulhossa (lattia nousee pohjoisseinää kohti noin 2,5 m, decisions.md 6.12.): osa etsii lattiaa korkeammalta, muuten
+	# rinteen puoleiset osat eivät löytäneet lattiaa ja jäivät piiloon (test_placement, test_placement_physical 6.12.2026)
+	var lift := 3.5 if kind == "dwarf_hall" else 1.2
 	if ground_hint.is_valid():
-		var base_y := global_position.y + 1.2
+		var base_y := global_position.y + lift
 		local = func(x: float, z: float) -> Vector3: return ground_hint.call(x, z, base_y)
 	for n in get_children():
 		var node := n as Node3D
@@ -251,7 +254,7 @@ func _settle_parts() -> void:
 				reg = reg.get_parent()
 			if reg != null:
 				var rg := reg as Region
-				var by := global_position.y + 1.2
+				var by := global_position.y + lift
 				if Placement.seat_tile(node, func(x: float, z: float) -> Vector3: return rg.floor_physical(x, z, by)):
 					continue
 		if not Placement.settle_node(node, local, 1.2, INF if not node.has_meta("flat") else 0.3, true):

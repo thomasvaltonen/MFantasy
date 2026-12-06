@@ -554,7 +554,7 @@ func _physics_process(delta: float) -> void:
 				state = S.RECOVER
 				_t = 0.0
 
-	if state == S.IDLE and is_on_floor() and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:
+	if state == S.IDLE and is_on_floor() and not _climbed and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:   # kiivennyt tarkistaa silti, pääseekö kotiin (_check_stranded)
 		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
 	_step_up()
 	if _lod_scale > 1.0:
