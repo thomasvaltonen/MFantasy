@@ -2227,6 +2227,7 @@ func _die() -> void:
 	_drop_items()
 	_em.set_posture({})   # lajin asento (polvet, lantio, kädet) pois: ruumis makaa kuolema-animaation mukaan
 	if not _em.play("death", 1.4, 0.08, true):
+		_em.set_speed(0.0)   # ei kuolema-animaatiota: kävely-/juoksusilmukka ei jatku ruumiilla
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	# Kuolema-animaation lopun jälkeen ruumis lasketaan lattiaan (animaation lantion korkeus ei sovi kaikkiin malleihin)
