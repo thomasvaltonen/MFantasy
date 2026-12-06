@@ -4461,16 +4461,16 @@
    {
     "id": "w37",
     "species": "marsh_rat",
-    "space": "H",
-    "route_to": "G",
+    "space": "M",
+    "route_to": "P",
     "between": true,
     "_comment": "follows the other scavenger of the crescent (group r2_scavengers)"
    },
    {
     "id": "w38",
     "species": "marsh_rat",
-    "space": "H",
-    "route_to": "G",
+    "space": "M",
+    "route_to": "P",
     "between": true,
     "_comment": "scavenger in the crescent, lives off the tribe's leavings"
    }
