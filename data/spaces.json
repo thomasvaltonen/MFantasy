@@ -1867,9 +1867,9 @@
    {
     "id": "w20",
     "species": "skirmisher",
-    "space": "I",
-    "route_to": "Q",
-    "_comment": "solitary small hunter on the western terraces (V4)"
+    "space": "Q",
+    "route_to": "G",
+    "_comment": "solitary small hunter, moved 6.12. from the western terraces (23 m from spawn) to the far south-west hall (43 m)"
    },
    {
     "id": "w21",
