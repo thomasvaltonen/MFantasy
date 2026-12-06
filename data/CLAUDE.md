@@ -28,6 +28,9 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Pieniä salaisuuksia: piilotettuja reittejä, harvinaisia lajeja ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
 - **Seuraajia (jäsenet seuraavat pelaajaa) ei toteuteta**, ellei käyttäjä nimenomaisesti pyydä.
 
+- **Ryhmittymät ja reviirit (6.12.2026):** jokaisella luolan kulkijalla on alueella oman ryhmittymänsä koti (pesä, heimon kammio tai jättiläinen); kulkijan kotipaikka on enintään 2 tilan ja reitin pää enintään 3 tilan päässä kodista; samassa tilassa ei kulje kahden ryhmittymän kulkijoita. Yhden ryhmittymän alue on kokonaan sen reviiriä. Yksinäiset vartijat ja jättiläiset ovat poikkeuksia. Rinnakkaiselo vain perustellusti (liitto, raja, yhteinen uhka) ja kirjataan dataan kommenttina. Testi: `tests/fast/test_faction_territories.gd`.
+- **Johtaja ja seuraajat:** pesän johtaja (`leader`) ja heimon johtaja rohkaisevat lähellä olevia saman joukon jäseniä (eivät pakene), ja johtajan kaatuminen hajottaa lähellä olevat seuraajat hetkeksi pakoon (`ecology.json` awareness `leader_radius`, `leader_rout_s`); mielettömät (`fearless`) eivät reagoi.
+
 ## Alueet: gen_regions.js-työnkulku
 - `node tools/gen_regions.js` ja sen jälkeen `tools\godot.cmd --headless --path . -s tools/bake_sites.gd` (leipoo lattiakorkeudet) kirjoittavat `data/regions.json`:iin jokaisen alueen luolan (`cave`: `halls`, `tubes`, `pits`, `solids`, `areas`, kohina, rajat), `spawn`-pisteen, valot, maamerkit ja siirtymäkoordinaatit. **Alueiden muoto muutetaan skriptiin, ei käsin JSONiin** (käsin tehdyt muutokset ylikirjoittuvat).
 - `cave.areas` = asutusalueet (soikiot), joihin populaatio, esineet ja arkut sijoitetaan; ilman niitä käytetään `halls`-listaa. Jokaisella alueella on vähintään 3 asutusaluetta.

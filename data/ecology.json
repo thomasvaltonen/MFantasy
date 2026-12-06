@@ -8,7 +8,9 @@
   "nest_destroyed_radius": 24.0,
   "cooldown_s": 6.0,
   "enrage_player_radius": 26.0,
-  "noise_radius": 20.0
+  "noise_radius": 20.0,
+  "leader_radius": 14.0,
+  "leader_rout_s": 5.0
  },
  "clock": {
   "day_hours": 24,

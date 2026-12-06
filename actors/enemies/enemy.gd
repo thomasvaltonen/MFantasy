@@ -2682,7 +2682,51 @@ func _react() -> String:
 		_react_t = 1.0
 		_caution = Ecology.caution(Ecology.strength_ratio(GameState.run, monster_id))   # jatkuva: pelaajan tilastojen ja lajin kiinteän vahvuuden suhde
 		_react_cache = Ecology.reaction_of(_caution)
+		if _react_cache == "flee" and _leader_near() != null:
+			_react_cache = "normal"   # johtajan lähellä seuraaja pitää pintansa (hierarkia: vahvempi antaa heikommalle rohkeutta)
 	return _react_cache
+
+
+# --- Johtaja ja seuraajat (6.12.2026, decisions.md) -------------------------------------------------
+# Pesän johtaja (is_leader) tai heimon johtaja (tribe_leader) ja saman pesän/heimon heikommat jäsenet: johtajan lähellä seuraajat eivät pakene,
+# ja johtajan kaatuessa lähellä olevat seuraajat hajoavat hetkeksi pakoon. Mielettömät (fearless) eivät pelkää kumpaakaan.
+
+func _same_band(o: Enemy) -> bool:
+	if o == null or o == self:
+		return false
+	if nest_id != "" and o.nest_id == nest_id and o.region_id == region_id:
+		return true
+	return has_meta("tribe_of") and o.has_meta("tribe_of") and str(get_meta("tribe_of")) == str(o.get_meta("tribe_of"))
+
+
+func _is_band_leader(o: Enemy) -> bool:
+	return o != null and (o.is_leader or o.has_meta("tribe_leader"))
+
+
+## Elävä oman joukon johtaja lähellä (data/ecology.json awareness.leader_radius), tai null.
+func _leader_near() -> Enemy:
+	if is_leader or has_meta("tribe_leader") or (nest_id == "" and not has_meta("tribe_of")):
+		return null
+	var r := float(Awareness.cfg().get("leader_radius", 14.0))
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e != null and not e.is_dead and _is_band_leader(e) and _same_band(e) and e.global_position.distance_to(global_position) < r:
+			return e
+	return null
+
+
+## Kuoliko oman joukon johtaja: seuraaja pakenee hetken (ei johtaja itse, ei mieletön). Palauttaa true, jos reagoi.
+func _leader_fell(dead: Enemy) -> bool:
+	if dead == null or not _is_band_leader(dead) or not _same_band(dead) or is_leader or has_meta("tribe_leader"):
+		return false
+	if bool(Ecology.species(monster_id).get("fearless", false)):
+		return false
+	if dead.global_position.distance_to(global_position) > float(Awareness.cfg().get("leader_radius", 14.0)) * 1.5:
+		return false
+	sleeping = false
+	_find_player()
+	_begin_flee(_player if _player_alive() else dead, float(Awareness.cfg().get("leader_rout_s", 5.0)), false)
+	return true
 
 
 ## Varovainen laji ei aloita hyökkäystä: mitä enemmän pelaaja ylittää lajin, sitä useampi yksilö (yksilön oma rohkeus `_nerve`) jättää hyökkäämättä.
@@ -2833,6 +2877,8 @@ var _aware_cd_until := 0.0
 
 func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool:
 	var now := Time.get_ticks_msec() / 1000.0
+	if kind == "death" and not is_dead and not is_giant and not dormant and _leader_fell(source as Enemy):
+		return true   # johtajan kaatuminen hajottaa joukon (myös kesken taistelun)
 	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
 		return false
 	var info := Ecology.species(monster_id)

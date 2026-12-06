@@ -1796,8 +1796,8 @@
    {
     "id": "w11",
     "species": "skirmisher",
-    "space": "U",
-    "route_to": "U"
+    "space": "J",
+    "route_to": "F"
    },
    {
     "id": "w3",
@@ -1820,8 +1820,8 @@
    {
     "id": "w8",
     "species": "slag_spider",
-    "space": "T",
-    "route_to": "L",
+    "space": "L",
+    "route_to": "T",
     "grazing": true,
     "grazing_spots": [
      [
@@ -1834,8 +1834,8 @@
    {
     "id": "w9",
     "species": "skirmisher",
-    "space": "N",
-    "route_to": "O"
+    "space": "K",
+    "route_to": "L"
    }
   ],
   "sentinels": [
@@ -6585,8 +6585,8 @@
    {
     "id": "w1",
     "species": "crystal_imp",
-    "space": "E",
-    "route_to": "J"
+    "space": "N",
+    "route_to": "P"
    },
    {
     "id": "w2",
@@ -6608,7 +6608,7 @@
     ],
     "species": "skirmisher",
     "space": "G",
-    "route_to": "N"
+    "route_to": "I"
    },
    {
     "id": "w5",
@@ -6617,8 +6617,8 @@
      -2.5
     ],
     "species": "crystal_imp",
-    "space": "S",
-    "route_to": "Q"
+    "space": "T",
+    "route_to": "O"
    },
    {
     "id": "w6",
@@ -6629,7 +6629,7 @@
    {
     "id": "we1",
     "space": "M",
-    "route_to": "G",
+    "route_to": "P",
     "species": "crystal_imp"
    },
    {
@@ -8320,24 +8320,24 @@
     "id": "w1",
     "species": "young_golem",
     "space": "C",
-    "route_to": "F",
+    "route_to": "B",
     "grazing": true
    },
    {
     "id": "w2",
-    "species": "crystal_imp",
+    "species": "young_golem",
     "space": "Z",
     "route_to": "K"
    },
    {
     "id": "w3",
-    "species": "crystal_imp",
+    "species": "young_golem",
     "space": "E",
-    "route_to": "C"
+    "route_to": "A"
    },
    {
     "id": "w4",
-    "species": "skirmisher",
+    "species": "cinder_imp",
     "space": "F",
     "route_to": "D",
     "off": [
@@ -8347,13 +8347,13 @@
    },
    {
     "id": "w5",
-    "species": "skirmisher",
+    "species": "cinder_imp",
     "space": "G",
     "route_to": "D"
    },
    {
     "id": "w6",
-    "species": "rock_lizard",
+    "species": "cinder_imp",
     "space": "J",
     "route_to": "I"
    },
@@ -8361,13 +8361,7 @@
     "id": "we1",
     "space": "M",
     "route_to": "W",
-    "species": "crystal_imp"
-   },
-   {
-    "id": "we3",
-    "space": "T",
-    "route_to": "K",
-    "species": "rock_lizard"
+    "species": "young_golem"
    }
   ],
   "sentinels": [
