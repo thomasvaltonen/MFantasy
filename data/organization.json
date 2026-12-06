@@ -26,6 +26,8 @@
       "groups": [
         {"id": "r2_north_hunters", "behavior": "pack", "leader": "w12", "members": ["w8"], "_comment": "hunting pair out of the northern colony, off the through-route (fast: avoid, do not outrun)"},
         {"id": "r2_east_route_pair", "behavior": "pack", "leader": "w13", "members": ["w35"], "_comment": "slow pair on the eastern stretch of the through-route (slower than the player)"},
+        {"id": "r2_south_pair", "behavior": "pack", "leader": "w11", "members": ["w14"], "_comment": "slow pair on the through-route: the starting form picks it off by sneaking, the first evolution fights it openly"},
+        {"id": "r2_gully_pair", "behavior": "pack", "leader": "w34", "members": ["w39"], "_comment": "slow pair by the shafts toward the stone halls"},
         {"id": "r2_scavengers", "behavior": "scavengers", "leader": "w38", "members": ["w37"], "_comment": "two scavengers between the territories, weak prey that answers together"}
       ]
     }

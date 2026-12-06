@@ -4,7 +4,12 @@ extends Node
 ## is recorded with the moment it reached the player, through every real path (its group, its nest's response, combat noise, alarms, leaders,
 ## rising dead), so the roster is the actual encounter, not one creature or one nest on its own. The roster is then judged for every profile
 ## in balance.json encounter.profiles (core/encounter.gd).
-## Use: godot --headless --fixed-fps 60 --path . debug/encounter_probe.tscn -- <region> list|<anchor id> [seed]
+## Use: godot --headless --fixed-fps 60 --path . debug/encounter_probe.tscn -- <region> list|<anchor id> [seed] [open|sneak]
+## sneak: the pick-off chain. The player starts unseen behind the target, crouched, and opens with a sneak strike (heavy attack x sneak_attack_mult,
+## the probe profile). A target that survives turns it into a fight. A kill is followed by slipping away (GETAWAY_M from the body, away from the
+## others) and watching: if anyone comes after the player, the fight starts there with whoever comes; if they only search, the player waits for
+## the place to calm down and sneaks on the nearest unaware creature by the body. So the result shows how many fall one by one before a fight
+## (`picked`) and the fight that is left, which is what is judged.
 ## Prints one line "ANCHORS [...]" (list) or "ENCOUNTER {...}" (one fight). tools/encounter_census.js runs them all.
 
 const CHASE_STATES := [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER, Enemy.S.STAGGER, Enemy.S.HUNT, Enemy.S.ADV, Enemy.S.SPECIAL]
@@ -30,6 +35,15 @@ var _rng := RandomNumberGenerator.new()
 var _running := false
 var _swings := 0
 var _landed := 0
+var _sneak := false
+var _picked: Array = []         # sneak kills before any fight started: [{species, kind, t}]
+var _clock := 0.0               # seconds since the first strike (pick-off chain)
+
+const PICK_MAX := 8
+const GETAWAY_M := 10.0
+const GETAWAY_S := 8.0
+const SETTLE_S := 30.0
+const NEXT_R := 16.0
 
 
 func _ready() -> void:
@@ -37,6 +51,7 @@ func _ready() -> void:
 	var region_id: String = args[0] if args.size() > 0 else "r1"
 	var anchor_id: String = args[1] if args.size() > 1 else "list"
 	var seed_v := int(args[2]) if args.size() > 2 else 1
+	_sneak = args.size() > 3 and args[3] == "sneak"
 	_cfg = DataDB.balance["encounter"]["probe"]
 	_form = str(_cfg["form"])
 	_level = int(_cfg["level"])
@@ -81,11 +96,18 @@ func _ready() -> void:
 		target.global_position = (_anchor["move_to"] as Vector3) + Vector3(0, 0.3, 0)
 		target.velocity = Vector3.ZERO
 	var nav := reg.get_world_3d().navigation_map
+	Events.took_damage.connect(_on_hurt)
+	if _sneak:
+		if not target.is_unaware():
+			print("ENCOUNTER ", JSON.stringify({"anchor": anchor_id, "error": "target already aware"}))
+			get_tree().quit()
+			return
+		_pick_off(target, nav)
+		return
 	at = NavigationServer3D.map_get_closest_point(nav, at)
 	_player.global_position = at + Vector3(0, 0.5, 0)
 	_player.velocity = Vector3.ZERO
 	await get_tree().physics_frame
-	Events.took_damage.connect(_on_hurt)
 	target.sleeping = false
 	target.dormant = false
 	target._find_player()
@@ -189,6 +211,119 @@ func _beside(origin: Vector3, want: Vector3) -> Vector3:
 
 
 var _hits: Array = []
+
+
+## The pick-off chain (sneak mode, see the top of the file).
+func _pick_off(target: Enemy, nav: RID) -> void:
+	var opener := float(Matchup.fighter(_form, _level)["opener"])
+	for _i in PICK_MAX:
+		_player._sneak_toggle = true
+		_player.sneaking = true
+		var at := NavigationServer3D.map_get_closest_point(nav, target.global_position - target.forward() * 1.6)   # behind it, in reach of the heavy attack
+		_player.global_position = at + Vector3(0, 0.5, 0)
+		_player.velocity = Vector3.ZERO
+		var rec := {"species": target.monster_id, "kind": _kind(target), "chase": 0.0, "at": 0.0, "until": -1.0, "dist0": 1.6,
+			"died": -1.0, "strikes": 0, "near_s": 0.0, "hp": target.max_hp, "last": -1, "opened": true}
+		target.take_hit(opener, _player.global_position, 0.0, true, true, false, _player)
+		if not target.is_dead:
+			_rec[target.get_instance_id()] = rec   # it survived the opener: the fight starts on it
+			_swing_t = float(DataDB.balance["player"]["heavy"]["recovery"])
+			_running = true
+			return
+		var body := target.global_position
+		_picked.append({"species": target.monster_id, "kind": _kind(target), "t": snappedf(_clock, 0.1)})
+		_player._sneak_toggle = true
+		_player.sneaking = true
+		var away := NavigationServer3D.map_get_closest_point(nav, body + _away_dir(body, at) * GETAWAY_M)
+		_player.global_position = away + Vector3(0, 0.5, 0)
+		if await _watch(GETAWAY_S, Vector3.INF) or await _watch(SETTLE_S, body):
+			_running = true   # someone came after the player: the fight starts with whoever comes
+			return
+		var gid := target.group_id
+		var nid := target.nest_id
+		target = _next_target(body, gid, nid)
+		var waited := 0
+		while target == null and waited < 3 and _kin_left(gid, nid):
+			waited += 1   # the rest of its group or nest is busy (hunting, searching further away): wait for it, still hidden
+			if await _watch(10.0, Vector3.INF):
+				_running = true
+				return
+			target = _next_target(body, gid, nid)
+		if target == null and OS.has_environment("PROBE_TRACE"):
+			for o in get_tree().get_nodes_in_group("enemies"):
+				var e := o as Enemy
+				if e != null and not e.is_dead and (e.group_id == gid or e.global_position.distance_to(body) < 30.0):
+					print("TRACE ", e.monster_id, " group=", e.group_id, " state=", e.state, " d=", snappedf(e.global_position.distance_to(body), 0.1), " sleeping=", e.sleeping)
+		if target == null:
+			break
+	_finish()
+
+
+## Waits up to `secs` with the player crouched and still. True when a creature comes after the player (not one chasing another creature).
+## With `calm_at` set, stops early once nothing within 25 m of it is searching or fighting any more.
+func _watch(secs: float, calm_at: Vector3) -> bool:
+	var w := 0.0
+	while w < secs:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		w += dt
+		_clock += dt
+		_player.velocity = Vector3.ZERO
+		_player.run.progression.level = _level
+		var busy := false
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var e := o as Enemy
+			if e == null or e.is_dead:
+				continue
+			if e._prey != null and is_instance_valid(e._prey):
+				continue
+			if e.state in CHASE_STATES and e.global_position.distance_to(_player.global_position) < 60.0:
+				return true
+			if calm_at != Vector3.INF and not e.is_unaware() and not e.sleeping and e.global_position.distance_to(calm_at) < 25.0:
+				busy = true
+		if calm_at != Vector3.INF and not busy and w > 3.0:
+			return false
+	return false
+
+
+func _kin_left(group: String, nest: String) -> bool:
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e != null and not e.is_dead and ((group != "" and e.group_id == group) or (nest != "" and e.nest_id == nest)):
+			return true
+	return false
+
+
+## Away from the creatures still standing by the body (else back the way the player came).
+func _away_dir(body: Vector3, came_from: Vector3) -> Vector3:
+	var sum := Vector3.ZERO
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e != null and not e.is_dead and e.global_position.distance_to(body) < NEXT_R:
+			sum += e.global_position - body
+	var d := -sum if sum.length() > 0.1 else came_from - body
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.01 else Vector3.BACK
+
+
+## The next one to sneak on: the nearest unaware one of the same group or nest (it may have walked on), else the nearest unaware creature by
+## the body. A group member that is not unaware (searching, alarmed) is waited for in _watch, so here it ends the chain only if it never calms.
+func _next_target(body: Vector3, group: String, nest: String) -> Enemy:
+	var best: Enemy = null
+	var bd := INF
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e == null or e.is_dead or e.is_giant or not e.is_unaware():
+			continue
+		var d := Vector2(e.global_position.x - body.x, e.global_position.z - body.z).length()
+		var same := (group != "" and e.group_id == group) or (nest != "" and e.nest_id == nest)
+		if not same and (d > NEXT_R or absf(e.global_position.y - body.y) > 4.0):
+			continue
+		var score := d - (1000.0 if same else 0.0)
+		if score < bd:
+			bd = score
+			best = e
+	return best
 
 
 func _on_hurt(type: String, amount: float) -> void:
@@ -299,7 +434,8 @@ func _finish() -> void:
 		joined.append(r)
 		if float(r["at"]) >= 0.0:
 			var cyc := float(r["near_s"]) / float(r["strikes"]) if int(r["strikes"]) >= 2 else 0.0
-			roster.append({"species": r["species"], "at": r["at"], "until": r["until"] if float(r["until"]) >= 0.0 else INF, "cycle": cyc})
+			roster.append({"species": r["species"], "at": r["at"], "until": r["until"] if float(r["until"]) >= 0.0 else INF, "cycle": cyc,
+				"opened": bool(r.get("opened", false))})
 	var judged := {}
 	for p in DataDB.balance["encounter"]["profiles"]:
 		var ev := Encounter.evaluate(str(p[0]), int(p[1]), roster)
@@ -307,7 +443,7 @@ func _finish() -> void:
 	var hist := {}
 	for n in _attack_hist:
 		hist[str(n)] = snappedf(float(_attack_hist[n]), 0.1)
-	print("ENCOUNTER ", JSON.stringify({"anchor": _anchor["id"], "joined": joined.size(), "engaged": roster.size(), "roster": joined,
+	print("ENCOUNTER ", JSON.stringify({"anchor": _anchor["id"], "sneak": _sneak, "picked": _picked, "joined": joined.size(), "engaged": roster.size(), "roster": joined,
 		"measured": {"secs": snappedf(_t, 0.1), "damage_share": snappedf(_damage / _max_hp, 0.01), "would_die_s": snappedf(_die_at, 0.1),
 			"peak_attacking": _peak, "attacking_s": hist, "max_hp": _max_hp, "player_hit": _hit, "swings": _swings, "landed": _landed, "hits": _hits}, "judged": judged}))
 	get_tree().quit()

@@ -51,7 +51,9 @@ static func fighter(form: String, level: int) -> Dictionary:
 	var st := stats_of(form, level)
 	var attack := 1.0 + float(combat["attack_stat_scale"]) * (float(st["attack"]) - float(combat["base_attack"]))
 	var defense := 1.0 + float(combat["defense_stat_scale"]) * (float(st["defense"]) - float(combat["base_defense"]))
-	return {"hp": float(st["max_hp"]), "hit": float(DataDB.balance["player"]["light"]["damage"]) * maxf(attack, 0.1), "defense": defense}
+	var pl: Dictionary = DataDB.balance["player"]
+	return {"hp": float(st["max_hp"]), "hit": float(pl["light"]["damage"]) * maxf(attack, 0.1), "defense": defense,
+		"opener": float(pl["heavy"]["damage"]) * maxf(attack, 0.1) * float(combat["sneak_attack_mult"])}   # sneak strike with the heavy attack
 
 
 ## Damage one hit of the species does to this fighter (defense and the minimum share applied).

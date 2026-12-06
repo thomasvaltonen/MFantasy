@@ -1772,8 +1772,10 @@
     "night_route_to": "E",
     "territory": 7,
     "den": "shaft",
-    "leader": "brood_warden",
-    "leader_chance": 1.0
+    "cap": 2,
+    "start": 2,
+    "guards": 1,
+    "_comment": "minor nest (organization.json): a hunting pair living in the shaft, no separate leader; whole nest challenging for the second evolution, its forager alone for the first (V5, 6.12.2026)"
    }
   },
   "wanderers": [
@@ -2203,7 +2205,7 @@
     "home_spaces": [
      "S",
      "N",
-     "E", "G"
+     "E"
     ],
     "spaces": [
      "S",
@@ -4380,11 +4382,12 @@
    },
    {
     "id": "w10",
-    "species": "slag_spider",
+    "species": "glow_spider",
     "space": "Y",
     "route_to": "Z",
-    "territory_id": "north"
-   },
+    "territory_id": "north",
+      "_comment": "a fast single off the through-route: a first-evolution hunt, too much for the starting form in the open"
+    },
    {
     "id": "w12",
     "species": "glow_spider",
@@ -4409,17 +4412,27 @@
    {
     "id": "w14",
     "species": "slag_spider",
-    "space": "G",
+    "space": "S",
     "route_to": "E",
-    "territory_id": "east"
-   },
+    "territory_id": "east",
+      "_comment": "follows w11: slow pair on the through-route (group r2_south_pair)"
+    },
    {
     "id": "w34",
     "species": "slag_spider",
     "space": "J",
     "route_to": "K",
-    "territory_id": "north"
-   },
+    "territory_id": "north",
+      "_comment": "leads the slow pair of the gully by the shafts (group r2_gully_pair)"
+    },
+    {
+    "id": "w39",
+    "species": "slag_spider",
+    "space": "J",
+    "route_to": "K",
+    "territory_id": "north",
+      "_comment": "follows w34 (group r2_gully_pair)"
+    },
    {
     "id": "w35",
     "species": "slag_spider",

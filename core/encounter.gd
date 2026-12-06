@@ -8,10 +8,11 @@ extends RefCounted
 
 
 ## `roster`: [{species, at (s when it reaches the player), until (s when it leaves the fight, optional), cycle (s between its attacks as measured
-## in the game, optional; without it the data timings are used, which are far slower than the game: measured 6.12.2026)}].
+## in the game, optional; without it the data timings are used, which are far slower than the game: measured 6.12.2026), opened (true: the
+## player opened the fight on it with a sneak strike, Matchup.fighter opener; the arrival times of the others come from the same measurement)}].
 ## Returns {win (0..1), hp_left (mean share of hp left in won fights), secs (mean length of won fights), peak (most creatures attacking at once),
 ## xp, class (favorable / challenging / dangerous / overwhelming)}.
-static func evaluate(form: String, level: int, roster: Array, surprise := false, seed_v := 1) -> Dictionary:
+static func evaluate(form: String, level: int, roster: Array, seed_v := 1) -> Dictionary:
 	var cfg: Dictionary = DataDB.balance["encounter"]
 	var mcfg: Dictionary = DataDB.balance["matchup"]
 	var me := Matchup.fighter(form, level)
@@ -21,7 +22,8 @@ static func evaluate(form: String, level: int, roster: Array, surprise := false,
 		var sp := str(r["species"])
 		var m: Dictionary = DataDB.monsters[sp]
 		foes.append({"hp": float(m["max_hp"]), "at": float(r.get("at", 0.0)), "until": float(r.get("until", INF)),
-			"taken": Matchup.damage_taken(me, sp), "cycle": float(r["cycle"]) if float(r.get("cycle", 0.0)) > 0.0 else Matchup.enemy_cycle_s(sp)})
+			"taken": Matchup.damage_taken(me, sp), "cycle": float(r["cycle"]) if float(r.get("cycle", 0.0)) > 0.0 else Matchup.enemy_cycle_s(sp),
+			"opened": bool(r.get("opened", false))})
 		xp += float(m.get("xp", 0.0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
@@ -38,10 +40,9 @@ static func evaluate(form: String, level: int, roster: Array, surprise := false,
 		var next_hit: Array = []
 		for f in foes:
 			left.append(float(f["hp"]))
-			next_hit.append(float(f["at"]) + float(mcfg["enemy_first_s"]) + (float(mcfg["surprise_head_start_s"]) if surprise else 0.0))
-		if surprise and not foes.is_empty():
-			var first := _first_arrival(foes)
-			left[first] = float(left[first]) - float(me["hit"]) * float(DataDB.balance["combat"]["sneak_attack_mult"])
+			next_hit.append(float(f["at"]) + float(mcfg["enemy_first_s"]))
+			if bool(f["opened"]):
+				left[left.size() - 1] = float(f["hp"]) - float(me["opener"])
 		var t := 0.0
 		var swing_t := 0.0
 		while t < horizon and hp > 0.0:
@@ -91,10 +92,3 @@ static func classify(win: float, hp_left: float) -> String:
 			return str(c["id"])
 	return "overwhelming"
 
-
-static func _first_arrival(foes: Array) -> int:
-	var best := 0
-	for k in foes.size():
-		if float(foes[k]["at"]) < float(foes[best]["at"]):
-			best = k
-	return best

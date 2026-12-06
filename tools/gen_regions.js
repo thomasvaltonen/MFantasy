@@ -967,6 +967,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     if (!DENS[np.den]) throw new Error("tuntematon pesämuoto: " + np.den);
     DENS[np.den](ctx);
     n.den.kind = np.den;
+    for (const k of ["cap", "start", "guards"]) if (np[k] !== undefined) n[k] = np[k];   // nest size set in spaces.json wins (docs/suunnitelma_ekosysteemi.md V5: nest tiers)
     if (np.platform_r) n.platform_r = np.platform_r;   // pienen kammion pesä: leveämpi tasainen alusta (r5 n2, test_region_layout)
     if (np.style) n.style = np.style;
     cave.platforms.push({ center: [n.pos[0], n.pos[2]], y: n.pos[1], radius: n.platform_r || 1.6, height: 3.0 });

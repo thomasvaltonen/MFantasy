@@ -1,5 +1,7 @@
 // Encounter census (docs/suunnitelma_ekosysteemi.md): every fight spot of a region measured in the game (debug/encounter_probe.tscn), one Godot run each.
-// Use: node tools/encounter_census.js [region=r1] [seed=1] [parallel=3]
+// Use: node tools/encounter_census.js [region=r1] [seed=1] [parallel=3] [open|sneak]
+// sneak: the pick-off chain (debug/encounter_probe.gd): sneak kills one by one until someone catches the player; picked = how many fell first.
+// Written as <region>_s<seed>_sneak.json.
 // Writes debug/encounters/<region>_s<seed>.json and prints one row per spot plus the class counts per player profile.
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -8,10 +10,11 @@ const path = require('path');
 const region = process.argv[2] || 'r1';
 const seed = process.argv[3] || '1';
 const parallel = parseInt(process.argv[4] || '3', 10);
+const mode = process.argv[5] || 'open';
 
 function run(anchor) {
   return new Promise((resolve) => {
-    const p = spawn('cmd', ['/c', 'tools\\godot.cmd', '--headless', '--fixed-fps', '60', '--path', '.', 'debug/encounter_probe.tscn', '--', region, anchor, seed]);
+    const p = spawn('cmd', ['/c', 'tools\\godot.cmd', '--headless', '--fixed-fps', '60', '--path', '.', 'debug/encounter_probe.tscn', '--', region, anchor, seed, mode]);
     let out = '';
     p.stdout.on('data', (d) => { out += d; });
     p.stderr.on('data', (d) => { out += d; });
@@ -42,15 +45,15 @@ function run(anchor) {
   await Promise.all(Array.from({ length: parallel }, worker));
   results.sort((a, b) => String(a.anchor).localeCompare(String(b.anchor)));
   fs.mkdirSync('debug/encounters', { recursive: true });
-  const file = path.join('debug/encounters', `${region}_s${seed}.json`);
+  const file = path.join('debug/encounters', `${region}_s${seed}${mode === 'sneak' ? '_sneak' : ''}.json`);
   fs.writeFileSync(file, JSON.stringify(results, null, 1));
   const profiles = Object.keys((results.find((r) => r.judged) || {}).judged || {});
-  console.log(['spot', 'joined', 'engaged', 'peak', 'dies_s', ...profiles].join('\t'));
+  console.log(['spot', 'picked', 'joined', 'engaged', 'peak', 'dies_s', ...profiles].join('\t'));
   const counts = {};
   for (const r of results) {
     if (r.error) { console.log([r.anchor, 'ERROR', JSON.stringify(r.tail || r.error)].join('\t')); continue; }
     const m = r.measured;
-    console.log([r.anchor, r.joined, r.engaged, m.peak_attacking, m.would_die_s < 0 ? '-' : m.would_die_s, ...profiles.map((p) => `${r.judged[p].class.slice(0, 4)} ${Math.round(r.judged[p].win * 100)}%`)].join('\t'));
+    console.log([r.anchor, (r.picked || []).length, r.joined, r.engaged, m.peak_attacking, m.would_die_s < 0 ? '-' : m.would_die_s, ...profiles.map((p) => `${r.judged[p].class.slice(0, 4)} ${Math.round(r.judged[p].win * 100)}%`)].join('\t'));
     for (const p of profiles) { counts[p] = counts[p] || {}; counts[p][r.judged[p].class] = (counts[p][r.judged[p].class] || 0) + 1; }
   }
   console.log('classes per profile:');

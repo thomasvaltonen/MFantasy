@@ -133,7 +133,7 @@
     "rounds": 200,
     "horizon_s": 120.0,
     "classes": [{"id": "favorable", "win": 0.85, "hp_left": 0.4}, {"id": "challenging", "win": 0.5}, {"id": "dangerous", "win": 0.15}],
-    "profiles": [["goblin_weak", 15], ["goblin_weak", 20], ["goblin_brute", 1], ["goblin_shadow", 1], ["goblin_brute", 10]],
+    "profiles": [["goblin_weak", 15], ["goblin_weak", 20], ["goblin_brute", 1], ["goblin_shadow", 1], ["goblin_brute", 10], ["goblin_crusher", 1], ["goblin_warlord", 1]],
     "probe": {"secs": 45.0, "after_clear_s": 8.0, "reach_m": 2.6, "attack_m": 4.0, "form": "goblin_weak", "level": 15}
   },
   "matchup": {"_comment": "Fight estimate (core/matchup.gd): guesses about how fights go, not playtested.", "rounds": 400, "player_swing_s": 0.45, "player_hit_chance": 0.8, "enemy_hit_chance": 0.65, "enemy_gap_s": 0.8, "enemy_first_s": 0.8, "surprise_head_start_s": 0.8},

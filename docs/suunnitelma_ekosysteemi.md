@@ -69,6 +69,23 @@ Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas 
 - Mittarin korjaus: olento, joka jahtaa toista olentoa (ryhmittymien sota, saalis), ei ole pelaajan taistelun liittyjä (`debug/encounter_probe.gd`). Heimosalien ankkurit `t:<heimo>:<tila>`.
 - Avoin: heimon oma hälytys (johtajan karjaisu 70 m) ei vielä kulje hälytysportaiden kautta.
 
+## Etenemisportaat (käyttäjä 6.12. ilta)
+
+Taso kerrallaan ja alue kerrallaan. Hiiviskely tekee jokaisesta portaasta yhtä helpomman (käyttäjä: "with sneaking a patrol should be doable in the level 15-20").
+
+| Vaihe | Avoin taistelu | Hiipien (porras helpompi) |
+|---|---|---|
+| Aloitusmuoto L15–20 | yksinäiset, heikot parit, pesän laidalta yksi | partiot ja parit (poiminta yksi kerrallaan) |
+| 1. evoluutio L1–10 | partiot ja parit, pesän laita + tutkijat | koko pieni pesä |
+| 2. evoluutio | koko pieni pesä (challenging) | linnakkeen laita ja ruokareitti |
+| 3. evoluutio | linnakkeen ydin ja johtaja | – |
+
+Ensimmäisen evoluution ei pidä kaataa kokonaista pesää avoimesti (käyttäjä 6.12.). Alueet portaina: r1 = aloitusmuodon alue; r2 = pääosin 1. evoluution alue, mutta r1:n puoleisessa päässä muutama aloitusmuodon saalis, ettei siirtymä ole seinä, ja hiipien aloitusmuoto pärjää syvemmälläkin.
+
+Mittaus: `node tools/encounter_census.js <alue> 1 3 sneak` = poimintaketju (`debug/encounter_probe.gd`): pelaaja aloittaa kyyryssä kohteen takaa hiipivällä raskaalla iskulla; jos kohde kuolee, pelaaja vetäytyy 10 m näkyvistä ja katsoo, lähteekö joku perään; jos ei, odottaa paikan rauhoittumista ja hiipii seuraavan (saman ryhmän tai pesän jäsen ensin, muuten lähin tietämätön 16 m sisällä). Vain alkava taistelu arvioidaan. Rajaus: lähestymistä ei mitata (pelaaja asetetaan suoraan kohteen taakse). Profiilit lisätty: goblin_crusher L1, goblin_warlord L1. Pikakokeilu ilman maailmaa: `debug/encounter_whatif.tscn -- "laji@saapuminen,..."`.
+
+Löydös r1:ssä: luurankopartio (3) puretaan hiipien takapäästä: kaksi pientä kaatuu yhdellä iskulla huomaamatta (vain sama laji reagoi toverin kuolemaan, ja se näkee pelaajan vain, jos katsoo), johtaja jää iskusta 1 hp:hen. Johtajasta aloittaminen epäonnistuu (selviää ja hälyttää ryhmän).
+
 ## V5 pesärakenne, V6 tavoitteet
 
 - V3: `organization.json` `groups`: {id, region, members (kulkija-id:t), leader, behavior (patrol / pack / scavengers …)}. Liikkuvat yhdessä (seuraajat johtajan reitillä muodostelmassa), hälyttävät yhdessä (porras 3). Lajikohtainen käytös myöhemmin taistelukoordinaation kanssa.
