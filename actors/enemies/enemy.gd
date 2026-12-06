@@ -3219,6 +3219,8 @@ func _tick_scent_investigation(delta: float) -> void:
 	_move_to(_hunt_goal, _chase_speed() * float(h["scent_move_mult"]), delta)
 
 
+func _tick_hunt(delta: float) -> void:
+	_t += delta
 	if (provoked or _aggro_t > 0.0) and _can_notice_player():
 		_notice()
 		return
