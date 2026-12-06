@@ -42,7 +42,7 @@
   }
  },
  "goblin_brute": {
-  "model": "goblin_strength_1",
+  "model": "goblin_sturdy",
   "name": "Brute Goblin",
   "tier": 1,
   "level_cap": 24,

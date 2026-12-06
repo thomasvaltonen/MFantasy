@@ -1,5 +1,5 @@
 extends Node
-## Kehittäjätyökalu: kuvat pelaajan muodoista (malli ja animaatiot). Käyttö: godot --path . debug/form_shot.tscn -- <kuvan-etuliite> [muodot pilkulla]
+## Kehittäjätyökalu: kuvat pelaajan muodoista (malli ja animaatiot). Käyttö: godot --path . debug/form_shot.tscn -- <kuvan-etuliite> [muodot pilkulla] [animaatiot pilkulla, esim. jog,telegraph]
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	GameState.new_world(7)
@@ -28,4 +28,12 @@ func _ready() -> void:
 			await get_tree().physics_frame
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s_%s.png" % [a[0], fid])
+		if a.size() > 2 and p._em != null:
+			for an in a[2].split(","):
+				p._em.play(an)
+				for _i in 24:
+					await get_tree().physics_frame
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png("%s_%s_%s.png" % [a[0], fid, an])
+			p._em.play("idle")
 	get_tree().quit()

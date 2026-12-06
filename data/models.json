@@ -826,6 +826,56 @@
    "range": 9
   }
  },
+ "goblin_sturdy": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/generated/goblin_sturdy/goblin_sturdy_rigged.scn",
+  "scale": 0.74,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 2.0,
+  "anims": {
+   "evo_crouch": "Crouch_Idle",
+   "evo_rise": "Fixing_Kneeling",
+   "evo_pose": "Sword_Idle",
+   "idle": "Idle",
+   "walk": "Crouch_Fwd",
+   "jog": "Jog_Fwd",
+   "sprint": "Sprint",
+   "telegraph": "Sword_Attack",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "crouch": "Crouch_Fwd",
+   "crouch_idle": "Crouch_Idle",
+   "swim": "Swim_Fwd",
+   "swim_idle": "Swim_Idle"
+  },
+  "loop": [
+   "Crouch_Idle",
+   "Sword_Idle",
+   "Idle",
+   "Walk",
+   "Jog_Fwd",
+   "Sprint",
+   "Crouch_Fwd",
+   "Swim_Fwd",
+   "Swim_Idle"
+  ],
+  "strike_at": 0.45,
+  "attack_len": 1.0,
+  "step": {
+   "sound": "step_dirt",
+   "db": -8.0,
+   "pitch": 1.0,
+   "shake": 0.0,
+   "range": 9
+  },
+  "_comment": "the first-evolution brute: same Meshy model as goblin_strength_1, rigged with tools/bake_autorig.gd (the old transferred weights broke the animations and the look, user 6.12.2026)"
+ },
  "goblin_strength_2": {
   "kind": "scene",
   "ual": true,
