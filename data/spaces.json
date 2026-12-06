@@ -1752,7 +1752,7 @@
     "route_to": "H",
     "night_route_to": "C",
     "territory": 18,
-    "den": "barrow", "cap": 4, "start": 3, "guards": 1,
+    "den": "barrow", "cap": 6, "start": 4, "guards": 1,
     "cast": {"guard": "hooded_skeleton", "hearth": "horned_boneguard", "hearth_share": 0.3, "variant": "helmed_skeleton", "variant_share": 0.35},
     "ignore_nbrs": [
      "M"
@@ -1929,6 +1929,22 @@
      -1.8,
      2.4
     ]
+   },
+   {
+    "id": "w28",
+    "species": "rattling_skeleton",
+    "space": "L",
+    "route_to": "E",
+    "between": true,
+    "_comment": "lone barrow patroller walking the northern halls (6.12.)"
+   },
+   {
+    "id": "w29",
+    "species": "helmed_skeleton",
+    "space": "M",
+    "route_to": "T",
+    "between": true,
+    "_comment": "lone armoured barrow patroller walking the eastern halls (6.12.)"
    }
   ],
   "sentinels": [
