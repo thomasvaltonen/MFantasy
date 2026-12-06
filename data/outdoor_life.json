@@ -3,28 +3,6 @@
  "extra": {},
  "patch": {
   "r6": {
-   "roads": [
-    {
-     "id": "road_mine",
-     "pos": [
-      -11.2,
-      -12.4
-     ],
-     "to": "r3",
-     "to_id": "road_deep",
-     "inward": [
-      -0.35,
-      0.94
-     ],
-     "arrive": 4.5,
-     "style": "road",
-     "requires": {
-      "quest": "deep_fire",
-      "eq": 4
-     },
-     "blocked": "[Boards nailed across the old mine. Something warm breathes behind them.]"
-    }
-   ],
    "wanderers": [
     {
      "id": "o1",
@@ -1252,30 +1230,6 @@
       "gte": 1
      },
      "blocked": "[Boards nailed over fallen rock. Bare hands will not move them]"
-    }
-   ]
-  },
-  "r3": {
-   "roads": [
-    {
-     "id": "road_deep",
-     "pos": [
-      0.0,
-      46.0
-     ],
-     "to": "r6",
-     "to_id": "road_mine",
-     "inward": [
-      0.0,
-      -1.0
-     ],
-     "arrive": 3,
-     "style": "hollow",
-     "requires": {
-      "quest": "deep_fire",
-      "eq": 4
-     },
-     "blocked": "[An old stair climbs into the dark, choked with fallen stone.]"
     }
    ]
   }
