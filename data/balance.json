@@ -17,7 +17,7 @@
     "dodge_time": 0.3,
     "dodge_iframes": 0.2,
     "stagger_time": 0.28,
-    "interrupt_gap_s": 1.0,
+    "interrupt_gap_s": 2.0,
     "light": {
       "cost": 6,
       "damage": 2.0,

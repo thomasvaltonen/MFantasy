@@ -1499,7 +1499,7 @@ var _interrupt_free_msec := 0   ## hits before this time still hurt but do not s
 var last_hurt_msec := -100000   ## viimeisin osuma (tallennus ei tapahdu heti taistelun jälkeen)
 
 
-func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical") -> void:
+func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical", can_interrupt: bool = true) -> void:
 	stand_up()
 	last_hurt_msec = Time.get_ticks_msec()
 	if immortal:
@@ -1530,7 +1530,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	Fx.shake.emit(0.12, 0.25)
 	# Raskaan iskun lataus on panssaroitu: osuma ei keskeytä, mutta vahinko menee läpi.
 	var armored := state == State.ATTACK and _atk_heavy and bool(_atk.get("armor_windup", false)) and _atk_t < float(_atk["windup"]) + 0.08
-	var free := Time.get_ticks_msec() < _interrupt_free_msec and not lethal   # a recent interruption: this hit hurts but does not interrupt again
+	var free := (Time.get_ticks_msec() < _interrupt_free_msec or not can_interrupt) and not lethal   # a recent interruption, or a basic hit from a weaker enemy: it hurts but neither staggers nor pushes
 	var away := global_position - from_pos
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else -forward()

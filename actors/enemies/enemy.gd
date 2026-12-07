@@ -1863,7 +1863,7 @@ func _tick_strike(delta: float) -> void:
 		var reach := float(cfg["attack_range"]) + 0.5 + (float(_lunge_cfg()["hit_reach_bonus"]) if _lunge else 0.0)
 		if dist <= reach and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
 			var hp0 := _player.vitals.hp
-			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"])
+			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"], "physical", threat_text() != "weaker")   # a weaker enemy's basic attack hurts but cannot stagger or push the player
 			_strike_hit_done = true
 			_strike_connected = true
 			if _lunge and _player.vitals.hp < hp0:
@@ -2206,8 +2206,10 @@ func appraise_lines(level: int) -> Array:
 
 
 ## Uhka suhteessa pelaajaan: montako osumaa kummallakin kestää toisen kaatamiseen (Arviointi kertoo, onko vastus ylivoimainen).
+## The rating is fixed for the whole fight (7.12.2026, user): the enemy's full HP against the player's full HP, so wearing an enemy down
+## neither lowers its label nor does a low-HP player inflate it. The kill XP booster and the appraisal use the same value.
 func threat_text() -> String:
-	return threat_text_at(maxf(hp, 1.0))
+	return threat_text_at(maxf(max_hp, 1.0))
 
 
 func threat_text_at(hp_for_ratio: float) -> String:
@@ -2216,7 +2218,7 @@ func threat_text_at(hp_for_ratio: float) -> String:
 		return "?"
 	var pl := _player as Player
 	var dmg_p := float(DataDB.balance["player"]["light"]["damage"]) * maxf(0.2, 1.0 + pl.mod("damage_mult"))
-	var hits_to_die := maxf(pl.vitals.hp, 1.0) / maxf(damage_value(), 0.1)
+	var hits_to_die := maxf(pl.vitals.max_hp, 1.0) / maxf(damage_value(), 0.1)
 	var hits_to_kill := maxf(hp_for_ratio, 1.0) / maxf(dmg_p, 0.1)
 	var speed := Survival.attack_speed_factor(Survival.attack_cycle(cfg, _tele_mult))
 	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
@@ -2410,7 +2412,7 @@ func xp_value() -> float:
 	var big := str(cfg.get("size", "")) in ["large", "giant"]
 	var mult := float(w.get("rare_xp_mult_big", 1.5)) if big else float(w.get("rare_xp_mult", 5.0))
 	var rare_mult := mult if rare else 1.0
-	return Survival.additive_kill_xp(float(cfg["xp"]), rare_mult, threat_text_at(max_hp)) * 1.2
+	return Survival.additive_kill_xp(float(cfg["xp"]), rare_mult, threat_text()) * 1.2
 
 
 func _chase_speed() -> float:
