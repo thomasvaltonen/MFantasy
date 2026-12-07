@@ -3482,6 +3482,6 @@ func _ground_corpse() -> void:
 	var rh := get_world_3d().direct_space_state.intersect_ray(rq)
 	if not rh.is_empty():
 		floor_y = (rh["position"] as Vector3).y
-	var gap := low - floor_y - margin
-	if gap > 0.02:
-		create_tween().tween_property(_model, "position:y", _model.position.y - gap, 0.35)
+	var adjust := floor_y + margin - low
+	if absf(adjust) > 0.02:
+		create_tween().tween_property(_model, "position:y", _model.position.y + adjust, 0.35)
