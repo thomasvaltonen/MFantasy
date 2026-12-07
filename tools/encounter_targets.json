@@ -1,0 +1,19 @@
+{
+  "_comment": "Ekosysteemin V6: kohtaamiskartoituksen tavoitteet (docs/suunnitelma_ekosysteemi.md 'V5 pesärakenne, V6 tavoitteet' ja 'Etenemisportaat', käyttäjä 6.12.2026). Tarkistus: python tools/encounter_targets.py [alue]. Lähde: debug/encounters/<alue>_s1.json (node tools/encounter_census.js <alue> 1 3). Säännöt: count (ankkureita luokissa vähintään min), class (luokka in / not_in), joined_max (montako liittyy enintään).",
+  "r1": [
+    {"kind": "count", "anchors": "w:", "profile": "goblin_weak 15", "classes": ["favorable", "challenging"], "min": 8,
+     "why": "aloitusmuodolle vähintään 8 kaadettavaa kulkijaa ilman pesää"},
+    {"kind": "class", "anchor": "n:n1:core", "profile": "goblin_weak 15", "in": ["overwhelming"], "why": "linnakkeen ydin ylivoimainen aloitusmuodolle"},
+    {"kind": "class", "anchor": "n:n1:core", "profile": "goblin_weak 20", "in": ["overwhelming"], "why": "linnakkeen ydin ylivoimainen aloitusmuodolle"},
+    {"kind": "class", "anchor": "n:n1:core", "profile": "goblin_crusher 14", "not_in": ["overwhelming"], "why": "2. tason muoto pystyy linnakkeen ytimeen"},
+    {"kind": "joined_max", "anchor": "n:n3:outer", "max": 2, "why": "pienen pesän laita ei vedä koko pesää"},
+    {"kind": "class", "anchor": "n:n3:core", "profile": "goblin_brute 10", "not_in": ["favorable"], "why": "1. evoluutio ei kaada kokonaista pesää avoimesti"},
+    {"kind": "class", "anchor": "n:n3:core", "profile": "goblin_crusher 14", "in": ["favorable", "challenging"], "why": "2. evoluutio: koko pieni pesä on reilu haaste"}
+  ],
+  "r2": [
+    {"kind": "count", "anchors": "w:", "profile": "goblin_weak 15", "classes": ["favorable", "challenging"], "min": 6,
+     "why": "r1:n puoleisessa päässä aloitusmuodolle saaliita, ettei siirtymä ole seinä"},
+    {"kind": "count", "anchors": "w:", "profile": "goblin_brute 10", "classes": ["favorable", "challenging"], "min": 10,
+     "why": "r2 on pääosin 1. evoluution alue"}
+  ]
+}

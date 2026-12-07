@@ -131,9 +131,9 @@ func _build_scene(rng: RandomNumberGenerator, rock: Material) -> void:
 		_build_ruin_gate.call_deferred()
 		_veil = _arch_veil(rng)
 		add_child(_veil)
-	# rubble closing a locked way: piled in the mouth
+	# rubble closing a locked way: piled in the mouth (`rubble: false`: something else closes it, e.g. the mine's nailed boards)
 	_rubble = Node3D.new()
-	for i in 12:
+	for i in (12 if def.get("rubble", true) else 0):
 		var rb2 := MeshInstance3D.new()
 		var sm := SphereMesh.new()
 		var rr := rng.randf_range(0.4, 0.8)

@@ -1214,14 +1214,19 @@
    "shafts": [
     {
      "id": "mine_shaft",
+     "_geometry": "7.12.2026: pos, inward, scene, corner and deep come from tools/gen_regions.js (r6 mine crack stub, printed when it runs)",
      "pos": [
-      -11.2,
-      -15.2
+      -11.5,
+      -16.42
      ],
      "inward": [
       0.2,
       0.98
      ],
+     "scene": "split",
+     "rubble": false,
+     "corner": [-12.1, 15.65, -19.36],
+     "deep": [-7.79, 15.25, -21.26],
      "to": "r4",
      "to_id": "from_r2",
      "style": "hollow",

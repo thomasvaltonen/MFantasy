@@ -2,10 +2,11 @@ class_name SpiderGait
 extends RefCounted
 ## Proseduraaliset animaatiot kahdeksanjalkaisille Meshy-hämähäkeille (luurankot vaihtelevat): jalat tunnistetaan luurangosta (haarautumaton ketju
 ## maahan päättyen), ja kävely (vuorottelevat jalkaparit), lepo, isku (etujalat nousevat ja iskevät) ja osuma rakennetaan kiertoraidoiksi.
-## Kuolema: malli kaatuu selälleen (death_rot, kuten vanhalla hämähäkkimallilla).
+## Kuolema (7.12.2026): jalat nykivät hetken ja käpertyvät vartalon alle; ruumis lasketaan lattiaan (Enemy._ground_corpse).
 
 const WALK_T := 0.8
 const ATTACK_T := 0.667
+const DEATH_T := 1.2
 
 
 ## Jalat: [{chain: [luuindeksit juuresta kärkeen], dir: Vector3 (vaakasuunta ulos), side: -1/1, fwd: z}] järjestettynä edestä taakse.
@@ -84,6 +85,7 @@ static func build(sk: Skeleton3D, sk_path: String) -> AnimationLibrary:
 	lib.add_animation("idle", _idle(sk, sk_path, legs))
 	lib.add_animation("attack", _attack(sk, sk_path, legs))
 	lib.add_animation("hit", _hit(sk, sk_path, legs))
+	lib.add_animation("death", _bake(sk, sk_path, legs, DEATH_T, 24, _pose_death, false))
 	return lib
 
 
@@ -156,3 +158,11 @@ static func _hit(sk: Skeleton3D, sk_path: String, legs: Array) -> Animation:
 static func _pose_hit(t: float, li: int, _leg: Dictionary) -> Array:
 	var k := sin(PI * clampf(t / 0.35, 0.0, 1.0))
 	return [deg_to_rad(-6.0) * k * (1.0 if li % 2 == 0 else -1.0), [deg_to_rad(24.0) * k, deg_to_rad(20.0) * k]]
+
+
+## Kuolema: ensin lyhyt nykiminen (vuorotellen eri jaloissa, 0..0.35 s), sitten jalat käpertyvät sisään vartalon alle (lift kasautuu ketjussa:
+## positiivinen kierto nostaa ulospäin osoittavaa luuta ja kääntää alaspäin osoittavaa kohti vartaloa) ja jäävät siihen.
+static func _pose_death(t: float, li: int, _leg: Dictionary) -> Array:
+	var tw := sin(t * 38.0 + float(li) * 1.7) * maxf(0.0, 1.0 - t / 0.35)
+	var c := smoothstep(0.15, 1.0, t)
+	return [deg_to_rad(7.0) * tw, [deg_to_rad(12.0) * c + deg_to_rad(10.0) * tw, deg_to_rad(78.0) * c, deg_to_rad(72.0) * c]]

@@ -46,6 +46,14 @@ Käyttäjän päätös: piirroshahmotyyliset KayKit-hahmot pois pelistä; tilall
 
 Palautus: `git mv` `source/` -> `assets/monsters/undead/`, `generated/*.scn` -> `assets/generated/undead/`, työkalu -> `tools/`, mallirivit takaisin `models.json`:iin, `--import`.
 
+### outdoor_rockpile/ (luolan aukon kivikasa, siirretty 7.12.2026)
+Käyttäjän palaute 7.12.: vanha luolan aukkoa esittänyt kivikasamalli oli ulkoalueella oudosti monessa paikassa (kaivoksen suun kaari, vuoren juuren kolme kasaa, 28 kalliopaljastumaa kumpareilla); pois kokonaan. Kumpareet ja vuori ovat nyt pelkkää maastoa, kaivoksen aukon pimeys tulee siirtymästä (`shafts`).
+
+| Tiedosto | Mikä | Miksi ei käytössä |
+|---|---|---|
+| `intro_cave_entrance.glb` (+ `_Image_0.jpg`) | Meshy-kivikasa, alun perin intron luolansuu; ulkona tunnuksilla `intro_cave_entrance` ja `mountain_rock` | Näytti möykkymäiseltä kasalta joka puolella (käyttäjä 7.12.). |
+| `poistetut_datarivit.json` | `outdoor_assets.json`-rivit ja r6:n `outcrops`-lista | Palautus: `git mv` mallit takaisin `assets/intro_meshy/`, rivit takaisin, koodi git-historiasta. |
+
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
 ## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-06)

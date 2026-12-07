@@ -5,13 +5,15 @@ extends RefCounted
 ## Walk: diagonal pairs (front left with back right), the upper leg swings forward and back around the vertical and lifts while it swings
 ## forward; the spine bends side to side with the steps and the tail follows as a wave, the head steadies against the bend. Run: the same,
 ## faster and wider. Idle: breathing, a slow tail sway, the head looks around. Attack: the head rears up and lunges forward and down.
-## Hit: a sideways flinch. Death: the model tips over (models.json death_rot).
+## Hit: a sideways flinch. Death (7.12.2026): the body sags, legs splay out flat, the spine and tail curl to one side, the head drops; a last
+## twitch of the tail. The corpse is lowered to the floor by Enemy._ground_corpse.
 
 const WALK_T := 0.9
 const RUN_T := 0.5
 const IDLE_T := 3.2
 const ATTACK_T := 0.8
 const HIT_T := 0.35
+const DEATH_T := 1.3
 const LEGS := ["LF", "RF", "LB", "RB"]
 const LEG_PHASE := {"LF": 0.0, "RB": 0.0, "RF": 0.5, "LB": 0.5}
 
@@ -24,6 +26,7 @@ static func build(sk: Skeleton3D, sk_path: String) -> AnimationLibrary:
 	lib.add_animation("run", _bake(sk, sk_path, rig, RUN_T, 12, func(t: float, r: Dictionary) -> Dictionary: return _pose_walk(t, r, RUN_T, 1.35), true))
 	lib.add_animation("attack", _bake(sk, sk_path, rig, ATTACK_T, 24, _pose_attack, false))
 	lib.add_animation("hit", _bake(sk, sk_path, rig, HIT_T, 8, _pose_hit, false))
+	lib.add_animation("death", _bake(sk, sk_path, rig, DEATH_T, 26, _pose_death, false))
 	return lib
 
 
@@ -159,4 +162,28 @@ static func _pose_hit(t: float, r: Dictionary) -> Dictionary:
 	_add(p, "Spine1", r["UP"], deg_to_rad(10.0) * k)
 	_add(p, "Spine2", r["UP"], deg_to_rad(10.0) * k)
 	_add(p, "Neck", r["PITCH"], deg_to_rad(14.0) * k)
+	return p
+
+
+static func _pose_death(t: float, r: Dictionary) -> Dictionary:
+	var p := {}
+	var c := smoothstep(0.0, 0.6, t)                     # collapse
+	var tw := sin(clampf((t - 0.75) / 0.4, 0.0, 1.0) * PI) # last twitch
+	var UP: Vector3 = r["UP"]
+	var F: Vector3 = r["F"]
+	var PITCH: Vector3 = r["PITCH"]
+	for key in r["legs"]:
+		var lg: Dictionary = r["legs"][key]
+		_add(p, key + "_Upper", F, deg_to_rad(34.0) * c * float(lg["lift"]))
+		_add(p, key + "_Lower", F, deg_to_rad(18.0) * c * float(lg["lift"]))
+		_add(p, key + "_Foot", F, deg_to_rad(-12.0) * c * float(lg["lift"]))
+	_add(p, "Spine1", UP, deg_to_rad(10.0) * c)
+	_add(p, "Spine2", UP, deg_to_rad(12.0) * c)
+	_add(p, "Neck", UP, deg_to_rad(16.0) * c)
+	_add(p, "Neck", PITCH, deg_to_rad(-18.0) * c)
+	_add(p, "Head", PITCH, deg_to_rad(-10.0) * c)
+	var k := 0
+	for tn in r["tails"]:
+		_add(p, tn, UP, deg_to_rad(9.0) * c + deg_to_rad(6.0) * tw * (1.0 if k >= 2 else 0.0))
+		k += 1
 	return p

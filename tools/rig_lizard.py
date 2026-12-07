@@ -1,7 +1,9 @@
 """Lizard rig (6.12.2026): an own skeleton for a sprawling four-legged Meshy creature, made from the mesh itself, for the procedural
 lizard gait (actors/enemies/lizard_gait.gd), like the spiders. The old approach (tools/rig_beast.py: an animal's skeleton and animations)
 does not fit a low, sprawling body and a curled tail.
-Use: blender -b --python tools/rig_lizard.py -- <in.glb> <out.glb>
+Use: blender -b --python tools/rig_lizard.py -- <in.glb> <out.glb> [-x|+x head side] [sprawl|upright]
+upright (7.12.2026, the stag): legs stand under the body (hip/shoulder joint under the spine, knee half way down, hoof under it), the
+centre line ignores antlers and horns (vertices above 80 % of the height), the side centre comes from the feet (AI meshes are not symmetric).
 The input may already carry an armature (it is removed); the mesh keeps its place, orientation and texture.
 Method: the snout is the vertex furthest along the long axis on the head side (argument 3: -x / +x, default -x); the centre line runs by
 surface distance from the snout (Dijkstra over mesh edges) through the body to the tail tip, so a curled tail is followed; the four feet are
@@ -14,6 +16,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst = argv[0], argv[1]
 head_side = argv[2] if len(argv) > 2 else "-x"
+upright = len(argv) > 3 and argv[3] == "upright"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -45,7 +48,7 @@ print("RIG mesh", n, "min", tuple(mn), "max", tuple(mx))
 
 # --- feet: lowest vertices, four quadrants split at the mean x of the low vertices and y = centre
 low = [v for v in V if v.z < mn.z + 0.06 * H]
-cy = (mn.y + mx.y) * 0.5
+cy = (mn.y + mx.y) * 0.5 if not upright else sum(v.y for v in low) / len(low)
 lx = sum(v.x for v in low) / len(low)
 feet = {}
 for key, fx_front, ys in [("LF", True, 1), ("RF", True, -1), ("LB", False, 1), ("RB", False, -1)]:
@@ -81,7 +84,7 @@ for i, v in enumerate(V):
                         d = (V[i] - V[j]).length
                         if d < cell:
                             adj[i].append((j, d * 1.5))
-snout = min(range(n), key=lambda i: -V[i].x * sgn)   # furthest toward the head side
+snout = min((i for i in range(n) if not upright or V[i].z < mn.z + 0.8 * H), key=lambda i: -V[i].x * sgn)   # furthest toward the head side
 dist = [math.inf] * n
 dist[snout] = 0.0
 pq = [(0.0, snout)]
@@ -96,7 +99,8 @@ while pq:
             heapq.heappush(pq, (nd, j))
 # central strip only (legs and side spikes left out of the centre line)
 half_w = 0.22 * (mx.y - mn.y)
-central = [i for i in range(n) if dist[i] < math.inf and abs(V[i].y - cy) < half_w and V[i].z > mn.z + 0.08 * H]
+z_cut = mn.z + 0.8 * H if upright else math.inf   # antlers and horns stay out of the centre line
+central = [i for i in range(n) if dist[i] < math.inf and abs(V[i].y - cy) < half_w and V[i].z > mn.z + 0.08 * H and V[i].z < z_cut]
 dmax = max(dist[i] for i in central)
 NB = 28
 bins = [[] for _ in range(NB)]
@@ -143,10 +147,17 @@ BONES = []   # (name, parent, head, tail)
 BONES.append(("Hips", None, at(s_hip), at(s_hip - 0.04 * S[-1])))
 mid = (s_sh + s_hip) * 0.5
 BONES.append(("Spine1", "Hips", at(s_hip), at(mid)))
-BONES.append(("Spine2", "Spine1", at(mid), at(s_sh)))
-s_neck = s_sh * 0.55
-BONES.append(("Neck", "Spine2", at(s_sh), at(s_neck)))
-BONES.append(("Head", "Neck", at(s_neck), at(0.0)))
+if upright:   # the centre line climbs the neck before the fore legs: the shoulder sits on the body over the fore legs, the neck rises from it
+    hip = at(s_hip)
+    sh_body = Vector((front_x - sgn * 0.05 * L, cy, hip.z + 0.06 * H))
+    BONES.append(("Spine2", "Spine1", at(mid), sh_body))
+    BONES.append(("Neck", "Spine2", sh_body, at(s_sh)))
+    BONES.append(("Head", "Neck", at(s_sh), at(0.0)))
+else:
+    BONES.append(("Spine2", "Spine1", at(mid), at(s_sh)))
+    s_neck = s_sh * 0.55
+    BONES.append(("Neck", "Spine2", at(s_sh), at(s_neck)))
+    BONES.append(("Head", "Neck", at(s_neck), at(0.0)))
 NT = 6
 prev = "Hips"
 for k in range(NT):
@@ -157,7 +168,7 @@ for k in range(NT):
     prev = nm
 for key, f in feet.items():
     front = key[1] == "F"
-    body = at(s_sh if front else s_hip)
+    body = (sh_body if front else at(s_hip)) if upright else at(s_sh if front else s_hip)
     side = 1.0 if key[0] == "L" else -1.0
     w_body = 0.35 * abs(f.y - body.y)
     sh = Vector((f.x * 0.3 + body.x * 0.7, body.y + side * w_body, body.z - 0.15 * (body.z - mn.z)))
@@ -167,6 +178,12 @@ for key, f in feet.items():
     out.z = 0.0
     out.normalize()
     toe = Vector((f.x, f.y, mn.z)) + out * 0.12 * abs(f.y - body.y) + Vector((sgn * 0.08 * abs(f.y - body.y), 0, 0))
+    if upright:   # the leg stands under the body: joint under the spine, knee half way, hoof on the ground
+        jz = body.z - 0.3 * (body.z - mn.z)
+        sh = Vector((f.x, body.y + (f.y - body.y) * 0.7, jz))
+        elbow = Vector((f.x - sgn * 0.04 * L * (0 if front else 1), f.y, mn.z + 0.5 * (jz - mn.z)))
+        wrist = Vector((f.x, f.y, mn.z + 0.12 * (jz - mn.z)))
+        toe = Vector((f.x + sgn * 0.03 * L, f.y, mn.z))
     parent = "Spine2" if front else "Hips"
     BONES.append((key + "_Upper", parent, sh, elbow))
     BONES.append((key + "_Lower", key + "_Upper", elbow, wrist))
@@ -197,8 +214,14 @@ def seg_dist(p, a, b):
 segs = [(nm, h, t) for nm, par, h, t in BONES if nm != "Hips"]
 groups = {nm: obj.vertex_groups.new(name=nm) for nm, _, _, _ in BONES}
 eps = 0.01 * L
+leg_top = max(h.z for nm, par, h, t in BONES if nm.endswith("_Upper")) + 0.05 * H
+body_segs = [sg for sg in segs if not sg[0][:2] in ("LF", "RF", "LB", "RB")]
 for i, p in enumerate(V):
-    ds = sorted(((seg_dist(p, h, t), nm) for nm, h, t in segs))[:3]
+    if upright and p.z > z_cut:   # antlers and horns ride rigidly on the head (mixed weights tilted them apart)
+        groups["Head"].add([i], 1.0, "REPLACE")
+        continue
+    cand = body_segs if upright and p.z > leg_top else segs   # the legs do not pull the back, neck or head
+    ds = sorted(((seg_dist(p, h, t), nm) for nm, h, t in cand))[:3]
     ws = [(1.0 / (d + eps) ** 4, nm) for d, nm in ds]
     tot = sum(w for w, _ in ws)
     for w, nm in ws:

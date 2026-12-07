@@ -470,8 +470,8 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 
 | Virstanpylväs | Tila | Mitattu peliaika | Tavoite | Huomiot |
 |---|---|---|---|---|
-| M0 Mittarit ja perusta | Seuraava | – | – | |
-| M1 Luolan järjestelmät | Kesken (ekosysteemi V1–V4 tehty) | – | +0,5–1 h | |
+| M0 Mittarit ja perusta | Kesken: M0.1 kestomalli, M0.2 kalibrointi lokista, M0.3 inventaario, M0.4 profiilit tehty 7.12.; M0.5–M0.7 jäljellä | – | – | `python tools/playtime_model.py --write` -> `debug/playtime_report.md` |
+| M1 Luolan järjestelmät | Kesken (ekosysteemi V1–V4 tehty; V6-tavoitteet mittarina `tools/encounter_targets.py` 7.12., 3 tavoitetta ei täyty) | – | +0,5–1 h | |
 | M1b Pystyleikkaus | Odottaa M1 | – | laatukortti 4 ensimmäiselle tunnille | |
 | M2 Luola 6 tuntiin | Odottaa M1 | – | näytös I 6 h | käyttäjän laajennustehtävä `TEHTAVAT.md` |
 | M3 Kasvun syvyys | Seuraava (jono B) | – | – | |
@@ -481,7 +481,7 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 | M7 Vuoret | Ei aloitettu | – | 1,25 h | |
 | M8 Finaali | Ei aloitettu | – | 2,5 h | D1, D3, D6 |
 | M9 Viimeistely | Ei aloitettu | – | 20 h todennettu | |
-| **Peli yhteensä** | | **arvio 3,5–5 h (M0 varmistaa)** | **20 h** | |
+| **Peli yhteensä** | | **7.12.: kalibroitu 3,2 h (näytös I 1,7 h, II 1,5 h; kriittinen 1,6 h); kalibroimaton 9,7 h** | **20 h** | kalibrointi: käyttäjän lokin r1:n läpäisy noin 11 min (toistava pelaaja) x 1,5; kuolemia pelitunnissa r1 11, r2 4,7, r3 6,9, r4 3,8, r6 11,4 |
 
 ### Laatukortti (jono D)
 Arvio 1–5 (1 prototyyppi, 3 toimiva mutta karkea, 5 julkaisukelpoinen indie). Ensimmäinen arvio M1b.1:ssä; päivitä jokaisen virstanpylvään laatukatselmuksessa. Tavoite M1b:n jälkeen ensimmäiselle tunnille 4, julkaisuun koko pelille vähintään 4.
@@ -494,9 +494,9 @@ Arvio 1–5 (1 prototyyppi, 3 toimiva mutta karkea, 5 julkaisukelpoinen indie). 
 | Q4 Tekoäly ja ekosysteemi | – | – | |
 | Q5 Selviytyminen | – | – | |
 | Q6 Sosiaalinen ja yhteisö | – | – | |
-| Q7 Animaatio | – | – | |
+| Q7 Animaatio | – | – | 7.12.: `tools/coverage_audit.py`: 18/38 lajia alueittain täysin animoitu (ei laske koodin varakäytöksiä); proseduraalinen kuolema 2 ryhmälle, peura proseduraaliseksi |
 | Q8 Efektit ja valaistus | – | – | |
-| Q9 Ääni ja musiikki | – | – | |
+| Q9 Ääni ja musiikki | – | – | 7.12.: 35/38 lajia alueittain omalla tai perheäänellä; 6 perhettä ilman perheääntä |
 | Q10 UI, UX ja kirjoitus | – | – | |
 | Q11 Perehdytys | – | – | |
 | Q12 Asetukset ja saavutettavuus | – | – | |

@@ -72,6 +72,21 @@ func _ready() -> void:
 		fc.look_at(Vector3(float(cv[3]), float(cv[4]), float(cv[5])))
 		fc.current = true
 		p.visible = false   # pelaaja jää aloituspaikkaan (kohteen viereen siirretty pelaaja voi joutua taisteluun ja kuolla, jolloin kuva ei valmistu)
+	elif mode.begins_with("ocam:"):   # ulkoalueen omissa koordinaateissa: ocam:<x>,<z>,<korkeus maasta>,<kohde x>,<kohde z>,<kohteen korkeus maasta>
+		var ov := mode.substr(5).split(",")
+		var od: Outdoor = reg.outdoor
+		var g1: Variant = od.ground_at(float(ov[0]), float(ov[1]))
+		var g2: Variant = od.ground_at(float(ov[3]), float(ov[4]))
+		var y1: float = (g1 as Vector3).y if g1 != null else 0.0
+		var y2: float = (g2 as Vector3).y if g2 != null else 0.0
+		var oc := Camera3D.new()
+		oc.far = 260.0
+		oc.fov = 65.0
+		add_child(oc)
+		oc.global_position = od.global_transform * Vector3(float(ov[0]), y1 + float(ov[2]), float(ov[1]))
+		oc.look_at(od.global_transform * Vector3(float(ov[3]), y2 + float(ov[5]), float(ov[4])))
+		oc.current = true
+		p.visible = false
 	elif mode.begins_with("inn:"):   # majatalo: inn:<x>,<y>,<z>,<kohde x>,<kohde y>,<kohde z> rakennuksen omissa koordinaateissa (ovi +z)
 		var iv := mode.substr(4).split(",")
 		var inn: Inn = reg.outdoor.inn
@@ -96,6 +111,10 @@ func _ready() -> void:
 		elif mode.begins_with("top:"):
 			var tp := mode.substr(4).split(",")
 			tc = Vector3(float(tp[0]), 160, float(tp[1]))
+			cam.size = float(tp[2])
+		elif mode.begins_with("otop:"):   # ulkoalueen omissa koordinaateissa
+			var tp := mode.substr(5).split(",")
+			tc = reg.outdoor.global_transform * Vector3(float(tp[0]), 160, float(tp[1]))
 			cam.size = float(tp[2])
 		cam.far = 400.0
 		add_child(cam)

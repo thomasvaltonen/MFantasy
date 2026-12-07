@@ -3315,6 +3315,14 @@
     0.2,
     0.18
    ]
+  },
+  "skeleton_remains": {
+   "kind": "meat",
+   "color": [
+    0.82,
+    0.78,
+    0.66
+   ]
   }
  },
  "label_help": {

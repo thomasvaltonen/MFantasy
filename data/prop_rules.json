@@ -8,15 +8,9 @@
   "embed_frac_max": 0.0
  },
  "roles": {
-  "mine_arch": {
-   "float_max": 1.1,
-   "sink_max": 1.2,
-   "embed_max": 9.0,
-   "why": "Luolan suun kivikaari on rakennelma, joka nojaa takanaan olevaan vuoreen ja uppoaa siihen tarkoituksella."
-  },
   "mine_mouth": {
    "float_max": 0.45,
-   "why": "Luolan suun lauta-aidat on kallistettu ja nojaavat kaareen: alareunassa voi olla ilmaa enintaan 0,45 m."
+   "why": "Luolan suun lauta-aidat on kallistettu ja nojaavat kallioon: alareunassa voi olla ilmaa enintaan 0,45 m."
   },
   "scorched_end": {
    "float_max": 0.35,
@@ -209,7 +203,6 @@
    ["stash", "bone", 0.4, 0.4],
    ["stash", "pickup:mineral", 0.4, 0.4],
    ["standing_stone", "*", 0.6, 0.6],
-   ["mine_arch", "*", 2.0, 2.0],
    ["mine_mouth", "grounded:@Node3D", 1.5, 1.5],
    ["warning_stone", "grounded:@Node3D", 0.9, 0.9],
    ["offering", "grounded:@Node3D", 0.65, 0.65],

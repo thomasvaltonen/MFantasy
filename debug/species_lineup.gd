@@ -1,6 +1,7 @@
 extends Node3D
 ## Kehittäjätyökalu: lajien mallit rinnakkain (sävy ja koko kuten pelissä), nimilappu jokaisen alla. Lajit vasemmalta oikealle.
-## Käyttö: godot --path . debug/species_lineup.tscn -- <kuva> <laji,laji,...> [väli m]
+## Käyttö: godot --path . debug/species_lineup.tscn -- <kuva> <laji,laji,...> [väli m] [animaatio] [ajat s pilkuin, yksi per laji] [kulma rad]
+## Animaatio ja ajat (7.12.2026): jokainen malli pysäytetään annettuun hetkeen (esim. kävelyn vaiheet rinnakkain tai kuoleman loppuasento).
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	get_window().size = Vector2i(1920, 900)
@@ -33,8 +34,15 @@ func _ready() -> void:
 		add_child(holder)
 		holder.add_child(em.root)
 		holder.position = Vector3(x0 + gap * i, 0, 0)
-		holder.rotation.y = 0.6
-		if em.ap != null and em.ap.has_animation("idle"):
+		holder.rotation.y = float(a[5]) if a.size() > 5 else 0.6
+		var anim_l: String = a[3] if a.size() > 3 else ""
+		if anim_l != "" and em.has_anim(anim_l):
+			em.play(anim_l, 1.0, 0.0, true)
+			var times := a[4].split(",") if a.size() > 4 else PackedStringArray()
+			var tt := float(times[i]) if i < times.size() else 0.0
+			em.ap.seek(tt, true)
+			em.ap.pause()
+		elif em.ap != null and em.ap.has_animation("idle"):
 			em.ap.play("idle")
 		maxh = maxf(maxh, float(sp.get("height", 1.0)))
 		var lb := Label3D.new()

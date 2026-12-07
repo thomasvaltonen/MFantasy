@@ -420,10 +420,9 @@
    "The straw is pressed into a hollow: someone has slept on it.",
    "A soft place to rest, if its owner is not around."
   ],
-  "mine_arch": ["Boarded Opening", "Thick boards are nailed crosswise over an old stone frame.", "The nails are rusty, but the boards are fresh: someone maintains this barrier.", "Cold, earthy air blows from behind the opening, the smell of the cave you know."],
   "mine_mouth": [
    "Boarded Opening",
-   "Thick boards are nailed crosswise over an old stone frame.",
+   "Thick boards are nailed crosswise over a dark opening in the rock.",
    "The nails are rusty, but the boards are fresh: someone maintains this barrier.",
    "Cold, earthy air blows from behind the opening, the smell of the cave you know."
   ],

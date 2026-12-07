@@ -69,6 +69,11 @@ func _build_scene(tint: Color) -> void:
 		inst.add_child(ap)
 		var ssk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
 		ap.add_animation_library("", SpiderGait.build(ssk, String(inst.get_path_to(ssk))))
+	elif def.get("deer_proc", false):
+		ap = AnimationPlayer.new()
+		inst.add_child(ap)
+		var dsk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+		ap.add_animation_library("", DeerGait.build(dsk, String(inst.get_path_to(dsk))))
 	elif def.get("lizard_proc", false):
 		ap = AnimationPlayer.new()
 		inst.add_child(ap)

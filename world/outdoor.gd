@@ -47,14 +47,14 @@ func build(sdf_in: CaveSdf, cfg_in: Dictionary, seed_v: int, env: Environment, a
 	for b in cfg.get("bare", []):   # paljas kallio (vuori ja luolansuun olkapää): ei puita eikä ruohoa
 		avoid.append([Vector2(float(b[0]), float(b[1])), float(b[2])])
 	_sun(env)
+	var t_sun := Time.get_ticks_msec() - t0
 	var v: Dictionary = cfg.get("village", {})
 	if not v.is_empty():
 		village_center = Vector2(float(v["center"][0]), float(v["center"][1]))
 		village_radius = float(v.get("radius", 16.0))
 		_village(v)
-	var parts := {"village": Time.get_ticks_msec() - t0}
+	var parts := {"sun": t_sun, "village": Time.get_ticks_msec() - t0}
 	_sites()
-	_outcrops()
 	_barrier()
 	parts["sites"] = Time.get_ticks_msec() - t0
 	_forest()
@@ -761,7 +761,7 @@ func _sites() -> void:
 		avoid.append([c, float(st.get("clear", 7.0))])   # metsä ja ruoho väistävät kohdetta
 		match str(st["kind"]):
 			"mine_mouth":
-				_site_mine(c)
+				_site_mine(c, st.get("mouth", []), st.get("inward", []))
 			"camp":
 				_site_camp(c)
 			"ember_camp":
@@ -781,68 +781,27 @@ func _sites() -> void:
 
 
 ## Laudoitettu vanha kaivoksen suu: kivikehys, ristiin naulatut laudat, kaatunut kärry, varoituskivet ja tarjoukset (tarina: kaivos suljettiin).
-func _site_mine(c: Vector2) -> void:
+func _site_mine(c: Vector2, site_mouth: Array = [], site_inward: Array = []) -> void:
 	var spawn := Vector2(float(cfg["route"]["points"][0][0]), float(cfg["route"]["points"][0][1]))
 	var yaw := atan2(spawn.x - c.x, spawn.y - c.y)   # kehyksen etupuoli kohti luolansuuta
 	var fwd := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
-	var arch := _place("intro_cave_entrance", c, yaw)   # kivikasan kaari (Meshy), aukko kohti luolansuuta
-	if arch != null:
-		arch.set_meta("prop_role", "mine_arch")
-	_mountain(c, fwd, side)
+	avoid.append([c - fwd * 18.0, 26.0])   # metsä ja ruoho väistävät vuorta (vuori on maastoa; aukon pimeys on siirtymän oma, `shafts`)
 	var bar := GameState.world != null and float((GameState.world.flags.get("story", {}) as Dictionary).get("mine_bar", 0.0)) >= 1.0
 	if not bar:   # V5: laudat irti, kun pelaajalla on rautakanki (oikotie syvälle luolaan, `shafts`)
-		_place("wooden_fence", c + fwd * 2.2 + side * 1.2, yaw, 0.9, "mine_mouth", 0.08)
-		_place("wooden_fence", c + fwd * 2.2 - side * 1.2, yaw, 0.9, "mine_mouth", -0.08)
+		# 7.12.2026: laudat ristiin kallion halkeaman suulla (`mouth`, `inward` gen_regions.js), ei aukealla pihalla
+		var mouth := Vector2(float(site_mouth[0]), float(site_mouth[1])) if site_mouth.size() == 2 else c + fwd * 2.2
+		var mi := Vector2(float(site_inward[0]), float(site_inward[1])) if site_inward.size() == 2 else fwd
+		var myaw := atan2(mi.x, mi.y)
+		var mside := Vector2(cos(myaw), -sin(myaw))
+		_place("wooden_fence", mouth + mi * 1.6 + mside * 0.55, myaw, 0.9, "mine_mouth", 0.08)   # kallion ulkoneman alta laudat jäisivät kallion päälle (maan haku ylhäältä)
+		_place("wooden_fence", mouth + mi * 1.6 - mside * 0.55, myaw, 0.9, "mine_mouth", -0.08)
 	var cart := _place("handcart", c + fwd * 2.2 - side * 4.5, yaw + 0.7, 1.0, "mine_cart")
 	if cart != null:
 		cart.position.y -= 0.55   # pyörät painuneet multaan (vuoren rinne nousee kärryn takana; 0,25 jätti raon)   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)
-	_place("stone_pillar", c + side * 3.4 - fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")
-	_place("stone_pillar", c - side * 3.4 - fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
+	_place("stone_pillar", c + side * 3.4 + fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")   # pihan puolella: takana nousee kallio
+	_place("stone_pillar", c - side * 3.4 + fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")
-
-
-## Vuori kaivoksen suun takana: kivikasat nousevat portaittain (isommat ja korkeammat takana), luola on vuoren juurella.
-## Rivit: [syvyys suuntaan -fwd (m), sivusiirto (m), mittakaava (x 7 m), kierto].
-const MOUNTAIN := [[5.0, 0.0, 1.9, 0.4], [5.5, 8.5, 1.5, 2.0], [5.5, -8.5, 1.6, 4.1],
-	[12.5, 0.0, 3.0, 1.1], [12.0, 12.0, 2.3, 3.0], [12.0, -12.0, 2.4, 5.2],
-	[22.0, 0.0, 4.4, 2.3], [21.0, 15.0, 3.3, 0.7], [21.0, -15.0, 3.4, 3.6],
-	[33.0, 0.0, 5.2, 5.0], [32.0, 17.0, 4.0, 1.6], [32.0, -17.0, 4.0, 4.4]]
-
-
-func _mountain(c: Vector2, fwd: Vector2, side: Vector2) -> void:
-	avoid.append([c - fwd * 18.0, 26.0])   # metsä ja ruoho väistävät vuorta
-	for m in MOUNTAIN:
-		if float(m[0]) > 6.0:
-			continue   # 3.12.2026: the mountain itself is terrain now (r6 hills); only the nearest rock row frames the mine as a cliff face
-		var q: Vector2 = c - fwd * float(m[0]) + side * float(m[1])
-		var g: Variant = ground_at(q.x, q.y)
-		if g == null:
-			continue
-		var mult := float(m[2])
-		var n := _meshy_piece("mountain_rock", mult)
-		n.position = (g as Vector3) - Vector3(0, 0.5 * mult, 0)   # osittain maahan: nurmilaikku ei jää näkyviin
-		n.rotation.y = float(m[3])
-		n.set_meta("backdrop", true)   # taustavuori: tarkoituksella osin maan sisässä kuljettavan alueen takana
-		add_child(n)
-
-
-## Kallionkielekkeet kumpareilla (data `outcrops`: [x, z, mittakaava, kierto]): luonnollinen kerroksellinen kivimalli pienenä ja puoliksi maassa
-## (3.12.2026: korvasi maaston sileät soikiolohkareet, jotka näyttivät möykyiltä). Metsä ja ruoho väistävät.
-func _outcrops() -> void:
-	for o in cfg.get("outcrops", []):
-		var q := Vector2(float(o[0]), float(o[1]))
-		var g: Variant = ground_at(q.x, q.y)
-		if g == null:
-			continue
-		var mult := float(o[2])
-		var n := _meshy_piece("mountain_rock", mult)
-		n.position = (g as Vector3) - Vector3(0, 0.22 * 7.0 * mult, 0)
-		n.rotation.y = float(o[3])
-		n.set_meta("backdrop", true)   # tarkoituksella osin maan sisässä (kallion juuri)
-		n.set_meta("outcrop", true)
-		add_child(n)
-		avoid.append([q, 7.0 * mult * 0.6])
 
 
 ## Hylätty leiri (sivupoukama): nuotion paikka, heinäpaaleja ja polttopuita.
@@ -1366,6 +1325,8 @@ func _footprint_flat(id: String, pos: Vector2, yaw: float, tol: float) -> bool:
 
 
 func _village(v: Dictionary) -> void:
+	var tv := Time.get_ticks_msec()
+	var vp := {}   # rakennusajan seuranta vaiheittain (stats.village_parts, test_outdoor tulostaa)
 	var n := int(v.get("houses", 5))
 	var c := village_center
 	var ring := _ids("house", "ring")
@@ -1379,6 +1340,7 @@ func _village(v: Dictionary) -> void:
 		if i == 0 and inn == null and _add_inn(pos, yaw):
 			continue   # ensimmäisen talon paikalla majatalo (V3: sisätila)
 		_add_house(str(ring[(start + i) % ring.size()]), pos, yaw, i % 2 == 0, i % 2 == 1)   # parilliset talot asuttuja: savu piipusta (O4); parittomat hylättyjä: ovi laudoitettu (O7)
+	vp["inner"] = Time.get_ticks_msec() - tv
 	# ulkokehä: sisäkehän talojen väliin, portin suunta ja tien tukko vapaina, tasaiselle maalle
 	var gp: Variant = _gate_point()
 	var gate_ang := atan2((gp as Vector2).y - c.y, (gp as Vector2).x - c.x) if gp != null else 0.0
@@ -1398,6 +1360,7 @@ func _village(v: Dictionary) -> void:
 			continue
 		if _add_house(id, pos, yaw, placed % 2 == 0, placed % 3 == 2):
 			placed += 1
+	vp["outer"] = Time.get_ticks_msec() - tv
 	# reunarakennukset (aita ja kasvillisuus väistävät): yksi kutakin, ensimmäinen vapaa ja loiva paikka
 	var edge := _ids("house", "edge")
 	for k in edge.size():
@@ -1413,6 +1376,7 @@ func _village(v: Dictionary) -> void:
 			if _add_house(id, pos, atan2(c.x - pos.x, c.y - pos.y)):
 				avoid.append([pos, half + 3.0])
 				break
+	vp["edge"] = Time.get_ticks_msec() - tv
 	# keskusaukion rekvisiitta
 	var g0: Variant = ground_at(c.x, c.y)
 	if g0 != null:
@@ -1431,10 +1395,16 @@ func _village(v: Dictionary) -> void:
 				cr.rotation.y = rng.randf() * TAU
 				add_child(cr)
 				_settle(cr, 0.5)
+	vp["square"] = Time.get_ticks_msec() - tv
 	_village_dressing(c)
+	vp["dressing"] = Time.get_ticks_msec() - tv
 	_fence(c, village_radius * 0.95)
+	vp["fence"] = Time.get_ticks_msec() - tv
 	_villagers(c)
+	vp["villagers"] = Time.get_ticks_msec() - tv
 	_caravan()
+	vp["caravan"] = Time.get_ticks_msec() - tv
+	stats["village_parts"] = vp
 
 
 ## Travellers with a handcart walking the road between the cave mouth and the village (Caravan: route follower, yields to the player).

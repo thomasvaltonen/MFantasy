@@ -1870,6 +1870,7 @@
     "species": "skirmisher",
     "space": "Q",
     "route_to": "G",
+    "between": true,
     "_comment": "solitary small hunter, moved 6.12. from the western terraces (23 m from spawn) to the far south-west hall (43 m)"
    },
    {

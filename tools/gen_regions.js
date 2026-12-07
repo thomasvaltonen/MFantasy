@@ -124,7 +124,7 @@ function shapeFeature(c, sh, x, fl, cy, z, ux, uz) {
 // (kallistuneet laatat `slabs`): "slump" (katosta pudonnut laatta nojaa seinään, alta pääsee), "split" (kallio haljennut kapeaksi raoksi),
 // "choke" (sortuneet lohkot, polku kiemurtelee niiden välistä), "overhang" (raskas kallioreuna painuu matalaksi, käytävä laskee alas),
 // "ruin" (leveä käytävä odottaa raunioportin malleja). side = kääntymisen suunta (+1 oikealle tulijan katsoessa aukkoa).
-function stub(cave, m, y, dir, L = 10, scene = "", side = 1) {
+function stub(cave, m, y, dir, L = 10, scene = "", side = 1, bore = false) {   // bore: carve after the solids (a crack cut into a solid rock mass)
   const e = [m[0] + dir[0] * L, m[1] + dir[1] * L];
   const q = [m[0] + dir[0] * (L - 3.5), m[1] + dir[1] * (L - 3.5)];
   const st = { pos: e, inward: [-dir[0], -dir[1]], arrive: L + 4 };
@@ -140,7 +140,7 @@ function stub(cave, m, y, dir, L = 10, scene = "", side = 1) {
   const drop = scene === "overhang" ? 1.1 : 0.4;
   const c1 = W(0, 1.45, 3.0), c2 = W(side * 4.6, 1.45 - drop, 4.0), c3 = W(side * 8.0, 1.25 - drop, 5.0);
   // the passage runs on past the trigger (c2) and fades into the rock shader's darkness (region.gd _setup_passage_dark): no lit dead end in view
-  cave.tube([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.2, e[1]], c1, c2, c3], [2.5, 2.2, wide ? 2.2 : 2.0, wide ? 1.9 : 1.5, wide ? 1.8 : 1.35, wide ? 1.6 : 1.25]);
+  (bore ? cave.boreTube.bind(cave) : cave.tube.bind(cave))([[m[0], y, m[1]], [q[0], y, q[1]], [e[0], y - 0.2, e[1]], c1, c2, c3], [2.5, 2.2, wide ? 2.2 : 2.0, wide ? 1.9 : 1.5, wide ? 1.8 : 1.35, wide ? 1.6 : 1.25]);
   cave.c.slabs = cave.c.slabs || [];
   cave.c.calm = cave.c.calm || [];
   cave.c.calm.push({ center: W(0, 1.5, 1.5), radius: 9, min: 0.15 });   // the noise would shift the floor and roof by up to 2 m and bury or float the set piece
@@ -724,12 +724,7 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
   hill(41, 24, 5, 10, 7, 30); hill(-1, 31, 4.5, 11, 8, -20);   // (41, 24): kept clear of the ramp out of the cave-mouth hollow (tube end (30, 19); a hill on it buried the exit)
   hill(-34, 32, 6, 13, 10, 15); hill(-46, 48, 8, 15, 12, 0); hill(-14, 54, 6, 13, 10, 40);
   c.c.hills = hills6;
-  // rocky outcrops: natural layered rock models (world/outdoor.gd _outcrops, asset `mountain_rock` at small scale, half-buried, random turn);
-  // smooth SDF boulders looked like blobs. Each row: [x, z, scale (x 7 m), yaw]
-  const outcrops6 = [[-42, -8, 0.55, 0.4], [-39, -6, 0.32, 2.1], [-44, -4, 0.28, 4.0], [-23, -37, 0.7, 1.2], [-20, -33, 0.42, 3.3], [-26, -40, 0.36, 5.1], [-18, -30, 0.45, 0.6],
-    [40, 23, 0.42, 2.6], [42.5, 25.5, 0.26, 0.2], [-1, 31, 0.4, 1.7], [-3, 33, 0.24, 4.4], [8, -40, 0.5, 3.0], [11, -39, 0.3, 0.9], [7, -7, 0.5, 2.2], [4.5, -5, 0.3, 5.5],
-    [-46, 48, 0.55, 1.4], [40, -14, 0.38, 2.4], [-58, -40, 0.7, 0.3], [56, -50, 0.6, 2.8], [-30, 58, 0.6, 4.2], [-6, -44, 0.45, 1.9], [-36, -26, 0.4, 3.6],
-    [-27, 2, 0.8, 1.0], [-30, 21, 0.7, 2.0], [-52, -4, 0.8, 3.1], [-55, 22, 0.7, 4.0], [-38, -6, 0.6, 5.0], [-44, 28, 0.6, 0.4]];   // 4.12.2026: rock on the mountain's flanks
+  // 7.12.2026 (user): the rock-pile model is gone from the outdoor area entirely (mine arch, mountain rows, hill outcrops); the hills are bare terrain
 
   c.area(6, 14, 18, 12, 10); c.area(-8, 14, -14, 10, 8); c.area(44, 14, 44, 10, 10);
   c.c.look = { floor: [0.30, 0.40, 0.19], wall: [0.46, 0.40, 0.34], ceil: [0.26, 0.23, 0.22], accent: [0.64, 0.66, 0.30], sand: [0.70, 0.62, 0.42], pattern_scale: 0.17, contrast: 1.0, strata: 0.25, crack_amount: 0.12 };   // ulkoalueen geologia: ruohoinen maa, lämmin kallio, hiekka (tyylitelty, ei valokuvia)
@@ -749,6 +744,10 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
     R.r6.summit = { pos: [mx, mz], floor: crater_floor, entrance: pts[0] };
   }
   const sA = stub(c, [-9, 0], 16.5, [-1, 0], 11, "split", 1);   // 5.12.2026: the way into the cave is a crack in the rock running into the dark (was a black patch on a closed wall)
+  // 7.12.2026: the old mine mouth is a crack cut into the mountain's foot (was a rock-pile model in front of a smooth slope). The transition itself
+  // is the `shafts` row in data/outdoor_life.json (one-way, locked); copy pos/inward/arrive/scene/corner/deep from the line printed here.
+  c.solid(-12.6, 15.5, -21.6, 9.5, 8.0, 5.5);   // the rock face at the mountain's foot: the yard ends against it, the crack is cut into it
+  const sM = stub(c, [-10.7, -12.5], 16.4, [-0.2, -0.98], 4.0, "split", -1, true); console.log("r6 mine_shaft", JSON.stringify(sM));
   R.r6.cave = c.bounds({ ymin: -4, ymax: 80 });
   c.c.bounds.min = [-70, -4, -70]; c.c.bounds.max = [70, 80, 70];
   setTransition("r6", "from_r3", sA);
@@ -758,9 +757,8 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
     // reitti luolansuulta kylän portille (ulkoalueen suunnitelma O1): keskilinja, leveys (m); metsä tiheä reitin reunoilla, reitti puuton
     route: { points: [[-4, 0], [12, 8], [22, 14], [30, 19], [44, 15], [58, 14], [70, 14]], width: 9 },   // 4.12.2026: to the east pass (forest road; the village is at the road's end)
     // kohteet (O5 luolansuun kerronta, O6 sivupoukamat): kind, pos [x, z], tyhjä aukio (säde) metsälle
-    outcrops: outcrops6,
-    bare: [[-40, 10, 30], [-10, 0, 13], [-24, 6, 14]],   // 4.12.2026: the mountain and the rock over the cave mouth stay bare (rock colour, no trees or grass)
-    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8 }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },
+    bare: [[-40, 10, 30], [-10, 0, 13], [-24, 6, 14], [-12.5, -21, 10]],   // last: the rock face behind the old mine (7.12.2026)   // 4.12.2026: the mountain and the rock over the cave mouth stay bare (rock colour, no trees or grass)
+    sites: [{ kind: "mine_mouth", pos: [-11, -14], clear: 8, mouth: sM.pos, inward: sM.inward }, { kind: "ember_camp", pos: [14, -14], clear: 12 }, { kind: "view", pos: [36, 8], clear: 7 },
       // 3.12.2026 (näytös II): päällikön lähtöjälki leiristä etelän solaan; palaneet askeleet maastossa (decal), kuolleet puut, palanut kivikko solassa (tehtävän paikka scorched_pass)
       { kind: "scorched_trail", pos: [23, -48], clear: 6, path: [[17, -23], [17, -30], [19, -38], [23, -48]] },
       { kind: "camp_site", id: "east_rise", pos: [47, 3], clear: 10 }] };

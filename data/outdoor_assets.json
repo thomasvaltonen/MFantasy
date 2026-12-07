@@ -1,8 +1,6 @@
 {
  "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä. path = poikkeava polku (esim. kivipaketti assets/props_meshy).",
  "assets": {
-  "mountain_rock": {"kind": "prop", "size": 7.0, "collider": "cylinder", "path": "res://assets/intro_meshy/intro_cave_entrance.glb"},
-  "intro_cave_entrance": {"kind": "prop", "size": 7.0, "collider": "none", "path": "res://assets/intro_meshy/intro_cave_entrance.glb"},
   "ancient_broad_oak": {
    "kind": "tree",
    "size": 11.0
