@@ -276,7 +276,7 @@ func _first_exit_scene() -> void:
 ## Ulos pääseminen siirtää checkpointin ulos (4.12., käyttäjä): kerran, kun pelaaja on maassa.
 func _first_exit_checkpoint() -> void:
 	await get_tree().create_timer(1.0).timeout
-	if is_inside_tree() and GameState.write_checkpoint():
+	if is_inside_tree() and not GameState.has_checkpoint() and GameState.write_checkpoint():   # a noon save already set (7.12.): death returns to the last noon, not to the exit
 		Events.message.emit("[The way back now begins here.]", "highlight")
 
 
@@ -366,10 +366,33 @@ func _notification(what: int) -> void:
 		GameState.save_if_safe()
 
 
+var _noon_n := -999
+var _noon_pending := false
+
+
+## Joka päivä kello 12.00 (pelikello) pelitila tallentuu; kuolema palauttaa viimeisimpään puolenpäivän tallenteeseen (7.12.2026, käyttäjä).
+func _tick_noon_save(w: WorldState) -> void:
+	var n := Ecology.noon_count(w.play_seconds)
+	if _noon_n == -999:
+		_noon_n = n   # ladattu peli: jo ohitettua puoltapäivää ei tallenneta uudelleen
+	elif n > _noon_n:
+		_noon_n = n
+		_noon_pending = true
+	if not _noon_pending:
+		return
+	var pl := get_tree().get_first_node_in_group("player") as Player
+	if pl == null or pl.state == Player.State.DEAD or pl.resting or pl.evolving != "" or GameState.run_is_dead():
+		return   # tallennetaan heti, kun hahmo ei nuku, kehity tai ole kuollut
+	_noon_pending = false
+	if GameState.write_checkpoint():
+		Events.message.emit("[Noon: the way back is set here.]", "quiet")
+
+
 func _process(delta: float) -> void:
 	_tick_save(delta)
 	var w: WorldState = GameState.world
 	w.play_seconds += delta
+	_tick_noon_save(w)
 	var prev_h := int(floor(w.game_hours))
 	w.game_hours = Ecology.game_hours(w.play_seconds)
 	# kerran pelimaailman tunnissa: muut alueet simuloidaan abstraktisti

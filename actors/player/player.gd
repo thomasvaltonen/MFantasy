@@ -1495,6 +1495,7 @@ func expected_damage(amount: float) -> float:
 	return maxf(amount / _defense_mult(), amount * float(combat["min_damage_taken_mult"]))
 
 
+var _interrupt_free_msec := 0   ## hits before this time still hurt but do not stagger or push (7.12.2026: at least `interrupt_gap_s` of free time between interruptions)
 var last_hurt_msec := -100000   ## viimeisin osuma (tallennus ei tapahdu heti taistelun jälkeen)
 
 
@@ -1529,19 +1530,22 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 	Fx.shake.emit(0.12, 0.25)
 	# Raskaan iskun lataus on panssaroitu: osuma ei keskeytä, mutta vahinko menee läpi.
 	var armored := state == State.ATTACK and _atk_heavy and bool(_atk.get("armor_windup", false)) and _atk_t < float(_atk["windup"]) + 0.08
+	var free := Time.get_ticks_msec() < _interrupt_free_msec and not lethal   # a recent interruption: this hit hurts but does not interrupt again
 	var away := global_position - from_pos
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else -forward()
 	var kb := knockback * (float(_atk["armor_knockback_mult"]) if armored else 1.0)
-	velocity.x = away.x * kb
-	velocity.z = away.z * kb
-	_eat_target = null
+	if not free:
+		velocity.x = away.x * kb
+		velocity.z = away.z * kb
+		_eat_target = null
 	_flash(Color(1, 0.2, 0.1))
 	if lethal:
 		_die(source)
 		return
-	if armored:
+	if armored or free:
 		return
+	_interrupt_free_msec = Time.get_ticks_msec() + int((float(cfg["stagger_time"]) + float(cfg.get("interrupt_gap_s", 1.0))) * 1000.0)
 	state = State.STAGGER
 	_play("Hit_Chest", 1.0, 0.04, true)
 	_stagger_t = 0.0

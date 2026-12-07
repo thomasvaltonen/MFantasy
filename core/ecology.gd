@@ -17,6 +17,12 @@ static func hour_of(play_seconds: float) -> float:
 	return fposmod(float(c["start_hour"]) + play_seconds / float(c["seconds_per_hour"]), float(c["day_hours"]))
 
 
+## Kuinka monta kertaa kello on ohittanut 12.00 (alussa -1, kun aloitustunti on ennen puoltapäivää): kasvaa, kun päivän kello 12.00 tulee vastaan.
+static func noon_count(play_seconds: float) -> int:
+	var c: Dictionary = cfg()["clock"]
+	return int(floor((play_seconds / float(c["seconds_per_hour"]) + float(c["start_hour"]) - 12.0) / float(c["day_hours"])))
+
+
 static func game_hours(play_seconds: float) -> float:
 	return play_seconds / float(cfg()["clock"]["seconds_per_hour"])
 
