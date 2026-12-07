@@ -91,6 +91,7 @@ tools\godot.cmd --path . debug/ui_options.tscn                                  
 tools\godot.cmd --headless --path . debug/bot_run.tscn -- 100 1                    # taistelu-/evoluutiobotti (kierrokset, siemen)
 tools\godot.cmd --headless --path . debug/eco_run.tscn -- 500 7                    # ekosysteemin tasapaino (tunnit, siemen)
 tools\godot.cmd --path . --export-release "Windows" build/gorbave.exe               # Windows-vienti
+tools\godot.cmd --path . --export-release "macOS" build/mac/Gorbave.zip; python tools/package_mac.py   # Mac-vienti (universal, ad-hoc-allekirjoitus) + avausohje pelaajalle zipiin (ei Terminal-komentoja)
 ```
 Testitiedostojen nimen on oltava `test_*.gd`. Koko testisarja kestää useita minuutteja (maailmoja ladataan oikeilla alueilla). Autoloadit eivät ole käytössä pelkillä `-s`-skripteillä. Peli käynnistetään ikkunallisella exellä (sama nimi ilman `_console`) komennolla `--path .`.
 
