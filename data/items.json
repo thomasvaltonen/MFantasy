@@ -12,14 +12,22 @@
   "eat_time": 1.6
  },
  "raw_meat": {
-  "name": "Raw Meat",
-  "hunger": 38,
-  "heal": 3,
-  "shape": "meat",
-  "glow": null,
-  "eat_time": 2.2
- },
- "mineral": {
+   "name": "Raw Meat",
+   "hunger": 38,
+   "heal": 3,
+   "shape": "meat",
+   "glow": null,
+   "eat_time": 2.2
+  },
+  "skeleton_remains": {
+   "name": "Skeleton Remains",
+   "hunger": 13,
+   "heal": 0,
+   "shape": "meat",
+   "glow": null,
+   "eat_time": 2.2
+  },
+  "mineral": {
   "name": "Mineral",
   "hunger": 6,
   "heal": 0,

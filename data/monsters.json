@@ -2325,7 +2325,7 @@
    "wake_radius": 0.0
   },
   "model": "undead_minion",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.4,
   "height": 1.3,
   "drops": [],
@@ -2380,7 +2380,7 @@
    "wake_radius": 0.0
   },
   "model": "undead_rogue",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.4,
   "height": 1.3,
   "drops": [
@@ -2442,7 +2442,7 @@
    "wake_radius": 0.0
   },
   "model": "undead_warrior",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.4,
   "height": 1.3,
   "drops": [],
@@ -2488,7 +2488,7 @@
    "wake_radius": 0.0
   },
   "model": "undead_horned",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.4,
   "height": 1.3,
   "drops": [],
@@ -2534,7 +2534,7 @@
    "wake_radius": 0.0
   },
   "model": "undead_death_knight",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.5,
   "height": 1.8,
   "drops": [],
@@ -2590,7 +2590,7 @@
  "grave_lich": {
   "specials": [{"id": "slam", "shape": "circle", "radius": 4.0, "range_min": 0, "range_max": 3.0, "telegraph": 1.1, "damage_mult": 0.9, "knockback": 12, "cooldown": 9, "shake": 0.4, "rear_deg": 24}],
   "size_class": "large", "model": "undead_necromancer",
-  "corpse": "raw_meat",
+  "corpse": "skeleton_remains",
   "radius": 0.3,
   "height": 1.08,
   "drops": [],
