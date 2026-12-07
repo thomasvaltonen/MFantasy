@@ -1978,8 +1978,8 @@ func _tick_search(delta: float) -> void:
 
 func _begin_telegraph(lunge := false) -> void:
 	state = S.TELEGRAPH
-	if _player != null and is_instance_valid(_player):
-		_player.stand_up()   # hyökkäys pakottaa pelaajan pois kyyrystä
+	if _player != null and is_instance_valid(_player) and not _player.attack_windup_active():
+		_player.stand_up()   # hyökkäys pakottaa pelaajan pois kyyrystä, paitsi pelaajan oman iskun latauksen aikana
 	_lunge = lunge
 	_t = 0.0
 	Sfx.play_at("telegraph", global_position, 0.0, 0.2)   # iskun ennakko kuuluu ennen iskua

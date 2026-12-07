@@ -735,6 +735,12 @@ func stand_up() -> void:
 	sneaking = false
 
 
+## Kyyrys säilyy oman hyökkäyksen latausvaiheen ajan: vihollisen osuma ei keskeytä sitä ennenaikaisesti,
+## vaan pelaaja nousee vasta oman iskun osuessa (_tick_attack / _stand_after_hit).
+func attack_windup_active() -> bool:
+	return state == State.ATTACK and _atk_t < float(_atk.get("windup", 0.0))
+
+
 func _start_attack(kind: String, ambush: Enemy = null) -> void:
 	if swimming:
 		return

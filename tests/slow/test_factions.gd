@@ -127,6 +127,8 @@ func test_friendly_faction_does_not_attack_and_hostile_always_does() -> void:
 
 func test_stash_and_gift_raise_reputation_and_consume_pouch() -> void:
 	await _enter()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()   # lahja kohdennetaan lähimpään sosiaaliseen: varmistetaan, ettei muuta ole lähempänä
 	for other in get_tree().get_nodes_in_group("pickups"):
 		if other.global_position.distance_to(world.player.global_position) < 3.0:
 			other.free()
@@ -144,6 +146,8 @@ func test_stash_and_gift_raise_reputation_and_consume_pouch() -> void:
 
 func test_hostile_faction_refuses_gift() -> void:
 	await _enter()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()   # lahja kohdennetaan lähimpään sosiaaliseen: varmistetaan, ettei muuta ole lähempänä
 	GameState.run.pouch["glow_mushroom"] = 2
 	var e := await _member("test_enemy")
 	GameState.world.reputation["hearth"] = -80.0
@@ -216,13 +220,25 @@ func test_big_slow_species_cannot_be_knocked_back_but_small_ones_can() -> void:
 
 func test_transition_is_a_clear_gate_used_with_e_and_shows_destination() -> void:
 	await _enter()
+	for x in get_tree().get_nodes_in_group("enemies"):
+		(x as Enemy).free()   # ei muita sosiaalisia, joiden lahjakehote peittäisi portin
+	for other in get_tree().get_nodes_in_group("pickups"):
+		other.free()
 	var gate: Transition = null
 	for t in get_tree().get_nodes_in_group("transitions"):
 		gate = t
 		break
 	assert_not_null(gate)
-	gate.global_position = world.player.global_position + Vector3(0, 0, -2.0)
 	assert_true(gate.prompt().begins_with("[E] Travel:"), gate.prompt())
+	# Portin käyttökohta (focus_point) on aluekohtainen eikä seuraa, jos porttia siirretään. Kamera katsoo aluksi -Z:een (START_YAW = PI;
+	# SpringArm sijoittaa kameran pelaajan eteen katsomaan taaksepäin), joten focus_point tulee näkyviin, kun pelaaja on 2 m sen edessä
+	# (+Z-suuntaan) ja kamera katsotaan sitä kohti.
+	var fp := gate.focus_point()
+	world.player.global_position = fp + Vector3(0, 0, 2.0)
+	world.player.facing = PI
+	world.player._yaw = 0.0   # kamera katsotaan -Z:een, kohti focus_pointia (pelaaja on focus_pointin +Z-puolella)
+	world.player._cam_pivot.global_position = world.player.global_position + Vector3(0, world.player._cam_h, 0)
+	await get_tree().physics_frame
 	assert_eq(world.player.interact_prompt(), gate.prompt(), "kehote näkyy portin edessä")
 	var fired := [0]
 	gate.triggered.connect(func(_t: Transition) -> void: fired[0] += 1)
