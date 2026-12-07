@@ -2486,7 +2486,17 @@ func _start_roamer(r: Dictionary, convert_resident: bool, at: Variant = null) ->
 	e.route = []
 	e.roamer_id = str(r["id"])
 	e._home = e.global_position
-	e.set_presence(str(r["reason"]), Vector3(r["anchor"][0], r["anchor"][1], r["anchor"][2]))
+	var anchor := Vector3(r["anchor"][0], r["anchor"][1], r["anchor"][2])
+	# a roamer's anchor can be a nest that cannot be walked to (the top of a shaft): shaft nests are approached at the shaft base, anything else at the nearest point the species' nav mesh reaches (7.12.2026: skeletons stood at the shaft mouth)
+	for dn in DataDB.region_def(id).get("nests", []):
+		var dd: Dictionary = dn.get("den", {})
+		if str(dd.get("kind", "")) == "shaft" and Vector2(float(dn["pos"][0]) - anchor.x, float(dn["pos"][2]) - anchor.z).length() < 1.0:
+			var bs: Array = dd["base"]
+			var bf := floor_near(float(bs[0]), float(bs[1]), float(dd.get("base_y", anchor.y)) + 1.5)
+			if bf.y != -INF:
+				anchor = bf
+	anchor = _reachable_goal(e.global_position if e.is_inside_tree() else e.position, anchor, e.monster_id)
+	e.set_presence(str(r["reason"]), anchor)
 	e.state = Enemy.S.IDLE
 	e._t = 0.1
 	e.presence_done.connect(_on_roamer_done)

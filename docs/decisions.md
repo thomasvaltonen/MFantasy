@@ -687,3 +687,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 **7.12.2026: uhka-arvio kiinteäksi ja heikomman peruslyönti ei keskeytä (käyttäjä).** Aiemmin kuolemaxp:n arvio käytti vihollisen täyttä HP:tä mutta pelaajan nykyistä HP:tä (matala HP nosti arviota), ja Arviointi näytti vihollisen nykyisellä HP:llä (etiketti laski kesken taistelun). Nyt molemmat käyttävät täysiä HP-arvoja (`threat_text()`). Uusi sääntö: "weaker"-luokan vihollisen peruslyönti tekee vahinkoa mutta ei tyrmää eikä työnnä pelaajaa; ei kuluta keskeytysväliä. Keskeytysväli 2 s.
 
+
+- 7.12.2026: Sneak attack multiplier 4 -> 3 (`balance.combat.sneak_attack_mult`, user). Roamers whose anchor is a shaft nest now go to the shaft base (the nest itself is at the top, unreachable), otherwise to the nearest point their nav mesh reaches (`Region._start_roamer`); before this, skeletons marching on a spider nest stood at the shaft mouth.
