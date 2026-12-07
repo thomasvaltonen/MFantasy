@@ -100,8 +100,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/status.md)
 
-- **Perusjärjestelmät (vaiheet 0–6):** liikkuminen, taistelu, väistö, hiiviskely, tila-automaatti-viholliset (13 lajia, 3 kokoluokkaa), taso, 38 taitoa, Arviointi, HUD, tallennus ja autosave.
-- **Evoluutio & varusteet:** ehtokieli, 10 muotoa (tasot 0–3), nälkä/syöminen, esineet ja varustejärjestelmä (5 paikkaa).
+- **Perusjärjestelmät (vaiheet 0–6):** liikkuminen, taistelu, väistö, hiiviskely, tila-automaatti-viholliset (57 lajia, 3 kokoluokkaa), taso, 68 taitoa, Arviointi, HUD, tallennus ja autosave.
+- **Evoluutio & varusteet:** ehtokieli, 22 muotoa (tasot 0–4), nälkä/syöminen, esineet ja varustejärjestelmä (5 paikkaa).
 - **Maailma & ekosysteemi:** 6 aluetta, WorldState, taustalämmitys, kartta, pesät (world/dens/), aarrehuoneet, 4 ryhmittymää, kuolema palauttaa lepopaikkaan.
 - **Tyyli & alueet:** noir-UI (ui/theme_noir.tres), r1–r4 viety uudelle tyylille/luolageologialle, r5–r6 kesken; ulkoalueen 8-osainen uudelleensuunnittelu toteutettu (pelitestaamatta); 3.12. ulkoalueen pylväät korvattu luonnollisella maastolla (`cave.hills`-kumpareet, reunan vuorirengas; pelitestaamatta; 7.12. käyttäjä: vanha kivikasamalli poistettu ulkoa kokonaan, kaivoksen suu on kalliohalkeama laudoituksineen). Näytös II -sprintti (3.12.): dialogi reagoi muotoon/huppuun/tekoihin (`alt`), leirin välikauppa isoille muodoille, uusi tehtävä, kumpareiden kätköt, rosvojen vartiopaikka, ulkoalueen vuorokausi ja kylän lyhdyt (pelitestaamatta).
 - **r2 uudistettu (3.12.):** 25 tilaa, kaikki kävellen saavutettavissa, yhtenäinen teema, heimopesä ja palautettu jättiläinen, 1 pesä, 8 kulkijaa; r4:n sisäänkäynnin eteen pieni leiri ja r4:lle ei-hämähäkkipesä (jokainen pesärakenne kerran) (decisions.md 3.12.). Pelitestaamatta: tuntuma, mittakaava, valaistus, käytävien jyrkkyys.
