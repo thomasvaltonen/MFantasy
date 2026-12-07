@@ -373,10 +373,10 @@
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
   },
-  "model": "spider",
+  "model": "spider_slag",
   "corpse": "raw_meat",
-  "radius": 0.55,
-  "height": 0.7,
+  "radius": 0.65,
+  "height": 0.85,
   "turn_rate": 14,
   "accel": 45,
   "drops": [],
@@ -408,7 +408,7 @@
    0.4,
    0.3
   ],
-  "scale": 1.15,
+   "scale": 1.3,
   "appraise_weakness": "Fast but frail.",
   "appraise_secret": "Always attacks the nearest first.",
   "temper": "aggressive"

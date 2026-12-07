@@ -43,7 +43,7 @@ Syy: vaarallisen vastustajan voittaminen palkitaan pelimekaniikan tasosta riippu
 Vaikutus: vihollisten tappopalkki, bottisimulaation XP ja taistelutasapainotestit.
 
 ## 2026-12-05 - Hämähäkkilajien mallit erotettu
-Päätös (käyttäjä, pelitesti: slag_spider ja skirmisher sekoittuivat). Samoilla alueilla esiintyvät hämähäkit eivät jaa mallia, paitsi kun koko- ja sävyero on selvä. skirmisher -> spider_magic_2 (ei koskaan r2:ssa, jossa shade_spider käyttää samaa), slag_spider -> spider_basic_2 (pieni, reaver_spider iso), web_spider -> spider_basic_1 (pieni, meripihkan sävy; brood_warden iso), rock_spider harmaansininen sävy (cellar_spider samaa mallia pienenä). gloom_spider ainoana vanhalla matalapolymallilla. Kuva: `debug/species_lineup.tscn`.
+Päätös (käyttäjä, pelitesti: slag_spider ja skirmisher sekoittuivat). Samoilla alueilla esiintyvät hämähäkit eivät jaa mallia, paitsi kun koko- ja sävyero on selvä. skirmisher -> spider_magic_2 (ei koskaan r2:ssa, jossa shade_spider käyttää samaa), slag_spider -> spider_slag (spider_slag.png-tasurit, isompi kuin muut perushämähäkit; reaver_spider iso), web_spider -> spider_basic_1 (pieni, meripihkan sävy; brood_warden iso), rock_spider harmaansininen sävy (cellar_spider samaa mallia pienenä). gloom_spider ainoana vanhalla matalapolymallilla. Kuva: `debug/species_lineup.tscn`.
 Vaikutus: `data/monsters.json` (model, scale, color).
 
 ## 2026-12-05 - Vaarallinen-raja nostettiin uudelleen

@@ -297,9 +297,40 @@
    0,
    0,
    180
-  ]
- },
- "imp": {
+   ]
+  },
+  "spider_slag": {
+   "kind": "scene",
+   "scene": "res://assets/creatures/spider/base/spider.glb",
+   "texture": "res://assets/creatures/spider/base/spider_slag.png",
+   "scale": 0.06,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "yaw": 180,
+   "move_ref": 1.8,
+   "anims": {
+    "idle": "IDLE",
+    "walk": "WALK",
+    "jog": "WALK",
+    "sprint": "WALK",
+    "telegraph": "ATTACK"
+   },
+   "loop": [
+    "IDLE",
+    "WALK"
+   ],
+   "strike_at": 0.3,
+   "attack_len": 0.667,
+   "death_rot": [
+    0,
+    0,
+    180
+   ]
+  },
+  "imp": {
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/monsters/imp.glb",

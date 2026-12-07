@@ -39,6 +39,8 @@ Debug tools live in `debug/*.tscn` (windowed run for screenshots), e.g. `debug/e
 - Creature territories: every wanderer lives near its faction's home; lone creatures living between territories use `"between": true` (see `data/CLAUDE.md`).
 - New things are made in the starting area first; other areas only after the user approves.
 - New assets: log in `assets/CREDITS.md`; unused assets move to `assets/_unused/` with a note in `KARTOITUS.md`. Models from AI tools are rigged with the scripts in `tools/` (`rig_beast.py`, `rig_lizard.py`, `autorig.json` + `bake_autorig.gd`); procedural gaits live in `actors/enemies/*_gait.gd` and are switched on per model in `data/models.json`.
+- Model texture variants: an existing `.glb` scene can be reused with a different albedo texture by adding a new `data/models.json` entry that references the same `scene` but a custom `texture` path; the model's `scale` multiplies both visual size and the enemy collision capsule in `data/monsters.json`.
+- The `spider_proc` flag in `data/models.json` enables procedural gait animation via `actors/enemies/spider_gait.gd`; such models require a `Skeleton3D` node.
 
 ## 5. UI rules
 Every text the player reads needs its own backing: windows use the theme panel (`ui/theme_noir.tres`), short notices use the translucent `BandLabel`. No UI text without a backing.
@@ -52,3 +54,12 @@ Every text the player reads needs its own backing: windows use the theme panel (
 
 ## 7. Reporting format
 First line: agent name, commits made, whether the full suite was run, whether `build/Gorbave.exe` was exported and when. Then a short system-level summary, what was tested and why, what could not be verified, and what is waiting for the user's confirmation.
+
+## 8. Kilo execution rules
+- Prioritize execution over deliberation: implement the requested change rather than endlessly discussing approaches. Once enough information exists to choose a reasonable implementation, commit to it and proceed. Prefer a simple, working solution over a sophisticated one.
+- Do not repeat observations, concerns, or proposed solutions in different wording. Avoid "Actually, let me reconsider" or similar unless genuinely new information justifies reconsideration. Do not narrate every intermediate thought; communicate only important findings, decisions, blockers, and results.
+- Investigate through tools, not speculation. Inspect relevant files when uncertain; do not claim something is difficult or impossible before investigating practical alternatives.
+- Follow through on the requested task: break it into concrete steps, complete all feasible parts, and try a reasonable alternative before giving up. Stop only when blocked by a genuine technical limitation or missing essential information.
+- Make reasonable autonomous decisions within the existing project architecture. Do not ask for confirmation for minor implementation details. Preserve existing systems and conventions unless changing them is necessary.
+- Verify your work: after implementation, inspect changes and run relevant tests when possible. Do not claim something works unless verified; clearly distinguish completed changes from incomplete or unverified ones.
+- Final response: concise summary containing (1) what changed, (2) which files modified, (3) what was tested, (4) any remaining limitations. Do not provide a long explanation of approaches considered but not implemented.
