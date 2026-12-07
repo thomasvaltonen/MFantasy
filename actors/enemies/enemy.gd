@@ -1203,10 +1203,12 @@ func _voice() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < _voice_cd:
 		return
+	if GameState.world == null or GameState.world.current_region != region_id:
+		return
 	var v: Dictionary = DataDB.audio["voices"]
 	_voice_cd = now + float(v["cooldown_s"])
 	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, (v.get("families", {}) as Dictionary).get(str(cfg.get("family", "")), v["default"])))
-	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else -1.0)
+	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else 3.0)
 	_bark(now)
 
 
