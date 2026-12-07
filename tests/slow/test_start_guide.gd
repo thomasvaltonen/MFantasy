@@ -50,10 +50,18 @@ func test_lines_follow_where_the_player_goes() -> void:
 	guide._on_ate()
 	await get_tree().create_timer(4.0).timeout
 	assert_string_contains(guide._plate.text, "Eat a few more", "after the first meal: eat a few more")
-	await _stand(Vector3(-38.4, 8.4, 25.3))
+	await _stand(Vector3(-31.0, 7.0, 21.0))   # the glow spider guardian stands low at the shaft base (7.12.2026): in sight from close by
 	assert_string_contains(guide._plate.text, "Danger", "the guard in sight: a warning")
 	assert_string_contains(guide._plate.text, "zoom")
 	guide._on_appraised(str(DataDB.hints["opening"]["danger_species"]))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_string_contains(guide._plate.text, "Slip away", "inspected: leave it")
+
+
+func test_the_guide_moves_on_without_eating() -> void:
+	await _stand(Vector3(-36.6, 3.0, 2.6))
+	guide._t = float(DataDB.hints["opening"]["explore_s"])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(guide.step, StartGuide.Step.SNEAK, "no meal needed")

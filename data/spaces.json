@@ -1774,7 +1774,9 @@
     "cap": 2,
     "start": 2,
     "guards": 1,
-    "_comment": "minor nest (organization.json): a hunting pair living in the shaft, no separate leader; whole nest challenging for the second evolution, its forager alone for the first (V5, 6.12.2026)"
+    "leader": "glow_spider",
+    "leader_chance": 1.0,
+    "_comment": "minor nest (organization.json): a hunting pair living in the shaft plus a glow spider guardian standing at the shaft base in plain sight (user, 7.12.2026)"
    }
   },
   "wanderers": [

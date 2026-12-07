@@ -16,9 +16,6 @@ var step: int = Step.SWIM
 var _plate: BandLabel
 var _t := 0.0
 var _ate := false
-var _eaten := 0           ## syötyjä sieniä ohjeen aikana
-var _away_t := 0.0        ## aika poissa syötävien luota syömisen jälkeen
-var _eat_waited := 0.0    ## kauanko syömiskehote on ollut näkyvissä
 var _guard: Enemy
 var _danger := false      ## vartijan varoitus on voimassa
 var _unseen_t := 0.0
@@ -55,7 +52,6 @@ func _exit_tree() -> void:
 
 func _on_ate() -> void:
 	_ate = true
-	_eaten += 1
 
 
 func _on_appraised(monster_id: String) -> void:
@@ -126,16 +122,12 @@ func _process(delta: float) -> void:
 			if _t >= BREATHE_S:
 				_go(Step.EXPLORE)
 		Step.EXPLORE:
-			# Syöminen on oma hetkensä: muutama sieni (taito tulee kolmannesta), tai pelaaja lähtee itse muualle.
-			_away_t = 0.0 if _near_food() else _away_t + delta
-			var fed := _eaten >= int(_wait("eat_count")) or (_ate and _away_t >= _wait("leave_food_s"))
-			if fed:
+			# Oma tutkimishetki kestää kiinteän ajan; ohje ei odota syömistä eikä mitään muutakaan tekoa (käyttäjä 7.12.).
+			if _t >= _wait("explore_s"):
 				_go(Step.SNEAK)
 			else:
 				var warning := _danger_line(delta)
-				_say(warning if warning != "" else _food_line(delta, run), warning != "")
-				if _eat_waited > _wait("eat_fallback_s"):
-					_go(Step.SNEAK)
+				_say(warning if warning != "" else _food_line(), warning != "")
 		Step.SNEAK:
 			GameState.hold_evolution_prompt = true
 			if player.evolving != "":
@@ -181,10 +173,11 @@ func _sneak_lesson(delta: float) -> void:
 		_say(warning, true)
 		return
 	if _sneak_moved < _wait("sneak_move_s"):
+		if _t > _wait("sneak_wait_s"):   # myös paikallaan hiipivä pääsee eteenpäin
+			_go(Step.EVOLVE)
+			return
 		if not player.sneaking:
 			_say("Most things down here are stronger than you.  Press %s to sneak" % _key("sneak"))
-			if _t > _wait("sneak_wait_s"):
-				_go(Step.EVOLVE)
 			return
 		_say("Move slowly.  Running is heard from far away")
 		if Vector2(player.velocity.x, player.velocity.z).length() > 0.3:
@@ -225,13 +218,8 @@ func _danger_line(delta: float) -> String:
 
 ## Syötävien luona: ei kehotetta ennen ensimmäistä syöntiä (käyttäjän linja 3.12.: pelaaja keksii itse, ei ylikuormitusta; tutkiminen opetetaan
 ## myöhemmin ensimmäisen olennon kohdalla), syönnin jälkeen kehote syödä muutama lisää.
-func _food_line(delta: float, _run: RunState) -> String:
-	if not _near_food():
-		return ""
-	if _ate:
-		return "Eat a few more.  Your body learns from what it eats"
-	_eat_waited += delta   # ohje jatkuu hiiviskelyyn, jos pelaaja ei syö
-	return ""
+func _food_line() -> String:
+	return "Eat a few more.  Your body learns from what it eats" if _ate and _near_food() else ""
 
 
 func _near_food() -> bool:
@@ -247,7 +235,7 @@ func _find_guard() -> Enemy:
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e != null and not e.is_dead and e.monster_id == str(_cfg()["danger_species"]) \
-				and (best == null or e.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position)):
+				and (best == null or (e.is_leader and not best.is_leader) or (e.is_leader == best.is_leader and e.global_position.distance_to(player.global_position) < best.global_position.distance_to(player.global_position))):
 			best = e
 	return best
 
