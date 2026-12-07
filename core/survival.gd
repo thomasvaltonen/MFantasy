@@ -231,10 +231,13 @@ static func kill_xp_mult(label: String) -> float:
 
 
 ## Harvinaisuus- ja vaikeusbonukset lasketaan perusarvosta, eivät kertoimina.
+## Alle 1:n vaikeuskerroin pienentää perustaa (heikomman vihollisen kaadosta vähemmän XP),
+## yli 1:n kerroin lisää additiivisen vaikeusbonuksen. Harvinaisuusbonus on aina additiivinen.
 ## Esimerkki: 100 pohja-XP, 5x harvinaisuus ja 5x vaikeus -> 100 + 400 + 400 = 900.
+##            100 pohja-XP ja 0.5x vaikeus (heikompi) -> 50.
 static func additive_kill_xp(base: float, rare_mult: float, threat_label: String) -> float:
 	var rare_extra := base * maxf(rare_mult - 1.0, 0.0)
-	var threat_extra := base * maxf(kill_xp_mult(threat_label) - 1.0, 0.0)
+	var threat_extra := base * (kill_xp_mult(threat_label) - 1.0)
 	return base + rare_extra + threat_extra
 
 

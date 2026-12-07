@@ -143,3 +143,6 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 - 24.11.2026 **Aloitusalueen laajennus, vaiheet 2–4** (commitit 2036302, vaihe 3 ja e6c5162): 24 kammiota ja tilaa, 2 uutta kulkijaa, 2 kätköä, rauniokokonaisuus. Muut alueet vasta hyväksynnän jälkeen.
 
 - 21.11.2026 **Taistelun muutokset, kohdat 1 ja 2** (commit e24f7a9): kevyt isku yhteen kohteeseen, raskas enintään kolmeen kapeassa kaaressa (sivukohteet 1/3 vahinkoa, ei keskeytystä); sitkeys: immuniteetti keskeytyksen jälkeen, koko ratkaisee, jatkuva hakkaaminen laukaisee lajikohtaisen reaktion; luvut `balance.json` ja `survival.json` (`poise`); testi `test_poise`. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.
+
+- 7.12.2026 **Kaksi yksin kaatuvaa testiä korjattu:** lahja kohdennetaan nyt oikeaan sosiaaliseen viholliseen (vapautetaan olemassa olevat viholliset ennen lahjatestejä) ja pelaajan oma iskun lataus säilyttää hiiviskelyn (vihollinen ei pakota nousemaan kyyrystä latauksen aikana). `test_factions` 15/15 ja `test_sneak_strike` 1/1 yksin ajettuina.
+- 7.12.2026 **Heikomman kaadon XP 50 %:** `survival.json` `threat.kill_xp.weaker` 1.0 -> 0.5 ja `core/survival.gd` `additive_kill_xp` pienentää perustaa, kun kerroin on alle 1 (yli 1 säilyttää additiivisen vaikeusbonuksen); sovellettu kaikkiin muotoihin. `test_balance_rules` päivitetty ja laajennettu heikommalle kohteelle.

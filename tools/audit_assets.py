@@ -54,7 +54,9 @@ def find_unused():
                 pass
     big = "\n".join(parts)
     tokens = set(re.split(r"[\s\"'/\\()=,;:<>{}\[\]%]+", big))   # nopea jäsenyystesti (substring-haku 50 Mt:n tekstistä kesti minuutteja)
-    # Godot purkaa glb-mallien upotetut tekstuurit tiedostoiksi <malli>_Image_<n>.jpg: ne ovat käytössä, jos malli on
+    # Viitattujen mallien stemmit: mallin materiaalitekstuuri (necromancer_cauldron_normal.jpg jne.) on käytössä,
+    # kun kuvan stemmi alkaa viitatun mallin stemmalla ja alaviivalla.
+    ref_stems = {os.path.splitext(t)[0] for t in tokens if t.endswith((".glb", ".gltf"))}
     sidecar = re.compile(r"^(.*)_Image_\d+\.(jpg|png|webp)$")
     ids = set(re.findall(r'"([A-Za-z0-9_\-]+)"', big))
     unused = []
@@ -63,6 +65,8 @@ def find_unused():
             continue
         base = os.path.basename(f)
         stem = os.path.splitext(base)[0]
+        if any(stem == rs or stem.startswith(rs + "_") for rs in ref_stems):
+            continue
         sm = sidecar.match(f)
         if sm and (os.path.exists(sm.group(1) + ".glb") or os.path.exists(sm.group(1) + ".gltf")) and (os.path.basename(sm.group(1)) in tokens or (os.path.basename(sm.group(1)) + ".glb") in tokens):
             continue

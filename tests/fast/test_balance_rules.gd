@@ -26,13 +26,14 @@ func test_threat_kills_have_xp_boosters() -> void:
 	assert_eq(Survival.kill_xp_mult("overwhelming"), 5.0)
 	assert_eq(Survival.kill_xp_mult("dangerous"), 2.0)
 	assert_eq(Survival.kill_xp_mult("evenly matched"), 1.0)
-	assert_eq(Survival.kill_xp_mult("weaker"), 1.0)
+	assert_eq(Survival.kill_xp_mult("weaker"), 0.5)
 
 
 func test_rare_and_threat_xp_do_not_multiply_each_other() -> void:
 	assert_almost_eq(Survival.additive_kill_xp(100.0, 5.0, "overwhelming"), 900.0, 0.001)
 	assert_almost_eq(Survival.additive_kill_xp(100.0, 5.0, "dangerous"), 600.0, 0.001)
 	assert_almost_eq(Survival.additive_kill_xp(100.0, 1.0, "overwhelming"), 500.0, 0.001)
+	assert_almost_eq(Survival.additive_kill_xp(100.0, 1.0, "weaker"), 50.0, 0.001)
 
 
 func test_player_does_not_shrug_off_peers_and_giants() -> void:

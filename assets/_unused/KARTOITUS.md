@@ -54,6 +54,10 @@ Käyttäjän palaute 7.12.: vanha luolan aukkoa esittänyt kivikasamalli oli ulk
 | `intro_cave_entrance.glb` (+ `_Image_0.jpg`) | Meshy-kivikasa, alun perin intron luolansuu; ulkona tunnuksilla `intro_cave_entrance` ja `mountain_rock` | Näytti möykkymäiseltä kasalta joka puolella (käyttäjä 7.12.). |
 | `poistetut_datarivit.json` | `outdoor_assets.json`-rivit ja r6:n `outcrops`-lista | Palautus: `git mv` mallit takaisin `assets/intro_meshy/`, rivit takaisin, koodi git-historiasta. |
 
+### generated/ (vanhentunut tekoälymallin lähde, siirretty 7.12.2026)
+`fire_stag.glb` (+ `fire_stag_Image_0.png`) korvattiin uudella käsitellyllä mallilla `fire_stag_proc.glb` (`data/models.json` `beast_fire_stag` nyt `fire_stag_proc.glb`), joten vanha lähdemalli ja sen kuvatekstuuri ovat käyttämättömiä.
+Palautus: `git mv` tiedostot takaisin `assets/generated/beasts/`, `--import`.
+
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
 ## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-06)

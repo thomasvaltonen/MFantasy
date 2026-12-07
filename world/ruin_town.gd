@@ -333,7 +333,7 @@ func _roof(c: Vector2, half: Vector2, courses: int, q: Vector2, reach: float, sh
 	if collapse != "":
 		var inward := (c - q).normalized()
 		var fp := q + inward * 1.6
-		var fs := _put("dwarf_cobblestone_floor_tile", 0.07 * SEG, fp.x, fp.y, _rng.randf() * TAU, {"lift": 0.5})
+		var fs := _put("dwarf_cobblestone_floor_tile", 0.07 * SEG, fp.x, fp.y, _rng.randf() * TAU, {"lift": 0.0})
 		if fs != null:
 			fs.rotation.x = deg_to_rad(24.0)
 			fs.rotation.z = deg_to_rad(_rng.randf_range(-8.0, 8.0))

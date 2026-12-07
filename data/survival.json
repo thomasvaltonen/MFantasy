@@ -198,7 +198,7 @@
    "overwhelming": 5.0,
    "dangerous": 2.0,
    "evenly matched": 1.0,
-   "weaker": 1.0
+   "weaker": 0.5
   },
   "speed_exponent": 1.0,
   "speed_factor_min": 0.6,
