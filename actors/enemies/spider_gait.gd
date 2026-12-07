@@ -162,7 +162,13 @@ static func _pose_hit(t: float, li: int, _leg: Dictionary) -> Array:
 
 ## Kuolema: ensin lyhyt nykiminen (vuorotellen eri jaloissa, 0..0.35 s), sitten jalat käpertyvät sisään vartalon alle (lift kasautuu ketjussa:
 ## positiivinen kierto nostaa ulospäin osoittavaa luuta ja kääntää alaspäin osoittavaa kohti vartaloa) ja jäävät siihen.
-static func _pose_death(t: float, li: int, _leg: Dictionary) -> Array:
+static func _pose_death(t: float, li: int, leg: Dictionary) -> Array:
+	# knees rise a little, then the rest of the leg folds inward under the body (the curl is shared over the remaining bones:
+	# the lift array's last value repeats for every further bone, so a fixed per-bone angle would whip long legs over the back)
 	var tw := sin(t * 38.0 + float(li) * 1.7) * maxf(0.0, 1.0 - t / 0.35)
 	var c := smoothstep(0.15, 1.0, t)
-	return [deg_to_rad(7.0) * tw, [deg_to_rad(12.0) * c + deg_to_rad(10.0) * tw, deg_to_rad(78.0) * c, deg_to_rad(72.0) * c]]
+	var n: int = maxi((leg["chain"] as Array).size() - 1, 1)
+	var lift: Array = [deg_to_rad(30.0) * c + deg_to_rad(10.0) * tw]
+	for k in n:
+		lift.append(-deg_to_rad(205.0) / float(n) * c)
+	return [deg_to_rad(7.0) * tw, lift]
