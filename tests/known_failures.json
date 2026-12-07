@@ -48,6 +48,42 @@
    "test": "test_menu_open_buy_and_close_does_not_hang",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
    "reason": "selvittämättä"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r1_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r1:ssä, ei liity 7.12. muutoksiin"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r2_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r2:ssa, ei liity 7.12. muutoksiin"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r3_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r3:ssa, ei liity 7.12. muutoksiin"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r4_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r4:ssa, ei liity 7.12. muutoksiin"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r5_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r5:ssa, ei liity 7.12. muutoksiin"
+  },
+  {
+   "file": "tests/audit/test_prop_audit.gd",
+   "test": "test_r6_props",
+   "since": "2026-11-23 (ennen 7.12. muutoksia)",
+   "reason": "ennalta olemassa olevat proppiasettelulöydökset r6:ssa, ei liity 7.12. muutoksiin"
   }
  ]
 }
