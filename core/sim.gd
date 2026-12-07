@@ -84,11 +84,9 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 			run.eat("mineral")
 		var player_hp := run.stat("max_hp") + run.mod("max_hp_add")
 		var enemy_damage := CombatMath.enemy_damage(m)
-		var dmg_p := float(bal["player"]["light"]["damage"]) * maxf(0.2, 1.0 + run.mod("damage_mult"))
-		var hits_to_die := player_hp / maxf(enemy_damage, 0.1)
-		var hits_to_kill := float(m["max_hp"]) / maxf(dmg_p, 0.1)
+		var ratio := CombatMath.threat_ratio(player_hp, run.stat("attack"), CombatMath.defense(run.stat("defense"), run.mod("defense_add")), run.mod("damage_mult"), float(m["max_hp"]), enemy_damage)
 		var speed := Survival.attack_speed_factor(Survival.attack_cycle(m))
-		var threat := Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
+		var threat := Survival.threat_label(ratio * speed)
 		run.add_xp(run.kill_xp(type_id, Survival.additive_kill_xp(float(m["xp"]), 1.0, threat)))
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen

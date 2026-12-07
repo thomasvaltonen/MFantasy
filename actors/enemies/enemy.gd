@@ -2223,11 +2223,10 @@ func threat_text_at(hp_for_ratio: float) -> String:
 	if _player == null or not (_player is Player):
 		return "?"
 	var pl := _player as Player
-	var dmg_p := float(DataDB.balance["player"]["light"]["damage"]) * maxf(0.2, 1.0 + pl.mod("damage_mult"))
-	var hits_to_die := maxf(pl.vitals.max_hp, 1.0) / maxf(damage_value(), 0.1)
-	var hits_to_kill := maxf(hp_for_ratio, 1.0) / maxf(dmg_p, 0.1)
+	var r := pl.run   # permanent stats only: temporary boosts do not relabel a fight
+	var ratio := CombatMath.threat_ratio(pl.vitals.max_hp, r.stat("attack"), CombatMath.defense(r.stat("defense"), r.mod("defense_add")), r.mod("damage_mult"), hp_for_ratio, damage_value())
 	var speed := Survival.attack_speed_factor(Survival.attack_cycle(cfg, _tele_mult))
-	return Survival.threat_label(hits_to_kill / maxf(hits_to_die, 0.1) * speed)
+	return Survival.threat_label(ratio * speed)
 
 
 func _die() -> void:

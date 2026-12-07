@@ -694,3 +694,4 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 - 7.12.2026: The r1 shaft nest (n3) has a glow spider guardian again (user): `leader: glow_spider`, standing at the shaft base. The opening guide warns about it (`hints.opening.danger_species`, prefers the leader); it had still pointed at the brood warden removed from r1 on 6.12.
 - 7.12.2026 (käyttäjä): kuolema palauttaa vain viimeiseen puoleenpäivään (kello 12.00); ulos pääsemisen checkpoint poistettu (kumoaa 4.12.). Ensimmäinen paluu muualle kuin altaaseen selitetään ilmoituksella. Alkuohje ei odota syömistä; vasemman hiiren iskukehote pois; Arvioinnin 1. taso antaa vaaravaikutelman; kannustin eteenpäin ensimmäisen evoluution jälkeen.
+- 7.12.2026 (käyttäjä): uhka-arvio laskee hyökkäysstatin ja puolustuksen mukaan (`CombatMath.threat_ratio`); kynnykset ennallaan.
