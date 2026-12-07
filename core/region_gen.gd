@@ -215,6 +215,12 @@ static func _add_cache(st: Dictionary, sdf: CaveSdf, def: Dictionary, rng: Rando
 	var chest := {"id": world.new_id(), "pos": [gx, gy, gz], "yaw": 0.0, "opened": false, "kind": "cache", "label": "Cache", "contents": loot, "room": ""}
 	if g.has("style"):
 		chest["style"] = str(g["style"])   # käsin valittu kätkötyyli (muuten arvotaan)
+	if g.has("egg"):   # ainutkertainen kätkö (data/stashes.json eggs): oma kohtaus ja tekstit; tyyli vain oletusajoiksi
+		chest["egg"] = str(g["egg"])
+		chest["style"] = str(g.get("style", "niche"))
+		chest["yaw"] = deg_to_rad(float(g.get("yaw_deg", 0.0)))
+		for gid in g.get("gear", []):   # kohtaukseen kuuluva tietty varuste (esim. edellisen asukkaan tavarat)
+			loot.push_front({"kind": "equip", "id": str(gid)})
 	(st["chests"] as Array).append(chest)
 
 

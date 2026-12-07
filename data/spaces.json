@@ -4476,6 +4476,14 @@
     "off": [-1.8, 2.4],
     "between": true,
     "_comment": "scavenger in the crescent, lives off the tribe's leavings"
+   },
+   {
+    "id": "w40",
+    "species": "slag_spider",
+    "space": "R",
+    "route_to": "Q",
+    "between": true,
+    "_comment": "lone slow straggler at the bridge hub, outside the colonies' core rooms (7.12.): prey the starting form can take near the r1 side (tools/encounter_targets.json r2)"
    }
   ]
  },

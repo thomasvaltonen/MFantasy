@@ -7,6 +7,8 @@ extends Node
 ## Käyttö: godot --headless --path . debug/playthrough_run.tscn -- <siemen> [aikaraja_s_per_alue]
 
 const ROUTE := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r6"]]
+## Muoto (7.12.2026): PLAY_FORM=goblin_brute PLAY_LEVEL=1 -> botti kulkee annettuna muotona ja tasolla (luolasta ulos 1. evoluutiona;
+## lethal_moments kertoo, olisiko muoto kuollut matkalla).
 ## Sivuhaara (6.12.2026, docs/suunnitelma_torni.md T6): PLAY_BRANCH=r5 -> r3:sta torniin ja hyllypolkua laelle; ei ulkoaluetta.
 const BRANCH_R5 := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r5"]]
 
@@ -94,6 +96,7 @@ func _run() -> void:
 		return _finish("start", "world did not build")
 	rep["start_load_s"] = (Time.get_ticks_msec() - t0) / 1000.0
 	w.player.immortal = true
+	_set_form()
 	var branch := OS.get_environment("PLAY_BRANCH")
 	rep["branch"] = branch
 	var route: Array = BRANCH_R5 if branch == "r5" else ROUTE
@@ -327,3 +330,32 @@ func _finish(at: String, why: String) -> void:
 ## Alue on rakennettu loppuun (Region kytkee kuolemansignaalin viimeisenä ennen build_finished-signaalia).
 func _built() -> bool:
 	return w.region != null and Events.enemy_died.is_connected(w.region._on_enemy_died)
+
+
+## PLAY_FORM / PLAY_LEVEL: kehitetään muoto ennen reittiä (kokemus katolle, ehtolaskurit, evoluutio), sitten taso; HP täyteen.
+func _set_form() -> void:
+	var target := OS.get_environment("PLAY_FORM")
+	if target == "":
+		return
+	var run := GameState.run
+	var chain: Array = []
+	var f := target
+	while f != "" and f != run.form_id:
+		chain.push_front(f)
+		var fr: Array = (DataDB.forms[f] as Dictionary).get("from", [])
+		f = str(fr[0]) if not fr.is_empty() else ""
+	for step in chain:
+		while not run.progression.at_cap():
+			run.add_xp(run.progression.xp_needed())
+		for c in ["attacks_heavy", "sneak_attacks", "kills", "damage_taken"]:
+			run.add_counter(c, 50.0)
+		if not run.evolve(str(step)):
+			push_warning("PLAY_FORM: evolve %s failed (from %s)" % [step, run.form_id])
+			break
+	var lv := int(OS.get_environment("PLAY_LEVEL")) if OS.get_environment("PLAY_LEVEL") != "" else 1
+	while run.progression.level < lv and not run.progression.at_cap():
+		run.add_xp(run.progression.xp_needed())
+	w.player._apply_form()
+	w.player._refresh_derived()
+	w.player.vitals.hp = w.player.vitals.max_hp
+	rep["form"] = [run.form_id, run.progression.level, snappedf(w.player.vitals.max_hp, 1.0)]

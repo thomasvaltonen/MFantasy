@@ -1,16 +1,17 @@
 class_name Stash
 extends LootChest
-## Kätkö ilman kassia ja valoa (data/stashes.json): kivenalusta, jäännökset, kaivettava maa, siirrettävä laatta tai jälkien pää. Sisältö kuten arkussa
-## (alueen tila); pienet löydöt käyttävät omaa paikallista sisältöään. Kehote näkyy vain aivan läheltä ja kohti katsottaessa.
+## Kätkö ilman kassia ja valoa (data/stashes.json): kivenalusta, jäännökset, kaivettava maa, siirrettävä laatta tai pienen raadonkerääjän
+## aarreläjä polun päässä (tyyli `traces`: pudonneiden pikkutavaroiden jono näkyy aina; 7.12.2026 käyttäjä: tarkkailulla paljastuvat jalanjäljet
+## olivat typerä kätkö). Sisältö kuten arkussa (alueen tila); pienet löydöt käyttävät omaa paikallista sisältöään. Kehote näkyy vain aivan
+## läheltä ja kohti katsottaessa. Ainutkertainen kätkö (`egg`, data/stashes.json `eggs`): oma pieni kohtaus osista, omat tekstit (7.12.2026
+## käyttäjä: osa kätköistä pääsiäismunien kaltaisia, ei kaikki).
 
 var style := "niche"
 var sure_gear := false      # pesän löytö: aina varuste (muissa pienissä löydöissä joskus)
 var small_find := ""        # tutkimuspalkinnon tunnus (ei alueen arkkulistassa): sisältö on kiviä ja joskus varuste
 var gear_tier := 1
-var revealed := false       # `traces`: näkyy vasta tarkkailun jälkeen
+var egg := ""               # ainutkertainen kätkö: data/stashes.json eggs.<id> (osat ja tekstit)
 var _look: Node3D
-var _marks: Node3D
-var _hinted := false
 
 
 static func cfg() -> Dictionary:
@@ -19,6 +20,15 @@ static func cfg() -> Dictionary:
 
 static func style_cfg(s: String) -> Dictionary:
 	return cfg()["styles"][s]
+
+
+## Tämän kätkön asetukset: ainutkertaisen kätkön omat tekstit ja ajat tyylin oletusten päällä.
+func _scfg() -> Dictionary:
+	if egg == "":
+		return style_cfg(style)
+	var base: Dictionary = style_cfg("niche").duplicate()
+	base.merge(cfg()["eggs"][egg], true)
+	return base
 
 
 ## Painotettu tyylin valinta; siemen määrää.
@@ -40,10 +50,8 @@ static func pick_style(table: String, seed_v: int) -> String:
 func _ready() -> void:
 	add_to_group("interactables")
 	add_to_group("stashes")
-	if style == "traces":
-		add_to_group("inspectables")
 	reach = float(cfg()["reach"])
-	label = str(style_cfg(style).get("label", label)) if small_find != "" else label
+	label = str(_scfg().get("label", label)) if small_find != "" or egg != "" else label
 	if small_find != "":
 		kind = "cache"
 	_settle_flat()
@@ -130,22 +138,20 @@ func contents() -> Array:
 
 
 func prompt() -> String:
-	if style == "traces" and not revealed and not opened and not _is_found():
-		return ""
 	if small_find != "":
 		if not _is_found():
-			return str(style_cfg(style)["prompt"])
+			return str(_scfg()["prompt"])
 		var left := contents().size()
 		return "[E] Search again (%d)" % left if left > 0 else ""
 	if not opened:
-		return str(style_cfg(style)["prompt"])
+		return str(_scfg()["prompt"])
 	var n := contents().size()
 	return "[E] Search again (%d)" % n if n > 0 else ""
 
 
 ## Pito-aika sekunteina (0 = heti). Laatta: pienet muodot hitaammin, suuret nopeammin.
 func hold_time(player: Player) -> float:
-	var sc := style_cfg(style)
+	var sc := _scfg()
 	var t := float(sc["hold_s"])
 	if bool(sc.get("by_size", false)):
 		t /= clampf(player._form_scale(), 0.66, 2.0)
@@ -162,7 +168,7 @@ func interact(player: Node) -> void:
 
 
 func _open(player: Player) -> void:
-	var sc := style_cfg(style)
+	var sc := _scfg()
 	var first := not opened and not _is_found()
 	if first:
 		_noise(float(sc["noise"]))
@@ -211,30 +217,6 @@ func show_opened() -> void:
 	opened = true
 	if _look != null:
 		_build(true)
-
-
-## Tarkkailu paljastaa jäljet (`traces`).
-func reveal() -> void:
-	if revealed:
-		return
-	revealed = true
-	if _marks != null:
-		_marks.visible = true
-	Events.message.emit("[You notice a trail of marks]", "info")
-
-
-func appraise_lines(_level: int) -> Array:
-	reveal()
-	return ["Disturbed ground", "Small marks lead across the floor and stop."]
-
-
-func _process(_delta: float) -> void:
-	if style != "traces" or revealed or opened or _hinted:
-		return
-	var pl := get_tree().get_first_node_in_group("player") as Node3D
-	if pl != null and pl.global_position.distance_to(global_position) < float(cfg()["trace_hint_range"]):
-		_hinted = true
-		Events.message.emit("[%s]" % str(cfg()["trace_hint"]), "info")
 
 
 # --- Ulkoasu ----------------------------------------------------------------------------
@@ -368,6 +350,9 @@ func _build(done: bool) -> void:
 		c.queue_free()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s%d%s" % [region_id, world_id, small_find])
+	if egg != "":
+		_build_egg(done)
+		return
 	match style:
 		"niche":
 			# kallellaan oleva kivi, jonka alta pilkottaa ruukku
@@ -413,23 +398,46 @@ func _build(done: bool) -> void:
 				_clods(rng, Vector3.ZERO, 0.6, 0.0, 10, 0.04)
 			_rim(rng, Vector3.ZERO, 0.9, 7, 0.18)
 		"traces":
-			# raavittu kohta päätepisteessä; jalanjäljet sinne paljastuvat tarkkailulla
-			for i in 3:
-				_patch(Vector3(rng.randf_range(-0.22, 0.22), 0, rng.randf_range(-0.22, 0.22)), 0.24, func(f: float) -> float: return 0.0, Color(EARTH_DARK, 0.85), rng, 0.0)
-			_clods(rng, Vector3.ZERO, 0.4, 0.0, 10, 0.035)
-			_rim(rng, Vector3.ZERO, 0.45, 4, 0.1)
-			if done:
-				_patch(Vector3.ZERO, 0.4, func(f: float) -> float: return 0.01, EARTH_DARK, rng, 0.0)
-			_marks = Node3D.new()
+			# pienen raadonkerääjän aarreläjä: pudonneiden pikkutavaroiden jono (luunsiruja, kiviä) vie raapaistuun
+			# koloon, jossa on kasa kaikenlaista sen raahaamaa; jono näkyy aina, ja tarkkaavainen pelaaja seuraa sitä itse
 			var dir := Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU)
 			var side := dir.cross(Vector3.UP)
-			for i in 9:
-				var at := dir * (0.55 + i * 0.5) + side * (0.14 if i % 2 else -0.14)
-				# jalanjälki: kantapää ja päkiä peräkkäin
-				for part in [[-0.055, 0.055], [0.055, 0.075]]:
-					var print_mark := _patch(at + dir * float(part[0]), float(part[1]), func(f: float) -> float: return 0.0, EARTH_DARK, rng, 0.0)
-					_look.remove_child(print_mark)
-					_marks.add_child(print_mark)
-			_look.add_child(_marks)
-			_marks.visible = revealed or done
-			_marks.set_meta("audit_skip", true)   # litteät jäljet seuraavat maastoa eivätkä kuulu kätkön tilavuuteen
+			for i in 7:
+				var at := dir * (0.8 + i * 0.6) + side * rng.randf_range(-0.25, 0.25)
+				var roll := rng.randf()
+				var part := _prop("bone" if roll < 0.45 else "pebble", rng, rng.randf_range(0.1, 0.16) if roll >= 0.45 else rng.randf_range(0.16, 0.24), at, rng.randf() * TAU)
+				part.set_meta("audit_skip", true)   # pienet pudonneet palat seuraavat maastoa eivätkä kuulu kätkön tilavuuteen
+			_patch(Vector3.ZERO, 0.55, func(f: float) -> float: return 0.0, Color(EARTH_DARK, 0.85), rng, 0.0)
+			_rim(rng, Vector3.ZERO, 0.6, 5, 0.13)
+			if done:
+				_clods(rng, Vector3.ZERO, 0.45, 0.0, 10, 0.035)
+				_prop("bone", rng, 0.22, Vector3(0.45, 0, 0.3), rng.randf() * TAU)
+			else:
+				_prop("bone_pile", rng, 0.32, Vector3(0.0, -0.03, -0.05), rng.randf() * TAU)
+				_prop("pebble", rng, 0.12, Vector3(0.2, 0.0, 0.18), rng.randf() * TAU)
+				_prop("sack", rng, 0.2, Vector3(-0.2, 0.0, 0.18), rng.randf() * TAU)
+				var cn := _prop("coin", rng, 0.09, Vector3(0.12, 0.01, -0.22), rng.randf() * TAU)
+				cn.rotation.x = PI * 0.5   # kolikko makaa (malli seisoo syrjällään)
+
+
+## Ainutkertainen kätkö datasta: osat {role, size, at [x,y,z], yaw, stretch, open: "hide"|"show"} kätkön paikallisissa koordinaateissa
+## (y maan yläpuolella); "hide"-osat katoavat avattaessa (kansi, peite), "show"-osat näkyvät vasta avattuna.
+func _build_egg(done: bool) -> void:
+	var def: Dictionary = cfg()["eggs"][egg]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(egg)
+	for pd in def.get("parts", []):
+		var when := str(pd.get("open", ""))
+		if (when == "hide" and done) or (when == "show" and not done):
+			continue
+		var at: Array = pd.get("at", [0, 0, 0])
+		var st: Array = pd.get("stretch", [1, 1, 1])
+		var n := _prop(str(pd["role"]), rng, float(pd["size"]), Vector3(float(at[0]), float(at[1]), float(at[2])), deg_to_rad(float(pd.get("yaw", 0.0))), Vector3(float(st[0]), float(st[1]), float(st[2])))
+		if pd.has("tilt"):
+			var tl: Array = pd["tilt"]
+			n.rotation.x = deg_to_rad(float(tl[0]))
+			n.rotation.z = deg_to_rad(float(tl[1]))
+	if def.has("rim"):
+		_rim(rng, Vector3.ZERO, float(def["rim"]), 6, 0.12)
+	if def.has("patch"):
+		_patch(Vector3.ZERO, float(def["patch"]), func(f: float) -> float: return 0.0, Color(EARTH_DARK, 0.8), rng, 0.0)

@@ -1,6 +1,6 @@
 extends Node
 ## Kehittäjätyökalu: ketkä olennot ovat alueen läpikulkureitin varrella. Käyttö: godot --headless --path . debug/route_census.tscn -- r2
-## Reitti = kävelyverkon polku saapumispisteestä jokaiseen siirtymään. Tulostaa olennot, joiden etäisyys reittiin on alle näkömatkan + 4 m.
+## Reitti = kävelyverkon polku saapumispisteestä jokaiseen siirtymään (ROUTE_ONLY=<siirtymä> rajaa yhteen). Tulostaa olennot, joiden etäisyys reittiin on alle näkömatkan + 4 m.
 
 func _ready() -> void:
 	var rid: String = OS.get_cmdline_user_args()[0]
@@ -19,6 +19,8 @@ func _ready() -> void:
 	var start: Vector3 = NavigationServer3D.map_get_closest_point(map, r.spawn_point())
 	var route: Array[Vector3] = []
 	for t in DataDB.region_def(rid).get("transitions", []):
+		if OS.get_environment("ROUTE_ONLY") != "" and str(t["id"]) != OS.get_environment("ROUTE_ONLY"):
+			continue   # vain yksi reitti (esim. ROUTE_ONLY=to_r6: luolasta ulos)
 		var p: Array = t["pos"]
 		var goal := NavigationServer3D.map_get_closest_point(map, Vector3(float(p[0]), 10.0, float(p[1])))
 		var path := NavigationServer3D.map_get_path(map, start, goal, true)

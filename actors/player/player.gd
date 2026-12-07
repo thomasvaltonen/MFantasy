@@ -1255,34 +1255,12 @@ func aimed_enemy() -> Enemy:
 	return _appraise_target()
 
 
-## Tarkkailu paljastaa jäljet, jotka vievät piilokätkölle (data/stashes.json `trace_range`), kun katsotaan suunnilleen sinne.
-func _reveal_traces() -> bool:
-	for n in get_tree().get_nodes_in_group("stashes"):
-		var st := n as Stash
-		if st == null or st.style != "traces" or st.revealed or st.opened:
-			continue
-		var to := st.global_position - global_position
-		to.y = 0.0
-		if to.length() > float(Stash.cfg()["trace_range"]) or (to.length() > 1.0 and forward().dot(to.normalized()) < 0.8):
-			continue
-		var cost := run.skills.mp_cost("appraisal", float(DataDB.survival["appraise"]["mp_cost"]))
-		if vitals.mp < cost:
-			Events.message.emit(str(DataDB.survival["appraise"]["no_mp_msg"]), "warn")
-			return true
-		vitals.spend_mp(cost)
-		st.reveal()
-		return true
-	return false
-
-
 func _appraise() -> void:
 	if _appraise_cd > 0.0:
 		return
 	_appraise_cd = 0.6
 	var lvl := int(mod("appraisal_level"))
 	if lvl <= 0:
-		return
-	if _reveal_traces():
 		return
 	var target := _appraise_target()
 	var obj0 := _aimed_inspectable() if target == null else null

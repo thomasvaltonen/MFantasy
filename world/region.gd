@@ -1263,6 +1263,7 @@ func _make_stash(c: Dictionary) -> Stash:
 			style = "dig" if style != "dig" else "traces"
 		c["style"] = style
 	st.style = str(c["style"])
+	st.egg = str(c.get("egg", ""))   # ainutkertainen kätkö (data/stashes.json eggs)
 	var cy := float(c["pos"][1])
 	if is_inside_tree():
 		var pf := floor_physical(float(c["pos"][0]), float(c["pos"][2]), cy + 1.0)

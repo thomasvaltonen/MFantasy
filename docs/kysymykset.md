@@ -57,3 +57,8 @@ Format: question, chosen default, how to change it.
 
 ## Yötyö 4.12.2026
 29. **Ratkaistu 6.12. (T2): pesätyyppi `sprawl`, `test_dens` vihreä.** Tornialueen (r5) pesä n2: asukaslaji on sosiaalinen, mutta pesätyyppi (`ossuary`) vaatii yksineläjää (`test_dens` kaatuu). Yötyö ei muuttanut sisältöä. Vaihtoehdot: pesätyypiksi sosiaalinen (`sprawl`/`adit`, vaatii `gen_regions.js` + `bake_sites.gd`) tai asukkaaksi yksineläjä. Turvallisin oletus: jätetty ennalleen, ei vaikuta kriittiseen reittiin.
+
+## Yötyö 7.12.2026
+30. Aloitusalueen pesätasapaino V6-tavoitteisiin nähden: n1:n ydin on murskaajamuodolle L14 ylivoimainen (tavoite: ei ylivoimainen) ja kuilupesä n3 raakalaismuodolle L10 suotuisa (tavoite: ei suotuisa). Oletus: ei muuteta ennen käyttäjän pelitestiä (n3:n vartija on käyttäjän 7.12. päätös); aamuraportissa spoileriton kysymys.
+31. Ulos siirtymisen latausaika: ulkoalueen rakennus 9 s lämpimänä, 28–30 s kylmänä (kylä noin 6 s). Oletus: optimoidaan seuraavana yönä (Q13), ellei käyttäjä sano, ettei se häiritse.
+32. Proseduraalinen liike muille ei-humanoideille, joiden lainattu animaatio näyttää huonolta (esim. lentävä olento ilman kuolemaa). Oletus: kyllä, aloitusalueen ja ulkoalueen olennoista alkaen.

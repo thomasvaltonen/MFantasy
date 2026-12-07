@@ -337,7 +337,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.tubes.push({ points: [[-38.6, 4.4, 4.8], [-39.0, 6.3, 12.8], [-45.4, 8.9, 14.4]], radius: [2.6, 2.6, 2.6] });
   R.r1.cave.tubes.push({ points: [[-40.4, 4.4, -3.4], [-44.0, 6.4, -9.0], [-48.0, 8.9, -15.6]], radius: [2.6, 2.6, 2.6] });
   R.r1.glows = glows;
-  R.r1.caches = [{ pos: [-29.7, -17.5], y: 5.1, hoard: { equipment: 0 }, items: { mineral: 3 }, map: true, style: 'remains' }, { pos: [-22, 44], hoard: { equipment: 1 } }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }, { pos: [17, 40], hoard: { equipment: 1 } }];   // kartta ja kiviaines ovat samassa kätkössä
+  R.r1.caches = [{ pos: [-29.7, -17.5], y: 5.1, hoard: { equipment: 0 }, items: { mineral: 3 }, map: true, style: 'remains' }, { pos: [-22, 44], hoard: { equipment: 0 }, items: { mineral: 4 }, gear: ['charm_tooth'], egg: 'sleeper', yaw_deg: 30 }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }, { pos: [17, 40], hoard: { equipment: 1 }, items: { mineral: 2 }, egg: 'supper' }];   // 7.12.: two of the three are one-off scenes (data/stashes.json eggs; user: caches more like easter eggs, not all)   // kartta ja kiviaines ovat samassa kätkössä
   R.r1.spaces = spaces;
   R.r1.space_links = SPD.links.concat(SPACE_LINKS_EXTRA);
   R.r1._lt = linkTubes;
