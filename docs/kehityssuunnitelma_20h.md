@@ -36,6 +36,36 @@ Kun A odottaa hyväksyntää, tee B:tä, C:tä tai D:tä.
 - Kerro aina, mitä et pystynyt tarkistamaan (tuntuma, animaatiot, valaistus, hauskuus).
 - Mitattu peliaika (kestomalli, pelaajan loki) raportoidaan lukuina: "näytös I: arvio 5,4 h, tavoite 6 h".
 
+### 0.5 Työrytmi: yötyö ja aamuraportti (käyttäjä 7.12.2026)
+Käyttäjän sanoin: (1) käyttäjä antaa kehitysaikaa nukkuessaan (autonominen), (2) agentti antaa aamulla raportin ja kysyy, jos on kysyttävää, (3) käyttäjä vastaa ja joskus kokeilee peliä, (4) käyttäjä antaa palautetta ja agentti jatkaa kehitystä. Kierros toistuu.
+
+**Yön alussa**
+1. Lue `TEHTAVAT.md`, käyttäjän edellisen aamun vastaukset ja palaute (chat ja `TEHTAVAT.md`) ja tämän tiedoston luku 10.
+2. Vie palaute ensin töihin: käyttäjän pelitestihavainnot ja vastaukset menevät jonon kärkeen (pelituntumassa käyttäjän palaute voittaa suunnitelman).
+3. Laadi yön työlista yöpäiväkirjaan `docs/yotyo/<pvm>.md` (agentille, saa sisältää sisältöä): valitut paketit luvusta 10 kaikista jonoista (sisältö, mekaniikka, laatu; jakauma 0.3), arvioitu kesto ja mitä aamulla on pelattavissa.
+
+**Yön aikana**
+- Ei kysymyksiä kesken yön (käyttäjä nukkuu): päätöstä vaativassa kohdassa valitse turvallisin vaihtoehto, joka pysyy käyttäjän suunnassa, kirjaa se `docs/kysymykset.md`:hen ja ota kysymys aamuraporttiin. Hyväksyntää odottavat asiat (luku 8, CLAUDE.md) eivät etene yöllä hyväksymättä; tee silloin toisen jonon työtä.
+- Pieni commit paketti kerrallaan; peli pysyy pelattavana jokaisen commitin jälkeen.
+- Koko testisarja saa yöllä ajaa testikopiossa (CLAUDE.md, Testisarja kiinteästä versiosta), koska se ei viivästytä käyttäjän pelaamista; aloita se viimeistään niin, että tulos ja vienti ehtivät ennen aamua.
+- Kirjaa yöpäiväkirjaan, mitä tehtiin, mitä mitattiin ja mihin jäätiin.
+
+**Yön lopussa (ennen aamua)**
+1. Viimeinen commit on pelattava; vienti Windowsille (`build/gorbave.exe`) ja Macille (`build/mac/Gorbave.zip`).
+2. Päivitä CLAUDE.md:n Nykytila ja Avoimet, tämän tiedoston luku 10 (tila, mitattu peliaika, laatukortti) ja `TEHTAVAT.md`:n Tehty-rivit.
+3. Kirjoita aamuraportti chattiin ja sama teksti tiedostoon `AAMURAPORTTI.md` (juuressa; korvataan joka aamu, edellinen siirretään `docs/aamuraportit/<pvm>.md`). **Spoileriton**: järjestelmätaso ja lukumäärät, ei sisällön nimiä.
+
+**Aamuraportin rakenne**
+1. Ensimmäinen rivi: viedyt versiot ja niiden ajat (Windows, Mac), ajettiinko koko sarja ja mikä commit testattiin.
+2. **Tehty yöllä:** 3–8 riviä järjestelmätasolla, jaoteltuna sisältö / mekaniikat / esitys ja laatu / tekniikka.
+3. **Missä ollaan:** peliaika-arvio nyt vs tavoite (näytöksittäin), virstanpylväiden tila, laatukortin muutokset.
+4. **Kokeile, jos ehdit** (valinnainen): yksi tai kaksi spoileritonta testiohjetta, kesto ja mitä kannattaa tarkkailla ("uuden pelin ensimmäinen puoli tuntia, noin 30 min: oliko jokin kohta tylsä tai epäreilu?").
+5. **Kysymykset** (enintään 5, numeroituina): spoilerittomia, jokaisessa agentin oletus, jota käytetään, jos käyttäjä ei vastaa. Vain asiat, joita agentti ei voi ratkaista itse (luku 8 ja käyttäjän rajat).
+6. **Mitä en pystynyt tarkistamaan** (tuntuma, animaatio, valaistus, ääni, Mac-version toimivuus).
+7. **Seuraavaksi:** mitä seuraava yö tekee, ellei käyttäjä ohjaa toisin.
+
+**Päivällä:** käyttäjä vastaa ja antaa palautetta chatissa tai `TEHTAVAT.md`:ssä. Jos käyttäjä on paikalla iteroimassa, toimi muistin linjan mukaan (nopea iterointi, ei testiajoja ilman pyyntöä); vastaukset ja palaute kirjataan seuraavan yön lähtötiedoiksi.
+
 ---
 
 ## 1. Lähtötila 7.12.2026
