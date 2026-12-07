@@ -94,6 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 7.12.2026 **Alun ohjaus (chat-pyyntö):** alkuohje ei enää odota pelaajan tekoja, yksi ristiriitainen kehote pois, tutkiminen kertoo vaaran karkeasti alusta asti, kannustin eteenpäin ensimmäisen evoluution jälkeen; kuolema palauttaa viimeiseen puoleenpäivään ja se selitetään ensimmäisellä kerralla. Pelitestaamatta.
 - 7.12.2026 **Aloitusalueen hautapesä uusiksi (chat-pyyntö):** pesän ulkoasu vaihdettu käyttäjän uusilla malleilla noituuden pyhäkön tyyliseksi (mekaniikka ennallaan), yksi loppupelin näköinen vihollinen pois alueelta, tarkoituksettomat lattiaesineet raunioalttarin vierestä poistettu; pelitestaamatta (ulkoasu, valaistus, mittakaava).
 - 6.12.2026 **Viides alue versio 2 (yötyö, chat-pyyntö):** suunnitelman vaiheet T0–T6 toteutettu: alueen uusi rakenne luonnon kalliosta (vapaaehtoinen sivupolku), uusi yleinen vihollisten käytösjärjestelmä datassa, 2 lepopaikkaa, 1 piilokätkö, oikotie alas, alueen asukkaille oma ääniperhe; läpipeluumittari kulkee alueen huipulle. Pelitestaamatta.
 - 6.12.2026 **Viholliset ryhmittyminä (yötyö, chat-pyyntö):** kolmen alueen kulkijat ryhmitelty oman ryhmittymänsä kodin ympärille (ei sekaryhmiä samassa tilassa), johtaja rohkaisee lähellä olevia seuraajia ja sen kaatuminen hajottaa joukon; sääntö testinä. Pelitestaamatta.

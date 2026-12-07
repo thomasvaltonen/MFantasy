@@ -3,7 +3,7 @@ extends Node
 ## First encounter, taught without a tutorial, in three layers:
 ## 1) the world: the first ordinary creature the player gets near is busy eating with its back turned, so it can be watched;
 ## 2) the goblin's body: it breathes hard at the first sight and later near anything that could kill it quickly;
-## 3) an instinct line with a key cap, only for what the player has not done (sneak, inspect, strike). Nothing is blocked.
+## 3) an instinct line with a key cap, only for what the player has not done (sneak, inspect; the ambush prompt is the HUD's own). Nothing is blocked.
 ## Numbers and lines: data/hints.json `first_encounter`. Done once per game (run.discovered).
 
 const DONE_KEY := "lesson_encounter"
@@ -83,9 +83,7 @@ func _process(delta: float) -> void:
 		return
 	var want := ""
 	if _seen and creature.is_unaware():
-		if d <= float(c["strike_range"]) and float(run.counters.get("attacks_light", 0.0)) < 1.0:
-			want = "strike"
-		elif not _sneaked and _t >= float(c["sneak_after_s"]):
+		if not _sneaked and _t >= float(c["sneak_after_s"]):
 			want = "sneak"
 		elif _sneaked and not _inspected and d <= float(c["inspect_range"]) and visible_now \
 				and player.vitals.mp >= run.skills.mp_cost("appraisal", float(DataDB.survival["appraise"]["mp_cost"])):

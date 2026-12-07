@@ -132,7 +132,7 @@ func _run() -> void:
 	if w.region.id != "r6":
 		return _finish(w.region.id, "not outside")
 	await get_tree().create_timer(3.0).timeout
-	rep["checkpoint"] = {"written": GameState.has_checkpoint()}
+	rep["checkpoint"] = {"written": GameState.write_checkpoint()}   # stands in for the noon save
 	if w.region.forest != null:   # metsätie luolansuulta kylän portille jalan (4.12.2026)
 		var rs := w.region.forest.road_world(0.0, 0.0)
 		var ok_v: bool = await _walk_to("r6", "road_start", w.region.floor_at(rs.x - 3.0, rs.z))

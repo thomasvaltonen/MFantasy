@@ -42,7 +42,6 @@ func _run() -> void:
 	rep["dead_after_build"] = GameState.run_is_dead()
 	w.player.immortal = true
 	await get_tree().create_timer(2.0).timeout
-	_ok("checkpoint_on_first_exit", GameState.has_checkpoint())
 	# (1) tavoitettavuus: jokainen puhuttava hahmo ja leiripaikka
 	var map: RID = w.region.get_world_3d().navigation_map
 	var start: Vector3 = w.player.global_position

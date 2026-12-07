@@ -87,7 +87,7 @@ func test_first_creature_stays_calm_and_the_lines_follow_what_is_missing() -> vo
 	var behind := e.global_position - e.forward() * 1.9
 	player.global_position = behind + Vector3(0, 0.1, 0)
 	await _frames(10)
-	assert_eq(lesson.line, "strike", "behind an unaware creature")
+	assert_eq(lesson.line, "", "behind an unaware creature: only the HUD ambush prompt speaks")
 	assert_gt(e.calm_t, 0.0, "sneaking up does not disturb it")
 	e.take_hit(1.0, player.global_position, 0.0, false)
 	await _frames(20)

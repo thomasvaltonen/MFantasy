@@ -60,6 +60,8 @@ func _ready() -> void:
 ## Peli ilman introa (jatkaminen tai uusi alku kuoleman jälkeen): ei kehotteita eikä ohjausta. Altaan pohjalta alettaessa katse on rannalle päin
 ## kuten ensimmäisellä kerralla. Happi kuluu tavalliseen tapaan.
 func _start_without_intro() -> void:
+	if GameState.return_notice:
+		_show_return_notice()
 	player.air = 1.0
 	player.air_armed = true
 	if Region.water_level_at(get_tree(), player.global_position) > player.global_position.y + 0.5 and region.def.has("start_dir"):
@@ -68,6 +70,16 @@ func _start_without_intro() -> void:
 		player._yaw = yaw
 		player.facing = yaw
 		player.look_pitch(60.0)
+
+
+## Shown once, after the eyes have opened (GameState._arm_return_notice).
+func _show_return_notice() -> void:
+	GameState.return_notice = false
+	await get_tree().create_timer(2.0).timeout
+	if not is_inside_tree():
+		return
+	Events.message.emit("[You are back at the last noon]", "milestone")
+	Events.message.emit("[Death takes you back to the last time the day stood at noon. What happened after it is lost.]", "hint")
 
 
 ## Luolan välimuisti generoidaan tarvittaessa taustasäikeessä (solmuton CaveGen), ja kuva pysyy pimeänä ("silmät kiinni"): ei latausruutua, -palkkia eikä -tekstiä.
@@ -258,7 +270,6 @@ func _enter_region(region_id: String, arrive_id: String) -> void:
 	if region.def.has("outdoor") and GameState.run != null and not GameState.run.discovered.has("first_exit"):
 		GameState.run.discovered["first_exit"] = true
 		_first_exit_scene()
-		_first_exit_checkpoint.call_deferred()
 	_warm_neighbors()
 
 
@@ -271,13 +282,6 @@ func _first_exit_scene() -> void:
 			return
 		Events.message.emit(str(b[1]).replace("{hood}", KeyBindings.key_name("hood")), str(b[2]))
 	Events.counter.emit("left_cave", 1.0)
-
-
-## Ulos pääseminen siirtää checkpointin ulos (4.12., käyttäjä): kerran, kun pelaaja on maassa.
-func _first_exit_checkpoint() -> void:
-	await get_tree().create_timer(1.0).timeout
-	if is_inside_tree() and not GameState.has_checkpoint() and GameState.write_checkpoint():   # a noon save already set (7.12.): death returns to the last noon, not to the exit
-		Events.message.emit("[The way back now begins here.]", "highlight")
 
 
 static func data_first_exit() -> Array:

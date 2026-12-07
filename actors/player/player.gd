@@ -1298,7 +1298,7 @@ func _appraise() -> void:
 	if not run.discovered.has("first_inspect"):
 		run.discovered["first_inspect"] = true
 		vitals.mp = 0.0   # ensimmäinen tutkiminen vie kaikki MP (käyttäjän linja 25.11.)
-		Events.message.emit("[Your first inspection drained all your strength]", "info")
+		Events.message.emit("[Your first inspection drained all your strength. With practice it costs less and shows more]", "info")
 	if target != null:
 		_alert_near_appraise(ac)
 		Events.appraisal_report.emit(target.appraise_lines(lvl))

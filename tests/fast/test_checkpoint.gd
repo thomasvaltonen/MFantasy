@@ -1,6 +1,6 @@
 extends GutTest
-## Ulos pääseminen siirtää checkpointin ulos (4.12.2026, käyttäjä): kertaluonteinen tallenne; kuolema sen jälkeen palauttaa siihen,
-## ennen sitä kuolema aloittaa alusta. Lepo (autosave) ei muuta checkpointia.
+## Kuolema palauttaa viimeisimpään puolenpäivän tallenteeseen (7.12.2026, käyttäjä); ennen ensimmäistä puoltapäivää kuolema aloittaa alusta.
+## Lepo (autosave) ei muuta checkpointia. Ensimmäinen paluu tallenteeseen selitetään kerran.
 
 
 func after_each() -> void:
@@ -39,6 +39,17 @@ func test_death_after_the_checkpoint_returns_to_it() -> void:
 	assert_eq(GameState.world.current_region, "r6", "palaa ulos")
 	assert_eq(GameState.run.progression.level, level, "hahmo checkpointin tilaan")
 	assert_eq(float(GameState.run.counters.get("kills", 0.0)), 0.0, "checkpointin jälkeinen eteneminen menetetään")
+
+
+func test_the_first_return_to_noon_is_explained_once() -> void:
+	GameState.new_world(15)
+	assert_true(GameState.write_checkpoint())
+	GameState._on_player_died("test")
+	GameState.restart_after_death()
+	assert_true(GameState.return_notice, "ensimmäinen paluu: ilmoitus")
+	GameState._on_player_died("test")
+	GameState.restart_after_death()
+	assert_false(GameState.return_notice, "seuraava paluu samasta tallenteesta: ei toistoa")
 
 
 func test_a_new_world_clears_the_checkpoint() -> void:

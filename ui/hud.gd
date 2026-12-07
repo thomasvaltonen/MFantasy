@@ -1323,7 +1323,7 @@ func _on_player_died(cause: String) -> void:
 	await get_tree().create_timer(1.0).timeout
 	var run := GameState.run
 	var cp := GameState.has_checkpoint()
-	var after := "You wake where you first came out under the sky. What you did since then is lost." if cp else "Everything starts over: the world resets, and you are born in another place in the cave."
+	var after := "You wake as you were at the last noon. What happened since then is lost." if cp else "No noon has passed yet. Everything starts over, and you begin again in the pool."
 	_end_screen("You died.", [[run.form_name(), "Level %d" % run.progression.level, _region_name], cause, after], "[R] or [Enter] to return" if cp else "[R] or [Enter] to start over")
 
 

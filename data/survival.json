@@ -193,7 +193,7 @@
  "threat": {
   "overwhelming_ratio": 6.5,
   "dangerous_ratio": 4.0,
-  "even_ratio": 2.0,
+  "even_ratio": 2.0, "impressions": {"overwhelming": "It could kill you with ease", "dangerous": "It looks stronger than you", "evenly matched": "A close fight, by the look of it", "weaker": "It looks weaker than you"},
   "kill_xp": {
    "overwhelming": 5.0,
    "dangerous": 2.0,

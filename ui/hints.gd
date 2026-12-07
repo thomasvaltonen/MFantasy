@@ -7,6 +7,8 @@ extends Node
 var hud: Hud
 var _t := 0.0
 var _gap := 0.0
+var _idle_t := 0.0        ## time without gaining experience and without being hunted
+var _progress := Vector2.ZERO   ## level and xp at the last check
 
 
 func _process(delta: float) -> void:
@@ -14,9 +16,12 @@ func _process(delta: float) -> void:
 	_gap -= delta
 	if _t < 0.5:
 		return
+	var step := _t
 	_t = 0.0
 	var run: RunState = GameState.run
 	var player: Player = hud.player if hud != null else null
+	if run != null and player != null and is_instance_valid(player):
+		_track_idle(step, run, player)
 	if run == null or player == null or not is_instance_valid(player) or GameState.counters_paused or player.evolving != "" or player.swimming:
 		return
 	if hud.busy() or Instinct.speaking:
@@ -42,6 +47,12 @@ func _process(delta: float) -> void:
 			text = text.replace("{%s}" % a, KeyBindings.key_name(a))
 		Events.message.emit(text, "hint")
 		return
+
+
+func _track_idle(step: float, run: RunState, player: Player) -> void:
+	var now := Vector2(run.progression.level, run.progression.xp)
+	_idle_t = 0.0 if now != _progress or player._is_hunted() else _idle_t + step
+	_progress = now
 
 
 ## Anything of a group within `dist` metres (what the goblin senses, not what it should do).
@@ -80,6 +91,8 @@ func _state(state: String, player: Player, run: RunState) -> bool:
 		var pk := player._nearest_pickup(2.5)
 		return pk != null and str(pk.item_id) == state.substr(5)
 	match state:
+		"wandering":
+			return run.form_history.size() == 2 and _idle_t >= float(DataDB.hints["wander_s"])
 		"hungry":
 			return run.is_hungry()
 		"low_hp":

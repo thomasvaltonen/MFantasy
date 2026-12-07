@@ -39,6 +39,8 @@ var autosave_enabled := true
 var saving_enabled := true    ## 26.11. (käyttäjän linja): tallennus vain jatkamista varten; kuolema poistaa tallenteen ja aloittaa alusta (25.11.)
 var ghost_mode := false   ## developer switch (debug/play_ghost.tscn): nothing notices the player
 var dry_start := false   ## test hook: start on dry land instead of the bottom of the start pool (tests/pre_run.gd sets it; swim tests clear it)
+const RETURN_NOTICE := "hint_noon_return"
+var return_notice := false   ## the loaded game follows the first death that returned to a noon save (world.gd shows the notice)
 var spawn_random := false   ## seuraava aloitus on satunnaisessa kohdassa aloitusaluetta (kuoleman jälkeen)
 
 
@@ -100,9 +102,11 @@ func new_run(p_seed: int = -1) -> void:
 	run.evolved.connect(func(id: String) -> void: Events.evolved.emit(id))
 	run.message.connect(func(t: String, k: String) -> void: Events.message.emit(t, k))
 	player_start_override = null
+	return_notice = false
 	if use_save:
 		Save.restore(run, pending_load)
 		var extra: Dictionary = pending_load.get("extra", {})
+		return_notice = bool(extra.get("return_notice", false))
 		Exploration.restore(extra.get("explored", {}))
 		var pos: Variant = extra.get("player_pos")
 		if pos is Array and pos.size() == 3 and str(extra.get("region", "")) != "forest":   # vanhan erillisen metsätien koordinaatit eivät päde: aloitus luolansuulta
@@ -121,11 +125,28 @@ func _reset_slot() -> void:
 		return
 	if has_checkpoint():   # 4.12. (käyttäjä): ulos päässeen kuolema palauttaa checkpointiin; jatkamistallenne = checkpoint
 		_restore_checkpoint_files()
+		_arm_return_notice()
 		return
 	Save.delete()
 	var fresh := WorldState.create(int(Time.get_unix_time_from_system()) % 1000000, str(DataDB.regions["start_region"]))
 	fresh.name = world.name
 	fresh.write()
+
+
+## The first death that does not send the player back to the pool is explained once. The flag goes into the checkpoint too, so the
+## next death from the same noon is silent; the notice itself rides in the continue save, so it survives quitting on the death screen.
+func _arm_return_notice() -> void:
+	var data := Save.read()
+	var seen: Dictionary = data.get("discovered", {})
+	if data.is_empty() or seen.has(RETURN_NOTICE):
+		return
+	seen[RETURN_NOTICE] = true
+	data["discovered"] = seen
+	Save.write(data, _cp_save())
+	var extra: Dictionary = data.get("extra", {})
+	extra["return_notice"] = true
+	data["extra"] = extra
+	Save.write(data)
 
 
 func restart_after_death() -> void:

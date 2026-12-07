@@ -2189,6 +2189,10 @@ func _pick_flee_goal() -> Vector3:
 ## Arviointitaso määrää, kuinka paljon kohteesta paljastuu.
 func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(cfg["name"]) + ("  (rare individual)" if rare else "")]
+	if level < 2:
+		var impression := str(DataDB.survival["threat"]["impressions"].get(threat_text(), ""))
+		if impression != "":
+			lines.append(impression)
 	if level >= 2:
 		lines.append("HP  %d / %d" % [maxf(hp, 0.0), max_hp])
 		lines.append("Threat level: %s" % threat_text())
