@@ -538,6 +538,9 @@ func _physics_process(delta: float) -> void:
 	if _blink_mark != null and state != S.ADV:
 		_clear_blink_mark()
 		_blink_to = Vector3.INF
+	if _ability_node != null and state != S.ADV:   # interrupted
+		_clear_ability()
+		_model.rotation.x = 0.0
 	if giant != null and provoked:
 		giant.tick_angry(delta)
 	if cfg.get("dread", false):
@@ -578,6 +581,8 @@ func _physics_process(delta: float) -> void:
 				_t = 0.0
 
 	if state == S.IDLE and is_on_floor() and not _climbed and velocity.x * velocity.x + velocity.z * velocity.z < 0.0004:   # kiivennyt tarkistaa silti, pääseekö kotiin (_check_stranded)
+		if _shield != null:
+			_shield.visible = false
 		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
 	_step_up()
 	if _lod_scale > 1.0:
@@ -1533,13 +1538,186 @@ func _try_advantage(dist: float) -> bool:
 		return false
 	if advantage() == "blink" and not _plan_blink(a):
 		return false
+	if advantage() == "charge" and (absf(_player.global_position.y - global_position.y) > 1.0 or not _strike_clear()):
+		return false
+	if advantage() == "call" and _kin_to_call(float(a["radius"])).is_empty():
+		return false
 	state = S.ADV
 	_adv_t = 0.0
 	_adv_hit = false
 	_adv_dir = Vector3.ZERO
 	_set_glow(Color(1.0, 0.3, 0.05), 0.7)
 	_em.play("telegraph", _em.strike_at() / float(a["telegraph_s"]), 0.1, true)
+	if advantage() == "charge" or advantage() == "call":
+		_adv_cd = float(a["cooldown_s"])   # an interrupted one still has to recover
+		_begin_ability(a)
 	return true
+
+
+# --- Charge, call for help and guard: visible on the creature itself (ability_fx.gd) -----------------------------------
+
+var _ability_node: Node3D        ## trail or light pillar that lives with the move
+var _wave_t := 0.0
+var _lane_locked := false
+var _shield: Node3D
+var _guard_broken_until := 0.0
+
+
+func _head(extra := 0.45) -> Vector3:
+	return global_position + Vector3(0, body_height + extra, 0)
+
+
+func _begin_ability(a: Dictionary) -> void:
+	_clear_ability()
+	if advantage() == "charge":
+		DamageNumber.spawn(get_parent(), _head(), "CHARGE", "heavy")
+		_set_glow(AbilityFx.CHARGE_COLOR, 0.45)
+		var length := float(a["speed"]) * float(a["duration_s"])
+		_blink_mark = AttackZone.create(length, atan(0.6 / length))
+		get_parent().add_child(_blink_mark)
+		_blink_mark.top_level = true
+		_blink_mark.global_position = global_position + Vector3(0, 0.06, 0)
+		_blink_mark.set_strength(0.35)
+		_blink_mark.rotation.y = _facing
+		_blink_mark.drape(atan(0.6 / length), length)
+		_lane_locked = false
+		Sfx.play_at("roar", global_position, 0.0, 0.2, 1.4)
+	else:
+		DamageNumber.spawn(get_parent(), _head(), "CALLS FOR HELP", "heavy")
+		_set_glow(AbilityFx.CALL_COLOR, 0.45)
+		_ability_node = AbilityFx.pillar()
+		add_child(_ability_node)
+		_wave_t = 0.0
+		Sfx.play_at("roar", global_position, 4.0, 0.4)
+
+
+func _clear_ability() -> void:
+	if _ability_node != null and is_instance_valid(_ability_node):
+		_ability_node.queue_free()
+	_ability_node = null
+
+
+## Windup of a charge or a call: the body leans, the marker follows until the direction locks, the shout pulses outward.
+func _tick_ability_windup(a: Dictionary, delta: float) -> void:
+	_model.rotation.x = lerp_angle(_model.rotation.x, deg_to_rad(float(a["lean_deg"])), minf(1.0, 8.0 * delta))
+	if advantage() == "charge":
+		if _blink_mark != null and _adv_dir == Vector3.ZERO:
+			_blink_mark.rotation.y = _facing
+		if _blink_mark != null and _adv_dir != Vector3.ZERO and not _lane_locked:
+			_lane_locked = true   # direction fixed: the lane is laid onto the floor where the rush will go
+			_blink_mark.rotation.y = atan2(-_adv_dir.x, -_adv_dir.z)
+			var length := float(a["speed"]) * float(a["duration_s"])
+			_blink_mark.drape(atan(0.6 / length), length)
+		if _blink_mark != null:
+			_blink_mark.set_progress(_adv_t / float(a["telegraph_s"]))
+		return
+	_wave_t -= delta
+	if _wave_t <= 0.0:
+		_wave_t = 0.4
+		AbilityFx.wave(get_parent(), _head(-0.2), 4.0, 0.6)
+
+
+func _tick_charge(a: Dictionary) -> void:
+	var tele := float(a["telegraph_s"])
+	if _ability_node == null:
+		_ability_node = AbilityFx.trail()
+		add_child(_ability_node)
+		_set_glow(AbilityFx.CHARGE_COLOR, 0.45)
+		_facing = atan2(-_adv_dir.x, -_adv_dir.z)
+		_em.play("sprint", 1.8, 0.08, true)
+	velocity.x = _adv_dir.x * float(a["speed"])
+	velocity.z = _adv_dir.z * float(a["speed"])
+	var gap := Vector2(_player.global_position.x - global_position.x, _player.global_position.z - global_position.z).length()
+	if gap <= body_radius + _player.body_radius() + 0.35 and _strike_clear():
+		AbilityFx.burst(get_parent(), _player.global_position + Vector3(0, 0.8, 0), AbilityFx.CHARGE_COLOR, 24, 5.0, 0.1)
+		_player.take_hit(damage_value() * float(a["damage_mult"]), global_position, float(cfg["knockback"]) * 1.6, cfg["name"])
+		_end_charge()
+		return
+	if _adv_t > tele + 0.1 and _hits_wall(_adv_dir):
+		AbilityFx.burst(get_parent(), global_position + _adv_dir * 0.5 + Vector3(0, 0.8, 0), Color(0.7, 0.65, 0.55), 30, 6.0, 0.12)
+		DamageNumber.spawn(get_parent(), _head(), "STUNNED", "sneak")
+		_stun(float(a["stun_s"]))
+		Fx.shake.emit(0.2, 0.3)
+		return
+	var ahead := global_position + _adv_dir * 1.0
+	var q := PhysicsRayQueryParameters3D.create(ahead + Vector3(0, 0.5, 0), ahead + Vector3(0, -1.5, 0), 1)
+	if _adv_t >= tele + float(a["duration_s"]) or get_world_3d().direct_space_state.intersect_ray(q).is_empty():   # run out, or a drop ahead
+		_end_charge()
+
+
+func _end_charge() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_set_glow(Color.BLACK)
+	_clear_ability()
+	_model.rotation.x = 0.0
+	state = S.RECOVER
+	_t = 0.0
+
+
+func _hits_wall(dir: Vector3) -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if not (c.get_collider() is CharacterBody3D) and absf(c.get_normal().y) < 0.5 and c.get_normal().dot(dir) < -0.5:
+			return true
+	return false
+
+
+func _stun(secs: float) -> void:
+	_set_glow(Color.BLACK)
+	_clear_ability()
+	_model.rotation.x = 0.0
+	velocity.x = 0.0
+	velocity.z = 0.0
+	state = S.STAGGER
+	_stagger_t = 0.0
+	_stagger_len = secs
+	AbilityFx.stunned(get_parent(), _head(0.15), secs)
+
+
+## Idle members of the same family close enough to hear the shout.
+func _kin_to_call(radius: float) -> Array:
+	var out: Array = []
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var en := o as Enemy
+		if en == null or en == self or en.is_dead or en.is_giant or en.dormant or en.ambusher or en.region_id != region_id or en.family() != family():
+			continue
+		if en.state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER] or en.global_position.distance_to(global_position) > radius:
+			continue
+		out.append(en)
+	return out
+
+
+func _do_call(a: Dictionary) -> void:
+	_model.rotation.x = 0.0
+	AbilityFx.wave(get_parent(), global_position + Vector3(0, 0.3, 0), float(a["radius"]), 0.9)
+	Fx.shake.emit(0.15, 0.4)
+	for en: Enemy in _kin_to_call(float(a["radius"])):
+		AbilityFx.link(get_parent(), _head(-0.2), en._head(0.0))
+		DamageNumber.spawn(get_parent(), en._head(), "!", "taken")
+		en.alarmed()
+
+
+## Is the guard up right now? Only while fighting, never during or after its own swing, and not while broken.
+func guard_up() -> bool:
+	var g: Dictionary = DataDB.survival["guard"]
+	return not is_dead and monster_id in (g["species"] as Array) and (state == S.CHASE or state == S.TELEGRAPH) and Time.get_ticks_msec() / 1000.0 >= _guard_broken_until
+
+
+func _guard_faces(from_pos: Vector3) -> bool:
+	var to := from_pos - global_position
+	to.y = 0.0
+	return to.length() < 0.01 or forward().dot(to.normalized()) >= cos(deg_to_rad(float(DataDB.survival["guard"]["half_angle_deg"])))
+
+
+func _update_shield() -> void:
+	var up := guard_up()
+	if up and _shield == null:
+		_shield = AbilityFx.shield(body_radius, body_height)
+		add_child(_shield)
+	if _shield != null:
+		_shield.visible = up
+		_shield.rotation.y = _facing
 
 
 func _tick_adv(delta: float) -> void:
@@ -1551,6 +1729,8 @@ func _tick_adv(delta: float) -> void:
 	var tele := float(a["telegraph_s"])
 	if _adv_t < tele:
 		_stop(delta)
+		if advantage() == "charge" or advantage() == "call":
+			_tick_ability_windup(a, delta)
 		if _adv_t < tele * 0.7:
 			_face_player(delta, 8.0)   # suunta lukitaan 70 %:n kohdalla: liikkumalla ehtii väistää
 		else:
@@ -1561,7 +1741,16 @@ func _tick_adv(delta: float) -> void:
 		return
 	if _adv_dir == Vector3.ZERO:
 		_adv_dir = -Vector3(sin(_facing), 0, cos(_facing))
+	if advantage() == "charge":
+		_tick_charge(a)
+		return
 	_set_glow(Color.BLACK)
+	if advantage() == "call":
+		_do_call(a)
+		_clear_ability()
+		state = S.RECOVER
+		_t = 0.0
+		return
 	if advantage() == "blink":
 		_do_blink()
 		return
@@ -1952,6 +2141,26 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if state == S.RECOVER:
 		_learn_note("punished_recover")
 		amount *= _learn_fx("recover_dmg_mult")
+	var blocked := false
+	var melee := attacker as Player
+	if melee != null and melee.state == Player.State.ATTACK and not sneak and guard_up() and _guard_faces(from_pos):
+		var g: Dictionary = DataDB.survival["guard"]
+		var front := global_position + forward() * (body_radius + 0.4) + Vector3(0, body_height * 0.55, 0)
+		if melee._atk_heavy:
+			_guard_broken_until = Time.get_ticks_msec() / 1000.0 + float(g["broken_s"])
+			AbilityFx.burst(get_parent(), front, AbilityFx.GUARD_COLOR, 40, 6.0, 0.16)
+			DamageNumber.spawn(get_parent(), _head(), "GUARD BROKEN", "sneak")
+			Sfx.play_at("step_stone", global_position, 6.0, 0.1, 0.7)
+		else:
+			blocked = true
+			amount *= float(g["block_mult"])
+			knockback = 0.0
+			AbilityFx.burst(get_parent(), front, Color(0.85, 0.95, 1.0), 12, 3.5, 0.07)
+			DamageNumber.spawn(get_parent(), _head(0.1), "BLOCKED", "avoid")
+			Sfx.play_at("step_stone", global_position, 4.0, 0.1, 1.8)
+			if GameState.run != null and not GameState.run.discovered.has("hint_guard"):
+				GameState.run.discovered["hint_guard"] = true
+				Events.message.emit(str(g["hint"]), "hint")
 	hp -= amount
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
@@ -1998,7 +2207,10 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var interrupts := heavy and amount >= eff_poise
 	var light_ok := ratio <= float(pz["light_stagger_max_ratio"])   # kevyt isku horjauttaa vain oman kokoista tai pienempää
 	var staggers := (interrupts if attacking else (heavy or light_ok))
-	if staggers and not immune and not side:
+	if state == S.ADV and advantage() == "call" and melee != null and melee._atk_heavy and not side:
+		DamageNumber.spawn(get_parent(), _head(), "SILENCED", "sneak")
+		_stun(float(_adv_cfg()["stun_s"]))
+	elif staggers and not immune and not side and not blocked:
 		if attacking:
 			_set_glow(Color.BLACK)
 		state = S.STAGGER
@@ -2202,8 +2414,10 @@ func appraise_lines(level: int) -> Array:
 		lines.append("Damage %d   ·   Speed %.1f" % [damage_value(), _chase_speed()])
 	if level >= 3 and is_hungry():
 		lines.append("Hungry")
+	if level >= 4 and monster_id in (DataDB.survival["guard"]["species"] as Array):
+		lines.append("Edge: guard")
 	if level >= 4 and advantage() != "":
-		lines.append("Edge: %s" % {"leap": "short leap", "ranged": "ranged attack"}.get(advantage(), "?"))
+		lines.append("Edge: %s" % {"leap": "short leap", "ranged": "ranged attack", "charge": "charge", "call": "calls for help"}.get(advantage(), "?"))
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
@@ -2232,6 +2446,9 @@ func threat_text_at(hp_for_ratio: float) -> String:
 func _die() -> void:
 	_clear_zone()
 	_clear_blink_mark()
+	_clear_ability()
+	if _shield != null:
+		_shield.visible = false
 	if special != null:
 		special.clear()
 	is_dead = true
@@ -2289,6 +2506,7 @@ func _update_visuals(delta: float) -> void:
 		if _climb_t > 0.0:
 			_em.play("walk", 1.4, 0.15)
 			return
+	_update_shield()
 	var hs := Vector2(velocity.x, velocity.z).length()
 	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
 	match state:

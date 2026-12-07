@@ -247,7 +247,23 @@
     "watch the shimmer",
     "keep moving"
    ]
+  },
+  "charge": {
+   "_comment": "7.12.2026: straight rush along a marked line; sidestep it. Running into a wall stuns the charger.",
+   "range_min": 4.0, "range_max": 11.0, "cooldown_s": 12, "initial_s": 1.5, "telegraph_s": 1.0, "speed": 9.5, "duration_s": 1.1,
+   "damage_mult": 1.4, "stun_s": 2.5, "lean_deg": -28.0,
+   "counters": ["sidestep", "wall"]
+  },
+  "call": {
+   "_comment": "7.12.2026: a shout that brings idle kin within radius. Any heavy strike during the shout stops it.",
+   "range_min": 3.0, "range_max": 13.0, "cooldown_s": 25, "initial_s": 1.0, "telegraph_s": 1.8, "radius": 22.0, "stun_s": 1.5, "lean_deg": 20.0,
+   "counters": ["heavy strike"]
   }
+ },
+ "guard": {
+  "_comment": "7.12.2026: while fighting, quick blows from the front are mostly blocked. A heavy strike breaks the guard for broken_s; the guard is also down during and after its own swing, and from behind.",
+  "species": ["helmed_skeleton"], "half_angle_deg": 70.0, "block_mult": 0.15, "broken_s": 3.0,
+  "hint": "[Its guard turns your quick blows aside. A heavy strike breaks it, or strike after it swings]"
  },
  "dread": {
   "_comment": "3.12.2026: psychological effect of the deep elite (monsters.json `dread`): while it hunts the player, phantom sounds come from the wrong directions",
@@ -263,7 +279,9 @@
   "skirmisher": "leap",
   "slag_spider": "ranged",
   "wyvern": "ranged",
-  "grave_lich": "ranged"
+  "grave_lich": "ranged",
+  "horned_boneguard": "charge",
+  "hooded_skeleton": "call"
  },
  "rest": {
   "key_hint": "Z lepo",

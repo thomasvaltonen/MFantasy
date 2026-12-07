@@ -94,6 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 7.12.2026 **Vihollisten omat kyvyt (chat-pyyntö):** 3 uutta kykyä 3 aloitusalueen vihollistyypille, jokaisella selvästi näkyvä ulkoasu ja vastakeino. Pelitestaamatta; muut alueet odottavat hyväksyntää.
 - 7.12.2026 **Alun ohjaus (chat-pyyntö):** alkuohje ei enää odota pelaajan tekoja, yksi ristiriitainen kehote pois, tutkiminen kertoo vaaran karkeasti alusta asti, kannustin eteenpäin ensimmäisen evoluution jälkeen; kuolema palauttaa viimeiseen puoleenpäivään ja se selitetään ensimmäisellä kerralla. Pelitestaamatta.
 - 7.12.2026 **Aloitusalueen hautapesä uusiksi (chat-pyyntö):** pesän ulkoasu vaihdettu käyttäjän uusilla malleilla noituuden pyhäkön tyyliseksi (mekaniikka ennallaan), yksi loppupelin näköinen vihollinen pois alueelta, tarkoituksettomat lattiaesineet raunioalttarin vierestä poistettu; pelitestaamatta (ulkoasu, valaistus, mittakaava).
 - 6.12.2026 **Viides alue versio 2 (yötyö, chat-pyyntö):** suunnitelman vaiheet T0–T6 toteutettu: alueen uusi rakenne luonnon kalliosta (vapaaehtoinen sivupolku), uusi yleinen vihollisten käytösjärjestelmä datassa, 2 lepopaikkaa, 1 piilokätkö, oikotie alas, alueen asukkaille oma ääniperhe; läpipeluumittari kulkee alueen huipulle. Pelitestaamatta.
