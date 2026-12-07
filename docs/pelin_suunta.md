@@ -148,7 +148,7 @@ Kanoninen pohja on käyttäjän käsikirjoitus `docs/story.md`. Sen kiinteät pi
 - Myöhäisissä tehtävissä palataan luolaan voittamaan jättiläiset ja kukistetaan vuorten lohikäärmeet.
 - Loppu: hyökkäys helvettimaailmaan ja kosto Demon Kingille.
 
-**Agentin rajat tarinassa:** kiinteitä pisteitä ei muuteta. Aukot (kirouksen alkuperä, syvyyden vartijan merkitys, Demon Kingin luonne, helvettimaailman portti) täytetään vain `docs/kehityssuunnitelma_20h.md`:n päätöspisteiden mukaan: luonnos kirjoitetaan tiedostoon `docs/tarina_luonnos.md`, ja käyttäjältä kysytään spoilerittomasti lupa ennen kuin luonnos viedään peliin. Teemat, joihin aukkojen täyttö nojaa:
+**Agentin rajat tarinassa:** kiinteitä pisteitä ei muuteta. Aukot (kirouksen alkuperä, syvyyden vartijan merkitys, Demon Kingin luonne, helvettimaailman portti) täyttää agentti (käyttäjä 7.12.2026: vapaat kädet, kunhan käyttäjän suunta säilyy; `docs/kehityssuunnitelma_20h.md` luku 8): luonnos kirjoitetaan ensin tiedostoon `docs/tarina_luonnos.md` johdonmukaisuuden varmistamiseksi ja viedään sitten peliin. Teemat, joihin aukkojen täyttö nojaa:
 - **Peili:** Demon King on pelaajan peilikuva: hänkin kehittyi, mutta pelolla ja muiden kustannuksella. Pelaaja kasvaa syömällä, selviytymällä ja oppimalla; päällikkö kasvoi ottamalla.
 - **Hylätyt:** luola on täynnä hylättyjä (kirotut, vanhat kuolleet, kivisukuisten unohtuneet vartijat). Pelaaja on ensimmäinen, joka nousee ylös.
 - **Kirous ja legenda ovat saman kolikon puolet:** se, mikä näytti kiroukselta, on mahdollisuus.

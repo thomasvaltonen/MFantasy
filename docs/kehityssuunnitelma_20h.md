@@ -396,6 +396,13 @@ Assetit pyydetään **etupainotteisesti ja niputettuina**, jotta käyttäjä voi
 
 Kysy spoilerittomasti, ehdota oletus ja jatka muuta työtä odottaessa. Kirjaa vastaus decisions.md:hen ja tähän lukuun.
 
+**Käyttäjän vastaus 7.12.2026:** "You are free to do however you like but keep in mind the direction I was taking the game." Agentti ratkaisee sisältö- ja suunnittelupäätökset D1–D3 ja D6–D8 taulukon oletusten mukaan, kunhan ratkaisu pysyy käyttäjän suunnassa (`docs/story.md`:n kiinteät pisteet, `docs/decisions.md`, käyttäjän suunnitelmat, muistiin kirjatut linjat, `pelin_suunta.md` luvut 3 ja 5):
+- **D1:** agentti kirjoittaa tarinan aukot (`docs/tarina_luonnos.md` ensin) ja vie ne peliin; kiinteitä pisteitä ei muuteta.
+- **D2:** ideapankin käyttäjän omat ideat (epäkuolleiden kampanja, demonien ryhmittymä ulkona) ovat käytössä tässä suunnitelmassa.
+- **D3, D6, D8:** taulukon oletukset ovat voimassa.
+- **D4 (XP-käyrä) ja D5 (vienti aloitusalueelta muualle) eivät muutu:** ne odottavat yhä käyttäjän pelitestiä tai hyväksyntää (CLAUDE.md:n hyväksyntäsääntö ennallaan); odotus ei pysäytä työtä (rinnakkaiset jonot 0.3).
+- Käyttäjän uusin palaute voittaa aina; jos ratkaisu on ristiriidassa aiemman käyttäjän linjan kanssa, kysy.
+
 | # | Päätös | Spoileriton kysymys käyttäjälle | Oletus | Tarvitaan ennen |
 |---|---|---|---|---|
 | D1 | Tarinan aukkojen täyttö (kirouksen alkuperä, syvyyden merkitys, viimeisen vastuksen luonne, portti, lähteneen heimon kohtalo) | "Tarinan myöhempiin osiin tarvitaan muutama uusi käänne käsikirjoituksesi pohjalta. Saanko kirjoittaa ne itse niin, ettet näe niitä etukäteen?" | kyllä; agentti pysyy story.md:n kiinteissä pisteissä | M2.5 (kirotut), M4.8 |
