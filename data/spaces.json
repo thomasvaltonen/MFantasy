@@ -1821,8 +1821,7 @@
     "id": "w13",
     "species": "rattling_skeleton",
     "space": "O",
-    "route_to": "X",
-    "route_via": ["V"],
+    "route_to": "V",
     "off": [
      0.6,
      2.8
@@ -1914,16 +1913,16 @@
    {
     "id": "w26",
     "species": "marsh_rat",
-    "space": "T",
-    "route_to": "M",
+    "space": "X",
+    "route_to": "X",
     "between": true,
     "_comment": "scavenger pair at the ruin by the warm chimneys, lives off the barrow's leftovers (no faction home in r1)"
    },
    {
     "id": "w27",
     "species": "marsh_rat",
-    "space": "T",
-    "route_to": "M",
+    "space": "X",
+    "route_to": "X",
     "between": true,
     "off": [
      -1.8,
@@ -4461,16 +4460,17 @@
    {
     "id": "w37",
     "species": "marsh_rat",
-    "space": "M",
-    "route_to": "P",
+    "space": "H",
+    "route_to": "H",
     "between": true,
     "_comment": "follows the other scavenger of the crescent (group r2_scavengers)"
    },
    {
     "id": "w38",
     "species": "marsh_rat",
-    "space": "M",
-    "route_to": "P",
+    "space": "H",
+    "route_to": "H",
+    "off": [-1.8, 2.4],
     "between": true,
     "_comment": "scavenger in the crescent, lives off the tribe's leavings"
    }

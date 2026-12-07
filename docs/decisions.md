@@ -689,3 +689,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 
 - 7.12.2026: Sneak attack multiplier 4 -> 3 (`balance.combat.sneak_attack_mult`, user). Roamers whose anchor is a shaft nest now go to the shaft base (the nest itself is at the top, unreachable), otherwise to the nearest point their nav mesh reaches (`Region._start_roamer`); before this, skeletons marching on a spider nest stood at the shaft mouth.
+
+- 7.12.2026: The scavenger gecko pairs live in the quietest rooms so a fight with them does not draw others (kin alarm radius 16 m): r1 pair in X (the patrol w13 now stops at V instead of visiting X), r2 pair in H (Crescent). They loiter inside their room (route_to = own room).
