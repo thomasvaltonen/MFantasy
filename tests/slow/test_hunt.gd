@@ -130,3 +130,22 @@ func test_darkness_does_not_make_the_player_invisible() -> void:
 	e._facing = PI   # katsoo poispäin
 	await get_tree().physics_frame
 	assert_true(e._can_notice_player(), "syömisen ja taistelun ääni kuuluu valosta riippumatta")
+
+
+func test_a_creature_fighting_another_is_not_pulled_off_by_an_alarm_or_the_player_nearby() -> void:
+	await _scene()
+	var a := _enemy("test_enemy", Vector3(-25, 0.1, 5))
+	var b := _enemy("test_enemy", Vector3(-24, 0.1, 5))
+	a._prey = b
+	a._war = false
+	a.state = Enemy.S.HUNT
+	a._aggro_t = 6.0   # alarm memory about the player (a nest alarm sets this)
+	p.global_position = Vector3(-25, 0.3, 8)   # about 3 m away
+	a.alarmed()
+	for _i in 10:
+		await get_tree().physics_frame
+		p.global_position = Vector3(-25, 0.3, 8)
+	assert_eq(a.state, Enemy.S.HUNT, "an alarm about the player does not break off a fight with another creature")
+	a.provoked = true   # the player struck it: an alarm now pulls it onto the player
+	a.alarmed()
+	assert_eq(a.state, Enemy.S.CHASE, "a creature the player has struck answers the alarm")

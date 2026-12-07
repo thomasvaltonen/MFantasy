@@ -2564,6 +2564,8 @@ func alarmed() -> void:
 		return
 	sleeping = false
 	_find_player()
+	if state == S.HUNT and not provoked and _prey != null and is_instance_valid(_prey) and not _prey.is_dead and not _investigating_scent:
+		return   # busy fighting another creature: a nest alarm about the player does not pull it away
 	if _player_alive():
 		_search_pos = _player.global_position   # hälytys kertoo, missä tunkeutuja on: ilman tätä herätetyt jahtasivat vanhaa etsintäpistettä ja kävelivät muualle
 		_aggro_t = maxf(_aggro_t, float(DataDB.ecology["nest"].get("aggro_memory", 6.0)))
@@ -3235,7 +3237,7 @@ func _tick_scent_investigation(delta: float) -> void:
 
 func _tick_hunt(delta: float) -> void:
 	_t += delta
-	if (provoked or _aggro_t > 0.0) and _can_notice_player():
+	if provoked and _can_notice_player():   # only being struck by the player breaks off a fight: alarms and aggro memory do not (7.12.2026)
 		_notice()
 		return
 	if _investigating_scent:
