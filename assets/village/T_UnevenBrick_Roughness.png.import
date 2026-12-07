@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjfci5ggrswcv"
 path.s3tc="res://.godot/imported/T_UnevenBrick_Roughness.png-421bd65065bf21e7d1af9384177f7108.s3tc.ctex"
+path.etc2="res://.godot/imported/T_UnevenBrick_Roughness.png-421bd65065bf21e7d1af9384177f7108.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/village/T_UnevenBrick_Roughness.png"
-dest_files=["res://.godot/imported/T_UnevenBrick_Roughness.png-421bd65065bf21e7d1af9384177f7108.s3tc.ctex"]
+dest_files=["res://.godot/imported/T_UnevenBrick_Roughness.png-421bd65065bf21e7d1af9384177f7108.s3tc.ctex", "res://.godot/imported/T_UnevenBrick_Roughness.png-421bd65065bf21e7d1af9384177f7108.etc2.ctex"]
 
 [params]
 
