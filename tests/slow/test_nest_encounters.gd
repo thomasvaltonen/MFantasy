@@ -109,6 +109,24 @@ func test_notice_outside_core_sends_only_a_few() -> void:
 	assert_false(b.state == Enemy.S.CHASE or c.state == Enemy.S.CHASE, "koko pesä ei herää yhdestä huomiosta")
 
 
+func test_combat_reinforcements_warn_before_joining() -> void:
+	var nest := _nest("camp", "test_enemy", Vector3(20.0, 0, 0))
+	var src := _resident(nest, "test_enemy", nest.global_position)
+	var responder := _resident(nest, "test_enemy", nest.global_position + Vector3.RIGHT)
+	src.set_physics_process(false)
+	responder.set_physics_process(false)
+	responder.state = Enemy.S.IDLE
+	var cues: Array[String] = []
+	nest.cue_emitted.connect(func(kind: String) -> void: cues.append(kind))
+	nest.combat_heard(src)
+	nest.combat_heard(src)
+	assert_eq(cues, ["reinforcements"])
+	await wait_seconds(0.4)
+	assert_eq(responder.state, Enemy.S.IDLE)
+	await wait_seconds(0.55)
+	assert_eq(responder.state, Enemy.S.CHASE)
+
+
 func test_core_intruder_raises_whole_nest() -> void:
 	var nest := _nest("camp", "test_enemy", Vector3(1.5, 0, 0))
 	var a := _resident(nest, "test_enemy", nest.global_position + Vector3(1, 0.1, 0))
@@ -116,8 +134,16 @@ func test_core_intruder_raises_whole_nest() -> void:
 	var c := _resident(nest, "test_enemy", nest.global_position + Vector3(0, 0.1, 1.5))
 	b.state = Enemy.S.IDLE
 	c.state = Enemy.S.IDLE
+	var cues: Array[String] = []
+	nest.cue_emitted.connect(func(kind: String) -> void: cues.append(kind))
+	b.set_physics_process(false)
+	c.set_physics_process(false)
 	a._notice()
-	await wait_seconds(0.5)
+	assert_eq(cues, ["alarm"])
+	await wait_seconds(0.4)
+	assert_eq(b.state, Enemy.S.IDLE)
+	assert_eq(c.state, Enemy.S.IDLE)
+	await wait_seconds(0.55)
 	var fighting := [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER]
 	assert_true(b.state in fighting, "ytimessä koko pesä")
 	assert_true(c.state in fighting, "ytimessä koko pesä")

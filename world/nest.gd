@@ -5,6 +5,8 @@ extends StaticBody3D
 signal destroyed(nest: Nest)
 signal cue_emitted(kind: String)   # varoitusvihje (ääni, pöly, tärinä), ennen kuin väijytys tai herääminen laukeaa
 
+const ALARM_LEAD := 0.8
+
 var nest_id := ""
 var species := ""
 var hp := 45.0
@@ -691,9 +693,23 @@ func combat_heard(src: Enemy) -> void:
 	_calm_t = 0.0
 	if _engaged.is_empty() and src != null:
 		_engaged.append(src)
-	for en in _nearest_free(src, int(org.get("reinforce", 1)), pl.global_position):
-		_sent.append(en)
-		_rouse(en)
+	var responders := _nearest_free(src, int(org.get("reinforce", 1)), pl.global_position)
+	if responders.is_empty():
+		return
+	_sent.append_array(responders)
+	cue_emitted.emit("reinforcements")
+	_alarm_voice(src)
+	get_tree().create_timer(ALARM_LEAD, false).timeout.connect(func() -> void:
+		if is_destroyed or _full:
+			return
+		var target := _player_node()
+		if target == null or _flat_dist(target.global_position) > float(org.get("respond_r", 26.0)):
+			for en in responders:
+				_sent.erase(en)
+			return
+		for en in responders:
+			if is_instance_valid(en) and not en.is_dead:
+				_rouse(en))
 
 
 ## Valveilla olevat, vapaat asukkaat lähimmästä alkaen (vartija ja johtaja pysyvät paikoillaan; nukkuvat ja piilossa olevat heräävät omista aisteistaan).
@@ -720,9 +736,9 @@ func _full_alarm(src: Enemy) -> void:
 		var en := x as Enemy
 		if en == src:
 			continue
-		var delay := en.global_position.distance_to(src.global_position) / 12.0   # sana kulkee pesän läpi
-		get_tree().create_timer(delay).timeout.connect(func() -> void:
-			if is_instance_valid(en) and not en.is_dead:
+		var delay := maxf(ALARM_LEAD, en.global_position.distance_to(src.global_position) / 12.0)   # sana kulkee pesän läpi
+		get_tree().create_timer(delay, false).timeout.connect(func() -> void:
+			if not is_destroyed and _full and is_instance_valid(en) and not en.is_dead:
 				_rouse(en))
 
 
@@ -737,8 +753,8 @@ func _rouse(en: Enemy) -> void:
 
 
 ## Koko pesän hälytyksen ääni (pesämuoto voi antaa omansa).
-func _alarm_voice(_src: Enemy) -> void:
-	pass
+func _alarm_voice(src: Enemy) -> void:
+	Sfx.play_at("roar", src.global_position if is_instance_valid(src) else global_position, -9.0, 0.4)
 
 
 func _org_resident_died(e: Node) -> void:
