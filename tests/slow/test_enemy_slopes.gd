@@ -124,3 +124,42 @@ func test_chaser_starting_at_the_mesh_edge_does_not_spin_in_place() -> void:
 		var r: Array = await _chase(a, true, 6.0, 3.8)
 		assert_true(r[0], "verkon reunalta lähtevä pääsee perille (%.0f°, suurin x %.1f)" % [a, r[1]])
 		assert_lt(int(r[2]), 6, "ei pyöri paikallaan (%.0f°, katseen käännöksiä %d)" % [a, r[2]])
+
+
+func test_navigation_holds_the_corner_until_it_is_reached() -> void:
+	var e := Enemy.new()
+	e.monster_id = "test_enemy"
+	tw.add_child(e)
+	e.global_position = ORIGIN
+	var path := PackedVector3Array([ORIGIN, ORIGIN + Vector3(0.5, 0, 0), ORIGIN + Vector3(0.5, 0, 4)])
+	assert_eq(e._follow_path(path), Vector3(0.5, 0, 0))
+
+
+func test_death_investigator_can_flee_from_a_close_hit() -> void:
+	var root := Node3D.new()
+	root.position = ORIGIN
+	tw.add_child(root)
+	_static_box(root, Vector3(0, -0.5, 0), Vector3(32, 1, 32))
+	_bake(root)
+	for _i in 6:
+		await get_tree().physics_frame
+	var investigator := Enemy.new()
+	investigator.monster_id = "marsh_rat"
+	tw.add_child(investigator)
+	investigator.global_position = ORIGIN + Vector3(0, 0.1, 0)
+	var fallen := Enemy.new()
+	fallen.monster_id = investigator.monster_id
+	tw.add_child(fallen)
+	fallen.global_position = ORIGIN + Vector3(0, 0.1, 4)
+	assert_true(investigator.on_event("death", fallen.global_position, fallen, ""))
+	assert_eq(investigator.state, Enemy.S.SEARCH)
+	var player := tw.player
+	player.global_position = investigator.global_position + Vector3.RIGHT
+	investigator._player = player
+	investigator.hp = investigator.max_hp * float(investigator.cfg["flee_hp_frac"]) + 0.5
+	investigator.take_hit(1.0, player.global_position, 0.0, false, false, false, player)
+	assert_eq(investigator.state, Enemy.S.FLEE)
+	var map := investigator.nav.get_navigation_map()
+	assert_gt(NavigationServer3D.map_get_iteration_id(map), 0)
+	assert_false(NavigationServer3D.map_get_regions(map).is_empty())
+	assert_ne(investigator._pick_flee_goal(), Vector3.INF)

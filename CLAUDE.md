@@ -141,10 +141,12 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - Ryhmähälytys antaa äänivihjeen ja vähintään 0,8 sekuntia ennen lisäjoukkojen lähtöä. Etäisyys hidastaa täyden hälytyksen etenemistä edelleen.
 
+- Vihollinen seuraa navigointireitin kulmapisteitä leikkaamatta mutkaa. Pakoreitti voi alkaa hyökkääjän läheltä, kun reitti vie poispäin.
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 
 - Kohtaamisvaroituksen ja ryhmähälytyksen ajoitus korjattu. Äänivihjeiden havaittavuus pelissä avoin.
-- F8 8.12.: toverin kuolemaa tutkivan vihollisen iskureaktio, toistuva reititysjumi ja yksinäisten kohtaamisten tasapaino tutkitaan raporttien siemenillä.
+- F8 8.12.: reitin kulman ja lähietäisyydeltä pakenemisen korjaukset pelitestaamatta. Kohtaamistiheys arvioidaan koko raportoidulla alueella.
 - **Latausbudjetti (M0.6):** alkutilan haku kevennetty. Seuraavaksi mitataan koko välimuistista ladattu siirtymä ja erotellaan navigointiverkon sekä solmujen kustannus.
 - **Tehosteiden pelitarkistus (8.12.):** liekin ja savun vaihtelu eri valaistuksissa ja pölyn luettavuus taistelussa.
 - **Jatka tästä (8.12.):** heikomman kaadon XP:n muutos on commitissa c9dbf9a6. Luovutuksen neljä regressiota on tarkistettu kohdennetuilla ajoilla. Kiinteän 3be0e139-version koko sarjassa 4 toistuvaa vikaa. Laaja sijoittelutesti korjattu sen jälkeen ja ajettu kohdennetusti. Kätkötesti tarkistaa nyt generoidun saaliin ja läpäisi kiinteän datan. Lajipeittotesti tarkistaa hyväksytyn lajiston ja läpäisi kiinteän datan. Syömisen testi eristää kohtaamiset ja odottaa ruoan määritettyä kestoa; se läpäisi kohdennetun ajon kiinteällä pelikoodilla. Kaikki koko sarjassa toistuneet neljä vikaa on nyt tarkistettu kohdennetusti. Sisältöluonnokset odottavat päätöstä, ks. `docs/kysymykset.md` 33. Koko sarja ennen vientiä kiinteästä versiosta.

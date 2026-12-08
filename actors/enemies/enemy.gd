@@ -732,6 +732,11 @@ func _follow_path(path: PackedVector3Array) -> Vector3:
 		if seg >= remaining:
 			target = cur.lerp(seg_end, remaining / maxf(seg, 0.0001))
 			break
+		# Reach the corner before aiming across it; the capsule can catch on the inside wall.
+		var to_corner := Vector2(seg_end.x - global_position.x, seg_end.z - global_position.z)
+		if seg > 0.05 and to_corner.length() > 0.18:
+			target = seg_end
+			break
 		remaining -= seg
 		cur = seg_end
 		i += 1
@@ -2385,13 +2390,18 @@ func _pick_flee_goal() -> Vector3:
 		if path.size() < 2 or Vector2(path[path.size() - 1].x - c.x, path[path.size() - 1].z - c.z).length() > 1.5:
 			continue
 		var plen := 0.0
-		var closest := INF
-		for j in path.size():
-			if j > 0:
-				plen += path[j].distance_to(path[j - 1])
-			closest = minf(closest, Vector2(path[j].x - tp.x, path[j].z - tp.z).length())
+		var safe_route := true
+		for j in range(1, path.size()):
+			var from := Vector2(path[j - 1].x - tp.x, path[j - 1].z - tp.z)
+			var to := Vector2(path[j].x - tp.x, path[j].z - tp.z)
+			var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to)
+			# A route starting inside the danger radius must be allowed to move out.
+			if closest.length() + 0.05 < minf(from.length(), 2.5):
+				safe_route = false
+				break
+			plen += path[j].distance_to(path[j - 1])
 		var dist := Vector2(c.x - tp.x, c.z - tp.z).length()
-		if closest < 2.5 or dist < here + 2.0:
+		if not safe_route or dist < here + 2.0:
 			continue   # reitti kulkee uhkan ohi tai päämäärä ei ole kauempana
 		var score := dist - 0.3 * plen + (8.0 if (homeward and i == 0) else 0.0)
 		if score > best_score:
