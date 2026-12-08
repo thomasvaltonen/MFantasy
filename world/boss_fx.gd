@@ -38,11 +38,11 @@ func _dust(radius: float) -> void:
 	p.gravity = Vector3(0, -0.75, 0)
 	p.radial_accel_min = 2.0
 	p.radial_accel_max = 4.0
-	p.angle_min = -25.0
-	p.angle_max = 25.0
+	p.angle_min = -14.0
+	p.angle_max = 14.0
 	p.scale_amount_min = 0.55
 	p.scale_amount_max = 1.15
-	p.position.y = 0.36
+	p.position.y = 0.26
 
 	var growth := Curve.new()
 	growth.add_point(Vector2(0.0, 0.45))
@@ -52,6 +52,7 @@ func _dust(radius: float) -> void:
 	var fade := Gradient.new()
 	fade.set_color(0, Color(0.8, 0.73, 0.65, 0.0))
 	fade.add_point(0.13, Color(0.8, 0.73, 0.65, 0.53))
+	fade.add_point(0.55, Color(0.7, 0.63, 0.57, 0.18))
 	fade.set_color(fade.get_point_count() - 1, Color(0.63, 0.57, 0.51, 0.0))
 	p.color_ramp = fade
 
@@ -62,7 +63,7 @@ func _dust(radius: float) -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_texture = preload("res://assets/vfx/impact_dust.png")
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.75, 1.25)
+	quad.size = Vector2(1.75, 1.65)
 	quad.material = mat
 	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
