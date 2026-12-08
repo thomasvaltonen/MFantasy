@@ -94,6 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 8.12.2026 **Hiukkastehosteiden vaihtelu (chat-pyyntö):** neljä siluettia kutakin kolmea tehosteperhettä kohti. Hiukkanen valitsee muotonsa syntyessään. Godot-kuvissa tarkistettu, pelitestaamatta.
 - 8.12.2026 **Muiden tehosteiden katselmus (chat-pyyntö):** viisi tehostetta tarkistettu kuvista, kolmen savua tai pölyä pehmennetty. Pelitestaamatta.
 - 8.12.2026 **Tehosteiden tyylisovitus (chat-pyyntö):** kaksi hiukkastekstuuria uusittu matalapolygoniseen tyyliin, pölyn haihtumista säädetty. Vertailukuvat tarkistettu pelin malleilla, pelitestaamatta.
 - 8.12.2026 **Tuli- ja maaosumatehosteet (chat-pyyntö):** kaksi generoitua hiukkastekstuuria käytössä. Ulkoasu tarkistettu erillisessä Godot-näkymässä, pelitestaamatta.

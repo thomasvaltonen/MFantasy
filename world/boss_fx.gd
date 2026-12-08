@@ -26,6 +26,7 @@ func _dust(radius: float) -> void:
 	p.explosiveness = 0.92
 	p.amount = clampi(int(radius * 4.0), 12, 42)
 	p.lifetime = 1.25
+	p.anim_offset_max = 1.0
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	p.emission_ring_radius = radius * 0.78
 	p.emission_ring_inner_radius = radius * 0.18

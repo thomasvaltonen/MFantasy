@@ -68,6 +68,7 @@ func _land() -> void:
 	dust.explosiveness = 1.0
 	dust.amount = 8
 	dust.lifetime = 0.48
+	dust.anim_offset_max = 1.0
 	dust.direction = Vector3.UP
 	dust.spread = 80.0
 	dust.initial_velocity_min = 0.34

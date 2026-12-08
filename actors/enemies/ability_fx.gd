@@ -99,6 +99,7 @@ static func trail() -> Node3D:
 	var p := CPUParticles3D.new()
 	p.amount = 32
 	p.lifetime = 0.58
+	p.anim_offset_max = 1.0
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.3

@@ -938,8 +938,8 @@ func _flames(parent: Node3D) -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.particles_anim_h_frames = 1
-	m.particles_anim_v_frames = 1
+	m.particles_anim_h_frames = 2
+	m.particles_anim_v_frames = 2
 	m.vertex_color_use_as_albedo = true
 	m.albedo_texture = preload("res://assets/vfx/fire_particle.png")
 	m.disable_receive_shadows = true
@@ -948,6 +948,7 @@ func _flames(parent: Node3D) -> void:
 	q.material = m
 	var p := CPUParticles3D.new()
 	p.name = "Flames"
+	p.anim_offset_max = 1.0  # Select a silhouette once per particle.
 	p.position = Vector3(0, 0.36, 0)
 	p.amount = 22
 	p.lifetime = 0.65
@@ -1219,6 +1220,7 @@ func _smoke(parent: Node3D, local_pos: Vector3) -> void:
 	p.position = local_pos
 	p.amount = 22
 	p.lifetime = 5.5
+	p.anim_offset_max = 1.0
 	p.direction = Vector3(0.25, 1.0, 0.1)
 	p.spread = 9.0
 	p.initial_velocity_min = 0.65
@@ -1246,6 +1248,8 @@ func _smoke(parent: Node3D, local_pos: Vector3) -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.albedo_texture = preload("res://assets/vfx/smoke_particle.png")
+	mat.particles_anim_h_frames = 2
+	mat.particles_anim_v_frames = 2
 	quad.material = mat
 	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
