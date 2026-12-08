@@ -1217,33 +1217,37 @@ func _barrier() -> void:
 func _smoke(parent: Node3D, local_pos: Vector3) -> void:
 	var p := CPUParticles3D.new()
 	p.position = local_pos
-	p.amount = 16
-	p.lifetime = 7.0
-	p.direction = Vector3(0.25, 1, 0.1)
-	p.spread = 12.0
-	p.initial_velocity_min = 0.7
-	p.initial_velocity_max = 1.1
-	p.gravity = Vector3(0.35, 0.15, 0.0)
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.1
+	p.amount = 22
+	p.lifetime = 5.5
+	p.direction = Vector3(0.25, 1.0, 0.1)
+	p.spread = 9.0
+	p.initial_velocity_min = 0.65
+	p.initial_velocity_max = 0.9
+	p.gravity = Vector3(0.18, 0.04, 0.0)
+	p.angle_min = -12.0
+	p.angle_max = 22.0
+	p.scale_amount_min = 0.68
+	p.scale_amount_max = 1.18
 	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.3))
-	curve.add_point(Vector2(1, 2.4))
+	curve.add_point(Vector2(0.0, 0.55))
+	curve.add_point(Vector2(1.0, 1.7))
 	p.scale_amount_curve = curve
 	var grad := Gradient.new()
-	grad.set_color(0, Color(0.82, 0.82, 0.84, 0.42))
-	grad.set_color(1, Color(0.82, 0.82, 0.84, 0.0))
+	grad.set_color(0, Color(0.83, 0.8, 0.77, 0.0))
+	grad.add_point(0.17, Color(0.83, 0.8, 0.77, 0.22))
+	grad.set_color(grad.get_point_count() - 1, Color(0.74, 0.74, 0.77, 0.0))
 	p.color_ramp = grad
-	var sph := SphereMesh.new()
-	sph.radius = 0.45
-	sph.height = 0.9
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 1.8)
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.vertex_color_use_as_albedo = true
-	mat.albedo_color = Color(1, 1, 1)
-	sph.material = mat
-	p.mesh = sph
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_texture = preload("res://assets/vfx/smoke_particle.png")
+	quad.material = mat
+	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(p)
 

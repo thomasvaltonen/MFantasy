@@ -66,23 +66,27 @@ func _land() -> void:
 	var dust := CPUParticles3D.new()
 	dust.one_shot = true
 	dust.explosiveness = 1.0
-	dust.amount = 14
-	dust.lifetime = 0.7
+	dust.amount = 8
+	dust.lifetime = 0.48
 	dust.direction = Vector3.UP
-	dust.spread = 75.0
-	dust.initial_velocity_min = 0.7
-	dust.initial_velocity_max = 2.0
-	dust.gravity = Vector3(0, -4.0, 0)
-	var p := SphereMesh.new()
-	p.radius = 0.035
-	p.height = 0.07
-	p.radial_segments = 4
-	p.rings = 2
-	var pm := StandardMaterial3D.new()
-	pm.albedo_color = Color(0.7, 0.65, 0.55)
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	p.material = pm
+	dust.spread = 80.0
+	dust.initial_velocity_min = 0.34
+	dust.initial_velocity_max = 0.85
+	dust.gravity = Vector3(0, -1.6, 0)
+	dust.scale_amount_min = 0.55
+	dust.scale_amount_max = 1.1
+	dust.angle_min = -18.0
+	dust.angle_max = 18.0
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.91, 0.84, 0.74, 0.0))
+	fade.add_point(0.13, Color(0.91, 0.84, 0.74, 0.66))
+	fade.set_color(fade.get_point_count() - 1, Color(0.8, 0.73, 0.64, 0.0))
+	dust.color_ramp = fade
+	var p := QuadMesh.new()
+	p.size = Vector2(0.36, 0.45)
+	p.material = preload("res://assets/vfx/stone_dust.tres")
 	dust.mesh = p
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(dust)
 	dust.emitting = true
 	landed.emit(global_position)

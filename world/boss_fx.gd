@@ -56,15 +56,9 @@ func _dust(radius: float) -> void:
 	fade.set_color(fade.get_point_count() - 1, Color(0.63, 0.57, 0.51, 0.0))
 	p.color_ramp = fade
 
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.vertex_color_use_as_albedo = true
-	mat.albedo_texture = preload("res://assets/vfx/impact_dust.png")
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.75, 1.65)
-	quad.material = mat
+	quad.material = preload("res://assets/vfx/stone_dust.tres")
 	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)

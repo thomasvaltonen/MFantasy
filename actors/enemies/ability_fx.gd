@@ -97,8 +97,8 @@ static func burst(parent: Node, at: Vector3, color: Color, count: int, speed: fl
 static func trail() -> Node3D:
 	var root := Node3D.new()
 	var p := CPUParticles3D.new()
-	p.amount = 40
-	p.lifetime = 0.7
+	p.amount = 32
+	p.lifetime = 0.58
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.3
@@ -108,14 +108,19 @@ static func trail() -> Node3D:
 	p.initial_velocity_max = 1.2
 	p.gravity = Vector3(0, -1.0, 0)
 	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.8
-	var m := SphereMesh.new()
-	m.radius = 0.1
-	m.height = 0.2
-	m.radial_segments = 6
-	m.rings = 3
-	m.material = _flat(Color(0.8, 0.6, 0.4), 0.55)
+	p.scale_amount_max = 1.35
+	p.angle_min = -15.0
+	p.angle_max = 15.0
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.92, 0.83, 0.72, 0.0))
+	fade.add_point(0.17, Color(0.92, 0.83, 0.72, 0.55))
+	fade.set_color(fade.get_point_count() - 1, Color(0.75, 0.68, 0.6, 0.0))
+	p.color_ramp = fade
+	var m := QuadMesh.new()
+	m.size = Vector2(0.64, 0.69)
+	m.material = preload("res://assets/vfx/stone_dust.tres")
 	p.mesh = m
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.position.y = 0.15
 	root.add_child(p)
 	var light := OmniLight3D.new()
