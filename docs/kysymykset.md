@@ -62,3 +62,6 @@ Format: question, chosen default, how to change it.
 30. Aloitusalueen pesätasapaino V6-tavoitteisiin nähden: n1:n ydin on murskaajamuodolle L14 ylivoimainen (tavoite: ei ylivoimainen) ja kuilupesä n3 raakalaismuodolle L10 suotuisa (tavoite: ei suotuisa). Oletus: ei muuteta ennen käyttäjän pelitestiä (n3:n vartija on käyttäjän 7.12. päätös); aamuraportissa spoileriton kysymys.
 31. Ulos siirtymisen latausaika: ulkoalueen rakennus 9 s lämpimänä, 28–30 s kylmänä (kylä noin 6 s). Oletus: optimoidaan seuraavana yönä (Q13), ellei käyttäjä sano, ettei se häiritse.
 32. Proseduraalinen liike muille ei-humanoideille, joiden lainattu animaatio näyttää huonolta (esim. lentävä olento ilman kuolemaa). Oletus: kyllä, aloitusalueen ja ulkoalueen olennoista alkaen.
+
+## Kehitystyö 8.12.2026
+33. **Päätettävä erikseen: työpuun aiemmat sisältömuutokset.** Valmiiksi muokkaamattomassa snapshotissa kätkön saalis ja hyväksytty heimolajisto läpäisevät korjatut regressiot. Työpuun luonnos lisää yhden satunnaisen varustepalkinnon sekä uuden lajivariantin ja muuttaa kahden ryhmän kokoonpanoa. Käyttäjä oli aiemmin karsinut samasta lajiryhmästä ylimääräisiä variantteja. Oletus: luonnos säilytetään työpuussa; sitä ei tarvita testikorjauksiin eikä sisällytetä vientiversioon ennen sisältöpäätöstä.

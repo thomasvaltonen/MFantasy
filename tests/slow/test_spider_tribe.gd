@@ -45,7 +45,11 @@ func test_mother_and_queen_live_here_and_spiders_are_everywhere() -> void:
 	var kinds := {}
 	for e in spiders:
 		kinds[(e as Enemy).monster_id] = true
-	assert_gte(kinds.size(), 9, "hierarkiassa on monta lajia: %s" % str(kinds.keys()))
+	# Check the approved roster explicitly so additional species cannot mask a missing role.
+	var expected := ["slag_spider", "elder_spider", "widow_giant", "rock_spider",
+		"brood_warden", "glow_spider", "reaver_spider", "shade_spider"]
+	for id in expected:
+		assert_true(kinds.has(id), "%s is represented in the hierarchy" % id)
 	var reavers := spiders.filter(func(e: Enemy) -> bool: return e.monster_id == "reaver_spider" and str(e.get_meta("tribe_role", "")) == "colony")
 	assert_eq(reavers.size(), 3, "kolmessa siirtokunnassa on soturi")
 	for e in spiders:
