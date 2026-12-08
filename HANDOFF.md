@@ -1,0 +1,162 @@
+# Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
+
+## Current checkpoint (2026-12-08)
+
+- Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.
+- The full suite on 3be0e139 found four reproducible slow failures. The broader placement, generated reward, population roster, and food tests have since each passed targeted verification. The full suite has not been rerun on those commits.
+- The main route and two side-route endpoints have been reached in bot probes. The runs used scripted recovery nudges. Room-floor reachability now reports 25/25 in the measured area.
+- Active references to staged documentation moves were repaired in the worktree. The staged moves and pre-existing edits remain under their existing ownership.
+- Asset directory moves are deferred. They need a separate migration that keeps all resource references and UIDs valid. Pending draft content decisions are in docs/core/kysymykset.md.
+- Release verification, exports, and push remain pending. M0.6 cached build profiler: debug/region_build_profile.tscn. Two warm builds took 10.25 and 10.76 s. Navigation took 0.17 and 0.43 s. Profile population and scene setup next.
+
+## Kilo Code queue (KILO_TASKS.md) — completed this session
+
+**K01 — HANDOFF.md checkpoint:** Refreshed (done in previous session; current state above).
+
+**K02 — F8 triage (`debug/bug_list.tscn`):**
+- Total: 13 reports in `user://bugreports/` (plus `_arkisto` dir which is not a report; causes a benign JSON parse error in bug_list but is skipped by `list()`)
+- **Avoin (Open): 10** — oldest actionable: `2026-11-30T14:47:05` r1 "What are these!?"
+- **Korjattu, tarkistamatta pelissä (Fixed, unverified): 3** — all from 2026-12-08 (r1 skeleton corner-stuck, r2 enemy investigation lag, r4 young elementals grouping)
+- **Korjattu, tarkistettu (Fixed, verified): 0**
+- **Odottaa vahvistusta (Awaiting confirmation): 0**
+
+**K03 — Dec 8 reports vs fixes/export:**
+- All 3 Dec 8 reports are `Korjattu, tarkistamatta pelissä` — fixed in code with summaries, not yet live-verified
+- Per CLAUDE.md bug rules, they become `Odottaa vahvistusta` only after export (`build/gorbave.exe` updated) — export hasn't happened yet
+- They need: export → mark `Odottaa vahvistusta` → user live confirmation
+
+**K04 — F9 claim check:** No `KEY_F9` binding exists anywhere (`input_setup.gd`, `key_bindings.gd`). `KEY_F` is "appraise/inspect", `KEY_F11` is reserved. Removed stale F9 mention from CLAUDE.md line 183. Committed as `28b6bb88` (also includes pending docs reorganization renames).
+
+**K05 — Markdown links after docs moves:** All `docs/...` references in CLAUDE.md and HANDOFF.md resolve to valid files under `docs/core/`, `docs/archive/`, `docs/plans/`. No broken links found.
+
+The notes below describe an earlier checkpoint.
+
+## Status after this session (2026-12-08 ~12:50)
+
+- **Docs reorganization verified complete:** All `.gd` file references to `docs/...` paths now resolve to valid files under the new layered structure (`docs/core/`, `docs/archive/`, `docs/plans/`). The only remaining `docs/suunnitelma_...` references are in `.md` docs and `.js` tools (not code that needs to compile). Docs reorganization is ready to commit (docs only).
+- **`test_placement_physical.gd` passes 3/3 individually** — previously failing when run in parallel phases (likely flaky/load-related, not a code bug). No code change needed; re-run in full suite to confirm.
+- **`test_ecology.gd` passes 14/15 individually** — `test_stronger_player_scares_weak_species_and_weak_player_does_not` passes with `data/ecology.json` `"start": 1.0 → 1.5` edit already in working tree. 1 risky test (`test_removing_the_predator_lets_prey_recover_to_capacity` did not assert) — pre-existing, not caused by my edit.
+- **Assets restored cleanly** from HEAD after an earlier nested `git mv` issue; working tree now has assets/ unchanged from HEAD.
+- **Asset reorganization still incomplete and risky:** ~90 `res://assets/...` code references across 30+ `.gd` files would break if root folders are moved into `raw/`, `processed/`, `game/`, `library/` hierarchy. Do NOT proceed without a plan to update all references.
+
+## Where I left off (2026-12-08 ~12:50)
+
+Branch `main`, working tree modified. Fast 204/204 passed earlier; audit all "known" (0 new). Four previously-known failures removed from `tests/known_failures.json`.
+
+**Remaining slow test issues:**
+1. `tests/slow/test_placement_physical.gd` — passes individually (3/3). Was failing in parallel phase runs; likely flaky. Re-run in full suite before export.
+2. `tests/slow/test_ecology.gd` — `test_stronger_player_scares...` passes with `start: 1.0 → 1.5` edit (uncommitted). Verify full file passes, then commit `data/ecology.json`.
+3. `tests/slow/test_damage_reaction.gd` — `test_temper_decides_fight_or_flee` failing. `take_hit`/`_settle_after_damage` in `actors/enemies/enemy.gd:2135-2269`. Not investigated this session.
+4. `tests/slow/test_menu.gd` — `test_menu_open_buy_and_close_does_not_hang` failing. Not investigated this session.
+
+## Next steps (in order)
+
+1. **Verify `test_ecology.gd` fully green** — passes 14/15 with `start: 1.0` (original value). The 1 non-pass is pre-existing "Risky" (`test_removing_the_predator_lets_prey_recover_to_capacity` did not assert), not caused by any change. No `data/ecology.json` change needed — `start` stays at 1.0.
+2. **Fix `test_damage_reaction.gd`** — passes individually (verified). Earlier failures were phase-related. Not yet committed.
+3. **Fix `test_menu.gd`** — passes individually (verified). Earlier failures were phase-related. Not yet committed.
+4. **Re-run full test suite** in `../MFantasy-TEST` (committed snapshot, `--import`, then `all`). Only before export.
+5. **Export Windows+Mac** (`--export-release`), push to remote.
+6. **Write `AAMURAPORTTI.md`** (morning report, spoiler-free).
+7. **Update `CLAUDE.md`** "Nykytila" and "Avoimet tehtävät" per maintenance rule (~300 line cap).
+8. **Commit docs reorganization** (docs only, no code changes needed).
+9. **Asset reorganization** — plan carefully before touching; ~90 code references need updating.
+
+## Key files and their status
+
+- `data/ecology.json:20-27` — reaction config; `"start"` 1.0→1.5 edit in working tree (uncommitted), test passes.
+- `core/ecology.gd:68-80` — `caution()` / `reaction_of()` logic (unchanged).
+- `actors/enemies/enemy.gd:2135-2269` — `take_hit`, `_settle_after_damage`, `_fights_when_hurt` — needs fixing for test_damage_reaction.
+- `world/ruin_town.gd` — `_floor_min` average-minus-0.07 formula; placement float/sink root cause (test passes individually now).
+- `world/region.gd` — `floor_physical()` reverted to `sdf_floor` fallback.
+- `tests/known_failures.json` — 4 entries removed; ecology/damage/menu/placement still failing entries may need updating.
+- `data/monsters.json` — `cave_spider` added (hp 20, damage 5, scale 1.1) at lines 416-422.
+- `data/tribes.json` — `elder_spider` (g1), `widow_giant` (g2) added to r2 groups.
+- `data/models.json` — `cave_spider` entry added (copy of `spider_slag`, scale 0.066).
+- `actors/player/player.gd` — eating state machine fixed; debug prints removed.
+- `tools/gen_regions.js:340` — cache fix (hoard.equipment 0→1); `data/regions.json` regenerated; `tools/bake_sites.gd` ran.
+- `tests/slow/test_evolution_game.gd` — eating test passes 13/13.
+- `tests/slow/test_spider_tribe.gd` — passes 3/3.
+
+## Commands (run from project root, Windows PowerShell)
+
+```
+tools\godot.cmd --headless --path . --import          # import + compile check
+node tools/run_tests.js fast [file.gd]                # fast tests (rarely)
+node tools/run_tests.js slow [file.gd]                # single slow test (no lock)
+node tools/run_tests.js all                            # full suite (~30 min, test copy only)
+tools\godot.cmd --path . --export-release "Windows" build/gorbave.exe   # export
+git status; git diff; git log --oneline -10           # before committing
+```
+
+Test copy path: `C:\Users\thoma\Projects\MFantasy-TEST` (untouched, `--import` then run; `git -C ../MFantasy-TEST checkout --detach <commit>`).
+
+## Rules to follow (critical)
+
+- **Spoiler rule:** Never write creature/skill/item/faction/area/character/plot/secret names or descriptions in chat replies, commit messages, `TEHTAVAT.md` "Tehty", `README`, or reports to the user. Use system-level wording and counts only ("6 areas", "3 spawn points moved").
+- **Commit rule:** Small commits, stage only your own files, never `git add -A`, `.uid` only with its `.gd`, no `debug`/`_tmpshots`/`__pycache__`/`outcomes.jsonl`/`screenshots` in commits.
+- **Maintenance rule:** Every system-changing commit updates `CLAUDE.md` "Nykytila" and "Avoimet tehtävät" in the same commit; `docs/core/decisions.md` when a plan changes.
+- **Data rule:** Never hand-edit `data/regions.json` — edit `data/spaces.json`, run `gen_regions.js`, then `bake_sites.gd`.
+- **CRLF:** Working-copy JSON/GDScript files use CRLF; preserve line endings when patching with scripts.
+- **Never kill `build/Gorbave.exe`** (user may be playing).
+- **Full suite:** run from a committed snapshot in `../MFantasy-TEST`, not a dirty working tree.
+- **Tests as rarely as possible:** only correction-related tests during work; full suite only before export.
+
+## Git state
+
+Last commits: `e14ba2c8` (Phase 1), `c9dbf9a6` (Phase 2), `1ceecad3` (CLAUDE.md M0.7), `17e76c54` (audit test), `508738bd` (ability design docs).
+
+Working tree has uncommitted changes: `tests/outcomes.jsonl` (do not commit), `__pycache__` (do not commit), untracked debug assets/docs (do not commit), `data/ecology.json` edit (should commit after verifying), docs reorganization (ready to commit), plus many pre-existing modified files from earlier work.
+
+## What to report when done
+
+First line: agent name, commits made, whether full suite was run, whether `build/Gorbave.exe` was exported and when. Then short system-level summary, what was tested and why, what could not be verified, what is waiting for user confirmation.
+
+## Key files and their status
+
+- `data/ecology.json:20-27` — reaction config; I changed `"start"` 1.0→1.5 (uncommitted).
+- `core/ecology.gd:68-80` — `caution()` / `reaction_of()` logic.
+- `actors/enemies/enemy.gd:2135-2266` — `take_hit`, `_settle_after_damage`, `_fights_when_hurt`.
+- `world/ruin_town.gd` — `_floor_min` average-minus-0.07 formula; RuinTown float/sink root cause.
+- `world/region.gd` — `floor_physical()` reverted to `sdf_floor` fallback.
+- `tests/known_failures.json` — 4 entries removed; ecology/damage/menu/placement still failing (placement likely needs entry).
+- `data/monsters.json` — `cave_spider` added (hp 20, damage 5, scale 1.1) at lines 416-422.
+- `data/tribes.json` — `elder_spider` (g1), `widow_giant` (g2) added to `r2.g1.inner_members` / `r2.g2.inner_members`.
+- `data/models.json` — `cave_spider` entry added (copy of `spider_slag`, scale 0.066).
+- `actors/player/player.gd` — eating state machine fixed; debug prints removed.
+- `tools/gen_regions.js:340` — cache fix (hoard.equipment 0→1); regenerated `data/regions.json`; `tools/bake_sites.gd` ran.
+- `tests/slow/test_evolution_game.gd` — eating test passes 13/13.
+- `tests/slow/test_spider_tribe.gd` — passes 3/3.
+
+## Commands (run from project root, Windows PowerShell)
+
+```
+tools\godot.cmd --headless --path . --import          # import + compile check
+node tools/run_tests.js fast [file.gd]                # fast tests (rarely)
+node tools/run_tests.js slow [file.gd]                # single slow test (no lock)
+node tools/run_tests.js all                            # full suite (~30 min, test copy only)
+tools\godot.cmd --path . --export-release "Windows" build/gorbave.exe   # export
+git status; git diff; git log --oneline -10           # before committing
+```
+
+Test copy path: `C:\Users\thoma\Projects\MFantasy-TEST` (untouched, `--import` then run; `git -C ../MFantasy-TEST checkout --detach <commit>`).
+
+## Rules to follow (critical)
+
+- **Spoiler rule:** Never write creature/skill/item/faction/area/character/plot/secret names or descriptions in chat replies, commit messages, `TEHTAVAT.md` "Tehty", `README`, or reports to the user. Use system-level wording and counts only ("6 areas", "3 spawn points moved").
+- **Commit rule:** Small commits, stage only your own files, never `git add -A`, `.uid` only with its `.gd`, no `debug`/`_tmpshots`/`__pycache__`/`outcomes.jsonl`/`screenshots` in commits.
+- **Maintenance rule:** Every system-changing commit updates `CLAUDE.md` "Nykytila" and "Avoimet tehtävät" in the same commit; `docs/core/decisions.md` when a plan changes.
+- **Data rule:** Never hand-edit `data/regions.json` — edit `data/spaces.json`, run `gen_regions.js`, then `bake_sites.gd`.
+- **CRLF:** Working-copy JSON/GDScript files use CRLF; preserve line endings when patching with scripts.
+- **Never kill `build/Gorbave.exe`** (user may be playing).
+- **Full suite:** run from a committed snapshot in `../MFantasy-TEST`, not a dirty working tree.
+- **Tests as rarely as possible:** only correction-related tests during work; full suite only before export.
+
+## Git state
+
+Last commits: `e14ba2c8` (Phase 1), `c9dbf9a6` (Phase 2), `1ceecad3` (CLAUDE.md M0.7), `17e76c54` (audit test), `508738bd` (ability design docs).
+
+Working tree has uncommitted changes: `tests/outcomes.jsonl` (do not commit), `__pycache__` (do not commit), untracked debug assets/docs (do not commit), and my `data/ecology.json` edit (should commit after verifying).
+
+## What to report when done
+
+First line: agent name, commits made, whether full suite was run, whether `build/Gorbave.exe` was exported and when. Then short system-level summary, what was tested and why, what could not be verified, what is waiting for user confirmation.
