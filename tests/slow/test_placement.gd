@@ -36,11 +36,13 @@ func _gap(r: Region, node: Node3D) -> float:
 		return 0.0
 	var c := bb.get_center()
 	var rad := clampf(minf(bb.size.x, bb.size.z) * 0.4, 0.05, 0.8)
-	var hs := Placement.heights(Callable(r, "floor_near").bind(bb.position.y + 1.6), c.x, c.z, rad)
+	# Measure the terrain support plane for intentionally raised or recessed architecture.
+	var bottom := bb.position.y - float(node.get_meta("ground_offset", 0.0))
+	var hs := Placement.heights(Callable(r, "floor_near").bind(bottom + 1.6), c.x, c.z, rad)
 	if hs.is_empty():
 		return 0.0
 	# esine lepää lattian korkeimmalla pisteellä jalanjäljessään (jyrkällä askelmalla se koskettaa korkeaa reunaa)
-	return bb.position.y - hs.max()
+	return bottom - hs.max()
 
 
 func _check(r: Region, root: Node, rid: String, label: String) -> int:
