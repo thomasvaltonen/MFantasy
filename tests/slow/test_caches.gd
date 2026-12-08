@@ -6,11 +6,23 @@ func test_r1_caches_exist_on_floor() -> void:
 	var caches: Array = def.get("caches", [])
 	assert_gte(caches.size(), 2, "kätköjä on vähintään kaksi")
 	var sdf := CaveSdf.new(def["cave"])
-	for cc in caches:
-		var p: Array = cc["pos"]
-		var gy := sdf.floor_y(float(p[0]), float(p[1]), minf(sdf.bounds_max.y - 1.0, 40.0), sdf.bounds_min.y)
-		assert_ne(gy, -INF, "kätkön kohdalla on lattia %s" % str(p))
-		assert_true(int((cc["hoard"] as Dictionary).get("equipment", 0)) >= 1 or bool(cc.get("map", false)), "kätkössä on jotain")
+	var world := WorldState.create(321, "r1")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 321
+	for cache in caches:
+		var pos: Array = cache["pos"]
+		var state := {"chests": []}
+		RegionGen._add_cache(state, sdf, def, rng, cache, world, float(pos[0]), float(pos[1]))
+		var chests: Array = state["chests"]
+		assert_eq(chests.size(), 1, "the cache has a floor")
+		if chests.is_empty():
+			continue
+		var chest: Dictionary = chests[0]
+		assert_false(bool(chest["opened"]))
+		var contents: Array = chest["contents"]
+		assert_true(contents.any(func(entry: Dictionary) -> bool: return int(entry.get("count", 1)) > 0),
+			"the generated cache has a reward")
+
 
 func test_r1_map_cache_also_contains_minerals_and_is_unique() -> void:
 	var def := DataDB.region_def("r1")
