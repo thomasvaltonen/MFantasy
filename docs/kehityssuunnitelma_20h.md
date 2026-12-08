@@ -180,7 +180,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 - **M0.5 Läpipeluubotin kattavuus:** `tools/playthrough.js` ajaa koko nykyisen kriittisen polun (uusi peli -> r6 kylä) ja sivuhaarat (`PLAY_BRANCH`). Botti mittaa reittisegmenttien keston, jumit ja tappavat kohdat. Sivuhaarat: r4 holvin ovelle (mekanismeilla oma testi), r5 laelle. R4 tarkistettu 8.12. siemenellä 1: perillä, 2 jumisiirtoa, 0 putoamista ja 3 mahdollista kuolemaa kuolemattomalla botilla.
 - **M0.6 Skaalautumisen tekninen velka** (vain se, mikä estää 10 alueen pelin):
   - navigoinnin reunavaroitus takaisin päälle, tunnetut reunat poikkeuksiksi datassa (Avoimet a);
-  - r2:n tavoittamattomat tilat (`debug/room_reach.tscn -- r2`);
+  - r2:n tilojen tavoitettavuus tarkistettu 8.12. (`debug/room_reach.tscn -- r2`): 25/25, aiemmat neljä virhehavaintoa tulivat irrallisista koristepinnoista;
   - siirtymän ensikäynnin lataus alle 8 s (populate-profilointi `SLICE_LOG=1`);
   - alueen rakennusaika ja ruutuaika budjetiksi (rakennus enintään 8 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
 - **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.

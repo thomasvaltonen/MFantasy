@@ -1,16 +1,31 @@
 extends Node
 ## Kehittäjätyökalu: alueen tilojen kävelyverkkoyhteydet. Käyttö: godot --headless --path . debug/room_reach.tscn -- r2
-## Tulostaa jokaisen tilan tavoitettavuuden aloituspisteestä sekä jokaisen spaces.json-yhteyden (links) toimivuuden tilasta toiseen
-## (sama tilapisteen haku kuin tests/slow/test_connectivity.gd).
+## Tulostaa tilan tavoitettavuuden aloituspisteestä ja kävelyreitin olemassaolon linkin päätepisteiden välillä.
 
-func _room_point(map: RID, hall: Array) -> Variant:
-	var rad := minf(float(hall[3]), float(hall[4]))
-	for off in [Vector2.ZERO, Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5), Vector2(0.35, 0.35), Vector2(-0.35, -0.35)]:
-		var q := Vector3(float(hall[0]) + off.x * rad, float(hall[1]) - 2.0, float(hall[2]) + off.y * rad)
-		var c := NavigationServer3D.map_get_closest_point(map, q)
-		if Vector2(c.x - float(hall[0]), c.z - float(hall[2])).length() <= rad + 2.0:
-			return c
-	return null
+const FLOOR_OFFSETS := [
+	Vector2.ZERO, Vector2(0.4, 0), Vector2(-0.4, 0), Vector2(0, 0.4), Vector2(0, -0.4),
+	Vector2(0.3, 0.3), Vector2(-0.3, -0.3), Vector2(0.3, -0.3), Vector2(-0.3, 0.3),
+]
+
+
+## A room needs a reachable floor point. Taking the nearest point to the room centre
+## can select a decorative ledge on a separate navigation island.
+func _room_point(r: Region, map: RID, hall: Array, start: Vector3) -> Variant:
+	var candidate: Variant = null
+	for off: Vector2 in FLOOR_OFFSETS:
+		var x := float(hall[0]) + off.x * float(hall[3])
+		var z := float(hall[2]) + off.y * float(hall[4])
+		var floor := r.floor_near(x, z, float(hall[1]) + 2.0)
+		if floor.y == -INF:
+			continue
+		var point := NavigationServer3D.map_get_closest_point(map, floor + Vector3.UP * 0.2)
+		if point.distance_to(floor) > 1.0:
+			continue
+		if _connected(map, start, point):
+			return point
+		if candidate == null:
+			candidate = point
+	return candidate
 
 
 func _connected(map: RID, a: Vector3, b: Vector3) -> bool:
@@ -37,7 +52,7 @@ func _ready() -> void:
 	var pts := {}
 	var bad := []
 	for k in spaces:
-		var p: Variant = _room_point(map, spaces[k]["hall"])
+		var p: Variant = _room_point(r, map, spaces[k]["hall"], start)
 		pts[k] = p
 		if p == null:
 			print("ROOM %s: ei kävelyverkkoa salissa" % k)
@@ -46,26 +61,6 @@ func _ready() -> void:
 			print("ROOM %s: ei reittiä aloituspisteestä (verkkopiste %s)" % [k, str((p as Vector3).snapped(Vector3.ONE * 0.1))])
 			bad.append(k)
 	print("ROOMS %d, tavoittamatta %d: %s" % [spaces.size(), bad.size(), str(bad)])
-	var sdf: CaveSdf = (r.cave as CaveWorld).sdf
-	for k in bad:   # lattiatason pisteet (SDF:stä): onko kammion lattia oikeasti saavutettava
-		var h: Array = spaces[k]["hall"]
-		var ok := 0
-		var tried := 0
-		var lines := []
-		for o in [Vector2.ZERO, Vector2(0.4, 0), Vector2(-0.4, 0), Vector2(0, 0.4), Vector2(0, -0.4), Vector2(0.3, 0.3), Vector2(-0.3, 0.3), Vector2(0.3, -0.3), Vector2(-0.3, -0.3)]:
-			var f := Vector3(float(h[0]) + o.x * float(h[3]), float(h[1]) + 2.0, float(h[2]) + o.y * float(h[4]))
-			if sdf.air(f) >= 0.0:
-				continue
-			while sdf.air(f) < 0.0 and f.y > float(h[1]) - 16.0:
-				f.y -= 0.1
-			var q := NavigationServer3D.map_get_closest_point(map, f + Vector3(0, 0.2, 0))
-			if q.distance_to(f) > 1.0:
-				continue
-			tried += 1
-			if _connected(map, start, q):
-				ok += 1
-			lines.append("%s:%s" % [str(snappedf(f.y, 0.1)), "ok" if _connected(map, start, q) else "x"])
-		print("FLOOR %s: lattiapisteitä %d, saavutettavia %d %s" % [k, tried, ok, str(lines)])
 	for l in DataDB.region_def(rid).get("space_links", []):
 		var a: Variant = pts.get(str(l[0]))
 		var b: Variant = pts.get(str(l[1]))
