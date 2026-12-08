@@ -77,6 +77,7 @@ var _noise_override := 0.0
 var _noise_override_t := 0.0
 
 var _cooldowns: Dictionary = {}  # taito-id -> jäljellä oleva aika
+var _poison_cloud: Dictionary = {}
 var _buffs: Array = []  # {mods: Dictionary, until: float}
 var _skill_def: Dictionary = {}
 var _skill_t := 0.0
@@ -275,12 +276,27 @@ func _try_throw() -> void:
 	_throw_cd = float(t["cooldown_s"])
 	var range_m := float(t["range"]) * (1.0 + mod("throw_range_mult"))
 	# heitto sinne, minne tähtäin osoittaa (enintään kantaman päähän)
+	var aim := _ground_aim(range_m)
+	var from: Vector3 = aim["from"]
+	var flat: Vector3 = aim["direction"]
+	var land: Vector3 = aim["land"]
+	facing = atan2(-flat.x, -flat.z)
+	_anim_lock = 0.35
+	_play("Punch_Cross", 1.7, 0.05, true)
+	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land)
+	stone.landed.connect(func(at: Vector3) -> void:
+		_stone_hits(at)
+		Awareness.broadcast(get_tree(), "noise", at, self, "")
+		_stone_strikes(from, at, float(t.get("strike_margin_m", 0.4))))
+	run.add_counter("stones_thrown", 1.0)
+
+
+func _ground_aim(range_m: float) -> Dictionary:
 	var from := global_position + Vector3(0, body_height() * 0.85, 0)
 	var look := -_camera.global_transform.basis.z
 	var flat := Vector3(look.x, 0.0, look.z).normalized()
 	if flat == Vector3.ZERO:
 		flat = forward()
-	facing = atan2(-flat.x, -flat.z)
 	var space := get_world_3d().direct_space_state
 	var eye := _camera.global_position
 	var seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + look * (range_m + eye.distance_to(from)), 1))
@@ -291,14 +307,7 @@ func _try_throw() -> void:
 	var gh := space.intersect_ray(PhysicsRayQueryParameters3D.create(land + Vector3(0, 0.4, 0), land + Vector3(0, -12.0, 0), 1))
 	if not gh.is_empty():
 		land = gh["position"]
-	_anim_lock = 0.35
-	_play("Punch_Cross", 1.7, 0.05, true)
-	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land)
-	stone.landed.connect(func(at: Vector3) -> void:
-		_stone_hits(at)
-		Awareness.broadcast(get_tree(), "noise", at, self, "")
-		_stone_strikes(from, at, float(t.get("strike_margin_m", 0.4))))
-	run.add_counter("stones_thrown", 1.0)
+	return {"from": from, "direction": flat, "land": land}
 
 
 ## Heittotaito: kivi satuttaa ja keskeyttää sen, johon se putoaa.
@@ -527,6 +536,7 @@ func _physics_process(delta: float) -> void:
 	_tick_visitor(delta)
 	_threat_cd = maxf(0.0, _threat_cd - delta)
 	_clock += delta
+	_tick_poison_cloud()
 	var starve_dps := run.tick_hunger(delta)
 	if starve_dps > 0.0 and state != State.DEAD and not immortal:
 		vitals.damage(starve_dps * delta)
@@ -1129,6 +1139,88 @@ func _use_active(slot: int) -> void:
 			_effect_heal(eff, scale)
 		"scare":
 			_effect_scare(eff, scale)
+		"poison_cloud":
+			_effect_poison_cloud(eff, scale)
+		"decoy_noise":
+			_effect_decoy_noise(eff, scale)
+		"interrupt_arc":
+			_effect_interrupt_arc(eff, scale)
+
+
+func _effect_poison_cloud(eff: Dictionary, scale: float) -> void:
+	_poison_cloud = {
+		"origin": global_position,
+		"world": GameState.world,
+		"region": GameState.world.current_region if GameState.world != null else "",
+		"effect": eff,
+		"scale": scale,
+		"expires": _clock + float(eff["duration"]),
+		"next_pulse": _clock,
+	}
+	Sfx.play_at("dissolve", global_position, -4.0, 0.0, 1.3)
+	_tick_poison_cloud()
+
+
+func _tick_poison_cloud() -> void:
+	if _poison_cloud.is_empty():
+		return
+	var region := GameState.world.current_region if GameState.world != null else ""
+	if state == State.DEAD or _poison_cloud["world"] != GameState.world or _poison_cloud["region"] != region or _clock >= float(_poison_cloud["expires"]):
+		_poison_cloud.clear()
+		return
+	if _clock < float(_poison_cloud["next_pulse"]):
+		return
+	var eff: Dictionary = _poison_cloud["effect"]
+	_poison_cloud["next_pulse"] = _clock + float(eff["interval"])
+	var origin: Vector3 = _poison_cloud["origin"]
+	var radius := float(eff["radius"])
+	_spawn_ring(origin + Vector3.UP * 0.1, radius, Color(0.42, 0.82, 0.26))
+	var space := get_world_3d().direct_space_state
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as Enemy
+		if enemy == null or enemy.is_dead or origin.distance_to(enemy.global_position) > radius + enemy.body_radius:
+			continue
+		if Reach.can_hit(space, origin, 1.0, enemy.global_position, enemy.body_height):
+			if not enemy.is_poisoned():
+				Events.counter.emit("poison_hits", 1.0)
+			enemy.apply_poison(float(eff["dps"]) * float(_poison_cloud["scale"]), float(eff["poison_duration"]))
+
+
+func _effect_decoy_noise(eff: Dictionary, scale: float) -> void:
+	var aim := _ground_aim(float(eff["range"]))
+	var at: Vector3 = aim["land"]
+	_spawn_ring(at + Vector3.UP * 0.1, 0.85, Color(0.5, 0.57, 0.95))
+	Sfx.play_at("step_stone", at, -3.0, 0.0, 1.2)
+	Awareness.broadcast(get_tree(), "noise", at, self, "", float(eff["hearing_radius"]) * scale)
+
+
+func _effect_interrupt_arc(eff: Dictionary, scale: float) -> void:
+	var radius := float(eff["radius"])
+	var direction := forward()
+	var arc := cos(deg_to_rad(float(eff["half_arc_deg"])))
+	_play("Punch_Cross", 1.7, 0.05, true)
+	_anim_lock = 0.35
+	_spawn_ring(global_position + direction * radius * 0.5 + Vector3.UP * 0.1, radius * 0.5, Color(1.0, 0.53, 0.23))
+	Sfx.play_at("step_stone", global_position, 2.0, 0.0, 0.65)
+	_noise_override = float(DataDB.balance["noise"]["combat"])
+	_noise_override_t = 0.5
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as Enemy
+		if enemy == null or enemy.is_dead or enemy.is_giant or enemy.state != Enemy.S.TELEGRAPH:
+			continue
+		var offset := enemy.global_position - global_position
+		if offset.length() > radius + enemy.body_radius:
+			continue
+		offset.y = 0.0
+		if offset.length_squared() > 0.001 and offset.normalized().dot(direction) < arc:
+			continue
+		if not _can_reach(enemy):
+			continue
+		enemy.force_stagger()
+		var shove := direction * float(eff["push_speed"]) * scale * float(enemy.cfg.get("knockback_mult", 1.0))
+		enemy.velocity.x = shove.x
+		enemy.velocity.z = shove.z
+		Fx.shake.emit(0.12, 0.18)
 
 
 func _effect_burst(eff: Dictionary, scale: float) -> void:

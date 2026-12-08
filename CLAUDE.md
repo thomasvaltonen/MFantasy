@@ -100,6 +100,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- Kolmella päähaaralla on oma aktiivinen kohtaamismekaniikka ja ääni- sekä kuvapalaute. Uudet taidot avautuvat myös aiemmista evoluutioista tallennuksen latauksessa.
+
 - Ulkokohtaamisten reviirijahti päättyy aiemmin: sallitusta reitin ulkopuolisesta jahtimatkasta vähennettiin 35 %. Reviirirajalta irtautunut voi havaita pelaajan uudelleen neljän sekunnin tauon jälkeen, kun molemmat ovat palanneet rajan sisään.
 
 - **Latausprofilointi (8.12.):** cached build 10.281 s, scene setup 5.885 s, population 2.996 s, navigation 0.975 s (seed 321, fresh world state).
@@ -153,6 +155,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - Keskussalin, sivukammioiden ja vanhan sisimmän tilan asutus järjestetty uudelleen. Pääreitin rinnalla on erillinen matala ohitus, jonka lähtö ja paluu liittyvät olemassa oleviin käytäviin. Kaksi yksittäistä kulkijaa antaa mahdollisuuden kevyempiin reunakohtaamisiin. Botti kaatoi kummankin erillisessä hiipimisotoksessa ilman hälytystä. Kaikki 24 tilaa ovat yhteydessä kävelyverkkoon.
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+
+- M3.2: varmista kolmen päähaaran tuntuma ja palaute pelissä. Kohdennettu kohtaamistesti läpäisty.
 
 - **Ulkokohtaamisten pako:** tarkista pelissä irtautumisen tuntuma sekä tahallinen paluu reviirille. Kaksi kokeellista siementä osoittivat vähemmän välittömiä uudelleenkäynnistyksiä. Vahingon vähenemisestä ei ole näyttöä kahdella siemenellä.
 

@@ -1,5 +1,7 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+- M3.2: three main-branch signature mechanics wired through evolution, active slots, feedback and old-save restoration. Godot import and focused test_branch_signatures.gd passed. Next phase: capture an encounter from the player camera in the starting area, verify the three cues, and fix any readability or encounter integration issue. Live feel and audio are still unverified.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

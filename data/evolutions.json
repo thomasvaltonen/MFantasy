@@ -79,7 +79,8 @@
    "speed": 0.15
   },
   "skills": [
-   "raw_might"
+   "raw_might",
+   "guard_break"
   ],
   "size": 1.19,
   "appearance": {}
@@ -121,7 +122,8 @@
    "max_stamina": 4.0
   },
   "skills": [
-   "shadow_kin"
+   "shadow_kin",
+   "echo_lure"
   ],
   "size": 0.88,
   "appearance": {}

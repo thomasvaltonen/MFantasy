@@ -71,6 +71,10 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	else:
 		for id in run.skills.owned:
 			run.skills.equip(id)   # vanha tallennus: kaikki otetaan käyttöön paikkarajoihin asti
+	for form in run.form_history:
+		for id in run.forms.get(form, {}).get("skills", []):
+			if run.defs.get(id, {}).get("retroactive_form_grant", false):
+				run.skills.grant(id, true)
 	run.counters = (data["counters"] as Dictionary).duplicate(true)
 	run.discovered = (data.get("discovered", {}) as Dictionary).duplicate(true)
 	run.hunger = float(data["hunger"])

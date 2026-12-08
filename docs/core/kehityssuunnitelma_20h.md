@@ -474,7 +474,7 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 | M1 Luolan järjestelmät | Kesken (ekosysteemi V1–V4 tehty; V6-tavoitteet mittarina `tools/encounter_targets.py` 7.12., 3 tavoitetta ei täyty) | – | +0,5–1 h | |
 | M1b Pystyleikkaus | Odottaa M1 | – | laatukortti 4 ensimmäiselle tunnille | |
 | M2 Luola 6 tuntiin | Odottaa M1 | – | näytös I 6 h | käyttäjän laajennustehtävä `TEHTAVAT.md` |
-| M3 Kasvun syvyys | Seuraava (jono B) | – | – | |
+| M3 Kasvun syvyys | Kesken (jono B) | – | – | M3.2: kolmen päähaaran ensimmäinen versio ja kohtaamistesti tehty. Pelituntuma avoin. |
 | M4 Ulkomaailman ydin | Odottaa käyttäjän pelitestiä (M4.1) | suunniteltu noin 1 h | 3,5 h | |
 | M5 Maailma laajenee | Ei aloitettu | – | 2,5 h | D2 |
 | M6 Paluu luolaan | Ei aloitettu | – | 4,25 h | D1 |

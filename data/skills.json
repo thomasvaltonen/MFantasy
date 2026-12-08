@@ -198,6 +198,29 @@
    "revenge_damage": 0.1
   }
  },
+ "guard_break": {
+  "name": "Guard Break",
+  "type": "active",
+  "form_skill": true,
+  "retroactive_form_grant": true,
+  "max_level": 10,
+  "desc": "Shove enemies in front of you out of an attack windup. Giant enemies hold their ground. Costs stamina.",
+  "mastery": {
+   "use_guard_break": 1
+  },
+  "active": {
+   "cooldown": 9,
+   "mp": 0,
+   "stamina": 12,
+   "effect": {
+    "type": "interrupt_arc",
+    "radius": 2.4,
+    "half_arc_deg": 50,
+    "push_speed": 5
+   },
+   "scale_per_level": 0.06
+  }
+ },
  "shadow_kin": {
   "name": "Kin of Shadows",
   "type": "passive",
@@ -210,6 +233,28 @@
   },
   "effects": {
    "still_hide": 0.07
+  }
+ },
+ "echo_lure": {
+  "name": "Echo Lure",
+  "type": "active",
+  "form_skill": true,
+  "retroactive_form_grant": true,
+  "max_level": 10,
+  "desc": "Send a false footfall where you aim. Nearby enemies may investigate. Costs MP.",
+  "mastery": {
+   "use_echo_lure": 1
+  },
+  "active": {
+   "cooldown": 13,
+   "mp": 5,
+   "stamina": 0,
+   "effect": {
+    "type": "decoy_noise",
+    "range": 9,
+    "hearing_radius": 7
+   },
+   "scale_per_level": 0.06
   }
  },
  "spore_blood": {
@@ -231,7 +276,7 @@
   "type": "active",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Blows out a cloud of spores around you. Costs MP.",
+  "desc": "Leave a spore cloud behind. Enemies crossing it are poisoned. Costs MP.",
   "mastery": {
    "use_spore_burst": 2
   },
@@ -240,10 +285,12 @@
    "mp": 10,
    "stamina": 0,
    "effect": {
-    "type": "burst",
-    "radius": 3.6,
-    "damage": 6,
-    "knockback": 4
+    "type": "poison_cloud",
+    "radius": 3.2,
+    "duration": 5,
+    "interval": 0.5,
+    "dps": 2.5,
+    "poison_duration": 2
    },
    "scale_per_level": 0.12
   }
