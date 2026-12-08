@@ -1,5 +1,5 @@
 {
-  "_comment": "Kestomallin kertoimet (tools/playtime_model.py). Alkuarvot 7.12.2026 ovat arvioita; kalibroidaan käyttäjän pelilokista ja pelitesteistä (docs/kehityssuunnitelma_20h.md M0.2). Minuutit ensimmäiselle, varovaiselle pelaajalle ilman kuolemia; kuolemat erikseen.",
+  "_comment": "Kestomallin kertoimet (tools/playtime_model.py). Alkuarvot 7.12.2026 ovat arvioita; kalibroidaan käyttäjän pelilokista ja pelitesteistä (docs/core/kehityssuunnitelma_20h.md M0.2). Minuutit ensimmäiselle, varovaiselle pelaajalle ilman kuolemia; kuolemat erikseen.",
   "bot_time_factor": 3.0,
   "_bot_time_factor": "läpipeluubotti kulkee suoraan ja kuolemattomana; ihminen hiipii, pysähtyy ja kiertää vaaroja",
   "default_route_s": {"r6": 420},

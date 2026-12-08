@@ -109,4 +109,4 @@ for k in added:
     d[k] = S[k]
 open(P, "w", encoding="utf-8", newline="").write(json.dumps(d, ensure_ascii=False, indent=1).replace("\n", nl))
 print("lisätty", len(added), "taitoa; yhteensä", len(d))
-open("docs/taitokuvat_tarvittavat.json", "w", encoding="utf-8").write(json.dumps({k: {"name": S[k]["name"], "type": S[k]["type"]} for k in added}, ensure_ascii=False, indent=1))
+open("docs/plans/ui/taitokuvat_tarvittavat.json", "w", encoding="utf-8").write(json.dumps({k: {"name": S[k]["name"], "type": S[k]["type"]} for k in added}, ensure_ascii=False, indent=1))

@@ -81,7 +81,7 @@ func test_every_wanderer_belongs_to_a_faction_at_home_in_the_area() -> void:
 			var f := str(fac.get(str(w["species"]), ""))
 			assert_ne(f, "", "%s %s: laji kuuluu ryhmittymään" % [rid, w["id"]])
 			if bool(w.get("between", false)):
-				# reviirien välissä elävä yksinäinen (docs/suunnitelma_ekosysteemi.md V4): ei tarvitse kotia, mutta ei asu vieraan ryhmittymän kodin vieressä
+				# reviirien välissä elävä yksinäinen (docs/plans/ecology/suunnitelma_ekosysteemi.md V4): ei tarvitse kotia, mutta ei asu vieraan ryhmittymän kodin vieressä
 				for f2 in homes:
 					if f2 != f:
 						assert_gt(_dist(rid, str(w["space"]), homes[f2]), 1, "%s %s: reviirien välissä elävä ei asu ryhmittymän %s kodin vieressä" % [rid, w["id"], f2])
@@ -116,3 +116,4 @@ func test_route_waypoints_stay_within_the_factions_reach() -> void:
 				continue
 			for vk in w.get("route_via", []):
 				assert_lte(_dist(rid, str(vk), homes[f]), 3, "%s %s: waypoint %s is within reach of the home of %s" % [rid, w["id"], vk, f])
+

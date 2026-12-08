@@ -1,6 +1,6 @@
 # Suunnitelma: luola kokonaisuutena (sovitut linjat 27.11.2026)
 
-Tila: **V1–V6 toteutettu 28.11.2026 (V4 vain aloitusalueella), pelitestaamatta.** Oletukset `docs/kysymykset.md` 12–28. Päätökset: `docs/decisions.md` (kolme merkintää 27.11.). Sisältää sisältönimiä: älä lainaa chatiin.
+Tila: **V1–V6 toteutettu 28.11.2026 (V4 vain aloitusalueella), pelitestaamatta.** Oletukset `docs/core/kysymykset.md` 12–28. Päätökset: `docs/core/decisions.md` (kolme merkintää 27.11.). Sisältää sisältönimiä: älä lainaa chatiin.
 
 ## Linjat
 1. Yhtään aluetta ei lukita.
@@ -71,3 +71,4 @@ Ei kuulu tähän: ison varhainen kaataminen erityismekaniikalla (avoin), alueide
 ## Järjestys ja arvio
 V1 → V2 → V3 → V4 → V5 → V6. V1 ennen V3:a, jotta avatut reitit eivät johda takaa-ajaviin jättiläisiin. V5 voi alkaa mittauksella milloin vain. Suurin työ: V4 ja V5; V1 keskikokoinen; V3 pieni paitsi uloskäynnin sijoittelu.
 Testaus CLAUDE.md:n testisäännöillä (muutoksen testit; koko sarja vain ennen vientiä).
+

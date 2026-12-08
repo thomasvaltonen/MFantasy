@@ -2,7 +2,7 @@
 
 **Agentille. Käyttäjä ei ole lukenut tätä eikä halua tietää sisältöä.** Älä koskaan toista tämän dokumentin sisältöä käyttäjälle raporteissa, kysymyksissä tai muuten. Raportoi vain rakenteesta ("lajit uudistettu kartoituksen mukaan", "X tarkistamatta pelissä").
 
-Tämä on ylätason suunnitelma, ei toteutusmääräys. Sinä suunnittelet yksityiskohdat (arvot, geometria, käytös, reitit) ja päätät, mitä toteutetaan ja missä järjestyksessä. Jos jokin tässä on ristiriidassa `docs/decisions.md`:n kanssa, päätösloki voittaa. Kirjaa poikkeamat sinne.
+Tämä on ylätason suunnitelma, ei toteutusmääräys. Sinä suunnittelet yksityiskohdat (arvot, geometria, käytös, reitit) ja päätät, mitä toteutetaan ja missä järjestyksessä. Jos jokin tässä on ristiriidassa `docs/core/decisions.md`:n kanssa, päätösloki voittaa. Kirjaa poikkeamat sinne.
 
 Lähtötilanne (19.11.2026): `data/monsters.json` (13 merkintää), `data/ecology.json`, `data/factions.json`, `data/lore.md`, `data/regions.json`.
 
@@ -139,7 +139,7 @@ Lore (`data/lore.md`) säilyy rungoksi: Kivisukuiset kaivoivat luolan, Kekäleen
 
 ### 4.6 Ihmiset (ulkomaailma, toinen näytös)
 
-Ei vielä `monsters.json`:ssa. Ihmiset ovat älykäs, kommunikoiva laji, ja kylä on heidän rakenteensa (`docs/systems.md` → ulkomaailma). Heille goblin on tuholainen. Suhtautuminen muuttuu pelaajan muodon mukaan, ja siinä on toisen näytöksen ydin. Heimo "pakeni jotain ylhäältä" (lore), ja se jokin voi olla ihmiset. Tämä on vahva yhteys heimon ja ulkomaailman välillä. Sovita pääjuoneen.
+Ei vielä `monsters.json`:ssa. Ihmiset ovat älykäs, kommunikoiva laji, ja kylä on heidän rakenteensa (`docs/core/systems.md` → ulkomaailma). Heille goblin on tuholainen. Suhtautuminen muuttuu pelaajan muodon mukaan, ja siinä on toisen näytöksen ydin. Heimo "pakeni jotain ylhäältä" (lore), ja se jokin voi olla ihmiset. Tämä on vahva yhteys heimon ja ulkomaailman välillä. Sovita pääjuoneen.
 
 ---
 
@@ -194,3 +194,4 @@ Toteuta vaiheittain. Aloitusalue ensin, muut alueet vasta käyttäjän hyväksyn
 
 
 **Toteutus 21.11.2026, vaihe 3 (r3):** kristallikaivajien pesä on kaivoskäytävä (`adit`) ja kehrääjän pesä seittiristikko (`lattice`) omissa kammioissaan; r3:n vanhat alustapesät poistettu; yksi paikallaan seisova kivinen vartija kätköllä (W-tilan sivukammio); kulkijoita 4 (2 kaivajaa, 2 raapijaa). Pelitestaamatta. Avoinna: r4–r6 samalla tavalla, Syvyyden vartijan siirto, Kuilun vartijan kuilu.
+

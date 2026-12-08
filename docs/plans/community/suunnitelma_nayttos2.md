@@ -1,6 +1,6 @@
 # Näytös II: yhteisö, ekosysteemi ja vaikutusvalta (käyttäjän visio 3.12.2026)
 
-Tila: **ensimmäinen polku (goblin-leiri) toteutettu 4.12.2026, ks. `docs/sprintti_nayttos2.md`; käyttäjän päätökset 3.12.2026 alla (osio Päätökset).** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/story.md` (Ulkomaailma), `docs/systems.md` 5.9 ja 5.12, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_heimot.md`, `docs/ideas.md` (epäkuolleiden kampanja).
+Tila: **ensimmäinen polku (goblin-leiri) toteutettu 4.12.2026, ks. `docs/plans/community/sprintti_nayttos2.md`; käyttäjän päätökset 3.12.2026 alla (osio Päätökset).** Käyttäjän oma suunnitelmateksti (alla lähes sanatarkasti, jäsennelty). Agentin huomiot ja ristiriidat nykytilan kanssa erillisessä osiossa lopussa. Liittyy: `docs/core/story.md` (Ulkomaailma), `docs/core/systems.md` 5.9 ja 5.12, `docs/plans/community/suunnitelma_seikkailija.md`, `docs/plans/ecology/suunnitelma_heimot.md`, `docs/core/ideas.md` (epäkuolleiden kampanja).
 
 ## Pelin ydinidentiteetti
 Kolmannen persoonan action RPG, jossa Ember Tribestä (Kekäleen heimo) hylätty goblin kehittyy heikosta olennosta vaikutusvaltaiseksi johtajaksi, rakentaa oman yhteisönsä ja muokkaa elävän maailman tasapainoa – **ilman että pelistä tehdään raskasta RTS- tai kaupunkirakennuspeliä.**
@@ -32,7 +32,7 @@ Tukikohta ja ryhmät toimivat osana ekosysteemiä, eivät irrallisina kulisseina
 ## Agentin huomiot (3.12.2026)
 
 **Mihin nykyinen koodi jo taipuu (rakennetaan näiden päälle, ei uusia rinnakkaisia):**
-- Maine (−100…100), ryhmittymien keskinäiset suhteet ja tekojen vaikutus maineeseen: `docs/systems.md` 5.9. Kohta 3 "rauha ei avaudu yhdellä napilla" sopii suoraan.
+- Maine (−100…100), ryhmittymien keskinäiset suhteet ja tekojen vaikutus maineeseen: `docs/core/systems.md` 5.9. Kohta 3 "rauha ei avaudu yhdellä napilla" sopii suoraan.
 - Heimomieli (`core/tribe_mind.gd`: muisti, valppaus, toipuminen, rekrytointi) on valmis pohja yhteisön asukkaiden reagoinnille ja "ryhmittymä toimii ilman pelaajaa" -käytökselle.
 - Ekosysteemi (`Ecosystem`, pesät, populaatiot, läsnäolon syy `presence.json`, kulkijat simulaatiotapahtumista) on valmis pohja kohdalle 2: leirin melu/metsästys voidaan mallintaa uutena `stat`-lähteenä (paine saalispesille, houkutin pedoille).
 - Leirin liittolaisuus, välikauppa, huppu ja muodon koon vaikutus kylään (`suunnitelma_seikkailija.md`, decisions 3.12.) ovat jo kohdan 1 "roolikysymyksen" ensimmäinen versio.
@@ -53,3 +53,4 @@ Käyttäjä hyväksyi agentin huomiot 1–3 ja ratkaisi roolikysymyksen. **Ei to
 2. **Checkpoint:** ulos saapuminen on kertaluonteinen, nimetty tapahtuma: lepopaikka siirtyy ulkomaailmaan ja peli tallentaa kerran. "Lepo on tallennus" pysyy muuten voimassa; jatkuvaa autosavea ei tule.
 3. **Seuraajat:** yhteisön asukkaat, soturit ja retkikunnat toimivat omista syistään eivätkä seuraa pelaajaa taisteluun. Seuraajien poisto (systems.md 5.9) pysyy voimassa.
 4. **Roolikysymys / johtaminen:** johtajuus kasvaa luonnollisesti eikä ole valinta. Aluksi pelaaja on vain mukana yhteisössä; kun hänestä tulee keskeinen tilanteissa ja hän saa valtaa (teot, maine, ratkaisut), hän voi alkaa päättää avoimesti. Ei "valitse johtaja" -hetkeä. Toteutusajatus: valta/asema on maineen kaltainen kertyvä arvo yhteisökohtaisesti; avoimen päätösvallan muodot (päätökset yhteisön suunnasta, myöhemmin poliittinen suunta) avautuvat kynnysten mukaan. Ihmisten parissa huppu ja salailu kuuluvat alkuvaiheeseen; avoimuus seuraa vallasta.
+

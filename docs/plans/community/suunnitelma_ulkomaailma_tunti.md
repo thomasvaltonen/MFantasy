@@ -2,7 +2,7 @@
 
 Käyttäjän pyyntö: "Make a long time plan for how you are going to develop the forest and outside world to the next level, so that a player actually has an hour of playable content in the outside world."
 
-Pohjat: `docs/story.md` (Ulkomaailma: heimo jakautunut, päällikkö noussut Demon Kingiksi, jäljelle jääneet liittolaisia, ihmiskylä ja huppu, tehtävät syntyvät maailmasta), `docs/suunnitelma_nayttos2.md` (yhteisö, ekosysteemi, valta; päätökset 3.12.: ei RTS:ää, ei seuraajia, johtajuus kasvaa vallasta), `docs/suunnitelma_metsa_hauska.md` (metsän huoneet), decisions.md (ei tasoskaalausta, lepo on tallennus, checkpoint ulostulossa).
+Pohjat: `docs/core/story.md` (Ulkomaailma: heimo jakautunut, päällikkö noussut Demon Kingiksi, jäljelle jääneet liittolaisia, ihmiskylä ja huppu, tehtävät syntyvät maailmasta), `docs/plans/community/suunnitelma_nayttos2.md` (yhteisö, ekosysteemi, valta; päätökset 3.12.: ei RTS:ää, ei seuraajia, johtajuus kasvaa vallasta), `docs/plans/world/suunnitelma_metsa_hauska.md` (metsän huoneet), decisions.md (ei tasoskaalausta, lepo on tallennus, checkpoint ulostulossa).
 
 ## 1. Nykytila (mitattu 4.12. ilta)
 | Osa | Mitä on | Arvioitu peliaika nyt |
@@ -39,7 +39,7 @@ Jokainen on yhteinen perusta, jota sisältö käyttää; yksikään ei ole uusi 
 
 ## 4. Vaiheet (sprintit; jokainen pelattava, kuvat ja mittari ennen raporttia)
 ### V1. Metsän huoneet täyteen (noin 2 sessiota) — tehty 4.12. (piilo, kätköt, salin palkinto, leirin ja kylän tehtävät, tarinamerkit)
-`docs/suunnitelma_metsa_hauska.md` vaiheet 2–4: rosvojen piilo (hiivi/taistele, varastettu tavara -> kylän tehtävä), pystykivien arvoitus omalla aukiollaan, pedon reviiri jälkineen, syrjäinen kätkö, vartijan salin palkinto ja kohtaamisen viimeistely (tasapaino tason 14 muodolle), metsästys- ja keräilytehtävät leirille, rosvovalinnan seuraus kylässä. Tavoite +12 min.
+`docs/plans/world/suunnitelma_metsa_hauska.md` vaiheet 2–4: rosvojen piilo (hiivi/taistele, varastettu tavara -> kylän tehtävä), pystykivien arvoitus omalla aukiollaan, pedon reviiri jälkineen, syrjäinen kätkö, vartijan salin palkinto ja kohtaamisen viimeistely (tasapaino tason 14 muodolle), metsästys- ja keräilytehtävät leirille, rosvovalinnan seuraus kylässä. Tavoite +12 min.
 
 ### V2. Leiri tarinan keskuksena (noin 2 sessiota) — tehty 4.12. (käänne, riitti, vartiotuli- ja ansapäätös, sisään kävelevät asukkaat, haavoittunut asukas)
 Tarinan käänne: miksi leiri on pieni (heimo lähti päällikön mukana), shamaanin ja jääneiden suhtautuminen pelaajaan ("kirottu" palaa elävänä), päällikön jälki poltetulla solalla. Asukkaat kävelevät leiriin (nyt ilmestyvät), toinen palvelu (shamaanin riitti: vihje seuraavaan evoluutioon tai väliaikainen siunaus), 2 uutta päätöstä näkyvin seurauksin (vartiotuli, ansat metsään, metsästyssuunta), yöhyökkäyksen seuraus (haavoittunut asukas, korjattava). Tavoite +8 min.
@@ -69,3 +69,4 @@ Ei tasoskaalausta, ei seuraajia, ei resurssilaskureita eikä rakennusruudukkoa, 
 
 ## 7. Järjestys ja arvio
 V1 -> V2 -> V3 -> V4 -> V5 -> V6, V7 jatkuvana. Yhteensä noin 12–14 työsessiota. Jokaisen vaiheen jälkeen: läpipeluumittarin minuutit, kuvat, liittyvät testit, vienti ja käyttäjän pelitesti ennen seuraavaa.
+

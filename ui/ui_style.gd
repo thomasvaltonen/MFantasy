@@ -76,7 +76,7 @@ static func make_cursor() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## Sääntö (docs/style.md): kahta tekstiä ei erotella pelkällä pallo- tai pistemerkillä; jokaisella tekstillä on oma tilansa.
+## Sääntö (docs/core/style.md): kahta tekstiä ei erotella pelkällä pallo- tai pistemerkillä; jokaisella tekstillä on oma tilansa.
 ## "a · b · c" -> erilliset tekstit omissa tiloissaan (rivittyvä rivi, 20 px väli, ei erotinmerkkiä).
 static func parts_row(text: String, size: int, color: Color, wrap_width := 0.0, centered := false) -> Control:
 	var flow := HFlowContainer.new()

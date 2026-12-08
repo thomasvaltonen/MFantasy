@@ -1,5 +1,5 @@
 {
- "_comment": "Ekosysteemin V6: kohtaamiskartoituksen tavoitteet (docs/suunnitelma_ekosysteemi.md 'V5 pesärakenne, V6 tavoitteet' ja 'Etenemisportaat', käyttäjä 6.12.2026). Tarkistus: python tools/encounter_targets.py [alue]. Lähde: debug/encounters/<alue>_s1.json (node tools/encounter_census.js <alue> 1 3). Säännöt: count (ankkureita luokissa vähintään min), class (luokka in / not_in), joined_max (montako liittyy enintään).",
+ "_comment": "Ekosysteemin V6: kohtaamiskartoituksen tavoitteet (docs/plans/ecology/suunnitelma_ekosysteemi.md 'V5 pesärakenne, V6 tavoitteet' ja 'Etenemisportaat', käyttäjä 6.12.2026). Tarkistus: python tools/encounter_targets.py [alue]. Lähde: debug/encounters/<alue>_s1.json (node tools/encounter_census.js <alue> 1 3). Säännöt: count (ankkureita luokissa vähintään min), class (luokka in / not_in), joined_max (montako liittyy enintään).",
  "r1": [
   {
    "kind": "count",

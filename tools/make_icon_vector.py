@@ -1,5 +1,5 @@
 """Vektoripiirretyt ikonit (varalle, kun kuvaa ei ole): python tools/make_icon_vector.py [skill|item]
-Tyyli: docs/icon_style.md. Piirto 4x tarkkuudella ja pienennys. Tulos: assets/ui/skill_icons/<id>.png, assets/ui/item_icons/<id>.png."""
+Tyyli: docs/plans/ui/icon_style.md. Piirto 4x tarkkuudella ja pienennys. Tulos: assets/ui/skill_icons/<id>.png, assets/ui/item_icons/<id>.png."""
 import math
 import sys
 from PIL import Image, ImageDraw, ImageFilter

@@ -95,7 +95,7 @@ func test_sleepers_notice_poorly_and_wake_on_notice() -> void:
 	assert_false(e.sleeping, "isku herättää")
 
 
-## Hälytysportaat (docs/suunnitelma_ekosysteemi.md V2): ytimen ulkopuolella yksi huomio lähettää vain pesäluokan `investigate` verran katsomaan.
+## Hälytysportaat (docs/plans/ecology/suunnitelma_ekosysteemi.md V2): ytimen ulkopuolella yksi huomio lähettää vain pesäluokan `investigate` verran katsomaan.
 func test_notice_outside_core_sends_only_a_few() -> void:
 	var nest := _nest("camp", "test_enemy", Vector3(20.0, 0, 0))
 	var a := _resident(nest, "test_enemy", nest.global_position + Vector3(1, 0.1, 0))
@@ -147,3 +147,4 @@ func test_core_intruder_raises_whole_nest() -> void:
 	var fighting := [Enemy.S.CHASE, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.RECOVER]
 	assert_true(b.state in fighting, "ytimessä koko pesä")
 	assert_true(c.state in fighting, "ytimessä koko pesä")
+

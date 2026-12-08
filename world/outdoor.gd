@@ -812,7 +812,7 @@ func _site_camp(c: Vector2) -> void:
 	_place("clay_pot", c + Vector2(0.6, -2.2), 0.0)
 
 
-## Kekäleen heimon leiri (tarina: docs/story.md): nuotio kivikehällä, teltat ja liput, penkit ja tarvikkeet, portti reitin puolella sekä asukkaat:
+## Kekäleen heimon leiri (tarina: docs/core/story.md): nuotio kivikehällä, teltat ja liput, penkit ja tarvikkeet, portti reitin puolella sekä asukkaat:
 ## päällikkö (heimon myöhäinen voimahaaran muoto), shamaani (taikahaaran toinen muoto) ja heimolaisia. Hahmot ovat paikallaan seisovia ja tutkittavia (F), ei vihollisia.
 ## Tekstit: props.json inspect (ember_*). Hahmot ja niiden roolit: `data/outdoor_assets.json` ei tarvita, mallit ovat `models.json`issa.
 const EMBER_CHIEF_MODEL := "goblin_strength_3"

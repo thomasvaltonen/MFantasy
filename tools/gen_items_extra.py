@@ -129,4 +129,4 @@ for slot, types in TYPES.items():
 d["items"].update(added)
 open(P, "w", encoding="utf-8", newline="").write(json.dumps(d, ensure_ascii=False, indent=1).replace("\n", nl))
 print("lisätty", len(added), "esinettä; yhteensä", len(d["items"]))
-json.dump({k: {"name": v["name"], "slot": v["slot"], "tier": v["tier"]} for k, v in added.items()}, open("docs/esineet_uudet.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump({k: {"name": v["name"], "slot": v["slot"], "tier": v["tier"]} for k, v in added.items()}, open("docs/plans/combat/esineet_uudet.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

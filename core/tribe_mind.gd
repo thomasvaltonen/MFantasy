@@ -1,6 +1,6 @@
 class_name TribeMind
 extends RefCounted
-## Heimopesän muisti ja valppaus (docs/suunnitelma_heimoreaktiot.md). Puhdas logiikka ilman solmuja: ajat pelitunteina.
+## Heimopesän muisti ja valppaus (docs/plans/ecology/suunnitelma_heimoreaktiot.md). Puhdas logiikka ilman solmuja: ajat pelitunteina.
 ## Pesä ei tiedä, kuka on syyllinen: se tietää vain, mitä on löytänyt tai huomannut puuttuvan, ja mistä.
 ## Tila tallennetaan aluetilaan (`serialize`). Luvut data/tribes.json `mind`.
 
@@ -128,3 +128,4 @@ func restore(d: Dictionary) -> void:
 	_alarm_until = _unfin(float(d.get("alarm_until", -1.0e9)))
 	_checked_h = float(d.get("checked", _checked_h))
 	_clock = _unfin(float(d.get("clock", _clock)))
+

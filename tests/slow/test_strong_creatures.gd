@@ -1,5 +1,5 @@
 extends GutTest
-## Liian vahvat olennot (docs/decisions.md 19.11.): ei aluepomoa eikä areenaa. Jättiläisiä on vain muutama koko luolassa; suuret ovat tavallisia lajeja vahvempia ja elävät
+## Liian vahvat olennot (docs/core/decisions.md 19.11.): ei aluepomoa eikä areenaa. Jättiläisiä on vain muutama koko luolassa; suuret ovat tavallisia lajeja vahvempia ja elävät
 ## omassa elintilassaan. Aloitusalueella saa olla liian vahva olento, kunhan (1) sen tunnistaa vaarallisiksi ennen kontaktia, (2) sen ohi pääsee eikä se tuki ainoaa reittiä
 ## ja (3) sen elintilassa on jotain, mihin kannattaa palata.
 

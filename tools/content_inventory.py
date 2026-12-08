@@ -5,7 +5,7 @@ Usage: python tools/content_inventory.py [--md]
 Reads data/*.json only (no engine). Counts per region: spaces, nests,
 wanderers, caches, landmarks, treasure rooms, transitions; and game-wide:
 quests, dialogues (nodes and words), species, forms, skills (hidden),
-equipment. Targets come from docs/kehityssuunnitelma_20h.md luku 2.2.
+equipment. Targets come from docs/core/kehityssuunnitelma_20h.md luku 2.2.
 The playtime model (tools/playtime_model.py) imports `inventory()`.
 Output is agent-facing (content names allowed); never paste it into chat.
 """

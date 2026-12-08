@@ -1,6 +1,6 @@
 extends GutTest
-## Beatability goes by size, not place (docs/decisions.md 27.11.): every species has a size class and the fight estimate (core/matchup.gd) stays inside
-## the limits in balance.json `size_limits`. Exceptions are listed in the data and explained in docs/tasapaino_v5.md.
+## Beatability goes by size, not place (docs/core/decisions.md 27.11.): every species has a size class and the fight estimate (core/matchup.gd) stays inside
+## the limits in balance.json `size_limits`. Exceptions are listed in the data and explained in docs/plans/combat/tasapaino_v5.md.
 
 
 func test_every_species_has_a_size_class_that_matches_its_size() -> void:
@@ -33,3 +33,4 @@ func test_fight_estimates_stay_inside_the_limits() -> void:
 					assert_gte(float(r[key]), float(row[key + "_min"]), what)
 					checked += 1
 	assert_gt(checked, 50)
+

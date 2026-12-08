@@ -1,6 +1,6 @@
 # Suunnitelma: r5 kirottujen torni (käyttäjä hyväksyi 3.12.2026, toteutettu samana päivänä)
 
-Pohja: `docs/story.md` (karkotetut kekäleet ovat kirottuja, riivattuja ja sekaisin; kirouksen alkuperä auki; pelaajan väri on ennustuksen merkki mutta muistuttaa kirottujen väriä), `docs/suunnitelma_heimot.md` kohta 8 (pelaaja näkee r5:llä ensimmäistä kertaa muita goblineja, saa tietää juuristaan: kirous ja legenda; joku muu legenda on joskus joutunut kaivoon ja jättänyt jälkensä; osa kirotuista puhuu). Kirouksen alkuperää ei ratkaista tässä.
+Pohja: `docs/core/story.md` (karkotetut kekäleet ovat kirottuja, riivattuja ja sekaisin; kirouksen alkuperä auki; pelaajan väri on ennustuksen merkki mutta muistuttaa kirottujen väriä), `docs/plans/ecology/suunnitelma_heimot.md` kohta 8 (pelaaja näkee r5:llä ensimmäistä kertaa muita goblineja, saa tietää juuristaan: kirous ja legenda; joku muu legenda on joskus joutunut kaivoon ja jättänyt jälkensä; osa kirotuista puhuu). Kirouksen alkuperää ei ratkaista tässä.
 
 ## Rakenne (12 tilaa, kerrokset alhaalta ylös)
 | Kerros | Tilat | Asukkaat ja sisältö |
@@ -62,3 +62,4 @@ Kammiot yläkerroksiin ovat jo avoin tehtävä (CLAUDE.md 9 kohta 12); tehdään
 - Vartijan koe: keskitason selväjärkiset (N, `kill_counter: killed_lucid`) -> GameState kasvattaa laskuria pelaajan tappaessa; vartijan valinta "I kept my word." näkyy, kun lupaus annettu ja `killed_lucid` = 0. "Out of my way." laskee mainetta -30 (vihamielinen raja -25).
 - Merkit: maamerkit `mark_root`, `mark_mid`, `mark_top`, `stone_bed` (Landmark: tekstit `props.json` inspect `lm_<laji>`, rivit Arvioinnin tasoittain). `bake_sites.gd` käyttää nyt datan korkeusvihjettä (`y`) maamerkeille (lähin sali voi olla eri kerroksessa).
 - Testi `tests/slow/test_cursed_tower.gd`. Pelitestaamatta: dialogien tuntuma, kirottujen sävy, huudahdusten tiheys, tornin kulku.
+

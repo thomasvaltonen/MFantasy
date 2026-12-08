@@ -1,6 +1,6 @@
 class_name Community
 extends RefCounted
-## The player's own community (act II, docs/suunnitelma_nayttos2.md, docs/sprintti_nayttos2.md). One shared base for every path:
+## The player's own community (act II, docs/plans/community/suunnitelma_nayttos2.md, docs/plans/community/sprintti_nayttos2.md). One shared base for every path:
 ## a place, a camp that grows in stages, residents who come for their own reasons (never followers), services, ecosystem pressure
 ## and decisions. Influence grows from deeds; open decisions unlock with the influence ranks (no "choose to lead" moment, no counters on screen).
 ## State: WorldState.flags["community"] = {site, stage, path, influence, residents: {id: true}, decisions: {id: option}, pressure}.
@@ -181,3 +181,4 @@ static func keeps_away(world: WorldState, species: String, wid: String, at: Vect
 
 
 const ACTIONS := ["found", "invite", "influence", "decide", "stage"]
+

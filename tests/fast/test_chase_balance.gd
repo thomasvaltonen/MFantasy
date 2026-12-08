@@ -1,5 +1,5 @@
 extends GutTest
-## Liikenopeuksien tasapaino (docs/systems.md): pelaajan peruskävely on hitaampi kuin useimpien saalistajien takaa-ajo, juoksu on lyhyt purske,
+## Liikenopeuksien tasapaino (docs/core/systems.md): pelaajan peruskävely on hitaampi kuin useimpien saalistajien takaa-ajo, juoksu on lyhyt purske,
 ## eikä tasaisella maalla juokseva pelaaja pääse pakoon pelkällä juoksemisella (pako vaatii edun: rako, kiipeäminen, piiloutuminen, harhautus).
 
 func _chasers() -> Array:

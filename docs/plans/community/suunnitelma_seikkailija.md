@@ -5,7 +5,7 @@ Käyttäjän tilaus: (A) kuusi aiempaa kohtaa loppuun (huppu, kylän laajennus, 
 Tämä tiedosto on agentin työsuunnitelma. Se saa sisältää sisältötietoa (käyttäjä ei lue md-tiedostoja); chattiin ei sisältönimiä.
 
 ## 0. Periaatteet
-- **Maailma kertoo, ei ilmoitustaulu** (`docs/story.md`): tehtävä syntyy siitä, mitä maailmassa on (susia tiellä, kärryt myöhässä, ruoka loppu). Antaja on hahmo, jolle asia kuuluu.
+- **Maailma kertoo, ei ilmoitustaulu** (`docs/core/story.md`): tehtävä syntyy siitä, mitä maailmassa on (susia tiellä, kärryt myöhässä, ruoka loppu). Antaja on hahmo, jolle asia kuuluu.
 - **Teot lasketaan, vaikka tehtävää ei ole otettu.** Jos sudet on jo kaadettu, antaja kiittää ja palkitsee. Ei "ota tehtävä ennen kuin saat laskea".
 - **Ei opasteita eikä merkkejä maailmassa.** Tehtäväluettelo (Tab-valikon välilehti) kertoo, mitä on luvattu ja kenelle, ei missä tarkalleen.
 - **Ei seuraajia** (päätösloki: seuraajat poistettu pysyvästi). Liittolaiset auttavat paikaltaan: lepo, varusteet, tarvikkeet, taitopiste, reitti, paikallaan seisova tuki koettelemuksessa, siunaus.
@@ -81,3 +81,4 @@ Tämä tiedosto on agentin työsuunnitelma. Se saa sisältää sisältötietoa (
 - Koko testisarjaa ei ajeta (käyttäjän linja); nopeat testit ja kohdennetut savuajot.
 - Tasapaino (pedon HP ja vahinko, tehtävien määrät) on arvausta.
 - Kaikki on pelitestaamatonta.
+

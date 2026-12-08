@@ -34,8 +34,8 @@ Ideoita, joita **ei toteuteta ennen kuin käyttäjä pyytää**. Järjestelmäta
 - **Metsä:** kohtaamisia: Kekäleen heimon suuri leiri (kekäleloordi) ja seikkailijat, jotka kulkevat polkua hevoskärryillä; heitä pitää väistää, ettei joudu tappamaan heitä (väistämismekaniikka, uusi).
 - **Avoimet kysymykset:** metsän suorituskyky 1 km:llä (instanssointi, alueen pilkkominen), oma ryhmittymä Kekäleen heimolle (`factions.json`), seikkailijoiden/kärryjen liike (reittiseuraaja, ei vihollinen), tapon seuraukset (maine).
 
-- **Epäkuolleiden kampanja ulkomaailmassa (käyttäjä 3.12.2026):** luolassa epäkuolleet keskittyvät r1:lle; ulkomaailmassa voisi olla iso kampanja niitä vastaan (näytös II). Ks. `docs/suunnitelma_heimot.md`.
-- **Demonien iso ryhmittymä ulkomaailmassa (käyttäjä 3.12.2026):** impeistä (`demons`, Ashen Brood) voisi tehdä isomman demoniryhmittymän luolan ulkopuolelle; luolassa vain pieni etuvartio r3:lla ja r4:llä. Ks. `docs/suunnitelma_heimot.md`.
+- **Epäkuolleiden kampanja ulkomaailmassa (käyttäjä 3.12.2026):** luolassa epäkuolleet keskittyvät r1:lle; ulkomaailmassa voisi olla iso kampanja niitä vastaan (näytös II). Ks. `docs/plans/ecology/suunnitelma_heimot.md`.
+- **Demonien iso ryhmittymä ulkomaailmassa (käyttäjä 3.12.2026):** impeistä (`demons`, Ashen Brood) voisi tehdä isomman demoniryhmittymän luolan ulkopuolelle; luolassa vain pieni etuvartio r3:lla ja r4:llä. Ks. `docs/plans/ecology/suunnitelma_heimot.md`.
 
 ## Goblinin kykyjärjestelmä (käyttäjän alustava idea 7.12.2026; työstettävä, ei vielä toteutettu)
 Käyttäjä: "Those are just preliminary ideas and should be worked on. Also that means the enemies should have abilities." Kyvyt saadaan kaatamalla tietyntyyppisiä olentoja, kehittämällä metsästystapoja ja löytämällä yliluonnollisia voimia. Edellyttää, että vihollisilla itsellään on vastaavat kyvyt (luonteva lähde kyvylle; jatkoa 7.12. vihollisten kyvyille: suojaus, rynnäkkö, avunhuuto).
@@ -43,3 +43,4 @@ Käyttäjä: "Those are just preliminary ideas and should be worked on. Also tha
 2. **Käytökseen perustuvat:** Predator's Sight (hiipimistapot ja väijytykset -> viholliset näkyvät seinien läpi).
 3. **Yliluonnolliset / tyhjyys:** Doppelganger (varjokaksonen harhauttaa tai hyökkää; hankintatapa avoin); Stamina Absorber (yliluonnollisen energian löytö -> imee vihollisen staminaa); Void Step (tyhjyyden olennot -> lyhyt teleportti vihollisten läpi); Cloak (varjo-olennot -> hetkellinen näkymättömyys); Madness Hex, Confusion Hex, Fear Hex (mieltä hallitsevat olennot -> viholliset hyökkäävät satunnaisesti / kadottavat kohteen / pakenevat); Void Trap (tyhjyysvoimien löytö -> vääristymä vetää vihollisia).
 Huomioitavaa työstössä: nykyiset 38 taitoa ja evoluutioiden lajitaidot (päällekkäisyys), syödyn lajin vaikutus taitoihin (CLAUDE.md Näytös I b), uudet olentotyypit (elementaalit, tyhjyys, mielenhallinta) puuttuvat osin luolasta, ja jokaisella kyvyllä vastakeino ja selvä näkymä (7.12. linja).
+

@@ -23,9 +23,9 @@ func test_every_second_tier_form_is_reachable_by_some_style() -> void:
 		for f in rep[a]["tier2_forms"]:
 			seen[f] = true
 	# 26.11.: with the weak start the plain bot reaches only some second-tier forms within the simulated time (three of them were not reached in 60 rounds per archetype);
-	# reachability of every form by a human is a balance question (docs/kysymykset.md 9), so this only guards that the second tier is reachable at all.
+	# reachability of every form by a human is a balance question (docs/core/kysymykset.md 9), so this only guards that the second tier is reachable at all.
 	if seen.is_empty():
-		pending("balance finding (26.11.): with the weak start the plain bot reaches no second-tier form in the simulated time; see docs/kysymykset.md 9")
+		pending("balance finding (26.11.): with the weak start the plain bot reaches no second-tier form in the simulated time; see docs/core/kysymykset.md 9")
 
 
 func test_second_evolution_is_not_absurdly_late() -> void:

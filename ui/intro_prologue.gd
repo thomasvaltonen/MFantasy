@@ -1,6 +1,6 @@
 class_name IntroPrologue
 extends Node3D
-## Intron alkuosa (70 s), elokuvamainen: kerrotaan kuvalla ja äänellä, ei selostuksella. Otoslista ja perustelut: docs/intro-shotlist.md.
+## Intron alkuosa (70 s), elokuvamainen: kerrotaan kuvalla ja äänellä, ei selostuksella. Otoslista ja perustelut: docs/archive/intro/intro-shotlist.md.
 ## Siluetit nuotiota vasten, lähikuvat, varjoteatteri, valo kertojana, rummut ja hiljaisuus. Ruututekstinä vain yksi sana (data/intro.json).
 ## Kaikki on ajan funktio (`_update(t)`), joten otokset voi kuvata mistä tahansa hetkestä (debug/prologue_shots.tscn).
 ## Rakennetaan kaukana pelin alueesta; kamerassa oma ympäristö. Päättyy valkoiseen (pinnan murtuminen), josta Intro jatkaa lyhennettyä heräämistä.
@@ -1096,3 +1096,4 @@ func _run_cues() -> void:
 	while _cue_idx < _cues.size() and t >= float((_cues[_cue_idx] as Array)[0]):
 		((_cues[_cue_idx] as Array)[1] as Callable).call()
 		_cue_idx += 1
+

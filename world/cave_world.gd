@@ -15,7 +15,7 @@ var build_ms := 0
 var from_cache := false
 
 
-## look: alueen tyylitelty ulkoasu (cave.look; docs/style.md). Kaikki alueet käyttävät tyyliteltyä shaderia, puuttuvat värit ovat shaderin oletuksia.
+## look: alueen tyylitelty ulkoasu (cave.look; docs/core/style.md). Kaikki alueet käyttävät tyyliteltyä shaderia, puuttuvat värit ovat shaderin oletuksia.
 static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/cave_stylized.gdshader")   # kaikki alueet (myös ulkoalue) käyttävät tyyliteltyä shaderia; ei valokuvatekstuureja

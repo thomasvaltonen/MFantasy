@@ -1,4 +1,4 @@
-# Järjestelmäkuvaukset ja suunnitelma (docs/systems.md)
+# Järjestelmäkuvaukset ja suunnitelma (docs/core/systems.md)
 
 Siirretty CLAUDE.md:stä sellaisenaan: visio (kohta 4), pelijärjestelmien vaatimukset (kohta 5), tekninen arkkitehtuuri (kohta 6) ja live-testauksen prosessi (kohta 7). Kohtien numerointi säilyy, joten viittaukset "kohta 5.x" osoittavat tähän tiedostoon. Kun järjestelmä muuttuu, päivitä tämän tiedoston oikea kohta suoraan (ei erillisiä "Päivitys"-kappaleita) ja CLAUDE.md:n Nykytila.
 
@@ -8,7 +8,7 @@ Pelaaja herää maailman heikoimpana goblinina 3D-luolastossa ja kasvaa selviyty
 
 Ydinsilmukka: (1) tutki pysyvää luolamaailmaa reaaliajassa kolmannen persoonan kuvakulmasta; (2) opi maailman säännöt: ravintoketju, pesät, ryhmien väliset suhteet; (3) taistele, väistä, hiiviskele, syö, kerää, neuvottele, ja jokainen teko kerryttää osaamista, osa muuttaa maailmaa pysyvästi; (4) kun taso on täynnä, valitse evoluutio, joka avaa reittejä ja muuttaa ryhmittymien suhtautumista; (5) etene kohti ulkomaailmaa, jonka tarina ja pääjuoni kytkevät yhteen (kohta 5.10).
 
-Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, lepo tallennuksena (kuolema palauttaa viimeiseen lepopaikkaan), ryhmittymät, tarina ja dialogi. Läpipeluun tavoitepituus 20 h (käyttäjä 7.12.2026; aiemmin 4–8 h), tuotantotason indie-peli; ks. `docs/pelin_suunta.md` ja `docs/kehityssuunnitelma_20h.md`. Visuaalinen tyyli: **tyylitelty ja yhtenäinen** (päätös 17.11.2026, ks. `docs/style.md`). Pimeä ja synkkä tunnelma tehdään valaistuksella, ei realistisilla tekstuureilla; luola, rakennelmat, pesät, esineet, hahmot ja ulkomaailma näyttävät kuuluvan samaan maailmaan. **Kaikki uudet assetit ja materiaalit noudattavat tyyliopasta**; rekvisiitta on valmiita malleja rooleittain (`data/props.json`, `world/prop_kit.gd`), mallittomat roolit tehdään proseduraalisesti tyylioppaan mukaan (`PropKit.procedural`), ja merkitsemättömiä primitiivejä ei sallita (`tests/test_props.gd`); ristiriitaiset assetit väritetään tai teksturoidaan uudelleen tai jätetään pois.
+Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, lepo tallennuksena (kuolema palauttaa viimeiseen lepopaikkaan), ryhmittymät, tarina ja dialogi. Läpipeluun tavoitepituus 20 h (käyttäjä 7.12.2026; aiemmin 4–8 h), tuotantotason indie-peli; ks. `docs/core/pelin_suunta.md` ja `docs/core/kehityssuunnitelma_20h.md`. Visuaalinen tyyli: **tyylitelty ja yhtenäinen** (päätös 17.11.2026, ks. `docs/core/style.md`). Pimeä ja synkkä tunnelma tehdään valaistuksella, ei realistisilla tekstuureilla; luola, rakennelmat, pesät, esineet, hahmot ja ulkomaailma näyttävät kuuluvan samaan maailmaan. **Kaikki uudet assetit ja materiaalit noudattavat tyyliopasta**; rekvisiitta on valmiita malleja rooleittain (`data/props.json`, `world/prop_kit.gd`), mallittomat roolit tehdään proseduraalisesti tyylioppaan mukaan (`PropKit.procedural`), ja merkitsemättömiä primitiivejä ei sallita (`tests/test_props.gd`); ristiriitaiset assetit väritetään tai teksturoidaan uudelleen tai jätetään pois.
 
 **Ei tavoitteena v1:ssä:** moninpeli, käsin mallinnus tyhjästä (kierrätetään valmiita ja tekoälyllä generoituja malleja, ks. kohta 6.6), ääninäyttely ja avoin maailma.
 
@@ -95,17 +95,17 @@ Luolien pitää näyttää luonnon muovaamilta; modulaariset laatikkopalat vain 
 - Kommunikoivien lajien avainhahmoilla on dialogi, jossa on 2–3 valintaa. Valinnat vaikuttavat maineeseen, ryhmittymien suhteisiin, `WorldState`-lippuihin ja mahdollisesti evoluutioehtoihin.
 - Dialogi reagoi pelaajan nykyiseen muotoon, maineeseen ja siihen, mitä pelaaja on tehnyt (maine, tekojen jäljet).
 - Tekninen periaate: dialogi on dataa (`data/dialogue.json`), ehdot ja seuraukset käyttävät samaa ehtokieltä (`core/conditions.gd`), tapahtumat kulkevat `Events`-väylän kautta, koodissa ei ole repliikkejä eikä hahmojen nimiä. Dialogi-UI sopii nykyiseen tyyliin (`ui/ornate_panel.gd`, `ui/ui_style.gd`); dialogin aikana peli on pausella kuten loot-ikkunassa.
-- Ei ääninäyttelyä. Intro pysyy ilman dialogia ja kertojaa (tunnelma, ks. docs/decisions.md).
+- Ei ääninäyttelyä. Intro pysyy ilman dialogia ja kertojaa (tunnelma, ks. docs/core/decisions.md).
 - Vaiheistus (ks. Avoimet tehtävät): 1) dialogijärjestelmä ja yksi hahmo, 2) pääjuonen runko, 3) loput hahmot kommunikoiville lajeille.
 
 ### 5.12 Suunnitteluperiaatteet ja pelin kaari (18.11.2026)
 Toteutetaan aloitusalueelle ensin; muille alueille hyväksynnän jälkeen.
 - **Evoluutio on lepohetki.** Se vaatii lepoa ja kestää aikaa (`survival.json` -> `evolution`, `Player.start_evolution`); pelaaja on sen ajan puolustuskyvytön (syötteet eivät keskeytä, isku ei keskeytä). Yllätyksen riski lasketaan samalla `Survival.rest_risk`-laskennalla kuin levossa (kerroin `surprise_mult`), joten huonossa paikassa vierailija voi saapua kesken kaiken ja evoluutio voi koitua kohtaloksi; vihje paikan turvallisuudesta tulee alussa. Valmistuttuaan evoluutio tallentaa jatkamista varten (kuoleman paluupiste, ks. 5.9). Evoluutiota ei voi aloittaa vaaran lähellä.
-- **Pelin kaari** (`docs/kehityssuunnitelma_20h.md` 2.1 ja M1–M8):
+- **Pelin kaari** (`docs/core/kehityssuunnitelma_20h.md` 2.1 ja M1–M8):
   1. **Selviytyminen luolassa (6 h):** heikko alku, tutkiminen, ensimmäinen evoluutio ja reitti ulos. Vahvat uhat opitaan tunnistamaan ja välttämään.
   2. **Ulkomaailma ja yhteisöt (6 h):** ensimmäiset kohtaamiset, maine, yhteisövalinnat ja niiden näkyvät seuraukset. Ensimmäinen yhteisöpolku on toteutettu osittain.
   3. **Paluu luolaan ja vuoret (5,5 h):** muuttunut luola, jättiläisjahdit, syvyyden tutkiminen ja vuoriston kohtaamiset (`M6`–`M7`).
-  4. **Finaali (2,5 h):** valmistautuminen, portti, viimeinen kohtaaminen ja valintojen seuraukset (`M8`, `docs/story.md` Loppu). Maailmassa voi jatkaa lopun jälkeen.
+  4. **Finaali (2,5 h):** valmistautuminen, portti, viimeinen kohtaaminen ja valintojen seuraukset (`M8`, `docs/core/story.md` Loppu). Maailmassa voi jatkaa lopun jälkeen.
 - **Tutkiminen palkitsee kaikella** tasaisin välein: tieto (historia, lajien tavat), esineet, oikotiet ja salaisuudet; jokaisella pienellä alueella on jokin löydettävä.
 - **Syöminen on raskasta ja merkityksellistä** (suunniteltu, ei toteutettu): syöminen kestää ja vaatii rauhallisen paikan; kevyen saaliin voi kantaa olalla, raskaan raahata; kantaminen hidastaa, aiheuttaa ääntä ja jättää veri- ja hajujäljen (`Survival`-riski, jälkimetsästys); syöty laji vaikuttaa taitoihin ja evoluutioehtoihin.
 - **Taidot:** paljon outoja ja yllättäviä, joiden arvo selviää vasta myöhemmin (suunniteltu, ei toteutettu).
@@ -132,7 +132,7 @@ Oveluus on sitä, että käytetään hyväksi sitä, mitä maailma tarjoaa. Anso
 3. **Aistien harhauttaminen:** heitetyn kiven ääni, valon sammuttaminen tai käyttäminen, hajun peittäminen (liittyy `Detection`- ja `Survival`-järjestelmiin).
 4. **Raadonsyönti:** saalistajan seuraaminen jämien perässä; taistelun voittajan iskeminen heikoimmillaan.
 - **Edellytys:** lajien välinen vuorovaikutus ja ekosysteemi, joka synnyttää nämä tilaisuudet. Lajien on vähintään reagoitava toisiinsa (nyt lajit reagoivat pääosin pelaajaan; lajienvälinen reagointi on rakennettava ensin).
-- **Rajaus:** pelaajan oma pesä tai suoja ja muut ideat (`docs/ideas.md`) jätetään toistaiseksi sivuun.
+- **Rajaus:** pelaajan oma pesä tai suoja ja muut ideat (`docs/core/ideas.md`) jätetään toistaiseksi sivuun.
 
 ## 6. Tekninen arkkitehtuuri
 
@@ -184,4 +184,5 @@ Nyt kaikki vapaasti käytettävät ja ei-kaupalliset lisenssit kelpaavat, mutta 
 
 ## 7. Live-testauksen prosessi
 Käyttäjä antaa palautteen tunteina (mikä oli tylsintä, paras hetki, oliko kuolema reilu, halusiko jatkaa, bugit), agentti kääntää sen 1–3 konkreettiseksi muutokseksi ja kertoo ne spoilaamatta. Tasapainomuutokset `balance.json`:iin ja bottiajo perään. Mekaniikkapalautteeseen korjataan järjestelmä, ei vain numeroita. Peli kirjaa kierrokset `user://playtest-log.json`-tiedostoon (`core/playtest_log.gd`: kesto, kuolinsyy, taso, polku, taidot, siemen). **Debug:** F8-bugiraportti on toteutettu (F8 ottaa kuvakaappauksen ensin, pysäyttää pelin ja avaa lyhyen tekstikentän teeman tyylillä: Enter tallentaa raportin tekstin kanssa, Esc ilman tekstiä; raportti sisältää kuvan, pelaajan sijainnin, kameran suunnan, alueen, siemenen, ajan ja tekstin kansiossa `user://bugreports/<aika>/`, ruudulle tulee vahvistus; `ui/bug_prompt.gd`; `debug/bug_list.tscn` listaa kaikki raportit (aika, alue, teksti); `debug/bug_open.tscn` näyttää tekstin avatessaan; `core/bug_report.gd`; raportin sijainnin avaa pelissä `debug/bug_open.tscn -- [kansio]`, oletuksena uusin raportti; testi `tests/test_bugreport.gd`); F9-debugtilaa ei ole toteutettu; debug-työkalut ovat `debug/`-kohtauksia (kuvaus, botit). Debug ei saa näyttää evoluutiopuuta käyttäjälle.
+
 

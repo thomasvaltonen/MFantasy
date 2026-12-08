@@ -1,6 +1,6 @@
 extends SceneTree
 ## Generoi uuden UI-teeman ui/theme_noir.tres (tekstuurit: python -I tools/compose_noir.py). Käyttö: tools\godot.cmd --headless --path . -s tools/gen_ui_theme_noir.gd
-## Mittapuu: docs/ui_reference/ui_v3b_tausta.html (B). Valikot ovat tekstirivejä (ei nappeja); terävät viistetyt kulmat, ei pyöristyksiä.
+## Mittapuu: docs/plans/ui/reference/ui_v3b_tausta.html (B). Valikot ovat tekstirivejä (ei nappeja); terävät viistetyt kulmat, ei pyöristyksiä.
 
 const N := preload("res://ui/noir.gd")
 

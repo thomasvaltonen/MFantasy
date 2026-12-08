@@ -48,7 +48,7 @@ func test_collision_is_streamed_around_the_player_only() -> void:
 	assert_lte(forest.streamed_terrain_chunks(), 8, "chunks behind are dropped")
 
 
-## Metsän huoneet (docs/suunnitelma_metsa_hauska.md): jokaiseen aukioon johtaa sivupolku, jolla ei kasva puita; aukio on puuton ja
+## Metsän huoneet (docs/plans/world/suunnitelma_metsa_hauska.md): jokaiseen aukioon johtaa sivupolku, jolla ei kasva puita; aukio on puuton ja
 ## latvusaukko (ei jättipuuta r + 6 m sisällä); salissa vain jättipuita; tasoitettu huone on tasainen.
 func test_rooms_have_open_side_paths_and_clear_clearings() -> void:
 	var f := ForestRoute.new()
@@ -73,3 +73,4 @@ func test_rooms_have_open_side_paths_and_clear_clearings() -> void:
 		hs.append(f.height_at(c.x + o.x, c.y + o.y))
 	assert_lt(hs.max() - hs.min(), 0.3, "leiriaukio on tasainen")
 	f.free()
+

@@ -1,5 +1,5 @@
 extends GutTest
-## Hulluus järjestelmänä (core/madness.gd, docs/suunnitelma_torni.md kohta 6): kohtauksen valinta siemenellä, oma vahinko vain raivossa,
+## Hulluus järjestelmänä (core/madness.gd, docs/plans/world/suunnitelma_torni.md kohta 6): kohtauksen valinta siemenellä, oma vahinko vain raivossa,
 ## epäröinti kerran yksilöä kohden, mutiseva kohtaus heikentää aisteja, selkeyskerroin 0 = ei kohtauksia.
 
 
@@ -88,3 +88,4 @@ func test_enemy_fit_ends_on_hit_and_hesitates_once() -> void:
 	e._hesitate_t = 0.0
 	e._notice()
 	assert_eq(e._hesitate_t, 0.0, "vain kerran")
+

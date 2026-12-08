@@ -1,5 +1,5 @@
 {
-  "_comment": "Intron alkuosa (ui/intro_prologue.gd): ruututeksti [alku s, loppu s, teksti]. Vain yksi sana. Otoslista: docs/intro-shotlist.md.",
+  "_comment": "Intron alkuosa (ui/intro_prologue.gd): ruututeksti [alku s, loppu s, teksti]. Vain yksi sana. Otoslista: docs/archive/intro/intro-shotlist.md.",
   "length": 70.0,
   "lines": [
     [28.4, 31.2, "Kirottu"]

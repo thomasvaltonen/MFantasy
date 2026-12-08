@@ -232,7 +232,7 @@
   },
   "r2": {
    "g1": {
-    "_comment": "3.12.2026 (docs/suunnitelma_heimot.md): hämähäkkien heimopesä. g1 = emo (Elder Spider, L), g2 = kuningatar (Glowing Widow, X; kuolema herättää ja raivostuttaa emon: regions giants `avenges`), watch = golemien rajavartio (I). Ylhäältä alas: reunat (kulkijat) -> siirtokunnat (colony, soturi) -> hovi -> emo.",
+    "_comment": "3.12.2026 (docs/plans/ecology/suunnitelma_heimot.md): hämähäkkien heimopesä. g1 = emo (Elder Spider, L), g2 = kuningatar (Glowing Widow, X; kuolema herättää ja raivostuttaa emon: regions giants `avenges`), watch = golemien rajavartio (I). Ylhäältä alas: reunat (kulkijat) -> siirtokunnat (colony, soturi) -> hovi -> emo.",
     "weak": [
      "unguarded_sleep",
      "distracted"
@@ -243,6 +243,10 @@
     "dress": "spider",
     "inner": "L",
     "inner_members": [
+     {
+      "species": "elder_spider",
+      "count": 1
+     },
      {
       "species": "rock_spider",
       "count": 2
@@ -257,15 +261,19 @@
       "space": "C",
       "role": "young",
       "members": [
-       {
-        "species": "slag_spider",
-        "count": 4
-       },
-       {
-        "species": "brood_warden",
-        "count": 2
-       }
-      ]
+        {
+         "species": "slag_spider",
+         "count": 4
+        },
+        {
+         "species": "brood_warden",
+         "count": 2
+        },
+        {
+         "species": "cave_spider",
+         "count": 2
+        }
+       ]
      },
      {
       "space": "D",
@@ -364,6 +372,10 @@
     "dress": "spider",
     "inner": "X",
     "inner_members": [
+     {
+      "species": "widow_giant",
+      "count": 1
+     },
      {
       "species": "shade_spider",
       "count": 1

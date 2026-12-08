@@ -1,6 +1,6 @@
 # Sprintti: näytös II, ensimmäinen yhteisöpolku läpi (suunnitelma 4.12.2026 klo 00)
 
-Perusta: käyttäjän visio ja päätökset `docs/suunnitelma_nayttos2.md` (Päätökset 1–4), decisions.md 3.12. Tämä tiedosto saa sisältää sisältötietoa (käyttäjä ei lue md-tiedostoja); chattiin ei sisältönimiä.
+Perusta: käyttäjän visio ja päätökset `docs/plans/community/suunnitelma_nayttos2.md` (Päätökset 1–4), decisions.md 3.12. Tämä tiedosto saa sisältää sisältötietoa (käyttäjä ei lue md-tiedostoja); chattiin ei sisältönimiä.
 
 ## Tavoite
 Yksi pystyleikkaus käyttäjän järjestyksessä: **checkpoint ulos -> paikka -> leiri -> ensiasukkaat -> yksi palvelu -> yksi ekosysteemivaikutus -> ensimmäinen päätös vallan kasvaessa.** Yhteinen tekninen perusta (yksi `community`-tila, yksi datatiedosto), jonka päälle toinen polku tulee myöhemmin ilman uutta järjestelmäpakettia.
@@ -79,7 +79,7 @@ Rajat (päätökset): ei resurssilaskureita UI:ssa, ei ruudukkorakentamista, ei 
 - Ensimmäinen leikattava kohta, jos aikaa ei ole.
 
 ### V8 07:15–08:00 Koko sarja, dokumentit, vienti
-- 07:15 commit -> `../MFantasy-TEST` checkout -> import -> `node tools/run_tests.js all` (noin 30 min). Sillä välin: CLAUDE.md Nykytila ja Avoimet, decisions.md (checkpoint, yhteisön perusta, leiri, asukkaat, palvelu, ekosysteemivaikutus, päätös), `docs/suunnitelma_nayttos2.md` tila, TEHTAVAT Tehty-rivit ilman spoilereita.
+- 07:15 commit -> `../MFantasy-TEST` checkout -> import -> `node tools/run_tests.js all` (noin 30 min). Sillä välin: CLAUDE.md Nykytila ja Avoimet, decisions.md (checkpoint, yhteisön perusta, leiri, asukkaat, palvelu, ekosysteemivaikutus, päätös), `docs/plans/community/suunnitelma_nayttos2.md` tila, TEHTAVAT Tehty-rivit ilman spoilereita.
 - Testatun commitin vienti (`build/gorbave.exe` + Gorbave.exe), push, loppuraportti sprintin muodossa.
 
 ## Leikkausjärjestys (jos aikataulu venyy)
@@ -93,3 +93,4 @@ Kuolema ulkona ja paluu, paikan löytäminen ilman merkkejä, leirin tunnelma y�
 
 ## Seuraava sprintti (ei tässä)
 Ihmispolku samalle perustalle (asukkaat kylästä, hupun salailu -> avoimuus vallan myötä), polun valintahetki ensiasukkaiden jälkeen, toinen ekosysteemivaikutus (raivaus/viljely), ryhmittymien kitka ja kolmas osapuoli, poliittinen suunta.
+

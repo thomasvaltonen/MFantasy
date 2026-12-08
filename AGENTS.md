@@ -1,7 +1,7 @@
 # AGENTS.md – instructions for Kilo Code (and other coding agents)
 
 Godot 4.7.2 (standard, not .NET), GDScript, 3D action-RPG about a weak goblin that evolves. Single-player, not in production, non-commercial.
-The full project rules are in Finnish in `CLAUDE.md` (architecture, current state, open tasks), `data/CLAUDE.md` (content rules), `docs/systems.md` (systems), `docs/decisions.md` (decision log). **Read `CLAUDE.md` first**, and `data/CLAUDE.md` before touching `data/`. This file is the short version of the rules that matter most.
+The full project rules are in Finnish in `CLAUDE.md` (architecture, current state, open tasks), `data/CLAUDE.md` (content rules), `docs/core/systems.md` (systems), `docs/core/decisions.md` (decision log). **Read `CLAUDE.md` first**, and `data/CLAUDE.md` before touching `data/`. This file is the short version of the rules that matter most.
 
 ## 1. The user and the spoiler rule (most important)
 - The user is the player and live tester, not the content designer. They do **not** want to know the game's content in advance.
@@ -16,7 +16,7 @@ The full project rules are in Finnish in `CLAUDE.md` (architecture, current stat
 - **Run tests as rarely as possible.** Use a compile check (`--import`) and at most one fast test; the full suite only before an export and only if asked. When the user says "export", it means `--import` + `--export-release` immediately, no tests, and say in the report that nothing was tested. If you run the full suite, run it from a committed snapshot, not a dirty working tree (see `CLAUDE.md`).
 - Commit small and often, **only your own files** (never `git add -A`; Godot generates `.uid` and `.import` files, commit those only for files that belong to your change). Do not push unless asked. Commit messages must be spoiler-free.
 - Never kill processes broadly (`taskkill /IM`, `pkill`). Record the PID and kill only that one. Never kill a running `build/Gorbave.exe` (the user may be playing); the export fails while it runs, so ask them to close it.
-- System changes also update `CLAUDE.md` sections "Nykytila" and "Avoimet tehtävät" in the same commit, and `docs/decisions.md` when a plan changes. Read the decision log before reviving a removed feature.
+- System changes also update `CLAUDE.md` sections "Nykytila" and "Avoimet tehtävät" in the same commit, and `docs/core/decisions.md` when a plan changes. Read the decision log before reviving a removed feature.
 - The user's feel feedback beats the plan; architecture beats feedback.
 - Scratch files go to the temp/scratchpad folder, not the repo. Do not leave debug output in `debug/` unless it is a reusable tool.
 
@@ -54,6 +54,10 @@ Every text the player reads needs its own backing: windows use the theme panel (
 
 ## 7. Reporting format
 First line: agent name, commits made, whether the full suite was run, whether `build/Gorbave.exe` was exported and when. Then a short system-level summary, what was tested and why, what could not be verified, and what is waiting for the user's confirmation.
+
+## Handoff document
+
+`HANDOFF.md` in the project root contains the current work state, remaining test failures, next steps, key files, commands, and rules for the next agent to continue where this session left off. Read it first at session start.
 
 ## 8. Kilo execution rules
 - Prioritize execution over deliberation: implement the requested change rather than endlessly discussing approaches. Once enough information exists to choose a reasonable implementation, commit to it and proceed. Prefer a simple, working solution over a sophisticated one.

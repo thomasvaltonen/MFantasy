@@ -2958,7 +2958,7 @@ func _react() -> String:
 	return _react_cache
 
 
-# --- Kohtaamisryhmät (docs/suunnitelma_ekosysteemi.md V3) ------------------------------------------
+# --- Kohtaamisryhmät (docs/plans/ecology/suunnitelma_ekosysteemi.md V3) ------------------------------------------
 # Ryhmä liikkuu yhdessä (seuraajat johtajan vierellä, kun kaikki on rauhallista) ja hälyttää yhdessä: kun yksi huomaa tai joutuu
 # taisteluun, muut tulevat lajin tavalla (partio heti, metsästyspari hetken päästä). Johtajan kaatuminen hajottaa seuraajat (alla).
 
@@ -3562,7 +3562,7 @@ func is_friendly_to_player() -> bool:
 
 
 ## Aggressiivisuus: "aggressive" (hyökkää heti havaittuaan), "territorial" (vain jos tulet liian lähelle) tai "passive" (vain provosoituna).
-# --- Hulluus (core/madness.gd, docs/suunnitelma_torni.md kohta 6) ----------------------------------
+# --- Hulluus (core/madness.gd, docs/plans/world/suunnitelma_torni.md kohta 6) ----------------------------------
 
 var _madness: Dictionary = {}
 var _mrng := RandomNumberGenerator.new()
@@ -3714,3 +3714,4 @@ func _ground_corpse() -> void:
 	var adjust := floor_y + margin - low
 	if absf(adjust) > 0.02:
 		create_tween().tween_property(_model, "position:y", _model.position.y + adjust, 0.35)
+

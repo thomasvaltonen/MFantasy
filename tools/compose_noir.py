@@ -1,5 +1,5 @@
 """Kokoaa uuden (noir) UI:n tekstuurit proseduraalisesti: viistekulmaiset 9-osaiset pohjat, hiillosliukuma, palkit, koriste.
-Mittapuu: docs/ui_reference/ui_v3b_tausta.html, variaatio B. Käyttö: python -I tools/compose_noir.py  ->  assets/ui/noir_*.png
+Mittapuu: docs/plans/ui/reference/ui_v3b_tausta.html, variaatio B. Käyttö: python -I tools/compose_noir.py  ->  assets/ui/noir_*.png
 Ei kolmannen osapuolen kuvia. Värit samat kuin ui/noir.gd."""
 import os, math
 from PIL import Image, ImageDraw, ImageChops

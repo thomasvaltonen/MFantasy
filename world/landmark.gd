@@ -145,7 +145,7 @@ func _ready() -> void:
 			var fs := PropKit.make("pebble", rng, 0.6, "width")
 			fs.position = Vector3(float(i % 2) * 0.55 - 0.27, 0.0, float(i) * 0.3 - 0.9)
 			add_child(fs)
-	elif kind == "hearth":   # 6.12.2026 (docs/suunnitelma_torni.md): selväjärkisten ylläpitämä pieni hiillos kivisyvennyksessä; tornin ensimmäinen turvallinen lepopaikka
+	elif kind == "hearth":   # 6.12.2026 (docs/plans/world/suunnitelma_torni.md): selväjärkisten ylläpitämä pieni hiillos kivisyvennyksessä; tornin ensimmäinen turvallinen lepopaikka
 		for i in 7:
 			var a := TAU * float(i) / 7.0
 			var m := PropKit.make("pebble", rng, 0.4, "width")
@@ -242,3 +242,4 @@ func _settle_parts() -> void:
 			for c in node.get_children():
 				if c is CollisionObject3D:
 					c.queue_free()
+

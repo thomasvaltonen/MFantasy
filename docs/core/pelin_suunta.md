@@ -1,8 +1,8 @@
-# Pelin suunta: miltä pelin pitää toimia ja tuntua (docs/pelin_suunta.md)
+# Pelin suunta: miltä pelin pitää toimia ja tuntua (docs/core/pelin_suunta.md)
 
-Laadittu 7.12.2026 käyttäjän pyynnöstä. Tämä on autonomisen kehityksen **kompassi**: korkean tason periaatteet, tunne ja ydinideat, joihin jokainen päätös peilataan. Konkreettiset työvaiheet ovat tiedostossa `docs/kehityssuunnitelma_20h.md`. Tiedosto saa sisältää sisältötietoa (käyttäjä ei lue md-tiedostoja); chattiin, raportteihin ja commit-viesteihin ei sisältönimiä (CLAUDE.md kohta 1).
+Laadittu 7.12.2026 käyttäjän pyynnöstä. Tämä on autonomisen kehityksen **kompassi**: korkean tason periaatteet, tunne ja ydinideat, joihin jokainen päätös peilataan. Konkreettiset työvaiheet ovat tiedostossa `docs/core/kehityssuunnitelma_20h.md`. Tiedosto saa sisältää sisältötietoa (käyttäjä ei lue md-tiedostoja); chattiin, raportteihin ja commit-viesteihin ei sisältönimiä (CLAUDE.md kohta 1).
 
-**Etusijajärjestys ristiriidassa:** (1) käyttäjän uusin sana (chat, `TEHTAVAT.md`), (2) `docs/decisions.md` (uusin merkintä voittaa), (3) tämä tiedosto, (4) `docs/kehityssuunnitelma_20h.md`, (5) vanhemmat suunnitelmatiedostot (`docs/suunnitelma_*.md`). Pelituntumassa käyttäjän palaute voittaa, arkkitehtuurissa suunnitelma (CLAUDE.md, Ristiriitasääntö). Kun tämä tiedosto ja päätösloki ovat ristiriidassa, noudata päätöslokia ja korjaa tämä tiedosto samassa commitissa.
+**Etusijajärjestys ristiriidassa:** (1) käyttäjän uusin sana (chat, `TEHTAVAT.md`), (2) `docs/core/decisions.md` (uusin merkintä voittaa), (3) tämä tiedosto, (4) `docs/core/kehityssuunnitelma_20h.md`, (5) vanhemmat suunnitelmatiedostot (`docs/suunnitelma_*.md`). Pelituntumassa käyttäjän palaute voittaa, arkkitehtuurissa suunnitelma (CLAUDE.md, Ristiriitasääntö). Kun tämä tiedosto ja päätösloki ovat ristiriidassa, noudata päätöslokia ja korjaa tämä tiedosto samassa commitissa.
 
 ---
 
@@ -33,7 +33,7 @@ Seitsemän pilaria. Jokaisen uuden ominaisuuden on vahvistettava vähintään yh
 
 ### P1. Heikko mutta ovela
 - Alussa lähes kaikki voi tappaa. Muutama osuma riittää. Jokainen tappo on saavutus, ei rutiini.
-- Oveluus = **opportunismi**: maailma tarjoaa tilaisuudet (irtokivet, lajien väliset riidat, raadot, pimeys, äänet), pelaaja tunnistaa ja käyttää ne. Ei ansojen rakentelua eikä erillisiä ansaesineitä (`docs/systems.md` 5.14).
+- Oveluus = **opportunismi**: maailma tarjoaa tilaisuudet (irtokivet, lajien väliset riidat, raadot, pimeys, äänet), pelaaja tunnistaa ja käyttää ne. Ei ansojen rakentelua eikä erillisiä ansaesineitä (`docs/core/systems.md` 5.14).
 - Välttely kasvattaa yhtä lailla kuin taistelu: huomaamatta ohittaminen, tarkkailu ja Arviointi antavat kokemusta.
 - Pako vaatii edun (rako, matala katto, pimeys, reviirin raja), ei pelkkää juoksua.
 
@@ -69,7 +69,7 @@ Seitsemän pilaria. Jokaisen uuden ominaisuuden on vahvistettava vähintään yh
 - **Ei seuraajia.** Liittolaiset ja asukkaat toimivat omista syistään ja auttavat paikaltaan (lepo, palvelut, tuki koettelemuksessa, avatut reitit). Tämä pätee myös finaaliin.
 
 ### P7. Yhtenäinen, synkkä, uskottava maailma
-- Tyylitelty ja yhtenäinen ulkoasu (`docs/style.md`): pimeys tehdään valaistuksella, ei tummilla tekstuureilla.
+- Tyylitelty ja yhtenäinen ulkoasu (`docs/core/style.md`): pimeys tehdään valaistuksella, ei tummilla tekstuureilla.
 - **"Sopii luontevasti"** on yleinen suunnittelusääntö: valo, kehys, portti tai rekvisiitta lisätään vain, jos paikalla on maailman sisäinen syy. Assettikitit käytetään kokonaisuuksina yhdessä paikassa.
 - Luola näyttää luonnon muovaamalta; rakennettu on raunioitunutta kiveä. Ulkomaailma on kontrasti: avoin taivas, valo, ihmisten jäljet.
 - UI on noir: hillitty, tekstiriveinä, väri vain merkityksellä.
@@ -140,7 +140,7 @@ Haarat johtavat selvästi erilaisiin pelityyleihin (voima, varjo, itiöt, suomut
 
 ## 8. Tarinan kehys
 
-Kanoninen pohja on käyttäjän käsikirjoitus `docs/story.md`. Sen kiinteät pisteet:
+Kanoninen pohja on käyttäjän käsikirjoitus `docs/core/story.md`. Sen kiinteät pisteet:
 - Pelaaja syntyy Kekäleen heimoon erivärisenä; väri on ennustuksen merkki mutta muistuttaa kirottuja. Päällikkö pelkää, shamaani julistaa pelaajan kirotuksi, ja hänet heitetään kuiluun.
 - Luolan karkotetut ovat oikeasti kirottuja ja sekaisin; pelaaja ei ole. Pelaaja on legendan mahdollisuus, ei valmis legenda.
 - Ulos pääsee ennen kuin jättiläisiä voi kohdata.
@@ -148,7 +148,7 @@ Kanoninen pohja on käyttäjän käsikirjoitus `docs/story.md`. Sen kiinteät pi
 - Myöhäisissä tehtävissä palataan luolaan voittamaan jättiläiset ja kukistetaan vuorten lohikäärmeet.
 - Loppu: hyökkäys helvettimaailmaan ja kosto Demon Kingille.
 
-**Agentin rajat tarinassa:** kiinteitä pisteitä ei muuteta. Aukot (kirouksen alkuperä, syvyyden vartijan merkitys, Demon Kingin luonne, helvettimaailman portti) täyttää agentti (käyttäjä 7.12.2026: vapaat kädet, kunhan käyttäjän suunta säilyy; `docs/kehityssuunnitelma_20h.md` luku 8): luonnos kirjoitetaan ensin tiedostoon `docs/tarina_luonnos.md` johdonmukaisuuden varmistamiseksi ja viedään sitten peliin. Teemat, joihin aukkojen täyttö nojaa:
+**Agentin rajat tarinassa:** kiinteitä pisteitä ei muuteta. Aukot (kirouksen alkuperä, syvyyden vartijan merkitys, Demon Kingin luonne, helvettimaailman portti) täyttää agentti (käyttäjä 7.12.2026: vapaat kädet, kunhan käyttäjän suunta säilyy; `docs/core/kehityssuunnitelma_20h.md` luku 8): luonnos kirjoitetaan ensin tiedostoon `docs/tarina_luonnos.md` johdonmukaisuuden varmistamiseksi ja viedään sitten peliin. Teemat, joihin aukkojen täyttö nojaa:
 - **Peili:** Demon King on pelaajan peilikuva: hänkin kehittyi, mutta pelolla ja muiden kustannuksella. Pelaaja kasvaa syömällä, selviytymällä ja oppimalla; päällikkö kasvoi ottamalla.
 - **Hylätyt:** luola on täynnä hylättyjä (kirotut, vanhat kuolleet, kivisukuisten unohtuneet vartijat). Pelaaja on ensimmäinen, joka nousee ylös.
 - **Kirous ja legenda ovat saman kolikon puolet:** se, mikä näytti kiroukselta, on mahdollisuus.
@@ -164,7 +164,7 @@ Kun suunnitelma ei kerro, miten jokin tehdään, kysy järjestyksessä:
 6. **Onko tämä pienin pelattava versio?** Yksi asia kerrallaan, peli pelattavana jokaisen vaiheen jälkeen.
 7. **Tehdäänkö se ensin aloitusalueelle tai yhteen paikkaan?** Järjestelmän uudet ominaisuudet viedään muualle vasta käyttäjän hyväksynnän jälkeen.
 
-Jos vastaus johonkin on "ei", muuta suunnitelmaa tai kirjaa kysymys `docs/kysymykset.md`:hen ja tee turvallisin vaihtoehto.
+Jos vastaus johonkin on "ei", muuta suunnitelmaa tai kirjaa kysymys `docs/core/kysymykset.md`:hen ja tee turvallisin vaihtoehto.
 
 ## 10. Laatutaso: tuotantotason indie-peli (käyttäjä 7.12.2026)
 
@@ -208,3 +208,4 @@ Ominaisuus tai alue on valmis, kun:
 - sen pelattavuus on käyttäjän pelitestattavissa, ja testiohje on spoileriton ("testaa uuden alueen ensimmäinen tunti, noin 40 min").
 
 "Pelitestaamatta" ei ole häpeä vaan tila. Se kirjataan aina.
+

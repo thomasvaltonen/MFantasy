@@ -2,7 +2,7 @@
 
 Usage: python tools/playtime_model.py [--md] [--write]
 
-Agents cannot play the game, so the 20 h target (docs/kehityssuunnitelma_20h.md)
+Agents cannot play the game, so the 20 h target (docs/core/kehityssuunnitelma_20h.md)
 is tracked with this model. Inputs:
   - data via tools/content_inventory.py (spaces, caches, nests, quests, dialogue)
   - debug/playthrough_report.json (route time of the walkthrough bot per region)

@@ -1,5 +1,5 @@
 extends GutTest
-## No area is locked (docs/suunnitelma_luola.md V3), so every way into a hard area must leave room to turn back: nothing may already have seen you where you arrive.
+## No area is locked (docs/plans/world/suunnitelma_luola.md V3), so every way into a hard area must leave room to turn back: nothing may already have seen you where you arrive.
 ## Prints the length of the route out and what lives along it (for the notes).
 
 
@@ -95,3 +95,4 @@ func test_route_out_is_measured() -> void:
 		r.get_parent().queue_free()
 		await get_tree().physics_frame
 	gut.p("ROUTE total %.0f m" % total)
+

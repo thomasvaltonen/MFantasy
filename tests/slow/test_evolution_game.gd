@@ -141,7 +141,7 @@ func test_save_and_load_roundtrip_in_game() -> void:
 	Save.delete()
 
 
-# --- Evoluutio on lepohetki (docs/systems.md): kestää, puolustuskyvytön, sama riskilaskenta kuin levossa ---
+# --- Evoluutio on lepohetki (docs/core/systems.md): kestää, puolustuskyvytön, sama riskilaskenta kuin levossa ---
 
 func _ready_to_evolve() -> void:
 	var run: RunState = GameState.run

@@ -134,7 +134,7 @@ var forest: ForestRoute   ## metsätie (outdoor_life.json patch -> strip): laaks
 static var open_strip: ForestRoute   ## nykyisen alueen metsätie: sillä ei ole navigointiverkkoa, joten olennot kulkevat siellä suoraan (Enemy._open_ground)
 
 
-## Metsätie osana ulkoaluetta (docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta ja kulkee noin 1 km kylään.
+## Metsätie osana ulkoaluetta (docs/plans/world/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta ja kulkee noin 1 km kylään.
 ## Alun maasto liukuu laakson reunan korkeuteen, ja tien päässä on tasainen aukio kylälle (Outdoor rakentaa kylän sille).
 func _build_strip() -> void:
 	var f: Dictionary = def["strip"]
@@ -630,7 +630,7 @@ func _environment() -> void:
 		env.ssao_enabled = true
 		env.ssao_intensity = 2.0
 	if def["cave"].has("look"):
-		# tyylitelty valaistus (docs/style.md): pehmeä sumu (ulkoalueella ohut päiväsumu, Outdoor), selvät kosketusvarjot
+		# tyylitelty valaistus (docs/core/style.md): pehmeä sumu (ulkoalueella ohut päiväsumu, Outdoor), selvät kosketusvarjot
 		if not def.has("outdoor"):
 			env.fog_density = 0.012
 		env.ssao_radius = 1.6
@@ -2605,3 +2605,4 @@ func _on_rest_visitor(pos: Vector3, source: Dictionary, close: bool) -> void:
 	var e := _start_roamer(r, false, spot)
 	if e != null:
 		e.hunt_player()
+

@@ -331,12 +331,46 @@
    "strike_at": 0.3,
    "attack_len": 0.667,
    "death_rot": [
+     0,
+     0,
+     180
+    ]
+   },
+  "cave_spider": {
+   "kind": "scene",
+   "spider_proc": true,
+   "scene": "res://assets/creatures/spider/base/spider.glb",
+   "texture": "res://assets/creatures/spider/base/spider_slag.png",
+   "scale": 0.066,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "yaw": 180,
+   "move_ref": 1.8,
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "jog": "walk",
+    "sprint": "walk",
+    "telegraph": "attack",
+   "hit": "hit",
+   "death": "death"
+   },
+   "loop": [
+    "idle",
+    "walk"
+   ],
+   "strike_at": 0.3,
+   "attack_len": 0.667,
+   "death_rot": [
     0,
     0,
     180
    ]
   },
-  "imp": {
+   "imp": {
   "kind": "scene",
   "ual": true,
   "scene": "res://assets/monsters/imp.glb",

@@ -62,7 +62,7 @@ func _ready() -> void:
 
 
 ## Pesän ulkoasu ja rakenne. Perusluokka on vain koti-ankkuri (paikka, asukkaat, kestävyys, vihjeet); jokainen uusi pesä on oma luokkansa
-## (`world/dens/`), joka ylikirjoittaa tämän eikä jaa muiden pesien geometriaa tai scenea (docs/decisions.md: pesä on elämäntavan jälki).
+## (`world/dens/`), joka ylikirjoittaa tämän eikä jaa muiden pesien geometriaa tai scenea (docs/core/decisions.md: pesä on elämäntavan jälki).
 ## Tämä oletus on vanhojen alueiden alustapesiä varten (lajikohtainen tyyli) ja uusitaan alue kerrallaan.
 func _build_den() -> void:
 	match style:
@@ -300,7 +300,7 @@ func _settle() -> void:
 				node.queue_free()   # alustan reunalla jyrkkä lattia: osa jätetään pois (ei leijuntaa)
 
 
-## Siirtymävyöhyke: pesän alusta sulautuu kallioon irtokivillä ja kosketusvarjolla (docs/style.md).
+## Siirtymävyöhyke: pesän alusta sulautuu kallioon irtokivillä ja kosketusvarjolla (docs/core/style.md).
 func _seams() -> void:
 	if not ground.is_valid():
 		return
@@ -634,7 +634,7 @@ func _trigger() -> void:
 					en.alarmed())
 
 
-# --- Hälytysportaat (docs/suunnitelma_ekosysteemi.md V2) -------------------------------------------------
+# --- Hälytysportaat (docs/plans/ecology/suunnitelma_ekosysteemi.md V2) -------------------------------------------------
 # 1 normaali, 2 epäily (olennon oma valppaus), 3 paikallinen: huomaaja ja `investigate` lähintä tulevat katsomaan,
 # 4 rajattu apu: taistelu pesän maalla tuo `reinforce` lisää jäähdytyksen välein, 5 koko pesä: ydin, linnakkeen vartija tai johtaja, valpas pesä.
 
@@ -782,3 +782,4 @@ func _org_tick(delta: float) -> void:
 		_full = false
 		_engaged.clear()
 		_sent.clear()
+

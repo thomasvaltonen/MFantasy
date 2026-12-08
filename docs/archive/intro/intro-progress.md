@@ -1,6 +1,6 @@
 # Intron edistymisloki (haara intro-cinematic)
 
-Lue tämä ennen jokaista kierrosta. Otoslista: `docs/intro-shotlist.md`. Kuvat: `debug/prologue/` (ei gitissä), parhaat `docs/intro-shots/`.
+Lue tämä ennen jokaista kierrosta. Otoslista: `docs/archive/intro/intro-shotlist.md`. Kuvat: `debug/prologue/` (ei gitissä), parhaat `docs/intro-shots/`.
 
 ## Työkalut
 - Kuvat: `godot --path . --resolution 1280x720 debug/prologue_shots.tscn -- debug/prologue/<etuliite> 1.5,6,9,...` (ajat sekunteina; hiljainen), sitten `python debug/prologue_montage.py <etuliite>` (kontaktiarkit).
@@ -38,3 +38,4 @@ Seuraavaksi: otos 3 (käsi), otos 10 (silmät), nousun loppu, täytevalot; sitte
 ### Kierros 4–6
 Kierros 4: avaus kertoo syntymän (kamera vauvassa, hengitys, ensimmäinen henkäys ja itku). Kierros 5: kapaloitu vauva (Meshy) otoksissa 1–6 ja käsien lähikuva otoksen 3 lopussa (16 s). Kierros 6: kuilun reunan seinä Meshy-kalliokielekkeistä, pystysuunnassa toistuva seinäpylväs pudotuksessa, vauvan valo seuraa putoamista. Luolan sisäänkäynti ja vuori ulkoalueelle (ei introon).
 Avoimet: reunan lattia (tasainen sininen), työntö puuttuu, otos 10 silmät, nousun loppu tummuu; arvioija ajamatta kierrosten 4–6 jälkeen. Dialogi aloitettu: tekstitason ideointi kohtauksista käyttäjän kanssa (ks. keskustelu).
+

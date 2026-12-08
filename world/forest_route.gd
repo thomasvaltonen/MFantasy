@@ -2,7 +2,7 @@ class_name ForestRoute
 extends Node3D
 ## A long forest road (about 1 km) as its own terrain strip: 25 m chunks with a heightfield mesh (path tinted sand), one MultiMesh per tree species per
 ## chunk (visibility range culls far chunks), and collision streamed around the player (terrain trimesh within STREAM_R, trunk colliders within TRUNK_R).
-## Measured in docs/forest_proto.md (about 110-130 fps at ~3900 trees on an integrated GPU). The road winds gently along +x.
+## Measured in docs/plans/tech/forest_proto.md (about 110-130 fps at ~3900 trees on an integrated GPU). The road winds gently along +x.
 
 const CHUNK := 25.0
 const HALF_W := 60.0
@@ -29,7 +29,7 @@ var start_blend := 0.0
 var seam: Array = []          ## [[z, korkeus], ...] nousevassa z-järjestyksessä (paikalliset koordinaatit)
 var end_flat: Dictionary = {}
 var road_end := INF           ## tien mutkittelu loppuu tähän x:ään
-## Metsän huoneet (docs/suunnitelma_metsa_hauska.md): {id, x, off, r, flat?, hall?, path? (oletus true)}. Aukio = puuton, latvuskatossa aukko
+## Metsän huoneet (docs/plans/world/suunnitelma_metsa_hauska.md): {id, x, off, r, flat?, hall?, path? (oletus true)}. Aukio = puuton, latvuskatossa aukko
 ## (jättipuut vähintään r + 7 m päässä); sali (hall) = vain isoja jättipuita väljästi; flat = tasoitettu maa (leiri). Jokaiseen johtaa sivupolku tieltä.
 var rooms: Array = []
 var side_paths: Array = []    ## [[a: Vector2, b: Vector2], ...] paikallisina, laskettu buildissa
@@ -460,3 +460,4 @@ func streamed_terrain_chunks() -> int:
 
 func streamed_trunk_chunks() -> int:
 	return _trunk_bodies.size()
+

@@ -1,5 +1,5 @@
 extends GutTest
-## r3 liskojen heimopesä (docs/suunnitelma_heimot.md kohta 7): hydra johtaa, heimo kattaa eteläpuoliskon (noin 10 tilaa, kolme
+## r3 liskojen heimopesä (docs/plans/ecology/suunnitelma_heimot.md kohta 7): hydra johtaa, heimo kattaa eteläpuoliskon (noin 10 tilaa, kolme
 ## siirtokuntaa sotureineen); hämähäkkiheimo asuu luoteisnurkassa.
 
 var reg: Region
@@ -60,3 +60,4 @@ func test_the_spider_tribe_lives_in_the_north_west_corner() -> void:
 	for e in web:
 		var p: Vector3 = (e as Enemy).global_position
 		assert_true(p.x < 0.0 and p.z > 5.0, "hämähäkkiheimo luoteisnurkassa: %s %s" % [e.monster_id, str(p)])
+

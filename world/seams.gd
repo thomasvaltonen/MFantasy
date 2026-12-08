@@ -1,6 +1,6 @@
 class_name Seams
 extends RefCounted
-## Siirtymävyöhykkeet (docs/style.md): rakennelman, pesän, maamerkin tai ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa tai sammalta,
+## Siirtymävyöhykkeet (docs/core/style.md): rakennelman, pesän, maamerkin tai ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa tai sammalta,
 ## ja kosketuskohta tummuu, jotta mikään ei näytä asetetulta luolan päälle. Kaikki osat asetetaan lattiaan annetulla ground-funktiolla.
 
 const PALETTE_STONE := Color(0.34, 0.30, 0.27)

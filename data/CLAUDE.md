@@ -2,7 +2,7 @@
 
 Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei avaa tätä kansiota, joten tänne saa kirjata sisältöön liittyviä sijoitussääntöjä. Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoite: pelaaja yllättyy, mutta jälkikäteen yllätys tuntuu reilulta.
 
-**Spoilerisääntö:** älä kerro sisältöä käyttäjälle chatissa, commit-viesteissä, README:ssä, CLAUDE.md:ssä tai docs/decisions.md:ssä. Raportoi vain järjestelmätasolla ja lukumäärinä.
+**Spoilerisääntö:** älä kerro sisältöä käyttäjälle chatissa, commit-viesteissä, README:ssä, CLAUDE.md:ssä tai docs/core/decisions.md:ssä. Raportoi vain järjestelmätasolla ja lukumäärinä.
 
 ## Yleiset säännöt
 - Kaikki sisältö on dataa; koodissa ei ole taitojen, evoluutioiden, vihollisten, esineiden, alueiden, hahmojen tai repliikkien nimiä. Tasapainoluvut ovat `balance.json`:ssa.
@@ -28,7 +28,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - Pieniä salaisuuksia: piilotettuja reittejä, harvinaisia lajeja ja esineitä, jotka avaavat taitoja tai evoluutioehtoja.
 - **Seuraajia (jäsenet seuraavat pelaajaa) ei toteuteta**, ellei käyttäjä nimenomaisesti pyydä.
 
-- **Ryhmittymät ja reviirit (6.12.2026):** jokaisella luolan kulkijalla on alueella oman ryhmittymänsä koti (pesä, heimon kammio tai jättiläinen); kulkijan kotipaikka on enintään 2 tilan ja reitin pää enintään 3 tilan päässä kodista; samassa tilassa ei kulje kahden ryhmittymän kulkijoita. Yhden ryhmittymän alue on kokonaan sen reviiriä. Yksinäiset vartijat ja jättiläiset ovat poikkeuksia, samoin reviirien välissä elävät yksinäiset (`between: true` spaces.json:ssa: yksinäiset saaliit, eksyneet, raadonsyöjät; eivät tarvitse ryhmittymän kotia alueella mutta eivät asu vieraan ryhmittymän kodin vieressä; 6.12.2026, docs/suunnitelma_ekosysteemi.md). Kohtaamisryhmät (partio, metsästyspari, raadonsyöjät) ja pesäluokat ovat `data/organization.json`:ssa. Rinnakkaiselo vain perustellusti (liitto, raja, yhteinen uhka) ja kirjataan dataan kommenttina. Testi: `tests/fast/test_faction_territories.gd`.
+- **Ryhmittymät ja reviirit (6.12.2026):** jokaisella luolan kulkijalla on alueella oman ryhmittymänsä koti (pesä, heimon kammio tai jättiläinen); kulkijan kotipaikka on enintään 2 tilan ja reitin pää enintään 3 tilan päässä kodista; samassa tilassa ei kulje kahden ryhmittymän kulkijoita. Yhden ryhmittymän alue on kokonaan sen reviiriä. Yksinäiset vartijat ja jättiläiset ovat poikkeuksia, samoin reviirien välissä elävät yksinäiset (`between: true` spaces.json:ssa: yksinäiset saaliit, eksyneet, raadonsyöjät; eivät tarvitse ryhmittymän kotia alueella mutta eivät asu vieraan ryhmittymän kodin vieressä; 6.12.2026, docs/plans/ecology/suunnitelma_ekosysteemi.md). Kohtaamisryhmät (partio, metsästyspari, raadonsyöjät) ja pesäluokat ovat `data/organization.json`:ssa. Rinnakkaiselo vain perustellusti (liitto, raja, yhteinen uhka) ja kirjataan dataan kommenttina. Testi: `tests/fast/test_faction_territories.gd`.
 - **Johtaja ja seuraajat:** pesän johtaja (`leader`) ja heimon johtaja rohkaisevat lähellä olevia saman joukon jäseniä (eivät pakene), ja johtajan kaatuminen hajottaa lähellä olevat seuraajat hetkeksi pakoon (`ecology.json` awareness `leader_radius`, `leader_rout_s`); mielettömät (`fearless`) eivät reagoi.
 
 ## Alueet: gen_regions.js-työnkulku
@@ -80,7 +80,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei av
 - **Reagointi:** hiipimällä pääsee pidemmälle (nukkujat ja valo/ääni), tuhottu pesä pysyy tuhottuna (ei väijytä, ei varoita), ja pelaajan kehittyessä heikommat lajit pakenevat (ekologian `rank`).
 - **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
 
-## Tyyli ja saumat (docs/style.md)
+## Tyyli ja saumat (docs/core/style.md)
 - **Siirtymävyöhyke on yleissääntö:** jokaisen rakennelman, pesän, maamerkin ja ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa, sammalta tai lajille ominaista materiaalia (`world/seams.gd`: `scatter`, `contact_shadow`), ja kosketuskohta tummuu. Uusi rakennelma ilman siirtymävyöhykettä ei ole valmis.
 - Rakennetut osat saavat olla osittain kallion sisässä (huoneen perällä sortunut kiviröykkiö, pylväät jatkuvat kattoon). Aarrehuoneet ovat suljettuja palakokoonpanoja pyöristetyn SDF-tyhjän tilan sisällä (`cave.rooms`, reunus 2 m); huoneen sisään ei saa jäädä luolan pintaa (ei kallioröykkiöitä sisällä), ja uusi variaatio lisätään palojen yhdistelmänä `data/rooms.json`:iin.
 - Alueen ulkoasu: `cave.look` (väripaletti ja kuvion mittakaava) ottaa käyttöön tyylitellyn luolashaderin (`world/cave_stylized.gdshader`). Aloitusalue on valmis; muille alueille tyyli viedään vasta hyväksynnän jälkeen. Pehmeämpi kohina: `cave.noise` (`amp_small` pieni).

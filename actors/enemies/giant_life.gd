@@ -1,6 +1,6 @@
 class_name GiantLife
 extends RefCounted
-## A giant that does not care about small things (data/monsters.json `attention`, temper "indifferent"; docs/suunnitelma_luola.md V1).
+## A giant that does not care about small things (data/monsters.json `attention`, temper "indifferent"; docs/plans/world/suunnitelma_luola.md V1).
 ## Unprovoked it sleeps, feeds and walks its home. Near it: it turns to look (notice_m), stops, growls and shakes the ground (warn_m), and only something
 ## inside anger_m for anger_hold_s, a hit, a stone that strikes it or food taken from under it makes it attack. It gives up when the player is far, out of
 ## sight long enough, or it has strayed too far from home, and then goes back to what it was doing.
@@ -200,3 +200,4 @@ func calm_down() -> void:
 	e.sleeping = false
 	_phase_t = float(cfg["return_s"])
 	_goal = e.presence_anchor
+

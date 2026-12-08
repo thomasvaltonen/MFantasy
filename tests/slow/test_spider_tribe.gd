@@ -1,5 +1,5 @@
 extends GutTest
-## r2 hämähäkkien heimopesä (docs/suunnitelma_heimot.md): emo ja kuningatar, laaja hierarkia, kuningattaren kuolema herättää emon,
+## r2 hämähäkkien heimopesä (docs/plans/ecology/suunnitelma_heimot.md): emo ja kuningatar, laaja hierarkia, kuningattaren kuolema herättää emon,
 ## golemvartio suuttuu, kun pelaaja tuo hämähäkkejä sen luo (ensin hämähäkit, sitten pelaaja).
 
 var reg: Region
@@ -83,3 +83,4 @@ func test_golem_watch_turns_on_spiders_brought_by_the_player_first() -> void:
 		assert_true((e as Enemy).provoked, "koko vartio suuttuu myös pelaajalle")
 	assert_eq(golems[1]._prey, spider, "kohteena ensin hämähäkki")
 	assert_false(Factions.at_war("stone_kin", "weavers"), "ei sotaa: vain jännite")
+

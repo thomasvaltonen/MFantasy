@@ -1,4 +1,4 @@
-// Encounter census (docs/suunnitelma_ekosysteemi.md): every fight spot of a region measured in the game (debug/encounter_probe.tscn), one Godot run each.
+// Encounter census (docs/plans/ecology/suunnitelma_ekosysteemi.md): every fight spot of a region measured in the game (debug/encounter_probe.tscn), one Godot run each.
 // Use: node tools/encounter_census.js [region=r1] [seed=1] [parallel=3] [open|sneak]
 // sneak: the pick-off chain (debug/encounter_probe.gd): sneak kills one by one until someone catches the player; picked = how many fell first.
 // Written as <region>_s<seed>_sneak.json.

@@ -1,7 +1,7 @@
 class_name UiFx
 extends RefCounted
 ## UI:n liike, ääni ja syvyys yhdessä paikassa: paneelin avaus/sulku (häivytys, 0,18 s ease-out), painikkeiden hover ja äänet.
-## Äänitunnukset (ui_hover, ui_click, ui_open, ui_close, ui_error, ui_reward) ovat tulossa: `Sfx.play` ohittaa puuttuvat tunnukset hiljaa (lista: docs/ui_sounds.md).
+## Äänitunnukset (ui_hover, ui_click, ui_open, ui_close, ui_error, ui_reward) ovat tulossa: `Sfx.play` ohittaa puuttuvat tunnukset hiljaa (lista: docs/plans/ui/ui_sounds.md).
 
 const OPEN_T := 0.18
 const HOVER_T := 0.12

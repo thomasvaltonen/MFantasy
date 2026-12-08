@@ -1,5 +1,5 @@
 extends GutTest
-## r5 kirottujen torni (docs/suunnitelma_r5.md): riivatut juurella, puhuvat hahmot keski- ja yläkerroksessa, toisen legendan merkit,
+## r5 kirottujen torni (docs/plans/world/suunnitelma_r5.md): riivatut juurella, puhuvat hahmot keski- ja yläkerroksessa, toisen legendan merkit,
 ## keskikerroksen selväjärkisten tappo kasvattaa laskuria (Portaiden vartijan ehto).
 
 var reg: Region
@@ -38,7 +38,7 @@ func test_only_the_thrown_live_in_the_tower() -> void:
 
 
 func test_speakers_stand_on_their_floors() -> void:
-	var want := {"cursed_counter": [21.0, 27.0], "cursed_keeper": [29.0, 35.0], "cursed_whisperer": [37.0, 45.0]}   # versio 2 (docs/suunnitelma_torni.md): 2., 3. kerros ja huippu
+	var want := {"cursed_counter": [21.0, 27.0], "cursed_keeper": [29.0, 35.0], "cursed_whisperer": [37.0, 45.0]}   # versio 2 (docs/plans/world/suunnitelma_torni.md): 2., 3. kerros ja huippu
 	var found := {}
 	for e in _mine():
 		for c in (e as Node).get_children():
@@ -112,3 +112,4 @@ func test_hidden_cache_and_the_way_down_from_the_summit() -> void:
 	assert_gt(float(w["y"]) - bottom, 1.5, "allas on uintisyvä")
 	var top := sdf.floor_y(wc.normalized().x * 6.0, wc.normalized().y * 6.0, 48.0, 30.0, 0.05)
 	assert_gt(top - float(w["y"]), 25.0, "laki on altaan yläpuolella")
+

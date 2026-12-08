@@ -233,7 +233,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.solid(-27, 8.0, 11.0, 12.5, 10.0, 1.3);
   // kattoaukko (kuunvalo) kammiossa C
   c.tube([[8, 12, -8], [8, 40, -8], [8, 60, -8]], [2.4, 2.6, 3.0]);
-  // ---- Laajennus (23.11.): 16 uutta kammiota (10 maatasolla, 6 yläkerroksessa); suunnitelma docs/ehdotus_aloitusalue_laajennus.md ----
+  // ---- Laajennus (23.11.): 16 uutta kammiota (10 maatasolla, 6 yläkerroksessa); suunnitelma docs/plans/proposals/ehdotus_aloitusalue_laajennus.md ----
   // Oma satunnaisgeneraattori (r3) ja lisäys vasta vanhan geometrian jälkeen: vanhat kammiot ja käytävät pysyvät samoina (luolan `min` lukitaan alla).
   {
     let s3 = 31337; const r3 = () => { s3 = (s3 * 1103515245 + 12345) & 0x7fffffff; return s3 / 0x7fffffff; };
@@ -337,7 +337,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.cave.tubes.push({ points: [[-38.6, 4.4, 4.8], [-39.0, 6.3, 12.8], [-45.4, 8.9, 14.4]], radius: [2.6, 2.6, 2.6] });
   R.r1.cave.tubes.push({ points: [[-40.4, 4.4, -3.4], [-44.0, 6.4, -9.0], [-48.0, 8.9, -15.6]], radius: [2.6, 2.6, 2.6] });
   R.r1.glows = glows;
-  R.r1.caches = [{ pos: [-29.7, -17.5], y: 5.1, hoard: { equipment: 0 }, items: { mineral: 3 }, map: true, style: 'remains' }, { pos: [-22, 44], hoard: { equipment: 0 }, items: { mineral: 4 }, gear: ['charm_tooth'], egg: 'sleeper', yaw_deg: 30 }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }, { pos: [17, 40], hoard: { equipment: 1 }, items: { mineral: 2 }, egg: 'supper' }];   // 7.12.: two of the three are one-off scenes (data/stashes.json eggs; user: caches more like easter eggs, not all)   // kartta ja kiviaines ovat samassa kätkössä
+  R.r1.caches = [{ pos: [-29.7, -17.5], y: 5.1, hoard: { equipment: 0 }, items: { mineral: 3 }, map: true, style: 'remains' }, { pos: [-22, 44], hoard: { equipment: 1 }, items: { mineral: 4 }, gear: ['charm_tooth'], egg: 'sleeper', yaw_deg: 30 }, { pos: [-49.8, 8.6], hoard: { equipment: 1 } }, { pos: [17, 40], hoard: { equipment: 1 }, items: { mineral: 2 }, egg: 'supper' }];   // 7.12.: two of the three are one-off scenes (data/stashes.json eggs; user: caches more like easter eggs, not all)   // kartta ja kiviaines ovat samassa kätkössä
   R.r1.spaces = spaces;
   R.r1.space_links = SPD.links.concat(SPACE_LINKS_EXTRA);
   R.r1._lt = linkTubes;
@@ -423,7 +423,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r2.cave = c.bounds({ ymin: -16, ymax: 36 }); R.r2.cave.bounds.min = b2min.map((v, i) => { const need = R.r2.cave.bounds.min[i]; return i === 1 || need >= v ? v : +(v - Math.ceil((v - need) / 0.7) * 0.7).toFixed(2); });   // laajentuu vain kokonaisina soluina (ruudukko ei siirry)
   setTransition("r2", "from_r1", sW); R.r2.transitions.find(x => x.id === "from_r1").blend = 30; setTransition("r2", "to_r3", sE); setTransition("r2", "to_r4", sS);
   R.r2.spawn = [-44, 9];
-  // 3.12.2026 (docs/suunnitelma_heimot.md): emo (Elder Spider, siirretty r5:ltä) alimmassa salissa L, kuningatar (Glowing Widow) omassa siivessään X; kuningattaren kuolema herättää ja raivostuttaa emon (`avenges`)
+  // 3.12.2026 (docs/plans/ecology/suunnitelma_heimot.md): emo (Elder Spider, siirretty r5:ltä) alimmassa salissa L, kuningatar (Glowing Widow) omassa siivessään X; kuningattaren kuolema herättää ja raivostuttaa emon (`avenges`)
   R.r2.giants = [
     { id: "g1", species: "elder_spider", pos: [4, 9], y: -7, cache_at: [1.5, 7], hoard: { equipment: 3 }, avenges: "g2" },   // flat floor in the hall (the default offset lands on a slope)
     { id: "g2", species: "widow_giant", pos: [-26, -38], y: 0, cache_at: [-26, -33], hoard: { equipment: 3 } },   // on the dais of the widow's hall X
@@ -574,7 +574,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r4.landmarks = [{ kind: "markers", pos: [6, 7] }, { kind: "dwarf_hall", pos: [-50, 10], y: 7.8 }];
 }
 
-// ---------- r5: hullujen goblinien torni, versio 2 (6.12.2026, docs/suunnitelma_torni.md): luonnon kalliotorni korkeassa ontelossa ----------
+// ---------- r5: hullujen goblinien torni, versio 2 (6.12.2026, docs/plans/world/suunnitelma_torni.md): luonnon kalliotorni korkeassa ontelossa ----------
 // Ontelo (sali 0) korvaa version 1 kehät, spiraalit, keskikuilun ja yläsalin; vanhat alatason kammiot (B, C, D) jäävät ontelon pohjan laidoille.
 // Torni on kalliopilari (pystykapseli: sisus on kohinaltaan tyyni, joten kaiverrukset pysyvät muodossaan) ja sen kyljessä kohinallisia
 // kallioulokkeita (juuren levennys, kylkikielekkeet). Nousu on pilarin kylkeen kaiverrettu hyllypolku (myöhäinen kaiverrus, bores), joka kiertää
@@ -664,7 +664,7 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
     if (sp.glow) glows5.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces5[k] = sp;
   }
-  R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
+  R.r5.giants = [];   // 3.12.2026: Elder Spider siirretty r2:lle (docs/plans/ecology/suunnitelma_heimot.md); r5 suunnitellaan kirottujen torniksi
   R.r5.spaces = spaces5; R.r5.space_links = SP5.links; R.r5._lt = {}; R.r5.glows = glows5;
   const sA = stub(c, [0, -40], 11.5, [0, -1], 10, "overhang", -1);
   // yksisuuntainen paluu huipulta (T4, 6.12.): syvä allas ontelon pohjalla laen itäreunan alla; pudotus veteen, uiden rantaan (pudotusvahinkoa ei ole)
@@ -679,7 +679,7 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
   // valo (T5 tarkentaa): kylmä kajo ontelon katon raosta tornin laen yllä (vihje "ylös ja ulos"); kristallit vain ontelon seinissä
   R.r5.lights = [{ pos: [3, 48, -2], color: [0.55, 0.7, 1.0], energy: 6, range: 30 }, { pos: [-19, 13, 9], color: [0.7, 0.5, 1.0], energy: 7, range: 24 }];   // T5: kristallivaloista vain yksi (suunnitelma: juuri pimeä, valo selväjärkisten tulista ja laen raosta)
   R.r5.landmarks = [{ kind: "camp", pos: [-17, 0] },
-    // toisen legendan merkit (docs/suunnitelma_r5.md): juuri, kerros 3 (laskijan seinä), laki ja tyhjä makuusija; y = kerroksen lattia (tornin kerrokset ovat päällekkäin)
+    // toisen legendan merkit (docs/plans/world/suunnitelma_r5.md): juuri, kerros 3 (laskijan seinä), laki ja tyhjä makuusija; y = kerroksen lattia (tornin kerrokset ovat päällekkäin)
     { kind: "mark_root", pos: [2, -33], y: 5.7 }, { kind: "mark_mid", pos: [-1.4, 1.4], y: +(tf.O[1] - 3.2).toFixed(2) }, { kind: "mark_top", pos: [2.6, -2.2], y: +(tf.P[1] - 3.2).toFixed(2) }, { kind: "stone_bed", pos: [-2.4, 2.0], y: +(tf.P[1] - 3.2).toFixed(2) },
     // kerroksen 3 hiillos (T2): selväjärkisten tuli ikkunan puolella, tornin ensimmäinen turvallinen lepopaikka
     { kind: "hearth", pos: [1.0, 1.1], y: +(tf.O[1] - 3.2).toFixed(2) },
@@ -963,13 +963,13 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     n.species = np.species; n.status = np.status; n.nest_type = np.type; n.space = np.space; n.territory = np.territory;
     if (np.status === "abandoned") { n.start = 0; n.cap = 1; n.guards = 0; delete n.leader; }
     const [hx, hy, hz, rx, rz] = sp[np.space].hall;
-    // Jokainen pesämuoto on oma sijoittelusääntönsä ja oma rakenteensa (docs/decisions.md: pesä on elämäntavan jälki, ei huonetyyppi).
+    // Jokainen pesämuoto on oma sijoittelusääntönsä ja oma rakenteensa (docs/core/decisions.md: pesä on elämäntavan jälki, ei huonetyyppi).
     // Yhteistä on vain koti-ankkuri `n.pos` (asukkaiden läsnäolon syy) ja sen pieni tasainen merkkilaatta (`platforms`, lattiakorkeuden leivonta).
     const ctx = { np, id, n, cave, sp, links, RID };
     if (!DENS[np.den]) throw new Error("tuntematon pesämuoto: " + np.den);
     DENS[np.den](ctx);
     n.den.kind = np.den;
-    for (const k of ["cap", "start", "guards"]) if (np[k] !== undefined) n[k] = np[k];   // nest size set in spaces.json wins (docs/suunnitelma_ekosysteemi.md V5: nest tiers)
+    for (const k of ["cap", "start", "guards"]) if (np[k] !== undefined) n[k] = np[k];   // nest size set in spaces.json wins (docs/plans/ecology/suunnitelma_ekosysteemi.md V5: nest tiers)
     if (np.platform_r) n.platform_r = np.platform_r;   // pienen kammion pesä: leveämpi tasainen alusta (r5 n2, test_region_layout)
     if (np.style) n.style = np.style;
     cave.platforms.push({ center: [n.pos[0], n.pos[2]], y: n.pos[1], radius: n.platform_r || 1.6, height: 3.0 });
@@ -997,7 +997,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     const via = (w.route_via || []).map(k => [sp[k].hall[0], sp[k].hall[2]]);   // välipisteet: kulkija käy tilat järjestyksessä ja palaa
     const out = { id: w.id, species: w.species, space: w.space, pos: [a[0] + off[0], a[2] + off[1]], route: via.concat([[g[0], g[2]]]) };
     if (w.temper) out.temper = w.temper;
-    if (w.madness !== undefined) out.madness = w.madness;   // hulluuden kerroin (selkeys kerroksittain, docs/suunnitelma_torni.md kohta 6; 0 = ei kohtauksia)
+    if (w.madness !== undefined) out.madness = w.madness;   // hulluuden kerroin (selkeys kerroksittain, docs/plans/world/suunnitelma_torni.md kohta 6; 0 = ei kohtauksia)
     if (w.stay) out.stay = true;   // pysyy kotipaikallaan (puhuvat hahmot ja vartiopaikat)
     if (w.talk) out.talk = w.talk;   // puhuttava hahmo: { dialogue, name } (data/dialogue.json)
     if (w.kill_counter) out.kill_counter = w.kill_counter;   // tappo kasvattaa tätä laskuria (dialogin ehdot)   // a single individual may warn first instead of charging

@@ -49,7 +49,7 @@ func test_game_credits_file_has_only_used_pack_names() -> void:
 	assert_true("Quaternius" in t and "Poly Haven" in t)
 
 
-# --- Uudelleensuunnittelu (docs/suunnitelma_ulkoalue.md, O1-O8) ---
+# --- Uudelleensuunnittelu (docs/plans/world/suunnitelma_ulkoalue.md, O1-O8) ---
 
 func test_route_is_free_of_trees_and_forest_lines_it() -> void:
 	var o: Outdoor = region.outdoor
@@ -113,3 +113,4 @@ func test_site_clearings_are_forest_free() -> void:
 		var c := Vector2(float(st["pos"][0]), float(st["pos"][1]))
 		for p in o.tree_points:
 			assert_gt((p as Vector2).distance_to(c), float(st.get("clear", 7.0)) - 0.01, "%s: aukio on puuton" % str(st["kind"]))
+

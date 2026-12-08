@@ -1,6 +1,6 @@
 extends GutTest
-## The first giant a player can meet (docs/suunnitelma_luola.md V2): it lives in the second area, calm, under the main route, with side passages it cannot enter.
-## 3.12.2026: the second area is the spider tribe nest with two giants (mother g1 and queen g2, docs/suunnitelma_heimot.md); these checks follow the mother.
+## The first giant a player can meet (docs/plans/world/suunnitelma_luola.md V2): it lives in the second area, calm, under the main route, with side passages it cannot enter.
+## 3.12.2026: the second area is the spider tribe nest with two giants (mother g1 and queen g2, docs/plans/ecology/suunnitelma_heimot.md); these checks follow the mother.
 
 var _region: Region
 
@@ -84,3 +84,4 @@ func _mother() -> Enemy:
 		if str((n as Enemy).get_meta("giant_id", "")) == "g1":
 			return n
 	return null
+

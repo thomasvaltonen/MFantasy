@@ -426,6 +426,34 @@
     "rough_walls": true
    },
    "bio": [
+     "climbs",
+     "ambush",
+     "warm"
+    ]
+   },
+  "cave_spider": {
+   "rank": 2.8,
+   "diet": [
+    "corpse"
+   ],
+   "prey": [
+    "ember_goblin",
+    "cinder_imp"
+   ],
+   "active": [
+    17,
+    6
+   ],
+   "birth_per_hour": 0.25,
+   "hunt_rate": 0.01,
+   "nest_style": "web",
+   "habitat": {
+    "nest_type": "kolo",
+    "min_shelter": 0.5,
+    "dark": true,
+    "rough_walls": true
+   },
+   "bio": [
     "climbs",
     "ambush",
     "warm"

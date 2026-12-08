@@ -1,6 +1,6 @@
 # Ikonien tyyliohje (22.11.2026)
 
-Tavoite: taito- ja esineikonit, jotka erottuvat pienenä, sopivat noir-käyttöliittymään (`docs/style.md`) ja näyttävät yhtenäiseltä sarjalta. Tämä ohje kuvaa tyylin niin, että sen voi antaa kuvantekijälle tai tekoälytyökalulle sellaisenaan.
+Tavoite: taito- ja esineikonit, jotka erottuvat pienenä, sopivat noir-käyttöliittymään (`docs/core/style.md`) ja näyttävät yhtenäiseltä sarjalta. Tämä ohje kuvaa tyylin niin, että sen voi antaa kuvantekijälle tai tekoälytyökalulle sellaisenaan.
 
 ## Yhteiset periaatteet
 - **Luettavuus ensin:** yksi selkeä pääsymboli keskellä, täyttää noin 70–80 % ruudusta. Ikonin pitää tunnistua 40 px:n koossa. Ei pientä yksityiskohtaa, jota ei näe pienenä.
@@ -44,3 +44,4 @@ Tavoite: taito- ja esineikonit, jotka erottuvat pienenä, sopivat noir-käyttöl
 
 ## Valmiin tekoälykehotteen pohja (taito)
 "Fantasy game skill icon, single central symbol of [symboli], dark gritty painted style, glowing [värin] aura, near-black background with vignette, high contrast, simplified shapes that read at 32 px, no text, no frame, no human faces."
+

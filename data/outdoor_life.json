@@ -170,7 +170,7 @@
     }
    ],
    "strip": {
-    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä. 4.12. ilta: huoneet (`rooms`, docs/suunnitelma_metsa_hauska.md): aukiot sivupolkujen päässä, sali (hall) ja leiri (ember_camp) metsässä. Huoneiden sisältö (V1, docs/suunnitelma_ulkomaailma_tunti.md): `sites` voi viitata huoneeseen [huone, dx, dz]; `caches` kätköt ja arkut kaistalla (Region._strip_caches); kulkijoiden `tempers`, `when`, `hours`, `chance` (Region.wanderer_present).",
+    "_comment": "Metsätie osana ulkoaluetta (4.12.2026, docs/plans/world/suunnitelma_metsatie.md): kaista alkaa laakson itäreunan solasta `pass` (maailman x, z) ja kulkee +x-suuntaan; koordinaatit ovat kaistan omia (x tien suunnassa, z poikkeama tien keskilinjasta). Kylä on tien päässä (`village_x`). 4.12. ilta: tie lyhennetty noin 400 m:iin (käyttäjä: liian pitkä); kohteiden x skaalattu 0,4:llä. 4.12. ilta: huoneet (`rooms`, docs/plans/world/suunnitelma_metsa_hauska.md): aukiot sivupolkujen päässä, sali (hall) ja leiri (ember_camp) metsässä. Huoneiden sisältö (V1, docs/plans/community/suunnitelma_ulkomaailma_tunti.md): `sites` voi viitata huoneeseen [huone, dx, dz]; `caches` kätköt ja arkut kaistalla (Region._strip_caches); kulkijoiden `tempers`, `when`, `hours`, `chance` (Region.wanderer_present).",
     "pass": [
      70,
      14

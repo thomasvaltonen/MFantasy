@@ -43,7 +43,7 @@ Järjestys on sama kuin numerointi; jokaisen osan jälkeen peli on pelattava. Jo
 | O5 Luolansuun kerronta | Laudoitettu kaivoksen suu, kiskot, murtuneet kärryt, tarjoukset ja varoituskivet; tutkittavat tekstit (`props.json` `inspect`) | `data/props.json`, `world/outdoor.gd` tai oma kokonaisuus (`world/landmark.gd`) | Proppitarkistus; F-tutkinta toimii; kuva aukiolta |
 | O6 Sivupoukamat | 2–3 umpikujaa metsässä (esim. (14,−14), (34,10)): pieni aukio ja löydettävä (tutkittava esine, leirin jäänteet, näköalapaikka) | `tools/gen_regions.js`, `world/outdoor.gd` | Poukamat saavutettavissa; kuva jokaisesta |
 | O7 Kylä | Puolet taloista hylättyjä (luukut kiinni), kaivon kuiva ämpäri, portti ja kyltti (teksti datassa), asukkaiden paikat valmiiksi (dialogi kuuluu näytökseen II) | `world/outdoor.gd`, `data/outdoor_assets.json` | `test_outdoor` (talojen määrä, portin kohta), audit |
-| O8 Viimeistely | Kuvat kaikista kohdista, `test_outdoor` laajennus, CLAUDE.md ja decisions.md, `docs/suunnitelma_ulkoalue.md` merkitään toteutetuksi | testit, dokumentit | Koko `slow`/audit ennen vientiä |
+| O8 Viimeistely | Kuvat kaikista kohdista, `test_outdoor` laajennus, CLAUDE.md ja decisions.md, `docs/plans/world/suunnitelma_ulkoalue.md` merkitään toteutetuksi | testit, dokumentit | Koko `slow`/audit ennen vientiä |
 
 Riippuvuudet: O1 → O2 → O3; O4 vaatii O1:n; O5–O7 ovat toisistaan riippumattomia O1:n jälkeen. Pelitestaus (käyttäjä): reitin luettavuus (löytääkö kylään ilman ohjetta), mittakaava, metsän tiheys ja valon suunta; aloitetaan tarkistus O1–O3:n jälkeen.
 

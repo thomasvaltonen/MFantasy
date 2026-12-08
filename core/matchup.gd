@@ -1,6 +1,6 @@
 class_name Matchup
 extends RefCounted
-## One player form against one species, from data only (docs/suunnitelma_luola.md V5): hits the player survives, win chance in a fair fight and when
+## One player form against one species, from data only (docs/plans/world/suunnitelma_luola.md V5): hits the player survives, win chance in a fair fight and when
 ## the creature is caught unaware. Fights are repeated with random misses and dodges (fixed seed), so the numbers are repeatable but rough: no movement,
 ## no skills beyond the form's own stats, no terrain. Assumptions: balance.json `matchup`.
 
@@ -102,3 +102,4 @@ static func of_class(cls: String) -> Array:
 		if m is Dictionary and str(m.get("size_class", "")) == cls:
 			out.append(id)
 	return out
+

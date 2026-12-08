@@ -102,14 +102,14 @@
      "shade_spider",
      "brood_warden",
      "reaver_spider",
-     "elder_spider"
+     "elder_spider",
+     "cave_spider"
     ],
    "goal": "hunt",
    "desc": "Silent hunters who keep the dark as their own.",
    "form_affinity": -10
   },
-  "stone_kin": {
-   "name": "Stone Kin",
+  "stone_kin": {   "name": "Stone Kin",
    "species": [
     "young_golem",
     "earth_golem",

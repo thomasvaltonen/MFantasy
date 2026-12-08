@@ -1,6 +1,6 @@
 class_name Stylize
 extends RefCounted
-## Hahmo- ja esinemallien sovitus tyylioppaan (docs/style.md) materiaalikieleen: korkea roughness, ei metallisuutta,
+## Hahmo- ja esinemallien sovitus tyylioppaan (docs/core/style.md) materiaalikieleen: korkea roughness, ei metallisuutta,
 ## hieman hillitympi kylläisyys, jotta ristiriitaiset mallit eivät erotu "päälle liimattuina".
 
 const SATURATION := 0.9

@@ -2,34 +2,10 @@
  "_ohje": "Dokumentoidut, korjausta odottavat hylkäykset. Kaikki hylkäytyvät myös yksin ajettuina (ei kuormasta). Ajaja raportoi ne, mutta ne eivät tee ajosta punaista; kun vika korjataan, poista rivi.",
  "failures": [
   {
-   "file": "tests/slow/test_placement.gd",
-   "test": "test_model_origins_are_at_the_base",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "kahden eläinmallin origo ei ole jalkojen kohdalla (tarkistettava kuvasta)"
-  },
-  {
    "file": "tests/slow/test_sim.gd",
    "test": "test_second_evolution_is_not_absurdly_late",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
    "reason": "toinen evoluutio simulaatiossa 56-58 min, raja 45 min (tasapaino/tuntuma, kysy käyttäjältä)"
-  },
-  {
-   "file": "tests/slow/test_ecology.gd",
-   "test": "test_residents_rest_at_the_nest_outside_active_hours",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_ecology.gd",
-   "test": "test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_flee.gd",
-   "test": "test_fleeing_enemy_moves_away_and_does_not_stay_stuck",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
   },
   {
    "file": "tests/audit/test_prop_audit.gd",

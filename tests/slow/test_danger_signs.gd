@@ -1,5 +1,5 @@
 extends GutTest
-## Danger is told by the surroundings first (docs/suunnitelma_luola.md V6): remains ring the homes of giants and lone large creatures, and the senses speak once.
+## Danger is told by the surroundings first (docs/plans/world/suunnitelma_luola.md V6): remains ring the homes of giants and lone large creatures, and the senses speak once.
 
 
 func _build(rid: String) -> Region:
@@ -44,3 +44,4 @@ func test_senses_hints_state_what_is_felt_not_what_to_do() -> void:
 		assert_true(texts.has(id))
 		for word in ["run", "avoid", "press", "sneak", "hide"]:
 			assert_false(texts[id].to_lower().contains(word), "%s: no instructions" % id)
+

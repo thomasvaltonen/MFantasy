@@ -1,5 +1,5 @@
 extends GutTest
-## Ei tasoskaalausta (docs/decisions.md 19.11.): vihollisen arvot ovat lajikohtaisia ja kiinteitä; ne eivät riipu pelaajan tasosta, etenemisestä tai alueesta.
+## Ei tasoskaalausta (docs/core/decisions.md 19.11.): vihollisen arvot ovat lajikohtaisia ja kiinteitä; ne eivät riipu pelaajan tasosta, etenemisestä tai alueesta.
 ## Vain harvinainen yksilö poikkeaa (selvästi, ja se erottuu ulkonäöltä).
 
 

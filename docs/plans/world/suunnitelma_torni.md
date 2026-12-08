@@ -1,6 +1,6 @@
 # Suunnitelma: hullujen goblinien torni (r5, versio 2)
 
-Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to implement the mad goblin tower"), ei toteutettu. **Käyttäjän päätökset 6.12.: ei rakennettua kivitornia (kirotut eivät pystyisi rakentamaan sellaista), luonnon kalliotorni; alue pysyy vapaaehtoisena sivupolkuna.** Pohja: versio 1 (`docs/suunnitelma_r5.md`, toteutettu 3.12.), tarina `docs/story.md`, heimosuunnitelma `docs/suunnitelma_heimot.md` kohta 8. Versio 1:n hyväksytyt tekstit, puhujat, merkit ja vartijan koe säilyvät; tämä suunnitelma vaihtaa paikan, rakenteen ja hulluuden pelillisyyden.
+Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to implement the mad goblin tower"), ei toteutettu. **Käyttäjän päätökset 6.12.: ei rakennettua kivitornia (kirotut eivät pystyisi rakentamaan sellaista), luonnon kalliotorni; alue pysyy vapaaehtoisena sivupolkuna.** Pohja: versio 1 (`docs/plans/world/suunnitelma_r5.md`, toteutettu 3.12.), tarina `docs/core/story.md`, heimosuunnitelma `docs/plans/ecology/suunnitelma_heimot.md` kohta 8. Versio 1:n hyväksytyt tekstit, puhujat, merkit ja vartijan koe säilyvät; tämä suunnitelma vaihtaa paikan, rakenteen ja hulluuden pelillisyyden.
 
 ## 1. Lähtötilanne (versio 1)
 - Geometria (`tools/gen_regions.js` r5): SDF-luola, jossa alakehä (y 9), puolikas keskikehä (y 19), yläsali (y 30), keskikuilu ja kaksi spiraaliramppia; 15 tilaa (A–M alakehällä ja sen ulkopuolella, N/O keskitasolla, P yläsali).
@@ -11,7 +11,7 @@ Tila: suunnitelma 6.12.2026 (käyttäjän pyyntö "make a plan on how to impleme
 1. **Ei näytä eikä tunnu tornilta:** pelaaja kulkee kumpuilevia luolaputkia; kerrokset erottuvat vain korkeudesta. Nousu ei ole kokemus.
 2. **Huippu on rikki:** yläsalin pohjoinen tasanne (y noin 27) ei ole saavutettavissa; huipun sisältö on puristettu rampin pään tasanteelle (y noin 22).
 3. **Hulluus on pelkkä huudahdus:** riivattu käyttäytyy kuin muut aggressiiviset; "arvaamaton" ei näy pelissä eikä anna pelaajalle tilaisuuksia.
-4. **Pesä ristiriidassa:** `ossuary` vaatii yksineläjän, asukas on sosiaalinen (`test_dens`, `docs/kysymykset.md` 29).
+4. **Pesä ristiriidassa:** `ossuary` vaatii yksineläjän, asukas on sosiaalinen (`test_dens`, `docs/core/kysymykset.md` 29).
 5. **Kirotut ovat sävytetty goblin:** riittää, mutta erottuu heikosti pimeässä.
 6. **Ei syytä tulla:** r5 on r3:n sivuhaara ilman palkintoa (r5:n aarrehuone poistettiin 6.12. keskeneräisessä työssä; TEHTAVAT.md:n esimerkki aarrehuoneesta oli juuri "r5:n toinen kerros").
 
@@ -82,3 +82,4 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 ## 10. Käyttäjän päätökset (6.12.2026)
 1. Ei rakennettua kivitornia: kirotut eivät pystyisi rakentamaan sellaista. Torni on luonnon kalliota, jota kirotut ovat vain karkeasti muokanneet.
 2. Alue pysyy vapaaehtoisena sivupolkuna.
+

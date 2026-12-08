@@ -1,6 +1,6 @@
 class_name Madness
 extends RefCounted
-## Hulluus järjestelmänä (docs/suunnitelma_torni.md kohta 6, 6.12.2026). Yleinen ja datan ohjaama: lajilla on `madness` (data/monsters.json),
+## Hulluus järjestelmänä (docs/plans/world/suunnitelma_torni.md kohta 6, 6.12.2026). Yleinen ja datan ohjaama: lajilla on `madness` (data/monsters.json),
 ## kulkijalla voi olla kerroin `madness` (data/spaces.json: selkeys kerroksittain, 0 = ei kohtauksia). Tässä vain puhdas logiikka (testattava
 ## ilman maailmaa, tests/fast/test_madness.gd); Enemy kutsuu näitä ja toteuttaa liikkeen.
 ##
@@ -59,3 +59,4 @@ static func hesitation(cfg: Dictionary, already: bool, rng: RandomNumberGenerato
 		return 0.0
 	var h: Array = cfg["hesitate_s"]
 	return rng.randf_range(float(h[0]), float(h[1]))
+

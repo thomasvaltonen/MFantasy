@@ -9,7 +9,7 @@
 Pelaaja kävelee luolansuulta kylään yhtenä jatkumona ilman latausruutua tai siirtymäkehotetta. Kylää ei näe luolansuulta; ensimmäinen merkki kylästä on savu puiden yllä tien loppupuolella. Matka kestää juosten noin 3,5 min (juoksunopeus 4,6 m/s) ja tutkien 10–15 min.
 
 ## Toteutustapa (suositus: metsä osaksi r6:ta, kylä tien päähän)
-1. **Kylä siirretään tien päähän.** Kylä (talot, portti, asukkaat, kauppa, tehtävät, lyhdyt, vartijat) rakennetaan metsäkaistan päähän (x noin 940–1060) tasoitetulle aukiolle. `Outdoor`-kylärakentaja saa maanpinnan maakorkeusrajapinnasta (`ground_at`), jonka toteuttavat sekä `CaveSdf` että `ForestRoute` (`docs/forest_proto.md` integraatiosuunnitelman kohta 1).
+1. **Kylä siirretään tien päähän.** Kylä (talot, portti, asukkaat, kauppa, tehtävät, lyhdyt, vartijat) rakennetaan metsäkaistan päähän (x noin 940–1060) tasoitetulle aukiolle. `Outdoor`-kylärakentaja saa maanpinnan maakorkeusrajapinnasta (`ground_at`), jonka toteuttavat sekä `CaveSdf` että `ForestRoute` (`docs/plans/tech/forest_proto.md` integraatiosuunnitelman kohta 1).
 2. **Metsäkaista liitetään r6:een.** `Region.build` rakentaa r6:lle luolakentän lisäksi `ForestRoute`-kaistan (ei omaa aluetta), jonka alku osuu vuorirenkaaseen avattuun solaan luolansuun laakson reunalla. Kaistan maasto liukuu sauman kohdalla r6:n reunan korkeuteen (10 m sekoitusvyöhyke). Puiden törmäykset ja maaston törmäys virtautetaan kuten nyt.
 3. **Tiheikkö, viitat ja tiesiirtymät poistetaan r6:sta** (`barrier`, `road_forest`, `road_village`). Vanhan kaivoksen tie r3:een säilyy. Vapautunut kylän paikka luolansuun laaksossa jää leiripaikoille, kumpareille ja kätköille (oman leirin 3 ehdokaspaikkaa pysyvät).
 4. **Navigointi:** luolakentän verkko kattaa laakson kuten nyt. Metsäkaistalla ei ole verkkoa (kulkijat ovat reitinseuraajia, kuten nyt). Kylän aukiolle leivotaan oma pieni verkko asukkaille ja vartijoille.
@@ -36,3 +36,4 @@ Periaate: jotain huomattavaa noin 150–200 m välein, vuorotellen uhka ja heng�
 | 8. Kylä | 940–1060 m | portti, asukkaat, kauppa, tehtävät | näytöksen II keskus |
 
 Lisättäviä (kevyitä, olemassa olevista osista): 2–3 sivupolkua tieltä metsään (kätkö tai oikopolku), yksi levähdyspaikka (nuotiopaikka, jossa voi levätä/tallentaa) puolivälin jälkeen, ja oman leirin ehdokaspaikka tien varrelle, jotta yhteisöpolku liittyy tiehen.
+

@@ -1,6 +1,6 @@
 # Ekosysteemin ja kohtaamisten uudistus (6.12.2026)
 
-Käyttäjän suunnitelma: `docs/suunnitelma_ecosysteemi_uudistus.txt` (englanniksi, alkuperäinen). Tämä tiedosto on agentin toteutussuunnitelma ja tila.
+Käyttäjän suunnitelma: `docs/plans/ecology/suunnitelma_ecosysteemi_uudistus.txt` (englanniksi, alkuperäinen). Tämä tiedosto on agentin toteutussuunnitelma ja tila.
 
 ## Käyttäjän linjaukset 6.12.2026
 
@@ -92,3 +92,4 @@ Löydös r1:ssä: luurankopartio (3) puretaan hiipien takapäästä: kaksi pient
 - V4: r1:n yksinäiset saaliit reviirien väliin uskottaviin elinympäristöihin (nuoret, pienet saalistajat, raadonsyöjät, eksyneet epäkuolleet); tavoite alla.
 - V5: r1:n pesät luokkiin; hautakumpu pysyy linnakkeena (overwhelming L15:lle), kolo `minor`.
 - V6 tavoitteet (census r1, goblin_weak L15): vähintään 8 favorable/challenging -ankkuria ilman pesää; pesän ulkoreuna ei vedä koko pesää (paitsi linnake ytimestä); linnakkeen ydin overwhelming L15 ja L20, mutta ei 2. tason muodolle. Lisätään profiili tasolle 2, kun V5 tehdään.
+

@@ -1,5 +1,5 @@
 extends GutTest
-## Pesät (docs/decisions.md 19.11.: pesä on asukkaan elämäntavan jälki ympäristössä, ei huonetyyppi): jokaisella pesällä on oma muoto, oma sijoittelusääntö,
+## Pesät (docs/core/decisions.md 19.11.: pesä on asukkaan elämäntavan jälki ympäristössä, ei huonetyyppi): jokaisella pesällä on oma muoto, oma sijoittelusääntö,
 ## oma tapa tulla huomatuksi ja oma kohtaamisen rakenne; yhteistä on vain koti-ankkuri. Pesä ei toimi, jos asukkaan vaihtaa lajiin, jonka elämäntapa ei sovi.
 
 const REGIONS := ["r1", "r2", "r3", "r4", "r5"]

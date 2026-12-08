@@ -34,5 +34,6 @@ Tila: vain kirjattu, ei toteutettu eikä kehitetty. Agentti ei laajenna tätä o
 ## Ristiriidat nykytilan kanssa (selvitettävä ennen toteutusta)
 - Nykyinen aloitus on herätysintro (46 s); uusi alku on heitto kuiluun, uppoaminen ja uinti pinnalle.
 - Voitto (kaikki luolan jättiläiset kaatuneet) ei enää lopeta peliä: sopii jo; uusi tarina siirtää jättiläiset näytökseen III.
-- Nykyinen pelin kaari (näytökset I–III, `docs/systems.md` 5.12) on linjassa: I luola, II ulkomaailma, III paluu luolaan; loppu (helvettimaailma) on uutta.
+- Nykyinen pelin kaari (näytökset I–III, `docs/core/systems.md` 5.12) on linjassa: I luola, II ulkomaailma, III paluu luolaan; loppu (helvettimaailma) on uutta.
 - Vuorten lohikäärmeet, Demon King, kekäleiden heimo ja huppu ihmisten seurassa ovat uusia; ryhmittymädata (4 ryhmittymää) ja dialogi puuttuvat.
+

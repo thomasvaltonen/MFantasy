@@ -1,8 +1,8 @@
-# Kehityssuunnitelma: 20 tunnin peli (docs/kehityssuunnitelma_20h.md)
+# Kehityssuunnitelma: 20 tunnin peli (docs/core/kehityssuunnitelma_20h.md)
 
-Laadittu 7.12.2026 käyttäjän pyynnöstä: "dokumentti, joka ohjaa autonomista pelinkehitystä; tavoite 20 h pelattavaa". Tämä on **konkreettinen työsuunnitelma**: virstanpylväät, työpaketit, hyväksymisehdot, mittarit, tuotantoputket ja päätöspisteet. Periaatteet, tunne ja ydinideat ovat tiedostossa `docs/pelin_suunta.md`; kun tämä tiedosto ja se ovat ristiriidassa, `pelin_suunta.md` voittaa (etusijajärjestys siellä). Tiedosto saa sisältää sisältötietoa; chattiin, raportteihin, `TEHTAVAT.md`:n Tehty-riveihin ja commit-viesteihin ei sisältönimiä (CLAUDE.md kohta 1).
+Laadittu 7.12.2026 käyttäjän pyynnöstä: "dokumentti, joka ohjaa autonomista pelinkehitystä; tavoite 20 h pelattavaa". Tämä on **konkreettinen työsuunnitelma**: virstanpylväät, työpaketit, hyväksymisehdot, mittarit, tuotantoputket ja päätöspisteet. Periaatteet, tunne ja ydinideat ovat tiedostossa `docs/core/pelin_suunta.md`; kun tämä tiedosto ja se ovat ristiriidassa, `pelin_suunta.md` voittaa (etusijajärjestys siellä). Tiedosto saa sisältää sisältötietoa; chattiin, raportteihin, `TEHTAVAT.md`:n Tehty-riveihin ja commit-viesteihin ei sisältönimiä (CLAUDE.md kohta 1).
 
-**Ylläpito:** päivitä luku 10 (Seuranta) ja työpakettien tila suoraan paikallaan, kun paketti valmistuu; älä lisää "Päivitys"-kappaleita. Kun suunnitelma muuttuu, korjaa teksti oikeaan kohtaan ja lisää rivi `docs/decisions.md`:hen (CLAUDE.md kohta 2).
+**Ylläpito:** päivitä luku 10 (Seuranta) ja työpakettien tila suoraan paikallaan, kun paketti valmistuu; älä lisää "Päivitys"-kappaleita. Kun suunnitelma muuttuu, korjaa teksti oikeaan kohtaan ja lisää rivi `docs/core/decisions.md`:hen (CLAUDE.md kohta 2).
 
 ---
 
@@ -11,7 +11,7 @@ Laadittu 7.12.2026 käyttäjän pyynnöstä: "dokumentti, joka ohjaa autonomista
 ### 0.1 Työsilmukka (jokainen työsessio)
 1. Lue `TEHTAVAT.md` (CLAUDE.md kohta 1). `[KIIRE]` ja `[ENNEN X]` ohittavat tämän suunnitelman järjestyksen.
 2. Valitse seuraava paketti luvusta 10: ensimmäinen tila **Seuraava** tai **Kesken**, jonka edellytykset täyttyvät. Jos se odottaa käyttäjää (🛑), ota seuraava riippumaton paketti (luku 0.3).
-3. Lue paketin pohjadokumentit (mainittu paketissa) ja `docs/decisions.md`:n asiaan liittyvät merkinnät.
+3. Lue paketin pohjadokumentit (mainittu paketissa) ja `docs/core/decisions.md`:n asiaan liittyvät merkinnät.
 4. Toteuta pienin pelattava versio. Sisältö dataan, ei koodiin. Uusi järjestelmäominaisuus ensin aloitusalueelle tai yhteen paikkaan.
 5. Tarkista: käännöstarkistus (`--import`), kuvat pelaajan kuvakulmasta, paketin mittari. Testit CLAUDE.md:n ja muistin linjan mukaan: harvoin, vain liittyvät nopeat, koko sarja vain ennen vientiä tai pyynnöstä.
 6. Commit (spoileriton viesti). Päivitä CLAUDE.md:n Nykytila ja Avoimet, tämän tiedoston luku 10 ja tarvittaessa decisions.md.
@@ -45,7 +45,7 @@ Käyttäjän sanoin: (1) käyttäjä antaa kehitysaikaa nukkuessaan (autonominen
 3. Laadi yön työlista yöpäiväkirjaan `docs/yotyo/<pvm>.md` (agentille, saa sisältää sisältöä): valitut paketit luvusta 10 kaikista jonoista (sisältö, mekaniikka, laatu; jakauma 0.3), arvioitu kesto ja mitä aamulla on pelattavissa.
 
 **Yön aikana**
-- Ei kysymyksiä kesken yön (käyttäjä nukkuu): päätöstä vaativassa kohdassa valitse turvallisin vaihtoehto, joka pysyy käyttäjän suunnassa, kirjaa se `docs/kysymykset.md`:hen ja ota kysymys aamuraporttiin. Hyväksyntää odottavat asiat (luku 8, CLAUDE.md) eivät etene yöllä hyväksymättä; tee silloin toisen jonon työtä.
+- Ei kysymyksiä kesken yön (käyttäjä nukkuu): päätöstä vaativassa kohdassa valitse turvallisin vaihtoehto, joka pysyy käyttäjän suunnassa, kirjaa se `docs/core/kysymykset.md`:hen ja ota kysymys aamuraporttiin. Hyväksyntää odottavat asiat (luku 8, CLAUDE.md) eivät etene yöllä hyväksymättä; tee silloin toisen jonon työtä.
 - Pieni commit paketti kerrallaan; peli pysyy pelattavana jokaisen commitin jälkeen.
 - Koko testisarja saa yöllä ajaa testikopiossa (CLAUDE.md, Testisarja kiinteästä versiosta), koska se ei viivästytä käyttäjän pelaamista; aloita se viimeistään niin, että tulos ja vienti ehtivät ennen aamua.
 - Kirjaa yöpäiväkirjaan, mitä tehtiin, mitä mitattiin ja mihin jäätiin.
@@ -183,12 +183,12 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
   - r2:n tilojen tavoitettavuus tarkistettu 8.12. (`debug/room_reach.tscn -- r2`): 25/25, aiemmat neljä virhehavaintoa tulivat irrallisista koristepinnoista;
   - siirtymän ensikäynnin lataus alle 8 s (populate-profilointi `SLICE_LOG=1`);
   - alueen rakennusaika ja ruutuaika budjetiksi (rakennus enintään 8 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
-- **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.
+- **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/core/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.
 
 **Valmis, kun:** kestomalli antaa nykyiselle pelille tunnit alueittain, ja ne on kirjattu lukuun 10; kohtaamiskartoitus r1–r3 on ajettu uusilla profiileilla.
 
 ### M1. Luolan järjestelmät valmiiksi (näytös I)
-**Tavoite:** näytöksen I avoimet järjestelmät (CLAUDE.md "Näytös I" a–f) toimivat ennen kuin luolaa laajennetaan, jotta laajennus täytetään valmiilla järjestelmillä. Pohjat: `docs/suunnitelma_ekosysteemi.md`, `docs/systems.md` 5.12–5.14.
+**Tavoite:** näytöksen I avoimet järjestelmät (CLAUDE.md "Näytös I" a–f) toimivat ennen kuin luolaa laajennetaan, jotta laajennus täytetään valmiilla järjestelmillä. Pohjat: `docs/plans/ecology/suunnitelma_ekosysteemi.md`, `docs/core/systems.md` 5.12–5.14.
 
 - **M1.1 Ekosysteemi V5 ja V6:** r1:n pesärakenne (hälytysportaat ja ryhmät valmiina) ja kartoituksen tavoitteet testiksi: `act1_t1`-profiilille r1:ssä vähintään 8 favorable/challenging-ankkuria ilman pesää ja enintään 2 tilannetta, joissa 3+ hyökkää ilman ennakkovaroitusta. Heimon karjaisu hälytysportaiden alle.
 - **M1.2 Raskas syöminen** (Näytös I b): syöminen kestää ja vaatii rauhallisen paikan; kevyen saaliin kantaminen olalla, raskaan raahaaminen (hidastaa, ääni, veri- ja raahausjälki, joka houkuttelee saalistajia); syödyn lajin vaikutus taitoihin ja evoluutioehtoihin (`ate_from_<ryhmä>` olemassa; kytke näkyvästi Arviointiin ja evoluutioruutuun). Aloitusalueella ensin.
@@ -213,7 +213,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Valmis, kun:** `docs/laatuauditointi.md`:ssä ei ole ensimmäisen tunnin vakavia puutteita, jokainen raita on vähintään 4 tällä osuudella; 🛑 pelitesti: "uusi peli ensimmäiseen isoon muutokseen asti, noin 75 min; kerro jokainen kohta, joka tuntui keskeneräiseltä".
 
 ### M2. Luola kuuteen tuntiin (näytös I)
-**Tavoite:** näytös I kestää tyypillisesti 6 h ilman täytettä. Pohjat: `TEHTAVAT.md` (alueiden laajennus noin 3 kertaa enemmän huoneita), CLAUDE.md työjärjestys, `docs/lajikartoitus.md`, `docs/suunnitelma_r5.md`, `docs/suunnitelma_torni.md`.
+**Tavoite:** näytös I kestää tyypillisesti 6 h ilman täytettä. Pohjat: `TEHTAVAT.md` (alueiden laajennus noin 3 kertaa enemmän huoneita), CLAUDE.md työjärjestys, `docs/plans/ecology/lajikartoitus.md`, `docs/plans/world/suunnitelma_r5.md`, `docs/plans/world/suunnitelma_torni.md`.
 
 - **M2.1 r1:n laajennus** (käyttäjän tehtävä 22.11.): noin 3x tilat, ei isommat huoneet; reviirit välimatkoin; lisätiloissa löydettävää (jäljet, raadot, kätköt, oikotiet, ympäristön laukaisimet, lepopaikat, historia); alueen oma rakenne säilyy; suorituskyky ja generointiaika seurataan. 🛑 käyttäjä pelaa ja hyväksyy ennen muita alueita.
 - **M2.2 r2–r5 laajennus** samalla mallilla, alue kerrallaan (muistin automaattinen jatko pätee: raportti ja jatko). Jokainen alue tuotantoputken 5.1 mukaan.
@@ -228,7 +228,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Valmis, kun:** kestomalli: näytös I 5,5–6,5 h, kriittinen 2,5–3 h; kohtaamiskartoitus r1–r5 kunkin alueen profiilille ilman "pakollisia overwhelming"-kohtia kriittisellä polulla; 🛑 pelitesti: "koko luola omaan tahtiin, useassa istunnossa".
 
 ### M3. Kasvun syvyys (jono B)
-**Tavoite:** jokainen muoto on oma pelityylinsä koko 20 tunnin ajan, ja kasvu on ajoitettu luvun 2.3 mukaan. Pohjat: `data/evolutions.json`, `data/skills.json`, `docs/systems.md` 5.2–5.4, `docs/tasapaino_v5.md`.
+**Tavoite:** jokainen muoto on oma pelityylinsä koko 20 tunnin ajan, ja kasvu on ajoitettu luvun 2.3 mukaan. Pohjat: `data/evolutions.json`, `data/skills.json`, `docs/core/systems.md` 5.2–5.4, `docs/plans/combat/tasapaino_v5.md`.
 
 - **M3.1 Inventaario:** taulukko jokaisesta 22 muodosta: lajitaidot, tunnusmekaniikka, koko, nopeus, mihin mahtuu, miten ravintoketju ja ihmiset reagoivat. Puutteet näkyviin (muodot, joilla ei ole omaa tuntumaa).
 - **M3.2 Tunnusmekaniikka jokaiselle haaralle** (ei jokaiselle muodolle erikseen; haaran muodot syventävät samaa): esim. varjo (pimeään sulautuminen ja takaa iskeminen), voima (työntäminen, murskaaminen, rakojen avaaminen), itiöt (myrkky, sienten kasvatus, raatojen hyödyntäminen), suomut (uinti, sukellus, kuumuuden sieto), kaivaja (lyhyt kaivautuminen, ahtaat reitit). Jokainen mekaniikka on oveluutta (`pelin_suunta.md` P1), ei pelkkää vahinkoa. Data ensin, kuvat ja yksinkertainen testi.
@@ -241,7 +241,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Valmis, kun:** inventaariotaulukko ilman aukkoja, jokaisella haaralla tunnusmekaniikka pelattavana, kasvun aikataulu kestomallissa toteutuu ±15 %.
 
 ### M4. Ulkomaailman ydin 3,5 tuntiin (näytös II, osa a)
-**Tavoite:** nykyinen noin tunnin ulkomaailma kasvaa 3,5 tuntiin ja saa toisen yhteisöpolun. Pohjat: `docs/suunnitelma_ulkomaailma_tunti.md` (V1–V7 tehty), `docs/suunnitelma_nayttos2.md` (päätökset 3.12.), `docs/sprintti_nayttos2.md`, `docs/suunnitelma_seikkailija.md`, `docs/suunnitelma_metsa_hauska.md`.
+**Tavoite:** nykyinen noin tunnin ulkomaailma kasvaa 3,5 tuntiin ja saa toisen yhteisöpolun. Pohjat: `docs/plans/community/suunnitelma_ulkomaailma_tunti.md` (V1–V7 tehty), `docs/plans/community/suunnitelma_nayttos2.md` (päätökset 3.12.), `docs/plans/community/sprintti_nayttos2.md`, `docs/plans/community/suunnitelma_seikkailija.md`, `docs/plans/world/suunnitelma_metsa_hauska.md`.
 
 - **M4.1 Nykyisen tunnin pelitesti ja korjaukset** 🛑: "ensimmäinen tunti luolan ulkopuolella". Korjaa palautteen 1–3 isointa asiaa järjestelmätasolla (CLAUDE.md luku 7 / systems.md 7).
 - **M4.2 Metsätien loput** (`suunnitelma_metsa_hauska.md` vaiheet 2–4) ja tyhjät huoneet täyteen.
@@ -257,8 +257,8 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 ### M5. Maailma laajenee (näytös II, osa b)
 **Tavoite:** ulkomaailma kasvaa alueellisiin konflikteihin (`suunnitelma_nayttos2.md`: Local activities -> Regional conflicts -> Major campaigns) ja poliittisiin suuntiin. Käyttää käyttäjän ideapankin ideoita (ks. luku 8 D2).
 
-- **M5.1 r7 Rajamaa: epäkuolleiden kampanja** 🎨 (`docs/ideas.md`, käyttäjä 3.12.): kylän ja leirin takana raunioituneet tilat, hautakentät ja epäkuolleiden linnake. Kolmas osapuoli hyödyntää ihmisten ja goblinien kitkaa (`suunnitelma_nayttos2.md` kohta 2). Kampanja etenee maailmatapahtumina (läsnäolon syy `raid`, pesien leviäminen ehtokielellä), ja sen johtaja (käyttäjän termi "Dread Lord") on legendaarinen uhka: kaadettavissa tason 3 muodolla valmistautuneena, tai kampanja pysäytetään muuten (liittolaiset, pyhät paikat, nostopaikkojen tuhoaminen). Rakenne: tuotantoputki 5.1 + 5.6. Tavoite 1,5 h.
-- **M5.2 Demonien etujoukko** 🎨📖 (`docs/ideas.md`: iso demoniryhmittymä ulkona; luolan imppien etuvartio r3/r4 on sen reuna): poltetulla solalla ja vuoriston juurella partioita ja leiri; ryöstöretket kylään ja leiriin maailmatapahtumina; jäljet kertovat, minne heimo lähti. Pohjustaa näytöksen IV portin. Tavoite 1 h.
+- **M5.1 r7 Rajamaa: epäkuolleiden kampanja** 🎨 (`docs/core/ideas.md`, käyttäjä 3.12.): kylän ja leirin takana raunioituneet tilat, hautakentät ja epäkuolleiden linnake. Kolmas osapuoli hyödyntää ihmisten ja goblinien kitkaa (`suunnitelma_nayttos2.md` kohta 2). Kampanja etenee maailmatapahtumina (läsnäolon syy `raid`, pesien leviäminen ehtokielellä), ja sen johtaja (käyttäjän termi "Dread Lord") on legendaarinen uhka: kaadettavissa tason 3 muodolla valmistautuneena, tai kampanja pysäytetään muuten (liittolaiset, pyhät paikat, nostopaikkojen tuhoaminen). Rakenne: tuotantoputki 5.1 + 5.6. Tavoite 1,5 h.
+- **M5.2 Demonien etujoukko** 🎨📖 (`docs/core/ideas.md`: iso demoniryhmittymä ulkona; luolan imppien etuvartio r3/r4 on sen reuna): poltetulla solalla ja vuoriston juurella partioita ja leiri; ryöstöretket kylään ja leiriin maailmatapahtumina; jäljet kertovat, minne heimo lähti. Pohjustaa näytöksen IV portin. Tavoite 1 h.
 - **M5.3 Poliittiset suunnat** (rauha ja tasa-arvo / goblinien ylivalta / ihmisten ylivalta): vasta kun kaksi polkua toimii (päätös 3.12.). Ei erillistä valintaruutua: suunta syntyy päätöksistä (`community decide`), maineesta ja ristiriitojen ratkaisuista. Jokaisella suunnalla pysyvät seuraukset (kauppa, partiot, kuka auttaa näytöksessä IV, lopetus).
 - **M5.4 Sekayhteisö** (vaativa polku): molempien palvelut ja kitka (resurssikiistat, epäluulo) tapahtumina.
 - **M5.5 Ryhmittymät toimivat ilman pelaajaa:** retkikunnat luolaan ja vuorille, vahvat taistelijat kilpailijoina (maailman tilaan vaikuttavia, ei seuraajia).
@@ -266,7 +266,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Valmis, kun:** kestomalli näytös II 5,5–6,5 h; poliittinen suunta näkyy vähintään kolmessa paikassa maailmassa; 🛑 pelitesti "uusi ulkoalue noin 90 min".
 
 ### M6. Paluu luolaan, jättiläiset ja syvyys (näytös III, osa a)
-**Tavoite:** luola, jota pelaaja pelkäsi, on nyt hänen metsästysmaansa, mutta syvemmällä odottaa jotain vanhempaa. Pohjat: `docs/suunnitelma_luola.md`, `docs/suunnitelma_heimot.md`, `docs/systems.md` 5.13, `data/lore.md`.
+**Tavoite:** luola, jota pelaaja pelkäsi, on nyt hänen metsästysmaansa, mutta syvemmällä odottaa jotain vanhempaa. Pohjat: `docs/plans/world/suunnitelma_luola.md`, `docs/plans/ecology/suunnitelma_heimot.md`, `docs/core/systems.md` 5.13, `data/lore.md`.
 
 - **M6.1 Syy palata** 📖: shamaanin ketju ja kirouksen lähde (story.md: "Myöhäisimmissä palataan luolaan voittamaan jättiläiset"; seikkailijasuunnitelman "syvyyden vanhat tulet").
 - **M6.2 Muuttunut luola:** poissaolon aika simuloidaan (`Ecosystem.catch_up`): pesät, joita pelaaja harvensi, on vallattu tai ne ovat elpyneet; heimot ovat reagoineet näytöksen I tekoihin; kirottujen torni on muuttunut. Jokaisella alueella vähintään kaksi näkyvää muutosta. Uudet sisäänkäynnit ulkoa (kaivoksen oikotie r4:ään tehty; lisää yksisuuntaisia kuiluja M2.7:stä).
@@ -278,7 +278,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Valmis, kun:** kolme jättiläisjahtia pelattavissa alusta loppuun, r8 pelattavissa, kestomalli M6 noin 4,25 h; 🛑 pelitesti "yksi jättiläisjahti valmistautumisesta loppuun".
 
 ### M7. Vuoret ja lohikäärmeet (näytös III, osa b)
-**Tavoite:** story.md: "kukistetaan vuorten lohikäärmeet". Pohjat: decisions.md 26.11. ja 4.12. (vuori, huipun lohikäärme ei ole aluepomo), `docs/kysymykset.md` 7.
+**Tavoite:** story.md: "kukistetaan vuorten lohikäärmeet". Pohjat: decisions.md 26.11. ja 4.12. (vuori, huipun lohikäärme ei ole aluepomo), `docs/core/kysymykset.md` 7.
 
 - **M7.1 r9 Vuoristo** 🎨: korkea, avoin, tuulinen alue (kontrasti luolalle ja metsälle), yhteys r6:sta poltetun solan kautta. Vertikaalisuus pelimekaniikkana: kielekkeet, luolat vuoren sisällä, lohikäärmeiden pesät.
 - **M7.2 Lohikäärmeet** (2–3, nykyinen huipun lohikäärme ja tien lohikäärme mukaan lukien): jokainen oma legendaarinen kohtaaminen tuotantoputken 5.6 mukaan. Ilma ja korkeus muuttavat taistelua (suojat, ahtaat paikat, joihin lohikäärme ei mahdu, oikea hetki laskeutumisen jälkeen). Ennakkovaroitus ja väistettävyys pätevät myös lentohyökkäyksiin.
@@ -290,7 +290,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 **Tavoite:** story.md: "Hyökkäys helvettimaailmaan ja kosto Demon Kingille." Ei seuraajia (päätös), ei pomopalkkia (päätös; ks. D3).
 
 - **M8.1 Valmistautuminen maailmatilana:** yhteisö ja liittolaiset valmistautuvat omista syistään: varusteet, siunaukset, portin avaaminen tai vartiointi. Liittolaiset taistelevat omana rintamanaan portilla maailmatapahtumana (eivät seuraa pelaajaa); heidän onnistumisensa riippuu yhteisön tilasta ja poliittisesta suunnasta. Mitä enemmän pelaaja on rakentanut, sitä enemmän apua on paikallaan.
-- **M8.2 r10 Helvettimaailma** 🎨📖: oma tyyli `docs/style.md`:n laajennuksena (tyylitelty: tuhka, hiillos, mustunut kivi, lämmin ja uhkaava valo; samat materiaalisäännöt). Heimo, joka lähti päällikön mukana: osa muuttunut, osa epäröi (mahdollisuus kääntää heitä, maineen ja dialogin kautta 📖). 1,25 h.
+- **M8.2 r10 Helvettimaailma** 🎨📖: oma tyyli `docs/core/style.md`:n laajennuksena (tyylitelty: tuhka, hiillos, mustunut kivi, lämmin ja uhkaava valo; samat materiaalisäännöt). Heimo, joka lähti päällikön mukana: osa muuttunut, osa epäröi (mahdollisuus kääntää heitä, maineen ja dialogin kautta 📖). 1,25 h.
 - **M8.3 Viimeinen kohtaaminen** 📖: päällikkö on pelaajan peili (`pelin_suunta.md` luku 8): hänkin kehittyi. Kohtaaminen käyttää kaikkea opittua (oveluus, ympäristö, muodon tunnusmekaniikka); jokaisella tason 4 muodolla on reilu tapa voittaa. Vaiheittainen kohtaaminen, joka kerrotaan kehon, käytöksen ja ympäristön kautta.
 - **M8.4 Lopetukset:** 3–4 epilogia poliittisen suunnan, yhteisöpolun ja muodon yhdistelmänä (lyhyet tekstikuvat noir-tyylillä, järjestelmäviestien sävyssä); peli jatkuu vapaana maailmana lopun jälkeen.
 - **M8.5 Lopputekstit** (Tekijät, `assets/CREDITS_GAME.md`).
@@ -329,8 +329,8 @@ Raidat kulkevat kaikkien virstanpylväiden rinnalla. Jokaisella on nykytila (arv
 
 ### Esitysraidat
 - **Q7 Animaatio.** Tavoite: jokaisella toiminnolla animaatio (myös syöminen, raahaus, lepo, evoluutio, dialogi), ei liukumista, sujuvat siirtymät, osumareaktiot ja kuolemat jokaiselle lajille; UAL ensin (muisti). Varmistus: animaatiokattavuusskripti (`tools/anim_coverage.py`, rakennetaan) ja kuvasarjat.
-- **Q8 Efektit ja valaistus.** Tavoite: jokaisella kyvyllä ja osumalla luettava efekti, valaistus kertoo paikasta (`docs/style.md`), sumu ja varjot alueittain, LOD ja kasvillisuus ilman ponnahduksia. Varmistus: `debug/ability_shot.tscn`, `style_slice`, kuvat liikkeessä.
-- **Q9 Ääni ja musiikki.** Nyt: CC0-äänet, perheäänet, alueiden tunnelmat, osa UI-äänistä puuttuu (`docs/ui_sounds.md`). Tavoite: jokaisella toiminnolla ja lajilla ääni variaatioineen, tasattu miksaus (väylät ja voimakkuudet), tunnelma muuttuu vaaran ja paikan mukaan (hiljaisuus, jännite, taistelu, hengähdys), musiikki harkiten (tunnelmaa tukeva, ei jatkuva), lisenssit kirjattu (Avoimet e). Varmistus: äänikattavuusskripti datasta (`data/audio.json` vs lajit ja toiminnot), voimakkuusmittaus.
+- **Q8 Efektit ja valaistus.** Tavoite: jokaisella kyvyllä ja osumalla luettava efekti, valaistus kertoo paikasta (`docs/core/style.md`), sumu ja varjot alueittain, LOD ja kasvillisuus ilman ponnahduksia. Varmistus: `debug/ability_shot.tscn`, `style_slice`, kuvat liikkeessä.
+- **Q9 Ääni ja musiikki.** Nyt: CC0-äänet, perheäänet, alueiden tunnelmat, osa UI-äänistä puuttuu (`docs/plans/ui/ui_sounds.md`). Tavoite: jokaisella toiminnolla ja lajilla ääni variaatioineen, tasattu miksaus (väylät ja voimakkuudet), tunnelma muuttuu vaaran ja paikan mukaan (hiljaisuus, jännite, taistelu, hengähdys), musiikki harkiten (tunnelmaa tukeva, ei jatkuva), lisenssit kirjattu (Avoimet e). Varmistus: äänikattavuusskripti datasta (`data/audio.json` vs lajit ja toiminnot), voimakkuusmittaus.
 - **Q10 UI, UX ja kirjoitus.** Tavoite: kaikki näkymät noir-teemassa ja luettavia 720p–4K, ei umpikujia, työkaluvihjeet, tehtäväluettelo ja tietokirja, järjestelmäviestien sävy yhtenäinen, pelin tekstit oikoluettuja ja ilman kehittäjäsanastoa. Varmistus: `test_ui_layout`, `debug/ui_shots.tscn`, tekstien läpikäynti.
 - **Q11 Perehdytys.** Tavoite: jokainen mekaniikka opetetaan, kun sitä tarvitaan ensimmäisen kerran, tekemällä ja yhdellä lyhyellä vihjeellä; pelaaja ei ole hukassa siitä, mitä voi tehdä; myös ulkomaailman ja yhteisön mekaniikoille. Varmistus: vihjejonon kattavuus (`data/hints.json` vs mekaniikat), pelitesti.
 
@@ -426,7 +426,7 @@ Assetit pyydetään **etupainotteisesti ja niputettuina**, jotta käyttäjä voi
 
 Kysy spoilerittomasti, ehdota oletus ja jatka muuta työtä odottaessa. Kirjaa vastaus decisions.md:hen ja tähän lukuun.
 
-**Käyttäjän vastaus 7.12.2026:** "You are free to do however you like but keep in mind the direction I was taking the game." Agentti ratkaisee sisältö- ja suunnittelupäätökset D1–D3 ja D6–D8 taulukon oletusten mukaan, kunhan ratkaisu pysyy käyttäjän suunnassa (`docs/story.md`:n kiinteät pisteet, `docs/decisions.md`, käyttäjän suunnitelmat, muistiin kirjatut linjat, `pelin_suunta.md` luvut 3 ja 5):
+**Käyttäjän vastaus 7.12.2026:** "You are free to do however you like but keep in mind the direction I was taking the game." Agentti ratkaisee sisältö- ja suunnittelupäätökset D1–D3 ja D6–D8 taulukon oletusten mukaan, kunhan ratkaisu pysyy käyttäjän suunnassa (`docs/core/story.md`:n kiinteät pisteet, `docs/core/decisions.md`, käyttäjän suunnitelmat, muistiin kirjatut linjat, `pelin_suunta.md` luvut 3 ja 5):
 - **D1:** agentti kirjoittaa tarinan aukot (`docs/tarina_luonnos.md` ensin) ja vie ne peliin; kiinteitä pisteitä ei muuteta.
 - **D2:** ideapankin käyttäjän omat ideat (epäkuolleiden kampanja, demonien ryhmittymä ulkona) ovat käytössä tässä suunnitelmassa.
 - **D3, D6, D8:** taulukon oletukset ovat voimassa.
@@ -502,3 +502,4 @@ Arvio 1–5 (1 prototyyppi, 3 toimiva mutta karkea, 5 julkaisukelpoinen indie). 
 | Q12 Asetukset ja saavutettavuus | – | – | |
 | Q13 Suorituskyky ja vakaus | – | – | |
 | Q14 Tieto ja muisti | – | – | |
+

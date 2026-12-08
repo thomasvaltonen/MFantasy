@@ -1,5 +1,5 @@
 shader_type spatial;
-// Tyylitelty luola (docs/style.md): paletin värit, pehmeät laikut ja harvat halkeamat proseduraalisesti, ei valokuvatekstuureja.
+// Tyylitelty luola (docs/core/style.md): paletin värit, pehmeät laikut ja harvat halkeamat proseduraalisesti, ei valokuvatekstuureja.
 // Kaltevuus valitsee materiaalin: lattia (lämmin), seinä (kylmempi, vaakaraidoin), katto (tumma, kylmä).
 uniform vec3 floor_col : source_color = vec3(0.20, 0.17, 0.15);
 uniform vec3 wall_col : source_color = vec3(0.17, 0.16, 0.17);

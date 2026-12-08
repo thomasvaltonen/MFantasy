@@ -40,7 +40,7 @@ Ryhmitelty ehdotettuun tekojärjestykseen. "Koodista" = tarkistettu koodista tai
   - Tehtävä: matalampi katto, pienemmät lähteet, päällekkäisten lähteiden heikkenevä hyöty.
 - [x] **B2. Viholliset tekevät liian vähän vahinkoa.** (Tehty 28.11.: iskut 25–120 % kovempia kokoluokan mukaan ja puolustuksen teho puolitettu; pelitarkistamatta.)
   - Koodista: lajien iskut ovat 3–40, ja puolustus ja vastustus leikkaavat niistä suuren osan.
-  - Tehtävä: tavoite "montako osumaa pelaaja kestää" kokoluokittain ja pelin vaiheittain, luvut sen mukaan, mittarilla tarkistettuna. Aiemmat ehdotukset: `docs/tasapaino_v5.md`.
+  - Tehtävä: tavoite "montako osumaa pelaaja kestää" kokoluokittain ja pelin vaiheittain, luvut sen mukaan, mittarilla tarkistettuna. Aiemmat ehdotukset: `docs/plans/combat/tasapaino_v5.md`.
 - [x] **B3. XP nousee liian nopeasti ja pelaaja pystyy tappamaan liikaa.** (Osa tehty 28.11.: taitotasoista vähemmän XP:tä; toistuvan tappojen vähennys poistettiin 1.12.2026 käyttäjän päätöksellä; ensimmäinen evoluutio bottiajossa noin 35–53 min, ennen 26–35 min; pelitarkistamatta.)
   - Koodista: XP tulee tapoista, taitojen tasoista ja tutkimisesta.
   - Tehtävä: mittaa lähteiden osuudet; heikkojen kohteiden ja toistuvien kaatojen vähenemissääntö ei käytössä. B1 ja B2 vähentävät tappoja. Liittyy vanhaan toiveeseen: goblin heikompi, jokainen tappo saavutus.
@@ -135,7 +135,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 - 26.11.2026 **Kiviheimon ohijuoksu estetty:** reviirin laukaisuetäisyys kasvaa pelaajan nopeuden mukana, välitön valppaus reviirin sisällä, pitkä ennakoiva syöksy ja heimon varoitusketju (kaikki kivisukuiset); uusi testi. Pelitestaamatta: tuntuma.
 - 26.11.2026 **Siirtymäaukot luonnollisiksi:** ei porttia eikä kehystä, kallioon leikkautuva epäsäännöllinen musta rako; kolme tyyliä (kolo, tunnelin pää, matala rako).
 - 26.11.2026 **Dialogijärjestelmä:** data (`data/dialogue.json`), ehdot ja vaikutukset, noir-dialogi-ikkuna (valinnat 1–9, Esc), E-laukaisin; 3 puhuvaa hahmoa ja ensimmäisen ulospääsyn kohtaus; testit. Pelitestaamatta: ikkunan ulkoasu ja tuntuma.
-- 26.11.2026 **Ulkoalue:** reitinseuraaja (kärryt ja kulkijat tiellä, väistävät pelaajaa) ja 1 km metsäreitin suorituskykyprototyyppi ja luokka (`ForestRoute`, noin 107 fps); metsä ei vielä alueena (suunnitelma `docs/forest_proto.md`).
+- 26.11.2026 **Ulkoalue:** reitinseuraaja (kärryt ja kulkijat tiellä, väistävät pelaajaa) ja 1 km metsäreitin suorituskykyprototyyppi ja luokka (`ForestRoute`, noin 107 fps); metsä ei vielä alueena (suunnitelma `docs/plans/tech/forest_proto.md`).
 - 26.11.2026 **Bugiraportit:** 7 raporttia merkitty "Korjattu, tarkistamatta pelissä" (HP-luvut, nimenmuutokset, siirtymäaukko, kitin esineet, ?-näppäin).
 - 25.11.2026 **Taistelun muutokset, kohta 3 (hyökkäys takaa-ajossa):** vihollinen lataa iskun jo syöksyetäisyydeltä liikkeessä, tähtää pelaajan ennakoituun paikkaan, syöksy on pidempi ja osuma hidastaa pelaajaa; lajikohtainen säätö datassa. Tarkistamatta pelissä: osumatuntuma ja ajoitukset.
 - 25.11.2026 **Aarrehuoneet harvinaisiksi (aloitusalue):** vihjejäljet, arvokkaampi palkinto ja fyysinen piilotus (ahdas rako, johon mahtuu vain pieni muoto). Muut alueet odottavat hyväksyntää.

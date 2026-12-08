@@ -592,7 +592,6 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			velocity.x = move_toward(velocity.x, 0.0, 20.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
-
 	move_and_slide()
 	Separation.resolve(self, delta)
 	_tick_footsteps(delta)

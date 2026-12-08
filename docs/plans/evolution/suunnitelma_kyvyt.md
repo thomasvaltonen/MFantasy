@@ -1,6 +1,6 @@
-# Kykyjärjestelmän suunnitelma (docs/suunnitelma_kyvyt.md)
+# Kykyjärjestelmän suunnitelma (docs/plans/evolution/suunnitelma_kyvyt.md)
 
-Laadittu yötyön aikana 7.12.2026. Pohjana: `docs/pelin_suunta.md` (P3 kasvu tekemällä, P4 maailma kertoo, P5 reilu pelko), `docs/kehityssuunnitelma_20h.md` (M3 kasvu, Q14 tieto ja muisti), `data/skills.json` (nykyinen taitomalli) ja `actors/player/player.gd` (taitojen käyttö).
+Laadittu yötyön aikana 7.12.2026. Pohjana: `docs/core/pelin_suunta.md` (P3 kasvu tekemällä, P4 maailma kertoo, P5 reilu pelko), `docs/core/kehityssuunnitelma_20h.md` (M3 kasvu, Q14 tieto ja muisti), `data/skills.json` (nykyinen taitomalli) ja `actors/player/player.gd` (taitojen käyttö).
 
 Tämä on suunnitteludokumentti: se saa sisältää sisältötietoa. Chattiin, raportteihin ja commit-viesteihin ei sisältönimiä.
 
@@ -33,7 +33,7 @@ Puutteita nykytilassa:
 
 ## 2. Suunnitteluperiaatteet
 
-Seuraa `docs/pelin_suunta.md`:n pilareita:
+Seuraa `docs/core/pelin_suunta.md`:n pilareita:
 
 - **P3 Kasvu tekemällä:** taidon täytyy tuntua kädessä heti, ei vain luvuissa. Osa taidoista on outoja; arvo selviää myöhemmin. Ehdot löydettävissä vahingossa.
 - **P4 Maailma kertoo:** ei tekstiseiniä, ei opasteita. Taitojen kuvaukset lyhyitä ja maailmaan sopivia.
@@ -167,3 +167,4 @@ Lisää kentät olemassa olevaan malliin:
 - Tietokirjaan kertyy vain havaittua.
 - Kaikilla aktiivisilla kyvyllä on luettava ennakko ja väistettävyys (P5).
 - Nopeat testit menevät läpi; pelattavuus käyttäjän pelitestattavissa.
+

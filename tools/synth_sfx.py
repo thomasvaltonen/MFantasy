@@ -125,7 +125,7 @@ OWNED = [
     ("voice_chitter", [(RPG + f"NPC/beetle/bite-small{s}.wav", 0.5) for s in ("", "2", "3")]),
 ]
 
-# Johdetut äänet (6.12.2026, docs/suunnitelma_torni.md T5): kirottujen perheääni goblinin äänistä (CC-BY, nimeäminen kuten lähteellä):
+# Johdetut äänet (6.12.2026, docs/plans/world/suunnitelma_torni.md T5): kirottujen perheääni goblinin äänistä (CC-BY, nimeäminen kuten lähteellä):
 # takaperin ja hidastettuna (mutina, joka ei ole puhetta) + kuiskaava kohinakerros tavujen tahdissa.
 def cursed_from(path, rng):
     import wave as _w
