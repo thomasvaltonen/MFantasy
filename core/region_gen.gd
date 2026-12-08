@@ -24,18 +24,7 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 		var rad := sqrt(rng.randf()) * 0.85
 		var x := c.x + cos(ang) * r.x * rad
 		var z := c.z + sin(ang) * r.z * rad
-		var top := c.y + r.y
-		var y := sdf.floor_y(x, z, minf(top, sdf.bounds_max.y - 1.0), sdf.bounds_min.y)
-		if y == -INF or y > c.y - float(h["r_low"]) + 3.0 or y < c.y - float(h["r_low"]) - 4.0:   # enintään 3 m salin lattian yläpuolella (pilarin kärki tai korkea kieleke ei ole saavutettava paikka)
-			continue
-		var p := Vector3(x, y, z)
-		var fine := sdf.floor_y_ref(x, z, y + 0.4, y - 0.4, 0.05)   # lattian on löydyttävä myös hienolla askeleella (kentässä voi olla ohuita, alle 5 cm:n kiekkoja, jotka eivät ole lattiaa)
-		if fine == -INF or absf(fine - y) > 0.03:
-			continue
-		if _slope_ok(sdf, p) == false:
-			continue
-		if flat and not is_flat(sdf, p):
-			continue
+		var p := Vector3(x, 0.0, z)
 		var ok := true
 		for a in avoid:
 			if Vector2(p.x - a.x, p.z - a.z).length() < min_dist:
@@ -47,8 +36,21 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 			if Vector2(p.x - t.x, p.z - t.z).length() < spacing:
 				ok = false
 				break
-		if ok:
-			return p
+		if not ok:
+			continue
+		var top := c.y + r.y
+		var y := sdf.floor_y(x, z, minf(top, sdf.bounds_max.y - 1.0), sdf.bounds_min.y)
+		if y == -INF or y > c.y - float(h["r_low"]) + 3.0 or y < c.y - float(h["r_low"]) - 4.0:   # enintään 3 m salin lattian yläpuolella (pilarin kärki tai korkea kieleke ei ole saavutettava paikka)
+			continue
+		p.y = y
+		var fine := sdf.floor_y_ref(x, z, y + 0.4, y - 0.4, 0.05)   # lattian on löydyttävä myös hienolla askeleella (kentässä voi olla ohuita, alle 5 cm:n kiekkoja, jotka eivät ole lattiaa)
+		if fine == -INF or absf(fine - y) > 0.03:
+			continue
+		if _slope_ok(sdf, p) == false:
+			continue
+		if flat and not is_flat(sdf, p):
+			continue
+		return p
 	return null
 
 
