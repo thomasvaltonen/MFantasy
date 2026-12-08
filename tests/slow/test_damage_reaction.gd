@@ -58,14 +58,12 @@ func test_damage_never_leaves_any_species_indifferent() -> void:
 func test_temper_decides_fight_or_flee() -> void:
 	for sid in DataDB.monsters:
 		var e := _enemy(sid, Vector3(0, 0.2, -6.0))
-		await get_tree().physics_frame
-		_hit(e)
-		if e.is_dead:
-			continue
-		for _i in 25:
-			await get_tree().physics_frame
-		if e.is_giant or e.temper_of() != "passive":
-			assert_true(e.state != Enemy.S.FLEE, "%s: taistelee" % sid)
+		e._player = player
+		# A secondary hit bypasses stagger so the first decision is observable.
+		e.take_hit(1.0, player.global_position, 0.0, false, false, true)
+		var flees := not e.is_giant and e.temper_of() in ["passive", "skittish"]
+		var expected := Enemy.S.FLEE if flees else Enemy.S.CHASE
+		assert_eq(e.state, expected, "%s responds to the hit according to temperament" % sid)
 		e.queue_free()
 		await get_tree().physics_frame
 

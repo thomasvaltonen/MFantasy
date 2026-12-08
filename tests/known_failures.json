@@ -32,12 +32,6 @@
    "reason": "selvittämättä"
   },
   {
-   "file": "tests/slow/test_damage_reaction.gd",
-   "test": "test_temper_decides_fight_or_flee",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "kahden laiduntajan reaktio"
-  },
-  {
    "file": "tests/slow/test_menu.gd",
    "test": "test_menu_open_buy_and_close_does_not_hang",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
