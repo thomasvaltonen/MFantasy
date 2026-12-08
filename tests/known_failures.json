@@ -32,12 +32,6 @@
    "reason": "selvittämättä"
   },
   {
-   "file": "tests/slow/test_menu.gd",
-   "test": "test_menu_open_buy_and_close_does_not_hang",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
    "file": "tests/audit/test_prop_audit.gd",
    "test": "test_r1_props",
    "since": "2026-11-23 (ennen 7.12. muutoksia)",
