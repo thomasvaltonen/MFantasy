@@ -51,7 +51,9 @@ var _walk_phase := 0.0
 var _repath_t := 0.0
 var _chase_t := 0.0
 var _search_pos := Vector3.ZERO
+const OUTDOOR_PURSUIT_ALLOWANCE := 0.65
 var _disengage_t := 0.0
+var _territory_reentry_radius := 0.0
 var rare := false
 var _caution := 0.0     # varovaisuus (Ecology.caution), päivittyy sekunnin välein
 var _nerve := 0.5       # yksilön rohkeus 0..1: varovainen yksilö jättää hyökkäämättä, kun varovaisuus ylittää sen
@@ -292,6 +294,18 @@ func _territory_sees_player(to_p: Vector3) -> bool:
 	return fwd.dot(to_p / maxf(d, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
 
 
+func _awaiting_territory_reentry() -> bool:
+	if _territory_reentry_radius <= 0.0:
+		return false
+	if _disengage_t > 0.0 or not _player_alive():
+		return true
+	var center := _leash_center()
+	if global_position.distance_to(center) > _territory_reentry_radius or _player.global_position.distance_to(center) > _territory_reentry_radius:
+		return true
+	_territory_reentry_radius = 0.0
+	return false
+
+
 func _can_notice_player() -> bool:
 	if calm_t > 0.0 or (giant != null and not provoked):
 		return false
@@ -301,7 +315,7 @@ func _can_notice_player() -> bool:
 		return false
 	if dormant:
 		return false
-	if _disengage_t > 0.0:
+	if _disengage_t > 0.0 or _awaiting_territory_reentry():
 		return false
 	if is_friendly_to_player():
 		return false
@@ -1360,7 +1374,7 @@ func alertness() -> float:
 
 ## Päivittää valppauden; palauttaa true, kun se ylittää rajan ja vihollinen aloittaa jahdin (_notice kutsuttu).
 func _update_alert(delta: float) -> bool:
-	if GameState.ghost_mode:
+	if GameState.ghost_mode or _awaiting_territory_reentry():
 		_alert = 0.0
 		return false
 	var ac: Dictionary = DataDB.balance["world"]["alert"]
@@ -1415,7 +1429,7 @@ var _warn_growl_t := 0.0
 
 
 func _territorial_warning(delta: float) -> bool:
-	if provoked or temper_of() != "territorial" or attitude() == "hostile" or not _player_alive() or is_giant:
+	if _awaiting_territory_reentry() or provoked or temper_of() != "territorial" or attitude() == "hostile" or not _player_alive() or is_giant:
 		return false
 	var tw: Dictionary = DataDB.balance["world"]["territory_warning"]
 	var trig := _territory_trigger()
@@ -1881,11 +1895,19 @@ func _tick_chase(delta: float) -> void:
 		if _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
 			_return_to_post()   # puolustaja palaa paikalleen kasvot uhkaan päin (ei etsintää, joka näytti pakenemiselta)
 			return
-	elif leash > 0.0 and (has_anchor or nest_id != "") and global_position.distance_to(_leash_center()) > _leash_limit(leash) and not is_giant:
-		_disengage_t = 4.0
-		_end_reason = "territory limit"
-		_begin_search()
-		return
+	elif leash > 0.0 and (has_anchor or nest_id != "") and not is_giant:
+		var outdoors := DataDB.has_region(region_id) and DataDB.region_def(region_id).has("outdoor")
+		var limit := _leash_limit(leash * OUTDOOR_PURSUIT_ALLOWANCE if outdoors else leash)
+		if global_position.distance_to(_leash_center()) > limit:
+			_disengage_t = 4.0
+			if outdoors:
+				_territory_reentry_radius = limit
+				_aggro_t = 0.0
+				_alert = 0.0
+				_suspicious = false
+			_end_reason = "territory limit"
+			_begin_search()
+			return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
 	if dist > 2.5 and not is_giant and not _fits_where_player_is():
 		_disengage_t = 4.0
@@ -2167,6 +2189,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 				GameState.run.discovered["hint_guard"] = true
 				Events.message.emit(str(g["hint"]), "hint")
 	hp -= amount
+	_territory_reentry_radius = 0.0
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
 	provoked = true
@@ -2797,8 +2820,10 @@ func spring() -> void:
 func alarmed() -> void:
 	if is_dead or ambusher or dormant or (giant != null and not provoked):
 		return
-	sleeping = false
 	_find_player()
+	if _awaiting_territory_reentry():
+		return
+	sleeping = false
 	if state == S.HUNT and not provoked and _prey != null and is_instance_valid(_prey) and not _prey.is_dead and not _investigating_scent:
 		return   # busy fighting another creature: a nest alarm about the player does not pull it away
 	if _player_alive():

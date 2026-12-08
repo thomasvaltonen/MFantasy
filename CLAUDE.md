@@ -100,6 +100,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- Ulkokohtaamisten reviirijahti päättyy aiemmin: sallitusta reitin ulkopuolisesta jahtimatkasta vähennettiin 35 %. Reviirirajalta irtautunut voi havaita pelaajan uudelleen neljän sekunnin tauon jälkeen, kun molemmat ovat palanneet rajan sisään.
+
 - **Latausprofilointi (8.12.):** cached build 10.281 s, scene setup 5.885 s, population 2.996 s, navigation 0.975 s (seed 321, fresh world state).
 
 - **Perusjärjestelmät (vaiheet 0–6):** liikkuminen, taistelu, väistö, hiiviskely, tila-automaatti-viholliset (57 lajia, 3 kokoluokkaa), taso, 68 taitoa, Arviointi, HUD, tallennus ja autosave.
@@ -151,6 +153,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - Keskussalin, sivukammioiden ja vanhan sisimmän tilan asutus järjestetty uudelleen. Pääreitin rinnalla on erillinen matala ohitus, jonka lähtö ja paluu liittyvät olemassa oleviin käytäviin. Kaksi yksittäistä kulkijaa antaa mahdollisuuden kevyempiin reunakohtaamisiin. Botti kaatoi kummankin erillisessä hiipimisotoksessa ilman hälytystä. Kaikki 24 tilaa ovat yhteydessä kävelyverkkoon.
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+
+- **Ulkokohtaamisten pako:** tarkista pelissä irtautumisen tuntuma sekä tahallinen paluu reviirille. Kaksi kokeellista siementä osoittivat vähemmän välittömiä uudelleenkäynnistyksiä. Vahingon vähenemisestä ei ole näyttöä kahdella siemenellä.
 
 - Kohtaamisvaroituksen ja ryhmähälytyksen ajoitus korjattu. Äänivihjeiden havaittavuus pelissä avoin.
 - F8 8.12.: kulmaliikkeen, lähietäisyydeltä pakenemisen ja kohtaamisrytmin muutokset odottavat pelitarkistusta. Arvioi erityisesti parin saapumisväli sekä siirtymä yksittäisistä kohtaamisista raskaisiin ryhmiin. Raskaan kohtaamisen paluureitin askelmat tarkistetaan ennen vaikeuden nostamista. Uuden ohituksen löydettävyys, reunakamppailut ja vihjeiden kuuluvuus tarkistetaan pelissä.
