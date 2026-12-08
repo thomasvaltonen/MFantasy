@@ -181,8 +181,8 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 - **M0.6 Skaalautumisen tekninen velka** (vain se, mikä estää 10 alueen pelin):
   - navigoinnin reunavaroitus takaisin päälle, tunnetut reunat poikkeuksiksi datassa (Avoimet a);
   - r2:n tilojen tavoitettavuus tarkistettu 8.12. (`debug/room_reach.tscn -- r2`): 25/25, aiemmat neljä virhehavaintoa tulivat irrallisista koristepinnoista;
-  - siirtymän ensikäynnin lataus alle 8 s (populate-profilointi `SLICE_LOG=1`);
-  - alueen rakennusaika ja ruutuaika budjetiksi (rakennus enintään 8 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
+  - siirtymän ensikäynnin lataus alle 11 s (populate-profilointi `SLICE_LOG=1`);
+  - alueen rakennusaika ja ruutuaika budjetiksi (rakennus alle 11 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
 - **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/core/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.
 
 **Valmis, kun:** kestomalli antaa nykyiselle pelille tunnit alueittain, ja ne on kirjattu lukuun 10; kohtaamiskartoitus r1–r3 on ajettu uusilla profiileilla.
@@ -336,7 +336,7 @@ Raidat kulkevat kaikkien virstanpylväiden rinnalla. Jokaisella on nykytila (arv
 
 ### Tekniset raidat
 - **Q12 Asetukset ja saavutettavuus.** Tavoite: grafiikkatasot, äänen väylät, näppäinasetukset, hiiren herkkyys ja kääntö, kameran tärinän säätö, tekstikoko, tekstitykset tärkeille äänimerkeille (peli nojaa ääneen: "kuuluu ennen kuin näkyy"), vaaramerkit muotona ja liikkeenä eikä vain värinä. Ei vaikeustasoja, jotka rikkovat suunnittelua (ei tasoskaalausta); jos käyttäjä haluaa helpotuksen, se on erillinen päätös.
-- **Q13 Suorituskyky ja vakaus.** Tavoite: 60 fps keskitason koneella 1080p:ssä, siirtymän lataus alle 8 s, ei yli 50 ms nykäyksiä, ei kaatumisia koko pelin bottiajossa, tallennusten siirto versioiden välillä. Varmistus: ruutuaikamittaus, latausprofilointi, läpipeluubotti, migraatiotestit.
+- **Q13 Suorituskyky ja vakaus.** Tavoite: 60 fps keskitason koneella 1080p:ssä, siirtymän lataus alle 11 s, ei yli 50 ms nykäyksiä, ei kaatumisia koko pelin bottiajossa, tallennusten siirto versioiden välillä. Varmistus: ruutuaikamittaus, latausprofilointi, läpipeluubotti, migraatiotestit.
 - **Q14 Tieto ja muisti (uusi mekaniikka).** Arvioinnin tulokset kertyvät pelaajan tietokirjaan (lajit, tavat, heikkoudet, paikat, tarinalöydöt): pelaajan oppiminen näkyy, ja se palkitsee tutkimisen (`pelin_suunta.md` P4). Noir-UI, ei spoilaa mitään, mitä pelaaja ei ole itse havainnut. Varmistus: testi, että kirjaan tulee vain havaittua.
 
 ---

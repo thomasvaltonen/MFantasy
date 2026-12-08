@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
 
+## 2026-12-08 - Latausbudjetti alle 11 sekuntia (käyttäjä)
+Päätös: alueen rakennusaika ja siirtymän latausaika alle 11 s.
+Syy: käyttäjä pitää alle 11 sekunnin latausta riittävän hyvänä.
+Vaikutus: kehityssuunnitelman M0.6 ja Q13 sekä avoimet tehtävät.
+
 ## 2026-12-05 - Lähdevarasto assets/_source kolmeen kansioon (käyttäjä)
 Päätös (tarkennettu samana päivänä: alkuperäiset palautettu kansioon `used/`, ei poisteta): `assets/_source/` sisältää vain kolme kansiota: `used/` (peliin tuotujen assettien alkuperäiset),  `could_use/` (ei vielä peliin tuodut lähteet, jotka voidaan ottaa käyttöön: kitit, Meshy-mallit, referenssikuvat, vanhat animaatiot) ja `incoming/` (käyttäjän uudet tuotavat mallit ja kuvat). Tuontityökalut (`import_generated.py`, `import_meshy_props.py`, `slice_icon_sheets.py`) lukevat kansiota `incoming/`.
 Syy: käyttäjä halusi siistin varaston: yksi kansio mahdollisesti käytettäville ja yksi uusille.
