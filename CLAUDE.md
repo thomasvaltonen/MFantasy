@@ -137,7 +137,11 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - **Tasapainotus (2.12.):** jättiläiset voittamattomia loppuvaiheessa (muoto 1, taso ~12–15); hiipivä isku ×3 (7.12. käyttäjä; aiemmin ×4); väite "suuret voitettavissa tasolla 15" ei pidä arvion mukaan (decisions.md 2.12.). Kilon/Copilotin muutokset: hajujälki ja ilmavirta poistettu (vain raato- ja raahausjälki), r2 uudistettu yhden ryhmittymän pesäalueeksi generaattorissa, `--godmode`/`--no-damage`-kehittäjäliput (myös ympäristömuuttujina, toimivat viennissä).
 - **Alueen alkutilan suorituskyky (8.12.):** satunnaiset sijoituspaikat läpäisevät vaakaetäisyystarkistukset ennen raskaita lattia- ja kaltevuushakuja. Kuuden saman siemenen ja alueen vertailussa kaikki alkutilat olivat identtisiä, kokonaisaika 24,3 s → 20,1 s.
 
+- Varoitusalueellinen kohtaaminen antaa vihjeen vähintään 0,8 sekuntia ennen laukaisua myös suorassa saapumisessa laukaisualueelle.
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+
+- Kohtaamisvaroituksen ajoitus korjattu. Vihjeen havaittavuus ja ryhmähälytysten rytmi tarkistetaan pelissä.
 - **Latausbudjetti (M0.6):** alkutilan haku kevennetty. Seuraavaksi mitataan koko välimuistista ladattu siirtymä ja erotellaan navigointiverkon sekä solmujen kustannus.
 - **Tehosteiden pelitarkistus (8.12.):** liekin ja savun vaihtelu eri valaistuksissa ja pölyn luettavuus taistelussa.
 - **Jatka tästä (8.12.):** heikomman kaadon XP:n muutos on commitissa c9dbf9a6. Luovutuksen neljä regressiota on tarkistettu kohdennetuilla ajoilla. Kiinteän 3be0e139-version koko sarjassa 4 toistuvaa vikaa. Laaja sijoittelutesti korjattu sen jälkeen ja ajettu kohdennetusti. Kätkötesti tarkistaa nyt generoidun saaliin ja läpäisi kiinteän datan. Lajipeittotesti tarkistaa hyväksytyn lajiston ja läpäisi kiinteän datan. Syömisen testi eristää kohtaamiset ja odottaa ruoan määritettyä kestoa; se läpäisi kohdennetun ajon kiinteällä pelikoodilla. Kaikki koko sarjassa toistuneet neljä vikaa on nyt tarkistettu kohdennetusti. Sisältöluonnokset odottavat päätöstä, ks. `docs/kysymykset.md` 33. Koko sarja ennen vientiä kiinteästä versiosta.

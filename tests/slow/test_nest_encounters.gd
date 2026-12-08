@@ -61,6 +61,21 @@ func test_ambush_is_hidden_warns_first_then_springs() -> void:
 	assert_eq(e.collision_layer, 4)
 
 
+func test_ambush_warns_when_entering_the_trigger_radius_directly() -> void:
+	var nest := _nest("web", "skirmisher", Vector3(3.0, 0, 0))
+	nest.set_physics_process(false)
+	var cues: Array[String] = []
+	nest.cue_emitted.connect(func(kind: String) -> void: cues.append(kind))
+
+	nest._physics_process(0.01)
+	assert_eq(cues, ["skitter"])
+	assert_false(nest.triggered)
+	nest._physics_process(0.5)
+	assert_false(nest.triggered)
+	nest._physics_process(0.35)
+	assert_true(nest.triggered)
+
+
 func test_destroyed_nest_does_not_ambush() -> void:
 	var nest := _nest("web", "skirmisher", Vector3(3.0, 0, 0))
 	nest.is_destroyed = true

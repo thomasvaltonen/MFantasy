@@ -542,12 +542,17 @@ func _physics_process(delta: float) -> void:
 	if vertical > 6.0:
 		return
 	_cue_t -= delta
+	if triggered:
+		return
 	var warn := float(_enc.get("warn_radius", 0.0))
-	if warn > 0.0 and flat < warn and flat > float(_enc.get("trigger_radius", 0.0)) and _cue_t <= 0.0 and not triggered:
-		_cue_t = 3.2
-		_emit_cue()
 	var trig := float(_enc.get("trigger_radius", 0.0))
-	if trig > 0.0 and flat < trig and not triggered:
+	const CUE_INTERVAL := 3.2
+	const WARNING_LEAD := 0.8
+	if warn > 0.0 and flat < warn and _cue_t <= 0.0:
+		_cue_t = CUE_INTERVAL
+		_emit_cue()
+	# Fast entry can cross both radii in one frame.
+	if trig > 0.0 and flat < trig and (warn <= 0.0 or _cue_t <= CUE_INTERVAL - WARNING_LEAD):
 		_trigger()
 
 
