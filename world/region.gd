@@ -64,7 +64,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	if decor_only:
 		return
 	var world: WorldState = GameState.world
-	RegionGen.populate(world, id, def, cave.sdf)
+	_populate_world(world)
 	var st := world.region(id)
 	Ecosystem.catch_up(world, id)
 	st["visited"] = true
@@ -127,6 +127,10 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	Events.rest_visitor_requested.connect(_on_rest_visitor)
 	Events.enemy_died.connect(_on_enemy_died)
 	build_finished.emit()
+
+
+func _populate_world(world: WorldState) -> void:
+	RegionGen.populate(world, id, def, cave.sdf)
 
 
 var outdoor: Outdoor

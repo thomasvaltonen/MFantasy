@@ -100,6 +100,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- **Latausprofilointi (8.12.):** cached build 10.281 s, scene setup 5.885 s, population 2.996 s, navigation 0.975 s (seed 321, fresh world state).
+
 - **Perusjärjestelmät (vaiheet 0–6):** liikkuminen, taistelu, väistö, hiiviskely, tila-automaatti-viholliset (57 lajia, 3 kokoluokkaa), taso, 68 taitoa, Arviointi, HUD, tallennus ja autosave.
 - **Evoluutio & varusteet:** ehtokieli, 22 muotoa (tasot 0–4), nälkä/syöminen, esineet ja varustejärjestelmä (9 paikkaa).
 - **Maailma & ekosysteemi:** 6 aluetta, WorldState, taustalämmitys, kartta, pesät (world/dens/), aarrehuoneet, 11 ryhmittymää, kuolema palauttaa viimeiseen puolenpäivän tallenteeseen.
@@ -152,7 +154,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - Kohtaamisvaroituksen ja ryhmähälytyksen ajoitus korjattu. Äänivihjeiden havaittavuus pelissä avoin.
 - F8 8.12.: kulmaliikkeen, lähietäisyydeltä pakenemisen ja kohtaamisrytmin muutokset odottavat pelitarkistusta. Arvioi erityisesti parin saapumisväli sekä siirtymä yksittäisistä kohtaamisista raskaisiin ryhmiin. Raskaan kohtaamisen paluureitin askelmat tarkistetaan ennen vaikeuden nostamista. Uuden ohituksen löydettävyys, reunakamppailut ja vihjeiden kuuluvuus tarkistetaan pelissä.
-- **Latausbudjetti (M0.6):** alkutilan haku kevennetty. Seuraavaksi mitataan koko välimuistista ladattu siirtymä ja erotellaan navigointiverkon sekä solmujen kustannus.
+- **Latausbudjetti (M0.6):** alkutilan haku kevennetty. Cached build phases measured. Next: profile scene setup before optimizing it.
 - **Tehosteiden pelitarkistus (8.12.):** liekin ja savun vaihtelu eri valaistuksissa ja pölyn luettavuus taistelussa.
 - **Jatka tästä (8.12.):** heikomman kaadon XP:n muutos on commitissa c9dbf9a6. Luovutuksen neljä regressiota on tarkistettu kohdennetuilla ajoilla. Kiinteän 3be0e139-version koko sarjassa 4 toistuvaa vikaa. Laaja sijoittelutesti korjattu sen jälkeen ja ajettu kohdennetusti. Kätkötesti tarkistaa nyt generoidun saaliin ja läpäisi kiinteän datan. Lajipeittotesti tarkistaa hyväksytyn lajiston ja läpäisi kiinteän datan. Syömisen testi eristää kohtaamiset ja odottaa ruoan määritettyä kestoa; se läpäisi kohdennetun ajon kiinteällä pelikoodilla. Kaikki koko sarjassa toistuneet neljä vikaa on nyt tarkistettu kohdennetusti. Sisältöluonnokset odottavat päätöstä, ks. `docs/core/kysymykset.md` 33. Koko sarja ennen vientiä kiinteästä versiosta.
 **Ylin työjärjestys on `docs/core/kehityssuunnitelma_20h.md` (virstanpylväät M0–M9 ja laaturaidat Q1–Q14, tila luvussa 10); alla olevat tehtävät on sijoitettu sen paketteihin.**

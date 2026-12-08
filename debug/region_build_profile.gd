@@ -4,6 +4,12 @@ extends Node
 
 class ProfiledRegion extends Region:
 	var navigation_ms := 0
+	var population_ms := 0
+
+	func _populate_world(world: WorldState) -> void:
+		var started := Time.get_ticks_msec()
+		super._populate_world(world)
+		population_ms = Time.get_ticks_msec() - started
 
 	func _bake_navigation() -> void:
 		var started := Time.get_ticks_msec()
@@ -36,7 +42,8 @@ func _ready() -> void:
 		"total_ms": total,
 		"terrain_ms": region.cave.build_ms,
 		"terrain_cached": region.cave.from_cache,
-		"pre_scene_ms": core_ms[0] - region.cave.build_ms,
+		"pre_scene_ms": core_ms[0] - region.cave.build_ms - region.population_ms,
+		"population_ms": region.population_ms,
 		"scene_ms": total - core_ms[0] - region.navigation_ms,
 		"navigation_ms": region.navigation_ms,
 	}))

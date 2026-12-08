@@ -7,7 +7,7 @@
 - The main route and two side-route endpoints have been reached in bot probes. The runs used scripted recovery nudges. Room-floor reachability now reports 25/25 in the measured area.
 - Active references to staged documentation moves were repaired in the worktree. The staged moves and pre-existing edits remain under their existing ownership.
 - Asset directory moves are deferred. They need a separate migration that keeps all resource references and UIDs valid. Pending draft content decisions are in docs/core/kysymykset.md.
-- Release verification, exports, and push remain pending. M0.6 cached build profiler: debug/region_build_profile.tscn. Two warm builds took 10.25 and 10.76 s. Navigation took 0.17 and 0.43 s. Profile population and scene setup next.
+- Release verification, exports, and push remain pending. M0.6 cached build profiler: debug/region_build_profile.tscn. Two warm builds took 10.25 and 10.76 s. Navigation took 0.17 and 0.43 s. Warm build with fresh world state and seed 321: 10.281 s overall, 5.885 s scene setup, 2.996 s population, 0.975 s navigation. Headless import passed. Next, break down scene setup with `tools/godot.cmd --headless --path . debug/region_build_profile.tscn` before optimizing.
 
 ## Kilo Code queue (KILO_TASKS.md) — completed this session
 
