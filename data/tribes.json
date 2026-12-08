@@ -94,7 +94,12 @@
     "notice": "gathering",
     "dress": "reptile",
     "inner": "N",
-    "inner_members": [],
+    "inner_members": [
+     {
+      "species": "crest_lizard",
+      "count": 2
+     }
+    ],
     "chambers": [
      {
       "space": "A",
