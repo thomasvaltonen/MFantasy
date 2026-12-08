@@ -4,7 +4,7 @@ extends RefCounted
 ## wall runs with corner pillars, doorways and arches, partly collapsed corners with rubble where the wall fell, roof slabs that survive
 ## only on the side away from the collapse, a raised dais with stairs, paved streets and a walled forecourt. The layout is data
 ## (data/ruins.json); this file only knows how to build a wall, a house, a court and a street out of kit pieces.
-## Everything is placed on the drawn floor through `base` (local x, z -> floor y, -INF = none) and marked `grounded`.
+## Pieces use the collision floor through `base` (local x, z -> floor y, -INF = none).
 
 const KIT := "res://assets/props_meshy/%s.glb"
 const TINT := Color(0.6, 0.6, 0.62)
@@ -37,7 +37,6 @@ func _build(parent: Node3D, layout: Dictionary, base: Callable) -> Node3D:
 	_rng.seed = int(layout.get("seed", 1))
 	_root = Node3D.new()
 	_root.name = "RuinTown"
-	_root.set_meta("grounded", true)
 	parent.add_child(_root)
 	for s in layout.get("structures", []):
 		match str(s["type"]):
@@ -56,30 +55,26 @@ func _build(parent: Node3D, layout: Dictionary, base: Callable) -> Node3D:
 
 # --- placing -----------------------------------------------------------------
 
-## Floor under a footprint: the lowest of the sampled points (a piece buried a little is better than a piece floating).
-func _floor_min(pts: Array) -> float:
-	var lo := INF
-	for p in pts:
-		var y: float = _base.call(p.x, p.y)
-		if y == -INF:
-			return -INF
-		lo = minf(lo, y)
-	return lo
+func _floor_point(x: float, z: float) -> Vector3:
+	var p := _root.global_position
+	return Vector3(x, p.y + float(_base.call(x - p.x, z - p.z)), z)
 
 
 func _put(model: String, height: float, x: float, z: float, yaw: float, o: Dictionary = {}) -> Node3D:
-	var span: Vector2 = o.get("span", Vector2.ZERO)   # half extent along the piece's own x axis, for the footprint sample
-	var dir := Vector2(cos(yaw), -sin(yaw))
-	var fy := _floor_min([Vector2(x, z), Vector2(x, z) + dir * span.x, Vector2(x, z) - dir * span.x])
-	if fy == -INF:
-		return null
 	var n := Props.make_scene(KIT % model, height, TINT)
-	n.position = Vector3(x, fy + float(o.get("lift", 0.0)) - float(o.get("sink", 0.0)), z)
+	n.position = Vector3(x, 0.0, z)
 	n.rotation = Vector3(float(o.get("pitch", 0.0)), yaw, float(o.get("roll", 0.0)))
 	if o.has("scale"):
 		n.scale = o["scale"]
-	n.set_meta("grounded", true)
 	_root.add_child(n)
+	if not Placement.settle_node(n, _floor_point, 0.8, INF, true):
+		n.hide()
+		return null
+	var offset := float(o.get("lift", 0.0)) - float(o.get("sink", 0.0))
+	n.position.y += offset
+	n.set_meta("grounded", true)
+	if not is_zero_approx(offset):
+		n.set_meta("ground_offset", offset)
 	match str(o.get("collide", "none")):
 		"box":
 			Props.add_box_collider(n, float(o.get("shrink", 0.8)))
@@ -113,7 +108,6 @@ func _tile(x: float, z: float, yaw: float) -> void:
 	var sz: float = (ys[2] - ys[3]) / TILE
 	if absf(sx) > 0.3 or absf(sz) > 0.3:
 		return
-	var hi := maxf(maxf(ys[0], ys[1]), maxf(ys[2], ys[3]))
 	var n := Props.make_scene(KIT % "dwarf_cobblestone_floor_tile", 0.07 * TILE, TINT)
 	var avg: float = (ys[0] + ys[1] + ys[2] + ys[3]) * 0.25
 	n.position = Vector3(x, maxf(avg, ys[4]) + 0.06, z)
@@ -168,9 +162,8 @@ func _run(a: Vector2, b: Vector2, courses: int, q: Vector2, reach: float, door: 
 	var hw := seg * WALL_ASPECT
 	for i in n:
 		var p := a + dir * (seg * (float(i) + 0.5))
-		var span := Vector2(seg * 0.5, 0.0)
 		if i == door:
-			_put("dwarf_stone_door_frame", seg * 1.03, p.x, p.y, yaw, {"span": span, "collide": "legs"})
+			_put("dwarf_stone_door_frame", seg * 1.03, p.x, p.y, yaw, {"collide": "legs"})
 			continue
 		for c in courses:
 			var lvl := _damage(p, q, reach, c)
@@ -182,7 +175,7 @@ func _run(a: Vector2, b: Vector2, courses: int, q: Vector2, reach: float, door: 
 				continue
 			if lower:
 				continue   # nothing to stand on
-			var o := {"span": span, "collide": "box", "lift": lift}
+			var o := {"collide": "box", "lift": lift}
 			if lvl == 1:
 				o["sink"] = hw * 0.18
 				o["roll"] = deg_to_rad(_rng.randf_range(-7.0, 7.0))
@@ -240,7 +233,7 @@ func _rubble_line(a: Vector2, b: Vector2, q: Vector2, ruin: float) -> void:
 
 func _arch(s: Dictionary) -> void:
 	var h := float(s.get("h", 3.4))
-	_put("dwarf_stone_arch", h, float(s["c"][0]), float(s["c"][1]), float(s.get("yaw", 0.0)), {"collide": "legs", "span": Vector2(h * 0.48, 0.0)})
+	_put("dwarf_stone_arch", h, float(s["c"][0]), float(s["c"][1]), float(s.get("yaw", 0.0)), {"collide": "legs"})
 
 
 func _path(s: Dictionary) -> void:

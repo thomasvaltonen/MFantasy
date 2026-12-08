@@ -77,6 +77,8 @@ func _check(r: Region, node: Node3D, label: String, out: Array, max_rad: float =
 	var bb: Variant = _bottom(node)
 	if bb == null:
 		return
+	# Compare the support plane for pieces that are deliberately recessed or raised.
+	bb.position.y -= float(node.get_meta("ground_offset", 0.0))
 	var fl := _phys_floor(r, bb, max_rad)
 	if fl == -INF:
 		if (bb as AABB).size.length() < 0.8:

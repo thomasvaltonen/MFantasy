@@ -77,7 +77,7 @@ func _build_town() -> void:
 	var rg := reg as Region
 	var origin := global_position
 	var floor_at := func(x: float, z: float) -> float:
-		var g: Vector3 = rg.floor_physical(origin.x + x, origin.z + z, origin.y + 3.5)
+		var g: Vector3 = rg.cave_collision_floor(origin.x + x, origin.z + z, origin.y + 3.5)
 		return g.y - origin.y if g.y != -INF else -INF
 	RuinTown.build(self, RuinTown.load_layout("stone_quarter"), floor_at)
 
@@ -191,7 +191,8 @@ func _ready() -> void:
 				cs.position.y = bs.size.y * 0.5
 				body.add_child(cs)
 				m.add_child(body)
-	_settle_parts()
+	if kind != "dwarf_hall":
+		_settle_parts()
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
 		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin" or kind == "dwarf_hall") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)

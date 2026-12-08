@@ -557,6 +557,22 @@ func floor_physical(x: float, z: float, hint: float) -> Vector3:
 	return Vector3(x, (hit["position"] as Vector3).y, z)
 
 
+## Looks for a cave floor near the given elevation while ignoring props and structures.
+func cave_collision_floor(x: float, z: float, hint: float) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, hint, z), Vector3(x, hint - 8.0, z), 1)
+	var space := get_world_3d().direct_space_state
+	var excluded: Array[RID] = []
+	var hit := space.intersect_ray(q)
+	while not hit.is_empty():
+		var body := hit["collider"] as Node
+		if body != null and cave.is_ancestor_of(body):
+			return hit["position"]
+		excluded.append(hit["rid"])
+		q.exclude = excluded
+		hit = space.intersect_ray(q)
+	return Vector3(x, -INF, z)
+
+
 ## Onko kohdan alla oikea törmäyspinta (ei vain SDF:n arvio): kallion sisään jäänyt tasku poistetaan verkosta (CaveIslands), mutta SDF näkee sen lattiana.
 func _solid_under(p: Vector3) -> bool:
 	if not is_inside_tree():
