@@ -1874,12 +1874,6 @@
     "_comment": "solitary small hunter, moved 6.12. from the western terraces (23 m from spawn) to the far south-west hall (43 m)"
    },
    {
-    "id": "w21",
-    "species": "slag_spider",
-    "space": "R",
-    "route_to": "J"
-   },
-   {
     "id": "w22",
     "species": "slag_spider",
     "space": "E",
@@ -1939,14 +1933,6 @@
     "route_to": "B",
     "between": true,
     "_comment": "lone barrow patroller; moved 7.12. from the south-east (L, 17 m from the scavenger pair and sharing a hall with the spiders) to the north-west"
-   },
-   {
-    "id": "w29",
-    "species": "helmed_skeleton",
-    "space": "I",
-    "route_to": "S",
-    "between": true,
-    "_comment": "lone armoured barrow patroller, moved 7.12. from the east (M-T, the scavenger pair's own route) to the quiet western halls"
    }
   ],
   "sentinels": [
