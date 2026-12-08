@@ -445,7 +445,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // sivukäytävät
   c.tube([[-18, 12, 28], [-18, 12, 0], [-18, 12, -24]], 3.6); c.tube([[18, 12, 28], [18, 12, 0], [18, 12, -24]], 3.6);
   c.tube([[-14, 13, 20], [-18, 12, 18]], 2.8); c.tube([[14, 13, -20], [18, 12, -18]], 2.8);
-  // apsis (pomo)
+  // The eastern service route stays outside the central encounter and joins the exit beyond the rear chamber.
+  c.tube([[3, 10.5, 42], [9, 10.7, 39], [15, 11.6, 33], [18, 12, 27]], 3.2);
+  c.tube([[18, 12, -23], [19, 12.0, -30], [20.5, 12.3, -37], [17.5, 12.4, -45.4]], 3.2);
+  // apsis
   c.hall(0, 13, -46, 13, 10, 12, 8);
   c.tube([[0, 12, -26], [0, 12, -34]], 4.5);
   // sisääntulokammio ja luoteiskammio
@@ -501,7 +504,8 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.cave = c.bounds({ ymax: 38 });
   setTransition("r3", "from_r2", sN); R.r3.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r3").blend = 30; setTransition("r3", "to_r5", sW); setTransition("r3", "to_r6", sE);
   R.r3.spawn = [0, 40];
-  R.r3.giants[0].pos = [-2, -42];
+  R.r3.giants[0].pos = [-2, -4];
+  R.r3.giants[0].space = "N";
   R.r3.lights = [{ pos: [0, 8, 10], color: [0.4, 0.65, 1.0], energy: 16, range: 60 }, { pos: [-12, 8, -14], color: [0.55, 0.5, 1.0], energy: 10, range: 42 }, { pos: [12, 8, 14], color: [0.5, 0.9, 1.0], energy: 10, range: 42 }, { pos: [0, 8, -44], color: [0.7, 0.4, 1.0], energy: 12, range: 40 }];
   R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }];
 }

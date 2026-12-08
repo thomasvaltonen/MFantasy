@@ -93,41 +93,72 @@
     "react": "patrols",
     "notice": "gathering",
     "dress": "reptile",
-    "inner": "A",
-    "inner_members": [
-     {
-      "species": "armored_lizard",
-      "count": 2
-     }
-    ],
+    "inner": "N",
+    "inner_members": [],
     "chambers": [
      {
-      "space": "V",
-      "role": "young",
-      "members": [
-       {
-        "species": "rock_lizard",
-        "count": 3
-       }
-      ]
-     },
-     {
-      "space": "L",
-      "role": "young",
-      "members": [
-       {
-        "species": "rock_lizard",
-        "count": 3
-       }
-      ]
-     },
-     {
-      "space": "W",
+      "space": "A",
       "role": "guards",
       "members": [
        {
         "species": "crest_lizard",
         "count": 2
+       },
+       {
+        "species": "armored_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "W",
+      "role": "young",
+      "members": [
+       {
+        "species": "rock_lizard",
+        "count": 2
+       }
+      ]
+     },
+     {
+      "space": "P",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "rock_lizard",
+        "count": 3
+       }
+      ]
+     },
+     {
+      "space": "S",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "rock_lizard",
+        "count": 3
+       }
+      ]
+     },
+     {
+      "space": "V",
+      "role": "colony",
+      "members": [
+       {
+        "species": "crest_lizard",
+        "count": 1
+       },
+       {
+        "species": "rock_lizard",
+        "count": 3
        }
       ]
      },
@@ -142,64 +173,12 @@
       ]
      },
      {
-      "space": "U",
+      "space": "T",
       "role": "gatherers",
       "members": [
        {
         "species": "rock_lizard",
         "count": 2
-       }
-      ]
-     },
-     {
-      "space": "F",
-      "role": "young",
-      "members": [
-       {
-        "species": "rock_lizard",
-        "count": 2
-       }
-      ]
-     },
-     {
-      "space": "B",
-      "role": "colony",
-      "members": [
-       {
-        "species": "crest_lizard",
-        "count": 1
-       },
-       {
-        "species": "rock_lizard",
-        "count": 2
-       }
-      ]
-     },
-     {
-      "space": "C",
-      "role": "colony",
-      "members": [
-       {
-        "species": "crest_lizard",
-        "count": 1
-       },
-       {
-        "species": "rock_lizard",
-        "count": 2
-       }
-      ]
-     },
-     {
-      "space": "D",
-      "role": "colony",
-      "members": [
-       {
-        "species": "crest_lizard",
-        "count": 1
-       },
-       {
-        "species": "armored_lizard",
-        "count": 1
        }
       ]
      }
@@ -238,15 +217,14 @@
       ]
      },
      {
-      "space": "I",
+      "space": "H",
       "role": "gatherers",
       "members": [
        {
         "species": "glow_spider",
         "count": 2
        }
-      ],
-      "_comment": "3.12.2026: E -> I (E is the threshold chamber at the arrival from r2, where gatherers saw the player arrive; S holds another species' wanderer, W, V and the others belong to the other tribe or sit beside an arrival)"
+      ]
      }
     ],
     "leader_species": "reaver_spider"
