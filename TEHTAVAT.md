@@ -94,6 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 8.12.2026 **Tuli- ja maaosumatehosteet (chat-pyyntö):** kaksi generoitua hiukkastekstuuria käytössä. Ulkoasu tarkistettu erillisessä Godot-näkymässä, pelitestaamatta.
 - 7.12.2026 **Ulkoalueen vanha koristemalli pois (chat-pyyntö):** malli poistettu ulkoa kokonaan (kaikki sijoitukset); yksi paikka, joka nojasi siihen, rakennettu uudelleen maastosta. Pelitestaamatta.
 - 7.12.2026 **Yhden olennon animaatio korjattu (chat-pyyntö):** oma luuranko ja proseduraalinen liike kuten aiemmissa proseduraalisissa olennoissa (kävely, juoksu, lepo, isku, osuma, kuolema). Samalla 2 muuta olentotyyppiä siirretty proseduraaliseen liikkeeseen ja proseduraalisille olennoille kuolema-animaatiot. Pelitestaamatta.
 - 7.12.2026 **Vihollisten omat kyvyt (chat-pyyntö):** 3 uutta kykyä 3 aloitusalueen vihollistyypille, jokaisella selvästi näkyvä ulkoasu ja vastakeino. Pelitestaamatta; muut alueet odottavat hyväksyntää.
