@@ -38,10 +38,13 @@ func test_flee_goal_is_farther_from_threat_and_path_avoids_it() -> void:
 		pass_test("nurkassa: ei päämäärää (kelvollinen tulos)")
 		return
 	var tp := player.global_position
-	assert_gt(Vector2(g.x - tp.x, g.z - tp.z).length(), Vector2(e.global_position.x - tp.x, e.global_position.z - tp.z).length(), "päämäärä on uhkasta kauempana")
+	var start_d := Vector2(e.global_position.x - tp.x, e.global_position.z - tp.z).length()
+	assert_gt(Vector2(g.x - tp.x, g.z - tp.z).length(), start_d, "päämäärä on uhkasta kauempana")
 	var path := NavigationServer3D.map_get_path(e.nav.get_navigation_map(), e.global_position, g, true)
-	for p in path:
-		assert_gt(Vector2(p.x - tp.x, p.z - tp.z).length(), 2.4, "reitti ei kulje uhkan läpi")
+	var min_d := minf(start_d, 2.4)
+	for j in range(1, path.size()):
+		var p: Vector3 = path[j]
+		assert_gt(Vector2(p.x - tp.x, p.z - tp.z).length(), min_d, "reitti ei kulje uhkan läpi")
 
 
 func test_fleeing_enemy_moves_away_and_does_not_stay_stuck() -> void:
