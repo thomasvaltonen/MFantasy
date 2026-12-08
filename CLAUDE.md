@@ -101,8 +101,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/status.md)
 
 - **Perusjärjestelmät (vaiheet 0–6):** liikkuminen, taistelu, väistö, hiiviskely, tila-automaatti-viholliset (57 lajia, 3 kokoluokkaa), taso, 68 taitoa, Arviointi, HUD, tallennus ja autosave.
-- **Evoluutio & varusteet:** ehtokieli, 22 muotoa (tasot 0–4), nälkä/syöminen, esineet ja varustejärjestelmä (5 paikkaa).
-- **Maailma & ekosysteemi:** 6 aluetta, WorldState, taustalämmitys, kartta, pesät (world/dens/), aarrehuoneet, 4 ryhmittymää, kuolema palauttaa lepopaikkaan.
+- **Evoluutio & varusteet:** ehtokieli, 22 muotoa (tasot 0–4), nälkä/syöminen, esineet ja varustejärjestelmä (9 paikkaa).
+- **Maailma & ekosysteemi:** 6 aluetta, WorldState, taustalämmitys, kartta, pesät (world/dens/), aarrehuoneet, 11 ryhmittymää, kuolema palauttaa viimeiseen puolenpäivän tallenteeseen.
 - **Tyyli & alueet:** noir-UI (ui/theme_noir.tres), r1–r4 viety uudelle tyylille/luolageologialle, r5–r6 kesken; ulkoalueen 8-osainen uudelleensuunnittelu toteutettu (pelitestaamatta); 3.12. ulkoalueen pylväät korvattu luonnollisella maastolla (`cave.hills`-kumpareet, reunan vuorirengas; pelitestaamatta; 7.12. käyttäjä: vanha kivikasamalli poistettu ulkoa kokonaan, kaivoksen suu on kalliohalkeama laudoituksineen). Näytös II -sprintti (3.12.): dialogi reagoi muotoon/huppuun/tekoihin (`alt`), leirin välikauppa isoille muodoille, uusi tehtävä, kumpareiden kätköt, rosvojen vartiopaikka, ulkoalueen vuorokausi ja kylän lyhdyt (pelitestaamatta).
 - **r2 uudistettu (3.12.):** 25 tilaa, kaikki kävellen saavutettavissa, yhtenäinen teema, heimopesä ja palautettu jättiläinen, 1 pesä, 8 kulkijaa; r4:n sisäänkäynnin eteen pieni leiri ja r4:lle ei-hämähäkkipesä (jokainen pesärakenne kerran) (decisions.md 3.12.). Pelitestaamatta: tuntuma, mittakaava, valaistus, käytävien jyrkkyys.
 - **r2 läpikulku ja kuningattaren sali (3.12. ilta):** reitin varrella vain pieniä, pelaajaa hitaampia hämähäkkejä, siirtokunta pois reitin vierestä, kuningattaren sali suureksi pylväshalliksi, varjohämähäkki ainoana eliittinä teleportilla ja kauhulla (decisions.md 3.12.). Työkalu `debug/route_census.tscn`. Avoin: `room_reach` näyttää r2:n 4 tilaa tavoittamattomiksi (ennestään), `test_survival` samannopeuksisen jahtaajan testi kaatuu (ennestään, 19:59 alkaen). Pelitestaamatta.
@@ -163,7 +163,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 4. **Kuoleman jälkeinen paluu lepopaikkaan:** lyhyt siirtymä ja viesti (toiminnallisuus on tehty, ulkoasu ei).
 6. **Tasapainotus:** luolan vaikeuskäyrä tasapainotettu realistisen etenemisen mukaan (2.12.2026); bottiajo ja ensimmäisen evoluution ajoitus (8–12 min) palautteen perusteella; `balance.json`:n kattavuus tarkistettu ja teoreettiset L48-kokoluokkarajoitukset korvattu realistisilla L15-rajauksilla.
 7. **Taitomäärä ja piilotetut:** 38 taitoa, joista 4 piilotettua (tavoite noin kolmasosa) — lisää piilotettuja tai päätä muuttaa tavoitetta.
-8. **Ryhmittymiä 4 → 4–6** ja ulkomaailman sisällön laajentaminen (pääjuonen yhteydessä); alueita 6 (tavoite 6–10).
+8. **Ryhmittymät ja ulkomaailma:** syvennä 11 nykyisen ryhmittymän suhteita pääjuonen yhteydessä. Alueita 6, kehityssuunnitelman tavoite 10.
 9. **F9-debugtila** (F8-bugiraportti on toteutettu) tai poista maininta, jos ei tarvita.
 10. **Pelin nimi:** ehdota 3–5 vaihtoehtoa käyttäjälle; aloitusnäytön logo.
 11. **Luolien tuntuma, kartan selkeys:** vaativat käyttäjän testauksen.

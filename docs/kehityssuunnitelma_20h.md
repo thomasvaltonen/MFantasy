@@ -183,7 +183,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
   - r2:n tavoittamattomat tilat (`debug/room_reach.tscn -- r2`);
   - siirtymän ensikäynnin lataus alle 8 s (populate-profilointi `SLICE_LOG=1`);
   - alueen rakennusaika ja ruutuaika budjetiksi (rakennus enintään 8 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
-- **M0.7 Dokumenttien yhtenäisyys:** CLAUDE.md:n ryhmittymämäärä (nyt 11, ei 4) ja muut vanhentuneet luvut korjataan; `docs/systems.md` 5.12:n näytösjako vastaamaan tätä suunnitelmaa.
+- **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.
 
 **Valmis, kun:** kestomalli antaa nykyiselle pelille tunnit alueittain, ja ne on kirjattu lukuun 10; kohtaamiskartoitus r1–r3 on ajettu uusilla profiileilla.
 
@@ -470,7 +470,7 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 
 | Virstanpylväs | Tila | Mitattu peliaika | Tavoite | Huomiot |
 |---|---|---|---|---|
-| M0 Mittarit ja perusta | Kesken: M0.1 kestomalli, M0.2 kalibrointi lokista, M0.3 inventaario, M0.4 profiilit tehty 7.12.; M0.5–M0.7 jäljellä | – | – | `python tools/playtime_model.py --write` -> `debug/playtime_report.md` |
+| M0 Mittarit ja perusta | Kesken: M0.1 kestomalli, M0.2 kalibrointi lokista, M0.3 inventaario, M0.4 profiilit tehty 7.12.; M0.7 tehty 8.12.; M0.5–M0.6 jäljellä | – | – | `python tools/playtime_model.py --write` -> `debug/playtime_report.md` |
 | M1 Luolan järjestelmät | Kesken (ekosysteemi V1–V4 tehty; V6-tavoitteet mittarina `tools/encounter_targets.py` 7.12., 3 tavoitetta ei täyty) | – | +0,5–1 h | |
 | M1b Pystyleikkaus | Odottaa M1 | – | laatukortti 4 ensimmäiselle tunnille | |
 | M2 Luola 6 tuntiin | Odottaa M1 | – | näytös I 6 h | käyttäjän laajennustehtävä `TEHTAVAT.md` |
