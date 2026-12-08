@@ -30,6 +30,8 @@ func test_eating_pickup_restores_hunger_and_counts() -> void:
 	for other in get_tree().get_nodes_in_group("pickups"):
 		if other.global_position.distance_to(player.global_position) < 3.0:
 			other.free()
+	var was_ghost := GameState.ghost_mode
+	GameState.ghost_mode = true   # Interruptions have a separate regression below.
 	var pk := Pickup.spawn(room, "glow_mushroom", player.global_position + Vector3(0.5, 0, 0))
 	assert_ne(player.interact_prompt(), "", "kehote näkyy esineen lähellä")
 	Input.action_press("interact")
@@ -37,8 +39,13 @@ func test_eating_pickup_restores_hunger_and_counts() -> void:
 	await get_tree().physics_frame
 	Input.action_release("interact")
 	assert_eq(player.state, Player.State.EAT)
-	for i in 120:
+	var frames := ceili(float(pk.def["eat_time"]) * Engine.physics_ticks_per_second) + 5
+	for _i in frames:
+		if player.state != Player.State.EAT:
+			break
 		await get_tree().physics_frame
+	GameState.ghost_mode = was_ghost
+	assert_ne(player.state, Player.State.EAT, "the meal finishes within its configured duration")
 	assert_gt(run.hunger, 20.0)
 	assert_eq(float(run.counters.get("ate_glow_mushroom", 0.0)), 1.0)
 	assert_false(is_instance_valid(pk) and not pk.is_queued_for_deletion(), "syöty esine katoaa (kohde %s, etäisyys %.2f)" % [str(player._eat_target), player.global_position.distance_to(pk.global_position) if is_instance_valid(pk) else -1.0])
