@@ -290,20 +290,25 @@ func test_residents_rest_at_the_nest_outside_active_hours() -> void:
 
 
 func test_stronger_player_scares_weak_species_and_weak_player_does_not() -> void:
-	await _enter_world()
-	var e := Enemy.new()
-	e.monster_id = "skirmisher"   # heikko laji: aloittava goblin ei pelota sitä, tasokattoon kasvanut pelottaa (test_enemy on nyt yhtä vahva kuin tasokaton goblin)
-	world.region.add_child(e)
-	e.nest_id = "x"
-	e.global_position = world.player.global_position + Vector3(3, 0.2, 0)
-	await get_tree().physics_frame
-	assert_eq(e._react(), "normal", "heikko goblin ei pelota tämän lajin silmissä")
-	var before := e._caution
-	while not GameState.run.progression.at_cap():
-		GameState.run.add_xp(GameState.run.progression.xp_needed())
-	e._react_t = 0.0
-	assert_ne(e._react(), "normal", "vahvistunut pelaaja (tilastot) saa heikon varomaan")
-	assert_gt(e._caution, before + 0.1, "caution grew with the stats (weak start: a capped-level goblin is only modestly stronger than a common goblin)")
+	var previous_form := RunState.start_form
+	RunState.start_form = "goblin_baby"
+	var run := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	RunState.start_form = previous_form
+	var previous_run := GameState.run
+	GameState.run = run
+	var enemy := Enemy.new()
+	autofree(enemy)
+	enemy.monster_id = "skirmisher"
+	assert_eq(enemy._react(), "normal", "the starting form does not intimidate this enemy")
+	var before := enemy._caution
+	run.add_xp(run.progression.xp_needed())
+	assert_true(run.evolve("goblin_weak"), "the starting form grows up at its level cap")
+	while not run.progression.at_cap():
+		run.add_xp(run.progression.xp_needed())
+	enemy._react_t = 0.0
+	assert_ne(enemy._react(), "normal", "the enemy reacts to the stronger player")
+	assert_gt(enemy._caution, before + 0.1, "caution grows with the player's stats")
+	GameState.run = previous_run
 
 
 func test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp() -> void:

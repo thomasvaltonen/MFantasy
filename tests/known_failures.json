@@ -21,12 +21,6 @@
   },
   {
    "file": "tests/slow/test_ecology.gd",
-   "test": "test_stronger_player_scares_weak_species_and_weak_player_does_not",
-   "since": "2026-12-03 (68054d1e, yksin ajettuna)",
-   "reason": "selvittämättä"
-  },
-  {
-   "file": "tests/slow/test_ecology.gd",
    "test": "test_predator_hunts_prey_and_prey_death_lowers_nest_without_giving_xp",
    "since": "2026-12-03 (68054d1e, yksin ajettuna)",
    "reason": "selvittämättä"
