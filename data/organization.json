@@ -30,6 +30,11 @@
         {"id": "r2_gully_pair", "behavior": "pack", "leader": "w34", "members": ["w39"], "_comment": "slow pair by the shafts toward the stone halls"},
         {"id": "r2_scavengers", "behavior": "scavengers", "leader": "w38", "members": ["w37"], "_comment": "two scavengers between the territories, weak prey that answers together"}
       ]
+    },
+    "r4": {
+      "groups": [
+        {"id": "r4_central_pair", "behavior": "pack", "leader": "w1", "members": ["w3"], "_comment": "Pairs two central wanderers and keeps the two side-route wanderers solitary."}
+      ]
     }
   }
 }

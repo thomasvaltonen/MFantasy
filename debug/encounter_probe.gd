@@ -61,6 +61,8 @@ func _ready() -> void:
 	GameState.new_world(seed_v)
 	GameState.intro_pending = false
 	GameState.autosave_enabled = false
+	# Keep entry guards unaware while the probe loads and positions the player.
+	GameState.ghost_mode = true
 	if region_id != "r1":
 		GameState.world.current_region = region_id
 	_world = load("res://world/world.tscn").instantiate()
@@ -102,12 +104,14 @@ func _ready() -> void:
 			print("ENCOUNTER ", JSON.stringify({"anchor": anchor_id, "error": "target already aware"}))
 			get_tree().quit()
 			return
+		GameState.ghost_mode = false
 		_pick_off(target, nav)
 		return
 	at = NavigationServer3D.map_get_closest_point(nav, at)
 	_player.global_position = at + Vector3(0, 0.5, 0)
 	_player.velocity = Vector3.ZERO
 	await get_tree().physics_frame
+	GameState.ghost_mode = false
 	target.sleeping = false
 	target.dormant = false
 	target._find_player()
@@ -363,7 +367,7 @@ func _physics_process(delta: float) -> void:
 			fighting += 1
 		if r.is_empty():
 			continue
-		if float(r["at"]) < 0.0 and (e.state == Enemy.S.TELEGRAPH or (e.state in CHASE_STATES and d < float(_cfg["reach_m"]) + 0.5)):
+		if float(r["at"]) < 0.0 and ((e.state == Enemy.S.TELEGRAPH and d < float(_cfg["attack_m"]) + 8.0) or (e.state in CHASE_STATES and d < float(_cfg["reach_m"]) + 0.5)):
 			r["at"] = _t
 		if float(r["at"]) >= 0.0 and float(r["until"]) < 0.0 and e.state == Enemy.S.FLEE:
 			r["until"] = _t

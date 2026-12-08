@@ -143,10 +143,12 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - Vihollinen seuraa navigointireitin kulmapisteitä leikkaamatta mutkaa. Pakoreitti voi alkaa hyökkääjän läheltä, kun reitti vie poispäin.
 
+- Alueauditointi 8.12.: 18/18 tilaa kävelyverkossa, 15 kohtaamisankkuria raporttisiemenellä. Seitsemän kulkija-ankkuria olivat yksittäisiä, suurimmassa taistelussa kahdeksan osallistujaa. Kaksi entistä yksittäistä kulkijaa vastaa nyt samassa kohtaamisessa; kokonaismäärä ennallaan. Lisäjäsen ehti taisteluun noin 6 sekunnissa avoimessa ajossa ja noin 5 sekunnissa hiipien. Mittaus estää saapumisalueen ennakkohälytykset ennen koetta.
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 
 - Kohtaamisvaroituksen ja ryhmähälytyksen ajoitus korjattu. Äänivihjeiden havaittavuus pelissä avoin.
-- F8 8.12.: reitin kulman ja lähietäisyydeltä pakenemisen korjaukset pelitestaamatta. Kohtaamistiheys arvioidaan koko raportoidulla alueella.
+- F8 8.12.: kulmaliikkeen, lähietäisyydeltä pakenemisen ja kohtaamisrytmin muutokset odottavat pelitarkistusta. Arvioi erityisesti parin saapumisväli sekä siirtymä yksittäisistä kohtaamisista raskaisiin ryhmiin.
 - **Latausbudjetti (M0.6):** alkutilan haku kevennetty. Seuraavaksi mitataan koko välimuistista ladattu siirtymä ja erotellaan navigointiverkon sekä solmujen kustannus.
 - **Tehosteiden pelitarkistus (8.12.):** liekin ja savun vaihtelu eri valaistuksissa ja pölyn luettavuus taistelussa.
 - **Jatka tästä (8.12.):** heikomman kaadon XP:n muutos on commitissa c9dbf9a6. Luovutuksen neljä regressiota on tarkistettu kohdennetuilla ajoilla. Kiinteän 3be0e139-version koko sarjassa 4 toistuvaa vikaa. Laaja sijoittelutesti korjattu sen jälkeen ja ajettu kohdennetusti. Kätkötesti tarkistaa nyt generoidun saaliin ja läpäisi kiinteän datan. Lajipeittotesti tarkistaa hyväksytyn lajiston ja läpäisi kiinteän datan. Syömisen testi eristää kohtaamiset ja odottaa ruoan määritettyä kestoa; se läpäisi kohdennetun ajon kiinteällä pelikoodilla. Kaikki koko sarjassa toistuneet neljä vikaa on nyt tarkistettu kohdennetusti. Sisältöluonnokset odottavat päätöstä, ks. `docs/kysymykset.md` 33. Koko sarja ennen vientiä kiinteästä versiosta.
