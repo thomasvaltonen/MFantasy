@@ -11,6 +11,7 @@ const ROUTE := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r6"]]
 ## lethal_moments kertoo, olisiko muoto kuollut matkalla).
 ## Sivuhaara (6.12.2026, docs/suunnitelma_torni.md T6): PLAY_BRANCH=r5 -> r3:sta torniin ja hyllypolkua laelle; ei ulkoaluetta.
 const BRANCH_R5 := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r5"]]
+const BRANCH_R4 := [["r1", "to_r2"], ["r2", "to_r4"]]
 
 var w: World
 var rep := {"seed": 0, "finished": false, "stopped_at": "", "why": "", "regions": [], "falls": 0, "lethal_moments": 0, "damage": 0.0, "save_load": {}, "checkpoint": {}, "death_return": {}}
@@ -99,7 +100,16 @@ func _run() -> void:
 	_set_form()
 	var branch := OS.get_environment("PLAY_BRANCH")
 	rep["branch"] = branch
-	var route: Array = BRANCH_R5 if branch == "r5" else ROUTE
+	var route: Array = ROUTE
+	match branch:
+		"r4":
+			route = BRANCH_R4
+		"r5":
+			route = BRANCH_R5
+		"":
+			pass
+		_:
+			return _finish("start", "unknown branch: " + branch)
 	for i in route.size():
 		var rid: String = route[i][0]
 		var tid: String = route[i][1]
@@ -121,6 +131,9 @@ func _run() -> void:
 		if not await _wait_ready():
 			return _finish(rid, "next region did not build")
 		_seg["load_s"] = (Time.get_ticks_msec() - tl) / 1000.0
+	if branch == "r4":
+		await _walk_vault_approach()
+		return
 	if branch == "r5":
 		if w.region.id != "r5":
 			return _finish(w.region.id, "not in the tower area")
@@ -149,6 +162,22 @@ func _run() -> void:
 	await _death_check()
 	rep["finished"] = true
 	_finish("", "")
+
+
+## Reach the closed vault from the arrival point. The mechanism has its own test.
+func _walk_vault_approach() -> void:
+	var vault: RuinVault
+	for node in get_tree().get_nodes_in_group("treasure_rooms"):
+		if node is RuinVault and w.region.is_ancestor_of(node):
+			vault = node
+			break
+	if vault == null:
+		return _finish(w.region.id, "vault approach missing")
+	var approach := vault.to_global(Vector3(0, 0, -2.5))
+	var ok := await _walk_to(w.region.id, "vault_approach", approach)
+	rep["regions"].append(_seg)
+	rep["finished"] = ok
+	_finish("" if ok else w.region.id, str(_seg.get("why", "")))
 
 
 func _transition(tid: String) -> Transition:
