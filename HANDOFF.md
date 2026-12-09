@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M0.5 final-segment stall comparison (2026-12-09)
+
+- In saved full-route logs, 16/45 (seed 1) and 5/28 (seed 2) final-leg raw windows ended within 4 m of a recorded stall. At 12 m the counts were 19/45 and 5/28. The nearest stalls across seeds were 4.15 m apart. Endpoint distance cannot establish when damage accumulated.
+- Paired headless seed-2 replays used the same saved checkpoint, 50.4 m of the route, and the same steering. Normal pursuit: 26.6 s, one recovery nudge within 1 m of the prior stall, 23 hits, seven defense-adjusted lethal windows, and 18/27 one-second samples with overlapping pursuit. All 23 hits occurred with at least two active pursuits. With enemy detection disabled: 22.5 s, zero nudges or hits. Both finished without falls or script errors. These single invulnerable runs isolate the encounter as a contributor to the stall under bot steering, while ordinary player survivability and the precise cause of the stall remain unverified.
+- Scratch: %TEMP%/mfantasy-stall-probe-0638e6dd3a8d4265a1bc471b6fddb5bb/ contains both logs, checkpoint copies and runner. No gameplay changes. The next independent queue item is M0.6 navigation and performance where a later task needs it. Escape and deliberate re-entry still need a live check before tuning pursuit further.
+
 ## M0.5 second-seed main-route coverage (2026-12-09)
 
 - Seed 2, fresh isolated APPDATA, default form, current working tree based on 67fe8751. Finished the full main route with two recovery nudges and no falls. Save/reload position and level, checkpoint write, and death return passed. No script errors, with shutdown resource diagnostics.
