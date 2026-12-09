@@ -8,6 +8,7 @@ extends Node
 
 enum Step { SWIM, BREATHE, EXPLORE, SNEAK, EVOLVE, BECOMING, AFTER, DONE }
 
+const SNEAK_TIP := "Strike only what has not seen you.  Otherwise slip past"
 const BREATHE_S := 1.0   ## näin kauan rantautumisen jälkeen pelaaja haukkoo henkeä
 
 var player: Player
@@ -23,7 +24,6 @@ var _looked_t := -1.0     ## aika vartijan tutkimisesta (-1 = ei tutkittu)
 var _gap_t := 0.0         ## tauko ennen seuraavaa riviä
 var _shown_t := 0.0       ## kauanko nykyinen rivi on ollut näkyvissä (luettavissa)
 var _sneak_moved := 0.0   ## kauanko on hiivitty liikkeessä
-var _sneak_tip := 0.0     ## kauanko viimeinen hiiviskelyneuvo on näkynyt
 
 
 func _ready() -> void:
@@ -83,7 +83,6 @@ func _say(text: String, urgent := false) -> void:
 		elif urgent or _gap_t <= 0.0 or text == "":
 			_plate.text = text
 			_shown_t = 0.0
-	_plate.visible = _plate.text != ""
 
 
 func _go(next: int) -> void:
@@ -99,13 +98,13 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		_plate.visible = false   # valikko tai tauko: ohje ei jää ikkunan alle
 		return
-	_plate.visible = _plate.text != "" and not Instinct.speaking and not hud.busy()   # one lesson at a time
+	var hud_busy := hud.busy()
+	var blocked := Instinct.speaking or hud_busy
 	_gap_t -= delta
-	if hud.busy():
+	if hud_busy:
 		_gap_t = maxf(_gap_t, _wait("line_gap_s"))
 	_t += delta
-	if _plate.visible:
-		hud.spoke()
+	if _plate.visible and not blocked:
 		_shown_t += delta
 	var evolved := run.form_id != "goblin_baby"
 	if evolved and step < Step.AFTER:
@@ -164,6 +163,10 @@ func _process(delta: float) -> void:
 		Step.DONE:
 			_plate.queue_free()
 			queue_free()
+			return
+	_plate.visible = not blocked and _plate.text != ""
+	if _plate.visible:
+		hud.spoke()
 
 
 ## Hiiviskelyn opetus rauhassa, askel kerrallaan: ensin hiivintä päälle, sitten liikkuminen hiljaa, lopuksi miksi sillä on väliä. Ei estä mitään:
@@ -184,10 +187,8 @@ func _sneak_lesson(delta: float) -> void:
 		if Vector2(player.velocity.x, player.velocity.z).length() > 0.3:
 			_sneak_moved += delta
 		return
-	_say("Strike only what has not seen you.  Otherwise slip past")
-	if _plate.visible:
-		_sneak_tip += delta
-	if _sneak_tip >= _wait("sneak_tip_s"):
+	_say(SNEAK_TIP)
+	if _plate.text == SNEAK_TIP and _shown_t >= _wait("sneak_tip_s"):
 		_go(Step.EVOLVE)
 
 

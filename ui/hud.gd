@@ -507,7 +507,7 @@ func _post_message(text: String, kind: String) -> void:
 		Fx.hitstop(0.5, 0.1)  # pieni tauko tärkeän viestin kohdalla
 		return
 	for it in _log_items:
-		if it["label"].text == text:   # sama viesti uudestaan: vanha jää näkyviin pidempään, ei toista riviä
+		if kind != "xp" and it["label"].text == text:   # sama viesti uudestaan: vanha jää näkyviin pidempään, ei toista riviä
 			it["age"] = 0.0
 			return
 	var important := kind == "highlight" or kind == "warn"

@@ -130,8 +130,14 @@ func kill_xp(species: String, base: float) -> float:
 	return base
 
 
-func add_xp(amount: float) -> void:
+func add_xp(amount: float, description := "") -> void:
 	progression.add_xp(amount)
+	if amount > 0.0:
+		var gained := "+%s XP" % String.num(amount, 2) if amount >= 0.01 else "<0.01 XP gained"
+		var text := gained if description.is_empty() else "%s. %s" % [description, gained]
+		message.emit(text, "xp")
+	elif not description.is_empty():
+		message.emit(description, "info")
 	_check_evolution_ready()
 
 
@@ -165,8 +171,7 @@ func discover(type_id: String, entry_id := "") -> bool:
 	if form_id == "goblin_baby" and not discovered.has("baby_first_discovery"):
 		discovered["baby_first_discovery"] = true
 		xp = maxf(xp, float(balance["progression"]["baby_first_discovery_xp"]))   # vauvan ensimmäinen tutkiminen opettaa eniten (käyttäjän linja 3.12.)
-	add_xp(xp)
-	message.emit("[New discovery: %s inspected. +%d XP]" % [tier, int(xp)], "info")
+	add_xp(xp, "New discovery: %s inspected" % tier)
 	return true
 
 

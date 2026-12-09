@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M1.7 XP notices and opening guide timing (2026-12-09)
+
+- Positive XP grants emit a lower-right log entry through RunState. Equal awards remain distinct, discovery and its award share one entry, and the level-up banner retains priority. The opening guide stays hidden during competing HUD announcements or instinct and counts the final lesson by its own visible time.
+- Import and the three focused tests in test_opening_feedback passed. Inspected a 720p capture with enlarged text, the guide, two equal awards, and a discovery award. Godot emitted shutdown renderer diagnostics. No export. Route and stealth playtesting remain with the player.
+- Scratch: %TEMP%/mfantasy-opening-feedback-464e278f518e4767bcb8c7124050aaee/. Focused command: node tools/run_tests.js fast test_opening_feedback.gd. First-hour progression timing remains open.
+
 ## M1.7 opening guide and urgent hints (2026-12-09)
 
 - The player is taking over route and stealth playtesting. Keep route probes parked pending player feedback.
