@@ -1,10 +1,16 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M3.3 staged encounter comparison (2026-12-09)
+
+- With the same configured interaction and a listener at 7.24 m, the two forms completed in 3.42 s and 2.53 s. Only the faster attempt put the listener into search. Releasing input cancelled both holds without opening the interaction.
+- Isolated headless probe used the actual player hold loop and enemy hearing logic with a stationary listener, staged forms, and fixed physics steps. Exit 0, with shutdown diagnostics. No gameplay changes or export. Normal encounter audio and feel remain open before expansion.
+- Scratch: %TEMP%/mfantasy-form-encounter-4f7bae25fcce487a82ff4f9d78e8f0f9/. Repeat with Godot --headless --path . --script <scratch>/runner.gd and isolated APPDATA. For the next independent task, see M0.5 in docs/core/implementation_order.md.
+
 ## Q12 Tab menu and in-world readability (2026-12-09)
 
 - Enlarged text across all three tabs and the merge screen. Fixed a portrait callback that could resume after a quick tab switch freed its viewport.
 - Import passed. A windowed 720p scripted run moved the player with larger notices enabled, opened and closed the menu via Tab, switched tabs, and checked a populated merge view. Inspected five captures. The portrait script error from the baseline did not recur. Godot still emitted material and shutdown diagnostics.
-- Scratch: %TEMP%/mfantasy-tabs-f0f1ad2b276e49558e64f40416de783d/ contains the runner, probe, captures, import.log and the final play.log. Ordinary player feedback remains open. To repeat, use the same scratch folder as APPDATA and launch Godot with --path . --resolution 1280x720 --script <scratch>/runner.gd.
+- Scratch: %TEMP%/mfantasy-tabs-f0f1ad2b276e49558e64f40416de783d/ contains the runner, probe, captures, import.log and the final play.log. The player approved readability and asked to move on. To repeat, use the same scratch folder as APPDATA and launch Godot with --path . --resolution 1280x720 --script <scratch>/runner.gd.
 
 ## Q12 pause menu readability (2026-12-09)
 
