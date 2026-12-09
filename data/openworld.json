@@ -68,6 +68,7 @@
     {"id": "hollows", "name": "The Sunken Hollows", "c": [520, 505], "r": 70},
     {"id": "capital", "name": "Valeria, the Ironstone Citadel", "c": [900, -40], "r": 150},
     {"id": "fen", "name": "The Whispering Fen", "c": [510, -420], "r": 125},
+    {"id": "village", "name": "Oakhaven", "c": [530, 14], "r": 55},
     {"id": "fields", "name": "The Oakhaven Fields", "c": [668, -135], "r": 55}
   ],
   "structures": [

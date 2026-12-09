@@ -11,6 +11,7 @@ const ROOF := Color(0.24, 0.27, 0.33)
 const ROOF_RED := Color(0.42, 0.21, 0.16)
 const PLASTER := Color(0.55, 0.5, 0.4)
 const SOIL := Color(0.27, 0.19, 0.12)
+const PAVING := Color(0.36, 0.33, 0.29)
 const CROP := Color(0.66, 0.54, 0.24)
 const VOID := Color(0.01, 0.01, 0.012)
 const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "cave_mouth", "mine_works", "fields", "capital", "citadel", "harbor"]
@@ -534,6 +535,7 @@ func _capital(c: Vector2, radius: float) -> void:
 		_wall_run(p0, c + Vector2.from_angle(a1) * radius, 8.0)
 		if not _gap(a0, uniq, half + 0.08):
 			_tower(p0, 3.9, 11.0)
+	_paving(c, radius - 1.0)
 	# streets: a square in the middle and a clear lane from every gate to it
 	var houses := Outdoor._ids("house", "ring")
 	var step := 13.5
@@ -562,6 +564,24 @@ func _capital(c: Vector2, radius: float) -> void:
 		var p := c + Vector2.from_angle(TAU * k / 6.0 + 0.3) * 11.0
 		_model("market_stall", p, atan2(c.x - p.x, c.y - p.y))
 	_fire(_g(c), 1.6)
+
+
+## Cobbled ground inside the walls, laid just over the terrain it follows.
+func _paving(c: Vector2, radius: float) -> void:
+	var rings := 14
+	var sides := 48
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var point := func(r: int, a: int) -> Vector3:
+		var q := c + Vector2.from_angle(TAU * a / sides) * radius * r / rings
+		return _g(q) + Vector3(0, 0.05, 0)
+	for r in rings:
+		for a in sides:
+			var corners := [point.call(r, a), point.call(r + 1, a), point.call(r, a + 1), point.call(r + 1, a), point.call(r + 1, a + 1), point.call(r, a + 1)]
+			for v: Vector3 in corners:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	_mesh(st.commit(), Transform3D.IDENTITY, PAVING, 600.0)
 
 
 ## A house with a simple stand-in that takes over where the detailed model fades out.
@@ -610,7 +630,9 @@ func _harbor(c: Vector2) -> void:
 	var shore := layout.coast_x(c.y) - 12.0
 	for k in 3:
 		var z := c.y - 24.0 + k * 24.0
-		var start := layout.coast_x(z) - 14.0
+		var start := layout.coast_x(z) - 30.0
+		while layout.height(start + 1.0, z) > water + 0.45 and start < layout.coast_x(z) + 30.0:
+			start += 1.0   # the pier begins where the beach meets the deck height
 		var length := 46.0 if k == 1 else 30.0
 		_box(Vector3(start + length * 0.5, water + 0.55, z), Vector3(length, 0.3, 3.6), WOOD)
 		var x := start + 3.0
@@ -624,7 +646,7 @@ func _harbor(c: Vector2) -> void:
 			var scale_v := 7.0 / maxf(bb.size.x, bb.size.z)
 			var mi := MeshInstance3D.new()
 			mi.mesh = boat
-			mi.transform = Transform3D(Basis(Vector3.UP, PI * 0.5 if bb.size.z > bb.size.x else 0.0).scaled(Vector3.ONE * scale_v), Vector3(start + length * 0.7, water - 0.1, z + 4.2))
+			mi.transform = Transform3D(Basis(Vector3.UP, PI * 0.5 if bb.size.z > bb.size.x else 0.0).scaled(Vector3.ONE * scale_v), Vector3(start + length * 0.85, water - 0.1, z + 4.2))
 			add_child(mi)
 	for j in 10:
 		var p := Vector2(shore - _rng.randf_range(2.0, 12.0), c.y + _rng.randf_range(-30.0, 30.0))

@@ -370,7 +370,7 @@ func _scatter(payload: Dictionary, key: Vector2i, origin: Vector2) -> void:
 		var which := rng.randi() % 2
 		var size := rng.randf_range(0.6, 1.1)
 		var yaw := rng.randf() * TAU
-		if layout.owned_elsewhere(q.x, q.y, 0.0) or layout.road_at(q.x, q.y).x < 3.2 or (layout.water_dist(q.x, q.y) < 2.0 and not layout.in_fen(q.x, q.y)):
+		if layout.owned_elsewhere(q.x, q.y, 0.0) or layout.trodden(q.x, q.y) or layout.road_at(q.x, q.y).x < 3.2 or (layout.water_dist(q.x, q.y) < 2.0 and not layout.in_fen(q.x, q.y)):
 			continue
 		var y := layout.height(q.x, q.y)
 		var floor_y_min := layout.water_y + (-0.25 if layout.in_fen(q.x, q.y) else 0.5)   # reeds stand in the fen water

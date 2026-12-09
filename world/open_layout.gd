@@ -363,6 +363,15 @@ func in_fen(x: float, z: float) -> bool:
 	return Vector2(x, z).distance_to(_v2(data["fen"]["c"])) < float(data["fen"]["r"])
 
 
+## Inside a walled or trodden place: no wild grass.
+func trodden(x: float, z: float) -> bool:
+	var p := Vector2(x, z)
+	for s in data["structures"]:
+		if str(s["kind"]) in ["capital", "stronghold"] and p.distance_to(_v2(s["at"])) < float(s["radius"]):
+			return true
+	return false
+
+
 ## Placement guard: keep trees and rocks off roads, water, settlements and authored spots.
 func clear_spot(x: float, z: float, road_margin: float, water_margin: float) -> bool:
 	if road_at(x, z).x < road_margin or water_dist(x, z) < water_margin or x > _coast_x(z) - 12.0:
@@ -376,6 +385,6 @@ func clear_spot(x: float, z: float, road_margin: float, water_margin: float) -> 
 			if p.distance_to(_v2(list[id]["position"])) < float(list[id]["clearance"]):
 				return false
 	for s in data["structures"]:
-		if p.distance_to(_v2(s["at"])) < float(s.get("radius", 8.0)) + 3.0:
+		if p.distance_to(_v2(s["at"])) < float(s.get("radius", 8.0)) + 7.0:
 			return false
 	return true

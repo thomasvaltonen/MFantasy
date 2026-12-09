@@ -17,6 +17,8 @@ func _ready() -> void:
 	var s: OpenSurface = w.region.surface
 	while not s.far_ready():
 		await get_tree().process_frame
+	for _i in 300:
+		await get_tree().process_frame   # the loading screen fades out
 	var p := w.player
 	p.set_physics_process(false)
 	var cam := Camera3D.new()

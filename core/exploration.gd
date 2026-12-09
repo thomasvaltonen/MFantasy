@@ -6,7 +6,7 @@ extends RefCounted
 const CELL := 3.0
 const OPEN := "openworld"   ## the open world has its own coarser grid over data/openworld.json bounds
 const OPEN_CELL := 8.0
-const OPEN_RADIUS := 48.0
+const OPEN_RADIUS := 85.0   ## under the open sky one sees far
 
 static var grids: Dictionary = {}   # alueen tunnus -> {"min": Vector2, "w": int, "h": int, "data": PackedByteArray}
 

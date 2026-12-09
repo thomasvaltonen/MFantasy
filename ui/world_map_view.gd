@@ -68,22 +68,38 @@ func _cover_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## The frame holds every named place and road, not the empty rim of the world.
 func _layout() -> void:
-	var b: Array = _data["bounds"]
-	var corners := [Vector2(b[0], b[1]), Vector2(b[2], b[1]), Vector2(b[2], b[3]), Vector2(b[0], b[3])]
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	for c in corners:
+	var marks: Array = []
+	for a in _data["areas"]:
+		marks.append(_v(a["c"]))
+	for road in _data["roads"]:
+		marks.append_array(Array(_road_points(road)))
+	for c in marks:
 		var p: Vector2 = (c as Vector2).rotated(_turn)
 		lo = lo.min(p)
 		hi = hi.max(p)
+	lo -= Vector2.ONE * 70.0
+	hi += Vector2.ONE * 70.0
 	var span := hi - lo
 	_scale = maxf(0.01, minf((size.x - 20.0) / span.x, (size.y - 20.0) / span.y))
 	_offset = size * 0.5 - (lo + hi) * 0.5 * _scale
+	var taken: Array[Rect2] = []
 	for l in get_children():
 		if l is Label:
-			(l as Label).reset_size()
-			(l as Label).position = world_to_local(l.get_meta("at")) - (l as Label).size * 0.5
+			var label := l as Label
+			label.reset_size()
+			var rect := Rect2(world_to_local(label.get_meta("at")) - label.size * 0.5, label.size)
+			rect.position = rect.position.clamp(Vector2.ZERO, (size - rect.size).max(Vector2.ZERO))
+			var home := rect.position
+			var step := 0
+			while step < 12 and taken.any(func(t: Rect2) -> bool: return t.intersects(rect)):
+				step += 1
+				rect.position = home + Vector2(0, (step + 1) / 2 * label.size.y * (1.0 if step % 2 == 1 else -1.0))
+			label.position = rect.position
+			taken.append(rect)
 	queue_redraw()
 	_marks.queue_redraw()
 
@@ -108,6 +124,24 @@ func _road_points(road: Dictionary) -> PackedVector2Array:
 			out.append(Vector2(86.8 + float(p["strip"][0]), 14.0 + float(p["strip"][1])))
 		else:
 			out.append(_v(p))
+	return out
+
+
+## The original forest road and the village at its end (they live in the region data, not in openworld.json).
+func _forest_road() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var def := DataDB.region_def(str(_data["region"]))
+	if not def.has("strip"):
+		return out
+	var x := 0.0
+	while x <= float(def["strip"]["village_x"]):
+		if OpenSurface.active != null:
+			var strip := OpenSurface.active.layout.strip
+			var w := strip.road_world(x, 0.0)
+			out.append(Vector2(w.x, w.z))
+		else:
+			out.append(Vector2(86.8 + x, 14.0))
+		x += 17.0
 	return out
 
 
@@ -146,6 +180,10 @@ func _draw() -> void:
 		var pts := _road_points(road)
 		if pts.size() > 1:
 			draw_polyline(pts, ROAD, 7.0 if str(road["kind"]) == "road" else 4.5)
+	var main := _forest_road()
+	if main.size() > 1:
+		draw_polyline(main, ROAD, 7.0)
+		draw_arc(main[main.size() - 1], 24.0, 0.0, TAU, 24, Noir.TEXT, 5.0)
 	for s in _data["structures"]:
 		var c := _v(s["at"])
 		match str(s["kind"]):
