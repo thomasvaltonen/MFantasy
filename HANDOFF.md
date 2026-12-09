@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M0.5 second-seed main-route coverage (2026-12-09)
+
+- Seed 2, fresh isolated APPDATA, default form, current working tree based on 67fe8751. Finished the full main route with two recovery nudges and no falls. Save/reload position and level, checkpoint write, and death return passed. No script errors, with shutdown resource diagnostics.
+- Final leg took 193.0 simulated seconds and accounted for 28 of 40 raw lethal windows. Five of its windows ended at the exact recorded stall. Seed 1 also concentrated windows on the final leg (45 of 58 in the three-route rerun). The bot is invulnerable and the windows use raw damage, so this measures exposure and route completion. The next scoped comparison should separate time spent stuck from overlapping pursuits during forward progress.
+- Scratch: %TEMP%/mfantasy-route-seed2-05c0c5c8b0d04d2aba5e929a54bc0e31/main.log. Repeat with Godot --headless --path . debug/playthrough_run.tscn -- 2 420 and isolated APPDATA. Main route measured on two seeds, optional branches on seed 1. No gameplay changes, suite or export.
+
 ## M3.3 staged encounter comparison (2026-12-09)
 
 - With the same configured interaction and a listener at 7.24 m, the two forms completed in 3.42 s and 2.53 s. Only the faster attempt put the listener into search. Releasing input cancelled both holds without opening the interaction.
