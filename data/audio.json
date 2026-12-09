@@ -14,6 +14,16 @@
    "forest": "outdoor_1"
   }
  },
+ "captions": {
+  "duration_s": 1.65,
+  "min_db": -30.0,
+  "sounds": {
+   "notice": "[A sharp warning call]",
+   "telegraph": "[A sharp warning sound]",
+   "roar": "[A roar]",
+   "collapse": "[Stone crashes]"
+  }
+ },
  "surfaces": {
   "default": "stone",
   "regions": {

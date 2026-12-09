@@ -22,6 +22,8 @@
 
 - Q12: camera shake intensity applies to gameplay feedback and scripted intro shake. The setting preserves legacy defaults. Import and two focused checks passed; windowed captures checked both menu entry points. Motion comfort is still a live-playtest question.
 
+- Q12: optional captions for four spatial sound cues are available in both settings menus. Emission requires an actual accepted sound within the existing range and configured level. Import, the focused range/cooldown test, and a windowed checkbox/visibility/expiry probe passed. Live mix and timing need a playtest.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

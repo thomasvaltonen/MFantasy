@@ -335,6 +335,11 @@ func _show_settings() -> void:
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	v.add_child(fs)
+	var captions := CheckBox.new()
+	captions.text = "Sound captions"
+	captions.button_pressed = Settings.get_value("sound_captions") >= 0.5
+	captions.toggled.connect(func(on: bool) -> void: Settings.set_value("sound_captions", 1.0 if on else 0.0))
+	v.add_child(captions)
 	var kh := Label.new()
 	kh.text = "Controls"
 	kh.theme_type_variation = &"Caps"

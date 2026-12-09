@@ -67,6 +67,8 @@ var _air_fill: Control
 var _zone_label: BandLabel
 var _victory := false
 var _prompt: BandLabel
+var _sound_caption: BandLabel
+var _sound_caption_time := 0.0
 var _evo_menu: Control
 var _evo_body: VBoxContainer
 
@@ -194,6 +196,11 @@ func _ready() -> void:
 	_top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_center.name = "TopCenter"
 	_root.add_child(_top_center)
+	_sound_caption = BandLabel.new(UiStyle.F_BODY, UiStyle.TEXT, 0.78)
+	_sound_caption.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_sound_caption.text = ""
+	_bottom_center.add_child(_sound_caption)
+	Events.sound_caption.connect(_show_sound_caption)
 	_prompt = BandLabel.new(UiStyle.F_SUB, UiStyle.GOLD)
 	_prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bottom_center.add_child(_prompt)
@@ -788,10 +795,22 @@ func _show_urgent(text: String) -> void:
 
 # --- Päivitys ---------------------------------------------------------------
 
+func _show_sound_caption(text: String, duration: float) -> void:
+	if get_tree().paused:
+		return
+	_sound_caption.text = text
+	_sound_caption_time = duration
+
+
 func _process(delta: float) -> void:
 	_apply_modal_visibility()
 	if not get_tree().paused:
 		_update_announcements(delta)
+		if _sound_caption_time > 0.0:
+			_sound_caption_time = maxf(0.0, _sound_caption_time - delta)
+			if _sound_caption_time == 0.0 or Settings.get_value("sound_captions") < 0.5:
+				_sound_caption_time = 0.0
+				_sound_caption.text = ""
 		_quiet_t += delta
 		if Instinct.speaking or (_appraise_panel != null and _appraise_panel.visible) or _root.get_node_or_null("LevelBanner") != null:
 			spoke()

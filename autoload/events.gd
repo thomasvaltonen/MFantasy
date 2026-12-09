@@ -28,6 +28,7 @@ signal activity(kind: String, seconds: float)
 signal counter(name: String, amount: float)
 ## Järjestelmäviesti ruudulle. kind: info | skill | highlight | levelup | warn
 signal message(text: String, kind: String)
+signal sound_caption(text: String, duration: float)
 ## Vihollinen sai osuman (HUD:n kohdekehys).
 signal enemy_hit(enemy: Node)
 ## Arvioinnin tulos: ensimmäinen rivi on otsikko.

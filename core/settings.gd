@@ -3,7 +3,7 @@ extends RefCounted
 ## Pelaajan asetukset (äänet, hiiren herkkyys). Tallennus: user://settings.json.
 
 const PATH := "user://settings.json"
-const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0, "camera_shake": 1.0, "fullscreen": 1.0}
+const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0, "camera_shake": 1.0, "sound_captions": 0.0, "fullscreen": 1.0}
 const SLIDER_OPTIONS := [
 	["master", "Volume"],
 	["sfx", "Effects"],

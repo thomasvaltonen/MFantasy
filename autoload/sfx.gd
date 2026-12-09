@@ -111,16 +111,16 @@ func _process(_delta: float) -> void:
 		_ambient.volume_db = linear_to_db(maxf(Settings.get_value("ambient") * 0.18, 0.0001))
 
 
-func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0, variant: int = -1) -> void:
+func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float = 1.0, max_len: float = -1.0, variant: int = -1) -> bool:
 	if silent:
-		return
+		return false
 	if death_quiet and id != "death" and not id.begins_with("ui_"):
-		return
+		return false
 	if not _streams.has(id) and not _samples.has(id):
-		return
+		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_play.get(id, -10.0)) < min_gap:
-		return
+		return false
 	_last_play[id] = now
 	if max_len < 0.0:
 		max_len = float(DataDB.audio.get("max_len_s", {}).get(id, -1.0))
@@ -136,7 +136,7 @@ func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float
 				target = p
 				break
 	if target == null:
-		return
+		return false
 	target.stream = _pick_stream(id) if variant < 0 or not _samples.has(id) else (_samples[id] as Array)[variant % (_samples[id] as Array).size()]   # variant >= 0: kiinteä variaatio
 	var gain := gain_of(id) if _samples.has(id) else 0.0
 	target.volume_db = linear_to_db(maxf(Settings.get_value("sfx"), 0.0001)) - 4.0 + extra_db + gain
@@ -144,6 +144,7 @@ func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float
 	target.set_meta("sfx_id", id)
 	target.set_meta("sfx_end", now + max_len if max_len > 0.0 else -1.0)
 	target.play()
+	return true
 
 
 # --- Synteesi ------------------------------------------------------------------
@@ -339,7 +340,22 @@ func play_at(id: String, pos: Vector3, extra_db: float = 0.0, min_gap: float = 0
 	var d := cam.global_position.distance_to(pos)
 	if d > float(DataDB.audio["voices"]["max_distance"]):
 		return
-	play(id, min_gap, extra_db - d * float(DataDB.audio["voices"]["db_per_m"]), pitch, max_len)
+	var positional_db := extra_db - d * float(DataDB.audio["voices"]["db_per_m"])
+	if play(id, min_gap, positional_db, pitch, max_len):
+		_caption_sound(id, positional_db)
+
+
+func _caption_sound(id: String, positional_db: float) -> void:
+	if Settings.get_value("sound_captions") < 0.5:
+		return
+	var cfg: Dictionary = DataDB.audio.get("captions", {})
+	var text := str(cfg.get("sounds", {}).get(id, ""))
+	if text == "":
+		return
+	var gain := gain_of(id) if _samples.has(id) else 0.0
+	if positional_db + gain - 4.0 < float(cfg["min_db"]):
+		return
+	Events.sound_caption.emit(text, float(cfg["duration_s"]))
 
 
 ## Silmukoitu 3D-ääni (esim. nuotio) kiinnitettynä solmuun. Kuuluu vain lähellä.

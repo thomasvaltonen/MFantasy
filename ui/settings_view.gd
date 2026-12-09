@@ -34,6 +34,11 @@ func _ready() -> void:
 	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
 	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
 	add_child(fs)
+	var captions := CheckBox.new()
+	captions.text = "Sound captions"
+	captions.button_pressed = Settings.get_value("sound_captions") >= 0.5
+	captions.toggled.connect(func(on: bool) -> void: Settings.set_value("sound_captions", 1.0 if on else 0.0))
+	add_child(captions)
 	add_child(HSeparator.new())
 	add_child(_label("Controls", UiStyle.F_SUB, UiStyle.GOLD))
 	var ksc := ScrollContainer.new()
