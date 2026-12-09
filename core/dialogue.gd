@@ -53,6 +53,8 @@ func _enter(nid: String) -> void:
 	node_id = nid
 	for e in _node().get("do", []):
 		apply_effect(e)
+	if GameState.run != null:
+		GameState.run.add_counter("dlg_%s_%s" % [id, nid], 1.0)
 
 
 ## Visible choices: [{"text": String, "index": int}] where index is the position in the node's own list.
