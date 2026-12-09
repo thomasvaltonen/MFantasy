@@ -91,6 +91,7 @@ func _ready() -> void:
 	_validate_rooms()
 	_validate_props()
 	_validate_outdoor_chunks()
+	_validate_outdoor_encounters()
 	_validate_survival()
 	errors.append_array(Quests.validate())
 	errors.append_array(Dialogue.validate_all(dialogue))
@@ -186,25 +187,49 @@ func _validate_outdoor_chunks() -> void:
 	if not sites is Dictionary:
 		errors.append("outdoor_chunks.sites must be a dictionary")
 		return
-	var edge := OutdoorChunkGrid.TILE_SIZE * OutdoorChunkGrid.WIDTH
 	for id in sites:
 		var site: Variant = sites[id]
 		var context := "outdoor_chunks.sites.%s" % id
 		if str(id).is_empty() or not (site is Dictionary and site.has_all(["position", "role", "height", "clearance", "label", "description"])):
 			errors.append(context + " is missing required site data")
 			continue
-		var point: Variant = site["position"]
-		if not (point is Array and point.size() == 2 and point.all(func(n: Variant) -> bool: return (n is float or n is int) and float(n) >= 0.0 and float(n) < edge)):
-			errors.append(context + ".position must contain two coordinates inside the preview")
+		_validate_outdoor_position(site["position"], context)
 		if not (site["role"] is String and not props.get("roles", {}).get(site["role"], []).is_empty()):
 			errors.append(context + ".role must reference a model role")
 		for field in ["height", "clearance"]:
-			var n: Variant = site[field]
-			if not ((n is float or n is int) and is_finite(float(n)) and float(n) > 0.0):
-				errors.append(context + "." + field + " must be positive")
+			_validate_outdoor_size(site[field], context + "." + field)
 		for field in ["label", "description"]:
 			if not (site[field] is String and not site[field].strip_edges().is_empty()):
 				errors.append(context + "." + field + " must contain text")
+
+
+func _validate_outdoor_encounters() -> void:
+	var encounters: Variant = outdoor_chunks.get("encounters", {})
+	if not encounters is Dictionary:
+		errors.append("outdoor_chunks.encounters must be a dictionary")
+		return
+	for id in encounters:
+		var encounter: Variant = encounters[id]
+		var context := "outdoor_chunks.encounters.%s" % id
+		if str(id).is_empty() or not (encounter is Dictionary and encounter.has_all(["position", "species", "defend_radius", "clearance"])):
+			errors.append(context + " is missing required encounter data")
+			continue
+		_validate_outdoor_position(encounter["position"], context)
+		if not (encounter["species"] is String and monsters.has(encounter["species"])):
+			errors.append(context + ".species must reference an existing creature definition")
+		for field in ["defend_radius", "clearance"]:
+			_validate_outdoor_size(encounter[field], context + "." + field)
+
+
+func _validate_outdoor_position(point: Variant, context: String) -> void:
+	var edge := OutdoorChunkGrid.TILE_SIZE * OutdoorChunkGrid.WIDTH
+	if not (point is Array and point.size() == 2 and point.all(func(n: Variant) -> bool: return (n is float or n is int) and float(n) >= 0.0 and float(n) < edge)):
+		errors.append(context + ".position must contain two coordinates inside the preview")
+
+
+func _validate_outdoor_size(value: Variant, context: String) -> void:
+	if not ((value is float or value is int) and is_finite(float(value)) and float(value) > 0.0):
+		errors.append(context + " must be positive")
 
 
 func _validate_forms() -> void:

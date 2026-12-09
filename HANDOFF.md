@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid encounter persistence (2026-12-09)
+
+- One authored encounter uses the regular enemy controller and an explicit defense radius. The tile stays available while its member is nearby. Its stable ID saves wounds on unload or normal exit and records defeat immediately. It returns to its authored position if alive.
+- Godot import and four focused tests passed. The 720p player-input probe confirmed the enemy engaged, defeat was written, and a reload respected the saved outcome. Inspected both player-camera captures. The player remains invulnerable in this preview, the opening lesson is skipped, and steering uses the existing direct fallback in an open clearing. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-encounter-58afb5a0fe6d43269d21b2033790cd03/.
+- Next phase: sustained streaming measurement or authoring a second approach and validating navigation beyond the clearing. No export.
+
 ## Outdoor grid authored discovery (2026-12-09)
 
 - Preview loads its first discovery from validated data. Terrain streaming owns the scene instance, while WorldState owns the stable discovery ID. Activation saves to user://open_world_preview.json. Path-specific WorldState read/write leave the normal save path in place for existing callers.

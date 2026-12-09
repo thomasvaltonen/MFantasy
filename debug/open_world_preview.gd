@@ -16,9 +16,10 @@ func _ready() -> void:
 	if _world == null:
 		_world = WorldState.create(SEED, "")
 	GameState.new_run(_world.world_seed)
+	GameState.run.discovered[Instinct.DONE_KEY] = true
 	grid = OutdoorChunkGrid.new()
 	add_child(grid)
-	grid.discovery_recorded.connect(_save_discoveries)
+	grid.state_recorded.connect(_save_preview)
 	grid.start(_world.world_seed, SPAWN, _world)
 	player = Player.new()
 	player.immortal = true
@@ -30,9 +31,9 @@ func _ready() -> void:
 	add_child(hud)
 
 
-func _save_discoveries() -> void:
+func _save_preview() -> void:
 	if not _world.write(STATE_PATH):
-		Events.message.emit("Could not save this discovery.", "warn")
+		Events.message.emit("Could not save the preview.", "warn")
 
 
 func _process(_delta: float) -> void:

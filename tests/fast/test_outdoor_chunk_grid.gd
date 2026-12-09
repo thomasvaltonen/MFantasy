@@ -96,7 +96,7 @@ func test_discovery_survives_tile_unload_and_a_world_save() -> void:
 	assert_not_null(first)
 	assert_ne(first.prompt(), "")
 	var recorded := [0]
-	grid.discovery_recorded.connect(func() -> void: recorded[0] += 1)
+	grid.state_recorded.connect(func() -> void: recorded[0] += 1)
 	first.interact(null)
 	first.interact(null)
 	assert_true(first.is_discovered())
@@ -132,4 +132,55 @@ func _discovery(grid: OutdoorChunkGrid) -> OutdoorDiscovery:
 	for child in grid._loaded[Vector2i.ZERO].get_children():
 		if child is OutdoorDiscovery:
 			return child as OutdoorDiscovery
+	return null
+
+
+func test_encounter_retains_nearby_members_and_restores_health_and_defeat() -> void:
+	GameState.new_run(1)
+	var world := WorldState.create(7, "")
+	var grid := OutdoorChunkGrid.new()
+	add_child_autofree(grid)
+	grid.set_process(false)
+	var spawn := Vector2(32, 32)
+	grid.start(world.world_seed, spawn, world)
+	var first := _encounter(grid)
+	assert_not_null(first)
+	var recorded := [0]
+	grid.state_recorded.connect(func() -> void: recorded[0] += 1)
+	var home := first.member.global_position
+	var wounded_hp := first.member.max_hp * 0.5
+	first.member.hp = wounded_hp
+	var away := grid.ground(Vector2(112, 112))
+	first.member.global_position = away
+	grid.stream_step(away)
+	assert_true(Vector2i.ZERO in grid.loaded_tiles())
+	assert_eq(recorded[0], 0)
+
+	first.member.global_position = home
+	grid.stream_step(away)
+	assert_false(Vector2i.ZERO in grid.loaded_tiles())
+	assert_eq(recorded[0], 1)
+	for _i in 64:
+		grid.stream_step(grid.ground(spawn))
+		if Vector2i.ZERO in grid.loaded_tiles():
+			break
+	var restored := _encounter(grid)
+	assert_eq(restored.member.hp, wounded_hp)
+	restored.member.take_hit(1000.0, home + Vector3.RIGHT, 0.0, false)
+	assert_true(restored.member.is_dead)
+	assert_eq(recorded[0], 2)
+
+	var state := JSON.parse_string(JSON.stringify(world.serialize())) as Dictionary
+	var restored_world := WorldState.from_dict(state)
+	var reloaded_grid := OutdoorChunkGrid.new()
+	add_child_autofree(reloaded_grid)
+	reloaded_grid.set_process(false)
+	reloaded_grid.start(restored_world.world_seed, spawn, restored_world)
+	assert_null(_encounter(reloaded_grid).member)
+
+
+func _encounter(grid: OutdoorChunkGrid) -> OutdoorChunkEncounter:
+	for child in grid._loaded[Vector2i.ZERO].get_children():
+		if child is OutdoorChunkEncounter:
+			return child as OutdoorChunkEncounter
 	return null

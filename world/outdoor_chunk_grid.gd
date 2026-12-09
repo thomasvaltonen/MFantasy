@@ -3,7 +3,7 @@ extends Node3D
 ## Streams a 2D terrain grid around one moving observer. Adjacent tiles share a
 ## seed and an exact sampling lattice so both meshes and colliders meet.
 
-signal discovery_recorded
+signal state_recorded
 
 const WIDTH := 2
 const TILE_SIZE := 64.0
@@ -16,6 +16,7 @@ const INVALID_TILE := Vector2i(-1, -1)
 var observer: Node3D
 var _world: WorldState
 var _sites: Dictionary
+var _encounters: Dictionary
 var _terrain: ForestRoute
 var _vegetation: OutdoorChunkVegetation
 var _material: StandardMaterial3D
@@ -28,14 +29,15 @@ var _surface: SurfaceTool
 func start(seed_value: int, spawn: Vector2, world: WorldState = null) -> void:
 	_world = world
 	_sites = DataDB.outdoor_chunks["sites"] if world != null else {}
+	_encounters = DataDB.outdoor_chunks.get("encounters", {}) if world != null else {}
 	_terrain = ForestRoute.new()
 	add_child(_terrain)
 	_terrain.configure_terrain(seed_value)
 	_terrain.set_process(false)
 	var clearings: Dictionary[Vector2, float] = {spawn: 7.0}
-	for site in _sites.values():
-		var p := _site_position(site)
-		clearings[p] = maxf(clearings.get(p, 0.0), float(site["clearance"]))
+	for entry in _sites.values() + _encounters.values():
+		var p := _entry_position(entry)
+		clearings[p] = maxf(clearings.get(p, 0.0), float(entry["clearance"]))
 	_vegetation = OutdoorChunkVegetation.new(_terrain, clearings)
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
@@ -66,6 +68,8 @@ func stream_step(world_position: Vector3) -> void:
 	for key in _loaded.keys():
 		if _distance_squared(pos, key) > KEEP_DISTANCE * KEEP_DISTANCE:
 			var body := _loaded[key]
+			if _retain_encounter(body, world_position):
+				continue
 			remove_child(body)
 			body.queue_free()
 			_loaded.erase(key)
@@ -125,6 +129,7 @@ func _build_row() -> void:
 	var bounds := Rect2(origin, Vector2.ONE * TILE_SIZE)
 	_vegetation.populate(body, bounds)
 	_add_sites(body, bounds)
+	_add_encounters(body, bounds)
 	add_child(body)
 	_loaded[_building] = body
 	_building = INVALID_TILE
@@ -134,16 +139,36 @@ func _build_row() -> void:
 func _add_sites(tile: Node3D, bounds: Rect2) -> void:
 	for id in _sites:
 		var site: Dictionary = _sites[id]
-		var p := _site_position(site)
+		var p := _entry_position(site)
 		if not bounds.has_point(p):
 			continue
 		var discovery := OutdoorDiscovery.new()
 		discovery.position = Vector3(p.x, _terrain.height_at(p.x, p.y), p.y)
 		discovery.configure(id, site, _world)
-		discovery.recorded.connect(func() -> void: discovery_recorded.emit())
+		discovery.recorded.connect(func() -> void: state_recorded.emit())
 		tile.add_child(discovery)
 
 
-static func _site_position(site: Dictionary) -> Vector2:
-	var point: Array = site["position"]
+func _add_encounters(tile: Node3D, bounds: Rect2) -> void:
+	for id in _encounters:
+		var entry: Dictionary = _encounters[id]
+		var p := _entry_position(entry)
+		if not bounds.has_point(p):
+			continue
+		var encounter := OutdoorChunkEncounter.new()
+		encounter.position = Vector3(p.x, _terrain.height_at(p.x, p.y), p.y)
+		encounter.configure(id, entry, _world)
+		encounter.recorded.connect(func() -> void: state_recorded.emit())
+		tile.add_child(encounter)
+
+
+func _retain_encounter(tile: Node3D, world_position: Vector3) -> bool:
+	for child in tile.get_children():
+		if child is OutdoorChunkEncounter and child.is_near(world_position, KEEP_DISTANCE):
+			return true
+	return false
+
+
+static func _entry_position(entry: Dictionary) -> Vector2:
+	var point: Array = entry["position"]
 	return Vector2(float(point[0]), float(point[1]))

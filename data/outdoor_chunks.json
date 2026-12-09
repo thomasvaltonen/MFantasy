@@ -8,5 +8,13 @@
       "label": "Weathered waystone",
       "description": "A worn mark points back toward the road. Someone once kept this crossing clear."
     }
+  },
+  "encounters": {
+    "watch_01": {
+      "position": [53, 43],
+      "species": "skirmisher",
+      "defend_radius": 9.0,
+      "clearance": 11.0
+    }
   }
 }
