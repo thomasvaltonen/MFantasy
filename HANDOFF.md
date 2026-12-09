@@ -10,6 +10,10 @@
 
 - Follow-up: the windowed replay exited 0 with 63 checks and eight player-camera captures. Reduced the opacity of one floor cue and repeated the same replay successfully. Live audio and play feel remain open. Form inventory and implementation order are in docs/plans/evolution/form_inventory.md and docs/core/implementation_order.md.
 
+## Roadmap work (2026-12-09)
+
+- M3.1 inventory checked all 22 form rows. M1.7 control and progression prompts updated and import passed. Key binding tests passed 6/6. M1.8 return flow already exists and checkpoint tests passed 4/4. Next independent gameplay work: M3.3 encounter-level form response. See docs/core/implementation_order.md for approval gates and remaining milestone order.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

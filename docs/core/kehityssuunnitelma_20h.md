@@ -197,7 +197,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 - **M1.5 Raskaiden olentojen rakopolku** (5.13: kivimuodostelma, opittu vastaus, kaivettu reitti pysyy).
 - **M1.6 Vihollisten kyvyt muille alueille** 🛑 (aloitusalueen kolme kykyä odottavat hyväksyntää): jokaisen alueen tunnuslajille yksi selvästi näkyvä kyky; ehdolla olevat (CLAUDE.md): maavaara, tarttuminen/hidastus, katoaminen pimeään.
 - **M1.7 Ensimmäinen tunti:** uintikehote näyttää nykyisen näppäinsidonnan ja taitopistevihje on täsmennetty 9.12.; avoinna lepovihjeen ajoitus ja vihjeiden viive; ensimmäinen evoluutio 60–90 min kohdalla (mittari: kestomalli + bottiajo + käyttäjän loki).
-- **M1.8 Paluu kuoleman jälkeen:** lyhyt siirtymä ja viesti (Avoimet 4).
+- **M1.8 Paluu kuoleman jälkeen (tehty, kohdennettu tarkistus 9.12.):** silmien avautuminen ja ensimmäisen tallennepisteeseen paluun kertaviesti ovat käytössä. Neljä tarkistuspistetestiä läpäisty. Siirtymän tuntuma tarkistetaan pelissä M1b.5:n yhteydessä.
 
 **Valmis, kun:** M1.1–M1.5 ja M1.7–M1.8 pelattavissa r1:ssä, kuvat tarkistettu; 🛑 pelitesti: "uuden pelin ensimmäinen 90 min".
 

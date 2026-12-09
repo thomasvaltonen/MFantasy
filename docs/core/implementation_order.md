@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | M3.2 finish verification, M3.1 inventory, then M3.3 first encounter | Preserve the verified branch baseline. Compare forms in one existing encounter before widening the work. Live feedback is still due for M3.2. |
 | 2 | M0.5 open route coverage and M0.6 open navigation and performance checks | Previously deferred standalone bot and warning work stays deferred. Resume those checks where they unblock a later package. Measure against the revised 11-second budget. M0.1 to M0.4 and M0.7 are recorded complete. |
-| 3 | M1.1 to M1.5, M1.7 to M1.8, then M1b.1 to M1b.5 | Establish remaining first-act mechanics before the first-hour quality pass. Reconcile existing implementations before opening new work. M1.6 waits for first-area approval. |
+| 3 | M1.1 to M1.5 and M1.7, then M1b.1 to M1b.5 | Establish remaining first-act mechanics before the first-hour quality pass. Reconcile existing implementations before opening new work. M1.6 waits for first-area approval. |
 | 4 | M2.1, then M2.2 to M2.9 | Finish M1b, stage the first area, and obtain approval before rolling out expansion. Keep the user task-list expansion ahead of F8 work. |
 | 5 | Remaining M3.2 and M3.3, then M3.4, M3.6 and M3.7 | Verify a first-area implementation before rollout. Resolve item tier placement through the plan. Validate progression routes against mechanics already in place. M3.5 waits for the user's playtest. This track can advance independently of the M2 approval. |
 | 6 | M4.1, then M4.2 to M4.8 | M4.1 awaits the player's existing build feedback. Progress depends on M3.2 and applicable M2 work. Verify M4.4 after the M3.3 access check. |
