@@ -83,6 +83,54 @@ func test_route_leads_through_the_forest_road_to_the_village_gate() -> void:
 	assert_gt(last.distance_to(o.village_center), o.village_radius * 0.7, "portti on kylän reunalla")
 
 
+func test_road_join_and_streamed_presentation_keep_campaign_ground() -> void:
+	var road := region.forest
+	road.stream_around(road.position)
+	assert_eq(road.streamed_terrain_chunks(), int(road.stats["chunks"]))
+	var near_ground := road._terrain_bodies[0] as StaticBody3D
+	var far_ground := road._terrain_bodies[int(road.stats["chunks"]) - 1] as StaticBody3D
+	var near_terrain := road._terrain_visuals[0]
+	var near_vegetation := road._vegetation_visuals[0]
+	assert_eq(near_terrain.material_override, region.cave.material)
+	var first_batch := near_vegetation.get_child(0) as MultiMeshInstance3D
+	var original := first_batch.multimesh.get_instance_transform(0)
+
+	await get_tree().physics_frame
+	var missing := 0
+	var max_step := 0.0
+	for z in range(-4, 5):
+		var previous := INF
+		for i in range(-10, 11):
+			var point := road.position + Vector3(float(i) * 0.1, 0.0, float(z))
+			var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 5, point + Vector3.DOWN * 5, 1)
+			var hit := road.get_world_3d().direct_space_state.intersect_ray(ray)
+			if hit.is_empty():
+				missing += 1
+				continue
+			var height := (hit["position"] as Vector3).y
+			if previous != INF:
+				max_step = maxf(max_step, absf(height - previous))
+			previous = height
+	assert_eq(missing, 0)
+	assert_lt(max_step, 0.25)
+
+	road.stream_around(road.road_world(road.length - 4.0, 0.0))
+	assert_true(road._terrain_bodies[0] == near_ground and near_ground.is_inside_tree())
+	assert_true(road._terrain_bodies[int(road.stats["chunks"]) - 1] == far_ground and far_ground.is_inside_tree())
+	assert_false(road._terrain_visuals.has(0))
+	assert_false(road._vegetation_visuals.has(0))
+	await get_tree().process_frame
+	assert_false(is_instance_valid(near_terrain))
+	assert_false(is_instance_valid(near_vegetation))
+
+	road.stream_around(road.position)
+	await get_tree().process_frame
+	var restored := road._vegetation_visuals[0].get_child(0) as MultiMeshInstance3D
+	assert_eq(restored.multimesh.get_instance_transform(0), original)
+	assert_eq(road._terrain_visuals[0].material_override, region.cave.material)
+	assert_eq(road.streamed_terrain_chunks(), int(road.stats["chunks"]))
+
+
 func test_story_props_exist_and_have_inspect_texts() -> void:
 	var roles := {}
 	for n in region.outdoor.find_children("*", "Node3D", true, false):

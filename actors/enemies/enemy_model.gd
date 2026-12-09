@@ -256,6 +256,8 @@ func _mixamo_library(inst: Node3D) -> AnimationLibrary:
 		for ti in drop:
 			a.remove_track(ti)
 		lib.add_animation(n, a)
+	if ual_root != null:
+		ual_root.free()
 	if float(def.get("arm_spread", 0.0)) != 0.0:
 		_spread_mixamo_arms(lib, sk, sk_path, float(def["arm_spread"]))
 	return lib

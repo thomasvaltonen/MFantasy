@@ -293,8 +293,6 @@ func _ready() -> void:
 	_appraise_box.add_theme_constant_override("separation", 4)
 	_appraise_panel.add_child(_appraise_box)
 
-	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
-
 	_menu = Control.new()
 	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_menu.visible = false

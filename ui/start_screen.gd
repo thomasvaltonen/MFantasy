@@ -22,7 +22,6 @@ var _busy := false
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
 	var region_id := str(DataDB.regions["start_region"])
 	var cave: Dictionary = DataDB.region_def(region_id)["cave"]
 	var ready_now := CaveWorld.is_cached(cave, "region_" + region_id) or not GameState.warm_neighbors

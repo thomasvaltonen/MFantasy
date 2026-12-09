@@ -164,6 +164,11 @@ func _build_strip() -> void:
 	if py == -INF:
 		py = cave.sdf.ground_y
 	forest.position = Vector3(pass_p.x, py, pass_p.y)
+	forest.start_overlap = 2.0 * cave.cell
+	forest.ground_material = cave.material
+	cave.material.set_shader_parameter("path_join", pass_p)
+	cave.material.set_shader_parameter("path_join_length", forest.start_blend)
+	cave.material.set_shader_parameter("heightfield_path_w", ForestRoute.PATH_HALF)
 	var seam: Array = []
 	var zz := -forest.half_w
 	while zz <= forest.half_w:

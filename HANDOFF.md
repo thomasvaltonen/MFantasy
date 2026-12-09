@@ -1,5 +1,13 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## First campaign streaming phase and terrain join (2026-12-09)
+
+- The normal outside world streams terrain visuals and vegetation from the existing deterministic layout with load and unload margins. Persistent actors, items, and navmesh baking still have ground collision across the route. Streaming builds collision from vertex data without allocating a render mesh for every chunk. WorldState and the existing content use their original formats.
+- The joined surfaces now overlap physically, share the outdoor terrain shader and grass transforms, and ease in the road depression. The targeted region regression checks 189 downward collision samples, deterministic vegetation reload, and persistent far collision. Godot import passed. Inspected the seam at 720p.
+- The 90-second 720p scripted campaign run found no missing local terrain or vegetation. It unloaded 26 terrain visuals and 51 vegetation chunks. Frame times were 19.25 ms at p95 and 21.15 ms at p99, with a 78.83 ms maximum. Matching lap checks held graphics memory at ~935 MiB and tracked memory within 0.19 MiB. This checks traversal and resource lifetime under repeated streaming.
+- The earlier shutdown leaks came from two detached animation source scenes, a signal closure retaining the run state, and the custom cursor texture. Retargeting now caches rest-pose data and frees its donor scenes. The equipment signal uses a named method, and InputSetup releases the global cursor at shutdown. A separate verbose windowed campaign shutdown finished without leak diagnostics.
+- Next work is joining the size-class navigation to the playable route. Keep distant actors and item collision supported before moving terrain physics into the streaming window. Raw logs, rendered captures and runners are under the directory listed in `%TEMP%/mfantasy-current-live-stream.txt`. No export.
+
 ## Outdoor grid size classes and streaming profile (2026-12-09)
 
 - The preview streams a navigation region for each existing enemy size class. Clearance uses seeded root positions and authored collision radii, including obstacles across seams. Normal enemies select their size map.

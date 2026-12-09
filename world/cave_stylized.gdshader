@@ -11,6 +11,10 @@ uniform float rock_y = 1000.0;      // ulkoalue: tämän yläpuolella maa on pal
 uniform vec2 path_pts[8];           // ulkoalueen reitin keskilinja (xz), path_n = pisteiden määrä (0 = ei reittiä)
 uniform int path_n = 0;
 uniform float path_w = 1.6;         // kulutetun maan puolileveys (m)
+uniform vec2 path_join;
+uniform float path_join_length = 0.0;
+uniform float heightfield_path_w = 3.0;
+instance uniform bool heightfield_path = false;
 uniform vec3 path_col : source_color = vec3(0.55, 0.47, 0.33);
 uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
 uniform float contrast = 0.55;
@@ -74,6 +78,12 @@ vec3 paint(vec3 base, vec3 p, float seed) {
 	return col;
 }
 
+float path_segment_distance(vec2 p, vec2 a, vec2 b) {
+	vec2 ab = b - a;
+	float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+	return distance(p, a + ab * t);
+}
+
 void fragment() {
 	vec3 n = normalize(wnorm);
 	float up = smoothstep(0.35, 0.75, n.y);
@@ -88,20 +98,26 @@ void fragment() {
 		float rock = smoothstep(rock_y - 2.0, rock_y + 3.0, wpos.y + (fbm(wpos * 0.12) - 0.5) * 6.0);   // rajaton kasvuraja: laikukas, ei vaakaviivaa
 		col_f = mix(col_f, paint(mix(wall_col, accent_col, 0.25), wpos, 5.0), rock);
 	}
-	if (path_n > 1) {
-		// kulunut maa reitin keskilinjalla: laikukas reuna, vain loivalla lattialla
-		float dmin = 1e9;
-		for (int i = 0; i < 7; i++) {
-			if (i >= path_n - 1) break;
-			vec2 pa = path_pts[i];
-			vec2 pb = path_pts[i + 1];
-			vec2 ab = pb - pa;
-			float t = clamp(dot(wpos.xz - pa, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
-			dmin = min(dmin, distance(wpos.xz, pa + ab * t));
-		}
+	if (path_n > 1 || heightfield_path) {
 		float wob = (fbm(wpos * 0.45) - 0.5) * 1.0;
-		float k = smoothstep(path_w + wob, path_w * 0.4 + wob, dmin);
-		col_f = mix(col_f, paint(path_col, wpos, 6.0), k * 0.9);
+		float wear = 0.0;
+		if (heightfield_path) {
+			float width = mix(path_w, heightfield_path_w,
+				smoothstep(path_join.x, path_join.x + max(path_join_length, 0.01), wpos.x));
+			wear = 1.0 - smoothstep(width * 0.4 + wob, width + wob, abs(UV.x));
+			wear = max(wear, 1.0 - smoothstep(0.9 + wob, 2.2 + wob, UV.y));
+		} else {
+			float dmin = 1e9;
+			for (int i = 0; i < 7; i++) {
+				if (i >= path_n - 1) break;
+				dmin = min(dmin, path_segment_distance(wpos.xz, path_pts[i], path_pts[i + 1]));
+			}
+			if (path_join_length > 0.0) {
+				dmin = min(dmin, path_segment_distance(wpos.xz, path_pts[path_n - 1], path_join));
+			}
+			wear = 1.0 - smoothstep(path_w * 0.4 + wob, path_w + wob, dmin);
+		}
+		col_f = mix(col_f, paint(path_col, wpos, 6.0), wear * 0.9);
 	}
 	vec3 col_w = paint(mix(wall_col, edge_wall, ef), wpos * vec3(1.0, 1.6, 1.0), 5.0);
 	// seinien vaakaraidat (kerroksellinen kallio)

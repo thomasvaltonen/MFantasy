@@ -474,6 +474,13 @@ func _undergrowth_at(per: Dictionary, q: Vector2, half_route: float, sc: float) 
 
 # --- Ruoho ja pienkasvillisuus -----------------------------------------------------------
 
+static func grass_transform(id: String, ground: Vector3, size: float, yaw: float) -> Transform3D:
+	var scale_v := size * (0.4 if id == "Fern_1" else 1.0)
+	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_v)
+	var offset := _base_offset(NATURE + id + ".gltf") * scale_v - 0.04
+	return Transform3D(basis, ground + Vector3.UP * offset)
+
+
 func _grass() -> void:
 	var want := int(float(cfg.get("grass", 1800)) * 0.35)   # harva: maa näkyy tupsujen välistä
 	var sand_y := float(cfg.get("sand_y", -1000.0))
@@ -496,12 +503,10 @@ func _grass() -> void:
 		var pool: Array = GRASS
 		var name_v: String = pool[rng.randi() % pool.size()]
 		var s := rng.randf_range(0.6, 1.0) if not small else rng.randf_range(0.7, 1.1)
-		if name_v == "Fern_1":
-			s *= 0.4
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
+		var yaw := rng.randf() * TAU
 		if not per.has(name_v):
 			per[name_v] = []
-		(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(NATURE + name_v + ".gltf") * s - 0.04, 0)))
+		(per[name_v] as Array).append(grass_transform(name_v, g, s, yaw))
 		stats["small" if small else "grass"] += 1
 	var tc := Time.get_ticks_msec()
 	_clumps(per, int(want * 0.12))

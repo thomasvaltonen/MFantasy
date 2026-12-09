@@ -31,6 +31,12 @@ func _ready() -> void:
 	_mouse("attack_heavy", MOUSE_BUTTON_RIGHT)
 	KeyBindings.load_and_apply()   # asetuksissa muutetut näppäimet (user://keybindings.json) korvaavat oletukset
 
+	Input.set_custom_mouse_cursor(UiStyle.make_cursor(), Input.CURSOR_ARROW, Vector2(3, 2))
+
+
+func _exit_tree() -> void:
+	Input.set_custom_mouse_cursor(null)
+
 
 func _input(event: InputEvent) -> void:
 	# Bugiraportti: "?"-merkki (F8 poistettu 25.11.); ei tekstikentässä kirjoitettaessa (nimet, bugiraportin teksti, näppäinmääritys)

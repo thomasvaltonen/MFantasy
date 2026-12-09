@@ -44,7 +44,7 @@ func _init(p_balance: Dictionary, p_skill_defs: Dictionary, p_forms: Dictionary 
 			stat_table[k]["growth"] = float(stat_table[k]["growth"]) * float(sm[k])
 	skills = SkillSet.new(defs, balance["mastery"])
 	equipment = Equipment.new(DataDB.equipment, defs)
-	equipment.changed.connect(func() -> void: changed.emit())
+	equipment.changed.connect(_on_equipment_changed)
 	for id in defs:
 		if defs[id].get("start", false):
 			skills.grant(id, true)
@@ -311,6 +311,10 @@ func eat(item_id: String, family: String = "", hunger_mult: float = 1.0) -> Dict
 		add_counter("ate_from_" + family, 1.0)   # syöty tietyn lajiryhmän ruumista (taitojen avautuminen)
 	message.emit("[You ate: %s.]" % str(it["name"]), "quiet")
 	return {"hunger": float(it["hunger"]), "heal": float(it.get("heal", 0.0))}
+
+
+func _on_equipment_changed() -> void:
+	changed.emit()
 
 
 func _on_unlocked(id: String) -> void:
