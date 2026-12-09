@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Q12 pause menu readability (2026-12-09)
+
+- The pause menu title, buttons and close hint are larger. The buttons use the same text size as settings.
+- Import and the isolated 720p check passed. Inspected the screenshot and verified panel bounds, initial focus, opening settings, returning, and resuming. Renderer diagnostics appeared at shutdown. No export.
+- Next check the Tab menu. Use the windowed scratch runner pattern from the settings probe below with isolated APPDATA. In-game readability remains open.
+
 ## Q12 settings readability (2026-12-09)
 
 - Main and pause settings share the settings view with larger headings, option labels, values, and key bindings. The main panel retains a single column of action/key pairs and the pause panel retains two. Toggle rows use two columns and long rebind feedback wraps.

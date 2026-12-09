@@ -1477,7 +1477,7 @@ func _toggle_pause() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(300, 0)
+	panel.custom_minimum_size = Vector2(420, 0)
 	_pause.add_child(panel)
 	_pause_panel = panel
 	_pause_settings = null
@@ -1488,6 +1488,7 @@ func _toggle_pause() -> void:
 	var title := Label.new()
 	title.text = "PAUSE"
 	title.theme_type_variation = &"Title"
+	title.add_theme_font_size_override("font_size", 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var orn := Noir.ornament()
@@ -1496,6 +1497,8 @@ func _toggle_pause() -> void:
 	for entry in [["CONTINUE", _close_pause], ["SETTINGS", _show_pause_settings.bind(true)], ["MAIN MENU", _to_main_menu], ["QUIT", _quit_game]]:
 		var b := Button.new()
 		b.text = entry[0]
+		b.theme_type_variation = &"SettingsButton"
+		b.custom_minimum_size.y = 42
 		b.focus_mode = Control.FOCUS_ALL
 		b.mouse_entered.connect(b.grab_focus)   # hiiri ja ohjain näyttävät valinnan samalla tavalla
 		b.pressed.connect(entry[1])
@@ -1505,7 +1508,7 @@ func _toggle_pause() -> void:
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size.x = 260
+	hint.add_theme_font_size_override("font_size", 18)
 	var hs := MarginContainer.new()
 	hs.add_theme_constant_override("margin_top", 14)
 	hs.add_child(hint)
