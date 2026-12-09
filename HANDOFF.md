@@ -113,7 +113,9 @@
 - Asset directory moves are deferred. They need a separate migration that keeps all resource references and UIDs valid. Pending draft content decisions are in docs/core/kysymykset.md.
 - Release verification, exports, and push remain pending. M0.6 cached build profiler: debug/region_build_profile.tscn. Two warm builds took 10.25 and 10.76 s. Navigation took 0.17 and 0.43 s. Warm build with fresh world state and seed 321: 10.281 s overall, 5.885 s scene setup, 2.996 s population, 0.975 s navigation. Headless import passed. The warm measurements meet the revised under-11-second budget. First-entry loading needs a separate measurement. For any future investigation of cached builds, use `tools/godot.cmd --headless --path . debug/region_build_profile.tscn` before optimizing.
 
-## Kilo Code queue (KILO_TASKS.md) — completed this session
+## Kilo Code queue (KILO_TASKS.md) — updated 2026-12-09
+
+K01–K05 done (see above). K06–K14 done: content inventory (6 regions, 58/75 species, 71/80 skills, 170 equipment); playtime model (calibrated 3.0 h vs 20 h target; r1 factor 0.32); no playtest-log.json found; coverage audit (38 species, 1 anim gap: wyvern/death, 0 audio gaps); encounter targets 2 failing rules (r1 crusher 14, brute 10); M0.6 profiler usage note added to CLAUDE.md; navmesh_edge_merge_errors=false in project.godot:43. K15–K23 pending.
 
 **K01 — HANDOFF.md checkpoint:** Refreshed (done in previous session; current state above).
 

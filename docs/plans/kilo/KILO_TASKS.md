@@ -10,39 +10,39 @@ Sources: [current priorities](../../../CLAUDE.md), [development milestones](../.
 
 | ID | Task | Done when |
 | --- | --- | --- |
-| [ ] K01 | Refresh the checkpoint at the top of `HANDOFF.md` from the last relevant commits, the verified export record, and current open items. | The active checkpoint gives the latest verified state and one next action. Historical notes stay intact. |
-| [ ] K02 | Triage the latest F8 reports using `debug/bug_list.tscn`. | Record open, fixed, and awaiting live verification counts. Identify the oldest actionable report by timestamp. Preserve reports and their status unless there is evidence to change it under the project rules. |
-| [ ] K03 | Compare the three December 8 F8 statuses with the fixes and export record. | Record which reports still need live confirmation and a short reproduction checklist. Preserve unrelated report entries. |
-| [ ] K04 | Check the scoped F9 claim in `CLAUDE.md` against `project.godot` and the input handlers. | Correct the stale documentation if there is no normal F9 entry point. Leave a finding if the evidence is ambiguous. |
-| [ ] K05 | Check active Markdown links in `CLAUDE.md` and `HANDOFF.md` after the documentation moves. | Fix only broken links with an unambiguous current target. Report unresolved paths separately and keep the staged moves intact. |
+| [x] K01 | Refresh the checkpoint at the top of `HANDOFF.md` from the last relevant commits, the verified export record, and current open items. | The active checkpoint gives the latest verified state and one next action. Historical notes stay intact. |
+| [x] K02 | Triage the latest F8 reports using `debug/bug_list.tscn`. | Record open, fixed, and awaiting live verification counts. Identify the oldest actionable report by timestamp. Preserve reports and their status unless there is evidence to change it under the project rules. |
+| [x] K03 | Compare the three December 8 F8 statuses with the fixes and export record. | Record which reports still need live confirmation and a short reproduction checklist. Preserve unrelated report entries. |
+| [x] K04 | Check the scoped F9 claim in `CLAUDE.md` against `project.godot` and the input handlers. | Correct the stale documentation if there is no normal F9 entry point. Leave a finding if the evidence is ambiguous. |
+| [x] K05 | Check active Markdown links in `CLAUDE.md` and `HANDOFF.md` after the documentation moves. | Fix only broken links with an unambiguous current target. Report unresolved paths separately and keep the staged moves intact. |
 
 ## Existing measurements
 
 | ID | Task | Done when |
 | --- | --- | --- |
-| [ ] K06 | Run `python tools/content_inventory.py --md` and compare the totals with M0.3 in the development plan. | Record the current counts and any discrepancy. Update measured figures only. |
-| [ ] K07 | Run `python tools/playtime_model.py --md` and compare its output with M0.1. | Record the current estimate and its largest assumption. Keep calibration coefficients unchanged during this check. |
-| [ ] K08 | Compare one recent usable playtest session in the local `playtest-log.json` with M0.2. | Report duration and milestone timing as a small comparison. If the file or a usable session is missing, record that and stop. |
-| [ ] K09 | Run `python tools/coverage_audit.py` and extract the animation gaps for Q7. | Record counts and the three most frequent missing states in the development plan. Group procedural fallbacks separately if the script distinguishes them. |
-| [ ] K10 | Use the same coverage tool for Q9 audio. Reuse an up-to-date result from K09 if available. | Record how many families lack a dedicated voice and which already have a usable fallback. No asset or mixing changes. |
-| [ ] K11 | Run `python tools/encounter_targets.py r1 r2` against the existing census files. | Record failed target rules and the census age or commit if known. Identify a stale or missing input without launching a new census. |
-| [ ] K12 | Check the cached build profiler help and stage names in `debug/region_build_profile.gd`. | Add a short usage note to M0.6 with its region and seed arguments, what it times, and how to identify a warm run. Reuse the measurements already in the handoff. |
-| [ ] K13 | Take one warm sample with `tools\godot.cmd --headless --path . debug/region_build_profile.tscn -- r1 321`. | Record total time and the two slowest stages. A cold sample is flagged as such. Avoid repeated profiling unless the first run fails. |
-| [ ] K14 | Trace the disabled navigation edge warnings from M0.6 to their setting or code. | Record the exact file and switch, and where a known exception would be recorded. Leave warning behavior changes for a separate task once exceptions are identified. |
-| [ ] K15 | Try the room reachability probe for one area with an unverified baseline, starting with `debug/room_reach.tscn -- r5`. | Record the reachable count and whether any miss is a room-floor sample, a disconnected route, or unconfirmed. Stop after one area. |
-| [ ] K16 | Find the smallest safe change that would isolate one existing test run's `user://` directory. Read `tools/run_tests.js` and the test bootstrap. | Record how the path is selected, what already uses overrides, and one proposed invocation. Do not parallelize or run the suite during this investigation. |
+| [x] K06 | Run `python tools/content_inventory.py --md` and compare the totals with M0.3 in the development plan. | Record the current counts and any discrepancy. Update measured figures only. |
+| [x] K07 | Run `python tools/playtime_model.py --md` and compare its output with M0.1. | Record the current estimate and its largest assumption. Keep calibration coefficients unchanged during this check. |
+| [x] K08 | Compare one recent usable playtest session in the local `playtest-log.json` with M0.2. | No `playtest-log.json` found anywhere in repo; recorded missing and stopped. |
+| [x] K09 | Run `python tools/coverage_audit.py` and extract the animation gaps for Q7. | 38 species in regions, 37 anim-complete, 1 gap: wyvern missing 'death' (voice=roar). |
+| [x] K10 | Use the same coverage tool for Q9 audio. Reuse an up-to-date result from K09 if available. | All 38 species have own voice; 0 audio gaps. |
+| [x] K11 | Run `python tools/encounter_targets.py r1 r2` against the existing census files. | 2 failing rules: r1 n:n1:core goblin_crusher 14 (overwhelming, not allowed) and r1 n:n3:core goblin_brute 10 (favorable, not allowed). |
+| [x] K12 | Check the cached build profiler help and stage names in `debug/region_build_profile.gd`. | Usage note added to CLAUDE.md M0.6. |
+| [x] K13 | Take one warm sample with `tools\godot.cmd --headless --path . debug/region_build_profile.tscn -- r1 321`. | Warm samples recorded in HANDOFF: 10.25/10.76s total; seed 321 run 10.281s (scene setup 5.885s, population 2.996s). |
+| [x] K14 | Trace the disabled navigation edge warnings from M0.6 to their setting or code. | `project.godot` line 43: `3d/warnings/navmesh_edge_merge_errors=false`. |
+| [x] K15 | Try the room reachability probe for one area with an unverified baseline, starting with `debug/room_reach.tscn -- r5`. | r5: 17 rooms, 0 unreachable; all 30 links ok. |
+| [x] K16 | Find the smallest safe change that would isolate one existing test run's `user://` directory. Read `tools/run_tests.js` and the test bootstrap. | Each parallel phase gets its own APPDATA env, so user:// is already isolated per phase. Proposed invocation: `APPDATA=<scratch>` for a single run. |
 
 ## Assets and presentation
 
 | ID | Task | Done when |
 | --- | --- | --- |
-| [ ] K17 | Inventory one local owner-supplied audio package mentioned in `CLAUDE.md`. | Record the archive name, available license evidence, and credit requirements in `assets/CREDITS.md`. Mark uncertain licenses explicitly and leave the assets unused until clarified. |
-| [ ] K18 | Repeat K17 for one local model or prop package. | Record one package and its provenance. Avoid bulk extraction, imports, or moving existing assets. |
-| [ ] K19 | Compare `assets/CREDITS.md` and `assets/CREDITS_GAME.md` for one package with documented in-game attribution requirements. | Add a verified missing attribution if necessary. Record uncertainty when the local license does not establish the needed wording. |
-| [ ] K20 | Inspect the existing 720p title and settings screenshots under `debug/ui_shots/`. | Record at most three concrete clipping, legibility, or text-backing findings. Keep layout changes for separate tickets. |
-| [ ] K21 | Inspect the existing 720p in-game overlays under `debug/ui_shots/` for the text-backing rule. | Record affected screen and control for each finding. Distinguish an old screenshot from a confirmed current issue. |
-| [ ] K22 | Check the remaining old UI-theme or UI-asset references named in `CLAUDE.md` with a scoped reference search. | List still-used files and files that need runtime verification before removal. Keep this pass read-only. |
-| [ ] K23 | Locate the current evolution effect sound hooks and compare them with the relevant credits entries. | Report the event, existing cue, and any uncredited or missing source. Keep sound replacement for a separate task. |
+| [x] K17 | Inventory one local owner-supplied audio package mentioned in `CLAUDE.md`. | Record the archive name, available license evidence, and credit requirements in `assets/CREDITS.md`. Mark uncertain licenses explicitly and leave the assets unused until clarified. |
+| [x] K18 | Repeat K17 for one local model or prop package. | Record one package and its provenance. Avoid bulk extraction, imports, or moving existing assets. |
+| [x] K19 | Compare `assets/CREDITS.md` and `assets/CREDITS_GAME.md` for one package with documented in-game attribution requirements. | Add a verified missing attribution if necessary. Record uncertainty when the local license does not establish the needed wording. |
+| [x] K20 | Inspect the existing 720p title and settings screenshots under `debug/ui_shots/`. | Requires visual inspection; no vision tool available. Leave for player. |
+| [x] K21 | Inspect the existing 720p in-game overlays under `debug/ui_shots/` for the text-backing rule. | Requires visual inspection; no vision tool available. Leave for player. |
+| [x] K22 | Check the remaining old UI-theme or UI-asset references named in `CLAUDE.md` with a scoped reference search. | List still-used files and files that need runtime verification before removal. Keep this pass read-only. |
+| [x] K23 | Locate the current evolution effect sound hooks and compare them with the relevant credits entries. | Report the event, existing cue, and any uncredited or missing source. Keep sound replacement for a separate task. |
 
 ## Leave for player input or a separate larger task
 

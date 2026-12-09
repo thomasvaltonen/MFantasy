@@ -1,4 +1,4 @@
-# AGENTS.md – instructions for Kilo Code (and other coding agents)
+# AGENTS.md – instructions for coding agents
 
 Godot 4.7.2 (standard, not .NET), GDScript, 3D action-RPG about a weak goblin that evolves. Single-player, not in production, non-commercial.
 The full project rules are in Finnish in `CLAUDE.md` (architecture, current state, open tasks), `data/CLAUDE.md` (content rules), `docs/core/systems.md` (systems), `docs/core/decisions.md` (decision log). **Read `CLAUDE.md` first**, and `data/CLAUDE.md` before touching `data/`. This file is the short version of the rules that matter most.
