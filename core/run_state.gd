@@ -241,13 +241,17 @@ func _apply_evolution(id: String) -> bool:
 	progression.level = 1
 	progression.cap_override = int(f["level_cap"])
 	progression.tier = int(f["tier"])   # XP-käyrä vaikeutuu joka evoluutiolla (taso 1 -> 2 maksaa xp_tier_mult-kertaisesti)
+	var learned := 0
 	for sid in f.get("skills", []):
-		skills.grant(sid, true)
+		if skills.grant(sid, true):
+			learned += 1
 	_hunger_warned = 0
 	message.emit("[Evolution: %s.]" % str(f["name"]), "milestone")
 	evolved.emit(id)
 	changed.emit()
 	progression.add_xp(0.0)  # lykätty kokemus voi nostaa tasoa heti
+	for _i in learned:
+		_award_skill_learning_xp()
 	return true
 
 
@@ -311,7 +315,12 @@ func eat(item_id: String, family: String = "", hunger_mult: float = 1.0) -> Dict
 
 func _on_unlocked(id: String) -> void:
 	message.emit("[New skill gained: %s.]" % name_of(id), "milestone")
+	_award_skill_learning_xp()
 	changed.emit()
+
+
+func _award_skill_learning_xp() -> void:
+	add_xp(float(balance["progression"].get("skill_learn_xp", 0.0)))
 
 
 func _on_skill_leveled(id: String, lvl: int) -> void:

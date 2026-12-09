@@ -456,8 +456,8 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "milestone" or kind == "skill":
 		_announce_q.append({"kind": kind, "text": text})   # isot hetket jonoon: yksi kerrallaan, hiljainen hetki välissä
 		return
-	if _level_pending():
-		_after_level.append([text, kind])   # tason nousu ensin yksin; saman hetken muut viestit sen jälkeen
+	if _level_pending() or (kind == "xp" and get_tree().paused):
+		_pending_log.append([text, kind])
 		return
 	_post_message(text, kind)
 
@@ -478,7 +478,7 @@ func _level_first(text: String) -> void:
 		_milestone_waiting.clear()
 	for it in _log_items.duplicate():   # saman hetken (sama kehys) tavallinen viesti siirtyy tason nousun jälkeen
 		if int(it.get("frame", -1)) == Engine.get_process_frames():
-			_after_level.append([str(it["label"].text), str(it.get("kind", "info"))])
+			_pending_log.append([str(it["label"].text), str(it.get("kind", "info"))])
 			_log_items.erase(it)
 			it["label"].queue_free()
 	_breather_t = 0.0
@@ -486,7 +486,7 @@ func _level_first(text: String) -> void:
 	_breather_t = ANNOUNCE_BREATHER_S
 
 
-var _after_level: Array = []   ## tason nousun aikana tulleet tavalliset viestit: näytetään sen jälkeen
+var _pending_log: Array = []   ## Log entries waiting for the level-up banner or a paused menu to clear.
 
 
 func _level_pending() -> bool:
@@ -622,10 +622,10 @@ func _update_announcements(delta: float) -> void:
 	if _breather_t > 0.0:
 		_breather_t -= delta
 		return
-	if not _after_level.is_empty() and not _level_pending():
-		for m in _after_level:   # tason nousun aikana tulleet tavalliset viestit, kun se on ohi
+	if not _pending_log.is_empty() and not _level_pending():
+		for m in _pending_log:
 			_post_message(str(m[0]), str(m[1]))
-		_after_level.clear()
+		_pending_log.clear()
 	if not _announce_q.is_empty() and not _queue_held():
 		var a: Dictionary = _announce_q.pop_front()
 		_post_message(str(a["text"]), "levelup" if a["kind"] == "levelup" else "milestone")

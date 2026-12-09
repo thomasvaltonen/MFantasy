@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Skill learning XP and merge progression (2026-12-09)
+
+- New learned skills, including paid skills, evolution grants and merges, award 3 XP once. Preset skills and load-time grants remain silent. New merges start at level 1, with a level 15 cap for all ten recipes. Old saves retain skill level and mastery. XP log entries earned behind a paused menu wait until play resumes.
+- Import and 12 focused checks passed. The 720p windowed probe merged through the menu, verified the post-menu XP entry and advanced a merged skill above the former cap. Inspected preview, result and log captures. A same-seed progression simulation across five profiles (12 rounds each) had 18/60 runs stall before the first evolution without the new learning reward and 13/60 with it. Godot emitted shutdown renderer diagnostics. No export.
+- Scratch: %TEMP%/mfantasy-skill-xp-d2f83bded7074fbd87088e1920a01d3d/. Logs: import.log, focused.log, visual.log and sim.log.
+
 ## M1.7 XP notices and opening guide timing (2026-12-09)
 
 - Positive XP grants emit a lower-right log entry through RunState. Equal awards remain distinct, discovery and its award share one entry, and the level-up banner retains priority. The opening guide stays hidden during competing HUD announcements or instinct and counts the final lesson by its own visible time.

@@ -33,7 +33,7 @@ func test_discovery_and_level_up_keep_their_feedback() -> void:
 	var banner := hud._root.get_node_or_null("LevelBanner")
 	assert_not_null(banner)
 	assert_eq(hud._log_items.size(), 0)
-	assert_eq(hud._after_level.size(), 1)
+	assert_eq(hud._pending_log.size(), 1)
 	if banner != null:
 		banner.free()
 	hud._breather_t = 0.0

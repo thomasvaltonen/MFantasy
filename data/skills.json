@@ -443,15 +443,14 @@
  "titan_blow": {
   "name": "Titan's Blow",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Light and heavy strikes merge into one. A merged skill.",
   "merge": {
    "from": [
     "club_sense",
     "crush"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "attacks_light": 0.5,
@@ -466,15 +465,14 @@
  "phantom": {
   "name": "Phantom",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Silence and ambush together. A merged skill.",
   "merge": {
    "from": [
     "shadow_step",
     "ambush"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "sneak_seconds": 0.5,
@@ -489,15 +487,14 @@
  "wind_step": {
   "name": "Wind Step",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Running and dodging flow together. A merged skill.",
   "merge": {
    "from": [
     "endurance",
     "evasion"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "sprint_seconds": 0.3,
@@ -515,15 +512,14 @@
   "mastery_scale": 3,
   "name": "Iron Flesh",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Pain and hide harden into one. A merged skill.",
   "merge": {
    "from": [
     "pain_tolerance",
     "thick_hide"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "damage_taken": 0.2,
@@ -1049,15 +1045,14 @@
  "rending_fury": {
   "name": "Rending Fury",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Bleeding and critical power merge into devastation. A merged skill.",
   "merge": {
    "from": [
     "bleeding_blows",
     "precision_strike"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "attacks_heavy": 0.8
@@ -1071,15 +1066,14 @@
  "vampiric_edge": {
   "name": "Vampiric Edge",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Life steal and a keen eye together. A merged skill.",
   "merge": {
    "from": [
     "bloodthirst",
     "keen_edge"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "hits_landed": 0.4
@@ -1093,15 +1087,14 @@
  "venom_lore": {
   "name": "Venom Mastery",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Venom glands and toxin lore together. A merged skill.",
   "merge": {
    "from": [
     "venom_glands",
     "toxin_lore"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "poison_hits": 0.6
@@ -1114,15 +1107,14 @@
  "night_hunter": {
   "name": "Night Hunter",
   "type": "passive",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Night stalker and light tread together. A merged skill.",
   "merge": {
    "from": [
     "night_stalker",
     "light_feet"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "sneak_seconds": 0.8
@@ -1136,15 +1128,14 @@
  "plague_howl": {
   "name": "Plague Howl",
   "type": "active",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Venom breath and battle howl together: a poisonous cloud that melts opponents. A merged skill.",
   "merge": {
    "from": [
     "venom_breath",
     "battle_howl"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "poison_hits": 0.5
@@ -1165,15 +1156,14 @@
  "crimson_surge": {
   "name": "Crimson Surge",
   "type": "active",
-  "max_level": 10,
+  "max_level": 15,
   "desc": "Blood rush and rapid mend together. A merged skill.",
   "merge": {
    "from": [
     "blood_rush",
     "rapid_mend"
    ],
-   "level": 10,
-   "start_level": 6
+   "level": 10
   },
   "mastery": {
    "hits_landed": 0.3

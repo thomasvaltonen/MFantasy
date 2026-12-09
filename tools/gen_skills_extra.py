@@ -19,8 +19,8 @@ def active(id, name, desc, unlock, cooldown, mp, effect, mastery, scale_per_leve
     if hidden: S[id]["hidden"] = True
 
 def merge(id, name, desc, sources, effects=None, active_def=None, mastery=None):
-    S[id] = {"name": name, "type": "active" if active_def else "passive", "max_level": 10, "desc": desc + " Yhdistetty taito.",
-             "merge": {"from": sources, "level": 10, "start_level": 6}, "mastery": mastery or {"kills": 0.3}}
+    S[id] = {"name": name, "type": "active" if active_def else "passive", "max_level": 15, "desc": desc + " Yhdistetty taito.",
+             "merge": {"from": sources, "level": 10}, "mastery": mastery or {"kills": 0.3}}
     if effects: S[id]["effects"] = effects
     if active_def: S[id]["active"] = active_def
 

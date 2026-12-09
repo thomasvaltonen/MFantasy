@@ -165,7 +165,7 @@ func _build_tray(parent: Control) -> void:
 	if known:
 		var def: Dictionary = run.defs[selected]
 		var maxl := run.skills.max_level(selected)
-		var start := clampi(int(def["merge"].get("start_level", 1)), 1, maxl)
+		var start := SkillSet.LEARNED_LEVEL
 		_centered(tray, str(def["name"]), 372, 0, TRAY.x, UiStyle.F_SUB, UiStyle.GOLD)
 		_centered(tray, "%s  %d / %d" % [UiStyle.pips(start, maxl), start, maxl], 400, 0, TRAY.x, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE)
 		_centered(tray, "%s  +  %s" % [run.name_of(inputs[0]), run.name_of(inputs[1])], 426, 0, TRAY.x, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED)
@@ -221,8 +221,9 @@ func _build_recipe(parent: Control) -> void:
 	if known:
 		body.add_child(HSeparator.new())
 		body.add_child(SkillWidgets.label("Expected result", UiStyle.F_SUB, UiStyle.GOLD))
-		var start := clampi(int(m.get("start_level", 1)), 1, run.skills.max_level(selected))
-		body.add_child(SkillWidgets.label("%s  Lv %d" % [str(def["name"]), start], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
+		var start := SkillSet.LEARNED_LEVEL
+		var top := run.skills.max_level(selected)
+		body.add_child(SkillWidgets.label("%s  Lv %d / %d" % [str(def["name"]), start, top], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT, 370))
 		var eff := SkillWidgets.effects_text(def, start)
 		if eff != "":
 			body.add_child(UiStyle.parts_row(eff, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.GREEN, 370.0))

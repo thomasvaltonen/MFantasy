@@ -5,6 +5,8 @@ extends RefCounted
 signal unlocked(id: String)
 signal leveled(id: String, level: int)
 
+const LEARNED_LEVEL := 1
+
 var defs: Dictionary
 var mastery_cfg: Dictionary
 var owned: Dictionary = {}  # id -> {"level": int, "mastery": float}
@@ -95,7 +97,7 @@ func unequip(id: String) -> bool:
 func grant(id: String, silent: bool = false) -> bool:
 	if owned.has(id) or not defs.has(id):
 		return false
-	owned[id] = {"level": 1, "mastery": 0.0}
+	owned[id] = {"level": LEARNED_LEVEL, "mastery": 0.0}
 	equip(id)   # uusi taito otetaan automaattisesti käyttöön, jos paikkoja on vapaana
 	if not silent:
 		unlocked.emit(id)
@@ -216,8 +218,7 @@ func merge(id: String) -> bool:
 	for src in m["from"]:
 		owned.erase(src)
 		equipped.erase(src)
-	owned[id] = {"level": clampi(int(m.get("start_level", 1)), 1, max_level(id)), "mastery": 0.0}
-	equip(id)
+	grant(id, true)
 	merged.emit(id, m["from"])
 	unlocked.emit(id)
 	return true

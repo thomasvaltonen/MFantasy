@@ -40,9 +40,54 @@ func test_new_merge_pairs_exist_and_need_level_ten_sources() -> void:
 	assert_false("rending_fury" in run.skills.merge_options(), "toisen lähteen taso puuttuu")
 	run.skills.owned["precision_strike"]["level"] = 10
 	assert_true("rending_fury" in run.skills.merge_options())
+	var before := run.progression.xp
 	assert_true(run.skills.merge("rending_fury"))
+	assert_eq(run.progression.xp - before, 3.0)
+	assert_eq(run.skills.level("rending_fury"), 1)
+	assert_eq(run.skills.max_level("rending_fury"), 15)
+	assert_false(run.skills.merge("rending_fury"))
+	assert_eq(run.progression.xp - before, 3.0)
 	assert_true(run.skills.is_equipped("rending_fury"), "yhdistetty taito otetaan käyttöön vapautuneeseen paikkaan")
 	assert_gt(run.mod("bleed_on_heavy"), 0.0)
+
+
+func test_learning_earns_xp_once_and_mastery_keeps_its_reward() -> void:
+	var run := _run()
+	var notices: Array[String] = []
+	run.message.connect(func(text: String, kind: String) -> void:
+		if kind == "xp":
+			notices.append(text))
+	assert_eq(run.progression.xp, 0.0)
+	assert_true(run.skills.grant("venom_glands"))
+	assert_false(run.skills.grant("venom_glands"))
+	assert_eq(run.progression.xp, 3.0)
+	assert_eq(notices.size(), 1)
+	run.skills.add_mastery("venom_glands", run.skills.mastery_needed("venom_glands"))
+	assert_eq(run.skills.level("venom_glands"), 2)
+	assert_eq(run.progression.xp, 9.0)
+
+
+func test_evolution_rewards_new_skills_and_loading_preserves_skill_progress() -> void:
+	var run := _run()
+	var form := "goblin_brute"
+	var expected := 0
+	for id in run.forms[form]["skills"]:
+		if not run.skills.owns(id):
+			expected += 1
+	assert_gt(expected, 0)
+	assert_true(run.force_evolve(form))
+	assert_eq(run.progression.xp, 3.0 * expected)
+	assert_true(run.force_evolve(form))
+	assert_eq(run.progression.xp, 3.0 * expected)
+
+	run.skills.grant("rending_fury", true)
+	run.skills.owned["rending_fury"] = {"level": 6, "mastery": 2.5}
+	var loaded := _run()
+	Save.restore(loaded, Save.serialize(run, 1))
+	assert_eq(loaded.progression.xp, run.progression.xp)
+	assert_eq(loaded.skills.level("rending_fury"), 6)
+	assert_eq(loaded.skills.owned["rending_fury"]["mastery"], 2.5)
+	assert_eq(loaded.skills.max_level("rending_fury"), 15)
 
 
 func test_short_key_names_fit_the_hotbar_key_box() -> void:
@@ -68,3 +113,18 @@ func test_baby_grows_by_inspecting_not_by_eating() -> void:
 	assert_false(run.progression.at_cap(), "syöminen ei kasvata tasoa")
 	run.discover("some_creature")
 	assert_true(run.progression.at_cap(), "ensimmäisen olennon tutkiminen riittää ensimmäiseen evoluutioon")
+
+
+func test_learning_xp_waits_for_the_paused_menu_to_close() -> void:
+	GameState.new_run(1)
+	var hud := Hud.new()
+	add_child_autofree(hud)
+	hud.set_process(false)
+	get_tree().paused = true
+	GameState.run.skills.grant("venom_glands")
+	assert_eq(hud._log_items.size(), 0)
+	assert_eq(hud._pending_log.size(), 1)
+	get_tree().paused = false
+	hud._update_announcements(0.0)
+	assert_eq(hud._log_items.size(), 1)
+	assert_string_contains(hud._log_items[0]["label"].text, " XP")
