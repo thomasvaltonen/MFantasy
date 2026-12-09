@@ -4,20 +4,19 @@ extends RefCounted
 
 const TREE_SPACING := 8.0
 const TREE_FILL := 0.72
-const SPAWN_CLEARANCE := 7.0
 const GRASS_PER_TILE := 160
 
 var _terrain: ForestRoute
-var _spawn: Vector2
+var _clearings: Dictionary[Vector2, float]
 var _tree_mesh: Mesh
 var _tree_size: float
 var _tree_offset: float
 var _grass_meshes: Array[Mesh] = []
 
 
-func _init(terrain: ForestRoute, spawn: Vector2) -> void:
+func _init(terrain: ForestRoute, clearings: Dictionary[Vector2, float]) -> void:
 	_terrain = terrain
-	_spawn = spawn
+	_clearings = clearings
 	var path := Outdoor.MESHY + Outdoor.FOREST_TREE + ".glb"
 	_tree_mesh = Outdoor._mesh_of(path)
 	_tree_size = float(Outdoor.asset_defs()[Outdoor.FOREST_TREE]["size"])
@@ -47,7 +46,7 @@ func _add_trees(tile: Node3D, bounds: Rect2) -> void:
 			var center := bounds.position + (Vector2(x, z) + Vector2(0.5, 0.5)) * TREE_SPACING
 			var p := center + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))
 			var road_distance := absf(p.y - _terrain.path_z(p.x))
-			if rng.randf() > TREE_FILL or road_distance < ForestRoute.FREE_HALF or p.distance_to(_spawn) < SPAWN_CLEARANCE:
+			if rng.randf() > TREE_FILL or road_distance < ForestRoute.FREE_HALF or _inside_clearing(p):
 				continue
 			var scale := _tree_size * rng.randf_range(0.85, 1.35)
 			var ground := Vector3(p.x, _terrain.height_at(p.x, p.y), p.y)
@@ -59,6 +58,13 @@ func _add_trees(tile: Node3D, bounds: Rect2) -> void:
 		var batch := ForestRoute.vegetation_batch(_tree_mesh, trees, ForestRoute.VIS_END, true)
 		batch.name = "Trees"
 		tile.add_child(batch)
+
+
+func _inside_clearing(position: Vector2) -> bool:
+	for center in _clearings:
+		if position.distance_to(center) < _clearings[center]:
+			return true
+	return false
 
 
 func _add_cylinder(body: StaticBody3D, ground: Vector3, radius: float, height: float) -> void:

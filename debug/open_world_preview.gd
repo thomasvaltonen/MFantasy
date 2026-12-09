@@ -3,18 +3,23 @@ extends Node3D
 
 const SPAWN := Vector2(32.0, 32.0)
 const SEED := 7
+const STATE_PATH := "user://open_world_preview.json"
 
 var grid: OutdoorChunkGrid
 var player: Player
+var _world: WorldState
 
 
 func _ready() -> void:
-	GameState.saving_enabled = false
-	GameState.autosave_enabled = false
-	GameState.new_run(SEED)
+	GameState.world = null
+	_world = WorldState.read(STATE_PATH)
+	if _world == null:
+		_world = WorldState.create(SEED, "")
+	GameState.new_run(_world.world_seed)
 	grid = OutdoorChunkGrid.new()
 	add_child(grid)
-	grid.start(SEED, SPAWN)
+	grid.discovery_recorded.connect(_save_discoveries)
+	grid.start(_world.world_seed, SPAWN, _world)
 	player = Player.new()
 	player.immortal = true
 	player.position = grid.ground(SPAWN) + Vector3.UP * 0.15
@@ -23,6 +28,11 @@ func _ready() -> void:
 	var hud := Hud.new()
 	hud.player = player
 	add_child(hud)
+
+
+func _save_discoveries() -> void:
+	if not _world.write(STATE_PATH):
+		Events.message.emit("Could not save this discovery.", "warn")
 
 
 func _process(_delta: float) -> void:

@@ -3,6 +3,8 @@ extends Node3D
 ## Streams a 2D terrain grid around one moving observer. Adjacent tiles share a
 ## seed and an exact sampling lattice so both meshes and colliders meet.
 
+signal discovery_recorded
+
 const WIDTH := 2
 const TILE_SIZE := 64.0
 const CELLS := int(TILE_SIZE / ForestRoute.CELL)
@@ -12,6 +14,8 @@ const BUILD_SLICE_USEC := 1600
 const INVALID_TILE := Vector2i(-1, -1)
 
 var observer: Node3D
+var _world: WorldState
+var _sites: Dictionary
 var _terrain: ForestRoute
 var _vegetation: OutdoorChunkVegetation
 var _material: StandardMaterial3D
@@ -21,12 +25,18 @@ var _row := 0
 var _surface: SurfaceTool
 
 
-func start(seed_value: int, spawn: Vector2) -> void:
+func start(seed_value: int, spawn: Vector2, world: WorldState = null) -> void:
+	_world = world
+	_sites = DataDB.outdoor_chunks["sites"] if world != null else {}
 	_terrain = ForestRoute.new()
 	add_child(_terrain)
 	_terrain.configure_terrain(seed_value)
 	_terrain.set_process(false)
-	_vegetation = OutdoorChunkVegetation.new(_terrain, spawn)
+	var clearings: Dictionary[Vector2, float] = {spawn: 7.0}
+	for site in _sites.values():
+		var p := _site_position(site)
+		clearings[p] = maxf(clearings.get(p, 0.0), float(site["clearance"]))
+	_vegetation = OutdoorChunkVegetation.new(_terrain, clearings)
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
@@ -112,8 +122,28 @@ func _build_row() -> void:
 	visual.mesh = mesh
 	visual.material_override = _material
 	body.add_child(visual)
-	_vegetation.populate(body, Rect2(origin, Vector2.ONE * TILE_SIZE))
+	var bounds := Rect2(origin, Vector2.ONE * TILE_SIZE)
+	_vegetation.populate(body, bounds)
+	_add_sites(body, bounds)
 	add_child(body)
 	_loaded[_building] = body
 	_building = INVALID_TILE
 	_surface = null
+
+
+func _add_sites(tile: Node3D, bounds: Rect2) -> void:
+	for id in _sites:
+		var site: Dictionary = _sites[id]
+		var p := _site_position(site)
+		if not bounds.has_point(p):
+			continue
+		var discovery := OutdoorDiscovery.new()
+		discovery.position = Vector3(p.x, _terrain.height_at(p.x, p.y), p.y)
+		discovery.configure(id, site, _world)
+		discovery.recorded.connect(func() -> void: discovery_recorded.emit())
+		tile.add_child(discovery)
+
+
+static func _site_position(site: Dictionary) -> Vector2:
+	var point: Array = site["position"]
+	return Vector2(float(point[0]), float(point[1]))

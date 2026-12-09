@@ -83,3 +83,53 @@ func _tree_positions(tile: Node3D) -> Array[Transform3D]:
 	for i in batch.multimesh.instance_count:
 		transforms.append(batch.multimesh.get_instance_transform(i))
 	return transforms
+
+
+func test_discovery_survives_tile_unload_and_a_world_save() -> void:
+	var world := WorldState.create(7, "")
+	var grid := OutdoorChunkGrid.new()
+	add_child_autofree(grid)
+	grid.set_process(false)
+	var spawn := Vector2(32, 32)
+	grid.start(world.world_seed, spawn, world)
+	var first := _discovery(grid)
+	assert_not_null(first)
+	assert_ne(first.prompt(), "")
+	var recorded := [0]
+	grid.discovery_recorded.connect(func() -> void: recorded[0] += 1)
+	first.interact(null)
+	first.interact(null)
+	assert_true(first.is_discovered())
+	assert_eq(recorded[0], 1)
+
+	grid.stream_step(grid.ground(Vector2(112, 112)))
+	assert_false(Vector2i.ZERO in grid.loaded_tiles())
+	await get_tree().process_frame
+	assert_false(is_instance_valid(first))
+	for _i in 64:
+		grid.stream_step(grid.ground(spawn))
+		if Vector2i.ZERO in grid.loaded_tiles():
+			break
+	var restored_tile := _discovery(grid)
+	assert_true(restored_tile.is_discovered())
+	assert_eq(restored_tile.prompt(), "")
+	restored_tile.interact(null)
+	assert_eq(recorded[0], 1)
+
+	const PATH := "user://test_grid_world.json"
+	assert_true(world.write(PATH))
+	var loaded := WorldState.read(PATH)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	assert_not_null(loaded)
+	var reloaded_grid := OutdoorChunkGrid.new()
+	add_child_autofree(reloaded_grid)
+	reloaded_grid.set_process(false)
+	reloaded_grid.start(loaded.world_seed, spawn, loaded)
+	assert_true(_discovery(reloaded_grid).is_discovered())
+
+
+func _discovery(grid: OutdoorChunkGrid) -> OutdoorDiscovery:
+	for child in grid._loaded[Vector2i.ZERO].get_children():
+		if child is OutdoorDiscovery:
+			return child as OutdoorDiscovery
+	return null

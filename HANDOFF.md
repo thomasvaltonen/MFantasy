@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid authored discovery (2026-12-09)
+
+- Preview loads its first discovery from validated data. Terrain streaming owns the scene instance, while WorldState owns the stable discovery ID. Activation saves to user://open_world_preview.json. Path-specific WorldState read/write leave the normal save path in place for existing callers.
+- Import and seven focused tests passed, including repeated interaction, tile unload/reload, disk roundtrip and checkpoint compatibility. A 720p player-input probe checked the interaction prompt, lower-right feedback, and restoration from disk. Inspected both captures. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-discovery-f0ba40148e134de9b83e3d2307cdf491/.
+- Keep the next slice in the preview. It can add a second approach and a durable encounter state or exercise repeated streaming with longer frame-time and memory measurement. No export.
+
 ## Outdoor grid vegetation (2026-12-09)
 
 - Preview tiles batch the existing tree and grass assets and add trunk and root collision. Placements regenerate from the world seed and tile coordinates. The road and initial spawn have tree clearance. Removed tiles release their meshes and colliders together.

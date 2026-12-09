@@ -133,9 +133,9 @@ static func exists() -> bool:
 	return FileAccess.file_exists(_path())
 
 
-func write() -> bool:
+func write(path := "") -> bool:
 	last_played = int(Time.get_unix_time_from_system())
-	var f := FileAccess.open(_path(), FileAccess.WRITE)
+	var f := FileAccess.open(_path() if path.is_empty() else path, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(serialize()))
@@ -143,10 +143,10 @@ func write() -> bool:
 
 
 ## Palauttaa null, jos tiedostoa ei ole tai se on rikki.
-static func read() -> WorldState:
-	if not FileAccess.file_exists(_path()):
+static func read(path := "") -> WorldState:
+	var f := FileAccess.open(_path() if path.is_empty() else path, FileAccess.READ)
+	if f == null:
 		return null
-	var f := FileAccess.open(_path(), FileAccess.READ)
 	var j := JSON.new()
 	if j.parse(f.get_as_text()) != OK or not (j.data is Dictionary) or int((j.data as Dictionary).get("version", 0)) != VERSION:
 		return null

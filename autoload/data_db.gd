@@ -24,6 +24,7 @@ var quests: Dictionary = {}
 var community: Dictionary = {}
 var audio: Dictionary = {}
 var dialogue: Dictionary = {}
+var outdoor_chunks: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -58,6 +59,7 @@ func _ready() -> void:
 	community = _load_json("res://data/community.json")
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
+	outdoor_chunks = _load_json("res://data/outdoor_chunks.json")
 	var life := _load_json("res://data/outdoor_life.json")
 	regions["extra"] = life.get("extra", {})
 	for rid in life.get("patch", {}):
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_validate_presence()
 	_validate_rooms()
 	_validate_props()
+	_validate_outdoor_chunks()
 	_validate_survival()
 	errors.append_array(Quests.validate())
 	errors.append_array(Dialogue.validate_all(dialogue))
@@ -176,6 +179,32 @@ func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 	for k in keys:
 		if not d.has(k):
 			errors.append("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])
+
+
+func _validate_outdoor_chunks() -> void:
+	var sites: Variant = outdoor_chunks.get("sites")
+	if not sites is Dictionary:
+		errors.append("outdoor_chunks.sites must be a dictionary")
+		return
+	var edge := OutdoorChunkGrid.TILE_SIZE * OutdoorChunkGrid.WIDTH
+	for id in sites:
+		var site: Variant = sites[id]
+		var context := "outdoor_chunks.sites.%s" % id
+		if str(id).is_empty() or not (site is Dictionary and site.has_all(["position", "role", "height", "clearance", "label", "description"])):
+			errors.append(context + " is missing required site data")
+			continue
+		var point: Variant = site["position"]
+		if not (point is Array and point.size() == 2 and point.all(func(n: Variant) -> bool: return (n is float or n is int) and float(n) >= 0.0 and float(n) < edge)):
+			errors.append(context + ".position must contain two coordinates inside the preview")
+		if not (site["role"] is String and not props.get("roles", {}).get(site["role"], []).is_empty()):
+			errors.append(context + ".role must reference a model role")
+		for field in ["height", "clearance"]:
+			var n: Variant = site[field]
+			if not ((n is float or n is int) and is_finite(float(n)) and float(n) > 0.0):
+				errors.append(context + "." + field + " must be positive")
+		for field in ["label", "description"]:
+			if not (site[field] is String and not site[field].strip_edges().is_empty()):
+				errors.append(context + "." + field + " must contain text")
 
 
 func _validate_forms() -> void:

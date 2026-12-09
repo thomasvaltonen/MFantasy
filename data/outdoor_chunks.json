@@ -1,0 +1,12 @@
+{
+  "sites": {
+    "survey_01": {
+      "position": [48, 48],
+      "role": "gravestone",
+      "height": 2.4,
+      "clearance": 7.0,
+      "label": "Weathered waystone",
+      "description": "A worn mark points back toward the road. Someone once kept this crossing clear."
+    }
+  }
+}
