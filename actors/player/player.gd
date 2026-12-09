@@ -1147,14 +1147,38 @@ func _use_active(slot: int) -> void:
 			_effect_interrupt_arc(eff, scale)
 
 
+func _make_signature_zone(at: Vector3, radius: float, half_arc: float, yaw: float, tint: Color) -> AttackZone:
+	var zone := AttackZone.create(radius, half_arc)
+	zone.top_level = true
+	add_child(zone)
+	zone.global_position = at
+	zone.rotation.y = yaw
+	zone.set_tint(tint)
+	zone.drape(half_arc, radius, 0.1)
+	return zone
+
+
 func _effect_poison_cloud(eff: Dictionary, scale: float) -> void:
+	var duration := float(eff["duration"])
+	var at := global_position
+	var space := get_world_3d().direct_space_state
+	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.2, at - Vector3.UP * body_height(), 1))
+	if not floor_hit.is_empty():
+		at = floor_hit["position"]
+	var zone := _make_signature_zone(at, float(eff["radius"]), PI, 0.0, Color(0.42, 0.82, 0.26))
+	var opacity := 0.36
+	zone.set_strength(opacity)
+	var fade := zone.create_tween()
+	fade.tween_interval(duration * 0.8)
+	fade.tween_method(zone.set_strength, opacity, 0.0, duration * 0.2)
 	_poison_cloud = {
-		"origin": global_position,
+		"origin": at,
+		"zone": zone,
 		"world": GameState.world,
 		"region": GameState.world.current_region if GameState.world != null else "",
 		"effect": eff,
 		"scale": scale,
-		"expires": _clock + float(eff["duration"]),
+		"expires": _clock + duration,
 		"next_pulse": _clock,
 	}
 	Sfx.play_at("dissolve", global_position, -4.0, 0.0, 1.3)
@@ -1166,6 +1190,7 @@ func _tick_poison_cloud() -> void:
 		return
 	var region := GameState.world.current_region if GameState.world != null else ""
 	if state == State.DEAD or _poison_cloud["world"] != GameState.world or _poison_cloud["region"] != region or _clock >= float(_poison_cloud["expires"]):
+		_poison_cloud["zone"].queue_free()
 		_poison_cloud.clear()
 		return
 	if _clock < float(_poison_cloud["next_pulse"]):
@@ -1174,7 +1199,6 @@ func _tick_poison_cloud() -> void:
 	_poison_cloud["next_pulse"] = _clock + float(eff["interval"])
 	var origin: Vector3 = _poison_cloud["origin"]
 	var radius := float(eff["radius"])
-	_spawn_ring(origin + Vector3.UP * 0.1, radius, Color(0.42, 0.82, 0.26))
 	var space := get_world_3d().direct_space_state
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
@@ -1189,21 +1213,27 @@ func _tick_poison_cloud() -> void:
 func _effect_decoy_noise(eff: Dictionary, scale: float) -> void:
 	var aim := _ground_aim(float(eff["range"]))
 	var at: Vector3 = aim["land"]
-	_spawn_ring(at + Vector3.UP * 0.1, 0.85, Color(0.5, 0.57, 0.95))
+	var zone := _make_signature_zone(at, 0.85, PI, 0.0, Color(0.5, 0.57, 0.95))
+	var fade := zone.create_tween()
+	fade.tween_method(zone.set_strength, 1.0, 0.0, 0.9)
+	fade.tween_callback(zone.queue_free)
 	Sfx.play_at("step_stone", at, -3.0, 0.0, 1.2)
 	Awareness.broadcast(get_tree(), "noise", at, self, "", float(eff["hearing_radius"]) * scale)
 
 
 func _effect_interrupt_arc(eff: Dictionary, scale: float) -> void:
 	var radius := float(eff["radius"])
+	facing = _yaw
 	var direction := forward()
-	var arc := cos(deg_to_rad(float(eff["half_arc_deg"])))
+	var half_arc := deg_to_rad(float(eff["half_arc_deg"]))
+	var arc := cos(half_arc)
+	var zone := _make_signature_zone(global_position, radius, half_arc, facing, Color(0.9, 0.88, 0.56))
 	_play("Punch_Cross", 1.7, 0.05, true)
 	_anim_lock = 0.35
-	_spawn_ring(global_position + direction * radius * 0.5 + Vector3.UP * 0.1, radius * 0.5, Color(1.0, 0.53, 0.23))
 	Sfx.play_at("step_stone", global_position, 2.0, 0.0, 0.65)
 	_noise_override = float(DataDB.balance["noise"]["combat"])
 	_noise_override_t = 0.5
+	var interrupted := false
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
 		if enemy == null or enemy.is_dead or enemy.is_giant or enemy.state != Enemy.S.TELEGRAPH:
@@ -1220,7 +1250,12 @@ func _effect_interrupt_arc(eff: Dictionary, scale: float) -> void:
 		var shove := direction * float(eff["push_speed"]) * scale * float(enemy.cfg.get("knockback_mult", 1.0))
 		enemy.velocity.x = shove.x
 		enemy.velocity.z = shove.z
+		interrupted = true
+	if interrupted:
 		Fx.shake.emit(0.12, 0.18)
+	var fade := zone.create_tween()
+	fade.tween_method(zone.set_strength, 1.0 if interrupted else 0.55, 0.0, 0.45)
+	fade.tween_callback(zone.queue_free)
 
 
 func _effect_burst(eff: Dictionary, scale: float) -> void:

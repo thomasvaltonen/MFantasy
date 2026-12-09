@@ -59,6 +59,10 @@ static func create(radius: float, half_angle: float) -> AttackZone:
 	return z
 
 
+func set_tint(tint: Color) -> void:
+	_mat.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+
+
 func set_progress(p: float) -> void:
 	_mat.set_shader_parameter("progress", clampf(p, 0.0, 1.0))
 

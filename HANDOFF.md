@@ -1,6 +1,14 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
-- M3.2: three main-branch signature mechanics wired through evolution, active slots, feedback and old-save restoration. Godot import and focused test_branch_signatures.gd passed. Next phase: capture an encounter from the player camera in the starting area, verify the three cues, and fix any readability or encounter integration issue. Live feel and audio are still unverified.
+## M3.2 overnight checkpoint (2026-12-09)
+
+- Base b9858e7c added the three main-branch mechanics and passed Godot import and the single focused fast test. Overnight follow-up added floor-following cues for the aimed interrupt, lure landing, and timed hazard. The interrupt uses camera yaw at cast time, the lure radius is 5.5 m at rank 1, and the hazard pulses every 0.35 s.
+- Seed 4321, staged encounters in the starting area using its actual geometry, camera and an area species. The headless probe passed 63 checks with scripted XP and condition setup. It used the real evolution sequence and active-key input, checked resource gating and cooldown expiry, and verified the intended reactions and in-frustum cue positions. The baseline lure measurement sampled aim too early. The follow-up sampled the input-frame aim and confirmed the close reaction and the 6.25 m control.
+- The active player save copy predates branch selection. A separate pre-change replay save with a selected branch migrated through Continue and cast through its restored slot. An eight-check probe also confirmed that migration preserves a full active bar and that the grant can be equipped after a slot is freed. The already-existing active keeps mastery, and a current save keeps a deliberate unequip.
+- Final Godot import exited 0. The probes exited 0 and emitted the Windows root-certificate startup error and shutdown resource diagnostics. No additional fast test, full suite, export or push.
+- Scratch: `%TEMP%/mfantasy-m32-20261209/` contains the isolated saves, `runner.gd`, `verified.log`, `existing-use/verified.log` and `import.log`. Windowed launch was blocked by the approval mechanism before startup. The next visual check is `tools\godot.cmd --path . --resolution 960x540 --script "%TEMP%/mfantasy-m32-20261209/runner.gd"` with isolated APPDATA. This writes the staged before and cast PNGs beside the runner. Check visibility in the actual player camera and listen for cues before tuning further. Live animation, lighting and feel are open.
+
+- Follow-up: the windowed replay exited 0 with 63 checks and eight player-camera captures. Reduced the opacity of one floor cue and repeated the same replay successfully. Live audio and play feel remain open. Form inventory and implementation order are in docs/plans/evolution/form_inventory.md and docs/core/implementation_order.md.
 
 ## Current checkpoint (2026-12-08)
 

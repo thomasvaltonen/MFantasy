@@ -204,7 +204,7 @@
   "form_skill": true,
   "retroactive_form_grant": true,
   "max_level": 10,
-  "desc": "Shove enemies in front of you out of an attack windup. Giant enemies hold their ground. Costs stamina.",
+  "desc": "Aim a shove to interrupt enemies winding up an attack. Giant enemies hold their ground. Costs stamina.",
   "mastery": {
    "use_guard_break": 1
   },
@@ -252,7 +252,7 @@
    "effect": {
     "type": "decoy_noise",
     "range": 9,
-    "hearing_radius": 7
+    "hearing_radius": 5.5
    },
    "scale_per_level": 0.06
   }
@@ -288,7 +288,7 @@
     "type": "poison_cloud",
     "radius": 3.2,
     "duration": 5,
-    "interval": 0.5,
+    "interval": 0.35,
     "dps": 2.5,
     "poison_duration": 2
    },
