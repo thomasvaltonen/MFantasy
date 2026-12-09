@@ -41,6 +41,22 @@ func _node() -> Dictionary:
 ## Solmun teksti. `alt`: [{"when": ehto, "text": ...}] — ensimmäinen täyttyvä vaihtoehto korvaa tekstin (hahmo reagoi muotoon, huppuun, tekoihin ja asemaan).
 func text() -> String:
 	var n := _node()
+	if n.has("openers"):
+		var pool: Array = n["openers"]
+		var ctx: Dictionary = _ctx_fn.call()
+		var avail: Array = []
+		for o in pool:
+			var od: Dictionary = o
+			if Conditions.evaluate(od.get("when", {}), ctx):
+				avail.append(od)
+		if not avail.is_empty():
+			var day := int(GameState.world.game_hours / 24.0) if GameState.world != null else 0
+			var pick: Dictionary = avail[day % avail.size()]
+			if pick.has("alt"):
+				for a in pick["alt"]:
+					if Conditions.evaluate((a as Dictionary).get("when", {}), ctx):
+						return str(a["text"])
+			return str(pick.get("text", ""))
 	if n.has("alt"):
 		var ctx: Dictionary = _ctx_fn.call()
 		for a in n["alt"]:
@@ -66,8 +82,13 @@ func choices() -> Array:
 	var ctx: Dictionary = _ctx_fn.call()
 	for i in ch.size():
 		var c: Dictionary = ch[i]
-		if Conditions.evaluate(c.get("when", {}), ctx):
-			out.append({"text": str(c["text"]), "index": i})
+		if not Conditions.evaluate(c.get("when", {}), ctx):
+			continue
+		if bool(c.get("once", false)):
+			var go := str(c.get("goto", ""))
+			if go != "" and float(ctx.get("counters", {}).get("dlg_%s_%s" % [id, go], 0.0)) >= 1.0:
+				continue
+		out.append({"text": str(c["text"]), "index": i})
 	return out
 
 
