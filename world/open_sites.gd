@@ -18,6 +18,9 @@ const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "
 
 var layout: OpenLayout
 var count := 0
+var night_nodes: Array[Node3D] = []   ## lamp lights and flames: shown after dusk (OpenSurface)
+var _glow: StandardMaterial3D
+var _glow_mesh: SphereMesh
 
 var _rng := RandomNumberGenerator.new()
 var _mats := {}
@@ -209,6 +212,43 @@ func _fire(at: Vector3, energy: float) -> void:
 	l.distance_fade_begin = 90.0
 	l.distance_fade_length = 20.0
 	add_child(l)
+
+
+## A lamp post: the post is always there, the flame and its light only at night.
+func _lamp(xz: Vector2, height := 2.8) -> void:
+	var g := _g(xz)
+	_box(g + Vector3(0, height * 0.5, 0), Vector3(0.16, height, 0.16), WOOD_DARK, Basis(), false, 160.0)
+	if _glow == null:
+		_glow = StandardMaterial3D.new()
+		_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glow.albedo_color = Color(1.0, 0.72, 0.36)
+		_glow_mesh = SphereMesh.new()
+		_glow_mesh.radius = 0.17
+		_glow_mesh.height = 0.38
+		_glow_mesh.radial_segments = 6
+		_glow_mesh.rings = 3
+	var flame := MeshInstance3D.new()
+	flame.mesh = _glow_mesh
+	flame.material_override = _glow
+	flame.position = g + Vector3(0, height + 0.15, 0)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flame.visibility_range_end = 500.0
+	flame.visible = false
+	add_child(flame)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.62, 0.3)
+	l.light_energy = 1.7
+	l.omni_range = 10.0
+	l.shadow_enabled = false
+	l.position = g + Vector3(0, height, 0)
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 70.0
+	l.distance_fade_length = 20.0
+	l.visible = false
+	l.add_to_group("light_sources")   # a lit street shows a sneaking creature
+	add_child(l)
+	night_nodes.append(flame)
+	night_nodes.append(l)
 
 
 func _smoke_column(at: Vector3) -> void:
@@ -622,6 +662,8 @@ func _capital(c: Vector2, radius: float) -> void:
 					lane = true
 			if lane:
 				continue
+			if used % 3 == 0:
+				_lamp(p + (c - p).normalized() * 6.2)
 			var id := str(houses[used % houses.size()])
 			var to_c := c - p
 			var yaw := (atan2(signf(to_c.x), 0.0) if absf(to_c.x) > absf(to_c.y) else atan2(0.0, signf(to_c.y)))
@@ -631,6 +673,12 @@ func _capital(c: Vector2, radius: float) -> void:
 	for k in 6:
 		var p := c + Vector2.from_angle(TAU * k / 6.0 + 0.3) * 11.0
 		_model("market_stall", p, atan2(c.x - p.x, c.y - p.y))
+		_lamp(c + Vector2.from_angle(TAU * k / 6.0 + 0.82) * 12.5)
+	for g in uniq:   # a pair at every gate
+		var in_dir := -Vector2.from_angle(float(g))
+		var across := Vector2(-in_dir.y, in_dir.x)
+		for s: float in [-1.0, 1.0]:
+			_lamp(c - in_dir * radius + in_dir * 4.0 + across * s * 4.6)
 	_fire(_g(c), 1.6)
 
 
@@ -726,6 +774,7 @@ func _harbor(c: Vector2) -> void:
 			if h < water + 0.8 or absf(layout.height(p.x + 4.0, p.y) - h) > 0.6 or layout.road_at(p.x, p.y).x < 9.0:
 				continue
 			_house(row[k], p, PI * 0.5)
+			_lamp(p + Vector2(7.5, -3.0))
 			_model("handcart" if k % 2 else "firewood_stack", p + Vector2(7.5, 3.0), _rng.randf() * TAU)
 			break
 	for j in 10:

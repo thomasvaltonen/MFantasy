@@ -47,6 +47,8 @@ var _caches_live := {}    ## container id -> node
 var make_container: Callable   ## Region._make_container
 var region_id := ""
 var navigation: OpenNav
+var night_nodes: Array[Node3D] = []
+var _lamps_on := false
 var _encounters_live := {}
 var _folk_live := {}
 var _tick := 0.0
@@ -82,6 +84,7 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	add_child(sites)
 	sites.build(layout, p_data, seed_v)
 	stats["structures"] = sites.count
+	night_nodes = sites.night_nodes
 	_far_task = WorkerThreadPool.add_task(_build_far)
 	active = self
 
@@ -216,6 +219,7 @@ func _process(delta: float) -> void:
 	if _tick <= 0.0:
 		_tick = 0.5
 		_update_trunks(player.global_position)
+		_update_lamps()
 		_update_content(player.global_position)
 		_update_folk(Vector2(player.global_position.x, player.global_position.z))
 		_update_areas(player.global_position)
@@ -558,6 +562,18 @@ func _update_trunks(pos: Vector3) -> void:
 		elif d > TRUNK_DIST + 20.0 and holder != null:
 			node.remove_child(holder)
 			holder.queue_free()
+
+
+## City and harbour lamps burn from dusk to dawn.
+func _update_lamps() -> void:
+	if _world == null:
+		return
+	var hour := Ecology.hour_of(_world.play_seconds)
+	var on := hour >= 19.0 or hour < 5.5
+	if on != _lamps_on:
+		_lamps_on = on
+		for n in night_nodes:
+			n.visible = on
 
 
 # --- Sites, encounters, area names ----------------------------------------------------------
