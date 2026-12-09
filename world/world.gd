@@ -230,7 +230,7 @@ func _try_hand_over() -> void:
 			guide.hud = hud
 			add_child(guide)
 		get_tree().create_timer(1.2).timeout.connect(func() -> void:
-			Events.message.emit("[Swim up, quickly!]", "urgent"))
+			Events.message.emit("[Hold %s to swim up.]" % KeyBindings.key_name("jump"), "urgent"))
 	play_started.emit()
 
 
