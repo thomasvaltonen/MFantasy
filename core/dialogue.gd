@@ -41,6 +41,11 @@ func _node() -> Dictionary:
 ## Solmun teksti. `alt`: [{"when": ehto, "text": ...}] — ensimmäinen täyttyvä vaihtoehto korvaa tekstin (hahmo reagoi muotoon, huppuun, tekoihin ja asemaan).
 func text() -> String:
 	var n := _node()
+	# Topic exhaustion: if a "done" counter is set, show the closure line.
+	if n.has("done_counter"):
+		var ctx: Dictionary = _ctx_fn.call()
+		if float(ctx.get("counters", {}).get(str(n["done_counter"]), 0.0)) >= 1.0 and n.has("done_text"):
+			return str(n["done_text"])
 	if n.has("openers"):
 		var pool: Array = n["openers"]
 		var ctx: Dictionary = _ctx_fn.call()
@@ -100,6 +105,8 @@ func choose(visible_index: int) -> void:
 	var c: Dictionary = (_node().get("choices", []) as Array)[int(vis[visible_index]["index"])]
 	for e in c.get("do", []):
 		apply_effect(e)
+	if c.has("exhaust") and GameState.run != null:
+		GameState.run.add_counter(str(c["exhaust"]), 1.0)
 	var go := str(c.get("goto", ""))
 	if go == "":
 		ended = true
