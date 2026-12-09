@@ -197,11 +197,13 @@ func _ready() -> void:
 	_top_center.name = "TopCenter"
 	_root.add_child(_top_center)
 	_sound_caption = BandLabel.new(UiStyle.F_BODY, UiStyle.TEXT, 0.78)
+	_sound_caption.use_notice_text_size()
 	_sound_caption.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_sound_caption.text = ""
 	_bottom_center.add_child(_sound_caption)
 	Events.sound_caption.connect(_show_sound_caption)
 	_prompt = BandLabel.new(UiStyle.F_SUB, UiStyle.GOLD)
+	_prompt.use_notice_text_size()
 	_prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bottom_center.add_child(_prompt)
 	_zone_label = BandLabel.new(UiStyle.F_BODY, UiStyle.BRONZE.lightened(0.45))
@@ -517,6 +519,7 @@ func _post_message(text: String, kind: String) -> void:
 	elif important:
 		color = UiStyle.GOLD
 	var plate := BandLabel.new(LOG_FONT_BIG if important else LOG_FONT, color, 0.62, LOG_WIDTH)
+	plate.use_notice_text_size()
 	plate.hide_when_empty = false
 	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.text = text

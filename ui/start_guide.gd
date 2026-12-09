@@ -32,6 +32,7 @@ func _ready() -> void:
 	Events.ate.connect(_on_ate)
 	Events.appraised.connect(_on_appraised)
 	_plate = BandLabel.new(30, Color("ffe0a0"), 0.8)
+	_plate.use_notice_text_size()
 	_plate.name = "GuideHint"
 	_plate.hide_when_empty = false
 	_plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

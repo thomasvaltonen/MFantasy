@@ -31,3 +31,14 @@ func _init(font_size := UiStyle.F_BODY, color := UiStyle.TEXT, alpha := 0.58, wr
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = wrap_width
 	add_child(label)
+
+
+func use_notice_text_size() -> void:
+	var base_size := label.get_theme_font_size("font_size")
+	_apply_notice_text_size(base_size)
+	Events.notice_text_size_changed.connect(_apply_notice_text_size.bind(base_size))
+
+
+func _apply_notice_text_size(base_size: int) -> void:
+	var scale_factor := 1.25 if Settings.get_value("larger_notice_text") >= 0.5 else 1.0
+	label.add_theme_font_size_override("font_size", roundi(base_size * scale_factor))

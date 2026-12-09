@@ -3,7 +3,7 @@ extends RefCounted
 ## Pelaajan asetukset (äänet, hiiren herkkyys). Tallennus: user://settings.json.
 
 const PATH := "user://settings.json"
-const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0, "invert_mouse_y": 0.0, "camera_shake": 1.0, "sound_captions": 0.0, "fullscreen": 1.0}
+const DEFAULTS := {"master": 0.8, "sfx": 0.9, "ambient": 0.6, "mouse_sens": 1.0, "invert_mouse_y": 0.0, "camera_shake": 1.0, "sound_captions": 0.0, "larger_notice_text": 0.0, "fullscreen": 1.0}
 const SLIDER_OPTIONS := [
 	["master", "Volume"],
 	["sfx", "Effects"],
@@ -15,6 +15,7 @@ const TOGGLE_OPTIONS := [
 	["invert_mouse_y", "Invert vertical look"],
 	["fullscreen", "Fullscreen (F11)"],
 	["sound_captions", "Sound captions"],
+	["larger_notice_text", "Larger gameplay notices"],
 ]
 static var _data: Dictionary = {}
 static var path_override := ""
@@ -36,6 +37,8 @@ static func set_value(key: String, v: float) -> void:
 	_data[key] = clampf(v, 0.0, 2.0 if key == "mouse_sens" else 1.0)
 	_save()
 	apply()
+	if key == "larger_notice_text":
+		Events.notice_text_size_changed.emit()
 
 
 static func _load() -> void:

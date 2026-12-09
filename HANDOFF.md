@@ -1,5 +1,10 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Q12 gameplay notice text (2026-12-09)
+
+- Both settings menus offer Larger gameplay notices. Enabled, it increases the font size for interaction prompts, opening guidance, the message log, and sound captions by 25% rounded to whole font sizes. It updates existing notices and defaults to off for older settings.
+- Godot import and a windowed 1280x720 probe passed. The probe checked both menu entry points, persistence, live resizing, log wrapping, and on-screen bounds. Godot emitted renderer diagnostics at shutdown. Scratch runner: `%TEMP%/mfantasy-notice-size-96b6127f79864789929bc146a5bbbe69/`. Menu text size remains open.
+
 ## Q12 mouse controls (2026-12-09)
 
 - Invert vertical look is available in both settings menus and defaults to off for older settings. It reverses only vertical mouse look. Godot import and a windowed isolated probe passed for both controls, saved values, and the actual player mouse-input handler. Scratch probe: `%TEMP%/mfantasy-invert-look-999b8d7556de4e9d988626d1cd173a68/`. No export.
