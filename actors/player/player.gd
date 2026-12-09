@@ -1979,12 +1979,7 @@ func _tick_hold(delta: float) -> void:
 	var st := _hold_target as Stash
 	if st != null and _hold_noise_t <= 0.0:
 		_hold_noise_t = float(Stash.cfg()["noise_every_s"])
-		var sc := Stash.style_cfg(st.style)
-		GameState.note_noise(global_position)
-		Awareness.broadcast(get_tree(), "noise", global_position, st, "", float(sc["noise"]))
-		Sfx.play("step_stone", 0.2, -4.0)
-		if sc.has("shake"):
-			Fx.shake.emit(float(sc["shake"]), 0.3)
+		st.work_noise(self)
 	if _hold_t >= _hold_total:
 		var t := _hold_target
 		_hold_target = null

@@ -171,7 +171,7 @@ func _open(player: Player) -> void:
 	var sc := _scfg()
 	var first := not opened and not _is_found()
 	if first:
-		_noise(float(sc["noise"]))
+		_noise(interaction_noise(player))
 		Events.message.emit(str(sc["found"]), "highlight")
 	if small_find != "":
 		if first:
@@ -205,6 +205,22 @@ func _fill_small() -> void:
 	run.add_counter("discoveries", 1.0)
 	run.add_counter("secrets_found", 1.0)
 	Sfx.play("chest_open", 0.2, -8.0)
+
+
+func interaction_noise(player: Player) -> float:
+	var sc := _scfg()
+	var radius := float(sc["noise"])
+	if player != null and bool(sc.get("noise_by_size", false)):
+		radius *= clampf(player._form_scale(), 0.66, 2.0)
+	return radius
+
+
+func work_noise(player: Player) -> void:
+	_noise(interaction_noise(player))
+	Sfx.play("step_stone", 0.2, -4.0)
+	var sc := _scfg()
+	if sc.has("shake"):
+		Fx.shake.emit(float(sc["shake"]), 0.3)
 
 
 func _noise(radius: float) -> void:

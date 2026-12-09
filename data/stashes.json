@@ -56,8 +56,10 @@
   "sleeper": {
    "label": "A small sleeping hollow",
    "prompt": "[Hold E] Lift the old bedding",
-   "hold_s": 2.5,
-   "noise": 3.0,
+   "hold_s": 3.0,
+   "by_size": true,
+   "noise": 7.0,
+   "noise_by_size": true,
    "found": "[Someone your size slept here. A neat row of pebbles, one for each day; the row stops at nine. Under the bedding, everything they saved.]",
    "rim": 1.05,
    "patch": 0.95,

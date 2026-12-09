@@ -100,6 +100,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- Yhdessä aloitusalueen vuorovaikutuksessa muodon koko vaikuttaa sekä kestoon että lähialueen havaittavuuteen.
 - Aloitusviesti näyttää pelaajan nykyisen ylöspäin uinnin näppäimen. Taitopistevihje kertoo, missä pisteet käytetään.
 - Kolmella päähaaralla on oma aktiivinen kohtaamismekaniikka. Kuvapalaute merkitsee suunnan, kohdepisteen tai vaikutusalueen keston. Kahden uuden taidon takautuva myöntäminen säilyttää aiemmat valinnat ja noudattaa aktiivipaikkojen rajaa.
 
@@ -157,6 +158,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 
+- M3.3: yksi kokoon reagoiva vuorovaikutus on toteutettu ja mitattu kohdennetussa testissä. Tarkista eri muotojen valinnat pelissä ennen laajennusta.
 - M3.2: kohdennettu testi ja komentorivikohtaukset varmistavat kolmen päähaaran myöntämisen, käytön, kustannukset ja palautumisajat. Vanha tallennus ja täysi aktiivipalkki tarkistettu. Pelaajakameran kuvat tarkistettu ja yhden merkin täyttöä kevennetty. Ääni ja pelituntuma odottavat pelitarkistusta.
 
 - **Ulkokohtaamisten pako:** tarkista pelissä irtautumisen tuntuma sekä tahallinen paluu reviirille. Kaksi kokeellista siementä osoittivat vähemmän välittömiä uudelleenkäynnistyksiä. Vahingon vähenemisestä ei ole näyttöä kahdella siemenellä.
