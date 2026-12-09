@@ -14,9 +14,7 @@ func configure(id: String, site: Dictionary, world: WorldState) -> void:
 	_id = id
 	_site = site
 	_world = world
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(id)
-	var prop := PropKit.make(site["role"], rng, float(site["height"]))
+	var prop := make_prop(id, site)
 	prop.set_meta("grounded", true)
 	add_child(prop)
 
@@ -29,6 +27,12 @@ func configure(id: String, site: Dictionary, world: WorldState) -> void:
 	collider.position.y = shape.height * 0.5
 	body.add_child(collider)
 	add_child(body)
+
+
+static func make_prop(id: String, site: Dictionary) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	return PropKit.make(site["role"], rng, float(site["height"]))
 
 
 func _ready() -> void:

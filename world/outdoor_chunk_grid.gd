@@ -18,6 +18,8 @@ var _world: WorldState
 var _sites: Dictionary
 var _encounters: Dictionary
 var _terrain: ForestRoute
+var _nav_maps: Array[RID] = []
+var _navigation_obstacles: Array[Vector3] = []
 var _vegetation: OutdoorChunkVegetation
 var _material: StandardMaterial3D
 var _loaded: Dictionary[Vector2i, StaticBody3D] = {}
@@ -39,6 +41,12 @@ func start(seed_value: int, spawn: Vector2, world: WorldState = null) -> void:
 		var p := _entry_position(entry)
 		clearings[p] = maxf(clearings.get(p, 0.0), float(entry["clearance"]))
 	_vegetation = OutdoorChunkVegetation.new(_terrain, clearings)
+	_nav_maps.append(get_world_3d().navigation_map)
+	for _i in range(1, Region.NAV_CLASSES.size()):
+		var map := NavigationServer3D.map_create()
+		NavigationServer3D.map_set_active(map, true)
+		_nav_maps.append(map)
+	_collect_navigation_obstacles()
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
@@ -47,6 +55,15 @@ func start(seed_value: int, spawn: Vector2, world: WorldState = null) -> void:
 	_begin(Vector2i((spawn / TILE_SIZE).floor()))
 	while _building != INVALID_TILE:
 		_build_row()
+
+
+func navigation_map(size_class: int) -> RID:
+	return _nav_maps[size_class]
+
+
+func _exit_tree() -> void:
+	for i in range(1, _nav_maps.size()):
+		NavigationServer3D.free_rid(_nav_maps[i])
 
 
 func ground(xz: Vector2) -> Vector3:
@@ -130,11 +147,29 @@ func _build_row() -> void:
 	_vegetation.populate(body, bounds)
 	_add_sites(body, bounds)
 	_add_encounters(body, bounds)
-	body.add_child(OutdoorChunkNavigation.make(_terrain, body, bounds))
+	var vertices := OutdoorChunkNavigation.vertices(_terrain, bounds)
+	for i in _nav_maps.size():
+		var region := OutdoorChunkNavigation.make(vertices, _navigation_obstacles, bounds, float(Region.NAV_CLASSES[i]["r"]))
+		region.set_navigation_map(_nav_maps[i])
+		body.add_child(region)
 	add_child(body)
 	_loaded[_building] = body
 	_building = INVALID_TILE
 	_surface = null
+
+
+func _collect_navigation_obstacles() -> void:
+	# A collider just across a seam still needs clearance before its tile loads.
+	for x in WIDTH:
+		for z in WIDTH:
+			var bounds := Rect2(Vector2(x, z) * TILE_SIZE, Vector2.ONE * TILE_SIZE)
+			_navigation_obstacles.append_array(_vegetation.tree_footprints(bounds))
+	for id in _sites:
+		var site: Dictionary = _sites[id]
+		var position := _entry_position(site)
+		var prop := OutdoorDiscovery.make_prop(id, site)
+		_navigation_obstacles.append(Vector3(position.x, position.y, float(prop.get_meta("radius", 0.5))))
+		prop.free()
 
 
 func _add_sites(tile: Node3D, bounds: Rect2) -> void:

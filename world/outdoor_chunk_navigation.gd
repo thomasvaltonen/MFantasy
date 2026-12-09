@@ -2,22 +2,26 @@ class_name OutdoorChunkNavigation
 extends RefCounted
 ## Builds a walkable grid from the same lattice as the streamed collision mesh.
 
-const AGENT_CLEARANCE := 0.45
 
-
-static func make(terrain: ForestRoute, tile: Node3D, bounds: Rect2) -> NavigationRegion3D:
+static func vertices(terrain: ForestRoute, bounds: Rect2) -> PackedVector3Array:
 	var step := ForestRoute.CELL
-	var cells := int(bounds.size.x / step)
-	var edge := cells + 1
-	var vertices := PackedVector3Array()
-	vertices.resize(edge * edge)
+	var edge := int(bounds.size.x / step) + 1
+	var points := PackedVector3Array()
+	points.resize(edge * edge)
 	for x in edge:
 		for z in edge:
 			var p := bounds.position + Vector2(x, z) * step
-			vertices[x * edge + z] = Vector3(p.x, terrain.height_at(p.x, p.y), p.y)
-	var blocked := _blocked_cells(tile, bounds.position, cells, step)
+			points[x * edge + z] = Vector3(p.x, terrain.height_at(p.x, p.y), p.y)
+	return points
+
+
+static func make(points: PackedVector3Array, obstacles: Array[Vector3], bounds: Rect2, clearance: float) -> NavigationRegion3D:
+	var step := ForestRoute.CELL
+	var cells := int(bounds.size.x / step)
+	var edge := cells + 1
+	var blocked := _blocked_cells(obstacles, bounds.position, cells, step, clearance)
 	var nav := NavigationMesh.new()
-	nav.vertices = vertices
+	nav.vertices = points
 	for x in cells:
 		for z in cells:
 			if blocked[x * cells + z] != 0:
@@ -26,25 +30,16 @@ static func make(terrain: ForestRoute, tile: Node3D, bounds: Rect2) -> Navigatio
 			nav.add_polygon(PackedInt32Array([i, i + edge, i + 1]))
 			nav.add_polygon(PackedInt32Array([i + edge, i + edge + 1, i + 1]))
 	var region := NavigationRegion3D.new()
-	region.name = "TileNavigation"
 	region.navigation_mesh = nav
 	return region
 
 
-static func _blocked_cells(tile: Node3D, origin: Vector2, cells: int, step: float) -> PackedByteArray:
+static func _blocked_cells(obstacles: Array[Vector3], origin: Vector2, cells: int, step: float, clearance: float) -> PackedByteArray:
 	var blocked := PackedByteArray()
 	blocked.resize(cells * cells)
-	for node in tile.find_children("*", "CollisionShape3D", true, false):
-		var collider := node as CollisionShape3D
-		if collider.disabled or not collider.shape is CylinderShape3D:
-			continue
-		var point := collider.position
-		var parent := collider.get_parent() as Node3D
-		while parent != tile:
-			point = parent.transform * point
-			parent = parent.get_parent() as Node3D
-		var center := Vector2(point.x, point.z) - origin
-		var radius := (collider.shape as CylinderShape3D).radius + AGENT_CLEARANCE
+	for obstacle in obstacles:
+		var center := Vector2(obstacle.x, obstacle.y) - origin
+		var radius := obstacle.z + clearance
 		var first := Vector2i(((center - Vector2.ONE * radius) / step).floor()).max(Vector2i.ZERO)
 		var last := Vector2i(((center + Vector2.ONE * radius) / step).floor()).min(Vector2i.ONE * (cells - 1))
 		for x in range(first.x, last.x + 1):

@@ -4,6 +4,7 @@ extends RefCounted
 
 const TREE_SPACING := 8.0
 const TREE_FILL := 0.72
+const ROOT_RADIUS_SCALE := 0.085
 const GRASS_PER_TILE := 160
 
 var _terrain: ForestRoute
@@ -12,6 +13,7 @@ var _tree_mesh: Mesh
 var _tree_size: float
 var _tree_offset: float
 var _grass_meshes: Array[Mesh] = []
+var _layouts: Dictionary[Vector2, Array] = {}
 
 
 func _init(terrain: ForestRoute, clearings: Dictionary[Vector2, float]) -> void:
@@ -30,30 +32,47 @@ func populate(tile: Node3D, bounds: Rect2) -> void:
 	_add_grass(tile, bounds)
 
 
+func tree_footprints(bounds: Rect2) -> Array[Vector3]:
+	var obstacles: Array[Vector3] = []
+	for tree in _tree_layout(bounds):
+		obstacles.append(Vector3(tree.x, tree.y, tree.z * ROOT_RADIUS_SCALE))
+	return obstacles
+
+
+func _tree_layout(bounds: Rect2) -> Array[Vector4]:
+	if _layouts.has(bounds.position):
+		return _layouts[bounds.position]
+	var layout: Array[Vector4] = []
+	if _tree_mesh != null:
+		var columns := int(bounds.size.x / TREE_SPACING)
+		var rows := int(bounds.size.y / TREE_SPACING)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector3i(int(bounds.position.x), int(bounds.position.y), _terrain.seed_v))
+		for x in columns:
+			for z in rows:
+				var center := bounds.position + (Vector2(x, z) + Vector2(0.5, 0.5)) * TREE_SPACING
+				var p := center + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))
+				var road_distance := absf(p.y - _terrain.path_z(p.x))
+				if rng.randf() > TREE_FILL or road_distance < ForestRoute.FREE_HALF or _inside_clearing(p):
+					continue
+				var scale := _tree_size * rng.randf_range(0.85, 1.35)
+				layout.append(Vector4(p.x, p.y, scale, rng.randf() * TAU))
+	_layouts[bounds.position] = layout
+	return layout
+
+
 func _add_trees(tile: Node3D, bounds: Rect2) -> void:
 	var trunks := StaticBody3D.new()
 	trunks.name = "Trunks"
 	tile.add_child(trunks)
-	if _tree_mesh == null:
-		return
 	var trees: Array[Transform3D] = []
-	var columns := int(bounds.size.x / TREE_SPACING)
-	var rows := int(bounds.size.y / TREE_SPACING)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector3i(int(bounds.position.x), int(bounds.position.y), _terrain.seed_v))
-	for x in columns:
-		for z in rows:
-			var center := bounds.position + (Vector2(x, z) + Vector2(0.5, 0.5)) * TREE_SPACING
-			var p := center + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))
-			var road_distance := absf(p.y - _terrain.path_z(p.x))
-			if rng.randf() > TREE_FILL or road_distance < ForestRoute.FREE_HALF or _inside_clearing(p):
-				continue
-			var scale := _tree_size * rng.randf_range(0.85, 1.35)
-			var ground := Vector3(p.x, _terrain.height_at(p.x, p.y), p.y)
-			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * scale)
-			trees.append(Transform3D(basis, ground + Vector3.UP * (_tree_offset * scale - 0.08)))
-			_add_cylinder(trunks, ground, clampf(scale * 0.045, 0.25, 1.2), minf(scale, 24.0))
-			_add_cylinder(trunks, ground, scale * 0.085, 2.4)
+	for tree in _tree_layout(bounds):
+		var scale := tree.z
+		var ground := Vector3(tree.x, _terrain.height_at(tree.x, tree.y), tree.y)
+		var basis := Basis(Vector3.UP, tree.w).scaled(Vector3.ONE * scale)
+		trees.append(Transform3D(basis, ground + Vector3.UP * (_tree_offset * scale - 0.08)))
+		_add_cylinder(trunks, ground, clampf(scale * 0.045, 0.25, 1.2), minf(scale, 24.0))
+		_add_cylinder(trunks, ground, scale * ROOT_RADIUS_SCALE, 2.4)
 	if not trees.is_empty():
 		var batch := ForestRoute.vegetation_batch(_tree_mesh, trees, ForestRoute.VIS_END, true)
 		batch.name = "Trees"

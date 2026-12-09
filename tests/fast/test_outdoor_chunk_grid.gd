@@ -197,8 +197,8 @@ func test_navigation_crosses_both_tile_seams_avoids_roots_and_unloads() -> void:
 		if grid.loaded_tiles().size() == 4:
 			break
 	assert_eq(grid.loaded_tiles().size(), 4)
-	await get_tree().physics_frame
 	var map := grid.get_world_3d().navigation_map
+	assert_true(await _wait_for_navigation(func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0))
 	var destination := grid.ground(Vector2(80, 80))
 	assert_true(await _wait_for_navigation(func() -> bool: return NavigationServer3D.map_get_closest_point(map, destination).distance_to(destination) < 3.0))
 	assert_eq(NavigationServer3D.map_get_regions(map).size(), 4)
@@ -214,7 +214,7 @@ func test_navigation_crosses_both_tile_seams_avoids_roots_and_unloads() -> void:
 	var root := trunks.get_child(1) as CollisionShape3D
 	var root_xz := Vector2(root.global_position.x, root.global_position.z)
 	var nearest := NavigationServer3D.map_get_closest_point(map, grid.ground(root_xz))
-	var clearance := (root.shape as CylinderShape3D).radius + OutdoorChunkNavigation.AGENT_CLEARANCE
+	var clearance := (root.shape as CylinderShape3D).radius + float(Region.NAV_CLASSES[0]["r"])
 	assert_gte(root_xz.distance_to(Vector2(nearest.x, nearest.z)), clearance - 0.05)
 
 	grid.stream_step(grid.ground(Vector2(24, 24)))
@@ -234,3 +234,85 @@ func _wait_for_navigation(ready: Callable) -> bool:
 	while not ready.call() and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 	return ready.call()
+
+
+func test_wide_navigation_connects_tiles_and_reserves_clearance_on_both_sides() -> void:
+	GameState.new_run(1)
+	var grid := OutdoorChunkGrid.new()
+	add_child_autofree(grid)
+	grid.set_process(false)
+	grid.start(7, Vector2(32, 32))
+	var center := grid.ground(Vector2(63, 63))
+	for _i in 96:
+		grid.stream_step(center)
+		if grid.loaded_tiles().size() == 4:
+			break
+	assert_eq(grid.loaded_tiles().size(), 4)
+	var wide_class := Region.NAV_CLASSES.size() - 1
+	var wide := grid.navigation_map(wide_class)
+	var a := grid.ground(Vector2(52, 52))
+	var b := grid.ground(Vector2(80, 80))
+	var maps: Array[RID] = []
+	for i in Region.NAV_CLASSES.size():
+		var map := grid.navigation_map(i)
+		assert_false(map in maps)
+		assert_true(await _wait_for_navigation(func() -> bool:
+			return (NavigationServer3D.map_get_iteration_id(map) > 0
+				and NavigationServer3D.map_get_regions(map).size() == 4
+				and NavigationServer3D.map_get_closest_point(map, b).distance_to(b) < 6.0)))
+		maps.append(map)
+	var from := NavigationServer3D.map_get_closest_point(wide, a)
+	var to := NavigationServer3D.map_get_closest_point(wide, b)
+	assert_lt(from.distance_to(a), 6.0)
+	assert_lt(to.distance_to(b), 6.0)
+	var path := NavigationServer3D.map_get_path(wide, from, to, true)
+	assert_false(path.is_empty())
+	if not path.is_empty():
+		assert_lt(path[-1].distance_to(to), 0.1)
+
+	var clearance := float(Region.NAV_CLASSES[-1]["r"])
+	var obstacles_at_seam := 0
+	for obstacle in grid._navigation_obstacles:
+		var distance := minf(absf(obstacle.x - OutdoorChunkGrid.TILE_SIZE), absf(obstacle.y - OutdoorChunkGrid.TILE_SIZE))
+		if distance >= obstacle.z + clearance:
+			continue
+		obstacles_at_seam += 1
+		var point := grid.ground(Vector2(obstacle.x, obstacle.y))
+		var nearest := NavigationServer3D.map_get_closest_point(wide, point)
+		var separation := Vector2(nearest.x - point.x, nearest.z - point.z).length()
+		assert_gte(separation, obstacle.z + clearance - 0.05)
+	assert_gt(obstacles_at_seam, 0)
+
+	var entries: Dictionary = DataDB.outdoor_chunks["encounters"]
+	var species: String = entries.values()[0]["species"]
+	var original: Dictionary = DataDB.monsters[species]
+	var fixture := original.duplicate()
+	fixture["radius"] = 1.5 / float(fixture["scale"])
+	DataDB.monsters[species] = fixture
+	var member := Enemy.new()
+	member.monster_id = species
+	member.position = from
+	grid._loaded[Vector2i.ZERO].add_child(member)
+	member.set_physics_process(false)
+	DataDB.monsters[species] = original
+	assert_eq(member.nav.get_navigation_map(), wide)
+	member._fit_nav_class(1.0)
+	assert_eq(member._nav_class, wide_class)
+	assert_almost_eq(member._body_cap.radius, 1.5, 0.001)
+
+	grid.stream_step(grid.ground(Vector2(24, 24)))
+	assert_false(Vector2i.ONE in grid.loaded_tiles())
+	for map in maps:
+		assert_true(await _wait_for_navigation(func() -> bool:
+			return (NavigationServer3D.map_get_regions(map).size() == 1
+				and NavigationServer3D.map_get_closest_point(map, from).distance_to(from) < 0.1
+				and NavigationServer3D.map_get_closest_point(map, b).distance_to(b) > 12.0)))
+
+	for _i in 96:
+		grid.stream_step(center)
+		if grid.loaded_tiles().size() == 4:
+			break
+	for map in maps:
+		assert_true(await _wait_for_navigation(func() -> bool:
+			return (NavigationServer3D.map_get_regions(map).size() == 4
+				and NavigationServer3D.map_get_closest_point(map, b).distance_to(b) < 6.0)))

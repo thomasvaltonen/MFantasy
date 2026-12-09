@@ -1,10 +1,17 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid size classes and streaming profile (2026-12-09)
+
+- The preview streams a navigation region for each existing enemy size class. Clearance uses seeded root positions and authored collision radii, including obstacles across seams. Normal enemies select their size map.
+- Godot import and six focused tests passed. The widest route crossed both seams. A regular enemy fixture selected the wide map and kept its collision radius. All three maps unloaded and rebuilt correctly.
+- The 10-minute 1920×1200 VSync run measured 36,004 frames, 122 tile loads and 121 unloads, with no missing terrain at the observer. P95 was 17.71 ms, p99 was 18.40 ms and four frames exceeded 33 ms. The longest was 67.62 ms. At one-tile lap checkpoints, nodes and reported graphics memory stayed constant. Godot's tracked memory rose 2.78 MiB and held at 155.61 MiB for the last three comparable samples. Godot reported cleanup errors at shutdown. The sample buffer contributes to tracked memory.
+- Next phase is the isolated 4x4 preview with another profile at the same settings. The scratch runner and raw logs are under the directory listed in `%TEMP%/mfantasy-current-grid-scaling.txt`. Run via Godot `--path . --script <scratch>/runner.gd` with isolated APPDATA. Larger-world scaling and live play remain unverified. No export.
+
 ## Outdoor grid navigation (2026-12-09)
 
 - Tiles now publish Godot navigation regions using the same mesh lattice as terrain. Cylindrical obstacles reserve small-agent clearance. Adjacent tile edges join, and regions unregister on unload. The same normal enemy controller follows these paths.
 - Godot import and five focused tests passed. The path test crossed both seams, checked root clearance, and verified unload and reload after navigation-map synchronization. The 720p player-camera probe staged a pursuit across one seam. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-nav-b6436618128044e28e774357e82c6d11/.
-- Larger agents and ten-minute frame-time and memory measurements remain open. No export.
+- This phase covered small agents. No export.
 
 ## Outdoor grid encounter persistence (2026-12-09)
 

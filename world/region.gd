@@ -1691,10 +1691,14 @@ func _exit_tree() -> void:
 ## Navigointikartta olennolle, jolla on annettu kokoluokka: etsii solmun alueen; ilman aluetta (testimaailma) oletuskartta.
 static func nav_map_for(node: Node, cls: int) -> RID:
 	var n := node.get_parent()
-	while n != null and not (n is Region):
+	while n != null:
+		if n is Region:
+			if cls < n.nav_maps.size():
+				return n.nav_maps[cls]
+			break
+		if n is OutdoorChunkGrid:
+			return n.navigation_map(cls)
 		n = n.get_parent()
-	if n != null and cls < (n as Region).nav_maps.size():
-		return (n as Region).nav_maps[cls]
 	return node.get_world_3d().navigation_map
 
 
