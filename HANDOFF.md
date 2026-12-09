@@ -1,5 +1,10 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M0.6 cold-build baseline (2026-12-09)
+
+- Ran `tools/godot.cmd --headless --path . debug/region_build_profile.tscn` with `SLICE_LOG=1` and isolated APPDATA. Seed 321, fresh world and confirmed terrain-cache miss. Build: 62.750 s total, 51.339 s terrain, 7.444 s scene setup, 2.932 s population, 0.940 s navigation. The cold build exceeds the 11 s budget. The profiler bypasses the transition and background warming, so visible wait time is unmeasured.
+- Exit 0 with shutdown resource diagnostics. No gameplay changes, tests or export. Next measure the visible first transition with production warming enabled and fresh APPDATA. Compare elapsed loading-screen time with the cache state at entry.
+
 ## M3.2 overnight checkpoint (2026-12-09)
 
 - Base b9858e7c added the three main-branch mechanics and passed Godot import and the single focused fast test. Overnight follow-up added floor-following cues for the aimed interrupt, lure landing, and timed hazard. The interrupt uses camera yaw at cast time, the lure radius is 5.5 m at rank 1, and the hazard pulses every 0.35 s.
