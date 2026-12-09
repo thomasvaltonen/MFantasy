@@ -29,16 +29,13 @@ func _ready() -> void:
 		holder.add_child(sl)
 		holder.add_child(val)
 		grid.add_child(holder)
-	var fs := CheckBox.new()
-	fs.text = "Fullscreen (F11)"
-	fs.button_pressed = Settings.get_value("fullscreen") >= 0.5
-	fs.toggled.connect(func(on: bool) -> void: Settings.set_value("fullscreen", 1.0 if on else 0.0))
-	add_child(fs)
-	var captions := CheckBox.new()
-	captions.text = "Sound captions"
-	captions.button_pressed = Settings.get_value("sound_captions") >= 0.5
-	captions.toggled.connect(func(on: bool) -> void: Settings.set_value("sound_captions", 1.0 if on else 0.0))
-	add_child(captions)
+	for entry in Settings.TOGGLE_OPTIONS:
+		var key: String = entry[0]
+		var toggle := CheckBox.new()
+		toggle.text = entry[1]
+		toggle.button_pressed = Settings.get_value(key) >= 0.5
+		toggle.toggled.connect(func(on: bool) -> void: Settings.set_value(key, 1.0 if on else 0.0))
+		add_child(toggle)
 	add_child(HSeparator.new())
 	add_child(_label("Controls", UiStyle.F_SUB, UiStyle.GOLD))
 	var ksc := ScrollContainer.new()

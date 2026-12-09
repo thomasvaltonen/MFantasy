@@ -1,5 +1,10 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Q12 mouse controls (2026-12-09)
+
+- Invert vertical look is available in both settings menus and defaults to off for older settings. It reverses only vertical mouse look. Godot import and a windowed isolated probe passed for both controls, saved values, and the actual player mouse-input handler. Scratch probe: `%TEMP%/mfantasy-invert-look-999b8d7556de4e9d988626d1cd173a68/`. No export.
+- Text size remains open. To repeat the focused check, run the scratch `runner.gd` with windowed Godot and set APPDATA to the same scratch folder.
+
 ## M0.6 first-transition measurement (2026-12-09)
 
 - Windowed Godot 4.7.2, Forward+, 960x540, seed 321 and fresh isolated APPDATA. Skipped the intro and triggered the normal transition signal 2.1 s after player creation to measure an early arrival. Background warming was enabled.

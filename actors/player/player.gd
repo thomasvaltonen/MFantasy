@@ -479,7 +479,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = _mouse_sens * float(Settings.get_value("mouse_sens")) * _zoom_sens_factor()   # herkkyys skaalautuu zoomin (fov-suhteen) mukana
 		_yaw -= event.relative.x * sens
-		_pitch = clampf(_pitch - event.relative.y * sens, deg_to_rad(-60.0), deg_to_rad(80.0))
+		var pitch_input: float = event.relative.y * sens
+		if Settings.get_value("invert_mouse_y") >= 0.5:
+			pitch_input = -pitch_input
+		_pitch = clampf(_pitch - pitch_input, deg_to_rad(-60.0), deg_to_rad(80.0))
 		if absf(event.relative.y) > 2.0:
 			_settle_cam = false   # pelaaja ohjaa itse
 		if event.relative.length() > 2.0:
