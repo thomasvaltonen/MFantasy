@@ -53,14 +53,15 @@ static func make(run: RunState, form_id: String, size: Vector2, animated := true
 	cam.current = true
 	# mallien koot eroavat toisistaan: kamera sovitetaan mallin todellisiin mittoihin, kun solmut ovat puussa
 	sv.ready.connect(func() -> void:
+		var tree := sv.get_tree()
 		for _i in 3:
-			await sv.get_tree().process_frame
+			await tree.process_frame
 		if not is_instance_valid(sv):
 			return
 		_frame(sv, cam, distance)
 		if not animated:
 			for _i in 4:
-				await sv.get_tree().process_frame
+				await tree.process_frame
 			if is_instance_valid(sv):
 				sv.render_target_update_mode = SubViewport.UPDATE_ONCE)
 	return svc

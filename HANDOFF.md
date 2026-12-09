@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Q12 Tab menu and in-world readability (2026-12-09)
+
+- Enlarged text across all three tabs and the merge screen. Fixed a portrait callback that could resume after a quick tab switch freed its viewport.
+- Import passed. A windowed 720p scripted run moved the player with larger notices enabled, opened and closed the menu via Tab, switched tabs, and checked a populated merge view. Inspected five captures. The portrait script error from the baseline did not recur. Godot still emitted material and shutdown diagnostics.
+- Scratch: %TEMP%/mfantasy-tabs-f0f1ad2b276e49558e64f40416de783d/ contains the runner, probe, captures, import.log and the final play.log. Ordinary player feedback remains open. To repeat, use the same scratch folder as APPDATA and launch Godot with --path . --resolution 1280x720 --script <scratch>/runner.gd.
+
 ## Q12 pause menu readability (2026-12-09)
 
 - The pause menu title, buttons and close hint are larger. The buttons use the same text size as settings.

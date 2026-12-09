@@ -291,16 +291,16 @@ func _build_stats() -> void:
 	col.add_child(SkillWidgets.heading("Stats", note))
 	var box := _section(col)
 	box.name = "Stats"
-	_table(box, main_rows(), 28, 42, 15)
+	_table(box, main_rows(), 28, 42, 18)
 	box.add_child(HSeparator.new())
-	box.add_child(_caps("Equipment effects", 14, UiStyle.MUTED))
+	box.add_child(_caps("Equipment effects", 17, UiStyle.MUTED))
 	var list := VBoxContainer.new()
 	SkillWidgets.scroller(box, list)
 	var rows := effect_rows()
 	if rows.is_empty():
-		list.add_child(SkillWidgets.label("No effects from equipment.", UiStyle.F_BODY, UiStyle.MUTED))
+		list.add_child(SkillWidgets.label("No effects from equipment.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED))
 	else:
-		_table(list, rows, 20, 30, 13)
+		_table(list, rows, 20, 30, 16)
 
 
 ## Tasattu taulukko: nimi, nykyinen, nuoli, uusi. Muuttuva rivi sävytetään vihreäksi tai punaiseksi.
@@ -365,7 +365,8 @@ func _build_backpack() -> void:
 		b.theme_type_variation = &"TabButtonOn" if f[0] == filter else &"TabButton"
 		b.text = f[1]
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(0, 30)
+		b.add_theme_font_size_override("font_size", 16)
+		b.custom_minimum_size.y = 34
 		var fid: String = f[0]
 		b.pressed.connect(func() -> void:
 			filter = fid
@@ -384,7 +385,7 @@ func _build_backpack() -> void:
 	if filter in ["all", "food"]:
 		for pid in foods:
 			var b := _tile(str(pid), TILE, "food", str(pid))
-			var count := SkillWidgets.label("x%d" % int(run.pouch[pid]), UiStyle.F_SMALL, Noir.SEL)
+			var count := SkillWidgets.label("x%d" % int(run.pouch[pid]), CharacterMenu.DETAIL_FONT_SIZE, Noir.SEL)
 			count.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 			count.add_theme_constant_override("outline_size", 5)
 			count.position = Vector2(TILE - 30.0, TILE - 24.0)
@@ -408,7 +409,7 @@ func _build_strip(col: Control) -> void:
 	row.custom_minimum_size.y = 92
 	box.add_child(row)
 	if kind == "":
-		var hint := SkillWidgets.label("Click an item to see it here. Double-click to equip or eat." if eq.bag.size() + eq.worn.size() + run.pouch.size() > 0 else "The backpack is empty. Gear can be found in chests, dens, and out in the cave.", UiStyle.F_BODY, UiStyle.MUTED, 560)
+		var hint := SkillWidgets.label("Click an item to see it here. Double-click to equip or eat." if eq.bag.size() + eq.worn.size() + run.pouch.size() > 0 else "The backpack is empty. Gear can be found in chests, dens, and out in the cave.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 560)
 		hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(hint)
 		return
@@ -431,32 +432,32 @@ func _build_strip(col: Control) -> void:
 	if kind == "food":
 		var food: Dictionary = DataDB.items[item_id]
 		texts.add_child(SkillWidgets.label(str(food["name"]), 20, UiStyle.GOLD))
-		texts.add_child(SkillWidgets.label("Food, %d carried" % int(run.pouch[item_id]), UiStyle.F_SMALL, UiStyle.MUTED))
+		texts.add_child(SkillWidgets.label("Food, %d carried" % int(run.pouch[item_id]), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED))
 		var gives := "Eases hunger by %d" % int(food.get("hunger", 0))
 		if float(food.get("heal", 0)) > 0.0:
 			gives += ", restores %d HP" % int(food["heal"])
-		texts.add_child(SkillWidgets.label(gives, UiStyle.F_BODY, UiStyle.TEXT))
+		texts.add_child(SkillWidgets.label(gives, CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
 		action = "EAT"
 	else:
 		var d: Dictionary = DataDB.equipment["items"][item_id]
 		var title := HBoxContainer.new()
 		title.add_theme_constant_override("separation", 12)
 		title.add_child(SkillWidgets.label(str(d["name"]), 20, _tier_color(item_id)))
-		var type := SkillWidgets.label(str(DataDB.equipment["slot_names"][d["slot"]]), UiStyle.F_SMALL, UiStyle.MUTED)
+		var type := SkillWidgets.label(str(DataDB.equipment["slot_names"][d["slot"]]), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED)
 		type.size_flags_vertical = Control.SIZE_SHRINK_END
 		title.add_child(type)
 		texts.add_child(title)
 		if kind == "worn":
-			texts.add_child(SkillWidgets.label("Worn now", UiStyle.F_BODY, Noir.ACCENT))
+			texts.add_child(SkillWidgets.label("Worn now", CharacterMenu.BODY_FONT_SIZE, Noir.ACCENT))
 			action = "REMOVE"
 		else:
 			var old := str(eq.worn.get(eq.target_slot(item_id), ""))
-			texts.add_child(SkillWidgets.label("Replaces: %s" % str(DataDB.equipment["items"][old]["name"]) if old != "" else "Fills an empty slot", UiStyle.F_BODY, Noir.ACCENT))
+			texts.add_child(SkillWidgets.label("Replaces: %s" % str(DataDB.equipment["items"][old]["name"]) if old != "" else "Fills an empty slot", CharacterMenu.BODY_FONT_SIZE, Noir.ACCENT))
 		# taitotasot eivät näy tilastoissa: ne kerrotaan tässä
 		for sid in d.get("skill_levels", {}):
-			var l := SkillWidgets.label("Grants: %s +%d" % [str(run.defs[sid]["name"]), int(d["skill_levels"][sid])], UiStyle.F_SMALL, UP)
+			var l := SkillWidgets.label("Grants: %s +%d" % [str(run.defs[sid]["name"]), int(d["skill_levels"][sid])], CharacterMenu.DETAIL_FONT_SIZE, UP)
 			texts.add_child(l)
-		texts.add_child(SkillWidgets.label(str(d["desc"]), UiStyle.F_SMALL, UiStyle.TEXT, 340))
+		texts.add_child(SkillWidgets.label(str(d["desc"]), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.TEXT, 340))
 	var btn := SkillWidgets.framed_button(action, true)
 	btn.name = "Action"
 	btn.add_theme_font_override("font", Noir.caps_font(5, 700))

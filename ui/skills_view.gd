@@ -55,7 +55,7 @@ func _build_equipped(parent: Control) -> void:
 	var permanent: Array = sk.owned.keys().filter(func(id: String) -> bool: return sk.is_permanent(id))
 	if not permanent.is_empty():
 		var col := VBoxContainer.new()
-		col.add_child(SkillWidgets.label("Always on", UiStyle.F_BODY, UiStyle.TEXT))
+		col.add_child(SkillWidgets.label("Always on", CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		for id in permanent:
@@ -71,7 +71,7 @@ func _slot_group(parent: Control, kind: String, title: String, columns: int) -> 
 	col.add_theme_constant_override("separation", 4)
 	parent.add_child(col)
 	var limit := sk.slot_limit(kind)
-	col.add_child(SkillWidgets.label("%s (%d/%d)" % [title, sk.slots_used(kind), limit], UiStyle.F_BODY, UiStyle.TEXT))
+	col.add_child(SkillWidgets.label("%s (%d/%d)" % [title, sk.slots_used(kind), limit], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 8)
@@ -128,7 +128,8 @@ func _build_library(parent: Control) -> void:
 		b.theme_type_variation = &"TabButtonOn" if f[0] == filter else &"TabButton"
 		b.text = f[1]
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(0, 30)
+		b.add_theme_font_size_override("font_size", 16)
+		b.custom_minimum_size.y = 34
 		var key: String = f[0]
 		b.pressed.connect(func() -> void:
 			filter = key
@@ -143,14 +144,14 @@ func _build_library(parent: Control) -> void:
 		if _matches(id):
 			grid.add_child(_library_card(id))
 	if grid.get_child_count() == 0:
-		grid.add_child(SkillWidgets.label("No skills match this filter.", UiStyle.F_BODY, UiStyle.MUTED))
+		grid.add_child(SkillWidgets.label("No skills match this filter.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED))
 
 
 func _library_card(id: String) -> Button:
 	var def: Dictionary = run.defs[id]
 	var b := SkillWidgets.framed_button("", id == selected)
 	b.name = "Card_" + id
-	b.custom_minimum_size = Vector2(0, 60)
+	b.custom_minimum_size = Vector2(0, 68)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(_pick.bind(id))
 	var row := HBoxContainer.new()
@@ -169,12 +170,12 @@ func _library_card(id: String) -> Button:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 0)
 	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var nm := SkillWidgets.label(run.name_of(id), UiStyle.F_BODY, UiStyle.GOLD)
+	var nm := SkillWidgets.label(run.name_of(id), CharacterMenu.BODY_FONT_SIZE, UiStyle.GOLD)
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	names.add_child(nm)
 	var type_text: String = SkillWidgets.TYPE_NAMES.get(def["type"], str(def["type"]))
-	names.add_child(SkillWidgets.label(type_text + ("  (in use)" if run.skills.is_equipped(id) else ""), UiStyle.F_SMALL, UiStyle.MUTED))
+	names.add_child(SkillWidgets.label(type_text + ("  (in use)" if run.skills.is_equipped(id) else ""), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED))
 	row.add_child(names)
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_END
@@ -184,7 +185,7 @@ func _library_card(id: String) -> Button:
 	if badge != null:
 		right.add_child(badge)
 	var upgrade: bool = run.can_upgrade(id) and not def.get("boon", false)
-	var status := SkillWidgets.label("+ Upgrade" if upgrade else "Lv %d/%d" % [run.skills.level(id), run.skills.max_level(id)], UiStyle.F_SMALL, UiStyle.GREEN if upgrade else UiStyle.MUTED)
+	var status := SkillWidgets.label("+ Upgrade" if upgrade else "Lv %d/%d" % [run.skills.level(id), run.skills.max_level(id)], CharacterMenu.DETAIL_FONT_SIZE, UiStyle.GREEN if upgrade else UiStyle.MUTED)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(status)
 	row.add_child(right)
@@ -213,7 +214,7 @@ func _build_inspector(parent: Control) -> void:
 	t.add_theme_font_override("font", Noir.caps_font(2, 600))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texts.add_child(t)
-	var s := SkillWidgets.label("%d ready to merge" % ready if ready > 0 else "Open merging", UiStyle.F_SMALL, Noir.ACCENT if ready > 0 else UiStyle.MUTED)
+	var s := SkillWidgets.label("%d ready to merge" % ready if ready > 0 else "Open merging", CharacterMenu.DETAIL_FONT_SIZE, Noir.ACCENT if ready > 0 else UiStyle.MUTED)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texts.add_child(s)
 	col.add_child(merge)
@@ -226,7 +227,7 @@ func _build_inspector(parent: Control) -> void:
 	v.add_theme_constant_override("separation", 8)
 	pc.add_child(v)
 	if selected == "":
-		v.add_child(SkillWidgets.label("Select a skill to see it here.", UiStyle.F_BODY, UiStyle.MUTED, 320))
+		v.add_child(SkillWidgets.label("Select a skill to see it here.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 320))
 		return
 	var id := selected
 	var sk := run.skills
@@ -243,13 +244,13 @@ func _build_inspector(parent: Control) -> void:
 	title.add_theme_constant_override("separation", 0)
 	title.add_child(SkillWidgets.label(str(def["name"]), UiStyle.F_SUB, UiStyle.GOLD))
 	var type_text: String = SkillWidgets.TYPE_NAMES.get(def["type"], str(def["type"]))
-	title.add_child(SkillWidgets.label(type_text + ("  (discovery)" if def.get("boon", false) else ""), UiStyle.F_SMALL, UiStyle.MUTED))
+	title.add_child(SkillWidgets.label(type_text + ("  (discovery)" if def.get("boon", false) else ""), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED))
 	head.add_child(title)
 	body.add_child(head)
 	var levels := HBoxContainer.new()
 	levels.add_theme_constant_override("separation", 12)
-	levels.add_child(SkillWidgets.label(UiStyle.pips(mini(lvl, maxl), maxl), UiStyle.F_SMALL, UiStyle.BRONZE))
-	levels.add_child(SkillWidgets.label("%d / %d" % [lvl, maxl], UiStyle.F_SMALL, UiStyle.BRONZE))
+	levels.add_child(SkillWidgets.label(UiStyle.pips(mini(lvl, maxl), maxl), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE))
+	levels.add_child(SkillWidgets.label("%d / %d" % [lvl, maxl], CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE))
 	body.add_child(levels)
 	var pb := ProgressBar.new()
 	pb.custom_minimum_size = Vector2(0, 7)
@@ -258,14 +259,15 @@ func _build_inspector(parent: Control) -> void:
 	pb.value = 0.0 if lvl >= maxl else float(sk.owned[id]["mastery"])
 	pb.tooltip_text = "Mastery toward the next level"
 	body.add_child(pb)
-	body.add_child(SkillWidgets.label(str(def["desc"]), UiStyle.F_BODY, UiStyle.TEXT, 330))
+	body.add_child(SkillWidgets.label(str(def["desc"]), CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT, 330))
 	var eff := SkillWidgets.effects_text(def, lvl)
 	if eff != "":
-		body.add_child(UiStyle.parts_row(eff, UiStyle.F_SMALL, UiStyle.GREEN, 330.0))
+		body.add_child(UiStyle.parts_row(eff, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.GREEN, 330.0))
 	if not sk.is_permanent(id):
 		var on := sk.is_equipped(id)
 		var tog := SkillWidgets.framed_button("Remove from use" if on else ("Take into use" if sk.can_equip(id) else "No free slot"))
 		tog.name = "Toggle"
+		tog.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
 		tog.custom_minimum_size = Vector2(0, 40)
 		tog.disabled = not on and not sk.can_equip(id)
 		tog.pressed.connect(func() -> void:
@@ -279,6 +281,7 @@ func _build_inspector(parent: Control) -> void:
 	if not def.get("boon", false) and lvl < maxl:
 		var up := SkillWidgets.framed_button("Advance to level %d  (%d p)" % [lvl + 1, run.upgrade_cost(id)])
 		up.name = "Advance"
+		up.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
 		up.custom_minimum_size = Vector2(0, 44)
 		up.disabled = not run.can_upgrade(id)
 		up.pressed.connect(func() -> void:
@@ -300,7 +303,7 @@ func _build_learnable() -> void:
 	SkillWidgets.scroller(col, list)
 	var buyable := run.skills.buyable(run.ctx())
 	if buyable.is_empty():
-		list.add_child(SkillWidgets.label("Nothing new to learn right now. More unlocks as you grow.", UiStyle.F_BODY, UiStyle.MUTED, 300))
+		list.add_child(SkillWidgets.label("Nothing new to learn right now. More unlocks as you grow.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 300))
 	for id in buyable:
 		var def: Dictionary = run.defs[id]
 		var cost := int(def["buy"]["cost"])
@@ -317,10 +320,11 @@ func _build_learnable() -> void:
 		row.add_child(icon)
 		var texts := VBoxContainer.new()
 		texts.add_theme_constant_override("separation", 2)
-		texts.add_child(SkillWidgets.label(str(def["name"]), UiStyle.F_BODY, UiStyle.GOLD))
-		texts.add_child(SkillWidgets.label(str(def["desc"]), UiStyle.F_SMALL, UiStyle.MUTED, 230))
+		texts.add_child(SkillWidgets.label(str(def["name"]), CharacterMenu.BODY_FONT_SIZE, UiStyle.GOLD))
+		texts.add_child(SkillWidgets.label(str(def["desc"]), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED, 230))
 		row.add_child(texts)
 		var btn := SkillWidgets.framed_button("Learn  %d p" % cost)
+		btn.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
 		btn.custom_minimum_size = Vector2(180, 34)
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn.disabled = run.progression.skill_points < cost

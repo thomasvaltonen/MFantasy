@@ -44,6 +44,7 @@ func _ready() -> void:
 	_build_tray(cols)
 	_build_recipe(cols)
 	var back := SkillWidgets.framed_button("←  Back to skills")
+	back.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
 	back.name = "Back"
 	back.custom_minimum_size = Vector2(220, 38)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -103,7 +104,7 @@ func _build_list(parent: Control, ingredients: Array) -> void:
 		b.name = "Ingredient_" + id
 		b.tooltip_text = run.name_of(id)
 		if SkillWidgets.recipes_using(run, id).any(func(r: String) -> bool: return r in options):
-			var m := SkillWidgets.label("M", UiStyle.F_SMALL, Noir.ACCENT)
+			var m := SkillWidgets.label("M", CharacterMenu.DETAIL_FONT_SIZE, Noir.ACCENT)
 			m.position = Vector2(8, 4)
 			b.add_child(m)
 		var key: String = id
@@ -113,7 +114,7 @@ func _build_list(parent: Control, ingredients: Array) -> void:
 			refresh_requested.emit())
 		grid.add_child(b)
 	if ingredients.is_empty():
-		v.add_child(SkillWidgets.label("None of your skills can be merged yet.", UiStyle.F_BODY, UiStyle.MUTED, 400))
+		v.add_child(SkillWidgets.label("None of your skills can be merged yet.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 400))
 
 
 func _at(parent: Control, node: Control, pos: Vector2, size: Vector2) -> void:
@@ -149,13 +150,13 @@ func _build_tray(parent: Control) -> void:
 		inputs = [picked, ""]
 	for i in 2:
 		var cx := 96.0 if i == 0 else TRAY.x - 96.0
-		_centered(tray, "Input skill %d" % (i + 1), 0, cx - 90, 180, UiStyle.F_BODY, UiStyle.MUTED)
+		_centered(tray, "Input skill %d" % (i + 1), 0, cx - 90, 180, CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED)
 		var id: String = inputs[i]
 		var slot := SkillWidgets.slot(id, 96.0, run.skills.level(id) if id != "" else 0)
 		if id == "":
 			slot.text = "?"
 		_at(tray, slot, Vector2(cx - 48, 26), Vector2(96, 96))
-		_centered(tray, run.name_of(id) if id != "" else "Unknown", 124, cx - 90, 180, UiStyle.F_BODY, UiStyle.GOLD if id != "" else UiStyle.MUTED)
+		_centered(tray, run.name_of(id) if id != "" else "Unknown", 124, cx - 90, 180, CharacterMenu.BODY_FONT_SIZE, UiStyle.GOLD if id != "" else UiStyle.MUTED)
 	var mid := TRAY.x * 0.5
 	var result := SkillWidgets.slot(selected if known else "", 112.0, 0, ready)
 	if not known:
@@ -166,8 +167,8 @@ func _build_tray(parent: Control) -> void:
 		var maxl := run.skills.max_level(selected)
 		var start := clampi(int(def["merge"].get("start_level", 1)), 1, maxl)
 		_centered(tray, str(def["name"]), 372, 0, TRAY.x, UiStyle.F_SUB, UiStyle.GOLD)
-		_centered(tray, "%s  %d / %d" % [UiStyle.pips(start, maxl), start, maxl], 398, 0, TRAY.x, UiStyle.F_SMALL, UiStyle.BRONZE)
-		_centered(tray, "%s  +  %s" % [run.name_of(inputs[0]), run.name_of(inputs[1])], 420, 0, TRAY.x, UiStyle.F_SMALL, UiStyle.MUTED)
+		_centered(tray, "%s  %d / %d" % [UiStyle.pips(start, maxl), start, maxl], 400, 0, TRAY.x, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE)
+		_centered(tray, "%s  +  %s" % [run.name_of(inputs[0]), run.name_of(inputs[1])], 426, 0, TRAY.x, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED)
 	else:
 		_centered(tray, "Result unknown", 372, 0, TRAY.x, UiStyle.F_SUB, UiStyle.MUTED)
 	var merge := SkillWidgets.framed_button("MERGE", ready)
@@ -175,7 +176,7 @@ func _build_tray(parent: Control) -> void:
 	merge.add_theme_font_override("font", Noir.caps_font(6, 700))
 	merge.add_theme_font_size_override("font_size", UiStyle.F_TITLE)
 	merge.disabled = not ready
-	_at(tray, merge, Vector2(20, 440), Vector2(TRAY.x - 40, 60))
+	_at(tray, merge, Vector2(20, 454), Vector2(TRAY.x - 40, 46))
 	merge.pressed.connect(func() -> void:
 		run.skills.merge(selected)
 		run.changed.emit()
@@ -193,15 +194,15 @@ func _build_recipe(parent: Control) -> void:
 	body.add_theme_constant_override("separation", 8)
 	SkillWidgets.scroller(v, body)
 	if selected == "":
-		body.add_child(SkillWidgets.label("Select a skill on the left to see what it can become.", UiStyle.F_BODY, UiStyle.MUTED, 370))
+		body.add_child(SkillWidgets.label("Select a skill on the left to see what it can become.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 370))
 		return
 	var def: Dictionary = run.defs[selected]
 	var m: Dictionary = def["merge"]
 	var known := SkillWidgets.recipe_known(run, selected)
 	if known:
-		body.add_child(SkillWidgets.label(str(def["desc"]), UiStyle.F_BODY, UiStyle.TEXT, 370))
+		body.add_child(SkillWidgets.label(str(def["desc"]), CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT, 370))
 	else:
-		body.add_child(SkillWidgets.label("This skill is part of a fusion. The other half is still unknown to you.", UiStyle.F_BODY, UiStyle.TEXT, 370))
+		body.add_child(SkillWidgets.label("This skill is part of a fusion. The other half is still unknown to you.", CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT, 370))
 	body.add_child(HSeparator.new())
 	body.add_child(SkillWidgets.label("Skill requirements", UiStyle.F_SUB, UiStyle.GOLD))
 	var need := int(m["level"])
@@ -210,19 +211,19 @@ func _build_recipe(parent: Control) -> void:
 		row.add_theme_constant_override("separation", 10)
 		body.add_child(row)
 		if not run.skills.owns(src):
-			row.add_child(SkillWidgets.label("Unknown skill", UiStyle.F_BODY, UiStyle.MUTED))
+			row.add_child(SkillWidgets.label("Unknown skill", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED))
 			continue
 		row.add_child(SkillIcon.new(src, 36.0))
 		var have := run.skills.level(src)
-		var l := SkillWidgets.label("%s  Lv %d  (you have %d)" % [run.name_of(src), need, have], UiStyle.F_BODY, UiStyle.GREEN if have >= need else UiStyle.TEXT)
+		var l := SkillWidgets.label("%s  Lv %d  (you have %d)" % [run.name_of(src), need, have], CharacterMenu.BODY_FONT_SIZE, UiStyle.GREEN if have >= need else UiStyle.TEXT)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(l)
 	if known:
 		body.add_child(HSeparator.new())
 		body.add_child(SkillWidgets.label("Expected result", UiStyle.F_SUB, UiStyle.GOLD))
 		var start := clampi(int(m.get("start_level", 1)), 1, run.skills.max_level(selected))
-		body.add_child(SkillWidgets.label("%s  Lv %d" % [str(def["name"]), start], UiStyle.F_BODY, UiStyle.TEXT))
+		body.add_child(SkillWidgets.label("%s  Lv %d" % [str(def["name"]), start], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
 		var eff := SkillWidgets.effects_text(def, start)
 		if eff != "":
-			body.add_child(UiStyle.parts_row(eff, UiStyle.F_SMALL, UiStyle.GREEN, 370.0))
-		body.add_child(SkillWidgets.label("The two source skills are used up.", UiStyle.F_SMALL, UiStyle.MUTED, 370))
+			body.add_child(UiStyle.parts_row(eff, CharacterMenu.DETAIL_FONT_SIZE, UiStyle.GREEN, 370.0))
+		body.add_child(SkillWidgets.label("The two source skills are used up.", CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED, 370))
