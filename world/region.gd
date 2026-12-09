@@ -2313,6 +2313,11 @@ func _near_arrival(p: Vector3, r: float) -> bool:
 
 
 func _spawn_wanderers(st: Dictionary) -> void:
+	# Reserve the places of residents that were spawned before wanderers.
+	_wander_taken.clear()
+	for child in get_children():
+		if child is Enemy and not child.is_dead:
+			_wander_taken.append(child.global_position)
 	var dead: Array = st.get("wanderers_dead", [])
 	var arriving: Array = st.get("wanderers_arriving", [])
 	for w in def.get("wanderers", []):

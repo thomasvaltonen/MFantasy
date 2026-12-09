@@ -64,6 +64,8 @@ func _check_region(rid: String) -> Array:
 	var spaces: Dictionary = DataDB.region_def(rid).get("spaces", {})
 	for k in spaces:
 		var hall: Array = spaces[k]["hall"]
+		if _floor_reachable(r, map, start, hall):
+			continue
 		var rad := minf(float(hall[3]), float(hall[4]))
 		var ok := false
 		for off in [Vector2.ZERO, Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5), Vector2(0.35, 0.35), Vector2(-0.35, -0.35)]:
@@ -75,8 +77,6 @@ func _check_region(rid: String) -> Array:
 			if not path.is_empty() and (path[path.size() - 1] as Vector3).distance_to(c) < 1.5:
 				ok = true
 				break
-		if not ok:
-			ok = _floor_reachable(r, map, start, hall)
 		if not ok:
 			bad.append("tila %s (%s, %s)" % [k, str(hall[0]), str(hall[2])])
 	return bad
