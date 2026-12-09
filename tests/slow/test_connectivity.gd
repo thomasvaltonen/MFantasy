@@ -34,7 +34,7 @@ func _check_region(rid: String) -> Array:
 		for room in DataDB.region_def(rid).get("treasure_rooms", []):
 			if squeezed.has(str(room["id"])) and Vector2(float(room["pos"][0]) - float(c["pos"][0]), float(room["pos"][2]) - float(c["pos"][2])).length() < 12.0:
 				in_squeeze_room = true
-		if in_squeeze_room:
+		if in_squeeze_room or c.get("streamed", false):   # open world loot: no navigation mesh out there (test_open_world checks the way to it)
 			continue
 		targets.append(["chest", Vector3(c["pos"][0], c["pos"][1], c["pos"][2])])
 	for a in r.arrival.values():

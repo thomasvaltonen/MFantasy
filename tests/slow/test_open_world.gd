@@ -153,3 +153,24 @@ func test_caches_rest_on_open_ground() -> void:
 		assert_false(hit.is_empty(), "%s has ground" % c["id"])
 		if not hit.is_empty():
 			assert_almost_eq(float(hit["position"].y), h, 0.4, "%s is not inside or under a structure" % c["id"])
+
+
+func test_each_cache_has_a_walkable_way_from_a_route() -> void:
+	var layout := surface.layout
+	for c in DataDB.openworld["caches"]:
+		var at := Vector2(c["at"][0], c["at"][1])
+		var near := Vector2.INF
+		for road in layout.roads:
+			for p in _samples(road, 2.0):
+				if p.distance_to(at) < near.distance_to(at):
+					near = p
+		var blocked := 0
+		var prev := layout.height(near.x, near.y)
+		var n := maxi(ceili(near.distance_to(at) / 2.0), 1)
+		for k in n:
+			var q := near.lerp(at, float(k + 1) / n)
+			var h := layout.height(q.x, q.y)
+			if h - prev > 1.4 or (h < layout.water_y - 0.4 and not layout.in_fen(q.x, q.y)):
+				blocked += 1
+			prev = h
+		assert_eq(blocked, 0, "%s: %.0f m from the nearest route" % [c["id"], near.distance_to(at)])
