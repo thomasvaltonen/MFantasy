@@ -69,6 +69,8 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	material.set_shader_parameter("sand_y", layout.water_y + 0.45)
 	material.set_shader_parameter("rock_y", layout.base + 27.0)
 	material.set_shader_parameter("snow_y", layout.base + 40.0)
+	var fen: Dictionary = p_data["fen"]
+	material.set_shader_parameter("mud_area", Vector3(fen["c"][0], fen["c"][1], fen["r"]))
 	material.set_shader_parameter("edge_radius", 0.0)
 	material.set_shader_parameter("dark_n", 0)
 	material.set_shader_parameter("path_n", 0)
@@ -78,6 +80,7 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	_load_meshes()
 	_warm_encounters()
 	_water()
+	_mist()
 	_bounds_walls()
 	var sites := OpenSites.new()
 	sites.name = "Structures"
@@ -672,7 +675,7 @@ func _update_areas(pos: Vector3) -> void:
 func _far_color(x: float, z: float, h: float, slope: float) -> Color:
 	var col := floor_color
 	if h < layout.water_y + 0.5:
-		col = Color(0.55, 0.49, 0.36)
+		col = Color(0.24, 0.25, 0.16) if layout.in_fen(x, z) else Color(0.55, 0.49, 0.36)
 	col = col.lerp(Color(0.16, 0.24, 0.12), layout.forest(x, z) * 0.8)
 	col = col.lerp(Color(0.34, 0.31, 0.27), layout.rocky(x, z) * 0.7)
 	col = col.lerp(Color(0.31, 0.29, 0.28), clampf(maxf((slope - 0.45) * 2.4, (h - layout.base - 25.0) / 8.0), 0.0, 1.0))
@@ -819,6 +822,9 @@ func _water() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://world/water.gdshader")
 	mat.set_shader_parameter("deep_color", Color(0.13, 0.31, 0.4, 0.88))
+	mat.set_shader_parameter("ripple", 0.03)   # seen from far: a stronger pattern reads as a checkerboard
+	mat.set_shader_parameter("wave", 0.025)
+	mat.set_shader_parameter("roughness", 0.2)
 	var y := layout.water_y
 	for r in layout.rivers:
 		var pts: PackedVector2Array = r["points"]
@@ -840,7 +846,13 @@ func _water() -> void:
 	for l in layout.data["lakes"]:
 		_water_mesh(holder, _disc(OpenLayout._v2(l["c"]), float(l["r"]) + 12.0, y), mat)
 	var fen: Dictionary = layout.data["fen"]
-	_water_mesh(holder, _disc(OpenLayout._v2(fen["c"]), float(fen["r"]) * 0.85, y), mat)
+	var murk := mat.duplicate() as ShaderMaterial   # still, brown-green marsh water
+	murk.set_shader_parameter("deep_color", Color(0.09, 0.13, 0.09, 0.92))
+	murk.set_shader_parameter("ripple", 0.01)
+	murk.set_shader_parameter("wave", 0.008)
+	murk.set_shader_parameter("roughness", 0.55)
+	murk.set_shader_parameter("specular", 0.2)
+	_water_mesh(holder, _disc(OpenLayout._v2(fen["c"]), float(fen["r"]) * 0.85, y), murk)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
@@ -876,6 +888,47 @@ func _water_mesh(parent: Node3D, mesh: Mesh, mat: Material) -> void:
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+
+
+## Low drifting-looking haze over the marsh and a few groves: soft upright cards, lit so they dim at night.
+func _mist() -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = tex
+	mat.albedo_color = Color(0.86, 0.9, 0.92, 0.55)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	mat.billboard_keep_scale = true
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.disable_receive_shadows = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.proximity_fade_enabled = true
+	mat.proximity_fade_distance = 2.0
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = 5.0   # never a wall of white in the camera
+	mat.distance_fade_max_distance = 18.0
+	var card := QuadMesh.new()
+	card.size = Vector2(18.0, 4.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _seed + 91
+	for bank in layout.data.get("mist", []):
+		var c := OpenLayout._v2(bank["c"])
+		var xforms: Array = []
+		for _i in int(bank["count"]):
+			var q := c + Vector2.from_angle(rng.randf() * TAU) * float(bank["r"]) * sqrt(rng.randf())
+			var y := maxf(layout.height(q.x, q.y), layout.water_y)
+			xforms.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.7, 1.4)), Vector3(q.x, y + 1.3, q.y)))
+		var batch := ForestRoute.vegetation_batch(card, xforms, 260.0, false)
+		batch.material_override = mat
+		add_child(batch)
 
 
 ## Invisible limits inside the rim mountains and out at sea.

@@ -14,7 +14,8 @@ const SOIL := Color(0.27, 0.19, 0.12)
 const PAVING := Color(0.36, 0.33, 0.29)
 const CROP := Color(0.66, 0.54, 0.24)
 const VOID := Color(0.01, 0.01, 0.012)
-const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "cave_mouth", "mine_works", "fields", "capital", "citadel", "harbor"]
+const BONE := Color(0.7, 0.66, 0.54)
+const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "cave_mouth", "mine_works", "fields", "capital", "citadel", "harbor", "abyss", "windmill"]
 
 var layout: OpenLayout
 var count := 0
@@ -56,6 +57,8 @@ func build(p_layout: OpenLayout, data: Dictionary, seed_v: int) -> void:
 			"capital": _capital(at, float(s["radius"]))
 			"citadel": _citadel(at)
 			"harbor": _harbor(at)
+			"abyss": _abyss(at, face)
+			"windmill": _windmill(at, face)
 		_flush()
 		count += 1
 	_rng.seed = seed_v + 7331
@@ -406,6 +409,7 @@ func _stronghold(c: Vector2, radius: float) -> void:
 			_model("low_poly_horned_grand_pavilion", p, yaw)
 			_model("low_poly_chieftains_throne", seat, yaw)
 			break
+	_bone_spikes(c, radius, gates, half)
 	_lookout(c + Vector2.from_angle(float(gates[0]) + 0.5) * radius * 0.82)
 	_lookout(c + Vector2.from_angle(float(gates[0]) + PI) * radius * 0.82)
 
@@ -521,6 +525,98 @@ func _menhir(foot: Vector3, height: float, basis: Basis) -> void:
 	cs.shape = box
 	cs.transform = Transform3D(basis, foot + basis.y * height * 0.5)
 	_body.add_child(cs)
+
+
+## Sharpened bone leaning out from the foot of the palisade (outside it: nobody walks there).
+func _bone_spikes(c: Vector2, radius: float, gates: Array, half: float) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.bottom_radius = 0.13
+	mesh.top_radius = 0.0
+	mesh.height = 1.0
+	mesh.radial_segments = 5
+	mesh.rings = 1
+	var spikes: Array = []
+	var n := int(TAU * radius / 1.5)
+	for i in n:
+		var a := TAU * float(i) / n
+		if _gap(a, gates, half + 0.06):
+			continue
+		var out := Vector2.from_angle(a)
+		var p := c + out * (radius + 0.8)
+		var length := _rng.randf_range(1.4, 2.4)
+		var lean := Vector3(out.x, 0.9 + _rng.randf_range(-0.2, 0.3), out.y).normalized()
+		var side := lean.cross(Vector3.UP).normalized()
+		var basis := Basis(side, lean, side.cross(lean))
+		spikes.append(Transform3D(basis * Basis.from_scale(Vector3(1.0, length, 1.0)), _g(p) + lean * length * 0.42))
+	var batch := ForestRoute.vegetation_batch(mesh, spikes, 220.0, true)
+	batch.material_override = _mat(BONE)
+	add_child(batch)
+
+
+## The great chasm on the mountain's flank: a taller mouth, torches that never go out and steps cut up to it.
+func _abyss(c: Vector2, face: Vector2) -> void:
+	_cave_mouth(c, face)
+	var dir := (face - c).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	_box(_g(c) + Vector3(0, 3.0, 0) - Basis(Vector3.UP, atan2(dir.x, dir.y)).z * 0.5, Vector3(5.2, 6.4, 0.4), VOID, Basis(Vector3.UP, atan2(dir.x, dir.y)), false)
+	for s: float in [-1.0, 1.0]:
+		_torch(c + dir * 3.2 + side * s * 3.4)
+		_torch(c + dir * 11.0 + side * s * 3.2)
+	var pts: PackedVector3Array = layout.road("abyss_stair")["points"]
+	for i in pts.size() - 1:
+		var a := Vector2(pts[i].x, pts[i].z)
+		var b := Vector2(pts[i + 1].x, pts[i + 1].z)
+		var n := int(a.distance_to(b) / 1.3)
+		var yaw := atan2(b.x - a.x, b.y - a.y)
+		for k in n:
+			var q := a.lerp(b, float(k) / n)
+			_box(_g(q) + Vector3(0, 0.02, 0), Vector3(_rng.randf_range(2.6, 3.3), 0.14, 0.9), STONE if k % 4 else STONE_DARK, Basis(Vector3.UP, yaw + _rng.randf_range(-0.07, 0.07)), false, 250.0)
+
+
+## A standing torch that burns day and night.
+func _torch(xz: Vector2) -> void:
+	var g := _g(xz)
+	_box(g + Vector3(0, 1.0, 0), Vector3(0.18, 2.0, 0.18), WOOD_DARK, Basis(), false, 200.0)
+	var flame := SphereMesh.new()
+	flame.radius = 0.2
+	flame.height = 0.55
+	flame.radial_segments = 6
+	flame.rings = 3
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.55, 0.16)
+	var mi := MeshInstance3D.new()
+	mi.mesh = flame
+	mi.material_override = m
+	mi.position = g + Vector3(0, 2.25, 0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 600.0
+	add_child(mi)
+	_fire(g + Vector3(0, 1.0, 0), 1.8)
+
+
+## The village mill: a stone tower, a pointed cap and four slowly turning sails facing `face`.
+func _windmill(c: Vector2, face: Vector2) -> void:
+	var g := _g(c)
+	var dir := (face - c).normalized()
+	var basis := Basis(Vector3.UP, atan2(dir.x, dir.y))
+	_cyl(g + Vector3(0, 4.2, 0), 3.1, 2.2, 9.0, PLASTER, true, 12)
+	_cyl(g + Vector3(0, 10.2, 0), 2.6, 0.05, 3.0, ROOF_RED, false, 12)
+	_box(g + basis.z * 3.0 + Vector3(0, 1.1, 0), Vector3(1.3, 2.4, 0.3), WOOD_DARK, basis, false)
+	var hub := Node3D.new()
+	hub.set_script(load("res://world/spin.gd"))
+	hub.transform = Transform3D(basis, g + basis.z * 2.9 + Vector3(0, 7.8, 0))
+	add_child(hub)
+	for k in 4:
+		var turn := Basis(Vector3.BACK, TAU * k / 4.0)
+		for part in [[Vector3(0, 3.1, 0), Vector3(0.18, 6.2, 0.14), WOOD_DARK], [Vector3(0.7, 3.6, -0.04), Vector3(1.2, 4.8, 0.06), BONE]]:
+			var box := BoxMesh.new()
+			box.size = part[1]
+			var mi := MeshInstance3D.new()
+			mi.mesh = box
+			mi.material_override = _mat(part[2])
+			mi.transform = Transform3D(turn, turn * (part[0] as Vector3))
+			hub.add_child(mi)
 
 
 ## A rock mound with a dark opening toward `face`. The interior is a later increment.

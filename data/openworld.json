@@ -30,7 +30,8 @@
     {"c": [225, 190], "r": 165}, {"c": [330, 410], "r": 190}, {"c": [55, 330], "r": 165}, {"c": [430, -220], "r": 150},
     {"c": [210, -190], "r": 130}, {"c": [-70, 500], "r": 130}, {"c": [480, 280], "r": 140}, {"c": [640, 260], "r": 120}
   ],
-  "flats": [
+  "mist": [{"c": [510, -420], "r": 105, "count": 60}, {"c": [300, 215], "r": 45, "count": 14}, {"c": [120, 355], "r": 40, "count": 12}, {"c": [520, 505], "r": 45, "count": 14}],
+ "flats": [{"c": [36, -262], "r": 15, "blend": 9, "y": 33.0}, 
     {"c": [205, 270], "r": 36, "blend": 14, "y": 0.5},
     {"c": [112, 628], "r": 30, "blend": 18, "y": 3.0},
     {"c": [335, 662], "r": 22, "blend": 16, "y": 1.0},
@@ -43,6 +44,7 @@
     {"c": [990, 70], "r": 34, "blend": 20, "y": -1.4}
   ],
   "roads": [
+  {"id": "abyss_stair", "kind": "path", "points": [[52, -215, 28.0], [44, -233, 30.5], [37, -254, 33.0]]},
     {"id": "camp_path", "kind": "path", "points": [{"strip": [28, 0]}, {"strip": [34, 60]}, [134, 138], [158, 200], [183, 242], [205, 270]]},
     {"id": "ford_path", "kind": "path", "points": [[205, 270], [252, 256], [300, 240], [372, 222], [405, 168], [428, 122], {"strip": [346, 58]}, {"strip": [350, 0]}]},
     {"id": "peak_path", "kind": "path", "points": [{"strip": [20, 0]}, {"strip": [20, -60], "y": 2.0}, [112, -112, 7.0], [92, -165, 16.0], [52, -215, 28.0], [6, -243, 38.0], [-36, -232, 44.0]]},
@@ -57,6 +59,7 @@
   ],
   "bridges": [{"road": "ford_path", "river": 0}, {"road": "coast_road", "river": 0}],
   "areas": [
+  {"id": "abyss", "name": "The Abyssal Cavern", "c": [38, -255], "r": 20},
     {"id": "peaks", "name": "The Frost-Spire Peaks", "c": [-36, -232], "r": 75},
     {"id": "forest", "name": "The Great Forest", "c": [175, 190], "r": 70},
     {"id": "stronghold", "name": "The Blood-Tooth Camp", "c": [205, 270], "r": 62},
@@ -88,8 +91,10 @@
     {"kind": "fields", "at": [668, -135]},
     {"kind": "capital", "at": [900, -40], "radius": 105},
     {"kind": "citadel", "at": [930, -168]},
-    {"kind": "harbor", "at": [1012, 70]}
-  ],
+    {"kind": "harbor", "at": [1012, 70]},
+  {"kind": "abyss", "at": [33, -266], "face": [38, -250], "radius": 12},
+  {"kind": "windmill", "at": [616, -148], "face": [595, -140], "radius": 6}
+ ],
   "folk": [
     {"position": [912.0, -36.3], "model": "vil_merchant", "face": [900, -40]},
     {"position": [902.8, -27.7], "model": "vil_villager_woman", "face": [900, -40]},
@@ -109,6 +114,7 @@
     {"position": [690, -150], "model": "vil_villager_woman", "face": [700, -150]}
   ],
   "caches": [
+  {"id": "abyss_ledge", "at": [45, -258], "kind": "cache", "tier": 3, "equipment": 1, "items": {"mineral": 6}},
   {"id": "summit", "at": [-30, -224], "kind": "chest", "tier": 3, "equipment": 2, "items": {"mineral": 6}},
   {"id": "old_wood", "at": [160, 180], "kind": "cache", "tier": 2, "equipment": 1, "items": {"glow_mushroom": 3}},
   {"id": "mere_ruin", "at": [-59, 383], "kind": "cache", "tier": 2, "equipment": 1, "items": {"mineral": 4}},
@@ -122,6 +128,7 @@
   {"id": "road_toll", "at": [763, 290], "kind": "cache", "tier": 2, "equipment": 1, "items": {"mineral": 5}}
  ],
  "sites": {
+  "abyss_mark": {"position": [31, -253], "role": "gravestone", "height": 1.8, "clearance": 4, "label": "Worn step marker", "description": "The steps were cut for feet much larger than yours. Warm air breathes out of the dark below."},
     "peak_cairn": {"position": [-36, -232], "role": "gravestone", "height": 2.4, "clearance": 6, "label": "Summit cairn", "description": "From here the whole land opens: forest, river, a ringed village, and far off the pale walls of a city by the sea."},
     "stone_circle": {"position": [68, 475], "role": "gravestone", "height": 2.0, "clearance": 12, "label": "Leaning stone", "description": "Marks older than any road. Every one of them faces the mountain you came out of."},
     "mere_marker": {"position": [-50, 398], "role": "grave_statue", "height": 2.2, "clearance": 8, "label": "Drowned shrine", "description": "A shrine step runs down into the water. Someone stopped coming here long ago."},

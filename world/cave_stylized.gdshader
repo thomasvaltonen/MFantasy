@@ -8,6 +8,7 @@ uniform vec3 accent_col : source_color = vec3(0.34, 0.30, 0.26);
 uniform vec3 sand_col : source_color = vec3(0.6, 0.53, 0.38);   // ulkoalue: alavan maan lattia on hiekkaa
 uniform float sand_y = -1000.0;     // alle tämän lattia on hiekkaa (-1000 = pois)
 uniform float snow_y = 100000.0;   // open world: above this the ground is snow
+uniform vec3 mud_area = vec3(0.0);  // open world marsh: centre x, z and radius (0 = none); low ground there is dark mud
 uniform float rock_y = 1000.0;      // ulkoalue: tämän yläpuolella maa on paljasta kalliota (vuori; 1000 = pois)
 uniform vec2 path_pts[8];           // ulkoalueen reitin keskilinja (xz), path_n = pisteiden määrä (0 = ei reittiä)
 uniform int path_n = 0;
@@ -93,7 +94,12 @@ void fragment() {
 	vec3 col_f = paint(mix(floor_col, edge_floor, ef), wpos, 1.0);
 	if (sand_y > -999.0) {
 		float sand = smoothstep(sand_y + 0.6, sand_y - 0.6, wpos.y + (fbm(wpos * 0.35) - 0.5) * 0.8);   // reuna laikukas, ei suora viiva
-		col_f = mix(col_f, paint(sand_col, wpos, 3.0), sand);
+		vec3 shore = sand_col;
+		if (mud_area.z > 0.0) {
+			float mud = smoothstep(mud_area.z + 25.0, mud_area.z - 20.0, distance(wpos.xz, mud_area.xy));
+			shore = mix(sand_col, vec3(0.11, 0.12, 0.06), mud);
+		}
+		col_f = mix(col_f, paint(shore, wpos, 3.0), sand);
 	}
 	if (rock_y < 999.0) {
 		float rock = smoothstep(rock_y - 2.0, rock_y + 3.0, wpos.y + (fbm(wpos * 0.12) - 0.5) * 6.0);   // rajaton kasvuraja: laikukas, ei vaakaviivaa
