@@ -138,9 +138,9 @@
     "hollow_bones": {"position": [520, 505], "role": "grave_slab", "height": 1.0, "clearance": 7, "label": "Pit stones", "description": "The ground here has been dug and filled many times over."}
   },
   "encounters": {
-    "bt_gate_a": {"position": [194, 244], "species": "ember_goblin", "defend_radius": 14, "clearance": 6},
-    "bt_gate_b": {"position": [214, 242], "species": "ember_goblin", "defend_radius": 14, "clearance": 6},
-    "bt_yard": {"position": [212, 280], "species": "ork", "defend_radius": 16, "clearance": 6},
+    "bt_gate_a": {"position": [194, 244], "species": "ember_goblin", "defend_radius": 14, "clearance": 6, "temper": "territorial"},
+    "bt_gate_b": {"position": [214, 242], "species": "ember_goblin", "defend_radius": 14, "clearance": 6, "temper": "territorial"},
+    "bt_yard": {"position": [212, 280], "species": "ork", "defend_radius": 16, "clearance": 6, "temper": "territorial"},
     "peak_wolf_a": {"position": [60, -208], "species": "gray_wolf", "defend_radius": 18, "clearance": 5},
     "peak_wyrm": {"position": [-6, -240], "species": "wyvern", "defend_radius": 18, "clearance": 8},
     "forest_wolf_a": {"position": [112, 292], "species": "gray_wolf", "defend_radius": 18, "clearance": 5},

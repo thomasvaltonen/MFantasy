@@ -23,6 +23,8 @@ func _ready() -> void:
 	member = Enemy.new()
 	member.monster_id = _entry["species"]
 	member.is_guard = true
+	if _entry.has("temper"):
+		member.set_meta("temper", str(_entry["temper"]))
 	member.defend_radius = float(_entry["defend_radius"])
 	member.defend_center = global_position
 	member.post = global_position
