@@ -358,8 +358,22 @@ func _stronghold(c: Vector2, radius: float) -> void:
 	for k in 3:
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * radius * 0.34
 		_model("low_poly_tribal_banner", p, _rng.randf() * TAU)
+	for turn: float in [PI * 0.62, -PI * 0.62, PI * 0.35, -PI * 0.35]:
+		var p := c + Vector2.from_angle(float(gates[0]) + turn) * radius * 0.42
+		if _clear_of_encounters(p, 8.0):
+			var yaw := atan2(c.x - p.x, c.y - p.y)
+			_model("low_poly_horned_grand_pavilion", p, yaw)
+			_model("low_poly_chieftains_throne", p + (c - p).normalized() * 5.0, yaw)
+			break
 	_lookout(c + Vector2.from_angle(float(gates[0]) + 0.5) * radius * 0.82)
 	_lookout(c + Vector2.from_angle(float(gates[0]) + PI) * radius * 0.82)
+
+
+func _clear_of_encounters(p: Vector2, margin: float) -> bool:
+	for id in layout.data["encounters"]:
+		if p.distance_to(OpenLayout._v2(layout.data["encounters"][id]["position"])) < margin:
+			return false
+	return true
 
 
 ## A timber lookout platform on four legs.
@@ -475,15 +489,24 @@ func _cave_mouth(c: Vector2, face: Vector2) -> void:
 	var g := _g(c)
 	var basis := Basis(Vector3.UP, atan2(dir.x, dir.y))
 	_box(g + Vector3(0, 2.0, 0) - basis.z * 0.4, Vector3(5.0, 4.6, 0.4), VOID, basis)
+	# the rock models are about 3.4 m wide at scale 1, so every offset keeps size * 1.7 clear of the opening
 	for s: float in [-1.0, 1.0]:
+		var off := 2.4
 		for k in 4:
-			var p := c + side * s * (3.4 + k * 1.7) - dir * _rng.randf_range(0.0, 2.5)
-			_rock(_g(p) + Vector3(0, 0.6, 0), _rng.randf_range(2.8, 4.6) - k * 0.4)
-		_rock(g + Vector3(side.x * s * 2.6, 4.0, side.y * s * 2.6), 2.8, false)
-	_rock(g + Vector3(0, 5.8, 0), 4.2, false)
+			var size := _rng.randf_range(1.7, 2.4) - k * 0.2
+			off += size * (1.65 if k == 0 else 0.9)
+			var p := c + side * s * off - dir * _rng.randf_range(0.2, 1.2)
+			_rock(_g(p) + Vector3(0, 0.2, 0), size)
+		_rock(g + Vector3(side.x * s * 4.4, 3.4, side.y * s * 4.4) - basis.z * 1.2, 1.8, false)
+	_rock(g + Vector3(0, 5.0, 0) - basis.z * 1.8, 2.3, false)
+	for s: float in [-1.0, 1.0]:   # ragged jambs so the opening is not a clean rectangle
+		for k in 3:
+			_rock(g + Vector3(side.x * s * 2.9, 0.3 + k * 1.5, side.y * s * 2.9) - basis.z * 0.3, _rng.randf_range(0.5, 0.75), false)
+	_rock(g + Vector3(0, 4.2, 0) - basis.z * 0.5, 1.1, false)
 	for k in 14:
-		var p := c - dir * _rng.randf_range(2.5, 11.0) + side * _rng.randf_range(-9.0, 9.0)
-		_rock(_g(p) + Vector3(0, _rng.randf_range(0.5, 3.0), 0), _rng.randf_range(3.0, 6.0))
+		var size := _rng.randf_range(3.0, 6.0)
+		var p := c - dir * (size * 1.8 + _rng.randf_range(0.8, 6.0)) + side * _rng.randf_range(-9.0, 9.0)   # never spilling in front of the opening
+		_rock(_g(p) + Vector3(0, _rng.randf_range(0.5, 3.0), 0), size)
 	for s: float in [-1.0, 1.0]:
 		var p := c + dir * 5.0 + side * s * 3.0
 		_rock(_g(p), 0.8)
@@ -692,6 +715,18 @@ func _harbor(c: Vector2) -> void:
 			mi.mesh = boat
 			mi.transform = Transform3D(Basis(Vector3.UP, PI * 0.5 if bb.size.z > bb.size.x else 0.0).scaled(Vector3.ONE * scale_v), Vector3(start + length * 0.85, water - 0.1, z + 4.2))
 			add_child(mi)
+	# the waterfront: sheds and cottages behind the piers, facing the sea, on dry level ground off the road
+	var row := ["wooden_timber_barn", "low_stone_cottage", "thatched_village_house", "wooden_timber_barn", "small_village_house"]
+	for k in row.size():
+		var z := c.y - 36.0 + k * 18.0
+		for back in 6:
+			var p := Vector2(shore - 20.0 - back * 4.0, z)
+			var h := layout.height(p.x, p.y)
+			if h < water + 0.8 or absf(layout.height(p.x + 4.0, p.y) - h) > 0.6 or layout.road_at(p.x, p.y).x < 9.0:
+				continue
+			_house(row[k], p, PI * 0.5)
+			_model("handcart" if k % 2 else "firewood_stack", p + Vector2(7.5, 3.0), _rng.randf() * TAU)
+			break
 	for j in 10:
 		var p := Vector2(shore - _rng.randf_range(2.0, 12.0), c.y + _rng.randf_range(-30.0, 30.0))
 		_model("wooden_crate" if j % 2 else "wooden_barrel", p, _rng.randf() * TAU)
