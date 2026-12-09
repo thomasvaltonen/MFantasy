@@ -212,6 +212,14 @@ func _validate_openworld() -> void:
 	for id in openworld["sites"]:
 		if not (openworld["sites"][id] as Dictionary).has_all(["position", "role", "height", "clearance", "label", "description"]):
 			errors.append("openworld site %s is missing a field" % id)
+	for c in openworld.get("caches", []):
+		if not (c as Dictionary).has_all(["id", "at", "kind", "tier", "equipment", "items"]) or ids.has("cache_" + str(c["id"])):
+			errors.append("openworld cache %s: missing field or duplicate id" % c.get("id", "?"))
+			continue
+		ids["cache_" + str(c["id"])] = true
+		for item_id in c["items"]:
+			if not items.has(item_id):
+				errors.append("openworld cache %s: unknown item %s" % [c["id"], item_id])
 
 
 func _validate_outdoor_chunks() -> void:

@@ -43,6 +43,9 @@ var _grass_meshes: Array[Mesh] = []
 var _rock_meshes: Array[Mesh] = []
 var _bush_mesh: Mesh
 var _sites_live := {}
+var _caches_live := {}    ## container id -> node
+var make_container: Callable   ## Region._make_container
+var region_id := ""
 var _encounters_live := {}
 var _folk_live := {}
 var _tick := 0.0
@@ -547,11 +550,23 @@ func _update_content(pos: Vector3) -> void:
 			var node := OutdoorDiscovery.new()
 			node.position = ground(at.x, at.y)
 			node.configure(id, entry, _world)
+			node.recorded.connect(_reward.bind("New discovery"))
 			add_child(node)
 			_sites_live[id] = node
 		elif d > SITE_OUT and _sites_live.has(id):
 			(_sites_live[id] as Node).queue_free()
 			_sites_live.erase(id)
+	if make_container.is_valid():
+		for c in _world.region(region_id)["chests"]:
+			if not c.get("streamed", false):
+				continue
+			var cid := int(c["id"])
+			var d := p.distance_to(Vector2(float(c["pos"][0]), float(c["pos"][2])))
+			if d < SITE_IN and not _caches_live.has(cid) and tile_ready(Vector3(float(c["pos"][0]), 0.0, float(c["pos"][2]))):
+				_caches_live[cid] = make_container.call(c)
+			elif d > SITE_OUT and _caches_live.has(cid):
+				(_caches_live[cid] as Node).queue_free()
+				_caches_live.erase(cid)
 	for id in layout.data["encounters"]:
 		var entry: Dictionary = layout.data["encounters"][id]
 		var at := OpenLayout._v2(entry["position"])
@@ -592,6 +607,11 @@ func _update_folk(p: Vector2) -> void:
 			_folk_live.erase(i)
 
 
+func _reward(what: String) -> void:
+	if GameState.run != null:
+		GameState.run.add_xp(float(DataDB.balance["progression"]["discovery_xp_observation"]), what)
+
+
 func _update_areas(pos: Vector3) -> void:
 	if _world == null:
 		return
@@ -604,6 +624,7 @@ func _update_areas(pos: Vector3) -> void:
 		if not _world.flags["open_areas"].has(a["id"]):
 			_world.flags["open_areas"][a["id"]] = true
 			Events.message.emit("[%s]" % a["name"], "highlight")
+			_reward("New place found")
 
 
 # --- Far view ----------------------------------------------------------------------------

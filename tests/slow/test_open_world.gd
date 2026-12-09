@@ -135,3 +135,21 @@ func test_tiles_are_deterministic() -> void:
 	var b := surface._tile_payload(Vector2i(2, 3))
 	assert_eq(a["verts"], b["verts"])
 	assert_eq(a["trees"], b["trees"])
+
+
+func test_caches_rest_on_open_ground() -> void:
+	assert_gt(DataDB.openworld["caches"].size(), 8)
+	for c in DataDB.openworld["caches"]:
+		var p := Vector2(c["at"][0], c["at"][1])
+		assert_true(surface.owns_world(p.x, p.y), "%s is on the open surface" % c["id"])
+		var h := surface.layout.height(p.x, p.y)
+		var slope := maxf(absf(surface.layout.height(p.x + 1.0, p.y) - h), absf(surface.layout.height(p.x, p.y + 1.0) - h))
+		assert_lt(slope, 0.5, "%s slope" % c["id"])
+		assert_gt(h, surface.layout.water_y + 0.2, "%s is dry" % c["id"])
+		surface.ensure_ground(Vector3(p.x, h, p.y))
+		await get_tree().physics_frame
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, h + 12.0, p.y), Vector3(p.x, h - 3.0, p.y))
+		var hit := surface.get_world_3d().direct_space_state.intersect_ray(ray)
+		assert_false(hit.is_empty(), "%s has ground" % c["id"])
+		if not hit.is_empty():
+			assert_almost_eq(float(hit["position"].y), h, 0.4, "%s is not inside or under a structure" % c["id"])

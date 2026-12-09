@@ -85,6 +85,8 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	if forest != null:
 		_strip_items(st)
 		_strip_caches(st)
+	if surface != null:
+		_surface_caches(st)
 	await _slice("esineet")
 	_spawn_start_patches(st)
 	await _slice("alkusienet")
@@ -222,6 +224,8 @@ func _build_surface() -> void:
 	var seed_v := hash(id + "_open") + (int(GameState.world.world_seed) if GameState.world != null else 0)
 	surface.build(data, seed_v, forest, valley, func(x: float, z: float) -> float:
 		return cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), cave.material)
+	surface.make_container = _make_container
+	surface.region_id = id
 	if env != null:
 		env.fog_density = 0.0013   # distant landmarks (city, peaks) stay readable
 
@@ -1285,7 +1289,30 @@ func _spawn_treasure_rooms() -> void:
 
 func _spawn_chests(st: Dictionary) -> void:
 	for c in st["chests"]:
-		_make_container(c)
+		if not c.get("streamed", false):   # open world: OpenSurface shows these while their ground is loaded
+			_make_container(c)
+
+
+## Open world loot (data/openworld.json `caches`): added to the region state once, like the forest caches.
+func _surface_caches(st: Dictionary) -> void:
+	var changes: Dictionary = st["changes"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id) + 23
+	for c in _surface_data().get("caches", []):
+		var key := "open_cache_" + str(c["id"])
+		if changes.has(key):
+			continue
+		changes[key] = true
+		var at := OpenLayout._v2(c["at"])
+		var f := surface.ground(at.x, at.y)
+		var loot: Array = []
+		for _k in int(c["equipment"]):
+			loot.append({"kind": "equip", "id": RegionGen.pick_equipment(rng, int(c["tier"]))})
+		for item_id in c["items"]:
+			loot.append({"kind": "item", "id": str(item_id), "count": int(c["items"][item_id])})
+		var kind := str(c["kind"])
+		(st["chests"] as Array).append({"id": GameState.world.new_id(), "pos": [f.x, f.y, f.z], "yaw": rng.randf() * TAU, "opened": false,
+			"kind": kind, "label": "Chest" if kind == "chest" else "Cache", "contents": loot, "room": "", "streamed": true})
 
 
 func _make_container(c: Dictionary) -> LootChest:
