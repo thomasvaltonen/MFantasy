@@ -94,6 +94,8 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 9.12.2026 Puiden juuritörmäykset seuraavat näkyvää pintaa, ja pelaaja voi kävellä matalien juurien yli.
+
 - 9.12.2026 Pelattavan ulkomaaston ensimmäinen renderöinnin virtautus ja maastosauman korjaus tehty.
 
 - 8.12.2026 **Hiukkastehosteiden vaihtelu (chat-pyyntö):** neljä siluettia kutakin kolmea tehosteperhettä kohti. Hiukkanen valitsee muotonsa syntyessään. Godot-kuvissa tarkistettu, pelitestaamatta.

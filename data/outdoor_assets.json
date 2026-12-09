@@ -3,7 +3,8 @@
  "assets": {
   "ancient_broad_oak": {
    "kind": "tree",
-   "size": 11.0
+   "size": 11.0,
+   "root_height": 0.135
   },
   "spreading_oak": {
    "kind": "tree",

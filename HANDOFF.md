@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Physical tree roots in the playable world (2026-12-09)
+
+- The normal outside world uses the lower triangles of the rendered tree mesh for roots. A shared shape follows each tree's exact rotation, scale, and ground offset. On the streamed strip it follows the trunk collision lifetime. The existing per-asset size and seeded placements are preserved.
+- Godot import and five focused tests passed. The root shape and transform returned after a chunk reload. A 720p player-controller probe walked across a root with forward input, rose 0.48 m while grounded, and returned to ground without jumping. Inspected the screenshot. Scratch logs and capture are under the directory listed in `%TEMP%/mfantasy-current-tree-roots.txt`.
+- Steep faces remain obstacles. Live feel on irregular ground and integration with streamed campaign navigation remain open. No export.
+
 ## First campaign streaming phase and terrain join (2026-12-09)
 
 - The normal outside world streams terrain visuals and vegetation from the existing deterministic layout with load and unload margins. Persistent actors, items, and navmesh baking still have ground collision across the route. Streaming builds collision from vertex data without allocating a render mesh for every chunk. WorldState and the existing content use their original formats.

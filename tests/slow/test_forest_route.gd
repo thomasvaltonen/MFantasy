@@ -48,6 +48,41 @@ func test_collision_is_streamed_around_the_player_only() -> void:
 	assert_lte(forest.streamed_terrain_chunks(), 8, "chunks behind are dropped")
 
 
+func test_root_surface_follows_the_tree_and_survives_streaming() -> void:
+	var ci := 10
+	var position := forest.road_world(ci * ForestRoute.CHUNK + 1.0, 0.0)
+	forest.stream_around(position)
+	var holder := forest._trunk_bodies[ci] as Node3D
+	var trees: Array = forest._chunk_trees[ci]
+	var tree_index := trees.find_custom(func(tree: Array) -> bool: return bool(tree[3]))
+	assert_gte(tree_index, 0)
+	if tree_index < 0:
+		return
+	var trunk := holder.get_child(tree_index) as StaticBody3D
+	var root := trunk.get_node_or_null("Roots") as CollisionShape3D
+	assert_not_null(root)
+	if root == null:
+		return
+	var rendered: Transform3D = trees[tree_index][4]
+	assert_true(root.global_transform.is_equal_approx(forest.global_transform * rendered))
+	var shape := root.shape as ConcavePolygonShape3D
+	var faces := shape.get_faces()
+	assert_gt(faces.size(), 0)
+	var art := Outdoor._mesh_of(Outdoor.MESHY + Outdoor.FOREST_TREE + ".glb")
+	assert_lt(faces.size(), art.get_faces().size() / 4)
+
+	forest.stream_around(forest.road_world(40.0, 0.0))
+	assert_false(forest._trunk_bodies.has(ci))
+	await get_tree().process_frame
+	assert_false(is_instance_valid(root))
+
+	forest.stream_around(position)
+	var restored_holder := forest._trunk_bodies[ci] as Node3D
+	var restored := restored_holder.get_child(tree_index).get_node("Roots") as CollisionShape3D
+	assert_eq(restored.shape, shape)
+	assert_true(restored.global_transform.is_equal_approx(forest.global_transform * rendered))
+
+
 ## Metsän huoneet (docs/plans/world/suunnitelma_metsa_hauska.md): jokaiseen aukioon johtaa sivupolku, jolla ei kasva puita; aukio on puuton ja
 ## latvusaukko (ei jättipuuta r + 6 m sisällä); salissa vain jättipuita; tasoitettu huone on tasainen.
 func test_rooms_have_open_side_paths_and_clear_clearings() -> void:

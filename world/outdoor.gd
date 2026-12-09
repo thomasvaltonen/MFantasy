@@ -292,7 +292,7 @@ func _add_mmi(mesh: Mesh, xforms: Array, shadows: bool, vis_begin: float, vis_en
 	add_child(mmi)
 
 
-func _trunk(pos: Vector3, radius: float, height: float) -> void:
+func _trunk(pos: Vector3, radius: float, height: float, id: String, visual: Transform3D) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	var cs := CollisionShape3D.new()
@@ -303,6 +303,7 @@ func _trunk(pos: Vector3, radius: float, height: float) -> void:
 	cs.position.y = height * 0.5
 	body.add_child(cs)
 	body.position = pos
+	TreeRoots.attach(body, id, visual)
 	add_child(body)
 
 
@@ -366,8 +367,9 @@ func _forest() -> void:
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)
 			if not per.has(name_v):
 				per[name_v] = []
-			(per[name_v] as Array).append(Transform3D(basis, g + Vector3(0, _base_offset(MESHY + name_v + ".glb") * size_v - 0.25, 0)))
-			_trunk(g, clampf(size_v * 0.035, 0.25, 1.0), minf(size_v, 20.0) * 0.5)
+			var visual := Transform3D(basis, g + Vector3.UP * (_base_offset(MESHY + name_v + ".glb") * size_v - 0.25))
+			(per[name_v] as Array).append(visual)
+			_trunk(g, clampf(size_v * 0.035, 0.25, 1.0), minf(size_v, 20.0) * 0.5, name_v, visual)
 			stats["trees"] += 1
 			n_here += 1
 		if n_here >= 2:

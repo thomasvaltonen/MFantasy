@@ -40,7 +40,7 @@ var side_paths: Array = []    ## [[a: Vector2, b: Vector2], ...] paikallisina, l
 var _noise := FastNoiseLite.new()
 var _path_noise := FastNoiseLite.new()
 var _thicket := FastNoiseLite.new()
-var _chunk_trees: Dictionary = {}     # chunk index -> Array[[Vector3 pos, float radius, float height]]
+var _chunk_trees: Dictionary = {}     # chunk index -> Array[[ground, trunk radius, half height, giant, visual transform]]
 var _terrain_bodies: Dictionary = {}  # chunk index -> StaticBody3D
 var _terrain_visuals: Dictionary[int, MeshInstance3D] = {}
 var _vegetation_visuals: Dictionary[int, Node3D] = {}
@@ -357,11 +357,12 @@ func _layout_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> Dic
 		var id: String = ids[rng.randi() % ids.size()]
 		var sz := float(Outdoor.asset_defs()[id]["size"]) * (rng.randf_range(3.0, 3.5) if in_hall else rng.randf_range(2.2, 3.0) if giant else rng.randf_range(0.55, 0.9))
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sz)
-		var y := height_at(x, z)
+		var ground := Vector3(x, height_at(x, z), z)
+		var visual := Transform3D(b, ground + Vector3.UP * (Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1))
 		if not per.has(id):
 			per[id] = []
-		(per[id] as Array).append(Transform3D(b, Vector3(x, y + Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1, z)))
-		list.append([Vector3(x, y, z), clampf(sz * 0.035, 0.25, 1.2), minf(sz, 24.0) * 0.5, giant, sz * 0.085 if giant else 0.0])   # jättipuulla juurakon levyinen tyvi (ei kävellä juurien läpi)
+		(per[id] as Array).append(visual)
+		list.append([ground, clampf(sz * 0.035, 0.25, 1.2), minf(sz, 24.0) * 0.5, giant, visual])
 		stats["trees"] += 1
 		if thick:   # tiheikön pensaskerros: rungot katoavat pensaisiin, tiheikkö on näkyvä seinä
 			for _k in 2:
@@ -452,15 +453,8 @@ func stream_around(pos_w: Vector3) -> void:
 				cs2.shape = cyl
 				cs2.position.y = float(tr[2])
 				b.add_child(cs2)
-				if (tr as Array).size() > 4 and float(tr[4]) > 0.0:
-					var cs3 := CollisionShape3D.new()
-					var root_cyl := CylinderShape3D.new()
-					root_cyl.radius = float(tr[4])
-					root_cyl.height = 2.4
-					cs3.shape = root_cyl
-					cs3.position.y = 0.6
-					b.add_child(cs3)
 				b.position = tr[0]
+				TreeRoots.attach(b, Outdoor.FOREST_TREE, tr[4])
 				holder.add_child(b)
 			add_child(holder)
 			_trunk_bodies[ci] = holder
