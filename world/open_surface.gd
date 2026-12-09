@@ -52,6 +52,7 @@ var _tick := 0.0
 var _world: WorldState
 var _warm: Array = []     ## encounter model scenes held in memory
 var _warm_probes: Array = []
+var _warm_queue: Array = []   ## [species, model path]
 
 
 func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, edge_floor: Callable, cave_material: ShaderMaterial) -> void:
@@ -101,8 +102,8 @@ func _load_meshes() -> void:
 			_rock_meshes.append(m)
 
 
-## One hidden member of every encounter species is built during the loading screen: the first meeting does not stall
-## on model import, animation retargeting or material setup.
+## One hidden member of every encounter species is built early: the first meeting does not stall on model import,
+## animation retargeting or material setup. The model files load on a background thread and one probe is built per frame.
 func _warm_encounters() -> void:
 	if _world == null:
 		return
@@ -115,18 +116,32 @@ func _warm_encounters() -> void:
 		var model := str(DataDB.monsters[species]["model"])
 		var path := str(DataDB.models.get(model, {}).get("scene", ""))
 		if path != "" and ResourceLoader.exists(path):
-			_warm.append(load(path))
-		var probe := Enemy.new()
-		probe.monster_id = species
-		probe.process_mode = Node.PROCESS_MODE_DISABLED
-		probe.visible = false
-		probe.position = Vector3(0.0, -500.0, 0.0)
-		add_child(probe)
-		for group in probe.get_groups():
-			probe.remove_from_group(group)   # a prop, not a creature: nothing may count or target it
-		probe.collision_layer = 0
-		probe.collision_mask = 0
-		_warm_probes.append(probe)
+			ResourceLoader.load_threaded_request(path)
+		else:
+			path = ""
+		_warm_queue.append([species, path])
+
+
+func _warm_step() -> void:
+	_drop_probes()   # last frame's probe has done its work
+	if _warm_queue.is_empty():
+		return
+	var path: String = _warm_queue[0][1]
+	if path != "":
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		_warm.append(ResourceLoader.load_threaded_get(path))
+	var probe := Enemy.new()
+	probe.monster_id = str(_warm_queue.pop_front()[0])
+	probe.process_mode = Node.PROCESS_MODE_DISABLED
+	probe.visible = false
+	probe.position = Vector3(0.0, -500.0, 0.0)
+	add_child(probe)
+	for group in probe.get_groups():
+		probe.remove_from_group(group)   # a prop, not a creature: nothing may count or target it
+	probe.collision_layer = 0
+	probe.collision_mask = 0
+	_warm_probes.append(probe)
 
 
 func _drop_probes() -> void:
@@ -180,12 +195,12 @@ func tile_ready(pos: Vector3) -> bool:
 func _process(delta: float) -> void:
 	if layout == null:
 		return
+	if not _warm_queue.is_empty() or not _warm_probes.is_empty():
+		_warm_step()
 	if player == null or not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node3D
 		if player == null:
 			return
-	if not _warm_probes.is_empty():
-		_drop_probes()
 	_poll_far()
 	stream_around(player.global_position)
 	_tick -= delta
