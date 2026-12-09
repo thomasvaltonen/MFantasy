@@ -27,15 +27,18 @@ func _process(delta: float) -> void:
 	if hud.busy() or Instinct.speaking:
 		return
 	var guide := hud._root.get_node_or_null("GuideHint") as Control
-	if guide != null and guide.visible:
-		return   # alkuohje puhuu: vihje odottaa vuoroaan
+	var guide_visible := guide != null and guide.visible
 	var cfg: Dictionary = DataDB.hints
 	var ctx := run.ctx()
 	for h in cfg.get("hints", []):
 		var key := "hint_" + str(h["id"])
-		if run.discovered.has(key) or (GameState.hold_evolution_prompt and not bool(h.get("in_guide", false))):
+		var in_guide := bool(h.get("in_guide", false))
+		var urgent := bool(h.get("now", false))
+		if run.discovered.has(key) or (GameState.hold_evolution_prompt and not in_guide):
 			continue
-		if not bool(h.get("now", false)) and (_gap > 0.0 or hud.quiet_for() < float(cfg.get("quiet_s", 20.0))):
+		if guide_visible and not (urgent and in_guide):
+			continue
+		if not urgent and (_gap > 0.0 or hud.quiet_for() < float(cfg.get("quiet_s", 20.0))):
 			continue
 		var ok := Conditions.evaluate(h["when"], ctx) if h.has("when") else _state(str(h["state"]), player, run)
 		if not ok:

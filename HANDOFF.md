@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## M1.7 opening guide and urgent hints (2026-12-09)
+
+- The player is taking over route and stealth playtesting. Keep route probes parked pending player feedback.
+- Hints marked both urgent and allowed during the guide can appear while a guide line is visible. Routine hints still wait. Import and test_rest_hint (2 tests) passed. Inspected a 720p capture with larger notices enabled and both lines visible. Godot emitted shutdown resource diagnostics.
+- Scratch: %TEMP%/mfantasy-guide-hints-e2a467c6823a4f21bd3cfc509362ba5b/. Focused command: node tools/run_tests.js fast test_rest_hint.gd. First-hour progression timing remains open.
+
 ## M0.5 final-segment stall comparison (2026-12-09)
 
 - In saved full-route logs, 16/45 (seed 1) and 5/28 (seed 2) final-leg raw windows ended within 4 m of a recorded stall. At 12 m the counts were 19/45 and 5/28. The nearest stalls across seeds were 4.15 m apart. Endpoint distance cannot establish when damage accumulated.
