@@ -36,6 +36,7 @@ var road_end := INF           ## tien mutkittelu loppuu tähän x:ään
 ## (jättipuut vähintään r + 7 m päässä); sali (hall) = vain isoja jättipuita väljästi; flat = tasoitettu maa (leiri). Jokaiseen johtaa sivupolku tieltä.
 var rooms: Array = []
 var side_paths: Array = []    ## [[a: Vector2, b: Vector2], ...] paikallisina, laskettu buildissa
+var exits: Array = []         ## openworld branches leaving the road: [[x, offset, x, offset], ...]
 
 var _noise := FastNoiseLite.new()
 var _path_noise := FastNoiseLite.new()
@@ -60,6 +61,8 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 		var c := room_center(rm)
 		var sx := float(rm["x"]) - absf(float(rm["off"])) * 0.45   # polku lähtee tieltä hieman ennen huonetta ja kaartaa sinne vinosti
 		side_paths.append([Vector2(sx, path_z(sx)), c])
+	for e in exits:
+		side_paths.append([Vector2(float(e[0]), path_z(float(e[0])) + float(e[1])), Vector2(float(e[2]), path_z(float(e[2])) + float(e[3]))])
 	var chunks := int(ceil(length / CHUNK))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v

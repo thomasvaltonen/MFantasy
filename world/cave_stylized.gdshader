@@ -7,6 +7,7 @@ uniform vec3 ceil_col : source_color = vec3(0.10, 0.10, 0.13);
 uniform vec3 accent_col : source_color = vec3(0.34, 0.30, 0.26);
 uniform vec3 sand_col : source_color = vec3(0.6, 0.53, 0.38);   // ulkoalue: alavan maan lattia on hiekkaa
 uniform float sand_y = -1000.0;     // alle tämän lattia on hiekkaa (-1000 = pois)
+uniform float snow_y = 100000.0;   // open world: above this the ground is snow
 uniform float rock_y = 1000.0;      // ulkoalue: tämän yläpuolella maa on paljasta kalliota (vuori; 1000 = pois)
 uniform vec2 path_pts[8];           // ulkoalueen reitin keskilinja (xz), path_n = pisteiden määrä (0 = ei reittiä)
 uniform int path_n = 0;
@@ -124,6 +125,10 @@ void fragment() {
 	col_w *= 1.0 + strata * (sin(wpos.y * 2.2 + fbm(wpos * 0.15) * 4.0) * 0.5);
 	vec3 col_c = paint(mix(ceil_col, edge_ceil, ef), wpos, 9.0);
 	vec3 col = mix(col_w, col_f, up);
+	if (snow_y < 99999.0) {
+		float snow = smoothstep(snow_y - 4.0, snow_y + 9.0, wpos.y + (fbm(wpos * 0.07) - 0.5) * 18.0);
+		col = mix(col, vec3(0.62, 0.66, 0.72) * (0.9 + 0.2 * fbm(wpos * 0.3)), snow * smoothstep(0.35, 0.8, n.y));
+	}
 	col = mix(col, col_c, down);
 	for (int i = 0; i < 4; i++) {
 		if (i >= dark_n) break;

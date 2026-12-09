@@ -58,6 +58,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 		_build_strip()
 	_compute_arrivals()
 	_spawn_outdoor()
+	_build_surface()
 	_spawn_space_features()
 	_setup_blends()
 	_setup_passage_dark()
@@ -153,6 +154,7 @@ func _build_strip() -> void:
 	forest.start_straight = float(f.get("start_straight", 0.0))
 	forest.start_blend = float(f.get("start_blend", 0.0))
 	forest.road_end = float(f.get("road_end", INF))
+	forest.exits = _surface_exits()
 	forest.end_flat = {"x": float(f["village_x"]), "r": float(f.get("village_flat", 36.0)), "blend": 12.0}
 	var pass_p := Vector2(float(f["pass"][0]), float(f["pass"][1]))
 	# luolakentän verkko ulottuu rajan yli kokonaisiin paloihin asti (CaveGen: palan leveys = solu x palan solut): kaista alkaa verkon reunasta
@@ -180,9 +182,48 @@ func _build_strip() -> void:
 	add_child(forest)
 	forest.build(float(f["length"]), hash(id + "_strip") + (int(GameState.world.world_seed) if GameState.world != null else 0))
 	forest.stream_around(forest.position)
-	forest.add_edges(true)
+	if _surface_data().is_empty():
+		forest.add_edges(true)
 	if not decor_only:
 		open_strip = forest
+
+
+var surface: OpenSurface   ## the open world around the valley and the road (data/openworld.json)
+
+
+func _surface_data() -> Dictionary:
+	return DataDB.openworld if str(DataDB.openworld.get("region", "")) == id else {}
+
+
+## Branches that leave the forest road: the strip part of each open world road becomes a side path through the thicket.
+func _surface_exits() -> Array:
+	var out: Array = []
+	for r in _surface_data().get("roads", []):
+		var pts: Array = r["points"]
+		for i in pts.size() - 1:
+			if pts[i] is Dictionary and pts[i + 1] is Dictionary:
+				var a: Array = pts[i]["strip"]
+				var b: Array = pts[i + 1]["strip"]
+				out.append([a[0], a[1], b[0], b[1]])
+	return out
+
+
+func _build_surface() -> void:
+	var data := _surface_data()
+	if data.is_empty() or forest == null:
+		return
+	var span := float(def["cave"].get("cell", 0.7)) * float(def["cave"].get("chunk", 16))
+	var lo := Vector2(cave.sdf.bounds_min.x, cave.sdf.bounds_min.z)
+	var size := Vector2(cave.sdf.bounds_max.x - cave.sdf.bounds_min.x, cave.sdf.bounds_max.z - cave.sdf.bounds_min.z)
+	var valley := Rect2(lo, Vector2(ceilf(size.x / span), ceilf(size.y / span)) * span)
+	surface = OpenSurface.new()
+	surface.name = "OpenSurface"
+	add_child(surface)
+	var seed_v := hash(id + "_open") + (int(GameState.world.world_seed) if GameState.world != null else 0)
+	surface.build(data, seed_v, forest, valley, func(x: float, z: float) -> float:
+		return cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), cave.material)
+	if env != null:
+		env.fog_density = 0.0013   # distant landmarks (city, peaks) stay readable
 
 
 ## Kylän keskipiste tien päässä (maailman koordinaatit).
@@ -446,6 +487,11 @@ func _spawn_space_features() -> void:
 static func water_level_at(tree: SceneTree, p: Vector3) -> float:
 	for n in tree.get_nodes_in_group("water"):
 		var m := n as Node3D
+		if m is OpenWater:
+			var level := (m as OpenWater).level_at(p)
+			if level > -INF:
+				return level
+			continue
 		if m == null or not m.has_meta("water_r"):
 			continue
 		var off := Vector2(p.x - m.global_position.x, p.z - m.global_position.z)
@@ -547,6 +593,8 @@ func _top() -> float:
 
 ## Lattia pisteessä (x, z) annetun korkeusvihjeen kohdalta (hint alkaa ilmasta ja haku etenee alaspäin): oikea kerros myös monikerroksisissa tiloissa.
 func floor_near(x: float, z: float, hint: float) -> Vector3:
+	if surface != null and surface.owns_world(x, z):
+		return surface.ground(x, z)
 	if forest != null and forest.owns_world(x, z):
 		return floor_at(x, z)
 	return Vector3(x, cave.sdf.floor_y(x, z, minf(hint, _top()), cave.sdf.bounds_min.y), z)
@@ -591,6 +639,8 @@ func _solid_under(p: Vector3) -> bool:
 
 
 func floor_at(x: float, z: float) -> Vector3:
+	if surface != null and surface.owns_world(x, z):
+		return surface.ground(x, z)
 	if forest != null and forest.owns_world(x, z):
 		var g: Variant = forest.ground_world(x, z)
 		return g if g != null else Vector3(x, -INF, z)

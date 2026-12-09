@@ -855,7 +855,9 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 ## Metsätiellä ei ole navigointiverkkoa (vain kylän aukiolla): siellä kuljetaan suoraan, eikä verkon puuttumista tulkita jumiksi tai saavuttamattomuudeksi.
 func _open_ground() -> bool:
 	var strip := Region.open_strip
-	if strip == null or not is_instance_valid(strip) or not strip.owns_world(global_position.x, global_position.z):
+	var open := OpenSurface.active
+	var on_strip := strip != null and is_instance_valid(strip) and strip.owns_world(global_position.x, global_position.z)
+	if not on_strip and not (open != null and is_instance_valid(open) and open.owns_world(global_position.x, global_position.z)):
 		return false
 	var nmap := nav.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(nmap) == 0:

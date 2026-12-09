@@ -25,6 +25,7 @@ var community: Dictionary = {}
 var audio: Dictionary = {}
 var dialogue: Dictionary = {}
 var outdoor_chunks: Dictionary = {}
+var openworld: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -60,6 +61,7 @@ func _ready() -> void:
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
 	outdoor_chunks = _load_json("res://data/outdoor_chunks.json")
+	openworld = _load_json("res://data/openworld.json")
 	var life := _load_json("res://data/outdoor_life.json")
 	regions["extra"] = life.get("extra", {})
 	for rid in life.get("patch", {}):
@@ -92,6 +94,7 @@ func _ready() -> void:
 	_validate_props()
 	_validate_outdoor_chunks()
 	_validate_outdoor_encounters()
+	_validate_openworld()
 	_validate_survival()
 	errors.append_array(Quests.validate())
 	errors.append_array(Dialogue.validate_all(dialogue))
@@ -180,6 +183,35 @@ func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 	for k in keys:
 		if not d.has(k):
 			errors.append("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])
+
+
+func _validate_openworld() -> void:
+	if not openworld.has_all(["region", "bounds", "roads", "rivers", "structures", "sites", "encounters", "areas", "flats"]):
+		errors.append("openworld.json is missing a required section")
+		return
+	var b: Array = openworld["bounds"]
+	var bounds := Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+	var ids := {}
+	for r in openworld["roads"]:
+		if ids.has(r["id"]) or (r["points"] as Array).size() < 2:
+			errors.append("openworld road %s: duplicate id or too few points" % r["id"])
+		ids[r["id"]] = true
+		for p in r["points"]:
+			if p is Array and not bounds.has_point(Vector2(float(p[0]), float(p[1]))):
+				errors.append("openworld road %s leaves the bounds" % r["id"])
+	for br in openworld.get("bridges", []):
+		if not ids.has(br["road"]) or int(br["river"]) >= (openworld["rivers"] as Array).size():
+			errors.append("openworld bridge refers to a missing road or river")
+	for s in openworld["structures"]:
+		if str(s["kind"]) not in OpenSites.KINDS:
+			errors.append("openworld structure kind unknown: %s" % s["kind"])
+	for id in openworld["encounters"]:
+		var e: Dictionary = openworld["encounters"][id]
+		if not monsters.has(e["species"]):
+			errors.append("openworld encounter %s: unknown species" % id)
+	for id in openworld["sites"]:
+		if not (openworld["sites"][id] as Dictionary).has_all(["position", "role", "height", "clearance", "label", "description"]):
+			errors.append("openworld site %s is missing a field" % id)
 
 
 func _validate_outdoor_chunks() -> void:
