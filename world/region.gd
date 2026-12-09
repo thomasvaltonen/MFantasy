@@ -225,6 +225,7 @@ func _build_surface() -> void:
 	surface.build(data, seed_v, forest, valley, func(x: float, z: float) -> float:
 		return cave.sdf.floor_y(x, z, _top(), cave.sdf.bounds_min.y), cave.material)
 	surface.make_container = _make_container
+	surface.add_navigation(nav_maps)
 	surface.region_id = id
 	if env != null:
 		env.fog_density = 0.0013   # distant landmarks (city, peaks) stay readable
@@ -1791,6 +1792,27 @@ static func nav_class(radius: float, height: float) -> int:
 	return NAV_CLASSES.size() - 1
 
 
+## Bake settings of one size class (also used by OpenNav).
+static func make_nav_mesh(i: int) -> NavigationMesh:
+	var nm := NavigationMesh.new()
+	nm.agent_radius = float(NAV_CLASSES[i]["r"])
+	nm.agent_height = float(NAV_CLASSES[i]["h"])
+	nm.agent_max_slope = float(NAV_CLASSES[i].get("slope", 50.0))   # karkea 1 m ruudukko ei esitä jyrkkää rinnettä: matalampi rinneraja
+	# Askelkorkeus 0,75 kaikille luokille: sen laskeminen olennon nousukorkeuteen (0,5) katkaisi r3:n yhteyksiä (testi test_connectivity: pesiä ja esineitä jäi saavuttamattomiin),
+	# eli verkon pitää sallia pidemmät nousut kuin askelnosto; rinteet ja nousut hoitaa lattian kaltevuus (floor_max_angle) ja jatkuva liike.
+	nm.agent_max_climb = 0.75
+	nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
+	nm.filter_low_hanging_obstacles = false
+	nm.filter_ledge_spans = false
+	nm.filter_walkable_low_height_spans = true
+	nm.region_min_size = 4.0
+	nm.region_merge_size = 20.0
+	nm.cell_height = 0.25
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	return nm
+
+
 func _bake_navigation() -> void:
 	var src := NavigationMeshSourceGeometryData3D.new()
 	var probe := NavigationMesh.new()
@@ -1811,23 +1833,7 @@ func _bake_navigation() -> void:
 	for zi in zones.size():
 		for i in NAV_CLASSES.size():
 			await _slice("navigointi: luokka " + str(i))
-			var nm := NavigationMesh.new()
-			nm.agent_radius = float(NAV_CLASSES[i]["r"])
-			nm.agent_height = float(NAV_CLASSES[i]["h"])
-			var slope_i := float(NAV_CLASSES[i].get("slope", 50.0))   # karkea 1 m ruudukko ei esitä jyrkkää rinnettä: matalampi rinneraja
-			nm.agent_max_slope = slope_i
-			# Askelkorkeus 0,75 kaikille luokille: sen laskeminen olennon nousukorkeuteen (0,5) katkaisi r3:n yhteyksiä (testi test_connectivity: pesiä ja esineitä jäi saavuttamattomiin),
-			# eli verkon pitää sallia pidemmät nousut kuin askelnosto; rinteet ja nousut hoitaa lattian kaltevuus (floor_max_angle) ja jatkuva liike.
-			nm.agent_max_climb = 0.75
-			nm.cell_size = float(NAV_CLASSES[i].get("cell", 0.25))   # leveät verkot karkeammalla ruudukolla (vähemmän päällekkäisiä reunoja)
-			nm.filter_low_hanging_obstacles = false
-			nm.filter_ledge_spans = false
-			nm.filter_walkable_low_height_spans = true
-			nm.region_min_size = 4.0
-			nm.region_merge_size = 20.0
-			nm.cell_height = 0.25
-			nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-			nm.geometry_collision_mask = 1
+			var nm := make_nav_mesh(i)
 			if (zones[zi] as AABB).has_volume():
 				nm.filter_baking_aabb = zones[zi]
 			if async_build:

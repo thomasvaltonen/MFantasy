@@ -73,4 +73,4 @@ Format: question, chosen default, how to change it.
 36. **Paikannimet** ruudun ilmoituksissa ja kartalla (`openworld.json` `areas`) ovat osin agentin keksimiä luonnoksen pohjalta. Oletus: pidetään.
 37. **Mittakaava:** reittien pituudet 95–861 m, ensimmäinen silmukka metsätien kanssa noin 1 km. Oletus: ei muuteta ennen pelitestiä.
 38. **Palkinnot:** uusi paikka ja merkinnän tutkiminen antavat havainnon kokemuksen (`discovery_xp_observation`), kätköjä 11 joista 3 näkyvää arkkua (arkku antaa myös taitopisteen). Oletus: pidetään; tasapainoa ei ole mitattu pelaajan etenemistä vasten.
-39. **Kokoluokkien navigointi pinnalla puuttuu** (ks. päätösloki 10.12.). Oletus: tehdään seuraavassa vaiheessa.
+39. **Ratkaistu 10.12.:** kävelyverkko kohtaamispaikkojen ympärillä (`world/open_nav.gd`).

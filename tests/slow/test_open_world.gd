@@ -174,3 +174,50 @@ func test_each_cache_has_a_walkable_way_from_a_route() -> void:
 				blocked += 1
 			prev = h
 		assert_eq(blocked, 0, "%s: %.0f m from the nearest route" % [c["id"], near.distance_to(at)])
+
+
+func test_walking_meshes_cover_encounters_and_go_round_walls() -> void:
+	var maps: Array = [surface.get_world_3d().navigation_map]
+	for i in range(1, Region.NAV_CLASSES.size()):
+		var m := NavigationServer3D.map_create()
+		NavigationServer3D.map_set_active(m, true)
+		NavigationServer3D.map_set_cell_size(m, float(Region.NAV_CLASSES[i]["cell"]))
+		NavigationServer3D.map_set_cell_height(m, NavigationServer3D.map_get_cell_height(maps[0]))
+		maps.append(m)
+	surface.add_navigation(maps)
+	var nav := surface.navigation
+	for i in nav.areas.size():
+		for j in range(i + 1, nav.areas.size()):
+			assert_false((nav.areas[i]["rect"] as Rect2).intersects(nav.areas[j]["rect"]), "no shared ground")
+	var todo: Array = []
+	for id in DataDB.openworld["encounters"]:
+		var e: Dictionary = DataDB.openworld["encounters"][id]
+		if str(e["species"]) in ["ork", "earth_golem", "helmed_skeleton"]:
+			todo.append(surface.ground(e["position"][0], e["position"][1]))
+	for at: Vector3 in todo:
+		var guard := 0
+		while not nav.ready_at(at) and guard < 2000:
+			guard += 1
+			nav.step(at)
+			await get_tree().process_frame
+		assert_true(nav.ready_at(at), "mesh baked around %s" % at)
+	for _i in 30:
+		await get_tree().physics_frame
+	var golem: Array = DataDB.openworld["encounters"].values().filter(func(e: Dictionary) -> bool: return e["species"] == "earth_golem")[0]["position"]
+	for at: Vector3 in todo:
+		var big := Vector2(at.x - golem[0], at.z - golem[1]).length() < 1.0   # only the large creature needs the wide meshes
+		for m: RID in (maps if big else maps.slice(0, 1)):
+			var cp := NavigationServer3D.map_get_closest_point(m, at)
+			assert_lt(Vector2(cp.x - at.x, cp.z - at.z).length(), 2.5, "its size class can stand at the encounter %s" % at)
+	# from the camp's middle to a point beyond its palisade the path has to use a gate
+	var camp := surface.ground(212.0, 280.0)
+	var outside := surface.ground(212.0 + 4.0, 312.0)
+	var path := NavigationServer3D.map_get_path(maps[0], camp, outside, true)
+	var length := 0.0
+	for i in path.size() - 1:
+		length += path[i].distance_to(path[i + 1])
+	assert_gt(path.size(), 1)
+	assert_lt(path[path.size() - 1].distance_to(outside), 2.0, "reaches the other side")
+	assert_gt(length, camp.distance_to(outside) * 1.1, "goes round through a gate")
+	for i in range(1, maps.size()):
+		NavigationServer3D.free_rid(maps[i])

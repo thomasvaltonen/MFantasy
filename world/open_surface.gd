@@ -46,6 +46,7 @@ var _sites_live := {}
 var _caches_live := {}    ## container id -> node
 var make_container: Callable   ## Region._make_container
 var region_id := ""
+var navigation: OpenNav
 var _encounters_live := {}
 var _folk_live := {}
 var _tick := 0.0
@@ -83,6 +84,12 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	stats["structures"] = sites.count
 	_far_task = WorkerThreadPool.add_task(_build_far)
 	active = self
+
+
+func add_navigation(maps: Array) -> void:
+	navigation = OpenNav.new()
+	add_child(navigation)
+	navigation.setup(self, get_node("Structures"), maps)
 
 
 func _load_meshes() -> void:
@@ -203,6 +210,8 @@ func _process(delta: float) -> void:
 			return
 	_poll_far()
 	stream_around(player.global_position)
+	if navigation != null:
+		navigation.step(player.global_position)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.5

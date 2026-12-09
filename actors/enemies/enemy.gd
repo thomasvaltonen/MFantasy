@@ -245,7 +245,7 @@ func _sound_path_len(straight: float) -> float:
 	_snd_t = now
 	_snd_len = straight
 	var map := nav.get_navigation_map() if nav != null else RID()
-	if map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0:
+	if map.is_valid() and NavigationServer3D.map_get_iteration_id(map) > 0 and not _open_ground(_player.global_position):
 		var path := NavigationServer3D.map_get_path(map, global_position, _player.global_position, true)
 		if path.size() >= 2:
 			var len := 0.0
@@ -853,7 +853,8 @@ func _measure_spin(p: Vector3, delta: float) -> void:
 
 
 ## Metsätiellä ei ole navigointiverkkoa (vain kylän aukiolla): siellä kuljetaan suoraan, eikä verkon puuttumista tulkita jumiksi tai saavuttamattomuudeksi.
-func _open_ground() -> bool:
+## Avoimella pinnalla verkko on vain kohtaamispaikkojen ympärillä (OpenNav): jos kohde `to` on sen ulkopuolella, kuljetaan suoraan.
+func _open_ground(to := Vector3.INF) -> bool:
 	var strip := Region.open_strip
 	var open := OpenSurface.active
 	var on_strip := strip != null and is_instance_valid(strip) and strip.owns_world(global_position.x, global_position.z)
@@ -863,7 +864,12 @@ func _open_ground() -> bool:
 	if NavigationServer3D.map_get_iteration_id(nmap) == 0:
 		return true
 	var cp := NavigationServer3D.map_get_closest_point(nmap, global_position)
-	return Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 2.0
+	if Vector2(cp.x - global_position.x, cp.z - global_position.z).length() > 2.0:
+		return true
+	if to == Vector3.INF or on_strip:
+		return false
+	var goal := NavigationServer3D.map_get_closest_point(nmap, to)
+	return Vector2(goal.x - to.x, goal.z - to.z).length() > 2.5
 
 
 func _move_to(p: Vector3, speed: float, delta: float) -> void:
@@ -892,7 +898,7 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	var d := Vector3.ZERO
 	var branch := "none"
 	var nmap := nmap0
-	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty() and not _open_ground()
+	var has_mesh := NavigationServer3D.map_get_iteration_id(nmap) > 0 and not NavigationServer3D.map_get_regions(nmap).is_empty() and not _open_ground(p)
 	if flat < 1.2 or not has_mesh:   # lähellä tai ei verkkoa lainkaan (testimaailma, ensimmäinen kuva): suoraan
 		d = p - global_position
 		branch = "direct"
