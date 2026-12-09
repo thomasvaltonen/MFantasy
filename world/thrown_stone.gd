@@ -14,10 +14,12 @@ var _len := 0.5
 var _arc := 1.0
 var _down := false
 var _mesh: MeshInstance3D
+var scented := false
 
 
-static func launch(parent: Node, from: Vector3, to: Vector3) -> ThrownStone:
+static func launch(parent: Node, from: Vector3, to: Vector3, p_scented := false) -> ThrownStone:
 	var s := ThrownStone.new()
+	s.scented = p_scented
 	s._from = from
 	s._to = to + Vector3(0, 0.06, 0)
 	var d := from.distance_to(to)
@@ -61,8 +63,9 @@ func _process(delta: float) -> void:
 
 func _land() -> void:
 	_down = true
-	Sfx.play_at("step_stone", global_position, 8.0, 0.0)
-	get_tree().create_timer(0.14, false).timeout.connect(func() -> void: Sfx.play_at("step_stone", global_position, 3.0, 0.0, 1.35))
+	Sfx.play_at("step_stone", global_position, -9.0 if scented else 8.0, 0.0)
+	if not scented:
+		get_tree().create_timer(0.14, false).timeout.connect(func() -> void: Sfx.play_at("step_stone", global_position, 3.0, 0.0, 1.35))
 	var dust := CPUParticles3D.new()
 	dust.one_shot = true
 	dust.explosiveness = 1.0
@@ -79,8 +82,9 @@ func _land() -> void:
 	dust.angle_min = -18.0
 	dust.angle_max = 18.0
 	var fade := Gradient.new()
-	fade.set_color(0, Color(0.91, 0.84, 0.74, 0.0))
-	fade.add_point(0.13, Color(0.91, 0.84, 0.74, 0.66))
+	var tint := Color(0.72, 0.34, 0.24) if scented else Color(0.91, 0.84, 0.74)
+	fade.set_color(0, Color(tint, 0.0))
+	fade.add_point(0.13, Color(tint, 0.66))
 	fade.set_color(fade.get_point_count() - 1, Color(0.8, 0.73, 0.64, 0.0))
 	dust.color_ramp = fade
 	var p := QuadMesh.new()

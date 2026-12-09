@@ -18,6 +18,8 @@
 
 - M1.2: move prompts match floor dragging, meal inspection uses the same duration as the actual action, and visible evolution paths show applicable diet progress. Import and two focused assertions suites passed. In a windowed menu probe the expected progress label appeared. Live readability and meal pacing remain for playtest.
 
+- M1.3: first hidden skill slice uses the carried resource and the existing throw, then redirects hungry investigation through scent. Bare-handled throws and other standard uses retain their normal behavior. Import, the focused unlock-and-impact test, and a headless control/variant AI probe passed. Natural discovery and readability still need a live check. Probe in %TEMP%/mfantasy-scent-20261209/.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

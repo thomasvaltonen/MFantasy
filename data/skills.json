@@ -1231,6 +1231,20 @@
    "throw_range_mult": 0.05
   }
  },
+ "scent_stone": {
+  "name": "Scent Stone",
+  "type": "passive",
+  "max_level": 1,
+  "desc": "Throw a stone while sneaking with a body in tow. It lands quietly and leaves a scent that can draw hungry predators.",
+  "unlock": {
+   "counter": "sneak_drag_throws",
+   "gte": 3
+  },
+  "effects": {
+   "scent_throw": 1.0
+  },
+  "hidden": true
+ },
  "light_sleeper": {
   "name": "Light Sleeper",
   "type": "passive",

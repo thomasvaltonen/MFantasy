@@ -283,12 +283,23 @@ func _try_throw() -> void:
 	facing = atan2(-flat.x, -flat.z)
 	_anim_lock = 0.35
 	_play("Punch_Cross", 1.7, 0.05, true)
-	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land)
+	var carrying_scent := sneaking and is_carrying() and is_instance_valid(_carry.source)
+	var scented := carrying_scent and mod("scent_throw") > 0.0
+	var world := GameState.world
+	var region := world.current_region if world != null else ""
+	var stone := ThrownStone.launch(get_parent(), from + flat * 0.35, land, scented)
 	stone.landed.connect(func(at: Vector3) -> void:
+		if world != GameState.world or (world != null and region != world.current_region):
+			return
 		_stone_hits(at)
-		Awareness.broadcast(get_tree(), "noise", at, self, "")
+		if scented:
+			GameState.note_drag_scent(at, region)
+		else:
+			Awareness.broadcast(get_tree(), "noise", at, self, "")
 		_stone_strikes(from, at, float(t.get("strike_margin_m", 0.4))))
 	run.add_counter("stones_thrown", 1.0)
+	if carrying_scent:
+		run.add_counter("sneak_drag_throws", 1.0)
 
 
 func _ground_aim(range_m: float) -> Dictionary:
