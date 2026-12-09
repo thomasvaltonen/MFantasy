@@ -1,0 +1,116 @@
+class_name OutdoorChunkGrid
+extends Node3D
+## Streams a 2D terrain grid around one moving observer. Adjacent tiles share a
+## seed and an exact sampling lattice so both meshes and colliders meet.
+
+const WIDTH := 2
+const TILE_SIZE := 64.0
+const CELLS := int(TILE_SIZE / ForestRoute.CELL)
+const LOAD_DISTANCE := 24.0
+const KEEP_DISTANCE := 36.0
+const BUILD_SLICE_USEC := 1600
+const INVALID_TILE := Vector2i(-1, -1)
+
+var observer: Node3D
+var _terrain: ForestRoute
+var _material: StandardMaterial3D
+var _loaded: Dictionary[Vector2i, StaticBody3D] = {}
+var _building := INVALID_TILE
+var _row := 0
+var _surface: SurfaceTool
+
+
+func start(seed_value: int, spawn: Vector2) -> void:
+	_terrain = ForestRoute.new()
+	add_child(_terrain)
+	_terrain.configure_terrain(seed_value)
+	_terrain.set_process(false)
+	_material = StandardMaterial3D.new()
+	_material.vertex_color_use_as_albedo = true
+	_material.vertex_color_is_srgb = true
+	_material.roughness = 1.0
+	# The spawn tile must be solid before control is handed to the player.
+	_begin(Vector2i((spawn / TILE_SIZE).floor()))
+	while _building != INVALID_TILE:
+		_build_row()
+
+
+func ground(xz: Vector2) -> Vector3:
+	return to_global(Vector3(xz.x, _terrain.height_at(xz.x, xz.y), xz.y))
+
+
+func loaded_tiles() -> Array[Vector2i]:
+	return _loaded.keys()
+
+
+func _process(_delta: float) -> void:
+	if _terrain != null and is_instance_valid(observer):
+		stream_step(observer.global_position)
+
+
+func stream_step(world_position: Vector3) -> void:
+	var local := to_local(world_position)
+	var pos := Vector2(local.x, local.z)
+	for key in _loaded.keys():
+		if _distance_squared(pos, key) > KEEP_DISTANCE * KEEP_DISTANCE:
+			var body := _loaded[key]
+			remove_child(body)
+			body.queue_free()
+			_loaded.erase(key)
+	if _building != INVALID_TILE and _distance_squared(pos, _building) > KEEP_DISTANCE * KEEP_DISTANCE:
+		_building = INVALID_TILE
+		_surface = null
+	if _building == INVALID_TILE:
+		var nearest := INVALID_TILE
+		var best := LOAD_DISTANCE * LOAD_DISTANCE
+		for x in WIDTH:
+			for z in WIDTH:
+				var key := Vector2i(x, z)
+				var distance := _distance_squared(pos, key)
+				if distance < best and not _loaded.has(key):
+					best = distance
+					nearest = key
+		if nearest == INVALID_TILE:
+			return
+		_begin(nearest)
+	var deadline := Time.get_ticks_usec() + BUILD_SLICE_USEC
+	while _building != INVALID_TILE:
+		_build_row()
+		if Time.get_ticks_usec() >= deadline:
+			break
+
+
+func _distance_squared(pos: Vector2, key: Vector2i) -> float:
+	var origin := Vector2(key) * TILE_SIZE
+	return pos.distance_squared_to(pos.clamp(origin, origin + Vector2.ONE * TILE_SIZE))
+
+
+func _begin(key: Vector2i) -> void:
+	_building = key
+	_row = 0
+	_surface = SurfaceTool.new()
+	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+
+func _build_row() -> void:
+	var origin := Vector2(_building) * TILE_SIZE
+	var x := origin.x + _row * ForestRoute.CELL
+	_terrain.append_terrain_row(_surface, x, x + ForestRoute.CELL, origin.y, CELLS, false)
+	_row += 1
+	if _row < CELLS:
+		return
+	var mesh := _surface.commit()
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var collider := mesh.create_trimesh_shape()
+	collider.backface_collision = true
+	shape.shape = collider
+	body.add_child(shape)
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = _material
+	body.add_child(visual)
+	add_child(body)
+	_loaded[_building] = body
+	_building = INVALID_TILE
+	_surface = null

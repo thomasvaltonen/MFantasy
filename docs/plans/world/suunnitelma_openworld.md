@@ -44,12 +44,20 @@ Expand the outdoor area (r6) into a streamed open world while reusing existing S
 - Existing Region/WorldState/Quests systems.
 - outdoor_life.json schema.
 
+## Phase 1 terrain prototype
+
+A standalone playable 2x2 preview uses 64 m tiles and the current outdoor height sampler. Tiles share the same sampling lattice and stream their visual mesh and collision together. The near tile builds before the player spawns. Neighboring tiles are built in short main-thread slices, starting with the nearest tile. A wider unload distance avoids repeated unloads at the preload boundary.
+
+The prototype regenerates unloaded tiles deterministically. Vegetation, authored points of interest, a disk cache, and persistent streamed world state are future work. Measure sustained frame time and memory after those systems are in place.
+
+Launch from the project root with `tools/godot.cmd --path . debug/open_world_preview.tscn`. The current campaign uses its existing scene and terrain.
+
 ## Phase 1 checklist
-- [ ] Implement outdoor_chunk.gd
+- [x] Stream terrain mesh and collision in the preview (`world/outdoor_chunk_grid.gd`)
 - [ ] Implement region_manager.gd
 - [ ] Add outdoor_chunks.json
 - [ ] Add DataDB validation
-- [ ] Implement streaming in player
+- [x] Stream around the normal player controller in the preview
 - [ ] Vegetation per chunk
 - [ ] POI spawning
-- [ ] Test: test_outdoor_streaming.gd
+- [x] Verify diagonal collision, reversal, and unload/reload (`tests/fast/test_outdoor_chunk_grid.gd`)

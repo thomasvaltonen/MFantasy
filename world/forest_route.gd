@@ -46,13 +46,7 @@ var _t := 0.0
 
 func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 	length = p_length
-	seed_v = p_seed
-	_noise.seed = seed_v
-	_noise.frequency = 0.012
-	_path_noise.seed = seed_v + 1
-	_path_noise.frequency = 0.004
-	_thicket.seed = seed_v + 2
-	_thicket.frequency = 0.035
+	configure_terrain(p_seed)
 	side_paths.clear()
 	for rm in rooms:
 		if not bool(rm.get("path", true)):
@@ -86,6 +80,16 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 			l.position = Vector3(c.x, height_at(c.x, c.y) + 9.0, c.y)
 			add_child(l)
 	set_process(true)
+
+
+func configure_terrain(p_seed: int) -> void:
+	seed_v = p_seed
+	_noise.seed = seed_v
+	_noise.frequency = 0.012
+	_path_noise.seed = seed_v + 1
+	_path_noise.frequency = 0.004
+	_thicket.seed = seed_v + 2
+	_thicket.frequency = 0.035
 
 
 ## Centre line of the road: x along the route, z a slow wander.
@@ -210,36 +214,9 @@ func _build_chunk_mesh(ci: int, mat: Material) -> void:
 	var nx := int(ceil(CHUNK / CELL))
 	var step := CHUNK / float(nx)   # tasaväli täyttää palan kokonaan: ei rakoa palojen väliin
 	var nz := int(2.0 * half_w / CELL)
-	var grass := Color(0.2, 0.3, 0.14)
-	var sand := Color(0.46, 0.38, 0.26)
 	for ix in nx:
-		for iz in nz:
-			var xa := x0 + float(ix) * step
-			var xb := xa + step
-			# rivit seuraavat tietä kummassakin päässä erikseen, joten naapurisolut jakavat täsmälleen samat kärjet
-			var off := -half_w + float(iz) * CELL
-			var p00 := Vector3(xa, 0.0, path_z(xa) + off)
-			var p10 := Vector3(xb, 0.0, path_z(xb) + off)
-			var p01 := Vector3(xa, 0.0, path_z(xa) + off + CELL)
-			var p11 := Vector3(xb, 0.0, path_z(xb) + off + CELL)
-			p00.y = height_at(p00.x, p00.z)
-			p10.y = height_at(p10.x, p10.z)
-			p01.y = height_at(p01.x, p01.z)
-			p11.y = height_at(p11.x, p11.z)
-			var dz := absf(off + CELL * 0.5)
-			var col := sand.lerp(grass, smoothstep(PATH_HALF - 0.5, PATH_HALF + 1.5, dz))
-			var mid := Vector2((xa + xb) * 0.5, path_z((xa + xb) * 0.5) + off + CELL * 0.5)
-			if not side_paths.is_empty():
-				col = sand.lerp(col, smoothstep(0.9, 2.2, side_path_dist(mid)))   # sivupolku samaa hiekkaa kuin tie
-			var rm := room_at(mid)
-			if not rm.is_empty() and not bool(rm.get("hall", false)):
-				col = col.lerp(Color(0.3, 0.4, 0.18), 1.0 - smoothstep(float(rm["r"]) * 0.6, float(rm["r"]), mid.distance_to(room_center(rm))))   # aukion valoisa nurmi
-			for tri in [[p00, p10, p01], [p10, p11, p01]]:   # myötäpäivään ylhäältä katsottuna (Godotin etupinta)
-				var n: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
-				for v in tri:
-					st.set_normal(n)
-					st.set_color(col)
-					st.add_vertex(v)
+		var xa := x0 + float(ix) * step
+		append_terrain_row(st, xa, xa + step, -half_w, nz, true)
 	var mesh := st.commit()
 	_terrain_meshes[ci] = mesh
 	var mi := MeshInstance3D.new()
@@ -247,6 +224,42 @@ func _build_chunk_mesh(ci: int, mat: Material) -> void:
 	mi.material_override = mat
 	mi.visibility_range_end = 260.0
 	add_child(mi)
+
+
+## Add one row of terrain cells. The strip offsets its rows to follow the road;
+## a grid passes fixed world-aligned offsets and samples the same continuous height.
+func append_terrain_row(st: SurfaceTool, xa: float, xb: float, first_z: float, cells: int, follow_road: bool) -> void:
+	var za := path_z(xa) if follow_road else 0.0
+	var zb := path_z(xb) if follow_road else 0.0
+	var mid_x := (xa + xb) * 0.5
+	var mid_path := path_z(mid_x)
+	var grass := Color(0.2, 0.3, 0.14)
+	var sand := Color(0.46, 0.38, 0.26)
+	for iz in cells:
+		var off := first_z + float(iz) * CELL
+		var p00 := Vector3(xa, 0.0, za + off)
+		var p10 := Vector3(xb, 0.0, zb + off)
+		var p01 := Vector3(xa, 0.0, za + off + CELL)
+		var p11 := Vector3(xb, 0.0, zb + off + CELL)
+		p00.y = height_at(p00.x, p00.z)
+		p10.y = height_at(p10.x, p10.z)
+		p01.y = height_at(p01.x, p01.z)
+		p11.y = height_at(p11.x, p11.z)
+		var mid_z := off + CELL * 0.5 + (mid_path if follow_road else 0.0)
+		var dz := absf(off + CELL * 0.5) if follow_road else absf(mid_z - mid_path)
+		var col := sand.lerp(grass, smoothstep(PATH_HALF - 0.5, PATH_HALF + 1.5, dz))
+		var mid := Vector2(mid_x, mid_z)
+		if not side_paths.is_empty():
+			col = sand.lerp(col, smoothstep(0.9, 2.2, side_path_dist(mid)))
+		var rm := room_at(mid)
+		if not rm.is_empty() and not bool(rm.get("hall", false)):
+			col = col.lerp(Color(0.3, 0.4, 0.18), 1.0 - smoothstep(float(rm["r"]) * 0.6, float(rm["r"]), mid.distance_to(room_center(rm))))
+		for tri in [[p00, p10, p01], [p10, p11, p01]]:
+			var n: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized()
+			for v in tri:
+				st.set_normal(n)
+				st.set_color(col)
+				st.add_vertex(v)
 
 
 var _bush_mesh: Mesh = null

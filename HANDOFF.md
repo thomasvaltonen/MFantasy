@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid terrain prototype (2026-12-09)
+
+- Standalone playable preview with normal movement. Two-axis tile streaming reuses the forest terrain mesh rows and height sampler. Near tiles build in slices, and unload with a wider retention margin. Launch tools/godot.cmd --path . debug/open_world_preview.tscn.
+- Godot import and five focused tests passed, including the existing forest route tests. The new probe checks diagonal collision, reversal, revisiting and unloading. Windowed 720p sprint crossed both seams. A short capture logged p95 17.10 ms over 109 frames. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-09d4b89a15bb4718950aacabc8483d94/.
+- Vegetation and sustained memory profiling are the next pieces to validate in the preview. Disk cache and persistent world state remain open. No export.
+
 ## Skill learning XP and merge progression (2026-12-09)
 
 - New learned skills, including paid skills, evolution grants and merges, award 3 XP once. Preset skills and load-time grants remain silent. New merges start at level 1, with a level 15 cap for all ten recipes. Old saves retain skill level and mastery. XP log entries earned behind a paused menu wait until play resumes.
