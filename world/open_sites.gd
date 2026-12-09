@@ -421,7 +421,51 @@ func _stones(c: Vector2, radius: float) -> void:
 		var p := c + Vector2.from_angle(a) * radius
 		var h := _rng.randf_range(2.4, 4.2)
 		var tilt := Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, _rng.randf_range(-0.16, 0.16))
-		_box(_g(p) + Vector3(0, h * 0.5 - 0.5, 0), Vector3(0.75, h + 1.0, 1.5), STONE_DARK, tilt)
+		_menhir(_g(p) - Vector3(0, 0.5, 0), h + 0.5, tilt)
+
+
+## A weathered standing stone: an uneven tapering prism with a slanted crown, collision box inside it.
+func _menhir(foot: Vector3, height: float, basis: Basis) -> void:
+	const SIDES := 6
+	var rings: Array = []
+	var lean := _rng.randf_range(-0.25, 0.25)
+	for level in 4:
+		var t := level / 3.0
+		var ring: Array[Vector3] = []
+		for k in SIDES:
+			var a := TAU * (k + 0.5) / SIDES
+			var r := (1.0 - 0.38 * t * t) * _rng.randf_range(0.82, 1.16)
+			var y := height * t + (_rng.randf_range(-0.22, 0.12) if level > 0 else 0.0)
+			if level == 3:
+				y += cos(a) * lean * 2.0
+			ring.append(Vector3(cos(a) * 0.5 * r, y, sin(a) * 0.9 * r))
+		rings.append(ring)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var crown := Vector3.ZERO
+	for v: Vector3 in rings[3]:
+		crown += v / SIDES
+	crown.y += 0.18
+	for k in SIDES:
+		var n := (k + 1) % SIDES
+		for level in 3:
+			for v: Vector3 in [rings[level][k], rings[level][n], rings[level + 1][k], rings[level][n], rings[level + 1][n], rings[level + 1][k]]:
+				st.add_vertex(v)
+		for v: Vector3 in [rings[3][k], rings[3][n], crown]:
+			st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _mat(STONE_DARK)
+	mi.transform = Transform3D(basis, foot)
+	add_child(mi)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.7, height, 1.3)
+	cs.shape = box
+	cs.transform = Transform3D(basis, foot + basis.y * height * 0.5)
+	_body.add_child(cs)
 
 
 ## A rock mound with a dark opening toward `face`. The interior is a later increment.
