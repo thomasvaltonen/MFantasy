@@ -4,13 +4,13 @@
 
 - Windowed Godot 4.7.2, Forward+, 960x540, seed 321 and fresh isolated APPDATA. Skipped the intro and triggered the normal transition signal 2.1 s after player creation to measure an early arrival. Background warming was enabled.
 - The destination cache was missing both at request and when the loading screen appeared. The screen took 64.324 s to begin dismissing, and the request took 65.984 s to finish. The transition reached its destination and loaded newly cached terrain in 231 ms. This early-transition case exceeds the 11 s budget. Typical approach time and the warm destination case were not sampled.
-- Follow-up inspection of isolated playtest-log.json confirmed a drowning during this scripted run. The stopwatch tracked LoadingScreen dismissal and the transition flag. The probe did not record death-screen visibility or verify that the player regained control alive. Treat this as a forced cache-wait measurement. Defer loading changes until a live, normal-route measurement shows a delay.
-- Scratch runner and log: `%TEMP%/mfantasy-first-transition-82fb8a07bafb4cd689f8d80e2fb19ad2/`. For a warm control, rerun `tools/godot.cmd --path . --resolution 960x540 --script <scratch>/runner.gd` with APPDATA set to that same folder.
+- The runner gave no swim input and fired the transition signal directly while the player was still at the start. The death log was written 31.6 s before the destination cache finished writing. The transition continued after drowning, so the timing is unsuitable as a player-visible loading baseline. The loading overlay draws above the death panel, and the runner did not capture the display.
+- Park this performance investigation unless normal play shows a loading delay. Scratch evidence: `%TEMP%/mfantasy-first-transition-82fb8a07bafb4cd689f8d80e2fb19ad2/`.
 
 ## M0.6 cold-build baseline (2026-12-09)
 
 - Ran `tools/godot.cmd --headless --path . debug/region_build_profile.tscn` with `SLICE_LOG=1` and isolated APPDATA. Seed 321, fresh world and confirmed terrain-cache miss. Build: 62.750 s total, 51.339 s terrain, 7.444 s scene setup, 2.932 s population, 0.940 s navigation. The cold build exceeds the 11 s budget. The profiler bypasses the transition and background warming, so visible wait time is unmeasured.
-- Exit 0 with shutdown resource diagnostics. No gameplay changes, tests or export. Next measure the visible first transition with production warming enabled and fresh APPDATA. Compare elapsed loading-screen time with the cache state at entry.
+- Exit 0 with shutdown resource diagnostics. No gameplay changes, tests or export. Keep this only as a raw build baseline.
 
 ## M3.2 overnight checkpoint (2026-12-09)
 
