@@ -100,6 +100,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- Kameran tärinää voi säätää pää- ja taukovalikon asetuksista. Asetus kattaa pelin ja intron tärähdykset.
 - Yksi piilotettu taito antaa uuden tavan harhauttaa nälkäisiä etsijöitä. Avautuminen ja käyttäytymisreaktio tarkistettu.
 - Arviointi näyttää raahausrajan, syömisen keston ja opitun väliaikaisen vaikutuksen. Tunnetun evoluutiopolun ruokavalion edistyminen näkyy evoluutioruudussa.
 - Aloitusalueella on kaksi uutta tarkasteltavaa ympäristölöytöä. Molempien ensimmäinen havainto palkitaan erikseen.

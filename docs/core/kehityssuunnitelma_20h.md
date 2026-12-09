@@ -207,7 +207,7 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 - **M1b.1 Laatuauditointi:** käy ensimmäinen tunti läpi raita raidalta (Q1–Q14), kirjaa jokainen puute listaksi `docs/laatuauditointi.md` (paikka, raita, vakavuus, korjaus). Lähteet: kuvasarjat pelaajan kuvakulmasta, botin jumiraportti, äänikattavuus datasta, animaatiokattavuus `models.json`:sta, avoimet F8-raportit r1:stä, käyttäjän aiemmat pelitestit (`TEHTAVAT.md` 28.11.).
 - **M1b.2 Korjaukset vakavuusjärjestyksessä:** ensin pelaajan kokemaa rikkovat (jumit, leikkautumiset, puuttuvat äänet ja animaatiot, epäselvät tilat), sitten tuntuma (osumapalaute, kamera, liike), sitten viimeistely (efektit, miksaus, UI-yksityiskohdat).
 - **M1b.3 Ensimmäisen tunnin rytmi:** huomattavan asian väli alle 90 s, ensimmäinen evoluutio 60–90 min, ei tekstiseiniä; perehdytys opettaa tekemällä.
-- **M1b.4 Asetukset ja saavutettavuus perustasolle** (Q12): näppäinasetukset (olemassa), hiiren herkkyys, äänen liukusäätimet ryhmittäin, grafiikkatasot, kameran tärinän säätö, tekstitykset tärkeille äänimerkeille.
+- **M1b.4 Asetukset ja saavutettavuus perustasolle** (Q12): näppäinasetukset (olemassa), hiiren herkkyys, äänen liukusäätimet ryhmittäin, grafiikkatasot, kameran tärinän säätö (tehty 9.12.), tekstitykset tärkeille äänimerkeille.
 - **M1b.5 Vakaus:** ei virheitä lokissa ensimmäisen tunnin bottiajoissa kolmella siemenellä; tallennus ja lataus jokaisessa vaiheessa.
 
 **Valmis, kun:** `docs/laatuauditointi.md`:ssä ei ole ensimmäisen tunnin vakavia puutteita, jokainen raita on vähintään 4 tällä osuudella; 🛑 pelitesti: "uusi peli ensimmäiseen isoon muutokseen asti, noin 75 min; kerro jokainen kohta, joka tuntui keskeneräiseltä".

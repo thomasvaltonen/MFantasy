@@ -1820,9 +1820,13 @@ func _process(delta: float) -> void:
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)
 	_spring.spring_length = _clear_cam_dist() * lerpf(1.0, float(_show.get("cam_dist_mult", 1.0)), smoothstep(0.0, 1.0, _show_cam))
 
+	_update_camera_shake(delta)
+
+
+func _update_camera_shake(delta: float) -> void:
 	if _shake_time > 0.0:
 		_shake_time -= delta
-		var a := _shake_amount * clampf(_shake_time / 0.25, 0.0, 1.0)
+		var a := _shake_amount * clampf(_shake_time / 0.25, 0.0, 1.0) * Settings.get_value("camera_shake")
 		_camera.h_offset = randf_range(-a, a)
 		_camera.v_offset = randf_range(-a, a)
 		if _shake_time <= 0.0:

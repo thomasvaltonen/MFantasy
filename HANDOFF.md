@@ -20,6 +20,8 @@
 
 - M1.3: first hidden skill slice uses the carried resource and the existing throw, then redirects hungry investigation through scent. Bare-handled throws and other standard uses retain their normal behavior. Import, the focused unlock-and-impact test, and a headless control/variant AI probe passed. Natural discovery and readability still need a live check. Probe in %TEMP%/mfantasy-scent-20261209/.
 
+- Q12: camera shake intensity applies to gameplay feedback and scripted intro shake. The setting preserves legacy defaults. Import and two focused checks passed; windowed captures checked both menu entry points. Motion comfort is still a live-playtest question.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

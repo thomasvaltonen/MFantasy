@@ -317,7 +317,7 @@ func _show_settings() -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 12)
 	v.add_child(grid)
-	for entry in [["master", "Volume"], ["sfx", "Effects"], ["ambient", "Ambience"], ["mouse_sens", "Mouse sensitivity"]]:
+	for entry in Settings.SLIDER_OPTIONS:
 		var key: String = entry[0]
 		var l := Label.new()
 		l.text = entry[1]

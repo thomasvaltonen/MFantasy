@@ -826,7 +826,7 @@ func _keys(ks: Array, tt: float) -> Array:
 
 func _set_cam(p: Vector3, look: Vector3, fov: float, shake := 0.0) -> void:
 	if shake > 0.0:
-		p += Vector3(sin(t * 61.0), sin(t * 47.0 + 1.0), sin(t * 53.0 + 2.0)) * shake
+		p += Vector3(sin(t * 61.0), sin(t * 47.0 + 1.0), sin(t * 53.0 + 2.0)) * shake * Settings.get_value("camera_shake")
 	cam.position = p
 	cam.fov = fov
 	if (look - p).length() > 0.01:

@@ -10,7 +10,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 12)
 	add_child(grid)
-	for entry in [["master", "Volume"], ["sfx", "Effects"], ["ambient", "Ambience"], ["mouse_sens", "Mouse sensitivity"]]:
+	for entry in Settings.SLIDER_OPTIONS:
 		var key: String = entry[0]
 		var per := 50.0 if key == "mouse_sens" else 100.0
 		grid.add_child(_label(entry[1], UiStyle.F_BODY, UiStyle.TEXT))
