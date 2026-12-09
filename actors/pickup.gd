@@ -160,12 +160,33 @@ var inspect_kind: String:
 		return "gear" if is_equipment() else ("corpse" if source != null else "food")
 
 
+func meal_size() -> String:
+	return str(source.cfg.get("size", "")) if is_instance_valid(source) else ""
+
+
+func meal_duration() -> float:
+	var ordinary := float(def["eat_time"])
+	if not is_instance_valid(source):
+		return ordinary
+	return float(DataDB.survival["heavy_eating"]["time"].get(meal_size(), ordinary))
+
+
+func meal_family() -> String:
+	return source.family() if is_instance_valid(source) and source.has_method("family") else ""
+
+
 func appraise_lines(level: int) -> Array:
 	var lines: Array = [display_name()]
 	if source != null:
-		lines.append("Freshly dead. Eating fills hunger, and the meat can be kept (T).")
+		var carry: Dictionary = DataDB.survival["carry"]
+		lines.append("Too heavy to drag." if meal_size() in carry["too_big"] else
+			"Press %s to drag it." % KeyBindings.key_name("stash"))
+		if level >= 2:
+			lines.append("Eating takes %.1f s. Feeding can draw attention." % meal_duration())
 		if level >= 3:
-			lines.append("It wastes away over time.")
+			var effect: Dictionary = DataDB.survival["heavy_eating"]["family_effects"].get(meal_family(), {})
+			if effect.has("appraise"):
+				lines.append(str(effect["appraise"]))
 		return lines
 	if is_equipment():
 		var d: Dictionary = DataDB.equipment["items"][item_id]
@@ -179,5 +200,5 @@ func appraise_lines(level: int) -> Array:
 	if level >= 2:
 		lines.append("Nutrition +%d   ·   HP +%d" % [int(it["hunger"]), int(it["heal"])])
 	if level >= 3:
-		lines.append("Eating takes %.1f s. Keep it (T) as a gift." % float(it["eat_time"]))
+		lines.append("Eating takes %.1f s. Keep it with %s." % [meal_duration(), KeyBindings.key_name("stash")])
 	return lines

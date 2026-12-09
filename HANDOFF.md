@@ -16,6 +16,8 @@
 
 - M1.4: seeded navigation probe of 25 starting-area paths found five without a nearby find. Two inspectable landmarks now cover all five. At 2.6 m/s the main-route longest walk gap was 26.8 s, and the five improved paths now have gaps of 10.3 to 26.0 s. These are geometry estimates without detours or combat. Player-height screenshots confirmed both local cues; live discoverability remains open. Scratch logs and captures: %TEMP%/mfantasy-density-20261209/. Import, site bake, and the authored-discovery save roundtrip test passed.
 
+- M1.2: move prompts match floor dragging, meal inspection uses the same duration as the actual action, and visible evolution paths show applicable diet progress. Import and two focused assertions suites passed. In a windowed menu probe the expected progress label appeared. Live readability and meal pacing remain for playtest.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.

@@ -100,6 +100,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
+- Arviointi näyttää raahausrajan, syömisen keston ja opitun väliaikaisen vaikutuksen. Tunnetun evoluutiopolun ruokavalion edistyminen näkyy evoluutioruudussa.
 - Aloitusalueella on kaksi uutta tarkasteltavaa ympäristölöytöä. Molempien ensimmäinen havainto palkitaan erikseen.
 - Yhdessä aloitusalueen vuorovaikutuksessa muodon koko vaikuttaa sekä kestoon että lähialueen havaittavuuteen.
 - Aloitusviesti näyttää pelaajan nykyisen ylöspäin uinnin näppäimen. Taitopistevihje kertoo, missä pisteet käytetään. Lepovihje odottaa, että takaa-ajo on ohi.

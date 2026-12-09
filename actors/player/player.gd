@@ -197,7 +197,7 @@ func is_carrying() -> bool:
 
 func _try_carry(pk: Pickup) -> void:
 	var c: Dictionary = DataDB.survival["carry"]
-	var size := str(pk.source.cfg.get("size", "")) if pk.source != null and is_instance_valid(pk.source) else ""
+	var size := pk.meal_size()
 	if size in (c["too_big"] as Array):
 		Events.message.emit(str(c["msg_too_big"]), "system")
 		return
@@ -2002,11 +2002,8 @@ func _try_eat() -> void:
 		Events.message.emit("[You found gear: %s. Open Tab to equip it.]" % pk.display_name(), "highlight")
 		pk.consume()
 		return
-	_eat_size = ""
-	_eat_time = float(pk.def["eat_time"])
-	if pk.source != null and is_instance_valid(pk.source):
-		_eat_size = str(pk.source.cfg.get("size", ""))   # raskas syöminen: iso saalis vie aikaa ja vaatii rauhallisen paikan
-		_eat_time = float(DataDB.survival["heavy_eating"]["time"].get(_eat_size, _eat_time))
+	_eat_size = pk.meal_size()
+	_eat_time = pk.meal_duration()
 	var noisy := float(DataDB.survival["heavy_eating"]["noise_mult"]) if _eat_time > 2.0 else 1.0
 	_noise_override = float(DataDB.survival["hunt"]["eat_noise"]) * noisy   # syöminen kuuluu (valosta riippumatta)
 	_noise_override_t = _eat_time + 0.4
@@ -2028,9 +2025,7 @@ func _tick_eat(delta: float) -> void:
 		state = State.MOVE
 		return
 	if _eat_t >= _eat_time:
-		var fam := ""
-		if _eat_target.source != null and is_instance_valid(_eat_target.source) and _eat_target.source.has_method("family"):
-			fam = _eat_target.source.family()   # ruumiin lajiryhmä (esim. hämähäkki): avaa ryhmäkohtaisia taitoja
+		var fam := _eat_target.meal_family()
 		var he: Dictionary = DataDB.survival["heavy_eating"]
 		var hm := float(he["hunger_mult"].get(_eat_size, 1.0))
 		var result := run.eat(_eat_target.item_id, fam, hm)

@@ -34,6 +34,6 @@
   {"id": "points", "state": "skill_points", "text": "[You have skill points. Press {menu} and open Skills to spend them.]"},
   {"id": "stash", "when": {"counter": "secrets_found", "gte": 1}, "text": "[Others have hidden things down here: under stones, in the ground, among their own bones.]"},
   {"id": "wander", "state": "wandering", "text": "[This ground has little left to teach you. Passages lead on into the dark: what you have not yet seen will make you grow.]"},
-  {"id": "carry", "state": "carrying", "text": "[A carried body slows you and leaves a trail for noses to follow.]"}
+  {"id": "carry", "state": "carrying", "text": "[Dragging slows you and makes noise. Heavy bodies also leave a scent trail.]"}
  ]
 }

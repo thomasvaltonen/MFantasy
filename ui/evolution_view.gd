@@ -321,6 +321,26 @@ func _build_locked(body: Control) -> void:
 		var hint := SkillWidgets.label(str(run.forms[id].get("hint", "The conditions are not yet met.")) if known else "Path locked", UiStyle.F_SMALL, UiStyle.MUTED, 170)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(hint)
+		if known:
+			for progress in _diet_progress(run.forms[id].get("conditions", {})):
+				var detail := SkillWidgets.label(progress, UiStyle.F_SMALL, UiStyle.MUTED, 170)
+				detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				v.add_child(detail)
+
+
+func _diet_progress(condition: Dictionary) -> Array[String]:
+	var progress: Array[String] = []
+	for branch in condition.get("all", condition.get("any", [])):
+		progress.append_array(_diet_progress(branch))
+	var counter := str(condition.get("counter", ""))
+	if counter.begins_with("ate_from_") and condition.has("gte"):
+		var family := counter.trim_prefix("ate_from_")
+		var meals: Dictionary = DataDB.survival["heavy_eating"]["family_effects"]
+		var label := str(meals.get(family, {}).get("diet_label", ""))
+		if label != "":
+			var target := int(condition["gte"])
+			progress.append("%s: %d / %d" % [label, mini(int(run.counters.get(counter, 0)), target), target])
+	return progress
 
 
 func _build_buttons() -> void:
