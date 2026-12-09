@@ -8,7 +8,7 @@ var dialogue: Dialogue
 var _box: VBoxContainer
 
 
-static func open(parent: Control, dialogue_id: String, speaker_name: String = "") -> DialoguePanel:
+static func open(parent: Control, dialogue_id: String, speaker_name: String = "", pause_game: bool = false) -> DialoguePanel:
 	var p := DialoguePanel.new()
 	p.dialogue = Dialogue.new(dialogue_id)
 	if speaker_name == "":
@@ -27,8 +27,10 @@ static func open(parent: Control, dialogue_id: String, speaker_name: String = ""
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	parent.add_child(p)
 	p._build(speaker_name)
-	parent.get_tree().paused = true
+	if pause_game:
+		parent.get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	p.set_meta("pause_game", pause_game)
 	return p
 
 
@@ -100,7 +102,8 @@ func _input(event: InputEvent) -> void:
 func close() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().paused = false
+	if bool(get_meta("pause_game", false)):
+		get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	closed.emit()
 	queue_free()
