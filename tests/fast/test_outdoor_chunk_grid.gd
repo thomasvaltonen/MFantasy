@@ -184,3 +184,53 @@ func _encounter(grid: OutdoorChunkGrid) -> OutdoorChunkEncounter:
 		if child is OutdoorChunkEncounter:
 			return child as OutdoorChunkEncounter
 	return null
+
+
+func test_navigation_crosses_both_tile_seams_avoids_roots_and_unloads() -> void:
+	var grid := OutdoorChunkGrid.new()
+	add_child_autofree(grid)
+	grid.set_process(false)
+	grid.start(7, Vector2(32, 32))
+	var center := grid.ground(Vector2(63, 63))
+	for _i in 96:
+		grid.stream_step(center)
+		if grid.loaded_tiles().size() == 4:
+			break
+	assert_eq(grid.loaded_tiles().size(), 4)
+	await get_tree().physics_frame
+	var map := grid.get_world_3d().navigation_map
+	var destination := grid.ground(Vector2(80, 80))
+	assert_true(await _wait_for_navigation(func() -> bool: return NavigationServer3D.map_get_closest_point(map, destination).distance_to(destination) < 3.0))
+	assert_eq(NavigationServer3D.map_get_regions(map).size(), 4)
+	var start := NavigationServer3D.map_get_closest_point(map, grid.ground(Vector2(52, 52)))
+	var goal := NavigationServer3D.map_get_closest_point(map, destination)
+	var path := NavigationServer3D.map_get_path(map, start, goal, true)
+	assert_false(path.is_empty())
+	if not path.is_empty():
+		assert_lt(path[-1].distance_to(goal), 0.1)
+		assert_lt(path[-1].distance_to(grid.ground(Vector2(80, 80))), 3.0)
+
+	var trunks := grid._loaded[Vector2i.ZERO].get_node("Trunks")
+	var root := trunks.get_child(1) as CollisionShape3D
+	var root_xz := Vector2(root.global_position.x, root.global_position.z)
+	var nearest := NavigationServer3D.map_get_closest_point(map, grid.ground(root_xz))
+	var clearance := (root.shape as CylinderShape3D).radius + OutdoorChunkNavigation.AGENT_CLEARANCE
+	assert_gte(root_xz.distance_to(Vector2(nearest.x, nearest.z)), clearance - 0.05)
+
+	grid.stream_step(grid.ground(Vector2(24, 24)))
+	assert_false(Vector2i.ONE in grid.loaded_tiles())
+	assert_true(await _wait_for_navigation(func() -> bool: return NavigationServer3D.map_get_closest_point(map, goal).distance_to(goal) > 12.0))
+	assert_lt(NavigationServer3D.map_get_regions(map).size(), 4)
+
+	for _i in 96:
+		grid.stream_step(center)
+		if grid.loaded_tiles().size() == 4:
+			break
+	assert_true(await _wait_for_navigation(func() -> bool: return NavigationServer3D.map_get_closest_point(map, goal).distance_to(goal) < 0.1))
+
+
+func _wait_for_navigation(ready: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + 3000
+	while not ready.call() and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+	return ready.call()

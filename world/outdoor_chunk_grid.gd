@@ -130,6 +130,7 @@ func _build_row() -> void:
 	_vegetation.populate(body, bounds)
 	_add_sites(body, bounds)
 	_add_encounters(body, bounds)
+	body.add_child(OutdoorChunkNavigation.make(_terrain, body, bounds))
 	add_child(body)
 	_loaded[_building] = body
 	_building = INVALID_TILE

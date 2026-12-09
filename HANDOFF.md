@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid navigation (2026-12-09)
+
+- Tiles now publish Godot navigation regions using the same mesh lattice as terrain. Cylindrical obstacles reserve small-agent clearance. Adjacent tile edges join, and regions unregister on unload. The same normal enemy controller follows these paths.
+- Godot import and five focused tests passed. The path test crossed both seams, checked root clearance, and verified unload and reload after navigation-map synchronization. The 720p player-camera probe staged a pursuit across one seam. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-nav-b6436618128044e28e774357e82c6d11/.
+- Larger agents and ten-minute frame-time and memory measurements remain open. No export.
+
 ## Outdoor grid encounter persistence (2026-12-09)
 
 - One authored encounter uses the regular enemy controller and an explicit defense radius. The tile stays available while its member is nearby. Its stable ID saves wounds on unload or normal exit and records defeat immediately. It returns to its authored position if alive.
