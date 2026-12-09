@@ -13,6 +13,7 @@ const INVALID_TILE := Vector2i(-1, -1)
 
 var observer: Node3D
 var _terrain: ForestRoute
+var _vegetation: OutdoorChunkVegetation
 var _material: StandardMaterial3D
 var _loaded: Dictionary[Vector2i, StaticBody3D] = {}
 var _building := INVALID_TILE
@@ -25,6 +26,7 @@ func start(seed_value: int, spawn: Vector2) -> void:
 	add_child(_terrain)
 	_terrain.configure_terrain(seed_value)
 	_terrain.set_process(false)
+	_vegetation = OutdoorChunkVegetation.new(_terrain, spawn)
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
@@ -110,6 +112,7 @@ func _build_row() -> void:
 	visual.mesh = mesh
 	visual.material_override = _material
 	body.add_child(visual)
+	_vegetation.populate(body, Rect2(origin, Vector2.ONE * TILE_SIZE))
 	add_child(body)
 	_loaded[_building] = body
 	_building = INVALID_TILE

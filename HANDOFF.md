@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Outdoor grid vegetation (2026-12-09)
+
+- Preview tiles batch the existing tree and grass assets and add trunk and root collision. Placements regenerate from the world seed and tile coordinates. The road and initial spawn have tree clearance. Removed tiles release their meshes and colliders together.
+- Import and six focused tests passed, including reload determinism, collision, and existing forest route tests. Inspected two player-camera captures at 720p. The windowed sprint crossed a tile border through a clear lane. Godot emitted renderer diagnostics at shutdown. Scratch: %TEMP%/mfantasy-grid-vegetation-b5ae998b94194a4aa06169de5e7f7b8f/.
+- Next phase: authored points of interest and persistent identifiers in the preview. Long-run memory and frame times remain open. No export.
+
 ## Outdoor grid terrain prototype (2026-12-09)
 
 - Standalone playable preview with normal movement. Two-axis tile streaming reuses the forest terrain mesh rows and height sampler. Near tiles build in slices, and unload with a wider retention margin. Launch tools/godot.cmd --path . debug/open_world_preview.tscn.

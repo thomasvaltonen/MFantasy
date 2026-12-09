@@ -321,14 +321,14 @@ func _build_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> void
 		var mesh := Outdoor._mesh_of(Outdoor.MESHY + str(id) + ".glb")
 		if mesh == null:
 			continue
-		_add_mm(mesh, per[id], VIS_END, true)
+		add_child(vegetation_batch(mesh, per[id], VIS_END, true))
 	if not bushes.is_empty():
 		if _bush_mesh == null:
 			_bush_mesh = Outdoor._green_leaves(Outdoor._mesh_of(Outdoor.NATURE + "Bush_Common.gltf"))
-		_add_mm(_bush_mesh, bushes, 70.0, false)
+		add_child(vegetation_batch(_bush_mesh, bushes, 70.0, false))
 
 
-func _add_mm(mesh: Mesh, xforms: Array, vis_end: float, shadows: bool) -> void:
+static func vegetation_batch(mesh: Mesh, xforms: Array, vis_end: float, shadows: bool) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -340,7 +340,7 @@ func _add_mm(mesh: Mesh, xforms: Array, vis_end: float, shadows: bool) -> void:
 	mmi.visibility_range_end = vis_end
 	if not shadows:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
+	return mmi
 
 
 func _process(delta: float) -> void:
@@ -425,17 +425,7 @@ func _build_chunk_grass(ci: int, rng: RandomNumberGenerator) -> void:
 		var mesh := Outdoor._mesh_of(Outdoor.NATURE + str(name_v) + ".gltf")
 		if mesh == null:
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = (per[name_v] as Array).size()
-		for i in (per[name_v] as Array).size():
-			mm.set_instance_transform(i, (per[name_v] as Array)[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 45.0
-		add_child(mmi)
+		add_child(vegetation_batch(mesh, per[name_v], 45.0, false))
 
 
 ## Näkymättömät reunat kaistan sivuille ja päihin: metsään ei voi eksyä eikä maan reunalta pudota.
