@@ -44,6 +44,7 @@ var _rock_meshes: Array[Mesh] = []
 var _bush_mesh: Mesh
 var _sites_live := {}
 var _encounters_live := {}
+var _folk_live := {}
 var _tick := 0.0
 var _world: WorldState
 var _warm: Array = []     ## encounter model scenes held in memory
@@ -189,6 +190,7 @@ func _process(delta: float) -> void:
 		_tick = 0.5
 		_update_trunks(player.global_position)
 		_update_content(player.global_position)
+		_update_folk(Vector2(player.global_position.x, player.global_position.z))
 		_update_areas(player.global_position)
 
 
@@ -284,7 +286,7 @@ func _tile_payload(key: Vector2i) -> Dictionary:
 			var z := origin.y + float(j - 1) * CELL
 			var k := i * n + j
 			var tucked := layout.owned_elsewhere(x, z, 0.0)
-			hs[k] = layout.height(x, z) - (0.18 if tucked else 0.0)   # overlap sits just under the owning surface
+			hs[k] = layout.height(x, z) - (0.03 if tucked else 0.0)   # overlap sits just under the owning surface (a taller lip stops a small walker)
 			road_d[k] = layout.road_at(x, z).x
 			own[k] = 1 if layout.owned_elsewhere(x, z, 3.0) else 0
 	var verts := PackedVector3Array()
@@ -359,6 +361,8 @@ func _scatter(payload: Dictionary, key: Vector2i, origin: Vector2) -> void:
 			if not _tree_info.has(id):
 				id = Outdoor.FOREST_TREE
 			var size := float(_tree_info[id][0]) * scale_v * (1.0 + cover * 0.35)
+			if layout.road_at(q.x, q.y).x < 4.0 + size * 0.17:
+				continue   # big crowns have big roots: keep them off the way
 			trees.append([id, Vector3(q.x, y, q.y), size, yaw])
 	var grass_tries := 220
 	for _i in grass_tries:
@@ -565,6 +569,27 @@ func _update_content(pos: Vector3) -> void:
 			remove_child(live)
 			live.queue_free()
 			_encounters_live.erase(id)
+
+
+## Townsfolk stand at their places while the player is near; at night they go indoors (Villager).
+func _update_folk(p: Vector2) -> void:
+	var list: Array = layout.data.get("folk", [])
+	for i in list.size():
+		var at := OpenLayout._v2(list[i]["position"])
+		var d := p.distance_to(at)
+		if d < SITE_IN and not _folk_live.has(i):
+			var v := Villager.new()
+			v.model_id = str(list[i]["model"])
+			var face := OpenLayout._v2(list[i]["face"])
+			v.home = ground(at.x, at.y)
+			v.spots = [[v.home, ground(face.x, face.y), "idle"]]
+			v.position = v.home
+			add_child(v)
+			v.look_at_player(ground(face.x, face.y))
+			_folk_live[i] = v
+		elif d > SITE_OUT and _folk_live.has(i):
+			(_folk_live[i] as Node).queue_free()
+			_folk_live.erase(i)
 
 
 func _update_areas(pos: Vector3) -> void:

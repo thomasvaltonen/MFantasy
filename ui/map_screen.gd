@@ -96,6 +96,15 @@ func _rebuild_tabs() -> void:
 
 
 func _show_region_def(def: Dictionary, region_id: String, here: bool) -> void:
+	if region_id != "" and region_id == str(DataDB.openworld.get("region", "")):
+		var world_map := WorldMapView.new()
+		world_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+		world_map.show_player = here and player != null
+		if world_map.show_player:
+			world_map.player_pos = player.global_position
+			world_map.player_dir = Vector2(player.forward().x, player.forward().z)
+		_body.add_child(world_map)
+		return
 	var mv := MapView.new()
 	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mv.def = def

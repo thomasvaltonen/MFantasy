@@ -166,7 +166,20 @@ func _resolve_bridges() -> void:
 					continue
 				var at: Vector2 = hit
 				var dir := (c - a).normalized()
+				# a road may cross at a slant: each end reaches until it is clear of the carved bank
 				var half := float(river["width"]) + float(river["bank"]) + 1.5
+				var clear := float(river["width"]) + float(river["bank"]) + 0.5
+				for step in 30:
+					var low := false
+					for sgn: float in [-1.0, 1.0]:
+						var q: Vector2 = at + dir * half * sgn
+						var nearest := INF
+						for j in rp.size() - 1:
+							nearest = minf(nearest, q.distance_to(Geometry2D.get_closest_point_to_segment(q, rp[j], rp[j + 1])))
+						low = low or nearest < clear
+					if not low:
+						break
+					half += 1.0
 				var t := a.distance_to(at) / maxf(a.distance_to(c), 0.001)
 				var y := lerpf(pts[i].y, pts[i + 1].y, t)
 				bridges.append({"center": Vector3(at.x, y, at.y), "dir": dir, "length": half * 2.0})

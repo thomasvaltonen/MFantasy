@@ -39,7 +39,7 @@
     {"c": [930, -168], "r": 44, "blend": 30, "y": 13.0},
     {"c": [668, -135], "r": 58, "blend": 24, "y": 0.4},
     {"c": [-36, -232], "r": 14, "blend": 20, "y": 44.0},
-    {"c": [80, 470], "r": 15, "blend": 12, "y": 1.5},
+    {"c": [74, 473], "r": 17, "blend": 12, "y": 1.5},
     {"c": [990, 70], "r": 34, "blend": 20, "y": -1.4}
   ],
   "roads": [
@@ -50,9 +50,9 @@
     {"id": "crag_path", "kind": "path", "points": [[205, 270], [176, 340], [128, 420], [84, 468], [94, 548], [112, 628]]},
     {"id": "lost_path", "kind": "path", "points": [[112, 628], [86, 680], [62, 716]]},
     {"id": "mine_path", "kind": "path", "points": [[112, 628], [200, 662], [335, 662]]},
-    {"id": "coast_road", "kind": "road", "points": [[335, 662], [438, 628], [560, 540], [648, 462], [690, 420], [722, 370], [770, 290], [835, 180], [870, 105], [885, 62]]},
+    {"id": "coast_road", "kind": "road", "points": [[318, 662], [336, 642], [438, 628], [560, 540], [648, 462], [724, 386], [746, 338], [770, 290], [835, 180], [870, 105], [885, 62]]},
     {"id": "capital_road", "kind": "road", "points": [{"strip": [350, 0]}, {"strip": [374, -40]}, {"strip": [402, -66]}, [585, -82], [690, -66], [792, -40]]},
-    {"id": "trade_road", "kind": "road", "points": [[585, -82], [604, -190], [572, -300], [600, -430], [690, -498], [830, -530]]},
+    {"id": "trade_road", "kind": "road", "points": [[585, -82], [604, -190], [572, -300], [600, -430], [690, -478, 1.0], [820, -494, 2.0]]},
     {"id": "fen_path", "kind": "path", "points": [[572, -300], [530, -360], [505, -410]]}
   ],
   "bridges": [{"road": "ford_path", "river": 0}, {"road": "coast_road", "river": 0}],
@@ -81,7 +81,7 @@
     {"kind": "ruined_tower", "at": [-66, 372]},
     {"kind": "ruins", "at": [112, 628], "radius": 22},
     {"kind": "ruins", "at": [-58, 396], "radius": 10},
-    {"kind": "stones", "at": [80, 470], "radius": 9},
+    {"kind": "stones", "at": [68, 475], "radius": 9},
     {"kind": "cave_mouth", "at": [47, 730], "face": [62, 716]},
     {"kind": "mine_works", "at": [335, 662], "face": [200, 662]},
     {"kind": "fields", "at": [668, -135]},
@@ -89,9 +89,27 @@
     {"kind": "citadel", "at": [930, -168]},
     {"kind": "harbor", "at": [1012, 70]}
   ],
+  "folk": [
+    {"position": [912.0, -36.3], "model": "vil_merchant", "face": [900, -40]},
+    {"position": [902.8, -27.7], "model": "vil_villager_woman", "face": [900, -40]},
+    {"position": [890.8, -31.4], "model": "vil_villager_man", "face": [900, -40]},
+    {"position": [888.0, -43.7], "model": "vil_blacksmith", "face": [900, -40]},
+    {"position": [897.2, -52.3], "model": "vil_elder", "face": [900, -40]},
+    {"position": [909.2, -48.6], "model": "vil_boy", "face": [900, -40]},
+    {"position": [895, -37], "model": "vil_boy", "face": [900, -40]},
+    {"position": [905, -44], "model": "vil_villager_woman", "face": [900, -40]},
+    {"position": [892, -49], "model": "vil_villager_man", "face": [897, -52]},
+    {"position": [806, -34], "model": "vil_hunter", "face": [795, -40]},
+    {"position": [868, -40], "model": "vil_villager_woman", "face": [880, -40]},
+    {"position": [880, 10], "model": "vil_elder", "face": [885, 30]},
+    {"position": [992, 64], "model": "vil_villager_man", "face": [1010, 66]},
+    {"position": [1000, 78], "model": "vil_merchant", "face": [1020, 74]},
+    {"position": [652, -112], "model": "vil_villager_man", "face": [660, -120]},
+    {"position": [690, -150], "model": "vil_villager_woman", "face": [700, -150]}
+  ],
   "sites": {
     "peak_cairn": {"position": [-36, -232], "role": "gravestone", "height": 2.4, "clearance": 6, "label": "Summit cairn", "description": "From here the whole land opens: forest, river, a ringed village, and far off the pale walls of a city by the sea."},
-    "stone_circle": {"position": [80, 470], "role": "gravestone", "height": 2.0, "clearance": 12, "label": "Leaning stone", "description": "Marks older than any road. Every one of them faces the mountain you came out of."},
+    "stone_circle": {"position": [68, 475], "role": "gravestone", "height": 2.0, "clearance": 12, "label": "Leaning stone", "description": "Marks older than any road. Every one of them faces the mountain you came out of."},
     "mere_marker": {"position": [-50, 398], "role": "grave_statue", "height": 2.2, "clearance": 8, "label": "Drowned shrine", "description": "A shrine step runs down into the water. Someone stopped coming here long ago."},
     "crag_banner": {"position": [124, 636], "role": "grave_slab", "height": 1.2, "clearance": 6, "label": "Fallen lintel", "description": "A gate crest, split in two. The same tower mark is flown over the city on the coast."},
     "mine_tally": {"position": [327, 656], "role": "gravestone", "height": 1.6, "clearance": 5, "label": "Miners' tally post", "description": "Names scratched in rows. The last row has no day written beside it."},
@@ -109,7 +127,7 @@
     "forest_bear": {"position": [345, 385], "species": "fire_bear", "defend_radius": 20, "clearance": 8},
     "lake_viper": {"position": [-44, 430], "species": "grass_viper", "defend_radius": 12, "clearance": 4},
     "crag_golem": {"position": [100, 618], "species": "earth_golem", "defend_radius": 18, "clearance": 8},
-    "crag_fang": {"position": [150, 668], "species": "bonefang", "defend_radius": 16, "clearance": 5},
+    "crag_fang": {"position": [132, 646], "species": "bonefang", "defend_radius": 16, "clearance": 5},
     "lost_wraith": {"position": [66, 706], "species": "hollow_wraith", "defend_radius": 12, "clearance": 5},
     "mine_skull_a": {"position": [346, 654], "species": "rattling_skeleton", "defend_radius": 14, "clearance": 4},
     "mine_skull_b": {"position": [350, 670], "species": "helmed_skeleton", "defend_radius": 14, "clearance": 4},
@@ -117,6 +135,8 @@
     "hollow_rat_b": {"position": [532, 514], "species": "marsh_rat", "defend_radius": 14, "clearance": 4},
     "fen_viper": {"position": [486, -392], "species": "grass_viper", "defend_radius": 14, "clearance": 4},
     "fen_lurker": {"position": [540, -438], "species": "hollow_wraith", "defend_radius": 16, "clearance": 5},
+    "gate_guard_w1": {"position": [799, -46], "species": "village_guard", "defend_radius": 8, "clearance": 3},
+    "gate_guard_w2": {"position": [799, -33], "species": "village_guard", "defend_radius": 8, "clearance": 3},
     "road_robber": {"position": [770, 282], "species": "road_bandit", "defend_radius": 14, "clearance": 5}
   }
 }

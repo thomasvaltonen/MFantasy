@@ -13,6 +13,8 @@ const TERRAIN_VIS_END := 260.0
 const VIS_END := 130.0       # tree chunks beyond this are culled
 const PATH_HALF := 3.0       # sand path half width
 const FREE_HALF := 5.0       # no trees closer than this to the path centre
+const EXIT_CLEAR := 3.0
+const EXIT_ROOTS := 0.28    # root spread per metre of tree height
 
 var length := 1000.0
 var half_w := HALF_W
@@ -158,6 +160,16 @@ func side_path_dist(p: Vector2) -> float:
 		var b: Vector2 = sp[1]
 		var t := clampf((p - a).dot(b - a) / maxf((b - a).length_squared(), 0.001), 0.0, 1.0)
 		best = minf(best, p.distance_to(a + (b - a) * t))
+	return best
+
+
+## Distance to the nearest openworld branch (the exits are the last side paths).
+func exit_dist(p: Vector2) -> float:
+	var best := INF
+	for i in range(side_paths.size() - exits.size(), side_paths.size()):
+		var a: Vector2 = side_paths[i][0]
+		var b: Vector2 = side_paths[i][1]
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
 	return best
 
 
@@ -360,6 +372,8 @@ func _layout_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> Dic
 		var id: String = ids[rng.randi() % ids.size()]
 		var sz := float(Outdoor.asset_defs()[id]["size"]) * (rng.randf_range(3.0, 3.5) if in_hall else rng.randf_range(2.2, 3.0) if giant else rng.randf_range(0.55, 0.9))
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sz)
+		if exit_dist(p2) < EXIT_CLEAR + sz * EXIT_ROOTS:
+			continue   # openworld branches: even a giant's roots stay off them
 		var ground := Vector3(x, height_at(x, z), z)
 		var visual := Transform3D(b, ground + Vector3.UP * (Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1))
 		if not per.has(id):

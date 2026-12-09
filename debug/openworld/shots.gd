@@ -24,6 +24,26 @@ func _ready() -> void:
 	cam.fov = 70.0
 	add_child(cam)
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("map"):   # the world map; map_all reveals everything, map walks a few routes first
+			GameState.world.flags["map"] = true
+			for road in s.layout.roads:
+				if arg == "map_all" or str(road["id"]) in ["camp_path", "ford_path", "capital_road"]:
+					var pts: PackedVector3Array = road["points"]
+					for i in pts.size() - 1:
+						for k in 20:
+							Exploration.reveal("r6", pts[i].lerp(pts[i + 1], k / 20.0))
+			var seen := {}
+			for a in DataDB.openworld["areas"]:
+				if arg == "map_all" or Exploration.is_explored(Exploration.OPEN, Vector2(a["c"][0], a["c"][1])):
+					seen[a["id"]] = true
+			GameState.world.flags["open_areas"] = seen
+			w.hud._toggle_map()
+			for _i in 30:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("res://debug/openworld/%s.png" % arg)
+			w.hud._toggle_map()
+			continue
 		var kv := arg.split("=")
 		var v := kv[1].split(",")
 		var air := kv[0].begins_with("air_")

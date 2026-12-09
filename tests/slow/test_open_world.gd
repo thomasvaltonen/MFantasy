@@ -1,0 +1,137 @@
+extends GutTest
+## Open world surface (data/openworld.json): geography, ground under every route, streaming and the road seam.
+
+var strip: ForestRoute
+var surface: OpenSurface
+
+
+func before_all() -> void:
+	GameState.saving_enabled = false
+	GameState.autosave_enabled = false
+	GameState.new_world(4242)
+	strip = ForestRoute.new()
+	strip.stream_all = true
+	strip.half_w = 50.0
+	strip.length = 490.0
+	strip.start_straight = 40.0
+	strip.road_end = 400.0
+	strip.position = Vector3(86.8, 15.0, 14.0)
+	add_child(strip)
+	strip.build(490.0, 7)
+	var material := ShaderMaterial.new()
+	material.shader = load("res://world/cave_stylized.gdshader")
+	surface = OpenSurface.new()
+	add_child(surface)
+	surface.set_process(false)
+	surface.build(DataDB.openworld, 99, strip, Rect2(-70, -70, 156.8, 156.8), func(_x: float, _z: float) -> float: return 15.0, material)
+
+
+func after_all() -> void:
+	surface.free()
+	strip.free()
+
+
+func _samples(road: Dictionary, step: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var pts: PackedVector3Array = road["points"]
+	for i in pts.size() - 1:
+		var a := Vector2(pts[i].x, pts[i].z)
+		var b := Vector2(pts[i + 1].x, pts[i + 1].z)
+		var n := ceili(a.distance_to(b) / step)
+		for k in n:
+			out.append(a.lerp(b, float(k) / n))
+	return out
+
+
+func _on_bridge(p: Vector2) -> bool:
+	for b in surface.layout.bridges:
+		var c: Vector3 = b["center"]
+		if p.distance_to(Vector2(c.x, c.z)) < float(b["length"]) * 0.5 + 1.0:
+			return true
+	return false
+
+
+func test_every_route_is_dry_and_walkable() -> void:
+	var layout := surface.layout
+	assert_gt(layout.roads.size(), 8)
+	for road in layout.roads:
+		var steep := 0
+		var wet := 0
+		var prev := INF
+		for p in _samples(road, 2.0):
+			if not surface.owns_world(p.x, p.y) or _on_bridge(p):
+				prev = INF
+				continue
+			var h := layout.height(p.x, p.y)
+			if prev != INF and absf(h - prev) > 1.4:   # about 35 degrees over a 2 m step
+				steep += 1
+			if h < layout.water_y + 0.2 and not layout.in_fen(p.x, p.y):
+				wet += 1
+			prev = h
+		assert_eq(steep, 0, "%s has no climbing steps" % road["id"])
+		assert_eq(wet, 0, "%s stays dry" % road["id"])
+
+
+func test_the_loop_has_two_branches_between_the_same_junctions() -> void:
+	var start: Vector3 = surface.layout.road("camp_path")["points"][0]
+	var ford: PackedVector3Array = surface.layout.road("ford_path")["points"]
+	var camp: PackedVector3Array = surface.layout.road("camp_path")["points"]
+	assert_lt(camp[camp.size() - 1].distance_to(ford[0]), 0.5, "the two paths meet")
+	assert_almost_eq(start.z - strip.position.z, strip.path_z(start.x - strip.position.x), 0.01, "starts on the forest road")
+	var end := ford[ford.size() - 1]
+	assert_almost_eq(end.z - strip.position.z, strip.path_z(end.x - strip.position.x), 0.01, "returns to the forest road")
+
+
+func test_sites_and_encounters_stand_on_dry_gentle_ground() -> void:
+	for list in [DataDB.openworld["sites"], DataDB.openworld["encounters"]]:
+		for id in list:
+			var p := Vector2(list[id]["position"][0], list[id]["position"][1])
+			assert_true(surface.owns_world(p.x, p.y), "%s is on the open surface" % id)
+			var h := surface.layout.height(p.x, p.y)
+			var slope := maxf(absf(surface.layout.height(p.x + 1.0, p.y) - h), absf(surface.layout.height(p.x, p.y + 1.0) - h))
+			assert_lt(slope, 0.75, "%s slope" % id)
+			assert_gt(h, surface.layout.water_y - 0.5, "%s is not under water" % id)
+
+
+func test_ground_streams_ahead_along_a_route_and_unloads_behind() -> void:
+	var missed := 0
+	var error := 0.0
+	var route := _samples(surface.layout.road("crag_path"), 6.0)
+	for p in route:
+		var g := surface.ground(p.x, p.y)
+		surface.stream_around(g)
+		await get_tree().physics_frame
+		var ray := PhysicsRayQueryParameters3D.create(g + Vector3.UP * 1.0, g + Vector3.DOWN * 2.0)
+		var hit := surface.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty():
+			missed += 1
+		else:
+			error = maxf(error, absf(float(hit["position"].y) - g.y))
+	assert_eq(missed, 0, "solid ground under every step")
+	assert_lt(error, 0.35, "collision matches the height function")
+	var first := Vector2i((route[0] / OpenSurface.TILE).floor())
+	assert_false(first in surface.loaded_keys(), "the starting tile has been retired")
+	assert_lt(surface.loaded_keys().size(), 70)
+
+
+func test_the_forest_road_edge_has_no_gap() -> void:
+	var holes := 0
+	for x in range(60, 460, 23):
+		for side: float in [-1.0, 1.0]:
+			var edge := strip.road_world(x, side * strip.half_w)
+			surface.ensure_ground(edge)
+			await get_tree().physics_frame
+			for off: float in [-3.0, -0.5, 0.0, 0.5, 3.0]:
+				var q := strip.road_world(x, side * (strip.half_w + off))
+				var y := surface.layout.height(q.x, q.z)
+				var ray := PhysicsRayQueryParameters3D.create(Vector3(q.x, y + 2.0, q.z), Vector3(q.x, y - 2.0, q.z))
+				if surface.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					holes += 1
+	assert_eq(holes, 0)
+
+
+func test_tiles_are_deterministic() -> void:
+	var a := surface._tile_payload(Vector2i(2, 3))
+	var b := surface._tile_payload(Vector2i(2, 3))
+	assert_eq(a["verts"], b["verts"])
+	assert_eq(a["trees"], b["trees"])
