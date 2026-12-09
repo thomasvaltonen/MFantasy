@@ -101,7 +101,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 ## 8. Nykytila (tiivistelmä; täysi historia ja yksityiskohdat: docs/core/status.md)
 
 - Yhdessä aloitusalueen vuorovaikutuksessa muodon koko vaikuttaa sekä kestoon että lähialueen havaittavuuteen.
-- Aloitusviesti näyttää pelaajan nykyisen ylöspäin uinnin näppäimen. Taitopistevihje kertoo, missä pisteet käytetään.
+- Aloitusviesti näyttää pelaajan nykyisen ylöspäin uinnin näppäimen. Taitopistevihje kertoo, missä pisteet käytetään. Lepovihje odottaa, että takaa-ajo on ohi.
 - Kolmella päähaaralla on oma aktiivinen kohtaamismekaniikka. Kuvapalaute merkitsee suunnan, kohdepisteen tai vaikutusalueen keston. Kahden uuden taidon takautuva myöntäminen säilyttää aiemmat valinnat ja noudattaa aktiivipaikkojen rajaa.
 
 - Ulkokohtaamisten reviirijahti päättyy aiemmin: sallitusta reitin ulkopuolisesta jahtimatkasta vähennettiin 35 %. Reviirirajalta irtautunut voi havaita pelaajan uudelleen neljän sekunnin tauon jälkeen, kun molemmat ovat palanneet rajan sisään.

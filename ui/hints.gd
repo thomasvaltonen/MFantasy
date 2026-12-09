@@ -96,7 +96,8 @@ func _state(state: String, player: Player, run: RunState) -> bool:
 		"hungry":
 			return run.is_hungry()
 		"low_hp":
-			return player.vitals.hp < player.vitals.max_hp * 0.35 and player.vitals.hp > 0.0
+			return (player.vitals.hp > 0.0 and player.vitals.hp < player.vitals.max_hp * 0.35
+				and not player._is_hunted() and not player.resting)
 		"skill_points":
 			return run.progression.skill_points >= 2
 		"carrying":

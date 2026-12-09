@@ -12,7 +12,7 @@
 
 ## Roadmap work (2026-12-09)
 
-- M3.1 inventory checked all 22 form rows. M1.7 control and progression prompts updated and import passed. Key binding tests passed 6/6. M1.8 return flow already exists and checkpoint tests passed 4/4. M3.3 first slice: one starting-area interactable uses configured size scaling for both hold time and hearing radius. Godot import and focused form-interaction test passed. Next check is whether differences are apparent during a live encounter before expanding. See docs/core/implementation_order.md for approval gates and remaining milestone order.
+- M3.1 inventory checked all 22 form rows. M1.7 control and progression prompts updated and import passed. Key binding tests passed 6/6. Rest hints wait until the player has escaped pursuit, verified by a focused test and import. M1.8 return flow already exists and checkpoint tests passed 4/4. M3.3 first slice: one starting-area interactable uses configured size scaling for both hold time and hearing radius. Godot import and focused form-interaction test passed. Next check is whether differences are apparent during a live encounter before expanding. See docs/core/implementation_order.md for approval gates and remaining milestone order.
 
 ## Current checkpoint (2026-12-08)
 
