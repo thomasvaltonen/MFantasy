@@ -1444,7 +1444,7 @@ func _show_pause_settings(open: bool) -> void:
 	panel.add_child(v)
 	var title := Label.new()
 	title.text = "SETTINGS"
-	title.theme_type_variation = &"Title"
+	title.theme_type_variation = &"SettingsHeading"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var view := SettingsView.new()
@@ -1453,6 +1453,7 @@ func _show_pause_settings(open: bool) -> void:
 	v.add_child(view)
 	var back := Button.new()
 	back.text = "BACK"
+	back.theme_type_variation = &"SettingsButton"
 	back.focus_mode = Control.FOCUS_ALL
 	back.mouse_entered.connect(back.grab_focus)
 	back.pressed.connect(func() -> void: _show_pause_settings(false))

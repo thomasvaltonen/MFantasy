@@ -298,58 +298,26 @@ func _new_panel(width: float = 640.0) -> VBoxContainer:
 	return v
 
 
-func _back_button(v: Control) -> void:
+func _back_button(v: Control) -> Button:
 	var b := Button.new()
 	b.text = "Back"
 	b.pressed.connect(_close_panels)
 	v.add_child(b)
 	b.grab_focus.call_deferred()
+	return b
 
 
 func _show_settings() -> void:
 	var v := _new_panel(720.0)
 	var title := Label.new()
 	title.text = "Settings"
-	title.theme_type_variation = &"Title"
+	title.theme_type_variation = &"SettingsHeading"
 	v.add_child(title)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 20)
-	grid.add_theme_constant_override("v_separation", 12)
-	v.add_child(grid)
-	for entry in Settings.SLIDER_OPTIONS:
-		var key: String = entry[0]
-		var l := Label.new()
-		l.text = entry[1]
-		grid.add_child(l)
-		var sl := HSlider.new()
-		sl.min_value = 0.0
-		sl.max_value = 2.0 if key == "mouse_sens" else 1.0
-		sl.step = 0.05
-		sl.value = Settings.get_value(key)
-		sl.custom_minimum_size = Vector2(260, 26)
-		sl.value_changed.connect(func(val: float) -> void: Settings.set_value(key, val))
-		grid.add_child(sl)
-	for entry in Settings.TOGGLE_OPTIONS:
-		var key: String = entry[0]
-		var toggle := CheckBox.new()
-		toggle.text = entry[1]
-		toggle.button_pressed = Settings.get_value(key) >= 0.5
-		toggle.toggled.connect(func(on: bool) -> void: Settings.set_value(key, 1.0 if on else 0.0))
-		v.add_child(toggle)
-	var kh := Label.new()
-	kh.text = "Controls"
-	kh.theme_type_variation = &"Caps"
-	v.add_child(kh)
-	var ksc := ScrollContainer.new()
-	ksc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ksc.custom_minimum_size = Vector2(0, 220)
-	var kl := KeybindList.new(1)
-	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ksc.add_child(kl)
-	v.add_child(ksc)
-	_back_button(v)
-	(grid.get_child(1) as Control).grab_focus.call_deferred()
+	var view := SettingsView.new(1)
+	v.add_child(view)
+	var back := _back_button(v)
+	back.theme_type_variation = &"SettingsButton"
+	view.focus_first_slider()
 
 
 func _show_credits() -> void:

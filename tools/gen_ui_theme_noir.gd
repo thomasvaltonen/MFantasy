@@ -66,6 +66,13 @@ func _build() -> void:
 	_lab(t, "Num", null, N.F_NUM, N.MUTED)
 	_lab(t, "Hint", null, N.F_HINT, N.DIM)
 	_lab(t, "Accent", _caps(3, 500), N.F_CAPS, N.ACCENT)
+	_lab(t, "SettingsText", null, 20, N.TEXT)
+	t.set_type_variation("SettingsHeading", "Title")
+	t.set_font_size("font_size", "SettingsHeading", 22)
+	t.set_type_variation("SettingsToggle", "CheckBox")
+	t.set_font_size("font_size", "SettingsToggle", 20)
+	t.set_type_variation("SettingsButton", "Button")
+	t.set_font_size("font_size", "SettingsButton", 18)
 	# HUD-tekstit pelin päällä: ohut tumma ääriviiva luettavuuteen
 	for v in ["HudCaps", "HudNum"]:
 		t.set_type_variation(v, "Label")

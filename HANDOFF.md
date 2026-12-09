@@ -1,5 +1,10 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Q12 settings readability (2026-12-09)
+
+- Main and pause settings share the settings view with larger headings, option labels, values, and key bindings. The main panel retains a single column of action/key pairs and the pause panel retains two. Toggle rows use two columns and long rebind feedback wraps.
+- Godot import and a windowed 1280x720 probe passed. Both screenshots were inspected. The probe checked panel bounds, slider and toggle persistence, initial main menu focus, and access to the reset button by scrolling. Godot emitted renderer diagnostics at shutdown. Scratch runner and screenshots: `%TEMP%/mfantasy-settings-layout-90f07cbd8d2641118d9744114f175ef7/`. Readability of other menus during play remains open.
+
 ## Q12 gameplay notice text (2026-12-09)
 
 - Both settings menus offer Larger gameplay notices. Enabled, it increases the font size for interaction prompts, opening guidance, the message log, and sound captions by 25% rounded to whole font sizes. It updates existing notices and defaults to off for older settings.
