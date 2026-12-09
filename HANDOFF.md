@@ -1,5 +1,11 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Map-led open-world implementation plan (2026-12-09)
+
+- The new [implementation plan](docs/plans/world/Openworld/suunnitelma_kartan_toteutus.md) uses the concept map to drive the route network and phased campaign expansion. CLAUDE.md lists it as a major task. This phase added documentation.
+- The first implementation package is an authored two-route loop at a stable campaign junction. Record graybox walking times and the 720p baseline, build one continuous ground seam, and then integrate campaign navigation and offscreen state.
+- The user's map inputs and moved prototype plan are in `docs/plans/world/Openworld/` in the working tree. This documentation change commits the new plan and its project references.
+
 ## Physical tree roots in the playable world (2026-12-09)
 
 - The normal outside world uses the lower triangles of the rendered tree mesh for roots. A shared shape follows each tree's exact rotation, scale, and ground offset. On the streamed strip it follows the trunk collision lifetime. The existing per-asset size and seeded placements are preserved.
