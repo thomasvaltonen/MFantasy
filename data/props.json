@@ -438,6 +438,8 @@
    "Inside are dried food and a burnt candle stub.",
    "This was left for someone who will not come to collect it."
   ],
+  "lm_split_warning": ["A scored stone", "One face is scored with short cuts. They stop where the floor starts to drop.", "The cuts on the other face continue around the bend."],
+  "lm_dry_bed": ["A dry bed", "Flat stones lift the bed above the wet floor. The stone nearest the wall is worn smooth.", "A shallow channel carries the drips away from the head of the bed."],
   "lm_mark_root": ["Scratched Mark", "A small figure is scratched into the stone, coloured in with something bright.", "Under it, a row of cuts climbs the wall and turns toward the ramps.", "The scratches are older than the mad ones' scrawl around them."],
   "lm_mark_mid": ["Climbing Marks", "The same small bright figure, cut again, higher up.", "Every few steps there is another cut. They lead upward.", "Whoever made these did it calmly. The lines are straight."],
   "lm_mark_top": ["Last Mark", "The bright figure stands at the mouth of a shaft, looking up.", "Beside it a single word is cut deep: WAIT.", "The last cut points up and out."],

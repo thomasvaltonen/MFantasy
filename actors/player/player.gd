@@ -1420,7 +1420,8 @@ func _appraise() -> void:
 			Events.appraisal_report.emit(obj.appraise_lines(lvl))
 			Events.counter.emit("appraisals", 1.0)
 			_observed("o_" + str(obj.get_instance_id()))
-			run.discover("obj_" + str(obj.get("inspect_kind")))
+			var entry_id: String = obj.discovery_id if obj is Landmark else ""
+			run.discover("obj_" + str(obj.get("inspect_kind")), entry_id)
 			return
 
 

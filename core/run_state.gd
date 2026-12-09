@@ -155,10 +155,11 @@ func try_buy(id: String) -> bool:
 
 ## Ensimmäinen kerta kun jotain tutkitaan: bonuskokemus kolmessa tasossa (balance.json progression): uusi laji eniten, merkittävä havainto
 ## (jäljet, merkit, pesät, maamerkit; `observation_kinds`) keskitaso, tavarat (kivet, sienet, kolikot) vähiten.
-func discover(type_id: String) -> bool:
-	if discovered.has(type_id):
+func discover(type_id: String, entry_id := "") -> bool:
+	var key := type_id if entry_id == "" else "%s:%s" % [type_id, entry_id]
+	if discovered.has(key):
 		return false
-	discovered[type_id] = true
+	discovered[key] = true
 	var tier := discovery_tier(type_id)
 	var xp := float(balance["progression"][{"creature": "discovery_xp", "observation": "discovery_xp_observation", "object": "discovery_xp_object"}[tier]])
 	if form_id == "goblin_baby" and not discovered.has("baby_first_discovery"):

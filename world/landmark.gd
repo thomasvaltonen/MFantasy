@@ -4,6 +4,9 @@ extends Node3D
 
 var kind := "camp"
 var seed_v := 1
+var discovery_id := ""
+var inspect_id := ""
+var glow: Dictionary = {}
 var ground: Callable   # (x, z) -> lattiapiste maailmassa (siirtymävyöhyke)
 var ground_hint: Callable   # (x, z, korkeusvihje) -> lattiapiste; osat asetetaan maamerkin oman korkeuden mukaan (matala katto ei saa viedä alemmas kerrokseen)
 
@@ -24,7 +27,8 @@ const RUIN_PARTS := [
 
 
 func appraise_lines(level: int) -> Array:
-	var data: Array = (DataDB.props.get("inspect", {}) as Dictionary).get("lm_" + kind, [])   # tekstit datassa (data/props.json inspect `lm_<laji>`: otsikko ja rivit Arvioinnin tasoittain)
+	var text_id := inspect_id if inspect_id != "" else kind
+	var data: Array = (DataDB.props.get("inspect", {}) as Dictionary).get("lm_" + text_id, [])   # tekstit datassa (data/props.json inspect `lm_<laji>`: otsikko ja rivit Arvioinnin tasoittain)
 	if not data.is_empty():
 		var dl: Array = [str(data[0])]
 		for i in range(1, data.size()):
@@ -191,6 +195,19 @@ func _ready() -> void:
 				cs.position.y = bs.size.y * 0.5
 				body.add_child(cs)
 				m.add_child(body)
+	if not glow.is_empty():
+		var mineral := PropKit.make("mineral", rng, 0.18)
+		mineral.position = Vector3(0.35, 0.0, 0.25)
+		add_child(mineral)
+		var light := OmniLight3D.new()
+		var tint: Array = glow["color"]
+		light.light_color = Color(tint[0], tint[1], tint[2])
+		light.light_energy = float(glow["energy"])
+		light.omni_range = float(glow["range"])
+		light.shadow_enabled = false
+		light.position = Vector3(0.35, 0.55, 0.25)
+		light.add_to_group("light_sources")
+		add_child(light)
 	if kind != "dwarf_hall":
 		_settle_parts()
 	if ground.is_valid():

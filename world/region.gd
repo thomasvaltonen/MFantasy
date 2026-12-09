@@ -2566,6 +2566,10 @@ func _spawn_landmarks() -> void:
 		await _slice("maamerkki")
 		var node := Landmark.new()
 		node.kind = str(lm["kind"])
+		node.inspect_id = str(lm.get("discovery", ""))
+		node.glow = lm.get("glow", {})
+		if node.inspect_id != "":
+			node.discovery_id = id + ":" + node.inspect_id
 		node.seed_v = hash(id) + i
 		node.ground_hint = Callable(self, "floor_near")
 		var p := floor_at(float(lm["pos"][0]), float(lm["pos"][1]))

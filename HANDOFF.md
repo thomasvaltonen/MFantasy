@@ -14,6 +14,8 @@
 
 - M3.1 inventory checked all 22 form rows. M1.7 control and progression prompts updated and import passed. Key binding tests passed 6/6. Rest hints wait until the player has escaped pursuit, verified by a focused test and import. M1.8 return flow already exists and checkpoint tests passed 4/4. M3.3 first slice: one starting-area interactable uses configured size scaling for both hold time and hearing radius. Godot import and focused form-interaction test passed. Next check is whether differences are apparent during a live encounter before expanding. See docs/core/implementation_order.md for approval gates and remaining milestone order.
 
+- M1.4: seeded navigation probe of 25 starting-area paths found five without a nearby find. Two inspectable landmarks now cover all five. At 2.6 m/s the main-route longest walk gap was 26.8 s, and the five improved paths now have gaps of 10.3 to 26.0 s. These are geometry estimates without detours or combat. Player-height screenshots confirmed both local cues; live discoverability remains open. Scratch logs and captures: %TEMP%/mfantasy-density-20261209/. Import, site bake, and the authored-discovery save roundtrip test passed.
+
 ## Current checkpoint (2026-12-08)
 
 - Damage reaction, menu purchase, caution, and physical placement have committed regressions that passed targeted verification. The caution fix uses current progression in the fixture.
