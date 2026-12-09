@@ -358,12 +358,13 @@ func _stronghold(c: Vector2, radius: float) -> void:
 	for k in 3:
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * radius * 0.34
 		_model("low_poly_tribal_banner", p, _rng.randf() * TAU)
-	for turn: float in [PI * 0.62, -PI * 0.62, PI * 0.35, -PI * 0.35]:
-		var p := c + Vector2.from_angle(float(gates[0]) + turn) * radius * 0.42
-		if _clear_of_encounters(p, 8.0):
+	for k in 32:
+		var p := c + Vector2.from_angle(TAU * k / 32.0) * radius * 0.46
+		var seat := p + (c - p).normalized() * 5.0
+		if _clear_of_encounters(p, 7.0) and layout.road_at(p.x, p.y).x > 7.0 and layout.road_at(seat.x, seat.y).x > 3.5:
 			var yaw := atan2(c.x - p.x, c.y - p.y)
 			_model("low_poly_horned_grand_pavilion", p, yaw)
-			_model("low_poly_chieftains_throne", p + (c - p).normalized() * 5.0, yaw)
+			_model("low_poly_chieftains_throne", seat, yaw)
 			break
 	_lookout(c + Vector2.from_angle(float(gates[0]) + 0.5) * radius * 0.82)
 	_lookout(c + Vector2.from_angle(float(gates[0]) + PI) * radius * 0.82)

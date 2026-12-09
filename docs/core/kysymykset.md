@@ -66,3 +66,11 @@ Format: question, chosen default, how to change it.
 ## Kehitystyö 8.12.2026
 33. **Päätettävä erikseen: työpuun aiemmat sisältömuutokset.** Valmiiksi muokkaamattomassa snapshotissa kätkön saalis ja hyväksytty heimolajisto läpäisevät korjatut regressiot. Työpuun luonnos lisää yhden satunnaisen varustepalkinnon sekä uuden lajivariantin ja muuttaa kahden ryhmän kokoonpanoa. Käyttäjä oli aiemmin karsinut samasta lajiryhmästä ylimääräisiä variantteja. Oletus: luonnos säilytetään työpuussa; sitä ei tarvita testikorjauksiin eikä sisällytetä vientiversioon ennen sisältöpäätöstä.
 
+
+## Yötyö 9.–10.12.2026: ulkomaailma
+34. **Rannikkokaupunki on avoin:** portit ovat auki, kaduilla kulkee asukkaita ja pelaajan ulkomuoto herättää epäilyä nykyisen kylän hälytysjärjestelmän mukaan. Oletus: jätetään avoimeksi. Vaihtoehto: porttivartijat estävät pääsyn, kunnes jokin ehto täyttyy.
+35. **Luolan- ja kaivoksensuut ulkomaailmassa ovat umpinaisia** (ei sisätiloja). Oletus: jätetään näkyviksi lupauksiksi myöhemmälle näytökselle.
+36. **Paikannimet** ruudun ilmoituksissa ja kartalla (`openworld.json` `areas`) ovat osin agentin keksimiä luonnoksen pohjalta. Oletus: pidetään.
+37. **Mittakaava:** reittien pituudet 95–861 m, ensimmäinen silmukka metsätien kanssa noin 1 km. Oletus: ei muuteta ennen pelitestiä.
+38. **Palkinnot:** uusi paikka ja merkinnän tutkiminen antavat havainnon kokemuksen (`discovery_xp_observation`), kätköjä 11 joista 3 näkyvää arkkua (arkku antaa myös taitopisteen). Oletus: pidetään; tasapainoa ei ole mitattu pelaajan etenemistä vasten.
+39. **Kokoluokkien navigointi pinnalla puuttuu** (ks. päätösloki 10.12.). Oletus: tehdään seuraavassa vaiheessa.
