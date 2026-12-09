@@ -170,5 +170,5 @@ static func _pose_death(t: float, li: int, leg: Dictionary) -> Array:
 	var n: int = maxi((leg["chain"] as Array).size() - 1, 1)
 	var lift: Array = [deg_to_rad(30.0) * c + deg_to_rad(10.0) * tw]
 	for k in n:
-		lift.append(-deg_to_rad(205.0) / float(n) * c)
+		lift.append(deg_to_rad(205.0) / float(n) * c)
 	return [deg_to_rad(7.0) * tw, lift]
