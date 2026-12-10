@@ -189,6 +189,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Reittien taidot (11.12., pelitestaamatta):** viisi uutta aktiivista, jotka opitaan selviämällä vihollisen vastaavasta tempusta (`survival.json` `lessons`: väistö opettaa 1, osuma 0.34, kaato 0.5): Ground Spikes (voima, golemit), Life Drain (taika, epäkuolleet; vain veriseen kohteeseen), Fire Wall (taika, impit), Void Step (varjo, katoajat), Play Dead (kaikille, pakenemisista). Evoluutioruutu näyttää, mitä kukin reitti oppii (`actors/player/route_arts.gd`).
 
+- **Hullujen torni viimeistelty (11.12., pelitestaamatta):** alueen nimi The Mad Tower; huoneissa kirottujen jäljet (`room_features.json` r5: laskuviirut, maalatut silmät, pinotut kivet, hiillokset; Counting Wall täynnä laskuja, laella valokiila); nousun juurella uusi eliitti The Howler (iso, huutaa muut apuun ja loikkaa); Cursed Goblin loikkaa; tehtävä "The count" alkaa juurelta ja palkitsee laella itsestään (2 taitopistettä + varuste).
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 - **Luola tuotantotasoon (käyttäjä 10.12.), järjestys:** (1) r4:n rauniot (suurin osa tehty; avoin: oikotie takaisin, sukukalleus, proppitarkistuksen r4-lähtötaso), (2) vihollisten kyvyt koko luolaan, (3) pelaajan eteneminen: evoluutiot ja taidot, (4) goblinitorni ja hullut goblinit, (5) koko luolan viimeistelykierros. Eteneminen ilman välikysymyksiä.
 

@@ -11,6 +11,9 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_killed)
 	for id in Quests.defs():   # jo valmiita ei ilmoiteta uudelleen latauksen jälkeen
 		if Quests.state(GameState.world, GameState.run, id) == Quests.READY:
+			if bool(Quests.defs()[id].get("auto", false)):   # nobody to report to: the reward comes where the deed is done
+				Quests.claim(GameState.world, GameState.run, id)
+				continue
 			_told[id] = true
 
 
@@ -44,6 +47,8 @@ func _process(delta: float) -> void:
 				continue
 			var w := world.region.forest.road_world(float(p["x"]), float(p["z_off"]))
 			at = Vector2(w.x, w.z)
+		if p.has("y") and absf(pos.y - float(p["y"])) > 3.0:   # a place on one floor of a tower
+			continue
 		if Vector2(pos.x, pos.z).distance_to(at) <= float(p["radius"]):
 			Quests.record_visit(GameState.world, str(pid))
 	for id in Quests.defs():

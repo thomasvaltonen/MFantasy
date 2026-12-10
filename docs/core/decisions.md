@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Hullujen torni: jäljet, vartija nousun juurella ja palkinto laella
+Päätös: r5 nimeksi The Mad Tower (ennen Crystal Chamber); kirottujen jäljet seinille ja lattioille; uusi eliitti The Howler juuren onkaloon; tehtävä "The count" (auto-palkinto: 2 taitopistettä ja varuste). Nimet ja luvut ovat agentin valintoja.
+Syy: käyttäjä pyysi tornin ja hullut goblinit tuotantotasoon; kerrokset olivat lähes tyhjiä, eikä nousulla ollut huippukohtaa eikä palkintoa.
+Vaikutus: nousu on mahdollista hiipiä ohi The Howlerin takaryöminnän kautta tai kohdata se; tehtäväpaikoilla voi nyt olla korkeus (`quests.json` `places.y`).
+
 ## 2026-12-11 — Reittien taidot opitaan vihollisilta
 Päätös: viisi uutta taitoa (Ground Spikes, Life Drain, Fire Wall, Void Step, Play Dead) käyttäjän 10.12. haarajaon mukaan; oppimisreitti on vihollisen tempun väistäminen tai kaato. Hinnat, jäähyt ja oppimismäärät ovat agentin arvioita.
 Syy: käyttäjä pyysi pelaajan etenemistä, jossa valinnat tukevat eri pelityylejä; näin luolan uudet kyvyt ovat myös palkinto.

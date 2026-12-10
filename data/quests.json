@@ -3,6 +3,8 @@
  "blessing_vs_giants": 0.3,
  "ranks": [{"at": 0, "name": "Stranger"}, {"at": 2, "name": "Helping Hand"}, {"at": 4, "name": "Adventurer"}, {"at": 7, "name": "Warden of the Road"}],
  "places": {
+  "tower_foot": {"region": "r5", "x": 0, "z": -33, "radius": 10},
+  "tower_crown": {"region": "r5", "x": 0, "z": 0, "y": 39.6, "radius": 7},
   "standing_stones": {"region": "r6", "x": 268, "z_off": -28, "radius": 9},
   "mine_mouth": {"region": "r6", "x": -11, "z": -14, "radius": 9},
   "scorched_pass": {"region": "r6", "x": 23, "z": -48, "radius": 6},
@@ -14,6 +16,7 @@
   "summit": {"region": "r6", "x": -40, "z": 10, "radius": 16}
  },
  "quests": {
+  "the_count": {"title": "The count", "giver": "Tower", "auto": true, "starts_on": "tower_foot", "start_message": "[Scratched counts climb the rock ahead. Whoever made them was going up]", "goal": {"type": "visit", "place": "tower_crown"}, "reward": {"skill_points": 2, "gear": 3, "message": "[The last count stops here, unfinished. You finish it]"}},
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
   "winter_stores": {"title": "Stores for the winter", "giver": "Merchant", "goal": {"type": "deliver", "item": "glow_mushroom", "count": 8}, "reward": {"standing": 1, "gear": 1, "rep": {"humans": 4}}},
   "road_wolves": {"title": "Wolves on the road", "giver": "Hunter", "goal": {"type": "kill", "species": "gray_wolf", "count": 3}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 6}}},

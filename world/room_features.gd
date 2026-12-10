@@ -32,6 +32,8 @@ func _build(space: Dictionary, parts: Array, seed_v: int) -> void:
 	var ent: Array = space["entrance"]["pos"]
 	_centre = Vector3(float(hall[0]), float(hall[1]), float(hall[2]))
 	var ahead := Vector3(_centre.x - float(ent[0]), 0.0, _centre.z - float(ent[2])).normalized()
+	if ahead == Vector3.ZERO:   # tower floors lie one above the other: the entrance gives no heading
+		ahead = Vector3.FORWARD
 	for p in parts:
 		# "turn" (degrees, counterclockwise) swings the frame, for a wall to the side of the entrance
 		_fwd = ahead.rotated(Vector3.UP, deg_to_rad(float(p.get("turn", 0.0))))
@@ -51,6 +53,8 @@ static func solid_circles(region_id: String, def: Dictionary) -> Array[Vector3]:
 		var ent: Array = spaces[key]["entrance"]["pos"]
 		var centre := Vector2(float(hall[0]), float(hall[2]))
 		var ahead := (centre - Vector2(float(ent[0]), float(ent[2]))).normalized()
+		if ahead == Vector2.ZERO:
+			ahead = Vector2(0, -1)
 		for p: Dictionary in rooms[key]:
 			var fwd := ahead.rotated(-deg_to_rad(float(p.get("turn", 0.0))))
 			var right := Vector2(-fwd.y, fwd.x)
@@ -371,6 +375,152 @@ func _particles(extent: Vector3, col: Color, amount: int, size: float) -> CPUPar
 	ps.mesh = mesh
 	add_child(ps)
 	return ps
+
+
+# --- what the mad goblins leave behind ---------------------------------------
+
+## Rock faces around the hall centre: [{at: point on the rock, n: outward normal}], found with rays once the cave collides.
+func _wall_spots(count: int, heights: Array, turn_deg: float, arc_deg: float, rng: RandomNumberGenerator) -> Array:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var out: Array = []
+	if not is_inside_tree():
+		return out
+	var base := region.floor_near(_centre.x, _centre.z, _centre.y + 0.5)
+	var floor_y := base.y if base.y > -INF else _centre.y - 3.2
+	var space := get_world_3d().direct_space_state
+	var ahead := _fwd
+	var tries := 0
+	while out.size() < count and tries < count * 4:
+		tries += 1
+		var a := deg_to_rad(turn_deg + rng.randf_range(-arc_deg, arc_deg) * 0.5)
+		var from := Vector3(_centre.x, floor_y + rng.randf_range(float(heights[0]), float(heights[1])), _centre.z)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + ahead.rotated(Vector3.UP, a) * 12.0, 1))
+		if hit.is_empty() or absf((hit["normal"] as Vector3).y) > 0.55:
+			continue
+		if out.any(func(o: Dictionary) -> bool: return (o["at"] as Vector3).distance_to(hit["position"]) < 0.55):
+			continue
+		out.append({"at": hit["position"], "n": hit["normal"]})
+	return out
+
+
+## A flat paint stroke lying just off the rock: `x`/`y` are in the wall's own plane.
+func _stroke(st: SurfaceTool, spot: Dictionary, x: float, y: float, w: float, h: float, tilt: float) -> void:
+	var n: Vector3 = spot["n"]
+	var side := n.cross(Vector3.UP).normalized()
+	var up := side.cross(n).normalized()
+	var centre: Vector3 = (spot["at"] as Vector3) + n * 0.09 + side * x + up * y
+	var across := side * cos(tilt) + up * sin(tilt)
+	var along := up * cos(tilt) - side * sin(tilt)
+	var a := centre - across * w * 0.5 - along * h * 0.5
+	var b := centre + across * w * 0.5 - along * h * 0.5
+	var c := centre + across * w * 0.35 + along * h * 0.5
+	var d := centre - across * w * 0.35 + along * h * 0.5
+	for v: Vector3 in [a, b, c, a, c, d]:
+		st.set_normal(n)
+		st.add_vertex(v)
+
+
+func _paint(st: SurfaceTool, color: Color) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color * 0.22   # readable in the dark without lighting anything around it
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+
+
+## {"type":"tally","count":20,"height":[0.5,2.2],"turn":0,"arc":360}: scratched counts, four strokes and one across.
+func _tally(p: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _rng.randi()
+	var spots: Array = await _wall_spots(int(p.get("count", 16)), p.get("height", [0.5, 2.0]), float(p.get("turn", 0.0)), float(p.get("arc", 360.0)), rng)
+	if spots.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for spot: Dictionary in spots:
+		var tall := rng.randf_range(0.2, 0.34)
+		var strokes := 4 if rng.randf() < 0.75 else rng.randi_range(1, 3)
+		for i in strokes:
+			_stroke(st, spot, (i - 1.5) * 0.085 + rng.randf_range(-0.012, 0.012), rng.randf_range(-0.02, 0.02), 0.026, tall, rng.randf_range(-0.12, 0.12))
+		if strokes == 4:
+			_stroke(st, spot, 0.0, 0.0, 0.024, 0.42, rng.randf_range(0.95, 1.25))
+	_paint(st, Color(0.78, 0.72, 0.6))
+
+
+## {"type":"eyes","count":3,"height":[1.4,2.4],"turn":0,"arc":200}: staring eyes daubed in ochre, some far too large.
+func _eyes(p: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _rng.randi()
+	var spots: Array = await _wall_spots(int(p.get("count", 3)), p.get("height", [1.2, 2.2]), float(p.get("turn", 0.0)), float(p.get("arc", 360.0)), rng)
+	if spots.is_empty():
+		return
+	var ochre := SurfaceTool.new()
+	ochre.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for spot: Dictionary in spots:
+		var size := rng.randf_range(0.16, 0.42)
+		for eye in [-1.0, 1.0]:
+			for i in 12:   # an uneven ring
+				var a := TAU * i / 12.0
+				var r := size * rng.randf_range(0.85, 1.15)
+				_stroke(ochre, spot, eye * size * 1.3 + cos(a) * r, sin(a) * r * 0.7, size * 0.55, size * 0.16, a + PI * 0.5)
+			_stroke(ochre, spot, eye * size * 1.3, 0.0, size * 0.4, size * 0.4, 0.0)
+		_stroke(ochre, spot, rng.randf_range(-0.1, 0.1), -size * 1.5, 0.04, size * 1.2, rng.randf_range(-0.2, 0.2))   # a drip
+	_paint(ochre, Color(0.72, 0.2, 0.07))
+
+
+## {"type":"cairns","at":[f,r],"radius":2,"count":3,"stones":5}: stones stacked with great care, none of them for any use.
+func _cairns(p: Dictionary) -> void:
+	var radius := float(p.get("radius", 1.5))
+	for i in int(p.get("count", 3)):
+		var a := TAU * i / maxf(float(p.get("count", 3)), 1.0) + _rng.randf_range(-0.3, 0.3)
+		var d := radius * _rng.randf_range(0.6, 1.0)
+		var f := _floor([float(p["at"][0]) + cos(a) * d, float(p["at"][1]) + sin(a) * d])
+		if f.y == -INF:
+			continue
+		var y := -0.08
+		var size := _rng.randf_range(0.24, 0.34)
+		for s in int(p.get("stones", 5)) - _rng.randi_range(0, 2):
+			var h := size * _rng.randf_range(0.55, 0.75)
+			var lean := Vector3(_rng.randf_range(-0.03, 0.03), y, _rng.randf_range(-0.03, 0.03))
+			_rock(_rock_mesh(size, size * 0.86, h, 0.85, 0.16, 7, true), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + lean), false)
+			y += h * 0.96
+			size *= 0.8
+
+
+## {"type":"coals","at":[f,r]}: a ring of small stones around a few embers that somebody keeps alive.
+func _coals(p: Dictionary) -> void:
+	var f := _floor(p["at"])
+	if f.y == -INF:
+		return
+	for i in 7:
+		var a := TAU * i / 7.0
+		_rock(_rock_mesh(0.13, 0.09, 0.14, 0.9, 0.3, 6), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + Vector3(cos(a) * 0.34, -0.04, sin(a) * 0.34)), false)
+	var ember := StandardMaterial3D.new()
+	ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ember.albedo_color = Color(1.0, 0.42, 0.08)
+	for i in 6:
+		var m := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(_rng.randf_range(0.05, 0.12), 0.035, _rng.randf_range(0.05, 0.1))
+		m.mesh = box
+		m.material_override = ember
+		m.position = f + Vector3(_rng.randf_range(-0.18, 0.18), 0.05, _rng.randf_range(-0.18, 0.18))
+		m.rotation.y = _rng.randf() * TAU
+		add_child(m)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.22)
+	light.light_energy = 0.9
+	light.omni_range = 4.5
+	light.position = f + Vector3(0, 0.5, 0)
+	light.add_to_group("light_sources")
+	add_child(light)
+	_motes(f + Vector3(0, 0.9, 0), Vector3(0.18, 0.5, 0.18), Color(1.0, 0.55, 0.2), Vector3(0, 0.3, 0), 10, 0.025)
 
 
 ## {"type":"scatter","at":[f,r],"radius":2,"role":"bone_pile","count":3,"size":0.5}: existing small props lying on the floor.

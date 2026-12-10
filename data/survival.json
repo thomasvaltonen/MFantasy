@@ -173,9 +173,11 @@
   "ceiling_probe": 6.0,
   "species_tenacity": {
    "test_enemy": 1.0,
+   "howling_goblin": 1.6,
    "cursed_goblin": 1.0,
    "hollow_eyed_goblin": 1.0,
    "test_enemy": 1.0,
+   "howling_goblin": 1.6,
    "cursed_goblin": 1.0,
    "hollow_eyed_goblin": 1.0,
    "skirmisher": 1.2,
@@ -287,7 +289,7 @@
   "db": -2.0,
   "message": "[Sounds come from where nothing moves.]"
  },
- "species_advantages": {"cave_spider": "web", "brood_warden": ["web", "call"], "rock_spider": "leap", "rock_lizard": "charge", "young_golem": "charge", "cinder_imp": "embers", "ash_fiend": ["embers", "call"], "crystal_imp": "volley", "hollow_wraith": ["blink", "drain"], "rattling_skeleton": "reknit", 
+ "species_advantages": {"howling_goblin": ["call", "leap"], "cursed_goblin": "leap", "cave_spider": "web", "brood_warden": ["web", "call"], "rock_spider": "leap", "rock_lizard": "charge", "young_golem": "charge", "cinder_imp": "embers", "ash_fiend": ["embers", "call"], "crystal_imp": "volley", "hollow_wraith": ["blink", "drain"], "rattling_skeleton": "reknit", 
   "shade_spider": "blink",
   "skirmisher": "leap",
   "slag_spider": "ranged",
@@ -444,9 +446,11 @@
   "sidestep_s": 0.25,
   "reactions": {
    "test_enemy": "retreat",
+   "howling_goblin": "retreat",
    "cursed_goblin": "retreat",
    "hollow_eyed_goblin": "retreat",
    "test_enemy": "retreat",
+   "howling_goblin": "retreat",
    "cursed_goblin": "retreat",
    "hollow_eyed_goblin": "retreat",
    "skirmisher": "sidestep",

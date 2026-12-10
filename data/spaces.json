@@ -9855,7 +9855,7 @@
    },
    {
     "id": "r2",
-    "species": "cursed_goblin",
+    "species": "howling_goblin", "stay": true,
     "space": "R",
     "route_to": "R",
     "off": [-0.9, -0.7]

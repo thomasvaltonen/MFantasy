@@ -113,3 +113,28 @@ func test_hidden_cache_and_the_way_down_from_the_summit() -> void:
 	var top := sdf.floor_y(wc.normalized().x * 6.0, wc.normalized().y * 6.0, 48.0, 30.0, 0.05)
 	assert_gt(top - float(w["y"]), 25.0, "laki on altaan yläpuolella")
 
+
+
+func test_the_howler_waits_at_the_foot_of_the_climb() -> void:
+	var howlers := _mine().filter(func(e: Enemy) -> bool: return e.monster_id == "howling_goblin")
+	assert_eq(howlers.size(), 1)
+	if howlers.size() == 1:
+		assert_lt((howlers[0] as Enemy).global_position.y, 12.0)
+		assert_false((howlers[0] as Enemy).can_be_fooled(), "too big to be fooled by a body on the floor")
+
+
+func test_the_walls_carry_the_counting() -> void:
+	for k in ["O", "Q", "R"]:
+		var feature: Node = reg.get_node_or_null("RoomFeature_" + k)
+		assert_not_null(feature, "room %s has features" % k)
+		if feature != null:
+			assert_gt(feature.find_children("*", "MeshInstance3D", true, false).size(), 0, "room %s: marks are built" % k)
+
+
+func test_reaching_the_crown_pays_out_by_itself() -> void:
+	var points := GameState.run.progression.skill_points
+	Quests.record_visit(GameState.world, "tower_foot")
+	assert_true(Quests.accepted(GameState.world, "the_count"))
+	Quests.record_visit(GameState.world, "tower_crown")
+	assert_true(Quests.claim(GameState.world, GameState.run, "the_count"))
+	assert_gt(GameState.run.progression.skill_points, points)

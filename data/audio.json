@@ -45,7 +45,7 @@
    "brute": "growl_medium",
    "marsh_rat": "voice_hiss",
    "wyvern": "roar",
-   "test_enemy": "voice_goblin", "cursed_goblin": "voice_goblin", "hollow_wraith": "voice_wraith", "hollow_eyed_goblin": "voice_goblin",
+   "test_enemy": "voice_goblin", "cursed_goblin": "voice_goblin", "howling_goblin": "voice_goblin", "hollow_wraith": "voice_wraith", "hollow_eyed_goblin": "voice_goblin",
    "ember_goblin": "voice_goblin",
    "cinder_imp": "voice_goblin",
    "ash_fiend": "growl_medium",
@@ -62,7 +62,7 @@
   "db_per_m": 0.9,
   "giant": "roar",
   "pitch": {
-   "test_enemy": 1.2, "cursed_goblin": 0.85, "hollow_wraith": 0.8, "hollow_eyed_goblin": 0.95,
+   "test_enemy": 1.2, "cursed_goblin": 0.85, "howling_goblin": 0.6, "hollow_wraith": 0.8, "hollow_eyed_goblin": 0.95,
    "ember_goblin": 0.9,
    "cinder_imp": 0.9,
    "ash_fiend": 0.75,
