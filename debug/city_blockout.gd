@@ -434,19 +434,16 @@ func _paving(x: float, z: float, near_y: float) -> void:
 	_lay(tile, x, z, y)
 
 
+## The gate is the first site with real stonework (city_masonry.gd); the others are still grey blocks.
 func _gate() -> void:
-	_block(-67.0, -51.0, -3.0, 3.0, 0.8, FLOOR, -0.8)   # the bridge
-	for x in [-62.0, -56.0]:
-		_block(x - 0.8, x + 0.8, -2.5, 2.5, 13.0, STONE, -13.8)
-	for z in [-2.8, 2.8]:
-		_block(-66.0, -52.0, z - 0.2, z + 0.2, 1.0)
-	_block(-47.0, -45.0, -11.0, -3.5, 8.0)   # gate wall with its opening
-	_block(-47.0, -45.0, 3.5, 11.0, 8.0)
-	_block(-47.0, -45.0, -3.5, 3.5, 2.5, TRIM, 5.5)
-	_block(-47.0, -41.0, -16.0, -11.0, 13.0)   # a high tower and a broken stump
-	_block(-48.0, -44.0, 7.0, 11.5, 5.0)
-	_sign("GATE", Vector3(-46, 10.5, 0))
-	_history(Vector3(-44.4, 0, 7.5), true)
+	var kit := Node3D.new()
+	kit.set_script(load("res://debug/city_masonry.gd"))
+	kit.position = Vector3(SITES[0][1].x + 17.0, 0.0, SITES[0][1].z)
+	kit.rotation.y = -PI * 0.5   # its front faces west, the way in
+	add_child(kit)
+	kit.cave = cave
+	kit.build_gate()
+	_history(Vector3(-41.0, 0, 7.5), true)
 
 
 func _courtyard() -> void:
