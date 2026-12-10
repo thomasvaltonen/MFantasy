@@ -83,7 +83,10 @@
    "guard_break"
   ],
   "size": 1.19,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_shadow": {
   "model": "goblin_shadow_1",
@@ -126,7 +129,10 @@
    "echo_lure"
   ],
   "size": 0.88,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "shadow"
+  ]
  },
  "goblin_spore": {
   "model": "goblin_magic_1",
@@ -156,7 +162,10 @@
    "spore_burst"
   ],
   "size": 1.0,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "magic"
+  ]
  },
  "goblin_crusher": {
   "model": "goblin_strength_2",
@@ -206,7 +215,10 @@
    "crushing_grip"
   ],
   "size": 1.53,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_assassin": {
   "model": "goblin_shadow_2",
@@ -247,7 +259,10 @@
    "silent_death"
   ],
   "size": 0.88,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "shadow"
+  ]
  },
  "goblin_myco": {
   "model": "goblin_magic_2",
@@ -276,7 +291,10 @@
    "fungal_mind"
   ],
   "size": 1.06,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "magic"
+  ]
  },
  "goblin_stone": {
   "model": "goblin_strength_2",
@@ -370,7 +388,10 @@
    "warlord_will"
   ],
   "size": 1.85,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_wraith": {
   "model": "goblin_shadow_2",
@@ -417,118 +438,11 @@
    "veil_walk"
   ],
   "size": 0.88,
-  "appearance": {}
- },
- "goblin_scaled": {
-  "model": "lizard_1",
-  "name": "Scaled Goblin",
-  "tier": 1,
-  "level_cap": 24,
-  "from": [
-   "goblin_weak"
-  ],
-  "desc": "The flesh you ate has hardened your skin.",
-  "hint": "Eating the flesh of lizards.",
-  "conditions": {
-   "any": [
-    {
-     "counter": "ate_from_lizard",
-     "gte": 3
-    },
-    {
-     "skill": "lizard_scales",
-     "gte": 1
-    }
-   ]
-  },
-  "bonus": {
-   "defense": 2,
-   "max_hp": 8,
-   "speed": 0.5
-  },
-  "growth": {
-   "max_hp": 4.5
-  },
-  "skills": [
-   "lizard_scales"
-  ],
-  "size": 0.9,
-  "appearance": {}
- },
- "goblin_delver": {
-  "model": "goblin_strength_1",
-  "name": "Delver",
-  "tier": 1,
-  "level_cap": 24,
-  "from": [
-   "goblin_weak"
-  ],
-  "desc": "Curious, sturdy and good at finding what others pass by.",
-  "hint": "Exploring and hauling heavy loads.",
-  "conditions": {
-   "any": [
-    {
-     "counter": "discoveries",
-     "gte": 6
-    },
-    {
-     "counter": "carried_m",
-     "gte": 200
-    }
-   ]
-  },
-  "bonus": {
-   "max_stamina": 12,
-   "speed": 1,
-   "max_hp": 6,
-   "defense": 1
-  },
-  "growth": {
-   "max_stamina": 4.0,
-   "max_hp": 4.0
-  },
-  "skills": [
-   "curious_gut"
-  ],
-  "size": 1.05,
-  "appearance": {}
- },
- "goblin_crested": {
-  "model": "lizard_2",
-  "name": "Crested Goblin",
-  "tier": 2,
-  "level_cap": 32,
-  "from": [
-   "goblin_scaled"
-  ],
-  "desc": "A tough reptilian body with a quick temper.",
-  "hint": "A long diet of lizards and many kills.",
-  "conditions": {
-   "all": [
-    {
-     "counter": "ate_from_lizard",
-     "gte": 6
-    },
-    {
-     "counter": "kills",
-     "gte": 10
-    }
-   ]
-  },
-  "bonus": {
-   "defense": 3,
-   "max_hp": 16,
-   "speed": 1,
-   "attack": 2
-  },
-  "growth": {
-   "max_hp": 5.5
-  },
-  "skills": [
-   "tough_flesh"
-  ],
-  "size": 1.1,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "shadow",
+   "magic"
+  ]
  },
  "goblin_orc": {
   "model": "goblin_orc",
@@ -539,8 +453,7 @@
   "tier": 2,
   "level_cap": 32,
   "from": [
-   "goblin_brute",
-   "goblin_delver"
+   "goblin_brute"
   ],
   "desc": "Broad and hungry. Whatever it kills, it eats.",
   "hint": "Eating big kills and a trail of victims.",
@@ -569,7 +482,10 @@
    "heavy_feeder"
   ],
   "size": 1.35,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_slinger": {
   "model": "goblin_shadow_1",
@@ -577,9 +493,7 @@
   "tier": 2,
   "level_cap": 32,
   "from": [
-   "goblin_shadow",
-   "goblin_delver",
-   "goblin_spore"
+   "goblin_shadow"
   ],
   "desc": "Wins fights with stones and sound before anyone is close.",
   "hint": "Throwing stones to lead enemies astray.",
@@ -605,46 +519,10 @@
    "stone_arm"
   ],
   "size": 0.92,
-  "appearance": {}
- },
- "goblin_drakeblood": {
-  "model": "lizard_3",
-  "name": "Drake-blooded",
-  "tier": 3,
-  "level_cap": 40,
-  "from": [
-   "goblin_crested",
-   "goblin_orc"
-  ],
-  "desc": "The blood of something ancient burns in this body.",
-  "hint": "Felling a giant after a long diet of lizards.",
-  "conditions": {
-   "all": [
-    {
-     "counter": "large_killed",
-     "gte": 1
-    },
-    {
-     "counter": "ate_from_lizard",
-     "gte": 8
-    }
-   ]
-  },
-  "bonus": {
-   "attack": 5,
-   "defense": 4,
-   "max_hp": 26,
-   "speed": 0.5
-  },
-  "growth": {
-   "attack": 1.0,
-   "max_hp": 6.5
-  },
-  "skills": [
-   "slow_burn"
-  ],
-  "size": 1.5,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "shadow"
+  ]
  },
  "goblin_warchief": {
   "model": "goblin_orc",
@@ -684,7 +562,10 @@
    "kin_eater"
   ],
   "size": 1.6,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_stalker": {
   "model": "goblin_shadow_2",
@@ -723,7 +604,10 @@
    "night_hunter"
   ],
   "size": 0.92,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "shadow"
+  ]
  },
  "goblin_titan": {
   "model": "goblin_strength_3",
@@ -762,7 +646,10 @@
    "giant_slayer"
   ],
   "size": 2.1,
-  "appearance": {}
+  "appearance": {},
+  "routes": [
+   "strength"
+  ]
  },
  "goblin_umbra": {
   "model": "goblin_shadow_2",
@@ -808,45 +695,10 @@
   ],
   "size": 0.92,
   "appearance": {},
-  "hidden": true
- },
- "goblin_ancient": {
-  "model": "lizard_3",
-  "name": "Ancient",
-  "tier": 4,
-  "level_cap": 48,
-  "from": [
-   "goblin_drakeblood",
-   "goblin_warlord"
-  ],
-  "desc": "An old, scaled thing that remembers the first caves.",
-  "hint": "Eating a drake and felling several giants.",
-  "conditions": {
-   "all": [
-    {
-     "counter": "ate_from_drake",
-     "gte": 1
-    },
-    {
-     "counter": "large_killed",
-     "gte": 2
-    }
-   ]
-  },
-  "bonus": {
-   "attack": 7,
-   "defense": 7,
-   "max_hp": 42,
-   "max_stamina": 10
-  },
-  "growth": {
-   "attack": 1.2,
-   "max_hp": 8.0
-  },
-  "skills": [
-   "tough_flesh"
-  ],
-  "size": 1.8,
-  "appearance": {}
+  "hidden": true,
+  "routes": [
+   "shadow",
+   "magic"
+  ]
  }
 }

@@ -191,3 +191,23 @@ func test_save_file_roundtrip() -> void:
 	assert_eq(int(data["seed"]), 77)
 	Save.delete(path)
 	assert_eq(Save.read(path), {})
+
+
+func test_lines_do_not_cross() -> void:
+	run.force_evolve("goblin_shadow")
+	run.force_evolve("goblin_stone")
+	assert_eq(run.route(), "shadow", "the shared form keeps the route you came by")
+	assert_false(run.route_allows("goblin_warlord"), "a shadow line cannot turn back to strength")
+	assert_true(run.route_allows("goblin_wraith"))
+
+
+func test_removed_forms_in_an_old_save_continue_in_a_remaining_form() -> void:
+	run.force_evolve("goblin_brute")
+	var data := Save.serialize(run, 1)
+	data["form"] = "goblin_crested"
+	data["form_history"] = ["goblin_weak", "goblin_scaled", "goblin_crested"]
+	assert_eq(Save.validate(data, DataDB.forms, DataDB.skills), "")
+	var loaded := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	Save.restore(loaded, data)
+	assert_eq(loaded.form_id, "goblin_crusher")
+	assert_eq(loaded.route(), "strength")

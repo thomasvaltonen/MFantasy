@@ -279,7 +279,7 @@ func locked_paths() -> Array:
 	var out: Array = []
 	for id in run.forms:
 		var f: Dictionary = run.forms[id]
-		if not (run.form_id in f.get("from", [])) or id in run.available_forms():
+		if not (run.form_id in f.get("from", [])) or not run.route_allows(id) or id in run.available_forms():
 			continue
 		if appraisal < 3:
 			continue

@@ -169,6 +169,24 @@ func discovery_tier(type_id: String) -> String:
 
 # --- Evoluutio --------------------------------------------------------------
 
+## The player's route (strength / shadow / magic), "" before the first evolution. Forms shared by two routes keep the route
+## the player came by, so the newest form with exactly one route decides.
+func route() -> String:
+	var chain: Array = form_history + [form_id]
+	for i in range(chain.size() - 1, -1, -1):
+		var routes: Array = forms.get(chain[i], {}).get("routes", [])
+		if routes.size() == 1:
+			return str(routes[0])
+	return ""
+
+
+## Lines do not cross: a form with routes is only open to a player on one of them.
+func route_allows(id: String) -> bool:
+	var routes: Array = forms.get(id, {}).get("routes", [])
+	var mine := route()
+	return routes.is_empty() or mine == "" or mine in routes
+
+
 ## Muodot, joihin voi kehittyä nyt: lähtömuoto täsmää ja ehdot täyttyvät.
 func available_forms(c: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
@@ -176,7 +194,7 @@ func available_forms(c: Dictionary = {}) -> Array[String]:
 		c = ctx()
 	for id in forms:
 		var f: Dictionary = forms[id]
-		if form_id in f.get("from", []) and Conditions.evaluate(f.get("conditions", {}), c):
+		if form_id in f.get("from", []) and route_allows(id) and Conditions.evaluate(f.get("conditions", {}), c):
 			out.append(id)
 	return out
 

@@ -35,6 +35,15 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 const REMOVED_SKILLS := ["quick_learner", "ceiling_ear", "boon_iron", "boon_edge", "boon_swift", "boon_breath", "boon_pale", "boon_hide", "boon_well", "inner_spark", "spider_silk_step", "golem_breaker", "patient_hunter", "deep_breath", "escape_artist", "adrenaline", "lizard_hunter", "spider_hunter", "goblin_hunter", "nest_breaker", "reckless", "drake_slayer", "thick_skull", "giant_hide", "stone_gut", "omnivore", "hardy", "frenzy"]
 
 
+## Removed forms: an old save continues in the closest remaining form.
+const FORM_REPLACED := {"goblin_delver": "goblin_brute", "goblin_scaled": "goblin_brute", "goblin_crested": "goblin_crusher",
+	"goblin_drakeblood": "goblin_warchief", "goblin_ancient": "goblin_titan"}
+
+
+static func form_of(id: Variant) -> String:
+	return str(FORM_REPLACED.get(str(id), str(id)))
+
+
 ## Palauttaa virheilmoituksen tai tyhjän, jos tallenne kelpaa.
 static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictionary) -> String:
 	for k in ["version", "seed", "form", "level", "xp", "skill_points", "stat_table", "skills", "counters", "hunger"]:
@@ -42,7 +51,7 @@ static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictio
 			return "puuttuva kenttä: " + k
 	if int(data["version"]) != VERSION:
 		return "väärä versio"
-	if not run_forms.has(str(data["form"])):
+	if not run_forms.has(form_of(data["form"])):
 		return "tuntematon muoto: " + str(data["form"])
 	for id in data["skills"]:
 		if not skill_defs.has(id) and not id in REMOVED_SKILLS:
@@ -51,8 +60,8 @@ static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictio
 
 
 static func restore(run: RunState, data: Dictionary) -> void:
-	run.form_id = str(data["form"])
-	run.form_history = (data.get("form_history", [data["form"]]) as Array).duplicate()
+	run.form_id = form_of(data["form"])
+	run.form_history = (data.get("form_history", [data["form"]]) as Array).map(form_of)
 	run.progression.level = int(data["level"])
 	run.progression.xp = float(data["xp"])
 	run.progression.skill_points = int(data["skill_points"])
