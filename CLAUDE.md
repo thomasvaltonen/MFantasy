@@ -179,7 +179,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Vihollisten uudet kyvyt (10.12., pelitestaamatta):** maapiikit (Moss Golem ja Stone Bearer), kaivautuminen (Magma Gecko) ja elämän imeminen (Grave Lich, vuorottelee ammuksen kanssa); `actors/enemies/enemy_art.gd`, data `survival.json` `advantages`, laji voi saada listan kykyjä. Testi `tests/slow/test_enemy_arts.gd`. Pelaaja ei vielä opi näitä.
 
-- **Väistäminen (10.12., pelitestaamatta):** vihollisen perusiskun suunta ja kohde lukittuvat 65 %:n kohdalla latausta ja osumakeila on kapeampi (`survival.json` `lunge` `aim_lock`, `hit_arc_dot`). Pelaajan isku pysäyttää liikkeen alussaan, ja kävely on hidasta 0,3 s iskun jälkeen (`balance.json` `player.after_swing`), joten vihollista ei voi kiertää ja lyödä yhtä aikaa.
+- **Väistäminen (10.12., pelitestaamatta):** vihollisen perusiskun suunta ja kohde lukittuvat 65 %:n kohdalla latausta ja osumakeila on kapeampi (`survival.json` `lunge` `aim_lock`, `hit_arc_dot`).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 
