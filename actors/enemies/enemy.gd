@@ -1723,7 +1723,9 @@ func _try_one_advantage(dist: float) -> bool:
 		return false
 	if advantage() == "blink" and not _plan_blink(a):
 		return false
-	if advantage() in ["spikes", "burrow"] and absf(_player.global_position.y - global_position.y) > 1.2:
+	if advantage() == "reknit":
+		return false   # not something it chooses: it happens when it falls
+	if advantage() in ["spikes", "burrow", "web", "embers"] and absf(_player.global_position.y - global_position.y) > 1.2:
 		return false
 	if advantage() == "charge" and (absf(_player.global_position.y - global_position.y) > 1.0 or not _strike_clear()):
 		return false
@@ -2406,6 +2408,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	velocity.z = away.z * knockback * kb_mult
 	_model.scale = _base_scale * Vector3(1.15, 0.85, 1.15)
 	create_tween().tween_property(_model, "scale", _base_scale, 0.2)
+	if hp <= 0.0 and not heavy and not sneak and attacker is Player and _can_reknit():
+		_begin_reknit()
+		return
 	if hp <= 0.0:
 		killed_unaware = sneak
 		_die()
@@ -2448,6 +2453,29 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_note_flurry(now, attacking)
 	_alert_kin()
 	_settle_after_damage()
+
+
+var _reknit_used := false
+
+
+func _can_reknit() -> bool:
+	return not _reknit_used and "reknit" in advantage_list()
+
+
+## Falls apart instead of dying: one more blow ends it, otherwise it stands up again (EnemyArt "reknit").
+func _begin_reknit() -> void:
+	_reknit_used = true
+	hp = 1.0
+	_clear_zone()
+	_clear_ability()
+	_set_glow(Color.BLACK)
+	velocity = Vector3.ZERO
+	_adv_kind = "reknit"
+	_adv_t = 0.0
+	state = S.ADV
+	if _art == null:
+		_art = EnemyArt.new(self)
+	_art.begin("reknit", _adv_cfg())
 
 
 ## Jatkuva hakkaaminen: kun osumia tulee tiheään, laji reagoi omalla tavallaan (data/survival.json -> poise.reactions): perääntyy, väistää sivuun tai vastaiskee.
@@ -2647,7 +2675,7 @@ func appraise_lines(level: int) -> Array:
 	if level >= 4 and monster_id in (DataDB.survival["guard"]["species"] as Array):
 		lines.append("Edge: guard")
 	if level >= 4 and advantage() != "":
-		lines.append("Edge: %s" % ", ".join(advantage_list().map(func(k: String) -> String: return str({"leap": "short leap", "ranged": "ranged attack", "charge": "charge", "call": "calls for help", "blink": "vanishing step", "spikes": "ground spikes", "burrow": "burrowing", "drain": "life drain"}.get(k, "?")))))
+		lines.append("Edge: %s" % ", ".join(advantage_list().map(func(k: String) -> String: return str({"leap": "short leap", "ranged": "ranged attack", "charge": "charge", "call": "calls for help", "blink": "vanishing step", "spikes": "ground spikes", "burrow": "burrowing", "drain": "life drain", "web": "snaring web", "embers": "burning ground", "volley": "shard volley", "reknit": "rebuilds itself"}.get(k, "?")))))
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:

@@ -125,3 +125,70 @@ func test_drain_heals_the_caster_and_a_blow_breaks_it() -> void:
 	assert_eq(e.state, Enemy.S.STAGGER, "any strike breaks the thread")
 	assert_eq(e._art.kind, "")
 	e.free()
+
+
+func test_a_web_holds_whoever_stays_on_the_mark() -> void:
+	var e := await _caster("cave_spider", "web")
+	await _run(e, 1.2)
+	var patches := get_tree().get_nodes_in_group("ground_patches")
+	assert_eq(patches.size(), 1, "the silk lands")
+	await _frames(10)
+	assert_lt(player._slow_factor(), 0.9, "and holds a player who stayed")
+	(patches[0] as Node).free()
+	e.free()
+	await _frames(40)
+
+
+func test_embers_burn_only_those_who_stand_in_them() -> void:
+	var e := await _caster("cinder_imp", "embers")
+	await _run(e, 1.3)
+	var hp := player.vitals.hp
+	await _frames(40)
+	assert_lt(player.vitals.hp, hp, "standing in the fire hurts")
+	player.global_position += player.forward() * -6.0
+	await _frames(20)
+	hp = player.vitals.hp
+	await _frames(40)
+	assert_gte(player.vitals.hp, hp, "stepping out ends it")
+	for g in get_tree().get_nodes_in_group("ground_patches"):
+		g.free()
+	e.free()
+
+
+func test_a_volley_is_three_shards() -> void:
+	var e := await _caster("crystal_imp", "volley")
+	var before: int = w.region.get_children().filter(func(n: Node) -> bool: return n is EnemyProjectile).size()
+	await _run(e, 1.3)
+	var after: int = w.region.get_children().filter(func(n: Node) -> bool: return n is EnemyProjectile).size()
+	assert_eq(after - before, 3)
+	e.free()
+	await _frames(60)
+
+
+func test_a_skeleton_rebuilds_itself_once_unless_the_bones_are_struck() -> void:
+	var e := await _caster("rattling_skeleton", "reknit")
+	e._art.clear()
+	e.state = Enemy.S.CHASE
+	e.max_hp = 20.0
+	e.hp = 5.0
+	e.take_hit(50.0, player.global_position, 0.0, false, false, false, player)
+	assert_false(e.is_dead, "a light blow only scatters it")
+	await _run(e, 4.3)
+	assert_gt(e.hp, 1.0, "it stands again")
+	e.take_hit(50.0, player.global_position, 0.0, false, false, false, player)
+	assert_true(e.is_dead, "only once")
+	var other := await _caster("rattling_skeleton", "reknit")
+	other._art.clear()
+	other.state = Enemy.S.CHASE
+	other.hp = 5.0
+	other.take_hit(50.0, player.global_position, 0.0, false, false, false, player)
+	assert_false(other.is_dead)
+	other.take_hit(50.0, player.global_position, 0.0, false, false, false, player)
+	assert_true(other.is_dead, "striking the bones ends it")
+	var third := await _caster("rattling_skeleton", "reknit")
+	third._art.clear()
+	third.state = Enemy.S.CHASE
+	third.hp = 5.0
+	third.take_hit(50.0, player.global_position, 0.0, true, false, false, player)
+	assert_true(third.is_dead, "a heavy blow leaves nothing to rebuild")
+

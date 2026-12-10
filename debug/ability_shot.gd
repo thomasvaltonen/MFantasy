@@ -30,6 +30,10 @@ func _ready() -> void:
 	player._yaw = atan2(-look.x, -look.z)
 	player.facing = player._yaw
 	await _frames(30)
+	if "--ground" in OS.get_cmdline_user_args():
+		await _ground_shots()
+		get_tree().quit()
+		return
 	# 1: suojaus pystyssä, torjunta ja murtuminen
 	var e := _enemy("helmed_skeleton", _open_spot(2.2))
 	e.state = Enemy.S.CHASE
@@ -74,6 +78,29 @@ func _ready() -> void:
 	await _frames(60)
 	await _snap("7_call_answered")
 	get_tree().quit()
+
+
+## Verkko ja hiillos: varoitus lattiassa ja jälki sen jälkeen.
+func _ground_shots() -> void:
+	for pair in [["cave_spider", "web"], ["cinder_imp", "embers"]]:
+		var e := _enemy(pair[0], _open_spot(4.5))
+		await _frames(5)
+		var a: Dictionary = DataDB.survival["advantages"][pair[1]]
+		var art := EnemyArt.new(e)
+		e.set_physics_process(false)
+		art.begin(pair[1], a)
+		art._t = float(a["telegraph_s"]) * 0.6
+		art._zone.set_progress(0.6)
+		await _frames(20)
+		await _snap(pair[1] + "_1_warning")
+		GroundPatch.lay(w.region, art._aim, pair[1], a, 0.0, "x", player)
+		art.clear()
+		await _frames(25)
+		await _snap(pair[1] + "_2_patch")
+		e.free()
+		for g in get_tree().get_nodes_in_group("ground_patches"):
+			g.free()
+		await _frames(60)
 
 
 func _freeze(e: Enemy) -> void:

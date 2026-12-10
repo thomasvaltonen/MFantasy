@@ -7,10 +7,12 @@ var damage := 5.0
 var source := ""
 var _life := 3.5
 var _target: Node3D
+var tint := Color.WHITE
 
 
-static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg: float, p_source: String, target: Node3D) -> EnemyProjectile:
+static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg: float, p_source: String, target: Node3D, p_tint := Color.WHITE) -> EnemyProjectile:
 	var p := EnemyProjectile.new()
+	p.tint = p_tint
 	p.velocity = dir.normalized() * speed
 	p.damage = dmg
 	p.source = p_source
@@ -21,7 +23,7 @@ static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg:
 
 
 func _ready() -> void:
-	Flipbook.spawn(self, "venom_loop", 0.7)
+	Flipbook.spawn(self, "venom_loop", 0.7).material.albedo_color = tint
 
 
 func _physics_process(delta: float) -> void:

@@ -1,9 +1,13 @@
 class_name EnemyArt
 extends RefCounted
-## The longer enemy abilities (data/survival.json -> advantages): ground spikes, burrowing and life drain. Each has a warning
+## The longer enemy abilities (data/survival.json -> advantages): ground spikes, burrowing, life drain, webbing, burning
+## ground, shard volleys and a skeleton that rebuilds itself. Each has a warning
 ## that shows on the ground or on the creature, and a way out. The Enemy owns the state (S.ADV) and calls begin/tick/clear.
 
-const KINDS := ["spikes", "burrow", "drain"]
+const KINDS := ["spikes", "burrow", "drain", "web", "embers", "volley", "reknit"]
+const SILK := Color(0.82, 0.84, 0.86)
+const FIRE := Color(1.0, 0.45, 0.08)
+const SHARD := Color(0.45, 0.8, 1.0)
 const STONE := Color(0.34, 0.31, 0.27)
 const SOIL := Color(0.2, 0.14, 0.09)
 const BLOOD := Color(0.85, 0.08, 0.1)
@@ -18,6 +22,7 @@ var _node: Node3D          ## mound or thread
 var _tick := 0.0
 var _layer := 0
 var _model_y := 0.0
+var _aim := Vector3.ZERO    ## where a web or embers will land
 
 
 func _init(owner: Enemy) -> void:
@@ -47,6 +52,20 @@ func begin(p_kind: String, a: Dictionary) -> void:
 			DamageNumber.spawn(e.get_parent(), e._head(), "DRAINS LIFE", "heavy")
 			_node = _thread()
 			Sfx.play_at("voice_wraith", e.global_position, 4.0, 0.0, 0.8)
+		"web", "embers":
+			DamageNumber.spawn(e.get_parent(), e._head(), "SPINS A WEB" if kind == "web" else "THROWS EMBERS", "heavy")
+			_aim = e._player.global_position
+			_zone = _ground_zone(_aim, float(a["radius"]), PI)
+			_zone.drape(PI, float(a["radius"]))
+			Sfx.play_at("spit_venom" if kind == "web" else "cast_fire", e.global_position, 2.0, 0.1)
+		"volley":
+			DamageNumber.spawn(e.get_parent(), e._head(), "SHARDS", "heavy")
+			Sfx.play_at("hit_spirit", e.global_position, 4.0, 0.0, 1.5)
+		"reknit":
+			DamageNumber.spawn(e.get_parent(), e._head(), "STRIKE THE BONES", "heavy")
+			e._em.play("death", 1.4, 0.08, true)
+			AbilityFx.burst(e.get_parent(), e.global_position + Vector3(0, 0.4, 0), SILK, 24, 3.5, 0.09)
+			Sfx.play_at("hit_bone", e.global_position, 4.0, 0.0, 0.7)
 
 
 ## Returns after setting the enemy's next state when the ability is over.
@@ -59,6 +78,12 @@ func tick(delta: float, a: Dictionary) -> void:
 			_tick_burrow(delta, a)
 		"drain":
 			_tick_drain(delta, a)
+		"web", "embers":
+			_tick_patch(delta, a)
+		"volley":
+			_tick_volley(delta, a)
+		"reknit":
+			_tick_reknit(delta, a)
 
 
 ## Removes everything that belongs to a running ability; safe to call at any time (interrupts, death).
@@ -231,6 +256,55 @@ func _tick_drain(delta: float, a: Dictionary) -> void:
 		Sfx.play_at("hit_spirit", to, 2.0, 0.0, 0.6)
 	if _t >= tele + float(a["duration_s"]):
 		_finish()
+
+
+# --- Webbing and burning ground ----------------------------------------------------------------------------------
+
+## The mark stays where the player stood when it began: stepping off it is the whole answer.
+func _tick_patch(delta: float, a: Dictionary) -> void:
+	var tele := float(a["telegraph_s"])
+	e._stop(delta)
+	e._face_player(delta, 6.0)
+	_zone.set_progress(_t / tele)
+	if _t < tele:
+		return
+	GroundPatch.lay(e.get_parent(), _aim, kind, a, e.damage_value() * float(a.get("damage_mult", 0.0)), str(e.cfg["name"]), e._player)
+	_finish()
+
+
+func _tick_volley(delta: float, a: Dictionary) -> void:
+	var tele := float(a["telegraph_s"])
+	e._stop(delta)
+	if _t < tele * 0.7:
+		e._face_player(delta, 8.0)
+		return
+	if _dir == Vector3.ZERO:
+		_dir = e._player.global_position - e.global_position
+		_dir = Vector3(_dir.x, 0, _dir.z).normalized()
+	if _t < tele:
+		return
+	var from := e.global_position + Vector3(0, 0.9 * float(e.cfg.get("scale", 1.0)), 0)
+	for k in [-1, 0, 1]:
+		EnemyProjectile.launch(e.get_parent(), from, _dir.rotated(Vector3.UP, deg_to_rad(float(a["spread_deg"]) * k)), float(a["projectile_speed"]), e.damage_value() * float(a["damage_mult"]), str(e.cfg["name"]), e._player, SHARD)
+	_finish()
+
+
+# --- Reknit ------------------------------------------------------------------------------------------------------
+
+func _tick_reknit(delta: float, a: Dictionary) -> void:
+	e._stop(delta)
+	_tick -= delta
+	if _tick <= 0.0:   # the bones stir more as the moment nears
+		var near := clampf(_t / float(a["down_s"]), 0.0, 1.0)
+		_tick = lerpf(0.9, 0.2, near)
+		AbilityFx.burst(e.get_parent(), e.global_position + Vector3(0, 0.15, 0), SILK, 4 + int(near * 8.0), 1.6, 0.06)
+		Sfx.play_at("hit_bone", e.global_position, -4.0, 0.0, 1.1 + near * 0.5)
+	if _t < float(a["down_s"]):
+		return
+	e.hp = e.max_hp * float(a["hp_frac"])
+	DamageNumber.spawn(e.get_parent(), e._head(), "RISES AGAIN", "heavy")
+	e._em.play("idle", 1.0, 0.35, true)
+	_finish(0.4)
 
 
 # --- Shared visuals --------------------------------------------------------------------------------------------------

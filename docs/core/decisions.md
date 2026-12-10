@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Jokaiselle luolan vihollistyypille oma temppunsa
+Päätös: uudet kyvyt verkko, hiillos, sirpaleviuhka ja uudelleenkokoontuminen; vanhoja kykyjä jaettu viidelle lajille. Jokaisella on näkyvä ennakko ja vastakeino (astu pois, raskas isku, hiipivä isku).
+Syy: käyttäjä pyysi kyvyt koko luolaan roolin ja teeman mukaan; agentin suunnitteluvalinnat, muutettavissa.
+Vaikutus: Rattling Skeleton ei enää kaadu lopullisesti ensimmäisellä kevyellä iskulla; hämähäkit ja impit hallitsevat lattiatilaa.
+
 ## 2026-12-10 – Iskun suunta lukittuu ennen iskua
 Päätös: vihollisen perusisku (myös syöksy) lakkaa seuraamasta pelaajaa, kun 65 % latauksesta on kulunut (`survival.json` `lunge.default.aim_lock`), ja osumakeila kapenee noin 72 asteesta noin 50 asteeseen kummallekin puolelle (`hit_arc_dot`).
 Syy: käyttäjän palaute: väistäminen vaikeaa, koska viholliset tähtäävät itsestään ja seuraavat liikettä vielä iskun aloittamisen jälkeen.
