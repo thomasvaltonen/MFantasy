@@ -1,6 +1,7 @@
 extends Node
 ## Developer tool: walk through one area in the real game, from its spawn point. Nothing is saved.
 ## Run (windowed, so the player cannot die): godot --path . debug/walk_area.tscn -- r4 --no-enemies
+## `--normal-sight` keeps dark sight at its first level, so the area looks as lit as it does for a new character.
 ## `--at=x,z` starts there instead, facing +z. `--check` quits after the area is built and prints where the player stands (headless sanity run).
 
 
@@ -28,6 +29,9 @@ func _ready() -> void:
 			var xz := a.trim_prefix("--at=").split(",")
 			p.global_position = Vector3(float(xz[0]), 0.8, float(xz[1]))
 			p._yaw = PI
+	if args.has("--normal-sight") and p.run.skills.owned.has("dark_sight"):
+		p.run.skills.owned["dark_sight"]["level"] = 1
+		p.run.changed.emit()
 	if not args.has("--check"):
 		return
 	for _i in 120:
