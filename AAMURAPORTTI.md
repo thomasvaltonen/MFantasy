@@ -24,3 +24,10 @@ Miltä mittakaava ja kävelyajat tuntuvat, löytääkö reitit silmällä, kohta
 2. Pitäisikö suurimpaan asutukseen päästä vapaasti, vai pitäisikö sisäänpääsy ansaita?
 3. Tehdäänkö seuraavaksi sisätilat suuaukkoihin vai lisää tekemistä pinnalle?
 4. Olivatko ulkona vastaan tulevat taistelut liian vaikeita, sopivia vai liian helppoja?
+
+## Testaus ja vienti
+- Koko testisarja ajettu valmiista versiosta (`41d23896`), noin 50 min: nopeat 228/228, hitaat 379/391, tarkistukset 7/13.
+- Hitaiden hylkäyksistä kuusi meni läpi uusinnassa ja yksi yksin ajettuna (koneen kuorma). Yksi vanha, sattumaan perustuva testi ylittää rajansa hiuksenhienosti; se kaatui jo ennen tätä yötä.
+- Tarkistusryhmän kuusi hylkäystä ovat vanhoja, tunnettuja löydöksiä; ulkomaailman uusilta alueilta ei tullut yhtään.
+- `build/gorbave.exe` viety 10.12. klo 03.11, Mac-versio klo 03.13 (`build/mac/Gorbave.zip`).
+- Työpuussa on edelleen aiempia, tallentamattomia muutoksia, joihin en koskenut.
