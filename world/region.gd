@@ -2385,11 +2385,12 @@ func _wander_floor(w: Dictionary, x: float, z: float) -> Vector3:
 	if spaces.has(str(w.get("space", ""))):
 		var hall: Array = spaces[str(w["space"])]["hall"]
 		var expected := float(hall[1]) - 3.2
-		for flat in [true, false]:   # ensin tasainen kohta: jyrkällä rinteellä seinän vieressä seisova olento painui kallion pintaan (test_spawns 5.12.)
-			for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5)]:
-				var f := floor_near(x + o.x, z + o.y, expected + 3.0)
-				if f.y != -INF and absf(f.y - expected) < 1.3 and not _taken_near(f.x, f.y, f.z) 						and (not flat or _flat_spot(f, 0.6, 0.25)):
-					return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
+		for centre in [Vector2(x, z), Vector2(float(hall[0]), float(hall[2]))]:   # jos oman kohdan ympäristössä ei ole kelvollista lattiaa, haetaan salin keskeltä
+			for flat in [true, false]:   # ensin tasainen kohta: jyrkällä rinteellä seinän vieressä seisova olento painui kallion pintaan (test_spawns 5.12.)
+				for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3), Vector2(5, 0), Vector2(-5, 0), Vector2(0, 5), Vector2(0, -5), Vector2(7, 0), Vector2(-7, 0), Vector2(0, 7), Vector2(0, -7)]:
+					var f := floor_physical(centre.x + o.x, centre.y + o.y, expected + 3.0)   # törmäyspinta: SDF näkee ohuen kielekkeen, jota verkossa ei ole (10.12.: kulkija jäi ilmaan 2 m lattian yläpuolelle)
+					if f.y != -INF and absf(f.y - expected) < 1.3 and _solid_under(f) and not _taken_near(f.x, f.y, f.z) and (not flat or _flat_spot(f, 0.6, 0.25)):
+						return f   # ei toisen kulkijan valmiiksi varaamaan kohtaan (kapeassa tilassa kaksi kulkijaa päätyi samaan lattiapisteeseen)
 	return floor_at(x, z)
 
 
@@ -2568,8 +2569,8 @@ func _link_groups(place: bool) -> void:
 			m.group_leader = head
 			if place and m.is_inside_tree() and head.is_inside_tree():
 				var p := m._group_slot_pos()
-				var f := floor_near(p.x, p.z, head.global_position.y + 1.5)
-				if f.y != -INF and absf(f.y - head.global_position.y) < 1.5:
+				var f := floor_physical(p.x, p.z, head.global_position.y + 1.5)
+				if f.y != -INF and absf(f.y - head.global_position.y) < 1.5 and _solid_under(f):
 					m.global_position = f + Vector3(0, 0.1, 0)
 					m.nest_pos = f
 

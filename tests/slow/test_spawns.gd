@@ -2,7 +2,7 @@ extends GutTest
 ## Alueen asukkaat syntyvät oikealle lattialle: kukaan ei putoa lattian läpi kallion sisään eikä jää kuoppaan (F8 13:48:04: kaksi kulkijaa syntyi päällekkäin,
 ## päällekkäiset kapselit työnsivät pienemmän lattian läpi). Tarkistus 90 kuvan jälkeen raportoitujen maailmojen siemenillä.
 
-const SEEDS := [175176, 153746, 321]
+const SEEDS := [175176, 153746, 321, 16838, 191056]
 
 
 func test_every_enemy_stands_on_the_floor_after_the_first_frames() -> void:

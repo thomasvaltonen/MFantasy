@@ -43,4 +43,4 @@ Ensimmäinen versio. Lähteet: 3 siemenen läpipeluubotti (0 virhettä, 0 varoit
 
 ## Koko sarjan jälkeinen löydös (10.12., avoin)
 
-`tests/slow/test_spawns.gd` kaatuu satunnaisesti: kaksi `rattling_skeleton`-kulkijaa päätyy noin kohtaan (1, 10.9, 0.7) r1:ssä lattian läpi tai kallion sisään. Toistuu myös commitissa `1f417c96` (1/4 ajoa) ja `70dae4ec`:ssä (3/4 ajoa, pieni otos; siltamuutos on noin 50 m päässä). Todennäköisesti partion jäsenten päällekkäinen syntypaikka; juurisyytä ei ole tutkittu.
+**Korjattu 10.12. (pelitestaamatta):** `tests/slow/test_spawns.gd` kaatui satunnaisesti, koska SDF näki lattian kohdassa, jossa törmäysverkko oli eri korkeudella (ohut kieleke 2 m lattian yläpuolella tai kallion pinnan alle jäänyt piste). Kulkijan kotipisteen haku (`Region._wander_floor`) ja ryhmän seuraajien sijoitus (`_link_groups`) käyttävät nyt törmäyspintaa. 36 siemenellä ei virheitä; testiin lisätty kaksi aiemmin kaatunutta siementä. Seinäkiipeilijät näkyvät laajassa jäljityksessä kallion pinnassa tarkoituksella.
