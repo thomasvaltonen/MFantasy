@@ -57,7 +57,14 @@ func _ready() -> void:
 	cam.far = 300.0
 	add_child(cam)
 	cam.current = true
-	for v in VIEWS:
+	var views: Array = VIEWS.duplicate()
+	if args.has("--panels"):   # every history carving, seen from in front of it
+		views = []
+		for p in DwarfCity.PANELS:
+			var at := Vector3(p[1], 0, p[2])
+			var front := Basis(Vector3.UP, p[3]) * Vector3(0, 0, 1)
+			views.append(["panel_" + p[0], at + front * maxf(3.0, p[4] * 0.65) + Vector3(0, 1.7, 0), at + Vector3(0, 2.0, 0)])
+	for v in views:
 		if args.has("--sky") and not (String(v[0]).begins_with("sky") or v[0] in ["way_in", "courtyard"]):
 			continue
 		cam.global_position = v[1]

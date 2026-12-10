@@ -79,3 +79,45 @@ func test_nothing_hangs_over_a_dip_or_the_chasm() -> void:
 	assert_gt(paving, 100, "the roads are paved")
 	assert_gt(lying, 1, "the toppled statues are there")
 	assert_eq(hanging, [], "nothing hangs in the air")
+
+
+## How much of a carving (share of nine points on its face) is in view from the best place a player can stand in front of it.
+func _best_view(r: Region, at: Vector3, yaw: float, width: float) -> float:
+	var front := Basis(Vector3.UP, yaw) * Vector3(0, 0, 1)
+	var right := Basis(Vector3.UP, yaw) * Vector3(1, 0, 0)
+	var space := r.get_world_3d().direct_space_state
+	var best := 0.0
+	for far in [2.5, 3.2, 4.0, 5.0]:
+		for side in [0.0, -1.2, 1.2]:
+			var feet: Vector3 = at + front * far + right * side
+			var floor_y := r.cave.sdf.floor_y(feet.x, feet.z, 1.2, -1.5)
+			if floor_y == -INF or [0.5, 1.0, 1.5].any(func(h: float) -> bool: return r.cave.sdf.air(Vector3(feet.x, floor_y + h, feet.z)) > -0.25):
+				continue
+			var body := PhysicsShapeQueryParameters3D.new()
+			var capsule := CapsuleShape3D.new()
+			capsule.radius = 0.35
+			capsule.height = 1.4
+			body.shape = capsule
+			body.transform.origin = Vector3(feet.x, floor_y + 0.9, feet.z)
+			body.collision_mask = 1
+			if not space.intersect_shape(body, 1).is_empty():
+				continue
+			var eye := Vector3(feet.x, floor_y + 1.5, feet.z)
+			var seen := 0
+			for u in [-0.38, 0.0, 0.38]:
+				for h in [1.1, 2.1, 3.1]:
+					var point: Vector3 = at + right * width * float(u) + front * 0.3 + Vector3(0, h, 0)
+					if r.cave.sdf.air(point) < 0.0 and space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1)).is_empty():
+						seen += 1
+			best = maxf(best, seen / 9.0)
+	return best
+
+
+func test_every_carving_can_be_seen_from_the_floor() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	await get_tree().physics_frame
+	for p in DwarfCity.PANELS:
+		var share := _best_view(r, Vector3(p[1], 0, p[2]), p[3], p[4])
+		assert_gt(share, 0.75, "the %s carving at (%.1f, %.1f) is in view (%d%%)" % [p[0], p[1], p[2], int(share * 100)])
+

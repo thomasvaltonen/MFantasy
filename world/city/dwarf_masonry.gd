@@ -47,7 +47,7 @@ func combine(cell := 0.0) -> void:
 	var paving: Array[AABB] = []
 	for node in get_children():
 		var mi := node as MeshInstance3D
-		if mi == null or mi.has_meta("lying"):
+		if mi == null or mi.has_meta("lying") or mi.has_meta("own"):
 			continue
 		if not _triangles.has(mi.mesh):
 			_triangles[mi.mesh] = mi.mesh.get_faces().size() / 3
@@ -1336,8 +1336,28 @@ func build_bridge(length: float) -> void:
 
 
 ## A carved panel in a stone frame, `width` along local X, facing local +Z.
-func build_panel(width: float) -> void:
+const RELIEF := "res://assets/city_reliefs/%s%s.png"
+
+
+## A carved panel between two pillars; `relief` names the scene cut into its face (tools/gen_reliefs.py).
+func build_panel(width: float, relief: String) -> void:
 	_whole_box(Vector3(0, 2.1, 0), Vector3(width, 2.8, 0.35), CARVED, true, 0.0)
+	var face := QuadMesh.new()
+	face.size = Vector2(width - 0.06, 2.74)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(RELIEF % [relief, ""])
+	m.albedo_color = Color(0.82, 0.78, 0.72)
+	m.normal_enabled = true
+	m.normal_texture = load(RELIEF % [relief, "_n"])
+	m.normal_scale = 1.4
+	m.roughness = 0.95
+	face.material = m
+	var slab := MeshInstance3D.new()
+	slab.name = "relief_" + relief
+	slab.mesh = face
+	slab.position = Vector3(0, 2.1, 0.215)
+	slab.set_meta("own", true)   # kept as its own piece: it must not be merged into the stonework
+	add_child(slab)
 	for x in [-width * 0.5 - 0.3, width * 0.5 + 0.3]:
 		_piece("ruined_pillar", "", Vector3(x, 0, 0), Vector3(0.7, 3.9, 0.7))
 	_whole_box(Vector3(0, 3.9, 0), Vector3(width + 1.4, 0.5, 0.8), TRIM, false, 0.0)

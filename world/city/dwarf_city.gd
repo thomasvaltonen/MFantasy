@@ -19,8 +19,8 @@ const HISTORY := [
 ]
 ## [history id, x, z, yaw, width]
 const PANELS := [
-	["gate", -84.0, 0.0, -PI * 0.5, 3.6], ["edge", -18.0, -52.0, PI * 0.5, 3.0], ["throne", 45.0, -7.2, PI, 9.0], ["vault", 72.0, 4.2, 0.0, 3.6],
-	["sanctuary", 0.0, -71.0, PI * 0.5, 4.6], ["workshop", -4.4, 50.0, -PI * 0.5, 4.6], ["court", -5.1, 15.5, PI * 0.5, 3.4],
+	["gate", -84.0, 0.0, -PI * 0.5, 3.6], ["edge", -18.0, -52.0, PI * 0.5, 3.0], ["throne", 45.0, -7.2, PI, 9.0], ["vault", 72.0, 10.2, 0.0, 3.6],
+	["sanctuary", 0.0, -71.0, PI * 0.5, 4.6], ["workshop", -5.4, 43.0, -PI * 0.5, 4.6], ["court", -5.1, 15.5, PI * 0.5, 3.4],
 ]
 
 var region: Region
@@ -107,7 +107,7 @@ func _kit(at: Vector3, yaw: float) -> DwarfMasonry:
 func _panels() -> void:
 	for p in PANELS:
 		var at := Vector3(p[1], 0, p[2])
-		_kit(at, p[3]).build_panel(p[4])
+		_kit(at, p[3]).build_panel(p[4], p[0])
 		for h in HISTORY:
 			if h[0] == p[0]:
 				var carving := CityCarving.new()
@@ -283,6 +283,7 @@ func _supports(sites: Dictionary) -> void:
 
 ## Rock faces the dwarfs once dressed: pilasters, a lintel and a worn panel against the wall.
 func _carved_faces() -> void:
+	var n := 0
 	for i in [0, 2, 5, 6, 8, 10]:
 		var c := _v(plan["caves"][i][0])
 		var a: float = float(plan["caves"][i][2]) + 1.9
@@ -291,7 +292,8 @@ func _carved_faces() -> void:
 		while d < 16.0 and region.cave.sdf.air(c + dir * d + Vector3(0, 2.0, 0)) < 0.0:
 			d += 0.25
 		var face := c + dir * (d - 0.8)
-		_kit(Vector3(face.x, 0, face.z), atan2(-dir.x, -dir.z)).build_panel(3.8)
+		_kit(Vector3(face.x, 0, face.z), atan2(-dir.x, -dir.z)).build_panel(3.8, "frieze_diggers" if n % 2 == 0 else "frieze_knots")
+		n += 1
 
 
 ## Loose blocks at the fallen passages and rooms.
