@@ -40,3 +40,7 @@ Ensimmäinen versio. Lähteet: 3 siemenen läpipeluubotti (0 virhettä, 0 varoit
 2. Löydös 4 ja 8 (jumit).
 3. Löydökset 3 ja 5 käyttäjän vastausten mukaan.
 4. Äänikierros (6), grafiikkatasot (7), tietokirja (Q14).
+
+## Koko sarjan jälkeinen löydös (10.12., avoin)
+
+`tests/slow/test_spawns.gd` kaatuu satunnaisesti: kaksi `rattling_skeleton`-kulkijaa päätyy noin kohtaan (1, 10.9, 0.7) r1:ssä lattian läpi tai kallion sisään. Toistuu myös commitissa `1f417c96` (1/4 ajoa) ja `70dae4ec`:ssä (3/4 ajoa, pieni otos; siltamuutos on noin 50 m päässä). Todennäköisesti partion jäsenten päällekkäinen syntypaikka; juurisyytä ei ole tutkittu.
