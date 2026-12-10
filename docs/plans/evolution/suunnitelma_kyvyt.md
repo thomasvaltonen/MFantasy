@@ -30,3 +30,16 @@ Mikään kyky ei ole lukittu muodon taakse. Haara antaa mieltymyksen: -25 % hint
 
 ## Rakennusjärjestys
 1) hankintaputki + maapiikit + Venom Spit (aloitusalue), 2) Life Absorber, Sight, Scream, 3) paot, 4) hexit ja löydettävät, uudet olentotyypit.
+
+## Sparraus 10.12.2026: haarojen sopivuus (käyttäjän linja; ohittaa aiemman -25 % -ehdotuksen)
+
+Käyttäjä: loitsut (hexes) toimivat selvästi paremmin taikahaaralla; näkymättömyys, kaksoisolento, tyhjiöaskel ja tyhjiöansa varjohaaralla; maapiikit ja pelottava/sotapäällikön karjaisu voimahaaralla. Uusista ideoista kuolleen esittäminen ja kiipeysväijytys kiinnostavat.
+Kaksi mekanismia: (1) oma haara oppii paljon nopeammin, muilla kestää 3–5 kertaa kauemmin; (2) luonteva sopivuus (esim. loitsut kuluttavat paljon manaa).
+
+Agentin ehdotus toteutustavaksi (ei vielä vahvistettu):
+- Oppiminen: oma haara 1x (noin 4 kohtaamista), aloitusmuoto 2x, muut 4x. Edistyminen säilyy osuutena evoluutiossa; opittu taito ei katoa.
+- Taika: korkea manahinta. Huom: mp 20 + 3/taso kaikilla (balance.json), joten pelkkä hinta menettää merkityksensä korkeilla tasoilla; kesto skaalautuu magic-arvolla.
+- Voima: stamina palautuu nopeasti (10/s), joten hinta ei rajaa; vahinko skaalautuu attackilla, karjaisu tehoaa vain pelaajaa heikompiin.
+- Varjo: pakotaidot ja ansa avaavat väijytysiskun.
+- Kiipeysväijytys varjohaaralle (iso liiketyö, luolan katto epäsäännöllinen); kuolleen esittäminen kaikille käytöksellä opittavana (halpa).
+- Puussa taika- ja varjohaara yhtyvät 3. tasolta (goblin_wraith, goblin_umbra): ehdotus pitää näin, myöhäinen muoto on kummankin suosikki.
