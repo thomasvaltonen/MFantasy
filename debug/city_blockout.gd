@@ -134,6 +134,7 @@ func _ready() -> void:
 	_supports()
 	_carvings()
 	_rubble()
+	_remains()
 	_history(Vector3(-18.0, 0, -52.0), true, 3.0)
 	player = Player.new()
 	player.immortal = true
@@ -404,6 +405,50 @@ func _ground(x: float, z: float, near_y: float) -> float:
 	return cave.sdf.floor_y(x, z, near_y + 4.0, near_y - 6.0)
 
 
+## The ruins fade into the cave: broken paving thinning out from each site, and lone remains along the ways.
+func _remains() -> void:
+	for s in SITES.slice(1):
+		var c: Vector3 = s[1]
+		var reach: float = maxf(s[2], s[4])
+		var x := c.x - reach
+		while x < c.x + reach:
+			var z := c.z - reach
+			while z < c.z + reach:
+				var far := Vector2(x - c.x, z - c.z).length() / reach
+				if _rng.randf() > far * 1.5 - 0.2:
+					_paving(x, z, c.y)
+				z += 2.3
+			x += 2.3
+	for p in PASSAGES:
+		var pts: Array = p[1]
+		for i in pts.size() - 1:
+			var a := Vector3(pts[i][0], pts[i][1], pts[i][2])
+			var b := Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2])
+			var steps := int(a.distance_to(b) / 2.3)
+			for k in steps:
+				var q := a.lerp(b, float(k) / steps)
+				var nearest := 999.0
+				for s in SITES.slice(1):
+					nearest = minf(nearest, Vector2(q.x - s[1].x, q.z - s[1].z).length())
+				if _rng.randf() < clampf(1.4 - nearest / 28.0, 0.07, 0.8):
+					_paving(q.x + _rng.randf_range(-1.5, 1.5), q.z + _rng.randf_range(-1.5, 1.5), q.y)
+				if _rng.randf() < 0.07 and nearest > 14.0:
+					var side: Vector3 = (b - a).cross(Vector3.UP).normalized() * (p[0] * 0.65) * (1.0 if _rng.randf() < 0.5 else -1.0)
+					var y := _ground(q.x + side.x, q.z + side.z, q.y)
+					if y > -INF:
+						var high := _rng.randf_range(0.7, 3.2)
+						_box(Vector3(q.x + side.x, y + high * 0.5 - 0.3, q.z + side.z), Vector3(1.1, high, 1.1), STONE)
+
+
+func _paving(x: float, z: float, near_y: float) -> void:
+	var y := _ground(x, z, near_y)
+	if y == -INF or absf(y - near_y) > 0.9:
+		return
+	var tile := _box(Vector3(x, y, z), Vector3(_rng.randf_range(1.3, 2.1), 0.14, _rng.randf_range(1.3, 2.1)), FLOOR.darkened(_rng.randf_range(-0.1, 0.25)), false)
+	tile.rotation = Vector3(_rng.randf_range(-0.05, 0.05), _rng.randf_range(-0.35, 0.35), _rng.randf_range(-0.05, 0.05))
+	_lay(tile, x, z, y)
+
+
 func _gate() -> void:
 	_block(-67.0, -51.0, -3.0, 3.0, 0.8, FLOOR, -0.8)   # the bridge
 	for x in [-62.0, -56.0]:
@@ -610,7 +655,7 @@ func _lay(stone: Node3D, x: float, z: float, y: float) -> void:
 	stone.basis = Basis(Quaternion(Vector3.UP, up)) * stone.basis
 
 
-## Flat worn paving, the same road from the gate onwards.
+## Broken paving with kerb stones, the same road from the gate onwards.
 func _roads() -> void:
 	for road in ROADS:
 		for n in road.size() - 1:
@@ -624,13 +669,18 @@ func _roads() -> void:
 				while d < a.distance_to(b):
 					var q := a + dir * d
 					for s in [-1.0, 0.0, 1.0]:
-						if _rng.randf() < 0.9:
+						if _rng.randf() < 0.82:
 							var at: Vector3 = q + lat * s * 1.25
 							var y := _ground(at.x, at.z, q.y)
 							if y > -INF and absf(y - q.y) < 0.9:
-								var tile := _beam(Vector3(at.x, y - 0.02, at.z), Vector3(1.35, 0.08, 1.15), dir, FLOOR.lightened(_rng.randf_range(0.0, 0.08)), false)
-								tile.rotation.y += _rng.randf_range(-0.04, 0.04)
+								var tile := _beam(Vector3(at.x, y + 0.02, at.z), Vector3(1.35, 0.12, 1.15), dir, TRIM.darkened(_rng.randf_range(0.15, 0.4)), false)
+								tile.rotation.y += _rng.randf_range(-0.12, 0.12)
 								_lay(tile, at.x, at.z, y)
+					for s in [-2.2, 2.2]:
+						var at: Vector3 = q + lat * s
+						var y := _ground(at.x, at.z, q.y)
+						if _rng.randf() < 0.55 and y > -INF and absf(y - q.y) < 0.9:
+							_beam(Vector3(at.x, y + 0.12, at.z), Vector3(1.1, _rng.randf_range(0.3, 0.55), 0.35), dir)
 					d += 1.45
 
 
@@ -700,7 +750,7 @@ func _rubble() -> void:
 			var a := _free_side(CAVES[i][0])
 			spots.append(CAVES[i][0] + Vector3(cos(a), 0, sin(a)) * 5.0)
 	for p in spots:
-		for k in 3:
+		for k in 9:
 			var at: Vector3 = p + Vector3(_rng.randf_range(-3.5, 3.5), 0, _rng.randf_range(-3.5, 3.5))
 			var y := _ground(at.x, at.z, p.y)
 			if y == -INF:
