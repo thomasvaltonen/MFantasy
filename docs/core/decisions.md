@@ -732,4 +732,4 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 **10.12.2026: dialogi ei pysäytä peliä (käyttäjä: pysäytys tuntuu luonnottomalta).** Ikkunan aikana maailma jatkuu, pelaajan liike ja toiminnot ovat pidossa, ja osuma tai kuolema sulkee ikkunan.
 
-**10.12.2026: rauniot ovat pääosin ehjä rakennus (käyttäjä).** Vain vähän rapautumista; sisällä pitäisi tuntua kävelevänsä rakennuksessa eikä luolaa pitäisi näkyä. Korvaa 7.12. rauniokorttelin suunnan. Referenssit `docs/plans/world/Ruins/`.
+**10.12.2026: rauniot ovat pääosin ehjä rakennus (käyttäjä).** Vain vähän rapautumista; sisällä pitäisi tuntua kävelevänsä rakennuksessa eikä rakennusten sisällä luolaa pitäisi näkyä. Ulkotiloissa (pihat, sillat, kujat) luola kuuluu näkyviin (käyttäjän tarkennus). Korvaa 7.12. rauniokorttelin suunnan. Referenssit `docs/plans/world/Ruins/`.
