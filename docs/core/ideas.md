@@ -46,3 +46,13 @@ Huomioitavaa työstössä: nykyiset 38 taitoa ja evoluutioiden lajitaidot (pää
 
 ## Pelinsisäinen päiväkirja olennoista (agentin ehdotus 10.12.2026; käyttäjä: ideapankkiin, ei toteuteta ennen pyyntöä)
 Päiväkirja kirjaa, mitä pelaaja on oppinut kohtaamistaan olennoista (laatukortin raita Q14, ei toteutettu): antaa syyn tarkkailla eikä vain taistella tai väistää. Näkymä nykyiseen valikkoon samalla tyylillä, tietolähteenä pelin jo seuraamat asiat (Arviointi, kohtaamiset), tallennus mukaan.
+
+## Kykyjärjestelmä: sparraus 10.12.2026 (käyttäjän linjaukset; keskustelu kesken, ei vielä toteuteta)
+Tarkentaa yllä olevaa goblinin kykyjärjestelmää.
+- **Hyviä sellaisinaan:** Burrow, Doppelganger, hexit.
+- **Elemental Remnant:** vain maapiikit; saadaan taistelemalla sammalgolemeita vastaan riittävästi. Muita elementtiversioita ei tehdä.
+- **Hylätty:** Thorn Hide, Stamina Absorber.
+- **Life Absorber (elämän imu):** käyttäjä pitää siistinä: pieni käsianimaatio ja punainen "veriaura", joka lähtee vastustajasta. Suhde Soul Devouriin avoin.
+- **Predator's Sight:** vihje vihollisten sijainnista, punainen usva näkyy hetken seinien takana (ei tarkkaa näkymää).
+- **Ulkoasu:** kyvyt eivät muuta hahmon ulkonäköä; evoluutiot hoitavat sen.
+- **Avoinna:** Venom Spit, Terrifying Scream, Void Step, Cloak, Void Trap; hankintatapa (taistelu, syöminen, löytö); jaetut taitopaikat vai oma näppäin.
