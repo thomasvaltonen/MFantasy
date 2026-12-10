@@ -65,3 +65,4 @@ Agentin ehdotus toteutustavaksi (ei vielä vahvistettu):
 - Varjo / tyhjiö (slinger -> wraith): tyhjiöaskel, tyhjiöansa, kaksoisolento. Harhautus, vaatii manaa. slinger sopii teemaan huonosti (heittäjä): nimi/malli tarkistettava.
 - Taika / tuli: tulipallo, tuliseinä, elämän imeminen sieni-haaralle; Taika / sieni: loitsut, elämän imeminen.
 - Muotomäärä korjattu: taialta puuttuu 4 muotoa (2. taso tuli, kaksi 3. tason muotoa, 4. taso), yhteensä 21 muotoa (aiempi arvio 19 oli väärä). Voima ja varjo eivät tarvitse uusia.
+- Voima / sota täydennys (käyttäjä 10.12.): verenhimo ja pelko (heikentää pienempiä vihollisia). Agentin ehdotus: verenhimo aktiivinen (n. 10 s nopeammat ja kovemmat iskut, tapot pidentävät, ei hiivintää eikä pakoa, jälkeen uupumus); opitaan kaadoista lyhyen ajan sisällä. Pelko passiivinen ilman paikkaa (pienemmät lähellä lyövät heikommin ja epäröivät; vahvistuu verenhimon aikana); karjaisu on se hetkellinen pakoon ajava.
