@@ -11,6 +11,9 @@ func _ready() -> void:
 	r.build("r4", false)
 	while not done[0]:
 		await get_tree().process_frame
+	for n in get_tree().get_nodes_in_group("enemies"):
+		if n.region_id == "r4":
+			print("FOE %s %s %s statue=%s dormant=%s still=%s" % [n.monster_id, n.get_meta("tribe_of", n.wander_id), str(n.global_position.round()), n.has_meta("statue"), n.dormant, n._stone_still])
 	var city := r.get_node("DwarfCity")
 	var faces := {}
 	var sum := {}

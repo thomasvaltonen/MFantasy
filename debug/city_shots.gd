@@ -31,6 +31,9 @@ const VIEWS := [
 	["report_statue", Vector3(-95.2, 1.3, -7.1), Vector3(-96.5, -0.2, 2.6)],
 	["report_walls", Vector3(-91.2, 3.9, -4.1), Vector3(-96.2, -4.7, -4.5)],
 	["report_floor", Vector3(-48.3, 1.3, 0.2), Vector3(-57.2, -2.8, 2.3)],
+	["sleep_workshop", Vector3(-15, 2.2, 36.0), Vector3(-15, 1.2, 45.0)],
+	["sleep_vault", Vector3(59.0, 2.0, 14.0), Vector3(70, 1.2, 14.0)],
+	["sleep_throne", Vector3(42.0, 2.0, -17.0), Vector3(52, 1.4, -13.0)],
 ]
 
 

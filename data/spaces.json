@@ -8345,8 +8345,10 @@
     "species": "young_golem",
     "space": "G",
     "route_to": "Y",
-    "stay": true
-   },
+    "stay": true, "dormant": true},
+   {"id": "wd3", "species": "young_golem", "space": "W", "route_to": "J", "stay": true, "dormant": true, "off": [-3.0, 3.5]},
+   {"id": "wd4", "species": "young_golem", "space": "W", "route_to": "J", "stay": true, "dormant": true, "off": [-3.0, -3.0]},
+   {"id": "wd5", "species": "young_golem", "space": "Z", "route_to": "F", "stay": true, "dormant": true, "off": [3.0, 3.0]},
    {
     "id": "wg1",
     "species": "earth_golem",

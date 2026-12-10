@@ -1706,8 +1706,17 @@ func _spawn_tribes(st: Dictionary) -> void:
 					e.set_meta("tribe_of", gid)
 					e.set_meta("tribe_role", str(room["role"]))
 					_watch_meta(e, tr, inner)
+					if bool(grp.get("dormant", false)):
+						_lay_asleep(e)
 					add_child(e)
 					watch.add_member(mid, e)
+
+
+## A guardian that stands like a statue until woken (area data `dormant`, tribes.json member `dormant`). Call before add_child.
+func _lay_asleep(e: Enemy) -> void:
+	e.dormant = true
+	e.set_meta("statue", true)
+	e.ready.connect(func() -> void: e._set_still.call_deferred(true), CONNECT_ONE_SHOT)
 
 
 ## Rajavartion jäsen (data/tribes.json `watch_against`, `watch_radius`): suuttuu, jos pelaaja tuo vartioitavan ryhmän olentoja vartion luo (Enemy._border_breach).
@@ -2369,13 +2378,18 @@ func _process(delta: float) -> void:
 		var cue_i := 7.0
 		for o in get_tree().get_nodes_in_group("enemies"):
 			var en := o as Enemy
-			if en == null or en.is_dead or not is_ancestor_of(en) or not en.cfg.has("presence"):
+			if en == null or en.is_dead or not is_ancestor_of(en) or not (en.cfg.has("presence") or en.has_meta("statue")):
 				continue
-			var pres: Dictionary = en.cfg["presence"]
+			var pres: Dictionary = en.cfg.get("presence", {})
 			var d := en.global_position.distance_to(player.global_position)
 			var wake := float(pres.get("wake_radius", 9.0))
 			if en.has_meta("sentinel_id"):
 				wake *= _wake_factor()   # vartijan ohi ei juosta: juokseminen herättää kauempaa, hiipimällä pääsee lähemmäs
+			if en.has_meta("statue"):
+				var t: Dictionary = DataDB.survival["territory"]
+				wake = float(t["statue_wake_m"]) * _wake_factor()
+				if GameState.run != null and GameState.run.discovered.has("city_history"):
+					wake *= float(t["statue_history_mult"])   # having read the whole history, the player knows how they listen
 			if en.dormant and d < wake:
 				en.wake()
 				if en.is_giant:
@@ -2383,7 +2397,7 @@ func _process(delta: float) -> void:
 				Events.message.emit("[%s awakens.]" % str(en.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
 				continue
-			if d < nearest:
+			if d < nearest and not pres.is_empty():
 				nearest = d
 				cue_r = float(pres["cue_radius"])
 				cue_i = float(pres["cue_interval_s"])
@@ -2534,6 +2548,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			e.post = home
 			var hall: Array = (def.get("spaces", {}) as Dictionary).get(str(w.get("space", "")), {}).get("hall", [])
 			e.post_look = Vector3(float(hall[0]), home.y, float(hall[2])) if hall.size() >= 3 else home + Vector3(0, 0, 1)
+		if bool(w.get("dormant", false)):   # stands like a statue until someone comes near
+			_lay_asleep(e)
 		if w.has("madness"):
 			e.set_meta("madness", float(w["madness"]))   # selkeys kerroksittain (core/madness.gd)
 		if w.has("kill_counter"):

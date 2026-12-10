@@ -465,7 +465,9 @@
  },
  "territory": {
   "_comment": "Territorial guards notice a runner earlier: the trigger range grows by runner_mult when the player moves at run speed (linear from walk speed up to run speed).",
-  "runner_mult": 0.8, "sneak_wake_mult": 0.55,
+  "runner_mult": 0.8, "statue_wake_m": 6.5,
+  "statue_history_mult": 0.6,
+  "sneak_wake_mult": 0.55,
   "kin_alarm_radius": 16.0
  },
  "lunge": {

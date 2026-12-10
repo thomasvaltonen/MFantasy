@@ -970,6 +970,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
     if (w.temper) out.temper = w.temper;
     if (w.madness !== undefined) out.madness = w.madness;   // hulluuden kerroin (selkeys kerroksittain, docs/plans/world/suunnitelma_torni.md kohta 6; 0 = ei kohtauksia)
     if (w.stay) out.stay = true;   // pysyy kotipaikallaan (puhuvat hahmot ja vartiopaikat)
+    if (w.dormant) out.dormant = true;   // stands like a statue until someone comes near (Region._process, survival.json territory.statue_wake_m)
     if (w.talk) out.talk = w.talk;   // puhuttava hahmo: { dialogue, name } (data/dialogue.json)
     if (w.kill_counter) out.kill_counter = w.kill_counter;   // tappo kasvattaa tätä laskuria (dialogin ehdot)   // a single individual may warn first instead of charging
     // laiduntava suuri olento: kaksi laidunpaikkaa (salien reunoilla), joilla kivi-ainesta (palkinto, jonka vuoksi paikoille kannattaa palata)

@@ -2722,8 +2722,39 @@ func _flash(color: Color, time: float) -> void:
 		tw.tween_property(m, "emission", Color.BLACK, time)
 
 
+var _stone_still := false   ## currently drawn as a motionless statue (meta "statue" and still dormant)
+
+
+## A dormant guardian looks like part of the stonework: dull and motionless. Waking shakes the dust off.
+func _set_still(still: bool) -> void:
+	_stone_still = still
+	# plain cold stone while asleep; the colour and the glow in the seams come back on waking
+	for m in _em.mats:
+		if still:
+			m.set_meta("awake_look", [m.albedo_color, m.albedo_texture, m.emission_enabled])
+			m.albedo_color = Color(0.27, 0.25, 0.23)
+			m.albedo_texture = null
+			m.emission_enabled = false
+		elif m.has_meta("awake_look"):
+			var look: Array = m.get_meta("awake_look")
+			m.albedo_color = look[0]
+			m.albedo_texture = look[1]
+			m.emission_enabled = look[2]
+	for a in _model.find_children("*", "AnimationPlayer", true, false):
+		(a as AnimationPlayer).speed_scale = 0.0 if still else 1.0
+	for a in _model.find_children("*", "AnimationTree", true, false):
+		(a as AnimationTree).active = not still
+	if not still:
+		Feel.dust(get_parent(), global_position, 26, 2.6)
+		Sfx.play_at("hit_stone", global_position, 4.0, 0.1, 0.55)
+
+
 func _update_visuals(delta: float) -> void:
 	if is_dead:
+		return
+	if has_meta("statue") and dormant != _stone_still:
+		_set_still(dormant)
+	if _stone_still:
 		return
 	_tick_steps()
 	_model.rotation.y = lerp_angle(_model.rotation.y, _facing, minf(1.0, _turn * 1.6 * delta))
@@ -2992,6 +3023,8 @@ func _tele() -> float:
 func wake() -> void:
 	dormant = false
 	sleeping = false
+	if _stone_still:
+		_set_still(false)
 
 
 ## Jättiläisen karjaisu (herääminen tai pelaajan huomaaminen): kuuluu koko heimopesään, ja sen kansalaiset hälytetään jahtaamaan. Kerran per herätys.

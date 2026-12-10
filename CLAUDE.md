@@ -183,8 +183,10 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - **Palaute kaikille toiminnoille (10.12., pelitestaamatta):** estynyt toiminto välähtää ja kuuluu, taitoruutu vastaa käyttöön ja valmistumiseen, hyppy ja laskeutuminen, poimittu esine lentää pelaajaan, parannusluku, painikkeen painallus, dialogirivin häive ja puhujan sävel, muodonmuutoksen väläys ja nimikortti, alueelle saapumisen nimi (`ui/hud_feel.gd`, `actors/feel.gd`, `Fx`-signaalit). Mekaniikkoja ei muutettu.
 
 - **Väistäminen (10.12., pelitestaamatta):** vihollisen perusiskun suunta ja kohde lukittuvat 65 %:n kohdalla latausta ja osumakeila on kapeampi (`survival.json` `lunge` `aim_lock`, `hit_arc_dot`).
+- **Kääpiökaupungin viimeistely (10.12. yö, pelitestaamatta):** kolmiot puolitettu (raskain näkymä 36 -> 25 ms); historiaveistokset ovat oikeita reliefejä (`tools/gen_reliefs.py`, `assets/city_reliefs/`) ja kaikki seitsemän näkyvät lattialta (`test_city`); altailla kivireunus ja liikkuva vesi, lattiassa halkeamat; **nukkuvat vartijat** (`dormant`: `spaces.json`, `tribes.json`; heräämisetäisyys `survival.json` `territory.statue_wake_m`, hiipien lähemmäs) työpajassa, valtaistuinsalissa ja holvin edessä; kaikkien veistosten lukeminen antaa kokemuksen ja lyhentää heräämisetäisyyttä.
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
+- **Luola tuotantotasoon (käyttäjä 10.12.), järjestys:** (1) r4:n rauniot (suurin osa tehty; avoin: oikotie takaisin, sukukalleus, proppitarkistuksen r4-lähtötaso), (2) vihollisten kyvyt koko luolaan, (3) pelaajan eteneminen: evoluutiot ja taidot, (4) goblinitorni ja hullut goblinit, (5) koko luolan viimeistelykierros. Eteneminen ilman välikysymyksiä.
 
 - **Kykyjärjestelmä (`docs/plans/evolution/suunnitelma_kyvyt.md`):** 1. vaihe tehty; seuraavaksi pelitesti, sitten maapiikit ja muut taidot, alahaarat ja taian 4 uutta muotoa (mallit puuttuvat), taitojen animaatiokuvat (käyttäjä tekee Codexilla).
 

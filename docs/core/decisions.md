@@ -770,3 +770,8 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 **10.12.2026: kutsuttu tulielementti seuraa pelaajaa (käyttäjä).** Seuraajien poisto (16.11.) ei koske pelaajan omaa kutsua: peli oli silloin aivan erilainen. Kutsulla on kohdistus ja se vetää pelaajaan kiinnittyneet viholliset. Ei vielä toteutettu.
 
 **10.12.2026: kääpiökaupungin ilme kivestä, ei valosta (käyttäjä).** Valaistu taidekierros (hehkuvat riimut, ahjo, liput, värivalot) hylätty: kukaan ei asu siellä, ei valoja eikä elämisen merkkejä. Sielu tehdään kiven muodoilla, laadulla ja rakennusten omilla piirteillä. Rakennukset yhdistetään yhdeksi meshiksi latauksessa (käyttäjän toive suorituskyvystä).
+
+## 2026-12-10 - Luola tuotantotasoon: ensin kääpiökaupunki (käyttäjä)
+Päätös: käyttäjä pyysi viemään koko luolan tuotantotasoon järjestyksessä r4, vihollisten kyvyt, eteneminen, goblinitorni, viimeistely. r4:ään lisättiin nukkuvat vartijagolemit ja koko historian lukemisen palkinto (agentin suunnitteluvalinnat, muutettavissa).
+Syy: rauniokaupungissa oli tyhjiä veistoslaattoja, kolme veistosta ei ollut luettavissa, ruudunpäivitys putosi noin 28 fps:ään ja pelillinen sisältö oli ohutta.
+Vaikutus: vihollisten kyvyt tehdään kaikille alueille (kumoaa niiden osalta säännön "ensin aloitusalueelle").

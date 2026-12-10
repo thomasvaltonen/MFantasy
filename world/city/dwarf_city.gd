@@ -5,6 +5,7 @@ extends Node3D
 
 const AMBIENT := 0.55   # the stone is open to the light that falls from the cracks: never as black as the tunnels elsewhere
 const FALL_Y := -3.2   # below this the player is in the water or the chasm and is carried back to solid ground
+const HISTORY_XP := 40.0   # for having read every carving
 ## Floors of the buildings and their porches (x, z, width, depth): the loose road stones and paving stay outside them.
 const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3, 23.0, 19.0), Rect2(34.5, -28.7, 27.0, 23.0), Rect2(61.5, 7.0, 14.0, 13.0)]
 ## What the carvings tell, in reading order from the gate inwards: [id, title, what is seen, what a trained eye adds]
@@ -378,10 +379,24 @@ func _process(delta: float) -> void:
 		_water_mat.uv1_offset += Vector3(0.013, 0.0, 0.008) * delta
 
 
+## Reading all of it pays once: experience, and knowing how the guardians listen (they wake only from closer; Region._process).
+static func check_history(run: RunState) -> bool:
+	if run == null or run.discovered.has("city_history"):
+		return false
+	for h in HISTORY:
+		if not run.discovered.has("obj_carving_" + str(h[0])):
+			return false
+	run.discovered["city_history"] = true
+	run.add_xp(HISTORY_XP, "The whole history of the city read")
+	Events.message.emit("[You know now what they were told, and how they listen. Tread softly and you may pass a sleeping guardian close.]", "info")
+	return true
+
+
 func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or not is_instance_valid(region) or player.get_world_3d() != region.get_world_3d():
 		return
+	check_history(GameState.run)
 	var p := player.global_position
 	if player.is_on_floor() and p.y > -1.5:
 		if _safe == Vector3.ZERO or _safe.distance_to(p) > 1.5:

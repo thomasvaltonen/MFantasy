@@ -121,3 +121,40 @@ func test_every_carving_can_be_seen_from_the_floor() -> void:
 		var share := _best_view(r, Vector3(p[1], 0, p[2]), p[3], p[4])
 		assert_gt(share, 0.75, "the %s carving at (%.1f, %.1f) is in view (%d%%)" % [p[0], p[1], p[2], int(share * 100)])
 
+
+func test_sleeping_guardians_stand_still_until_someone_comes() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	var still: Array = []
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and r.is_ancestor_of(e) and e.has_meta("statue"):
+			still.append(e)
+	assert_gte(still.size(), 5, "the guardians stand in the workshop, the throne hall and by the vault")
+	if still.is_empty():
+		return
+	for i in 20:
+		await get_tree().physics_frame
+	var one := still[0] as Enemy
+	assert_true(one.dormant and one._stone_still, "it stands as a statue")
+	assert_true(one.guard_mode, "and it will be hostile when it wakes")
+	var at := one.global_position
+	for i in 30:
+		await get_tree().physics_frame
+	assert_almost_eq(one.global_position.distance_to(at), 0.0, 0.1, "it does not move")
+	one.wake()
+	for i in 5:
+		await get_tree().physics_frame
+	assert_false(one._stone_still, "waking sheds the stillness")
+
+
+func test_reading_the_whole_history_pays_once() -> void:
+	GameState.new_world(41)
+	var run := GameState.run
+	for h in DwarfCity.HISTORY.slice(0, -1):
+		run.discover("obj_carving_" + str(h[0]))
+	assert_false(DwarfCity.check_history(run), "one carving short")
+	run.discover("obj_carving_" + str(DwarfCity.HISTORY[-1][0]))
+	assert_true(DwarfCity.check_history(run), "the last one completes it")
+	assert_false(DwarfCity.check_history(run), "and it pays once")
+
