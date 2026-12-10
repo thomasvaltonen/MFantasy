@@ -46,7 +46,7 @@
    {"type": "slabs", "items": [[-1.2, -2.1, 6.2, -22, 8], [-1.0, 2.0, 5.6, 25, -10], [1.8, 0.3, 4.8, 9, 50], [0.6, -4.2, 3.6, -14, -35]]}
   ],
   "P": [
-   {"type": "columns", "at": [[-0.5, -3.4], [-0.5, 3.4], [3.2, -3.0], [3.2, 3.0]], "radius": 0.4, "broken": true}
+   {"type": "columns", "at": [[-0.5, -3.4], [-0.5, 3.4]], "radius": 0.4, "broken": true}
   ],
   "Q": [
    {"type": "columns", "at": [[-0.8, -2.4], [1.8, -2.4], [4.4, -2.4], [-0.8, 2.4], [1.8, 2.4], [4.4, 2.4]], "radius": 0.55},
@@ -57,8 +57,7 @@
    {"type": "spikes", "at": [1, 0.5], "radius": 2, "count": 8, "length": [0.6, 1.6]}
   ],
   "S": [
-   {"type": "tiers", "at": [3.2, 0], "steps": 1, "width": 8, "rise": 2.2, "depth": 1.4, "curve": 2.4},
-   {"type": "columns", "at": [[1.2, -3.8], [1.2, 3.8]], "radius": 0.6}
+   {"type": "columns", "at": [[4.6, -3.6], [4.6, 3.6]], "radius": 0.6}
   ],
   "U": [
    {"type": "pool", "at": [0.5, -2.6], "radius": 2.4},
@@ -66,7 +65,7 @@
    {"type": "spikes", "at": [0.5, 0], "radius": 4, "count": 10, "length": [0.6, 1.4]}
   ],
   "V": [
-   {"type": "tiers", "at": [1, 0], "steps": 4, "width": 7.5, "rise": 0.45, "depth": 1.0, "curve": 1.8}
+   {"type": "tiers", "at": [1, 0], "steps": 4, "width": 5, "rise": 0.45, "depth": 1.0, "curve": 1.2}
   ],
   "W": [
    {"type": "pool", "at": [0.5, 0], "radius": 2.2},

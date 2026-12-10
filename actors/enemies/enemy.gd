@@ -531,6 +531,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = 0.0
+	_want = Vector3.ZERO   # _move_to asettaa, jos tässä kuvassa yritetään liikkua
 
 	if calm_t > 0.0:
 		_tick_calm(delta)
@@ -611,6 +612,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		move_and_slide()
 	Separation.resolve(self, delta)
+	_check_stall(delta)
 	_check_unstuck(delta)
 	_check_stranded(delta)
 	_update_visuals(delta)
@@ -649,12 +651,104 @@ func _step_up() -> void:
 	global_position.y += h
 
 
+const STALL_CHECK_S := 0.4     # näin usein tarkistetaan, eteneekö liikkumaan yrittävä
+const STALL_MIN_MOVE := 0.15   # alle tämän siirtymä tarkistusvälillä on pysähdys
+const LEDGE_UP := [0.35, 0.55, 0.75]   # nousukokeilut; ylin = navigointiverkon agent_max_climb (Region)
+
+var _want := Vector3.ZERO      # suunta, johon _move_to tässä kuvassa yrittää
+var _stall_t := 0.0
+var _stall_ref := Vector3.ZERO
+var _side_t := 0.0             # >0: kierretään estettä suuntaan _side_dir
+var _side_dir := Vector3.ZERO
+var _side_sign := 1.0
+var _hang_n := 0
+var _jam_n := 0
+
+
+## Nopea reaktio pysähdykseen (10.12.2026, mitattu: hunt_run STUCK_DIAG): reitti on olemassa mutta keho ei etene.
+## Kallion kielekkeelle ilmaan kiilautunut työnnetään irti, matala porras (verkko sallii 0,75 m, askelnosto vain 0,3 m) noustaan,
+## ja toinen olento tai seinä kierretään sivulta. Siirto vastapisteeseen (_check_unstuck) on vasta viimeinen keino.
+func _check_stall(delta: float) -> void:
+	if _want == Vector3.ZERO or dormant or _climb_t > 0.0:
+		_stall_t = 0.0
+		_stall_ref = global_position
+		return
+	_stall_t += delta
+	if _stall_t < STALL_CHECK_S:
+		return
+	var moved := global_position.distance_to(_stall_ref)
+	_stall_t = 0.0
+	_stall_ref = global_position
+	if moved >= STALL_MIN_MOVE:
+		_hang_n = 0
+		_jam_n = 0
+		return
+	if not is_on_floor():
+		_hang_n += 1
+		var n := get_wall_normal() if is_on_wall() else -_want
+		var push := Vector3(n.x, 0.0, n.z).normalized() * 0.3
+		if _hang_n < 2 and push != Vector3.ZERO and not test_move(global_transform, push):
+			global_position += push
+			velocity = Vector3.ZERO
+			return
+		# kallion sisään painunut keho: työntö ei auta, palautetaan kävelyverkolle (ennen: roikkui ilmassa loputtomiin)
+		var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), global_position)
+		if cp != Vector3.ZERO and cp.distance_to(global_position) < 8.0:
+			global_position = cp + Vector3(0, 0.1, 0)
+			velocity = Vector3.ZERO
+			_nav_goal = Vector3.INF
+		return
+	var other: Node3D = null
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i).get_collider()
+		if c is CharacterBody3D:
+			other = c
+	_side_sign = -_side_sign   # jos edellinen puoli ei auttanut, kokeillaan toista
+	if other != null:
+		_jam_n += 1
+		if _jam_n >= 2 and other is Enemy:
+			_slip_past(other as Enemy)   # kapeassa kohdassa vastakkain: sivuaskel ei mahdu
+		_side_dir = _want.rotated(Vector3.UP, 1.4 * _side_sign)
+		_side_t = 0.6
+		return
+	_drop_t = 0.0   # pudottautuminen seinää päin keskeytetään
+	_drop_check_t = 2.0
+	var ahead := _want * 0.25
+	for h in LEDGE_UP:
+		var up := Vector3.UP * float(h)
+		if test_move(global_transform, up):
+			break   # katto estää
+		if not test_move(global_transform.translated(up), ahead):
+			global_position += up + ahead
+			return
+	var wn := get_wall_normal() if is_on_wall() else -_want
+	wn.y = 0.0
+	var along := wn.normalized().cross(Vector3.UP) * _side_sign
+	_side_dir = (along + wn.normalized() * 0.4).normalized()
+	_side_t = 0.5
+
+
+## Kaksi vihollista päästetään hetkeksi toistensa läpi (ei koske pelaajaa).
+func _slip_past(other: Enemy) -> void:
+	add_collision_exception_with(other)
+	other.add_collision_exception_with(self)
+	var a: WeakRef = weakref(self)
+	var b: WeakRef = weakref(other)
+	get_tree().create_timer(1.2).timeout.connect(func() -> void:
+		var x: Enemy = a.get_ref()
+		var y: Enemy = b.get_ref()
+		if x != null and y != null:
+			x.remove_collision_exception_with(y)
+			y.remove_collision_exception_with(x))
+
+
 ## Jumivalvonta: jos liikkeessä oleva olento ei etene 2 sekunnissa (alle 0,5 m) (kiven sisällä tai kulmassa), se siirretään lähimmälle navigointipisteelle (F8: vihollinen juuttui kiven sisälle).
 func _check_unstuck(delta: float) -> void:
 	if _climb_t > 0.0:
 		_stuck_t = 0.0
 		return   # kiipeäjä ei etene vaakatasossa: ei ole jumissa
-	var wants_move := (state == S.CHASE and _player != null and global_position.distance_to(_player.global_position) > 2.5) or (state == S.WANDER and global_position.distance_to(_wander_target) > 1.5)
+	# vaakaetäisyys: suoraan kohteen ala- tai yläpuolella seisova ei ole jumissa; reitin päähän pysähtynyttä (_blocked_t) ei siirretä
+	var wants_move := _blocked_t <= 0.0 and ((state == S.CHASE and _player != null and Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z).length() > 2.5) or (state == S.WANDER and Vector2(global_position.x - _wander_target.x, global_position.z - _wander_target.z).length() > 1.5))
 	if not wants_move or dormant:
 		_stuck_t = 0.0
 		_stuck_ref = global_position
@@ -664,6 +758,8 @@ func _check_unstuck(delta: float) -> void:
 		return
 	if global_position.distance_to(_stuck_ref) < 0.5:   # ei etene (jumissa tai edestakaista tärinää paikallaan)
 		var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), global_position)
+		if HuntLog.enabled and OS.get_environment("STUCK_DIAG") != "":
+			_diag_move("UNSTUCK(%s)" % str((cp - global_position).snapped(Vector3.ONE * 0.1)))
 		if cp != Vector3.ZERO and cp.distance_to(global_position) < 4.0 and cp.distance_to(global_position) > 0.05:
 			global_position = cp + Vector3(0, 0.1, 0)
 			velocity = Vector3.ZERO
@@ -671,6 +767,19 @@ func _check_unstuck(delta: float) -> void:
 				HuntLog.unstuck_n += 1
 	_stuck_t = 0.0
 	_stuck_ref = global_position
+
+
+func _diag_move(tag: String) -> void:
+	var cols := []
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		cols.append("%s n=%s" % [(c.get_collider() as Object).get_class(), str(c.get_normal().snapped(Vector3.ONE * 0.1))])
+	var tr: Dictionary = _dbg_trace[-1] if not _dbg_trace.is_empty() else {}
+	var near := []
+	for i in mini(4, _nav_path.size()):
+		near.append((_nav_path[i] - global_position).snapped(Vector3.ONE * 0.1))
+	var cp := NavigationServer3D.map_get_closest_point(nav.get_navigation_map(), global_position)
+	print("DIAG ", tag, " ", monster_id, " st=", S.keys()[state], " pos=", global_position.snapped(Vector3.ONE * 0.1), " floor=", is_on_floor(), " wall=", is_on_wall(), " cls=", _nav_class, " offmesh=", snappedf(cp.distance_to(global_position), 0.1), " last=", tr, " path=", _nav_path.size(), near, " cols=", cols)
 
 
 func _stop(delta: float) -> void:
@@ -707,6 +816,7 @@ func _measure_chase(p: Vector3, speed: float, delta: float) -> void:
 			if not hit.is_empty():
 				var cn := hit["collider"] as Node
 				col = " ESTE=%s/%s" % [cn.get_class(), cn.get_parent().get_class() if cn.get_parent() != null else ""]
+			_diag_move("STUCK")
 			print("STUCK ", monster_id, " r=", snappedf(body_radius, 0.01), " pos ", global_position.snapped(Vector3(0.1, 0.1, 0.1)), " target ", p.snapped(Vector3(0.1, 0.1, 0.1)), " distance ", snappedf(global_position.distance_to(p), 0.1), " path ", path.size(), " v ", velocity.snapped(Vector3(0.1, 0.1, 0.1)), " moved ", snappedf(moved, 0.01), col)
 	HuntLog.chase_tick(win, stuck)
 
@@ -751,7 +861,7 @@ func _follow_path(path: PackedVector3Array) -> Vector3:
 			break
 		# Reach the corner before aiming across it; the capsule can catch on the inside wall.
 		var to_corner := Vector2(seg_end.x - global_position.x, seg_end.z - global_position.z)
-		if seg > 0.05 and to_corner.length() > 0.18:
+		if seg > 0.05 and to_corner.length() > maxf(0.18, (body_radius - 0.4) * 1.2):   # iso keho ei osu 18 cm:n tarkkuudella ja jäi kiertämään kulmapistettä
 			target = seg_end
 			break
 		remaining -= seg
@@ -941,6 +1051,10 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		return
 	d = d.normalized()
 	d = Separation.steer(global_position, d, body_radius, _near_enemies(delta))   # kierretään edessä olevat toiset viholliset
+	if _side_t > 0.0:
+		_side_t -= delta
+		d = _side_dir
+	_want = d
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
@@ -1158,6 +1272,8 @@ var _drop_check_t := 0.0
 
 func _drop_direction(p: Vector3, delta: float) -> Vector3:
 	var c: Dictionary = DataDB.balance["world"]["drop_down"]
+	if _drop_t > 0.0 and not (state == S.CHASE or state == S.HUNT or state == S.SEARCH):
+		_drop_t = 0.0   # jahti päättyi kesken pudottautumisen
 	if _drop_t > 0.0:
 		_drop_t -= delta
 		if is_on_floor() and global_position.y < _drop_from_y - float(c["min_height"]):
@@ -1190,6 +1306,8 @@ func _drop_direction(p: Vector3, delta: float) -> Vector3:
 				continue
 			var h := global_position.y - (hit["position"] as Vector3).y
 			if h >= float(c["min_height"]) and h <= float(c["max_drop"]) and (hit["normal"] as Vector3).y > 0.5:
+				if test_move(global_transform.translated(Vector3.UP * 0.35), dir * float(reach)):
+					continue   # reunalle ei pääse tätä suuntaa: seinä välissä
 				_drop_dir = dir
 				_drop_from_y = global_position.y
 				_drop_t = float(c["duration_s"])
