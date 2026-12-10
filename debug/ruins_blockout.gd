@@ -10,13 +10,16 @@ const SLICES := 20
 ## [name, stand position, look-at point]
 const PARTS := [
 	["Approach", Vector3(0, 0, 31), Vector3(0, 6, 8)],
-	["Courtyard", Vector3(0, 0, 4), Vector3(0, 8, -34)],
+	["Courtyard", Vector3(0, 0, 4), Vector3(-1, 8, -34)],
+	["Terrace", Vector3(11.5, 2.4, -6), Vector3(-8, 3, -26)],
 	["Throne room", Vector3(0, 1.6, -37), Vector3(0, 7, -74)],
-	["Sanctuary", Vector3(13, 1.6, -58), Vector3(34, 7, -58)],
-	["Inner chamber", Vector3(38, 1.6, -58), Vector3(50, 3, -58)],
-	["Forge", Vector3(-12.5, 1.6, -45.3), Vector3(-22, 2.5, -44)],
-	["Feast room", Vector3(-12.5, 1.6, -58.5), Vector3(-22, 2.5, -57)],
-	["Treasury", Vector3(-12.5, 1.6, -71.7), Vector3(-22, 2.5, -69)],
+	["Upstairs", Vector3(8.4, 8.1, -55), Vector3(2, 6, -72)],
+	["Upper chamber", Vector3(12.6, 8.1, -71), Vector3(21, 9, -72)],
+	["Sanctuary", Vector3(13, 1.6, -58), Vector3(34, 6, -60)],
+	["Inner chamber", Vector3(38, 1.6, -58), Vector3(50, 3, -59)],
+	["Forge (steps down)", Vector3(-12.2, 1.6, -45.3), Vector3(-22, -0.5, -44)],
+	["Feast hall", Vector3(-12.5, 1.6, -58.5), Vector3(-28, 3, -58)],
+	["Treasury", Vector3(-12.5, 1.6, -71.7), Vector3(-19, 2.5, -70)],
 ]
 
 var player: Player
@@ -83,7 +86,7 @@ func _process(_delta: float) -> void:
 
 
 ## Walks the whole route with the real controls; prints each waypoint reached or where the character stopped.
-const ROUTE := [Vector2(0, 8), Vector2(0, -20), Vector2(0, -31), Vector2(0, -40), Vector2(0, -58), Vector2(14, -58), Vector2(34, -58), Vector2(40, -58), Vector2(34, -58), Vector2(12, -58), Vector2(0, -45.3), Vector2(-14, -45.3), Vector2(0, -45.3), Vector2(0, -58.5), Vector2(-14, -58.5), Vector2(-8.8, -58.5), Vector2(-8.8, -71.7), Vector2(-14, -71.7), Vector2(-8.8, -71.7), Vector2(-8.8, -64), Vector2(0, -64), Vector2(0, -72.2)]
+const ROUTE := [Vector2(0, 8), Vector2(0, -2), Vector2(11.6, 3), Vector2(11.6, -6), Vector2(11.6, -19), Vector2(5, -19), Vector2(0, -24), Vector2(0, -31), Vector2(0, -40), Vector2(8.4, -39.4), Vector2(8.4, -55.5), Vector2(8.4, -71), Vector2(15, -71), Vector2(8.4, -71), Vector2(8.4, -54), Vector2(8.4, -39.4), Vector2(8.4, -37.5), Vector2(3, -38), Vector2(0, -44), Vector2(0, -58), Vector2(14, -58), Vector2(34, -58), Vector2(40, -58), Vector2(34, -58), Vector2(12, -58), Vector2(0, -45.3), Vector2(-18, -45.3), Vector2(-12, -45.3), Vector2(0, -45.3), Vector2(0, -58.5), Vector2(-14, -58.5), Vector2(-28, -58.5), Vector2(-14, -58.5), Vector2(-8.6, -58.5), Vector2(-8.2, -62), Vector2(-8.2, -68), Vector2(-9, -71.7), Vector2(-15, -71.7), Vector2(-8.6, -71.7), Vector2(-4.5, -65.5), Vector2(0.5, -65.5), Vector2(0, -72)]
 
 
 func _walk() -> void:
@@ -127,7 +130,8 @@ const ROCK := Color(0.11, 0.105, 0.115)
 const DARK := Color(0.02, 0.02, 0.025)
 const CARVED := Color(0.371, 0.351, 0.321)   # trim tone that gets the zigzag band
 const KIT := "res://assets/props_meshy/dwarf_%s.glb"
-const SHADE := Color(0.55, 0.52, 0.48)   # the kit is delivered light grey; darkened to the mood of the ruins
+const SHADE := Color(0.55, 0.52, 0.48)   # the new pieces are delivered light grey; darkened to the mood of the ruins
+const SHADE_OLD := Color(0.85, 0.82, 0.78)   # the earlier pieces are darker to begin with
 
 ## Worn stone drawn in world space: block courses, pitting, cracks, damp streaks, grime and optional zigzag carving.
 const SHADER := """
@@ -242,16 +246,16 @@ func _kit_mesh(id: String, part := "") -> Array:
 				var mesh: Mesh = (found as MeshInstance3D).mesh
 				var mats := []
 				for i in mesh.get_surface_count():
-					mats.append(_shaded(mesh.surface_get_material(i)))
+					mats.append(_shaded(mesh.surface_get_material(i), SHADE if id.begins_with("ruined") or id == "stone_rubble" else SHADE_OLD))
 				_kit[key] = [mesh, mats]
 				break
 		scene.free()
 	return _kit[key]
 
 
-func _shaded(source: Material) -> Material:
+func _shaded(source: Material, tint := SHADE_OLD) -> Material:
 	var m := source.duplicate() as StandardMaterial3D
-	m.albedo_color = SHADE
+	m.albedo_color = tint
 	return m
 
 
@@ -342,11 +346,15 @@ func _frieze(from: Vector3, to: Vector3, height := 0.9, depth := 0.35) -> void:
 
 func _fire(at: Vector3, range_m := 11.0, energy := 2.4) -> void:
 	_model("stone_brazier", at, 1.25)
+	_flame(at + Vector3(0, 1.38, 0), 1.0, range_m, energy)
+
+
+func _flame(at: Vector3, size: float, range_m: float, energy: float) -> void:
 	for layer in [[0.24, 0.5, Color(1.0, 0.42, 0.08, 0.75), 0.0], [0.13, 0.34, Color(1.0, 0.8, 0.35, 0.95), -0.04]]:
 		var flame := MeshInstance3D.new()
 		var drop := SphereMesh.new()
-		drop.radius = layer[0]
-		drop.height = layer[1]
+		drop.radius = layer[0] * size
+		drop.height = layer[1] * size
 		drop.radial_segments = 8
 		drop.rings = 5
 		flame.mesh = drop
@@ -356,10 +364,10 @@ func _fire(at: Vector3, range_m := 11.0, energy := 2.4) -> void:
 		fm.albedo_color = layer[2]
 		flame.material_override = fm
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flame.position = at + Vector3(0, 1.38 + layer[3], 0)
+		flame.position = at + Vector3(0, layer[3] * size, 0)
 		add_child(flame)
 	var l := OmniLight3D.new()
-	l.position = at + Vector3(0, 2.1, 0)
+	l.position = at + Vector3(0, 0.7, 0)
 	l.light_color = Color(1.0, 0.66, 0.34)
 	l.light_energy = energy * 1.15
 	l.shadow_enabled = range_m > 11.0
@@ -395,7 +403,7 @@ func _collider(at: Vector3, size: Vector3, rot := Vector3.ZERO) -> void:
 
 
 ## Floor slab whose top surface is at `top`.
-func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOOR) -> void:
+func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOOR, tile := "ruined_floor") -> void:
 	_box(Vector3((x0 + x1) * 0.5, top - 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, 1.0, z1 - z0), tone)
 	if tone != FLOOR:
 		return
@@ -404,7 +412,7 @@ func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOO
 	for i in nx:
 		for j in nz:
 			var spot := Vector3(x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.47 + 0.004 * ((i + j) % 2), z0 + (j + 0.5) * (z1 - z0) / nz)
-			_piece("ruined_floor", "", spot, Vector3((x1 - x0) / nx, 0.5, (z1 - z0) / nz), PI * ((i * 3 + j) % 2))
+			_piece(tile, "", spot, Vector3((x1 - x0) / nx, 0.5, (z1 - z0) / nz), PI * ((i * 3 + j) % 2))
 
 
 ## Height of an arch above its springing line at offset dx from the middle of a span `w`.
@@ -525,15 +533,17 @@ func _arcade(xf: Transform3D, bays: int, bay: float, col_h: float, top: float, r
 		_arch(xf * Transform3D(Basis.IDENTITY, Vector3(-bays * bay * 0.5 + (i + 0.5) * bay, 0, 0)), bay, col_h, top, radius * 1.8)
 
 
+## Low stone parapet with a post every few metres.
 func _railing(from: Vector3, to: Vector3) -> void:
 	var d := to - from
 	var yaw := atan2(-d.z, d.x)
-	var mid := (from + to) * 0.5
-	_box(mid + Vector3(0, 1.0, 0), Vector3(d.length(), 0.18, 0.35), TRIM, false, yaw)
-	_collider(mid + Vector3(0, 0.55, 0), Vector3(d.length(), 1.1, 0.3), Vector3(0, yaw, 0))
-	var n := int(d.length() / 0.9)
-	for i in n + 1:
-		_box(from.lerp(to, float(i) / maxi(n, 1)) + Vector3(0, 0.5, 0), Vector3(0.22, 1.0, 0.22), STONE, false)
+	var n := maxi(roundi(d.length() / 1.3), 1)
+	for i in n:
+		_piece("ruined_wall", "Plain", from.lerp(to, (i + 0.5) / n), Vector3(d.length() / n + 0.03, 0.95, 0.32), yaw)
+	var posts := maxi(roundi(d.length() / 3.9), 1)
+	for i in posts + 1:
+		_piece("ruined_pillar", "", from.lerp(to, float(i) / posts), Vector3(0.55, 1.35, 0.55), yaw)
+	_collider((from + to) * 0.5 + Vector3(0, 0.55, 0), Vector3(d.length(), 1.1, 0.3), Vector3(0, yaw, 0))
 
 
 ## Steps climbing towards -Z from height `y0` to `y1`; walked on as a ramp.
@@ -568,172 +578,484 @@ func _front(xf: Transform3D, width: float, height: float) -> void:
 		_box(xf * Vector3(0, storey + 3.3, -1.3), Vector3(width + 0.4, 0.3, 0.9), TRIM, false, yaw)
 
 
+# --- built features ----------------------------------------------------------
+
+## A block of masonry standing on `at`: solid core faced with stone courses on all four sides.
+func _stone(at: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void:
+	_box(at + Vector3(0, size.y * 0.5, 0), size - Vector3(0.1, 0, 0.1), STONE, solid, yaw)
+	var turn := Basis(Vector3.UP, yaw)
+	for q in 4:
+		var face := size.z * 0.5 if q % 2 == 0 else size.x * 0.5
+		var wide := size.x if q % 2 == 0 else size.z
+		var side := turn * Basis(Vector3.UP, q * PI * 0.5)
+		_clad(at + side * Vector3(0, 0, face - 0.1), wide, size.y, yaw + q * PI * 0.5)
+
+
+## The square pillar from the kit; tall ones are stacked drums so the stones keep their shape.
+func _pillar(at: Vector3, height: float, width := 1.1) -> void:
+	var drums := maxi(roundi(height / (width * 3.0)), 1)
+	for i in drums:
+		_piece("ruined_pillar", "", at + Vector3(0, i * height / drums, 0), Vector3(width, height / drums + 0.02, width), PI * 0.5 * (i % 4))
+	_collider(at + Vector3(0, height * 0.5, 0), Vector3(width * 0.85, height, width * 0.85))
+
+
+## A wall buttress stepping back as it rises; `at` is on the wall face, `yaw` points out of the wall.
+func _buttress(at: Vector3, height: float, yaw: float, width := 1.8) -> void:
+	var out := Basis(Vector3.UP, yaw) * Vector3(0, 0, 1)
+	var h := 0.0
+	var depths := [1.7, 1.2, 0.7]
+	var parts := [0.4, 0.35, 0.25]
+	for i in 3:
+		_stone(at + out * depths[i] * 0.5 + Vector3(0, h, 0), Vector3(width - i * 0.25, height * parts[i], depths[i]), yaw, i == 0)
+		h += height * parts[i]
+		_box(at + out * depths[i] * 0.5 + Vector3(0, h, 0), Vector3(width - i * 0.25 + 0.2, 0.22, depths[i] + 0.2), TRIM, false, yaw)
+
+
+## Corbels (small brackets) under a ledge, from `from` to `to`.
+func _corbels(from: Vector3, to: Vector3, spacing := 2.2) -> void:
+	var d := to - from
+	var yaw := atan2(-d.z, d.x)
+	var n := maxi(int(d.length() / spacing), 1)
+	for i in n + 1:
+		var p := from.lerp(to, float(i) / n)
+		_box(p, Vector3(0.45, 0.35, 0.9), TRIM, false, yaw)
+		_box(p - Vector3(0, 0.34, 0), Vector3(0.38, 0.34, 0.55), TRIM, false, yaw)
+
+
+## Steps from the middle of the lower edge to the middle of the upper edge; walked on as a ramp.
+func _flight(bottom: Vector3, top: Vector3, width: float) -> void:
+	var rise := top.y - bottom.y
+	var flat := Vector3(top.x - bottom.x, 0, top.z - bottom.z)
+	var yaw := atan2(-flat.x, -flat.z)
+	var n := maxi(int(rise / 0.24), 1)
+	var run := flat.length() / n
+	for i in n:
+		var h := rise * (i + 1) / n
+		var p := bottom + flat * ((i + 0.5) / n) + Vector3(0, h * 0.5, 0)
+		_box(p, Vector3(width, h, run), FLOOR if i % 2 else TRIM, false, yaw)
+	var angle := atan2(rise, flat.length())
+	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, angle)
+	_collider((bottom + top) * 0.5 - turn.y * 0.25, Vector3(width, 0.5, Vector2(flat.length(), rise).length()), turn.get_euler())
+
+
+## Stone posts and a sloping coping beside a flight.
+func _stair_rail(from: Vector3, to: Vector3) -> void:
+	var d := to - from
+	var turn := Basis.looking_at(d.normalized())
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.4, 0.3, d.length())
+	mi.mesh = bm
+	mi.material_override = _mat(STONE)
+	mi.transform = Transform3D(turn, (from + to) * 0.5 + Vector3(0, 1.15, 0))
+	add_child(mi)
+	_collider((from + to) * 0.5 + Vector3(0, 0.6, 0), Vector3(0.3, 1.3, d.length()), turn.get_euler())
+	var n := maxi(roundi(d.length() / 2.2), 1)
+	for i in n + 1:
+		_piece("ruined_pillar", "", from.lerp(to, float(i) / n), Vector3(0.5, 1.45, 0.5), atan2(-d.z, d.x))
+
+
+## Torn dark cloth with a pale stripe, hanging from a rod; `at` is the rod's middle on the wall.
+func _banner(at: Vector3, yaw: float, width := 1.6, drop := 4.5) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	_box(at, Vector3(width + 0.4, 0.12, 0.2), TRIM, false, yaw)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	for strip in 4:
+		var h := drop * rng.randf_range(0.72, 1.0)
+		var x := -width * 0.5 + (strip + 0.5) * width / 4.0
+		for layer in [[h, 0.0, Color(0.17, 0.035, 0.03)], [0.28, drop * 0.2, Color(0.36, 0.27, 0.12)]]:
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(width / 4.0, layer[0], 0.05)
+			mi.mesh = bm
+			var m := StandardMaterial3D.new()
+			m.albedo_color = layer[2]
+			m.roughness = 1.0
+			mi.material_override = m
+			mi.position = at + turn * Vector3(x, -layer[1] - layer[0] * 0.5, 0.35 + layer[1] * 0.004)
+			mi.rotation.y = yaw
+			add_child(mi)
+
+
+## Wall torch from the kit; `at` is on the wall face, `yaw` points out of the wall.
+func _torch(at: Vector3, yaw: float, range_m := 8.0, energy := 1.6) -> void:
+	var out := Basis(Vector3.UP, yaw) * Vector3(0, 0, 1)
+	_piece("stone_torch_bracket", "", at + out * 0.45, Vector3(0.5, 1.4, 0.6), yaw)
+	_flame(at + out * 0.65 + Vector3(0, 1.3, 0), 0.7, range_m, energy)
+
+
+## A stone bowl of fire hung on chains from `ceiling`.
+func _hanging(at: Vector3, ceiling: float, range_m := 12.0, energy := 2.2) -> void:
+	_piece("stone_bowl", "", at, Vector3(1.5, 0.8, 1.5))
+	for dx in [-0.6, 0.6]:
+		_box(Vector3(at.x + dx, (at.y + 0.8 + ceiling) * 0.5, at.z), Vector3(0.07, ceiling - at.y - 0.8, 0.07), DARK, false)
+	_flame(at + Vector3(0, 0.95, 0), 1.2, range_m, energy)
+
+
+## A guardian that has toppled off its plinth.
+func _fallen_statue(at: Vector3, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	_piece("stone_pedestal", "", at, Vector3(2.4, 1.6, 2.4), yaw)
+	_collider(at + Vector3(0, 0.8, 0), Vector3(2.2, 1.6, 2.2), Vector3(0, yaw, 0))
+	var kit := _kit_mesh("guardian_statue")
+	var mi := MeshInstance3D.new()
+	mi.mesh = kit[0]
+	for i in (kit[1] as Array).size():
+		mi.set_surface_override_material(i, kit[1][i])
+	var b: AABB = mi.mesh.get_aabb()
+	var k := 6.5 / b.size.y
+	var lying := turn * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(k, k, k))
+	mi.transform = Transform3D(lying, at + turn * Vector3(0, b.size.z * k * 0.45, 1.6) - lying * Vector3(b.get_center().x, b.position.y, b.get_center().z))
+	add_child(mi)
+	_collider(at + turn * Vector3(0, 0.8, 4.8), Vector3(2.8, 1.6, 6.0), Vector3(0, yaw, 0))
+	_piece("fallen_ruins", "", at + turn * Vector3(2.6, 0, 3.0), Vector3(2.4, 1.2, 2.0), yaw + 1.0)
+
+
+## Arched window slit with a sill, on a wall face.
+func _window(at: Vector3, yaw: float, w := 1.2, h := 2.2) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
+	_box(xf * Vector3(0, h * 0.5, 0.2), Vector3(w, h, 0.2), DARK, false, yaw)
+	_arch(xf * Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.35)), w, h, h + 0.9, 0.3, false, TRIM)
+	for x in [-w * 0.5 - 0.2, w * 0.5 + 0.2]:
+		_box(xf * Vector3(x, h * 0.5, 0.35), Vector3(0.4, h, 0.35), TRIM, false, yaw)
+	_box(xf * Vector3(0, -0.12, 0.4), Vector3(w + 1.0, 0.24, 0.6), TRIM, false, yaw)
+
+
 # --- the parts ---------------------------------------------------------------
 
 func _approach() -> void:
 	_floor(-7, 7, 34, 46, 0.0, ROCK)
 	_floor(-3.5, 3.5, 7, 34)
-	for x in [-3.3, 3.3]:
-		_railing(Vector3(x, 0, 34), Vector3(x, 0, 8))
-	for z in [14.0, 22.0, 30.0]:
+	# a lookout a few steps down on the west side of the bridge only
+	_floor(-11.0, -5.0, 16.0, 27.0, -1.2)
+	_flight(Vector3(-5.0, -1.2, 21.5), Vector3(-3.5, 0.0, 21.5), 3.4)
+	_floor(-5.0, -3.5, 16.0, 19.8, -1.2)
+	_floor(-5.0, -3.5, 23.2, 27.0, -1.2)
+	_stone(Vector3(-8.0, -21.2, 21.5), Vector3(5.0, 19.0, 3.0))
+	_railing(Vector3(-10.8, -1.2, 26.8), Vector3(-10.8, -1.2, 16.2))
+	_railing(Vector3(-10.8, -1.2, 26.8), Vector3(-4.0, -1.2, 26.8))
+	_railing(Vector3(-10.8, -1.2, 16.2), Vector3(-6.5, -1.2, 16.2))
+	_pillar(Vector3(-10.4, -1.2, 26.4), 3.4, 1.0)
+	_model("stone_bench", Vector3(-9.8, -1.2, 21.0), 0.7, PI * 0.5)
+	_fire(Vector3(-9.6, -1.2, 24.5), 8.0, 1.8)
+	_railing(Vector3(-3.3, 0, 34), Vector3(-3.3, 0, 23.4))
+	_railing(Vector3(-3.3, 0, 19.6), Vector3(-3.3, 0, 8))
+	_railing(Vector3(3.3, 0, 34), Vector3(3.3, 0, 22.0))
+	_railing(Vector3(3.3, 0, 17.5), Vector3(3.3, 0, 8))
+	for z in [14.0, 30.0]:
 		_box(Vector3(0, -11, z), Vector3(5.0, 20, 1.6))
-	for z in [18.0, 26.0]:
-		_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, -7.0, z)), 6.4, 0.0, 6.0, 5.0)
-	_fire(Vector3(-2.4, 0, 33), 9.0)
-	_fire(Vector3(2.4, 0, 33), 9.0)
-	# the gate
-	_door_wall_z(7.0, -16, 16, 17.0, 0.0, 7.0, 8.0, 0.0, 2.4)
-	for x in [-12.5, 12.5]:
-		_box(Vector3(x, 11, 7.6), Vector3(6, 22, 4.5))
-		_box(Vector3(x, 22.4, 7.6), Vector3(7, 0.8, 5.5), TRIM, false)
-	_box(Vector3(0, 17.3, 7.0), Vector3(34, 0.7, 3.4), TRIM, false)
-	for x in [-5.0, 5.0]:
-		_fire(Vector3(x, 0, 9.6), 12.0, 2.8)
-	_clad(Vector3(0, 0, 8.2), 19.0, 17.0, 0.0, [[0.0, 7.0, 11.0]])
-	_clad(Vector3(0, 0, 5.8), 32.0, 17.0, PI, [[0.0, 7.0, 11.0]])
-	for x in [-12.5, 12.5]:
-		_clad(Vector3(x, 0, 9.86), 6.0, 22.0)
+	_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, -7.0, 22.0)), 14.4, 0.0, 6.0, 5.0)
+	_pillar(Vector3(-3.2, 0, 33.4), 4.2, 1.0)
+	_pillar(Vector3(3.2, 0, 33.4), 1.9, 1.0)
+	_rubble(Vector3(3.9, 0, 32.4), 0.9, 9)
+	_fire(Vector3(-2.2, 0, 31.8), 9.0)
+	# the gate: a high tower to the west, a broken stump to the east
+	_door_wall_z(7.0, -16, 16, 14.0, 0.0, 7.0, 8.0, 0.0, 2.4)
+	_box(Vector3(-5.5, 16.5, 7.0), Vector3(12, 5, 2.4))
+	_clad(Vector3(-5.5, 14.0, 8.2), 12.0, 5.0)
+	_box(Vector3(-5.5, 19.3, 7.0), Vector3(13, 0.7, 3.4), TRIM, false)
+	_corbels(Vector3(-11.0, 18.7, 8.5), Vector3(0.0, 18.7, 8.5), 1.8)
+	_stone(Vector3(-13.0, 0, 7.8), Vector3(7.5, 26.0, 5.5))
+	_box(Vector3(-13.0, 26.4, 7.8), Vector3(8.8, 0.8, 6.8), TRIM, false)
+	_corbels(Vector3(-16.5, 25.7, 10.8), Vector3(-9.5, 25.7, 10.8), 1.4)
+	for y in [13.0, 18.5]:
+		_window(Vector3(-13.0, y, 10.5), 0.0, 1.0, 2.4)
+	_stone(Vector3(11.5, 0, 7.6), Vector3(5.0, 9.5, 4.2))
+	_stub(Vector3(12.8, 9.5, 8.6), 4.0, 3.0)
+	_rubble(Vector3(10.0, 9.4, 8.0), 1.6, 9)
+	_stub(Vector3(5.5, 14.0, 7.0), 3.4, 0.0)
+	_clad(Vector3(-2.0, 0, 8.2), 15.0, 13.0, 0.0, [[2.0, 7.0, 11.0]])
+	_clad(Vector3(10.0, 0, 8.2), 9.0, 13.0)
+	_clad(Vector3(0, 0, 5.8), 32.0, 13.0, PI, [[0.0, 7.0, 11.0]])
 	_surround(Vector3(0, 0, 8.2), 7.0, 10.1)
 	_surround(Vector3(0, 0, 5.8), 7.0, 10.1, PI)
-	for x in [-7.6, 7.6]:
-		_model("guardian_statue", Vector3(x, 0, 10.4), 7.5, 0.0)
-	_rubble(Vector3(-9.0, 0, 11.0), 2.5, 14)
-	_rubble(Vector3(2.4, 0, 20.0), 0.7, 5)
+	_banner(Vector3(-7.0, 17.5, 8.3), 0.0, 2.4, 8.0)
+	_torch(Vector3(-5.2, 3.0, 8.6), 0.0, 12.0, 2.4)
+	_torch(Vector3(5.2, 3.0, 8.6), 0.0, 12.0, 2.4)
+	_model("guardian_statue", Vector3(-7.8, 0, 10.8), 8.5, 0.0)
+	_fallen_statue(Vector3(8.2, 0, 10.2), 0.25)
+	_rubble(Vector3(2.4, 0, 18.0), 0.7, 5)
 
 
 func _courtyard() -> void:
-	_floor(-19, 19, -34, 7)
-	for side in [-1.0, 1.0]:
-		var face := Basis(Vector3.UP, -side * PI * 0.5)
-		_front(Transform3D(face, Vector3(side * 17.0, 0, -4.0)), 14.4, 10.5)
-		_front(Transform3D(face, Vector3(side * 17.0, 0, -22.0)), 18.0, 14.5)
-		_box(Vector3(side * 19.5, 11, -32.0), Vector3(5, 22, 5))
-		_box(Vector3(side * 19.5, 22.5, -32.0), Vector3(6, 1, 6), TRIM, false)
-		_fire(Vector3(side * 8.0, 0, -8.0), 13.0)
-		for z in [-4.0, -22.0]:
-			_fire(Vector3(side * 17.6, 0, z), 10.0, 1.3)
-		_fire(Vector3(side * 8.0, 1.5, -30.5), 13.0, 3.0)
-	# the main building: steps up to a tall front
-	_stairs(-9, 9, -25.0, -30.0, 0.0, 1.5)
-	_floor(-12, 12, -34, -30, 1.5)
-	_door_wall_z(-34.7, -17, 17, 20.0, 0.0, 6.0, 7.0, 0.0)
-	_clad(Vector3(0, 0, -34.0), 34.0, 12.7, 0.0, [[0.0, 6.0, 9.0]])
+	_floor(-19, 19, -34, 7, 0.0, FLOOR, "cobblestone_floor_tile")
+	# west side: a tall narrow house, a collapsed wing, a squat tower
+	_stone(Vector3(-17.5, 0, -25.0), Vector3(5.0, 18.0, 11.0))
+	_box(Vector3(-17.5, 18.3, -25.0), Vector3(6.0, 0.6, 12.0), TRIM, false)
+	_corbels(Vector3(-14.7, 17.7, -20.0), Vector3(-14.7, 17.7, -30.0), 1.7)
+	for z in [-28.0, -22.5]:
+		_window(Vector3(-15.0, 8.0, z), PI * 0.5)
+	_window(Vector3(-15.0, 13.0, -25.5), PI * 0.5, 1.6, 2.6)
+	_box(Vector3(-14.85, 2.0, -25.0), Vector3(0.2, 4.0, 2.4), DARK, false)
+	_surround(Vector3(-14.8, 0, -25.0), 2.6, 4.2, PI * 0.5)
+	_banner(Vector3(-14.7, 12.0, -21.0), PI * 0.5, 1.4, 6.0)
+	_stub(Vector3(-17.0, 0, -15.5), 7.0, PI * 0.5)
+	_stub(Vector3(-17.2, 0, -10.0), 4.2, PI * 0.5 + 0.12)
+	_stub(Vector3(-14.0, 0, -17.8), 3.0, 0.2)
+	_rubble(Vector3(-14.5, 0, -12.5), 2.6, 16)
+	_stone(Vector3(-16.5, 0, -1.0), Vector3(7.0, 9.0, 7.0))
+	_stone(Vector3(-17.2, 9.0, -1.6), Vector3(4.6, 5.0, 4.6), 0.0, false)
+	_box(Vector3(-16.5, 9.2, -1.0), Vector3(8.0, 0.5, 8.0), TRIM, false)
+	_window(Vector3(-13.0, 4.0, -1.0), PI * 0.5)
+	_torch(Vector3(-13.0, 2.0, -3.4), PI * 0.5, 10.0, 1.8)
+	# east side: a raised terrace with a roofed walk behind it
+	_stone(Vector3(14.0, -0.05, -14.5), Vector3(10.0, 2.4, 21.0), 0.0, false)
+	_floor(9.0, 19.0, -25.0, -4.0, 2.4)
+	_flight(Vector3(11.6, 0.0, 1.0), Vector3(11.6, 2.4, -4.0), 3.6)
+	_stair_rail(Vector3(9.7, 0.0, 1.0), Vector3(9.7, 2.4, -4.0))
+	_railing(Vector3(9.3, 2.4, -4.4), Vector3(9.3, 2.4, -17.0))
+	_railing(Vector3(9.3, 2.4, -21.0), Vector3(9.3, 2.4, -25.0))
+	_flight(Vector3(5.6, 0.0, -19.0), Vector3(9.0, 2.4, -19.0), 3.6)
+	for z in [-6.0, -11.0, -16.5, -23.0]:
+		_pillar(Vector3(13.6, 2.4, z), 4.6, 1.1)
+	_box(Vector3(16.3, 7.3, -14.5), Vector3(6.2, 0.6, 20.0), TRIM, false)
+	_corbels(Vector3(13.4, 6.7, -6.0), Vector3(13.4, 6.7, -23.0), 2.1)
+	_stone(Vector3(18.6, 2.4, -14.5), Vector3(1.6, 4.6, 21.0))
+	_stone(Vector3(18.0, 7.6, -19.0), Vector3(3.0, 5.0, 10.0), 0.0, false)
+	_stub(Vector3(17.5, 7.6, -9.0), 4.5, -PI * 0.5)
+	for z in [-22.0, -17.0]:
+		_window(Vector3(16.5, 8.8, z), -PI * 0.5, 1.1, 1.8)
+	for z in [-8.5, -19.5]:
+		_torch(Vector3(17.8, 4.0, z), -PI * 0.5, 9.0, 1.6)
+	_model("stone_barrel", Vector3(16.8, 2.4, -5.4), 1.3)
+	_model("stone_barrel", Vector3(15.6, 2.4, -4.8), 1.1, 0.8)
+	_model("stone_jar", Vector3(16.9, 2.4, -24.0), 1.7)
+	# a dry basin off the middle line, fallen pieces
+	_piece("stone_bowl", "", Vector3(-6.5, 0, -11.0), Vector3(4.4, 1.7, 4.4))
+	_collider(Vector3(-6.5, 0.85, -11.0), Vector3(3.2, 1.7, 3.2))
+	_pillar(Vector3(-6.5, 0.4, -11.0), 3.4, 0.8)
+	_model("broken_stone_pillar", Vector3(-9.5, 0, -19.0), 3.2, 0.7)
+	_piece("fallen_ruins", "", Vector3(6.5, 0, -6.0), Vector3(3.2, 1.5, 2.6), 0.6)
+	_fire(Vector3(-8.5, 0, -2.0), 13.0)
+	_fire(Vector3(6.0, 0, -13.0), 13.0)
+	# the main building: a deep tower bay to the left, a lower broken wing to the right
+	_flight(Vector3(-2.0, 0.0, -25.0), Vector3(-2.0, 1.5, -30.0), 14.0)
+	_floor(-9.0, 12.0, -34.0, -30.0, 1.5)
+	_door_wall_z(-34.7, -17, 17, 14.0, 0.0, 6.0, 7.0, 0.0)
+	_box(Vector3(-2.5, 17.0, -34.7), Vector3(17.0, 6.0, 1.4))
+	_clad(Vector3(-2.5, 14.0, -34.0), 17.0, 6.0)
+	_clad(Vector3(0, 0, -34.0), 17.0, 12.7, 0.0, [[0.0, 6.0, 9.0]])
+	_clad(Vector3(12.5, 0, -34.0), 8.0, 12.7)
 	_surround(Vector3(0, 1.5, -34.0), 6.0, 7.3)
-	_stub(Vector3(-13.0, 0, -16.0), 4.6, 0.35)
-	_stub(Vector3(13.8, 0, -2.0), 3.6, -2.7)
-	_stub(Vector3(10.0, 0, -19.5), 2.6, -0.5)
-	for x in [-14.0, -9.0, -5.0, 5.0, 9.0, 14.0]:
-		_column(Vector3(x, 1.5 if absf(x) < 12.0 else 0.0, -33.2), 11.0, 0.7)
-	_box(Vector3(0, 13.2, -33.2), Vector3(32, 1.0, 2.2), TRIM, false)
-	for x in [-10.0, -5.0, 0.0, 5.0, 10.0]:
-		_box(Vector3(x, 16.0, -33.95), Vector3(1.8, 3.0, 0.2), DARK, false)
-		_arch(Transform3D(Basis.IDENTITY, Vector3(x, 14.5, -33.8)), 1.8, 3.0, 4.6, 0.4, false, TRIM)
-	_box(Vector3(0, 20.4, -34.2), Vector3(35, 0.8, 2.6), TRIM, false)
-	_frieze(Vector3(-17, 18.6, -33.9), Vector3(17, 18.6, -33.9), 1.6)
-	for x in [-7.2, 7.2]:
-		_model("guardian_statue", Vector3(x, 1.5, -31.6), 9.0, 0.0)
-	for spot in [Vector3(-13.5, 0, -12.0), Vector3(13.0, 0, -27.0), Vector3(-12.0, 0, 2.5), Vector3(11.0, 0, 3.5), Vector3(-13.0, 1.5, -32.0)]:
-		_rubble(spot, 2.6, 16)
-	_model("broken_stone_pillar", Vector3(-9.5, 0, -17.0), 3.2, 0.7)
-	_model("broken_stone_pillar", Vector3(10.5, 0, -12.5), 2.4, 2.4)
+	_clad(Vector3(0, 14.0, -35.05), 22.0, 11.0)
+	_stone(Vector3(-12.8, 0, -32.8), Vector3(8.0, 25.0, 4.0))
+	_box(Vector3(-12.8, 25.4, -32.8), Vector3(9.2, 0.8, 5.0), TRIM, false)
+	_corbels(Vector3(-16.6, 24.7, -30.7), Vector3(-9.0, 24.7, -30.7), 1.5)
+	for y in [9.0, 14.5, 20.0]:
+		_window(Vector3(-12.8, y, -30.8), 0.0, 1.4, 2.6)
+	_buttress(Vector3(-8.6, 0, -34.0), 12.0, 0.0, 1.6)
+	_box(Vector3(-2.5, 20.3, -34.2), Vector3(18, 0.7, 2.6), TRIM, false)
+	_box(Vector3(-2.5, 13.4, -33.4), Vector3(13, 0.8, 1.8), TRIM, false)
+	_corbels(Vector3(-8.0, 12.8, -33.2), Vector3(3.6, 12.8, -33.2), 1.9)
+	for x in [-5.6, -2.0, 1.6]:
+		_window(Vector3(x, 15.0, -34.0), 0.0, 1.4, 2.8)
+	_pillar(Vector3(4.6, 1.5, -32.8), 11.5, 1.6)
+	_pillar(Vector3(8.2, 1.5, -32.8), 7.0, 1.6)
+	_stub(Vector3(11.0, 14.0, -34.5), 5.0, 0.0)
+	_stub(Vector3(15.4, 14.0, -34.5), 3.0, 0.1)
+	_rubble(Vector3(13.5, 0, -30.5), 3.0, 16)
+	_banner(Vector3(6.6, 11.5, -33.7), 0.0, 2.0, 6.5)
+	_model("guardian_statue", Vector3(-6.4, 1.5, -31.4), 9.0, 0.0)
+	_torch(Vector3(-4.4, 3.8, -33.7), 0.0, 11.0, 2.4)
+	_torch(Vector3(3.6, 3.8, -33.7), 0.0, 11.0, 2.4)
 
 
-## Throne room: a tall middle aisle under an angular vault, pillars and upper galleries at the sides, the throne on a high dais.
+## Throne room: a solid buttressed wall with a great hearth to the west, an upper gallery with its stair to the east.
 func _great_hall() -> void:
 	const Z0 := -75.0
 	const Z1 := -35.4
+	const UP := 8.0
 	var mid := (Z0 + Z1) * 0.5
 	var length := Z1 - Z0
 	_floor(-11, 11.6, Z0, -34.0, 1.5)
-	_door_wall_x(-10.9, Z0, -63.5, 20.0, -71.7, 3.2, 3.8, 1.5, 1.0)
-	_door_wall_x(-10.9, -63.5, -50.5, 20.0, -58.5, 3.2, 3.8, 1.5, 1.0)
-	_door_wall_x(-10.9, -50.5, Z1, 20.0, -45.3, 3.2, 3.8, 1.5, 1.0)
-	_door_wall_x(10.9, Z0, Z1, 20.0, -58.0, 4.0, 4.5, 1.5)
+	_door_wall_x(-10.9, Z0, -65.2, 20.0, -71.7, 3.2, 3.8, 1.5, 1.0)
+	_door_wall_x(-10.9, -65.2, -51.2, 20.0, -58.5, 3.2, 3.8, 1.5, 1.0)
+	_door_wall_x(-10.9, -51.2, Z1, 20.0, -45.3, 3.2, 3.8, 1.5, 1.0)
+	_box(Vector3(10.9, 4.75, -71.0), Vector3(1.0, 6.5, 8.0))
+	_door_wall_x(10.9, Z0, -67.0, 13.5, -71.0, 3.0, 3.4, UP, 1.0)
+	_door_wall_x(10.9, -67.0, Z1, 20.0, -58.0, 4.0, 4.5, 1.5, 1.0)
 	_door_wall_z(Z1 + 0.1, -11, 11, 24.0, 0.0, 6.0, 5.5, 1.5, 0.4)
 	_box(Vector3(0, 13.5, Z0), Vector3(23, 24, 1.2))
-	_vault(Transform3D(Basis.IDENTITY, Vector3(0, 0, mid)), 22.0, 13.5, length, false, 6)
-	for side in [-1.0, 1.0]:
-		var xf := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(side * 6.5, 1.5, mid))
-		_arcade(xf, 6, length / 6.0, 5.2, 8.9, 0.6)
-		_box(Vector3(side * 8.5, 10.6, mid), Vector3(4.2, 0.5, length), FLOOR, false)
-		_railing(Vector3(side * 6.4, 10.8, Z0 + 0.6), Vector3(side * 6.4, 10.8, Z1 - 0.6))
-		for i in 7:
-			_column(Vector3(side * 6.5, 10.8, Z0 + i * length / 6.0), 3.6, 0.35)
-		for z in [-44.0, -66.0]:
-			_fire(Vector3(side * 4.6, 1.5, z), 14.0, 2.6)
-		_fire(Vector3(side * 9.4, 1.5, -52.0), 9.0, 1.4)
-	_stairs(-4, 4, -66.5, -69.0, 1.5, 2.7)
-	_floor(-5.8, 5.8, Z0, -69.0, 2.7, TRIM)
-	_stairs(-2.6, 2.6, -70.4, -71.6, 2.7, 3.5)
-	_floor(-3.4, 3.4, Z0, -71.6, 3.5, TRIM)
-	# the throne
-	_box(Vector3(0, 4.3, -73.2), Vector3(2.6, 1.6, 1.8), CARVED)
-	_box(Vector3(0, 7.2, -74.0), Vector3(3.2, 6.0, 0.6), CARVED, false)
-	_box(Vector3(0, 10.5, -74.0), Vector3(2.2, 0.7, 0.7), TRIM, false)
-	_box(Vector3(0, 11.2, -74.0), Vector3(1.1, 0.7, 0.7), TRIM, false)
-	for x in [-1.7, 1.7]:
-		_box(Vector3(x, 4.9, -73.1), Vector3(0.8, 2.8, 2.0), TRIM)
-	for x in [-4.3, 4.3]:
-		_model("guardian_statue", Vector3(x, 2.7, -73.0), 8.5, 0.0)
-		_fire(Vector3(x * 0.62, 3.5, -72.0), 12.0, 2.8)
-	for side in [-1.0, 1.0]:
-		for z in [-52.0, -38.5]:
-			_model("guardian_statue", Vector3(side * 9.2, 1.5, z), 6.0, -side * PI * 0.5)
-		_frieze(Vector3(side * 6.2, 10.1, Z0 + 0.8), Vector3(side * 6.2, 10.1, Z1), 0.8, 0.5)
-	_clad(Vector3(-10.4, 1.5, mid), length, 9.1, PI * 0.5, [[mid + 45.3, 3.2, 4.0], [mid + 58.5, 3.2, 4.0], [mid + 71.7, 3.2, 4.0]])
-	_clad(Vector3(10.2, 1.5, mid), length, 9.1, -PI * 0.5, [[-58.0 - mid, 4.0, 4.0]])
+	_vault(Transform3D(Basis.IDENTITY, Vector3(0, 0, mid)), 22.0, 13.5, length, false, 5)
+	_clad(Vector3(-10.4, 1.5, mid), length, 11.8, PI * 0.5, [[mid + 45.3, 3.2, 4.0], [mid + 58.5, 3.2, 4.0], [mid + 71.7, 3.2, 4.0]])
+	_clad(Vector3(10.4, 1.5, mid), length, 5.9, -PI * 0.5, [[-58.0 - mid, 4.0, 4.0]])
+	_clad(Vector3(10.4, UP, mid), length, 5.3, -PI * 0.5, [[-71.0 - mid, 3.0, 4.0]])
 	_clad(Vector3(0, 1.5, Z0 + 0.6), 21.0, 12.0)
 	_clad(Vector3(0, 1.5, Z1 - 0.1), 21.0, 12.0, PI, [[0.0, 6.0, 7.0]])
 	_surround(Vector3(0, 1.5, Z1 - 0.1), 6.0, 7.3, PI)
 	for z in [-45.3, -58.5, -71.7]:
 		_surround(Vector3(-10.4, 1.5, z), 3.2, 4.76, PI * 0.5)
 		_surround(Vector3(-11.4, 1.5, z), 3.2, 4.76, -PI * 0.5)
-	_surround(Vector3(10.2, 1.5, -58.0), 4.0, 5.7, -PI * 0.5)
-	_rubble(Vector3(8.4, 1.5, -66.0), 1.6, 14)
-	_rubble(Vector3(-8.6, 1.5, -38.0), 1.4, 10)
+	_surround(Vector3(10.4, 1.5, -58.0), 4.0, 4.4, -PI * 0.5)
+	_surround(Vector3(10.4, UP, -71.0), 3.0, 4.0, -PI * 0.5)
+
+	# the east gallery and the stair up to it
+	_box(Vector3(8.3, UP - 0.28, (Z0 - 54.0) * 0.5), Vector3(4.4, 0.5, -54.0 - Z0), FLOOR)
+	for i in 5:
+		_piece("ruined_floor", "", Vector3(8.3, UP - 0.34, -56.1 - i * 4.2), Vector3(4.4, 0.36, 4.2), PI * (i % 2))
+	for z in [-54.6, -62.2, -68.4]:
+		_pillar(Vector3(6.5, 1.5, z), UP - 2.0, 1.15)
+	_corbels(Vector3(6.4, UP - 0.7, -54.6), Vector3(6.4, UP - 0.7, -74.4), 2.0)
+	_railing(Vector3(6.3, UP, -54.2), Vector3(6.3, UP, Z0 + 0.8))
+	_flight(Vector3(8.4, 1.5, -41.0), Vector3(8.4, UP, -54.0), 3.6)
+	_stair_rail(Vector3(6.45, 1.5, -41.0), Vector3(6.45, UP, -54.0))
+	_pillar(Vector3(6.45, 1.5, -40.3), 2.2, 0.8)
+	_upper_room(UP)
+
+	# the west side: heavy pillars at uneven spacing, one fallen; buttresses, hearth, banners
+	_pillar(Vector3(-6.4, 1.5, -40.6), 11.8, 1.9)
+	_pillar(Vector3(-6.4, 1.5, -63.6), 11.8, 1.9)
+	_pillar(Vector3(-6.4, 1.5, -52.2), 3.4, 1.9)
+	_piece("fallen_ruins", "", Vector3(-4.6, 1.4, -51.0), Vector3(3.0, 1.4, 2.4), 0.4)
+	_buttress(Vector3(-10.4, 1.5, -39.4), 10.0, PI * 0.5)
+	_buttress(Vector3(-10.4, 1.5, -52.2), 10.0, PI * 0.5, 2.4)
+	_stone(Vector3(-9.7, 1.5, -65.1), Vector3(1.4, 4.4, 4.4))
+	_box(Vector3(-8.95, 3.0, -65.1), Vector3(0.2, 3.0, 2.8), DARK, false)
+	_box(Vector3(-9.6, 6.15, -65.1), Vector3(2.0, 0.5, 5.2), TRIM, false)
+	_stone(Vector3(-10.0, 6.4, -65.1), Vector3(0.9, 6.0, 2.6), 0.0, false)
+	_flame(Vector3(-8.7, 2.1, -65.1), 3.0, 14.0, 3.2)
+	for z in [-49.0, -55.4]:
+		_banner(Vector3(-10.15, 11.8, z), PI * 0.5, 1.8, 6.0)
+	_banner(Vector3(-5.4, 11.5, Z0 + 0.85), 0.0, 2.2, 7.0)
+	_torch(Vector3(-10.15, 4.0, -42.6), PI * 0.5)
+	_torch(Vector3(-10.15, 4.0, -55.4), PI * 0.5)
+	_model("guardian_statue", Vector3(-8.9, 1.5, -37.4), 6.5, PI * 0.5)
+	for z in [-47.0, -60.0]:
+		_hanging(Vector3(-1.5, 8.5, z), 18.5, 15.0, 2.4)
+
+	# the dais, climbed from the front and from a side flight on the west
+	_flight(Vector3(0.8, 1.5, -66.5), Vector3(0.8, 2.7, -69.0), 6.4)
+	_floor(-5.8, 5.8, Z0, -69.0, 2.7, TRIM)
+	_flight(Vector3(-8.4, 1.5, -72.4), Vector3(-5.8, 2.7, -72.4), 3.0)
+	_flight(Vector3(0, 2.7, -70.4), Vector3(0, 3.5, -71.6), 5.2)
+	_floor(-3.4, 3.4, Z0, -71.6, 3.5, TRIM)
+	_throne(Vector3(0, 3.5, -73.4))
+	_model("guardian_statue", Vector3(-4.4, 2.7, -73.0), 8.5, 0.0)
+	_pillar(Vector3(4.4, 2.7, -73.2), 9.0, 1.4)
+	_model("stone_urn", Vector3(5.0, 2.7, -70.2), 1.6)
+	_fire(Vector3(-2.7, 3.5, -72.0), 12.0, 2.8)
+	_fire(Vector3(3.6, 2.7, -70.0), 12.0, 2.4)
+	_clad(Vector3(0, 13.5, Z0 + 0.6), 21.0, 10.0)
+	_rubble(Vector3(-8.6, 1.5, -48.6), 1.3, 10)
 	_rubble(Vector3(3.8, 1.5, -48.0), 1.1, 6)
-	_model("broken_stone_pillar", Vector3(-3.6, 1.5, -61.0), 1.8, 1.2)
 
 
-## Three closed rooms off the west side of the throne room: forge, feast room, treasury.
+func _throne(at: Vector3) -> void:
+	_piece("stone_altar", "", at, Vector3(2.8, 1.3, 1.9))
+	_collider(at + Vector3(0, 0.65, 0), Vector3(2.8, 1.3, 1.9))
+	_piece("stone_wall", "", at + Vector3(0, 0, -0.85), Vector3(3.2, 6.2, 0.6))
+	_piece("stone_wall", "", at + Vector3(0, 6.1, -0.85), Vector3(2.0, 1.6, 0.55))
+	for x in [-1.9, 1.9]:
+		_piece("ruined_pillar", "", at + Vector3(x, 0, 0.1), Vector3(0.9, 2.3, 1.7))
+		_piece("ruined_pillar", "", at + Vector3(x, 0, -0.85), Vector3(0.75, 7.0, 0.75))
+		_piece("stone_bowl", "", at + Vector3(x, 7.0, -0.85), Vector3(0.9, 0.55, 0.9))
+		_flame(at + Vector3(x, 7.7, -0.85), 0.8, 7.0, 1.2)
+
+
+## The chamber above, reached from the gallery.
+func _upper_room(floor_y: float) -> void:
+	_floor(11.4, 22.0, -76.0, -66.8, floor_y)
+	_floor(10.4, 11.4, -73.0, -69.0, floor_y)
+	_box(Vector3(16.7, floor_y + 3.0, -76.3), Vector3(11.6, 6.0, 0.6))
+	_box(Vector3(16.7, floor_y + 3.0, -66.6), Vector3(11.6, 6.0, 0.6))
+	_box(Vector3(22.4, floor_y + 3.0, -71.4), Vector3(0.8, 6.0, 10.4))
+	_box(Vector3(16.7, floor_y + 6.3, -71.4), Vector3(11.8, 0.6, 10.4), STONE, false)
+	_clad(Vector3(16.7, floor_y, -76.0), 10.6, 6.0)
+	_clad(Vector3(16.7, floor_y, -66.9), 10.6, 6.0, PI)
+	_clad(Vector3(22.0, floor_y, -71.45), 9.1, 6.0, -PI * 0.5)
+	_clad(Vector3(11.4, floor_y, -71.45), 9.1, 6.0, PI * 0.5, [[-0.45, 3.0, 4.0]])
+	for x in [14.0, 18.5]:
+		_box(Vector3(x, floor_y + 5.75, -71.4), Vector3(0.6, 0.5, 9.4), TRIM, false)
+	_model("stone_table", Vector3(18.0, floor_y, -72.0), 1.1, PI * 0.5)
+	_model("stone_bench", Vector3(16.4, floor_y, -72.0), 0.6, PI * 0.5)
+	_model("stone_chest", Vector3(21.0, floor_y, -68.4), 1.1, -PI * 0.5)
+	_model("stone_jar", Vector3(21.2, floor_y, -75.0), 1.6)
+	_model("stone_jar", Vector3(19.8, floor_y, -75.3), 1.2)
+	_banner(Vector3(21.7, floor_y + 5.0, -72.0), -PI * 0.5, 2.2, 3.6)
+	_torch(Vector3(16.0, floor_y + 1.8, -75.7), 0.0, 9.0, 2.0)
+	_rubble(Vector3(13.2, floor_y, -68.2), 0.8, 6)
+
+
+## Walls and ceiling of a room west of the hall; the doorway side is at x = -11.4.
+func _room(x0: float, z0: float, z1: float, floor_y: float, ceiling: float, door_z: float) -> void:
+	var w := -11.4 - x0
+	var cx := (x0 - 11.4) * 0.5
+	var cz := (z0 + z1) * 0.5
+	var h := ceiling - floor_y
+	_box(Vector3(x0 - 0.5, floor_y + h * 0.5, cz), Vector3(1.0, h, z1 - z0 + 0.6))
+	for z in [z0 - 0.15, z1 + 0.15]:
+		_box(Vector3(cx, floor_y + h * 0.5, z), Vector3(w, h, 0.3))
+	_box(Vector3(cx, ceiling + 0.4, cz), Vector3(w + 1.2, 0.8, z1 - z0 + 0.6), STONE, false)
+	if floor_y < 1.5:   # close the gap under the hall wall of a sunken room
+		var under := 1.5 - floor_y
+		for part in [[z0, door_z - 1.7], [door_z + 1.7, z1]]:
+			_box(Vector3(-10.9, floor_y + under * 0.5, (part[0] + part[1]) * 0.5), Vector3(1.0, under, part[1] - part[0]))
+	_clad(Vector3(x0, floor_y, cz), z1 - z0, h, PI * 0.5)
+	_clad(Vector3(cx, floor_y, z0), w, h)
+	_clad(Vector3(cx, floor_y, z1), w, h, PI)
+	_clad(Vector3(-11.4, floor_y, cz), z1 - z0, h, -PI * 0.5, [[door_z - cz, 3.2, 6.6 - floor_y]])
+	for i in int(w / 4.5):
+		var x := x0 + 3.0 + i * 4.5
+		_box(Vector3(x, ceiling - 0.35, cz), Vector3(0.7, 0.7, z1 - z0), TRIM, false)
+		for z in [z0 + 0.4, z1 - 0.4]:
+			_box(Vector3(x, ceiling - 0.95, z), Vector3(0.6, 0.5, 0.8), TRIM, false)
+
+
+## Three unlike rooms west of the hall: a sunken forge, a long high feast hall with a raised end, a small low treasury.
 func _side_rooms() -> void:
-	for room in [[-44.0, -45.3], [-57.0, -58.5], [-69.8, -71.7]]:
-		var z: float = room[0]
-		_floor(-24.0, -11.0, z - 6.4, z + 6.4, 1.5)
-		_box(Vector3(-24.5, 5.5, z), Vector3(1.0, 8.0, 13.0))
-		for dz in [-6.4, 6.4]:
-			_box(Vector3(-17.7, 5.5, z + dz), Vector3(13.4, 8.0, 0.6))
-		_clad(Vector3(-24.0, 1.5, z), 12.2, 7.9, PI * 0.5)
-		_clad(Vector3(-17.7, 1.5, z - 6.1), 12.6, 7.9)
-		_clad(Vector3(-17.7, 1.5, z + 6.1), 12.6, 7.9, PI)
-		_clad(Vector3(-11.4, 1.5, z), 12.2, 7.9, -PI * 0.5, [[float(room[1]) - z, 3.2, 5.0]])
-		_box(Vector3(-17.7, 9.8, z), Vector3(14.6, 0.8, 13.4), STONE, false)
-		for x in [-21.0, -16.5, -12.5]:
-			_box(Vector3(x, 9.1, z), Vector3(0.8, 0.7, 12.4), TRIM, false)
-		_rubble(Vector3(-22.5, 1.5, z + 4.8), 1.0, 7)
-	# forge
-	_model("stone_fire_pit", Vector3(-19.5, 1.5, -44.0), 0.9)
-	_fire(Vector3(-22.0, 1.5, -44.0), 12.0, 3.0)
-	_model("stone_workbench_anvil", Vector3(-17.0, 1.5, -41.0), 1.5, 0.3)
-	_model("stone_workbench_anvil", Vector3(-20.5, 1.5, -48.0), 1.5, 2.8)
-	for z in [-39.0, -40.4, -49.0]:
-		_model("stone_barrel", Vector3(-23.0, 1.5, z), 1.2)
-	# feast room
-	for z in [-54.6, -59.4]:
-		_model("stone_table", Vector3(-19.0, 1.5, z), 1.1)
-		_model("stone_bench", Vector3(-19.0, 1.5, z + 1.5), 0.6)
-		_model("stone_bench", Vector3(-19.0, 1.5, z - 1.5), 0.6)
-	_fire(Vector3(-22.8, 1.5, -57.0), 12.0, 2.6)
-	for z in [-52.4, -61.8]:
-		_model("stone_urn", Vector3(-22.8, 1.5, z), 1.4)
+	# forge, a few steps down
+	_room(-26.0, -50.9, -37.6, -0.3, 8.0, -45.3)
+	_floor(-26.0, -14.2, -50.9, -37.6, -0.3, FLOOR, "cobblestone_floor_tile")
+	_floor(-14.2, -11.4, -50.9, -47.0, -0.3, FLOOR, "cobblestone_floor_tile")
+	_floor(-14.2, -11.4, -43.6, -37.6, -0.3, FLOOR, "cobblestone_floor_tile")
+	_floor(-11.4, -11.0, -47.0, -43.6, 1.5)
+	_flight(Vector3(-14.2, -0.3, -45.3), Vector3(-11.4, 1.5, -45.3), 3.4)
+	_piece("stone_fire_pit", "", Vector3(-22.5, -0.3, -44.0), Vector3(3.4, 1.2, 3.4))
+	_collider(Vector3(-22.5, 0.3, -44.0), Vector3(3.0, 1.2, 3.0))
+	_flame(Vector3(-22.5, 1.1, -44.0), 2.4, 14.0, 3.4)
+	_stone(Vector3(-22.5, 4.4, -44.0), Vector3(3.2, 3.6, 3.2), 0.0, false)
+	_model("stone_workbench_anvil", Vector3(-18.0, -0.3, -40.6), 1.5, 0.3)
+	_model("stone_workbench_anvil", Vector3(-20.0, -0.3, -48.6), 1.5, 2.8)
+	for z in [-39.0, -40.5]:
+		_model("stone_barrel", Vector3(-25.0, -0.3, z), 1.3)
+	_model("stone_barrel", Vector3(-23.6, -0.3, -38.8), 1.0, 1.1)
+	_stone(Vector3(-25.0, -0.3, -49.4), Vector3(2.0, 1.2, 2.6))
+	_torch(Vector3(-18.0, 2.2, -50.7), 0.0)
+	_rubble(Vector3(-14.5, -0.3, -49.3), 1.0, 7)
+	# feast hall
+	_room(-31.0, -64.9, -51.5, 1.5, 11.5, -58.5)
+	_floor(-26.0, -11.0, -64.9, -51.5, 1.5)
+	_floor(-31.0, -26.0, -64.9, -51.5, 2.7)
+	_flight(Vector3(-24.0, 1.5, -58.5), Vector3(-26.0, 2.7, -58.5), 7.0)
+	_model("stone_table", Vector3(-29.0, 2.7, -58.2), 1.2, PI * 0.5)
+	_model("stone_bench", Vector3(-30.2, 2.7, -58.2), 0.7, PI * 0.5)
+	for x in [-21.5, -17.0]:
+		_model("stone_table", Vector3(x, 1.5, -55.0), 1.1)
+		_model("stone_bench", Vector3(x, 1.5, -53.5), 0.6)
+		_model("stone_bench", Vector3(x, 1.5, -56.5), 0.6)
+	for x in [-23.0, -16.0]:
+		_pillar(Vector3(x, 1.5, -62.0), 10.0, 1.2)
+	_hanging(Vector3(-27.5, 7.2, -58.2), 11.5, 14.0, 2.6)
+	_hanging(Vector3(-18.0, 8.0, -57.0), 11.5, 13.0, 2.0)
+	_banner(Vector3(-30.7, 10.0, -54.5), PI * 0.5, 2.0, 5.5)
+	_banner(Vector3(-30.7, 10.0, -62.0), PI * 0.5, 2.0, 5.5)
+	_model("stone_jar", Vector3(-29.8, 2.7, -63.6), 1.7)
+	_model("stone_urn", Vector3(-29.8, 2.7, -52.8), 1.5)
+	_model("stone_barrel", Vector3(-13.0, 1.5, -63.6), 1.3)
+	_piece("fallen_ruins", "", Vector3(-19.5, 1.4, -62.6), Vector3(2.8, 1.3, 2.2), 1.9)
+	_torch(Vector3(-13.5, 4.0, -51.7), PI)
 	# treasury
-	for z in [-66.0, -69.8, -73.6]:
-		_model("stone_chest", Vector3(-22.6, 1.5, z), 1.2, PI * 0.5)
-		_gold(Vector3(-20.6, 1.5, z + 1.2), 40)
-	_model("open_stone_chest", Vector3(-17.5, 1.5, -66.0), 1.3, 0.2)
-	_gold(Vector3(-17.0, 1.5, -67.4), 55)
-	_model("stone_pedestal", Vector3(-17.5, 1.5, -73.6), 1.4)
-	_fire(Vector3(-14.0, 1.5, -65.0), 12.0, 2.2)
+	_room(-20.0, -75.0, -65.5, 1.5, 7.0, -71.7)
+	_floor(-20.0, -11.0, -75.0, -65.5, 1.5)
+	for z in [-67.2, -70.4]:
+		_model("stone_chest", Vector3(-18.9, 1.5, z), 1.2, PI * 0.5)
+		_gold(Vector3(-17.2, 1.5, z - 0.9), 40)
+	_model("open_stone_chest", Vector3(-15.0, 1.5, -73.8), 1.3, 0.2)
+	_gold(Vector3(-14.6, 1.5, -72.6), 55)
+	_model("stone_pedestal", Vector3(-18.6, 1.5, -73.6), 1.4)
+	_model("stone_jar", Vector3(-12.6, 1.5, -66.6), 1.4)
+	_torch(Vector3(-19.8, 3.6, -68.8), PI * 0.5, 10.0, 2.0)
 
 
 func _gold(at: Vector3, count: int) -> void:
@@ -758,29 +1080,32 @@ func _gold(at: Vector3, count: int) -> void:
 		add_child(mi)
 
 
-## Religious side wing off the hall's east wall: slender columns, pointed arches, a pale shaft from high above.
+## Religious side wing off the hall's east wall: a colonnade on one side, tombs in deep bays on the other.
 func _sanctuary() -> void:
 	const X0 := 11.4
 	const X1 := 36.0
 	var mid := (X0 + X1) * 0.5
 	var length := X1 - X0
 	_floor(X0, X1, -66, -50, 1.5)
-	for z in [-66.5, -49.5]:
-		_box(Vector3(mid, 9.5, z), Vector3(length, 16, 1.0))
+	_box(Vector3(mid, 9.5, -66.3), Vector3(length, 16, 0.6))
+	_box(Vector3(mid, 9.5, -49.5), Vector3(length, 16, 1.0))
 	_door_wall_x(X0 + 0.2, -66, -50, 22.0, -58.0, 4.0, 4.5, 1.5, 0.4, true)
 	_door_wall_x(X1, -66, -50, 22.0, -58.0, 3.4, 4.0, 1.5, 1.2, true)
 	_vault(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(mid, 0, -58)), 16.0, 8.5, length, true, 5)
 	for i in 5:
 		var x := X0 + 2.0 + i * 5.0
-		for z in [-53.0, -63.0]:
-			_column(Vector3(x, 1.5, z), 8.0, 0.35)
+		_pillar(Vector3(x, 1.5, -53.0), 8.0, 0.85)
 		if i < 4:
-			for z in [-53.0, -63.0]:
-				_arch(Transform3D(Basis.IDENTITY, Vector3(x + 2.5, 1.5, z)), 5.0, 8.0, 12.6, 0.6, true)
-	for x in [17.0, 29.0]:
+			_arch(Transform3D(Basis.IDENTITY, Vector3(x + 2.5, 1.5, -53.0)), 5.0, 8.0, 12.6, 0.6, true)
+	for x in [15.5, 22.5, 29.5]:
+		_buttress(Vector3(x - 3.4, 1.5, -66.0), 9.0, 0.0, 1.2)
+		_piece("stone_sarcophagus", "", Vector3(x, 1.5, -64.4), Vector3(3.0, 1.8, 1.6))
+		_collider(Vector3(x, 2.4, -64.4), Vector3(3.0, 1.8, 1.6))
+		_arch(Transform3D(Basis.IDENTITY, Vector3(x, 1.5, -65.7)), 3.6, 4.0, 8.0, 0.6, true, TRIM)
+		_torch(Vector3(x + 2.2, 3.0, -65.9), 0.0, 7.0, 1.2)
+	for x in [19.0, 29.0]:
 		_fire(Vector3(x, 1.5, -51.4), 10.0, 1.8)
-		_fire(Vector3(x, 1.5, -64.6), 10.0, 1.8)
-	for z in [-62.2, -53.8, -64.6, -51.4]:
+	for z in [-62.2, -53.8]:
 		_box(Vector3(X1 - 0.65, 3.9, z), Vector3(0.2, 4.0, 1.6), DARK, false)
 		_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X1 - 0.75, 1.5, z)), 1.6, 4.4, 6.4, 0.3, true, TRIM)
 		_box(Vector3(X1 - 1.1, 3.4, z), Vector3(0.7, 2.6, 0.8), TRIM)
@@ -788,11 +1113,9 @@ func _sanctuary() -> void:
 	for z in [-61.0, -58.0, -55.0]:
 		_box(Vector3(X1 - 0.65, 12.5, z), Vector3(0.2, 5.0, 1.4), DARK, false)
 		_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X1 - 0.8, 10.0, z)), 1.4, 5.0, 6.8, 0.35, true, TRIM)
-	for z in [-65.6, -50.4]:
-		for x in [14.5, 19.5, 24.5, 29.5, 34.0]:
-			_box(Vector3(x, 6.0, z), Vector3(0.9, 9.0, 0.7), TRIM)
-		_frieze(Vector3(X0 + 0.5, 7.6, z), Vector3(X1 - 0.5, 7.6, z), 1.0, 0.45)
-	_rubble(Vector3(22.0, 1.5, -64.2), 1.4, 12)
+	for x in [14.5, 19.5, 24.5, 29.5, 34.0]:
+		_box(Vector3(x, 6.0, -50.4), Vector3(0.9, 9.0, 0.7), TRIM)
+	_frieze(Vector3(X0 + 0.5, 7.6, -50.4), Vector3(X1 - 0.5, 7.6, -50.4), 1.0, 0.45)
 	_rubble(Vector3(32.5, 1.5, -52.0), 1.2, 8)
 	var shaft := SpotLight3D.new()
 	shaft.position = Vector3(31, 15.5, -58)
@@ -816,19 +1139,23 @@ func _chamber() -> void:
 	_box(Vector3(mid, 10.9, -58), Vector3(X1 - X0 + 1.2, 0.8, 17), STONE, false)
 	for i in 3:
 		var s := 7.0 - i * 1.4
-		_box(Vector3(46, 1.5 + 0.13 + i * 0.26, -58), Vector3(s, 0.26, s), TRIM, i == 0)
-	_box(Vector3(46, 2.9, -58), Vector3(1.4, 1.1, 2.8), TRIM)
-	for z in [-53.0, -63.0]:
-		_model("guardian_statue", Vector3(50.4, 1.5, z), 6.0, -PI * 0.5)
-	for p in [Vector3(38.2, 1.5, -64.8), Vector3(38.2, 1.5, -51.2), Vector3(50.8, 1.5, -64.8), Vector3(50.8, 1.5, -51.2)]:
-		_column(p, 8.8, 0.7)
+		_box(Vector3(46, 1.5 + 0.13 + i * 0.26, -59.5), Vector3(s, 0.26, s), TRIM, i == 0)
+	_piece("stone_altar", "", Vector3(46, 2.28, -59.5), Vector3(1.6, 1.4, 2.8))
+	_collider(Vector3(46, 3.0, -59.5), Vector3(1.6, 1.4, 2.8))
+	_model("guardian_statue", Vector3(50.4, 1.5, -61.5), 7.0, -PI * 0.5)
+	_buttress(Vector3(43.0, 1.5, -50.0), 8.0, PI, 1.6)
+	_piece("stone_sarcophagus", "", Vector3(48.0, 1.5, -51.6), Vector3(3.0, 1.8, 1.6), PI)
+	_pillar(Vector3(38.4, 1.5, -64.6), 8.8, 1.3)
+	_pillar(Vector3(38.4, 1.5, -51.4), 4.0, 1.3)
+	_pillar(Vector3(50.6, 1.5, -64.6), 8.8, 1.3)
 	_clad(Vector3(mid, 1.5, -66.0), X1 - X0, 8.8)
 	_clad(Vector3(mid, 1.5, -50.0), X1 - X0, 8.8, PI)
 	_clad(Vector3(X1, 1.5, -58.0), 16.0, 8.8, -PI * 0.5)
 	_clad(Vector3(X0, 1.5, -58.0), 16.0, 8.8, PI * 0.5, [[0.0, 3.4, 5.0]])
-	_rubble(Vector3(40.0, 1.5, -64.0), 1.2, 9)
-	for z in [-54.2, -61.8]:
-		_fire(Vector3(43.2, 1.5, z), 9.0, 2.0)
+	_banner(Vector3(51.7, 9.4, -54.5), -PI * 0.5, 2.0, 5.0)
+	_rubble(Vector3(39.5, 1.5, -52.4), 1.2, 9)
+	_fire(Vector3(43.2, 1.5, -56.0), 9.0, 2.0)
+	_fire(Vector3(48.6, 1.5, -64.0), 9.0, 2.0)
 
 
 ## Rough rock far around the outdoor parts and a drop under the bridge. Roofed rooms hide all of it.
