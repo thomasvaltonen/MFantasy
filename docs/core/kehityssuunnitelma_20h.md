@@ -14,8 +14,8 @@ Laadittu 7.12.2026 käyttäjän pyynnöstä: "dokumentti, joka ohjaa autonomista
 3. Lue paketin pohjadokumentit (mainittu paketissa) ja `docs/core/decisions.md`:n asiaan liittyvät merkinnät.
 4. Toteuta pienin pelattava versio. Sisältö dataan, ei koodiin. Uusi järjestelmäominaisuus ensin aloitusalueelle tai yhteen paikkaan.
 5. Tarkista: käännöstarkistus (`--import`), kuvat pelaajan kuvakulmasta, paketin mittari. Testit CLAUDE.md:n ja muistin linjan mukaan: harvoin, vain liittyvät nopeat, koko sarja vain ennen vientiä tai pyynnöstä.
-6. Commit (spoileriton viesti). Päivitä CLAUDE.md:n Nykytila ja Avoimet, tämän tiedoston luku 10 ja tarvittaessa decisions.md.
-7. Virstanpylvään lopussa: **laatukatselmus** (luku 4b: jokainen raita arvioidaan 1–5 ja kirjataan lukuun 10), vienti (`build/gorbave.exe` ja kopio `build/Gorbave.exe`), spoileriton raportti ja pelitestipyyntö (luku 0.4).
+6. Commit (selkeä viesti). Päivitä CLAUDE.md:n Nykytila ja Avoimet, tämän tiedoston luku 10 ja tarvittaessa decisions.md.
+7. Virstanpylvään lopussa: **laatukatselmus** (luku 4b: jokainen raita arvioidaan 1–5 ja kirjataan lukuun 10), vienti (`build/gorbave.exe` ja kopio `build/Gorbave.exe`), raportti ja pelitestipyyntö (luku 0.4).
 
 ### 0.2 Pysähtymisehdot
 Pysähdy ja kysy vain, kun: tarvitset assetin, jota ei ole (luku 7), tarvitset käyttäjän päätöksen (luku 8), tai seuraava askel vaatii pelitestin tuloksen eikä riippumatonta työtä ole jäljellä. Kaikessa muussa jatka (muisti: automaattinen jatko). Ristiriita päätöslokin kanssa kerrotaan käyttäjälle ennen toteutusta.
@@ -53,7 +53,7 @@ Käyttäjän sanoin: (1) käyttäjä antaa kehitysaikaa nukkuessaan (autonominen
 **Yön lopussa (ennen aamua)**
 1. Viimeinen commit on pelattava; vienti Windowsille (`build/gorbave.exe`) ja Macille (`build/mac/Gorbave.zip`).
 2. Päivitä CLAUDE.md:n Nykytila ja Avoimet, tämän tiedoston luku 10 (tila, mitattu peliaika, laatukortti) ja `TEHTAVAT.md`:n Tehty-rivit.
-3. Kirjoita aamuraportti chattiin ja sama teksti tiedostoon `AAMURAPORTTI.md` (juuressa; korvataan joka aamu, edellinen siirretään `docs/aamuraportit/<pvm>.md`). **Spoileriton**: järjestelmätaso ja lukumäärät, ei sisällön nimiä.
+3. Kirjoita aamuraportti chattiin ja sama teksti tiedostoon `AAMURAPORTTI.md` (juuressa; korvataan joka aamu, edellinen siirretään `docs/aamuraportit/<pvm>.md`). Sisällöt nimeltä.
 
 **Aamuraportin rakenne**
 1. Ensimmäinen rivi: viedyt versiot ja niiden ajat (Windows, Mac), ajettiinko koko sarja ja mikä commit testattiin.

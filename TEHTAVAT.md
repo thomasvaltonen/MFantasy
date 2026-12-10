@@ -8,7 +8,7 @@ Tähän tiedostoon kirjoitat uudet tehtävät, ideat ja korjaustoiveet. Agentti 
 - ilman merkintää tehtävä menee jonoon työjärjestyksen (CLAUDE.md kohta 9) mukaan
 - `[KYSY]` agentti kysyy sinulta tarkennuksen ennen aloitusta
 
-Kirjoita tehtävä omin sanoin; spoilerisääntö koskee agentin raportteja, ei sinun merkintöjäsi. Agentti ei muokkaa kohtaa **Uudet** muuten kuin siirtämällä tehdyn tehtävän kohtaan **Tehty**.
+Kirjoita tehtävä omin sanoin. Agentti ei muokkaa kohtaa **Uudet** muuten kuin siirtämällä tehdyn tehtävän kohtaan **Tehty**.
 
 ---
 

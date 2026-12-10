@@ -219,7 +219,7 @@ Branch `main`, working tree modified. Fast 204/204 passed earlier; audit all "kn
 3. **Fix `test_menu.gd`** — passes individually (verified). Earlier failures were phase-related. Not yet committed.
 4. **Re-run full test suite** in `../MFantasy-TEST` (committed snapshot, `--import`, then `all`). Only before export.
 5. **Export Windows+Mac** (`--export-release`), push to remote.
-6. **Write `AAMURAPORTTI.md`** (morning report, spoiler-free).
+6. **Write `AAMURAPORTTI.md`** (morning report).
 7. **Update `CLAUDE.md`** "Nykytila" and "Avoimet tehtävät" per maintenance rule (~300 line cap).
 8. **Commit docs reorganization** (docs only, no code changes needed).
 9. **Asset reorganization** — plan carefully before touching; ~90 code references need updating.
@@ -255,7 +255,7 @@ Test copy path: `C:\Users\thoma\Projects\MFantasy-TEST` (untouched, `--import` t
 
 ## Rules to follow (critical)
 
-- **Spoiler rule:** Never write creature/skill/item/faction/area/character/plot/secret names or descriptions in chat replies, commit messages, `TEHTAVAT.md` "Tehty", `README`, or reports to the user. Use system-level wording and counts only ("6 areas", "3 spawn points moved").
+- **Openness (10.12.2026):** the user wants full knowledge and control; name content plainly in chat and reports (the old spoiler rule is gone).
 - **Commit rule:** Small commits, stage only your own files, never `git add -A`, `.uid` only with its `.gd`, no `debug`/`_tmpshots`/`__pycache__`/`outcomes.jsonl`/`screenshots` in commits.
 - **Maintenance rule:** Every system-changing commit updates `CLAUDE.md` "Nykytila" and "Avoimet tehtävät" in the same commit; `docs/core/decisions.md` when a plan changes.
 - **Data rule:** Never hand-edit `data/regions.json` — edit `data/spaces.json`, run `gen_regions.js`, then `bake_sites.gd`.
@@ -305,7 +305,7 @@ Test copy path: `C:\Users\thoma\Projects\MFantasy-TEST` (untouched, `--import` t
 
 ## Rules to follow (critical)
 
-- **Spoiler rule:** Never write creature/skill/item/faction/area/character/plot/secret names or descriptions in chat replies, commit messages, `TEHTAVAT.md` "Tehty", `README`, or reports to the user. Use system-level wording and counts only ("6 areas", "3 spawn points moved").
+- **Openness (10.12.2026):** the user wants full knowledge and control; name content plainly in chat and reports (the old spoiler rule is gone).
 - **Commit rule:** Small commits, stage only your own files, never `git add -A`, `.uid` only with its `.gd`, no `debug`/`_tmpshots`/`__pycache__`/`outcomes.jsonl`/`screenshots` in commits.
 - **Maintenance rule:** Every system-changing commit updates `CLAUDE.md` "Nykytila" and "Avoimet tehtävät" in the same commit; `docs/core/decisions.md` when a plan changes.
 - **Data rule:** Never hand-edit `data/regions.json` — edit `data/spaces.json`, run `gen_regions.js`, then `bake_sites.gd`.

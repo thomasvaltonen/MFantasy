@@ -3,18 +3,15 @@
 Godot 4.7.2 (standard, not .NET), GDScript, 3D action-RPG about a weak goblin that evolves. Single-player, not in production, non-commercial.
 The full project rules are in Finnish in `CLAUDE.md` (architecture, current state, open tasks), `data/CLAUDE.md` (content rules), `docs/core/systems.md` (systems), `docs/core/decisions.md` (decision log). **Read `CLAUDE.md` first**, and `data/CLAUDE.md` before touching `data/`. This file is the short version of the rules that matter most.
 
-## 1. The user and the spoiler rule (most important)
-- The user is the player and live tester, not the content designer. They do **not** want to know the game's content in advance.
-- **Never write any creature, skill, item, faction, area, character, plot or secret name, description or location in chat replies, reports, commit messages, README or `TEHTAVAT.md`.** Use system-level wording and counts ("6 areas", "3 spawn points moved", "one small creature is larger").
-- All content goes into data files in `data/`. The `.md` docs for agents (`CLAUDE.md`, `docs/`) may contain content names; the user does not read them.
-- Ask content questions without revealing anything ("did the start feel too slow?").
-- The user's task list is `TEHTAVAT.md` (read at session start and after each work phase; do not rewrite the user's text; completed items go under "Tehty" with a one-line system-level summary).
+## 1. The user
+- The user is the player and live tester and wants **full knowledge and control** of the content (10.12.2026; this replaced the old spoiler rule). Name creatures, skills, forms, items, areas and story points plainly in chat, reports and commit messages. Present new or changed content (what it is, what it does, where) so they can change or reject it.
+- The user's task list is `TEHTAVAT.md` (read at session start and after each work phase; do not rewrite the user's text; completed items go under "Tehty" with a one-line plain summary).
 
 ## 2. How to work
 - One thing at a time. Do what was asked; do not propose side paths instead of doing the request.
 - The game must stay playable after each step. You cannot see the game window: only debug screenshot tools. Say plainly what you could not verify (feel, animation, lighting, fun).
 - **Run tests as rarely as possible.** Use a compile check (`--import`) and at most one fast test; the full suite only before an export and only if asked. When the user says "export", it means `--import` + `--export-release` immediately, no tests, and say in the report that nothing was tested. If you run the full suite, run it from a committed snapshot, not a dirty working tree (see `CLAUDE.md`).
-- Commit small and often, **only your own files** (never `git add -A`; Godot generates `.uid` and `.import` files, commit those only for files that belong to your change). Do not push unless asked. Commit messages must be spoiler-free.
+- Commit small and often, **only your own files** (never `git add -A`; Godot generates `.uid` and `.import` files, commit those only for files that belong to your change). Do not push unless asked.
 - Never kill processes broadly (`taskkill /IM`, `pkill`). Record the PID and kill only that one. Never kill a running `build/Gorbave.exe` (the user may be playing); the export fails while it runs, so ask them to close it.
 - System changes also update `CLAUDE.md` sections "Nykytila" and "Avoimet tehtävät" in the same commit, and `docs/core/decisions.md` when a plan changes. Read the decision log before reviving a removed feature.
 - The user's feel feedback beats the plan; architecture beats feedback.

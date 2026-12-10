@@ -1,8 +1,8 @@
 # data/CLAUDE.md – sisällön säännöt
 
-Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Käyttäjä ei avaa tätä kansiota, joten tänne saa kirjata sisältöön liittyviä sijoitussääntöjä. Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoite: pelaaja yllättyy, mutta jälkikäteen yllätys tuntuu reilulta.
+Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Tänne kirjataan sisältöön liittyvät sijoitussäännöt. Agentti keksii kaiken sisällön itse näiden reunaehtojen mukaan. Tavoite pelissä: yllätys tuntuu jälkikäteen reilulta.
 
-**Spoilerisääntö:** älä kerro sisältöä käyttäjälle chatissa, commit-viesteissä, README:ssä, CLAUDE.md:ssä tai docs/core/decisions.md:ssä. Raportoi vain järjestelmätasolla ja lukumäärinä.
+**Avoimuus (käyttäjä 10.12.2026):** käyttäjä haluaa täyden tiedon; kerro uusi ja muuttuva sisältö hänelle nimeltä (ks. CLAUDE.md kohta 1).
 
 ## Yleiset säännöt
 - Kaikki sisältö on dataa; koodissa ei ole taitojen, evoluutioiden, vihollisten, esineiden, alueiden, hahmojen tai repliikkien nimiä. Tasapainoluvut ovat `balance.json`:ssa.

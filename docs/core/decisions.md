@@ -1,6 +1,11 @@
 # Päätösloki
 
-Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Järjestelmätasoa; ei sisältönimiä (ks. spoilerisääntö CLAUDE.md:ssä).
+Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
+
+## 2026-12-10 - Spoilerisääntö poistettu (käyttäjä)
+Päätös: agentti puhuu käyttäjälle kaikesta sisällöstä nimeltä ja esittelee uuden tai muuttuvan sisällön hyväksyttäväksi.
+Syy: käyttäjä haluaa täyden tiedon ja päätösvallan.
+Vaikutus: CLAUDE.md, data/CLAUDE.md, AGENTS.md, HANDOFF.md; vanhempien suunnitelmien "spoileriton"-maininnat eivät enää päde.
 
 ## 2026-12-08 - Latausbudjetti alle 11 sekuntia (käyttäjä)
 Päätös: alueen rakennusaika ja siirtymän latausaika alle 11 s.

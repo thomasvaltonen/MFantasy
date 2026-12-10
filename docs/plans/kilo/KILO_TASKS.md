@@ -2,7 +2,7 @@
 
 This queue breaks current project work into jobs a light model can finish independently. Start with the first open job that fits the session. Each job has one deliverable and a stopping point.
 
-Read [AGENTS.md](../../../AGENTS.md), then its required project notes. Use the existing tools, keep raw logs and screenshots in scratch, and report findings without spoilers. Take one job at a time. Mark a job done with its evidence and commit when it produces a repository change. If a job needs a player decision or you cannot reproduce a problem, record the specific blocker here and continue with another job. Follow the project test and export rules.
+Read [AGENTS.md](../../../AGENTS.md), then its required project notes. Use the existing tools, keep raw logs and screenshots in scratch, and report findings plainly. Take one job at a time. Mark a job done with its evidence and commit when it produces a repository change. If a job needs a player decision or you cannot reproduce a problem, record the specific blocker here and continue with another job. Follow the project test and export rules.
 
 Sources: [current priorities](../../../CLAUDE.md), [development milestones](../../core/kehityssuunnitelma_20h.md), [handoff](../../../HANDOFF.md), and [player task list](../../../TEHTAVAT.md). Check the current source for each job before editing. Some entries are measurements or audits whose result will determine later work.
 
