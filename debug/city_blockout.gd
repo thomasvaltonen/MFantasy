@@ -4,6 +4,7 @@ extends Node3D
 ## Not part of the game or the export. West (-X) is the way in.
 ## Run: godot --path . debug/city_blockout.tscn           (PageUp / PageDown jumps between the sites)
 ##      godot --headless --path . debug/city_blockout.tscn -- --reach (which rooms can be reached on foot)
+##      godot --headless --path . debug/city_blockout.tscn -- --heights <png>  (floor height map; green = level, blue = low, red = high)
 ##      godot --path . debug/city_blockout.tscn -- --walk            (walks the routes and prints the walking times)
 ##      godot --path . debug/city_blockout.tscn -- --shots <folder>  (views plus an overhead map)
 
@@ -14,67 +15,67 @@ const FLOOR := Color(0.25, 0.235, 0.22)
 ## The room plan of the old area r4 at about twice the size: many rooms that lead to many rooms. Five of them hold ruins.
 ## Ruin sites: [name, centre (x, floor, z), radius x, roof radius, radius z]. Floors are flat in the middle and rise at the edges.
 const SITES := [
-	["Gate and bridge", Vector3(-99, 0.6, -7.5), 20.0, 14.0, 17.0],
+	["Gate and bridge", Vector3(-99, 0.0, -7.5), 20.0, 14.0, 17.0],
 	["Courtyard", Vector3(3.8, 0.0, -1.5), 27.9, 17.0, 23.4],
-	["Workshop", Vector3(-15, -0.4, 45.8), 24.3, 13.0, 18.9],
-	["Sanctuary", Vector3(9.8, 0.6, -66.8), 21.6, 19.0, 18.9],
-	["Throne hall", Vector3(48, -0.5, -17.2), 24.3, 16.0, 20.7],
-	["Treasure room", Vector3(69, -0.2, 13.5), 16.2, 11.0, 14.4],
+	["Workshop", Vector3(-15, 0.0, 45.8), 24.3, 13.0, 18.9],
+	["Sanctuary", Vector3(9.8, 0.0, -66.8), 21.6, 19.0, 18.9],
+	["Throne hall", Vector3(48, 0.0, -17.2), 24.3, 16.0, 20.7],
+	["Treasure room", Vector3(69, 0.0, 13.5), 16.2, 11.0, 14.4],
 ]
 ## Plain rooms: [centre (x, floor, z), radius x, roof radius, radius z, rock pillars]
 const CAVES := [
-	[Vector3(-51.8, 0.7, 0), 9.5, 6.0, 9.0, 2],
-	[Vector3(-24, 0.4, 17.2), 9.5, 6.0, 9.0, 3],
-	[Vector3(-13.5, 0.1, -45), 9.5, 6.0, 9.0, 4],
-	[Vector3(-72.8, 0.7, -13.5), 9.5, 6.0, 9.0, 2],
+	[Vector3(-51.8, 0.0, 0), 9.5, 6.0, 9.0, 2],
+	[Vector3(-24, 0.0, 17.2), 9.5, 6.0, 9.0, 3],
+	[Vector3(-13.5, 0.0, -45), 9.5, 6.0, 9.0, 4],
+	[Vector3(-72.8, 0.0, -13.5), 9.5, 6.0, 9.0, 2],
 	[Vector3(21.8, 0.0, -23.2), 9.5, 6.0, 9.0, 3],
-	[Vector3(9.8, -0.4, -42.8), 9.5, 6.0, 9.0, 3],
-	[Vector3(-45, 0.8, 36), 9.5, 6.0, 9.0, 3],
-	[Vector3(32.2, -0.6, -48), 9.5, 6.0, 9.0, 3],
-	[Vector3(37.5, -0.1, 45), 9.5, 6.0, 9.0, 4],
-	[Vector3(-27.8, 0.8, 64.5), 9.5, 6.0, 9.0, 2],
+	[Vector3(9.8, 0.0, -42.8), 9.5, 6.0, 9.0, 3],
+	[Vector3(-45, 0.0, 36), 9.5, 6.0, 9.0, 3],
+	[Vector3(32.2, 0.0, -48), 9.5, 6.0, 9.0, 3],
+	[Vector3(37.5, 0.0, 45), 9.5, 6.0, 9.0, 4],
+	[Vector3(-27.8, 0.0, 64.5), 9.5, 6.0, 9.0, 2],
 	[Vector3(-27, 0.0, -63.8), 9.5, 6.0, 9.0, 3],
-	[Vector3(4.5, 0.5, 64.5), 9.5, 6.0, 9.0, 2],
+	[Vector3(4.5, 0.0, 64.5), 9.5, 6.0, 9.0, 2],
 ]
 ## Wide openings between rooms: [radius, two points (x, floor, z)]
 const PASSAGES := [
-	[4.8, [[-88.5, 0.6, -7.5], [-72.8, 0.7, -13.5]]],
-	[4.8, [[-88.5, 0.6, -7.5], [-51.8, 0.7, 0]]],
-	[3.8, [[-51.8, 0.7, 0], [-24, 0.4, 17.2]]],
-	[3.8, [[-51.8, 0.7, 0], [-13.5, 0.1, -45]]],
-	[3.8, [[-24, 0.4, 17.2], [3.8, 0.0, -1.5]]],
-	[3.8, [[-24, 0.4, 17.2], [-13.5, 0.1, -45]]],
-	[3.8, [[3.8, 0.0, -1.5], [48, -0.5, -17.2]]],
-	[3.8, [[3.8, 0.0, -1.5], [-13.5, 0.1, -45]]],
-	[3.8, [[48, -0.5, -17.2], [69, -0.2, 13.5]]],
-	[3.8, [[-51.8, 0.7, 0], [-72.8, 0.7, -13.5]]],
-	[3.8, [[-13.5, 0.1, -45], [-72.8, 0.7, -13.5]]],
+	[4.8, [[-88.5, 0.0, -7.5], [-72.8, 0.0, -13.5]]],
+	[4.8, [[-88.5, 0.0, -7.5], [-51.8, 0.0, 0]]],
+	[3.8, [[-51.8, 0.0, 0], [-24, 0.0, 17.2]]],
+	[3.8, [[-51.8, 0.0, 0], [-13.5, 0.0, -45]]],
+	[3.8, [[-24, 0.0, 17.2], [3.8, 0.0, -1.5]]],
+	[3.8, [[-24, 0.0, 17.2], [-13.5, 0.0, -45]]],
+	[3.8, [[3.8, 0.0, -1.5], [48, 0.0, -17.2]]],
+	[3.8, [[3.8, 0.0, -1.5], [-13.5, 0.0, -45]]],
+	[3.8, [[48, 0.0, -17.2], [69, 0.0, 13.5]]],
+	[3.8, [[-51.8, 0.0, 0], [-72.8, 0.0, -13.5]]],
+	[3.8, [[-13.5, 0.0, -45], [-72.8, 0.0, -13.5]]],
 	[3.8, [[3.8, 0.0, -1.5], [21.8, 0.0, -23.2]]],
-	[3.8, [[48, -0.5, -17.2], [9.8, -0.4, -42.8]]],
-	[3.8, [[21.8, 0.0, -23.2], [9.8, -0.4, -42.8]]],
-	[3.8, [[-24, 0.4, 17.2], [-15, -0.4, 45.8]]],
-	[3.8, [[-51.8, 0.7, 0], [-15, -0.4, 45.8]]],
-	[3.8, [[-51.8, 0.7, 0], [-45, 0.8, 36]]],
-	[3.8, [[-15, -0.4, 45.8], [-45, 0.8, 36]]],
-	[3.8, [[21.8, 0.0, -23.2], [32.2, -0.6, -48]]],
-	[3.8, [[9.8, -0.4, -42.8], [32.2, -0.6, -48]]],
-	[3.8, [[3.8, 0.0, -1.5], [37.5, -0.1, 45]]],
-	[3.8, [[37.5, -0.1, 45], [69, -0.2, 13.5]]],
-	[3.8, [[32.2, -0.6, -48], [9.8, 0.6, -66.8]]],
-	[3.8, [[9.8, -0.4, -42.8], [9.8, 0.6, -66.8]]],
-	[3.8, [[9.8, 0.6, -66.8], [-27, 0.0, -63.8]]],
-	[3.8, [[-13.5, 0.1, -45], [-27, 0.0, -63.8]]],
-	[3.8, [[-15, -0.4, 45.8], [4.5, 0.5, 64.5]]],
-	[3.8, [[-24, 0.4, 17.2], [4.5, 0.5, 64.5]]],
-	[3.8, [[-45, 0.8, 36], [-27.8, 0.8, 64.5]]],
-	[3.8, [[-15, -0.4, 45.8], [-27.8, 0.8, 64.5]]],
+	[3.8, [[48, 0.0, -17.2], [9.8, 0.0, -42.8]]],
+	[3.8, [[21.8, 0.0, -23.2], [9.8, 0.0, -42.8]]],
+	[3.8, [[-24, 0.0, 17.2], [-15, 0.0, 45.8]]],
+	[3.8, [[-51.8, 0.0, 0], [-15, 0.0, 45.8]]],
+	[3.8, [[-51.8, 0.0, 0], [-45, 0.0, 36]]],
+	[3.8, [[-15, 0.0, 45.8], [-45, 0.0, 36]]],
+	[3.8, [[21.8, 0.0, -23.2], [32.2, 0.0, -48]]],
+	[3.8, [[9.8, 0.0, -42.8], [32.2, 0.0, -48]]],
+	[3.8, [[3.8, 0.0, -1.5], [37.5, 0.0, 45]]],
+	[3.8, [[37.5, 0.0, 45], [69, 0.0, 13.5]]],
+	[3.8, [[32.2, 0.0, -48], [9.8, 0.0, -66.8]]],
+	[3.8, [[9.8, 0.0, -42.8], [9.8, 0.0, -66.8]]],
+	[3.8, [[9.8, 0.0, -66.8], [-27, 0.0, -63.8]]],
+	[3.8, [[-13.5, 0.0, -45], [-27, 0.0, -63.8]]],
+	[3.8, [[-15, 0.0, 45.8], [4.5, 0.0, 64.5]]],
+	[3.8, [[-24, 0.0, 17.2], [4.5, 0.0, 64.5]]],
+	[3.8, [[-45, 0.0, 36], [-27.8, 0.0, 64.5]]],
+	[3.8, [[-15, 0.0, 45.8], [-27.8, 0.0, 64.5]]],
 ]
 ## Rock that has grown into a building: [point on the floor (x, floor, z), radius]. Walls near it are broken away.
 const BITES := [
-	[Vector3(-2.2, 0.6, -76.8), 5.0],
-	[Vector3(62, -0.5, -5.2), 5.5],
-	[Vector3(-31, -0.4, 54.8), 5.0],
-	[Vector3(76, -0.2, 6.5), 4.0],
+	[Vector3(-2.2, 0.0, -76.8), 5.0],
+	[Vector3(62, 0.0, -5.2), 5.5],
+	[Vector3(-31, 0.0, 54.8), 5.0],
+	[Vector3(76, 0.0, 6.5), 4.0],
 ]
 ## Water in a deep cut that winds through the city (x, z). Bridges are built where a way crosses it.
 const CHANNEL := [Vector2(-40, -84), Vector2(-35, -52), Vector2(-17, -27), Vector2(-14, -2), Vector2(-6, 18), Vector2(12, 33), Vector2(20, 56), Vector2(25, 82)]
@@ -88,16 +89,16 @@ const ROADS := [
 ]
 ## [name, stand, look at]
 const PARTS := [
-	["Way in", Vector3(-109.5, 1.8, -7.5), Vector3(-87, 6, -7.5)],
-	["Rooms past the gate", Vector3(-72.8, 1.8, -13.5), Vector3(-45, 3, 3)],
-	["Courtyard", Vector3(-16.5, 0.5, 7.5), Vector3(10.5, 5, -3)],
-	["Workshop", Vector3(-18, -0.5, 28.5), Vector3(-15, 2, 46.5)],
-	["Sanctuary", Vector3(1.5, 2, -49.5), Vector3(12, 10, -67.5)],
-	["Throne hall", Vector3(27, -0.8, -17.2), Vector3(48, 4, -17.2)],
-	["Treasure room", Vector3(57, -0.4, 16.5), Vector3(70.5, 2, 13.5)],
-	["North rooms", Vector3(-13.5, 0, -45), Vector3(15, 3, -43.5)],
-	["South rooms", Vector3(37.5, 0, 45), Vector3(7.5, 3, 15)],
-	["The water", Vector3(-25, 1.0, 17), Vector3(-6, -1, 6)],
+	["Way in", Vector3(-109.5, 0.2, -7.5), Vector3(-87, 6, -7.5)],
+	["Rooms past the gate", Vector3(-72.8, 0.2, -13.5), Vector3(-45, 3, 3)],
+	["Courtyard", Vector3(-16.5, 0.2, 7.5), Vector3(10.5, 5, -3)],
+	["Workshop", Vector3(-18, 0.2, 28.5), Vector3(-15, 2, 46.5)],
+	["Sanctuary", Vector3(1.5, 0.2, -49.5), Vector3(12, 10, -67.5)],
+	["Throne hall", Vector3(27, 0.2, -17.2), Vector3(48, 4, -17.2)],
+	["Treasure room", Vector3(57, 0.2, 16.5), Vector3(70.5, 2, 13.5)],
+	["North rooms", Vector3(-13.5, 0.2, -45), Vector3(15, 3, -43.5)],
+	["South rooms", Vector3(37.5, 0.2, 45), Vector3(7.5, 3, 15)],
+	["The water", Vector3(-25, 0.2, 17), Vector3(-6, -1, 6)],
 ]
 
 var player: Player
@@ -111,7 +112,6 @@ var _pools := []     # Vector3 of each room pool
 var _safe := Vector3.ZERO
 var _decks := []     # [middle, along, length] of each bridge
 var _hint: BandLabel
-var _spots := []     # PARTS plus one spot beside each kind of floor shape
 var _views := []     # extra screenshot views [stand, look at] on the new details
 
 
@@ -125,7 +125,7 @@ func _ready() -> void:
 	_build_cave()
 	_rng.seed = 7
 	# each builder is written around its own middle; _at moves it to its place in the cave
-	for site in [[_gate, SITES[0][1] - Vector3(-56, 0.3, 0)], [_courtyard, SITES[1][1]], [_workshop, SITES[2][1] - Vector3(0, 0, 52)],
+	for site in [[_gate, SITES[0][1] - Vector3(-56, 0, 0)], [_courtyard, SITES[1][1]], [_workshop, SITES[2][1] - Vector3(0, 0, 52)],
 			[_sanctuary, SITES[3][1] - Vector3(0, 0, -52)], [_throne_hall, SITES[4][1] - Vector3(56, 0, 0)], [_treasure_room, SITES[5][1] - Vector3(94, 0, 0)]]:
 		_at = site[1]
 		(site[0] as Callable).call()
@@ -138,7 +138,6 @@ func _ready() -> void:
 	_rubble()
 	_remains()
 	_history(Vector3(-18.0, 0, -52.0), true, 3.0)
-	_floor_spots()
 	player = Player.new()
 	player.immortal = true
 	add_child(player)
@@ -153,6 +152,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--walk"):
 		_walk()
+	var h := args.find("--heights")
+	if h >= 0:
+		_heights(args[h + 1])
 	if args.has("--reach"):
 		_reach()
 	var i := args.find("--shots")
@@ -167,9 +169,7 @@ func _build_cave() -> void:
 	var solids := []
 	for s in SITES:
 		var c: Vector3 = s[1]
-		halls.append({"center": [c.x, c.y + 4.0, c.z], "radii": [s[2], s[3], s[4]], "radius_low": 16.0 if s[0] == "Gate and bridge" else 5.0})
-		if s[0] != "Gate and bridge":
-			slabs.append({"center": [c.x, c.y - 4.0, c.z], "half": [s[2] * 0.8, 4.0, s[4] * 0.8]})
+		halls.append({"center": [c.x, c.y + 4.0, c.z], "radii": [s[2], s[3], s[4]], "radius_low": 16.0 if s[0] == "Gate and bridge" else 10.0})
 	var gate: Vector3 = SITES[0][1]
 	for x in [-19.0, 13.0]:   # the two sides of the chasm
 		slabs.append({"center": [gate.x + x, gate.y - 9.0, gate.z], "half": [10.0, 9.0, 17.0]})
@@ -179,7 +179,7 @@ func _build_cave() -> void:
 	_pools = []
 	for cv in CAVES:
 		var c: Vector3 = cv[0]
-		halls.append({"center": [c.x, c.y + 2.5, c.z], "radii": [cv[1], cv[2], cv[3]], "radius_low": 2.7})
+		halls.append({"center": [c.x, c.y + 2.5, c.z], "radii": [cv[1], cv[2], cv[3]], "radius_low": 7.0})
 		var feature: String = FEATURES[CAVES.find(cv)]
 		var side := _free_side(c)
 		var out := Vector3(cos(side), 0, sin(side))
@@ -187,23 +187,11 @@ func _build_cave() -> void:
 		var turn := rad_to_deg(-atan2(out.z, out.x))
 		if feature == "pool":
 			_pools.append(c + out * 2.5)
-			slabs.append({"center": [c.x + out.x * 2.5, c.y - 2.2, c.z + out.z * 2.5], "half": [5.2, 2.0, 5.2]})   # a flat bed for the water
-			bores.append({"kind": "hall", "center": [c.x + out.x * 2.5, c.y - 0.2, c.z + out.z * 2.5], "radii": [3.8, 0.6, 3.8], "radius_low": 0.6})
-		elif feature == "ledge":
-			var at := c + out * 7.5
-			slabs.append({"center": [at.x, c.y - 0.2, at.z], "half": [3.2, 1.9, 6.5], "rot": [0, turn, 0]})
-			var ramp := c + out * 2.6 + across * 3.0
-			slabs.append({"center": [ramp.x, c.y + 0.35, ramp.z], "half": [2.9, 0.45, 1.5], "rot": [0, turn, 17]})
+			bores.append({"kind": "hall", "center": [c.x + out.x * 2.5, c.y, c.z + out.z * 2.5], "radii": [3.8, 0.6, 3.8], "radius_low": 0.6})
 		elif feature == "leaning":
 			for k in 3:
 				var at := c + out * (6.0 + k * 0.4) + across * (k - 1) * 3.2
 				slabs.append({"center": [at.x, c.y + 2.0, at.z], "half": [0.7, 3.6 - k * 0.5, 1.3], "rot": [rng.randf_range(-14, 14), turn + rng.randf_range(-20, 20), rng.randf_range(18, 34)]})
-		else:
-			for k in 4:
-				var at := c + out * rng.randf_range(5.0, 8.0) + across * rng.randf_range(-3.5, 3.5)
-				var r := rng.randf_range(1.4, 2.6)
-				solids.append({"center": [at.x, c.y + 0.2, at.z], "radii": [r, r * 0.75, r]})
-				slabs.append({"center": [at.x + 0.8, c.y + r * 0.6, at.z], "half": [r * 0.5, r * 0.35, r * 0.4], "rot": [rng.randf_range(-30, 30), rng.randf_range(0, 180), rng.randf_range(-30, 30)]})
 		for i in (mini(int(cv[4]), 2) if feature == "collapse" else 0):
 			var a: float = TAU * i / cv[4] + rng.randf()
 			var r := rng.randf_range(0.8, 1.3)
@@ -248,27 +236,20 @@ func _build_cave() -> void:
 			tubes.append(_tube([pts[1], pts[2]], [1.9, 1.9], Vector3.UP * 3.4))
 		elif kind == "low":   # a second low tube beside the first
 			tubes.append(_tube([pts[0], pts[1] + lat * 3.4, pts[2] + lat * 3.4, pts[3]], radii, Vector3.ZERO))
-		elif kind == "fallen":
-			for k in 3:
-				var at: Vector3 = (pts[1] as Vector3).lerp(pts[2], k * 0.5) + lat * 3.1
-				solids.append({"center": [at.x, at.y + 0.3, at.z], "radii": [2.1, 1.7 + k * 0.3, 2.1]})
 	for i in CHANNEL.size() - 1:
 		var a: Vector2 = CHANNEL[i]
 		var b: Vector2 = CHANNEL[i + 1]
 		bores.append({"kind": "tube", "points": [[a.x, -3.2, a.y], [b.x, -3.2, b.y]], "radius": [4.9, 4.9]})
 	_decks = _crossings()
-	var calm := []
-	for q in _pools:
-		calm.append({"center": [q.x, q.y, q.z], "radius": 11.0, "min": 0.1})
 	for d in _decks:
-		calm.append({"center": [d[0].x, d[0].y, d[0].z], "radius": d[2] * 0.5 + 7.0, "min": 0.12})
 		for end in [-0.5, 0.5]:   # solid ground under both ends of the deck
 			var at: Vector3 = d[0] + d[1] * (d[2] * end)
 			slabs.append({"center": [at.x, at.y - 1.6, at.z], "half": [1.6, 1.55, 2.6], "rot": [0, rad_to_deg(atan2(-d[1].z, d[1].x)), 0]})
 	var keep := []   # rock stays smooth where buildings stand
 	for s in [[SITES[0], 17.0], [SITES[2], 17.0], [SITES[3], 16.0], [SITES[4], 18.0], [SITES[5], 10.0]]:
 		keep.append([s[0][1].x, s[0][1].z, s[1]])
-	var data := {"halls": halls, "tubes": tubes, "slabs": slabs, "solids": solids, "bores": bores, "calm": calm, "seed": 5521, "cell": 0.8, "chunk": 32, "rev": 4,
+	var data := {"halls": halls, "tubes": tubes, "slabs": slabs, "solids": solids, "bores": bores,
+		"level": {"y": 0.0, "holes": [[SITES[0][1].x - 9.0, SITES[0][1].z - 19.0, SITES[0][1].x + 3.0, SITES[0][1].z + 19.0]]}, "seed": 5521, "cell": 0.8, "chunk": 32, "rev": 5,
 		"crags": {"amp": 1.0, "step": 2.8, "above": 0.9, "freq": 0.2, "keep": keep},
 		"noise": {"amp_big": 1.4, "amp_small": 0.3, "freq_big": 0.055, "freq_small": 0.2},
 		"bounds": {"min": [-130.0, -14.0, -92.0], "max": [92.0, 28.0, 82.0]},
@@ -539,7 +520,7 @@ func _tube(pts: Array, radii: Array, lift: Vector3) -> Dictionary:
 	var points := []
 	for i in pts.size():
 		var q: Vector3 = pts[i] + lift
-		points.append([q.x, q.y + radii[i] - 0.3, q.z])
+		points.append([q.x, q.y + radii[i] - 1.6, q.z])
 	return {"points": points, "radius": radii}
 
 
@@ -583,10 +564,10 @@ func _water() -> void:
 		var mi := _beam((a + b) * 0.5, Vector3(a.distance_to(b) + 3.0, 0.05, 9.0), (b - a).normalized(), FLOOR, false)
 		mi.material_override = m
 	for p in _pools:
-		var disc := _box(p + Vector3(0, -0.42, 0), Vector3(7.6, 0.05, 7.6), FLOOR, false)
+		var disc := _box(p + Vector3(0, -0.2, 0), Vector3(7.6, 0.05, 7.6), FLOOR, false)
 		var cm := CylinderMesh.new()
-		cm.top_radius = 3.4
-		cm.bottom_radius = 3.4
+		cm.top_radius = 3.6
+		cm.bottom_radius = 3.6
 		cm.height = 0.05
 		disc.mesh = cm
 		disc.material_override = m
@@ -764,6 +745,40 @@ func _rubble() -> void:
 			stone.rotation = Vector3(_rng.randf_range(-0.4, 0.4), _rng.randf_range(0, TAU), _rng.randf_range(-0.4, 0.4))
 
 
+## Floor heights on a 0.8 m grid as a picture, and how much of the open ground is off level (water, chasm and pools left out).
+func _heights(path: String) -> void:
+	const STEP := 0.8
+	var lo := Vector2(-130, -92)
+	var img := Image.create(int(222 / STEP), int(174 / STEP), false, Image.FORMAT_RGB8)
+	var open := 0
+	var low := 0
+	var high := 0
+	var gate: Vector3 = SITES[0][1]
+	for ix in img.get_width():
+		for iz in img.get_height():
+			var q := lo + Vector2(ix, iz) * STEP
+			if cave.sdf.air(Vector3(q.x, 1.8, q.y)) >= 0.0:
+				continue
+			var y: float = cave.sdf.floor_y(q.x, q.y, 1.8, -9.0)
+			if y == -INF:
+				y = -9.0
+			img.set_pixel(ix, iz, Color(clampf(y, 0.0, 1.0), clampf(1.0 - absf(y), 0.15, 0.75), clampf(-y / 2.0, 0.0, 1.0)))
+			var wet := absf(q.x - (gate.x - 3.0)) < 8.0 and absf(q.y - gate.z) < 20.0
+			for i in CHANNEL.size() - 1:
+				wet = wet or Geometry2D.get_closest_point_to_segment(q, CHANNEL[i], CHANNEL[i + 1]).distance_to(q) < 5.5
+			for pool in _pools:
+				wet = wet or Vector2(pool.x, pool.z).distance_to(q) < 5.0
+			if not wet:
+				open += 1
+				if y < -0.4:
+					low += 1
+				elif y > 0.4:
+					high += 1
+	img.save_png(path)
+	print("HEIGHTS open %d points, more than 0.4 m low: %d, more than 0.4 m high: %d" % [open, low, high])
+	get_tree().quit()
+
+
 ## Flood fill over the real collision from the way in: which rooms can be reached on foot without jumping.
 func _reach() -> void:
 	for _f in 10:
@@ -829,27 +844,12 @@ func _reach() -> void:
 	get_tree().quit(0 if missed == 0 else 1)
 
 
-## Jump spots in front of one example of each shape that stands on the floor.
-func _floor_spots() -> void:
-	_spots = PARTS.duplicate()
-	for e in [[0, "SHAPE: room pool"], [1, "SHAPE: raised ledge"], [3, "SHAPE: rock humps"], [2, "SHAPE: tilted plates"]]:
-		var c: Vector3 = CAVES[e[0]][0]
-		var a := _free_side(c)
-		var out := Vector3(cos(a), 0, sin(a))
-		var at := c - out * 5.0
-		var y := _ground(at.x, at.z, c.y)
-		at.y = (y if y > -INF else c.y) + 0.2
-		_spots.append([e[1], at, c + out * 5.0])
-	var q: Vector3 = SITES[1][1]
-	_spots.append(["SHAPE: courtyard basin (stand-in for a dry fountain)", q + Vector3(-8, 0.5, 6), q + Vector3(0, 1.5, 6)])
-
-
 func _jump(i: int) -> void:
-	_part = wrapi(i, 0, _spots.size())
-	var at: Vector3 = _spots[_part][1]
-	var look: Vector3 = _spots[_part][2]
+	_part = wrapi(i, 0, PARTS.size())
+	var at: Vector3 = PARTS[_part][1]
+	var look: Vector3 = PARTS[_part][2]
 	if _hint != null:
-		_hint.text = "%s   (%d / %d, PageUp / PageDown)" % [_spots[_part][0], _part + 1, _spots.size()]
+		_hint.text = "%s   (%d / %d, PageUp / PageDown)" % [PARTS[_part][0], _part + 1, PARTS.size()]
 	_safe = Vector3.ZERO
 	player.global_position = at + Vector3.UP * 0.8
 	player.velocity = Vector3.ZERO

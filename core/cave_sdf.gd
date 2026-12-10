@@ -38,6 +38,12 @@ var crag_step := 2.6
 var crag_above := 1.0
 var crag_keep: Array = []   # Vector3(x, z, radius)
 var _noise_crag := FastNoiseLite.new()
+# A level floor, opt-in with data `level`: {y, holes: [[x0, z0, x1, z1]]}. Everything below `y` is rock (bores still cut into it)
+# and the noise fades out near that height, so the ground only rolls a little. `holes` keep their own depth (a chasm).
+var level_y := -INF
+var level_holes: Array = []   # Rect2 in x, z
+const LEVEL_FADE := 2.4
+const LEVEL_ROLL := 0.07
 var voids: Array = []   # poistetut irralliset kallionpalat: {lo, hi} (CaveIslands.strip); laatikon sisällä ilmaa
 var bounds_min := Vector3(-40, -6, -40)
 var bounds_max := Vector3(40, 40, 60)
@@ -124,6 +130,11 @@ func _init(d: Dictionary) -> void:
 	_noise_big.fractal_octaves = 3
 	_noise_small.seed = seed_v + 101
 	_noise_small.frequency = float(nz.get("freq_small", 0.22))
+	var lv: Dictionary = d.get("level", {})
+	if not lv.is_empty():
+		level_y = float(lv.get("y", 0.0))
+		for h in lv.get("holes", []):
+			level_holes.append(Rect2(float(h[0]), float(h[1]), float(h[2]) - float(h[0]), float(h[3]) - float(h[1])))
 	var cg: Dictionary = d.get("crags", {})
 	crag_amp = float(cg.get("amp", 0.0))
 	crag_step = float(cg.get("step", 2.6))
@@ -247,6 +258,8 @@ func base(p: Vector3) -> float:
 		if float(sl["maxr"]) + SLAB_K - (p - lc).length() <= d:
 			continue
 		d = -smin(-d, _slab_dist(p, sl), SLAB_K)
+	if level_y > -INF and not _in_hole(p):
+		d = -smin(-d, p.y - level_y, 0.8)
 	for bo in bores:
 		if (p - (bo["bc"] as Vector3)).length() - float(bo["br"]) > d + BORE_K:
 			continue
@@ -317,6 +330,13 @@ func noise_amp() -> float:
 	return amp_big + amp_small + crag_amp * 1.4
 
 
+func _in_hole(p: Vector3) -> bool:
+	for r in level_holes:
+		if (r as Rect2).has_point(Vector2(p.x, p.z)):
+			return true
+	return false
+
+
 func _crag(p: Vector3) -> float:
 	var m := smoothstep(crag_above, crag_above + 1.2, p.y)
 	for k in crag_keep:
@@ -347,6 +367,8 @@ func air(p: Vector3) -> float:
 		var dd := (p - (cz["c"] as Vector3)).length()
 		if dd < cr:
 			f *= lerpf(float(cz["min"]), 1.0, smoothstep(cr * 0.55, cr, dd))
+	if level_y > -INF and not _in_hole(p):
+		f *= clampf(absf(p.y - level_y) / LEVEL_FADE, LEVEL_ROLL, 1.0)
 	var rough := _noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small
 	if crag_amp > 0.0:
 		rough += _crag(p)
