@@ -54,14 +54,20 @@ func test_nothing_hangs_over_a_dip_or_the_chasm() -> void:
 	var paving := 0
 	var lying := 0
 	var hanging: Array = []
-	for n in r.get_node("DwarfCity").find_children("*", "MeshInstance3D", true, false):
+	var city := r.get_node("DwarfCity")
+	var boxes: Array = []   # [bounds, is paving]; the paving stones are merged into the buildings' meshes and keep their bounds
+	for kit in city.get_children():
+		for b in kit.get_meta("paving_boxes", []):
+			boxes.append([b, true])
+	for n in city.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		var is_paving := mi.has_meta("paving")
-		if not is_paving and not mi.has_meta("lying"):
-			continue
+		if mi.has_meta("lying"):
+			boxes.append([mi.global_transform * mi.get_aabb(), false])
+	for entry in boxes:
+		var box: AABB = entry[0]
+		var is_paving: bool = entry[1]
 		paving += 1 if is_paving else 0
 		lying += 0 if is_paving else 1
-		var box: AABB = mi.global_transform * mi.get_aabb()
 		var top := box.end.y if is_paving else 0.0
 		for fx in [0.15, 0.5, 0.85]:
 			for fz in [0.15, 0.5, 0.85]:

@@ -10,102 +10,251 @@ var _noise := FastNoiseLite.new()
 var whole := false     # walls that stand against rock on purpose are not broken back
 var _mats := {}
 var _meshes := {}
-const SHADE := Color(0.55, 0.52, 0.48)   # the new pieces are delivered light grey; darkened to the mood of the ruins
+const SHADE := Color(0.84, 0.73, 0.61)   # these pieces are delivered pale blue-grey; brought to the same warm stone as the rest
 
-const STONE := Color(0.30, 0.29, 0.28)
+const STONE := Color(0.47, 0.42, 0.355)
 
-const TRIM := Color(0.37, 0.35, 0.32)
+const TRIM := Color(0.56, 0.495, 0.41)
 
-const FLOOR := Color(0.23, 0.22, 0.215)
+const FLOOR := Color(0.34, 0.31, 0.27)
 
 const ROCK := Color(0.11, 0.105, 0.115)
 
 const DARK := Color(0.02, 0.02, 0.025)
 
-const CARVED := Color(0.371, 0.351, 0.321)   # trim tone that gets the zigzag band
+const CARVED := Color(0.541, 0.471, 0.381)   # trim tone that gets the carving
 
 const KIT := "res://assets/props_meshy/dwarf_%s.glb"
 
-const SHADE_OLD := Color(0.85, 0.82, 0.78)   # the earlier pieces are darker to begin with
+const SHADE_OLD := Color(1.12, 1.05, 0.97)
 
-## Worn stone drawn in world space: block courses, pitting, cracks, damp streaks, grime and optional zigzag carving.
-const SHADER := """
-shader_type spatial;
-render_mode cull_disabled;
-uniform vec3 tone : source_color;
-uniform float joints = 1.0;
-uniform float carve = 0.0;
-varying vec3 wp;
-varying vec3 wn;
-float h3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-float vn(vec3 p) {
-	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
-		mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
-void vertex() {
-	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-}
-void fragment() {
-	vec3 n = abs(wn);
-	bool flat_top = n.y > 0.6;
-	vec2 uv = flat_top ? wp.xz : (n.x > n.z ? wp.zy : wp.xy);
-	vec2 size = flat_top ? vec2(1.7, 1.7) : vec2(1.9, 0.95);
-	float row = floor(uv.y / size.y);
-	vec2 q = vec2(uv.x / size.x + mod(row, 2.0) * 0.5, uv.y / size.y);
-	vec2 cell = floor(q);
-	vec2 e = (0.5 - abs(fract(q) - 0.5)) * size;
-	float chip = (vn(wp * 4.0) - 0.4) * 0.14;
-	float joint = mix(1.0, smoothstep(0.015, 0.075, min(e.x, e.y) - chip), joints);
-	float grime = vn(wp * 0.35) * 0.65 + vn(wp * 1.4) * 0.35;
-	float pits = smoothstep(0.60, 0.78, vn(wp * 6.0));
-	vec3 jag = wp + vec3(vn(wp * 5.0), vn(wp * 5.0 + 3.0), vn(wp * 5.0 + 9.0)) * 0.35;
-	float crack = (1.0 - smoothstep(0.003, 0.011, abs(vn(jag * 1.1) - 0.5))) * smoothstep(0.64, 0.76, vn(wp * 0.45 + 7.0));
-	float streak = flat_top ? 0.0 : smoothstep(0.55, 0.85, vn(vec3(uv.x * 2.6, uv.y * 0.18, 3.0)));
-	float v = h3(vec3(cell, 1.0));
-	vec3 col = tone * (0.72 + 0.5 * v) * mix(0.35, 1.0, joint);
-	col = mix(col, col * vec3(0.55, 0.60, 0.45), smoothstep(0.52, 0.75, grime));
-	col *= (1.0 - 0.35 * pits) * (1.0 - 0.7 * crack) * (1.0 - 0.45 * streak);
-	float height = joint * 0.8 - pits * 0.35 - crack * 0.6 + vn(wp * 2.5) * 0.35;
-	if (carve > 0.5 && !flat_top) {
-		float zig = abs(fract(uv.x / 0.8) - 0.5) * 2.0;
-		float band = fract(uv.y / 0.45);
-		float groove = 1.0 - smoothstep(0.08, 0.16, abs(band - 0.25 - zig * 0.5));
-		col *= 1.0 - 0.55 * groove;
-		height -= groove * 0.9;
-	}
-	ALBEDO = col;
-	ROUGHNESS = mix(0.95, 0.55, streak);
-	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
-	vec3 r1 = cross(dpy, NORMAL); vec3 r2 = cross(NORMAL, dpx);
-	float det = dot(dpx, r1);
-	NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(height) * r1 + dFdy(height) * r2) * (flat_top ? 0.018 : 0.03));
-}
-"""
+var _queued := []   # hand-cut stones waiting to be drawn together: [transform, shade, material key, variant]
+var _lay_rng := RandomNumberGenerator.new()
 
-var _shader: Shader
 
-func _mat(tone: Color, joints := true) -> ShaderMaterial:
-	var key := str(tone) + str(joints)
-	if _mats.has(key):
+## A model finer than this stays its own node, so that the engine can thin it with distance.
+const OWN_NODE_TRIANGLES := 12000
+
+static var _triangles := {}
+
+
+## Merges the finished building's pieces into one mesh with one surface per texture, so the graphics card is asked a handful of
+## times instead of once per stone. `cell` > 0 splits the result into squares of that size (for pieces scattered over the whole
+## area, which would otherwise never be left out of view).
+func combine(cell := 0.0) -> void:
+	_draw_stones(Transform3D.IDENTITY)
+	var tools := {}
+	var paving: Array[AABB] = []
+	for node in get_children():
+		var mi := node as MeshInstance3D
+		if mi == null or mi.has_meta("lying"):
+			continue
+		if not _triangles.has(mi.mesh):
+			_triangles[mi.mesh] = mi.mesh.get_faces().size() / 3
+		if _triangles[mi.mesh] > OWN_NODE_TRIANGLES:
+			continue
+		if mi.has_meta("paving"):
+			paving.append(mi.global_transform * mi.get_aabb())
+		var square := Vector2i((Vector2(mi.position.x, mi.position.z) / cell).floor()) if cell > 0.0 else Vector2i.ZERO
+		for s in mi.mesh.get_surface_count():
+			var format: int = (mi.mesh as ArrayMesh).surface_get_format(s) if mi.mesh is ArrayMesh else -1
+			var key := [square, mi.cast_shadow, mi.get_active_material(s), format]
+			if not tools.has(key):
+				tools[key] = SurfaceTool.new()
+			(tools[key] as SurfaceTool).append_from(mi.mesh, s, mi.transform)
+		remove_child(mi)
+		mi.free()
+	var meshes := {}
+	for key in tools:
+		var group := [key[0], key[1]]
+		if not meshes.has(group):
+			meshes[group] = ArrayMesh.new()
+		var mesh: ArrayMesh = meshes[group]
+		(tools[key] as SurfaceTool).commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, key[2])
+	for group in meshes:
+		var whole_mesh := MeshInstance3D.new()
+		whole_mesh.mesh = meshes[group]
+		whole_mesh.cast_shadow = group[1]
+		add_child(whole_mesh)
+	set_meta("paving_boxes", paving)
+
+
+func _mat(tone: Color, joints := true) -> Material:
+	if not joints:   # the dark behind openings
+		var key := str(tone)
+		if not _mats.has(key):
+			var plain := StandardMaterial3D.new()
+			plain.albedo_color = tone
+			plain.roughness = 1.0
+			_mats[key] = plain
 		return _mats[key]
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = SHADER
-	var m := ShaderMaterial.new()
-	m.shader = _shader
-	m.set_shader_parameter("tone", tone)
-	m.set_shader_parameter("joints", 1.0 if joints else 0.0)
-	m.set_shader_parameter("carve", 1.0 if tone == CARVED else 0.0)
-	_mats[key] = m
-	return m
+	return CityStone.block_material(tone, tone == CARVED)
 
 
 func _shaded(source: Material, tint := SHADE_OLD) -> Material:
-	var m := source.duplicate() as StandardMaterial3D
-	m.albedo_color = tint
-	return m
+	return CityStone.model_material(source, tint)
+
+
+## One hand-cut stone; drawn with all the others of its kind when the building is finished.
+func _hewn(xf: Transform3D, size: Vector3, tone: Color, shade := 1.0) -> void:
+	if _queued.is_empty():
+		_draw_stones.call_deferred(Transform3D.IDENTITY)
+	var v := _lay_rng.randi_range(0, CityStone.VARIANTS - 1)
+	_queued.append([xf * Transform3D(Basis.from_scale(size), Vector3.ZERO), shade * _lay_rng.randf_range(0.82, 1.14), tone, v])
+
+
+## Lays a plain masonry volume as separate stones in courses, none quite the length or set of its neighbour.
+func _lay(at: Vector3, size: Vector3, tone: Color, yaw: float) -> void:
+	if tone == FLOOR and size.y > 0.4:
+		at.y += size.y * 0.5 - 0.09
+		size.y = 0.18
+	var turn := Basis(Vector3.UP, yaw)
+	var along := 0 if size.x >= size.z else 2
+	var across := 2 - along
+	var courses := maxi(roundi(size.y / 0.78), 1)
+	var rows := maxi(roundi(size[across] / 1.5), 1) if size[across] > 2.4 else 1
+	var high := size.y / courses
+	var deep := size[across] / rows
+	for c in courses:
+		for r in rows:
+			var run := -size[along] * 0.5
+			var first := true
+			while run < size[along] * 0.5 - 0.01:
+				var length := _lay_rng.randf_range(0.75, 1.85)
+				if first and (c + r) % 2 == 1:
+					length *= 0.55
+				first = false
+				if size[along] * 0.5 - run - length < 0.55:
+					length = size[along] * 0.5 - run
+				var local := Vector3(0, -size.y * 0.5 + (c + 0.5) * high, 0)
+				local[along] = run + length * 0.5
+				local[across] = -size[across] * 0.5 + (r + 0.5) * deep
+				var stone := Vector3(0, high, 0)
+				stone[along] = length
+				stone[across] = deep
+				var set_off := Vector3(0, 0, 0)
+				set_off[across] = _lay_rng.randf_range(-0.025, 0.025)
+				var skew := Basis(Vector3.UP, _lay_rng.randf_range(-0.012, 0.012))
+				_hewn(Transform3D(turn * skew, at + turn * (local + set_off)), stone * 1.035 - Vector3.ONE * 0.025, tone)
+				run += length
+
+
+func _draw_stones(squash: Transform3D) -> void:
+	var groups := {}
+	for q in _queued:
+		var key := [q[2] == FLOOR, q[3]]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(q)
+	_queued.clear()
+	for key in groups:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = CityStone.block(key[1], key[0])
+		mm.instance_count = groups[key].size()
+		for i in groups[key].size():
+			var q: Array = groups[key][i]
+			mm.set_instance_transform(i, squash * (q[0] as Transform3D))
+			var tone: Color = q[2]
+			var shaded := Color(tone.r * q[1], tone.g * q[1], tone.b * q[1]).srgb_to_linear()
+			shaded.a = 0.0 if tone == CARVED else 1.0
+			mm.set_instance_color(i, shaded)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = CityStone.block_material(Color.WHITE)
+		mmi.set_meta("drawn", true)
+		add_child(mmi)
+
+
+## Fallen stone and grit banked along a foot of wall from `from` to `to`, spilling towards `out`. Nothing to trip on.
+func _drift(from: Vector3, to: Vector3, out: Vector3, reach := 1.3, thick := 1.0) -> void:
+	var length := from.distance_to(to)
+	var along := (to - from).normalized()
+	var count := int(length * 3.2 * thick)
+	for i in count:
+		var s := _lay_rng.randf() * length
+		var bank := 0.5 + 0.5 * _noise.get_noise_1d((s + from.x * 3.0 + from.z * 7.0) * 9.0) * 2.0   # heaped in places, bare in others
+		if _lay_rng.randf() > bank:
+			continue
+		var off := pow(_lay_rng.randf(), 1.8) * reach
+		var size := lerpf(0.42, 0.09, off / reach) * _lay_rng.randf_range(0.5, 1.35)
+		var p := from + along * s + out * off
+		var y := _foot(p)
+		if y == -INF:
+			continue
+		var tumble := Basis.from_euler(Vector3(_lay_rng.randf_range(-0.5, 0.5), _lay_rng.randf() * TAU, _lay_rng.randf_range(-0.5, 0.5)))
+		_hewn(Transform3D(tumble, Vector3(p.x, y + size * 0.18, p.z)), Vector3(size * _lay_rng.randf_range(0.9, 1.7), size * _lay_rng.randf_range(0.45, 0.8), size), STONE, 0.9)
+
+
+var _ground_seen := {}
+
+
+## The drawn height of the ground under the drawn point `p`, if it is about level with it.
+func _foot(p: Vector3) -> float:
+	var world: Vector3 = global_transform * (p * Vector3(1.0, HEIGHT, 1.0))
+	# the ground is near level: one look serves every pebble within the same square metre
+	var square := Vector3i(floori(world.x), roundi(world.y), floori(world.z))
+	if not _ground_seen.has(square):
+		_ground_seen[square] = cave.sdf.floor_y(square.x + 0.5, square.z + 0.5, world.y + 0.9, world.y - 0.9)
+	var y: float = _ground_seen[square]
+	if y == -INF or absf(y - world.y) > 0.3:
+		return -INF
+	return p.y + (y - world.y) / HEIGHT
+
+
+## Part of a carved model, broken off or never finished: only what lies between `lo` and `hi` (shares of its height) is there.
+## `full` is the height the whole figure would have; the cut's lower edge stands on `at`.
+func _fragment(id: String, at: Vector3, full: float, lo: float, hi: float, yaw := 0.0, tilt := Basis.IDENTITY) -> MeshInstance3D:
+	var scene := (load(KIT % id) as PackedScene).instantiate()
+	var source := (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.surface_get_material(0)
+	scene.free()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _lite(id, "")
+	var b: AABB = mi.mesh.get_aabb()
+	var low := b.position.y + b.size.y * lo
+	var high := b.position.y + b.size.y * hi
+	mi.material_override = CityStone.cut_material(source, SHADE_OLD, low if lo > 0.0 else -1000.0, high if hi < 1.0 else 1000.0, b.size.y * 0.06)
+	var k := full / b.size.y
+	var turned := Basis(Vector3.UP, yaw) * tilt * Basis.from_scale(Vector3(k, k, k))
+	mi.transform = Transform3D(turned, at - turned * Vector3(b.get_center().x, low, b.get_center().z))
+	mi.set_meta("floor", at.y)
+	add_child(mi)
+	return mi
+
+
+## A giant carved head lying where it came down.
+func _fallen_head(at: Vector3, full: float, yaw: float, roll: float) -> void:
+	var mi := _fragment("guardian_statue", at - Vector3(0, full * 0.045, 0), full, 0.6, 1.0, yaw, Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, -0.28))
+	mi.set_meta("lying", true)
+	var across := full * 0.26
+	_collider(at + Vector3(0, full * 0.15, 0), Vector3(across, full * 0.3, across), Vector3(0, yaw, 0))
+	_drift(at + Vector3(-across, 0, across * 0.6), at + Vector3(across, 0, across * 0.6), Vector3(0, 0, 1), 1.4, 1.6)
+
+
+## A column that has toppled and broken into its drums, lying from `at` along `yaw`.
+func _toppled_column(at: Vector3, yaw: float, drums: int, width := 1.1) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var run := 0.0
+	for i in drums:
+		var length := _lay_rng.randf_range(1.1, 2.0)
+		var off := turn * Vector3(_lay_rng.randf_range(-0.3, 0.3), 0, run + length * 0.5)
+		var lying := turn * Basis(Vector3.UP, _lay_rng.randf_range(-0.16, 0.16)) * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, _lay_rng.randf_range(-0.6, 0.6))
+		var kit := _kit_mesh("stone_pillar")
+		var mi := MeshInstance3D.new()
+		mi.mesh = kit[0]
+		for m in (kit[1] as Array).size():
+			mi.set_surface_override_material(m, kit[1][m])
+		var b: AABB = mi.mesh.get_aabb()
+		var drum := lying * Basis.from_scale(Vector3(width / b.size.x, length / b.size.y, width / b.size.z))
+		mi.transform = Transform3D(drum, at + off + Vector3(0, width * 0.42, 0) - drum * b.get_center())
+		mi.set_meta("floor", at.y)
+		mi.set_meta("lying", true)
+		add_child(mi)
+		_collider(at + off + Vector3(0, width * 0.4, 0), Vector3(width * 0.8, width * 0.8, length), Vector3(0, yaw, 0))
+		run += length + _lay_rng.randf_range(0.15, 0.7)
+	_drift(at, at + turn * Vector3(0, 0, run), turn * Vector3(1, 0, 0), 1.2)
 
 
 ## A kit mesh stretched to `size` (width, height, depth) with its bottom centre on `at`; its front faces local +Z.
@@ -244,14 +393,18 @@ func _broken_box(at: Vector3, size: Vector3, tone: Color, solid: bool, yaw: floa
 
 
 func _whole_box(at: Vector3, size: Vector3, tone: Color, solid: bool, yaw: float) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = _mat(tone, tone != DARK and tone != ROCK)
-	mi.position = at
-	mi.rotation.y = yaw
-	add_child(mi)
+	if tone != DARK and tone != ROCK:
+		_lay(at, size, tone, yaw)
+	var core := size if tone == DARK or tone == ROCK else size - Vector3.ONE * 0.14
+	if core.x > 0.05 and core.y > 0.05 and core.z > 0.05:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = core
+		mi.mesh = bm
+		mi.material_override = _mat(DARK.lightened(0.04), false) if tone != DARK and tone != ROCK else _mat(tone, false)
+		mi.position = at
+		mi.rotation.y = yaw
+		add_child(mi)
 	if solid:
 		_collider(at, size, Vector3(0, yaw, 0))
 
@@ -269,17 +422,8 @@ func _collider(at: Vector3, size: Vector3, rot := Vector3.ZERO) -> void:
 
 
 ## Floor slab whose top surface is at `top`.
-func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOOR, tile := "ruined_floor") -> void:
+func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOOR) -> void:
 	_box(Vector3((x0 + x1) * 0.5, top - 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, 1.0, z1 - z0), tone)
-	if tone != FLOOR:
-		return
-	var nx := maxi(roundi((x1 - x0) / 4.2), 1)
-	var nz := maxi(roundi((z1 - z0) / 4.2), 1)
-	for i in nx:
-		for j in nz:
-			var spot := Vector3(x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.42 + 0.004 * ((i + j) % 2), z0 + (j + 0.5) * (z1 - z0) / nz)
-			_piece(tile, "", spot, Vector3((x1 - x0) / nx, 0.5, (z1 - z0) / nz), PI * ((i * 3 + j) % 2))
-
 
 ## Height of an arch above its springing line at offset dx from the middle of a span `w`.
 func _rise(dx: float, w: float, pointed: bool) -> float:
@@ -303,7 +447,25 @@ func _arch(xf: Transform3D, w: float, spring: float, top: float, depth: float, p
 			_quad(st, Vector3(a, ya, z), Vector3(b, yb, z), Vector3(b, top, z), Vector3(a, top, z))
 		_quad(st, Vector3(a, ya, -h), Vector3(b, yb, -h), Vector3(b, yb, h), Vector3(a, ya, h))
 	_quad(st, Vector3(-w * 0.5, top, -h), Vector3(w * 0.5, top, -h), Vector3(w * 0.5, top, h), Vector3(-w * 0.5, top, h))
-	_commit(st, xf, tone)
+	_commit(st, xf, tone.darkened(0.12))
+	# the ring of shaped stones around the opening, standing a little proud of the wall
+	var path: Array[Vector2] = []
+	for i in SLICES + 1:
+		var a := -w * 0.5 + w * i / SLICES
+		path.append(Vector2(a, spring + _rise(a, w, pointed)))
+	var gone := 0.0
+	var from := path[0]
+	for i in range(1, path.size()):
+		gone += path[i].distance_to(path[i - 1])
+		if gone >= 0.6 or i == path.size() - 1:
+			var d := path[i] - from
+			var mid := (path[i] + from) * 0.5
+			var up := Vector2(-d.y, d.x).normalized()
+			var tall := _lay_rng.randf_range(0.5, 0.68)
+			_hewn(xf * Transform3D(Basis(Vector3.BACK, atan2(d.y, d.x)), Vector3(mid.x + up.x * tall * 0.4, mid.y + up.y * tall * 0.4, 0)),
+				Vector3(d.length() * 1.04, tall, depth + 0.22), TRIM)
+			from = path[i]
+			gone = 0.0
 
 
 ## Vaulted ceiling over the span `w` (local X), running `length` along local Z, springing at height `spring`.
@@ -385,6 +547,9 @@ func _column(at: Vector3, height: float, radius := 0.6) -> void:
 				var yaw := q * PI * 0.5
 				_piece("ruined_wall", "Plain", at + Vector3(0, r * height / courses, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, w * 0.5), Vector3(w + 0.1, height / courses, 0.2), yaw)
 	_box(at + Vector3(0, 0.35, 0), Vector3(w * 1.55, 0.7, w * 1.55), TRIM)
+	for q in 4:
+		var side := Basis(Vector3.UP, q * PI * 0.5)
+		_drift(at + side * Vector3(-w * 0.7, 0, w * 0.8), at + side * Vector3(w * 0.7, 0, w * 0.8), side * Vector3(0, 0, 1), 0.7, 0.8)
 	_box(at + Vector3(0, height * 0.3, 0), Vector3(w * 1.12, minf(0.9, height * 0.12), w * 1.12), CARVED, false)
 	_box(at + Vector3(0, height - 0.85, 0), Vector3(w * 1.2, 0.5, w * 1.2), CARVED, false)
 	_box(at + Vector3(0, height - 0.45, 0), Vector3(w * 1.45, 0.35, w * 1.45), TRIM, false)
@@ -422,31 +587,11 @@ func _stone(at: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void:
 func _pillar(at: Vector3, height: float, width := 1.1) -> void:
 	var drums := maxi(roundi(height / (width * 3.0)), 1)
 	for i in drums:
-		_piece("ruined_pillar", "", at + Vector3(0, i * height / drums, 0), Vector3(width, height / drums + 0.02, width), PI * 0.5 * (i % 4))
+		_piece("stone_pillar", "", at + Vector3(0, i * height / drums, 0), Vector3(width, height / drums + 0.02, width), PI * 0.5 * (i % 4))
 	_collider(at + Vector3(0, height * 0.5, 0), Vector3(width * 0.85, height, width * 0.85))
-
-
-## Torn dark cloth with a pale stripe, hanging from a rod; `at` is the rod's middle on the wall.
-func _banner(at: Vector3, yaw: float, width := 1.6, drop := 4.5) -> void:
-	var turn := Basis(Vector3.UP, yaw)
-	_box(at, Vector3(width + 0.4, 0.12, 0.2), TRIM, false, yaw)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(at)
-	for strip in 4:
-		var h := drop * rng.randf_range(0.72, 1.0)
-		var x := -width * 0.5 + (strip + 0.5) * width / 4.0
-		for layer in [[h, 0.0, Color(0.17, 0.035, 0.03)], [0.28, drop * 0.2, Color(0.36, 0.27, 0.12)]]:
-			var mi := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(width / 4.0, layer[0], 0.05)
-			mi.mesh = bm
-			var m := StandardMaterial3D.new()
-			m.albedo_color = layer[2]
-			m.roughness = 1.0
-			mi.material_override = m
-			mi.position = at + turn * Vector3(x, -layer[1] - layer[0] * 0.5, 0.35 + layer[1] * 0.004)
-			mi.rotation.y = yaw
-			add_child(mi)
+	for q in 4:
+		var side := Basis(Vector3.UP, q * PI * 0.5)
+		_drift(at + side * Vector3(-width * 0.5, 0, width * 0.5), at + side * Vector3(width * 0.5, 0, width * 0.5), side * Vector3(0, 0, 1), 0.7, 0.8)
 
 
 ## Wall torch from the kit; `at` is on the wall face, `yaw` points out of the wall.
@@ -487,7 +632,10 @@ func _window(at: Vector3, yaw: float, w := 1.2, h := 2.2) -> void:
 
 func _lower() -> void:
 	var squash := Transform3D(Basis.from_scale(Vector3(1, HEIGHT, 1)), Vector3.ZERO)
+	_draw_stones(squash)
 	for node in get_children():
+		if node.has_meta("drawn"):
+			continue
 		if node is StaticBody3D:
 			var shape := node.get_child(0) as CollisionShape3D
 			var half: Vector3 = (shape.shape as BoxShape3D).size * 0.5
@@ -516,11 +664,16 @@ const LITE := "res://assets/city_lite/dwarf_%s.glb"
 
 static var _lite_meshes := {}
 
-## The light shape of one mesh of a kit file, by node name ("" = the first).
+## The pieces that stand by the hundred and keep their shape when thinned; every other model is used as delivered (the engine's
+## own distance levels lighten those).
+const THINNED := ["ruined_wall", "ruined_floor", "ruined_pillar", "ruined_arch", "stone_rubble"]
+
+
+## The shape of one mesh of a kit file, by node name ("" = the first).
 static func _lite(id: String, part: String) -> Mesh:
 	var key := id + "/" + part
 	if not _lite_meshes.has(key):
-		var scene := (load(LITE % id) as PackedScene).instantiate()
+		var scene := (load((LITE if id in THINNED else KIT) % id) as PackedScene).instantiate()
 		for found in scene.find_children("*", "MeshInstance3D", true, false):
 			if part == "" or found.name == part:
 				_lite_meshes[key] = (found as MeshInstance3D).mesh
@@ -644,7 +797,12 @@ func build_gate() -> void:
 	_clad(Vector3(0, 0, 5.8), 32.0, 13.0, PI, [[0.0, 7.0, 11.0]])
 	_surround(Vector3(0, 0, 8.2), 7.0, 10.1)
 	_surround(Vector3(0, 0, 5.8), 7.0, 10.1, PI)
-	_banner(Vector3(-5.0, 17.5, 8.3), 0.0, 2.4, 7.0)
+	_fragment("guardian_statue", Vector3(0, 11.0, 8.5), 10.5, 0.6, 1.0)
+	_box(Vector3(0, 10.75, 8.7), Vector3(4.6, 0.5, 1.4), CARVED, false)
+	for x in [-1.7, 1.7]:
+		_box(Vector3(x, 10.2, 8.5), Vector3(0.8, 0.7, 1.0), TRIM, false)
+	_drift(Vector3(-15.0, 0, 8.6), Vector3(-4.4, 0, 8.6), Vector3(0, 0, 1), 1.8)
+	_drift(Vector3(4.4, 0, 8.6), Vector3(14.0, 0, 8.6), Vector3(0, 0, 1), 2.2, 1.5)
 	_torch(Vector3(-5.2, 3.0, 8.6), 0.0)
 	_torch(Vector3(5.2, 3.0, 8.6), 0.0)
 	_model("guardian_statue", Vector3(-6.8, 0, 10.8), 8.5, 0.0)
@@ -661,9 +819,9 @@ func _t(h: float) -> float:
 func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dictionary, pointed := false, sealed := false) -> void:
 	var h := _t(height)
 	var head := _t(minf(height * 0.62, 5.6))
-	_floor(x0, x1, z0, z1, 0.03)
+	_floor(x0, x1, z0, z1, 0.11)
 	# the cave floor must not show between the flags indoors
-	_whole_box(Vector3((x0 + x1) * 0.5, 0.05, (z0 + z1) * 0.5), Vector3(x1 - x0 - 1.0, 0.06, z1 - z0 - 1.0), FLOOR, false, 0.0)
+	_whole_box(Vector3((x0 + x1) * 0.5, 0.04, (z0 + z1) * 0.5), Vector3(x1 - x0 - 1.0, 0.06, z1 - z0 - 1.0), DARK, false, 0.0)
 	for side in ["w", "e", "n", "s"]:
 		var along_z: bool = side == "w" or side == "e"
 		var a := z0 if along_z else x0
@@ -700,6 +858,15 @@ func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dic
 		whole = false
 		_clad(base + out, b - a, h, out_yaw, gaps_out)
 		_clad(base - out, b - a - 1.0, h, out_yaw + PI, gaps_in)
+		var run_x := Basis(Vector3.UP, out_yaw) * Vector3(1, 0, 0)
+		var normal := Basis(Vector3.UP, out_yaw) * Vector3(0, 0, 1)
+		var half := (b - a) * 0.5
+		var door_at: float = doors[side][0] * flip if doors.has(side) else 0.0
+		var door_half: float = doors[side][1] * 0.5 + 0.6 if doors.has(side) else 0.0
+		for stretch in ([[-half, door_at - door_half], [door_at + door_half, half]] if doors.has(side) else [[-half, half]]):
+			if stretch[1] - stretch[0] > 0.8:
+				_drift(base + normal * 0.8 + run_x * stretch[0], base + normal * 0.8 + run_x * stretch[1], normal, 1.5)
+				_drift(base - normal * 0.7 + run_x * stretch[0], base - normal * 0.7 + run_x * stretch[1], -normal, 0.8, 0.45)
 		# cornice and brackets outside
 		_box(base + out + Vector3(0, h + 0.25, 0), Vector3(b - a + 1.4, 0.6, 1.0), TRIM, false, out_yaw)
 		var run := Basis(Vector3.UP, out_yaw) * Vector3((b - a) * 0.5 - 0.6, 0, 0)
@@ -730,7 +897,6 @@ func build_courtyard() -> void:
 	_stub(Vector3(-3.0, 0, -18.0), _t(3.0), 0.0)
 	_window(Vector3(1.0, _t(2.2), -17.0), 0.0)
 	_window(Vector3(5.0, _t(2.2), -17.0), 0.0)
-	_banner(Vector3(3.0, _t(4.8), -17.0), 0.0, 1.6, 3.6)
 	# three guardians on plinths, one of them down
 	for z in [-3.5, 12.0]:
 		var x: float = 16.0 + absf(z - 5.5) * 0.25
@@ -738,6 +904,10 @@ func build_courtyard() -> void:
 		_collider(Vector3(x, _t(0.6), z), Vector3(2.0, _t(1.2), 2.0))
 		_model("guardian_statue", Vector3(x, _t(1.2), z), _t(3.6), -PI * 0.5)
 	_fallen_statue(Vector3(16.0, 0, 5.5), -PI * 0.5)
+	_fallen_head(Vector3(-6.5, 0, 1.5), 10.0, -1.22, 0.42)
+	_toppled_column(Vector3(2.5, 0, -8.5), 1.25, 4, 1.4)
+	_drift(Vector3(-3.4, 0, 9.4), Vector3(3.4, 0, 9.4), Vector3(0, 0, 1), 1.0)
+	_drift(Vector3(-1.5, 0, -17.0), Vector3(7.0, 0, -17.0), Vector3(0, 0, 1), 1.8, 1.3)
 	_rubble(Vector3(-9.0, 0, 13.0), 1.6, 9)
 	_rubble(Vector3(8.0, 0, -15.0), 1.2, 7)
 	_lower()
@@ -751,10 +921,12 @@ func build_throne_hall() -> void:
 	_floor(63.5, 68.5, -9.0, -2.5, _t(0.4), TRIM)
 	_floor(64.5, 68.5, -8.0, -3.5, _t(0.8), TRIM)
 	for x in [47.0, 54.0, 61.0]:
-		_banner(Vector3(x, _t(9.0), -10.4), 0.0, 1.8, 5.5)
 		_torch(Vector3(x + 3.0, _t(2.6), -10.4), 0.0)
 	_model("guardian_statue", Vector3(46.0, 0, -8.6), _t(5.5), 0.0)
 	_model("guardian_statue", Vector3(46.0, 0, 8.6), _t(5.5), PI)
+	_toppled_column(Vector3(51.0, 0, 3.4), 1.9, 3, 1.5)
+	_fallen_head(Vector3(60.5, 0, 3.0), 6.5, -0.7, -0.8)
+	_drift(Vector3(63.5, 0, -2.3), Vector3(68.5, 0, -2.3), Vector3(0, 0, 1), 0.9)
 	_rubble(Vector3(52.0, 0, 7.8), 1.0, 7)
 	_lower()
 
@@ -807,6 +979,11 @@ func build_sanctuary() -> void:
 		_piece("stone_sarcophagus", "", Vector3(x, 0, -58.8), Vector3(3.0, 1.8, 1.6))
 		_collider(Vector3(x, 0.9, -58.8), Vector3(3.0, 1.8, 1.6))
 		_torch(Vector3(x, _t(2.6), -60.4), 0.0)
+	for x in [-8.4, 8.4]:
+		for z in [-47.0, -52.0]:
+			_model("stone_sarcophagus", Vector3(x, 0, z), 1.5, PI * 0.5 * signf(x))
+			_model("stone_urn" if z < -50.0 else "stone_jar", Vector3(x * 1.08, 0, z + 2.0), 1.0, z)
+	_toppled_column(Vector3(2.6, 0, -47.0), -0.5, 2, 1.0)
 	_model("guardian_statue", Vector3(-3.6, 0, -41.4), _t(4.6), 0.0)
 	_model("guardian_statue", Vector3(3.6, 0, -41.4), _t(4.6), 0.0)
 	_lower()
@@ -842,6 +1019,9 @@ func _buttress(at: Vector3, yaw: float, height: float) -> void:
 		_box(foot + Vector3(0, h * 0.5, 0), Vector3(t[2], h, t[3]), STONE, t[0] == 0.0, yaw)
 		_clad(foot + turn * Vector3(0, 0, t[3] * 0.5), t[2], h, yaw)
 		_box(foot + Vector3(0, h, 0), Vector3(t[2] + 0.3, 0.3, t[3] + 0.25), TRIM, false, yaw)
+	var along := turn * Vector3(1, 0, 0)
+	var out := turn * Vector3(0, 0, 1)
+	_drift(at + out * 1.6 - along, at + out * 1.6 + along, out, 1.0)
 
 
 ## The workshop's front: an arcade of heavy piers, a gallery over it, and a stepped crown above the way in.
@@ -900,8 +1080,14 @@ func build_workshop() -> void:
 		_piece("stone_pedestal", "", Vector3(x, 0, 56.8), Vector3(2.4, _t(0.5), 2.4))
 		_collider(Vector3(x, _t(0.25), 56.8), Vector3(2.2, _t(0.5), 2.2))
 	_model("guardian_statue", Vector3(-7.0, _t(0.5), 56.8), _t(3.0), PI)
-	_stone(Vector3(-11.0, _t(0.5), 56.8), Vector3(1.4, _t(1.1), 1.2), 0.2)
-	_stone(Vector3(-3.0, _t(0.5), 56.8), Vector3(1.5, _t(1.9), 1.3), -0.15)
+	_fragment("guardian_statue", Vector3(-11.0, _t(0.5), 56.8), _t(3.0), 0.0, 0.34, PI)
+	_whole_box(Vector3(-11.0, _t(0.5) + _t(1.5), 56.8), Vector3(1.35, _t(1.0), 1.1), STONE.darkened(0.1), false, 0.12)
+	_fragment("guardian_statue", Vector3(-3.0, _t(0.5), 56.8), _t(3.0), 0.0, 0.62, PI)
+	_whole_box(Vector3(-3.0, _t(0.5) + _t(2.25), 56.8), Vector3(1.0, _t(0.75), 0.9), STONE.darkened(0.1), false, -0.2)
+	for t in [[-11.6, 50.2, 1.45], [-11.2, 53.4, 1.75]]:
+		_model("stone_table", Vector3(t[0], 0, t[1]), 1.15, PI * 0.5)
+		_fragment("guardian_statue", Vector3(t[0], _t(1.15), t[1]), t[2] * 1.5, 0.66, 1.0, PI * 0.5 + t[1])
+	_fallen_head(Vector3(-5.5, 0, 49.0), 4.6, 2.4, 1.2)
 	for p in [Vector3(10.6, 0, 45.0), Vector3(10.6, 0, 46.6), Vector3(9.2, 0, 44.6)]:
 		_model("stone_barrel", p, 1.3, p.x)
 	_torch(Vector3(-1.0, _t(2.6), 59.4), PI)
@@ -930,9 +1116,27 @@ func build_panel(width: float) -> void:
 
 ## One paving stone lying flat on the ground at height `at.y`. It has no collision, so it must not stand above the cave floor.
 func pave(at: Vector3, size: Vector2, yaw: float) -> void:
-	var mi := _piece("ruined_floor", "", at - Vector3(0, 0.22, 0), Vector3(size.x, 0.25, size.y), yaw)
-	if mi != null:
+	if _into_rock(at + Vector3(0, 0.25, 0), true) < 1.15:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	var turn := Basis(Vector3.UP, yaw)
+	# a few irregular flags, one often missing
+	var split := rng.randf_range(0.38, 0.62)
+	var parts := [[-0.5, split - 0.5, -0.5, 0.0], [split - 0.5, 0.5, -0.5, rng.randf_range(-0.15, 0.15)], [-0.5, 0.5, 0.0, 0.5]]
+	parts[2][2] = maxf(parts[0][3], parts[1][3])
+	for p in parts:
+		if rng.randf() < 0.16:
+			continue
+		var flag := Vector3((p[1] - p[0]) * size.x - 0.07, 0.2, (p[3] - p[2]) * size.y - 0.07)
+		var mi := MeshInstance3D.new()
+		mi.mesh = CityStone.block(rng.randi_range(0, CityStone.VARIANTS - 1), true)
+		mi.material_override = _mat(FLOOR)
+		var lean := Basis(Vector3.RIGHT, rng.randf_range(-0.025, 0.025)) * Basis(Vector3.BACK, rng.randf_range(-0.025, 0.025))
+		mi.transform = Transform3D(turn * lean * Basis.from_scale(flag), at + turn * Vector3((p[0] + p[1]) * 0.5 * size.x, -0.06, (p[2] + p[3]) * 0.5 * size.y))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.set_meta("paving", true)
+		add_child(mi)
 
 
 ## A low kerb or a loose block of dressed stone.
@@ -946,7 +1150,7 @@ func build_support(half: float, broken: bool) -> void:
 	_pillar(Vector3(-half, 0, 0), 4.4, 1.0)
 	_pillar(Vector3(half, 0, 0), 1.8 if broken else 4.4, 1.0)
 	if broken:
-		_whole_box(Vector3(half - 0.5, 0.35, 2.0), Vector3(4.2, 0.7, 0.9), TRIM, true, 0.35)
+		_toppled_column(Vector3(half - 0.2, 0, 1.2), 0.25, 2, 0.9)
 	else:
 		_whole_box(Vector3(0, 4.75, 0), Vector3(half * 2.0 + 1.4, 0.8, 1.1), TRIM, false, 0.0)
 		_whole_box(Vector3(0, 4.2, 0), Vector3(half * 2.0 - 0.8, 0.35, 0.9), CARVED, false, 0.0)

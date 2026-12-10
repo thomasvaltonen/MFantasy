@@ -3,7 +3,7 @@ extends Node3D
 ## The dead dwarf city of area r4 (docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md): stonework, water, bridges, the old roads and the
 ## carvings, placed on the cave that tools/gen_city_cave.gd shaped. The plan comes from the area data (`def.city`).
 
-const AMBIENT := 0.3   # the stone is open to the light that falls from the cracks: never as black as the tunnels elsewhere
+const AMBIENT := 0.55   # the stone is open to the light that falls from the cracks: never as black as the tunnels elsewhere
 const FALL_Y := -3.2   # below this the player is in the water or the chasm and is carried back to solid ground
 ## Floors of the buildings and their porches (x, z, width, depth): the loose road stones and paving stay outside them.
 const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3, 23.0, 19.0), Rect2(34.5, -28.7, 27.0, 23.0), Rect2(61.5, 7.0, 14.0, 13.0)]
@@ -69,7 +69,8 @@ func _ready() -> void:
 	_kit(sites["gate"] + Vector3(17.0, 0, 0), -PI * 0.5).build_gate()   # its front faces the way in
 	_kit(sites["courtyard"], 0.0).build_courtyard()
 	# the builders keep the coordinates of the approved grey layout
-	_kit(sites["workshop"] - Vector3(0, 0, 52), 0.0).build_workshop()
+	var forge := _kit(sites["workshop"] - Vector3(0, 0, 52), 0.0)
+	forge.build_workshop()
 	_kit(sites["sanctuary"] - Vector3(0, 0, -52), 0.0).build_sanctuary()
 	_kit(sites["throne"] - Vector3(56, 0, 0), 0.0).build_throne_hall()
 	_kit(sites["treasure"] - Vector3(94, 0, 0), 0.0).build_treasure_room()
@@ -83,6 +84,9 @@ func _ready() -> void:
 	_rubble()
 	_remains(sites)
 	_lights(sites)
+	for kit in get_children():
+		if kit is DwarfMasonry:
+			(kit as DwarfMasonry).combine(32.0 if kit == _loose else 0.0)
 
 
 func _v(a: Array) -> Vector3:
@@ -167,14 +171,15 @@ func _indoors(x: float, z: float) -> bool:
 
 ## The floor height under a whole paving stone, or -INF where it would stick out over a dip, a pool or an edge.
 func _flat_ground(x: float, z: float, near_y: float, size: Vector2, yaw: float) -> float:
-	var mid := _ground(x, z, near_y)
+	var mid: float = region.cave.sdf.floor_y(x, z, near_y + 0.8, near_y - 0.8)
 	if mid == -INF:
 		return -INF
 	var turn := Basis(Vector3.UP, yaw)
 	for sx in [-0.5, 0.5]:
 		for sz in [-0.5, 0.5]:
-			var corner := turn * Vector3(size.x * sx, 0, size.y * sz)
-			if absf(_ground(x + corner.x, z + corner.z, near_y) - mid) > 0.08:
+			# no need to search for the ground under a corner: it is level if there is rock just below and air just above
+			var corner := Vector3(x, mid, z) + turn * Vector3(size.x * sx, 0, size.y * sz)
+			if region.cave.sdf.air(corner + Vector3(0, -0.09, 0)) <= 0.0 or region.cave.sdf.air(corner + Vector3(0, 0.09, 0)) > 0.0:
 				return -INF
 	return mid
 
@@ -310,9 +315,14 @@ func _rubble() -> void:
 func _lights(sites: Dictionary) -> void:
 	var fill := DirectionalLight3D.new()   # a faint slanting light, as in the approved block-out: the shapes of rock and stone stay readable
 	fill.rotation_degrees = Vector3(-38, 55, 0)
-	fill.light_color = Color(0.55, 0.65, 0.85)
-	fill.light_energy = 0.28
+	fill.light_color = Color(0.72, 0.74, 0.8)
+	fill.light_energy = 0.4
 	add_child(fill)
+	var bounce := DirectionalLight3D.new()   # from the other side, fainter and warmer: without it half of every building is one flat shape
+	bounce.rotation_degrees = Vector3(-24, -130, 0)
+	bounce.light_color = Color(0.85, 0.74, 0.62)
+	bounce.light_energy = 0.2
+	add_child(bounce)
 	for s in plan["sites"]:
 		var l := OmniLight3D.new()
 		l.position = sites[s[0]] + Vector3(3, 4.0 + float(s[3]) * 0.65, -2)

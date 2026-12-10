@@ -13,6 +13,9 @@ const VIEWS := [
 	["workshop_east", Vector3(7.0, 2.0, 36.0), Vector3(-6, 6, 49.0)],
 	["workshop_chimney", Vector3(6.0, 2.0, 42.0), Vector3(-4, 9, 53)],
 	["workshop_walk", Vector3(-24, 1.7, 26.0), Vector3(-10, 5, 40)],
+	["workshop_forge", Vector3(-12.0, 1.8, 42.0), Vector3(-10, 1.8, 49.5)],
+	["workshop_golem", Vector3(-16.0, 1.8, 43.5), Vector3(-23, 1.8, 50.0)],
+	["workshop_spill", Vector3(-19.5, 1.7, 24.0), Vector3(-25.5, 2.5, 32.0)],
 	["workshop_inside", Vector3(-13, 2.0, 38.5), Vector3(-16, 2, 50.0)],
 	["sanctuary", Vector3(1.5, 1.7, -49.5), Vector3(12, 8, -67.5)],
 	["throne", Vector3(27, 1.7, -17.2), Vector3(48, 3, -17.2)],
@@ -57,5 +60,10 @@ func _ready() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(folder) + "/%s.png" % v[0])
-		print("SHOT %s draw calls %d triangles %d" % [v[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		var started := Time.get_ticks_usec()
+		for _f in 60:
+			await get_tree().process_frame
+		var ms := (Time.get_ticks_usec() - started) / 60000.0
+		print("SHOT %s draw calls %d triangles %d frame %.1f ms" % [v[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ms])
 	get_tree().quit()
