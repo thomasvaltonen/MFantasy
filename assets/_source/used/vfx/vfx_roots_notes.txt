@@ -1,0 +1,1 @@
+vfx_roots.png: OpenAI ImageGen (built-in image_gen tool; exact model ID unavailable). Atlas alignment and preview: Python with Pillow.

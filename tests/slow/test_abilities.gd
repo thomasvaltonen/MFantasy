@@ -109,6 +109,8 @@ func test_root_holds_a_creature_in_place() -> void:
 	await _frames(30)   # settle onto the floor first
 	e.root(3.0)
 	assert_gt(e.rooted_t, 2.5)
+	var roots := e.get_children().filter(func(c: Node) -> bool: return c is RootFx)
+	assert_eq(roots.size(), 1, "the roots are drawn on the held creature")
 	e.state = Enemy.S.CHASE
 	var from := e.global_position
 	await _frames(60)
