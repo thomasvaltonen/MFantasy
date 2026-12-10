@@ -134,6 +134,8 @@ func learn_speed(id: String) -> float:
 	var mine := route()
 	if routes.is_empty() or mine in routes:
 		return 1.0
+	if bool(defs[id]["learn"].get("exclusive", false)):
+		return 0.0   # only its own route can learn it
 	return 0.5 if mine == "" else 0.25
 
 
@@ -143,7 +145,10 @@ func _learn(counter: String, delta: float) -> void:
 		var l: Variant = defs[id].get("learn")
 		if not (l is Dictionary) or str(l["counter"]) != counter or skills.owns(id) or skills.consumed(id):
 			continue
-		var share := float(learning.get(id, 0.0)) + delta * learn_speed(id) / float(l["need"])
+		var speed := learn_speed(id)
+		if speed <= 0.0:
+			continue
+		var share := float(learning.get(id, 0.0)) + delta * speed / float(l["need"])
 		if share >= 0.999:
 			learning.erase(id)
 			skills.grant(id)

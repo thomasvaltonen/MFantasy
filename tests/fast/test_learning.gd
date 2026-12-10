@@ -10,7 +10,7 @@ func before_each() -> void:
 
 func test_route_decides_the_speed() -> void:
 	assert_eq(run.learn_speed("blood_rush"), 0.5, "before the first evolution")
-	assert_eq(run.learn_speed("venom_breath"), 1.0, "anyone")
+	assert_eq(run.learn_speed("venom_breath"), 0.0, "only the magic route")
 	run.force_evolve("goblin_shadow")
 	assert_eq(run.learn_speed("blood_rush"), 0.25, "another route")
 	assert_eq(run.learn_speed("predator_sight"), 1.0)
@@ -34,3 +34,16 @@ func test_progress_adds_up_to_the_skill_and_survives_saving() -> void:
 func test_magic_form_grants_the_fireball() -> void:
 	run.force_evolve("goblin_spore")
 	assert_true(run.skills.owns("fireball"))
+
+
+func test_magic_only_skills_are_not_learned_elsewhere() -> void:
+	run.force_evolve("goblin_brute")
+	run.add_counter("ate_from_spider", 20.0)
+	assert_false(run.skills.owns("venom_breath"))
+	assert_false(run.learning.has("venom_breath"))
+	var mage := RunState.new(DataDB.balance, DataDB.skills, DataDB.forms, DataDB.items)
+	mage.force_evolve("goblin_spore")
+	mage.add_counter("ate_from_spider", 5.0)
+	mage.add_counter("slain_young_golem", 6.0)
+	assert_true(mage.skills.owns("venom_breath"))
+	assert_true(mage.skills.owns("summon_elemental"))

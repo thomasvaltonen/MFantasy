@@ -79,6 +79,7 @@ var _noise_override_t := 0.0
 var _cooldowns: Dictionary = {}  # taito-id -> jäljellä oleva aika
 var _poison_cloud: Dictionary = {}
 var _buffs: Array = []  # {mods: Dictionary, until: float}
+var _summon: FireElemental
 var _lust: Dictionary = {}   # running bloodlust: its buff, effect data and start time
 var _still_t := 0.0          # crouched without moving (predator's sight)
 var _sight_ready_at := 0.0
@@ -1159,6 +1160,9 @@ func _use_active(slot: int) -> void:
 		return
 	var id: String = ids[slot]
 	var a: Dictionary = run.defs[id]["active"]
+	if a["effect"]["type"] == "summon" and _summon != null and is_instance_valid(_summon) and not _summon.is_dead:
+		_command_summon()   # already out: the same key points it at a target, free
+		return
 	if float(_cooldowns.get(id, 0.0)) > 0.0:
 		return
 	var mp_need := run.skills.mp_cost(id, float(a["mp"]))   # hinta halpenee osaamisen myötä
@@ -1187,6 +1191,10 @@ func _use_active(slot: int) -> void:
 			_effect_fireball(eff, scale)
 		"spit":
 			_effect_spit(eff, scale)
+		"root":
+			_effect_root(eff, scale)
+		"summon":
+			_effect_summon(eff, scale)
 		"lunge":
 			_effect_lunge(eff, scale)
 		"poison_burst":
@@ -1401,8 +1409,8 @@ func _tick_lust() -> void:
 	Events.message.emit("[The bloodlust drains away. You are exhausted.]", "warn")
 
 
-## Where the crosshair points, pulled onto an enemy that is close to it.
-func _aim_point(range_m: float, from: Vector3) -> Vector3:
+## The enemy under or very near the crosshair.
+func _aim_enemy(range_m: float, from: Vector3) -> Enemy:
 	var eye := _camera.global_position
 	var look := -_camera.global_transform.basis.z
 	var best: Enemy = null
@@ -1416,8 +1424,16 @@ func _aim_point(range_m: float, from: Vector3) -> Vector3:
 		if d > best_dot and from.distance_to(mid) <= range_m:
 			best_dot = d
 			best = e
+	return best
+
+
+## Where the crosshair points, pulled onto an enemy that is close to it.
+func _aim_point(range_m: float, from: Vector3) -> Vector3:
+	var best := _aim_enemy(range_m, from)
 	if best != null:
 		return best.global_position + Vector3.UP * best.body_height * 0.5
+	var eye := _camera.global_position
+	var look := -_camera.global_transform.basis.z
 	var reach := range_m + eye.distance_to(from)
 	var seen := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + look * reach, 1))
 	return seen["position"] if not seen.is_empty() else eye + look * reach
@@ -1458,6 +1474,46 @@ func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
 	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
 	Sfx.play_at("hit", at, 4.0, 0.0, 0.7)
 	Awareness.broadcast(get_tree(), "noise", at, self, "")
+
+
+func _effect_root(eff: Dictionary, scale: float) -> void:
+	var aimed := _aim_enemy(float(eff["range"]), global_position + Vector3.UP * body_height())
+	var at: Vector3 = aimed.global_position if aimed != null else _ground_aim(float(eff["range"]))["land"]
+	var radius := float(eff["radius"])
+	var zone := _make_signature_zone(at, radius, PI, 0.0, Color(0.35, 0.5, 0.12))
+	var fade := zone.create_tween()
+	fade.tween_method(zone.set_strength, 0.8, 0.0, 0.7)
+	fade.tween_callback(zone.queue_free)
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and not e.is_dead and e.global_position.distance_to(at) <= radius + e.body_radius:
+			e.root(float(eff["time"]) * scale)
+	stand_up()
+	_play("Punch_Cross", 1.5, 0.05, true)
+	_anim_lock = 0.35
+	Sfx.play_at("step_stone", at, 4.0, 0.0, 0.6)
+
+
+func _effect_summon(eff: Dictionary, scale: float) -> void:
+	var world := get_parent()
+	var region: Variant = world.get("region")
+	var host: Node = region if region is Node else world
+	var at: Vector3 = _ground_aim(float(eff["range"]))["land"]
+	var hp_value := (float(eff["hp"]) + run.stat("max_mp") * 0.5) * scale
+	var damage := (float(eff["damage"]) + run.stat("magic") * float(eff["magic_scale"])) * scale
+	_summon = FireElemental.summon(host, str(region.id) if region is Node else "", self, at + Vector3(0, 0.15, 0), hp_value, damage, float(eff["time"]))
+	stand_up()
+	_play("Punch_Cross", 1.2, 0.05, true)
+	_anim_lock = 0.45
+	Sfx.play_at("swing_heavy", at, 3.0, 0.0, 0.55)
+
+
+func _command_summon() -> void:
+	var target := _aim_enemy(30.0, global_position + Vector3.UP * body_height())
+	if target == null:
+		return
+	_summon.command(target)
+	_burst_sprite("fire_burst", target.global_position + Vector3.UP * (target.body_height + 0.3), 0.8)
 
 
 func _burst_sprite(sheet: String, at: Vector3, size: float) -> void:

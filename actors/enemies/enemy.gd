@@ -606,6 +606,11 @@ func _physics_process(delta: float) -> void:
 			_shield.visible = false
 		return   # paikallaan seisova: ei törmäyslaskentaa (lattia ei muutu)
 	_step_up()
+	if rooted_t > 0.0:
+		rooted_t -= delta
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_want = Vector3.ZERO   # held, not stuck: the anti-stuck checks must not slip it free
 	if _lod_scale > 1.0:
 		velocity.x *= _lod_scale
 		velocity.z *= _lod_scale
@@ -615,9 +620,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		move_and_slide()
 	Separation.resolve(self, delta)
-	_check_stall(delta)
-	_check_unstuck(delta)
-	_check_stranded(delta)
+	if rooted_t <= 0.0:
+		_check_stall(delta)
+		_check_unstuck(delta)
+		_check_stranded(delta)
 	_update_visuals(delta)
 
 
@@ -2762,6 +2768,18 @@ func force_stagger() -> void:
 	_stagger_t = 0.0
 
 
+var rooted_t := 0.0   ## held by roots: cannot move, can still strike what is in reach
+
+
+## Giants tear free, large creatures are held half as long.
+func root(seconds: float) -> void:
+	if is_dead or is_giant:
+		return
+	var held := seconds * (0.5 if str(cfg.get("size", "")) == "large" else 1.0)
+	rooted_t = maxf(rooted_t, held)
+	RootFx.hold(self, body_radius, held)
+
+
 func apply_poison(dps: float, dur: float) -> void:
 	if is_dead:
 		return
@@ -3636,15 +3654,16 @@ func _tick_scent_investigation(delta: float) -> void:
 
 func _tick_hunt(delta: float) -> void:
 	_t += delta
-	if provoked and _can_notice_player():   # only being struck by the player breaks off a fight: alarms and aggro memory do not (7.12.2026)
+	var on_summon := _prey != null and is_instance_valid(_prey) and _prey.is_in_group("summons")   # drawn off by the player's summon
+	if provoked and not on_summon and _can_notice_player():   # only being struck by the player breaks off a fight: alarms and aggro memory do not (7.12.2026)
 		_notice()
 		return
 	if _investigating_scent:
 		_tick_scent_investigation(delta)
 		return
 	var w: Dictionary = DataDB.survival["war"]
-	var tired := _war and (_t > float(w["giveup_s"]) or global_position.distance_to(_war_from) > float(w["leash"]))
-	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or _t > 14.0 or _is_resting() or tired:
+	var tired := _war and not on_summon and (_t > float(w["giveup_s"]) or global_position.distance_to(_war_from) > float(w["leash"]))
+	if _prey == null or not is_instance_valid(_prey) or _prey.is_dead or (_t > 14.0 and not on_summon) or _is_resting() or tired:
 		if _war:
 			_end_war()
 		state = S.IDLE

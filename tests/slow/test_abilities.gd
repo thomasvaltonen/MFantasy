@@ -101,3 +101,42 @@ func test_predator_sight_marks_creatures_when_still() -> void:
 	assert_eq(e.get_children().filter(func(n: Node) -> bool: return n is PreyMist).size(), 1)
 	player._sneak_toggle = false
 	e.free()
+
+
+func test_root_holds_a_creature_in_place() -> void:
+	var e := _target(4.0)
+	e.set_physics_process(true)
+	await _frames(30)   # settle onto the floor first
+	e.root(3.0)
+	assert_gt(e.rooted_t, 2.5)
+	e.state = Enemy.S.CHASE
+	var from := e.global_position
+	await _frames(60)
+	assert_lt(Vector2(e.global_position.x - from.x, e.global_position.z - from.z).length(), 0.25)
+	e.free()
+
+
+func test_summon_follows_draws_enemies_and_attacks_the_pointed_target() -> void:
+	var e := _target(4.0)
+	player._effect_summon(DataDB.skills["summon_elemental"]["active"]["effect"], 1.0)
+	var s: FireElemental = player._summon
+	assert_not_null(s)
+	assert_false(s.is_in_group("enemies"), "the player's blows pass it by")
+	s.global_position = player.global_position + Vector3(1.5, 0.2, 0)
+	await _frames(10)
+	e.set_physics_process(true)
+	e.state = Enemy.S.CHASE
+	await _frames(40)
+	assert_eq(e._prey, s, "an enemy after the player turns on the summon")
+	s.command(e)
+	var before := e.hp
+	await _frames(240)
+	assert_lt(e.hp, before, "it strikes the target")
+	s.global_position = player.global_position + Vector3(60, 0, 0)
+	await _frames(5)
+	assert_lt(s.global_position.distance_to(player.global_position), 5.0, "left behind it comes back to the player")
+	s.vanish()
+	await _frames(3)
+	assert_ne(e.state, Enemy.S.HUNT, "released when the summon is gone")
+	e.free()
+

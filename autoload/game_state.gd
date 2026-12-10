@@ -343,6 +343,8 @@ func _on_enemy_killed(enemy: Node) -> void:
 	if run == null:
 		return
 	_count("kills")
+	if enemy.get("monster_id") != null:
+		_count("slain_" + str(enemy.monster_id))
 	var now := Time.get_ticks_msec()
 	if now - _last_kill_ms <= QUICK_KILL_MS:
 		_count("quick_kills")

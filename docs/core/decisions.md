@@ -746,3 +746,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 **10.12.2026: kolme perusreittiä ja kykyjärjestelmän 1. vaihe (käyttäjä).** Voima, varjo ja taika; linjat eivät ristiin. Suomu- ja kerääjähaara (5 muotoa) poistettu. Taika yhtyy yhä varjon myöhäisiin muotoihin, kunnes taialla on omat (4 uutta muotoa). Verenhimo ja myrkkysylky korvaavat kaksi vanhaa lähitaitoa.
 
 **10.12.2026: kääpiökaupunki viety peliin (käyttäjä: siirry seuraavaan vaiheeseen itsenäisesti).** r4 korvattu kokonaan; vanha rauniokortteli poistettu. Holvi siirretty kaupunkiin mekanismeineen. r4:n golemit hyökkäävät kaikkien muiden kimppuun (vain r4). Agentin valinnat: huonejako, golemien vartiopaikat, 7 veistoksen tekstit, ei vahinkoa veteen putoamisesta, pieni taustavalo alueelle (hyväksytyn massamallin ilme).
+
+**10.12.2026: kutsuttu tulielementti seuraa pelaajaa (käyttäjä).** Seuraajien poisto (16.11.) ei koske pelaajan omaa kutsua: peli oli silloin aivan erilainen. Kutsulla on kohdistus ja se vetää pelaajaan kiinnittyneet viholliset. Ei vielä toteutettu.

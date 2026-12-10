@@ -2801,5 +2801,36 @@
    "range": 18
   },
   "_comment": "4.12.2026: käyttäjän paketti assets/_source/forest_guardian_owner (CC0), muunnos tools/convert_forest_guardian.py (aseet pois), UAL-riggaus data/autorig.json forest_guardian (body_h: pitkä pää)"
+ },
+ "fire_elemental": {
+  "kind": "scene",
+  "ual": true,
+  "scene": "res://assets/summons/fire_elemental_rigged.scn",
+  "scale": 12.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "yaw": 180,
+  "move_ref": 3,
+  "anims": {
+   "idle": "mx_Idle",
+   "walk": "Walk",
+   "jog": "mx_Running",
+   "sprint": "mx_Running",
+   "telegraph": "mx_Orc_attack",
+   "hit": "Hit_Chest",
+   "death": "mx_Dead"
+  },
+  "loop": [
+   "Idle_FoldArms",
+   "mx_Idle",
+   "Walk",
+   "mx_Running"
+  ],
+  "strike_at": 0.8,
+  "attack_len": 1.6,
+  "arm_spread": 18
  }
 }

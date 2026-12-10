@@ -560,11 +560,11 @@
   }
  },
  "venom_breath": {
-  "class": "survival",
+  "class": "magic",
   "name": "Venom Spit",
   "type": "active",
   "max_level": 10,
-  "desc": "You spit venom where you aim: the target is hurt and poisoned. Learned by eating spiders.",
+  "desc": "You spit venom where you aim: the target is hurt and poisoned.",
   "mastery": {
    "use_venom_breath": 3,
    "poison_hits": 0.5
@@ -586,7 +586,11 @@
   },
   "learn": {
    "counter": "ate_from_spider",
-   "need": 5
+   "need": 5,
+   "routes": [
+    "magic"
+   ],
+   "exclusive": true
   }
  },
  "lizard_scales": {
@@ -1442,6 +1446,67 @@
   },
   "mastery": {
    "kills_while_hidden": 1
+  }
+ },
+ "root_grasp": {
+  "class": "magic",
+  "name": "Root",
+  "type": "active",
+  "max_level": 10,
+  "desc": "Roots burst from the ground where you aim and hold what stands there. The biggest creatures tear free.",
+  "learn": {
+   "counter": "ate_glow_mushroom",
+   "need": 5,
+   "routes": [
+    "magic"
+   ],
+   "exclusive": true
+  },
+  "mastery": {
+   "use_root_grasp": 3
+  },
+  "active": {
+   "cooldown": 18,
+   "mp": 18,
+   "stamina": 0,
+   "effect": {
+    "type": "root",
+    "range": 12,
+    "radius": 2.5,
+    "time": 3.0
+   },
+   "scale_per_level": 0.05
+  }
+ },
+ "summon_elemental": {
+  "class": "magic",
+  "name": "Fire Elemental",
+  "type": "active",
+  "max_level": 10,
+  "desc": "A burning guardian that follows you and draws your enemies onto itself. Use the skill again to point it at a target.",
+  "learn": {
+   "counter": "slain_young_golem",
+   "need": 6,
+   "routes": [
+    "magic"
+   ]
+  },
+  "mastery": {
+   "use_summon_elemental": 3
+  },
+  "active": {
+   "cooldown": 45,
+   "mp": 35,
+   "stamina": 0,
+   "effect": {
+    "type": "summon",
+    "range": 6,
+    "time": 30,
+    "hp": 60,
+    "damage": 6,
+    "magic_scale": 0.6
+   },
+   "scale_per_level": 0.08
   }
  }
 }
