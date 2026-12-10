@@ -50,3 +50,9 @@ Agentin ehdotus toteutustavaksi (ei vielä vahvistettu):
 - Varjo: näkymättömyys, kaksoisolento, tyhjiöaskel, tyhjiöansa, kiipeysväijytys, saalistajan näkö.
 - Voima: maapiikit, karjaisu, kaivautuminen, saalistajan näkö.
 - Suomuhaara ehkä poistetaan (käyttäjä: lajin vaihtuminen sopii huonosti tarinaan; ei vielä toteutettu). Vaikuttaa neljään muotoon (goblin_scaled, crested, drakeblood, ancient); muille ei jää umpikujaa (orc -> warchief, warlord -> titan). Vanhat tallennukset vaativat siirtymän, mallit assets/_unused:iin.
+
+### Kolme perusreittiä (käyttäjä 10.12.2026; ei vielä toteutettu)
+- Taika, varjo ja voima ovat ainoat perusreitit, kullakin omat alahaarat. Varjolinjalta ei saa helposti vaihtaa takaisin voimalinjalle.
+- Taikataitoihin kuuluvat perustaidot tulipallo ja tuliseinä.
+- Seuraukset (agentin arvio): delver ja scaled pois perusreiteistä (orc jää voiman, slinger varjon alle); goblin_stone yhdistää nyt kaikki kolme ja johtaa warlordiin tai wraithiin (muoto säilyttää lähtölinjan); taikalinjalta puuttuvat omat 3. ja 4. tason muodot (nyt yhtyy varjoon: wraith, umbra), tarvitaan 2 uutta muotoa ja mallia; muotoja 22 -> 19.
+- Ehdotus: taikareitin 1. taso yleiseksi taikuriksi, alahaarat tuli ja sieni/loitsut. Tulipallo heti taikamuodon saadessa, tuliseinä opittava.
