@@ -107,6 +107,8 @@ func _ready() -> void:
 	cfg = DataDB.balance["player"]
 	combat = DataDB.balance["combat"]
 	run = GameState.run
+	if _windowed_debug_tool() and run.skills.owned.has("dark_sight"):
+		run.skills.owned["dark_sight"]["level"] = DEBUG_DARK_SIGHT   # captures must not be blinded by the dark
 	vitals = Vitals.new(run.stat("max_hp"), run.stat("max_stamina"), cfg["stamina_regen"], cfg["stamina_regen_delay"], run.stat("max_mp"), cfg["mp_regen"])
 	run.changed.connect(_refresh_derived)
 	run.progression.leveled.connect(_on_leveled)
@@ -474,7 +476,7 @@ func _build_camera() -> void:
 
 
 ## A developer scene run in a window (screenshots, previews): the character cannot die, so the window never ends on the death
-## screen. Headless measurement runs keep taking damage.
+## screen, and sees in the dark (DEBUG_DARK_SIGHT). Headless measurement runs keep taking damage.
 static func _windowed_debug_tool() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return false
@@ -542,6 +544,8 @@ func active_slots() -> Array:
 
 
 # --- Päivitys ---------------------------------------------------------------
+
+const DEBUG_DARK_SIGHT := 8
 
 var _explore_t := 0.0
 var _talk_hold := 0   ## physics frames left of holding the controls after a dialogue window closes

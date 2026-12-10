@@ -129,6 +129,9 @@ func _ready() -> void:
 	if is_giant:
 		add_to_group("giants")
 	add_to_group("enemies")
+	if OS.get_cmdline_user_args().has("--no-enemies"):   # look-only developer runs: nothing walks into the picture or acts
+		visible = false
+		set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	_eco_t = float(get_instance_id() % 50) * 0.01   # tilannetarkkailu hajautetaan vihollisten kesken (ei yhteistä piikkiä)
 	_lod_phase = int(get_instance_id() % 7)
 	collision_layer = 4
