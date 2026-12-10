@@ -736,3 +736,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 - 10.12.2026: aloitusalueen kivivuoteen valo ja kristalli poistettu (käyttäjä: kivet hehkuvat ilman syytä; valo vain, kun paikka perustelee sen).
 
 **10.12.2026: raunioiden tyyli ja tilat (käyttäjä).** Massamallin koko hyväksytty. Tyyli: kääpiömäinen, rapautuneempi ja pimeämpi. Suuri sali on valtaistuinsali; goottilaisuus vain pyhäkössä; lisää huoneita (mm. aarrekammio).
+
+**10.12.2026: r4 kuolleeksi kääpiökaupungiksi (käyttäjä).** Rauniot levitetään koko alueelle usean rakennuksen kokonaisuudeksi, piha keskellä, aarrehuone yhteen rakennuksista. Golemit ovat kääpiöiden luomuksia, jääneet vartiotilaan ja hyökkäävät kaikkien kimppuun, myös goblinien. Autio paikka: ei tulia. Suunnitelma `docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md`; kartta odottaa hyväksyntää.
