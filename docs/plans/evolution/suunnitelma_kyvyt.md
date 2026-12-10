@@ -43,3 +43,10 @@ Agentin ehdotus toteutustavaksi (ei vielä vahvistettu):
 - Varjo: pakotaidot ja ansa avaavat väijytysiskun.
 - Kiipeysväijytys varjohaaralle (iso liiketyö, luolan katto epäsäännöllinen); kuolleen esittäminen kaikille käytöksellä opittavana (halpa).
 - Puussa taika- ja varjohaara yhtyvät 3. tasolta (goblin_wraith, goblin_umbra): ehdotus pitää näin, myöhäinen muoto on kummankin suosikki.
+
+### Jako (käyttäjä 10.12.2026)
+- Kaikki: myrkkysylky, kuolleen esittäminen.
+- Taika: loitsut, elämän imeminen.
+- Varjo: näkymättömyys, kaksoisolento, tyhjiöaskel, tyhjiöansa, kiipeysväijytys, saalistajan näkö.
+- Voima: maapiikit, karjaisu, kaivautuminen, saalistajan näkö.
+- Suomuhaara ehkä poistetaan (käyttäjä: lajin vaihtuminen sopii huonosti tarinaan; ei vielä toteutettu). Vaikuttaa neljään muotoon (goblin_scaled, crested, drakeblood, ancient); muille ei jää umpikujaa (orc -> warchief, warlord -> titan). Vanhat tallennukset vaativat siirtymän, mallit assets/_unused:iin.
