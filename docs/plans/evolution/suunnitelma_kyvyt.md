@@ -56,3 +56,12 @@ Agentin ehdotus toteutustavaksi (ei vielä vahvistettu):
 - Taikataitoihin kuuluvat perustaidot tulipallo ja tuliseinä.
 - Seuraukset (agentin arvio): delver ja scaled pois perusreiteistä (orc jää voiman, slinger varjon alle); goblin_stone yhdistää nyt kaikki kolme ja johtaa warlordiin tai wraithiin (muoto säilyttää lähtölinjan); taikalinjalta puuttuvat omat 3. ja 4. tason muodot (nyt yhtyy varjoon: wraith, umbra), tarvitaan 2 uutta muotoa ja mallia; muotoja 22 -> 19.
 - Ehdotus: taikareitin 1. taso yleiseksi taikuriksi, alahaarat tuli ja sieni/loitsut. Tulipallo heti taikamuodon saadessa, tuliseinä opittava.
+
+### Alahaarat (10.12.2026; taian tuli/sieni käyttäjän hyväksymä, voima ja varjo agentin luonnos)
+- Rakenne: 1. evoluutio valitsee reitin, 2. alahaaran. Oppiminen: oma haara 1x, sisarhaara 2x, muut reitit 4x.
+- Voima / maa (crusher -> warlord): maapiikit, kaivautuminen, uusi idea kiven liikkumattomuus. Kestävä, hallitsee tilaa; hidas.
+- Voima / sota (orc -> warchief): karjaisu, uusi idea heitto (pienempi vihollinen). Aggressiivinen, pelko ja syöminen; heikko pakenemaan.
+- Varjo / metsästäjä (assassin -> stalker): näkymättömyys, kiipeysväijytys, saalistajan näkö (näkö myös voimalla). Yksi valtava isku; heikko huomattuna.
+- Varjo / tyhjiö (slinger -> wraith): tyhjiöaskel, tyhjiöansa, kaksoisolento. Harhautus, vaatii manaa. slinger sopii teemaan huonosti (heittäjä): nimi/malli tarkistettava.
+- Taika / tuli: tulipallo, tuliseinä, elämän imeminen sieni-haaralle; Taika / sieni: loitsut, elämän imeminen.
+- Muotomäärä korjattu: taialta puuttuu 4 muotoa (2. taso tuli, kaksi 3. tason muotoa, 4. taso), yhteensä 21 muotoa (aiempi arvio 19 oli väärä). Voima ja varjo eivät tarvitse uusia.
