@@ -110,6 +110,8 @@ var _ways := []      # [radius, kind, points (x, floor, z)] of every passage as 
 var _pools := []     # Vector3 of each room pool
 var _safe := Vector3.ZERO
 var _decks := []     # [middle, along, length] of each bridge
+var _hint: BandLabel
+var _spots := []     # PARTS plus one spot beside each kind of floor shape
 var _views := []     # extra screenshot views [stand, look at] on the new details
 
 
@@ -136,6 +138,7 @@ func _ready() -> void:
 	_rubble()
 	_remains()
 	_history(Vector3(-18.0, 0, -52.0), true, 3.0)
+	_floor_spots()
 	player = Player.new()
 	player.immortal = true
 	add_child(player)
@@ -143,9 +146,10 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var hint := BandLabel.new()
-	hint.text = "Block-out. PageUp / PageDown: next site. Close the window to quit."
+	_hint = hint
 	layer.add_child(hint)
 	hint.position = Vector2(24, 24)
+	_jump(0)
 	var args := OS.get_cmdline_user_args()
 	if args.has("--walk"):
 		_walk()
@@ -825,10 +829,27 @@ func _reach() -> void:
 	get_tree().quit(0 if missed == 0 else 1)
 
 
+## Jump spots in front of one example of each shape that stands on the floor.
+func _floor_spots() -> void:
+	_spots = PARTS.duplicate()
+	for e in [[0, "SHAPE: room pool"], [1, "SHAPE: raised ledge"], [3, "SHAPE: rock humps"], [2, "SHAPE: tilted plates"]]:
+		var c: Vector3 = CAVES[e[0]][0]
+		var a := _free_side(c)
+		var out := Vector3(cos(a), 0, sin(a))
+		var at := c - out * 5.0
+		var y := _ground(at.x, at.z, c.y)
+		at.y = (y if y > -INF else c.y) + 0.2
+		_spots.append([e[1], at, c + out * 5.0])
+	var q: Vector3 = SITES[1][1]
+	_spots.append(["SHAPE: courtyard basin (stand-in for a dry fountain)", q + Vector3(-8, 0.5, 6), q + Vector3(0, 1.5, 6)])
+
+
 func _jump(i: int) -> void:
-	_part = wrapi(i, 0, PARTS.size())
-	var at: Vector3 = PARTS[_part][1]
-	var look: Vector3 = PARTS[_part][2]
+	_part = wrapi(i, 0, _spots.size())
+	var at: Vector3 = _spots[_part][1]
+	var look: Vector3 = _spots[_part][2]
+	if _hint != null:
+		_hint.text = "%s   (%d / %d, PageUp / PageDown)" % [_spots[_part][0], _part + 1, _spots.size()]
 	_safe = Vector3.ZERO
 	player.global_position = at + Vector3.UP * 0.8
 	player.velocity = Vector3.ZERO
