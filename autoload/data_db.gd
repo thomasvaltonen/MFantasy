@@ -391,8 +391,10 @@ func _validate_survival() -> void:
 	for sid in survival.get("species_advantages", {}):
 		if not monsters.has(sid):
 			errors.append("survival.species_advantages: tuntematon laji '%s'" % sid)
-		if not survival.get("advantages", {}).has(survival["species_advantages"][sid]):
-			errors.append("survival.species_advantages.%s: tuntematon etu" % sid)
+		var kinds: Variant = survival["species_advantages"][sid]
+		for kind in (kinds if kinds is Array else [kinds]):
+			if not survival.get("advantages", {}).has(kind):
+				errors.append("survival.species_advantages.%s: tuntematon etu" % sid)
 	for aid in survival.get("advantages", {}):
 		if (survival["advantages"][aid].get("counters", []) as Array).is_empty():
 			errors.append("survival.advantages.%s: etu ilman vastakeinoa" % aid)

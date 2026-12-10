@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-10 - Taistelutuntuma ja vihollisten uudet kyvyt (käyttäjä pyysi)
+Päätös: osumat materiaaleittain (liha, kuori, luu, kivi, henki), nytkähdys jokaisesta iskusta, kuvan puristus raskaille ja tapoille, suuntaa näyttävä vahinkoreuna; hitstop pysyy pois. Viholliskyvyt: maapiikit (golemit), kaivautuminen (gekko), elämän imeminen (lich).
+Syy: käyttäjän työjärjestys 10.12.; kyvyt 10.12. kykyluonnoksen mukaan.
+Vaikutus: `combat_impact.gd`, `enemy_art.gd`, `survival.json`. Maapiikit eivät jää törmäysesteiksi (luonnoksessa jäivät): piikit olisivat voineet vangita pelaajan seinää vasten.
+
 ## 2026-12-10 - Spoilerisääntö poistettu (käyttäjä)
 Päätös: agentti puhuu käyttäjälle kaikesta sisällöstä nimeltä ja esittelee uuden tai muuttuvan sisällön hyväksyttäväksi.
 Syy: käyttäjä haluaa täyden tiedon ja päätösvallan.

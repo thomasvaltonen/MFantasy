@@ -559,7 +559,7 @@ func _physics_process(delta: float) -> void:
 	if _blink_mark != null and state != S.ADV:
 		_clear_blink_mark()
 		_blink_to = Vector3.INF
-	if _ability_node != null and state != S.ADV:   # interrupted
+	if (_ability_node != null or (_art != null and _art.kind != "")) and state != S.ADV:   # interrupted
 		_clear_ability()
 		_model.rotation.x = 0.0
 	if giant != null and provoked:
@@ -1666,8 +1666,24 @@ var _dread_t := 3.0
 var _dread_told := false
 
 
+var _adv_kind := ""   ## the ability being used or last used, when the species has several
+var _adv_turn := 0
+var _art: EnemyArt
+var buried := false    ## underground: cannot be struck or held
+
+
+func advantage_list() -> Array:
+	var v: Variant = DataDB.survival["species_advantages"].get(monster_id, "")
+	if v is Array:
+		return v
+	return [] if str(v) == "" else [str(v)]
+
+
 func advantage() -> String:
-	return str(DataDB.survival["species_advantages"].get(monster_id, ""))
+	if _adv_kind != "":
+		return _adv_kind
+	var list := advantage_list()
+	return "" if list.is_empty() else str(list[0])
 
 
 func _adv_cfg() -> Dictionary:
@@ -1681,9 +1697,21 @@ func _has_los_to_player() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## A species with several abilities takes them in turn, skipping one that does not fit the moment.
 func _try_advantage(dist: float) -> bool:
-	if advantage() == "" or is_giant:
+	var list := advantage_list()
+	if list.is_empty() or is_giant:
 		return false
+	for i in list.size():
+		_adv_kind = str(list[(_adv_turn + i) % list.size()])
+		if _try_one_advantage(dist):
+			_adv_turn += i + 1
+			return true
+	_adv_kind = ""
+	return false
+
+
+func _try_one_advantage(dist: float) -> bool:
 	var a := _adv_cfg()
 	if _adv_cd < 0.0:
 		_adv_cd = float(a["initial_s"]) * GameState.rng.randf_range(0.7, 1.3)
@@ -1694,6 +1722,8 @@ func _try_advantage(dist: float) -> bool:
 	if advantage() == "leap" and _clear_cached < float(a["min_clearance"]):   # matala katto estää ponnahduksen
 		return false
 	if advantage() == "blink" and not _plan_blink(a):
+		return false
+	if advantage() in ["spikes", "burrow"] and absf(_player.global_position.y - global_position.y) > 1.2:
 		return false
 	if advantage() == "charge" and (absf(_player.global_position.y - global_position.y) > 1.0 or not _strike_clear()):
 		return false
@@ -1708,6 +1738,11 @@ func _try_advantage(dist: float) -> bool:
 	if advantage() == "charge" or advantage() == "call":
 		_adv_cd = float(a["cooldown_s"])   # an interrupted one still has to recover
 		_begin_ability(a)
+	if advantage() in EnemyArt.KINDS:
+		_adv_cd = float(a["cooldown_s"])
+		if _art == null:
+			_art = EnemyArt.new(self)
+		_art.begin(advantage(), a)
 	return true
 
 
@@ -1749,6 +1784,8 @@ func _begin_ability(a: Dictionary) -> void:
 
 
 func _clear_ability() -> void:
+	if _art != null:
+		_art.clear()
 	if _ability_node != null and is_instance_valid(_ability_node):
 		_ability_node.queue_free()
 	_ability_node = null
@@ -1883,6 +1920,9 @@ func _tick_adv(delta: float) -> void:
 		return
 	var a := _adv_cfg()
 	_adv_t += delta
+	if advantage() in EnemyArt.KINDS:
+		_art.tick(delta, a)
+		return
 	var tele := float(a["telegraph_s"])
 	if _adv_t < tele:
 		_stop(delta)
@@ -2298,7 +2338,7 @@ func is_unaware() -> bool:
 
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false, attacker: Node = null) -> void:
-	if is_dead:
+	if is_dead or buried:
 		return
 	calm_t = 0.0
 	madness_kind = ""
@@ -2376,7 +2416,10 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var interrupts := heavy and amount >= eff_poise
 	var light_ok := ratio <= float(pz["light_stagger_max_ratio"])   # kevyt isku horjauttaa vain oman kokoista tai pienempää
 	var staggers := (interrupts if attacking else (heavy or light_ok))
-	if state == S.ADV and advantage() == "call" and melee != null and melee._atk_heavy and not side:
+	if state == S.ADV and advantage() == "drain" and attacker is Player and not side:
+		DamageNumber.spawn(get_parent(), _head(), "BROKEN", "sneak")
+		_stun(float(_adv_cfg()["stun_s"]))
+	elif state == S.ADV and advantage() == "call" and melee != null and melee._atk_heavy and not side:
 		DamageNumber.spawn(get_parent(), _head(), "SILENCED", "sneak")
 		_stun(float(_adv_cfg()["stun_s"]))
 	elif staggers and not immune and not side and not blocked:
@@ -2591,7 +2634,7 @@ func appraise_lines(level: int) -> Array:
 	if level >= 4 and monster_id in (DataDB.survival["guard"]["species"] as Array):
 		lines.append("Edge: guard")
 	if level >= 4 and advantage() != "":
-		lines.append("Edge: %s" % {"leap": "short leap", "ranged": "ranged attack", "charge": "charge", "call": "calls for help"}.get(advantage(), "?"))
+		lines.append("Edge: %s" % ", ".join(advantage_list().map(func(k: String) -> String: return str({"leap": "short leap", "ranged": "ranged attack", "charge": "charge", "call": "calls for help", "blink": "vanishing step", "spikes": "ground spikes", "burrow": "burrowing", "drain": "life drain"}.get(k, "?")))))
 	if level >= 4:
 		lines.append(str(cfg["appraise_weakness"]))
 	if level >= 5:
@@ -2793,7 +2836,7 @@ var rooted_t := 0.0   ## held by roots: cannot move, can still strike what is in
 
 ## Giants tear free, large creatures are held half as long.
 func root(seconds: float) -> void:
-	if is_dead or is_giant:
+	if is_dead or is_giant or buried:
 		return
 	var held := seconds * (0.5 if str(cfg.get("size", "")) == "large" else 1.0)
 	rooted_t = maxf(rooted_t, held)

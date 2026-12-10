@@ -32,6 +32,30 @@ func _ready() -> void:
 	await _frames(30)
 	var e := _enemy("rattling_skeleton", spot)
 	e.set_physics_process(false)
+	if OS.get_cmdline_user_args().has("--arts"):
+		e.free()
+		for spec in [["golem_large", "spikes", 0.9, 1.45], ["marsh_rat", "burrow", 1.4, 2.7], ["grave_lich", "drain", 0.8, 1.8]]:
+			var foe := _enemy(spec[0], spot)
+			foe.set_physics_process(false)
+			await _frames(30)
+			foe._player = player
+			foe._adv_kind = spec[1]
+			foe.state = Enemy.S.ADV
+			foe._art = EnemyArt.new(foe)
+			foe._art.begin(spec[1], foe._adv_cfg())
+			var t := 0.0
+			for shot in [spec[2], spec[3]]:
+				while t < float(shot) and foe.state == Enemy.S.ADV:
+					t += 1.0 / 60.0
+					foe._art.tick(1.0 / 60.0, foe._adv_cfg())
+					foe.move_and_slide()
+					await get_tree().physics_frame
+				await _frames(8 if foe.state != Enemy.S.ADV else 0)
+				await _snap("%s_%d" % [spec[1], int(float(shot) * 10)])
+			foe.free()
+			await _frames(200)
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--combat"):
 		var near := player.global_position + (spot - player.global_position).normalized() * 2.0
 		e.free()

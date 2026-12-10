@@ -177,6 +177,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Taistelutuntuma (10.12., pelitestaamatta):** osuma näyttää ja kuulostaa kohteen mukaiselta (`actors/combat_impact.gd`, data `survival.json` `impact`: liha, kuori, luu, kivi, henki), jokainen pelaajan isku nytkäyttää kohdetta, raskas isku ja tappo puristavat kuvaa (`Fx.punch`), punainen reuna näyttää iskun suunnan (`ui/hurt_edge.gd`), uusilla taidoilla omat äänet (`tools/synth_sfx.py`). Hitstop pysyy pois.
 
+- **Vihollisten uudet kyvyt (10.12., pelitestaamatta):** maapiikit (Moss Golem ja Stone Bearer), kaivautuminen (Magma Gecko) ja elämän imeminen (Grave Lich, vuorottelee ammuksen kanssa); `actors/enemies/enemy_art.gd`, data `survival.json` `advantages`, laji voi saada listan kykyjä. Testi `tests/slow/test_enemy_arts.gd`. Pelaaja ei vielä opi näitä.
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 
 - **Kykyjärjestelmä (`docs/plans/evolution/suunnitelma_kyvyt.md`):** 1. vaihe tehty; seuraavaksi pelitesti, sitten maapiikit ja muut taidot, alahaarat ja taian 4 uutta muotoa (mallit puuttuvat), taitojen animaatiokuvat (käyttäjä tekee Codexilla).

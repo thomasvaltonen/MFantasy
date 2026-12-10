@@ -211,6 +211,9 @@
   "speed_factor_max": 1.6
  },
  "advantages": {
+  "spikes": {"_comment": "10.12.2026: a line of stone spikes bursts from the ground toward the player; step off the line.", "range_min": 3.0, "range_max": 9.0, "cooldown_s": 14, "initial_s": 4, "telegraph_s": 1.2, "length": 9.5, "width": 1.6, "damage_mult": 1.1, "hold_s": 2.5, "counters": ["sidestep"]},
+  "burrow": {"_comment": "10.12.2026: digs in, a mound of soil hunts the player, then the ground bulges and it bursts out.", "range_min": 3.5, "range_max": 10.0, "cooldown_s": 14, "initial_s": 5, "telegraph_s": 0.8, "speed": 6.0, "travel_s": 2.2, "warn_s": 0.55, "radius": 1.3, "damage_mult": 1.3, "counters": ["strike while it digs", "move off the mark"]},
+  "drain": {"_comment": "10.12.2026: a red thread that pulls health into the caster; strike it, or get out of sight or range.", "range_min": 2.5, "range_max": 8.0, "cooldown_s": 16, "initial_s": 3, "telegraph_s": 1.0, "duration_s": 3.0, "tick_s": 0.5, "damage_mult": 0.18, "heal_mult": 3.0, "break_range": 11.0, "stun_s": 1.2, "counters": ["any strike", "cover", "distance"]},
   "leap": {
    "range_min": 3.5,
    "range_max": 7.5,
@@ -285,10 +288,10 @@
   "skirmisher": "leap",
   "slag_spider": "ranged",
   "wyvern": "ranged",
-  "grave_lich": "ranged",
+  "grave_lich": ["drain", "ranged"],
   "horned_boneguard": "charge",
   "hooded_skeleton": "call",
-  "glow_spider": "ranged"
+  "glow_spider": "ranged", "earth_golem": "spikes", "golem_large": "spikes", "marsh_rat": "burrow"
  },
  "rest": {
   "key_hint": "Z lepo",
