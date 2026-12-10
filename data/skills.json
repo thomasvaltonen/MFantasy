@@ -561,29 +561,32 @@
  },
  "venom_breath": {
   "class": "survival",
-  "name": "Venom Breath",
+  "name": "Venom Spit",
   "type": "active",
   "max_level": 10,
-  "desc": "You blow out a poisonous cloud: nearby enemies are poisoned. Costs MP.",
-  "unlock": {
-   "counter": "ate_from_spider",
-   "gte": 12
-  },
+  "desc": "You spit venom where you aim: the target is hurt and poisoned. Learned by eating spiders.",
   "mastery": {
    "use_venom_breath": 3,
    "poison_hits": 0.5
   },
   "active": {
-   "cooldown": 16,
-   "mp": 12,
-   "stamina": 0,
+   "cooldown": 8,
+   "mp": 0,
+   "stamina": 12,
    "effect": {
-    "type": "poison_burst",
-    "radius": 3.6,
+    "type": "spit",
+    "range": 14,
+    "speed": 16,
+    "damage": 3,
     "dps": 3.0,
-    "duration": 5.0
+    "duration": 5.0,
+    "splash": 1.2
    },
    "scale_per_level": 0.1
+  },
+  "learn": {
+   "counter": "ate_from_spider",
+   "need": 5
   }
  },
  "lizard_scales": {
@@ -908,38 +911,49 @@
  },
  "blood_rush": {
   "class": "strength",
-  "name": "Blood Rush",
+  "name": "Bloodlust",
   "type": "active",
   "max_level": 10,
-  "desc": "More devastating for a moment, and some of the damage is restored as health. Costs MP.",
-  "unlock": {
-   "counter": "hits_landed",
-   "gte": 120
-  },
+  "desc": "For a while your blows come faster and harder, and every kill prolongs it. You cannot sneak, and you tire afterwards.",
   "mastery": {
    "use_blood_rush": 3,
    "hits_landed": 0.1
   },
   "active": {
-   "cooldown": 22,
-   "mp": 12,
-   "stamina": 0,
+   "cooldown": 25,
+   "mp": 0,
+   "stamina": 20,
    "effect": {
-    "type": "buff",
-    "time": 8,
+    "type": "bloodlust",
+    "time": 10,
+    "extend": 3,
+    "longest": 20,
     "glow": [
      0.9,
      0.1,
      0.15
     ],
     "mods": {
-     "damage_mult": 0.22,
-     "life_steal": 0.1
+     "damage_mult": 0.25,
+     "speed_mult": 0.12,
+     "attack_speed_mult": 0.2
+    },
+    "exhaust_time": 6,
+    "exhaust": {
+     "stamina_regen_mult": -0.5,
+     "speed_mult": -0.12
     }
    },
-   "scale_per_level": 0.1
+   "scale_per_level": 0.05
   },
-  "hidden": true
+  "hidden": true,
+  "learn": {
+   "counter": "quick_kills",
+   "need": 4,
+   "routes": [
+    "strength"
+   ]
+  }
  },
  "battle_howl": {
   "class": "strength",
@@ -1382,6 +1396,52 @@
   },
   "effects": {
    "stone_damage": 1.0
+  }
+ },
+ "fireball": {
+  "class": "magic",
+  "name": "Fireball",
+  "type": "active",
+  "max_level": 10,
+  "desc": "A burning shot that bursts where it lands. Its light and roar give you away.",
+  "form_skill": true,
+  "retroactive_form_grant": true,
+  "mastery": {
+   "use_fireball": 3
+  },
+  "active": {
+   "cooldown": 6,
+   "mp": 12,
+   "stamina": 0,
+   "effect": {
+    "type": "fireball",
+    "range": 18,
+    "speed": 13,
+    "damage": 4,
+    "magic_scale": 1.0,
+    "radius": 1.8,
+    "knockback": 4
+   },
+   "scale_per_level": 0.1
+  }
+ },
+ "predator_sight": {
+  "class": "shadow",
+  "name": "Predator's Sight",
+  "type": "passive",
+  "max_level": 10,
+  "no_slot": true,
+  "desc": "Crouch and keep still: for a moment you sense where creatures are, even through rock.",
+  "learn": {
+   "counter": "kills_while_hidden",
+   "need": 4,
+   "routes": [
+    "shadow",
+    "strength"
+   ]
+  },
+  "mastery": {
+   "kills_while_hidden": 1
   }
  }
 }

@@ -742,3 +742,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 **10.12.2026: taitoja ei osteta (käyttäjä).** Kaikki taidot opitaan tekemällä; ainoa ostettava taito (frenzy) ja "Learnable skills" -sarake poistettu. Taitopisteillä kehitetään yhä opittuja taitoja. Vanhat tallennukset saavat 5 pistettä takaisin.
 
 **10.12.2026: taitokirjaston selaus (käyttäjä).** Pois suodattimet "voi kehittää", "voi yhdistää" ja "käytössä"; aktiivinen/passiivinen omaksi suodattimeksi; taidoille neljä luokkaa ja "New" klikkaamattomille. Luokat ovat agentin valinta: kolme reittiä ja selviytyminen.
+
+**10.12.2026: kolme perusreittiä ja kykyjärjestelmän 1. vaihe (käyttäjä).** Voima, varjo ja taika; linjat eivät ristiin. Suomu- ja kerääjähaara (5 muotoa) poistettu. Taika yhtyy yhä varjon myöhäisiin muotoihin, kunnes taialla on omat (4 uutta muotoa). Verenhimo ja myrkkysylky korvaavat kaksi vanhaa lähitaitoa.

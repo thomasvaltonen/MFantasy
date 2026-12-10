@@ -287,7 +287,8 @@
   "wyvern": "ranged",
   "grave_lich": "ranged",
   "horned_boneguard": "charge",
-  "hooded_skeleton": "call"
+  "hooded_skeleton": "call",
+  "glow_spider": "ranged"
  },
  "rest": {
   "key_hint": "Z lepo",

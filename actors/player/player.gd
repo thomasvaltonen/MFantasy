@@ -79,6 +79,9 @@ var _noise_override_t := 0.0
 var _cooldowns: Dictionary = {}  # taito-id -> jäljellä oleva aika
 var _poison_cloud: Dictionary = {}
 var _buffs: Array = []  # {mods: Dictionary, until: float}
+var _lust: Dictionary = {}   # running bloodlust: its buff, effect data and start time
+var _still_t := 0.0          # crouched without moving (predator's sight)
+var _sight_ready_at := 0.0
 var _skill_def: Dictionary = {}
 var _skill_t := 0.0
 var _skill_dir := Vector3.ZERO
@@ -586,6 +589,8 @@ func _physics_process(delta: float) -> void:
 	_appraise_cd = maxf(0.0, _appraise_cd - delta)
 	for id in _cooldowns.keys():
 		_cooldowns[id] = maxf(0.0, _cooldowns[id] - delta)
+	_tick_lust()
+	_tick_predator_sight(delta)
 	var expired := _buffs.size()
 	_buffs = _buffs.filter(func(b: Dictionary) -> bool: return b["until"] > _clock)
 	if _buffs.size() != expired:
@@ -699,6 +704,8 @@ func _tick_move(delta: float) -> void:
 		floor_snap_length = 0.55
 	if Input.is_action_just_pressed("sneak"):
 		_sneak_toggle = not _sneak_toggle
+	if not _lust.is_empty():
+		_sneak_toggle = false   # bloodlust: no sneaking
 	sneaking = _sneak_toggle
 	if sneaking != _club_sneak and _em == null:
 		_club_sneak = sneaking
@@ -820,6 +827,9 @@ func _start_attack(kind: String, ambush: Enemy = null) -> void:
 			a["knockback"] = float(base["knockback"]) * float(base["finisher_knockback_mult"])
 			a["shake"] = base["finisher_shake"]
 			a["lunge_speed"] = 4.5
+	var haste := 1.0 + mod("attack_speed_mult")
+	a["windup"] = float(a["windup"]) / haste
+	a["recovery"] = float(a["recovery"]) / haste
 	_atk = a
 	_atk_t = 0.0
 	_atk_hit_done = false
@@ -1171,6 +1181,12 @@ func _use_active(slot: int) -> void:
 			_effect_burst(eff, scale)
 		"buff":
 			_effect_buff(eff, scale)
+		"bloodlust":
+			_effect_bloodlust(eff, scale)
+		"fireball":
+			_effect_fireball(eff, scale)
+		"spit":
+			_effect_spit(eff, scale)
 		"lunge":
 			_effect_lunge(eff, scale)
 		"poison_burst":
@@ -1351,6 +1367,122 @@ func _effect_scare(eff: Dictionary, scale: float) -> void:
 			en.scare_from(self, float(eff["seconds"]) * scale)
 	_noise_override = DataDB.balance["noise"]["combat"] * 1.4
 	_noise_override_t = 0.8
+
+
+func _effect_bloodlust(eff: Dictionary, scale: float) -> void:
+	_effect_buff(eff, scale)
+	_lust = {"buff": _buffs.back(), "eff": eff, "start": _clock}
+	stand_up()
+	if not Events.enemy_killed.is_connected(_on_lust_kill):
+		Events.enemy_killed.connect(_on_lust_kill)
+
+
+func _on_lust_kill(_enemy: Node) -> void:
+	if _lust.is_empty():
+		return
+	var longest: float = float(_lust["start"]) + float(_lust["eff"]["longest"])
+	_lust["buff"]["until"] = minf(float(_lust["buff"]["until"]) + float(_lust["eff"]["extend"]), longest)
+
+
+## Bloodlust ends in exhaustion.
+func _tick_lust() -> void:
+	if _lust.is_empty() or float(_lust["buff"]["until"]) > _clock:
+		return
+	var eff: Dictionary = _lust["eff"]
+	_lust = {}
+	_buffs.append({"mods": eff["exhaust"], "until": _clock + float(eff["exhaust_time"])})
+	Events.message.emit("[The bloodlust drains away. You are exhausted.]", "warn")
+
+
+## Where the crosshair points, pulled onto an enemy that is close to it.
+func _aim_point(range_m: float, from: Vector3) -> Vector3:
+	var eye := _camera.global_position
+	var look := -_camera.global_transform.basis.z
+	var best: Enemy = null
+	var best_dot := 0.985
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.is_dead:
+			continue
+		var mid := e.global_position + Vector3.UP * e.body_height * 0.5
+		var d := (mid - eye).normalized().dot(look)
+		if d > best_dot and from.distance_to(mid) <= range_m:
+			best_dot = d
+			best = e
+	if best != null:
+		return best.global_position + Vector3.UP * best.body_height * 0.5
+	var reach := range_m + eye.distance_to(from)
+	var seen := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + look * reach, 1))
+	return seen["position"] if not seen.is_empty() else eye + look * reach
+
+
+func _cast(range_m: float, speed: float, color: Color, light: bool) -> SkillProjectile:
+	var from := global_position + Vector3.UP * body_height() * 0.75
+	var to := _aim_point(range_m, from)
+	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+	if flat != Vector3.ZERO:
+		facing = atan2(-flat.x, -flat.z)
+		from += flat * 0.4
+	stand_up()
+	_play("Punch_Cross", 1.7, 0.05, true)
+	_anim_lock = 0.35
+	return SkillProjectile.launch(get_parent(), from, to, speed, color, light)
+
+
+func _effect_fireball(eff: Dictionary, scale: float) -> void:
+	var damage := (float(eff["damage"]) + run.stat("magic") * float(eff["magic_scale"])) * scale
+	var ball := _cast(float(eff["range"]), float(eff["speed"]), Color(1.0, 0.45, 0.1), true)
+	ball.struck.connect(func(at: Vector3, _direct: Enemy) -> void: _explode_fire(at, damage, eff))
+	Sfx.play_at("swing_heavy", global_position, 2.0, 0.0, 0.7)
+	_noise_override = DataDB.balance["noise"]["combat"] * 1.2
+	_noise_override_t = 0.8
+
+
+func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
+	var radius := float(eff["radius"])
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.is_dead:
+			continue
+		if (e.global_position + Vector3.UP * e.body_height * 0.5).distance_to(at) <= radius + e.body_radius:
+			e.take_hit(damage, at, float(eff["knockback"]), true, false, false, self)
+			Events.dealt_damage.emit(damage)
+	_spawn_ring(at, radius, Color(1.0, 0.45, 0.1))
+	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
+	Sfx.play_at("hit", at, 4.0, 0.0, 0.7)
+	Awareness.broadcast(get_tree(), "noise", at, self, "")
+
+
+func _effect_spit(eff: Dictionary, scale: float) -> void:
+	var shot := _cast(float(eff["range"]), float(eff["speed"]), Color(0.45, 0.9, 0.25), false)
+	shot.struck.connect(func(at: Vector3, direct: Enemy) -> void:
+		if direct != null:
+			var damage := float(eff["damage"]) * scale
+			direct.take_hit(damage, global_position, 1.0, false, false, false, self)
+			Events.dealt_damage.emit(damage)
+		for n in get_tree().get_nodes_in_group("enemies"):
+			var e := n as Enemy
+			if e != null and not e.is_dead and (e == direct or e.global_position.distance_to(at) <= float(eff["splash"]) + e.body_radius):
+				e.apply_poison(float(eff["dps"]) * scale, float(eff["duration"]))
+				Events.counter.emit("poison_hits", 1.0)
+		_spawn_ring(at, float(eff["splash"]), Color(0.45, 0.9, 0.25)))
+	Sfx.play_at("swing_light", global_position, 0.0, 0.0, 1.4)
+
+
+## Predator's sight: crouched and motionless for a moment, nearby creatures show as red mist through rock.
+func _tick_predator_sight(delta: float) -> void:
+	if not run.skills.owns("predator_sight") or not sneaking or Vector2(velocity.x, velocity.z).length() > 0.3:
+		_still_t = 0.0
+		return
+	_still_t += delta
+	if _still_t < 2.0 or _clock < _sight_ready_at:
+		return
+	_sight_ready_at = _clock + 8.0
+	var reach := 14.0 + 1.5 * run.skills.level("predator_sight")
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and not e.is_dead and global_position.distance_to(e.global_position) <= reach:
+			PreyMist.show_on(e, e.body_radius, e.body_height, 4.0)
 
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:

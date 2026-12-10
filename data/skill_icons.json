@@ -71,6 +71,8 @@
     "high_ground": "high_ground",
     "deep_lungs": "deep_lungs",
     "second_wind": "second_wind",
+    "fireball": "endurance_05",
+    "predator_sight": "senses_11",
     "stone_strike": "stone_strike"
   },
   "pending": []

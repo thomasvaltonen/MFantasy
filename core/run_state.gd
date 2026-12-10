@@ -20,6 +20,7 @@ var discovered: Dictionary = {}
 static var start_form := "goblin_baby"
 var form_id: String = start_form
 var form_history: Array = [start_form]
+var learning: Dictionary = {}   ## skill id -> share learned by doing (0..1)
 var seen_forms: Dictionary = {}  # muodot, joiden ehdot ovat joskus täyttyneet tällä kierroksella
 var stat_table: Dictionary = {}  # {stat: {base, growth}}, muuttuu evoluutiossa
 var hunger: float = 0.0
@@ -122,7 +123,33 @@ func add_counter(counter: String, delta: float = 1.0) -> void:
 	counters[counter] = float(counters.get(counter, 0.0)) + delta
 	var c := ctx(true)
 	skills.on_counter(counter, delta, c)
+	_learn(counter, delta)
 	_check_evolution_ready(c)
+
+
+## How fast the player picks up a skill with a `learn` block: full speed on a route it belongs to (or if it belongs to everyone),
+## half before the first evolution, a quarter on another route.
+func learn_speed(id: String) -> float:
+	var routes: Array = defs[id]["learn"].get("routes", [])
+	var mine := route()
+	if routes.is_empty() or mine in routes:
+		return 1.0
+	return 0.5 if mine == "" else 0.25
+
+
+## Progress is kept as a share of the whole, so it carries over an evolution that changes the speed.
+func _learn(counter: String, delta: float) -> void:
+	for id in defs:
+		var l: Variant = defs[id].get("learn")
+		if not (l is Dictionary) or str(l["counter"]) != counter or skills.owns(id) or skills.consumed(id):
+			continue
+		var share := float(learning.get(id, 0.0)) + delta * learn_speed(id) / float(l["need"])
+		if share >= 0.999:
+			learning.erase(id)
+			skills.grant(id)
+		else:
+			learning[id] = share
+			message.emit("[Learning %s: %d%%]" % [name_of(id), roundi(share * 100.0)], "skill")
 
 
 ## Lajin kaadoilla ei ole XP-alennusta. Jokainen tappo käyttää täyden palkinnon.

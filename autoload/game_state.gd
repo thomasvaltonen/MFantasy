@@ -11,6 +11,8 @@ var noise_pos := Vector3.ZERO   # viimeisin taistelun ääni (lepopaikan turvall
 var noise_t := -1.0e9
 var run_started_msec: int = 0
 var kills: int = 0
+var _last_kill_ms := -1000000
+const QUICK_KILL_MS := 10000   ## a kill this soon after the previous one counts as quick
 var run: RunState
 var world: WorldState
 var intro_pending := false   # uusi maailma: intro pelataan pelin omassa maailmassa (World lukee ja nollaa tämän)
@@ -341,6 +343,10 @@ func _on_enemy_killed(enemy: Node) -> void:
 	if run == null:
 		return
 	_count("kills")
+	var now := Time.get_ticks_msec()
+	if now - _last_kill_ms <= QUICK_KILL_MS:
+		_count("quick_kills")
+	_last_kill_ms = now
 	if world != null and enemy.get("monster_id") != null and not enemy.get("killed_by_enemy"):
 		Factions.on_member_killed(world, str(enemy.monster_id))
 	var sz := str(enemy.cfg.get("size", "")) if enemy.get("cfg") != null else ""

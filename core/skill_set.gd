@@ -58,7 +58,7 @@ func kind_of(id: String) -> String:
 
 ## Aloitustaidot (start) ovat aina käytössä eivätkä vie paikkaa.
 func is_permanent(id: String) -> bool:
-	return bool(defs[id].get("start", false))
+	return bool(defs[id].get("start", false)) or bool(defs[id].get("no_slot", false))
 
 
 func slot_limit(kind: String) -> int:
@@ -129,7 +129,7 @@ func on_counter(counter: String, delta: float, ctx: Dictionary) -> void:
 
 func check_unlocks(ctx: Dictionary) -> void:
 	for id in defs:
-		if owned.has(id) or _consumed(id):
+		if owned.has(id) or consumed(id):
 			continue
 		var u: Variant = defs[id].get("unlock")
 		if u is Dictionary and Conditions.evaluate(u, ctx):
@@ -215,7 +215,7 @@ func merge(id: String) -> bool:
 
 
 ## Onko taito sulautunut omistettuun yhdistettyyn taitoon (ei avaudu uudelleen).
-func _consumed(id: String) -> bool:
+func consumed(id: String) -> bool:
 	for oid in owned:
 		var m: Variant = defs[oid].get("merge")
 		if m is Dictionary and id in m["from"]:

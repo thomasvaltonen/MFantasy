@@ -33,7 +33,7 @@ const ATTACK_KEYS := ["cost", "damage", "windup", "recovery", "range", "half_arc
 const LIGHT_KEYS := ["combo_len", "combo_window", "finisher_damage_mult", "finisher_knockback_mult", "finisher_windup", "finisher_recovery", "finisher_range_bonus", "finisher_shake"]
 const HEAVY_KEYS := ["armor_windup", "armor_knockback_mult", "ring_radius"]
 const PLAYER_KEYS := ["form_name", "mp_regen", "stamina_regen", "stamina_regen_delay", "walk_speed", "run_speed", "sneak_speed", "accel", "turn_speed", "sprint_cost_per_s", "dodge_cost", "dodge_speed", "dodge_time", "dodge_iframes", "stagger_time", "light", "heavy"]
-const ACTIVE_EFFECTS := ["burst", "lunge", "buff", "poison_burst", "heal", "scare", "poison_cloud", "decoy_noise", "interrupt_arc"]
+const ACTIVE_EFFECTS := ["burst", "lunge", "buff", "poison_burst", "heal", "scare", "poison_cloud", "decoy_noise", "interrupt_arc", "bloodlust", "fireball", "spit"]
 
 
 func _ready() -> void:
@@ -156,8 +156,10 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 		errors.append("%s: tuntematon class" % ctx)
 	if s.get("type", "") not in ["active", "passive"]:
 		errors.append("%s: tuntematon type" % ctx)
-	if not (s.has("start") or s.has("unlock") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
-		errors.append("%s: taidolla ei ole avaustapaa (start/unlock)" % ctx)
+	if not (s.has("start") or s.has("unlock") or s.has("learn") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
+		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/learn)" % ctx)
+	if s.has("learn"):
+		_require(s["learn"], ["counter", "need"], ctx + ".learn")
 	if s.has("merge"):
 		_require(s["merge"], ["from", "level"], ctx + ".merge")
 		for src in s["merge"].get("from", []):
