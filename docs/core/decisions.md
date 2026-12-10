@@ -734,3 +734,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 
 **10.12.2026: rauniot ovat pääosin ehjä rakennus (käyttäjä).** Vain vähän rapautumista; sisällä pitäisi tuntua kävelevänsä rakennuksessa eikä rakennusten sisällä luolaa pitäisi näkyä. Ulkotiloissa (pihat, sillat, kujat) luola kuuluu näkyviin (käyttäjän tarkennus). Korvaa 7.12. rauniokorttelin suunnan. Referenssit `docs/plans/world/Ruins/`.
 - 10.12.2026: aloitusalueen kivivuoteen valo ja kristalli poistettu (käyttäjä: kivet hehkuvat ilman syytä; valo vain, kun paikka perustelee sen).
+
+**10.12.2026: raunioiden tyyli ja tilat (käyttäjä).** Massamallin koko hyväksytty. Tyyli: kääpiömäinen, rapautuneempi ja pimeämpi. Suuri sali on valtaistuinsali; goottilaisuus vain pyhäkössä; lisää huoneita (mm. aarrekammio).

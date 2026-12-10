@@ -1,19 +1,22 @@
 extends Node3D
-## Walkable grey-box of the new ruins layout (user 10.12.2026, references docs/plans/world/Ruins/): approach bridge and courtyard
-## show the cave, building interiors never do. Round arches everywhere, pointed arches only in the sanctuary wing.
+## Walkable block-out of the new ruins layout, second pass (dwarven, worn, dark) (user 10.12.2026, references docs/plans/world/Ruins/): approach bridge and courtyard
+## show the cave, building interiors never do. Angular dwarven openings everywhere, pointed arches only in the sanctuary wing.
 ## Plain shapes only: judge size, layout and light, not detail. Not part of the game or the export.
 ## Run: godot --path . debug/ruins_blockout.tscn          (PageUp / PageDown jumps between the parts)
 ##      godot --path . debug/ruins_blockout.tscn -- --shots <folder>
 ##      godot --path . debug/ruins_blockout.tscn -- --walk            (walks the route and reports where it stops)
 
-const SLICES := 24
+const SLICES := 20
 ## [name, stand position, look-at point]
 const PARTS := [
 	["Approach", Vector3(0, 0, 31), Vector3(0, 6, 8)],
 	["Courtyard", Vector3(0, 0, 4), Vector3(0, 8, -34)],
-	["Great hall", Vector3(0, 1.6, -37), Vector3(0, 7, -74)],
+	["Throne room", Vector3(0, 1.6, -37), Vector3(0, 7, -74)],
 	["Sanctuary", Vector3(13, 1.6, -58), Vector3(34, 7, -58)],
 	["Inner chamber", Vector3(38, 1.6, -58), Vector3(50, 3, -58)],
+	["Forge", Vector3(-12.5, 1.6, -45.3), Vector3(-22, 2.5, -44)],
+	["Feast room", Vector3(-12.5, 1.6, -58.5), Vector3(-22, 2.5, -57)],
+	["Treasury", Vector3(-12.5, 1.6, -71.7), Vector3(-22, 2.5, -69)],
 ]
 
 var player: Player
@@ -32,6 +35,7 @@ func _ready() -> void:
 	_approach()
 	_courtyard()
 	_great_hall()
+	_side_rooms()
 	_sanctuary()
 	_chamber()
 	_cave_shell()
@@ -79,7 +83,7 @@ func _process(_delta: float) -> void:
 
 
 ## Walks the whole route with the real controls; prints each waypoint reached or where the character stopped.
-const ROUTE := [Vector2(0, 8), Vector2(0, -20), Vector2(0, -31), Vector2(0, -40), Vector2(0, -58), Vector2(14, -58), Vector2(34, -58), Vector2(40, -58), Vector2(34, -58), Vector2(12, -58), Vector2(0, -58), Vector2(0, -71)]
+const ROUTE := [Vector2(0, 8), Vector2(0, -20), Vector2(0, -31), Vector2(0, -40), Vector2(0, -58), Vector2(14, -58), Vector2(34, -58), Vector2(40, -58), Vector2(34, -58), Vector2(12, -58), Vector2(0, -45.3), Vector2(-14, -45.3), Vector2(0, -45.3), Vector2(0, -58.5), Vector2(-14, -58.5), Vector2(-8.8, -58.5), Vector2(-8.8, -71.7), Vector2(-14, -71.7), Vector2(-8.8, -71.7), Vector2(-8.8, -64), Vector2(0, -64), Vector2(0, -72.2)]
 
 
 func _walk() -> void:
@@ -116,83 +120,182 @@ func _shots(folder: String) -> void:
 
 # --- materials, light --------------------------------------------------------
 
-## Plain stone with 2 x 1 m block joints, so that sizes can be read.
-func _mat(tone: Color, joints := true) -> StandardMaterial3D:
+const STONE := Color(0.30, 0.29, 0.28)
+const TRIM := Color(0.37, 0.35, 0.32)
+const FLOOR := Color(0.23, 0.22, 0.215)
+const ROCK := Color(0.11, 0.105, 0.115)
+const DARK := Color(0.02, 0.02, 0.025)
+const CARVED := Color(0.371, 0.351, 0.321)   # trim tone that gets the zigzag band
+const KIT := "res://assets/props_meshy/dwarf_%s.glb"
+
+## Worn stone drawn in world space: block courses, pitting, cracks, damp streaks, grime and optional zigzag carving.
+const SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform vec3 tone : source_color;
+uniform float joints = 1.0;
+uniform float carve = 0.0;
+varying vec3 wp;
+varying vec3 wn;
+float h3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float vn(vec3 p) {
+	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+		mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec3 n = abs(wn);
+	bool flat_top = n.y > 0.6;
+	vec2 uv = flat_top ? wp.xz : (n.x > n.z ? wp.zy : wp.xy);
+	vec2 size = flat_top ? vec2(1.7, 1.7) : vec2(1.9, 0.95);
+	float row = floor(uv.y / size.y);
+	vec2 q = vec2(uv.x / size.x + mod(row, 2.0) * 0.5, uv.y / size.y);
+	vec2 cell = floor(q);
+	vec2 e = (0.5 - abs(fract(q) - 0.5)) * size;
+	float chip = (vn(wp * 4.0) - 0.4) * 0.14;
+	float joint = mix(1.0, smoothstep(0.015, 0.075, min(e.x, e.y) - chip), joints);
+	float grime = vn(wp * 0.35) * 0.65 + vn(wp * 1.4) * 0.35;
+	float pits = smoothstep(0.60, 0.78, vn(wp * 6.0));
+	vec3 jag = wp + vec3(vn(wp * 5.0), vn(wp * 5.0 + 3.0), vn(wp * 5.0 + 9.0)) * 0.35;
+	float crack = (1.0 - smoothstep(0.003, 0.011, abs(vn(jag * 1.1) - 0.5))) * smoothstep(0.64, 0.76, vn(wp * 0.45 + 7.0));
+	float streak = flat_top ? 0.0 : smoothstep(0.55, 0.85, vn(vec3(uv.x * 2.6, uv.y * 0.18, 3.0)));
+	float v = h3(vec3(cell, 1.0));
+	vec3 col = tone * (0.72 + 0.5 * v) * mix(0.35, 1.0, joint);
+	col = mix(col, col * vec3(0.55, 0.60, 0.45), smoothstep(0.52, 0.75, grime));
+	col *= (1.0 - 0.35 * pits) * (1.0 - 0.7 * crack) * (1.0 - 0.45 * streak);
+	float height = joint * 0.8 - pits * 0.35 - crack * 0.6 + vn(wp * 2.5) * 0.35;
+	if (carve > 0.5 && !flat_top) {
+		float zig = abs(fract(uv.x / 0.8) - 0.5) * 2.0;
+		float band = fract(uv.y / 0.45);
+		float groove = 1.0 - smoothstep(0.08, 0.16, abs(band - 0.25 - zig * 0.5));
+		col *= 1.0 - 0.55 * groove;
+		height -= groove * 0.9;
+	}
+	ALBEDO = col;
+	ROUGHNESS = mix(0.95, 0.55, streak);
+	vec3 dpx = dFdx(VERTEX); vec3 dpy = dFdy(VERTEX);
+	vec3 r1 = cross(dpy, NORMAL); vec3 r2 = cross(NORMAL, dpx);
+	float det = dot(dpx, r1);
+	NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(height) * r1 + dFdy(height) * r2) * (flat_top ? 0.018 : 0.03));
+}
+"""
+
+var _shader: Shader
+
+
+func _mat(tone: Color, joints := true) -> ShaderMaterial:
 	var key := str(tone) + str(joints)
 	if _mats.has(key):
 		return _mats[key]
-	var m := StandardMaterial3D.new()
-	m.albedo_color = tone
-	m.roughness = 1.0
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if joints:
-		var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
-		img.fill(Color.WHITE)
-		for x in 64:
-			for y in [0, 1, 32, 33]:
-				img.set_pixel(x, y, Color(0.6, 0.6, 0.6))
-		for y in 64:
-			img.set_pixel(0 if y < 32 else 32, y, Color(0.6, 0.6, 0.6))
-		img.generate_mipmaps()
-		m.albedo_texture = ImageTexture.create_from_image(img)
-		m.uv1_triplanar = true
-		m.uv1_world_triplanar = true
-		m.uv1_scale = Vector3(0.5, 0.5, 0.5)
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	m.set_shader_parameter("tone", tone)
+	m.set_shader_parameter("joints", 1.0 if joints else 0.0)
+	m.set_shader_parameter("carve", 1.0 if tone == CARVED else 0.0)
 	_mats[key] = m
 	return m
-
-
-const STONE := Color(0.56, 0.53, 0.49)
-const TRIM := Color(0.66, 0.62, 0.56)
-const FLOOR := Color(0.4, 0.38, 0.36)
-const ROCK := Color(0.2, 0.19, 0.2)
-const DARK := Color(0.05, 0.05, 0.06)
 
 
 func _environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.015, 0.018, 0.025)
+	env.background_color = Color(0.004, 0.005, 0.008)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.5, 0.55, 0.68)
-	env.ambient_light_energy = 0.42
+	env.ambient_light_color = Color(0.42, 0.5, 0.68)
+	env.ambient_light_energy = 0.17
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.07, 0.085, 0.11)
-	env.fog_density = 0.006
+	env.fog_light_color = Color(0.03, 0.04, 0.055)
+	env.fog_density = 0.011
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	# pale light from openings far above; shadows keep it out of the roofed rooms
+	# faint light from openings far above; shadows keep it out of the roofed rooms
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-62, 28, 0)
-	sun.light_color = Color(0.7, 0.78, 0.92)
-	sun.light_energy = 0.45
+	sun.light_color = Color(0.6, 0.72, 0.95)
+	sun.light_energy = 0.16
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
 
 
+## A kit piece scaled to `height`, standing on `at`.
+func _model(id: String, at: Vector3, height: float, yaw := 0.0, solid := true) -> void:
+	var node := (load(KIT % id) as PackedScene).instantiate() as Node3D
+	add_child(node)
+	var box := AABB()
+	var first := true
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var k := height / maxf(box.size.y, 0.01)
+	var mid := box.get_center()
+	node.scale = Vector3(k, k, k)
+	node.rotation.y = yaw
+	node.position = at - Basis(Vector3.UP, yaw) * Vector3(mid.x, box.position.y, mid.z) * k
+	if solid:
+		var turned := Basis(Vector3.UP, yaw)
+		_collider(at + Vector3(0, height * 0.5, 0), Vector3(box.size.x * k * 0.8, height, box.size.z * k * 0.8), turned.get_euler())
+
+
+## Fallen stone: loose blocks (walked through) with now and then a heap from the kit.
+func _rubble(at: Vector3, spread: float, count: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	for i in count:
+		var off := Vector3(rng.randf_range(-spread, spread), 0, rng.randf_range(-spread, spread) * 0.6)
+		var size := Vector3(rng.randf_range(0.2, 0.9), rng.randf_range(0.12, 0.45), rng.randf_range(0.2, 0.7))
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		mi.material_override = _mat(STONE if i % 3 else TRIM, false)
+		mi.position = at + off + Vector3(0, size.y * 0.3, 0)
+		mi.rotation = Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35))
+		add_child(mi)
+	if count >= 9:
+		_model("fallen_ruins", at, spread * 0.45, rng.randf() * TAU, false)
+
+
+## A carved zigzag band along a wall.
+func _frieze(from: Vector3, to: Vector3, height := 0.9, depth := 0.35) -> void:
+	var d := to - from
+	_box((from + to) * 0.5, Vector3(d.length(), height, depth), CARVED, false, atan2(-d.z, d.x))
+
+
 func _fire(at: Vector3, range_m := 11.0, energy := 2.4) -> void:
-	_box(at + Vector3(0, 0.55, 0), Vector3(0.35, 1.1, 0.35), TRIM)
-	_box(at + Vector3(0, 1.2, 0), Vector3(0.9, 0.25, 0.9), TRIM, false)
-	var flame := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.28
-	cone.height = 0.7
-	flame.mesh = cone
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.albedo_color = Color(1.0, 0.62, 0.2)
-	flame.material_override = fm
-	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flame.position = at + Vector3(0, 1.65, 0)
-	add_child(flame)
+	_model("stone_brazier", at, 1.25)
+	for layer in [[0.24, 0.5, Color(1.0, 0.42, 0.08, 0.75), 0.0], [0.13, 0.34, Color(1.0, 0.8, 0.35, 0.95), -0.04]]:
+		var flame := MeshInstance3D.new()
+		var drop := SphereMesh.new()
+		drop.radius = layer[0]
+		drop.height = layer[1]
+		drop.radial_segments = 8
+		drop.rings = 5
+		flame.mesh = drop
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fm.albedo_color = layer[2]
+		flame.material_override = fm
+		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flame.position = at + Vector3(0, 1.38 + layer[3], 0)
+		add_child(flame)
 	var l := OmniLight3D.new()
 	l.position = at + Vector3(0, 2.1, 0)
 	l.light_color = Color(1.0, 0.66, 0.34)
-	l.light_energy = energy
+	l.light_energy = energy * 1.15
+	l.shadow_enabled = range_m > 11.0
 	l.omni_range = range_m
 	add_child(l)
 
@@ -233,7 +336,7 @@ func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOO
 func _rise(dx: float, w: float, pointed: bool) -> float:
 	if pointed:
 		return sqrt(maxf(w * w - pow(absf(dx) + w * 0.5, 2.0), 0.0))
-	return sqrt(maxf(w * w * 0.25 - dx * dx, 0.0))
+	return clampf(w * 0.5 - absf(dx), 0.0, w * 0.3)   # dwarven: 45 degree shoulders and a flat head
 
 
 ## The wall above an arched opening, in the local XY plane of `xf`: from the arch curve up to `top`, `depth` thick.
@@ -320,21 +423,15 @@ func _door_wall_x(x: float, z0: float, z1: float, height: float, door_z: float, 
 		_box(Vector3(x, base + spring * 0.5, side), Vector3(depth + 0.6, spring, 0.7), TRIM)
 
 
-## Column with base and capital, standing on `base`.
+## Massive square pillar: plinth, carved bands, stepped capital.
 func _column(at: Vector3, height: float, radius := 0.6) -> void:
-	var mi := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = radius * 0.85
-	c.bottom_radius = radius
-	c.height = height
-	c.radial_segments = 12
-	mi.mesh = c
-	mi.material_override = _mat(TRIM)
-	mi.position = at + Vector3(0, height * 0.5, 0)
-	add_child(mi)
-	_collider(mi.position, Vector3(radius * 1.7, height, radius * 1.7))
-	_box(at + Vector3(0, 0.25, 0), Vector3(radius * 2.6, 0.5, radius * 2.6), TRIM)
-	_box(at + Vector3(0, height - 0.2, 0), Vector3(radius * 2.7, 0.4, radius * 2.7), TRIM, false)
+	var w := radius * 1.7
+	_box(at + Vector3(0, height * 0.5, 0), Vector3(w, height, w))
+	_box(at + Vector3(0, 0.35, 0), Vector3(w * 1.55, 0.7, w * 1.55), TRIM)
+	_box(at + Vector3(0, height * 0.3, 0), Vector3(w * 1.12, minf(0.9, height * 0.12), w * 1.12), CARVED, false)
+	_box(at + Vector3(0, height - 0.85, 0), Vector3(w * 1.2, 0.5, w * 1.2), CARVED, false)
+	_box(at + Vector3(0, height - 0.45, 0), Vector3(w * 1.45, 0.35, w * 1.45), TRIM, false)
+	_box(at + Vector3(0, height - 0.13, 0), Vector3(w * 1.7, 0.3, w * 1.7), TRIM, false)
 
 
 ## A row of columns joined by round arches, along local X of `xf`.
@@ -408,6 +505,11 @@ func _approach() -> void:
 	_box(Vector3(0, 17.3, 7.0), Vector3(34, 0.7, 3.4), TRIM, false)
 	for x in [-5.0, 5.0]:
 		_fire(Vector3(x, 0, 9.6), 12.0, 2.8)
+	_frieze(Vector3(-9.4, 13.2, 8.3), Vector3(9.4, 13.2, 8.3), 1.4)
+	for x in [-7.6, 7.6]:
+		_model("guardian_statue", Vector3(x, 0, 10.4), 7.5, 0.0)
+	_rubble(Vector3(-9.0, 0, 11.0), 2.5, 14)
+	_rubble(Vector3(2.4, 0, 20.0), 0.7, 5)
 
 
 func _courtyard() -> void:
@@ -419,6 +521,8 @@ func _courtyard() -> void:
 		_box(Vector3(side * 19.5, 11, -32.0), Vector3(5, 22, 5))
 		_box(Vector3(side * 19.5, 22.5, -32.0), Vector3(6, 1, 6), TRIM, false)
 		_fire(Vector3(side * 8.0, 0, -8.0), 13.0)
+		for z in [-4.0, -22.0]:
+			_fire(Vector3(side * 17.6, 0, z), 10.0, 1.3)
 		_fire(Vector3(side * 8.0, 1.5, -30.5), 13.0, 3.0)
 	# the main building: steps up to a tall front
 	_stairs(-9, 9, -25.0, -30.0, 0.0, 1.5)
@@ -431,16 +535,25 @@ func _courtyard() -> void:
 		_box(Vector3(x, 16.0, -33.95), Vector3(1.8, 3.0, 0.2), DARK, false)
 		_arch(Transform3D(Basis.IDENTITY, Vector3(x, 14.5, -33.8)), 1.8, 3.0, 4.6, 0.4, false, TRIM)
 	_box(Vector3(0, 20.4, -34.2), Vector3(35, 0.8, 2.6), TRIM, false)
+	_frieze(Vector3(-17, 18.6, -33.9), Vector3(17, 18.6, -33.9), 1.6)
+	for x in [-7.2, 7.2]:
+		_model("guardian_statue", Vector3(x, 1.5, -31.6), 9.0, 0.0)
+	for spot in [Vector3(-13.5, 0, -12.0), Vector3(13.0, 0, -27.0), Vector3(-12.0, 0, 2.5), Vector3(11.0, 0, 3.5), Vector3(-13.0, 1.5, -32.0)]:
+		_rubble(spot, 2.6, 16)
+	_model("broken_stone_pillar", Vector3(-9.5, 0, -17.0), 3.2, 0.7)
+	_model("broken_stone_pillar", Vector3(10.5, 0, -12.5), 2.4, 2.4)
 
 
-## Secular hall: a tall middle aisle under a round vault, arcades and upper galleries at the sides, a raised dais at the far end.
+## Throne room: a tall middle aisle under an angular vault, pillars and upper galleries at the sides, the throne on a high dais.
 func _great_hall() -> void:
 	const Z0 := -75.0
 	const Z1 := -35.4
 	var mid := (Z0 + Z1) * 0.5
 	var length := Z1 - Z0
 	_floor(-11, 11.6, Z0, -34.0, 1.5)
-	_box(Vector3(-10.9, 11.5, mid), Vector3(1.0, 20, length))
+	_door_wall_x(-10.9, Z0, -63.5, 20.0, -71.7, 3.2, 3.8, 1.5, 1.0)
+	_door_wall_x(-10.9, -63.5, -50.5, 20.0, -58.5, 3.2, 3.8, 1.5, 1.0)
+	_door_wall_x(-10.9, -50.5, Z1, 20.0, -45.3, 3.2, 3.8, 1.5, 1.0)
 	_door_wall_x(10.9, Z0, Z1, 20.0, -58.0, 4.0, 4.5, 1.5)
 	_door_wall_z(Z1 + 0.1, -11, 11, 24.0, 0.0, 6.0, 5.5, 1.5, 0.4)
 	_box(Vector3(0, 13.5, Z0), Vector3(23, 24, 1.2))
@@ -455,12 +568,90 @@ func _great_hall() -> void:
 		for z in [-44.0, -66.0]:
 			_fire(Vector3(side * 4.6, 1.5, z), 14.0, 2.6)
 		_fire(Vector3(side * 9.4, 1.5, -52.0), 9.0, 1.4)
-	_stairs(-4, 4, -67.0, -69.5, 1.5, 2.7)
-	_floor(-6, 6, Z0, -69.5, 2.7, TRIM)
-	_box(Vector3(0, 4.2, -73.0), Vector3(2.4, 3.0, 1.6), TRIM)
-	_box(Vector3(0, 6.9, -73.6), Vector3(2.8, 3.2, 0.5), TRIM, false)
-	for x in [-3.8, 3.8]:
-		_fire(Vector3(x, 2.7, -71.5), 12.0, 3.0)
+	_stairs(-4, 4, -66.5, -69.0, 1.5, 2.7)
+	_floor(-5.8, 5.8, Z0, -69.0, 2.7, TRIM)
+	_stairs(-2.6, 2.6, -70.4, -71.6, 2.7, 3.5)
+	_floor(-3.4, 3.4, Z0, -71.6, 3.5, TRIM)
+	# the throne
+	_box(Vector3(0, 4.3, -73.2), Vector3(2.6, 1.6, 1.8), CARVED)
+	_box(Vector3(0, 7.2, -74.0), Vector3(3.2, 6.0, 0.6), CARVED, false)
+	_box(Vector3(0, 10.5, -74.0), Vector3(2.2, 0.7, 0.7), TRIM, false)
+	_box(Vector3(0, 11.2, -74.0), Vector3(1.1, 0.7, 0.7), TRIM, false)
+	for x in [-1.7, 1.7]:
+		_box(Vector3(x, 4.9, -73.1), Vector3(0.8, 2.8, 2.0), TRIM)
+	for x in [-4.3, 4.3]:
+		_model("guardian_statue", Vector3(x, 2.7, -73.0), 8.5, 0.0)
+		_fire(Vector3(x * 0.62, 3.5, -72.0), 12.0, 2.8)
+	for side in [-1.0, 1.0]:
+		for z in [-52.0, -38.5]:
+			_model("guardian_statue", Vector3(side * 9.2, 1.5, z), 6.0, -side * PI * 0.5)
+		_frieze(Vector3(side * 10.2, 8.2, Z0 + 0.8), Vector3(side * 10.2, 8.2, Z1), 1.2)
+		_frieze(Vector3(side * 6.2, 10.1, Z0 + 0.8), Vector3(side * 6.2, 10.1, Z1), 0.8, 0.5)
+	_frieze(Vector3(-10, 13.0, Z0 + 0.8), Vector3(10, 13.0, Z0 + 0.8), 1.6)
+	_rubble(Vector3(8.4, 1.5, -66.0), 1.6, 14)
+	_rubble(Vector3(-8.6, 1.5, -38.0), 1.4, 10)
+	_rubble(Vector3(3.8, 1.5, -48.0), 1.1, 6)
+	_model("broken_stone_pillar", Vector3(-3.6, 1.5, -61.0), 1.8, 1.2)
+
+
+## Three closed rooms off the west side of the throne room: forge, feast room, treasury.
+func _side_rooms() -> void:
+	for room in [[-44.0, -45.3], [-57.0, -58.5], [-69.8, -71.7]]:
+		var z: float = room[0]
+		_floor(-24.0, -11.0, z - 6.4, z + 6.4, 1.5)
+		_box(Vector3(-24.5, 5.5, z), Vector3(1.0, 8.0, 13.0))
+		for dz in [-6.4, 6.4]:
+			_box(Vector3(-17.7, 5.5, z + dz), Vector3(13.4, 8.0, 0.6))
+			_frieze(Vector3(-24.0, 7.4, z + dz * 0.93), Vector3(-11.4, 7.4, z + dz * 0.93), 0.9)
+		_box(Vector3(-17.7, 9.8, z), Vector3(14.6, 0.8, 13.4), STONE, false)
+		for x in [-21.0, -16.5, -12.5]:
+			_box(Vector3(x, 9.1, z), Vector3(0.8, 0.7, 12.4), TRIM, false)
+		_rubble(Vector3(-22.5, 1.5, z + 4.8), 1.0, 7)
+	# forge
+	_model("stone_fire_pit", Vector3(-19.5, 1.5, -44.0), 0.9)
+	_fire(Vector3(-22.0, 1.5, -44.0), 12.0, 3.0)
+	_model("stone_workbench_anvil", Vector3(-17.0, 1.5, -41.0), 1.5, 0.3)
+	_model("stone_workbench_anvil", Vector3(-20.5, 1.5, -48.0), 1.5, 2.8)
+	for z in [-39.0, -40.4, -49.0]:
+		_model("stone_barrel", Vector3(-23.0, 1.5, z), 1.2)
+	# feast room
+	for z in [-54.6, -59.4]:
+		_model("stone_table", Vector3(-19.0, 1.5, z), 1.1)
+		_model("stone_bench", Vector3(-19.0, 1.5, z + 1.5), 0.6)
+		_model("stone_bench", Vector3(-19.0, 1.5, z - 1.5), 0.6)
+	_fire(Vector3(-22.8, 1.5, -57.0), 12.0, 2.6)
+	for z in [-52.4, -61.8]:
+		_model("stone_urn", Vector3(-22.8, 1.5, z), 1.4)
+	# treasury
+	for z in [-66.0, -69.8, -73.6]:
+		_model("stone_chest", Vector3(-22.6, 1.5, z), 1.2, PI * 0.5)
+		_gold(Vector3(-20.6, 1.5, z + 1.2), 40)
+	_model("open_stone_chest", Vector3(-17.5, 1.5, -66.0), 1.3, 0.2)
+	_gold(Vector3(-17.0, 1.5, -67.4), 55)
+	_model("stone_pedestal", Vector3(-17.5, 1.5, -73.6), 1.4)
+	_fire(Vector3(-14.0, 1.5, -65.0), 12.0, 2.2)
+
+
+func _gold(at: Vector3, count: int) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.75, 0.56, 0.18)
+	m.metallic = 0.85
+	m.roughness = 0.35
+	var coin := CylinderMesh.new()
+	coin.top_radius = 0.11
+	coin.bottom_radius = 0.11
+	coin.height = 0.05
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	for i in count:
+		var mi := MeshInstance3D.new()
+		mi.mesh = coin
+		mi.material_override = m
+		var r := rng.randf() * 0.8
+		var a := rng.randf() * TAU
+		mi.position = at + Vector3(cos(a) * r, 0.03 + (0.8 - r) * 0.3 * rng.randf(), sin(a) * r)
+		mi.rotation = Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
+		add_child(mi)
 
 
 ## Religious side wing off the hall's east wall: slender columns, pointed arches, a pale shaft from high above.
@@ -493,6 +684,12 @@ func _sanctuary() -> void:
 	for z in [-61.0, -58.0, -55.0]:
 		_box(Vector3(X1 - 0.65, 12.5, z), Vector3(0.2, 5.0, 1.4), DARK, false)
 		_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X1 - 0.8, 10.0, z)), 1.4, 5.0, 6.8, 0.35, true, TRIM)
+	for z in [-65.6, -50.4]:
+		for x in [14.5, 19.5, 24.5, 29.5, 34.0]:
+			_box(Vector3(x, 6.0, z), Vector3(0.9, 9.0, 0.7), TRIM)
+		_frieze(Vector3(X0 + 0.5, 7.6, z), Vector3(X1 - 0.5, 7.6, z), 1.0, 0.45)
+	_rubble(Vector3(22.0, 1.5, -64.2), 1.4, 12)
+	_rubble(Vector3(32.5, 1.5, -52.0), 1.2, 8)
 	var shaft := SpotLight3D.new()
 	shaft.position = Vector3(31, 15.5, -58)
 	shaft.rotation_degrees = Vector3(-90, 0, 0)
@@ -517,9 +714,14 @@ func _chamber() -> void:
 		var s := 7.0 - i * 1.4
 		_box(Vector3(46, 1.5 + 0.13 + i * 0.26, -58), Vector3(s, 0.26, s), TRIM, i == 0)
 	_box(Vector3(46, 2.9, -58), Vector3(1.4, 1.1, 2.8), TRIM)
-	for p in [Vector3(51.2, 0, -53), Vector3(51.2, 0, -63), Vector3(46, 0, -65.4), Vector3(46, 0, -50.6)]:
-		_box(Vector3(p.x, 3.2, p.z), Vector3(1.1, 3.4, 1.1), TRIM)
-		_box(Vector3(p.x, 5.3, p.z), Vector3(0.7, 0.8, 0.7), TRIM, false)
+	for z in [-53.0, -63.0]:
+		_model("guardian_statue", Vector3(50.4, 1.5, z), 6.0, -PI * 0.5)
+	for p in [Vector3(38.2, 1.5, -64.8), Vector3(38.2, 1.5, -51.2), Vector3(50.8, 1.5, -64.8), Vector3(50.8, 1.5, -51.2)]:
+		_column(p, 8.8, 0.7)
+	for z in [-65.7, -50.3]:
+		_frieze(Vector3(X0, 7.0, z), Vector3(X1, 7.0, z), 1.2)
+	_frieze(Vector3(X1 - 0.2, 7.0, -65.5), Vector3(X1 - 0.2, 7.0, -50.5), 1.2)
+	_rubble(Vector3(40.0, 1.5, -64.0), 1.2, 9)
 	for z in [-54.2, -61.8]:
 		_fire(Vector3(43.2, 1.5, z), 9.0, 2.0)
 
