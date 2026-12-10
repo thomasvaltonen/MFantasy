@@ -243,7 +243,7 @@ func _environment() -> void:
 	env.background_color = Color(0.004, 0.005, 0.008)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.5, 0.68)
-	env.ambient_light_energy = 0.17
+	env.ambient_light_energy = 0.34
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
 	env.fog_enabled = true
@@ -407,35 +407,9 @@ func _frieze(from: Vector3, to: Vector3, height := 0.9, depth := 0.35) -> void:
 	_box((from + to) * 0.5, Vector3(d.length(), height, depth), CARVED, false, atan2(-d.z, d.x))
 
 
-func _fire(at: Vector3, range_m := 11.0, energy := 2.4) -> void:
+## Nobody lives here: braziers, torch brackets and bowls are all cold. The extra arguments are unused.
+func _fire(at: Vector3, _range_m := 11.0, _energy := 2.4) -> void:
 	_model("stone_brazier", at, 1.25)
-	_flame(at + Vector3(0, 1.38, 0), 1.0, range_m, energy)
-
-
-func _flame(at: Vector3, size: float, range_m: float, energy: float) -> void:
-	for layer in [[0.24, 0.5, Color(1.0, 0.42, 0.08, 0.75), 0.0], [0.13, 0.34, Color(1.0, 0.8, 0.35, 0.95), -0.04]]:
-		var flame := MeshInstance3D.new()
-		var drop := SphereMesh.new()
-		drop.radius = layer[0] * size
-		drop.height = layer[1] * size
-		drop.radial_segments = 8
-		drop.rings = 5
-		flame.mesh = drop
-		var fm := StandardMaterial3D.new()
-		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		fm.albedo_color = layer[2]
-		flame.material_override = fm
-		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flame.position = at + Vector3(0, layer[3] * size, 0)
-		add_child(flame)
-	var l := OmniLight3D.new()
-	l.position = at + Vector3(0, 0.7, 0)
-	l.light_color = Color(1.0, 0.66, 0.34)
-	l.light_energy = energy * 1.15
-	l.shadow_enabled = range_m > 11.0
-	l.omni_range = range_m
-	add_child(l)
 
 
 # --- building blocks ---------------------------------------------------------
@@ -797,18 +771,16 @@ func _banner(at: Vector3, yaw: float, width := 1.6, drop := 4.5) -> void:
 
 
 ## Wall torch from the kit; `at` is on the wall face, `yaw` points out of the wall.
-func _torch(at: Vector3, yaw: float, range_m := 8.0, energy := 1.6) -> void:
+func _torch(at: Vector3, yaw: float, _range_m := 8.0, _energy := 1.6) -> void:
 	var out := Basis(Vector3.UP, yaw) * Vector3(0, 0, 1)
 	_piece("stone_torch_bracket", "", at + out * 0.45, Vector3(0.5, 1.4, 0.6), yaw)
-	_flame(at + out * 0.65 + Vector3(0, 1.3, 0), 0.7, range_m, energy)
 
 
-## A stone bowl of fire hung on chains from `ceiling`.
-func _hanging(at: Vector3, ceiling: float, range_m := 12.0, energy := 2.2) -> void:
+## An empty stone bowl hung on chains from `ceiling`.
+func _hanging(at: Vector3, ceiling: float, _range_m := 12.0, _energy := 2.2) -> void:
 	_piece("stone_bowl", "", at, Vector3(1.5, 0.8, 1.5))
 	for dx in [-0.6, 0.6]:
 		_box(Vector3(at.x + dx, (at.y + 0.8 + ceiling) * 0.5, at.z), Vector3(0.07, ceiling - at.y - 0.8, 0.07), DARK, false)
-	_flame(at + Vector3(0, 0.95, 0), 1.2, range_m, energy)
 
 
 ## A guardian that has toppled off its plinth.
@@ -1032,7 +1004,6 @@ func _great_hall() -> void:
 	_box(Vector3(-8.95, 3.0, -65.1), Vector3(0.2, 3.0, 2.8), DARK, false)
 	_box(Vector3(-9.6, 6.15, -65.1), Vector3(2.0, 0.5, 5.2), TRIM, false)
 	_stone(Vector3(-10.0, 6.4, -65.1), Vector3(0.9, 6.0, 2.6), 0.0, false)
-	_flame(Vector3(-8.7, 2.1, -65.1), 3.0, 14.0, 3.2)
 	for z in [-49.0, -55.4]:
 		_banner(Vector3(-10.15, 11.8, z), PI * 0.5, 1.8, 6.0)
 	_banner(Vector3(-5.4, 11.5, Z0 + 0.85), 0.0, 2.2, 7.0)
@@ -1068,7 +1039,6 @@ func _throne(at: Vector3) -> void:
 		_piece("ruined_pillar", "", at + Vector3(x, 0, 0.1), Vector3(0.9, 2.3, 1.7))
 		_piece("ruined_pillar", "", at + Vector3(x, 0, -0.85), Vector3(0.75, 7.0, 0.75))
 		_piece("stone_bowl", "", at + Vector3(x, 7.0, -0.85), Vector3(0.9, 0.55, 0.9))
-		_flame(at + Vector3(x, 7.7, -0.85), 0.8, 7.0, 1.2)
 
 
 ## The chamber above, reached from the gallery.
@@ -1131,7 +1101,6 @@ func _side_rooms() -> void:
 	_flight(Vector3(-14.2, -0.3, -45.3), Vector3(-11.4, 1.5, -45.3), 3.4)
 	_piece("stone_fire_pit", "", Vector3(-22.5, -0.3, -44.0), Vector3(3.4, 1.2, 3.4))
 	_collider(Vector3(-22.5, 0.3, -44.0), Vector3(3.0, 1.2, 3.0))
-	_flame(Vector3(-22.5, 1.1, -44.0), 2.4, 14.0, 3.4)
 	_stone(Vector3(-22.5, 4.4, -44.0), Vector3(3.2, 3.6, 3.2), 0.0, false)
 	_model("stone_workbench_anvil", Vector3(-18.0, -0.3, -40.6), 1.5, 0.3)
 	_model("stone_workbench_anvil", Vector3(-20.0, -0.3, -48.6), 1.5, 2.8)
