@@ -73,3 +73,7 @@ Agentin ehdotus: huom. seuraajat poistettiin pysyvästi 16.11. (seuraaminen ei t
 
 **Päätös (käyttäjä 10.12.2026, ohittaa ehdotuksen "puolustaa paikkaa"):** tulielementti seuraa pelaajaa (vanha seuraajapoisto 16.11. ei koske kutsuttuja: peli oli aivan erilainen ja oman kutsun kuuluu seurata). Sillä on kohdistus (osoita vihollista, elementti hyökkää) ja se vetää itseensä pelaajaan kiinnittyneet viholliset.
 Toteutushuomiot: kohdistus samalla taitonäppäimellä kun elementti on ulkona; jos jää jälkeen tai jumiin, ilmestyy pelaajan viereen; olentojen välinen taistelu (`Enemy._start_war`) on pohjana; jättiläiset eivät vaihda kohdetta.
+
+### Sienivelho (käyttäjä 10.12.2026; ei vielä toteutettu)
+- Myrkkysylky siirtyy yksinomaan sienivelhon taidoksi (nyt kaikille). Kun tulihaaraa ei vielä ole, tämä tarkoittaa koko taikalinjaa (`learn.routes: ["magic"]` + yksinoikeus, muut ja aloitusmuoto 0x). Jo opitut säilyvät.
+- Uusi "juuri"-taito sienivelholle: pysäyttää viholliset. Agentin ehdotus: ympyrä tähtäyskohtaan (r 2.5), 3 s paikallaan (voi yhä lyödä ulottuvilta), isoilla puolet, jättiläiset immuuneja; mana 18, jäähy 18 s; oppiminen hohtosieniä syömällä.
