@@ -313,6 +313,8 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 
 - Intron kuvat (`assets/intro/panels/`) terävöitetty ja suurennettu 2x (PIL, 26.11.2026); alkuperäiset `assets/_source/intro_panels_orig/` ja git-historiassa.
 
+- Intron 15 käytössä olevaa piirrosruutua (10.12.2026) · OpenAI ImageGen (sisäänrakennettu työkalu, tarkka mallitunnus ei näy). Hyväksytty 3×5-vedos rajattu ja skaalattu Pillowilla.
+
 ## Intron lisäkuvat (27.11.2026)
 
 | Tiedostot | Lähde | Lisenssi | Tila |

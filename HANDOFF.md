@@ -1,5 +1,10 @@
 # Kilo -> Codex handoff: MFantasy (Godot 4.7.2 GDScript action-RPG)
 
+## Intro art integration (2026-12-10)
+
+- Installed all 15 panels from the approved review sheet in playback order. Assets are 1280 x 720 crops of the sheet, with gutters removed. Playback configuration is unchanged.
+- Godot import and a headless playback probe passed for every panel. To review framing, pan motion, and the transition in a window, run `tools/godot.cmd --path . debug/play_intro.tscn`. No export.
+
 ## Map-led open-world implementation plan (2026-12-09)
 
 - The new [implementation plan](docs/plans/world/Openworld/suunnitelma_kartan_toteutus.md) uses the concept map to drive the route network and phased campaign expansion. CLAUDE.md lists it as a major task. This phase added documentation.
