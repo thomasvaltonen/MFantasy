@@ -1779,8 +1779,6 @@ static func nav_map_for(node: Node, cls: int) -> RID:
 			if cls < n.nav_maps.size():
 				return n.nav_maps[cls]
 			break
-		if n is OutdoorChunkGrid:
-			return n.navigation_map(cls)
 		n = n.get_parent()
 	return node.get_world_3d().navigation_map
 

@@ -323,3 +323,7 @@ Working tree has uncommitted changes: `tests/outcomes.jsonl` (do not commit), `_
 ## What to report when done
 
 First line: agent name, commits made, whether full suite was run, whether `build/Gorbave.exe` was exported and when. Then short system-level summary, what was tested and why, what could not be verified, what is waiting for user confirmation.
+
+## Preview prototype removed (2026-12-10)
+
+- The 2x2 preview grid, its tool, data and test were deleted; the "Outdoor grid ..." notes below are history. Discovery and encounter state classes remain in use and are tested in tests/fast/test_open_world_state.gd.
