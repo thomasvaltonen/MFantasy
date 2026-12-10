@@ -2,7 +2,7 @@
 
 ## Intro art integration (2026-12-10)
 
-- Installed all 15 panels from the approved review sheet in playback order. Assets are 1280 x 720 crops of the sheet, with gutters removed. Playback configuration is unchanged.
+- Installed 15 wide redraws in playback order, using the approved sheet as style reference and the pre-review art as composition reference. Each texture retains its original aspect ratio. The wide review sheet is in the incoming asset folder. Playback configuration is unchanged.
 - Godot import and a headless playback probe passed for every panel. To review framing, pan motion, and the transition in a window, run `tools/godot.cmd --path . debug/play_intro.tscn`. No export.
 
 ## Map-led open-world implementation plan (2026-12-09)
