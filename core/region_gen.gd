@@ -48,7 +48,12 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 			continue
 		var top := c.y + r.y
 		var y := sdf.floor_y(x, z, minf(top, sdf.bounds_max.y - 1.0), sdf.bounds_min.y)
-		if y == -INF or y > c.y - float(h["r_low"]) + 3.0 or y < c.y - float(h["r_low"]) - 4.0:   # enintään 3 m salin lattian yläpuolella (pilarin kärki tai korkea kieleke ei ole saavutettava paikka)
+		var low := c.y - float(h["r_low"]) - 4.0
+		var high := c.y - float(h["r_low"]) + 3.0   # enintään 3 m salin lattian yläpuolella (pilarin kärki tai korkea kieleke ei ole saavutettava paikka)
+		if sdf.level_y > -INF:   # a levelled floor (the dwarf city) is the floor, wherever the hall's own bottom would be; below it is water
+			low = sdf.level_y - 0.5
+			high = sdf.level_y + 0.6
+		if y == -INF or y > high or y < low:
 			continue
 		p.y = y
 		var fine := sdf.floor_y_ref(x, z, y + 0.4, y - 0.4, 0.05)   # lattian on löydyttävä myös hienolla askeleella (kentässä voi olla ohuita, alle 5 cm:n kiekkoja, jotka eivät ole lattiaa)

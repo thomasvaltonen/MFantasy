@@ -158,3 +158,24 @@ func test_reading_the_whole_history_pays_once() -> void:
 	assert_true(DwarfCity.check_history(run), "the last one completes it")
 	assert_false(DwarfCity.check_history(run), "and it pays once")
 
+
+func test_the_city_has_loot_that_can_be_reached() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	await get_tree().physics_frame
+	var items: Array = GameState.world.region("r4")["items"]
+	assert_gte(items.size(), 5, "mushrooms, ore and equipment lie about")
+	var space := r.get_world_3d().direct_space_state
+	var buried: Array = []
+	for it in items:
+		var p := Vector3(it["pos"][0], it["pos"][1], it["pos"][2])
+		var body := PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.2
+		body.shape = ball
+		body.transform.origin = p + Vector3(0, 0.45, 0)
+		body.collision_mask = 1
+		if not space.intersect_shape(body, 1).is_empty() or p.y < -0.5:
+			buried.append("%s at %s" % [it["type"], p.round()])
+	assert_eq(buried, [], "nothing lies inside the stonework or under water")
+

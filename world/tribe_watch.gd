@@ -80,6 +80,17 @@ func _living() -> Array:
 	return members.values().filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy).is_dead)
 
 
+## Kivenä nukkuvat vartijat heräävät, kun jotain tapahtuu vieressä (tai koko pesä on valpas).
+const STATUE_HEARS_M := 12.0
+
+
+func _wake_statues(from: Vector3, reach: float) -> void:
+	for o in _living():
+		var w := o as Enemy
+		if w.dormant and w.has_meta("statue") and (is_inf(reach) or w.global_position.distance_to(from) < reach):
+			w.wake()
+
+
 ## Kansalainen kaatui. Jos joku pesäläinen näki tekijän, tekijä on paljastunut; muuten pesä tietää vain mitä myöhemmin löytää.
 func member_died(e: Enemy) -> void:
 	var id := str(e.get_meta("tribe_member", ""))
@@ -89,6 +100,7 @@ func member_died(e: Enemy) -> void:
 	var pos := e.global_position
 	mind.member_died(id, pos, _now(), heavy)
 	_carriers.erase(e)
+	_wake_statues(pos, STATUE_HEARS_M)
 	if not e.dies_silently and e.killed_by_player:
 		for o in _living():
 			var w := o as Enemy
@@ -118,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	if mind.is_wary():
 		for o in _living():
 			(o as Enemy).sleeping = false   # valppaana ei nukuta
+		_wake_statues(Vector3.ZERO, INF)   # eikä seisota kivenä
 	_react()
 	_tick_weak(0.7)
 	_save()
