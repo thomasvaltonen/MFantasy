@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Reittien taidot opitaan vihollisilta
+Päätös: viisi uutta taitoa (Ground Spikes, Life Drain, Fire Wall, Void Step, Play Dead) käyttäjän 10.12. haarajaon mukaan; oppimisreitti on vihollisen tempun väistäminen tai kaato. Hinnat, jäähyt ja oppimismäärät ovat agentin arvioita.
+Syy: käyttäjä pyysi pelaajan etenemistä, jossa valinnat tukevat eri pelityylejä; näin luolan uudet kyvyt ovat myös palkinto.
+Vaikutus: evoluution valinta ratkaisee, mitkä taidot kertyvät täydellä vauhdilla. Kuolleen esittäminen ei petä suuria eikä jättiläisiä.
+
 ## 2026-12-11 — Jokaiselle luolan vihollistyypille oma temppunsa
 Päätös: uudet kyvyt verkko, hiillos, sirpaleviuhka ja uudelleenkokoontuminen; vanhoja kykyjä jaettu viidelle lajille. Jokaisella on näkyvä ennakko ja vastakeino (astu pois, raskas isku, hiipivä isku).
 Syy: käyttäjä pyysi kyvyt koko luolaan roolin ja teeman mukaan; agentin suunnitteluvalinnat, muutettavissa.

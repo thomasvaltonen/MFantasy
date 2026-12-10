@@ -15,6 +15,8 @@ func _ready() -> void:
 		run.form_id = a[1]
 	run.progression.xp = 1.0e9
 	run.progression.level = run.progression.level_cap()
+	for key in ["attacks_heavy", "sneak_attacks", "ate_glow_mushroom"]:
+		run.counters[key] = 30
 	w.hud._set_evo(true)
 	await get_tree().create_timer(1.5).timeout
 	get_viewport().get_texture().get_image().save_png(a[0])

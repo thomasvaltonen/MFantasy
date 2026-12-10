@@ -126,6 +126,29 @@ func _ready() -> void:
 		await _snap("hurt_from_right")
 		get_tree().quit()
 		return
+	if OS.get_cmdline_user_args().has("--route"):
+		e.free()
+		var dir_fwd: Vector3 = player._ground_aim(7.0)["direction"]
+		var foe := _enemy("cave_spider", player.global_position + dir_fwd * 4.0)
+		foe.set_physics_process(false)
+		await _frames(20)
+		RouteArts.earth_spikes(player, DataDB.skills["earth_spikes"]["active"]["effect"], 1.0)
+		await _frames(45)
+		await _snap("r1_spikes")
+		await _frames(150)
+		RouteArts.fire_wall(player, DataDB.skills["fire_wall"]["active"]["effect"], 1.0)
+		await _frames(30)
+		await _snap("r2_firewall")
+		await _frames(380)
+		RouteArts.life_drain(player, DataDB.skills["life_drain"]["active"]["effect"], 1.0)
+		await _frames(30)
+		await _snap("r3_drain")
+		await _frames(200)
+		RouteArts.play_dead(player, DataDB.skills["play_dead"]["active"]["effect"], 1.0)
+		await _frames(170)
+		await _snap("r4_play_dead")
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--summon"):
 		e.set_physics_process(true)
 		await _frames(20)

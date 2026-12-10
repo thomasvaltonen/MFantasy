@@ -1,6 +1,6 @@
 {
   "comment": "Taito -> kuva (assets/ui/skill_icons/<tunnus>.png); kuvat leikattu Meshy-arkeista työkalulla tools/slice_skill_icons.py",
-  "icons": {
+  "icons": { "earth_spikes": "golem_breaker", "life_drain": "endurance_07", "fire_wall": "strikes_05", "void_step": "spores_05", "play_dead": "thick_skull",
     "appraisal": "senses_00",
     "dark_sight": "senses_01",
     "shadow_step": "senses_02",

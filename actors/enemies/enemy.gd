@@ -348,6 +348,8 @@ func _can_notice_player() -> bool:
 			return to_p.length() < _territory_trigger() and _territory_sees_player(to_p)
 	if _holds_back() and not provoked and not is_hungry() and not guard_mode:
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
+	if _player.is_feigning() and can_be_fooled():
+		return false
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
@@ -1951,6 +1953,7 @@ func _tick_adv(delta: float) -> void:
 		_t = 0.0
 		return
 	if advantage() == "blink":
+		EnemyArt.lesson("blink", true)
 		_do_blink()
 		return
 	if advantage() == "leap":
@@ -2320,6 +2323,29 @@ func forward() -> Vector3:
 ## Vihollinen on huomannut pelaajan tai takaa-ajo on käynnissä (jahti, etsintä, hyökkäysvaiheet): zoom-tila lukitaan.
 func is_aware_of_player() -> bool:
 	return not is_dead and state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.SPECIAL, S.HUNT]
+
+
+## The player slipped away through nothing: search where they were last.
+func lose_track(last_seen: Vector3) -> void:
+	_search_pos = last_seen
+	_aggro_t = 0.0
+	provoked = false
+	_clear_ability()
+	state = S.SEARCH
+	_t = 0.0
+
+
+## A body on the ground is nothing to fight. Giants and the large are not so easily fooled, nor is anything already at your throat.
+func can_be_fooled() -> bool:
+	return not is_giant and str(cfg.get("size_class", "")) != "large" and not (state in [S.STRIKE, S.SPECIAL])
+
+
+func forget_player() -> void:
+	_aggro_t = 0.0
+	provoked = false
+	_clear_ability()
+	state = S.IDLE
+	_t = 0.0
 
 
 ## Turns its back on `from` and stays busy for `secs` seconds (or until disturbed).
@@ -2717,6 +2743,8 @@ func _die() -> void:
 	if not killed_by_enemy:
 		GameState.kills += 1
 		Events.enemy_killed.emit(self)
+		if killed_by_player:
+			EnemyArt.lesson_from_kill(monster_id)
 	Events.enemy_died.emit(self)
 	if not dies_silently and not killed_by_enemy:
 		Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville

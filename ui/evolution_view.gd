@@ -265,12 +265,31 @@ func _build_details(body: Control) -> void:
 		v.add_child(_centered("New skill", 13, UiStyle.MUTED, true))
 		for sid in skills:
 			v.add_child(_centered(run.name_of(sid), 18, Noir.SEL))
+	var lessons := route_lessons(picked)
+	if not lessons.is_empty():
+		v.add_child(_centered("This path learns", 13, UiStyle.MUTED, true))
+		var l := SkillWidgets.label(", ".join(lessons), UiStyle.F_BODY, UiStyle.TEXT, 320)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
 	var cap := HBoxContainer.new()
 	cap.alignment = BoxContainer.ALIGNMENT_CENTER
 	cap.add_theme_constant_override("separation", 16)
 	cap.add_child(SkillWidgets.label("Level cap", UiStyle.F_BODY, UiStyle.MUTED))
 	cap.add_child(SkillWidgets.label(str(int(f["level_cap"])), 18, Noir.ACCENT))
 	v.add_child(cap)
+
+
+## The skills a form's route picks up at full speed (skills.json `learn`). Hidden skills stay "???" until learned.
+func route_lessons(id: String) -> Array:
+	var routes: Array = run.forms[id].get("routes", [])
+	if routes.size() != 1:
+		return []
+	var out: Array = []
+	for sid in run.defs:
+		var d: Dictionary = run.defs[sid]
+		if d.has("learn") and routes[0] in d["learn"].get("routes", []):
+			out.append("???" if bool(d.get("hidden", false)) and not run.skills.owns(sid) else run.name_of(sid))
+	return out
 
 
 ## Suljetut polut: [id, näytetäänkö nimi ja vihje]. Tyhjä lista, jos Arviointi ei vielä paljasta mitään.

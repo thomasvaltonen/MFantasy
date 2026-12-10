@@ -125,26 +125,27 @@ func _tick_spikes(delta: float, a: Dictionary) -> void:
 	_zone.set_progress(_t / tele)
 	if _t < tele:
 		return
-	erupt_spikes(e.global_position, _dir, length, float(a["width"]), float(a["hold_s"]))
+	erupt_row(e.get_parent(), e.global_position, _dir, e.body_radius + 0.4, length, float(a["width"]), float(a["hold_s"]))
 	var p := e._player
 	var to := p.global_position - e.global_position
 	var along := to.x * _dir.x + to.z * _dir.z
 	var side := absf(to.x * _dir.z - to.z * _dir.x)
-	if along > 0.0 and along <= length and side <= float(a["width"]) * 0.5 + p.body_radius() and absf(to.y) < 1.4 and e._has_los_to_player():
+	var caught := along > 0.0 and along <= length and side <= float(a["width"]) * 0.5 + p.body_radius() and absf(to.y) < 1.4 and e._has_los_to_player()
+	lesson("spikes", not caught)
+	if caught:
 		p.take_hit(e.damage_value() * float(a["damage_mult"]), e.global_position, float(e.cfg["knockback"]), str(e.cfg["name"]))
 	Fx.shake.emit(0.18, 0.35)
 	_finish()
 
 
 ## A row of stone spikes that burst up one after another and sink again after `hold` seconds.
-func erupt_spikes(from: Vector3, dir: Vector3, length: float, width: float, hold: float) -> void:
-	var host := e.get_parent()
-	var space := e.get_world_3d().direct_space_state
+static func erupt_row(host: Node3D, from: Vector3, dir: Vector3, start: float, length: float, width: float, hold: float) -> void:
+	var space := host.get_world_3d().direct_space_state
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = STONE
 	mat.emission_enabled = true
 	mat.emission = STONE * 0.35
-	var d := e.body_radius + 0.4
+	var d := start
 	var i := 0
 	while d < length:
 		var at := from + dir * d + Vector3(-dir.z, 0, dir.x) * (width * 0.3 * (1.0 if i % 2 == 0 else -1.0))
@@ -241,6 +242,7 @@ func _tick_drain(delta: float, a: Dictionary) -> void:
 	_lay_thread(from, to, 0.02 + 0.05 * float(_t >= tele))
 	var broken := from.distance_to(to) > float(a["break_range"]) or not e._has_los_to_player()
 	if broken:
+		lesson("drain", true)
 		DamageNumber.spawn(e.get_parent(), e._head(), "BROKEN", "avoid")
 		_finish()
 		return
@@ -255,6 +257,7 @@ func _tick_drain(delta: float, a: Dictionary) -> void:
 		AbilityFx.burst(e.get_parent(), to, BLOOD, 8, 2.0, 0.07)
 		Sfx.play_at("hit_spirit", to, 2.0, 0.0, 0.6)
 	if _t >= tele + float(a["duration_s"]):
+		lesson("drain", false)
 		_finish()
 
 
@@ -268,6 +271,9 @@ func _tick_patch(delta: float, a: Dictionary) -> void:
 	_zone.set_progress(_t / tele)
 	if _t < tele:
 		return
+	if kind == "embers":
+		var off := e._player.global_position - _aim
+		lesson("embers", Vector2(off.x, off.z).length() > float(a["radius"]))
 	GroundPatch.lay(e.get_parent(), _aim, kind, a, e.damage_value() * float(a.get("damage_mult", 0.0)), str(e.cfg["name"]), e._player)
 	_finish()
 
@@ -305,6 +311,23 @@ func _tick_reknit(delta: float, a: Dictionary) -> void:
 	DamageNumber.spawn(e.get_parent(), e._head(), "RISES AGAIN", "heavy")
 	e._em.play("idle", 1.0, 0.35, true)
 	_finish(0.4)
+
+
+# --- What the player takes from it -----------------------------------------------------------------------------------
+
+## Living through a trick teaches it (skills.json `learn`): getting clear teaches far more than being caught.
+static func lesson(art: String, escaped: bool) -> void:
+	var cfg: Dictionary = DataDB.survival["lessons"]
+	if cfg["arts"].has(art):
+		Events.counter.emit("lesson_" + art, float(cfg["escaped"] if escaped else cfg["caught"]))
+
+
+## Killing one of the creatures that knows a trick teaches a little of it too.
+static func lesson_from_kill(species: String) -> void:
+	var cfg: Dictionary = DataDB.survival["lessons"]
+	for art in cfg["arts"]:
+		if species in cfg["arts"][art]:
+			Events.counter.emit("lesson_" + art, float(cfg["kill"]))
 
 
 # --- Shared visuals --------------------------------------------------------------------------------------------------

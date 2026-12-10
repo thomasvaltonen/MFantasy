@@ -1230,6 +1230,18 @@ func _use_active(slot: int) -> void:
 			_effect_root(eff, scale)
 		"summon":
 			_effect_summon(eff, scale)
+		"spikes":
+			RouteArts.earth_spikes(self, eff, scale)
+		"drain":
+			if not RouteArts.life_drain(self, eff, scale):
+				_refund(id, mp_need, float(a["stamina"]))
+		"firewall":
+			RouteArts.fire_wall(self, eff, scale)
+		"void_step":
+			if not RouteArts.void_step(self, eff, scale):
+				_refund(id, mp_need, float(a["stamina"]))
+		"play_dead":
+			RouteArts.play_dead(self, eff, scale)
 		"lunge":
 			_effect_lunge(eff, scale)
 		"poison_burst":
@@ -1510,6 +1522,39 @@ func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
 	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
 	Sfx.play_at("burst_fire", at, 5.0, 0.0)
 	Awareness.broadcast(get_tree(), "noise", at, self, "")
+
+
+## A skill that found nothing to work on costs nothing.
+func _refund(id: String, mp: float, stamina: float) -> void:
+	_cooldowns.erase(id)
+	vitals.mp = minf(vitals.max_mp, vitals.mp + mp)
+	vitals.stamina = minf(vitals.max_stamina, vitals.stamina + stamina)
+
+
+## Play Dead: lies still until the time runs out or the player moves, strikes or is hit.
+var _feign_t := 0.0
+
+
+func feign_death(seconds: float) -> void:
+	_feign_t = seconds
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_play("Death01", 1.4, 0.1, true)
+	_anim_lock = seconds
+
+
+func is_feigning() -> bool:
+	return _feign_t > 0.0
+
+
+func _tick_feign(delta: float) -> void:
+	if _feign_t <= 0.0:
+		return
+	_feign_t -= delta
+	if _input_dir_world() != Vector3.ZERO or state != State.MOVE:
+		_feign_t = 0.0
+	if _feign_t <= 0.0:
+		_anim_lock = 0.0
 
 
 func _effect_root(eff: Dictionary, scale: float) -> void:
@@ -1893,6 +1938,9 @@ var last_hurt_msec := -100000   ## viimeisin osuma (tallennus ei tapahdu heti ta
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String, type: String = "physical", can_interrupt: bool = true) -> void:
 	stand_up()
+	if _feign_t > 0.0:
+		_feign_t = 0.0
+		_anim_lock = 0.0
 	last_hurt_msec = Time.get_ticks_msec()
 	if immortal:
 		Events.took_damage.emit(type, amount)
@@ -2027,6 +2075,7 @@ func _on_shake(amount: float, duration: float) -> void:
 
 func _update_visuals(delta: float) -> void:
 	_anim_lock = maxf(0.0, _anim_lock - delta)
+	_tick_feign(delta)
 	if state != State.DEAD:
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, minf(1.0, 18.0 * delta))
 		var own_swim := swimming and _em != null and _em.has_anim("swim")   # mallin omat uinti-animaatiot hoitavat asennon

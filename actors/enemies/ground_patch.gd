@@ -1,6 +1,7 @@
 class_name GroundPatch
 extends Node3D
 ## What a web or a handful of embers leaves on the floor (survival.json advantages web, embers). It outlives its maker.
+## "firewall" is the player's own row of them (skills.json fire_wall): it burns enemies and leaves the player alone.
 
 var kind := "web"
 var radius := 1.8
@@ -52,9 +53,11 @@ func _ready() -> void:
 		floor_glow.set_tint(Color(0.85, 0.2, 0.02))
 		floor_glow.set_strength(0.5)
 		floor_glow.drape(PI, radius, 0.07)
-		for i in 11:
-			var a := TAU * i / 11.0 + rng.randf_range(-0.3, 0.3)
-			var size := rng.randf_range(0.22, 0.5)
+		var tall := kind == "firewall"   # the player's wall stands up; embers only flicker on the floor
+		var flames := 8 if tall else 11
+		for i in flames:
+			var a := TAU * i / float(flames) + rng.randf_range(-0.3, 0.3)
+			var size := rng.randf_range(0.8, 1.3) if tall else rng.randf_range(0.22, 0.5)
 			var flame := Flipbook.spawn(self, "fireball_loop", size, true, rng.randf_range(10.0, 16.0))
 			var at := Vector3(cos(a), 0, sin(a)) * radius * rng.randf_range(0.15, 0.85)
 			flame.position = at + Vector3(0, _floor_y(at) + size * 0.35, 0)
@@ -94,6 +97,18 @@ func _floor_y(local: Vector3) -> float:
 	return 0.0 if hit.is_empty() else (hit["position"] as Vector3).y - global_position.y
 
 
+func _burn_enemies(delta: float, owner_player: Player) -> void:
+	_next -= delta
+	if _next > 0.0:
+		return
+	_next = tick_s
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and not e.is_dead and covers(e):
+			e.take_hit(damage, global_position, 0.0, true, false, false, owner_player)
+			Events.dealt_damage.emit(damage)
+
+
 ## True while `who` stands in the patch.
 func covers(who: Node3D) -> bool:
 	var to := who.global_position - global_position
@@ -106,6 +121,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var p := _target as Player
+	if kind == "firewall":
+		_burn_enemies(delta, p)
+		return
 	if p == null or not covers(p):
 		return
 	if kind == "web":

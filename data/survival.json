@@ -557,5 +557,6 @@
     "lead_max_m": 5.0
    }
   }
- }
+ },
+  "lessons": {"escaped": 1.0, "caught": 0.34, "kill": 0.5, "arts": {"spikes": ["young_golem", "earth_golem", "golem_large"], "drain": ["grave_lich", "hollow_wraith"], "embers": ["cinder_imp", "ash_fiend"], "blink": ["shade_spider", "hollow_wraith"]}}
 }

@@ -187,6 +187,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Kyvyt koko luolaan (11.12., pelitestaamatta):** neljä uutta: verkko (hidastava läiskä, Cave Spider, Brood Warden), hiillos (palava maa, Cinder Imp, Ash Fiend), sirpaleviuhka (Crystal Imp) ja uudelleenkokoontuminen (Rattling Skeleton: kevyt isku kaataa vain hetkeksi, raskas tai hiipivä isku lopullisesti); lisäksi vanhat kyvyt uusille lajeille (Rock Spider loikka, Rock Lizard ja Young Golem rynnäkkö, Hollow Wraith katoaminen + imeminen). Data `survival.json` `advantages`/`species_advantages`, `actors/enemies/ground_patch.gd`.
 
+- **Reittien taidot (11.12., pelitestaamatta):** viisi uutta aktiivista, jotka opitaan selviämällä vihollisen vastaavasta tempusta (`survival.json` `lessons`: väistö opettaa 1, osuma 0.34, kaato 0.5): Ground Spikes (voima, golemit), Life Drain (taika, epäkuolleet; vain veriseen kohteeseen), Fire Wall (taika, impit), Void Step (varjo, katoajat), Play Dead (kaikille, pakenemisista). Evoluutioruutu näyttää, mitä kukin reitti oppii (`actors/player/route_arts.gd`).
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 - **Luola tuotantotasoon (käyttäjä 10.12.), järjestys:** (1) r4:n rauniot (suurin osa tehty; avoin: oikotie takaisin, sukukalleus, proppitarkistuksen r4-lähtötaso), (2) vihollisten kyvyt koko luolaan, (3) pelaajan eteneminen: evoluutiot ja taidot, (4) goblinitorni ja hullut goblinit, (5) koko luolan viimeistelykierros. Eteneminen ilman välikysymyksiä.
 
