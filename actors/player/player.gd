@@ -730,7 +730,7 @@ func _tick_move(delta: float) -> void:
 		_sprint_locked = true
 	elif _sprint_locked and vitals.stamina >= vitals.max_stamina * float(cfg["sprint_resume_frac"]):
 		_sprint_locked = false
-	speed *= _speed_mult() * _slow_factor() * (0.5 if swimming else 1.0)
+	speed *= _speed_mult() * _slow_factor() * _swing_factor() * (0.5 if swimming else 1.0)
 
 	if dir != Vector3.ZERO:
 		if sneaking:
@@ -840,6 +840,9 @@ func _start_attack(kind: String, ambush: Enemy = null) -> void:
 	_atk_hit_done = false
 	_buffered = ""
 	state = State.ATTACK
+	if is_on_floor():   # a swing plants the feet: no carrying the old momentum around the target
+		velocity.x = 0.0
+		velocity.z = 0.0
 	if _clock - _last_dodge_clock < 0.7:
 		Events.counter.emit("attacks_after_dodge", 1.0)
 
@@ -870,6 +873,14 @@ func _start_attack(kind: String, ambush: Enemy = null) -> void:
 		_flash(Color(1.0, 0.55, 0.15), float(a["windup"]) + 0.1)
 	elif _atk_finisher:
 		_flash(Color(1.0, 0.85, 0.4), float(a["windup"]) + 0.1)
+
+
+var _swing_slow_until := 0.0
+
+
+## Walking stays slow for a moment after a swing, so attacking and circling cannot be done at once. Dodging is not slowed.
+func _swing_factor() -> float:
+	return float(cfg["after_swing"]["speed_mult"]) if _clock < _swing_slow_until else 1.0
 
 
 func _tick_attack(delta: float) -> void:
@@ -911,6 +922,7 @@ func _tick_attack(delta: float) -> void:
 			_buffered = "dodge"
 
 	if _atk_t >= windup + recovery:
+		_swing_slow_until = _clock + float(cfg["after_swing"]["s"])
 		if not _atk_heavy:
 			_light_end_clock = _clock
 		state = State.MOVE

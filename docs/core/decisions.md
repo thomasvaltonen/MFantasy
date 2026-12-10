@@ -5,7 +5,7 @@ Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vai
 ## 2026-12-10 – Iskun suunta lukittuu ennen iskua
 Päätös: vihollisen perusisku (myös syöksy) lakkaa seuraamasta pelaajaa, kun 65 % latauksesta on kulunut (`survival.json` `lunge.default.aim_lock`), ja osumakeila kapenee noin 72 asteesta noin 50 asteeseen kummallekin puolelle (`hit_arc_dot`).
 Syy: käyttäjän palaute: väistäminen vaikeaa, koska viholliset tähtäävät itsestään ja seuraavat liikettä vielä iskun aloittamisen jälkeen.
-Vaikutus: ennakointi ennen lukitusta säilyy, joten suoraan juokseva saa yhä osuman (kivisukuisten linja 26.11.); sivuaskel ja suunnanmuutos lukituksen jälkeen väistävät. Pelitestaamatta.
+Vaikutus: ennakointi ennen lukitusta säilyy, joten suoraan juokseva saa yhä osuman (kivisukuisten linja 26.11.); sivuaskel ja suunnanmuutos lukituksen jälkeen väistävät. Pelitestaamatta. Lisäys samana päivänä (käyttäjä: vihollista ei saa voida kiertää ja lyödä yhtä aikaa): pelaajan isku pysäyttää vauhdin ja kävely hidastuu 0,3 s iskun jälkeen (`player.after_swing`); väistö ei hidastu.
 
 ## 2026-12-10 - Taistelutuntuma ja vihollisten uudet kyvyt (käyttäjä pyysi)
 Päätös: osumat materiaaleittain (liha, kuori, luu, kivi, henki), nytkähdys jokaisesta iskusta, kuvan puristus raskaille ja tapoille, suuntaa näyttävä vahinkoreuna; hitstop pysyy pois. Viholliskyvyt: maapiikit (golemit), kaivautuminen (gekko), elämän imeminen (lich).
