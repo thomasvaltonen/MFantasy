@@ -1,6 +1,6 @@
 extends Node3D
 ## Block-out of the dwarf city that is meant to replace area r4 (docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md).
-## Real cave geometry from the game's generator, buildings as plain blocks: judge distances, layout and sight lines.
+## Real cave geometry from the game's generator, with dwarf stonework (city_masonry.gd) on every site.
 ## Not part of the game or the export. West (-X) is the way in.
 ## Run: godot --path . debug/city_blockout.tscn           (PageUp / PageDown jumps between the sites)
 ##      godot --headless --path . debug/city_blockout.tscn -- --reach (which rooms can be reached on foot)
@@ -111,6 +111,7 @@ var _ways := []      # [radius, kind, points (x, floor, z)] of every passage as 
 var _pools := []     # Vector3 of each room pool
 var _safe := Vector3.ZERO
 var _decks := []     # [middle, along, length] of each bridge
+var _ways_kit: Node3D   # stonework placed in world coordinates (roads, rubble)
 var _hint: BandLabel
 var _views := []     # extra screenshot views [stand, look at] on the new details
 
@@ -124,12 +125,14 @@ func _ready() -> void:
 	_environment()
 	_build_cave()
 	_rng.seed = 7
-	# each builder is written around its own middle; _at moves it to its place in the cave
-	for site in [[_gate, SITES[0][1] - Vector3(-56, 0, 0)], [_courtyard, SITES[1][1]], [_workshop, SITES[2][1] - Vector3(0, 0, 52)],
-			[_sanctuary, SITES[3][1] - Vector3(0, 0, -52)], [_throne_hall, SITES[4][1] - Vector3(56, 0, 0)], [_treasure_room, SITES[5][1] - Vector3(94, 0, 0)]]:
-		_at = site[1]
-		(site[0] as Callable).call()
-	_at = Vector3.ZERO
+	_ways_kit = _kit(Vector3.ZERO, 0.0)
+	_gate()
+	# the builders work in the same coordinates as the approved grey layout
+	for site in [["build_courtyard", SITES[1][1]], ["build_workshop", SITES[2][1] - Vector3(0, 0, 52)], ["build_sanctuary", SITES[3][1] - Vector3(0, 0, -52)],
+			["build_throne_hall", SITES[4][1] - Vector3(56, 0, 0)], ["build_treasure_room", SITES[5][1] - Vector3(94, 0, 0)]]:
+		_kit(site[1], 0.0).call(site[0])
+	_kit(SITES[4][1] + Vector3(10.0, 0, -5.8), -PI * 0.5).call("build_throne")
+	_panels()
 	_water()
 	_bridges()
 	_roads()
@@ -137,7 +140,6 @@ func _ready() -> void:
 	_carvings()
 	_rubble()
 	_remains()
-	_history(Vector3(-18.0, 0, -52.0), true, 3.0)
 	player = Player.new()
 	player.immortal = true
 	add_child(player)
@@ -312,77 +314,25 @@ func _box(at: Vector3, size: Vector3, tone := STONE, solid := true) -> MeshInsta
 	return mi
 
 
-## A block standing on the floor, given by its footprint.
-func _block(x0: float, x1: float, z0: float, z1: float, height: float, tone := STONE, base := 0.0) -> void:
-	var at := Vector3((x0 + x1) * 0.5, base + height * 0.5, (z0 + z1) * 0.5)
-	var size := Vector3(x1 - x0, height, z1 - z0)
-	var near := false
-	for b in BITES:
-		var d: Vector3 = (at + _at - b[0]).abs() - size * 0.5
-		near = near or maxf(d.x, maxf(d.y - b[1], d.z)) < b[1] * 1.3
-	if not near:
-		_box(at, size, tone)
-		return
-	var over := Vector3(size.x / 1.6, size.y / 1.2, size.z / 1.6)
-	var axis := over.max_axis_index()
-	if over[axis] > 1.0:   # split into stones and let the rock take some
-		var a := [x0, base, z0]
-		var z := [x1, base + height, z1]
-		var cut: float = a[axis] + (z[axis] - a[axis]) * _rng.randf_range(0.4, 0.6)
-		var low := z.duplicate()
-		low[axis] = cut
-		var high := a.duplicate()
-		high[axis] = cut
-		_block(a[0], low[0], a[2], low[2], low[1] - a[1], tone, a[1])
-		_block(high[0], z[0], high[2], z[2], z[1] - high[1], tone, high[1])
-		return
-	var deep := 99.0
-	for b in BITES:
-		var q: Vector3 = at + _at - b[0]
-		q.y *= 0.65
-		deep = minf(deep, q.length() / b[1])
-	deep += _rng.randf_range(-0.22, 0.22)
-	if deep > 1.35:
-		_box(at, size, tone)
-	elif deep > 1.0:
-		_box(at + Vector3(_rng.randf_range(-0.2, 0.2), 0, _rng.randf_range(-0.2, 0.2)), size * 0.9, tone.darkened(0.3))
+## A node that builds stonework at `at`, turned by `yaw`.
+func _kit(at: Vector3, yaw: float) -> Node3D:
+	var kit := Node3D.new()
+	kit.set_script(load("res://debug/city_masonry.gd"))
+	kit.position = at
+	kit.rotation.y = yaw
+	add_child(kit)
+	kit.cave = cave
+	return kit
 
 
-## Four walls with doorways: {side: "w"|"e"|"n"|"s": [offset from the middle, width]}. Roof optional.
-func _house(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dictionary, roofed := true) -> void:
-	for side in ["w", "e", "n", "s"]:
-		var along_z: bool = side == "w" or side == "e"
-		var a := z0 if along_z else x0
-		var b := z1 if along_z else x1
-		var line: float = {"w": x0, "e": x1, "n": z0, "s": z1}[side]
-		var spans := [[a, b]]
-		if doors.has(side):
-			var mid: float = (a + b) * 0.5 + doors[side][0]
-			var half: float = doors[side][1] * 0.5
-			spans = [[a, mid - half], [mid + half, b]]
-			var head := minf(height * 0.6, 5.0)
-			if along_z:
-				_block(line - 0.5, line + 0.5, mid - half, mid + half, height - head, TRIM, head)
-			else:
-				_block(mid - half, mid + half, line - 0.5, line + 0.5, height - head, TRIM, head)
-		for s in spans:
-			if along_z:
-				_block(line - 0.5, line + 0.5, s[0], s[1], height)
-			else:
-				_block(s[0], s[1], line - 0.5, line + 0.5, height)
-	if roofed:
-		_block(x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, 0.6, TRIM, height)
+func _gate() -> void:
+	_kit(Vector3(SITES[0][1].x + 17.0, 0.0, SITES[0][1].z), -PI * 0.5).call("build_gate")   # its front faces the way in
 
 
-func _sign(text: String, at: Vector3) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = 64 if text == "history" else 96
-	l.pixel_size = 0.012
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.modulate = Color(0.85, 0.82, 0.7)
-	l.position = at + _at
-	add_child(l)
+## Carved panels where the dwarfs' history will be told: [x, z, yaw, width].
+func _panels() -> void:
+	for p in [[-84.0, 0.0, -PI * 0.5, 3.6], [-18.0, -52.0, PI * 0.5, 3.0], [45.0, -7.2, PI, 9.0], [72.0, 4.2, 0.0, 3.6], [0.0, -71.0, PI * 0.5, 4.6], [-4.4, 50.0, -PI * 0.5, 4.6]]:
+		_kit(Vector3(p[0], 0, p[1]), p[2]).call("build_panel", p[3])
 
 
 ## Floor height of the cave at (x, z), searched around the expected level.
@@ -422,95 +372,14 @@ func _remains() -> void:
 					var y := _ground(q.x + side.x, q.z + side.z, q.y)
 					if y > -INF:
 						var high := _rng.randf_range(0.7, 3.2)
-						_box(Vector3(q.x + side.x, y + high * 0.5 - 0.3, q.z + side.z), Vector3(1.1, high, 1.1), STONE)
+						_ways_kit.call("_pillar", Vector3(q.x + side.x, -0.2, q.z + side.z), high, 1.1)
 
 
 func _paving(x: float, z: float, near_y: float) -> void:
 	var y := _ground(x, z, near_y)
-	if y == -INF or absf(y - near_y) > 0.9:
+	if y == -INF or absf(y - near_y) > 0.5:
 		return
-	var tile := _box(Vector3(x, y, z), Vector3(_rng.randf_range(1.3, 2.1), 0.14, _rng.randf_range(1.3, 2.1)), FLOOR.darkened(_rng.randf_range(-0.1, 0.25)), false)
-	tile.rotation = Vector3(_rng.randf_range(-0.05, 0.05), _rng.randf_range(-0.35, 0.35), _rng.randf_range(-0.05, 0.05))
-	_lay(tile, x, z, y)
-
-
-## The gate is the first site with real stonework (city_masonry.gd); the others are still grey blocks.
-func _gate() -> void:
-	var kit := Node3D.new()
-	kit.set_script(load("res://debug/city_masonry.gd"))
-	kit.position = Vector3(SITES[0][1].x + 17.0, 0.0, SITES[0][1].z)
-	kit.rotation.y = -PI * 0.5   # its front faces west, the way in
-	add_child(kit)
-	kit.cave = cave
-	kit.build_gate()
-	_history(Vector3(-41.0, 0, 7.5), true)
-
-
-func _courtyard() -> void:
-	_block(-3.0, 3.0, 3.0, 9.0, 0.9, TRIM)   # dry basin, off the middle
-	_block(-0.8, 0.8, 5.2, 6.8, 3.6)
-	for p in [[-15, -9, 6.0], [-12, -2, 2.0], [-13, 11, 4.5], [4, -13, 6.0], [11, -11, 3.5], [9, 13, 6.0], [-3, 15, 1.4]]:
-		_block(p[0] - 0.8, p[0] + 0.8, p[1] - 0.8, p[1] + 0.8, p[2])
-	_block(-11.0, -9.0, 14.0, 20.0, 4.0)   # remains of side buildings
-	_block(-18.0, -11.0, 18.0, 20.0, 2.5)
-	_block(-2.0, 8.0, -19.0, -17.0, 5.0)
-	_sign("COURTYARD", Vector3(0, 7, 0))
-	for z in [-3.5, 5.5, 12.0]:   # statues on plinths, not quite in a line
-		var x: float = 16.0 + absf(z - 5.5) * 0.25
-		_block(x - 0.8, x + 0.8, z - 0.8, z + 0.8, 1.2, TRIM)
-		_block(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 3.0, STONE, 1.2)
-	_sign("history", Vector3(17, 5.4, 5.5))
-
-
-func _throne_hall() -> void:
-	_house(43.0, 69.0, -11.0, 11.0, 11.0, {"w": [0.0, 7.0], "e": [0.0, 3.5], "n": [-6.0, 3.0], "s": [6.0, 3.0]})
-	for x in [49.0, 56.0, 63.0]:
-		for z in [-6.0, 6.0]:
-			_block(x - 0.7, x + 0.7, z - 0.7, z + 0.7, 11.0)
-	_block(63.5, 68.5, -9.0, -2.5, 0.4, TRIM)   # dais, beside the way through
-	_block(64.5, 68.5, -8.0, -3.5, 0.4, TRIM, 0.4)
-	_block(67.0, 68.3, -6.8, -4.7, 3.6, TRIM, 0.8)
-	_sign("THRONE HALL", Vector3(41, 13.5, 0))
-	_history(Vector3(53.0, 0, 10.2), false, 10.0)
-
-
-func _treasure_room() -> void:
-	_house(87.0, 100.0, -6.0, 6.0, 6.0, {"w": [0.0, 3.0], "n": [0.5, 3.0]})
-	for z in [-3.5, 0.0, 3.5]:
-		_block(97.0, 99.0, z - 0.8, z + 0.8, 1.2, TRIM)
-	_sign("TREASURE ROOM", Vector3(85, 8, 0))
-	_history(Vector3(83.0, 0, -9.0), false, 4.0)
-
-
-func _sanctuary() -> void:
-	_house(-11.0, 11.0, -61.0, -43.0, 12.0, {"s": [0.0, 5.0], "w": [0.0, 3.0], "e": [0.0, 3.0]})
-	_block(-13.0, -9.0, -45.0, -41.0, 17.0)   # one spire, seen from far off
-	for x in [-5.5, 5.5]:
-		for z in [-48.0, -54.0]:
-			_block(x - 0.5, x + 0.5, z - 0.5, z + 0.5, 12.0)
-	_block(-2.5, 2.5, -59.5, -56.5, 0.5, TRIM)
-	_block(-1.3, 1.3, -58.8, -57.2, 1.1, TRIM, 0.5)
-	_sign("SANCTUARY", Vector3(0, 14, -42))
-	_history(Vector3(-10.2, 0, -57.0), true, 5.0)
-
-
-func _workshop() -> void:
-	_house(-14.0, 12.0, 43.0, 60.0, 7.5, {"n": [3.0, 6.0], "w": [0.0, 3.0], "e": [0.0, 3.0]})
-	_block(4.0, 9.0, 52.0, 57.0, 1.4, TRIM)   # forge
-	_block(5.5, 7.5, 53.5, 55.5, 6.1, STONE, 1.4)
-	for x in [-11.0, -7.0, -3.0]:   # half-made golems on their stands
-		_block(x - 1.1, x + 1.1, 55.5, 58.0, 0.5, TRIM)
-		_block(x - 0.6, x + 0.6, 56.2, 57.4, 2.2 if x > -10.0 else 1.1, STONE, 0.5)
-	_sign("WORKSHOP", Vector3(3, 9.5, 41))
-	_history(Vector3(11.2, 0, 56.5), true, 5.0)
-
-
-## A carved panel; `along_z` says which way it runs.
-func _history(at: Vector3, along_z: bool, width := 4.0) -> void:
-	var size := Vector3(0.35, 3.0, width) if along_z else Vector3(width, 3.0, 0.35)
-	_box(at + Vector3(0, 2.1, 0), size, TRIM)
-	_box(at + Vector3(0, 2.1, 0), size + Vector3(0.1, -2.2, 0.1), FLOOR, false)
-	_sign("history", at + Vector3(0, 4.4, 0))
+	_ways_kit.call("pave", Vector3(x, 0, z), Vector2(_rng.randf_range(1.3, 2.1), _rng.randf_range(1.3, 2.1)), _rng.randf_range(-0.35, 0.35))
 
 
 func _tube(pts: Array, radii: Array, lift: Vector3) -> Dictionary:
@@ -597,17 +466,9 @@ func _bridges() -> void:
 		var mid: Vector3 = _decks[n][0]
 		var dir: Vector3 = _decks[n][1]
 		var length: float = _decks[n][2]
-		var lat := dir.cross(Vector3.UP)
 		if n < 3:
 			_views.append([mid - dir * (length * 0.5 - 0.5), mid + dir * 4.0, -0.55])
-		_beam(mid + Vector3(0, -0.2, 0), Vector3(length, 0.5, 4.2), dir, TRIM)
-		_beam(mid + Vector3(0, -2.6, 0), Vector3(1.6, 4.4, 3.4), dir)
-		for s in [-1.9, 1.9]:
-			var x := -length * 0.5 + 0.8
-			while x < length * 0.5 - 0.5:
-				if _rng.randf() < 0.75:
-					_beam(mid + dir * x + lat * s + Vector3(0, 0.4, 0), Vector3(1.2, _rng.randf_range(0.4, 0.8), 0.35), dir)
-				x += 1.5
+		_kit(mid, atan2(dir.x, dir.z)).call("build_bridge", length)
 
 
 ## The passage polyline between two room middles (reversed if needed).
@@ -625,18 +486,6 @@ func _way_between(a: Vector2, b: Vector2) -> Array:
 	return []
 
 
-## Tilts a flat stone to lie along the floor under it.
-func _lay(stone: Node3D, x: float, z: float, y: float) -> void:
-	var xa := _ground(x - 0.6, z, y)
-	var xb := _ground(x + 0.6, z, y)
-	var za := _ground(x, z - 0.6, y)
-	var zb := _ground(x, z + 0.6, y)
-	if minf(xa, minf(xb, minf(za, zb))) == -INF:
-		return
-	var up := Vector3((xa - xb) / 1.2, 1.0, (za - zb) / 1.2).normalized()
-	stone.basis = Basis(Quaternion(Vector3.UP, up)) * stone.basis
-
-
 ## Broken paving with kerb stones, the same road from the gate onwards.
 func _roads() -> void:
 	for road in ROADS:
@@ -647,23 +496,21 @@ func _roads() -> void:
 				var b: Vector3 = pts[i + 1]
 				var dir := (b - a).normalized()
 				var lat := dir.cross(Vector3.UP).normalized()
+				var yaw := atan2(dir.x, dir.z)
 				var d := 0.0
 				while d < a.distance_to(b):
 					var q := a + dir * d
-					for s in [-1.0, 0.0, 1.0]:
-						if _rng.randf() < 0.82:
-							var at: Vector3 = q + lat * s * 1.25
-							var y := _ground(at.x, at.z, q.y)
-							if y > -INF and absf(y - q.y) < 0.9:
-								var tile := _beam(Vector3(at.x, y + 0.02, at.z), Vector3(1.35, 0.12, 1.15), dir, TRIM.darkened(_rng.randf_range(0.15, 0.4)), false)
-								tile.rotation.y += _rng.randf_range(-0.12, 0.12)
-								_lay(tile, at.x, at.z, y)
-					for s in [-2.2, 2.2]:
+					for s in [-1.0, 1.0]:
+						if _rng.randf() < 0.9:
+							var at: Vector3 = q + lat * s * 1.0
+							if absf(_ground(at.x, at.z, q.y) - q.y) < 0.3:
+								_ways_kit.call("pave", at, Vector2(2.0, 2.0), yaw + _rng.randf_range(-0.05, 0.05))
+					for s in [-2.35, 2.35]:
 						var at: Vector3 = q + lat * s
 						var y := _ground(at.x, at.z, q.y)
-						if _rng.randf() < 0.55 and y > -INF and absf(y - q.y) < 0.9:
-							_beam(Vector3(at.x, y + 0.12, at.z), Vector3(1.1, _rng.randf_range(0.3, 0.55), 0.35), dir)
-					d += 1.45
+						if _rng.randf() < 0.5 and absf(y - q.y) < 0.3:
+							_ways_kit.call("block", Vector3(at.x, y - 0.05, at.z), Vector3(1.2, _rng.randf_range(0.3, 0.55), 0.4), yaw + PI * 0.5)
+					d += 2.0
 
 
 ## Old stone supports in the passages of the roads; some have given way.
@@ -678,23 +525,10 @@ func _supports() -> void:
 			var b: Vector3 = pts[2]
 			var mid := a.lerp(b, 0.5)
 			var dir := (b - a).normalized()
-			var lat := dir.cross(Vector3.UP).normalized()
 			if SITES.any(func(s: Array) -> bool: return s[0] != "Courtyard" and Vector2(mid.x - s[1].x, mid.z - s[1].z).length() < 20.0):
 				continue
 			var broken := n % 3 == 1
-			for s in [-2.9, 2.9]:
-				var at: Vector3 = mid + lat * s
-				var y := _ground(at.x, at.z, mid.y)
-				if y == -INF:
-					y = mid.y
-				var top: float = y + 1.8 if broken and s > 0.0 else mid.y + 4.4
-				_beam(Vector3(at.x, (y - 0.8 + top) * 0.5, at.z), Vector3(1.0, top - y + 0.8, 1.0), dir)
-				_beam(Vector3(at.x, y + 0.1, at.z), Vector3(1.4, 0.5, 1.4), dir, TRIM)
-			if broken:   # the lintel lies beside the road
-				var fell := _beam(mid + lat * 2.4 + dir * 2.0 + Vector3(0, 0.35, 0), Vector3(4.2, 0.7, 0.9), (dir + lat * 0.35).normalized(), TRIM)
-				fell.rotation.z = 0.12
-			else:
-				_beam(mid + Vector3(0, 4.5, 0), Vector3(1.1, 0.8, 7.2), dir, TRIM)
+			_kit(mid, atan2(dir.x, dir.z)).call("build_support", 2.9, broken)
 			if n < 2:
 				_views.append([a - dir * 5.0, mid + Vector3(0, 2.0, 0)])
 			n += 1
@@ -709,16 +543,10 @@ func _carvings() -> void:
 		var d := 3.0
 		while d < 16.0 and cave.sdf.air(c + dir * d + Vector3(0, 2.0, 0)) < 0.0:
 			d += 0.25
-		var face := c + dir * (d - 0.5)
-		var lat := dir.cross(Vector3.UP).normalized()
+		var face := c + dir * (d - 0.8)
 		if i < 3:
 			_views.append([face - dir * 8.0, face + Vector3(0, 2.0, 0)])
-		for s in [-2.3, 2.3]:
-			_beam(face + lat * s + Vector3(0, 1.9, 0), Vector3(0.8, 4.2, 0.9), lat)
-		_beam(face + Vector3(0, 4.3, 0), Vector3(5.8, 0.8, 1.1), lat, TRIM)
-		_beam(face + dir * 0.3 + Vector3(0, 2.0, 0), Vector3(3.8, 3.4, 0.4), lat, FLOOR)
-		for k in 5:
-			_beam(face - dir * 0.05 + lat * (k - 2) * 0.75 + Vector3(0, 2.2 + (k % 2) * 0.35, 0), Vector3(0.28, _rng.randf_range(0.9, 1.8), 0.15), lat, TRIM.darkened(0.2), false)
+		_kit(Vector3(face.x, 0, face.z), atan2(-dir.x, -dir.z)).call("build_panel", 3.8)
 
 
 ## Loose blocks at the fallen passages and rooms.
@@ -737,9 +565,7 @@ func _rubble() -> void:
 			var y := _ground(at.x, at.z, p.y)
 			if y == -INF:
 				continue
-			var size := Vector3(_rng.randf_range(0.3, 1.1), _rng.randf_range(0.2, 0.55), _rng.randf_range(0.3, 0.9))
-			var stone := _box(Vector3(at.x, y + size.y * 0.3, at.z), size, STONE.darkened(_rng.randf_range(0.1, 0.4)), false)
-			stone.rotation = Vector3(_rng.randf_range(-0.4, 0.4), _rng.randf_range(0, TAU), _rng.randf_range(-0.4, 0.4))
+			_ways_kit.call("heap", Vector3(at.x, y - 0.04, at.z), _rng.randf_range(0.5, 1.2), _rng.randf_range(0, TAU))
 
 
 ## Floor heights on a 0.8 m grid as a picture, and how much of the open ground is off level (water, chasm and pools left out).

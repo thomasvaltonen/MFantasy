@@ -19,7 +19,7 @@ Toteutettu massamalliin: `cave.crags` (CaveSdf, oletuksena pois) + shaderin `fac
 
 ## Rakennusvaihe (10.12.)
 Käyttäjä: "I love it! Now start building it!" (tasattu lattia). Järjestys: (1) oikea kivirakentaminen massamalliin kohde kerrallaan, portti ensin, hyväksyntä portin ilmeelle ennen muita; (2) piha, paja, pyhäkkö, valtaistuinsali, aarrekammio, sillat, tie ja tuet samalla tavalla; (3) vienti r4:ään (golemit, historia, aarrehuoneen mekanismit, latausaika, testit).
-Tehty: portti (`debug/city_masonry.gd`, käyttää `ruins_blockout.gd`:n paloja; muuraus murtuu kallion kohdalla luolan SDF:n mukaan). Kuvilla tarkistettu, odottaa käyttäjän kävelyä.
+Tehty: portti (`debug/city_masonry.gd`, käyttää `ruins_blockout.gd`:n paloja; muuraus murtuu kallion kohdalla luolan SDF:n mukaan). Kuvilla tarkistettu, odottaa käyttäjän kävelyä. Käyttäjä hyväksyi portin ("continue to the other ones") ja antoi luvan siirtyä seuraavaan vaiheeseen itsenäisesti. **Vaihe 2 tehty (10.12.):** piha, paja, pyhäkkö, valtaistuinsali, aarrekammio, sillat, tie, tuet, veistopaneelit. Kevyet muodot `debug/city_lite/` (Blender, alkuperäiset materiaalit): 15,2 M -> 1,3 M kolmiota ruudussa, 18 -> 9 ms. 17/17 paikkaa kuljettavissa.
 
 ## Agentin ehdotukset (ei vielä vahvistettu)
 - Vartiogolemilla on vartiopaikka: ne eivät jahtaa kauas vaan palaavat. Osa seisoo sammuneina ja herää läheltä. Näin vahvat golemit ovat väistettävissä.
