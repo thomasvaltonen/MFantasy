@@ -35,13 +35,6 @@ func appraise_lines(level: int) -> Array:
 			if level >= i + 1:
 				dl.append(str(data[i]))
 		return dl
-	if kind == "dwarf_hall":
-		var hl: Array = ["Hall of the stone kin"]
-		if level >= 2:
-			hl.append("Pillars in two rows, an altar at the far end, a forge and a table: people lived and worked here, not just passed through.")
-		if level >= 3:
-			hl.append("The braziers are cold and the forge ash is old dust. Whatever emptied this hall did not break the altar.")
-		return hl
 	if kind == "ruin":
 		var rl: Array = ["Ruined hall"]
 		if level >= 2:
@@ -71,21 +64,6 @@ func appraise_lines(level: int) -> Array:
 	return l2
 
 
-## The stone kin's quarter behind the ruin gate (7.12.2026, decisions.md): assembled as architecture by RuinTown from data/ruins.json.
-func _build_town() -> void:
-	var reg: Node = get_parent()
-	while reg != null and not (reg is Region):
-		reg = reg.get_parent()
-	if reg == null:
-		return
-	var rg := reg as Region
-	var origin := global_position
-	var floor_at := func(x: float, z: float) -> float:
-		var g: Vector3 = rg.cave_collision_floor(origin.x + x, origin.z + z, origin.y + 3.5)
-		return g.y - origin.y if g.y != -INF else -INF
-	RuinTown.build(self, RuinTown.load_layout("stone_quarter"), floor_at)
-
-
 ## Vartiopatsas katsoo lähimmän tunnelinsuun (siirtymän) suuntaan: patsaat ovat vanhojen vartijoiden paikkoja käytävien suulla (data/lore.md).
 func _facing_yaw(fallback: float) -> float:
 	var reg: Node = get_parent()
@@ -113,17 +91,14 @@ func _ready() -> void:
 	add_to_group("landmarks")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	if kind == "ruin" or kind == "dwarf_hall":
-		if kind == "dwarf_hall":
-			_build_town()   # the stone kin's quarter: buildings, walls, street and forecourt assembled from the kit (world/ruin_town.gd, data/ruins.json)
-		else:
-			for rp in RUIN_PARTS:
-				var part := Props.make_scene("res://assets/props_meshy/%s.glb" % rp[0], float(rp[1]), Color(0.6, 0.6, 0.62))
-				part.position = Vector3(float(rp[2]), 0.0, float(rp[3]))
-				part.rotation.y = float(rp[4])
-				add_child(part)
-				if bool(rp[5]):
-					Props.add_box_collider(part, 0.7)
+	if kind == "ruin":
+		for rp in RUIN_PARTS:
+			var part := Props.make_scene("res://assets/props_meshy/%s.glb" % rp[0], float(rp[1]), Color(0.6, 0.6, 0.62))
+			part.position = Vector3(float(rp[2]), 0.0, float(rp[3]))
+			part.rotation.y = float(rp[4])
+			add_child(part)
+			if bool(rp[5]):
+				Props.add_box_collider(part, 0.7)
 	elif STATUES.has(kind):
 		var cfg: Dictionary = STATUES[kind]
 		var st := Props.make_scene(str(cfg["path"]), float(cfg["height"]), Color(0.55, 0.55, 0.58))
@@ -208,12 +183,11 @@ func _ready() -> void:
 		light.position = Vector3(0.35, 0.55, 0.25)
 		light.add_to_group("light_sources")
 		add_child(light)
-	if kind != "dwarf_hall":
-		_settle_parts()
+	_settle_parts()
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
-		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin" or kind == "dwarf_hall") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
-		if kind == "ruin" or kind == "dwarf_hall":
+		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
+		if kind == "ruin":
 			# kivimurut eivät leikkaa kokonaisuuden osia: osien rajojen sisään (0,25 m reunus) osuvat poistetaan
 			for part in get_children():
 				if part is Node3D and not (part is Light3D) and part != sc:
@@ -234,11 +208,8 @@ func _settle_parts() -> void:
 	if not ground.is_valid():
 		return
 	var local := ground
-	# rauniosali on kulhossa (lattia nousee pohjoisseinää kohti noin 2,5 m, decisions.md 6.12.): osa etsii lattiaa korkeammalta, muuten
-	# rinteen puoleiset osat eivät löytäneet lattiaa ja jäivät piiloon (test_placement, test_placement_physical 6.12.2026)
-	var lift := 3.5 if kind == "dwarf_hall" else 1.2
 	if ground_hint.is_valid():
-		var base_y := global_position.y + lift
+		var base_y := global_position.y + 1.2
 		local = func(x: float, z: float) -> Vector3: return ground_hint.call(x, z, base_y)
 	for n in get_children():
 		var node := n as Node3D
@@ -251,7 +222,7 @@ func _settle_parts() -> void:
 				reg = reg.get_parent()
 			if reg != null:
 				var rg := reg as Region
-				var by := global_position.y + lift
+				var by := global_position.y + 1.2
 				if Placement.seat_tile(node, func(x: float, z: float) -> Vector3: return rg.floor_physical(x, z, by)):
 					continue
 		if not Placement.settle_node(node, local, 1.2, INF if not node.has_meta("flat") else 0.3, true):

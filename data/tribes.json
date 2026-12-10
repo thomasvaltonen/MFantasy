@@ -34,55 +34,7 @@
  "ring_max": 16.0,
  "tribes": {
   "r4": {
-   "stone": {
-    "weak": [
-     "unguarded_sleep"
-    ],
-    "recover": "seek",
-    "react": "ring",
-    "notice": "tremor",
-    "dress": "stone",
-    "inner": "V",
-    "leader_species": "chief_golem",
-    "inner_members": [],
-    "chambers": [
-     {
-      "space": "Y",
-      "role": "young",
-      "members": [
-       {
-        "species": "young_golem",
-        "count": 3
-       }
-      ]
-     },
-     {
-      "space": "O",
-      "role": "guards",
-      "members": [
-       {
-        "species": "earth_golem",
-        "count": 1
-       },
-       {
-        "species": "young_golem",
-        "count": 1
-       }
-      ]
-     },
-     {
-      "space": "A",
-      "role": "guards",
-      "members": [
-       {
-        "species": "young_golem",
-        "count": 2
-       }
-      ],
-      "_comment": "3.12.2026: camp at the gate from the upper caves; the chief's people watch who comes in"
-     }
-    ]
-   }
+   "stone": {"weak": ["unguarded_sleep"], "recover": "seek", "react": "ring", "notice": "tremor", "dress": "none", "inner": "Z", "leader_species": "chief_golem", "inner_members": [], "chambers": [{"space": "V", "role": "young", "members": [{"species": "young_golem", "count": 3}]}, {"space": "T", "role": "guards", "members": [{"species": "earth_golem", "count": 1}, {"species": "young_golem", "count": 1}]}, {"space": "E", "role": "guards", "members": [{"species": "young_golem", "count": 2}]}]}
   },
   "r3": {
    "g1": {

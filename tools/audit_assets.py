@@ -17,7 +17,7 @@ os.chdir(ROOT)
 DOC = "assets/_unused/KARTOITUS.md"
 MARK = "<!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->"
 TEXT_EXT = (".gd", ".tscn", ".tres", ".json", ".cfg", ".godot", ".gdshader", ".py", ".js", ".res", ".gltf", ".mtl", ".scn", ".glb", ".fbx", ".material")
-KNOWN_DYNAMIC = [r"^assets/ui/loading/load_\d+\.png$"]   # ladataan nimenrakennuksella (ui/loading_screen.gd)
+KNOWN_DYNAMIC = [r"^assets/ui/loading/load_\d+\.png$", r"^assets/city_lite/dwarf_\w+\.glb$", r"^assets/props_meshy/dwarf_(ruined_\w+?|stone_rubble)(_Image_\d+)?\.(glb|jpg)$"]   # ladataan nimenrakennuksella (ui/loading_screen.gd)
 REASONS = [
     (r"^assets/audio/sfx/owner/", "Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille."),
     (r"^assets/props_meshy/", "Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4)."),

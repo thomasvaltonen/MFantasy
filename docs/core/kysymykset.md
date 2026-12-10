@@ -78,3 +78,8 @@ Format: question, chosen default, how to change it.
 
 41. **Aloitusalueen vaikeus:** lokin mukaan noin 9–11 kuolemaa pelitunnissa. Oletus: ei muutosta ennen vastausta.
 42. **Rauniopatsas ja arkku aloitusalueella** (F8 30.11.): poistetaanko vai rakennetaanko ympärille huone? Oletus: pidetään 7.12. päätöksen mukaan.
+
+## Kääpiökaupunki 10.12.2026
+43. **Sukukalleus:** näkeekö pelaaja sen jo ensikäynnillä suljetun oven takana, vaikkei saa sitä? Oletus: ei vielä rakennettu; yksi veistos vihjaa siitä.
+44. **Muiden alueiden golemit** eivät ole vartiotilassa. Oletus: vain r4.
+45. **Putoaminen veteen tai kuiluun** palauttaa kuiville ilman vahinkoa. Oletus: pidetään.

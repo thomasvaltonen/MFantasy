@@ -41,13 +41,16 @@ func test_vault_is_carved_and_walkable_from_the_hall_door_to_the_chest() -> void
 	var tr: Dictionary = d["treasure_rooms"][0]
 	var o: Array = tr["origin"]
 	var fy := float(o[1])
-	# along the axis from the hall door to the chest: air at head height, floor at the vault's level
-	var z := float(o[2]) + 0.6
-	while z < float(tr["pos"][2]):
-		var x := float(o[0])
-		assert_lt(sdf.air(Vector3(x, fy + 1.2, z)), 0.0, "air at z %.1f" % z)
-		var fl := sdf.floor_y(x, z, fy + 1.0, fy - 2.0, 0.05)
-		assert_lt(absf(fl - fy), 0.25, "level floor at z %.1f (%.2f vs %.2f)" % [z, fl, fy])
+	# along the vault's own axis from its front door to the chest: air at head height, floor at the vault's level
+	var turn := Basis(Vector3.UP, deg_to_rad(float(tr.get("yaw", 0.0))))
+	var from := Vector3(o[0], o[1], o[2])
+	var length := Vector2(float(tr["pos"][0]) - from.x, float(tr["pos"][2]) - from.z).length()
+	var z := 0.6
+	while z < length:
+		var p := from + turn * Vector3(0.0, 0.0, z)
+		assert_lt(sdf.air(Vector3(p.x, fy + 1.2, p.z)), 0.0, "air %.1f m in" % z)
+		var fl := sdf.floor_y(p.x, p.z, fy + 1.0, fy - 2.0, 0.05)
+		assert_lt(absf(fl - fy), 0.25, "level floor %.1f m in (%.2f vs %.2f)" % [z, fl, fy])
 		z += 0.5
 
 

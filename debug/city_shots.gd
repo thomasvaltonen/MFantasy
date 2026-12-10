@@ -1,0 +1,45 @@
+extends Node3D
+## Developer tool: pictures of the dwarf city (area r4) as the game builds it, at the player's eye height, into the given folder.
+## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies
+
+## [name, stand, look at]
+const VIEWS := [
+	["way_in", Vector3(-112, 1.7, -7.5), Vector3(-87, 5, -7.5)],
+	["past_gate", Vector3(-76, 1.7, -12), Vector3(-45, 3, 3)],
+	["courtyard", Vector3(-16.5, 1.7, 7.5), Vector3(10.5, 4, -3)],
+	["workshop", Vector3(-18, 1.7, 28.5), Vector3(-15, 2, 46.5)],
+	["sanctuary", Vector3(1.5, 1.7, -49.5), Vector3(12, 8, -67.5)],
+	["throne", Vector3(27, 1.7, -17.2), Vector3(48, 3, -17.2)],
+	["treasure_house", Vector3(64, 1.7, 13.5), Vector3(76, 1.8, 13.5)],
+	["vault_front", Vector3(70, 1.7, 15.5), Vector3(76, 1.5, 13.0)],
+	["vault_inside", Vector3(91, 1.9, 13.5), Vector3(100, 1.2, 13.5)],
+	["carving_court", Vector3(1.5, 1.7, 13.0), Vector3(-5.1, 1.9, 15.5)],
+	["water", Vector3(-25, 1.7, 17), Vector3(-6, -1, 6)],
+]
+
+
+func _ready() -> void:
+	GameState.new_world(7)
+	var args := OS.get_cmdline_user_args()
+	var folder: String = args[0] if args.size() > 0 else "res://debug/_tmpshots"
+	var r := Region.new()
+	add_child(r)
+	var done := [false]
+	r.build_finished.connect(func() -> void: done[0] = true)
+	r.build("r4", false)
+	while not done[0]:
+		await get_tree().process_frame
+	var cam := Camera3D.new()
+	cam.fov = 75.0
+	cam.far = 300.0
+	add_child(cam)
+	cam.current = true
+	for v in VIEWS:
+		cam.global_position = v[1]
+		cam.look_at(v[2])
+		for _f in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(folder) + "/%s.png" % v[0])
+		print("SHOT %s draw calls %d triangles %d" % [v[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	get_tree().quit()

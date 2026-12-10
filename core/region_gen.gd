@@ -93,6 +93,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 		return
 	var rng := region_rng(world.world_seed, region_id)
 	keep_out = RoomFeatures.solid_circles(region_id, def)
+	keep_out.append_array(DwarfCity.keep_out(def))
 	var spawn := Vector3(float(def["spawn"][0]), 0.0, float(def["spawn"][1]))
 	var avoid: Array = [spawn]
 	var pool_pts: Array = []
@@ -129,14 +130,8 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	var site_avoid: Array = nest_pos.duplicate()   # rakennetut kokonaisuudet (rauniot) pidetään vapaina irtoesineistä
 	site_avoid.append_array(pool_pts)
 	for lm in def.get("landmarks", []):
-		if str(lm["kind"]) == "ruin" or str(lm["kind"]) == "dwarf_hall":
-			var lc := Vector3(float(lm["pos"][0]), 0.0, float(lm["pos"][1]))
-			site_avoid.append(lc)
-			if str(lm["kind"]) == "dwarf_hall":   # the stone-kin quarter (data/ruins.json) fills ~15 m around the centre: rings of avoid points keep loose items out of its houses
-				for ring in [[7.0, 6], [13.0, 10]]:
-					for k in int(ring[1]):
-						var ang := TAU * float(k) / float(ring[1])
-						site_avoid.append(lc + Vector3(cos(ang), 0.0, sin(ang)) * float(ring[0]))
+		if str(lm["kind"]) == "ruin":
+			site_avoid.append(Vector3(float(lm["pos"][0]), 0.0, float(lm["pos"][1])))
 	for cc in def.get("caches", []):   # kätköjen kohdat vapaiksi irtoesineistä (proppitarkistus: esine kätkön päällä)
 		taken.append(Vector3(float(cc["pos"][0]), 0.0, float(cc["pos"][1])))
 	for item_type in items:

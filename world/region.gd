@@ -61,6 +61,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_build_surface()
 	_spawn_space_features()
 	RoomFeatures.spawn_all(self)
+	DwarfCity.spawn(self)
 	_setup_blends()
 	_setup_passage_dark()
 	if decor_only:
@@ -1273,6 +1274,7 @@ func _spawn_treasure_rooms() -> void:
 			vault.ground = Callable(self, "floor_physical")   # the drawn floor, not the SDF estimate: the thin floor tiles sank under it
 			var o: Array = tr["origin"]
 			vault.position = Vector3(float(o[0]), float(o[1]), float(o[2]))
+			vault.rotation.y = deg_to_rad(float(tr.get("yaw", 0.0)))
 			add_child(vault)
 			continue
 		var room := TreasureRoom.new()
@@ -1606,7 +1608,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 			rooms.append({"role": str(ch["role"]), "center": c, "members": ch["members"], "ring": [0.8, minf(float(hall[3]), float(hall[4])) * 0.65]})
 		for room in rooms:
 			var c: Vector3 = room["center"]
-			if str(room["role"]) != "guards" or str(tr["dress"]) == "stone":   # munat sisimmässä ja nuorten sekä kerääjien kammiossa; vartiokammio on paljas
+			if str(tr["dress"]) != "none" and (str(room["role"]) != "guards" or str(tr["dress"]) == "stone"):   # munat sisimmässä ja nuorten sekä kerääjien kammiossa; vartiokammio on paljas
 				var spot := c + Vector3(rng.randf_range(-1.6, 1.6), 1.0, rng.randf_range(-1.6, 1.6))
 				if str(tr["dress"]) == "stone":
 					spot = c + Vector3(0, 1.0, 0)   # kivikehä päämiehen tai kammion keskelle

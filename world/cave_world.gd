@@ -23,7 +23,7 @@ static func make_material(outdoor: Dictionary = {}, look: Dictionary = {}) -> Sh
 		if look.has(k):
 			var a: Array = look[k]
 			m.set_shader_parameter(k + "_col", Color(a[0], a[1], a[2]))
-	for k in ["pattern_scale", "contrast", "strata", "crack_amount"]:
+	for k in ["pattern_scale", "contrast", "strata", "crack_amount", "facet"]:
 		if look.has(k):
 			m.set_shader_parameter(k, float(look[k]))
 	if outdoor.has("route"):

@@ -82,6 +82,19 @@ static func _collect_bounds(n: Node, xf: Transform3D, boxes: Array) -> void:
 			_collect_bounds(c, xf * (c as Node3D).transform, boxes)
 
 
+## One tinted copy per source material and tint, kept for the session: a copy made per instance dies with it, and the renderer warns about the dead material.
+static var _tint_cache: Dictionary = {}
+
+
+static func _tinted(src: StandardMaterial3D, tint: Color) -> StandardMaterial3D:
+	var key := [src, tint]
+	if not _tint_cache.has(key):
+		var cm: StandardMaterial3D = src.duplicate()
+		cm.albedo_color = cm.albedo_color * tint
+		_tint_cache[key] = cm
+	return _tint_cache[key]
+
+
 ## Tuo GLB-kohtauksen, skaalaa sen annettuun korkeuteen (m) ja siirtää origon pohjan keskelle.
 static func make_scene(path: String, target_height: float, tint: Color = Color.WHITE) -> Node3D:
 	var inst: Node3D = (load(path) as PackedScene).instantiate()
@@ -104,7 +117,5 @@ static func make_scene(path: String, target_height: float, tint: Color = Color.W
 			for si in m.mesh.get_surface_count():
 				var src := m.mesh.surface_get_material(si)
 				if src is StandardMaterial3D:
-					var cm: StandardMaterial3D = src.duplicate()
-					cm.albedo_color = cm.albedo_color * tint
-					m.set_surface_override_material(si, cm)
+					m.set_surface_override_material(si, _tinted(src, tint))
 	return holder

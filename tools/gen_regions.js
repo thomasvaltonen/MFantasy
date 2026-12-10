@@ -513,68 +513,36 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r3.landmarks = [{ kind: "camp", pos: [4, 14] }, { kind: "markers", pos: [0, 30] }];
 }
 
-// ---------- r4: ryömintätilat (matalat mutkaiset putket, risteyskammiot, silmukoita ja umpikujia) ----------
+// ---------- r4: the dead dwarf city (10.12.2026, docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md): the cave's shape comes from
+// tools/gen_city_cave.gd (tools/city_cave.json), the stonework from world/city/dwarf_city.gd, the rooms from data/spaces.json r4.
 {
-  const c = new Cave(5521);
-  const J = { J1: [-30, 8, 0], J2: [-14, 7, 10], J3: [2, 6, -6], J4: [16, 5, 8], J5: [28, 4, -10], J6: [-8, 6, -26], J7: [8, 5, 24], J8: [-26, 7, -20] };
-  for (const k in J) c.hall(J[k][0], J[k][1] + 1.2, J[k][2], 4.5 + rnd() * 2, 3.2, 4.5 + rnd() * 2, 2.4);
-  c.hall(2, 7, 4, 7, 4, 6, 3);   // keskuskammio
-  const L = [["J1", "J2"], ["J2", "J3"], ["J3", "J4"], ["J4", "J5"], ["J3", "J6"], ["J4", "J7"], ["J2", "J6"], ["J1", "J8"], ["J8", "J6"]];
-  for (const [a, b] of L) c.wind([J[a][0], J[a][1] + 1.2, J[a][2]], [J[b][0], J[b][1] + 1.2, J[b][2]], 1.6 + rnd() * 0.5, 3, 4);
-  c.tube([[2, 8, 4], [2, 7, -2], [2, 6.5, -6]], 2.0);
-  // Tyyli (21.11.): oma geologia (viileä, violetin harmaa) ja pehmeämpi kohina
-  c.c.noise = { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
-  c.c.look = { floor: [0.26, 0.24, 0.28], wall: [0.20, 0.19, 0.24], ceil: [0.11, 0.10, 0.15], accent: [0.62, 0.55, 0.72], pattern_scale: 0.10, contrast: 0.4, strata: 0.08, crack_amount: 0.5 };
-  // Tilat (data/spaces.json r4): kuusi kammiota; kammiot J1, J2, J3, J5, J6 ja keskuskammio (c.c.halls: 0, 1, 2, 4, 5, 8)
+  for (let i = 0; i < 97; i++) rnd();   // the numbers the old area used: the areas after this one keep their shapes
+  const CITY = JSON.parse(fs.readFileSync("tools/city_cave.json", "utf8"));
+  const c = new Cave(CITY.cave.seed);
+  c.c = CITY.cave;
+  const bb = c.c.bounds;
+  c.pts.push([bb.min[0] + 14, bb.min[2] + 14], [bb.max[0] - 14, bb.max[2] - 14]);
   const SP4 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r4;
-  const hh = (i) => { const h = c.c.halls[i]; return [h.center[0], h.center[1], h.center[2], +h.radii[0].toFixed(2), +h.radii[2].toFixed(2), h.radius_low]; };
-  // Expansion 26.11.: two more chambers (appended after the old halls so the old indices stay put)
-  c.hall(40, 6.2, 8, 5, 3.2, 5, 2.4); c.hall(-42, 9.2, -8, 5, 3.2, 5, 2.4);
-  const H4 = { A: hh(0), B: hh(1), C: hh(2), D: hh(4), E: hh(5), F: hh(8), G: hh(9), H: hh(10) };
-  let sj4 = 4141; const j4 = (a) => { sj4 = (sj4 * 1103515245 + 12345) & 0x7fffffff; return (sj4 / 0x7fffffff - 0.5) * 2 * a; };   // oma satunnaisluku: muiden alueiden luvut eivät siirry
-  c.wind([2, 7, 4], [-12, 8.2, 8], 1.7, 2, 3, 0, j4);       // keskuskammio -> J2
-  c.wind([2, 7, 4], [26, 5.2, -8], 1.7, 2, 3, 0, j4);       // keskuskammio -> J5
-  c.wind([16, 6.2, 8], [40, 6.2, 8], 1.8, 2, 3, 0, j4);      // J4 -> east chamber (G)
-  c.wind([28, 5.2, -10], [40, 6.2, 8], 1.8, 2, 3, 0, j4);     // J5 -> east chamber (second route)
-  c.wind([-30, 9.2, 0], [-42, 9.2, -8], 1.8, 2, 3, 0, j4);   // J1 -> west chamber (H)
-  c.wind([-26, 8.2, -20], [-42, 9.2, -8], 1.8, 2, 3, 0, j4); // J8 -> west chamber (second route)
-  extHalls(c, H4, SP4, 4444);
-  const spaces4 = {}, glows4 = [];
+  const spaces4 = {}, glows4 = [], FLOOR_Y = 0;
   for (const k in SP4.spaces) {
-    const sp = JSON.parse(JSON.stringify(SP4.spaces[k])), m = sp.main;
-    const [x, cy, z, rx, rz, low] = H4[k], fl = cy - low;
-    const from = H4[sp.entrance.from], dx = from[0] - x, dz = from[2] - z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
-    const front = (px, pz, r) => [px + ux * (r + 0.9), fl + 1.6, pz + uz * (r + 0.9)];   // piirteen eteen sisäänkäyntiä kohti
-    let focus = [x, fl + 1.5, z];
-    if (m.kind === "narrows") { const px = -uz, pz = ux; c.solid(x + px * 1.9, fl + 1.0, z + pz * 1.9, 0.9, 1.6, 0.9); c.solid(x - px * 1.9, fl + 1.0, z - pz * 1.9, 0.9, 1.6, 0.9); focus = [x, fl + 1.6, z]; }   // kapeikko: kaksi kalliota sisäänkäynnin suuntaa vastaan kohtisuorassa, aukko suunnassa
-    else if (m.kind === "chimney") { c.tube([[x, cy, z], [x, cy + 6, z], [x, cy + 12, z]], [1.6, 1.3, 1.2]); focus = [x, cy + 1.0, z]; }
-    else if (m.kind === "boulders") { const px = -uz, pz = ux; c.solid(x + px * 2.2, fl + 0.9, z + pz * 2.2, 1.3, 1.2, 1.3); c.solid(x - px * 2.2, fl + 0.8, z - pz * 2.2, 1.1, 1.0, 1.1); c.solid(x - ux * 2.8, fl + 0.8, z - uz * 2.8, 1.0, 1.0, 1.0); focus = [x, fl + 1.8, z]; }
-    else if (m.kind === "gouges") { for (const dg of [-110, -80, -50]) { const a = dg * Math.PI / 180, mx = x + Math.cos(a) * rx * 0.9, mz = z + Math.sin(a) * rz * 0.9; c.tube([[mx, fl + 1.3, mz], [mx + Math.cos(a) * 2.2, fl + 1.3, mz + Math.sin(a) * 2.2], [mx + Math.cos(a) * 4.0, fl + 1.3, mz + Math.sin(a) * 4.0]], [1.1, 1.0, 1.0]); } focus = [x + Math.cos(-80 * Math.PI / 180) * rx * 0.62, fl + 1.5, z + Math.sin(-80 * Math.PI / 180) * rz * 0.62]; }
-    else if (m.kind === "sill") { c.solid(x, fl + 0.3, z, rx * 0.8, 0.3, 1.5); focus = front(x, z, 0.0); focus[1] = fl + 1.3; }
-    else if (m.kind === "spire") { c.solid(x, fl + 3.5, z, 1.3, 3.6, 1.3); focus = front(x, z, 1.3); }
-    else { const ek = expKind(c, m, x, cy, z, rx, rz, low, ux, uz); if (ek) focus = ek; }
-    if (m.shape) { const f0 = H4[sp.entrance.from], q = Math.hypot(f0[0] - x, f0[2] - z) || 1; focus = shapeFeature(c, m.shape, x, fl, cy, z, (f0[0] - x) / q, (f0[2] - z) / q) || focus; if (m.shape.lift) focus = [focus[0], focus[1] + m.shape.lift, focus[2]]; delete sp.ext; }
-    m.focus = focus.map(v => +v.toFixed(2));
-    const ddx0 = from[0] - x, ddz0 = from[2] - z, L0 = Math.hypot(ddx0, ddz0) || 1;
-    const ex = x + ddx0 / L0 * rx * 0.75, ez = z + ddz0 / L0 * rz * 0.75, ddx = (ex - x) / rx, ddz = (ez - z) / rz;
-    sp.entrance.pos = [+ex.toFixed(2), +(cy - low * Math.sqrt(Math.max(1 - ddx * ddx - ddz * ddz, 0))).toFixed(2), +ez.toFixed(2)];
-    sp.hall = [x, cy, z, rx, rz];
-    if (sp.glow) glows4.push({ space: k, pos: [m.focus[0], Math.max(m.focus[1], fl + 2.5), m.focus[2]], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
+    const sp = JSON.parse(JSON.stringify(SP4.spaces[k]));
+    const [x, z, rx, rz] = sp.at; delete sp.at;
+    const from = SP4.spaces[sp.entrance.from].at, dx = from[0] - x, dz = from[1] - z, L = Math.hypot(dx, dz) || 1;
+    sp.hall = [x, FLOOR_Y + 3.2, z, rx, rz];
+    sp.entrance.pos = [+(x + dx / L * rx * 0.75).toFixed(2), FLOOR_Y, +(z + dz / L * rz * 0.75).toFixed(2)];
+    sp.main.focus = [x, FLOOR_Y + 1.6, z];
+    if (sp.glow) glows4.push({ space: k, pos: [x, FLOOR_Y + 3.0, z], color: sp.glow.color, energy: sp.glow.energy, range: sp.glow.range });
     spaces4[k] = sp;
   }
   R.r4.spaces = spaces4; R.r4.space_links = SP4.links; R.r4._lt = {}; R.r4.glows = glows4;
-  // 5.12.2026: the hall of the stone kin behind the ruin gate (decisions.md): a tall chamber west of J1, reached by a wide passage; the gate
-  // opens from its west wall. Appended after the spaces so the space indices stay put; no jitter (the other passages keep their shapes).
-  c.hall(-47, 10.15, 6.5, 16, 6.0, 13, 1.2);   // 7.12.2026: widened from 21x19 m to a quarter-sized cavern: the ruined settlement (data/ruins.json) needs streets, houses and a temple
-  c.wind([-32, 11.2, 1.5], [-38, 11.2, 3.0], 2.3, 0, 2, 0, () => 0);   // short connector at the settlement floor level (the old long tube trenched the floor)
-  c.c.calm = c.c.calm || [];
-  c.c.calm.push({ center: [-47, 9.0, 6.5], radius: 18, min: 0.03 });   // a level built floor: the noise would heave the cobbles and pillars
-  const sA = stub(c, [-59.5, 10], 10.2, [-1, 0], 4, "ruin", -1);   // the ruined halls' own side: the gate in the west wall of the hall
-  R.r4.cave = c.bounds({ ymax: 26 });
+  const sA = stub(c, [-113, -7.5], 2.2, [-1, 0], 10, "ruin", -1);   // the way in from r2: west of the bridge
+  R.r4.cave = c.c;
   setTransition("r4", "from_r2", sA); R.r4.transitions.find(x => x.id === "from_r2").blend = 30; R.r2.transitions.find(x => x.id === "to_r4").blend = 30;
-  R.r4.spawn = [-28, 1];
-  R.r4.lights = [{ pos: [2, 6, 4], color: [0.6, 0.7, 1.0], energy: 10, range: 34 }, { pos: [-14, 6, 10], color: [0.8, 0.6, 1.0], energy: 7, range: 26 }, { pos: [16, 5, 8], color: [0.5, 0.9, 1.0], energy: 7, range: 26 }];
-  R.r4.landmarks = [{ kind: "markers", pos: [6, 7] }, { kind: "dwarf_hall", pos: [-50, 10], y: 7.8 }];
+  R.r4.city = CITY.city;
+  R.r4.guard_family = "golem";   // the city's guardians were left on watch: they attack everything that is not one of them
+  R.r4.spawn = [-111, -7.5];
+  R.r4.lights = [];
+  R.r4.landmarks = [{ kind: "markers", pos: [-25, -58] }];
 }
 
 // ---------- r5: hullujen goblinien torni, versio 2 (6.12.2026, docs/plans/world/suunnitelma_torni.md): luonnon kalliotorni korkeassa ontelossa ----------
@@ -884,7 +852,7 @@ const DENS = {
       mouths.push([+mx.toFixed(2), +mz.toFixed(2)]);
       pockets.push([+px.toFixed(2), +pz.toFixed(2)]);
     }
-    const ax = +(hx + (-6.5)).toFixed(2), az = +(hz + (3)).toFixed(2);   // koti-ankkuri salin tasaiselle kohdalle (ei käytävien päiden päälle)
+    const off = np.anchor_off || [-6.5, 3], ax = +(hx + off[0]).toFixed(2), az = +(hz + off[1]).toFixed(2);   // koti-ankkuri salin tasaiselle kohdalle (ei käytävien päiden päälle)
     n.pos = [ax, +fl.toFixed(2), az];
     n.den = { mouths, pockets, floor_y: +fl.toFixed(2) };
     n.platform_r = 3.6;
@@ -1027,7 +995,7 @@ for (const RID of ["r1", "r2", "r3", "r4", "r5"]) { // pesät: jokainen muoto om
 const ROOM_PLAN = [];
 R.r2.caches = [{ pos: [30.5, 31.5], y: -6, hoard: { equipment: 1 } }, { pos: [24, -14], hoard: { equipment: 1 } }];   // the deep dead-end chamber (flat floor, 3.12.) and the split boulder chamber
 R.r3.caches = [{ pos: [-25, -27], hoard: { equipment: 1 } }, { pos: [2, 40.5], hoard: { equipment: 1 } }];
-R.r4.caches = [{ pos: [-10, -24], hoard: { equipment: 1 } }];
+R.r4.caches = [{ pos: [-27.8, 67], hoard: { equipment: 1 } }];
 for (const rid in R) R[rid].treasure_rooms = [];
 for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   const cave = R[rid].cave; cave.rooms = cave.rooms || [];
@@ -1053,17 +1021,12 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
   R[rid].sites.rooms.push({ room: cave.rooms.length - 1, tube: cave.tubes.length - 1, tr: R[rid].treasure_rooms.length, hall: [h.center[0], h.center[2]] });
   R[rid].treasure_rooms.push({ id: "t" + (R[rid].treasure_rooms.length + 1), pos: [c[0], fy, c[1]], w, d, door, style, pillars, torches, map });
 }
-// 6.12.2026 (decisions.md): the stone kin's vault, the cave's only treasure room, built from the stone kit as one whole with the gate and the
-// ruined hall. Four carved boxes north of the hall: a passage from a sealed door in the hall's north wall, an antechamber (two turnable
-// guardian statues open the inner door), a short neck and the vault with the chest. The floor meets the hall's slope at the door
-// (the hall is a bowl; fy = its floor at x -50, z 18). The narrow boxes reach about 1 m into the wide ones: each box rounds its edges
-// (0.8 m), and where two boxes only touched, the rounding left a knee-high ridge across the floor. Mechanisms and pieces: world/ruin_vault.gd.
+// 6.12.2026 (decisions.md): the stone kin's vault, the cave's only treasure room, built from the stone kit (world/ruin_vault.gd). 10.12.2026: it
+// moved into the dwarf city: its front is the east side of the treasure building and the vault is cut into the rock behind (the carved boxes
+// are in tools/gen_city_cave.gd). `yaw` turns the vault's own +z into the world's +x.
 {
-  const cave = R.r4.cave; cave.rooms = cave.rooms || [];
-  const fy = 8.95;
-  for (const [x, z, hx, hy, hz] of [[-50, 22.0, 1.6, 1.9, 3.3], [-50, 28.5, 4.2, 2.2, 4.2], [-50, 33.75, 1.6, 1.9, 2.0], [-50, 40.0, 4.2, 2.5, 5.2]])
-    cave.rooms.push({ center: [x, fy + hy, z], half: [hx, hy, hz] });
-  R.r4.treasure_rooms.push({ id: "t1", pos: [-50, fy, 42.4], w: 8, d: 10, door: "-z", style: "vault", pillars: 0, torches: 0, map: false, origin: [-50, fy, 18.7] });
+  const [vx, vy, vz] = R.r4.city.vault;
+  R.r4.treasure_rooms.push({ id: "t1", pos: [+(vx + 23.7).toFixed(2), vy + 0.2, vz], w: 8, d: 10, door: "-x", style: "vault", pillars: 0, torches: 0, map: false, origin: [vx, vy + 0.1, vz], yaw: 90 });
 }
 for (const rid in R) { delete R[rid].chest_chance; delete R[rid].map_chest; }
 

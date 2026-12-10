@@ -117,10 +117,13 @@ var special: BossSpecial            ## pomon omat hyökkäykset (monsters.json "
 var special_pitch := 0.0            ## kehon kallistus erikoishyökkäyksen aikana (astetta)
 var _turn := 10.0
 var _accel := 30.0
+var guard_mode := false   ## left on watch (area data `guard_family`): attacks everything that is not a guard, the player's kind included
 
 
 func _ready() -> void:
 	cfg = DataDB.monsters[monster_id]
+	if DataDB.regions["regions"].has(region_id):
+		guard_mode = str(DataDB.region_def(region_id).get("guard_family", "-")) == str(cfg.get("family", ""))
 	is_giant = cfg.get("size", "") == "giant"
 	max_hp = float(cfg["max_hp"]) * (1.6 if rare else 1.0)   # lajin kiinteä arvo; vain harvinainen yksilö poikkeaa
 	hp = max_hp
@@ -343,7 +346,7 @@ func _can_notice_player() -> bool:
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
 			return to_p.length() < _territory_trigger() and _territory_sees_player(to_p)
-	if _holds_back() and not provoked and not is_hungry():
+	if _holds_back() and not provoked and not is_hungry() and not guard_mode:
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	var to := _player.global_position - global_position
 	to.y = 0.0
@@ -3451,7 +3454,7 @@ func _war_neighbour(enemies: Array) -> Enemy:
 	var best_d := float(w["range"])
 	for o in enemies:
 		var other := o as Enemy
-		if other == null or other == self or other.is_dead or other.is_giant or other.dormant or other.calm_t > 0.0 or other.faction_id() == "" or not Factions.at_war(faction_id(), other.faction_id()):
+		if other == null or other == self or other.is_dead or other.is_giant or other.dormant or other.calm_t > 0.0 or not _is_foe(other):
 			continue
 		var d := global_position.distance_to(other.global_position)
 		if d >= best_d or absf(other.global_position.y - global_position.y) > float(w["max_dy"]):
@@ -3464,6 +3467,13 @@ func _war_neighbour(enemies: Array) -> Enemy:
 	return best
 
 
+## Fights on sight: factions at war, or one of the two is a guard left on watch and the other is not.
+func _is_foe(other: Enemy) -> bool:
+	if guard_mode or other.guard_mode:
+		return guard_mode != other.guard_mode
+	return other.faction_id() != "" and Factions.at_war(faction_id(), other.faction_id())
+
+
 ## Karkea voima: kestävyys x isku. Selvästi heikompi ei jää tappelemaan.
 func _outmatched_by(other: Enemy) -> bool:
 	var mine := max_hp * float(cfg["damage"])
@@ -3472,7 +3482,7 @@ func _outmatched_by(other: Enemy) -> bool:
 
 
 func _start_war(other: Enemy) -> void:
-	if _outmatched_by(other) or temper_of() in ["passive", "skittish"]:
+	if not guard_mode and (_outmatched_by(other) or temper_of() in ["passive", "skittish"]):
 		_war_ready_t = _now_s() + 4.0
 		_begin_flee(other, 3.0, false)
 		return
@@ -3512,7 +3522,7 @@ func _eco_scan() -> void:
 			if intruder == null or intruder == self or intruder.is_dead or intruder.state != S.CHASE or intruder.faction_id() == faction_id():
 				continue
 			var border := _border_breach(intruder)
-			if border or (Factions.at_war(faction_id(), intruder.faction_id()) and global_position.distance_to(intruder.global_position) < 9.0):
+			if border or (_is_foe(intruder) and global_position.distance_to(intruder.global_position) < 9.0):
 				if border:
 					_border_anger(intruder)
 				_prey = intruder
@@ -3710,6 +3720,8 @@ func faction_id() -> String:
 
 ## Pelaajan asenne tälle ryhmittymälle: allied | friendly | neutral | hostile.
 func attitude() -> String:
+	if guard_mode:
+		return "hostile"
 	if is_giant or GameState.world == null or GameState.run == null:
 		return "neutral"
 	return Factions.attitude(Factions.reputation(GameState.world, faction_id(), GameState.run.form_id))
