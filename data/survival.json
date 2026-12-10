@@ -411,6 +411,18 @@
   "alert_sight_min": 12.0,
   "no_mp_msg": "[Not enough MP to inspect.]"
  },
+ "impact": {
+  "_comment": "What a blow throws off and sounds like, by creature family (actors/combat_impact.gd).",
+  "default": "flesh",
+  "families": {"spider": "shell", "undead": "bone", "golem": "stone", "cursed": "spirit", "summon": "stone"},
+  "materials": {
+   "flesh": {"color": [0.5, 0.05, 0.04], "count": 9, "speed": 3.4, "gravity": -11.0, "sound": "hit_flesh"},
+   "shell": {"color": [0.45, 0.62, 0.18], "count": 9, "speed": 3.2, "gravity": -11.0, "sound": "hit_shell"},
+   "bone": {"color": [0.86, 0.81, 0.66], "count": 8, "speed": 3.8, "gravity": -13.0, "sound": "hit_bone"},
+   "stone": {"color": [0.45, 0.42, 0.4], "count": 10, "speed": 3.0, "gravity": -14.0, "sound": "hit_stone"},
+   "spirit": {"color": [0.6, 0.45, 0.95], "count": 10, "speed": 2.2, "gravity": 1.5, "sound": "hit_spirit"}
+  }
+ },
  "poise": {
   "_comment": "Sitkeys (poise): keskeytyksen jälkeen vihollinen on immuuni uudelle keskeytykselle; koko ratkaisee, kuka keskeytyy; jatkuva hakkaaminen laukaisee lajikohtaisen reaktion. Lähtöarvoja, säädetään pelitestin mukaan.",
   "immunity_s": 1.2,

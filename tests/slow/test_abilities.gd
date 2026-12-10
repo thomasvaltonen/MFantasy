@@ -142,3 +142,13 @@ func test_summon_follows_draws_enemies_and_attacks_the_pointed_target() -> void:
 	assert_ne(e.state, Enemy.S.HUNT, "released when the summon is gone")
 	e.free()
 
+
+func test_a_blow_throws_off_an_impact_and_shoves_the_body() -> void:
+	var e := _target(2.0)
+	e.take_hit(1.0, player.global_position, 0.0, false, false, false, player)
+	var impacts := e.get_parent().get_children().filter(func(c: Node) -> bool: return c is CombatImpact)
+	assert_eq(impacts.size(), 1)
+	assert_gt(Vector2(e._model.position.x, e._model.position.z).length(), 0.05, "even a light blow moves it")
+	await _frames(20)
+	assert_lt(Vector2(e._model.position.x, e._model.position.z).length(), 0.02, "and it settles back")
+	e.free()

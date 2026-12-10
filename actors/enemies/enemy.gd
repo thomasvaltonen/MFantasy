@@ -2345,6 +2345,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var away := global_position - from_pos
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	if attacker is Player and not blocked:
+		CombatImpact.hit(self, from_pos, heavy, hp <= 0.0)
+		_jolt(away, heavy)
 	var kb_mult := float(cfg.get("knockback_mult", 1.0))
 	velocity.x = away.x * knockback * kb_mult
 	velocity.z = away.z * knockback * kb_mult
@@ -2722,6 +2725,23 @@ func _tick_steps() -> void:
 	var sh := float(st.get("shake", 0.0))
 	if sh > 0.0 and dist < reach:
 		Fx.shake.emit(sh * (1.0 - dist / reach), 0.15)
+
+
+var _jolt_tw: Tween
+
+
+## Every blow shoves the body for an instant, whether or not it interrupts; the bigger the creature, the less.
+func _jolt(away: Vector3, heavy: bool) -> void:
+	if _model == null or is_giant:
+		return
+	if _jolt_tw != null:
+		_jolt_tw.kill()
+	var d := (0.3 if heavy else 0.16) / maxf(float(cfg.get("scale", 1.0)), 1.0)
+	_model.position.x = away.x * d
+	_model.position.z = away.z * d
+	_jolt_tw = create_tween().set_parallel()
+	_jolt_tw.tween_property(_model, "position:x", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_jolt_tw.tween_property(_model, "position:z", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Osuma-animaation puuttuessa: lyhyt horjahdus taaksepäin.

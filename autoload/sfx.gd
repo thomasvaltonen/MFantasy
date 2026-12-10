@@ -42,7 +42,6 @@ func _ready() -> void:
 	# Ei jatkuvaa taustaääntä: vain varmasti sopivat tapahtumaäänet
 	_ambient.stop()
 	Events.attacked.connect(func(heavy: bool) -> void: play("swing_heavy" if heavy else "swing_light"))
-	Events.dealt_damage.connect(func(_a: float) -> void: play("hit"))
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: play("hurt"))
 	Events.dodged.connect(func() -> void: play("dodge"))
 	Events.ate.connect(func() -> void: play("eat"))

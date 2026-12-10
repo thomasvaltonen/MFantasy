@@ -95,6 +95,7 @@ func _ready() -> void:
 	_water_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_water_veil.visible = false
 	add_child(_water_veil)
+	add_child(HurtEdge.new())
 
 	# Tilalaatta: kaikki rivit ovat saman VBoxContainerin lapsia, joten ne eivät voi mennä päällekkäin
 	var plate := PanelContainer.new()

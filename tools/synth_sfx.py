@@ -118,7 +118,112 @@ def level(v):
     return v * g
 
 
-SYNTH = [("voice_hiss", hiss, 5, 11), ("voice_rattle", rattle, 5, 23), ("voice_chitter", chitter, 4, 37), ("voice_grind", grind, 5, 71)]
+def _t(dur):
+    n = int(dur * SR)
+    return n, np.arange(n) / SR
+
+
+def _thump(t, f0, f1, decay):
+    f = f1 + (f0 - f1) * np.exp(-t * 30)
+    return np.sin(TAU_ * np.cumsum(f) / SR) * np.exp(-t / decay)
+
+
+def hit_flesh(rng):
+    n, t = _t(0.22)
+    return (_thump(t, 190, 70, 0.045) + band_noise(n, 200, 1400, rng) * np.exp(-t / 0.025) * 1.6) * env(n, 0.002, 0.05)
+
+
+def hit_shell(rng):
+    n, t = _t(0.24)
+    v = band_noise(n, 1500, 5500, rng) * np.exp(-t / 0.012) * 2.0
+    for tt in rng.uniform(0.02, 0.09, 4):   # the shell giving way
+        v += band_noise(n, 900, 4200, rng) * np.where(t > tt, np.exp(-(t - tt) / 0.006), 0) * 1.4
+    return (v + band_noise(n, 300, 900, rng) * np.exp(-t / 0.05) * 0.8) * env(n, 0.001, 0.05)
+
+
+def hit_bone(rng):
+    n, t = _t(0.25)
+    v = band_noise(n, 2000, 6000, rng) * np.exp(-t / 0.008) * 1.6
+    for f in rng.uniform(520, 1900, 4):
+        v += np.sin(TAU_ * f * t) * np.exp(-t / rng.uniform(0.015, 0.05)) * 0.45
+    return v * env(n, 0.001, 0.05)
+
+
+def hit_stone(rng):
+    n, t = _t(0.32)
+    v = _thump(t, 130, 55, 0.07) + band_noise(n, 500, 3000, rng) * np.exp(-t / 0.018) * 1.5
+    for tt in rng.uniform(0.04, 0.2, 6):   # chips falling
+        v += band_noise(n, 1200, 4000, rng) * np.where(t > tt, np.exp(-(t - tt) / 0.007), 0) * 0.5
+    return v * env(n, 0.001, 0.08)
+
+
+def hit_spirit(rng):
+    n, t = _t(0.4)
+    f = rng.uniform(620, 760) * np.exp(-t * 2.2)
+    tone = np.sin(TAU_ * np.cumsum(f) / SR) * (1 + 0.5 * np.sin(TAU_ * 27 * t))
+    return (tone * 0.6 + band_noise(n, 2500, 7000, rng) * 0.9) * np.exp(-t / 0.11) * env(n, 0.004, 0.12)
+
+
+def hit_heavy(rng):
+    n, t = _t(0.38)
+    return (_thump(t, 150, 38, 0.11) * 1.4 + band_noise(n, 60, 500, rng) * np.exp(-t / 0.06)) * env(n, 0.002, 0.1)
+
+
+def cast_fire(rng):
+    n, t = _t(0.55)
+    return (band_noise(n, 300, 2600, rng) * np.sin(np.clip(t / 0.55, 0, 1) * np.pi) ** 1.5 + _thump(t, 220, 90, 0.2) * 0.5) * env(n, 0.03, 0.15)
+
+
+def burst_fire(rng):
+    n, t = _t(0.9)
+    v = _thump(t, 120, 34, 0.2) * 1.5 + band_noise(n, 80, 1800, rng) * np.exp(-t / 0.18) * 1.5
+    for tt in rng.uniform(0.1, 0.7, 14):   # crackle
+        v += band_noise(n, 1500, 5000, rng) * np.where(t > tt, np.exp(-(t - tt) / 0.005), 0) * 0.45
+    return v * env(n, 0.003, 0.3)
+
+
+def spit_venom(rng):
+    n, t = _t(0.3)
+    f = 260 + 520 * np.exp(-t * 14)
+    return (np.sin(TAU_ * np.cumsum(f) / SR) * np.exp(-t / 0.07) * 0.6 + band_noise(n, 900, 5000, rng) * np.exp(-t / 0.08)) * env(n, 0.01, 0.08)
+
+
+def splash_venom(rng):
+    n, t = _t(0.7)
+    v = band_noise(n, 400, 2600, rng) * np.exp(-t / 0.07) * 1.5
+    v += band_noise(n, 3000, 8000, rng) * np.exp(-t / 0.3) * 0.5   # sizzle
+    return v * env(n, 0.003, 0.2)
+
+
+def root_burst(rng):
+    n, t = _t(0.8)
+    v = _thump(t, 100, 45, 0.12) + band_noise(n, 150, 900, rng) * np.exp(-t / 0.25) * 0.9
+    for tt in np.sort(rng.uniform(0.03, 0.55, 16)):   # wood creaking and snapping
+        v += band_noise(n, 600, 2600, rng) * np.where(t > tt, np.exp(-(t - tt) / 0.01), 0) * 0.9
+    return v * env(n, 0.004, 0.2)
+
+
+def summon_rise(rng):
+    n, t = _t(1.4)
+    rise = np.clip(t / 0.9, 0, 1)
+    v = band_noise(n, 100, 1500, rng) * rise ** 2 * np.exp(-np.maximum(t - 0.9, 0) / 0.18)
+    v += np.sin(TAU_ * np.cumsum(55 + 110 * rise) / SR) * rise * np.exp(-np.maximum(t - 0.9, 0) / 0.25) * 0.8
+    v += _thump(np.maximum(t - 0.9, 0), 140, 40, 0.15) * (t > 0.9) * 1.2
+    return v * env(n, 0.05, 0.3)
+
+
+def blood_rush(rng):
+    n, t = _t(1.0)
+    v = np.zeros(n)
+    for tt in (0.0, 0.17, 0.46, 0.63):   # two racing heartbeats
+        v += _thump(np.maximum(t - tt, 0), 95, 42, 0.06) * (t > tt)
+    return (v + band_noise(n, 150, 700, rng) * np.clip(t / 0.5, 0, 1) * 0.35) * env(n, 0.002, 0.25)
+
+
+SYNTH = [("hit_flesh", hit_flesh, 3, 101), ("hit_shell", hit_shell, 3, 103), ("hit_bone", hit_bone, 3, 107), ("hit_stone", hit_stone, 3, 109),
+         ("hit_spirit", hit_spirit, 3, 113), ("hit_heavy", hit_heavy, 2, 127), ("cast_fire", cast_fire, 1, 131), ("burst_fire", burst_fire, 2, 137),
+         ("spit_venom", spit_venom, 2, 139), ("splash_venom", splash_venom, 2, 149), ("root_burst", root_burst, 2, 151),
+         ("summon_rise", summon_rise, 1, 157), ("blood_rush", blood_rush, 1, 163), ("voice_hiss", hiss, 5, 11), ("voice_rattle", rattle, 5, 23), ("voice_chitter", chitter, 4, 37), ("voice_grind", grind, 5, 71)]
 # omista paketeista (CC0, RPG Sound Pack): käyttämättömät haamuäänet ja kovakuoriaisen puraisut
 OWNED = [
     ("voice_wraith", [(RPG + f"NPC/shade/shade{i}.wav", 1.0) for i in (3, 5, 7, 9, 11, 13)]),

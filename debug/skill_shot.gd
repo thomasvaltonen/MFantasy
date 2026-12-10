@@ -32,6 +32,24 @@ func _ready() -> void:
 	await _frames(30)
 	var e := _enemy("rattling_skeleton", spot)
 	e.set_physics_process(false)
+	if OS.get_cmdline_user_args().has("--combat"):
+		var near := player.global_position + (spot - player.global_position).normalized() * 2.0
+		e.free()
+		for kind in ["rattling_skeleton", "glow_spider"]:
+			var foe := _enemy(kind, near)
+			foe.set_physics_process(false)
+			await _frames(30)
+			foe.take_hit(5.0, player.global_position, 0.0, true, false, false, player)
+			await _frames(5)
+			await _snap("impact_" + kind)
+			await _frames(60)
+			foe.free()
+		var right := player._camera.global_transform.basis.x
+		Fx.hurt.emit(right, 0.2)
+		await _frames(4)
+		await _snap("hurt_from_right")
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--summon"):
 		e.set_physics_process(true)
 		await _frames(20)

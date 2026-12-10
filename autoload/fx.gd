@@ -3,6 +3,8 @@ extends Node
 ## Hitstop on oletuksena pois päältä (balance.json -> feel.hitstop), koska hidastus taistelussa ei tuntunut hyvältä.
 
 signal shake(amount: float, duration: float)
+signal punch(degrees: float)                  ## a short squeeze of the view on a weighty blow
+signal hurt(toward: Vector3, frac: float)      ## the player was hit from this direction for this share of max health
 
 var _stopping := false
 

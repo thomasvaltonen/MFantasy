@@ -60,6 +60,7 @@ var _camera: Camera3D
 var _vision_light: DirectionalLight3D
 var _shake_amount := 0.0
 var _shake_time := 0.0
+var _punch := 0.0   ## degrees of view squeeze left from a weighty blow
 var _walk_phase := 0.0
 var _clock := 0.0
 
@@ -126,6 +127,7 @@ func _ready() -> void:
 	Events.evolved.connect(_on_evolved)
 	_build_camera()
 	Fx.shake.connect(_on_shake)
+	Fx.punch.connect(func(deg: float) -> void: _punch = maxf(_punch, deg * Settings.get_value("camera_shake")))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -1111,12 +1113,15 @@ func _do_hit() -> void:
 			_try_silent_kill(e, dmg)
 		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side, self)
 		if e.is_dead:
+			Fx.punch.emit(4.0)
 			_on_kill_effects(e)
 		elif _atk_heavy and not side and randf() < mod("heavy_breaks"):
 			e.force_stagger()
 		Events.dealt_damage.emit(dmg)
 		_on_hit_effects(e, dmg, strong and not side)
 		hit_any = true
+	if hit_any and strong:
+		Fx.punch.emit(2.8)
 	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
 	if _atk_heavy:
 		_spawn_ring(global_position + f * 1.3 + Vector3(0, 0.08, 0), float(cfg["heavy"]["ring_radius"]), Color(1.0, 0.55, 0.2))
@@ -1379,6 +1384,7 @@ func _effect_scare(eff: Dictionary, scale: float) -> void:
 
 func _effect_bloodlust(eff: Dictionary, scale: float) -> void:
 	_effect_buff(eff, scale)
+	Sfx.play("blood_rush", 0.2)
 	if _lust.has("aura"):
 		_lust["aura"].queue_free()
 	var aura := Flipbook.spawn(self, "bloodlust_loop", body_height() * 1.2)
@@ -1456,7 +1462,7 @@ func _effect_fireball(eff: Dictionary, scale: float) -> void:
 	var damage := (float(eff["damage"]) + run.stat("magic") * float(eff["magic_scale"])) * scale
 	var ball := _cast(float(eff["range"]), float(eff["speed"]), Color(1.0, 0.45, 0.1), true)
 	ball.struck.connect(func(at: Vector3, _direct: Enemy) -> void: _explode_fire(at, damage, eff))
-	Sfx.play_at("swing_heavy", global_position, 2.0, 0.0, 0.7)
+	Sfx.play_at("cast_fire", global_position, 2.0, 0.0)
 	_noise_override = DataDB.balance["noise"]["combat"] * 1.2
 	_noise_override_t = 0.8
 
@@ -1472,7 +1478,7 @@ func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
 			Events.dealt_damage.emit(damage)
 	_burst_sprite("fire_burst", at, radius * 2.4)
 	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
-	Sfx.play_at("hit", at, 4.0, 0.0, 0.7)
+	Sfx.play_at("burst_fire", at, 5.0, 0.0)
 	Awareness.broadcast(get_tree(), "noise", at, self, "")
 
 
@@ -1491,7 +1497,7 @@ func _effect_root(eff: Dictionary, scale: float) -> void:
 	stand_up()
 	_play("Punch_Cross", 1.5, 0.05, true)
 	_anim_lock = 0.35
-	Sfx.play_at("step_stone", at, 4.0, 0.0, 0.6)
+	Sfx.play_at("root_burst", at, 4.0, 0.0)
 
 
 func _effect_summon(eff: Dictionary, scale: float) -> void:
@@ -1501,6 +1507,7 @@ func _effect_summon(eff: Dictionary, scale: float) -> void:
 	var at: Vector3 = _ground_aim(float(eff["range"]))["land"]
 	var hp_value := (float(eff["hp"]) + run.stat("max_mp") * 0.5) * scale
 	var damage := (float(eff["damage"]) + run.stat("magic") * float(eff["magic_scale"])) * scale
+	Sfx.play_at("summon_rise", at, 3.0, 0.0)
 	_summon = FireElemental.summon(host, str(region.id) if region is Node else "", self, at + Vector3(0, 0.15, 0), hp_value, damage, float(eff["time"]))
 	stand_up()
 	_play("Punch_Cross", 1.2, 0.05, true)
@@ -1522,7 +1529,9 @@ func _burst_sprite(sheet: String, at: Vector3, size: float) -> void:
 
 func _effect_spit(eff: Dictionary, scale: float) -> void:
 	var shot := _cast(float(eff["range"]), float(eff["speed"]), Color(0.45, 0.9, 0.25), false)
+	Sfx.play_at("spit_venom", global_position, 0.0, 0.0)
 	shot.struck.connect(func(at: Vector3, direct: Enemy) -> void:
+		Sfx.play_at("splash_venom", at, 2.0, 0.0)
 		if direct != null:
 			var damage := float(eff["damage"]) * scale
 			direct.take_hit(damage, global_position, 1.0, false, false, false, self)
@@ -1878,6 +1887,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, source: String
 		Events.took_damage.emit(type, final)   # tappava isku ei kerrytä taitoja: tason nousun täysparannus herätti pelaajan henkiin
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.7, 0), DamageNumber.fmt(final), "taken")
 	Fx.shake.emit(0.12, 0.25)
+	Fx.hurt.emit(from_pos - global_position, final / maxf(run.stat("max_hp"), 1.0))
 	# Raskaan iskun lataus on panssaroitu: osuma ei keskeytä, mutta vahinko menee läpi.
 	var armored := state == State.ATTACK and _atk_heavy and bool(_atk.get("armor_windup", false)) and _atk_t < float(_atk["windup"]) + 0.08
 	var free := (Time.get_ticks_msec() < _interrupt_free_msec or not can_interrupt) and not lethal   # a recent interruption, or a basic hit from a weaker enemy: it hurts but neither staggers nor pushes
@@ -2093,7 +2103,8 @@ func _update_zoom(delta: float) -> void:
 	var want := Input.is_action_pressed("zoom") and zoom_allowed()
 	_zoom_t = move_toward(_zoom_t, 1.0 if want else 0.0, float(zc["lerp_speed"]) * delta)   # lukitus kesken zoomin: kuva palaa pehmeästi
 	_zoom_s = _zoom_t * _zoom_t * (3.0 - 2.0 * _zoom_t)
-	_camera.fov = lerpf(float(DataDB.balance["camera"]["fov"]), float(zc["fov"]), _zoom_s)
+	_punch = move_toward(_punch, 0.0, maxf(_punch * 9.0, 4.0) * delta)
+	_camera.fov = lerpf(float(DataDB.balance["camera"]["fov"]), float(zc["fov"]), _zoom_s) - _punch
 	_look_side_s = move_toward(_look_side_s, look_side, 1.6 * delta)
 	_camera.position.x = float(zc["shoulder"]) * _zoom_s + _look_side_s * (1.0 - _zoom_s)   # olan yli: kamera siirtyy sivuun, ettei hahmon pää peitä kuvaa
 
