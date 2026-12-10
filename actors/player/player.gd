@@ -1371,7 +1371,13 @@ func _effect_scare(eff: Dictionary, scale: float) -> void:
 
 func _effect_bloodlust(eff: Dictionary, scale: float) -> void:
 	_effect_buff(eff, scale)
-	_lust = {"buff": _buffs.back(), "eff": eff, "start": _clock}
+	if _lust.has("aura"):
+		_lust["aura"].queue_free()
+	var aura := Flipbook.spawn(self, "bloodlust_loop", body_height() * 1.2)
+	aura.position = Vector3(0, body_height() * 0.5, 0)
+	aura.material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	aura.material.albedo_color = Color(0.8, 0.35, 0.35, 0.5)
+	_lust = {"buff": _buffs.back(), "eff": eff, "start": _clock, "aura": aura}
 	stand_up()
 	if not Events.enemy_killed.is_connected(_on_lust_kill):
 		Events.enemy_killed.connect(_on_lust_kill)
@@ -1389,6 +1395,7 @@ func _tick_lust() -> void:
 	if _lust.is_empty() or float(_lust["buff"]["until"]) > _clock:
 		return
 	var eff: Dictionary = _lust["eff"]
+	_lust["aura"].queue_free()
 	_lust = {}
 	_buffs.append({"mods": eff["exhaust"], "until": _clock + float(eff["exhaust_time"])})
 	Events.message.emit("[The bloodlust drains away. You are exhausted.]", "warn")
@@ -1447,10 +1454,14 @@ func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
 		if (e.global_position + Vector3.UP * e.body_height * 0.5).distance_to(at) <= radius + e.body_radius:
 			e.take_hit(damage, at, float(eff["knockback"]), true, false, false, self)
 			Events.dealt_damage.emit(damage)
-	_spawn_ring(at, radius, Color(1.0, 0.45, 0.1))
+	_burst_sprite("fire_burst", at, radius * 2.4)
 	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
 	Sfx.play_at("hit", at, 4.0, 0.0, 0.7)
 	Awareness.broadcast(get_tree(), "noise", at, self, "")
+
+
+func _burst_sprite(sheet: String, at: Vector3, size: float) -> void:
+	Flipbook.spawn(get_parent(), sheet, size, false, 24.0).global_position = at
 
 
 func _effect_spit(eff: Dictionary, scale: float) -> void:
@@ -1465,7 +1476,7 @@ func _effect_spit(eff: Dictionary, scale: float) -> void:
 			if e != null and not e.is_dead and (e == direct or e.global_position.distance_to(at) <= float(eff["splash"]) + e.body_radius):
 				e.apply_poison(float(eff["dps"]) * scale, float(eff["duration"]))
 				Events.counter.emit("poison_hits", 1.0)
-		_spawn_ring(at, float(eff["splash"]), Color(0.45, 0.9, 0.25)))
+		_burst_sprite("venom_splash", at, float(eff["splash"]) * 2.4))
 	Sfx.play_at("swing_light", global_position, 0.0, 0.0, 1.4)
 
 

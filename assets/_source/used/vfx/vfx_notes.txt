@@ -1,0 +1,8 @@
+Image tool: OpenAI ImageGen (built-in image_gen tool).
+Model: the tool-selected OpenAI image generation model. The tool does not expose an exact model ID.
+Atlas assembly and GIF previews: Python with Pillow.
+
+Each PNG is 2048 x 2048 RGBA with 16 frames of 512 x 512.
+Read across each row from left to right, then down.
+All four loops were checked across the transition from frame 16 to frame 1.
+The two one-shot effects finish with a few faint residual pixels.

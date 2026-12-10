@@ -21,18 +21,7 @@ static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg:
 
 
 func _ready() -> void:
-	var m := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.16
-	sm.height = 0.32
-	m.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.5, 0.9, 0.3)
-	mat.emission_enabled = true
-	mat.emission = Color(0.4, 0.9, 0.25)
-	mat.emission_energy_multiplier = 2.2
-	m.material_override = mat
-	add_child(m)
+	Flipbook.spawn(self, "venom_loop", 0.7)
 
 
 func _physics_process(delta: float) -> void:

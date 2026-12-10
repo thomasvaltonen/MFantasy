@@ -35,7 +35,7 @@ func _ready() -> void:
 	player._effect_fireball(DataDB.skills["fireball"]["active"]["effect"], 1.0)
 	await _frames(12)
 	await _snap("1_fireball")
-	await _frames(18)
+	await _frames(10)
 	await _snap("2_burst")
 	await _frames(60)
 	player._effect_spit(DataDB.skills["venom_breath"]["active"]["effect"], 1.0)
@@ -48,6 +48,10 @@ func _ready() -> void:
 	PreyMist.show_on(far, far.body_radius, far.body_height, 4.0)
 	await _frames(50)
 	await _snap("4_mist")
+	await _frames(200)
+	player._effect_bloodlust(DataDB.skills["blood_rush"]["active"]["effect"], 1.0)
+	await _frames(40)
+	await _snap("5_bloodlust")
 	get_tree().quit()
 
 

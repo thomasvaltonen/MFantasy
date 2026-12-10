@@ -98,6 +98,6 @@ func test_predator_sight_marks_creatures_when_still() -> void:
 	player.run.skills.grant("predator_sight", true)
 	player._sneak_toggle = true
 	await _frames(200)
-	assert_eq(e.find_children("*", "MeshInstance3D", false, false).filter(func(n: Node) -> bool: return n is PreyMist).size(), 1)
+	assert_eq(e.get_children().filter(func(n: Node) -> bool: return n is PreyMist).size(), 1)
 	player._sneak_toggle = false
 	e.free()

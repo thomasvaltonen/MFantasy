@@ -38,18 +38,7 @@ static func flash(parent: Node, at: Vector3, tint: Color) -> void:
 
 func _ready() -> void:
 	add_to_group("skill_projectiles")
-	var m := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = radius
-	sm.height = radius * 2.0
-	m.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 3.0
-	m.material_override = mat
-	add_child(m)
+	Flipbook.spawn(self, "fireball_loop" if glow_light else "venom_loop", radius * 4.5)
 	if glow_light:
 		var light := OmniLight3D.new()
 		light.light_color = color
