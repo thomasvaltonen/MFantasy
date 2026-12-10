@@ -69,6 +69,24 @@ const BITES := [
 	[Vector3(-31, 0.0, 54.8), 5.0],
 	[Vector3(76, 0.0, 6.5), 4.0],
 ]
+## Rock a building was built into and around: tilted blocks [centre, half size, rotation in degrees] that run into the cave roof or the floor.
+## They stay just outside the walls, so only the facing stones give way to them.
+const WRAPS := [
+	# the workshop front: rock stands around both end piers and comes down from the roof onto the gallery
+	[Vector3(-29.0, 5.0, 32.2), Vector3(1.6, 8.0, 1.8), Vector3(5, 25, -9)],
+	[Vector3(-30.6, 1.0, 34.0), Vector3(2.0, 3.8, 2.0), Vector3(0, -8, 16)],
+	[Vector3(-25.2, 11.0, 33.0), Vector3(1.9, 6.0, 1.6), Vector3(-6, -25, -22)],
+	[Vector3(-21.8, 12.5, 33.4), Vector3(2.2, 5.5, 1.4), Vector3(6, 20, 30)],
+	[Vector3(-3.6, 6.0, 31.8), Vector3(1.3, 9.0, 1.6), Vector3(-5, -20, 7)],
+	[Vector3(-6.4, 11.5, 33.2), Vector3(1.5, 5.4, 1.4), Vector3(8, 10, -32)],
+	# its west side and back, and the roof of the cave lying on the great chimney
+	[Vector3(-33.8, 6.0, 52.5), Vector3(2.8, 9.0, 4.0), Vector3(0, 15, -8)],
+	[Vector3(-23.0, 1.0, 58.4), Vector3(4.0, 5.5, 2.4), Vector3(-14, 8, 12)],
+	[Vector3(-17.0, 10.0, 59.0), Vector3(4.5, 5.5, 2.6), Vector3(18, -12, -20)],
+	[Vector3(-10.0, 0.5, 58.2), Vector3(2.8, 3.4, 2.2), Vector3(0, 30, -24)],
+	[Vector3(-2.5, 17.5, 54.5), Vector3(3.2, 3.6, 3.2), Vector3(10, 35, 14)],
+	[Vector3(1.8, 6.0, 56.6), Vector3(1.7, 11.0, 1.8), Vector3(-6, 20, 6)],
+]
 ## Water in a deep cut that winds through the city (x, z). Bridges are built where a way crosses it.
 const CHANNEL := [Vector2(-40, -84), Vector2(-35, -52), Vector2(-17, -27), Vector2(-14, -2), Vector2(-6, 18), Vector2(12, 33), Vector2(20, 56), Vector2(25, 82)]
 ## Old roads of the dwarfs, as chains of room middles (x, z).
@@ -124,6 +142,8 @@ func _initialize() -> void:
 		var c: Vector3 = b[0]
 		solids.append({"center": [c.x, c.y + 1.0, c.z], "radii": [b[1] * 0.8, b[1] * 1.1, b[1] * 0.8]})
 		solids.append({"center": [c.x + 1.5, c.y + b[1] * 1.3, c.z], "radii": [b[1] * 0.6, b[1], b[1] * 0.6]})
+	for w in WRAPS:
+		slabs.append({"center": _a(w[0]), "half": _a(w[1]), "rot": _a(w[2])})
 	var tubes := []
 	var ways := []
 	for n in PASSAGES.size():
@@ -165,7 +185,7 @@ func _initialize() -> void:
 	for box in [[3.3, 1.9, 3.3, 1.6], [9.8, 2.2, 4.2, 4.2], [15.05, 1.9, 2.0, 1.6], [21.3, 2.5, 5.2, 4.2]]:   # [along, half height, half length, half width]
 		bores.append({"kind": "box", "center": [VAULT.x + box[0], box[1] + 0.2, VAULT.z], "half": [box[2], box[1], box[3]]})
 	var keep := []   # rock stays smooth where buildings stand
-	for s in [[0, 17.0], [2, 17.0], [3, 16.0], [4, 18.0], [5, 10.0]]:
+	for s in [[0, 17.0], [3, 16.0], [4, 18.0], [5, 10.0]]:   # not the workshop: it is built into jagged rock
 		keep.append([SITES[s[0]][1].x, SITES[s[0]][1].z, s[1]])
 	keep.append([VAULT.x + 15.0, VAULT.z, 18.0])
 	var areas := []   # loose things appear only in the plain rooms, never in a building, the water or the chasm

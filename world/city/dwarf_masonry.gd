@@ -277,7 +277,7 @@ func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOO
 	var nz := maxi(roundi((z1 - z0) / 4.2), 1)
 	for i in nx:
 		for j in nz:
-			var spot := Vector3(x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.47 + 0.004 * ((i + j) % 2), z0 + (j + 0.5) * (z1 - z0) / nz)
+			var spot := Vector3(x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.42 + 0.004 * ((i + j) % 2), z0 + (j + 0.5) * (z1 - z0) / nz)
 			_piece(tile, "", spot, Vector3((x1 - x0) / nx, 0.5, (z1 - z0) / nz), PI * ((i * 3 + j) % 2))
 
 
@@ -658,10 +658,12 @@ func _t(h: float) -> float:
 
 
 ## A roofed building with masonry inside and out. `doors`: {"w"|"e"|"n"|"s": [offset from the middle of that side, width]}.
-func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dictionary, pointed := false) -> void:
+func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dictionary, pointed := false, sealed := false) -> void:
 	var h := _t(height)
 	var head := _t(minf(height * 0.62, 5.6))
 	_floor(x0, x1, z0, z1, 0.03)
+	# the cave floor must not show between the flags indoors
+	_whole_box(Vector3((x0 + x1) * 0.5, 0.05, (z0 + z1) * 0.5), Vector3(x1 - x0 - 1.0, 0.06, z1 - z0 - 1.0), FLOOR, false, 0.0)
 	for side in ["w", "e", "n", "s"]:
 		var along_z: bool = side == "w" or side == "e"
 		var a := z0 if along_z else x0
@@ -670,6 +672,7 @@ func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dic
 		var mid := (a + b) * 0.5
 		var gaps_out := []
 		var gaps_in := []
+		whole = sealed   # a sealed hall keeps its walls entire against the rock; only the facing stones give way
 		var out_yaw: float = {"s": 0.0, "n": PI, "e": PI * 0.5, "w": -PI * 0.5}[side]
 		var flip: float = {"s": 1.0, "n": -1.0, "e": -1.0, "w": 1.0}[side]   # sign of the offset along the outer face
 		if doors.has(side):
@@ -694,13 +697,16 @@ func _hall(x0: float, x1: float, z0: float, z1: float, height: float, doors: Dic
 				_box(Vector3(mid, h * 0.5, line), Vector3(b - a, h, 1.0))
 		var base := Vector3(line, 0, mid) if along_z else Vector3(mid, 0, line)
 		var out := Basis(Vector3.UP, out_yaw) * Vector3(0, 0, 0.5)
+		whole = false
 		_clad(base + out, b - a, h, out_yaw, gaps_out)
 		_clad(base - out, b - a - 1.0, h, out_yaw + PI, gaps_in)
 		# cornice and brackets outside
 		_box(base + out + Vector3(0, h + 0.25, 0), Vector3(b - a + 1.4, 0.6, 1.0), TRIM, false, out_yaw)
 		var run := Basis(Vector3.UP, out_yaw) * Vector3((b - a) * 0.5 - 0.6, 0, 0)
 		_corbels(base + out * 1.5 - run + Vector3(0, h - 0.3, 0), base + out * 1.5 + run + Vector3(0, h - 0.3, 0), 2.2)
+	whole = sealed
 	_box(Vector3((x0 + x1) * 0.5, h + 0.55, (z0 + z1) * 0.5), Vector3(x1 - x0 + 1.0, 0.7, z1 - z0 + 1.0), STONE, false)
+	whole = false
 	var beams := maxi(int((x1 - x0) / 5.0), 1)
 	for i in beams:
 		var x := x0 + (i + 0.5) * (x1 - x0) / beams
@@ -806,8 +812,83 @@ func build_sanctuary() -> void:
 	_lower()
 
 
+## An eight-sided tower in diminishing stages, each with its own cornice. `heights` and `radii` run from the ground up.
+func _tower(x: float, z: float, heights: Array, radii: Array, windows := true) -> void:
+	var y := 0.0
+	for stage in heights.size():
+		var r: float = radii[stage]
+		var h: float = _t(heights[stage])
+		var face := 2.0 * r * tan(PI / 8.0)
+		for i in 8:
+			var yaw := i * PI * 0.25
+			var turn := Basis(Vector3.UP, yaw)
+			var mid := Vector3(x, y, z) + turn * Vector3(0, 0, r - 0.4)
+			_box(mid + Vector3(0, h * 0.5, 0), Vector3(face + 0.1, h, 0.8), STONE, stage == 0, yaw)
+			_clad(Vector3(x, y, z) + turn * Vector3(0, 0, r + 0.02), face, h, yaw)
+			_box(Vector3(x, y + h, z) + turn * Vector3(0, 0, r), Vector3(face + 0.45, 0.45, 0.7), TRIM, false, yaw)
+			if windows and stage > 0 and i % 2 == 0:
+				_window(Vector3(x, y + h * 0.3, z) + turn * Vector3(0, 0, r - 0.05), yaw, 0.6, 1.5)
+		_whole_box(Vector3(x, y + h - 0.2, z), Vector3(r * 1.7, 0.3, r * 1.7), STONE, false, PI * 0.25)
+		y += h
+
+
+## A buttress stepping back as it climbs; `at` is its foot on the wall face, `yaw` points out of the wall.
+func _buttress(at: Vector3, yaw: float, height: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var tiers := [[0.0, 0.45, 1.5, 1.5], [0.45, 0.75, 1.2, 1.0], [0.75, 1.0, 0.95, 0.55]]   # [from, to (share of height), width, depth]
+	for t in tiers:
+		var h: float = (t[1] - t[0]) * _t(height)
+		var foot := at + Vector3(0, t[0] * _t(height), 0) + turn * Vector3(0, 0, t[3] * 0.5)
+		_box(foot + Vector3(0, h * 0.5, 0), Vector3(t[2], h, t[3]), STONE, t[0] == 0.0, yaw)
+		_clad(foot + turn * Vector3(0, 0, t[3] * 0.5), t[2], h, yaw)
+		_box(foot + Vector3(0, h, 0), Vector3(t[2] + 0.3, 0.3, t[3] + 0.25), TRIM, false, yaw)
+
+
+## The workshop's front: an arcade of heavy piers, a gallery over it, and a stepped crown above the way in.
+func _forge_front() -> void:
+	var piers := [-11.6, -7.0, -2.2, 6.2, 10.6]
+	var face := 39.6
+	for x in piers:
+		_column(Vector3(x, 0, face), _t(4.6), 0.62)
+	for i in piers.size() - 1:
+		var a: float = piers[i]
+		var b: float = piers[i + 1]
+		var span := b - a - 1.05
+		_arch(Transform3D(Basis.IDENTITY, Vector3((a + b) * 0.5, 0, face)), span, _t(4.6) - minf(span * 0.3, 1.9), _t(4.6), 1.1)
+		_box(Vector3((a + b) * 0.5, _t(4.6) + 0.15, face - 0.5), Vector3(b - a, 0.45, 0.5), CARVED, false)
+	# the gallery floor and its parapet
+	_whole_box(Vector3(-0.5, _t(4.6) + 0.35, 41.0), Vector3(23.6, 0.45, 4.0), STONE, false, 0.0)
+	_railing(Vector3(-12.2, _t(4.6) + 0.55, 39.2), Vector3(11.2, _t(4.6) + 0.55, 39.2))
+	_corbels(Vector3(-11.6, _t(4.6) - 0.2, 38.9), Vector3(10.6, _t(4.6) - 0.2, 38.9), 2.3)
+	# upper storey set back behind the gallery: deep windows between pilasters
+	for x in [-10.5, -6.0, -1.5, 7.5]:
+		_window(Vector3(x, _t(5.6), 42.45), PI, 1.1, 1.5)
+		_pillar(Vector3(x + 2.1, _t(4.6) + 0.55, 42.2), _t(2.5), 0.55)
+	# the stepped crown, centred on the way in, climbing above the roof line
+	var y := _t(7.5) + 0.9
+	for step in [[9.0, 1.2], [6.4, 1.1], [3.8, 1.0], [1.6, 1.2]]:
+		_whole_box(Vector3(2.0, y + step[1] * 0.5, 43.0), Vector3(step[0], step[1], 1.3), STONE, false, 0.0)
+		_clad(Vector3(2.0, y, 42.35), step[0], step[1], PI)
+		_whole_box(Vector3(2.0, y + step[1], 43.0), Vector3(step[0] + 0.7, 0.28, 1.8), TRIM, false, 0.0)
+		y += step[1] + 0.12
+	_model("guardian_statue", Vector3(2.0, _t(4.6) + 0.58, 40.4), _t(2.6), PI, false)
+
+
 func build_workshop() -> void:
-	_hall(-14.0, 12.0, 43.0, 60.0, 7.5, {"n": [3.0, 6.0], "w": [0.0, 3.0], "e": [0.0, 3.0]})
+	_hall(-14.0, 12.0, 43.0, 60.0, 7.5, {"n": [3.0, 6.0], "w": [0.0, 3.0], "e": [0.0, 3.0]}, false, true)
+	_forge_front()
+	# the great chimney climbs into the cave roof; a lower turret holds the other front corner
+	whole = true
+	_tower(12.6, 58.6, [7.5, 4.5, 4.5], [2.9, 2.3, 1.8])
+	whole = false
+	_tower(-14.4, 42.6, [6.0, 3.4], [2.3, 1.7])
+	_stub(Vector3(-14.4, _t(9.4), 42.6), 2.2, 0.8)
+	for z in [46.0, 56.0]:
+		_buttress(Vector3(12.5, 0, z), PI * 0.5, 6.4)
+	for z in [47.4, 55.0]:
+		_buttress(Vector3(-14.5, 0, z), -PI * 0.5, 5.6)
+	for x in [-9.0, -2.0, 5.0]:
+		_buttress(Vector3(x, 0, 60.5), 0.0, 6.8)
 	# the forge and its chimney
 	_piece("stone_fire_pit", "", Vector3(6.5, 0, 54.5), Vector3(4.6, _t(1.3), 4.6))
 	_collider(Vector3(6.5, _t(0.65), 54.5), Vector3(4.0, _t(1.3), 4.0))

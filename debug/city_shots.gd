@@ -1,6 +1,6 @@
 extends Node3D
 ## Developer tool: pictures of the dwarf city (area r4) as the game builds it, at the player's eye height, into the given folder.
-## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies
+## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies [--lit]   (--lit: extra light, to judge shapes)
 
 ## [name, stand, look at]
 const VIEWS := [
@@ -8,6 +8,12 @@ const VIEWS := [
 	["past_gate", Vector3(-76, 1.7, -12), Vector3(-45, 3, 3)],
 	["courtyard", Vector3(-16.5, 1.7, 7.5), Vector3(10.5, 4, -3)],
 	["workshop", Vector3(-18, 1.7, 28.5), Vector3(-15, 2, 46.5)],
+	["workshop_front", Vector3(-13, 2.2, 23.0), Vector3(-13, 6, 40.0)],
+	["workshop_west", Vector3(-34, 2.0, 27.0), Vector3(-20, 5, 42.0)],
+	["workshop_east", Vector3(7.0, 2.0, 36.0), Vector3(-6, 6, 49.0)],
+	["workshop_chimney", Vector3(6.0, 2.0, 42.0), Vector3(-4, 9, 53)],
+	["workshop_walk", Vector3(-24, 1.7, 26.0), Vector3(-10, 5, 40)],
+	["workshop_inside", Vector3(-13, 2.0, 38.5), Vector3(-16, 2, 50.0)],
 	["sanctuary", Vector3(1.5, 1.7, -49.5), Vector3(12, 8, -67.5)],
 	["throne", Vector3(27, 1.7, -17.2), Vector3(48, 3, -17.2)],
 	["treasure_house", Vector3(64, 1.7, 13.5), Vector3(76, 1.8, 13.5)],
@@ -32,6 +38,13 @@ func _ready() -> void:
 	r.build("r4", false)
 	while not done[0]:
 		await get_tree().process_frame
+	if args.has("--lit"):
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-35, 150, 0)
+		sun.light_energy = 1.1
+		add_child(sun)
+		if r.env != null:
+			r.env.ambient_light_energy = 1.2
 	var cam := Camera3D.new()
 	cam.fov = 75.0
 	cam.far = 300.0

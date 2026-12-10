@@ -5,6 +5,8 @@ extends Node3D
 
 const AMBIENT := 0.3   # the stone is open to the light that falls from the cracks: never as black as the tunnels elsewhere
 const FALL_Y := -3.2   # below this the player is in the water or the chasm and is carried back to solid ground
+## Floors of the buildings and their porches (x, z, width, depth): the loose road stones and paving stay outside them.
+const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3, 23.0, 19.0), Rect2(34.5, -28.7, 27.0, 23.0), Rect2(61.5, 7.0, 14.0, 13.0)]
 ## What the carvings tell, in reading order from the gate inwards: [id, title, what is seen, what a trained eye adds]
 const HISTORY := [
 	["gate", "Carving at the gate", "Dwarfs lay down their axes before an open gate. Above them: the first hall of the diggers.", "Beneath, one line cut deeper than the rest: no stranger passes armed."],
@@ -154,9 +156,13 @@ func _paving(x: float, z: float, near_y: float) -> void:
 	var size := Vector2(_rng.randf_range(1.3, 2.1), _rng.randf_range(1.3, 2.1))
 	var yaw := _rng.randf_range(-0.35, 0.35)
 	var y := _flat_ground(x, z, near_y, size, yaw)
-	if y == -INF or absf(y - near_y) > 0.5:
+	if y == -INF or absf(y - near_y) > 0.5 or _indoors(x, z):
 		return
 	_loose.pave(Vector3(x, y, z), size, yaw)
+
+
+func _indoors(x: float, z: float) -> bool:
+	return INDOORS.any(func(r: Rect2) -> bool: return r.has_point(Vector2(x, z)))
 
 
 ## The floor height under a whole paving stone, or -INF where it would stick out over a dip, a pool or an edge.
@@ -244,12 +250,12 @@ func _roads() -> void:
 							var at: Vector3 = q + lat * s * 1.0
 							var turned := yaw + _rng.randf_range(-0.05, 0.05)
 							var under := _flat_ground(at.x, at.z, q.y, Vector2(2.0, 2.0), turned)
-							if absf(under - q.y) < 0.3:
+							if absf(under - q.y) < 0.3 and not _indoors(at.x, at.z):
 								_loose.pave(Vector3(at.x, under, at.z), Vector2(2.0, 2.0), turned)
 					for s in [-2.35, 2.35]:
 						var at: Vector3 = q + lat * s
 						var y := _ground(at.x, at.z, q.y)
-						if _rng.randf() < 0.5 and absf(y - q.y) < 0.3:
+						if _rng.randf() < 0.5 and absf(y - q.y) < 0.3 and not _indoors(at.x, at.z):
 							_loose.block(Vector3(at.x, y - 0.05, at.z), Vector3(1.2, _rng.randf_range(0.3, 0.55), 0.4), yaw + PI * 0.5)
 					d += 2.0
 
