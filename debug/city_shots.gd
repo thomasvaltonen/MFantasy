@@ -65,6 +65,8 @@ func _ready() -> void:
 			var front := Basis(Vector3.UP, p[3]) * Vector3(0, 0, 1)
 			views.append(["panel_" + p[0], at + front * maxf(3.0, p[4] * 0.65) + Vector3(0, 1.7, 0), at + Vector3(0, 2.0, 0)])
 	for v in views:
+		if Array(args).any(func(a: String) -> bool: return a.begins_with("--only=")) and not args.has("--only=" + String(v[0])):
+			continue
 		if args.has("--sky") and not (String(v[0]).begins_with("sky") or v[0] in ["way_in", "courtyard"]):
 			continue
 		cam.global_position = v[1]

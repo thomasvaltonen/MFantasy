@@ -603,8 +603,10 @@ func _torch(at: Vector3, yaw: float, _range_m := 8.0, _energy := 1.6) -> void:
 ## A guardian that has toppled off its plinth.
 func _fallen_statue(at: Vector3, yaw: float, debris := Vector2(2.6, 3.0)) -> void:
 	var turn := Basis(Vector3.UP, yaw)
-	_piece("stone_pedestal", "", at, Vector3(2.4, 1.6, 2.4), yaw)
-	_collider(at + Vector3(0, 0.8, 0), Vector3(2.2, 1.6, 2.2), Vector3(0, yaw, 0))
+	# the plinth stands taller than the fallen figure is thick: the figure's bare underside must not show above it
+	_piece("stone_pedestal", "", at, Vector3(3.3, 2.9, 2.3), yaw)
+	_collider(at + Vector3(0, 1.45, 0), Vector3(3.1, 2.9, 2.1), Vector3(0, yaw, 0))
+	_drift(at + turn * Vector3(-1.7, 0, -1.2), at + turn * Vector3(1.7, 0, -1.2), turn * Vector3(0, 0, -1), 1.1, 1.4)
 	var kit := _kit_mesh("guardian_statue")
 	var mi := MeshInstance3D.new()
 	mi.mesh = kit[0]
@@ -1362,6 +1364,11 @@ func build_panel(width: float, relief: String) -> void:
 		_piece("ruined_pillar", "", Vector3(x, 0, 0), Vector3(0.7, 3.9, 0.7))
 	_whole_box(Vector3(0, 3.9, 0), Vector3(width + 1.4, 0.5, 0.8), TRIM, false, 0.0)
 	_whole_box(Vector3(0, 0.35, 0), Vector3(width + 0.4, 0.7, 0.7), TRIM, false, 0.0)
+
+
+## A low rim stone with no collision (it can be stepped over), tipped by `lean` radians.
+func kerb(at: Vector3, size: Vector3, yaw: float, lean := 0.0) -> void:
+	_hewn(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, lean), at + Vector3(0, size.y * 0.5, 0)), size, TRIM, 0.92)
 
 
 ## One paving stone lying flat on the ground at height `at.y`. It has no collision, so it must not stand above the cave floor.

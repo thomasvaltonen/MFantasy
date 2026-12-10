@@ -28,6 +28,7 @@ var plan: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _loose: DwarfMasonry   # stonework placed in world coordinates (paving, kerbs, rubble)
 var _safe := Vector3.ZERO
+var _water_mat: StandardMaterial3D
 
 
 static func spawn(r: Region) -> void:
@@ -191,6 +192,21 @@ func _water() -> void:
 	m.metallic = 0.35
 	m.emission_enabled = true
 	m.emission = Color(0.015, 0.055, 0.08)
+	# slow ripples that catch the light: flat black water reads as a hole in the floor
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	var ripples := NoiseTexture2D.new()
+	ripples.seamless = true
+	ripples.as_normal_map = true
+	ripples.bump_strength = 4.0
+	ripples.noise = noise
+	m.normal_enabled = true
+	m.normal_texture = ripples
+	m.normal_scale = 0.5
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.12, 0.12, 0.12)
+	_water_mat = m
 	var ch: Array = plan["channel"]
 	for i in ch.size() - 1:
 		var a := Vector3(ch[i][0], -2.9, ch[i][1])
@@ -213,6 +229,20 @@ func _water() -> void:
 		mi.material_override = m
 		mi.position = _v(p) + Vector3(0, -0.2, 0)
 		add_child(mi)
+		_rim(_v(p), 3.75)
+
+
+## The dwarfs walled their pools: a ring of kerb stones, some gone, and one or two tumbled in.
+func _rim(centre: Vector3, radius: float) -> void:
+	var count := int(TAU * radius / 1.05)
+	for i in count:
+		var a := TAU * i / count
+		var at := centre + Vector3(cos(a), 0, sin(a)) * (radius + _rng.randf_range(-0.05, 0.12))
+		var y := _ground(at.x, at.z, centre.y)
+		if y == -INF or absf(y - centre.y) > 0.5 or _rng.randf() < 0.1:
+			continue
+		var fallen := _rng.randf() < 0.07
+		_loose.kerb(Vector3(at.x, y - (0.12 if fallen else 0.04), at.z), Vector3(1.04, _rng.randf_range(0.24, 0.34), 0.55), -a + PI * 0.5, 0.45 if fallen else _rng.randf_range(-0.04, 0.04))
 
 
 ## A stone bridge wherever a way crosses the water.
@@ -341,6 +371,11 @@ func _lights(sites: Dictionary) -> void:
 		l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		l.add_to_group("light_sources")
 		add_child(l)
+
+
+func _process(delta: float) -> void:
+	if _water_mat != null:
+		_water_mat.uv1_offset += Vector3(0.013, 0.0, 0.008) * delta
 
 
 func _physics_process(_delta: float) -> void:

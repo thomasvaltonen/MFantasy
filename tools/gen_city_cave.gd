@@ -195,7 +195,7 @@ func _initialize() -> void:
 		"noise": {"amp_big": 1.4, "amp_small": 0.3, "freq_big": 0.055, "freq_small": 0.2},
 		"bounds": {"min": [-130.0, -14.0, -92.0], "max": [112.0, 28.0, 82.0]},
 		"look": {"floor": [0.25, 0.235, 0.22], "wall": [0.2, 0.2, 0.205], "ceil": [0.13, 0.135, 0.15], "accent": [0.55, 0.56, 0.6],
-			"contrast": 0.8, "crack_amount": 0.08, "strata": 0.35, "pattern_scale": 0.16, "facet": 0.85}}
+			"contrast": 0.8, "crack_amount": 0.3, "strata": 0.35, "pattern_scale": 0.16, "facet": 0.85}}
 	var city := {
 		"sites": SITES.map(func(s: Array) -> Array: return [s[0], _a(s[1]), s[2], s[3], s[4]]),
 		"caves": range(CAVES.size()).map(func(i: int) -> Array: return [_a(CAVES[i][0]), FEATURES[i], _free_side(CAVES[i][0])]),
