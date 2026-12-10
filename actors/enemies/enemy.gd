@@ -2116,6 +2116,7 @@ func _tick_chase(delta: float) -> void:
 
 
 var _lunge := false   # takaa-ajon syöksyhyökkäys käynnissä (ennakoiva tähtäys, liikkeessä lataus, pidempi syöksy)
+var _aim_at := Vector3.ZERO   # syöksyn tähtäyspiste; jäätyy, kun suunta lukitaan
 
 
 ## Syöksyhyökkäyksen luvut: data/survival.json lunge (oletus + lajikohtaiset ylitykset).
@@ -2187,6 +2188,7 @@ func _begin_telegraph(lunge := false) -> void:
 		_player.stand_up()   # hyökkäys pakottaa pelaajan pois kyyrystä, paitsi pelaajan oman iskun latauksen aikana
 	_lunge = lunge
 	_t = 0.0
+	_aim_at = _player.global_position if _player != null and is_instance_valid(_player) else global_position
 	Sfx.play_at("telegraph", global_position, 0.0, 0.2)   # iskun ennakko kuuluu ennen iskua
 	_set_glow(Color(1.0, 0.45, 0.05), 0.5)
 	# Animaation valmistautumisosa venytetään ennakkovaroituksen mittaiseksi
@@ -2194,22 +2196,33 @@ func _begin_telegraph(lunge := false) -> void:
 	_show_zone()
 
 
+## True once the wind-up has passed aim_lock: the strike direction is fixed, so a sidestep or a change of direction gets clear.
+func aim_locked() -> bool:
+	return _t >= _tele() * float(_lunge_cfg()["aim_lock"])
+
+
 func _tick_telegraph(delta: float) -> void:
 	_t += delta
+	var locked := aim_locked()
 	if _lunge and _player_alive():
-		# Lataus liikkeessä: lähestyy hitaasti ja kääntyy pelaajan ennakoituun paikkaan, joten pelkkä suoraan juokseminen tai sivuaskel ei väistä iskua
+		# Lataus liikkeessä: lähestyy ja kääntyy pelaajan ennakoituun paikkaan lukitukseen asti (suoraan juokseminen ei vie ohi); sen jälkeen suunta ja kohde pysyvät
 		var lp := _lunge_cfg()
-		var aim := _lunge_aim(lp)
-		var flat := Vector2(aim.x - global_position.x, aim.z - global_position.z).length()
+		if not locked:
+			_aim_at = _lunge_aim(lp)
+		var facing0 := _facing
+		var flat := Vector2(_aim_at.x - global_position.x, _aim_at.z - global_position.z).length()
 		if flat > float(cfg["attack_range"]) * 0.6:
-			_move_to(aim, _chase_speed() * float(lp["windup_move"]), delta)
+			_move_to(_aim_at, _chase_speed() * float(lp["windup_move"]), delta)
 		else:
 			_stop(delta)
-		var to := aim - global_position
-		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * 0.6 * float(lp["turn_mult"]) * delta))
+		if locked:
+			_facing = facing0   # liikkuminen ei saa kääntää lukittua iskua
+		else:
+			var to := _aim_at - global_position
+			_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * 0.6 * float(lp["turn_mult"]) * delta))
 	else:
 		_stop(delta)
-		if _player_alive():
+		if _player_alive() and not locked:
 			_face_player(delta, _turn * 0.6)
 	for m in _em.mats:
 		m.emission_energy_multiplier = 0.03 + 0.16 * (_t / _tele())   # iskun ennakko näkyy, muodot jäävät
@@ -2257,7 +2270,7 @@ func _tick_strike(delta: float) -> void:
 		to.y = 0.0
 		var dist := to.length()
 		var reach := float(cfg["attack_range"]) + 0.5 + (float(_lunge_cfg()["hit_reach_bonus"]) if _lunge else 0.0)
-		if dist <= reach and fwd.dot(to / maxf(dist, 0.01)) > 0.3 and _strike_clear():
+		if dist <= reach and fwd.dot(to / maxf(dist, 0.01)) > float(_lunge_cfg()["hit_arc_dot"]) and _strike_clear():
 			var hp0 := _player.vitals.hp
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"], "physical", threat_text() != "weaker")   # a weaker enemy's basic attack hurts but cannot stagger or push the player
 			_strike_hit_done = true
@@ -3131,7 +3144,7 @@ func _show_zone() -> void:
 	if _player != null and _player.has_method("expected_damage") and _player.expected_damage(damage_value()) < float(DataDB.survival["appraise"].get("zone_min_hp_frac", 0.05)) * _player.vitals.max_hp:
 		return  # pieni isku (alle 5 % enimmäis-HP:stä): ei vaara-aluetta
 	var reach := float(cfg["attack_range"]) + 0.5
-	_zone = AttackZone.create(reach, acos(0.3))
+	_zone = AttackZone.create(reach, acos(float(_lunge_cfg()["hit_arc_dot"])))
 	get_parent().add_child(_zone)
 	_zone.top_level = true
 	_zone.global_position = global_position + Vector3(0, 0.06, 0)

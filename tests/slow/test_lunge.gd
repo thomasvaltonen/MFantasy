@@ -29,7 +29,7 @@ func before_each() -> void:
 
 func test_lunge_data_is_sane_for_every_monster() -> void:
 	var l: Dictionary = DataDB.survival["lunge"]
-	for k in ["reach_m", "windup_move", "turn_mult", "lead", "lead_max_m", "strike_time_mult", "strike_speed_mult", "cap_frac", "hit_reach_bonus", "hit_slow_mult", "hit_slow_s"]:
+	for k in ["reach_m", "windup_move", "turn_mult", "aim_lock", "hit_arc_dot", "lead", "lead_max_m", "strike_time_mult", "strike_speed_mult", "cap_frac", "hit_reach_bonus", "hit_slow_mult", "hit_slow_s"]:
 		assert_true((l["default"] as Dictionary).has(k), "oletus: %s" % k)
 	var run := float(DataDB.balance["player"]["run_speed"])
 	for id in DataDB.monsters:
@@ -66,6 +66,20 @@ func test_lunge_aim_leads_a_moving_player() -> void:
 	var ahead := aim.x - player.global_position.x
 	assert_gt(ahead, 0.3, "ennakoi kulkusuunnan")
 	assert_lte(ahead, float(lp["lead_max_m"]) + 0.01, "ennakko rajattu")
+
+
+func test_aim_stops_following_after_the_lock() -> void:
+	enemy._player = player
+	for lunge in [true, false]:
+		enemy._begin_telegraph(lunge)
+		enemy._t = enemy._tele() * float(enemy._lunge_cfg()["aim_lock"])
+		var facing := enemy._facing
+		var aim := enemy._aim_at
+		player.global_position += Vector3(0.0, 0.0, 3.0)
+		enemy._tick_telegraph(0.05)
+		assert_eq(enemy._facing, facing, "suunta ei seuraa lukituksen jälkeen (syöksy %s)" % lunge)
+		assert_eq(enemy._aim_at, aim, "tähtäyspiste pysyy")
+		player.global_position -= Vector3(0.0, 0.0, 3.0)
 
 
 func test_hit_slows_player_and_recovers() -> void:

@@ -469,11 +469,13 @@
   "kin_alarm_radius": 16.0
  },
  "lunge": {
-  "_comment": "Syöksyhyökkäys takaa-ajossa (Enemy._begin_telegraph(true)): lataus alkaa jo reach_m (x koko) attack_rangen yli, lataus etenee liikkeessä (windup_move x jahtinopeus) ja kääntyy ennakoituun paikkaan (lead s, enintään lead_max_m), syöksy on pidempi (strike_*_mult) mutta enintään cap_frac x juoksunopeus x ennakkovaroitus; osuma hidastaa pelaajaa (hit_slow_*). Lajikohtaiset ylitykset kohdassa species.",
+  "_comment": "Syöksyhyökkäys takaa-ajossa (Enemy._begin_telegraph(true)): lataus alkaa jo reach_m (x koko) attack_rangen yli, lataus etenee liikkeessä (windup_move x jahtinopeus) ja kääntyy ennakoituun paikkaan (lead s, enintään lead_max_m), syöksy on pidempi (strike_*_mult) mutta enintään cap_frac x juoksunopeus x ennakkovaroitus; osuma hidastaa pelaajaa (hit_slow_*). aim_lock = osuus latauksesta, jonka jälkeen suunta ja kohde eivät enää muutu; hit_arc_dot = iskun osumakeilan raja (kosini; 0.65 = noin 50 astetta kummallekin puolelle). Lajikohtaiset ylitykset kohdassa species.",
   "default": {
    "reach_m": 1.5,
    "windup_move": 0.9,
    "turn_mult": 1.0,
+   "aim_lock": 0.65,
+   "hit_arc_dot": 0.65,
    "lead": 1.0,
    "lead_max_m": 2.5,
    "strike_time_mult": 1.4,
