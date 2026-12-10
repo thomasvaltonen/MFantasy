@@ -18,6 +18,8 @@ Tila: vain kirjattu, ei toteutettu eikä kehitetty. Agentti ei laajenna tätä o
 - Pelaaja ei ole valmis legenda vaan legendan mahdollisuus. Kasvaa legendaksi sen kautta, mitä syö, mistä selviää ja mitä oppii.
 - Luolasta pääsee ulos ennen kuin pystyy kohtaamaan sen jättiläiset (niiden voittaminen vaatisi liikaa kehitystä tässä vaiheessa).
 
+- (käyttäjä 10.12.2026) Luolassa on kääpiöille ominainen aarre. Myöhemmin, kun pelaaja tapaa kääpiön, hän voi kertoa siitä ja he lähtevät hakemaan sitä. Luolan rauniot ovat kääpiöiden vanha sivilisaatio ja golemit heidän luomuksiaan, yhä vartiotilassa.
+
 ## Ulkomaailma
 - Kun pääsee ulos, päällikkö on noussut Demon Kingiksi: johtaa kaikkia hirviöitä, vahvempi kuin luolan jättiläiset.
 - Heimo on jakautunut. Suurin osa lähti Demon Kingin mukana helvettimaailmaan; pieni osa jäi vanhalle leirille ja heistä tulee liittolaisia.
