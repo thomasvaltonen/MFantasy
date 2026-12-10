@@ -93,7 +93,7 @@ var _stamina_regen_base := 16.0
 
 
 func _ready() -> void:
-	if OS.get_cmdline_user_args().has("--godmode") or OS.get_environment("GORBAVE_GODMODE") == "1":
+	if OS.get_cmdline_user_args().has("--godmode") or OS.get_environment("GORBAVE_GODMODE") == "1" or _windowed_debug_tool():
 		immortal = true
 	Events.enemy_killed.connect(_on_enemy_killed_heal)
 	Events.dealt_damage.connect(_note_combat)
@@ -471,6 +471,14 @@ func _build_camera() -> void:
 	facing = START_YAW
 	_model.rotation.y = facing
 	_cam_pivot.rotation = Vector3(_pitch, _yaw, 0)   # kameran suunta heti oikein (intro ei aja pelaajan _processia)
+
+
+## A developer scene run in a window (screenshots, previews): the character cannot die, so the window never ends on the death
+## screen. Headless measurement runs keep taking damage.
+static func _windowed_debug_tool() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	return Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.ends_with(".tscn") and a.replace("res://", "").begins_with("debug/"))
 
 
 # --- Syöte ------------------------------------------------------------------
