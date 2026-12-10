@@ -740,3 +740,5 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 **10.12.2026: r4 kuolleeksi kääpiökaupungiksi (käyttäjä).** Rauniot levitetään koko alueelle usean rakennuksen kokonaisuudeksi, piha keskellä, aarrehuone yhteen rakennuksista. Golemit ovat kääpiöiden luomuksia, jääneet vartiotilaan ja hyökkäävät kaikkien kimppuun, myös goblinien. Autio paikka: ei tulia. Suunnitelma `docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md`; kartta odottaa hyväksyntää.
 
 **10.12.2026: taitoja ei osteta (käyttäjä).** Kaikki taidot opitaan tekemällä; ainoa ostettava taito (frenzy) ja "Learnable skills" -sarake poistettu. Taitopisteillä kehitetään yhä opittuja taitoja. Vanhat tallennukset saavat 5 pistettä takaisin.
+
+**10.12.2026: taitokirjaston selaus (käyttäjä).** Pois suodattimet "voi kehittää", "voi yhdistää" ja "käytössä"; aktiivinen/passiivinen omaksi suodattimeksi; taidoille neljä luokkaa ja "New" klikkaamattomille. Luokat ovat agentin valinta: kolme reittiä ja selviytyminen.

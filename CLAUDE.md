@@ -174,6 +174,7 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 - **Syntypaikat törmäyspinnalle (10.12., pelitestaamatta):** kulkijan kotipiste ja ryhmän seuraajan paikka tarkistetaan törmäysverkosta eikä pelkästä SDF:stä (`Region._wander_floor`, `_link_groups`); satunnainen "lattian läpi" -vika korjattu (36 siementä, `test_spawns`).
 - **Aloitusalueen tilojen pääpiirteet (10.12., pelitestaamatta):** 19 tilaa saa kuvauksensa mukaisen näkyvän pääpiirteen ajonaikaisesti (`world/room_features.gd`, data `data/room_features.json`: valokiilat, matala vesi, roikkuva kivi ja pisarat, pylväät, nojaavat laatat, portaat, sortuma); luolan maasto ennallaan, satunnaissijoittelu väistää kiinteät osat (`RegionGen.keep_out`). Latausaika kasvaa noin 0,5 s. Uudet ominaisuudet vain r1:ssä, muut alueet hyväksynnän jälkeen.
 - **Taitoja ei osteta (10.12.):** ostettava taito ja valikon opittavien sarake poistettu; taitopisteet vain kehittävät opittuja.
+- **Taitokirjaston selaus (10.12.):** ryhmät All / New / Strength / Shadow / Magic / Survival (`skills.json` `class`, pakollinen) ja erillinen aktiivinen/passiivinen-suodatin; New = taidot, joita ei ole klikattu (tallentuu).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 

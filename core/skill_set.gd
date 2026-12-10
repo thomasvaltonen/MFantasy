@@ -10,6 +10,7 @@ const LEARNED_LEVEL := 1
 var defs: Dictionary
 var mastery_cfg: Dictionary
 var owned: Dictionary = {}  # id -> {"level": int, "mastery": float}
+var seen: Dictionary = {}   ## skills the player has clicked in the menu (the rest show under "New")
 var equipped: Array = []    # käytössä olevat taidot (passiivisia enintään max_passive, aktiivisia enintään max_active); järjestys = pikapalkin järjestys
 signal merge_ready(id: String)
 var _merge_notified: Dictionary = {}

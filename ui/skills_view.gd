@@ -1,17 +1,19 @@
 class_name SkillsView
 extends HBoxContainer
 ## Taidot-välilehti: käytössä olevat taidot (4 aktiivista, 10 passiivista), taitokirjasto suodattimineen, valitun taidon tarkastelu,
-## yhdistämisnäkymän painike ja oikealla opittavat taidot.
+## yhdistämisnäkymän painike.
 
 signal refresh_requested
 signal merge_requested
 
-const FILTERS := [["all", "All"], ["equipped", "Equipped"], ["active", "Active"], ["passive", "Passive"], ["upgrade", "Can upgrade"], ["merge", "Can merge"]]
+const GROUPS := [["all", "All"], ["new", "New"], ["strength", "Strength"], ["shadow", "Shadow"], ["magic", "Magic"], ["survival", "Survival"]]
+const KINDS := [["any", "Any type"], ["active", "Active"], ["passive", "Passive"]]
 const SLOT := 64.0
 
-## Valinta ja suodatin säilyvät, kun valikko rakennetaan uudelleen.
+## Valinta ja suodattimet säilyvät, kun valikko rakennetaan uudelleen.
 static var selected := ""
-static var filter := "all"
+static var group := "all"
+static var kind := "any"
 
 var run: RunState
 
@@ -37,6 +39,7 @@ func _ready() -> void:
 
 func _pick(id: String) -> void:
 	selected = id
+	run.skills.seen[id] = true
 	refresh_requested.emit()
 
 
@@ -64,19 +67,19 @@ func _build_equipped(parent: Control) -> void:
 	_slot_group(frame, "passive", "Passive skills", 10)
 
 
-func _slot_group(parent: Control, kind: String, title: String, columns: int) -> void:
+func _slot_group(parent: Control, slot_kind: String, title: String, columns: int) -> void:
 	var sk := run.skills
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	parent.add_child(col)
-	var limit := sk.slot_limit(kind)
-	col.add_child(SkillWidgets.label("%s (%d/%d)" % [title, sk.slots_used(kind), limit], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
+	var limit := sk.slot_limit(slot_kind)
+	col.add_child(SkillWidgets.label("%s (%d/%d)" % [title, sk.slots_used(slot_kind), limit], CharacterMenu.BODY_FONT_SIZE, UiStyle.TEXT))
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 6)
 	col.add_child(grid)
-	var ids: Array = sk.equipped.filter(func(id: String) -> bool: return sk.owns(id) and sk.kind_of(id) == kind)
+	var ids: Array = sk.equipped.filter(func(id: String) -> bool: return sk.owns(id) and sk.kind_of(id) == slot_kind)
 	for i in limit:
 		if i < ids.size():
 			grid.add_child(_equipped_slot(ids[i]))
@@ -84,7 +87,8 @@ func _slot_group(parent: Control, kind: String, title: String, columns: int) -> 
 			var empty := SkillWidgets.slot("", SLOT)
 			empty.tooltip_text = "Empty slot: show skills that fit it"
 			empty.pressed.connect(func() -> void:
-				filter = kind
+				group = "all"
+				kind = slot_kind
 				refresh_requested.emit())
 			grid.add_child(empty)
 
@@ -99,18 +103,37 @@ func _equipped_slot(id: String) -> Button:
 # --- Kirjasto -------------------------------------------------------------------------------------
 
 func _matches(id: String) -> bool:
-	var sk := run.skills
-	match filter:
-		"equipped":
-			return sk.is_equipped(id)
-		"active", "passive":
-			return sk.kind_of(id) == filter
-		"upgrade":
-			return run.can_upgrade(id) and not run.defs[id].get("boon", false)
-		"merge":
-			var options := sk.merge_options()
-			return SkillWidgets.recipes_using(run, id).any(func(r: String) -> bool: return r in options)
-	return true
+	if kind != "any" and run.skills.kind_of(id) != kind:
+		return false
+	match group:
+		"all":
+			return true
+		"new":
+			return not run.skills.seen.has(id)
+	return str(run.defs[id].get("class", "")) == group
+
+
+func _filter_bar(parent: Control, options: Array, current: String, font_size: int, choose: Callable) -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 4)
+	parent.add_child(bar)
+	for f in options:
+		var b := Button.new()
+		var key: String = f[0]
+		b.name = "Filter_" + key
+		b.theme_type_variation = &"TabButtonOn" if key == current else &"TabButton"
+		b.text = f[1]
+		if key == "new":
+			var fresh := run.skills.owned.keys().filter(func(id: String) -> bool: return not run.skills.seen.has(id)).size()
+			if fresh > 0:
+				b.text = "%s (%d)" % [f[1], fresh]
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", font_size)
+		b.custom_minimum_size.y = 34
+		b.pressed.connect(func() -> void:
+			choose.call(key)
+			refresh_requested.emit())
+		bar.add_child(b)
 
 
 func _build_library(parent: Control) -> void:
@@ -119,21 +142,8 @@ func _build_library(parent: Control) -> void:
 	col.add_theme_constant_override("separation", 6)
 	parent.add_child(col)
 	col.add_child(SkillWidgets.heading("Skills library", "%d available" % run.skills.owned.size()))
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 4)
-	col.add_child(bar)
-	for f in FILTERS:
-		var b := Button.new()
-		b.theme_type_variation = &"TabButtonOn" if f[0] == filter else &"TabButton"
-		b.text = f[1]
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 16)
-		b.custom_minimum_size.y = 34
-		var key: String = f[0]
-		b.pressed.connect(func() -> void:
-			filter = key
-			refresh_requested.emit())
-		bar.add_child(b)
+	_filter_bar(col, GROUPS, group, 16, func(key: String) -> void: group = key)
+	_filter_bar(col, KINDS, kind, 14, func(key: String) -> void: kind = key)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)

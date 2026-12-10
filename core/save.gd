@@ -21,6 +21,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 		"stat_table": run.stat_table,
 		"skills": owned,
 		"equipped": run.skills.equipped.duplicate(),
+		"seen_skills": run.skills.seen.keys(),
 		"counters": run.counters,
 		"discovered": run.discovered,
 		"hunger": run.hunger,
@@ -66,6 +67,9 @@ static func restore(run: RunState, data: Dictionary) -> void:
 		if id in REMOVED_SKILLS:
 			continue
 		run.skills.owned[id] = {"level": int(data["skills"][id]["level"]), "mastery": float(data["skills"][id]["mastery"])}
+	run.skills.seen.clear()
+	for id in data.get("seen_skills", run.skills.owned.keys()):   # older save: nothing counts as new
+		run.skills.seen[str(id)] = true
 	if data.has("equipped"):
 		for id in data["equipped"]:
 			if run.skills.owned.has(id):
