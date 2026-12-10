@@ -60,6 +60,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_outdoor()
 	_build_surface()
 	_spawn_space_features()
+	RoomFeatures.spawn_all(self)
 	_setup_blends()
 	_setup_passage_dark()
 	if decor_only:

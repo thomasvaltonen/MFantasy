@@ -13,6 +13,10 @@ static func region_rng(world_seed: int, region_id: String, salt: int = 0) -> Ran
 	return r
 
 
+## Circles (x, z, radius) covered by built rock in the area being populated (RoomFeatures): nothing random lands inside them.
+static var keep_out: Array[Vector3] = []
+
+
 ## Satunnainen pystysuora lattiapiste jonkin salin sisältä. Palauttaa null, jos sopivaa paikkaa ei löydy.
 static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, min_dist: float, taken: Array = [], spacing: float = MIN_SPACING, flat: bool = false) -> Variant:
 	var halls: Array = sdf.areas if not sdf.areas.is_empty() else sdf.halls
@@ -26,6 +30,10 @@ static func pick_floor(sdf: CaveSdf, rng: RandomNumberGenerator, avoid: Array, m
 		var z := c.z + sin(ang) * r.z * rad
 		var p := Vector3(x, 0.0, z)
 		var ok := true
+		for k in keep_out:
+			if Vector2(x - k.x, z - k.y).length() < k.z:
+				ok = false
+				break
 		for a in avoid:
 			if Vector2(p.x - a.x, p.z - a.z).length() < min_dist:
 				ok = false
@@ -84,6 +92,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	if st["generated"]:
 		return
 	var rng := region_rng(world.world_seed, region_id)
+	keep_out = RoomFeatures.solid_circles(region_id, def)
 	var spawn := Vector3(float(def["spawn"][0]), 0.0, float(def["spawn"][1]))
 	var avoid: Array = [spawn]
 	var pool_pts: Array = []

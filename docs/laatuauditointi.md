@@ -25,7 +25,7 @@ Ensimmäinen versio. Lähteet: 3 siemenen läpipeluubotti (0 virhettä, 0 varoit
 
 | # | Vakavuus | Raita | Löydös | Korjaus | Tila |
 |---|---|---|---|---|---|
-| 1 | Korkea | Q8, Q3 | Noin puolet aloitusalueen 24 tilasta näyttää sisäänkäynniltä pelkältä seinältä ja lattialta: pääpiirre ei erotu (liian pieni, matala tai pimeä), joten tiloja ei muista eikä suunnista. | Tila kerrallaan: pääpiirre isommaksi ja korkeammaksi, oma valon väri, kuva sisäänkäynniltä ennen ja jälkeen. Aloita pääreitin tiloista. Tarkista aina, että pudotuksista pääsee ylös. | Avoin |
+| 1 | Korkea | Q8, Q3 | Noin puolet aloitusalueen 24 tilasta näyttää sisäänkäynniltä pelkältä seinältä ja lattialta: pääpiirre ei erotu (liian pieni, matala tai pimeä), joten tiloja ei muista eikä suunnista. | 19 tilan pääpiirteet rakennettu kuvausten mukaan (`data/room_features.json`), kuvat sisäänkäynneiltä tarkistettu, kävelyverkon yhteydet ja proppitarkistus r1 läpi. | Korjattu 10.12., pelitestaamatta |
 | 2 | Korkea | Q3 | Tilan P silta puuttui kokonaan (ohut kivimuoto katosi kohinaan). | Silta laataksi; kuilusta pääsee ylös molemmilta puolilta (lattiaruudukon täyttöhaku). | Korjattu 10.12., pelitestaamatta |
 | 3 | Keski | Q1 | Käyttäjän lokissa aloitusalueella noin 9–11 kuolemaa pelitunnissa. | Kysytään käyttäjältä ennen säätöä (vaikeus on käyttäjän linja). | Odottaa vastausta |
 | 4 | Keski | Q3 | Botti jumittuu satunnaisesti kahdessa aloitusalueen kohdassa (`(22, 6, -1)`, `(-12, 6, -16)`) ja toisen alueen kohdassa `(-13.5, 10.6, -17.4)` kaikilla kolmella siemenellä. | Toista kohdat `debug/stuck_probe.tscn`:llä ja korjaa maasto tai reitti. | Avoin |
