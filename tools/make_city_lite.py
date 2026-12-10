@@ -4,10 +4,12 @@ import bpy, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUDGET = {"ruined_wall": 900, "ruined_pillar": 800, "ruined_floor": 300, "cobblestone_floor_tile": 500, "ruined_arch": 3000,
-          "stone_rubble": 1200, "guardian_statue": 9000, "broken_stone_pillar": 3000, "fallen_ruins": 3000, "open_stone_chest": 3000,
-          "stone_altar": 3000, "stone_barrel": 2000, "stone_bench": 2000, "stone_bowl": 2500, "stone_brazier": 2500, "stone_chest": 3000,
-          "stone_fire_pit": 3000, "stone_jar": 2000, "stone_pedestal": 2500, "stone_sarcophagus": 3000, "stone_torch_bracket": 1200,
-          "stone_urn": 2000, "stone_wall": 3000, "stone_workbench_anvil": 3000}
+          "stone_rubble": 1200,
+          # carved pieces seen close up: about a quarter of the delivered 40 000, harder cuts tore their surfaces
+          "stone_pillar": 7000, "guardian_statue": 14000, "broken_stone_pillar": 9000, "fallen_ruins": 10000, "open_stone_chest": 10000,
+          "stone_altar": 10000, "stone_barrel": 7000, "stone_bench": 8000, "stone_bowl": 7000, "stone_brazier": 8000, "stone_chest": 10000,
+          "stone_fire_pit": 9000, "stone_jar": 7000, "stone_pedestal": 8000, "stone_sarcophagus": 10000, "stone_torch_bracket": 5000,
+          "stone_urn": 7000, "stone_wall": 10000, "stone_workbench_anvil": 10000}
 
 for name, budget in BUDGET.items():
     bpy.ops.wm.read_factory_settings(use_empty=True)

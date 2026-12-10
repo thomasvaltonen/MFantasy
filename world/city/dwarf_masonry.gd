@@ -664,9 +664,12 @@ const LITE := "res://assets/city_lite/dwarf_%s.glb"
 
 static var _lite_meshes := {}
 
-## The pieces that stand by the hundred and keep their shape when thinned; every other model is used as delivered (the engine's
-## own distance levels lighten those).
-const THINNED := ["ruined_wall", "ruined_floor", "ruined_pillar", "ruined_arch", "stone_rubble"]
+## The pieces that have a light copy; any other model is used as delivered. The walls and rubble are cut hard (they stand by
+## the hundred), the carved pieces only to about a quarter, which keeps their surfaces whole.
+const THINNED := ["ruined_wall", "ruined_floor", "ruined_pillar", "ruined_arch", "stone_rubble", "stone_pillar", "guardian_statue",
+	"broken_stone_pillar", "fallen_ruins", "open_stone_chest", "stone_altar", "stone_barrel", "stone_bench", "stone_bowl", "stone_brazier",
+	"stone_chest", "stone_fire_pit", "stone_jar", "stone_pedestal", "stone_sarcophagus", "stone_torch_bracket", "stone_urn", "stone_wall",
+	"stone_workbench_anvil"]
 
 
 ## The shape of one mesh of a kit file, by node name ("" = the first).

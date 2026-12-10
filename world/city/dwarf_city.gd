@@ -331,6 +331,12 @@ func _lights(sites: Dictionary) -> void:
 		l.omni_range = float(s[2]) * 1.7
 		l.omni_attenuation = 0.8
 		l.shadow_enabled = true
+		# each shadowed light draws its building again: only the nearby ones do, a far one keeps its light without shadows
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 90.0
+		l.distance_fade_length = 20.0
+		l.distance_fade_shadow = 38.0
+		l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		l.add_to_group("light_sources")
 		add_child(l)
 
