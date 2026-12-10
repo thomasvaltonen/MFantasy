@@ -646,10 +646,31 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			velocity.x = move_toward(velocity.x, 0.0, 20.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
+	var falling := velocity.y
 	move_and_slide()
+	_tick_landing(falling, delta)
 	Separation.resolve(self, delta)
 	_tick_footsteps(delta)
 	_update_visuals(delta)
+
+
+const LAND_SPEED := -4.5   ## falling slower than this is just a step
+var _air_s := 0.0
+
+
+## Coming down hard is felt: a thud, dust and a short squeeze of the view, stronger the longer the drop. Presentation only.
+func _tick_landing(falling: float, delta: float) -> void:
+	if not is_on_floor():
+		_air_s += delta
+		return
+	if _air_s > 0.2 and falling < LAND_SPEED and not swimming:
+		var force := clampf((LAND_SPEED - falling) / 8.0, 0.0, 1.0)
+		Sfx.play("land", 0.15, lerpf(-6.0, 3.0, force))
+		Feel.dust(get_parent(), global_position, int(lerpf(6.0, 18.0, force)), lerpf(1.4, 3.0, force))
+		Fx.punch.emit(lerpf(0.8, 3.5, force))
+		if force > 0.5:
+			Fx.shake.emit(0.1 * force, 0.2)
+	_air_s = 0.0
 
 
 const SETTLE_PITCH := 0.087
@@ -705,6 +726,8 @@ func _tick_move(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not _in_water:
 		velocity.y = JUMP_SPEED
 		floor_snap_length = 0.0
+		Sfx.play("jump", 0.2)
+		Feel.dust(get_parent(), global_position, 5, 1.2)
 	elif is_on_floor() or velocity.y < 0.0:
 		floor_snap_length = 0.55
 	if Input.is_action_just_pressed("sneak"):
@@ -811,6 +834,7 @@ func _start_attack(kind: String, ambush: Enemy = null) -> void:
 	_stand_after_hit = sneaking
 	var base: Dictionary = cfg[kind]
 	if not vitals.spend_stamina(base["cost"]):
+		Fx.denied.emit("stamina")
 		return
 	GameState.note_noise(global_position)
 	_ambush_foe = ambush
@@ -1171,13 +1195,17 @@ func _use_active(slot: int) -> void:
 		_command_summon()   # already out: the same key points it at a target, free
 		return
 	if float(_cooldowns.get(id, 0.0)) > 0.0:
+		Fx.denied.emit("slot:%d" % slot)
 		return
 	var mp_need := run.skills.mp_cost(id, float(a["mp"]))   # hinta halpenee osaamisen myötä
 	if vitals.mp < mp_need:
 		Events.message.emit("[Not enough MP.]", "warn")
+		Fx.denied.emit("mp")
 		return
 	if vitals.stamina < float(a["stamina"]):
+		Fx.denied.emit("stamina")
 		return
+	Fx.used.emit(slot)
 	if mp_need > 0.0:
 		vitals.spend_mp(mp_need)
 		Events.counter.emit("mp_spent", mp_need)
@@ -1791,7 +1819,10 @@ func _check_dodge_unlock() -> void:
 func _start_dodge() -> void:
 	if swimming:
 		return
-	if not dodge_known() or not vitals.spend_stamina(_dodge_cost()):
+	if not dodge_known():
+		return
+	if not vitals.spend_stamina(_dodge_cost()):
+		Fx.denied.emit("stamina")
 		return
 	var dir := _input_dir_world()
 	if dir == Vector3.ZERO:
@@ -2256,6 +2287,8 @@ func _try_eat() -> void:
 	if pk.is_equipment():
 		run.equipment.add_item(pk.item_id)
 		Events.message.emit("[You found gear: %s. Open Tab to equip it.]" % pk.display_name(), "highlight")
+		Feel.fly_to(pk, self, body_height() * 0.6)
+		Sfx.play("pickup_item", 0.05)
 		pk.consume()
 		return
 	_eat_size = pk.meal_size()
@@ -2286,7 +2319,10 @@ func _tick_eat(delta: float) -> void:
 		var hm := float(he["hunger_mult"].get(_eat_size, 1.0))
 		var result := run.eat(_eat_target.item_id, fam, hm)
 		if not result.is_empty():
+			var healed_from := vitals.hp
 			vitals.heal(float(result["heal"]) * (1.0 + mod("eat_heal_mult")))
+			if vitals.hp - healed_from >= 0.5:
+				DamageNumber.spawn(get_parent(), global_position + Vector3(0, body_height() + 0.3, 0), "+" + DamageNumber.fmt(vitals.hp - healed_from), "heal")
 			Events.ate.emit()
 			if _eat_size != "":
 				run.add_counter("heavy_meals", 1.0)
@@ -2551,6 +2587,8 @@ func _try_stash() -> void:
 	run.pouch[pk.item_id] = int(run.pouch.get(pk.item_id, 0)) + 1
 	var what: String = ("Meat (%s)" % pk.display_name()) if pk.source != null else pk.display_name()
 	Events.message.emit("[Kept: %s. In pouch: %d.]" % [what, int(run.pouch[pk.item_id])], "info")
+	Feel.fly_to(pk, self, body_height() * 0.6)
+	Sfx.play("pickup_item", 0.05)
 	pk.consume()  # ruumis hupenee, esine poistuu
 
 
@@ -2809,6 +2847,9 @@ func _begin_reveal() -> void:
 	if _fx != null:
 		_fx.cover(_model)
 	Sfx.play("dissolve")
+	Sfx.play("evolve_reveal", 0.5)
+	Fx.flash.emit(Color(1.0, 0.92, 0.72), 0.8)
+	Fx.punch.emit(9.0)
 	Fx.shake.emit(0.25, 0.6)
 	get_tree().create_timer(float(_show["rise_s"]), false).timeout.connect(_show_pose)
 	GameState.autosave()   # lepo on tallennus
@@ -2819,6 +2860,7 @@ func _show_pose() -> void:
 		return
 	_play_show("pose", 0.35, float(_show.get("pose_speed", 1.0)))
 	Fx.shake.emit(0.1, 0.3)
+	Fx.title.emit(run.form_name(), "You have changed")
 
 
 func _end_show(restore_cam: bool) -> void:

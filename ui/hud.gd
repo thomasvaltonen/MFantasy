@@ -96,6 +96,9 @@ func _ready() -> void:
 	_water_veil.visible = false
 	add_child(_water_veil)
 	add_child(HurtEdge.new())
+	var answers := HudFeel.new()
+	answers.hud = self
+	add_child.call_deferred(answers)   # last, so flashes and titles lie over the rest of the HUD
 
 	# Tilalaatta: kaikki rivit ovat saman VBoxContainerin lapsia, joten ne eivät voi mennä päällekkäin
 	var plate := PanelContainer.new()

@@ -347,6 +347,8 @@ func _on_transition(t: Transition) -> void:
 		var back := create_tween()
 		back.tween_property(_fade, "color:a", 0.0, 0.9)
 		await back.finished
+	Sfx.play("area_arrive", 1.0)
+	Fx.title.emit(str(DataDB.region_def(target).get("name", "")), "")
 	_traveling = false
 	_save_t = SAVE_EVERY_S - 2.0   # alueen vaihdon jälkeen tallennetaan pian
 

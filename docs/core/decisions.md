@@ -7,6 +7,11 @@ Päätös: vihollisen perusisku (myös syöksy) lakkaa seuraamasta pelaajaa, kun
 Syy: käyttäjän palaute: väistäminen vaikeaa, koska viholliset tähtäävät itsestään ja seuraavat liikettä vielä iskun aloittamisen jälkeen.
 Vaikutus: ennakointi ennen lukitusta säilyy, joten suoraan juokseva saa yhä osuman (kivisukuisten linja 26.11.); sivuaskel ja suunnanmuutos lukituksen jälkeen väistävät. Pelitestaamatta.
 
+## 2026-12-10 - Pesän perijät ja kaikkien toimintojen palaute (käyttäjä)
+Päätös: tuhotun pesän perijät aloitusalueelle syötteineen; jokaiselle pelaajan toiminnalle välitön, voimakkuudeltaan sopiva palaute ilman uusia viiveitä tai mekaniikkamuutoksia.
+Syy: käyttäjä hyväksyi suunnitelman ja pyysi tuntumatyön laajentamista.
+Vaikutus: `docs/plans/ecology/suunnitelma_pesan_perijat.md` toteutettu r1:lle (Magma Gecko ei tarvitse lajitason lisääntymistä: asettunut pesä saa oman `birth_rate`:n).
+
 ## 2026-12-10 - Taistelutuntuma ja vihollisten uudet kyvyt (käyttäjä pyysi)
 Päätös: osumat materiaaleittain (liha, kuori, luu, kivi, henki), nytkähdys jokaisesta iskusta, kuvan puristus raskaille ja tapoille, suuntaa näyttävä vahinkoreuna; hitstop pysyy pois. Viholliskyvyt: maapiikit (golemit), kaivautuminen (gekko), elämän imeminen (lich).
 Syy: käyttäjän työjärjestys 10.12.; kyvyt 10.12. kykyluonnoksen mukaan.

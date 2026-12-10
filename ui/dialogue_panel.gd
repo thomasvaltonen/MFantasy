@@ -33,6 +33,7 @@ static func open(parent: Control, dialogue_id: String, speaker_name: String = ""
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	parent.add_child(p)
 	p._build(speaker_name)
+	UiFx.open_safe.call_deferred(p)
 	if pause_game:
 		parent.get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -75,6 +76,9 @@ func _refresh(speaker_name: String = "") -> void:
 	t.add_theme_font_size_override("font_size", UiStyle.F_BODY)
 	t.add_theme_color_override("font_color", UiStyle.TEXT)
 	_box.add_child(t)
+	t.modulate.a = 0.0   # each new line arrives; the choices are usable at once
+	t.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(t, "modulate:a", 1.0, 0.2)
+	Sfx.play("talk", 0.1, 0.0, 0.75 + float(absi(hash(speaker_name)) % 60) / 100.0)   # every speaker has their own pitch
 	var ch := dialogue.choices()
 	if ch.is_empty():
 		var b := Button.new()
@@ -93,7 +97,6 @@ func _refresh(speaker_name: String = "") -> void:
 
 
 func _pick(i: int) -> void:
-	Sfx.play("ui_close")
 	dialogue.choose(i)
 	if dialogue.ended:
 		close()
@@ -110,6 +113,7 @@ func _input(event: InputEvent) -> void:
 		close()
 	elif k >= KEY_1 and k <= KEY_9:
 		get_viewport().set_input_as_handled()
+		Sfx.play("ui_click", 0.05)
 		_pick(k - KEY_1)
 
 
@@ -119,5 +123,6 @@ func close() -> void:
 	if bool(get_meta("pause_game", false)):
 		get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Sfx.play("ui_close")
 	closed.emit()
 	queue_free()

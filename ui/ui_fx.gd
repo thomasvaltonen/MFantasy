@@ -62,9 +62,19 @@ static func _wire(b: Node) -> void:
 			_tint(btn, Color(1.06, 1.05, 1.0)))
 	btn.mouse_exited.connect(func() -> void: _tint(btn, Color.WHITE))
 	btn.pressed.connect(func() -> void: Sfx.play("ui_click", 0.05))
+	btn.button_down.connect(func() -> void: _squeeze(btn, 0.96))   # the press itself answers, before the action does
+	btn.button_up.connect(func() -> void: _squeeze(btn, 1.0))
 	btn.gui_input.connect(func(ev: InputEvent) -> void:
 		if btn.disabled and ev is InputEventMouseButton and ev.pressed:
 			Sfx.play("ui_error", 0.2))
+
+
+static func _squeeze(c: Control, to: float) -> void:
+	if not c.is_inside_tree():
+		return
+	c.pivot_offset = c.size * 0.5
+	var tw := c.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(c, "scale", Vector2(to, to), 0.06)
 
 
 static func _tint(c: Control, col: Color) -> void:

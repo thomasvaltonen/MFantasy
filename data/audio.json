@@ -129,7 +129,7 @@
   "ui_error",
   "ui_reward"
  ],
- "gain_db": {
+ "gain_db": {"talk": -9.0, "jump": -9.0, "land": -4.0, "denied": -6.0, "skill_ready": -10.0, "pickup_item": -4.0, "area_arrive": -4.0, 
   "evolve": -3.0,
   "eat": -6.0,
   "hurt": -2.0,

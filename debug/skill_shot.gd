@@ -23,7 +23,8 @@ func _ready() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()
 	for n in get_tree().get_nodes_in_group("nests"):
-		n.free()
+		if not OS.get_cmdline_user_args().has("--feel"):
+			n.free()
 	await _frames(90)
 	var spot := _open_spot(6.0)
 	var look := spot - player.global_position
@@ -32,6 +33,57 @@ func _ready() -> void:
 	await _frames(30)
 	var e := _enemy("rattling_skeleton", spot)
 	e.set_physics_process(false)
+	if OS.get_cmdline_user_args().has("--feel"):
+		e.free()
+		Fx.title.emit("Dark Passages", "")
+		await _frames(25)
+		player.vitals.stamina = 0.0
+		await _frames(2)
+		Fx.denied.emit("stamina")
+		await _frames(5)
+		await _snap("f1_title_denied")
+		await _frames(220)
+		var hud: Hud = w.find_children("*", "Hud", true, false)[0]
+		DialoguePanel.open(hud._root, "village_keeper", "Merchant")
+		await _frames(40)
+		await _snap("f2_dialogue")
+		for c in get_tree().get_nodes_in_group(DialoguePanel.GROUP):
+			c.close()
+		await _frames(20)
+		player.velocity.y = 9.0
+		player.global_position.y += 0.1
+		player.floor_snap_length = 0.0
+		var jump_wait := 0
+		await _frames(10)
+		while not player.is_on_floor() and jump_wait < 200:
+			jump_wait += 1
+			await get_tree().physics_frame
+		await _frames(7)
+		await _snap("f3_landing")
+		await _frames(30)
+		var den: Nest = w.region._nest_nodes["n3"]
+		var back := player.global_position
+		den.hit(10000.0)
+		await _frames(10)
+		var site: SuccessionSite = w.region.get_node("ruin_n3")
+		var n := GameState.world.nest(w.region.id, "n3")
+		player.global_position = site.global_position + Vector3(40, 3, 40)
+		GameState.world.game_hours += 8.5
+		site.tick()
+		await _stand_by(site.global_position, 9.0)
+		print("CLAIM ", n["succ"], " dist ", player.global_position.distance_to(site.global_position))
+		await _snap("s1_claim")
+		for scout in get_tree().get_nodes_in_group("enemies").filter(func(x: Node) -> bool: return x.has_meta("scout_of")):
+			scout.set_physics_process(false)
+		player.global_position = site.global_position + Vector3(40, 3, 40)
+		await _frames(3)
+		GameState.world.game_hours += 21.0
+		site.tick()
+		await _stand_by(site.global_position, 8.0)
+		print("SETTLED ", n["succ"], " pop ", n["pop"], " species ", n["species"], " hours ", GameState.world.game_hours, " node ", w.region._nest_nodes.get("n3"))
+		await _snap("s2_settled")
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--arts"):
 		e.free()
 		for spec in [["golem_large", "spikes", 0.9, 1.45], ["marsh_rat", "burrow", 1.4, 2.7], ["grave_lich", "drain", 0.8, 1.8]]:
@@ -112,6 +164,26 @@ func _ready() -> void:
 	await _frames(40)
 	await _snap("5_bloodlust")
 	get_tree().quit()
+
+
+## Puts the player `dist` metres from `target` on a clear spot, looking at it.
+func _stand_by(target: Vector3, dist: float) -> void:
+	for i in 24:
+		var a := TAU * i / 24.0
+		var p: Vector3 = w.region.floor_near(target.x + cos(a) * dist, target.z + sin(a) * dist, target.y + 1.5)
+		if p.y == -INF or absf(p.y - target.y) > 1.5:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.4, 0), target + Vector3(0, 1.0, 0), 1)
+		q.exclude = [player.get_rid()]
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and (hit["position"] as Vector3).distance_to(target) > 2.5:
+			continue
+		player.global_position = p + Vector3(0, 0.1, 0)
+		var look := target - p
+		player._yaw = atan2(-look.x, -look.z)
+		player.facing = player._yaw
+		break
+	await _frames(60)
 
 
 func _enemy(species: String, at: Vector3) -> Enemy:

@@ -179,6 +179,9 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Vihollisten uudet kyvyt (10.12., pelitestaamatta):** maapiikit (Moss Golem ja Stone Bearer), kaivautuminen (Magma Gecko) ja elämän imeminen (Grave Lich, vuorottelee ammuksen kanssa); `actors/enemies/enemy_art.gd`, data `survival.json` `advantages`, laji voi saada listan kykyjä. Testi `tests/slow/test_enemy_arts.gd`. Pelaaja ei vielä opi näitä.
 
+- **Tuhotun pesän perijät (10.12., vain aloitusalue, pelitestaamatta):** raunio -> tiedustelijat ja lajin merkit -> uusi pieni pesä (`core/succession.gd`, `world/succession_site.gd`, data `ecology.json` `succession`); tiedustelijoiden tappaminen siirtää vuoron, raahattu ruumis rauniossa houkuttelee oman lajinsa. Muut alueet hyväksynnän jälkeen.
+- **Palaute kaikille toiminnoille (10.12., pelitestaamatta):** estynyt toiminto välähtää ja kuuluu, taitoruutu vastaa käyttöön ja valmistumiseen, hyppy ja laskeutuminen, poimittu esine lentää pelaajaan, parannusluku, painikkeen painallus, dialogirivin häive ja puhujan sävel, muodonmuutoksen väläys ja nimikortti, alueelle saapumisen nimi (`ui/hud_feel.gd`, `actors/feel.gd`, `Fx`-signaalit). Mekaniikkoja ei muutettu.
+
 - **Väistäminen (10.12., pelitestaamatta):** vihollisen perusiskun suunta ja kohde lukittuvat 65 %:n kohdalla latausta ja osumakeila on kapeampi (`survival.json` `lunge` `aim_lock`, `hit_arc_dot`).
 
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)

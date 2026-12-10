@@ -19,6 +19,9 @@ static func spawn(parent: Node, pos: Vector3, text: String, kind: String) -> voi
 		"taken":
 			size = 66
 			color = Color(1.0, 0.25, 0.2)
+		"heal":
+			size = 58
+			color = Color(0.5, 1.0, 0.45)
 		"avoid":
 			size = 46
 			color = Color(0.6, 0.85, 1.0)
