@@ -1,7 +1,7 @@
 extends Node
 ## Developer tool: walk through one area in the real game, from its spawn point. Nothing is saved.
 ## Run (windowed, so the player cannot die): godot --path . debug/walk_area.tscn -- r4 --no-enemies
-## `--check` quits after the area is built and prints where the player stands (headless sanity run).
+## `--at=x,z` starts there instead, facing +z. `--check` quits after the area is built and prints where the player stands (headless sanity run).
 
 
 func _ready() -> void:
@@ -23,6 +23,11 @@ func _ready() -> void:
 	p.global_position = Vector3(float(at[0]), float(at[2]) + 0.5 if at.size() > 2 else 0.8, float(at[1]))
 	p.velocity = Vector3.ZERO
 	p._yaw = -PI * 0.5   # facing into the area (+x)
+	for a in args:
+		if a.begins_with("--at="):
+			var xz := a.trim_prefix("--at=").split(",")
+			p.global_position = Vector3(float(xz[0]), 0.8, float(xz[1]))
+			p._yaw = PI
 	if not args.has("--check"):
 		return
 	for _i in 120:
