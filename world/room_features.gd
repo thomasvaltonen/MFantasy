@@ -67,6 +67,10 @@ static func solid_circles(region_id: String, def: Dictionary) -> Array[Vector3]:
 				"slabs":
 					for it in p["items"]:
 						add.call(world.call(float(it[0]), float(it[1])), float(it[2]) * 0.2 + 0.3)
+				"stones":
+					if float(p.get("height", 0.35)) > 0.45:
+						for o: Vector2 in stone_layout(p):
+							add.call(world.call(o.x, o.y), float(p.get("size", 0.6)))
 				"rubble":
 					add.call(world.call(float(p["at"][0]), float(p["at"][1])), float(p.get("radius", 3.0)))
 				"tiers":
@@ -82,10 +86,43 @@ static func solid_circles(region_id: String, def: Dictionary) -> Array[Vector3]:
 ## World point for a [forward, right] offset, on the cave floor. y is -INF where there is no floor.
 func _floor(at: Array) -> Vector3:
 	var p := _centre + _fwd * float(at[0]) + _right * float(at[1])
-	var f := region.floor_near(p.x, p.z, _centre.y + 0.5)
-	if f.y > -INF and region.cave.sdf.air(f + Vector3(0, 0.8, 0)) >= 0.0:
-		return Vector3(p.x, -INF, p.z)   # inside the rock: nothing is built there
-	return f
+	return _drawn_floor(p.x, p.z)
+
+
+## The floor as drawn, found against the cave's own triangles. The distance field is not enough: it also holds shapes too
+## thin to appear in the surface, and a stone set on one of those hangs in the air.
+func _drawn_floor(x: float, z: float) -> Vector3:
+	var from := Vector3(x, _centre.y + 0.5, z)
+	var best := -INF
+	for entry: Array in _surfaces():
+		var box: AABB = entry[1]
+		if x < box.position.x or x > box.end.x or z < box.position.z or z > box.end.z or from.y < box.position.y:
+			continue
+		var hit: Dictionary = (entry[0] as TriangleMesh).intersect_ray(from, Vector3.DOWN)
+		if not hit.is_empty():
+			best = maxf(best, (hit["position"] as Vector3).y)
+	if best == -INF or region.cave.sdf.air(Vector3(x, best + 0.8, z)) >= 0.0:
+		return Vector3(x, -INF, z)   # no floor, or inside the rock: nothing is built there
+	return Vector3(x, best, z)
+
+
+var _tris: Array = []   ## [TriangleMesh, AABB] of the cave chunks under this room
+
+
+func _surfaces() -> Array:
+	if not _tris.is_empty():
+		return _tris
+	var reach := AABB(_centre - Vector3(18, 40, 18), Vector3(36, 60, 36))
+	for n in region.cave.get_children():
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null or not mi.get_aabb().intersects(reach):
+			continue
+		var cached: Variant = mi.get_meta("tris") if mi.has_meta("tris") else null
+		if cached == null:
+			cached = mi.mesh.generate_triangle_mesh()
+			mi.set_meta("tris", cached)
+		_tris.append([cached, mi.get_aabb()])
+	return _tris
 
 
 ## Height of the rock above a floor point.
@@ -196,7 +233,12 @@ func _tiers(p: Dictionary) -> void:
 			var side := (float(b) - float(blocks - 1) * 0.5) * (width / float(blocks))
 			var bow := float(p.get("curve", 0.0)) * pow(side / maxf(width * 0.5, 0.1), 2.0)
 			var pos := base + _fwd * (float(s) * depth - bow) + _right * side
-			var h := rise * float(s + 1) + 0.5 + _rng.randf_range(-0.06, 0.06)
+			var under := _drawn_floor(pos.x, pos.z)
+			if under.y == -INF:
+				continue
+			var drop := maxf(0.0, base.y - under.y)   # over a dip the block reaches down; its top stays level
+			pos.y = base.y - drop
+			var h := drop + rise * float(s + 1) + 0.5 + _rng.randf_range(-0.06, 0.06)
 			var half := width / float(blocks) * _rng.randf_range(0.56, 0.78)
 			pos += _fwd * _rng.randf_range(-0.18, 0.18)
 			_rock(_rock_mesh(half, half * _rng.randf_range(0.82, 0.96), h, depth * 0.62 / half, 0.13, 8, true), Transform3D(Basis(Vector3.UP, yaw + _rng.randf_range(-0.22, 0.22)), pos - Vector3(0, 0.5, 0)), true)
@@ -218,6 +260,8 @@ func _rubble(p: Dictionary) -> void:
 		var lift := far * height * (1.0 - d / radius * 0.4) * _rng.randf_range(0.3, 1.0)
 		if lift > 0.5:   # raised boulders rest on a stub of fallen rock, not on air
 			_rock(_rock_mesh(size * 1.1, size * 0.8, lift + 0.3), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f - Vector3(0, 0.3, 0)), true)
+		else:
+			lift = minf(lift, size * 0.15)
 		var basis := Basis(Vector3(_rng.randf() - 0.5, 1.0, _rng.randf() - 0.5).normalized(), _rng.randf() * TAU)
 		_rock(_rock_mesh(size, size * 0.65, size * 0.9, 0.85, 0.3, 7), Transform3D(basis, f + Vector3(0, lift - size * 0.3, 0)), size > 0.55)
 
@@ -521,6 +565,212 @@ func _coals(p: Dictionary) -> void:
 	light.add_to_group("light_sources")
 	add_child(light)
 	_motes(f + Vector3(0, 0.9, 0), Vector3(0.18, 0.5, 0.18), Color(1.0, 0.55, 0.2), Vector3(0, 0.3, 0), 10, 0.025)
+
+
+# --- stone arrangements, silk and crystal -------------------------------------
+
+## [forward, right] offsets of a "stones" part: a ring, an arc of one, a coil towards the middle or a broken line across.
+static func stone_layout(p: Dictionary) -> Array:
+	var at := Vector2(float(p["at"][0]), float(p["at"][1]))
+	var count := int(p.get("count", 8))
+	var radius := float(p.get("radius", 2.5))
+	var out: Array = []
+	for i in count:
+		var t := float(i) / maxf(count, 1)
+		match str(p.get("shape", "ring")):
+			"spiral":
+				out.append(at + Vector2.from_angle(t * TAU * 1.7) * radius * (1.0 - t * 0.8))
+			"line":
+				out.append(at + Vector2(sin(i * 2.3) * 0.35, (t - 0.5) * radius * 2.0))
+			"arc":
+				out.append(at + Vector2.from_angle(t * PI * 1.15 - 0.6) * radius)
+			_:
+				out.append(at + Vector2.from_angle(t * TAU) * radius)
+	return out
+
+
+## {"type":"stones","shape":"ring","at":[f,r],"radius":2.5,"count":8,"size":0.6,"height":0.35}
+func _stones(p: Dictionary) -> void:
+	var size := float(p.get("size", 0.6))
+	var height := float(p.get("height", 0.35))
+	for o: Vector2 in stone_layout(p):
+		var f := _floor([o.x, o.y])
+		if f.y == -INF:
+			continue
+		var s := size * _rng.randf_range(0.75, 1.15)
+		_rock(_rock_mesh(s, s * 0.7, height * _rng.randf_range(0.8, 1.2) + 0.25, 0.85, 0.2, 8), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f - Vector3(0, 0.25, 0)), height > 0.45)
+
+
+func _silk(alpha: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.66, 0.68, 0.72, alpha)
+	mat.emission_enabled = true
+	mat.emission = Color(0.09, 0.1, 0.12)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+## A thread as a thin ribbon seen from both sides, so one mesh holds a whole web.
+func _thread_into(st: SurfaceTool, a: Vector3, b: Vector3, width: float) -> void:
+	var along := (b - a).normalized()
+	var side := along.cross(Vector3.UP if absf(along.y) < 0.9 else Vector3.RIGHT).normalized()
+	for turn in [side, along.cross(side)]:
+		var w: Vector3 = turn * width * 0.5
+		for v: Vector3 in [a - w, a + w, b + w, a - w, b + w, b - w]:
+			st.add_vertex(v)
+
+
+func _finish_silk(st: SurfaceTool, alpha: float) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _silk(alpha)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+
+
+## {"type":"webs","items":[[f,r,width,height,turn_deg],...]}: sheets of web hung off the floor, high enough to pass under or
+## beside. Looks only: nothing sticks to them.
+func _webs(p: Dictionary) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	for it in p["items"]:
+		var f := _floor([it[0], it[1]])
+		if f.y == -INF:
+			continue
+		var head := _headroom(f, 9.0)
+		var half_w := float(it[2]) * 0.5
+		var half_h := minf(float(it[3]), head - 0.4) * 0.5
+		if half_h < 0.4:
+			continue
+		any = true
+		var side := _right.rotated(Vector3.UP, deg_to_rad(float(it[4])))
+		var hub := f + Vector3(0, minf(head - half_h - 0.2, half_h + float(p.get("lift", 0.5))), 0)
+		var spokes := 13
+		var rim: Array = []
+		for i in spokes:
+			var a := TAU * i / spokes + _rng.randf_range(-0.1, 0.1)
+			var tip := hub + side * cos(a) * half_w * _rng.randf_range(0.85, 1.15) + Vector3.UP * sin(a) * half_h * _rng.randf_range(0.85, 1.15)
+			rim.append(tip)
+			_thread_into(st, hub, tip, 0.016)
+		for ring in [0.22, 0.4, 0.58, 0.77, 0.95]:
+			for i in spokes:
+				var a: Vector3 = hub.lerp(rim[i], ring)
+				var b: Vector3 = hub.lerp(rim[(i + 1) % spokes], ring)
+				var sag := a.lerp(b, 0.5) + Vector3(0, -0.05, 0)
+				_thread_into(st, a, sag, 0.011)
+				_thread_into(st, sag, b, 0.011)
+	if any:
+		_finish_silk(st, 0.5)
+
+
+## {"type":"sacs","at":[f,r],"radius":3,"count":8,"size":0.5}: wrapped shapes hanging from the roof on long threads.
+## {"type":"threads", ...}: the threads alone.
+func _sacs(p: Dictionary, wrapped := true) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var radius := float(p.get("radius", 3.0))
+	var size := float(p.get("size", 0.45))
+	var hung := 0
+	for i in int(p.get("count", 8)):
+		var a := _rng.randf() * TAU
+		var d := sqrt(_rng.randf()) * radius
+		var f := _floor([float(p["at"][0]) + cos(a) * d, float(p["at"][1]) + sin(a) * d])
+		if f.y == -INF:
+			continue
+		var head := _headroom(f)
+		if head < 2.6 or head >= 18.0:
+			continue
+		var low := _rng.randf_range(2.0, maxf(2.1, head - 1.0))
+		var sway := Vector3(_rng.randf_range(-0.1, 0.1), 0, _rng.randf_range(-0.1, 0.1))
+		_thread_into(st, f + Vector3(0, head + 0.3, 0), f + Vector3(0, low, 0) + sway, 0.018)
+		hung += 1
+		if wrapped:
+			var s := size * _rng.randf_range(0.7, 1.25)
+			var sac := _blob(Vector3(s * 0.55, s * 1.1, s * 0.55), Color(0.36, 0.35, 0.33))
+			sac.position = f + Vector3(0, low - s * 0.9, 0) + sway
+			sac.rotation = Vector3(_rng.randf_range(-0.15, 0.15), _rng.randf() * TAU, _rng.randf_range(-0.15, 0.15))
+	if hung > 0:
+		_finish_silk(st, 0.65)
+
+
+func _threads(p: Dictionary) -> void:
+	_sacs(p, false)
+
+
+func _blob(half: Vector3, color: Color) -> MeshInstance3D:
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	ball.radial_segments = 8
+	ball.rings = 4
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.9
+	var m := MeshInstance3D.new()
+	m.mesh = ball
+	m.material_override = mat
+	m.scale = half
+	add_child(m)
+	return m
+
+
+## {"type":"eggs","at":[f,r],"radius":3,"count":5}: low silk mounds studded with eggs.
+func _eggs(p: Dictionary) -> void:
+	var radius := float(p.get("radius", 3.0))
+	var count := int(p.get("count", 5))
+	for i in count:
+		var a := TAU * i / maxf(count, 1) + _rng.randf_range(-0.25, 0.25)
+		var f := _floor([float(p["at"][0]) + cos(a) * radius, float(p["at"][1]) + sin(a) * radius])
+		if f.y == -INF:
+			continue
+		_blob(Vector3(0.75, 0.2, 0.75), Color(0.3, 0.3, 0.3)).position = f + Vector3(0, 0.02, 0)
+		for e in _rng.randi_range(4, 7):
+			var off := Vector3(_rng.randf_range(-0.4, 0.4), 0.2, _rng.randf_range(-0.4, 0.4))
+			var s := _rng.randf_range(0.13, 0.2)
+			_blob(Vector3(s, s * 1.3, s), Color(0.55, 0.51, 0.41)).position = f + off
+
+
+## {"type":"crystals","at":[f,r],"radius":3,"count":6,"color":[r,g,b],"size":0.8,"light":0.8}: clusters of glowing points.
+func _crystals(p: Dictionary) -> void:
+	var radius := float(p.get("radius", 3.0))
+	var size := float(p.get("size", 0.8))
+	var col := Color(p["color"][0], p["color"][1], p["color"][2])
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col * 0.55
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 0.9
+	var lit := 0
+	for i in int(p.get("count", 6)):
+		var a := TAU * i / maxf(float(p.get("count", 6)), 1.0) + _rng.randf_range(-0.4, 0.4)
+		var d := radius * _rng.randf_range(0.55, 1.1)
+		var f := _floor([float(p["at"][0]) + cos(a) * d, float(p["at"][1]) + sin(a) * d])
+		if f.y == -INF:
+			continue
+		for k in _rng.randi_range(3, 5):
+			var h := size * _rng.randf_range(0.35, 1.0)
+			var shard := MeshInstance3D.new()
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = h * 0.16
+			cone.height = h
+			cone.radial_segments = 5
+			cone.rings = 0
+			shard.mesh = cone
+			shard.material_override = mat
+			shard.transform = Transform3D(Basis.from_euler(Vector3(_rng.randf_range(-0.55, 0.55), _rng.randf() * TAU, _rng.randf_range(-0.55, 0.55))), f + Vector3(_rng.randf_range(-0.25, 0.25), h * 0.32, _rng.randf_range(-0.25, 0.25)))
+			add_child(shard)
+		if lit < 2 and float(p.get("light", 0.8)) > 0.0:
+			lit += 1
+			var light := OmniLight3D.new()
+			light.light_color = col
+			light.light_energy = float(p.get("light", 0.8))
+			light.omni_range = 4.5
+			light.position = f + Vector3(0, 0.8, 0)
+			light.add_to_group("light_sources")
+			add_child(light)
 
 
 ## {"type":"scatter","at":[f,r],"radius":2,"role":"bone_pile","count":3,"size":0.5}: existing small props lying on the floor.

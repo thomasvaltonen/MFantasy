@@ -5,7 +5,7 @@ extends GutTest
 const SLACK := 1.08   ## allowed relative lengthening, plus 2 m
 
 
-func _lengths() -> Dictionary:
+func _lengths(rid: String) -> Dictionary:
 	GameState.new_world(99)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
@@ -14,7 +14,7 @@ func _lengths() -> Dictionary:
 	vp.add_child(r)
 	var done := [false]
 	r.build_finished.connect(func() -> void: done[0] = true)
-	r.build("r1", false)
+	r.build(rid, false)
 	var guard := 0
 	while not done[0] and guard < 3000:
 		guard += 1
@@ -54,15 +54,17 @@ func _lengths() -> Dictionary:
 
 func test_features_do_not_lengthen_any_walk() -> void:
 	var keep: Dictionary = DataDB.room_features
-	DataDB.room_features = {}
-	var without: Dictionary = await _lengths()
-	DataDB.room_features = keep
-	var with: Dictionary = await _lengths()
-	var worse: Array = []
-	for k in without:
-		var a: float = without[k][0]
-		var b: float = with[k][0] if with.has(k) else -1.0
-		if a > 0.0 and (b < 0.0 or b > a * SLACK + 2.0):
-			worse.append("%s %.0f -> %.0f m" % [k, a, b])
-	assert_gt(without.size(), 100, "rooms were measured")
-	assert_eq(worse, [], "no walk gets longer")
+	for rid in ["r1", "r2", "r3", "r5"]:
+		DataDB.room_features = {}
+		var without: Dictionary = await _lengths(rid)
+		DataDB.room_features = keep
+		var with: Dictionary = await _lengths(rid)
+		var worse: Array = []
+		for k in without:
+			var a: float = without[k][0]
+			var b: float = with[k][0] if with.has(k) else -1.0
+			if a > 0.0 and (b < 0.0 or b > a * SLACK + 2.0):
+				worse.append("%s %.0f -> %.0f m" % [k, a, b])
+		print("PASSAGES ", rid, " pairs ", without.size(), " worse ", worse.size(), " ", worse.slice(0, 12))
+		assert_gt(without.size(), 40, "%s: rooms were measured" % rid)
+		assert_eq(worse, [], "%s: no walk gets longer" % rid)

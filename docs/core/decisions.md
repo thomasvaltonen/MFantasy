@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Piirteet myös hämähäkkipesän ja liskoluolien tiloihin
+Päätös: r2:n ja r3:n jokainen tila saa näkyvän pääpiirteen (r2: verkot, kotelot, munat, kiteet; r3: kivimerkit, pylväät, laatat, vesi). Piirteet asetetaan piirretyn kallion pinnalle.
+Syy: käyttäjä pyysi koko luolan viimeistelyä; tilat olivat lähes paljasta kalliota, ja vanha lattiahaku jätti kiviä ilmaan.
+Vaikutus: kumoaa piirteiden osalta säännön "ensin aloitusalueelle". Kävelymatkat tilojen välillä eivät pidene (testi).
+
 ## 2026-12-11 — Hullujen torni: jäljet, vartija nousun juurella ja palkinto laella
 Päätös: r5 nimeksi The Mad Tower (ennen Crystal Chamber); kirottujen jäljet seinille ja lattioille; uusi eliitti The Howler juuren onkaloon; tehtävä "The count" (auto-palkinto: 2 taitopistettä ja varuste). Nimet ja luvut ovat agentin valintoja.
 Syy: käyttäjä pyysi tornin ja hullut goblinit tuotantotasoon; kerrokset olivat lähes tyhjiä, eikä nousulla ollut huippukohtaa eikä palkintoa.
