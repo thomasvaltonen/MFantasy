@@ -7,6 +7,7 @@ extends Node3D
 ##      godot --path . debug/ruins_blockout.tscn -- --walk            (walks the route and reports where it stops)
 
 const SLICES := 20
+const HEIGHT := 0.78   # the buildings are drawn tall and pressed down to this share, footprint unchanged
 ## [name, stand position, look-at point]
 const PARTS := [
 	["Approach", Vector3(0, 0, 31), Vector3(0, 6, 8)],
@@ -20,7 +21,32 @@ const PARTS := [
 	["Forge (steps down)", Vector3(-12.2, 1.6, -45.3), Vector3(-22, -0.5, -44)],
 	["Feast hall", Vector3(-12.5, 1.6, -58.5), Vector3(-28, 3, -58)],
 	["Treasury", Vector3(-12.5, 1.6, -71.7), Vector3(-19, 2.5, -70)],
+	["Rock meets the great front", Vector3(6, 0, -23), Vector3(16, 4, -34)],
+	["Rock meets the gate", Vector3(5, 0, -4), Vector3(16, 4, 7)],
+	["Rock meets the gate tower", Vector3(-2.5, 0, 20), Vector3(-15, 6, 8)],
+	["Rock in a chamber corner", Vector3(42, 1.6, -57), Vector3(52, 3, -50)],
 ]
+
+## The only places where rock meets masonry: [centre, radii] in finished (lowered) coordinates. The same shapes
+## make the rock and break the walls back around it, so the two never run through each other.
+const JOINTS := [
+	# east end of the great front
+	[Vector3(18.5, 3.0, -34.0), Vector3(6.0, 8.0, 5.0)],
+	[Vector3(19.5, 12.0, -34.5), Vector3(5.5, 7.0, 4.5)],
+	[Vector3(21.0, 20.0, -34.0), Vector3(6.5, 7.0, 5.0)],
+	# east end of the gate
+	[Vector3(17.5, 3.0, 7.0), Vector3(5.5, 8.0, 4.5)],
+	[Vector3(19.0, 11.0, 7.0), Vector3(5.0, 7.0, 4.5)],
+	[Vector3(20.5, 19.0, 7.0), Vector3(6.0, 7.0, 5.0)],
+	# foot of the high gate tower
+	[Vector3(-19.5, 2.0, 8.0), Vector3(5.5, 7.0, 5.0)],
+	[Vector3(-21.5, 11.0, 8.5), Vector3(5.0, 7.0, 5.0)],
+	[Vector3(-22.0, 19.0, 8.5), Vector3(6.0, 7.0, 5.0)],
+	# one corner indoors
+	[Vector3(52.4, 2.0, -50.0), Vector3(3.2, 5.0, 3.2)],
+]
+## Paving broken away around something that is not built from the list above.
+const BARE := [[Vector3(-11.5, 0.0, -8.0), Vector3(3.6, 1.2, 3.6)]]
 
 var player: Player
 var _mats := {}
@@ -35,12 +61,15 @@ func _ready() -> void:
 	GameState.run.add_xp(GameState.run.progression.xp_needed())
 	GameState.run.evolve("goblin_weak")
 	_environment()
+	_noise.seed = 11
+	_noise.frequency = 0.04
 	_approach()
 	_courtyard()
 	_great_hall()
 	_side_rooms()
 	_sanctuary()
 	_chamber()
+	_lower()
 	_cave_shell()
 	player = Player.new()
 	player.immortal = true
@@ -63,8 +92,8 @@ func _ready() -> void:
 
 func _jump(i: int) -> void:
 	_part = wrapi(i, 0, PARTS.size())
-	var at: Vector3 = PARTS[_part][1]
-	var look: Vector3 = PARTS[_part][2]
+	var at: Vector3 = PARTS[_part][1] * Vector3(1, HEIGHT, 1)
+	var look: Vector3 = PARTS[_part][2] * Vector3(1, HEIGHT, 1)
 	player.global_position = at + Vector3.UP * 0.2
 	player.velocity = Vector3.ZERO
 	player._yaw = atan2(-(look.x - at.x), -(look.z - at.z))
@@ -220,6 +249,8 @@ func _environment() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.03, 0.04, 0.055)
 	env.fog_density = 0.011
+	env.fog_height = -3.0   # mist lying in the chasm
+	env.fog_height_density = 0.09
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -261,6 +292,11 @@ func _shaded(source: Material, tint := SHADE_OLD) -> Material:
 
 ## A kit mesh stretched to `size` (width, height, depth) with its bottom centre on `at`; its front faces local +Z.
 func _piece(id: String, part: String, at: Vector3, size: Vector3, yaw := 0.0) -> void:
+	if id.ends_with("floor_tile") or id == "ruined_floor":
+		if _into_rock(at + Vector3(0, size.y, 0), true) < 1.15:
+			return
+	elif (id == "ruined_wall" or id == "ruined_pillar" or id == "ruined_arch") and _into_rock(at + Vector3(0, size.y * 0.5, 0)) < 1.1:
+		return
 	var kit := _kit_mesh(id, part)
 	var mi := MeshInstance3D.new()
 	mi.mesh = kit[0]
@@ -288,8 +324,33 @@ func _clad(at: Vector3, width: float, height: float, yaw := 0.0, gaps := []) -> 
 			var open := false
 			for g in gaps:
 				open = open or (absf(x - g[0]) < g[1] * 0.5 + width / n * 0.35 and r * rise < g[2])
-			if not open:
-				_piece("ruined_wall", part, at + Basis(Vector3.UP, yaw) * Vector3(x, r * rise, 0), Vector3(width / n + 0.04, rise, 0.5), yaw)
+			if open:
+				continue
+			var turn := Basis(Vector3.UP, yaw)
+			var foot := at + turn * Vector3(x, r * rise, 0)
+			if not _near_rock(foot + Vector3(0, rise * 0.5, 0), Vector3(width / n, rise, width / n) * 0.5):
+				_piece("ruined_wall", part, foot, Vector3(width / n + 0.04, rise, 0.5), yaw)
+				continue
+			_loose_facing(foot, width / n, rise, yaw)
+
+
+## Facing next to the rock: single stones of the same size as the kit's, each one either standing, loosened or gone.
+func _loose_facing(foot: Vector3, width: float, rise: float, yaw: float) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var courses := maxi(roundi(rise / 0.8), 1)
+	var high := rise / courses
+	for c in courses:
+		var n := maxi(roundi(width / 1.2), 1)
+		var wide := width / n
+		var shift := wide * 0.4 * (c % 2)
+		for i in n:
+			var at := foot + turn * Vector3(-width * 0.5 + (i + 0.5) * wide + shift - wide * 0.2, c * high + high * 0.5, 0.05)
+			var depth := _into_rock(at)
+			if depth < 1.08:
+				continue
+			var shake := _noise.get_noise_3dv(at * 70.0)
+			var loose := depth < 1.45
+			_whole_box(at + turn * Vector3(0, 0, shake * (0.5 if loose else 0.12)), Vector3(wide - 0.07, high - 0.07, 0.42), STONE.darkened(0.3) if loose else STONE, false, yaw + (shake * 0.3 if loose else 0.0))
 
 
 ## The carved arch around a doorway `w` wide and `h` high to its crown, on the wall face at `at`.
@@ -318,6 +379,8 @@ func _model(id: String, at: Vector3, height: float, yaw := 0.0, solid := true) -
 	node.scale = Vector3(k, k, k)
 	node.rotation.y = yaw
 	node.position = at - Basis(Vector3.UP, yaw) * Vector3(mid.x, box.position.y, mid.z) * k
+	if height < 3.0:
+		node.set_meta("floor", at.y)   # furniture keeps its shape when the buildings are lowered
 	for m in node.find_children("*", "MeshInstance3D", true, false):
 		for i in (m as MeshInstance3D).mesh.get_surface_count():
 			(m as MeshInstance3D).set_surface_override_material(i, _shaded((m as MeshInstance3D).mesh.surface_get_material(i)))
@@ -377,7 +440,62 @@ func _flame(at: Vector3, size: float, range_m: float, energy: float) -> void:
 
 # --- building blocks ---------------------------------------------------------
 
+## How deep a drawn point is in the rock: below 1 the stone is gone, a little above 1 it has come loose.
+func _into_rock(p: Vector3, bare := false) -> float:
+	var q := p * Vector3(1.0, HEIGHT, 1.0)
+	var worst := 99.0
+	for joint in (JOINTS + BARE if bare else JOINTS):
+		worst = minf(worst, ((q - joint[0]) / joint[1]).length())
+	return worst + _noise.get_noise_3dv(q * 14.0) * 0.45 - 0.12
+
+
+func _near_rock(at: Vector3, half: Vector3) -> bool:
+	var mid := at * Vector3(1.0, HEIGHT, 1.0)
+	var reach := half * Vector3(1.0, HEIGHT, 1.0)
+	for joint in JOINTS:
+		var d: Vector3 = (mid - joint[0]).abs() - reach - joint[1] * 1.45
+		if d.x < 0.0 and d.y < 0.0 and d.z < 0.0:
+			return true
+	return false
+
+
 func _box(at: Vector3, size: Vector3, tone := STONE, solid := true, yaw := 0.0) -> void:
+	if (tone == STONE or tone == TRIM or tone == CARVED) and _near_rock(at, Vector3.ONE * maxf(size.x, size.z) * 0.5 + Vector3(0, size.y * 0.5 - maxf(size.x, size.z) * 0.5, 0)):
+		_broken_box(at, size, tone, solid, yaw)
+		return
+	_whole_box(at, size, tone, solid, yaw)
+
+
+## Splits a piece of masonry into blocks and leaves out those the rock has taken.
+func _broken_box(at: Vector3, size: Vector3, tone: Color, solid: bool, yaw: float) -> void:
+	var over := Vector3(size.x / 1.4, size.y / 0.95, size.z / 1.4)
+	var axis := over.max_axis_index()
+	if over[axis] > 1.0:
+		var share := 0.5 + _noise.get_noise_3dv(at * 40.0) * 0.2
+		var first := size
+		var second := size
+		first[axis] = size[axis] * share
+		second[axis] = size[axis] - first[axis]
+		var turn := Basis(Vector3.UP, yaw)
+		var a := Vector3.ZERO
+		var b := Vector3.ZERO
+		a[axis] = (first[axis] - size[axis]) * 0.5
+		b[axis] = (size[axis] - second[axis]) * 0.5
+		_box(at + turn * a, first, tone, solid, yaw)
+		_box(at + turn * b, second, tone, solid, yaw)
+		return
+	var depth := _into_rock(at)
+	if depth < 1.0:
+		return
+	if depth > 1.4:
+		_whole_box(at, size, tone, solid, yaw)
+		return
+	# the broken edge: darker, worked loose
+	var shake := Vector3(_noise.get_noise_3dv(at * 90.0), _noise.get_noise_3dv(at * 90.0 + Vector3.ONE * 7.0) * 0.4, _noise.get_noise_3dv(at * 90.0 + Vector3.ONE * 17.0))
+	_whole_box(at + shake * 0.35, size * 0.93, tone.darkened(0.35), solid, yaw + shake.x * 0.25)
+
+
+func _whole_box(at: Vector3, size: Vector3, tone: Color, solid: bool, yaw: float) -> void:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
@@ -1117,14 +1235,6 @@ func _sanctuary() -> void:
 		_box(Vector3(x, 6.0, -50.4), Vector3(0.9, 9.0, 0.7), TRIM)
 	_frieze(Vector3(X0 + 0.5, 7.6, -50.4), Vector3(X1 - 0.5, 7.6, -50.4), 1.0, 0.45)
 	_rubble(Vector3(32.5, 1.5, -52.0), 1.2, 8)
-	var shaft := SpotLight3D.new()
-	shaft.position = Vector3(31, 15.5, -58)
-	shaft.rotation_degrees = Vector3(-90, 0, 0)
-	shaft.light_color = Color(0.75, 0.85, 1.0)
-	shaft.light_energy = 7.0
-	shaft.spot_range = 18.0
-	shaft.spot_angle = 24.0
-	add_child(shaft)
 
 
 ## Small fully enclosed room behind the sanctuary: stepped dais, altar, standing figures.
@@ -1158,44 +1268,269 @@ func _chamber() -> void:
 	_fire(Vector3(48.6, 1.5, -64.0), 9.0, 2.0)
 
 
-## Rough rock far around the outdoor parts and a drop under the bridge. Roofed rooms hide all of it.
+## Presses everything built so far down to HEIGHT. Colliders become convex hulls of their squashed corners,
+## because physics shapes cannot be scaled unevenly.
+func _lower() -> void:
+	var squash := Transform3D(Basis.from_scale(Vector3(1, HEIGHT, 1)), Vector3.ZERO)
+	for node in get_children():
+		if node is StaticBody3D:
+			var shape := node.get_child(0) as CollisionShape3D
+			var half: Vector3 = (shape.shape as BoxShape3D).size * 0.5
+			var xf: Transform3D = squash * (node as StaticBody3D).transform
+			var points := PackedVector3Array()
+			for i in 8:
+				points.append(xf * Vector3(half.x if i & 1 else -half.x, half.y if i & 2 else -half.y, half.z if i & 4 else -half.z))
+			var hull := ConvexPolygonShape3D.new()
+			hull.points = points
+			shape.shape = hull
+			(node as StaticBody3D).transform = Transform3D.IDENTITY
+		elif node is OmniLight3D or node is SpotLight3D:
+			node.position.y *= HEIGHT
+		elif node is Node3D and not node is DirectionalLight3D:
+			if node.has_meta("floor"):
+				node.position.y += float(node.get_meta("floor")) * (HEIGHT - 1.0)
+			else:
+				node.transform = squash * node.transform
+
+
+var _noise := FastNoiseLite.new()
+var _rock_mat: ShaderMaterial
+
+
+## Height of the cave roof: highest over the middle, coming down towards the sides and behind the way in.
+func _roof_at(x: float, z: float) -> float:
+	var h := 22.5 + _noise.get_noise_2d(x * 3.0, z * 3.0) * 6.0 - maxf(absf(x) - 18.0, 0.0) * 0.5 - maxf(z - 30.0, 0.0) * 0.35
+	return maxf(h, 23.0) if _over_buildings(x, z) else h
+
+
+func _over_buildings(x: float, z: float) -> bool:
+	return absf(x) < 22.0 and (z < -27.0 or (z > -1.0 and z < 14.0) or absf(x) > 11.0 and z < 6.0)
+
+
+## A lumpy rock turned around a vertical axis: `rings` are [height, radius] from the bottom up.
+func _lathe(at: Vector3, rings: Array, rough := 0.3, solid := false, squeeze := 1.0) -> void:
+	var around := 22
+	var points := []
+	for ring in rings:
+		var row := []
+		for j in around:
+			var a := TAU * j / around
+			var p := Vector3(cos(a) * ring[1], ring[0], sin(a) * ring[1] * squeeze)
+			var w := at + p
+			# lumps, sharp breaks and upright flutes
+			var n := _noise.get_noise_3dv(w * 9.0) + 0.5 * _noise.get_noise_3dv(w * 27.0)
+			n += 0.7 * (0.35 - absf(_noise.get_noise_3dv(Vector3(w.x * 22.0, w.y * 5.0, w.z * 22.0))))
+			row.append(at + Vector3(p.x * (1.0 + rough * 2.0 * n), p.y + n * rough * minf(ring[1], 2.0), p.z * (1.0 + rough * 2.0 * n)))
+		points.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)   # faceted, so the rock breaks into planes
+	for i in rings.size() - 1:
+		for j in around:
+			_quad(st, points[i][j], points[i][(j + 1) % around], points[i + 1][(j + 1) % around], points[i + 1][j])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _rock_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	if solid:
+		mi.create_trimesh_collision()
+
+
+func _boulder(at: Vector3, size: Vector3, solid := false, rough := 0.28) -> void:
+	var rings := []
+	for i in 11:
+		var t := PI * i / 10.0
+		rings.append([-cos(t) * size.y * 0.5, maxf(sin(t) * size.x * 0.5, 0.05)])
+	_lathe(at, rings, rough, solid, size.z / size.x)
+
+
+## Hanging from `top`, flaring where it grows out of the rock.
+func _stalactite(top: Vector3, length: float, radius: float) -> void:
+	_lathe(top, [[-length, 0.04], [-length * 0.75, radius * 0.25], [-length * 0.45, radius * 0.5], [-length * 0.18, radius * 0.9], [0.0, radius * 1.6], [0.8, radius * 2.0]], 0.2)
+
+
+func _stalagmite(at: Vector3, length: float, radius: float) -> void:
+	_lathe(at, [[-0.4, radius * 1.9], [length * 0.12, radius * 1.2], [length * 0.4, radius * 0.7], [length * 0.75, radius * 0.35], [length, 0.05]], 0.22, true)
+
+
+## Roof and floor grown together.
+func _rock_column(at: Vector3, radius: float) -> void:
+	var top := _roof_at(at.x, at.z) + 2.0
+	var rings := []
+	for i in 22:
+		var t := i / 21.0
+		var y := lerpf(at.y, top, t)
+		var flare := pow(absf(t - 0.55) * 2.0, 3.0)
+		rings.append([y - at.y, radius * (1.0 + flare * 1.6)])
+	_lathe(at, rings, 0.24, true)
+	if at.y > -5.0:
+		_skirt(Vector3(at.x, 0.0, at.z), radius * 2.4, rng_skirt)
+
+
+var rng_skirt := RandomNumberGenerator.new()
+
+
+## Loose broken rock lying where the rock meets the paving.
+func _skirt(at: Vector3, radius: float, rng: RandomNumberGenerator) -> void:
+	for i in 14:
+		var a := TAU * i / 14.0 + rng.randf() * 0.4
+		var s := rng.randf_range(0.35, 1.5)
+		_boulder(at + Vector3(cos(a), 0, sin(a)) * radius * rng.randf_range(0.8, 1.25), Vector3(s, s * 0.55, s * 0.9))
+
+
+## Dressed stones tumbled out of the broken edge, lying on the floor in front of the rock.
+func _fallen_blocks(centre: Vector3, radii: Vector3, rng: RandomNumberGenerator) -> void:
+	var inward := -signf(centre.x)   # towards the middle of the building
+	var level := 1.2 if centre.z < -45.0 else 0.0
+	for i in 30:
+		var at := Vector3(centre.x + inward * (radii.x * rng.randf_range(0.75, 1.35)), level, centre.z + rng.randf_range(-1.0, 1.0) * (radii.z + 1.0))
+		if centre.z < -45.0:
+			at.z = clampf(at.z, -65.5, -50.5)
+		elif centre.z < -25.0:
+			at.z = maxf(at.z, -32.8)
+		var s := rng.randf_range(0.3, 0.9)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(s * 1.5, s * 0.75, s)
+		mi.mesh = bm
+		mi.material_override = _mat(STONE.darkened(rng.randf_range(0.0, 0.3)))
+		mi.position = at + Vector3(0, s * 0.3, 0)
+		mi.rotation = Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))
+		add_child(mi)
+
+
+## Cold daylight falling through a crack, as the game draws it.
+func _shaft(floor_at: Vector3, height: float, width: float, energy := 5.0, visible_beam := true) -> void:
+	var tint := Color(0.55, 0.7, 0.95)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = width * 0.35
+	cyl.bottom_radius = width
+	cyl.height = height
+	cyl.radial_segments = 20
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	var beam := MeshInstance3D.new()
+	beam.mesh = cyl
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://world/light_shaft.gdshader")
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("strength", 0.14)
+	mat.set_shader_parameter("height", height)
+	beam.material_override = mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = floor_at + Vector3(0, height * 0.5, 0)
+	beam.visible = visible_beam
+	add_child(beam)
+	var light := SpotLight3D.new()
+	light.position = floor_at + Vector3(0, height - 0.5, 0)
+	light.rotation_degrees = Vector3(-90, 0, 0)
+	light.light_color = tint
+	light.light_energy = energy
+	light.spot_range = height + 3.0
+	light.spot_angle = rad_to_deg(atan(width * 1.6 / height))
+	add_child(light)
+
+
+## The cave and the ruins as one place. Rock touches masonry only at JOINTS; everything else keeps clear.
 func _cave_shell() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	_box(Vector3(0, -12.5, -14.0), Vector3(40, 23, 44), STONE, false)   # what the gate and courtyard stand on
-	_box(Vector3(0, -24, 0), Vector3(140, 1, 140), ROCK, false)
-	for i in 150:
-		var t := float(i) / 150.0 * TAU
-		var at := Vector3(cos(t) * rng.randf_range(32, 42), rng.randf_range(-14, 22), 8.0 + sin(t) * rng.randf_range(44, 52))
-		if at.z < -26.0 or (at.z < 14.0 and absf(at.x) < 36.0):
-			continue   # keep the buildings clear; nothing behind the main front, those rooms are closed
-		_rock(at, Vector3(rng.randf_range(8, 15), rng.randf_range(10, 22), rng.randf_range(8, 15)), rng)
-	for i in 70:
-		var at := Vector3(rng.randf_range(-30, 30), rng.randf_range(31, 38), rng.randf_range(-30, 50))
-		var s := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.bottom_radius = 0.0
-		c.top_radius = rng.randf_range(0.8, 2.4)
-		c.height = rng.randf_range(3, 11)
-		c.radial_segments = 6
-		s.mesh = c
-		s.material_override = _mat(ROCK, false)
-		s.position = at
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(s)
+	# the game's cave material, in the grey of the reference pictures
+	_rock_mat = CaveWorld.make_material({}, {"floor": [0.25, 0.235, 0.22], "wall": [0.2, 0.2, 0.205], "ceil": [0.13, 0.135, 0.15],
+		"accent": [0.55, 0.56, 0.6], "contrast": 0.8, "crack_amount": 0.18, "strata": 0.2, "pattern_scale": 0.16})
 
+	# the roof
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for i in 45:
+		for j in 48:
+			var corners := []
+			for c in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)]:
+				var x: float = -45.0 + (i + c.x) * 2.0
+				var z: float = -36.0 + (j + c.y) * 2.0
+				corners.append(Vector3(x, _roof_at(x, z) + _noise.get_noise_2d(x * 14.0, z * 14.0) * 1.6, z))
+			_quad(st, corners[0], corners[1], corners[2], corners[3])
+	st.generate_normals()
+	var roof := MeshInstance3D.new()
+	roof.mesh = st.commit()
+	roof.material_override = _rock_mat
+	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(roof)
+	for i in 120:
+		var x := rng.randf_range(-28, 28)
+		var z := rng.randf_range(-30, 46)
+		var long := pow(rng.randf(), 2.0) * 7.0 + 1.0
+		if not _over_buildings(x, z):
+			_stalactite(Vector3(x, _roof_at(x, z), z), long, 0.25 + long * 0.11)
 
-func _rock(at: Vector3, size: Vector3, rng: RandomNumberGenerator) -> void:
-	var mi := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.5
-	s.height = 1.0
-	s.radial_segments = 7
-	s.rings = 4
-	mi.mesh = s
-	mi.scale = size
-	mi.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf()) * 0.6
-	mi.material_override = _mat(ROCK, false)
-	mi.position = at
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	# water far down
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(140, 140)
+	water.mesh = plane
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color(0.015, 0.045, 0.06)
+	wm.roughness = 0.08
+	wm.metallic = 0.4
+	water.material_override = wm
+	water.position = Vector3(0, -15.0, 0)
+	add_child(water)
+
+	# the far walls
+	for i in 130:
+		var t := float(i) / 130.0 * TAU
+		var at := Vector3(cos(t) * rng.randf_range(28, 35), rng.randf_range(-14, 12), 8.0 + sin(t) * rng.randf_range(40, 47))
+		if at.z < -26.0 or (at.z < 14.0 and absf(at.x) < 31.0):
+			continue
+		_boulder(at, Vector3(rng.randf_range(9, 15), rng.randf_range(10, 20), rng.randf_range(9, 15)))
+	# the sides of the courtyard, clear of the buildings, and the cliff edge below them
+	for side in [-1.0, 1.0]:
+		var z := -29.0
+		while z < 2.0:
+			_boulder(Vector3(side * rng.randf_range(28, 30), rng.randf_range(1, 7), z), Vector3(rng.randf_range(8, 10), rng.randf_range(11, 22), 9))
+			_boulder(Vector3(side * rng.randf_range(25, 27), 18.0, z + 2.0), Vector3(9, 10, 9))
+			_boulder(Vector3(side * rng.randf_range(21.5, 22.5), -6.0, z), Vector3(4.5, 9.0, 6.5))
+			z += 5.5
+	# where rock and building meet, and the stone it has brought down
+	for i in JOINTS.size():
+		var joint: Array = JOINTS[i]
+		_boulder(joint[0], joint[1] * 1.85, joint[0].y < 5.0, 0.15)
+		if joint[0].y < 5.0:
+			_fallen_blocks(joint[0], joint[1], rng)
+	for spot in [Vector3(-3, 0, -6), Vector3(5, 0, 24)]:
+		for i in 5:
+			var p: Vector3 = spot + Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-3, 3))
+			_stalactite(Vector3(p.x, _roof_at(p.x, p.z), p.z), rng.randf_range(4, 7), rng.randf_range(0.8, 1.4))
+	_rock_column(Vector3(-11.5, -0.5, -8.0), 1.0)
+	_rock_column(Vector3(-12.5, -15.0, 31.0), 1.8)
+	_rock_column(Vector3(12.5, -15.0, 18.0), 1.8)
+	_rock_column(Vector3(27.0, -15.0, -9.0), 2.2)
+	# cliffs: what the buildings and the way in stand on
+	for i in 26:
+		var x := -20.0 + i * 1.6
+		if absf(x) < 3.0:
+			continue
+		_boulder(Vector3(x, rng.randf_range(-5.6, -3.4), rng.randf_range(7.5, 9.5)), Vector3(rng.randf_range(3.5, 6.0), rng.randf_range(3.5, 4.6), 3.5))
+		_boulder(Vector3(x, rng.randf_range(-13.0, -8.0), rng.randf_range(7.0, 10.5)), Vector3(6.0, 9.0, 5.0))
+	for i in 18:
+		var t := TAU * i / 18.0
+		var at := Vector3(cos(t) * 6.0, rng.randf_range(-6.0, -3.5), 40.0 + sin(t) * 6.0)
+		_boulder(at, Vector3(rng.randf_range(4, 6), rng.randf_range(4, 7), rng.randf_range(4, 6)))
+		if absf(cos(t)) > 0.8:
+			_stalagmite(Vector3(cos(t) * 6.2, 0, 40.0 + sin(t) * 5.0), rng.randf_range(1.2, 3.0), 0.5)
+
+	_shaft(Vector3(-3.0, 0.0, -17.0), _roof_at(-3.0, -17.0), 3.0, 6.0)
+	_shaft(Vector3(-18.0, -15.0, 16.0), _roof_at(-18.0, 16.0) + 15.0, 2.2, 6.0)
+	_shaft(Vector3(31.0, 1.2, -58.0), 14.0, 2.0, 5.0, false)   # indoors there is no hole to show a beam from
+	_shaft(Vector3(46.0, 3.0, -59.5), 5.0, 1.3, 3.0, false)
+	# faint cold light along the roof so that the rock reads overhead
+	for spot in [Vector2(-14, 40), Vector2(16, 30), Vector2(-18, 14), Vector2(14, 2), Vector2(-8, -12), Vector2(12, -22)]:
+		var l := OmniLight3D.new()
+		l.position = Vector3(spot.x, _roof_at(spot.x, spot.y) - 7.0, spot.y)
+		l.light_color = Color(0.45, 0.6, 0.85)
+		l.light_energy = 1.3
+		l.omni_range = 18.0
+		add_child(l)
