@@ -7,10 +7,12 @@ extends RefCounted
 const WALK_T := 0.8
 const ATTACK_T := 0.667
 const DEATH_T := 1.2
+## Folded leg, one angle per segment from the hip outwards: degrees above horizontal, 0 = straight out, -180 = straight back in.
+const DEATH_FOLD := [35.0, -85.0, -165.0, -200.0]
 
 
 ## Jalat: [{chain: [luuindeksit juuresta kärkeen], dir: Vector3 (vaakasuunta ulos), side: -1/1, fwd: z}] järjestettynä edestä taakse.
-static func detect_legs(sk: Skeleton3D) -> Array:
+static func detect_legs(sk: Skeleton3D, with_raised := false) -> Array:
 	var n := sk.get_bone_count()
 	var kids: Array = []
 	for i in n:
@@ -27,8 +29,9 @@ static func detect_legs(sk: Skeleton3D) -> Array:
 		if not kids[leaf].is_empty():
 			continue
 		var tip := sk.get_bone_global_rest(leaf).origin
-		if tip.y > 0.45 * max_y:
-			continue   # leuat, vatsa ym. eivät ulotu maahan
+		var raised := tip.y > 0.45 * max_y   # leuat, vatsa ym. eivät ulotu maahan
+		if raised and not with_raised:
+			continue
 		var chain: Array = [leaf]
 		var cur := leaf
 		while sk.get_bone_parent(cur) >= 0 and kids[sk.get_bone_parent(cur)].size() == 1:
@@ -39,6 +42,9 @@ static func detect_legs(sk: Skeleton3D) -> Array:
 		var root := sk.get_bone_global_rest(chain[0]).origin
 		var d := Vector3(tip.x - root.x, 0.0, tip.z - root.z)
 		if d.length() < 0.15:
+			continue
+		# some models hold the front pair up in their rest pose: a long limb reaching well out to one side is a leg, not a jaw or the abdomen
+		if raised and (chain.size() < 4 or d.length() < 0.4 or absf(tip.x) < 0.25):
 			continue
 		legs.append({"chain": chain, "dir": d.normalized(), "side": 1 if tip.x >= root.x else -1, "fwd": root.z})
 	legs.sort_custom(func(a, b) -> bool: return a["fwd"] > b["fwd"])
@@ -85,7 +91,7 @@ static func build(sk: Skeleton3D, sk_path: String) -> AnimationLibrary:
 	lib.add_animation("idle", _idle(sk, sk_path, legs))
 	lib.add_animation("attack", _attack(sk, sk_path, legs))
 	lib.add_animation("hit", _hit(sk, sk_path, legs))
-	lib.add_animation("death", _bake(sk, sk_path, legs, DEATH_T, 24, _pose_death, false))
+	lib.add_animation("death", _death(sk, sk_path, detect_legs(sk, true)))
 	return lib
 
 
@@ -160,15 +166,45 @@ static func _pose_hit(t: float, li: int, _leg: Dictionary) -> Array:
 	return [deg_to_rad(-6.0) * k * (1.0 if li % 2 == 0 else -1.0), [deg_to_rad(24.0) * k, deg_to_rad(20.0) * k]]
 
 
-## Kuolema: ensin lyhyt nykiminen (vuorotellen eri jaloissa, 0..0.35 s), sitten jalat käpertyvät sisään vartalon alle (lift kasautuu ketjussa:
-## positiivinen kierto nostaa ulospäin osoittavaa luuta ja kääntää alaspäin osoittavaa kohti vartaloa) ja jäävät siihen.
-static func _pose_death(t: float, li: int, leg: Dictionary) -> Array:
-	# knees rise a little, then the rest of the leg folds inward under the body (the curl is shared over the remaining bones:
-	# the lift array's last value repeats for every further bone, so a fixed per-bone angle would whip long legs over the back)
+## Death: a short twitch (alternating between legs, 0..0.35 s), then each leg folds in under the body and stays there. Every segment is
+## aimed at an explicit direction in the leg's vertical plane (up and out at the hip, down and back in at the tip), because adding up
+## bone rotations bent the tips outward and over the back (reported 10.12.2026).
+static func _death(sk: Skeleton3D, sk_path: String, legs: Array) -> Animation:
+	var a := Animation.new()
+	a.length = DEATH_T
+	a.loop_mode = Animation.LOOP_NONE
+	for li in legs.size():
+		var chain: Array = legs[li]["chain"]
+		var tracks: Array = []
+		for b in chain:
+			tracks.append(_track(a, sk_path, sk, b))
+		for s in 25:
+			var t := DEATH_T * float(s) / 24.0
+			var locals := _death_locals(sk, legs[li], li, t)
+			for k in chain.size():
+				a.rotation_track_insert_key(tracks[k], t, locals[k])
+	return a
+
+
+static func _death_locals(sk: Skeleton3D, leg: Dictionary, li: int, t: float) -> Array:
+	var chain: Array = leg["chain"]
 	var tw := sin(t * 38.0 + float(li) * 1.7) * maxf(0.0, 1.0 - t / 0.35)
 	var c := smoothstep(0.15, 1.0, t)
-	var n: int = maxi((leg["chain"] as Array).size() - 1, 1)
-	var lift: Array = [deg_to_rad(30.0) * c + deg_to_rad(10.0) * tw]
-	for k in n:
-		lift.append(deg_to_rad(205.0) / float(n) * c)
-	return [deg_to_rad(7.0) * tw, lift]
+	# front and rear legs are turned towards the sides, so none of them reaches over the head
+	var out_dir: Vector3 = (leg["dir"] as Vector3).lerp(Vector3(float(leg["side"]), 0.0, 0.0), 0.55).normalized()
+	var segments := chain.size() - 1
+	var parent := sk.get_bone_parent(chain[0])
+	var parent_global := _gr(sk, parent) if parent >= 0 else Quaternion.IDENTITY
+	var delta := Quaternion.IDENTITY
+	var out: Array = []
+	for k in chain.size():
+		var g_rest := _gr(sk, chain[k])
+		if k < segments:   # the end bone has no segment of its own and follows the one before it
+			var rest_dir := (sk.get_bone_global_rest(chain[k + 1]).origin - sk.get_bone_global_rest(chain[k]).origin).normalized()
+			var elev := deg_to_rad(float(DEATH_FOLD[mini(k, DEATH_FOLD.size() - 1)])) + deg_to_rad(10.0) * tw
+			var folded := out_dir * cos(elev) + Vector3.UP * sin(elev)
+			delta = Quaternion.IDENTITY.slerp(Quaternion(rest_dir, folded), c)
+		var global := delta * g_rest
+		out.append(parent_global.inverse() * global)
+		parent_global = global
+	return out

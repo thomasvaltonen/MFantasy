@@ -3527,8 +3527,15 @@ func _tick_hunt(delta: float) -> void:
 		state = S.IDLE
 		_t = 2.0
 		return
-	if dist <= float(cfg["attack_range"]) * 0.9:
-		_stop(delta)
+	# a bite already winding up survives a shove: the other side's knockback would otherwise reset the shorter-armed one every
+	# time, and it would never land a bite (reported 10.12.2026). It keeps closing in while it winds up.
+	var reach := float(cfg["attack_range"])
+	var close := dist <= reach * 0.9
+	if close or (_bite_t > 0.0 and dist <= reach + 0.5):
+		if close:
+			_stop(delta)
+		else:
+			_move_to(_prey.global_position, _chase_speed() * 0.85, delta)
 		_facing = lerp_angle(_facing, atan2(-(_prey.global_position.x - global_position.x), -(_prey.global_position.z - global_position.z)), minf(1.0, 10.0 * delta))
 		if _bite_t == 0.0:
 			_em.play("telegraph", _em.strike_at() / 0.6, 0.1, true)
