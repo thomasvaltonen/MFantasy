@@ -29,16 +29,16 @@ Ensimmäinen versio. Lähteet: 3 siemenen läpipeluubotti (0 virhettä, 0 varoit
 | 2 | Korkea | Q3 | Tilan P silta puuttui kokonaan (ohut kivimuoto katosi kohinaan). | Silta laataksi; kuilusta pääsee ylös molemmilta puolilta (lattiaruudukon täyttöhaku). | Korjattu 10.12., pelitestaamatta |
 | 3 | Keski | Q1 | Käyttäjän lokissa aloitusalueella noin 9–11 kuolemaa pelitunnissa. | Kysytään käyttäjältä ennen säätöä (vaikeus on käyttäjän linja). | Odottaa vastausta |
 | 4 | Keski | Q3 | Botti jumittuu satunnaisesti kahdessa aloitusalueen kohdassa (`(22, 6, -1)`, `(-12, 6, -16)`) ja toisen alueen kohdassa `(-13.5, 10.6, -17.4)` kaikilla kolmella siemenellä. | Toista kohdat `debug/stuck_probe.tscn`:llä ja korjaa maasto tai reitti. | Aloitusalueen kaksi kohtaa eivät toistuneet 10.12. (1 siemen). Avoin: r2:n kohta toistuu; uudet bottipysähdykset `(-35, 5, -11)`, `(25, 6, -1)`, `(52, 5, 2)` (kaksi jälkimmäistä taistelussa) |
-| 5 | Keski | Q3 | F8 30.11.: rauniopatsas ja arkku seisovat yhä käytävämäisessä tilassa; käyttäjä halusi kokonaisen huoneen. 7.12. päätös jätti nämä kaksi. | Kysytään: poistetaanko vai rakennetaanko ympärille huone. | Odottaa vastausta |
+| 5 | Keski | Q3 | F8 30.11.: rauniopatsas ja arkku seisovat yhä käytävämäisessä tilassa; käyttäjä halusi kokonaisen huoneen. 7.12. päätös jätti nämä kaksi. | Kysytään: poistetaanko vai rakennetaanko ympärille huone. | Suljettu 10.12.: käyttäjä arkistoi raportit, uudet tarvittaessa |
 | 6 | Keski | Q9 | Ei musiikkia eikä mitattua miksausta. | M1b-äänikierros. | Avoin |
 | 7 | Matala | Q12 | Grafiikkatasot puuttuvat. | M1b.4. | Avoin |
-| 8 | Matala | Q4 | F8 7.12. (jumittuvat vastustajat, näkymätön pesän asukas) avoinna; korjaus tehty koodissa, mutta kohtaa ei ole toistettu. | Toista `debug/bug_open.tscn`:llä ja merkitse tila. | Avoin |
+| 8 | Matala | Q4 | F8 7.12. (jumittuvat vastustajat, näkymätön pesän asukas) avoinna; korjaus tehty koodissa, mutta kohtaa ei ole toistettu. | Toista `debug/bug_open.tscn`:llä ja merkitse tila. | Suljettu 10.12.: käyttäjä arkistoi raportit, uudet tarvittaessa |
 | 9 | Matala | työkalu | Yhden F8-raportin `report.json` ei jäsenny (virhe `bug_list`:ssä). | Etsi ja korjaa raportti tai ohita rikkinäinen siististi. | Avoin |
 
 ## Seuraava korjausjärjestys
 1. Löydös 1 (pääreitin tilat ensin).
 2. Löydös 4 ja 8 (jumit).
-3. Löydökset 3 ja 5 käyttäjän vastausten mukaan.
+3. Löydös 3 käyttäjän vastauksen mukaan.
 4. Äänikierros (6), grafiikkatasot (7), tietokirja (Q14).
 
 ## Koko sarjan jälkeinen löydös (10.12., avoin)
