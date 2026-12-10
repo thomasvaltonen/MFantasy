@@ -15,7 +15,7 @@ func before_each() -> void:
 
 
 func test_buff_gives_a_glow_and_no_animation_lock() -> void:
-	var eff: Dictionary = DataDB.skills["frenzy"]["active"]["effect"]
+	var eff: Dictionary = DataDB.skills["blood_rush"]["active"]["effect"]
 	assert_true(eff.has("glow"), "vahvistuksella on hohdeväri datassa")
 	var lock_before := player._anim_lock
 	player._effect_buff(eff, 1.0)

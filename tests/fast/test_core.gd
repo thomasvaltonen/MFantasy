@@ -132,12 +132,15 @@ func test_modifier_scales_with_level() -> void:
 	assert_gt(run.mod("damage_mult"), m1)
 
 
-func test_buying_requires_points_and_condition() -> void:
-	assert_false(run.try_buy("frenzy"))  # taso 1: ei pisteitä
-	_level_to(6)  # taso 6, 5 pistettä (frenzy maksaa 5)
-	assert_true(run.try_buy("frenzy"))
-	assert_eq(run.progression.skill_points, 0)
-	assert_false(run.try_buy("frenzy"))  # omistettu jo
+func test_old_save_with_the_removed_bought_skill_gets_the_points_back() -> void:
+	run.forms = DataDB.forms
+	var data := Save.serialize(run, 1)
+	data["skills"]["frenzy"] = {"level": 2, "mastery": 0.0}
+	data["skill_points"] = 1
+	assert_eq(Save.validate(data, DataDB.forms, DataDB.skills), "")
+	Save.restore(run, data)
+	assert_false(run.skills.owns("frenzy"))
+	assert_eq(run.progression.skill_points, 6)
 
 
 func test_discovery_gives_xp_once() -> void:

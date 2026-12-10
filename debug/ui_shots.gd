@@ -60,7 +60,7 @@ func _world_screens() -> void:
 	run.add_skill_points(4)
 	run.skills.grant("shadow_step", true)
 	run.skills.grant("crush", true)
-	for id in ["frenzy", "shockwave", "dash_strike", "spore_burst"]:
+	for id in ["blood_rush", "shockwave", "dash_strike", "spore_burst"]:
 		run.skills.grant(id, true)
 	w.player._cooldowns["dash_strike"] = 3.0
 	Events.message.emit("[Testiviesti: tavallinen ilmoitus.]", "info")

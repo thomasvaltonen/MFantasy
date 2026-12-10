@@ -20,35 +20,15 @@ func after_each() -> void:
 	Fx.reset()
 
 
-func test_menu_open_buy_and_close_does_not_hang() -> void:
-	var run := GameState.run
-	var id := "frenzy"
-	var cost := int(run.defs[id]["buy"]["cost"])
-	while run.progression.skill_points < cost and not run.progression.at_cap():
-		run.add_xp(run.progression.xp_needed())
-	var points_before := run.progression.skill_points
-	assert_gte(points_before, cost)
-	assert_true(id in run.skills.buyable(run.ctx()), "the purchase is unlocked")
+func test_menu_open_and_close_does_not_hang() -> void:
 	hud._menu_tab = "skills"
 	hud._toggle_menu()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(hud._menu.visible)
 	assert_true(get_tree().paused)
-
-	var label := "Learn  %d p" % cost
-	var buttons := hud._menu_body.find_children("*", "Button", true, false)
-	var learn_buttons := buttons.filter(func(node: Node) -> bool: return (node as Button).text == label)
-	assert_eq(learn_buttons.size(), 1, "the menu shows the purchase button")
-	if learn_buttons.size() == 1:
-		var learn := learn_buttons[0] as Button
-		assert_false(learn.disabled)
-		learn.pressed.emit()
-		await get_tree().process_frame
-		await get_tree().process_frame
-		assert_true(run.skills.owns(id))
-		assert_eq(run.progression.skill_points, points_before - cost)
-		assert_eq(hud._menu_body.get_child_count(), 1, "the purchase rebuild leaves one menu")
+	var texts := hud._menu_body.find_children("*", "Button", true, false).map(func(node: Node) -> String: return (node as Button).text)
+	assert_false(texts.any(func(t: String) -> bool: return t.begins_with("Learn ")), "skills are not bought with points")
 
 	hud._toggle_menu()
 	await get_tree().create_timer(0.8, true, false, true).timeout

@@ -33,7 +33,6 @@ func _ready() -> void:
 	left.add_child(lower)
 	_build_library(lower)
 	_build_inspector(lower)
-	_build_learnable()
 
 
 func _pick(id: String) -> void:
@@ -288,48 +287,3 @@ func _build_inspector(parent: Control) -> void:
 			run.try_upgrade(id)
 			refresh_requested.emit())
 		v.add_child(up)
-
-
-# --- Opittavat -----------------------------------------------------------------------------------
-
-func _build_learnable() -> void:
-	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 330
-	col.add_theme_constant_override("separation", 6)
-	add_child(col)
-	col.add_child(SkillWidgets.heading("Learnable skills"))
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 8)
-	SkillWidgets.scroller(col, list)
-	var buyable := run.skills.buyable(run.ctx())
-	if buyable.is_empty():
-		list.add_child(SkillWidgets.label("Nothing new to learn right now. More unlocks as you grow.", CharacterMenu.BODY_FONT_SIZE, UiStyle.MUTED, 300))
-	for id in buyable:
-		var def: Dictionary = run.defs[id]
-		var cost := int(def["buy"]["cost"])
-		var card := SkillWidgets.box(list)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		card.add_child(row)
-		var icon := SkillIcon.new(id, 46.0)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		var lock := SkillWidgets.Lock.new()
-		lock.set_anchors_preset(Control.PRESET_FULL_RECT)
-		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.add_child(lock)
-		row.add_child(icon)
-		var texts := VBoxContainer.new()
-		texts.add_theme_constant_override("separation", 2)
-		texts.add_child(SkillWidgets.label(str(def["name"]), CharacterMenu.BODY_FONT_SIZE, UiStyle.GOLD))
-		texts.add_child(SkillWidgets.label(str(def["desc"]), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED, 230))
-		row.add_child(texts)
-		var btn := SkillWidgets.framed_button("Learn  %d p" % cost)
-		btn.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
-		btn.custom_minimum_size = Vector2(180, 34)
-		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		btn.disabled = run.progression.skill_points < cost
-		btn.pressed.connect(func() -> void:
-			run.try_buy(id)
-			selected = id
-			refresh_requested.emit())
-		card.add_child(btn)

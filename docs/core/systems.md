@@ -19,7 +19,7 @@ Pelin muoto: semirealistinen 3D-toimintaroolipeli, jossa on pysyvä maailma, lep
 - Kokemusta saa vihollisista ja ensilöydöistä. Jokaisella muodolla on tasokatto; taso nollautuu evoluutiossa, statit säilyvät. Tasonnousu antaa taitopisteitä ja palauttaa osan HP:stä ja Staminasta.
 
 ### 5.2 Taidot ja osaaminen (järjestelmän tärkein osa)
-- Taidoilla on taso 1–10, jota nostaa tekemällä kertyvä osaaminen. Avautuminen: toistolla (piilotettu laskuri), taitopisteillä ostamalla tai evoluution/esineen/tapahtuman kautta.
+- Taidoilla on taso 1–10, jota nostaa tekemällä kertyvä osaaminen. Avautuminen: toistolla (piilotettu laskuri) tai evoluution/esineen/tapahtuman kautta; taitoja ei osteta (taitopisteillä vain kehitetään opittuja).
 - Taidot voivat yhdistyä korkeammiksi taidoiksi (yhdistyminen on toteutettu). Tyypit: aktiivinen (MP/Stamina), passiivinen, vastustus (kasvaa vahinkoa kärsimällä). Osa taidoista on outoja tai "huonoja".
 - Jokaisen taidon on tuntuttava pelaajan kädessä heti, ei vain luvuissa. Ehtojen on oltava sellaisia, että utelias pelaaja voi löytää ne vahingossa.
 

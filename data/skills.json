@@ -350,41 +350,6 @@
    "speed_mult": -0.015
   }
  },
- "frenzy": {
-  "name": "Frenzy",
-  "type": "active",
-  "max_level": 10,
-  "desc": "Faster and stronger for a moment. Costs MP.",
-  "buy": {
-   "cost": 5,
-   "when": {
-    "stat": "level",
-    "gte": 4
-   }
-  },
-  "mastery": {
-   "use_frenzy": 3
-  },
-  "active": {
-   "cooldown": 20,
-   "mp": 10,
-   "stamina": 0,
-   "effect": {
-    "glow": [
-     1.0,
-     0.45,
-     0.15
-    ],
-    "type": "buff",
-    "time": 8,
-    "mods": {
-     "speed_mult": 0.25,
-     "damage_mult": 0.2
-    }
-   },
-   "scale_per_level": 0.1
-  }
- },
  "dash_strike": {
   "name": "Dash Strike",
   "type": "active",

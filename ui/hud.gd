@@ -1192,12 +1192,6 @@ func _rebuild_menu_inner() -> void:
 	_menu_body.add_child(cm)
 
 
-func _on_buy_pressed(id: String) -> void:
-	# Viivästetään uudelleenrakennus, ettei nappia vapauteta sen oman signaalin aikana.
-	GameState.run.try_buy(id)
-	_rebuild_menu.call_deferred()
-
-
 # --- Evoluutioruutu -----------------------------------------------------------
 
 

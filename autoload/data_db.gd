@@ -154,8 +154,8 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 	_require(s, ["name", "type", "desc"], ctx)
 	if s.get("type", "") not in ["active", "passive"]:
 		errors.append("%s: tuntematon type" % ctx)
-	if not (s.has("start") or s.has("unlock") or s.has("buy") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
-		errors.append("%s: taidolla ei ole avaustapaa (start/unlock/buy)" % ctx)
+	if not (s.has("start") or s.has("unlock") or s.has("merge") or s.get("boon", false) or s.get("form_skill", false)):
+		errors.append("%s: taidolla ei ole avaustapaa (start/unlock)" % ctx)
 	if s.has("merge"):
 		_require(s["merge"], ["from", "level"], ctx + ".merge")
 		for src in s["merge"].get("from", []):
@@ -163,10 +163,6 @@ func _validate_skill(id: String, s: Dictionary) -> void:
 				errors.append("%s: yhdistyvä lähdetaito '%s' puuttuu" % [ctx, src])
 	if s.has("unlock"):
 		errors.append_array(Conditions.validate(s["unlock"], ctx + ".unlock"))
-	if s.has("buy"):
-		_require(s["buy"], ["cost", "when"], ctx + ".buy")
-		if s["buy"].has("when"):
-			errors.append_array(Conditions.validate(s["buy"]["when"], ctx + ".buy.when"))
 	if s["type"] == "active":
 		if not s.has("active"):
 			errors.append("%s: aktiiviselta puuttuu 'active'" % ctx)

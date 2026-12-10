@@ -155,17 +155,6 @@ func active_ids() -> Array:
 	return out
 
 
-func buyable(ctx: Dictionary) -> Array:
-	var out := []
-	for id in defs:
-		if owned.has(id):
-			continue
-		var b: Variant = defs[id].get("buy")
-		if b is Dictionary and Conditions.evaluate(b.get("when", {}), ctx):
-			out.append(id)
-	return out
-
-
 ## Kaikki osaaminen, jonka taito on kerryttänyt (nykyiset tasot + kesken oleva).
 func total_mastery(id: String) -> float:
 	if not owned.has(id):

@@ -145,20 +145,6 @@ func name_of(id: String) -> String:
 	return str(defs[id]["name"])
 
 
-func try_buy(id: String) -> bool:
-	if not defs.has(id) or skills.owns(id) or not defs[id].has("buy"):
-		return false
-	if not id in skills.buyable(ctx()):
-		return false
-	var cost := int(defs[id]["buy"]["cost"])
-	if progression.skill_points < cost:
-		return false
-	progression.skill_points -= cost
-	skills.grant(id)
-	changed.emit()
-	return true
-
-
 ## Ensimmäinen kerta kun jotain tutkitaan: bonuskokemus kolmessa tasossa (balance.json progression): uusi laji eniten, merkittävä havainto
 ## (jäljet, merkit, pesät, maamerkit; `observation_kinds`) keskitaso, tavarat (kivet, sienet, kolikot) vähiten.
 func discover(type_id: String, entry_id := "") -> bool:

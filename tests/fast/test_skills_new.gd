@@ -26,7 +26,7 @@ func test_at_least_forty_new_skills_exist_with_valid_data() -> void:
 
 func test_active_slots_hold_at_most_four_actives_and_unequipped_do_not_show_on_hotbar() -> void:
 	var run := _run()
-	for id in ["venom_breath", "battle_howl", "rapid_mend", "stone_skin", "frenzy", "spore_burst"]:
+	for id in ["venom_breath", "battle_howl", "rapid_mend", "stone_skin", "blood_rush", "spore_burst"]:
 		run.skills.grant(id, true)
 	assert_lte(run.skills.active_ids().size(), 4, "pikapalkissa enintään 4 aktiivista")
 	assert_eq(run.skills.slots_used("active"), run.skills.active_ids().size())

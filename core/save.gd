@@ -31,7 +31,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 
 
 ## Pelistä poistetut taidot: vanhan tallennuksen omistama poistettu taito ohitetaan (tallennetta ei hylätä).
-const REMOVED_SKILLS := ["quick_learner", "ceiling_ear", "boon_iron", "boon_edge", "boon_swift", "boon_breath", "boon_pale", "boon_hide", "boon_well", "inner_spark", "spider_silk_step", "golem_breaker", "patient_hunter", "deep_breath", "escape_artist", "adrenaline", "lizard_hunter", "spider_hunter", "goblin_hunter", "nest_breaker", "reckless", "drake_slayer", "thick_skull", "giant_hide", "stone_gut", "omnivore", "hardy"]
+const REMOVED_SKILLS := ["quick_learner", "ceiling_ear", "boon_iron", "boon_edge", "boon_swift", "boon_breath", "boon_pale", "boon_hide", "boon_well", "inner_spark", "spider_silk_step", "golem_breaker", "patient_hunter", "deep_breath", "escape_artist", "adrenaline", "lizard_hunter", "spider_hunter", "goblin_hunter", "nest_breaker", "reckless", "drake_slayer", "thick_skull", "giant_hide", "stone_gut", "omnivore", "hardy", "frenzy"]
 
 
 ## Palauttaa virheilmoituksen tai tyhjän, jos tallenne kelpaa.
@@ -55,6 +55,8 @@ static func restore(run: RunState, data: Dictionary) -> void:
 	run.progression.level = int(data["level"])
 	run.progression.xp = float(data["xp"])
 	run.progression.skill_points = int(data["skill_points"])
+	if (data["skills"] as Dictionary).has("frenzy"):
+		run.progression.skill_points += 5   # the only bought skill is gone: refund its price
 	run.progression.cap_override = int(run.forms[run.form_id]["level_cap"])
 	run.progression.tier = int(run.forms[run.form_id]["tier"])
 	run.stat_table = (data["stat_table"] as Dictionary).duplicate(true)
