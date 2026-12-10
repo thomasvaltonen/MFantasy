@@ -145,15 +145,32 @@ func _remains(sites: Dictionary) -> void:
 				_paving(q.x + _rng.randf_range(-1.5, 1.5), q.z + _rng.randf_range(-1.5, 1.5), q.y)
 			if _rng.randf() < 0.07 and nearest > 14.0:
 				var side: Vector3 = (b - a).cross(Vector3.UP).normalized() * (float(p[0]) * 0.65) * (1.0 if _rng.randf() < 0.5 else -1.0)
-				if _ground(q.x + side.x, q.z + side.z, q.y) > -INF:
-					_loose._pillar(Vector3(q.x + side.x, -0.2, q.z + side.z), _rng.randf_range(0.7, 3.2), 1.1)
+				var foot := _ground(q.x + side.x, q.z + side.z, q.y)
+				if foot > -INF:
+					_loose._pillar(Vector3(q.x + side.x, foot - 0.2, q.z + side.z), _rng.randf_range(0.7, 3.2), 1.1)
 
 
 func _paving(x: float, z: float, near_y: float) -> void:
-	var y := _ground(x, z, near_y)
+	var size := Vector2(_rng.randf_range(1.3, 2.1), _rng.randf_range(1.3, 2.1))
+	var yaw := _rng.randf_range(-0.35, 0.35)
+	var y := _flat_ground(x, z, near_y, size, yaw)
 	if y == -INF or absf(y - near_y) > 0.5:
 		return
-	_loose.pave(Vector3(x, 0, z), Vector2(_rng.randf_range(1.3, 2.1), _rng.randf_range(1.3, 2.1)), _rng.randf_range(-0.35, 0.35))
+	_loose.pave(Vector3(x, y, z), size, yaw)
+
+
+## The floor height under a whole paving stone, or -INF where it would stick out over a dip, a pool or an edge.
+func _flat_ground(x: float, z: float, near_y: float, size: Vector2, yaw: float) -> float:
+	var mid := _ground(x, z, near_y)
+	if mid == -INF:
+		return -INF
+	var turn := Basis(Vector3.UP, yaw)
+	for sx in [-0.5, 0.5]:
+		for sz in [-0.5, 0.5]:
+			var corner := turn * Vector3(size.x * sx, 0, size.y * sz)
+			if absf(_ground(x + corner.x, z + corner.z, near_y) - mid) > 0.08:
+				return -INF
+	return mid
 
 
 func _water() -> void:
@@ -225,8 +242,10 @@ func _roads() -> void:
 					for s in [-1.0, 1.0]:
 						if _rng.randf() < 0.9:
 							var at: Vector3 = q + lat * s * 1.0
-							if absf(_ground(at.x, at.z, q.y) - q.y) < 0.3:
-								_loose.pave(at, Vector2(2.0, 2.0), yaw + _rng.randf_range(-0.05, 0.05))
+							var turned := yaw + _rng.randf_range(-0.05, 0.05)
+							var under := _flat_ground(at.x, at.z, q.y, Vector2(2.0, 2.0), turned)
+							if absf(under - q.y) < 0.3:
+								_loose.pave(Vector3(at.x, under, at.z), Vector2(2.0, 2.0), turned)
 					for s in [-2.35, 2.35]:
 						var at: Vector3 = q + lat * s
 						var y := _ground(at.x, at.z, q.y)

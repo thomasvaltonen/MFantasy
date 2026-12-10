@@ -109,12 +109,12 @@ func _shaded(source: Material, tint := SHADE_OLD) -> Material:
 
 
 ## A kit mesh stretched to `size` (width, height, depth) with its bottom centre on `at`; its front faces local +Z.
-func _piece(id: String, part: String, at: Vector3, size: Vector3, yaw := 0.0) -> void:
+func _piece(id: String, part: String, at: Vector3, size: Vector3, yaw := 0.0) -> MeshInstance3D:
 	if id.ends_with("floor_tile") or id == "ruined_floor":
 		if _into_rock(at + Vector3(0, size.y, 0), true) < 1.15:
-			return
+			return null
 	elif (id == "ruined_wall" or id == "ruined_pillar" or id == "ruined_arch") and _into_rock(at + Vector3(0, size.y * 0.5, 0)) < 1.1:
-		return
+		return null
 	var kit := _kit_mesh(id, part)
 	var mi := MeshInstance3D.new()
 	mi.mesh = kit[0]
@@ -126,6 +126,13 @@ func _piece(id: String, part: String, at: Vector3, size: Vector3, yaw := 0.0) ->
 	mi.transform = Transform3D(turned, at - turned * Vector3(b.get_center().x, b.position.y, b.get_center().z))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the plain boxes behind already cast it
 	add_child(mi)
+	return mi
+
+
+## The kit's wall pieces are facings, open behind and on top. Where one stands on its own it gets a core and a capstone.
+func _filled(at: Vector3, size: Vector3, yaw: float) -> void:
+	_whole_box(at + Vector3(0, size.y * 0.45, 0), Vector3(size.x, size.y * 0.9, size.z * 0.55), STONE.darkened(0.35), false, yaw)
+	_whole_box(at + Vector3(0, size.y - 0.07, 0), Vector3(size.x, 0.12, size.z * 1.1), STONE, false, yaw)
 
 
 ## Masonry over one wall face, centred on `at` (floor level on the face): plain courses with a carved band on top.
@@ -178,7 +185,8 @@ func _surround(at: Vector3, w: float, h: float, yaw := 0.0) -> void:
 
 ## A collapsed stretch of wall standing on its own.
 func _stub(at: Vector3, height: float, yaw: float) -> void:
-	_piece("ruined_wall", "Broken", at, Vector3(height * 1.07, height, height * 0.18), yaw)
+	if _piece("ruined_wall", "Broken", at, Vector3(height * 1.07, height, height * 0.18), yaw) != null:
+		_whole_box(at + Vector3(0, height * 0.22, 0), Vector3(height * 0.8, height * 0.44, height * 0.11), STONE.darkened(0.35), false, yaw)
 	_collider(at + Vector3(0, height * 0.4, 0), Vector3(height * 0.85, height * 0.8, height * 0.16), Vector3(0, yaw, 0))
 
 
@@ -389,7 +397,10 @@ func _railing(from: Vector3, to: Vector3) -> void:
 	var yaw := atan2(-d.z, d.x)
 	var n := maxi(roundi(d.length() / 1.3), 1)
 	for i in n:
-		_piece("ruined_wall", "Plain", from.lerp(to, (i + 0.5) / n), Vector3(d.length() / n + 0.03, 0.95, 0.32), yaw)
+		var foot := from.lerp(to, (i + 0.5) / n)
+		var size := Vector3(d.length() / n + 0.03, 0.95, 0.32)
+		if _piece("ruined_wall", "Plain", foot, size, yaw) != null:
+			_filled(foot, size, yaw)
 	var posts := maxi(roundi(d.length() / 3.9), 1)
 	for i in posts + 1:
 		_piece("ruined_pillar", "", from.lerp(to, float(i) / posts), Vector3(0.55, 1.35, 0.55), yaw)
@@ -445,7 +456,7 @@ func _torch(at: Vector3, yaw: float, _range_m := 8.0, _energy := 1.6) -> void:
 
 
 ## A guardian that has toppled off its plinth.
-func _fallen_statue(at: Vector3, yaw: float) -> void:
+func _fallen_statue(at: Vector3, yaw: float, debris := Vector2(2.6, 3.0)) -> void:
 	var turn := Basis(Vector3.UP, yaw)
 	_piece("stone_pedestal", "", at, Vector3(2.4, 1.6, 2.4), yaw)
 	_collider(at + Vector3(0, 0.8, 0), Vector3(2.2, 1.6, 2.2), Vector3(0, yaw, 0))
@@ -457,10 +468,11 @@ func _fallen_statue(at: Vector3, yaw: float) -> void:
 	var b: AABB = mi.mesh.get_aabb()
 	var k := 6.5 / b.size.y
 	var lying := turn * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(k, k, k))
+	mi.set_meta("lying", true)
 	mi.transform = Transform3D(lying, at + turn * Vector3(0, b.size.z * k * 0.45, 1.6) - lying * Vector3(b.get_center().x, b.position.y, b.get_center().z))
 	add_child(mi)
 	_collider(at + turn * Vector3(0, 0.8, 4.8), Vector3(2.8, 1.6, 6.0), Vector3(0, yaw, 0))
-	_piece("fallen_ruins", "", at + turn * Vector3(2.6, 0, 3.0), Vector3(2.4, 1.2, 2.0), yaw + 1.0)
+	_piece("fallen_ruins", "", at + turn * Vector3(debris.x, 0, debris.y), Vector3(2.4, 1.2, 2.0), yaw + 1.0)
 
 
 ## Arched window slit with a sill, on a wall face.
@@ -636,7 +648,7 @@ func build_gate() -> void:
 	_torch(Vector3(-5.2, 3.0, 8.6), 0.0)
 	_torch(Vector3(5.2, 3.0, 8.6), 0.0)
 	_model("guardian_statue", Vector3(-6.8, 0, 10.8), 8.5, 0.0)
-	_fallen_statue(Vector3(7.4, 0, 10.2), 0.25)
+	_fallen_statue(Vector3(7.4, 0, 11.2), 1.45, Vector2(-2.2, 1.6))   # along the wall: the chasm is just behind it
 	_lower()
 
 
@@ -835,14 +847,17 @@ func build_panel(width: float) -> void:
 	_whole_box(Vector3(0, 0.35, 0), Vector3(width + 0.4, 0.7, 0.7), TRIM, false, 0.0)
 
 
-## One paving stone lying flat on the ground.
+## One paving stone lying flat on the ground at height `at.y`. It has no collision, so it must not stand above the cave floor.
 func pave(at: Vector3, size: Vector2, yaw: float) -> void:
-	_piece("ruined_floor", "", Vector3(at.x, -0.22, at.z), Vector3(size.x, 0.25, size.y), yaw)
+	var mi := _piece("ruined_floor", "", at - Vector3(0, 0.22, 0), Vector3(size.x, 0.25, size.y), yaw)
+	if mi != null:
+		mi.set_meta("paving", true)
 
 
 ## A low kerb or a loose block of dressed stone.
 func block(at: Vector3, size: Vector3, yaw: float) -> void:
-	_piece("ruined_wall", "Plain", at, size, yaw)
+	if _piece("ruined_wall", "Plain", at, size, yaw) != null:
+		_filled(at, size, yaw)
 
 
 ## A support over a passage: two pillars and a lintel across local X; a broken one has lost a side and the lintel.

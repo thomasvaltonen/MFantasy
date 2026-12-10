@@ -45,3 +45,31 @@ func test_the_city_stands_and_its_guardians_are_on_watch() -> void:
 	assert_true((others[0] as Enemy)._is_foe(guards[0]), "and they know it")
 	assert_false((guards[0] as Enemy)._is_foe(guards[1]), "guards do not fight each other")
 	assert_eq((guards[0] as Enemy).attitude(), "hostile", "a guard never lets the player pass as a friend")
+
+
+## Paving and toppled statues have no collision under their whole shape, so there must be cave floor right below them.
+func test_nothing_hangs_over_a_dip_or_the_chasm() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	var paving := 0
+	var lying := 0
+	var hanging: Array = []
+	for n in r.get_node("DwarfCity").find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var is_paving := mi.has_meta("paving")
+		if not is_paving and not mi.has_meta("lying"):
+			continue
+		paving += 1 if is_paving else 0
+		lying += 0 if is_paving else 1
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		var top := box.end.y if is_paving else 0.0
+		for fx in [0.15, 0.5, 0.85]:
+			for fz in [0.15, 0.5, 0.85]:
+				var x := box.position.x + box.size.x * float(fx)
+				var z := box.position.z + box.size.z * float(fz)
+				var floor_y := r.cave.sdf.floor_y(x, z, top + 2.0, top - 8.0)
+				if floor_y < top - (0.2 if is_paving else 0.8):
+					hanging.append("%s at (%.1f, %.1f)" % ["paving" if is_paving else "statue", x, z])
+	assert_gt(paving, 100, "the roads are paved")
+	assert_gt(lying, 1, "the toppled statues are there")
+	assert_eq(hanging, [], "nothing hangs in the air")

@@ -15,6 +15,9 @@ const VIEWS := [
 	["vault_inside", Vector3(91, 1.9, 13.5), Vector3(100, 1.2, 13.5)],
 	["carving_court", Vector3(1.5, 1.7, 13.0), Vector3(-5.1, 1.9, 15.5)],
 	["water", Vector3(-25, 1.7, 17), Vector3(-6, -1, 6)],
+	["report_statue", Vector3(-95.2, 1.3, -7.1), Vector3(-96.5, -0.2, 2.6)],
+	["report_walls", Vector3(-91.2, 3.9, -4.1), Vector3(-96.2, -4.7, -4.5)],
+	["report_floor", Vector3(-48.3, 1.3, 0.2), Vector3(-57.2, -2.8, 2.3)],
 ]
 
 
