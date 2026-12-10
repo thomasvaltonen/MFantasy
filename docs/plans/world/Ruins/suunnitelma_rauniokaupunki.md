@@ -10,8 +10,8 @@ Sovittu käyttäjän kanssa. **Kartta odottaa hyväksyntää; peliin ei rakennet
 - Aarrekammio on yhdessä rakennuksista (olemassa oleva ainoa aarrehuone siirretään, mekanismit säilyvät; ei toista).
 - Aiemmat linjat: matalahko, kallio ja muuraus saumatta (muuraus murtuu kallion muodon mukaan, ei läpimenoja), ei tulia (autio), goottilaisuus vain pyhäkössä, sisällä luolaa ei juuri näy.
 
-## Asettelu (10.12., käyttäjä: tähtimalli liian rakenteellinen)
-Portti (hyvä sellaisenaan), venytetty luola, tavallista luolaa väleissä ja viisi erillistä rauniokohdetta, jotka sulautuvat luolaan. Massamalli: `debug/city_blockout.tscn` (pelin oma luolageneraattori, harmaat laatikot; `-- --walk` kävelee reitit, `-- --shots <kansio>` kuvat ja yläkartta). Noin 250 x 170 m, korkeuserot -3..+3 m, useita silmukoita, pitkä paluureitti. Kävelyajat: sisäänkäynti-piha 38 s, kohteiden väli 28-45 s, paluureitti 2 min. Odottaa käyttäjän kävelyä.
+## Asettelu (10.12.)
+Käyttäjän palaute järjestyksessä: tähtimalli liian rakenteellinen -> venytetty luola liian putkimainen ("enemmän kuin vanha r4: avoin, monta huonetta vie monta huonetta") -> liian avoin ("muut huoneet pienemmiksi, jotta rauniohuoneet erottuvat"). Nykyinen `debug/city_blockout.tscn`: vanhan r4:n huonekaavio noin 2,3-kertaisena, viisi rauniohuonetta ja portti isoina, 12 tavallista huonetta pieninä (11 x 10 m säde) ja aukot 4,2 m. Odottaa käyttäjän kävelyä; kynnykset ja oviaukot tarkistamatta.
 
 ## Agentin ehdotukset (ei vielä vahvistettu)
 - Vartiogolemilla on vartiopaikka: ne eivät jahtaa kauas vaan palaavat. Osa seisoo sammuneina ja herää läheltä. Näin vahvat golemit ovat väistettävissä.

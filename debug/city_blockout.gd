@@ -10,65 +10,88 @@ const STONE := Color(0.34, 0.32, 0.29)
 const TRIM := Color(0.44, 0.40, 0.33)
 const FLOOR := Color(0.25, 0.235, 0.22)
 
-## Ruin sites in ordinary cave: [name, centre (x, floor, z), radius x, roof radius, radius z]. Their floors are flat in the
-## middle and rise into natural rock towards the edges.
+## The room plan of the old area r4 at about twice the size: many rooms that lead to many rooms. Five of them hold ruins.
+## Ruin sites: [name, centre (x, floor, z), radius x, roof radius, radius z]. Floors are flat in the middle and rise at the edges.
 const SITES := [
-	["Gate and bridge", Vector3(-110, 0, 0), 20.0, 14.0, 17.0],
-	["Courtyard", Vector3(-30, 0, -6), 27.0, 17.0, 21.0],
-	["Workshop", Vector3(-54, -3, 52), 27.0, 13.0, 19.0],
-	["Sanctuary", Vector3(12, 3, -58), 23.0, 20.0, 20.0],
-	["Throne hall", Vector3(50, 0, 18), 27.0, 16.0, 23.0],
-	["Treasure room", Vector3(104, 2, -20), 15.0, 10.0, 13.0],
+	["Gate and bridge", Vector3(-132, 0.6, -10), 20.0, 14.0, 17.0],
+	["Courtyard", Vector3(5, 0.0, -2), 31.0, 17.0, 26.0],
+	["Workshop", Vector3(-20, -0.4, 61), 27.0, 13.0, 21.0],
+	["Sanctuary", Vector3(13, 0.6, -89), 24.0, 19.0, 21.0],
+	["Throne hall", Vector3(64, -0.5, -23), 27.0, 16.0, 23.0],
+	["Treasure room", Vector3(92, -0.2, 18), 18.0, 11.0, 16.0],
 ]
-## Plain caves on the way: [centre (x, floor, z), radius x, roof radius, radius z, rock pillars]
+## Plain rooms: [centre (x, floor, z), radius x, roof radius, radius z, rock pillars]
 const CAVES := [
-	[Vector3(-72, 0, 4), 12.0, 7.0, 9.0, 2],
-	[Vector3(-6, -1, 36), 16.0, 9.0, 12.0, 4],
-	[Vector3(42, 2, -30), 11.0, 8.0, 14.0, 3],
-	[Vector3(84, 1, 12), 13.0, 7.0, 10.0, 2],
-	[Vector3(-34, 0, -78), 14.0, 6.0, 8.0, 3],
+	[Vector3(-69, 0.7, 0), 11.0, 6.5, 10.0, 2],
+	[Vector3(-32, 0.4, 23), 11.0, 6.5, 10.0, 3],
+	[Vector3(-18, 0.1, -60), 11.0, 6.5, 10.0, 4],
+	[Vector3(-97, 0.7, -18), 11.0, 6.5, 10.0, 2],
+	[Vector3(29, 0.0, -31), 11.0, 6.5, 10.0, 3],
+	[Vector3(13, -0.4, -57), 11.0, 6.5, 10.0, 3],
+	[Vector3(-60, 0.8, 48), 11.0, 6.5, 10.0, 3],
+	[Vector3(43, -0.6, -64), 11.0, 6.5, 10.0, 3],
+	[Vector3(50, -0.1, 60), 11.0, 6.5, 10.0, 4],
+	[Vector3(-37, 0.8, 86), 11.0, 6.5, 10.0, 2],
+	[Vector3(-36, 0.0, -85), 11.0, 6.5, 10.0, 3],
+	[Vector3(6, 0.5, 86), 11.0, 6.5, 10.0, 2],
 ]
-## Winding ways between them: [radius, points (x, floor, z)]. The last one leads back to the way in.
+## Wide openings between rooms: [radius, two points (x, floor, z)]
 const PASSAGES := [
-	[4.0, [[-98, 0, 0], [-88, 0, 9], [-72, 0, 4]]],
-	[4.5, [[-72, 0, 4], [-62, 0, -9], [-48, 0, -12], [-34, 0, -6]]],
-	[3.2, [[-72, 0, 4], [-76, -1, 22], [-70, -2, 40], [-56, -3, 50]]],
-	[3.0, [[-46, -3, 54], [-28, -2, 58], [-16, -1, 46], [-6, -1, 36]]],
-	[4.0, [[-26, 0, 4], [-20, 0, 20], [-6, -1, 36]]],
-	[3.6, [[-6, -1, 36], [10, -1, 30], [20, 0, 16], [34, 0, 18]]],
-	[3.6, [[-22, 0, -14], [-18, 1, -32], [-4, 2, -40], [2, 3, -50]]],
-	[3.2, [[22, 3, -56], [36, 3, -48], [42, 2, -30], [50, 1, -10], [50, 0, 4]]],
-	[4.0, [[62, 0, 18], [72, 1, 22], [84, 1, 12]]],
-	[3.4, [[84, 1, 12], [90, 2, -2], [92, 2, -18], [100, 2, -20]]],
-	[3.0, [[104, 2, -30], [96, 2, -50], [72, 3, -70], [44, 3, -84], [10, 2, -86], [-34, 0, -78], [-66, 0, -60], [-90, 0, -44], [-100, 0, -26], [-104, 0, -14], [-102, 0, -4]]],
+	[5.5, [[-118, 0.6, -10], [-97, 0.7, -18]]],
+	[5.5, [[-118, 0.6, -10], [-69, 0.7, 0]]],
+	[4.2, [[-69, 0.7, 0], [-32, 0.4, 23]]],
+	[4.2, [[-69, 0.7, 0], [-18, 0.1, -60]]],
+	[4.2, [[-32, 0.4, 23], [5, 0.0, -2]]],
+	[4.2, [[-32, 0.4, 23], [-18, 0.1, -60]]],
+	[4.2, [[5, 0.0, -2], [64, -0.5, -23]]],
+	[4.2, [[5, 0.0, -2], [-18, 0.1, -60]]],
+	[4.2, [[64, -0.5, -23], [92, -0.2, 18]]],
+	[4.2, [[-69, 0.7, 0], [-97, 0.7, -18]]],
+	[4.2, [[-18, 0.1, -60], [-97, 0.7, -18]]],
+	[4.2, [[5, 0.0, -2], [29, 0.0, -31]]],
+	[4.2, [[64, -0.5, -23], [13, -0.4, -57]]],
+	[4.2, [[29, 0.0, -31], [13, -0.4, -57]]],
+	[4.2, [[-32, 0.4, 23], [-20, -0.4, 61]]],
+	[4.2, [[-69, 0.7, 0], [-20, -0.4, 61]]],
+	[4.2, [[-69, 0.7, 0], [-60, 0.8, 48]]],
+	[4.2, [[-20, -0.4, 61], [-60, 0.8, 48]]],
+	[4.2, [[29, 0.0, -31], [43, -0.6, -64]]],
+	[4.2, [[13, -0.4, -57], [43, -0.6, -64]]],
+	[4.2, [[5, 0.0, -2], [50, -0.1, 60]]],
+	[4.2, [[50, -0.1, 60], [92, -0.2, 18]]],
+	[4.2, [[43, -0.6, -64], [13, 0.6, -89]]],
+	[4.2, [[13, -0.4, -57], [13, 0.6, -89]]],
+	[4.2, [[13, 0.6, -89], [-36, 0.0, -85]]],
+	[4.2, [[-18, 0.1, -60], [-36, 0.0, -85]]],
+	[4.2, [[-20, -0.4, 61], [6, 0.5, 86]]],
+	[4.2, [[-32, 0.4, 23], [6, 0.5, 86]]],
+	[4.2, [[-60, 0.8, 48], [-37, 0.8, 86]]],
+	[4.2, [[-20, -0.4, 61], [-37, 0.8, 86]]],
 ]
 ## Rock that has grown into a building: [point on the floor (x, floor, z), radius]. Walls near it are broken away.
 const BITES := [
-	[Vector3(-17, 3, -69), 5.0],
-	[Vector3(63, 0, 31), 5.5],
-	[Vector3(-70, -3, 62), 5.0],
-	[Vector3(111, 2, -27), 4.0],
+	[Vector3(1, 0.6, -99), 5.0],
+	[Vector3(78, -0.5, -11), 5.5],
+	[Vector3(-36, -0.4, 70), 5.0],
+	[Vector3(99, -0.2, 11), 4.0],
 ]
 ## [name, stand, look at]
 const PARTS := [
-	["Way in", Vector3(-124, 0, 0), Vector3(-94, 5, 0)],
-	["Cave on the way", Vector3(-84, 0, 8), Vector3(-66, 2, -2)],
-	["Courtyard", Vector3(-50, 0, -11), Vector3(-20, 6, -4)],
-	["Workshop", Vector3(-66, -2, 34), Vector3(-52, 1, 52)],
-	["Cave on the way east", Vector3(-8, -1, 40), Vector3(16, 3, 24)],
-	["Sanctuary", Vector3(-2, 2.5, -44), Vector3(14, 11, -62)],
-	["Throne hall", Vector3(26, 0, 17), Vector3(50, 6, 18)],
-	["Treasure room", Vector3(92, 2, -16), Vector3(108, 5, -20)],
-	["Long way back", Vector3(44, 3, -84), Vector3(14, 3, -86)],
+	["Way in", Vector3(-146, 1.8, -10), Vector3(-116, 6, -10)],
+	["Rooms past the gate", Vector3(-97, 1.8, -18), Vector3(-60, 3, 4)],
+	["Courtyard", Vector3(-22, 0.5, 10), Vector3(14, 5, -4)],
+	["Workshop", Vector3(-24, -0.5, 38), Vector3(-20, 2, 62)],
+	["Sanctuary", Vector3(2, 2, -66), Vector3(16, 10, -90)],
+	["Throne hall", Vector3(36, -0.8, -23), Vector3(64, 4, -23)],
+	["Treasure room", Vector3(76, -0.4, 22), Vector3(94, 2, 18)],
+	["North rooms", Vector3(-18, 0, -60), Vector3(20, 3, -58)],
+	["South rooms", Vector3(50, 0, 60), Vector3(10, 3, 20)],
 ]
-## The shortcut's end at the way in: shut until you come to it from the far side.
-const SHORTCUT := Vector3(-100.0, 0.0, -26.0)
 
 var player: Player
 var cave: CaveWorld
 var _part := 0
 var _mats := {}
-var _door: Node3D
 var _at := Vector3.ZERO   # added to everything a site builder places
 var _rng := RandomNumberGenerator.new()
 
@@ -83,14 +106,13 @@ func _ready() -> void:
 	_build_cave()
 	_rng.seed = 7
 	# each builder is written around its own middle; _at moves it to its place in the cave
-	for site in [[_gate, Vector3(-54, 0, 0)], [_courtyard, SITES[1][1]], [_workshop, SITES[2][1] - Vector3(0, 0, 52)],
+	for site in [[_gate, SITES[0][1] - Vector3(-56, 0.3, 0)], [_courtyard, SITES[1][1]], [_workshop, SITES[2][1] - Vector3(0, 0, 52)],
 			[_sanctuary, SITES[3][1] - Vector3(0, 0, -52)], [_throne_hall, SITES[4][1] - Vector3(56, 0, 0)], [_treasure_room, SITES[5][1] - Vector3(94, 0, 0)]]:
 		_at = site[1]
 		(site[0] as Callable).call()
 	_at = Vector3.ZERO
 	_remains()
-	_history(Vector3(-68.8, 0, -62.0), true, 3.0)
-	_door = _box(SHORTCUT + Vector3(0, 3.0, 0), Vector3(10.0, 6.0, 1.2), TRIM)
+	_history(Vector3(-24.0, 0, -70.0), true, 3.0)
 	player = Player.new()
 	player.immortal = true
 	add_child(player)
@@ -119,22 +141,23 @@ func _build_cave() -> void:
 		halls.append({"center": [c.x, c.y + 4.0, c.z], "radii": [s[2], s[3], s[4]], "radius_low": 16.0 if s[0] == "Gate and bridge" else 5.0})
 		if s[0] != "Gate and bridge":
 			slabs.append({"center": [c.x, c.y - 4.0, c.z], "half": [s[2] * 0.8, 4.0, s[4] * 0.8]})
-	for x in [-129.0, -97.0]:   # the two sides of the chasm
-		slabs.append({"center": [x, -9.0, 0.0], "half": [10.0, 9.0, 17.0]})
+	var gate: Vector3 = SITES[0][1]
+	for x in [-19.0, 13.0]:   # the two sides of the chasm
+		slabs.append({"center": [gate.x + x, gate.y - 9.0, gate.z], "half": [10.0, 9.0, 17.0]})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	for cv in CAVES:
 		var c: Vector3 = cv[0]
-		halls.append({"center": [c.x, c.y + 2.5, c.z], "radii": [cv[1], cv[2], cv[3]], "radius_low": 3.2})
-		for i in int(cv[4]):
+		halls.append({"center": [c.x, c.y + 2.5, c.z], "radii": [cv[1], cv[2], cv[3]], "radius_low": 2.7})
+		for i in mini(int(cv[4]), 2):
 			var a: float = TAU * i / cv[4] + rng.randf()
-			var r := rng.randf_range(1.0, 1.8)
+			var r := rng.randf_range(0.8, 1.3)
 			var spot := Vector2(c.x + cos(a) * cv[1] * 0.55, c.z + sin(a) * cv[3] * 0.55)
 			var clear := true
 			for p in PASSAGES:
 				for k in p[1].size() - 1:
 					var near := Geometry2D.get_closest_point_to_segment(spot, Vector2(p[1][k][0], p[1][k][2]), Vector2(p[1][k + 1][0], p[1][k + 1][2]))
-					clear = clear and near.distance_to(spot) > r + 2.2
+					clear = clear and near.distance_to(spot) > r + 1.8
 			if clear:
 				solids.append({"center": [spot.x, c.y + 3.0, spot.y], "radii": [r, 8.0, r]})
 	for b in BITES:
@@ -146,12 +169,12 @@ func _build_cave() -> void:
 		var points := []
 		var radii := []
 		for q in p[1]:
-			points.append([q[0], q[1] + p[0] - 0.4, q[2]])
+			points.append([q[0], q[1] + p[0] - 0.3, q[2]])
 			radii.append(p[0])
 		tubes.append({"points": points, "radius": radii})
 	var data := {"halls": halls, "tubes": tubes, "slabs": slabs, "solids": solids, "seed": 5521, "cell": 1.0, "chunk": 32,
-		"noise": {"amp_big": 1.9, "amp_small": 0.3, "freq_big": 0.055, "freq_small": 0.2},
-		"bounds": {"min": [-140.0, -15.0, -100.0], "max": [124.0, 30.0, 80.0]},
+		"noise": {"amp_big": 1.6, "amp_small": 0.3, "freq_big": 0.055, "freq_small": 0.2},
+		"bounds": {"min": [-164.0, -14.0, -114.0], "max": [118.0, 28.0, 110.0]},
 		"look": {"floor": [0.25, 0.235, 0.22], "wall": [0.2, 0.2, 0.205], "ceil": [0.13, 0.135, 0.15], "accent": [0.55, 0.56, 0.6],
 			"contrast": 0.8, "crack_amount": 0.18, "strata": 0.2, "pattern_scale": 0.16}}
 	cave = CaveWorld.new()
@@ -374,7 +397,7 @@ func _treasure_room() -> void:
 	for z in [-3.5, 0.0, 3.5]:
 		_block(97.0, 99.0, z - 0.8, z + 0.8, 1.2, TRIM)
 	_sign("TREASURE ROOM", Vector3(85, 8, 0))
-	_history(Vector3(83.0, 0, -4.5), false, 4.0)
+	_history(Vector3(83.0, 0, -9.0), false, 4.0)
 
 
 func _sanctuary() -> void:
@@ -386,7 +409,7 @@ func _sanctuary() -> void:
 	_block(-2.5, 2.5, -59.5, -56.5, 0.5, TRIM)
 	_block(-1.3, 1.3, -58.8, -57.2, 1.1, TRIM, 0.5)
 	_sign("SANCTUARY", Vector3(0, 14, -42))
-	_history(Vector3(-10.2, 0, -50.0), true, 6.0)
+	_history(Vector3(-10.2, 0, -57.0), true, 5.0)
 
 
 func _workshop() -> void:
@@ -432,20 +455,17 @@ func _process(_delta: float) -> void:
 		return
 	if player.global_position.y < -8.0:
 		_jump(_part)
-	if _door != null and player.global_position.distance_to(SHORTCUT + Vector3(0, 0, -3.5)) < 3.5:
-		_door.queue_free()
-		_door = null
 
 
 ## Walking legs with the real controls: [name, waypoints]. Prints how long each takes at walking pace.
 const LEGS := [
-	["way in -> courtyard", [[-124, 0], [-104, 0], [-98, 0], [-88, 9], [-72, 4], [-62, -9], [-48, -12], [-36, -7]]],
-	["courtyard -> workshop", [[-48, -12], [-62, -9], [-72, 4], [-76, 22], [-70, 40], [-62, 39], [-52, 39], [-52, 49]]],
-	["workshop -> throne hall, south way", [[-52, 51.5], [-39, 51.5], [-36, 55], [-28, 58], [-16, 46], [-6, 36], [10, 30], [20, 16], [34, 18], [42, 18]]],
-	["courtyard -> sanctuary", [[-28, -2], [-22, -14], [-18, -32], [-4, -40], [10, -42], [12, -46], [12, -52]]],
-	["sanctuary -> throne hall, north way", [[12, -52], [12, -45], [27, -45], [36, -48], [42, -30], [50, -10], [50, 2], [33, 5], [33, 18], [42, 18]]],
-	["throne hall -> treasure room", [[62, 18], [72, 22], [84, 12], [90, -2], [92, -18], [101, -20]]],
-	["long way back to the way in", [[101, -20], [104, -20], [104, -32], [96, -50], [72, -70], [44, -84], [10, -86], [-34, -78], [-66, -60], [-90, -44], [-100, -26], [-104, -14], [-102, -4], [-100, 0]]],
+	["way in -> courtyard", [[-146, -10], [-118, -10], [-97, -18], [-69, 0], [-32, 23], [-12, 12], [-4, 0]]],
+	["courtyard -> throne hall", [[-4, 0], [8, -10], [30, -18], [42, -23], [55, -23]]],
+	["throne hall -> treasure room", [[70, -17], [68, -4], [76, 8], [81, 18], [90, 18]]],
+	["courtyard -> sanctuary", [[-4, -2], [-5, -26], [-18, -60], [13, -57], [13, -76], [13, -86]]],
+	["courtyard -> workshop", [[-4, 0], [-12, 12], [-32, 23], [-26, 44], [-18, 48], [-18, 58]]],
+	["round the south: courtyard -> treasure room", [[-4, 0], [0, -6], [13, 10], [30, 34], [47, 56], [73, 37], [80, 18], [90, 18]]],
+	["round the north: way in -> sanctuary", [[-146, -10], [-118, -10], [-97, -18], [-60, -36], [-18, -60], [-36, -85], [-10, -87], [13, -89]]],
 ]
 
 
@@ -455,11 +475,8 @@ func _walk() -> void:
 	var ok := true
 	for leg in LEGS:
 		var first: Array = leg[1][0]
-		var level := 0.0
-		for s in SITES:
-			if Vector2(first[0] - s[1].x, first[1] - s[1].z).length() < s[2]:
-				level = s[1].y
-		player.global_position = Vector3(first[0], level + 1.0, first[1])
+		var level := _ground(first[0], first[1], 2.0)
+		player.global_position = Vector3(first[0], (level if level > -INF else 2.0) + 0.8, first[1])
 		var frames := 0
 		for w in leg[1]:
 			var target := Vector2(w[0], w[1])
@@ -494,8 +511,8 @@ func _shots(folder: String) -> void:
 	# overhead map: an orthographic camera that cuts away everything above head height of the roofs
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 200.0
-	cam.position = Vector3(-8, 200, -10)
+	cam.size = 245.0
+	cam.position = Vector3(-24, 200, -2)
 	cam.rotation_degrees = Vector3(-90, 0, 0)
 	cam.near = 200.0 - 7.0
 	cam.far = 220.0
