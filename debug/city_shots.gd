@@ -4,6 +4,10 @@ extends Node3D
 
 ## [name, stand, look at]
 const VIEWS := [
+	["sky_workshop", Vector3(-16, 3.0, 20.0), Vector3(-14, 9, 45)],
+	["sky_sanctuary", Vector3(2, 2.5, -34.0), Vector3(10, 11, -66)],
+	["sky_throne", Vector3(22, 2.5, -10.0), Vector3(46, 9, -18)],
+	["sky_treasure", Vector3(55, 2.5, 3.0), Vector3(70, 8, 14)],
 	["way_in", Vector3(-112, 1.7, -7.5), Vector3(-87, 5, -7.5)],
 	["past_gate", Vector3(-76, 1.7, -12), Vector3(-45, 3, 3)],
 	["courtyard", Vector3(-16.5, 1.7, 7.5), Vector3(10.5, 4, -3)],
@@ -54,6 +58,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	for v in VIEWS:
+		if args.has("--sky") and not (String(v[0]).begins_with("sky") or v[0] in ["way_in", "courtyard"]):
+			continue
 		cam.global_position = v[1]
 		cam.look_at(v[2])
 		for _f in 30:

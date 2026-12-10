@@ -215,7 +215,7 @@ func _fragment(id: String, at: Vector3, full: float, lo: float, hi: float, yaw :
 	var b: AABB = mi.mesh.get_aabb()
 	var low := b.position.y + b.size.y * lo
 	var high := b.position.y + b.size.y * hi
-	mi.material_override = CityStone.cut_material(source, SHADE_OLD, low if lo > 0.0 else -1000.0, high if hi < 1.0 else 1000.0, b.size.y * 0.06)
+	mi.material_override = CityStone.cut_material(source, SHADE_OLD, low if lo > 0.0 else -1000.0, high if hi < 1.0 else 1000.0, b.size.y * 0.018)
 	var k := full / b.size.y
 	var turned := Basis(Vector3.UP, yaw) * tilt * Basis.from_scale(Vector3(k, k, k))
 	mi.transform = Transform3D(turned, at - turned * Vector3(b.get_center().x, low, b.get_center().z))
@@ -764,6 +764,187 @@ func _corbels(from: Vector3, to: Vector3, spacing := 2.2) -> void:
 		_whole_box(p - Vector3(0, 0.34, 0), Vector3(0.38, 0.34, 0.55), TRIM, false, yaw)
 
 
+# ---- shapes that break the box: round towers and domes, pitched and stepped roofs, flying arches ----
+
+## One stone of a roof or tower; left out where the rock already is, so the building grows out of the cave.
+func _set_stone(xf: Transform3D, size: Vector3, tone: Color) -> void:
+	if _room_at(xf.origin) >= 0.35:
+		_hewn(xf, size, tone)
+
+
+func _radius(profile: Array, t: float) -> float:
+	for i in profile.size() - 1:
+		if t <= profile[i + 1][0]:
+			return lerpf(profile[i][1], profile[i + 1][1], inverse_lerp(profile[i][0], profile[i + 1][0], t))
+	return profile[-1][1]
+
+
+## Courses of stone around an upright axis: `profile` = [[share of the height, radius], ...] draws the outline, so the same code
+## makes a tower, a spire, a bottle-shaped furnace or a dome. `from`..`to` leaves part of the circle out (a rounded end).
+func _round(foot: Vector3, height: float, profile: Array, tone := STONE, from := 0.0, to := TAU, band_every := 0) -> void:
+	var courses := maxi(roundi(height / 0.8), 1)
+	var high := height / courses
+	var full := to - from > TAU - 0.01
+	for c in courses:
+		var r0 := _radius(profile, float(c) / courses)
+		var r1 := _radius(profile, float(c + 1) / courses)
+		var r := (r0 + r1) * 0.5
+		var lean := atan2(r1 - r0, high)
+		var n := maxi(roundi((to - from) * r / 1.3), 6 if full else 3)
+		var step := (to - from) / n
+		var banded := band_every > 0 and c % band_every == band_every - 1
+		for i in n:
+			var a := from + step * (i + 0.5 + (0.5 * (c % 2) if full else 0.0))
+			var turn := Basis(Vector3.UP, a)
+			_set_stone(Transform3D(turn * Basis(Vector3.RIGHT, lean), foot + turn * Vector3(0, 0, r) + Vector3(0, (c + 0.5) * high, 0)),
+				Vector3(step * r * 1.07 + (0.12 if banded else 0.0), Vector2(r1 - r0, high).length() * 1.04, 0.7 if banded else 0.55),
+				CARVED if banded else tone)
+		if full and c % 2 == 0 and r > 0.5 and _room_at(foot + Vector3(0, c * high, 0)) > 0.3:
+			var core := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.bottom_radius = maxf(r0 - 0.22, 0.1)
+			cyl.top_radius = maxf(_radius(profile, float(c + 2) / courses) - 0.22, 0.05)
+			cyl.height = high * 2.0
+			cyl.radial_segments = 14
+			cyl.rings = 1
+			core.mesh = cyl
+			core.material_override = _mat(DARK.lightened(0.04), false)
+			core.position = foot + Vector3(0, (c + 1) * high, 0)
+			add_child(core)
+
+
+## Solid footing for something round standing on the floor.
+func _round_collider(foot: Vector3, radius: float, height: float) -> void:
+	for turn in [0.0, PI * 0.25]:
+		_collider(foot + Vector3(0, height * 0.5, 0), Vector3(radius * 1.65, height, radius * 1.65), Vector3(0, turn, 0))
+
+
+## A steep stone roof over x0..x1, z0..z1 with its eaves at `y` and the ridge `rise` higher, running along X or Z.
+func _gable(x0: float, x1: float, z0: float, z1: float, y: float, rise: float, along_x := true, window := 0.0) -> void:
+	var frame := Transform3D(Basis.IDENTITY if along_x else Basis(Vector3.UP, PI * 0.5), Vector3((x0 + x1) * 0.5, y, (z0 + z1) * 0.5))
+	var length := (x1 - x0) if along_x else (z1 - z0)
+	var half := ((z1 - z0) if along_x else (x1 - x0)) * 0.5 + 0.55
+	var slope := Vector2(half, rise).length()
+	var pitch := atan2(rise, half)
+	var courses := ceili(slope / 0.9)
+	for side in [-1.0, 1.0]:
+		for c in courses:
+			var t := (c + 0.5) / courses
+			var run := -length * 0.5 - 0.3
+			while run < length * 0.5 + 0.2:
+				var wide := _lay_rng.randf_range(0.8, 1.5)
+				if _lay_rng.randf() > 0.025:
+					_set_stone(frame * Transform3D(Basis(Vector3.RIGHT, side * (pitch - 0.07)), Vector3(run + wide * 0.5, rise * t, side * half * (1.0 - t))),
+						Vector3(wide * 1.02, 0.26, slope / courses * 1.28), STONE)
+				run += wide
+	# the end walls climb in courses to the ridge, each with a coping stone proud of the roof
+	var steps := maxi(roundi(rise / 0.8), 2)
+	for end in [-length * 0.5, length * 0.5]:
+		for i in steps:
+			var t := float(i) / steps
+			var wide := 2.0 * half * (1.0 - t) - 0.5
+			if wide > 0.4:
+				_box(frame * Vector3(end, rise * (t + 0.5 / steps), 0), Vector3(0.75, rise / steps, wide), STONE, false, frame.basis.get_euler().y)
+			for side in [-1.0, 1.0]:
+				_set_stone(frame * Transform3D(Basis(Vector3.RIGHT, side * pitch), Vector3(end, rise * (t + 0.5 / steps) + 0.28, side * half * (1.0 - t - 0.5 / steps))),
+					Vector3(1.05, 0.34, slope / steps * 1.05), TRIM)
+		_set_stone(frame * Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3(end, rise + 0.75, 0)), Vector3(0.55, 1.4, 0.55), CARVED)
+		if window > 0.0:
+			_oculus(frame * Vector3(end + signf(end) * 0.42, rise * 0.36, 0), window, frame.basis.get_euler().y + signf(end) * PI * 0.5)
+	var run := -length * 0.5 + 0.8
+	while run < length * 0.5 - 0.7:
+		_set_stone(frame * Transform3D(Basis.IDENTITY, Vector3(run, rise + 0.12, 0)), Vector3(1.15, 0.4, 0.65), TRIM)
+		run += 1.1
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for side in [-1.0, 1.0]:
+		_quad(st, Vector3(-length * 0.5, -0.1, side * (half - 0.35)), Vector3(length * 0.5, -0.1, side * (half - 0.35)),
+			Vector3(length * 0.5, rise - 0.35, 0), Vector3(-length * 0.5, rise - 0.35, 0))
+	_commit(st, frame, DARK.lightened(0.04))
+
+
+## A round window: a ring of shaped stones about the dark, with four spokes. `yaw` points out of the wall.
+func _oculus(at: Vector3, radius: float, yaw: float) -> void:
+	var out := Basis(Vector3.UP, yaw)
+	var n := 12
+	for i in n:
+		var a := TAU * i / n
+		_set_stone(Transform3D(out * Basis(Vector3.BACK, a), at + out * (Basis(Vector3.BACK, a) * Vector3(0, radius, 0.12))),
+			Vector3(TAU * radius / n * 1.12, radius * 0.36, 0.5), TRIM)
+	for a in [0.0, PI * 0.5]:
+		_set_stone(Transform3D(out * Basis(Vector3.BACK, a), at + out * Vector3(0, 0, 0.14)), Vector3(radius * 0.18, radius * 2.0, 0.24), TRIM)
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = 0.1
+	cyl.radial_segments = 16
+	disc.mesh = cyl
+	disc.material_override = _mat(DARK, false)
+	disc.transform = Transform3D(out * Basis(Vector3.RIGHT, PI * 0.5), at + out * Vector3(0, 0, 0.02))
+	add_child(disc)
+
+
+## Stepped tiers of masonry, each set in from the one below: [[height, inset], ...].
+func _tiers(x0: float, x1: float, z0: float, z1: float, y: float, steps: Array) -> void:
+	for step in steps:
+		x0 += step[1]
+		x1 -= step[1]
+		z0 += step[1]
+		z1 -= step[1]
+		var h: float = step[0]
+		for z in [z0, z1]:
+			_box(Vector3((x0 + x1) * 0.5, y + h * 0.5, z), Vector3(x1 - x0, h, 0.9), STONE, false)
+			_box(Vector3((x0 + x1) * 0.5, y + h + 0.18, z), Vector3(x1 - x0 + 0.7, 0.36, 1.4), TRIM, false)
+		for x in [x0, x1]:
+			_box(Vector3(x, y + h * 0.5, (z0 + z1) * 0.5), Vector3(0.9, h, z1 - z0), STONE, false)
+			_box(Vector3(x, y + h + 0.18, (z0 + z1) * 0.5), Vector3(1.4, 0.36, z1 - z0 - 0.7), TRIM, false)
+		for x in [x0, x1]:
+			for z in [z0, z1]:
+				_box(Vector3(x, y + h + 0.7, z), Vector3(1.1, 0.9, 1.1), CARVED, false)
+		y += h
+	_box(Vector3((x0 + x1) * 0.5, y, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.4, z1 - z0), STONE, false)
+
+
+## A massive tower leaning in as it climbs.
+func _pylon(at: Vector3, width: float, depth: float, height: float) -> void:
+	var n := maxi(roundi(height / 1.7), 3)
+	for i in n:
+		var t := float(i) / n
+		var w := width * (1.0 - 0.34 * t)
+		var d := depth * (1.0 - 0.34 * t)
+		_box(at + Vector3(0, height * (t + 0.5 / n), 0), Vector3(w, height / n, d), CARVED if i % 3 == 2 else STONE, false)
+	_box(at + Vector3(0, height + 0.25, 0), Vector3(width * 0.88, 0.5, depth * 0.88), TRIM, false)
+	_box(at + Vector3(0, height + 0.95, 0), Vector3(width * 0.5, 0.9, depth * 0.5), CARVED, false)
+	_collider(at + Vector3(0, height * 0.3, 0), Vector3(width * 0.92, height * 0.6, depth * 0.92))
+
+
+## An arm of shaped stones leaping from `a` to `b`, arching `bulge` upwards.
+func _flyer(a: Vector3, b: Vector3, bulge: float, thick := 0.55, gone_from := 2.0) -> void:
+	var n := ceili(a.distance_to(b) / 0.75)
+	var point := func(t: float) -> Vector3: return a.lerp(b, t) + Vector3(0, sin(t * PI) * bulge, 0)
+	for i in n:
+		if float(i) / n >= gone_from:
+			break
+		var from: Vector3 = point.call(float(i) / n)
+		var to: Vector3 = point.call(float(i + 1) / n)
+		var x := (to - from).normalized()
+		var z := x.cross(Vector3.UP).normalized()
+		_set_stone(Transform3D(Basis(x, z.cross(x), z), (from + to) * 0.5), Vector3(from.distance_to(to) * 1.08, thick, thick * 1.3), TRIM)
+
+
+## What is left of a stair that once climbed a wall: the lower flight has fallen. Along local `run`, standing out towards `out`.
+func _stair_remains(at: Vector3, run: Vector3, out: Vector3, treads: int) -> void:
+	for i in treads:
+		var p := at + run * i * 0.55 + Vector3(0, i * 0.36, 0) + out * 0.6
+		var yaw := atan2(-run.z, run.x)
+		_set_stone(Transform3D(Basis(Vector3.UP, yaw), p), Vector3(0.7, 0.28, 1.3), TRIM)
+		if i % 3 == 0:
+			_set_stone(Transform3D(Basis(Vector3.UP, yaw), p - Vector3(0, 0.4, 0) - out * 0.25), Vector3(0.35, 0.55, 0.7), STONE)
+	_drift(at + out * 0.4 - run * 1.2, at + out * 0.4 + run * 1.6, out, 1.3, 2.0)
+
+
 ## The gate over the chasm. Local +Z points back the way the player comes; the wall stands at z = 7 and the chasm
 ## spans z = 14 to 26.
 func build_gate() -> void:
@@ -797,6 +978,10 @@ func build_gate() -> void:
 	_clad(Vector3(0, 0, 5.8), 32.0, 13.0, PI, [[0.0, 7.0, 11.0]])
 	_surround(Vector3(0, 0, 8.2), 7.0, 10.1)
 	_surround(Vector3(0, 0, 5.8), 7.0, 10.1, PI)
+	_round(Vector3(-16.2, 0, 8.4), _t(11.5), [[0.0, 4.0], [0.15, 3.4], [0.9, 3.0], [0.93, 3.5], [1.0, 3.4]], STONE, 0.0, TAU, 5)
+	_round(Vector3(-16.2, _t(11.5), 8.4), _t(3.4), [[0.0, 3.3], [0.12, 2.7], [1.0, 0.2]], TRIM)
+	_round_collider(Vector3(-16.2, 0, 8.4), 3.4, 5.0)
+	_round(Vector3(14.6, _t(5.0), 8.4), _t(6.0), [[0.0, 0.5], [0.2, 1.9], [1.0, 1.75]], STONE, 0.0, TAU, 4)
 	_fragment("guardian_statue", Vector3(0, 11.0, 8.5), 10.5, 0.6, 1.0)
 	_box(Vector3(0, 10.75, 8.7), Vector3(4.6, 0.5, 1.4), CARVED, false)
 	for x in [-1.7, 1.7]:
@@ -889,6 +1074,20 @@ func build_courtyard() -> void:
 		_pillar(Vector3(p[0], 0, p[1]), _t(p[2]), 1.5)
 	for p in [[-12, -2, 2.0], [11, -11, 3.5], [-3, 15, 1.4]]:
 		_model("broken_stone_pillar", Vector3(p[0], 0, p[1]), _t(maxf(p[2], 1.8)), p[0] * 0.4)
+	var ring := []
+	for k in 8:
+		var a := TAU * k / 8.0 + 0.2
+		var at := Vector3(sin(a) * 6.8, 0, 6.0 + cos(a) * 6.8)
+		var tall: float = [6.4, 6.4, 6.4, 6.4, 2.2, 6.4, 3.4, 6.4][k]
+		_pillar(at, _t(tall), 1.0)
+		ring.append([at, tall])
+	for k in 8:
+		var a: Array = ring[k]
+		var b: Array = ring[(k + 1) % 8]
+		if a[1] > 6.0 and b[1] > 6.0:
+			_flyer(a[0] + Vector3(0, _t(6.4), 0), b[0] + Vector3(0, _t(6.4), 0), _t(1.3), 0.65)
+		elif a[1] > 6.0:
+			_flyer(a[0] + Vector3(0, _t(6.4), 0), b[0] + Vector3(0, _t(6.4), 0), _t(1.3), 0.65, 0.35)
 	# what is left of the side buildings
 	_stone(Vector3(-10.0, 0, 17.0), Vector3(1.8, _t(4.0), 6.0))
 	_stub(Vector3(-14.5, 0, 19.0), _t(3.2), 0.0)
@@ -924,6 +1123,12 @@ func build_throne_hall() -> void:
 		_torch(Vector3(x + 3.0, _t(2.6), -10.4), 0.0)
 	_model("guardian_statue", Vector3(46.0, 0, -8.6), _t(5.5), 0.0)
 	_model("guardian_statue", Vector3(46.0, 0, 8.6), _t(5.5), PI)
+	_tiers(43.0, 69.0, -11.0, 11.0, _t(11.0) + 0.9, [[_t(2.4), 2.2], [_t(2.2), 2.6], [_t(1.8), 2.6]])
+	for z in [-7.2, 7.2]:
+		_pylon(Vector3(41.6, 0, z), 4.6, 4.6, _t(14.5))
+		_fragment("guardian_statue", Vector3(39.3, _t(5.2), z), 8.0, 0.6, 1.0, -PI * 0.5)
+		_box(Vector3(39.7, _t(5.0), z), Vector3(1.6, 0.5, 3.0), CARVED, false)
+	_flyer(Vector3(41.6, _t(12.2), -5.6), Vector3(41.6, _t(12.2), 5.6), _t(2.6), 0.9)
 	_toppled_column(Vector3(51.0, 0, 3.4), 1.9, 3, 1.5)
 	_fallen_head(Vector3(60.5, 0, 3.0), 6.5, -0.7, -0.8)
 	_drift(Vector3(63.5, 0, -2.3), Vector3(68.5, 0, -2.3), Vector3(0, 0, 1), 0.9)
@@ -953,6 +1158,13 @@ func build_treasure_room() -> void:
 	whole = true
 	_hall(87.0, 100.0, -6.0, 6.0, 6.0, {"w": [0.0, 3.0], "n": [0.5, 3.0], "e": [0.0, 8.0]})
 	_whole_box(Vector3(100.0, _t(3.3), 0.0), Vector3(1.0, _t(1.4), 8.2), STONE, false, 0.0)   # over the vault's front
+	var top := _t(6.0) + 0.9
+	_round(Vector3(93.5, top, 0), _t(1.8), [[0.0, 6.3], [1.0, 6.0]], STONE, 0.0, TAU, 2)
+	_round(Vector3(93.5, top + _t(1.8), 0), _t(5.0), [[0.0, 6.2], [0.25, 5.8], [0.5, 4.9], [0.75, 3.4], [0.92, 1.8], [1.0, 0.5]], TRIM)
+	_round(Vector3(93.5, top + _t(6.7), 0), _t(1.2), [[0.0, 0.8], [0.4, 0.45], [1.0, 0.7]], CARVED)
+	for k in 6:
+		var turn := Basis(Vector3.UP, TAU * k / 6.0 + 0.5)
+		_oculus(Vector3(93.5, top + _t(0.9), 0) + turn * Vector3(0, 0, 6.25), 0.55, TAU * k / 6.0 + 0.5)
 	_model("stone_pedestal", Vector3(93.0, 0, 4.4), 1.4)
 	_model("stone_jar", Vector3(88.4, 0, 4.6), 1.5)
 	_model("stone_urn", Vector3(98.6, 0, -5.0), 1.4)
@@ -964,11 +1176,24 @@ func build_treasure_room() -> void:
 func build_sanctuary() -> void:
 	_hall(-11.0, 11.0, -61.0, -43.0, 12.0, {"s": [0.0, 5.0], "w": [0.0, 3.0], "e": [0.0, 3.0]}, true)
 	_vault(Transform3D(Basis.IDENTITY, Vector3(0, 0, -52.0)), 20.8, _t(12.0) - 6.4, 17.0, true, 4)
-	# one spire, seen from far off
-	_stone(Vector3(-11.0, 0, -43.0), Vector3(4.0, _t(17.0), 4.0))
-	_box(Vector3(-11.0, _t(17.0) + 0.4, -43.0), Vector3(5.2, 0.8, 5.2), TRIM, false)
-	for y in [8.0, 14.0]:
-		_window(Vector3(-11.0, y, -41.0), 0.0, 1.2, 2.6)
+	var eaves := _t(12.0) + 0.9
+	_gable(-9.6, 9.6, -61.0, -43.0, eaves, _t(7.0), false, 2.1)
+	_round(Vector3(0, 0, -61.4), _t(9.5), [[0.0, 6.4], [0.1, 6.0], [1.0, 5.7]], STONE, PI * 0.5, PI * 1.5, 4)
+	_round(Vector3(0, _t(9.5), -61.4), _t(4.0), [[0.0, 6.1], [0.55, 4.4], [1.0, 0.2]], TRIM, PI * 0.5, PI * 1.5)
+	# the spire, seen from far off, and its lesser twin
+	_round(Vector3(-11.2, 0, -43.0), _t(15.0), [[0.0, 3.0], [0.08, 2.55], [1.0, 2.05]], STONE, 0.0, TAU, 5)
+	_round(Vector3(-11.2, _t(15.0), -43.0), _t(7.0), [[0.0, 2.8], [0.07, 2.1], [1.0, 0.1]], TRIM)
+	_round_collider(Vector3(-11.2, 0, -43.0), 2.7, 5.0)
+	_round(Vector3(11.2, 0, -43.0), _t(11.0), [[0.0, 2.0], [0.1, 1.65], [1.0, 1.45]], STONE, 0.0, TAU, 4)
+	_round(Vector3(11.2, _t(11.0), -43.0), _t(3.8), [[0.0, 2.0], [0.1, 1.5], [1.0, 0.1]], TRIM)
+	_round_collider(Vector3(11.2, 0, -43.0), 1.8, 5.0)
+	for k in 3:
+		_window(Vector3(-11.2, _t(4.0 + k * 3.6), -40.9), 0.0, 0.7, 2.0)
+	for side in [-1.0, 1.0]:
+		for z in [-47.2, -57.0]:
+			_pylon(Vector3(side * 15.0, 0, z), 1.5, 1.5, _t(7.6))
+			_flyer(Vector3(side * 14.8, _t(7.4), z), Vector3(side * 11.3, _t(10.6), z), _t(1.1), 0.6)
+	_oculus(Vector3(0, _t(8.6), -42.4), 1.8, 0.0)
 	for x in [-5.5, 5.5]:
 		for z in [-48.0, -54.0]:
 			_pillar(Vector3(x, 0, z), _t(8.0), 1.1)
@@ -1044,25 +1269,27 @@ func _forge_front() -> void:
 	for x in [-10.5, -6.0, -1.5, 7.5]:
 		_window(Vector3(x, _t(5.6), 42.45), PI, 1.1, 1.5)
 		_pillar(Vector3(x + 2.1, _t(4.6) + 0.55, 42.2), _t(2.5), 0.55)
-	# the stepped crown, centred on the way in, climbing above the roof line
-	var y := _t(7.5) + 0.9
-	for step in [[9.0, 1.2], [6.4, 1.1], [3.8, 1.0], [1.6, 1.2]]:
-		_whole_box(Vector3(2.0, y + step[1] * 0.5, 43.0), Vector3(step[0], step[1], 1.3), STONE, false, 0.0)
-		_clad(Vector3(2.0, y, 42.35), step[0], step[1], PI)
-		_whole_box(Vector3(2.0, y + step[1], 43.0), Vector3(step[0] + 0.7, 0.28, 1.8), TRIM, false, 0.0)
-		y += step[1] + 0.12
 	_model("guardian_statue", Vector3(2.0, _t(4.6) + 0.58, 40.4), _t(2.6), PI, false)
 
 
 func build_workshop() -> void:
 	_hall(-14.0, 12.0, 43.0, 60.0, 7.5, {"n": [3.0, 6.0], "w": [0.0, 3.0], "e": [0.0, 3.0]}, false, true)
 	_forge_front()
-	# the great chimney climbs into the cave roof; a lower turret holds the other front corner
-	whole = true
-	_tower(12.6, 58.6, [7.5, 4.5, 4.5], [2.9, 2.3, 1.8])
-	whole = false
-	_tower(-14.4, 42.6, [6.0, 3.4], [2.3, 1.7])
-	_stub(Vector3(-14.4, _t(9.4), 42.6), 2.2, 0.8)
+	var eaves := _t(7.5) + 0.9
+	# one steep roof faces the way in, another runs off sideways, lower
+	_gable(-3.5, 9.5, 41.8, 57.0, eaves, _t(5.6), false, 1.5)
+	_gable(-14.0, -3.8, 43.6, 59.0, eaves - 0.2, _t(3.4), true, 0.9)
+	# the great furnace, swelling like a bottle and drawn up into the cave roof
+	_round(Vector3(12.8, 0, 56.6), _t(15.5), [[0.0, 3.2], [0.22, 3.7], [0.48, 2.9], [0.62, 1.7], [0.9, 1.35], [0.93, 1.75], [1.0, 1.5]], STONE, 0.0, TAU, 5)
+	_round_collider(Vector3(12.8, 0, 56.6), 3.4, 5.0)
+	# a round tower on the other corner under a pointed cap
+	_round(Vector3(-14.4, 0, 42.6), _t(10.2), [[0.0, 2.7], [0.12, 2.35], [1.0, 2.1]], STONE, 0.0, TAU, 4)
+	_round(Vector3(-14.4, _t(10.2), 42.6), _t(3.6), [[0.0, 2.75], [0.15, 2.2], [1.0, 0.12]], TRIM)
+	_round_collider(Vector3(-14.4, 0, 42.6), 2.5, 5.0)
+	for k in 3:
+		_window(Vector3(-14.4, _t(2.4 + k * 2.5), 42.6) + Basis(Vector3.UP, PI - 0.5 + k * 0.45) * Vector3(0, 0, 2.2), PI - 0.5 + k * 0.45, 0.55, 1.2)
+	_flyer(Vector3(-12.6, _t(9.4), 42.2), Vector3(-3.6, _t(9.0), 42.0), _t(2.2))
+	_stair_remains(Vector3(-14.6, _t(2.4), 53.6), Vector3(0, 0, -1), Vector3(-1, 0, 0), 11)
 	for z in [46.0, 56.0]:
 		_buttress(Vector3(12.5, 0, z), PI * 0.5, 6.4)
 	for z in [47.4, 55.0]:
@@ -1152,8 +1379,10 @@ func build_support(half: float, broken: bool) -> void:
 	if broken:
 		_toppled_column(Vector3(half - 0.2, 0, 1.2), 0.25, 2, 0.9)
 	else:
-		_whole_box(Vector3(0, 4.75, 0), Vector3(half * 2.0 + 1.4, 0.8, 1.1), TRIM, false, 0.0)
-		_whole_box(Vector3(0, 4.2, 0), Vector3(half * 2.0 - 0.8, 0.35, 0.9), CARVED, false, 0.0)
+		# a pointed-shouldered arch of shaped stones rather than a flat beam
+		_flyer(Vector3(-half, 4.5, 0), Vector3(half, 4.5, 0), 1.3, 0.75)
+		for x in [-half, half]:
+			_box(Vector3(x, 4.5, 0), Vector3(1.5, 0.4, 1.5), CARVED, false)
 
 
 func heap(at: Vector3, size: float, yaw: float) -> void:

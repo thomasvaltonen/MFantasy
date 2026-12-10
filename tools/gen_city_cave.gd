@@ -72,13 +72,10 @@ const BITES := [
 ## Rock a building was built into and around: tilted blocks [centre, half size, rotation in degrees] that run into the cave roof or the floor.
 ## They stay just outside the walls, so only the facing stones give way to them.
 const WRAPS := [
-	# the workshop front: rock stands around both end piers and comes down from the roof onto the gallery
+	# the workshop front: rock stands around both end piers (nothing hangs before the roofs)
 	[Vector3(-29.0, 5.0, 32.2), Vector3(1.6, 8.0, 1.8), Vector3(5, 25, -9)],
 	[Vector3(-30.6, 1.0, 34.0), Vector3(2.0, 3.8, 2.0), Vector3(0, -8, 16)],
-	[Vector3(-25.2, 11.0, 33.0), Vector3(1.9, 6.0, 1.6), Vector3(-6, -25, -22)],
-	[Vector3(-21.8, 12.5, 33.4), Vector3(2.2, 5.5, 1.4), Vector3(6, 20, 30)],
 	[Vector3(-3.6, 6.0, 31.8), Vector3(1.3, 9.0, 1.6), Vector3(-5, -20, 7)],
-	[Vector3(-6.4, 11.5, 33.2), Vector3(1.5, 5.4, 1.4), Vector3(8, 10, -32)],
 	# its west side and back, and the roof of the cave lying on the great chimney
 	[Vector3(-33.8, 6.0, 52.5), Vector3(2.8, 9.0, 4.0), Vector3(0, 15, -8)],
 	[Vector3(-23.0, 1.0, 58.4), Vector3(4.0, 5.5, 2.4), Vector3(-14, 8, 12)],

@@ -123,7 +123,7 @@ static func block(i: int, flag := false) -> ArrayMesh:
 static func _cut(seed_value: int, flag := false) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 100 + seed_value
-	var marks := [-0.5, -0.42, 0.0, 0.42, 0.5]
+	var marks := [-0.5, -0.4, 0.4, 0.5]
 	var moved := {}
 	var corner_cut := Vector3(1 if rng.randf() < 0.5 else -1, 1 if rng.randf() < 0.5 else -1, 1 if rng.randf() < 0.5 else -1) * 0.5
 	var vertex := func(p: Vector3) -> Array:
@@ -137,7 +137,7 @@ static func _cut(seed_value: int, flag := false) -> ArrayMesh:
 			q = q.lerp(Vector3(0, q.y if flag else 0.0, 0), near * 0.22)
 			var extreme := 0
 			for a in 3:
-				if absf(p[a]) > 0.41:
+				if absf(p[a]) > 0.45:
 					extreme += 1
 			moved[key] = [q, 1.0 if extreme >= 2 else 0.0]
 		return moved[key]
@@ -151,8 +151,8 @@ static func _cut(seed_value: int, flag := false) -> ArrayMesh:
 			var u := Vector3.ZERO
 			u[(axis + 1) % 3] = 1.0
 			var v := n.cross(u)
-			for i in 4:
-				for j in 4:
+			for i in 3:
+				for j in 3:
 					var at := func(a: int, b: int) -> Vector3: return n * 0.5 + u * float(marks[a]) + v * float(marks[b])
 					for c in [[i, j], [i + 1, j + 1], [i + 1, j], [i, j], [i, j + 1], [i + 1, j + 1]]:
 						var made: Array = vertex.call(at.call(c[0], c[1]))
