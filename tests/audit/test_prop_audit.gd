@@ -5,6 +5,48 @@ extends GutTest
 
 const SEEDS := 6
 const FIRST_SEED := 1000
+## Old open findings, listed one by one, so that a new finding in the same area still fails. Rewrite only after reviewing the
+## findings: PROP_BASELINE_WRITE=1 node tools/run_tests.js audit test_prop_audit.gd
+const BASELINE := "res://tests/audit/prop_baseline.json"
+const BASELINE_TOLERANCE := 0.5   # metres
+
+
+static func _key(f: Dictionary) -> String:
+	return "%d|%s|%s|%s" % [int(f["seed"]), f["kind"], f["role"], f["other"]]
+
+
+static func _load_baseline() -> Dictionary:
+	if not FileAccess.file_exists(BASELINE):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(BASELINE))
+	return data if data is Dictionary else {}
+
+
+## Findings that no baseline row covers; each row excuses one finding.
+static func _unlisted(found: Array, rows: Array) -> Array:
+	var left := rows.duplicate()
+	var out: Array = []
+	for f in found:
+		var hit := -1
+		for i in left.size():
+			var p: Array = left[i]["pos"]
+			if str(left[i]["key"]) == _key(f) and (f["pos"] as Vector3).distance_to(Vector3(p[0], p[1], p[2])) <= BASELINE_TOLERANCE:
+				hit = i
+				break
+		if hit < 0:
+			out.append(f)
+		else:
+			left.remove_at(hit)
+	return out
+
+
+static func _write_baseline(rid: String, found: Array) -> void:
+	var data := _load_baseline()
+	data[rid] = found.map(func(f: Dictionary) -> Dictionary:
+		var p: Vector3 = (f["pos"] as Vector3).snapped(Vector3.ONE * 0.01)
+		return {"key": _key(f), "pos": [p.x, p.y, p.z]})
+	var out := FileAccess.open(BASELINE, FileAccess.WRITE)
+	out.store_string(JSON.stringify(data, " "))
 
 
 func _audit_region(rid: String) -> Array:
@@ -46,13 +88,19 @@ func _check(rid: String) -> void:
 			fs.append(f)
 	if legacy > 0:
 		print("PROPPITARKISTUS %s: %d tunnettua avointa löydöstä vanhoissa pesissä (uusitaan aluetyössä)" % [rid, legacy])
+	if OS.get_environment("PROP_BASELINE_WRITE") == "1":
+		_write_baseline(rid, fs)
+	var total := fs.size()
+	fs = _unlisted(fs, _load_baseline().get(rid, []))
+	if total > fs.size():
+		print("PROPPITARKISTUS %s: %d vanhaa löydöstä listalla (prop_baseline.json)" % [rid, total - fs.size()])
 	var lines: Array = []
 	for f in fs.slice(0, 12):
 		lines.append("siemen %d %s %s%s %.2f (%s) %s" % [f["seed"], f["kind"], f["role"], (" x " + str(f["other"])) if f["other"] != "" else "", float(f["depth"]), str((f["pos"] as Vector3).snapped(Vector3(0.1, 0.1, 0.1))), str(f.get("group", ""))])
 	print("PROPPITARKISTUS %s: %d löydöstä %d siemenellä" % [rid, fs.size(), SEEDS])
 	for l in lines:
 		print("   ", l)
-	assert_eq(fs.size(), 0, "%s: proppilöydöksiä (ks. tulostus ja data/prop_rules.json)" % rid)
+	assert_eq(fs.size(), 0, "%s: uusia proppilöydöksiä (ks. tulostus, data/prop_rules.json ja prop_baseline.json)" % rid)
 
 
 func test_r1_props() -> void:

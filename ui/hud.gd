@@ -1332,7 +1332,7 @@ func _restart_now() -> void:
 var _dialogue: DialoguePanel = null
 
 
-## A talkable figure was used: open the dialogue window (one at a time; the game pauses while it is open).
+## A talkable figure was used: open the dialogue window (one at a time; the game keeps running while it is open).
 func _on_dialogue_requested(dialogue_id: String, speaker_name: String) -> void:
 	if _dead or (_dialogue != null and is_instance_valid(_dialogue)):
 		return

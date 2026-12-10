@@ -133,3 +133,27 @@ func test_alt_text_reacts_to_form_and_hood() -> void:
 	assert_ne(d.text(), bare, "a grown form is noticed before the face (first matching alt wins)")
 	var e := Dialogue.new("ember_scout", ctx)
 	assert_ne(e.text(), str(DataDB.dialogue["dialogues"]["ember_scout"]["nodes"]["start"]["text"]), "the camp notices the change too")
+
+
+func test_dialogue_holds_controls_without_pausing_and_closes_when_hit() -> void:
+	GameState.new_run(1)
+	var player := Player.new()
+	add_child_autofree(player)
+	var layer := Control.new()
+	add_child_autofree(layer)
+	await wait_physics_frames(3)
+
+	var panel := DialoguePanel.open(layer, "ember_scout")
+	assert_false(get_tree().paused, "the world keeps running")
+	Input.action_press("attack_light")
+	await wait_physics_frames(3)
+	assert_eq(player.state, Player.State.MOVE, "a click on an answer does not swing")
+	Input.action_release("attack_light")
+
+	Events.took_damage.emit("physical", 1.0)
+	assert_true(panel.is_queued_for_deletion(), "being hit closes the window")
+	await wait_physics_frames(5)
+	Input.action_press("attack_light")
+	await wait_physics_frames(2)
+	assert_eq(player.state, Player.State.ATTACK, "controls return after closing")
+	Input.action_release("attack_light")

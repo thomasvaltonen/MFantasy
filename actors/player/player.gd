@@ -487,7 +487,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_settle_cam = false   # pelaaja ohjaa itse
 		if event.relative.length() > 2.0:
 			_look_point = null
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not _talking():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -536,9 +536,17 @@ func active_slots() -> Array:
 # --- Päivitys ---------------------------------------------------------------
 
 var _explore_t := 0.0
+var _talk_hold := 0   ## physics frames left of holding the controls after a dialogue window closes
+
+
+## A dialogue window holds the controls while the world keeps running. The hold lasts two frames past closing, so the key that
+## picked the last answer does not also fire a skill.
+func _talking() -> bool:
+	return _talk_hold > 0 or get_tree().has_group(DialoguePanel.GROUP)
 
 
 func _physics_process(delta: float) -> void:
+	_talk_hold = 2 if get_tree().has_group(DialoguePanel.GROUP) else maxi(0, _talk_hold - 1)
 	_explore_t -= delta
 	if _explore_t <= 0.0 and state != State.DEAD and GameState.world != null:
 		_explore_t = 0.4
@@ -664,6 +672,12 @@ func _update_swim() -> void:
 func _tick_move(delta: float) -> void:
 	if resting:
 		_tick_rest(delta)
+		return
+	if _talking():
+		sprinting = false
+		var stop: float = float(cfg["accel"]) * delta
+		velocity.x = move_toward(velocity.x, 0.0, stop)
+		velocity.z = move_toward(velocity.z, 0.0, stop)
 		return
 	var dir := _input_dir_world()
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not _in_water:
@@ -1842,7 +1856,7 @@ func _update_camera_shake(delta: float) -> void:
 ## kalliosta (matala ulkoneva katto pään yllä): pallo alkaa törmäyksen sisältä eikä osu mihinkään, ja kamera päätyi kiven sisään (F8 18:29:19).
 ## Zoom-tila (tarkka katselu): pidettävä näppäin, kiinteä fov ja kameran siirto eteenpäin; ei taistelussa.
 func zoom_allowed() -> bool:
-	if state != State.MOVE or run == null:
+	if state != State.MOVE or run == null or _talking():
 		return false
 	return true
 

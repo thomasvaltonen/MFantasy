@@ -1,8 +1,11 @@
 class_name DialoguePanel
 extends PanelContainer
-## Dialogue window (noir theme, standard window panel): speaker, text, numbered choices (click or keys 1-9, Esc leaves). Pauses the game while open.
+## Dialogue window (noir theme, standard window panel): speaker, text, numbered choices (click or keys 1-9, Esc leaves). The world keeps running while it is open (the player's controls are held, see
+## Player._talking); being hit or dying closes it. `pause_game` is for callers that need the old pause.
 
 signal closed
+
+const GROUP := "dialogue_open"
 
 var dialogue: Dialogue
 var _box: VBoxContainer
@@ -14,6 +17,9 @@ static func open(parent: Control, dialogue_id: String, speaker_name: String = ""
 	if speaker_name == "":
 		speaker_name = p.dialogue.speaker()
 	p.name = "DialoguePanel"
+	p.add_to_group(GROUP)
+	Events.took_damage.connect(p._on_took_damage)
+	Events.player_died.connect(p._on_player_died)
 	p.process_mode = Node.PROCESS_MODE_ALWAYS
 	p.anchor_left = 0.5
 	p.anchor_right = 0.5
@@ -32,6 +38,14 @@ static func open(parent: Control, dialogue_id: String, speaker_name: String = ""
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	p.set_meta("pause_game", pause_game)
 	return p
+
+
+func _on_took_damage(_type: String, _amount: float) -> void:
+	close()
+
+
+func _on_player_died(_cause: String) -> void:
+	close()
 
 
 func _build(speaker_name: String) -> void:
