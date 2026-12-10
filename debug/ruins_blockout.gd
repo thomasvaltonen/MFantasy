@@ -127,6 +127,7 @@ const ROCK := Color(0.11, 0.105, 0.115)
 const DARK := Color(0.02, 0.02, 0.025)
 const CARVED := Color(0.371, 0.351, 0.321)   # trim tone that gets the zigzag band
 const KIT := "res://assets/props_meshy/dwarf_%s.glb"
+const SHADE := Color(0.55, 0.52, 0.48)   # the kit is delivered light grey; darkened to the mood of the ruins
 
 ## Worn stone drawn in world space: block courses, pitting, cracks, damp streaks, grime and optional zigzag carving.
 const SHADER := """
@@ -228,6 +229,76 @@ func _environment() -> void:
 	add_child(sun)
 
 
+var _kit := {}
+
+
+## [mesh, tinted materials] of a kit file; `part` picks one mesh by node name.
+func _kit_mesh(id: String, part := "") -> Array:
+	var key := id + "/" + part
+	if not _kit.has(key):
+		var scene := (load(KIT % id) as PackedScene).instantiate()
+		for found in scene.find_children("*", "MeshInstance3D", true, false):
+			if part == "" or found.name == part:
+				var mesh: Mesh = (found as MeshInstance3D).mesh
+				var mats := []
+				for i in mesh.get_surface_count():
+					mats.append(_shaded(mesh.surface_get_material(i)))
+				_kit[key] = [mesh, mats]
+				break
+		scene.free()
+	return _kit[key]
+
+
+func _shaded(source: Material) -> Material:
+	var m := source.duplicate() as StandardMaterial3D
+	m.albedo_color = SHADE
+	return m
+
+
+## A kit mesh stretched to `size` (width, height, depth) with its bottom centre on `at`; its front faces local +Z.
+func _piece(id: String, part: String, at: Vector3, size: Vector3, yaw := 0.0) -> void:
+	var kit := _kit_mesh(id, part)
+	var mi := MeshInstance3D.new()
+	mi.mesh = kit[0]
+	for i in (kit[1] as Array).size():
+		mi.set_surface_override_material(i, kit[1][i])
+	var b: AABB = mi.mesh.get_aabb()
+	var k := Vector3(size.x / b.size.x, size.y / b.size.y, size.z / b.size.z)
+	var turned := Basis(Vector3.UP, yaw) * Basis.from_scale(k)
+	mi.transform = Transform3D(turned, at - turned * Vector3(b.get_center().x, b.position.y, b.get_center().z))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the plain boxes behind already cast it
+	add_child(mi)
+
+
+## Masonry over one wall face, centred on `at` (floor level on the face): plain courses with a carved band on top.
+## `gaps` = [offset along the face, width, height] left bare for doorways.
+func _clad(at: Vector3, width: float, height: float, yaw := 0.0, gaps := []) -> void:
+	var courses := maxi(roundi(height / 4.0), 1)
+	var rise := height / courses
+	for r in courses:
+		var part := "Band" if r == courses - 1 else "Plain"
+		var wide := rise * (0.685 if part == "Band" else 0.93)
+		var n := maxi(roundi(width / wide), 1)
+		for i in n:
+			var x := -width * 0.5 + (i + 0.5) * width / n
+			var open := false
+			for g in gaps:
+				open = open or (absf(x - g[0]) < g[1] * 0.5 + width / n * 0.35 and r * rise < g[2])
+			if not open:
+				_piece("ruined_wall", part, at + Basis(Vector3.UP, yaw) * Vector3(x, r * rise, 0), Vector3(width / n + 0.04, rise, 0.5), yaw)
+
+
+## The carved arch around a doorway `w` wide and `h` high to its crown, on the wall face at `at`.
+func _surround(at: Vector3, w: float, h: float, yaw := 0.0) -> void:
+	_piece("ruined_arch", "", at, Vector3(w * 2.06, h / 0.74, clampf(w * 0.24, 0.85, 1.7)), yaw)
+
+
+## A collapsed stretch of wall standing on its own.
+func _stub(at: Vector3, height: float, yaw: float) -> void:
+	_piece("ruined_wall", "Broken", at, Vector3(height * 1.07, height, height * 0.18), yaw)
+	_collider(at + Vector3(0, height * 0.4, 0), Vector3(height * 0.85, height * 0.8, height * 0.16), Vector3(0, yaw, 0))
+
+
 ## A kit piece scaled to `height`, standing on `at`.
 func _model(id: String, at: Vector3, height: float, yaw := 0.0, solid := true) -> void:
 	var node := (load(KIT % id) as PackedScene).instantiate() as Node3D
@@ -243,28 +314,24 @@ func _model(id: String, at: Vector3, height: float, yaw := 0.0, solid := true) -
 	node.scale = Vector3(k, k, k)
 	node.rotation.y = yaw
 	node.position = at - Basis(Vector3.UP, yaw) * Vector3(mid.x, box.position.y, mid.z) * k
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		for i in (m as MeshInstance3D).mesh.get_surface_count():
+			(m as MeshInstance3D).set_surface_override_material(i, _shaded((m as MeshInstance3D).mesh.surface_get_material(i)))
 	if solid:
 		var turned := Basis(Vector3.UP, yaw)
 		_collider(at + Vector3(0, height * 0.5, 0), Vector3(box.size.x * k * 0.8, height, box.size.z * k * 0.8), turned.get_euler())
 
 
-## Fallen stone: loose blocks (walked through) with now and then a heap from the kit.
+## Fallen stone from the kit: one heap and a few smaller falls around it (walked through).
 func _rubble(at: Vector3, spread: float, count: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(at)
-	for i in count:
-		var off := Vector3(rng.randf_range(-spread, spread), 0, rng.randf_range(-spread, spread) * 0.6)
-		var size := Vector3(rng.randf_range(0.2, 0.9), rng.randf_range(0.12, 0.45), rng.randf_range(0.2, 0.7))
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = size
-		mi.mesh = bm
-		mi.material_override = _mat(STONE if i % 3 else TRIM, false)
-		mi.position = at + off + Vector3(0, size.y * 0.3, 0)
-		mi.rotation = Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35))
-		add_child(mi)
-	if count >= 9:
-		_model("fallen_ruins", at, spread * 0.45, rng.randf() * TAU, false)
+	var big := count >= 9
+	_piece("stone_rubble", "", at - Vector3(0, 0.08, 0), Vector3(spread * 1.5, spread * (0.75 if big else 0.55), spread * 1.2), rng.randf() * TAU)
+	for i in (3 if big else 1):
+		var side := rng.randf_range(0.5, 1.1) * minf(spread, 1.6) * 0.6
+		var off := Vector3(rng.randf_range(-spread, spread) * 1.2, -0.06, rng.randf_range(-spread, spread) * 0.8)
+		_piece("stone_rubble", "", at + off, Vector3(side, side * 0.4, side * 0.8), rng.randf() * TAU)
 
 
 ## A carved zigzag band along a wall.
@@ -330,6 +397,14 @@ func _collider(at: Vector3, size: Vector3, rot := Vector3.ZERO) -> void:
 ## Floor slab whose top surface is at `top`.
 func _floor(x0: float, x1: float, z0: float, z1: float, top := 0.0, tone := FLOOR) -> void:
 	_box(Vector3((x0 + x1) * 0.5, top - 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, 1.0, z1 - z0), tone)
+	if tone != FLOOR:
+		return
+	var nx := maxi(roundi((x1 - x0) / 4.2), 1)
+	var nz := maxi(roundi((z1 - z0) / 4.2), 1)
+	for i in nx:
+		for j in nz:
+			var spot := Vector3(x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.47 + 0.004 * ((i + j) % 2), z0 + (j + 0.5) * (z1 - z0) / nz)
+			_piece("ruined_floor", "", spot, Vector3((x1 - x0) / nx, 0.5, (z1 - z0) / nz), PI * ((i * 3 + j) % 2))
 
 
 ## Height of an arch above its springing line at offset dx from the middle of a span `w`.
@@ -408,8 +483,9 @@ func _door_wall_z(z: float, x0: float, x1: float, height: float, door_x: float, 
 	_box(Vector3((x0 + left) * 0.5, base + height * 0.5, z), Vector3(left - x0, height, depth))
 	_box(Vector3((right + x1) * 0.5, base + height * 0.5, z), Vector3(x1 - right, height, depth))
 	_arch(Transform3D(Basis.IDENTITY, Vector3(door_x, base, z)), w, spring, height, depth, pointed)
-	for side in [left - 0.35, right + 0.35]:
-		_box(Vector3(side, base + spring * 0.5, z), Vector3(0.7, spring, depth + 0.6), TRIM)
+	if pointed:
+		for side in [left - 0.35, right + 0.35]:
+			_box(Vector3(side, base + spring * 0.5, z), Vector3(0.7, spring, depth + 0.6), TRIM)
 
 
 ## The same across Z (facing +-X).
@@ -419,14 +495,21 @@ func _door_wall_x(x: float, z0: float, z1: float, height: float, door_z: float, 
 	_box(Vector3(x, base + height * 0.5, (z0 + near) * 0.5), Vector3(depth, height, near - z0))
 	_box(Vector3(x, base + height * 0.5, (far + z1) * 0.5), Vector3(depth, height, z1 - far))
 	_arch(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, base, door_z)), w, spring, height, depth, pointed)
-	for side in [near - 0.35, far + 0.35]:
-		_box(Vector3(x, base + spring * 0.5, side), Vector3(depth + 0.6, spring, 0.7), TRIM)
+	if pointed:
+		for side in [near - 0.35, far + 0.35]:
+			_box(Vector3(x, base + spring * 0.5, side), Vector3(depth + 0.6, spring, 0.7), TRIM)
 
 
 ## Massive square pillar: plinth, carved bands, stepped capital.
 func _column(at: Vector3, height: float, radius := 0.6) -> void:
 	var w := radius * 1.7
 	_box(at + Vector3(0, height * 0.5, 0), Vector3(w, height, w))
+	if w >= 0.9:   # the heavy pillars are faced with the same masonry as the walls
+		var courses := maxi(roundi(height / 2.6), 1)
+		for r in courses:
+			for q in 4:
+				var yaw := q * PI * 0.5
+				_piece("ruined_wall", "Plain", at + Vector3(0, r * height / courses, 0) + Basis(Vector3.UP, yaw) * Vector3(0, 0, w * 0.5), Vector3(w + 0.1, height / courses, 0.2), yaw)
 	_box(at + Vector3(0, 0.35, 0), Vector3(w * 1.55, 0.7, w * 1.55), TRIM)
 	_box(at + Vector3(0, height * 0.3, 0), Vector3(w * 1.12, minf(0.9, height * 0.12), w * 1.12), CARVED, false)
 	_box(at + Vector3(0, height - 0.85, 0), Vector3(w * 1.2, 0.5, w * 1.2), CARVED, false)
@@ -473,6 +556,7 @@ func _front(xf: Transform3D, width: float, height: float) -> void:
 	var bays := int(width / 3.6)
 	var bay := width / bays
 	_arcade(xf, bays, bay, 3.6, 5.8, 0.4)
+	_clad(xf * Vector3(0, 0, -1.5), width, 5.7, yaw)
 	_box(xf * Vector3(0, 5.95, -0.6), Vector3(width + 0.6, 0.35, 2.4), TRIM, false, yaw)
 	for storey in [6.8, 10.6]:
 		if storey + 3.0 > height:
@@ -505,7 +589,12 @@ func _approach() -> void:
 	_box(Vector3(0, 17.3, 7.0), Vector3(34, 0.7, 3.4), TRIM, false)
 	for x in [-5.0, 5.0]:
 		_fire(Vector3(x, 0, 9.6), 12.0, 2.8)
-	_frieze(Vector3(-9.4, 13.2, 8.3), Vector3(9.4, 13.2, 8.3), 1.4)
+	_clad(Vector3(0, 0, 8.2), 19.0, 17.0, 0.0, [[0.0, 7.0, 11.0]])
+	_clad(Vector3(0, 0, 5.8), 32.0, 17.0, PI, [[0.0, 7.0, 11.0]])
+	for x in [-12.5, 12.5]:
+		_clad(Vector3(x, 0, 9.86), 6.0, 22.0)
+	_surround(Vector3(0, 0, 8.2), 7.0, 10.1)
+	_surround(Vector3(0, 0, 5.8), 7.0, 10.1, PI)
 	for x in [-7.6, 7.6]:
 		_model("guardian_statue", Vector3(x, 0, 10.4), 7.5, 0.0)
 	_rubble(Vector3(-9.0, 0, 11.0), 2.5, 14)
@@ -528,6 +617,11 @@ func _courtyard() -> void:
 	_stairs(-9, 9, -25.0, -30.0, 0.0, 1.5)
 	_floor(-12, 12, -34, -30, 1.5)
 	_door_wall_z(-34.7, -17, 17, 20.0, 0.0, 6.0, 7.0, 0.0)
+	_clad(Vector3(0, 0, -34.0), 34.0, 12.7, 0.0, [[0.0, 6.0, 9.0]])
+	_surround(Vector3(0, 1.5, -34.0), 6.0, 7.3)
+	_stub(Vector3(-13.0, 0, -16.0), 4.6, 0.35)
+	_stub(Vector3(13.8, 0, -2.0), 3.6, -2.7)
+	_stub(Vector3(10.0, 0, -19.5), 2.6, -0.5)
 	for x in [-14.0, -9.0, -5.0, 5.0, 9.0, 14.0]:
 		_column(Vector3(x, 1.5 if absf(x) < 12.0 else 0.0, -33.2), 11.0, 0.7)
 	_box(Vector3(0, 13.2, -33.2), Vector3(32, 1.0, 2.2), TRIM, false)
@@ -585,9 +679,16 @@ func _great_hall() -> void:
 	for side in [-1.0, 1.0]:
 		for z in [-52.0, -38.5]:
 			_model("guardian_statue", Vector3(side * 9.2, 1.5, z), 6.0, -side * PI * 0.5)
-		_frieze(Vector3(side * 10.2, 8.2, Z0 + 0.8), Vector3(side * 10.2, 8.2, Z1), 1.2)
 		_frieze(Vector3(side * 6.2, 10.1, Z0 + 0.8), Vector3(side * 6.2, 10.1, Z1), 0.8, 0.5)
-	_frieze(Vector3(-10, 13.0, Z0 + 0.8), Vector3(10, 13.0, Z0 + 0.8), 1.6)
+	_clad(Vector3(-10.4, 1.5, mid), length, 9.1, PI * 0.5, [[mid + 45.3, 3.2, 4.0], [mid + 58.5, 3.2, 4.0], [mid + 71.7, 3.2, 4.0]])
+	_clad(Vector3(10.2, 1.5, mid), length, 9.1, -PI * 0.5, [[-58.0 - mid, 4.0, 4.0]])
+	_clad(Vector3(0, 1.5, Z0 + 0.6), 21.0, 12.0)
+	_clad(Vector3(0, 1.5, Z1 - 0.1), 21.0, 12.0, PI, [[0.0, 6.0, 7.0]])
+	_surround(Vector3(0, 1.5, Z1 - 0.1), 6.0, 7.3, PI)
+	for z in [-45.3, -58.5, -71.7]:
+		_surround(Vector3(-10.4, 1.5, z), 3.2, 4.76, PI * 0.5)
+		_surround(Vector3(-11.4, 1.5, z), 3.2, 4.76, -PI * 0.5)
+	_surround(Vector3(10.2, 1.5, -58.0), 4.0, 5.7, -PI * 0.5)
 	_rubble(Vector3(8.4, 1.5, -66.0), 1.6, 14)
 	_rubble(Vector3(-8.6, 1.5, -38.0), 1.4, 10)
 	_rubble(Vector3(3.8, 1.5, -48.0), 1.1, 6)
@@ -602,7 +703,10 @@ func _side_rooms() -> void:
 		_box(Vector3(-24.5, 5.5, z), Vector3(1.0, 8.0, 13.0))
 		for dz in [-6.4, 6.4]:
 			_box(Vector3(-17.7, 5.5, z + dz), Vector3(13.4, 8.0, 0.6))
-			_frieze(Vector3(-24.0, 7.4, z + dz * 0.93), Vector3(-11.4, 7.4, z + dz * 0.93), 0.9)
+		_clad(Vector3(-24.0, 1.5, z), 12.2, 7.9, PI * 0.5)
+		_clad(Vector3(-17.7, 1.5, z - 6.1), 12.6, 7.9)
+		_clad(Vector3(-17.7, 1.5, z + 6.1), 12.6, 7.9, PI)
+		_clad(Vector3(-11.4, 1.5, z), 12.2, 7.9, -PI * 0.5, [[float(room[1]) - z, 3.2, 5.0]])
 		_box(Vector3(-17.7, 9.8, z), Vector3(14.6, 0.8, 13.4), STONE, false)
 		for x in [-21.0, -16.5, -12.5]:
 			_box(Vector3(x, 9.1, z), Vector3(0.8, 0.7, 12.4), TRIM, false)
@@ -718,9 +822,10 @@ func _chamber() -> void:
 		_model("guardian_statue", Vector3(50.4, 1.5, z), 6.0, -PI * 0.5)
 	for p in [Vector3(38.2, 1.5, -64.8), Vector3(38.2, 1.5, -51.2), Vector3(50.8, 1.5, -64.8), Vector3(50.8, 1.5, -51.2)]:
 		_column(p, 8.8, 0.7)
-	for z in [-65.7, -50.3]:
-		_frieze(Vector3(X0, 7.0, z), Vector3(X1, 7.0, z), 1.2)
-	_frieze(Vector3(X1 - 0.2, 7.0, -65.5), Vector3(X1 - 0.2, 7.0, -50.5), 1.2)
+	_clad(Vector3(mid, 1.5, -66.0), X1 - X0, 8.8)
+	_clad(Vector3(mid, 1.5, -50.0), X1 - X0, 8.8, PI)
+	_clad(Vector3(X1, 1.5, -58.0), 16.0, 8.8, -PI * 0.5)
+	_clad(Vector3(X0, 1.5, -58.0), 16.0, 8.8, PI * 0.5, [[0.0, 3.4, 5.0]])
 	_rubble(Vector3(40.0, 1.5, -64.0), 1.2, 9)
 	for z in [-54.2, -61.8]:
 		_fire(Vector3(43.2, 1.5, z), 9.0, 2.0)
