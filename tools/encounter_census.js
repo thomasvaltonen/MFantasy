@@ -6,6 +6,11 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+
+// Data the result depends on; tools/encounter_targets.py refuses a census whose inputs have changed since.
+const INPUTS = ['organization', 'spaces', 'regions', 'monsters', 'balance', 'evolutions', 'survival'].map((n) => `data/${n}.json`);
+const inputHashes = () => Object.fromEntries(INPUTS.map((f) => [f, crypto.createHash('sha1').update(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).digest('hex')]));
 
 const region = process.argv[2] || 'r1';
 const seed = process.argv[3] || '1';
@@ -30,6 +35,7 @@ function run(anchor) {
 
 (async () => {
   const t0 = Date.now();
+  const hashes = inputHashes();
   const anchors = await run('list');
   if (!Array.isArray(anchors)) { console.error('anchor list failed', anchors); process.exit(1); }
   const results = [];
@@ -47,6 +53,7 @@ function run(anchor) {
   fs.mkdirSync('debug/encounters', { recursive: true });
   const file = path.join('debug/encounters', `${region}_s${seed}${mode === 'sneak' ? '_sneak' : ''}.json`);
   fs.writeFileSync(file, JSON.stringify(results, null, 1));
+  fs.writeFileSync(file.replace(/\.json$/, '.inputs.json'), JSON.stringify(hashes, null, 1));
   const profiles = Object.keys((results.find((r) => r.judged) || {}).judged || {});
   console.log(['spot', 'picked', 'joined', 'engaged', 'peak', 'dies_s', ...profiles].join('\t'));
   const counts = {};

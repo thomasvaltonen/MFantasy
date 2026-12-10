@@ -75,3 +75,6 @@ Format: question, chosen default, how to change it.
 38. **Palkinnot:** uusi paikka ja merkinnän tutkiminen antavat havainnon kokemuksen (`discovery_xp_observation`), kätköjä 11 joista 3 näkyvää arkkua (arkku antaa myös taitopisteen). Oletus: pidetään; tasapainoa ei ole mitattu pelaajan etenemistä vasten.
 39. **Ratkaistu 10.12.:** kävelyverkko kohtaamispaikkojen ympärillä (`world/open_nav.gd`).
 40. **Ulkokohtaamisten vaikeus (arvio `core/encounter.gd`, ei pelitestattu):** juuri ulos päässeelle (1. evoluutio, taso 1) useimmat yksittäiset ovat haastavia, mutta pääreitin leiri, metsän petopari, suuret ja kaupungin porttivartijat ylivoimaisia; heikoimman muodon tasolla 15 lähes kaikki ylivoimaisia. Oletus: jätetään (ulkomaailmassa on vältettäviä vaaroja), paitsi pääreitin leiri muutettiin reviirikäytökseen. Muutos: `openworld.json` `encounters` (`temper`).
+
+41. **Aloitusalueen vaikeus:** lokin mukaan noin 9–11 kuolemaa pelitunnissa. Oletus: ei muutosta ennen vastausta.
+42. **Rauniopatsas ja arkku aloitusalueella** (F8 30.11.): poistetaanko vai rakennetaanko ympärille huone? Oletus: pidetään 7.12. päätöksen mukaan.

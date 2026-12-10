@@ -1,0 +1,9 @@
+{
+ "data/organization.json": "0f31908b575270eca09b34450ee7f3039ae0cf99",
+ "data/spaces.json": "09e6d2ca4de300985688418440f5a132267de74e",
+ "data/regions.json": "f90f73314e445934b805937a6b941a4d8ba1e48d",
+ "data/monsters.json": "b07dca77899da87a308f05e8023f0dcb999ad95a",
+ "data/balance.json": "10e381f548a9887d9e475ecb2f90c0203dda53c4",
+ "data/evolutions.json": "6c7c1f8b6f8a81a317ada1125243b10b561be124",
+ "data/survival.json": "a24c2c6fa7e7883d2707003cf962472f353d0787"
+}

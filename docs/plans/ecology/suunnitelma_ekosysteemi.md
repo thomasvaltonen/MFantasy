@@ -93,3 +93,9 @@ Löydös r1:ssä: luurankopartio (3) puretaan hiipien takapäästä: kaksi pient
 - V5: r1:n pesät luokkiin; hautakumpu pysyy linnakkeena (overwhelming L15:lle), kolo `minor`.
 - V6 tavoitteet (census r1, goblin_weak L15): vähintään 8 favorable/challenging -ankkuria ilman pesää; pesän ulkoreuna ei vedä koko pesää (paitsi linnake ytimestä); linnakkeen ydin overwhelming L15 ja L20, mutta ei 2. tason muodolle. Lisätään profiili tasolle 2, kun V5 tehdään.
 
+## V5 ja V6 tila (10.12.2026)
+
+- V5 on valmis: r1:n pesäluokat ovat `data/organization.json`:ssa (linnake ja pieni pesä).
+- V6 on valmis r1:ssä: `python tools/encounter_targets.py r1` läpäisee 8/8. Tarkistus hylkää kartoituksen, jonka lähtödata on muuttunut (`<alue>_s1.inputs.json`), joten aja ensin `node tools/encounter_census.js <alue> 1 3` (r1 noin 7 min).
+- Korjattu tavoite: "linnakkeen ydin ei ylivoimainen 2. tason muodolle" oli ristiriidassa käyttäjän etenemisportaiden kanssa (6.12. ilta: ydin ja johtaja kuuluvat 3. evoluutiolle). Pesää ei muutettu; tavoite koskee nyt 3. evoluutiota, ja 2. evoluutiolle lisättiin ruokareitin tavoite.
+- Heimon johtajan karjaisu: jätetty ennalleen. Se vastaa linnakkeen porrasta (johtajan huomio nostaa koko pesän) ja päätös 6.12. säilyttää sen lajin omana mekaniikkana.

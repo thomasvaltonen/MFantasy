@@ -286,7 +286,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
       else if (k === "M") { for (let i = 0; i < 5; i++) c.solid(x - 4.2 + i * 1.8, fl + 0.3 + i * 0.5, z + j3(0.3), 1.1, 0.7, rz * 0.7); }       // vinolattia: rinne kammion läpi
       else if (k === "N") { }   // tavallinen sali (rinnerakenteet aiheuttivat proppilöydöksiä)
       else if (k === "O") { for (let i = 0; i < 6; i++) c.solid(x - 5.2 + i * 1.5, fl + 1.2, z + j3(2.5), 0.45, 1.5, 1.8); }                         // pystyyn nojaavat laatat
-      else if (k === "P") { c.pit(x, fl - 1.2, z, rx * 0.8, 3.5, 1.8); c.solid(x, fl + 0.5, z, rx * 0.85, 0.45, 0.8); }                          // kuilu ja siltakivi
+      else if (k === "P") {   // chasm and bridge stone: a thin ellipsoid was eaten by the noise (10.12.2026), so the bridge is a slab. No extra calm zone: the noise is what leaves a walkable way out of the chasm
+        c.pit(x, fl - 1.2, z, rx * 0.8, 3.5, 1.8); c.c.slabs = c.c.slabs || [];
+        c.c.slabs.push({ center: [x, fl - 0.6, z], half: [rx * 0.95, 0.85, 1.0], rot: [0, 0, 0] });
+      }
       else if (k === "Q") { for (let i = 0; i < 4; i++) { c.solid(x - 3.9 + i * 2.6, fl + 0.3, z - 2.8, 0.55, 2.6, 0.55); c.solid(x - 3.9 + i * 2.6, fl + 0.3, z + 2.8, 0.55, 2.6, 0.55); } }   // pylväsrivi
       else if (k === "R") { c.tube([[x, cy + 2, z], [x + 0.4, cy + 9, z + 0.3], [x + 0.8, cy + 15, z + 0.4]], [0.9, 0.6, 0.5]); }                   // katossa halkeama
       else if (k === "S") { }   // tavallinen sali

@@ -18,6 +18,9 @@ func _ready() -> void:
 	add_child(w)
 	for _i in 6:
 		await get_tree().physics_frame
+	var early := get_tree().get_first_node_in_group("player") as Player
+	if args.size() > 1 and early != null:
+		early.immortal = true   # kuvatarkistus: uusi hahmo herää altaassa ja ehti hukkua alueen rakentumisen aikana
 	if args.size() > 1:   # kuvatarkistus: odota, että alue on rakennettu (luola, propit, viholliset), ennen kuin kuva otetaan
 		var reg: Variant = w.get("region")
 		var done := [false]

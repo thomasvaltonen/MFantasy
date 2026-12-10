@@ -7,6 +7,7 @@ Reads debug/encounters/<region>_s1.json written by
 tools/encounter_targets.json. Exit code 1 if any rule fails or the census is
 missing, so it can gate a commit or a night report. Output is agent-facing.
 """
+import hashlib
 import json
 import os
 import sys
@@ -19,12 +20,30 @@ def load(path):
         return json.load(f)
 
 
+def changed_inputs(region):
+    """Data files that differ from what the census was measured with (None: the census recorded no inputs)."""
+    path = os.path.join("debug", "encounters", f"{region}_s1.inputs.json")
+    if not os.path.exists(os.path.join(ROOT, path)):
+        return None
+    changed = []
+    for name, digest in load(path).items():
+        with open(os.path.join(ROOT, name), "rb") as f:
+            now = hashlib.sha1(f.read().replace(b"\r\n", b"\n")).hexdigest()
+        if now != digest:
+            changed.append(name)
+    return changed
+
+
 def check_region(region, rules):
     path = os.path.join("debug", "encounters", f"{region}_s1.json")
     if not os.path.exists(os.path.join(ROOT, path)):
         return [(False, f"{region}: census missing ({path})")]
     anchors = {a["anchor"]: a for a in load(path)}
     results = []
+    changed = changed_inputs(region)
+    if changed is None or changed:
+        why = "no recorded inputs" if changed is None else "changed since: " + ", ".join(changed)
+        results.append((False, f"{region}: census out of date ({why}); run node tools/encounter_census.js {region} 1 3"))
     for rule in rules:
         kind = rule["kind"]
         if kind == "count":
@@ -52,6 +71,7 @@ def check_region(region, rules):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     targets = {k: v for k, v in load(os.path.join("tools", "encounter_targets.json")).items() if not k.startswith("_")}
     regions = sys.argv[1:] or list(targets)
     failed = 0

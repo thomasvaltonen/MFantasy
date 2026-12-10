@@ -33,11 +33,21 @@
   {
    "kind": "class",
    "anchor": "n:n1:core",
-   "profile": "goblin_crusher 14",
+   "profile": "goblin_warlord 1",
    "not_in": [
     "overwhelming"
    ],
-   "why": "2. tason muoto pystyy linnakkeen ytimeen"
+   "why": "3. evoluutio pystyy linnakkeen ytimeen (käyttäjän etenemisportaat 6.12. ilta)"
+  },
+  {
+   "kind": "class",
+   "anchor": "n:n1:route",
+   "profile": "goblin_crusher 14",
+   "in": [
+    "favorable",
+    "challenging"
+   ],
+   "why": "2. evoluutio: linnakkeen ruokareitti on voitettavissa (etenemisportaat)"
   },
   {
    "kind": "joined_max",
