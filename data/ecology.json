@@ -1,4 +1,22 @@
 {
+ "succession": {
+  "_comment": "Who moves into a destroyed den (core/succession.gd). Hours are game hours (90 s each). Start area only until approved.",
+  "ruin_h": 8, "claim_h": 12, "retry_h": 4, "lure_h": 2, "scouts": 2, "settle_pop": 2, "settle_cap": 4, "birth_per_hour": 0.15,
+  "reward_mult": 0.5, "lure_radius": 5.0, "notice_m": 15.0,
+  "sites": {"r1": {"n1": ["marsh_rat", "slag_spider"], "n3": ["rattling_skeleton", "marsh_rat"]}},
+  "lure_species": ["rattling_skeleton", "marsh_rat", "slag_spider", "glow_spider", "skirmisher"],
+  "signs": {
+   "spider": {"shape": "strand", "color": [0.75, 0.78, 0.8]},
+   "undead": {"shape": "bone", "color": [0.7, 0.66, 0.52]},
+   "default": {"shape": "soil", "color": [0.42, 0.28, 0.16]}
+  },
+  "messages": {
+   "claim": "[Scouts are claiming the ruined den: %s. Kill them and they will not return]",
+   "driven_off": "[The scouts are dead. This claim on the den is over]",
+   "empty": "[Nothing else will try for this den. It is quiet ground now]",
+   "lure": "[The body is dragged away into the dark. %s will come for more]"
+  }
+ },
  "resettle": {
   "after_h": 30.0,
   "min_dist_from_player": 28.0

@@ -46,7 +46,7 @@ static func step_hour(nests: Array) -> void:
 				kills_by_species[p] = float(kills_by_species.get(p, 0.0)) + kills * float(totals.get(p, 0.0)) / maxf(avail, 0.01)
 			if food < 0.15:
 				pop -= 0.15  # nälkä
-		var births := float(info.get("birth_per_hour", 0.0)) * pop * maxf(0.0, 1.0 - pop / cap) * food
+		var births := float(n.get("birth_rate", info.get("birth_per_hour", 0.0))) * pop * maxf(0.0, 1.0 - pop / cap) * food
 		pop += births
 		if pop < 1.0 and cap > 0.0 and float(info.get("birth_per_hour", 0.0)) > 0.0:
 			pop += imm  # hidas uudelleenasutus, ettei laji katoa ilman syytä
@@ -67,6 +67,8 @@ static func _lifecycle(nests: Array) -> void:
 	for n in nests:
 		var st := str(n.get("status", "established"))
 		n["age_h"] = float(n.get("age_h", 0.0)) + 1.0
+		if n.has("succ") and bool(n["destroyed"]):
+			continue   # Succession decides who moves in here
 		if st == "new" and float(n["age_h"]) >= 24.0:
 			n["status"] = "established"
 		elif st in ["established", "occupied"]:
@@ -76,6 +78,9 @@ static func _lifecycle(nests: Array) -> void:
 					for o in nests:
 						if o != n and not bool(o["destroyed"]) and str(o.get("status", "")) != "abandoned" and str(o["species"]) != str(n["species"]) and float(o["pop"]) >= 3.0:
 							n["species"] = o["species"]   # vallattu: vahvempi naapurilaji muuttaa tuhottuun pesään
+							n["leader"] = ""   # the old leader does not command the newcomers
+							n["leader_alive"] = false
+							n["rewarded"] = false
 							n["destroyed"] = false
 							n["status"] = "occupied"
 							n["pop"] = 1.0

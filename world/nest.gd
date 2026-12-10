@@ -498,7 +498,14 @@ const inspect_kind := "nest"
 func appraise_lines(level: int) -> Array:
 	var lines: Array = ["Den"]
 	if is_destroyed:
-		lines.append("Destroyed. It no longer produces inhabitants.")
+		var n: Dictionary = GameState.world.nest(GameState.world.current_region, nest_id) if GameState.world != null else {}
+		match Succession.phase(n):
+			"ruin":
+				lines.append("Destroyed. Something may move in. A body left here would draw its own kind.")
+			"claim":
+				lines.append("Destroyed, but claimed: %s scouts are about." % str(DataDB.monsters[str(n["succ"]["claim"])]["name"]))
+			_:
+				lines.append("Destroyed. It no longer produces inhabitants.")
 		return lines
 	if level >= 3:
 		var st: Dictionary = GameState.world.nest(GameState.world.current_region, nest_id) if GameState.world != null else {}

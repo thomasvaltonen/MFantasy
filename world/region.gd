@@ -883,8 +883,16 @@ func _spawn_nests(st: Dictionary) -> void:
 		add_child(node)
 		node.destroyed.connect(_on_nest_destroyed)
 		_nest_nodes[node.nest_id] = node
+		if bool(n.get("resettled", false)):
+			node.show_destroyed()   # the old den lies in ruins under the newcomers
+			if bool(n["destroyed"]):
+				_watch_ruin(n)
+			else:
+				build_settled_nest(n)
+			continue
 		if bool(n["destroyed"]):
 			node.show_destroyed()
+			_watch_ruin(n)
 			continue
 		if bool(n.get("cleared", false)):
 			_collapse_nest(node)   # tyhjäksi jäänyt pesä on poissa ollessa romahtanut
@@ -1899,7 +1907,8 @@ func _spawn_resident(n: Dictionary, index: int) -> Enemy:
 				spot = Vector3(zx, zy, zz)   # vartija sisäänkäynnillä, muut makuualueella
 	var e := Enemy.new()
 	e.monster_id = str(n["species"])
-	var cast: Dictionary = _nest_def(str(n["id"])).get("cast", {})   # heimon kasti: vartijat omaa lajia, osa asukkaista huoltajia
+	var ndef := _nest_def(str(n["id"]))
+	var cast: Dictionary = ndef.get("cast", {}) if str(ndef.get("species", n["species"])) == str(n["species"]) else {}   # heimon kasti: vain alkuperäisillä asukkailla
 	if guard and cast.has("guard"):
 		e.monster_id = str(cast["guard"])
 	elif not guard and cast.has("hearth") and rng.randf() < float(cast.get("hearth_share", 0.25)):
@@ -2042,6 +2051,62 @@ var _collapse_t := 0.0
 var _heads_linked := false
 
 
+## A destroyed den that somebody may move into gets a watcher (signs, scouts, bait, the new den).
+func _watch_ruin(n: Dictionary) -> void:
+	var nid := str(n["id"])
+	if Succession.candidates(id, nid).is_empty():
+		return
+	if not n.has("succ"):
+		Succession.start(n, GameState.world.game_hours, Succession.candidates(id, nid))
+	if has_node("ruin_" + nid):
+		return
+	var site := SuccessionSite.new()
+	site.name = "ruin_" + nid
+	site.region = self
+	site.nest_id = nid
+	add_child(site)
+	site.global_position = _ruin_floor(n)
+
+
+## Where newcomers live: the foot of a shaft den, otherwise the old anchor.
+func _ruin_floor(n: Dictionary) -> Vector3:
+	var den: Dictionary = _nest_def(str(n["id"])).get("den", {})
+	if str(den.get("kind", "")) == "shaft":
+		var base: Array = den["base"]
+		return Vector3(float(base[0]), float(den["base_y"]), float(base[1]))
+	return Vector3(float(n["pos"][0]), float(n["pos"][1]), float(n["pos"][2]))
+
+
+## The claimant has moved in: a small plain den of its own kind on the floor of the ruin.
+func build_settled_nest(n: Dictionary) -> void:
+	var at := _ruin_floor(n)
+	n["pos"] = [at.x, at.y, at.z]
+	var node := Nest.new()
+	node.nest_id = str(n["id"])
+	node.species = str(n["species"])
+	node.max_hp = float(DataDB.ecology["nest"]["hp"])
+	node.hp = float(n["hp"])
+	node.style = str(DataDB.ecology["species"].get(node.species, {}).get("nest_style", "camp"))
+	node.org = Organization.tier_of(id, node.nest_id, float(n["cap"]))
+	node.ground = Callable(self, "floor_near").bind(at.y + 3.0)
+	node.position = at - Vector3(0, 0.03, 0)
+	add_child(node)
+	node.destroyed.connect(_on_nest_destroyed)
+	_nest_nodes[node.nest_id] = node
+	_live[node.nest_id] = []
+	for i in int(floor(float(n["pop"]))):
+		_spawn_resident(n, i)
+
+
+func _scout_died(nest_id: String) -> void:
+	var n := GameState.world.nest(id, nest_id)
+	if n.is_empty() or not Succession.scout_died(n, GameState.world.game_hours):
+		return
+	var msgs: Dictionary = Succession.cfg()["messages"]
+	var nobody := (n["succ"]["queue"] as Array).is_empty()
+	Events.message.emit(str(msgs["empty" if nobody else "driven_off"]), "highlight" if nobody else "info")
+
+
 func _check_cleared(nest_id: String) -> void:
 	var n := GameState.world.nest(id, nest_id)
 	if n.is_empty() or bool(n["destroyed"]):
@@ -2148,15 +2213,20 @@ func _on_nest_destroyed(node: Nest) -> void:
 	if n.is_empty() or bool(n["destroyed"]):
 		return
 	n["destroyed"] = true
+	var left: Array = (n["succ"]["queue"] as Array) if n.has("succ") else Succession.candidates(id, node.nest_id)
+	if not Succession.candidates(id, node.nest_id).is_empty():
+		Succession.start(n, world.game_hours, left)
+		_watch_ruin(n)
 	Awareness.broadcast(get_tree(), "nest_destroyed", node.global_position, null, node.nest_id)   # asukkaat huomaavat pesän tuhon
 	var ncfg: Dictionary = DataDB.ecology["nest"]
 	Factions.on_nest_destroyed(world, str(n["species"]))
 	if not bool(n["rewarded"]):
 		n["rewarded"] = true
-		GameState.run.add_xp(float(ncfg["reward_xp"]))
-		GameState.run.add_skill_points(int(ncfg.get("reward_skill_points", 0)))
+		var share := float(Succession.cfg()["reward_mult"]) if bool(n.get("resettled", false)) else 1.0
+		GameState.run.add_xp(float(ncfg["reward_xp"]) * share)
+		GameState.run.add_skill_points(int(float(ncfg.get("reward_skill_points", 0)) * share))
 		var loot: Array = []
-		var reward: Dictionary = def.get("nest_reward", {}).get("items", {})
+		var reward: Dictionary = def.get("nest_reward", {}).get("items", {}) if share >= 1.0 else {}
 		for item_type in reward:
 			loot.append({"kind": "item", "id": str(item_type), "count": int(reward[item_type])})
 		if not loot.is_empty():
@@ -2222,6 +2292,9 @@ func _on_enemy_died(e: Node) -> void:
 	if en == null or en.region_id != id or en.nest_id == "":
 		return
 	var world: WorldState = GameState.world
+	if en.has_meta("scout_of"):
+		_scout_died(str(en.get_meta("scout_of")))
+		return
 	if en.roamer_id != "":
 		Presence.remove_roamer(world, id, en.roamer_id)   # pesän populaatio pieneni jo lähtiessä
 		return
@@ -2639,7 +2712,7 @@ func _live_population(world: WorldState, delta: float) -> void:
 		if bool(n["destroyed"]) or str(n.get("status", "")) == "abandoned":
 			continue
 		var info := Ecology.species(str(n["species"]))
-		var bph := float(info.get("birth_per_hour", 0.0))
+		var bph := float(n.get("birth_rate", info.get("birth_per_hour", 0.0)))
 		var pop := float(n["pop"])
 		var cap := float(n["cap"])
 		if bph > 0.0:

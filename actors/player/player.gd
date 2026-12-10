@@ -210,6 +210,8 @@ func _try_carry(pk: Pickup) -> void:
 		Events.message.emit(str(c["msg_too_big"]), "system")
 		return
 	_carry = pk
+	if pk.source != null and is_instance_valid(pk.source):
+		pk.source.set_meta("dragged", true)
 	_carry_drag = size in (c["heavy_sizes"] as Array)
 	Events.message.emit(str(c["msg_drag"] if _carry_drag else c["msg_light"]), "info")
 
