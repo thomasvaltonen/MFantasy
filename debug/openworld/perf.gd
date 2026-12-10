@@ -67,3 +67,4 @@ func _report(name_v: String, times: Array, extra: String) -> void:
 		return
 	var over := t.filter(func(x: float) -> bool: return x > 33.0).size()
 	print("PERF %s frames %d p50 %.1f p95 %.1f p99 %.1f max %.1f over33 %d %s" % [name_v, t.size(), t[t.size() / 2], t[int(t.size() * 0.95)], t[int(t.size() * 0.99)], t[-1], over, extra])
+	print("PERF MEM %s static %.0f MB video %.0f MB nodes %d objects %d" % [name_v, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT)])
