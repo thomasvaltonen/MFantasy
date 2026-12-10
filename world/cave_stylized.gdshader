@@ -22,6 +22,7 @@ uniform float pattern_scale = 0.11;   // kuvion koko (alueen geologia)
 uniform float contrast = 0.55;
 uniform float strata = 0.10;          // seinien vaakaraitojen voimakkuus
 uniform float crack_amount = 0.5;
+uniform float facet = 0.0;            // 0 = smooth normals, 1 = every triangle lit flat (sharp rock)
 // Siirtymä: lähellä alueen rajaa värit sekoittuvat vähitellen naapurialueen geologiaan (edge_radius 0 = pois)
 uniform vec2 edge_pos = vec2(0.0);
 uniform float edge_radius = 0.0;
@@ -88,6 +89,9 @@ float path_segment_distance(vec2 p, vec2 a, vec2 b) {
 
 void fragment() {
 	vec3 n = normalize(wnorm);
+	if (facet > 0.0) {
+		NORMAL = normalize(mix(NORMAL, normalize(cross(dFdy(VERTEX), dFdx(VERTEX))), facet));
+	}
 	float up = smoothstep(0.35, 0.75, n.y);
 	float down = smoothstep(0.35, 0.75, -n.y);
 	float ef = edge_radius > 0.0 ? (1.0 - smoothstep(0.0, edge_radius, distance(wpos.xz, edge_pos))) * 0.9 : 0.0;

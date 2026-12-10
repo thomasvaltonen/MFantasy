@@ -31,6 +31,13 @@ var amp_big := 3.0
 var amp_small := 0.5
 var _noise_big := FastNoiseLite.new()
 var _noise_small := FastNoiseLite.new()
+# Sharp rock, opt-in with data `crags`: {amp, step, freq, above, keep: [[x, z, r]]}. Horizontal ledges and blocky faces, only above
+# `above` so floors stay walkable; `keep` circles stay smooth (buildings).
+var crag_amp := 0.0
+var crag_step := 2.6
+var crag_above := 1.0
+var crag_keep: Array = []   # Vector3(x, z, radius)
+var _noise_crag := FastNoiseLite.new()
 var voids: Array = []   # poistetut irralliset kallionpalat: {lo, hi} (CaveIslands.strip); laatikon sisällä ilmaa
 var bounds_min := Vector3(-40, -6, -40)
 var bounds_max := Vector3(40, 40, 60)
@@ -117,6 +124,16 @@ func _init(d: Dictionary) -> void:
 	_noise_big.fractal_octaves = 3
 	_noise_small.seed = seed_v + 101
 	_noise_small.frequency = float(nz.get("freq_small", 0.22))
+	var cg: Dictionary = d.get("crags", {})
+	crag_amp = float(cg.get("amp", 0.0))
+	crag_step = float(cg.get("step", 2.6))
+	crag_above = float(cg.get("above", 1.0))
+	for k in cg.get("keep", []):
+		crag_keep.append(_v(k))
+	_noise_crag.seed = seed_v + 211
+	_noise_crag.noise_type = FastNoiseLite.TYPE_CELLULAR
+	_noise_crag.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	_noise_crag.frequency = float(cg.get("freq", 0.2))
 	if d.has("bounds"):
 		bounds_min = _v(d["bounds"]["min"])
 		bounds_max = _v(d["bounds"]["max"])
@@ -297,7 +314,20 @@ static func basin_wobble(c: Vector2, ang: float) -> float:
 
 
 func noise_amp() -> float:
-	return amp_big + amp_small
+	return amp_big + amp_small + crag_amp * 1.4
+
+
+func _crag(p: Vector3) -> float:
+	var m := smoothstep(crag_above, crag_above + 1.2, p.y)
+	for k in crag_keep:
+		if m <= 0.0:
+			break
+		m *= smoothstep(k.z, k.z + 3.0, Vector2(p.x - k.x, p.z - k.y).length())
+	if m <= 0.0:
+		return 0.0
+	var ledge := fposmod((p.y + _noise_big.get_noise_2d(p.x * 1.3, p.z * 1.3) * 1.6) / crag_step, 1.0) - 0.5
+	var block := _noise_crag.get_noise_3d(p.x, p.y * 1.8, p.z)
+	return (ledge * 1.1 + block * 0.8) * crag_amp * m
 
 
 ## Etäisyys kohinan kanssa (varsinainen pinta). Poistettujen irrallisten kallionpalojen (`voids`) laatikoissa on aina ilmaa.
@@ -317,7 +347,10 @@ func air(p: Vector3) -> float:
 		var dd := (p - (cz["c"] as Vector3)).length()
 		if dd < cr:
 			f *= lerpf(float(cz["min"]), 1.0, smoothstep(cr * 0.55, cr, dd))
-	return base(p) + (_noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small) * f
+	var rough := _noise_big.get_noise_3dv(p) * amp_big + _noise_small.get_noise_3dv(p) * amp_small
+	if crag_amp > 0.0:
+		rough += _crag(p)
+	return base(p) + rough * f
 
 
 ## Kohina vaimenee pilarin lähellä: muuten se voi kaventaa ohuen pilarin kaulaksi, joka on ruutua ohuempi ja taittuu verkossa (test_cave_mesh).

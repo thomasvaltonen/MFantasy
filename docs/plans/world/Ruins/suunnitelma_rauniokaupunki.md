@@ -13,6 +13,10 @@ Sovittu käyttäjän kanssa. **Kartta odottaa hyväksyntää; peliin ei rakennet
 ## Asettelu (10.12.)
 Käyttäjän palaute järjestyksessä: tähtimalli liian rakenteellinen -> venytetty luola liian putkimainen ("enemmän kuin vanha r4: avoin, monta huonetta vie monta huonetta") -> liian avoin ("muut huoneet pienemmiksi, jotta rauniohuoneet erottuvat"). Nykyinen `debug/city_blockout.tscn`: vanhan r4:n huonekaavio noin 2,3-kertaisena, viisi rauniohuonetta ja portti isoina, 12 tavallista huonetta pieninä (11 x 10 m säde) ja aukot 4,2 m. Odottaa käyttäjän kävelyä; kynnykset ja oviaukot tarkistamatta. Seuraava palaute: "koko alue voisi olla pienempi" -> huoneet noin neljänneksen lähempänä toisiaan, rakennukset samankokoisia, tavalliset huoneet 9,5 x 9 m säde, aukot 3,8 m (korvaa yllä olevat luvut). Latautuu; kävelemättä.
 
+## Luolaosuus (10.12.)
+Käyttäjä hyväksyi asettelun ("layout is looking good") ja valitsi luolaideoista: terävämpi kallio, syvyys jalkojen alla (vesiuoma, sillat, kielekkeet), keskenään erilaiset käytävät, kääpiöiden jäljet rakennusten välissä. **Ei valittu:** roikkuva kivi ja pylväät, valokiilat ja usva (älä lisää ilman uutta pyyntöä).
+Toteutettu massamalliin: `cave.crags` (CaveSdf, oletuksena pois) + shaderin `facet`; vesiuoma ja 3 siltaa; huoneilla omat piirteet (allas, kieleke, nojaavat laatat, sortuma) ja käytävillä (mutka, rako, matala leveä, romahtanut); tie, kivituet, veistetyt seinät. Tarkistus `-- --reach` (headless): 17/17 paikkaa ja sillat kuljettavissa. Luolan ensirakennus 28-45 s (ennen 14 s, ruutu 0,8 m): mitattava ennen peliin vientiä. Himmeä apuvalo on vain massamallissa. Odottaa käyttäjän kävelyä.
+
 ## Agentin ehdotukset (ei vielä vahvistettu)
 - Vartiogolemilla on vartiopaikka: ne eivät jahtaa kauas vaan palaavat. Osa seisoo sammuneina ja herää läheltä. Näin vahvat golemit ovat väistettävissä.
 - Muut olennot voi houkutella golemien eteen (opportunismi, systems.md 5.14).
