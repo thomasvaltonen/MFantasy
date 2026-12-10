@@ -41,3 +41,6 @@ assets/Icons/Generated_Owner/
 .kilo/
 debug/playthrough_*.log
 debug/playthrough_report.json
+
+# raw Meshy downloads (over GitHub's file size limit); the processed models are in assets/props_meshy
+assets/_source/used/Meshy_AI_*/
