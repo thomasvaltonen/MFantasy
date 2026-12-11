@@ -1904,6 +1904,15 @@
     ]
    },
    {
+    "id": "w41",
+    "species": "magma_elder",
+    "space": "X",
+    "route_to": "X",
+    "off": [1.5, -1.5],
+    "between": true,
+    "_comment": "11.12.2026: the elder of the gecko hollow (Emberback Drake model); territorial, lies by the lava pool"
+   },
+   {
     "id": "w28",
     "species": "rattling_skeleton",
     "space": "G",

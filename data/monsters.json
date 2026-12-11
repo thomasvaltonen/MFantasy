@@ -311,7 +311,7 @@
    "cue_interval_s": 8.0,
    "wake_radius": 0.0
   },
-  "model": "imp_fiend",
+  "model": "demon_ash_fiend",
   "corpse": "raw_meat",
   "radius": 0.7,
   "height": 2.4,
@@ -2007,6 +2007,7 @@
   "appraise_secret": "Brave only close to its hole.",
   "corpse": "raw_meat"
  },
+ "magma_elder": {"size_class": "peer", "model": "beast_magma_elder", "radius": 0.5, "height": 0.8, "drops": [], "turn_rate": 6, "accel": 14, "family": "beast", "name": "Magma Gecko Elder", "max_hp": 60, "poise": 14, "xp": 90, "aggressive": true, "temper": "territorial", "flee_hp_frac": 0.0, "walk_speed": 1.2, "chase_speed": 3.9, "sight_range": 11, "close_range": 3, "fov_deg": 150, "lose_range": 22, "lose_time": 5, "chase_time": 10, "search_time": 5, "attack_range": 1.7, "telegraph_time": 0.7, "strike_time": 0.2, "strike_speed": 6, "recover_time": 1.0, "damage": 9, "knockback": 6, "color": [1, 1, 1], "scale": 1.0, "appraise_weakness": "Slow to wind up: step aside and strike.", "appraise_secret": "Never leaves the warm stone of its hollow for long.", "corpse": "raw_meat"},
  "grass_viper": {
   "size_class": "peer",
   "model": "animal_snake",

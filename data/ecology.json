@@ -112,6 +112,7 @@
    "walks"
   ]
  },
+ "magma_elder": {"rank": 2, "diet": ["corpse"], "prey": [], "active": [0, 24], "birth_per_hour": 0, "bio": ["solitary", "walks"]},
  "grass_viper": {
   "rank": 1.5,
   "diet": [
