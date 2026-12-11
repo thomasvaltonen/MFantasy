@@ -94,7 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
-- 11.12.2026 **Palaute (chat):** puiden juuret pois ja leijuminen korjattu; ulkomaailmalle oma kartta (Orrinilta tai kylän kauppiaalta); XP kokonaislukuina vasempaan alakulmaan 1–2 sanan syyllä; viestirivit ilman odotusta, enintään 5; syömisen voi keskeyttää; hyppyääni ja evoluution kello- ja vesiäänet pois; ilmoitusvälit puolitettu; Dark Sight 2 tulee 10 s aiemmin; pienten hämähäkkien aiempi kävely takaisin; ruumiit putoavat suoraan oikeaan korkeuteen; Play Dead kestää 25 s (ennen 6 s); nuijat (Scale, Iron, Bark, Bone Club) ovat nyt aseita eivätkä käsineitä.
+- 11.12.2026 **Palaute (chat):** puiden juuret pois ja leijuminen korjattu; ulkomaailmalle oma kartta (Orrinilta tai kylän kauppiaalta); XP kokonaislukuina vasempaan alakulmaan 1–2 sanan syyllä; viestirivit ilman odotusta, enintään 5; syömisen voi keskeyttää; hyppyääni ja evoluution kello- ja vesiäänet pois; ilmoitusvälit puolitettu; Dark Sight 2 tulee 10 s aiemmin; pienten hämähäkkien aiempi kävely takaisin; ruumiit putoavat suoraan oikeaan korkeuteen; Play Dead kestää 25 s (ennen 6 s); nuijat (Scale, Iron, Bark, Bone Club) ovat nyt aseita eivätkä käsineitä; Crystal Deepin tunnelmaääni pidempi (9,5 s -> 73 s) ja hiljaisempi.
 - 11.12.2026 **Ulkomaailman alueet (chat-pyyntö):** jokaisella alueella oma maa, kasvillisuus, ilma, äänimaisema ja rakennetut paikat; yhdeksän puhuvaa hahmoa, 12 tehtävää, 15 uutta löytöä ja eläimistöä. Pelitestaamatta.
 - 9.12.2026 Puiden juuritörmäykset seuraavat näkyvää pintaa, ja pelaaja voi kävellä matalien juurien yli.
 
