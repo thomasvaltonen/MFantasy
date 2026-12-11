@@ -122,6 +122,33 @@ func test_every_carving_can_be_seen_from_the_floor() -> void:
 		assert_gt(share, 0.75, "the %s carving at (%.1f, %.1f) is in view (%d%%)" % [p[0], p[1], p[2], int(share * 100)])
 
 
+## Every way into a building stays open: [middle of the doorway, the direction through it].
+const DOORS := [
+	[Vector3(-89.0, 0, -7.5), Vector3.RIGHT], [Vector3(35.0, 0, -17.2), Vector3.RIGHT], [Vector3(61.0, 0, -10.8), Vector3.RIGHT],
+	[Vector3(54.0, 0, -6.2), Vector3.BACK], [Vector3(-13.0, 0, 36.8), Vector3.BACK], [Vector3(-29.0, 0, 45.3), Vector3.RIGHT],
+	[Vector3(-3.0, 0, 45.3), Vector3.RIGHT], [Vector3(9.8, 0, -57.8), Vector3.BACK], [Vector3(-1.2, 0, -66.8), Vector3.RIGHT],
+	[Vector3(20.8, 0, -66.8), Vector3.RIGHT], [Vector3(62.0, 0, 13.5), Vector3.RIGHT],
+]
+
+
+func test_no_doorway_is_walled_up() -> void:
+	GameState.new_world(41)
+	var r: Region = await _build("r4")
+	await get_tree().physics_frame
+	var space := r.get_world_3d().direct_space_state
+	var blocked: Array = []
+	for door in DOORS:
+		var through: Vector3 = door[1]
+		var across := through.cross(Vector3.UP)
+		for side in [-0.8, 0.0, 0.8]:
+			var mid: Vector3 = door[0] + across * float(side) + Vector3(0, 1.0, 0)
+			var query := PhysicsRayQueryParameters3D.create(mid - through * 2.5, mid + through * 2.5, 1)
+			var hit := space.intersect_ray(query)
+			if not hit.is_empty():
+				blocked.append("door %s at %s" % [door[0], (hit["position"] as Vector3).snapped(Vector3.ONE * 0.1)])
+	assert_eq(blocked, [], "every doorway can be walked through")
+
+
 func test_sleeping_guardians_stand_still_until_someone_comes() -> void:
 	GameState.new_world(41)
 	var r: Region = await _build("r4")

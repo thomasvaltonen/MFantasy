@@ -813,3 +813,6 @@ Vaikutus: laatuauditoinnin löydös 1 (tilat näyttävät samalta) on taas auki.
 Päätös: tekemällä opittavan taidon edistymisilmoitus ("Learning X: N%") poistettiin; pelaaja saa tietää vasta, kun taito on opittu. Kaikki 79 taitokuvausta kirjoitettiin uudelleen: ensimmäinen lause vihjaa taidon alkuperään tai tuntumaan, loppu kertoo säännöt selvästi (hinta, rajat, mikä katkaisee).
 Syy: käyttäjän mielestä ilmoitus oli liian suora, eikä pelaajan tarvitse saada vihjeitä.
 Vaikutus: edistyminen lasketaan ja tallennetaan kuten ennen. Älä lisää edistymisnäyttöä ilman käyttäjän pyyntöä. Uudet kuvaukset kirjoitetaan samaan sävyyn.
+
+## 2026-12-11 - Kääpiökaupungin rekvisiitta järjestetään käytön mukaan, liput sallitaan (käyttäjä)
+Käyttäjä pyysi katselmuksen (`docs/plans/world/Ruins/prop_review_2026-12-11.md`) ja hyväksyi sen: esineet kertovat, miten kaupunki toimi. **Liput ovat ok** (muuttaa 10.12. rajausta lippujen osalta; valot ja tulet pysyvät pois). Vaiheet 1–3 tehty: pyhäkön ovi ja valtaistuin esiin, sijoittelu käsin arvonnan sijaan, vartijapatsas 24 -> 11, kolmas hallitsija kasvoton, repaleiset liput. Vaiheet 4–6 vasta käyttäjän katsottua kuvat.

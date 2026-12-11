@@ -233,6 +233,23 @@ func _fallen_head(at: Vector3, full: float, yaw: float, roll: float) -> void:
 	_drift(at + Vector3(-across, 0, across * 0.6), at + Vector3(across, 0, across * 0.6), Vector3(0, 0, 1), 1.4, 1.6)
 
 
+## The third ruler: the face was left as smooth stone. `at` is the foot of the statue, `height` its full height.
+func _blank_face(at: Vector3, height: float, yaw: float) -> void:
+	var stone := SphereMesh.new()
+	stone.radius = 0.5
+	stone.height = 1.0
+	stone.radial_segments = 14
+	stone.rings = 8
+	var mi := MeshInstance3D.new()
+	mi.mesh = stone
+	mi.material_override = _mat(STONE.darkened(0.15))
+	var turn := Basis(Vector3.UP, yaw)
+	var size := Vector3(0.17, 0.19, 0.09) * height
+	mi.transform = Transform3D(turn * Basis.from_scale(size), at + turn * Vector3(0, height * 0.805, height * 0.11))
+	mi.set_meta("own", true)
+	add_child(mi)
+
+
 ## A column that has toppled and broken into its drums, lying from `at` along `yaw`.
 func _toppled_column(at: Vector3, yaw: float, drums: int, width := 1.1) -> void:
 	var turn := Basis(Vector3.UP, yaw)
@@ -622,6 +639,21 @@ func _fallen_statue(at: Vector3, yaw: float, debris := Vector2(2.6, 3.0)) -> voi
 	_piece("fallen_ruins", "", at + turn * Vector3(debris.x, 0, debris.y), Vector3(2.4, 1.2, 2.0), yaw + 1.0)
 
 
+## A torn banner hanging from `at` (the middle of its rod), facing the way `yaw` points.
+func _banner(at: Vector3, yaw: float, width: float, drop: float) -> void:
+	var mi := CityBanner.make(width, drop, hash(at))
+	mi.position = at
+	mi.rotation.y = yaw
+	mi.set_meta("own", true)   # kept as its own piece: merged meshes would lose its colours
+	add_child(mi)
+
+
+## A plinth whose guardian is no longer on it.
+func _plinth(at: Vector3, width := 2.2) -> void:
+	_piece("stone_pedestal", "", at, Vector3(width, _t(1.2), width))
+	_collider(at + Vector3(0, _t(0.6), 0), Vector3(width * 0.9, _t(1.2), width * 0.9))
+
+
 ## Arched window slit with a sill, on a wall face.
 func _window(at: Vector3, yaw: float, w := 1.2, h := 2.2) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
@@ -987,10 +1019,9 @@ func build_gate() -> void:
 	_round(Vector3(-16.2, _t(11.5), 8.4), _t(3.4), [[0.0, 3.3], [0.12, 2.7], [1.0, 0.2]], TRIM)
 	_round_collider(Vector3(-16.2, 0, 8.4), 3.4, 5.0)
 	_round(Vector3(14.6, _t(5.0), 8.4), _t(6.0), [[0.0, 0.5], [0.2, 1.9], [1.0, 1.75]], STONE, 0.0, TAU, 4)
-	_fragment("guardian_statue", Vector3(0, 11.0, 8.5), 10.5, 0.6, 1.0)
-	_box(Vector3(0, 10.75, 8.7), Vector3(4.6, 0.5, 1.4), CARVED, false)
-	for x in [-1.7, 1.7]:
-		_box(Vector3(x, 10.2, 8.5), Vector3(0.8, 0.7, 1.0), TRIM, false)
+	_oculus(Vector3(0, _t(9.6), 8.4), 1.5, 0.0)
+	for x in [-4.7, 4.7]:
+		_banner(Vector3(x, _t(9.4), 9.0), 0.0, 2.1, _t(5.4))
 	_drift(Vector3(-15.0, 0, 8.6), Vector3(-4.4, 0, 8.6), Vector3(0, 0, 1), 1.8)
 	_drift(Vector3(4.4, 0, 8.6), Vector3(14.0, 0, 8.6), Vector3(0, 0, 1), 2.2, 1.5)
 	_torch(Vector3(-5.2, 3.0, 8.6), 0.0)
@@ -1107,8 +1138,11 @@ func build_courtyard() -> void:
 		_piece("stone_pedestal", "", Vector3(x, 0, z), Vector3(2.2, _t(1.2), 2.2))
 		_collider(Vector3(x, _t(0.6), z), Vector3(2.0, _t(1.2), 2.0))
 		_model("guardian_statue", Vector3(x, _t(1.2), z), _t(3.6), -PI * 0.5)
+		if z > 0.0:
+			_blank_face(Vector3(x, _t(1.2), z), _t(3.6), -PI * 0.5)
 	_fallen_statue(Vector3(16.0, 0, 5.5), -PI * 0.5)
-	_fallen_head(Vector3(-6.5, 0, 1.5), 10.0, -1.22, 0.42)
+	_toppled_column(Vector3(-8.0, 0, 0.0), 0.9, 3, 0.9)
+	_rubble(Vector3(-5.5, 0, 2.6), 1.1, 7)
 	_toppled_column(Vector3(2.5, 0, -8.5), 1.25, 4, 1.4)
 	_drift(Vector3(-3.4, 0, 9.4), Vector3(3.4, 0, 9.4), Vector3(0, 0, 1), 1.0)
 	_drift(Vector3(-1.5, 0, -17.0), Vector3(7.0, 0, -17.0), Vector3(0, 0, 1), 1.8, 1.3)
@@ -1118,24 +1152,27 @@ func build_courtyard() -> void:
 
 
 func build_throne_hall() -> void:
-	_hall(43.0, 69.0, -11.0, 11.0, 11.0, {"w": [0.0, 7.0], "e": [0.0, 3.5], "n": [-6.0, 3.0], "s": [6.0, 3.0]})
+	_hall(43.0, 69.0, -11.0, 11.0, 11.0, {"w": [0.0, 7.0], "e": [6.4, 3.0], "n": [-6.0, 3.0], "s": [6.0, 3.0]})
 	for x in [49.0, 56.0, 63.0]:
 		for z in [-6.0, 6.0]:
 			_column(Vector3(x, 0, z), _t(11.0), 0.85)
-	_floor(63.5, 68.5, -9.0, -2.5, _t(0.4), TRIM)
-	_floor(64.5, 68.5, -8.0, -3.5, _t(0.8), TRIM)
+	_floor(63.5, 68.5, -3.6, 3.6, _t(0.4), TRIM)
+	_floor(64.5, 68.5, -2.6, 2.6, _t(0.8), TRIM)
+	for x in [49.0, 56.0]:
+		for z in [-5.1, 5.1]:
+			_banner(Vector3(x, _t(7.4), z), 0.0 if z < 0.0 else PI, 1.25, _t(4.6 if x < 50.0 or z < 0.0 else 2.4))
+	for z in [-3.9, 3.9]:
+		_banner(Vector3(68.3, _t(7.6), z), -PI * 0.5, 1.5, _t(5.0))
 	for x in [47.0, 54.0, 61.0]:
 		_torch(Vector3(x + 3.0, _t(2.6), -10.4), 0.0)
-	_model("guardian_statue", Vector3(46.0, 0, -8.6), _t(5.5), 0.0)
-	_model("guardian_statue", Vector3(46.0, 0, 8.6), _t(5.5), PI)
+	for z in [-8.6, 8.6]:
+		_plinth(Vector3(46.0, 0, z), 2.4)
 	_tiers(43.0, 69.0, -11.0, 11.0, _t(11.0) + 0.9, [[_t(2.4), 2.2], [_t(2.2), 2.6], [_t(1.8), 2.6]])
 	for z in [-7.2, 7.2]:
 		_pylon(Vector3(41.6, 0, z), 4.6, 4.6, _t(14.5))
-		_fragment("guardian_statue", Vector3(39.3, _t(5.2), z), 8.0, 0.6, 1.0, -PI * 0.5)
-		_box(Vector3(39.7, _t(5.0), z), Vector3(1.6, 0.5, 3.0), CARVED, false)
+		_banner(Vector3(39.0, _t(10.0), z), -PI * 0.5, 2.2, _t(6.2))
 	_flyer(Vector3(41.6, _t(12.2), -5.6), Vector3(41.6, _t(12.2), 5.6), _t(2.6), 0.9)
 	_toppled_column(Vector3(51.0, 0, 3.4), 1.9, 3, 1.5)
-	_fallen_head(Vector3(60.5, 0, 3.0), 6.5, -0.7, -0.8)
 	_drift(Vector3(63.5, 0, -2.3), Vector3(68.5, 0, -2.3), Vector3(0, 0, 1), 0.9)
 	_rubble(Vector3(52.0, 0, 7.8), 1.0, 7)
 	_lower()
@@ -1210,12 +1247,13 @@ func build_sanctuary() -> void:
 		_collider(Vector3(x, 0.9, -58.8), Vector3(3.0, 1.8, 1.6))
 		_torch(Vector3(x, _t(2.6), -60.4), 0.0)
 	for x in [-8.4, 8.4]:
-		for z in [-47.0, -52.0]:
+		for z in [-47.0, -55.6]:   # clear of the side doors at the middle of the walls
 			_model("stone_sarcophagus", Vector3(x, 0, z), 1.5, PI * 0.5 * signf(x))
-			_model("stone_urn" if z < -50.0 else "stone_jar", Vector3(x * 1.08, 0, z + 2.0), 1.0, z)
+			_model("stone_urn" if z < -50.0 else "stone_jar", Vector3(x * 1.08, 0, z + (2.0 if z > -50.0 else -1.9)), 1.0, z)
 	_toppled_column(Vector3(2.6, 0, -47.0), -0.5, 2, 1.0)
-	_model("guardian_statue", Vector3(-3.6, 0, -41.4), _t(4.6), 0.0)
-	_model("guardian_statue", Vector3(3.6, 0, -41.4), _t(4.6), 0.0)
+	for x in [-3.9, 3.9]:
+		_plinth(Vector3(x, 0, -41.4), 2.0)
+		_banner(Vector3(x * 1.25, _t(8.4), -42.0), 0.0, 1.5, _t(5.2))
 	_lower()
 
 
@@ -1274,7 +1312,6 @@ func _forge_front() -> void:
 	for x in [-10.5, -6.0, -1.5, 7.5]:
 		_window(Vector3(x, _t(5.6), 42.45), PI, 1.1, 1.5)
 		_pillar(Vector3(x + 2.1, _t(4.6) + 0.55, 42.2), _t(2.5), 0.55)
-	_model("guardian_statue", Vector3(2.0, _t(4.6) + 0.58, 40.4), _t(2.6), PI, false)
 
 
 func build_workshop() -> void:
@@ -1316,10 +1353,12 @@ func build_workshop() -> void:
 	_whole_box(Vector3(-11.0, _t(0.5) + _t(1.5), 56.8), Vector3(1.35, _t(1.0), 1.1), STONE.darkened(0.1), false, 0.12)
 	_fragment("guardian_statue", Vector3(-3.0, _t(0.5), 56.8), _t(3.0), 0.0, 0.62, PI)
 	_whole_box(Vector3(-3.0, _t(0.5) + _t(2.25), 56.8), Vector3(1.0, _t(0.75), 0.9), STONE.darkened(0.1), false, -0.2)
-	for t in [[-11.6, 50.2, 1.45], [-11.2, 53.4, 1.75]]:
+	for t in [[-11.6, 50.2], [-11.2, 53.4]]:
 		_model("stone_table", Vector3(t[0], 0, t[1]), 1.15, PI * 0.5)
-		_fragment("guardian_statue", Vector3(t[0], _t(1.15), t[1]), t[2] * 1.5, 0.66, 1.0, PI * 0.5 + t[1])
-	_fallen_head(Vector3(-5.5, 0, 49.0), 4.6, 2.4, 1.2)
+	_fragment("guardian_statue", Vector3(-11.6, _t(1.15), 50.2), 2.2, 0.66, 1.0, PI * 0.5 + 50.2)
+	_whole_box(Vector3(-11.2, _t(1.15) + 0.3, 53.4), Vector3(0.75, 0.6, 0.7), STONE.darkened(0.1), false, 0.4)   # a block not yet begun
+	for b in [[-5.6, 49.2, 1.5, 0.3], [-4.4, 50.3, 1.0, -0.5]]:   # stone waiting to be carved
+		_whole_box(Vector3(b[0], b[2] * 0.35, b[1]), Vector3(b[2], b[2] * 0.7, b[2] * 0.85), STONE.darkened(0.15), true, b[3])
 	for p in [Vector3(10.6, 0, 45.0), Vector3(10.6, 0, 46.6), Vector3(9.2, 0, 44.6)]:
 		_model("stone_barrel", p, 1.3, p.x)
 	_torch(Vector3(-1.0, _t(2.6), 59.4), PI)

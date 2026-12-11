@@ -21,9 +21,31 @@ const HISTORY := [
 ]
 ## [history id, x, z, yaw, width]
 const PANELS := [
-	["gate", -84.0, 0.0, -PI * 0.5, 3.6], ["edge", -18.0, -52.0, PI * 0.5, 3.0], ["throne", 45.0, -7.2, PI, 9.0], ["vault", 72.0, 10.2, 0.0, 3.6],
+	["gate", -84.0, 0.0, -PI * 0.5, 3.6], ["edge", -15.1, 22.3, -2.09, 3.0], ["throne", 45.0, -7.2, PI, 9.0], ["vault", 72.0, 10.2, 0.0, 3.6],
 	["sanctuary", 0.0, -71.0, PI * 0.5, 4.6], ["workshop", -5.4, 43.0, -PI * 0.5, 4.6], ["court", -5.1, 15.5, PI * 0.5, 3.4],
 ]
+
+## Decorative friezes, each where a dressed wall belongs: [x, z, yaw, scene]. The width is FRIEZE_W.
+const FRIEZE_W := 3.8
+const FRIEZES := [
+	[-54.1, -8.5, 0.26, "frieze_diggers"],    # First Square: the walls were dressed to shoulder height
+	[11.8, -23.2, 1.57, "frieze_diggers"],    # Carvers' Yard: the one finished face
+	[1.3, -42.8, 1.57, "frieze_knots"],       # Procession Way, beside the way and facing it
+	[37.5, 53.0, PI, "frieze_knots"],         # behind the Still Pool
+	[-31.0, -70.7, 0.52, "frieze_knots"],     # North Reach: the builders' boundary mark
+]
+## Waymarker pillars where the roads leave a junction: [from, towards (room middles on a road), metres along, side, height]
+const MARKERS := [
+	[Vector2(-51.8, 0.0), Vector2(-24.0, 17.2), 8.0, -1.0, 3.2],
+	[Vector2(-24.0, 17.2), Vector2(3.8, -1.5), 7.0, 1.0, 3.2],
+	[Vector2(-24.0, 17.2), Vector2(-15.0, 45.8), 7.0, -1.0, 2.6],
+	# the procession way: pairs closing on the sanctuary door
+	[Vector2(9.8, -42.8), Vector2(9.8, -66.8), 2.0, -1.0, 2.4], [Vector2(9.8, -42.8), Vector2(9.8, -66.8), 2.0, 1.0, 2.4],
+	[Vector2(9.8, -42.8), Vector2(9.8, -66.8), 7.5, -1.0, 2.4], [Vector2(9.8, -42.8), Vector2(9.8, -66.8), 7.5, 1.0, 2.4],
+]
+## Paved forecourts before the main doors (x, z, width, depth).
+const APRONS: Array[Rect2] = [Rect2(28.5, -20.8, 6.0, 7.2), Rect2(-16.6, 30.0, 7.2, 6.0), Rect2(6.2, -57.2, 7.2, 5.0), Rect2(56.5, 11.2, 5.0, 4.6)]
+const COURT_PAVED := 10.5   # the courtyard is paved this far round its middle
 
 var region: Region
 var plan: Dictionary
@@ -74,13 +96,14 @@ func _ready() -> void:
 	_kit(sites["sanctuary"] - Vector3(0, 0, -52), 0.0).build_sanctuary()
 	_kit(sites["throne"] - Vector3(56, 0, 0), 0.0).build_throne_hall()
 	_kit(sites["treasure"] - Vector3(94, 0, 0), 0.0).build_treasure_room()
-	_kit(sites["throne"] + Vector3(10.0, 0, -5.8), -PI * 0.5).build_throne()
+	_kit(sites["throne"] + Vector3(10.0, 0, 0), -PI * 0.5).build_throne()   # at the end of the hall's long axis
 	_panels()
 	_water()
 	_bridges()
 	_roads()
 	_supports(sites)
-	_carved_faces()
+	_friezes()
+	_markers()
 	_rubble()
 	_remains(sites)
 	for kit in get_children():
@@ -120,39 +143,62 @@ func _ground(x: float, z: float, near_y: float) -> float:
 	return region.cave.sdf.floor_y(x, z, near_y + 4.0, near_y - 6.0)
 
 
-## The ruins fade into the cave: broken paving thinning out from each site, and lone remains along the ways.
+## Paving shows where people went: the courtyard, the forecourts, and the first few steps of each side way off a road.
 func _remains(sites: Dictionary) -> void:
-	for s in plan["sites"]:
-		if s[0] == "gate":
-			continue
-		var c := _v(s[1])
-		var reach: float = maxf(s[2], s[4])
-		var x := c.x - reach
-		while x < c.x + reach:
-			var z := c.z - reach
-			while z < c.z + reach:
-				var far := Vector2(x - c.x, z - c.z).length() / reach
-				if _rng.randf() > far * 1.5 - 0.2:
-					_paving(x, z, c.y)
-				z += 2.3
-			x += 2.3
+	var court: Vector3 = sites["courtyard"]
+	var x := -COURT_PAVED
+	while x <= COURT_PAVED:
+		var z := -COURT_PAVED
+		while z <= COURT_PAVED:
+			if Vector2(x, z).length() <= COURT_PAVED and _road_distance(Vector2(court.x + x, court.z + z)) > 2.0:
+				_flagstone(court.x + x, court.z + z, court.y)
+			z += 2.15
+		x += 2.15
+	for apron in APRONS:
+		x = apron.position.x + 1.0
+		while x < apron.end.x:
+			var z := apron.position.y + 1.0
+			while z < apron.end.y:
+				if _road_distance(Vector2(x, z)) > 2.0:
+					_flagstone(x, z, 0.0)
+				z += 2.15
+			x += 2.15
 	for p in plan["passages"]:
 		var a := _v(p[1][0])
 		var b := _v(p[1][1])
-		var steps := int(a.distance_to(b) / 2.3)
-		for k in steps:
-			var q := a.lerp(b, float(k) / steps)
-			var nearest := 999.0
-			for name in sites:
-				if name != "gate":
-					nearest = minf(nearest, Vector2(q.x - sites[name].x, q.z - sites[name].z).length())
-			if _rng.randf() < clampf(1.4 - nearest / 28.0, 0.07, 0.8):
-				_paving(q.x + _rng.randf_range(-1.5, 1.5), q.z + _rng.randf_range(-1.5, 1.5), q.y)
-			if _rng.randf() < 0.07 and nearest > 14.0:
-				var side: Vector3 = (b - a).cross(Vector3.UP).normalized() * (float(p[0]) * 0.65) * (1.0 if _rng.randf() < 0.5 else -1.0)
-				var foot := _ground(q.x + side.x, q.z + side.z, q.y)
-				if foot > -INF:
-					_loose._pillar(Vector3(q.x + side.x, foot - 0.2, q.z + side.z), _rng.randf_range(0.7, 3.2), 1.1)
+		for ends in [[a, b], [b, a]]:
+			var from: Vector3 = ends[0]
+			var dir: Vector3 = ((ends[1] as Vector3) - from).normalized()
+			if _road_distance(Vector2(from.x, from.z)) > 1.0:
+				continue
+			for d in [3.5, 5.8, 9.0]:   # thinning out, then bare rock
+				var q: Vector3 = from + dir * float(d)
+				if _road_distance(Vector2(q.x, q.z)) > 2.2:
+					_paving(q.x, q.z, q.y)
+
+
+## Distance from a point to the nearest road.
+func _road_distance(at: Vector2) -> float:
+	var best := 999.0
+	for pts in _road_lines():
+		for i in pts.size() - 1:
+			var a := Vector2(pts[i].x, pts[i].z)
+			var b := Vector2(pts[i + 1].x, pts[i + 1].z)
+			best = minf(best, Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at))
+	return best
+
+
+var _lines := []
+
+
+func _road_lines() -> Array:
+	if _lines.is_empty():
+		for road in plan["roads"]:
+			for n in road.size() - 1:
+				var pts := _way_between(Vector2(road[n][0], road[n][1]), Vector2(road[n + 1][0], road[n + 1][1]))
+				if not pts.is_empty():
+					_lines.append(pts)
+	return _lines
 
 
 func _paving(x: float, z: float, near_y: float) -> void:
@@ -162,6 +208,20 @@ func _paving(x: float, z: float, near_y: float) -> void:
 	if y == -INF or absf(y - near_y) > 0.5 or _indoors(x, z):
 		return
 	_loose.pave(Vector3(x, y, z), size, yaw)
+
+
+## A flag laid square, for the places that were properly paved.
+func _flagstone(x: float, z: float, near_y: float) -> void:
+	var size := Vector2(2.1, 2.1)
+	var yaw := _rng.randf_range(-0.03, 0.03)
+	var y := _flat_ground(x, z, near_y, size, yaw)
+	if y == -INF or absf(y - near_y) > 0.5 or _indoors(x, z):
+		return
+	_loose.pave(Vector3(x, y, z), size, yaw)
+
+
+func _at_pool(x: float, z: float) -> bool:
+	return plan["pools"].any(func(p: Array) -> bool: return Vector2(x - p[0], z - p[2]).length() < 5.2)
 
 
 func _indoors(x: float, z: float) -> bool:
@@ -264,33 +324,39 @@ func _way_between(a: Vector2, b: Vector2) -> Array:
 	return []
 
 
-## Broken paving with kerb stones, the same road from the gate onwards.
+## The three roads: close paving between two kerb lines. They are broken in whole stretches, so they still read as lines.
 func _roads() -> void:
-	for road in plan["roads"]:
-		for n in road.size() - 1:
-			var pts := _way_between(Vector2(road[n][0], road[n][1]), Vector2(road[n + 1][0], road[n + 1][1]))
-			for i in maxi(pts.size() - 1, 0):
-				var a: Vector3 = pts[i]
-				var b: Vector3 = pts[i + 1]
-				var dir := (b - a).normalized()
-				var lat := dir.cross(Vector3.UP).normalized()
-				var yaw := atan2(dir.x, dir.z)
-				var d := 0.0
-				while d < a.distance_to(b):
-					var q := a + dir * d
-					for s in [-1.0, 1.0]:
-						if _rng.randf() < 0.9:
-							var at: Vector3 = q + lat * s * 1.0
-							var turned := yaw + _rng.randf_range(-0.05, 0.05)
-							var under := _flat_ground(at.x, at.z, q.y, Vector2(2.0, 2.0), turned)
-							if absf(under - q.y) < 0.3 and not _indoors(at.x, at.z):
-								_loose.pave(Vector3(at.x, under, at.z), Vector2(2.0, 2.0), turned)
-					for s in [-2.35, 2.35]:
-						var at: Vector3 = q + lat * s
+	var gaps := FastNoiseLite.new()
+	gaps.seed = 5
+	gaps.frequency = 0.09
+	for pts in _road_lines():
+		var run := 0.0
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			var dir := (b - a).normalized()
+			var lat := dir.cross(Vector3.UP).normalized()
+			var yaw := atan2(dir.x, dir.z)
+			var d := 0.0
+			while d < a.distance_to(b):
+				var q := a + dir * d
+				for s in [-1.0, 1.0]:
+					var at: Vector3 = q + lat * s * 1.0
+					var turned := yaw + _rng.randf_range(-0.04, 0.04)
+					var under := _flat_ground(at.x, at.z, q.y, Vector2(2.0, 2.0), turned)
+					if absf(under - q.y) < 0.3 and not _indoors(at.x, at.z):
+						_loose.pave(Vector3(at.x, under, at.z), Vector2(2.0, 2.0), turned)
+				for half in [0.5, 1.5]:
+					for s in [-2.3, 2.3]:
+						var at: Vector3 = q + dir * (half - 0.5) + lat * s
 						var y := _ground(at.x, at.z, q.y)
-						if _rng.randf() < 0.5 and absf(y - q.y) < 0.3 and not _indoors(at.x, at.z):
-							_loose.block(Vector3(at.x, y - 0.05, at.z), Vector3(1.2, _rng.randf_range(0.3, 0.55), 0.4), yaw + PI * 0.5)
-					d += 2.0
+						if gaps.get_noise_2d(run + d + half, s * 40.0) > 0.28 or absf(y - q.y) > 0.3:
+							continue
+						if _indoors(at.x, at.z) or _at_pool(at.x, at.z) or _road_distance(Vector2(at.x, at.z)) < 2.0:   # never across another road
+							continue
+						_loose.kerb(Vector3(at.x, y - 0.05, at.z), Vector3(0.96, _rng.randf_range(0.3, 0.4), 0.42), yaw + PI * 0.5)
+				d += 2.0
+			run += a.distance_to(b)
 
 
 ## Old stone supports in the passages of the roads; some have given way.
@@ -310,18 +376,27 @@ func _supports(sites: Dictionary) -> void:
 
 
 ## Rock faces the dwarfs once dressed: pilasters, a lintel and a worn panel against the wall.
-func _carved_faces() -> void:
-	var n := 0
-	for i in [0, 2, 5, 6, 8, 10]:
-		var c := _v(plan["caves"][i][0])
-		var a: float = float(plan["caves"][i][2]) + 1.9
-		var dir := Vector3(cos(a), 0, sin(a))
-		var d := 3.0
-		while d < 16.0 and region.cave.sdf.air(c + dir * d + Vector3(0, 2.0, 0)) < 0.0:
-			d += 0.25
-		var face := c + dir * (d - 0.8)
-		_kit(Vector3(face.x, 0, face.z), atan2(-dir.x, -dir.z)).build_panel(3.8, "frieze_diggers" if n % 2 == 0 else "frieze_knots")
-		n += 1
+func _friezes() -> void:
+	for f in FRIEZES:
+		_kit(Vector3(f[0], 0, f[1]), f[2]).build_panel(FRIEZE_W, f[3])
+
+
+func _markers() -> void:
+	for m in MARKERS:
+		var pts := _way_between(m[0], m[1])
+		var left: float = m[2]
+		for i in maxi(pts.size() - 1, 0):
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			if left > a.distance_to(b):
+				left -= a.distance_to(b)
+				continue
+			var dir := (b - a).normalized()
+			var at: Vector3 = a + dir * left + dir.cross(Vector3.UP).normalized() * float(m[3]) * 3.1
+			var y := _ground(at.x, at.z, a.y)
+			if y > -INF:
+				_loose._pillar(Vector3(at.x, y - 0.15, at.z), m[4], 0.9)
+			break
 
 
 ## Loose blocks at the fallen passages and rooms.

@@ -29,13 +29,13 @@ const PARTS := [
 	["dwarf_stone_urn", 0.9, -3.4, 11.4, 0.3, true], ["dwarf_stone_jar", 0.8, 3.4, 10.4, 0.0, true],
 	["dwarf_stone_barrel", 0.9, 3.3, 9.2, 0.6, true],
 	["dwarf_stone_door_frame", 3.0, 0.0, INNER_DOOR_Z - 0.6, PI, false],
-	# the vault: pillars in the corners, two sarcophagi along the walls, the guardian behind the chest between two braziers
+	# the vault: pillars in the corners, two sarcophagi along the walls, a banner over a plinth behind the chest, between two braziers
 	["dwarf_stone_pillar", 4.6, -3.3, 17.4, 0.0, true], ["dwarf_stone_pillar", 4.6, 3.3, 17.4, 0.0, true],
 	["dwarf_stone_pillar", 4.6, -3.3, 25.4, 0.0, true], ["dwarf_stone_pillar", 4.6, 3.3, 25.4, 0.0, true],
 	["dwarf_stone_wall", 2.4, -3.95, 19.8, PI * 0.5, true], ["dwarf_stone_wall", 2.4, -3.95, 22.6, PI * 0.5, true],
 	["dwarf_stone_wall", 2.4, 3.95, 19.8, -PI * 0.5, true], ["dwarf_stone_wall", 2.4, 3.95, 22.6, -PI * 0.5, true],
 	["dwarf_stone_sarcophagus", 1.0, -2.8, 21.2, PI * 0.5, true], ["dwarf_stone_sarcophagus", 1.0, 2.8, 21.2, -PI * 0.5, true],
-	["dwarf_guardian_statue", 2.8, 0.0, 25.6, PI, true],
+	["dwarf_stone_pedestal", 0.9, 0.0, 25.5, PI, true],
 	["dwarf_stone_brazier", 1.4, -1.7, 23.7, 0.0, true], ["dwarf_stone_brazier", 1.4, 1.7, 23.7, 0.0, true],
 	["dwarf_stone_pedestal", 1.1, -2.9, 23.7, 0.0, true], ["dwarf_stone_urn", 0.8, -2.9, 19.1, 0.5, true],
 	["dwarf_stone_jar", 0.8, 2.9, 23.7, 0.0, true], ["dwarf_stone_bowl", 0.45, 2.9, 19.1, 0.0, false],
@@ -70,6 +70,11 @@ func _ready() -> void:
 		add_child(part)
 		if bool(p[5]):
 			Props.add_box_collider(part, 0.7)
+	var banner := CityBanner.make(1.8, 2.6, 17)
+	banner.position = Vector3(0.0, 3.9, 25.9)
+	banner.rotation.y = PI
+	banner.set_meta("hanging", true)
+	add_child(banner)
 	_frame_posts(OUTER_DOOR_Z)
 	_frame_posts(INNER_DOOR_Z - 0.6)
 	_cobbles(Rect2(-2.9, 6.3, 6.0, 6.9), 7)
@@ -110,7 +115,7 @@ func _settle() -> void:
 	var local := func(x: float, z: float) -> Vector3: return ground.call(x, z, base_y)
 	for n in get_children():
 		var node := n as Node3D
-		if node == null or node is Light3D or node is CollisionObject3D or node is VaultLever or node.has_meta("slab"):
+		if node == null or node is Light3D or node is CollisionObject3D or node is VaultLever or node.has_meta("slab") or node.has_meta("hanging"):
 			continue
 		var targets: Array = [node]
 		if node is VaultStatue:
