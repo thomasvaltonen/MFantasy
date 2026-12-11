@@ -39,6 +39,14 @@ func _build(space: Dictionary, parts: Array, seed_v: int) -> void:
 		call("_" + str(p["type"]), p)
 
 
+## A feature's position: world "<key>_xz": [x, z] when given (long features spanning several rooms), otherwise the [forward, right] offset "<key>".
+func _spot(p: Dictionary, key: String) -> Vector3:
+	if p.has(key + "_xz"):
+		var xz: Array = p[key + "_xz"]
+		return _drawn_floor(float(xz[0]), float(xz[1]))
+	return _floor(p[key])
+
+
 ## World point for a [forward, right] offset, on the cave floor. y is -INF where there is no floor.
 func _floor(at: Array) -> Vector3:
 	var p := _centre + _fwd * float(at[0]) + _right * float(at[1])
@@ -320,7 +328,7 @@ func _coals(p: Dictionary) -> void:
 ## {"type":"lava","at":[f,r],"radius":2.0,"cracks":6}: a crusted pool of lava with glowing cracks running out of it, a warm flickering light and rising sparks.
 ## Decoration only: it does not hurt. The crust, the ridge of dark stones round the rim and the uneven glow keep it from reading as a flat sheet.
 func _lava(p: Dictionary) -> void:
-	var f := _floor(p["at"])
+	var f := _spot(p, "at")
 	if f.y == -INF:
 		return
 	var radius := float(p.get("radius", 2.0))
@@ -435,6 +443,81 @@ func _lava(p: Dictionary) -> void:
 		cm.material_override = mat
 		add_child(cm)
 	_lava_light(f, radius)
+
+
+## {"type":"lava_stream","at_xz":[x,z],"to_xz":[x,z],"width":0.8}: a glowing lava stream along the floor from one point to another (between pools), a bright
+## core in a darker edge with a slow ripple in its width; it stops where the floor breaks off. Decoration only.
+func _lava_stream(p: Dictionary) -> void:
+	var a := _spot(p, "at")
+	var b := _spot(p, "to")
+	if a.y == -INF or b.y == -INF:
+		return
+	var width := float(p.get("width", 0.8))
+	var total := Vector2(b.x - a.x, b.z - a.z).length()
+	if total < 0.5:
+		return
+	var steps := int(ceil(total / 0.4))
+	var dir0 := Vector2(b.x - a.x, b.z - a.z) / total
+	var norm := Vector2(-dir0.y, dir0.x)
+	var ph := _rng.randf() * TAU
+	var bend := _rng.randf_range(0.8, 1.6)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prev_l := Vector3.INF
+	var prev_r := Vector3.INF
+	var prev_cl := Vector3.INF
+	var prev_cr := Vector3.INF
+	var last_y := a.y
+	var lights := 0
+	for i in steps + 1:
+		var t := float(i) / float(steps)
+		var sway := sin(t * PI * bend + ph) * total * 0.06 * sin(t * PI)   # a lazy meander, ends pinned to the pools
+		var c := Vector2(a.x, a.z) + dir0 * total * t + norm * sway
+		var g := _drawn_floor(c.x, c.y)
+		if g.y == -INF or absf(g.y - last_y) > 0.55:
+			prev_l = Vector3.INF
+			continue
+		last_y = g.y
+		var w := width * (0.8 + 0.3 * sin(t * 11.0 + ph)) * clampf(minf(t, 1.0 - t) * 6.0 + 0.5, 0.5, 1.0)
+		var y := g.y + 0.07
+		var pl := Vector3(c.x + norm.x * w * 0.5, y, c.y + norm.y * w * 0.5)
+		var pr := Vector3(c.x - norm.x * w * 0.5, y, c.y - norm.y * w * 0.5)
+		var cl := Vector3(c.x + norm.x * w * 0.22, y + 0.012, c.y + norm.y * w * 0.22)
+		var cr := Vector3(c.x - norm.x * w * 0.22, y + 0.012, c.y - norm.y * w * 0.22)
+		if prev_l != Vector3.INF:
+			for v in [[prev_l, 0], [pl, 0], [pr, 0], [prev_l, 0], [pr, 0], [prev_r, 0]]:
+				st.set_color(Color(0.62, 0.12, 0.03))
+				st.add_vertex(v[0])
+			for v in [[prev_cl, 0], [cl, 0], [cr, 0], [prev_cl, 0], [cr, 0], [prev_cr, 0]]:
+				st.set_color(Color(1.0, 0.62, 0.14))
+				st.add_vertex(v[0])
+		prev_l = pl
+		prev_r = pr
+		prev_cl = cl
+		prev_cr = cr
+		if i % 12 == 6 and lights < 3:
+			lights += 1
+			_motes(Vector3(c.x, y + 0.5, c.y), Vector3(0.35, 0.35, 0.35), Color(1.0, 0.5, 0.15), Vector3(0, 0.4, 0), 4, 0.02)
+	var mesh := st.commit()
+	if mesh.get_surface_count() == 0:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	add_child(mi)
+	var mid := _spot({"at_xz": [(a.x + b.x) * 0.5, (a.z + b.z) * 0.5]}, "at")
+	if mid.y != -INF:
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.45, 0.14)
+		light.light_energy = 0.9
+		light.omni_range = 4.5
+		light.position = mid + Vector3(0, 0.6, 0)
+		light.add_to_group("light_sources")
+		add_child(light)
 
 
 ## The gecko home as a heap of dark rock with lava glowing between the stones (Meshy "Rocha Magma", props_meshy/magma_pile.glb): the model stands where the pool would,

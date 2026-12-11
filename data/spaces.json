@@ -1889,6 +1889,7 @@
     "species": "marsh_rat",
     "space": "X",
     "route_to": "X",
+    "route_pts": [[56.0, 14.0], [52.0, 21.0]],
     "between": true,
     "_comment": "scavenger pair at the ruin by the warm chimneys, lives off the barrow's leftovers (no faction home in r1)"
    },
@@ -1897,6 +1898,7 @@
     "species": "marsh_rat",
     "space": "X",
     "route_to": "X",
+    "route_pts": [[56.0, 14.0], [54.5, 4.0]],
     "between": true,
     "off": [
      -1.8,
@@ -1904,10 +1906,31 @@
     ]
    },
    {
+    "id": "w42",
+    "species": "marsh_rat",
+    "space": "X",
+    "route_to": "X",
+    "route_pts": [[55.0, 14.0], [59.0, 16.0]],
+    "pos_xz": [52.5, 21.5],
+    "between": true,
+    "_comment": "11.12.2026: magma slope gecko, roams the lava pools from the basin to the hollow"
+   },
+   {
+    "id": "w43",
+    "species": "marsh_rat",
+    "space": "X",
+    "route_to": "X",
+    "route_pts": [[55.0, 13.0], [52.0, 20.0]],
+    "pos_xz": [54.0, 4.0],
+    "between": true,
+    "_comment": "11.12.2026: magma slope gecko at the low end of the lava valley"
+   },
+   {
     "id": "w41",
     "species": "magma_elder",
     "space": "X",
     "route_to": "X",
+    "route_pts": [[57.0, 13.0], [54.5, 5.0], [52.0, 20.0]],
     "off": [1.5, -1.5],
     "between": true,
     "_comment": "11.12.2026: the elder of the gecko hollow (Emberback Drake model); territorial, lies by the lava pool"

@@ -10,7 +10,15 @@
    {"type": "scatter", "at": [5, 0], "role": "bone_pile", "count": 3, "radius": 1.0, "size": 0.9}
   ],
   "M": [
-   {"type": "scatter", "at": [0, 1], "role": "pebble", "count": 14, "radius": 4, "size": 0.45}
+   {"type": "scatter", "at": [0, 1], "role": "pebble", "count": 14, "radius": 4, "size": 0.45},
+   {"type": "lava", "at_xz": [45.5, 29.0], "radius": 1.9, "cracks": 7},
+   {"type": "lava", "at_xz": [52.0, 21.0], "radius": 2.4, "cracks": 8},
+   {"type": "lava", "at_xz": [55.0, 14.0], "radius": 2.0, "cracks": 6},
+   {"type": "lava", "at_xz": [54.5, 3.5], "radius": 2.6, "cracks": 8},
+   {"type": "lava_stream", "at_xz": [45.5, 29.0], "to_xz": [52.0, 21.0], "width": 0.8},
+   {"type": "lava_stream", "at_xz": [52.0, 21.0], "to_xz": [55.0, 14.0], "width": 0.9},
+   {"type": "lava_stream", "at_xz": [55.0, 14.0], "to_xz": [54.5, 3.5], "width": 0.9},
+   {"type": "lava_stream", "at_xz": [55.0, 14.0], "to_xz": [59.0, 15.5], "width": 0.7}
   ]
  },
  "r5": {
