@@ -2232,7 +2232,7 @@ func _on_nest_destroyed(node: Nest) -> void:
 	if not bool(n["rewarded"]):
 		n["rewarded"] = true
 		var share := float(Succession.cfg()["reward_mult"]) if bool(n.get("resettled", false)) else 1.0
-		GameState.run.add_xp(float(ncfg["reward_xp"]) * share)
+		GameState.run.add_xp(float(ncfg["reward_xp"]) * share, "Nest destroyed")
 		GameState.run.add_skill_points(int(float(ncfg.get("reward_skill_points", 0)) * share))
 		var loot: Array = []
 		var reward: Dictionary = def.get("nest_reward", {}).get("items", {}) if share >= 1.0 else {}
@@ -2554,6 +2554,8 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			e.set_meta("madness", float(w["madness"]))   # selkeys kerroksittain (core/madness.gd)
 		if w.has("kill_counter"):
 			e.set_meta("kill_counter", str(w["kill_counter"]))   # GameState: tappo kasvattaa laskuria (dialogin ehdot)
+		if w.has("kill_story"):
+			e.set_meta("kill_story", w["kill_story"])   # what this one carries: {story, message}, gained when the player kills it
 		e.position = home + Vector3(0, 0.1, 0)
 		if not bool(w.get("stay", false)) and _near_arrival(home, ARRIVAL_CLEAR):
 			e.position = goal + Vector3(0, 0.1, 0)   # kulkija aloittaa reittinsä toisesta päästä: saapuva pelaaja ei laskeudu sen viereen (yötyö 4.12.: isku 1,6 s saapumisesta)

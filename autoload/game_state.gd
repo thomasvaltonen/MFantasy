@@ -362,7 +362,12 @@ func _on_enemy_killed(enemy: Node) -> void:
 		_count("kills_" + str(enemy.cfg["family"]))   # lajiryhmäkohtainen kaato (taitojen avautuminen)
 	if enemy.has_meta("kill_counter") and not enemy.get("killed_by_enemy"):
 		_count(str(enemy.get_meta("kill_counter")))   # yksilön oma laskuri (data: wanderers kill_counter; dialogin ehdot)
-	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()))
+	if enemy.has_meta("kill_story") and not enemy.get("killed_by_enemy"):
+		var loot: Dictionary = enemy.get_meta("kill_story")
+		if float((world.flags.get("story", {}) as Dictionary).get(str(loot["story"]), 0.0)) < 1.0:
+			Quests.set_story(world, str(loot["story"]), 1.0)
+			Events.message.emit(str(loot["message"]), "milestone")
+	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()), "Kill")
 
 
 func _on_appraised(type_id: String) -> void:

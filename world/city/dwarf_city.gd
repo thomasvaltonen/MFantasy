@@ -437,7 +437,7 @@ static func check_history(run: RunState) -> bool:
 		if not run.discovered.has("obj_carving_" + str(h[0])):
 			return false
 	run.discovered["city_history"] = true
-	run.add_xp(HISTORY_XP, "The whole history of the city read")
+	run.add_xp(HISTORY_XP, "City history")
 	Events.message.emit("[You know now what they were told, and how they listen. Tread softly and you may pass a sleeping guardian close.]", "info")
 	return true
 

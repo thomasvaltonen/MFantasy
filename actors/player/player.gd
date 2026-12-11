@@ -726,7 +726,6 @@ func _tick_move(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not _in_water:
 		velocity.y = JUMP_SPEED
 		floor_snap_length = 0.0
-		Sfx.play("jump", 0.2)
 		Feel.dust(get_parent(), global_position, 5, 1.2)
 	elif is_on_floor() or velocity.y < 0.0:
 		floor_snap_length = 0.55
@@ -1782,7 +1781,7 @@ func _observed(key: String) -> void:
 		return
 	_observed_at[key] = now
 	if key.begins_with("m_"):
-		run.add_xp(float(a["observe_xp"]))   # toistuva tarkkailu kasvattaa vain eläviä kohteita; esineet antavat vain löytö-XP:n
+		run.add_xp(float(a["observe_xp"]), "Watching")   # toistuva tarkkailu kasvattaa vain eläviä kohteita; esineet antavat vain löytö-XP:n
 	Events.counter.emit("observations", 1.0)
 
 
@@ -2378,9 +2377,31 @@ func _try_eat() -> void:
 	_play("Interact", GoblinRig.anim_length("Interact") / _eat_time, 0.1, true)
 
 
+## A meal is left like a sleep is: by moving, attacking, dodging, jumping or pressing the same key again. Only a new press counts, so a
+## direction still held from walking up to the food does not drop it at once. The food stays where it is.
+func _cancel_eating() -> bool:
+	var pressed := ["move_left", "move_right", "move_forward", "move_back", "attack_light", "attack_heavy", "dodge", "jump", "interact"] \
+		.filter(func(a: String) -> bool: return Input.is_action_just_pressed(a))
+	if pressed.is_empty():
+		return false
+	_eat_target = null
+	_noise_override_t = 0.0
+	_anim_lock = 0.0
+	state = State.MOVE
+	if "dodge" in pressed:
+		_start_dodge()
+	elif "attack_light" in pressed:
+		_start_attack("light")
+	elif "attack_heavy" in pressed:
+		_start_attack("heavy", _ambush_candidate())
+	return true
+
+
 func _tick_eat(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
+	if _eat_t > 0.0 and _cancel_eating():
+		return
 	_eat_t += delta
 	if _eat_target == null or not is_instance_valid(_eat_target):
 		state = State.MOVE
@@ -2868,7 +2889,6 @@ func _begin_show(form_id: String) -> void:
 	_fx.global_position = global_position
 	_fx.rotation.y = facing
 	_fx.cover(_model)
-	Sfx.play("cocoon")
 	Events.evolution_phase.emit("show")
 
 
@@ -2918,7 +2938,6 @@ func _begin_reveal() -> void:
 	_play_show("rise", 0.0)
 	if _fx != null:
 		_fx.cover(_model)
-	Sfx.play("dissolve")
 	Sfx.play("evolve_reveal", 0.5)
 	Fx.flash.emit(Color(1.0, 0.92, 0.72), 0.8)
 	Fx.punch.emit(9.0)
@@ -2977,7 +2996,6 @@ func _evolution_interrupted(from_pos: Vector3) -> void:
 	_visitor_t = -1.0
 	_evo_t = 0.0
 	_end_show(true)
-	Sfx.play("dissolve")
 	_model.visible = true
 	_model.rotation.x = 0.0
 	_model.position.y = _model_y0

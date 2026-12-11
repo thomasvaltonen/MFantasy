@@ -2,6 +2,20 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Ulkomaailmalla on oma karttansa
+- Päätös (käyttäjä): luolasta löytyvä kartta näyttää vain luolan. Ulkomaailman kartta saadaan Orrinilta (ilmaiseksi sopimuksen tehneelle tai isolle muodolle, muuten 5 kiveä; hänen kaatajansa saa sen häneltä) tai kylän kauppiaalta 8 kivellä.
+- Syy: ulkomaailma on oma matkansa; kartta ansaitaan siellä.
+- Vaikutus: tallennuksessa tarinamerkki `outer_map`; vanhoissa tallennuksissa ulkomaailman kartta puuttuu, kunnes se hankitaan.
+
+## 2026-12-11 — Viestisarakkeet, XP-rivit ja evoluution äänet
+- Päätös (käyttäjä): XP-palkinnot näkyvät vain vasemmassa alakulmassa tason ja XP-palkin yläpuolella, kapeina riveinä, kokonaislukuina ja 1–2 sanan syyllä. Kummallakaan viestisarakkeella ei ole odotusaikaa; kumpikin näyttää enintään 5 riviä ja vanhin poistuu ylhäältä. Evoluutiossa ei kellomaisia eikä vetisiä ääniä (vain matala isku ja jyly). Hypyllä ei ole ääntä. Syömisen voi keskeyttää kuten levon. Isojen ilmoitusten ja vihjeiden välit puolitettiin ja Dark Sight 2 tulee 10 s aiemmin.
+- Syy: käyttäjän pelipalaute.
+- Vaikutus: korvaa 3.12. säännön, jonka mukaan tavallinen viesti odottaa tason nousun ajan; isot keskiruudun ilmoitukset jonottavat edelleen.
+
+## 2026-12-11 — Puiden juuret pois ja puulajit sekaisin
+- Päätös (käyttäjä: puut puoliksi ilmassa ja juuret vaikeuttavat kulkua): puumalleista poistettiin leviävät juuret (alkuperäiset `assets/_source/used/outdoor_trees_rooted/`, `tools/trim_tree_roots.py`), törmäys on pelkkä runko, runko upotetaan rinteessä matalimpaan kohtaan ja metsässä on kaksi puulajia.
+- Vaikutus: korvaa 4.12. "yksi puulaji" -päätöksen ja 9.12. juuritörmäyksen.
+
 ## 2026-12-11 — Ulkomaailman väki, tehtävät ja löydöt
 - Päätös (agentti, käyttäjän pyyntö kehittää alueita): yhdeksän puhujaa (Lamp Tender, Deserter, Prospector, Tenant, Gate Captain, Net Mender, Reed Cutter, Pilgrim, Caged Trapper) ja 12 tehtävää; tehtävissä teko voi olla tehty ennen tapaamista (lasketaan). Vain ihmiset puhuvat; pedot eivät.
 - Syy: jokaisella alueella pitää olla oma syy käydä siellä, ei pelkkää maisemaa.

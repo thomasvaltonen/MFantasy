@@ -4,6 +4,7 @@ extends VBoxContainer
 ## ja alueen painaminen avaa sen oman kartan. Avautuu pelaajan nykyisen alueen kartalle.
 
 const TAB_OVERVIEW := "_overview"
+const OUTER_MAP := "outer_map"   # story mark: the map of the outer country (the cave's map is the world flag "map")
 
 var player: Player
 var debug_def: Dictionary = {}   # kehitystyökalut: yksittäinen paikkamerkkikartta ilman välilehtiä
@@ -25,6 +26,14 @@ func _ready() -> void:
 	add_child(_body)
 	var hint := Label.new()
 	hint.text = "%s or Esc closes" % KeyBindings.key_name("map")
+	var here := _current_region()
+	var uncovered: bool = debug_def.is_empty() and DataDB.regions["regions"].has(here) and not covers(here)
+	if uncovered:
+		var note := Label.new()
+		note.name = "Uncovered"
+		note.text = "Your map shows only the caves." if here == str(DataDB.openworld.get("region", "")) else "Your map does not show the caves."
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(note)
 	hint.theme_type_variation = &"Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(hint)
@@ -32,12 +41,26 @@ func _ready() -> void:
 		_tabs.visible = false
 		_show_region_def(debug_def, "", true)
 		return
-	select(_current_region() if DataDB.regions["regions"].has(_current_region()) else TAB_OVERVIEW)
+	select(here if DataDB.regions["regions"].has(here) and not uncovered else TAB_OVERVIEW)
 
 
 func _current_region() -> String:
 	var w := GameState.world
 	return w.current_region if w != null else "r1"
+
+
+## The cave map covers the cave areas only; the open country needs its own.
+static func covers(region_id: String) -> bool:
+	var w := GameState.world
+	if w == null:
+		return false
+	if region_id == str(DataDB.openworld.get("region", "")):
+		return float((w.flags.get("story", {}) as Dictionary).get(OUTER_MAP, 0.0)) >= 1.0
+	return w.flags.has("map")
+
+
+static func has_any_map() -> bool:
+	return DataDB.regions["regions"].keys().any(func(id: Variant) -> bool: return covers(str(id)))
 
 
 ## Tunnetut alueet: käydyt, sekä käytyjen naapurit (ne näkyvät "tuntemattomana").
@@ -46,9 +69,9 @@ static func known_regions() -> Dictionary:
 	var w := GameState.world
 	var ids: Array = DataDB.regions["regions"].keys()
 	for id in ids:
-		if w != null and bool(w.region(str(id)).get("visited", false)):
+		if covers(str(id)) and bool(w.region(str(id)).get("visited", false)):
 			out[str(id)] = "visited"
-	if w != null and DataDB.regions["regions"].has(w.current_region) and not out.has(w.current_region):
+	if w != null and covers(w.current_region) and not out.has(w.current_region):
 		out[w.current_region] = "visited"
 	for id in out.keys().duplicate():
 		for t in DataDB.region_def(id).get("transitions", []):

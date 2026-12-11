@@ -57,7 +57,6 @@ SETS = [
     ("roar", "cc0", [(RPG + f"NPC/giant/giant{i}.wav", 3.0) for i in range(1, 6)]),
     ("notice", "cc0", [(RPG + f"NPC/shade/shade{i}.wav", 0.7) for i in (2, 4, 6, 8, 10)]),
     ("telegraph", "cc0", [(RPG + "NPC/gutteral beast/mnstr8.wav", 0.6), (RPG + "NPC/gutteral beast/mnstr6.wav", 0.6), (RPG + "NPC/shade/shade1.wav", 0.6)]),   # nouseva, lyhyt varoitus; ei samaa kuin swing_* (22.11.)
-    ("cocoon", "cc0", [(RPG + f"NPC/slime/slime{i}.wav", 1.4) for i in (1, 2, 3)]),
     ("dissolve", "cc0", [(RPG + f"NPC/slime/slime{i}.wav", 1.6) for i in (6, 8, 9)] + [(RPG + "inventory/bubble3.wav", 1.2)]),
     ("collapse", "cc0", [(RPG + "inventory/cloth-heavy.wav", 1.2), (RPG + "inventory/armor-light.wav", 1.2), (RPG + "inventory/chainmail1.wav", 1.2)]),
     ("voice_goblin", "by", [(FAN + f"Goblin_0{i}.wav", 0.9) for i in range(5)]),

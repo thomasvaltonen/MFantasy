@@ -1,7 +1,7 @@
 {
  "_comment": "Luontevat järjestelmävihjeet oikean alakulman lokiin (ui/hints.gd): kukin kerran per peli. when = Conditions-ehtokieli (counter/skill) tai state: pouch:<esine>, near:<esine>, hungry, low_hp, skill_points, carrying, wandering (ensimmäisen evoluution jälkeen `wander_s` ilman uutta kokemusta). {näppäin} korvataan näppäimen nimellä.",
- "gap_s": 45.0, "quiet_s": 20.0, "wander_s": 90.0,
- "opening": {"_comment": "Opening guide (ui/start_guide.gd): lines appear where the player has gone. Seconds and metres, guesses. danger_species: the guard the guide warns about (the first-encounter lesson skips it).", "line_gap_s": 1.0, "min_line_s": 3.0, "explore_s": 15.0, "inspect_hint_s": 20.0, "sneak_wait_s": 45.0, "sneak_move_s": 6.0, "sneak_tip_s": 8.0, "before_evolve_s": 4.0, "food_range": 3.5, "danger_species": "glow_spider", "danger_range": 19.0, "after_look_s": 6.0},
+ "gap_s": 22.5, "quiet_s": 10.0, "wander_s": 90.0,
+ "opening": {"_comment": "Opening guide (ui/start_guide.gd): lines appear where the player has gone. Seconds and metres, guesses. danger_species: the guard the guide warns about (the first-encounter lesson skips it).", "line_gap_s": 0.5, "min_line_s": 3.0, "explore_s": 15.0, "inspect_hint_s": 20.0, "sneak_wait_s": 45.0, "sneak_move_s": 6.0, "sneak_tip_s": 8.0, "before_evolve_s": 4.0, "food_range": 3.5, "danger_species": "glow_spider", "danger_range": 19.0, "after_look_s": 6.0},
  "first_encounter": {
   "_comment": "First creature met (ui/instinct.gd): it is busy and looking away; a short instinct line with a key cap appears only for what the player has not done yet. Ranges in metres, times in seconds.",
   "range": 20.0, "max_rank": 3.0, "group_radius": 8.0, "calm_s": 45.0, "touch_range": 1.1, "loud_range": 5.0, "leave_range": 30.0,

@@ -596,7 +596,7 @@
       "reason": "patrol",
       "stay": true,
       "temper": "passive",
-      "kill_counter": "hideout_bandits",
+      "kill_counter": "hideout_bandits", "kill_story": {"story": "outer_map", "message": "[Orrin carried a map of the outer country. M opens it.]"},
       "talk": {
        "dialogue": "hideout_orrin",
        "name": "Orrin"

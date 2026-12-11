@@ -51,6 +51,32 @@ func test_eating_pickup_restores_hunger_and_counts() -> void:
 	assert_false(is_instance_valid(pk) and not pk.is_queued_for_deletion(), "syöty esine katoaa (kohde %s, etäisyys %.2f)" % [str(player._eat_target), player.global_position.distance_to(pk.global_position) if is_instance_valid(pk) else -1.0])
 
 
+func test_a_meal_can_be_left_like_a_sleep() -> void:
+	var run: RunState = GameState.run
+	run.hunger = 20.0
+	for other in get_tree().get_nodes_in_group("pickups"):
+		if other.global_position.distance_to(player.global_position) < 3.0:
+			other.free()
+	var pk := Pickup.spawn(room, "raw_meat", player.global_position + Vector3(0.5, 0, 0))
+	for key in ["move_back", "interact"]:
+		Input.action_press("interact")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("interact")
+		assert_eq(player.state, Player.State.EAT)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_press(key)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release(key)
+		assert_ne(player.state, Player.State.EAT, "%s keskeyttää syömisen" % key)
+		assert_true(is_instance_valid(pk) and not pk.is_queued_for_deletion(), "ruoka jää syömättä")
+		player.global_position = pk.global_position - Vector3(0.5, 0, 0)
+		await get_tree().physics_frame
+	assert_almost_eq(run.hunger, 20.0, 1.0)
+
+
 func test_taking_a_hit_cancels_eating() -> void:
 	var run: RunState = GameState.run
 	run.hunger = 20.0

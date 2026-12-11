@@ -79,7 +79,7 @@ func interact(_player: Node) -> void:
 		if not st.is_empty():
 			st["opened"] = true
 		if GameState.run != null and kind == "chest":
-			GameState.run.add_xp(float(cfg.get("xp", 0)))
+			GameState.run.add_xp(float(cfg.get("xp", 0)), "Chest")
 			GameState.run.add_skill_points(int(cfg.get("skill_points", 0)))
 		Events.counter.emit("chests_opened", 1.0)
 		if kind == "cache" or str(st.get("room", "")) != "":

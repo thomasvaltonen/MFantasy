@@ -161,14 +161,19 @@ func kill_xp(species: String, base: float) -> float:
 	return base
 
 
-func add_xp(amount: float, description := "") -> void:
+## XP is shown in whole numbers only: the fraction of a reward is held back and added to the next one, so the numbers shown still sum to what was gained.
+var _xp_unshown := 0.0
+
+
+## `reason` is one or two words shown with the gain ("Kill +4 XP"): every XP line says why it came.
+func add_xp(amount: float, reason := "Experience") -> void:
 	progression.add_xp(amount)
 	if amount > 0.0:
-		var gained := "+%s XP" % String.num(amount, 2) if amount >= 0.01 else "<0.01 XP gained"
-		var text := gained if description.is_empty() else "%s. %s" % [description, gained]
-		message.emit(text, "xp")
-	elif not description.is_empty():
-		message.emit(description, "info")
+		_xp_unshown += amount
+		var whole := floorf(_xp_unshown + 0.001)
+		_xp_unshown = maxf(0.0, _xp_unshown - whole)
+		if whole >= 1.0:
+			message.emit("%s +%d XP" % [reason, int(whole)], "xp")
 	_check_evolution_ready()
 
 
@@ -188,7 +193,7 @@ func discover(type_id: String, entry_id := "") -> bool:
 	if form_id == "goblin_baby" and not discovered.has("baby_first_discovery"):
 		discovered["baby_first_discovery"] = true
 		xp = maxf(xp, float(balance["progression"]["baby_first_discovery_xp"]))   # vauvan ensimmäinen tutkiminen opettaa eniten (käyttäjän linja 3.12.)
-	add_xp(xp, "New discovery: %s inspected" % tier)
+	add_xp(xp, {"creature": "New creature", "observation": "Observation", "object": "New item"}[tier])
 	return true
 
 
@@ -359,12 +364,12 @@ func _on_unlocked(id: String) -> void:
 
 
 func _award_skill_learning_xp() -> void:
-	add_xp(float(balance["progression"].get("skill_learn_xp", 0.0)))
+	add_xp(float(balance["progression"].get("skill_learn_xp", 0.0)), "New skill")
 
 
 func _on_skill_leveled(id: String, lvl: int) -> void:
 	message.emit("[%s rose to level %d]" % [name_of(id), lvl], "skill")
-	add_xp(float(balance["progression"].get("skill_level_xp", 0.0)) * float(lvl))   # taidon paraneminen antaa pelaajalle kokemusta (taso x vakio)
+	add_xp(float(balance["progression"].get("skill_level_xp", 0.0)) * float(lvl), "Skill up")   # taidon paraneminen antaa pelaajalle kokemusta (taso x vakio)
 	changed.emit()
 
 

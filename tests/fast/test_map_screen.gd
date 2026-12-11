@@ -9,6 +9,7 @@ func _explore_gates(rid: String) -> void:
 
 func before_each() -> void:
 	GameState.new_world(77)
+	GameState.world.flags["map"] = true
 	GameState.world.current_region = "r1"
 	GameState.world.region("r1")["visited"] = true
 	_explore_gates("r1")
@@ -71,6 +72,33 @@ func test_overview_card_opens_the_region_map() -> void:
 	assert_eq(ms.tab, "r2")
 	var mv := ms.find_children("*", "MapView", true, false)[0] as MapView
 	assert_false(mv.show_player, "pelaajan nuoli vain nykyisellä alueella")
+
+
+func test_the_cave_map_does_not_show_the_open_country() -> void:
+	var outside := str(DataDB.openworld["region"])
+	GameState.world.region(outside)["visited"] = true
+	GameState.world.current_region = outside
+	assert_false(MapScreen.known_regions().has(outside), "luolan kartta ei kata ulkomaailmaa")
+	var ms := MapScreen.new()
+	ms.size = Vector2(1000, 700)
+	add_child_autofree(ms)
+	await get_tree().process_frame
+	assert_eq(ms.tab, MapScreen.TAB_OVERVIEW)
+	assert_not_null(ms.get_node_or_null("Uncovered"), "kerrotaan, miksi ulkoalue puuttuu")
+	Quests.set_story(GameState.world, MapScreen.OUTER_MAP, 1.0)
+	assert_eq(MapScreen.known_regions().get(outside), "visited")
+	GameState.world.flags.erase("map")
+	assert_true(MapScreen.has_any_map())
+	assert_ne(MapScreen.known_regions().get("r1"), "visited", "ulkomaailman kartta ei kata luolaa")
+
+
+func test_the_outer_map_can_be_had_from_orrin_or_bought() -> void:
+	for source in [["hideout_orrin", "bandit_deal", 0], ["village_keeper", "", 8]]:
+		var nodes: Dictionary = DataDB.dialogue["dialogues"][source[0]]["nodes"]
+		var node: Dictionary = nodes["map" if source[0] == "hideout_orrin" else "maps"]
+		var gives := (node["choices"] as Array).filter(func(c: Dictionary) -> bool:
+			return (c.get("do", []) as Array).any(func(e: Dictionary) -> bool: return str(e.get("story", "")) == MapScreen.OUTER_MAP))
+		assert_gt(gives.size(), 0, "%s antaa kartan" % source[0])
 
 
 func test_map_shows_only_explored_cells() -> void:

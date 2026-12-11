@@ -87,7 +87,7 @@ static func simulate_run(rng: RandomNumberGenerator, archetype: String, max_minu
 		var ratio := CombatMath.threat_ratio(player_hp, run.stat("attack"), CombatMath.defense(run.stat("defense"), run.mod("defense_add")), run.mod("damage_mult"), float(m["max_hp"]), enemy_damage)
 		var speed := Survival.attack_speed_factor(Survival.attack_cycle(m))
 		var threat := Survival.threat_label(ratio * speed)
-		run.add_xp(run.kill_xp(type_id, Survival.additive_kill_xp(float(m["xp"]), 1.0, threat)))
+		run.add_xp(run.kill_xp(type_id, Survival.additive_kill_xp(float(m["xp"]), 1.0, threat)), "Kill")
 		res["kills"] = int(res["kills"]) + 1
 		t += TRAVEL_S + fight_time + dmg_taken * 0.5  # lepo haavojen jälkeen
 		# evoluutio heti kun mahdollista; valinta arkkityypin mukaan

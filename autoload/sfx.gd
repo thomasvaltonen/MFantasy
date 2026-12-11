@@ -45,7 +45,6 @@ func _ready() -> void:
 	Events.took_damage.connect(func(_t: String, _a: float) -> void: play("hurt"))
 	Events.dodged.connect(func() -> void: play("dodge"))
 	Events.ate.connect(func() -> void: play("eat"))
-	Events.evolved.connect(func(_f: String) -> void: play("evolve"))
 	Events.enemy_killed.connect(func(_e: Node) -> void: play("kill", 0.2))
 	Events.player_died.connect(_on_player_died)
 	Events.appraisal_report.connect(func(_l: Array) -> void: play("paper_rustle", 0.3))
@@ -161,7 +160,6 @@ func _build() -> void:
 	_streams["levelup"] = _arp([523.25, 659.25, 783.99, 1046.5], 0.11)
 	_streams["chime"] = _arp([659.25, 987.77], 0.16)
 	_streams["skill"] = _arp([440.0, 554.37], 0.09)
-	_streams["evolve"] = _arp([196.0, 246.94, 329.63, 392.0, 493.88, 659.25], 0.14)
 	_streams["drip"] = _mix(_tone(0.16, 2100.0, 1200.0, 0.45, 26.0), _tone(0.3, 900.0, 700.0, 0.12, 9.0))
 	_streams["ambient"] = _ambient_loop()
 

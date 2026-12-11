@@ -5,10 +5,12 @@ extends CanvasLayer
 const BAR_W := 240.0   # palkin sisäleveys (noir-HUD)
 const BAR_H := 18.0   # palkin korkeus kehyksineen (paksu: täyttöväri erottuu kehyksestä)
 const BAR_FRAME := 3.0
-const LOG_MAX := 3
+const LOG_MAX := 5   # per column; the oldest leaves from the top
 const LOG_FONT := 21
 const LOG_FONT_BIG := 24
 const LOG_WIDTH := 460.0
+const XP_FEED_WIDTH := 170.0
+const XP_FEED_FONT := 18
 const LOG_LIFETIME := 12.0
 
 var player: Player
@@ -25,6 +27,7 @@ var _level_num: Label
 var _points_label: Label
 var _cap_label: Label
 var _log_box: VBoxContainer
+var _xp_feed: VBoxContainer   # XP gains, above the level, title and XP bar in the bottom-left corner
 var _quiet_t := 0.0   ## aika siitä, kun ruudulla viimeksi oli jotain luettavaa (vihjeet odottavat hiljaista hetkeä)
 var _bottom_center: VBoxContainer
 var _top_center: VBoxContainer
@@ -181,6 +184,11 @@ func _ready() -> void:
 	var xp_row := _noir_row(sb, "XP", Noir.XP_LABEL, Noir.XP_BAR)
 	_xp_fill = xp_row["fill"]
 	_xp_text = xp_row["text"]
+	_xp_feed = VBoxContainer.new()
+	_xp_feed.name = "XpFeed"
+	_xp_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sb.add_child(_xp_feed)
+	sb.move_child(_xp_feed, 0)
 	# Alakeskusta: kehote ja pikanäppäimet samassa pystykontainerissa
 	_bottom_center = VBoxContainer.new()
 	_bottom_center.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -379,6 +387,8 @@ func _apply_modal_visibility() -> void:
 		var c := _root.get_node_or_null(n) as Control
 		if c != null:
 			c.visible = show_hud
+	if _xp_feed != null:
+		_xp_feed.visible = show_hud
 
 
 ## Palkin täyttö: valkoinen liukuma-tekstuuri (ylhäältä tummuva), väri self_modulate-värityksellä; leveyttä muutetaan `size.x`:llä.
@@ -458,7 +468,8 @@ func _on_message(text: String, kind: String) -> void:
 	if kind == "milestone" or kind == "skill":
 		_announce_q.append({"kind": kind, "text": text})   # isot hetket jonoon: yksi kerrallaan, hiljainen hetki välissä
 		return
-	if _level_pending() or (kind == "xp" and get_tree().paused):
+	# The two message columns have no cooldown (user 11.12.): a line shows the moment it is sent. XP alone waits while a menu has the game paused.
+	if kind == "xp" and get_tree().paused:
 		_pending_log.append([text, kind])
 		return
 	_post_message(text, kind)
@@ -478,17 +489,12 @@ func _level_first(text: String) -> void:
 		for t in _milestone_waiting:
 			_announce_q.append({"kind": "milestone", "text": str(t)})
 		_milestone_waiting.clear()
-	for it in _log_items.duplicate():   # saman hetken (sama kehys) tavallinen viesti siirtyy tason nousun jälkeen
-		if int(it.get("frame", -1)) == Engine.get_process_frames():
-			_pending_log.append([str(it["label"].text), str(it.get("kind", "info"))])
-			_log_items.erase(it)
-			it["label"].queue_free()
 	_breather_t = 0.0
 	_post_message(text, "levelup")
 	_breather_t = ANNOUNCE_BREATHER_S
 
 
-var _pending_log: Array = []   ## Log entries waiting for the level-up banner or a paused menu to clear.
+var _pending_log: Array = []   ## XP lines waiting for a paused menu to close.
 
 
 func _level_pending() -> bool:
@@ -499,7 +505,8 @@ func _level_pending() -> bool:
 
 func _post_message(text: String, kind: String) -> void:
 	spoke()   # viivästetyt virstanpylväät tulevat tänne vasta näkyessään
-	# Tasot ja virstanpylväät näytetään vain ruudun keskellä; muut tärkeät viestit kevyenä nauhana oikeassa alakulmassa (väri vain merkityksellä).
+	# Tasot ja virstanpylväät näytetään vain ruudun keskellä, XP-palkinnot vain tason ja XP-palkin yläpuolella vasemmassa alakulmassa;
+	# muut tärkeät viestit kevyenä nauhana oikeassa alakulmassa (väri vain merkityksellä).
 	if kind == "levelup" or kind == "milestone":
 		if kind == "levelup":
 			_celebrate_level()
@@ -520,15 +527,20 @@ func _post_message(text: String, kind: String) -> void:
 		color = Color(1.0, 0.5, 0.42)
 	elif important:
 		color = UiStyle.GOLD
-	var plate := BandLabel.new(LOG_FONT_BIG if important else LOG_FONT, color, 0.62, LOG_WIDTH)
+	var xp := kind == "xp"
+	var plate := BandLabel.new(XP_FEED_FONT if xp else (LOG_FONT_BIG if important else LOG_FONT), color, 0.62, XP_FEED_WIDTH if xp else LOG_WIDTH)
+	if xp:
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # not stretched to the width of the bars below
 	plate.use_notice_text_size()
 	plate.hide_when_empty = false
-	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	plate.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if xp else HORIZONTAL_ALIGNMENT_RIGHT
 	plate.text = text
-	_log_box.add_child(plate)
+	(_xp_feed if xp else _log_box).add_child(plate)
 	_log_items.append({"label": plate, "age": -8.0 if kind == "hint" else 0.0, "frame": Engine.get_process_frames(), "kind": kind})   # vihje ehditään lukea
-	while _log_items.size() > LOG_MAX:
-		var old: Dictionary = _log_items.pop_front()
+	var column := _log_items.filter(func(it: Dictionary) -> bool: return (str(it.get("kind", "")) == "xp") == xp)
+	while column.size() > LOG_MAX:
+		var old: Dictionary = column.pop_front()
+		_log_items.erase(old)
 		old["label"].queue_free()
 	if kind == "highlight":
 		Sfx.play("ui_reward", 0.5)
@@ -612,22 +624,27 @@ var _milestone_box: VBoxContainer
 
 ## Ilmoitusjono: isot hetket (tason nousu, uusi taito, virstanpylväs) näytetään yksi kerrallaan tapahtumisjärjestyksessä, ja jokaisen jälkeen
 ## on hiljainen hetki (`ANNOUNCE_BREATHER_S`). Hätäviesti ohittaa jonon ja pysäyttää sen näkyessään. Evoluutiokehote tulee vasta jonon jälkeen.
-const ANNOUNCE_BREATHER_S := 1.5
+const ANNOUNCE_BREATHER_S := 0.75
 var _announce_q: Array = []
 var _breather_t := 0.0
 
 
+func _flush_pending_log() -> void:
+	if _pending_log.is_empty() or get_tree().paused:
+		return
+	for m in _pending_log:
+		_post_message(str(m[0]), str(m[1]))
+	_pending_log.clear()
+
+
 func _update_announcements(delta: float) -> void:
+	_flush_pending_log()   # before the big announcements: their cooldown does not hold the columns
 	if _showing_big():
 		_breather_t = ANNOUNCE_BREATHER_S
 		return
 	if _breather_t > 0.0:
 		_breather_t -= delta
 		return
-	if not _pending_log.is_empty() and not _level_pending():
-		for m in _pending_log:
-			_post_message(str(m[0]), str(m[1]))
-		_pending_log.clear()
 	if not _announce_q.is_empty() and not _queue_held():
 		var a: Dictionary = _announce_q.pop_front()
 		_post_message(str(a["text"]), "levelup" if a["kind"] == "levelup" else "milestone")
@@ -1062,8 +1079,7 @@ func _toggle_map() -> void:
 		return
 	if _menu.visible or _evo_menu.visible or (_loot != null and is_instance_valid(_loot)):
 		return
-	var w := GameState.world
-	if debug_map_def.is_empty() and (w == null or not w.flags.has("map")):
+	if debug_map_def.is_empty() and not MapScreen.has_any_map():
 		Sfx.play("ui_error")
 		Events.message.emit("[You have no map.]", "warn")
 		return

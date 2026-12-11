@@ -1027,6 +1027,40 @@
        "goto": "refuse"
       },
       {
+       "text": "Do you sell maps?",
+       "goto": "maps",
+       "when": {
+        "all": [
+         {
+          "story": "outer_map",
+          "eq": 0
+         },
+         {
+          "all": [
+           {
+            "time": "night",
+            "eq": 0
+           },
+           {
+            "all": [
+             {
+              "flag": "hooded",
+              "gte": 1
+             },
+             {
+              "not": {
+               "flag": "village_wary",
+               "gte": 1
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
        "text": "The news.",
        "goto": "news"
       },
@@ -1576,6 +1610,35 @@
     "hideout_goods_done": {
      "text": "Then it is done. I will not light a candle for them. Take this, and come to me first when you want anything.",
      "choices": [
+      {
+       "text": "Back.",
+       "goto": "start"
+      }
+     ]
+    },
+    "maps": {
+     "text": "One. My late partner drew it, road by road. Eight stones, and I do not haggle over the dead.",
+     "choices": [
+      {
+       "text": "Eight stones.",
+       "when": {
+        "pouch": "mineral",
+        "gte": 8
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 8
+        },
+        {
+         "story": "outer_map",
+         "set": 1
+        },
+        {
+         "message": "[You have a map of the outer country. M opens it.]"
+        }
+       ]
+      },
       {
        "text": "Back.",
        "goto": "start"
@@ -4302,6 +4365,14 @@
        "goto": "why"
       },
       {
+       "text": "What is that map on your crate?",
+       "goto": "map",
+       "when": {
+        "story": "outer_map",
+        "eq": 0
+       }
+      },
+      {
        "text": "Leave."
       }
      ]
@@ -4378,6 +4449,87 @@
       },
       {
        "text": "Not like this.",
+       "goto": "start"
+      }
+     ]
+    },
+    "map": {
+     "text": "Every road between here and the city walls, and the places a careful man goes round. Five stones and it is yours.",
+     "alt": [
+      {
+       "when": {
+        "story": "bandit_deal",
+        "gte": 1
+       },
+       "text": "Every road between here and the city walls. A partner should know where the carts come from. Take it."
+      },
+      {
+       "when": {
+        "stat": "size",
+        "gte": 1.6
+       },
+       "text": "The map? Take it! Take it and point yourself at somewhere else."
+      }
+     ],
+     "choices": [
+      {
+       "text": "Take the map.",
+       "when": {
+        "any": [
+         {
+          "story": "bandit_deal",
+          "gte": 1
+         },
+         {
+          "stat": "size",
+          "gte": 1.6
+         }
+        ]
+       },
+       "do": [
+        {
+         "story": "outer_map",
+         "set": 1
+        },
+        {
+         "message": "[You have a map of the outer country. M opens it.]"
+        }
+       ]
+      },
+      {
+       "text": "Five stones, then.",
+       "when": {
+        "all": [
+         {
+          "story": "bandit_deal",
+          "eq": 0
+         },
+         {
+          "stat": "size",
+          "lt": 1.6
+         },
+         {
+          "pouch": "mineral",
+          "gte": 5
+         }
+        ]
+       },
+       "do": [
+        {
+         "take": "mineral",
+         "count": 5
+        },
+        {
+         "story": "outer_map",
+         "set": 1
+        },
+        {
+         "message": "[You have a map of the outer country. M opens it.]"
+        }
+       ]
+      },
+      {
+       "text": "Back.",
        "goto": "start"
       }
      ]

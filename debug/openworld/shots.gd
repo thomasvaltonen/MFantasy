@@ -82,6 +82,7 @@ func _ready() -> void:
 	for arg: String in args:
 		if arg.begins_with("map"):   # the world map; map_all reveals everything, map walks a few routes first
 			GameState.world.flags["map"] = true
+			Quests.set_story(GameState.world, MapScreen.OUTER_MAP, 1.0)
 			for road in s.layout.roads:
 				if arg == "map_all" or str(road["id"]) in ["camp_path", "ford_path", "capital_road"]:
 					var pts: PackedVector3Array = road["points"]

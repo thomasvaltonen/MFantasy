@@ -1,0 +1,11 @@
+{
+ "data/audio.json": {
+  "required": [
+   "cocoon"
+  ],
+  "gain_db": {
+   "jump": -9.0,
+   "cocoon": -2.0
+  }
+ }
+}

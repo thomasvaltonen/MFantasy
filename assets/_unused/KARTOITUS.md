@@ -64,6 +64,9 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/beasts/`, `--import`.
 
 `roots.png`, `burrow_mound.png`, `dirt_burst.png`. Käyttäjä: juuret ja kaivautuminen tarvitsevat 3D-muodon; korvattu koodissa rakennetulla geometrialla (`actors/player/root_fx.gd`, `actors/enemies/burrow_mound.gd`). Palautus: siirrä takaisin `assets/vfx/`-kansioon ja tee `Flipbook`-kutsu.
 
+### sfx/ (hypyn ja evoluution kotelon äänet, siirretty 11.12.2026)
+Käyttäjän palaute 11.12.: hyppyääni pois, ja evoluution äänistä pois kellomaiset ja vetiset. `jump_*` (hypyn ponnistus, oma synteesi) ja `cocoon_*` (limaääni evoluution alussa, CC0 RPG Sound Pack). Palautus: tiedostot takaisin kansioon `assets/audio/sfx/`, `poistetut_datarivit.json`:n rivit `data/audio.json`:iin ja soittokutsut `actors/player/player.gd`:hen.
+
 ## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-10)
 
 Yhteensä 324 tiedostoa, 88 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.

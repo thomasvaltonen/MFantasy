@@ -234,11 +234,6 @@ def pickup_item(rng):
     return v * env(n, 0.002, 0.05)
 
 
-def jump(rng):
-    n, t = _t(0.18)
-    return band_noise(n, 300, 1800, rng) * np.sin(np.clip(t / 0.18, 0, 1) * np.pi) ** 2 * env(n, 0.01, 0.05)
-
-
 def land(rng):
     n, t = _t(0.22)
     return (_thump(t, 130, 55, 0.04) + band_noise(n, 200, 1600, rng) * np.exp(-t / 0.035)) * env(n, 0.001, 0.06)
@@ -257,10 +252,7 @@ def skill_ready(rng):
 def evolve_reveal(rng):
     n, t = _t(2.2)
     v = _thump(t, 110, 32, 0.45) * 1.3 + band_noise(n, 80, 900, rng) * np.exp(-t / 0.35)
-    for k, f in enumerate((196.0, 293.7, 392.0, 587.3)):   # a rising open chord
-        a = k * 0.11
-        v += np.sin(TAU_ * f * t) * np.where(t > a, np.exp(-(t - a) / 0.8), 0) * np.clip((t - a) / 0.08, 0, 1) * 0.28
-    return v * env(n, 0.003, 0.6)
+    return v * env(n, 0.003, 0.6)   # a deep strike and its rumble only: no chord, which rang like bells (user 11.12.)
 
 
 def area_arrive(rng):
@@ -270,7 +262,7 @@ def area_arrive(rng):
     return (v * 0.4 + band_noise(n, 200, 900, rng) * 0.2) * swell * env(n, 0.1, 0.4)
 
 
-SYNTH = [("talk", talk, 3, 171), ("pickup_item", pickup_item, 2, 173), ("jump", jump, 2, 179), ("land", land, 3, 181), ("denied", denied, 1, 191),
+SYNTH = [("talk", talk, 3, 171), ("pickup_item", pickup_item, 2, 173), ("land", land, 3, 181), ("denied", denied, 1, 191),
          ("skill_ready", skill_ready, 1, 193), ("evolve_reveal", evolve_reveal, 1, 197), ("area_arrive", area_arrive, 1, 199), ("hit_flesh", hit_flesh, 3, 101), ("hit_shell", hit_shell, 3, 103), ("hit_bone", hit_bone, 3, 107), ("hit_stone", hit_stone, 3, 109),
          ("hit_spirit", hit_spirit, 3, 113), ("hit_heavy", hit_heavy, 2, 127), ("cast_fire", cast_fire, 1, 131), ("burst_fire", burst_fire, 2, 137),
          ("spit_venom", spit_venom, 2, 139), ("splash_venom", splash_venom, 2, 149), ("root_burst", root_burst, 2, 151),
