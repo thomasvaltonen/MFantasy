@@ -480,7 +480,7 @@
  },
  "pursuit": {
   "_comment": "Memory and searching after a chase (actors/enemies/pursuit.gd). Only the listed regions use it: new behaviour goes to the starting area first.",
-  "regions": ["r1"],
+  "regions": ["r1", "r2"],
   "arrive_m": 1.3,
   "blind_max_s": 6.0,
   "look_s": 1.2,
