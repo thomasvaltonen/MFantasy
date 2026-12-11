@@ -4,7 +4,7 @@ Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vai
 
 ## 2026-12-11 — Toinen pelikierros: tulipallo, rynnäkkö, Silent Cleftin portti
 Päätös: (1) Heimon jäsenlistan jättiläislajia ei synnytetä (jättiläinen on jo alueella). (2) Tulipallo: vahinko 3 + magia x 0,55 (ennen 4 + magia), räjähdyksen sivuosuma 45 %, säde 1,6 m; kaikki 16 m:n sisällä räjähdyksestä tai ampujasta lähtevät perään 10 s ajan reviirirajoista välittämättä; pelaajan lyömä vihollinen samoin 6 s. (3) Rynnäkkö: lataus 0,85 s, nopeus 11, suunta lukittuu 85 %:ssa liikkeen ennakoinnilla, kaartaa 35 astetta/s. (4) Silent Cleftin porttisalin Moss Golem siirretty tyynelle altaalle (Still Pool), porttikorttelin kahdesta Young Golemista jäljellä yksi nukkuva.
-(5) Käyttäjä: vuorokausi 30 % nopeammaksi; pelitunti 90 -> 69 s, vuorokausi 36 -> noin 28 min.
+(5) Käyttäjä: vuorokausi 30 % nopeammaksi; pelitunti 90 -> 69 s, vuorokausi 36 -> noin 28 min. Myöhemmin samana päivänä käyttäjä: vuorokausi 20 min (pelitunti 50 s).
 Vaikutus: tasapaino pelitestaamatta. Puolenpäivän tallennussääntö ennallaan (tallennuksia tulee nyt tiheämmin).
 
 ## 2026-12-11 — Pesän tehtävällä oleva vartija ja äänien pituusraja
