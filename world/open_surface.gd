@@ -471,7 +471,8 @@ func _scatter_trees(rng: RandomNumberGenerator, origin: Vector2) -> Array:
 			var size := float(_tree_info[id][0]) * lerpf(float(sc[0]), float(sc[1]), stretch) * (1.0 + cover * 0.2)
 			if layout.road_at(q.x, q.y).x < 4.0 + size * 0.17:
 				continue   # big crowns have big roots: keep them off the way
-			trees.append([id, Vector3(q.x, y, q.y), size, yaw])
+			var foot := Outdoor.tree_foot(id, size, Vector3(q.x, y, q.y), func(hx: float, hz: float) -> Variant: return layout.height(hx, hz))
+			trees.append([id, Vector3(q.x, y, q.y), size, yaw, foot])
 	return trees
 
 
@@ -549,7 +550,11 @@ func _scatter_rocks(rng: RandomNumberGenerator, origin: Vector2, present: Array,
 			var yaw := rng.randf() * TAU
 			if biomes.at(q.x, q.y) != biome or layout.owned_elsewhere(q.x, q.y, -2.0) or not layout.clear_spot(q.x, q.y, 4.0 + size * 1.8, 1.0):
 				continue
-			rocks.append([Vector3(q.x, layout.height(q.x, q.y), q.y), size, yaw, str(def.get("tint", ""))])
+			var low := layout.height(q.x, q.y)
+			for k in 4:   # a boulder on a slope rests on its downhill edge, not on its middle
+				var edge := q + Vector2.from_angle(TAU * k / 4.0) * size * 0.8
+				low = minf(low, layout.height(edge.x, edge.y) + size * 0.15)
+			rocks.append([Vector3(q.x, low, q.y), size, yaw, str(def.get("tint", ""))])
 			placed += 1
 	return rocks
 
@@ -639,11 +644,11 @@ func _publish(key: Vector2i, p: Vector2) -> bool:
 	for t in data["trees"]:
 		var id: String = t[0]
 		var size: float = t[2]
-		var xf := Transform3D(Basis(Vector3.UP, t[3]).scaled(Vector3.ONE * size), (t[1] as Vector3) + Vector3.UP * (float(_tree_info[id][1]) * size - 0.12))
+		var xf := Transform3D(Basis(Vector3.UP, t[3]).scaled(Vector3.ONE * size), Vector3((t[1] as Vector3).x, float(t[4]) + float(_tree_info[id][1]) * size, (t[1] as Vector3).z))
 		if not per.has(id):
 			per[id] = []
 		(per[id] as Array).append(xf)
-		trunks.append([id, t[1], size, xf])
+		trunks.append([id, t[1], size])
 	for id in per:
 		node.add_child(ForestRoute.vegetation_batch(_tree_mesh[id], per[id], 215.0, true))
 	for flora_key: String in data["flora"]:
@@ -715,13 +720,12 @@ func _add_trunks(node: Node3D) -> void:
 		b.collision_layer = 1
 		var cs := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
-		cyl.radius = clampf(size * 0.035, 0.22, 1.1)
+		cyl.radius = Outdoor.trunk_radius(id, size)
 		cyl.height = minf(size, 20.0)
 		cs.shape = cyl
 		cs.position.y = cyl.height * 0.5
 		b.add_child(cs)
 		b.position = t[1]
-		TreeRoots.attach(b, id, t[3])
 		holder.add_child(b)
 	node.add_child(holder)
 
@@ -767,7 +771,7 @@ func _update_content(pos: Vector3) -> void:
 			var node := OutdoorDiscovery.new()
 			node.position = ground(at.x, at.y)
 			node.configure(id, entry, _world)
-			node.recorded.connect(_reward.bind("New discovery"))
+			node.recorded.connect(_reward.bind("Discovery"))
 			add_child(node)
 			_sites_live[id] = node
 		elif d > SITE_OUT and _sites_live.has(id):
@@ -875,7 +879,7 @@ func _update_areas(pos: Vector3) -> void:
 		if not _world.flags["open_areas"].has(a["id"]):
 			_world.flags["open_areas"][a["id"]] = true
 			Events.message.emit("[%s]" % a["name"], "highlight")
-			_reward("New place found")
+			_reward("New place")
 
 
 # --- Far view ----------------------------------------------------------------------------

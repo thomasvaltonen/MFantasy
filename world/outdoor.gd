@@ -7,7 +7,7 @@ extends Node3D
 const NATURE := "res://assets/glTF/"
 const MESHY := "res://assets/outdoor_meshy/"   # Meshy-mallit (data/outdoor_assets.json: koko, rooli, törmäys)
 const GRASS := ["Grass_Wispy_Short", "Grass_Common_Short"]   ## vain matala ruoho (4.12.: korkeat tupsut ja saniaiset näyttivät pensasmatolta)
-const FOREST_TREE := "ancient_broad_oak"   ## 4.12. käyttäjä: yksi puulaji, yhtenäinen metsä (ei lajien sekamelskaa)
+const FOREST_TREE := "ancient_broad_oak"   ## the old forest's own oak; the straight-trunked upright_oak grows among them
 const SMALL := ["Bush_Common", "Bush_Common_Flowers", "Flower_3_Group", "Flower_4_Group", "Rock_Medium_1", "Rock_Medium_2", "Mushroom_Common"]
 
 var sdf: CaveSdf
@@ -276,6 +276,25 @@ static func _base_offset(path: String) -> float:
 	return -m.get_aabb().position.y if m != null else 0.0
 
 
+## Collision radius of a tree's trunk, which is also how far its base spreads
+## (data/outdoor_assets.json "trunk": radius per metre of height; the root fans are cut off by tools/trim_tree_roots.py).
+static func trunk_radius(id: String, size: float) -> float:
+	return clampf(size * float(asset_defs()[id].get("trunk", 0.035)), 0.22, 3.8)
+
+
+## The height to stand a tree at: the lowest ground under its trunk, so that no side of it hangs in the air on a slope.
+## `height` takes (x, z) and returns the ground height, or null where there is none.
+static func tree_foot(id: String, size: float, at: Vector3, height: Callable) -> float:
+	var r := trunk_radius(id, size)
+	var low := at.y
+	for k in 6:
+		var a := TAU * k / 6.0
+		var h: Variant = height.call(at.x + cos(a) * r, at.z + sin(a) * r)
+		if h != null:
+			low = minf(low, float(h))
+	return maxf(low, at.y - r - 0.5) - 0.2
+
+
 static func _mesh_of(path: String) -> Mesh:
 	if _mesh_cache.has(path):
 		return _mesh_cache[path]
@@ -328,7 +347,7 @@ func _add_mmi(mesh: Mesh, xforms: Array, shadows: bool, vis_begin: float, vis_en
 	add_child(mmi)
 
 
-func _trunk(pos: Vector3, radius: float, height: float, id: String, visual: Transform3D) -> void:
+func _trunk(pos: Vector3, radius: float, height: float) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	var cs := CollisionShape3D.new()
@@ -339,7 +358,6 @@ func _trunk(pos: Vector3, radius: float, height: float, id: String, visual: Tran
 	cs.position.y = height * 0.5
 	body.add_child(cs)
 	body.position = pos
-	TreeRoots.attach(body, id, visual)
 	add_child(body)
 
 
@@ -357,7 +375,7 @@ func _forest() -> void:
 	noise.frequency = 0.03
 	var per: Dictionary = {}
 	var placed: Array = []
-	var trees := [FOREST_TREE]
+	var trees := [FOREST_TREE, "upright_oak"]
 	var has_route := (cfg.get("route", {}).get("points", []) as Array).size() >= 2
 	var half_route := float(cfg.get("route", {}).get("width", 9.0)) * 0.5
 	var b0 := sdf.bounds_min
@@ -403,9 +421,12 @@ func _forest() -> void:
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size_v)
 			if not per.has(name_v):
 				per[name_v] = []
-			var visual := Transform3D(basis, g + Vector3.UP * (_base_offset(MESHY + name_v + ".glb") * size_v - 0.25))
+			var foot := tree_foot(name_v, size_v, g, func(x: float, z: float) -> Variant:
+				var under: Variant = ground_at(x, z)
+				return null if under == null else (under as Vector3).y)
+			var visual := Transform3D(basis, Vector3(g.x, foot + _base_offset(MESHY + name_v + ".glb") * size_v, g.z))
 			(per[name_v] as Array).append(visual)
-			_trunk(g, clampf(size_v * 0.035, 0.25, 1.0), minf(size_v, 20.0) * 0.5, name_v, visual)
+			_trunk(g, trunk_radius(name_v, size_v), minf(size_v, 20.0) * 0.5)
 			stats["trees"] += 1
 			n_here += 1
 		if n_here >= 2:

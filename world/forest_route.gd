@@ -68,7 +68,7 @@ func build(p_length: float = 1000.0, p_seed: int = 7) -> void:
 	var chunks := int(ceil(length / CHUNK))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
-	var ids: Array = [Outdoor.FOREST_TREE]
+	var ids: Array = [Outdoor.FOREST_TREE, "upright_oak"]
 	if ground_material != null:
 		_terrain_material = ground_material
 	else:
@@ -375,11 +375,12 @@ func _layout_chunk_trees(ci: int, rng: RandomNumberGenerator, ids: Array) -> Dic
 		if exit_dist(p2) < EXIT_CLEAR + sz * EXIT_ROOTS:
 			continue   # openworld branches: even a giant's roots stay off them
 		var ground := Vector3(x, height_at(x, z), z)
-		var visual := Transform3D(b, ground + Vector3.UP * (Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz - 0.1))
+		var foot := Outdoor.tree_foot(id, sz, ground, func(hx: float, hz: float) -> Variant: return height_at(hx, hz))
+		var visual := Transform3D(b, Vector3(x, foot + Outdoor._base_offset(Outdoor.MESHY + id + ".glb") * sz, z))
 		if not per.has(id):
 			per[id] = []
 		(per[id] as Array).append(visual)
-		list.append([ground, clampf(sz * 0.035, 0.25, 1.2), minf(sz, 24.0) * 0.5, giant, visual])
+		list.append([ground, Outdoor.trunk_radius(id, sz), minf(sz, 24.0) * 0.5, giant, visual])
 		stats["trees"] += 1
 		if thick:   # tiheikön pensaskerros: rungot katoavat pensaisiin, tiheikkö on näkyvä seinä
 			for _k in 2:
@@ -471,7 +472,6 @@ func stream_around(pos_w: Vector3) -> void:
 				cs2.position.y = float(tr[2])
 				b.add_child(cs2)
 				b.position = tr[0]
-				TreeRoots.attach(b, Outdoor.FOREST_TREE, tr[4])
 				holder.add_child(b)
 			add_child(holder)
 			_trunk_bodies[ci] = holder

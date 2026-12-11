@@ -3,16 +3,15 @@
  "assets": {
   "ancient_broad_oak": {
    "kind": "tree",
-   "size": 11.0,
-   "root_height": 0.135
+   "size": 11.0, "trunk": 0.095
   },
   "spreading_oak": {
    "kind": "tree",
-   "size": 10.0
+   "size": 10.0, "trunk": 0.075
   },
   "upright_oak": {
    "kind": "tree",
-   "size": 8.0
+   "size": 10.5, "trunk": 0.05
   },
   "bushy_layered_pine": {
    "kind": "tree",
@@ -28,7 +27,7 @@
   },
   "curved_birch": {
    "kind": "tree",
-   "size": 8.0
+   "size": 8.0, "trunk": 0.032
   },
   "tall_birch": {
    "kind": "tree",
@@ -36,15 +35,15 @@
   },
   "twin_trunk_birch": {
    "kind": "tree",
-   "size": 8.0
+   "size": 8.0, "trunk": 0.055
   },
   "dead_leafless_tree": {
    "kind": "tree",
-   "size": 6.5
+   "size": 6.5, "trunk": 0.04
   },
   "gnarled_windbent_tree": {
    "kind": "tree",
-   "size": 6.0
+   "size": 6.0, "trunk": 0.08
   },
   "fallen_tree_trunk": {
    "kind": "clutter",
