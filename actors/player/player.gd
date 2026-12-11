@@ -1320,7 +1320,8 @@ func _effect_poison_cloud(eff: Dictionary, scale: float) -> void:
 	if not floor_hit.is_empty():
 		at = floor_hit["position"]
 	var zone := _make_signature_zone(at, float(eff["radius"]), PI, 0.0, Color(0.42, 0.82, 0.26))
-	var opacity := 0.36
+	SporeCloud.release(get_parent(), at, float(eff["radius"]), duration)   # the cloud itself; the faint ring under it shows its reach
+	var opacity := 0.16
 	zone.set_strength(opacity)
 	var fade := zone.create_tween()
 	fade.tween_interval(duration * 0.8)

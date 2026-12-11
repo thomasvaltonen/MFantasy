@@ -34,6 +34,15 @@ const VIEWS := [
 	["sleep_workshop", Vector3(-15, 2.2, 36.0), Vector3(-15, 1.2, 45.0)],
 	["sleep_vault", Vector3(59.0, 2.0, 14.0), Vector3(70, 1.2, 14.0)],
 	["sleep_throne", Vector3(42.0, 2.0, -17.0), Vector3(52, 1.4, -13.0)],
+	# F8 11.12.2026 (camera of each report)
+	["bug_tower", Vector3(-90.7, 1.5, -8.7), Vector3(-88.5, 5.5, 0.2)],
+	["bug_perf", Vector3(-82.6, 1.6, -6.3), Vector3(-73.1, 0.1, -8.9)],
+	["bug_slabs", Vector3(-78.3, 2.3, -6.8), Vector3(-70.0, -2.7, -9.3)],
+	["bug_young", Vector3(-77.6, 1.4, -11.5), Vector3(-69.5, 0.0, -17.2)],
+	["bug_nest", Vector3(-42.4, 1.6, 17.7), Vector3(-44.9, 1.3, 27.3)],
+	["bug_nest_close", Vector3(-42.6, 2.2, 31.0), Vector3(-47.0, 0.2, 37.5)],
+	["bug_roof", Vector3(-14.7, 1.2, -64.9), Vector3(-23.1, 4.3, -66.6)],
+	["bug_stone", Vector3(-12.7, 1.6, -41.2), Vector3(-17.0, 0.9, -50.2)],
 ]
 
 
@@ -68,7 +77,7 @@ func _ready() -> void:
 			var front := Basis(Vector3.UP, p[3]) * Vector3(0, 0, 1)
 			views.append(["panel_" + p[0], at + front * maxf(3.0, p[4] * 0.65) + Vector3(0, 1.7, 0), at + Vector3(0, 2.0, 0)])
 	for v in views:
-		if Array(args).any(func(a: String) -> bool: return a.begins_with("--only=")) and not args.has("--only=" + String(v[0])):
+		if Array(args).any(func(a: String) -> bool: return a.begins_with("--only=")) and not Array(args).any(func(a: String) -> bool: return a.begins_with("--only=") and String(v[0]).begins_with(a.substr(7))):
 			continue
 		if args.has("--sky") and not (String(v[0]).begins_with("sky") or v[0] in ["way_in", "courtyard"]):
 			continue

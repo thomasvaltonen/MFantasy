@@ -64,7 +64,7 @@ func _set_flag(k: String, v: Variant) -> void:
 func _ready() -> void:
 	add_to_group("treasure_rooms")
 	for p in PARTS:
-		var part := Props.make_scene(KIT % p[0], float(p[1]), TINT)
+		var part := _piece(str(p[0]), float(p[1]))
 		part.position = Vector3(float(p[2]), 0.0, float(p[3]))
 		part.rotation.y = float(p[4])
 		add_child(part)
@@ -85,7 +85,7 @@ func _ready() -> void:
 	bracket.vault = self
 	bracket.position = Vector3(2.2, 1.45, -0.05)   # on the hall side of the right wall piece
 	add_child(bracket)
-	var model := Props.make_scene(KIT % "dwarf_stone_torch_bracket", 0.8, TINT)
+	var model := _piece("dwarf_stone_torch_bracket", 0.8)
 	model.rotation.y = PI
 	bracket.add_child(model)
 	bracket.model = model
@@ -105,6 +105,40 @@ func _ready() -> void:
 	glow.position = Vector3(0.0, 1.6, 23.2)
 	add_child(glow)
 	_settle.call_deferred()
+	_limit_view.call_deferred()
+
+
+## The kit pieces are fine-cut (a floor tile alone is tens of thousands of triangles) and the vault is shut away behind its facade: only the
+## facade is drawn from across the city, the rooms behind it only from close by (11.12.2026: the vault drew 4,5 M triangles from the gate).
+func _limit_view() -> void:
+	for n in find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		var z := to_local(gi.global_position).z
+		gi.visibility_range_end = 70.0 if z < 1.5 else 32.0
+		gi.visibility_range_end_margin = 4.0
+		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+
+## A kit piece sized and tinted as delivered, drawn from the city's thinned copy of its shape when there is one (the originals are up to
+## 40 000 triangles each; the vault floor alone is 83 tiles).
+func _piece(id: String, height: float) -> Node3D:
+	var part := Props.make_scene(KIT % id, height, TINT)
+	var short := id.trim_prefix("dwarf_")
+	if not ResourceLoader.exists(DwarfMasonry.LITE % short):
+		return part
+	for mi in part.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var full := m.mesh
+		var mats := []
+		for i in full.get_surface_count():
+			mats.append(m.get_surface_override_material(i) if m.get_surface_override_material(i) != null else full.surface_get_material(i))
+		var lite := DwarfMasonry.lite_mesh(short, str(m.name))
+		if lite == null:
+			continue
+		m.mesh = lite
+		for i in lite.get_surface_count():
+			m.set_surface_override_material(i, mats[mini(i, mats.size() - 1)])
+	return part
 
 
 ## Every piece rests on its own floor point (the carved floor is flat, its edges round into the walls).
@@ -152,7 +186,7 @@ func _cobbles(r: Rect2, salt: int) -> void:
 		for j in nz:
 			if (i * 3 + j * 5 + salt) % 7 == 6:
 				continue   # a few tiles missing: worn, not new
-			var tile := Props.make_scene(KIT % "dwarf_cobblestone_floor_tile", 0.07, TINT)
+			var tile := _piece("dwarf_cobblestone_floor_tile", 0.07)
 			tile.position = Vector3(r.position.x + float(i) * 1.02, 0.0, r.position.y + float(j) * 1.02)
 			tile.rotation.y = float((i + j + salt) % 4) * PI * 0.5
 			tile.set_meta("flat", true)
@@ -162,7 +196,7 @@ func _cobbles(r: Rect2, salt: int) -> void:
 ## A door slab: a stone wall piece standing in the door frame. Open = sunk into the floor and hidden. The collider is added only once the
 ## region has baked its navigation (the mesh runs through, so the chest counts as reachable; nothing walks here but the player).
 func _slab(z: float, open: bool) -> Node3D:
-	var slab := Props.make_scene(KIT % "dwarf_stone_wall", SLAB_H, TINT)
+	var slab := _piece("dwarf_stone_wall", SLAB_H)
 	slab.position = Vector3(0.0, 0.0, z)
 	slab.set_meta("slab", true)
 	add_child(slab)

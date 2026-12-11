@@ -96,8 +96,21 @@ func _rigid_bones(arr: Array, seg_a: Array, seg_b: Array, seg_side: Array, seg_b
 		var c: int = root.call(id[i])
 		sum[c] = (sum.get(c, Vector3.ZERO) as Vector3) + va[i]
 		cnt[c] = int(cnt.get(c, 0)) + 1
+	# a piece that spans a good part of the body (a model made of one welded shell) cannot hang from a single bone: its points are
+	# weighted smoothly like an ordinary mesh (-1), or the whole body would ride on the pelvis
+	var box_lo := {}
+	var box_hi := {}
+	for i in va.size():
+		var c: int = root.call(id[i])
+		box_lo[c] = (box_lo.get(c, va[i]) as Vector3).min(va[i])
+		box_hi[c] = (box_hi.get(c, va[i]) as Vector3).max(va[i])
 	var comp_bone := {}
+	var large := 0
 	for c in sum:
+		if ((box_hi[c] as Vector3) - (box_lo[c] as Vector3)).length() > 0.45 * h:
+			comp_bone[c] = -1
+			large += 1
+			continue
 		var p: Vector3 = (sum[c] as Vector3) / float(cnt[c])
 		var best := INF
 		var bone := sk.find_bone("pelvis")
@@ -112,7 +125,7 @@ func _rigid_bones(arr: Array, seg_a: Array, seg_b: Array, seg_side: Array, seg_b
 				best = d
 				bone = seg_bone[j]
 		comp_bone[c] = bone
-	print("autorig: erillisiä kappaleita ", comp_bone.size())
+	print("autorig: erillisiä kappaleita ", comp_bone.size(), ", joista suuria (pehmeät painot) ", large)
 	var out := PackedInt32Array()
 	out.resize(va.size())
 	for i in va.size():
@@ -332,7 +345,7 @@ func _bake(id: String, cfg: Dictionary) -> bool:
 		if bool(cfg.get("rigid", false)):
 			rigid_bone = _rigid_bones(sf["arrays"], seg_a, seg_b, seg_side, seg_bone, sk, H, sh_x)
 		for i in va.size():
-			if not rigid_bone.is_empty():
+			if not rigid_bone.is_empty() and rigid_bone[i] >= 0:
 				bones[i * 4] = rigid_bone[i]
 				weights[i * 4] = 1.0
 				for q in range(1, 4):

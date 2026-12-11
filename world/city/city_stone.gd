@@ -41,18 +41,21 @@ void vertex() {
 	edge = UV2.x;
 }
 void fragment() {
-	vec3 col = tone * COLOR.rgb;
-	float grain = vn(wp * 9.0);
-	float pits = smoothstep(0.62, 0.80, vn(wp * 5.5));
-	float facet = vn(wp * 2.4);
-	col *= 0.86 + 0.28 * facet;
-	col *= 1.0 - 0.30 * pits;
-	col *= 0.94 + 0.12 * grain;
-	vec3 jag = wp + vec3(vn(wp * 4.0), vn(wp * 4.0 + 3.0), vn(wp * 4.0 + 9.0)) * 0.4;
-	float crack = (1.0 - smoothstep(0.004, 0.014, abs(vn(jag * 1.2) - 0.5))) * smoothstep(0.62, 0.74, vn(wp * 0.5 + 7.0));
-	col *= 1.0 - 0.6 * crack;
-	col *= 1.0 + 0.30 * smoothstep(0.35, 0.95, edge);   // worn arrises catch the light
-	float height = facet * 0.7 - pits * 0.3 - crack * 0.5 + grain * 0.12;
+	// the same surface as the carved kit pieces: broad soft mottling, pale veins, worn bright arrises; no spots or hairline cracks,
+	// which shimmered into dotted lines at a distance and made these stones read as a different material (F8 11.12.2026)
+	// brought down to the kit pieces' value: their texture is darker and more contrasted than a flat tone (F8 11.12.: the stones read
+	// as two materials side by side)
+	vec3 col = tone * COLOR.rgb * 0.74;
+	float grain = vn(wp * 7.0);
+	float facet = vn(wp * 1.6);
+	col *= 0.62 + 0.62 * facet;
+	col *= 0.90 + 0.20 * grain;
+	vec3 jag = wp + vec3(vn(wp * 2.0), vn(wp * 2.0 + 3.0), vn(wp * 2.0 + 9.0)) * 0.5;
+	float vd = abs(vn(jag * 0.9) - 0.5);
+	float vein = (1.0 - smoothstep(0.0, 0.025 + fwidth(vd) * 1.5, vd)) * smoothstep(0.5, 0.7, vn(wp * 0.6 + 7.0));
+	col = mix(col, col * 1.2 + vec3(0.015), 0.35 * vein);
+	col *= 1.0 + 0.22 * smoothstep(0.35, 0.95, edge);   // worn arrises catch the light
+	float height = facet * 0.7 + vein * 0.25 + grain * 0.1;
 	if ((carve > 0.5 || COLOR.a < 0.5) && abs(wn.y) < 0.6) {
 		// interlaced diamonds, as on the carved models
 		vec2 uv = vec2(abs(wn.x) > abs(wn.z) ? wp.z : wp.x, wp.y);
@@ -141,23 +144,62 @@ static func _cut(seed_value: int, flag := false) -> ArrayMesh:
 					extreme += 1
 			moved[key] = [q, 1.0 if extreme >= 2 else 0.0]
 		return moved[key]
+	# a chamfered box: one face per side, one bevel per edge, one small facet per corner (44 triangles; the city lays tens of thousands)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(-1)
+	var inner := float(marks[2])
+	# the point of face (axis, side) nearest the corner/edge given by the signs of the other two axes
+	var face_pt := func(axis: int, side: float, s1: float, s2: float) -> Vector3:
+		var p := Vector3.ZERO
+		p[axis] = side * 0.5
+		p[(axis + 1) % 3] = s1 * inner
+		p[(axis + 2) % 3] = s2 * inner
+		return p
+	var tri := func(a: Vector3, b: Vector3, c: Vector3, arris: float) -> void:
+		var pa: Vector3 = vertex.call(a)[0]
+		var pb: Vector3 = vertex.call(b)[0]
+		var pc: Vector3 = vertex.call(c)[0]
+		if (pb - pa).cross(pc - pa).dot(pa + pb + pc) > 0.0:   # front faces wind clockwise seen from outside (the block is convex around its middle)
+			var t := pb
+			pb = pc
+			pc = t
+		for q in [pa, pb, pc]:
+			st.set_uv2(Vector2(arris, 0))
+			st.add_vertex(q)
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, arris: float) -> void:
+		tri.call(a, b, c, arris)
+		tri.call(a, c, d, arris)
+	var signs := [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]
 	for axis in 3:
-		for side in [-0.5, 0.5]:
-			var n := Vector3.ZERO
-			n[axis] = signf(side)
-			var u := Vector3.ZERO
-			u[(axis + 1) % 3] = 1.0
-			var v := n.cross(u)
-			for i in 3:
-				for j in 3:
-					var at := func(a: int, b: int) -> Vector3: return n * 0.5 + u * float(marks[a]) + v * float(marks[b])
-					for c in [[i, j], [i + 1, j + 1], [i + 1, j], [i, j], [i, j + 1], [i + 1, j + 1]]:
-						var made: Array = vertex.call(at.call(c[0], c[1]))
-						st.set_uv2(Vector2(made[1], 0))
-						st.add_vertex(made[0])
+		for side in [-1.0, 1.0]:
+			var c: Array = []
+			for s in signs:
+				c.append(face_pt.call(axis, side, s[0], s[1]))
+			quad.call(c[0], c[1], c[2], c[3], 0.0)
+	# edges: faces a and b meet along axis e
+	for e in 3:
+		var a := (e + 1) % 3
+		var b := (e + 2) % 3
+		for sa in [-1.0, 1.0]:
+			for sb in [-1.0, 1.0]:
+				var pts: Array = []
+				for se in [-1.0, 1.0]:
+					var on_a := Vector3.ZERO
+					on_a[a] = sa * 0.5
+					on_a[b] = sb * inner
+					on_a[e] = se * inner
+					var on_b := Vector3.ZERO
+					on_b[b] = sb * 0.5
+					on_b[a] = sa * inner
+					on_b[e] = se * inner
+					pts.append(on_a)
+					pts.append(on_b)
+				quad.call(pts[0], pts[1], pts[3], pts[2], 1.0)
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				tri.call(Vector3(sx * 0.5, sy * inner, sz * inner), Vector3(sx * inner, sy * 0.5, sz * inner), Vector3(sx * inner, sy * inner, sz * 0.5), 1.0)
 	st.generate_normals()
 	return st.commit()
 

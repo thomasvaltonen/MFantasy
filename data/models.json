@@ -1439,7 +1439,7 @@
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",
@@ -1477,7 +1477,7 @@
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",
@@ -1515,7 +1515,7 @@
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",
@@ -1553,7 +1553,7 @@
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",
@@ -1591,7 +1591,7 @@
    "sprint": "mx_Running",
    "telegraph": "mx_Orc_attack",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",
@@ -2455,9 +2455,9 @@
    "walk": "Walk",
    "jog": "Walk",
    "sprint": "mx_Running",
-   "telegraph": "mx_Orc_attack",
+   "telegraph": "Punch_Cross",
    "hit": "Hit_Chest",
-   "death": "mx_Dead"
+   "death": "mx_Dead", "dormant": "Fixing_Kneeling"
   },
   "loop": [
    "Idle_FoldArms",

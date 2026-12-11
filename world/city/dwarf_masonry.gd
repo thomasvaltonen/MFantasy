@@ -303,9 +303,14 @@ func _filled(at: Vector3, size: Vector3, yaw: float) -> void:
 
 ## Masonry over one wall face, centred on `at` (floor level on the face): plain courses with a carved band on top.
 ## `gaps` = [offset along the face, width, height] left bare for doorways.
-func _clad(at: Vector3, width: float, height: float, yaw := 0.0, gaps := []) -> void:
+## One face is faced with one kind of stone: the kit's carved panels or, if any panel of it meets the rock, hand-cut stones throughout
+## (F8 11.12.2026: panels of both kinds side by side on one face read as two textures pasted together). `loose` forces the hand-cut kind,
+## for a building that decides for all its faces at once (`_tower`).
+func _clad(at: Vector3, width: float, height: float, yaw := 0.0, gaps := [], loose := false) -> void:
 	var courses := maxi(roundi(height / 4.0), 1)
 	var rise := height / courses
+	if not loose:
+		loose = _clad_meets_rock(at, width, height, yaw)
 	for r in courses:
 		var part := "Band" if r == courses - 1 else "Plain"
 		var wide := rise * (0.685 if part == "Band" else 0.93)
@@ -319,10 +324,27 @@ func _clad(at: Vector3, width: float, height: float, yaw := 0.0, gaps := []) -> 
 				continue
 			var turn := Basis(Vector3.UP, yaw)
 			var foot := at + turn * Vector3(x, r * rise, 0)
-			if not _near_rock(foot + Vector3(0, rise * 0.5, 0), Vector3(width / n, rise, width / n) * 0.5):
-				_piece("ruined_wall", part, foot, Vector3(width / n + 0.04, rise, 0.5), yaw)
+			if not loose:
+				# the panels' edges are ragged: neighbours overlap by a fifth (every other one a little proud) so the core behind never
+				# shows through at the seam as a column of a different stone (F8 11.12.2026, the gate tower)
+				_piece("ruined_wall", part, foot + turn * Vector3(0, 0, 0.035 * (i % 2)), Vector3(width / n * 1.22 + 0.04, rise, 0.5), yaw)
 				continue
 			_loose_facing(foot, width / n, rise, yaw)
+
+
+## Whether any carved panel of this face would stand against the rock (the same panels as `_clad` lays).
+func _clad_meets_rock(at: Vector3, width: float, height: float, yaw: float) -> bool:
+	var courses := maxi(roundi(height / 4.0), 1)
+	var rise := height / courses
+	var turn := Basis(Vector3.UP, yaw)
+	for r in courses:
+		var wide := rise * (0.685 if r == courses - 1 else 0.93)
+		var n := maxi(roundi(width / wide), 1)
+		for i in n:
+			var foot := at + turn * Vector3(-width * 0.5 + (i + 0.5) * width / n, r * rise, 0)
+			if _near_rock(foot + Vector3(0, rise * 0.5, 0), Vector3(width / n, rise, width / n) * 0.5):
+				return true
+	return false
 
 
 ## Facing next to the rock: single stones of the same size as the kit's, each one either standing, loosened or gone.
@@ -593,11 +615,16 @@ func _railing(from: Vector3, to: Vector3) -> void:
 func _stone(at: Vector3, size: Vector3, yaw := 0.0, solid := true) -> void:
 	_box(at + Vector3(0, size.y * 0.5, 0), size - Vector3(0.1, 0, 0.1), STONE, solid, yaw)
 	var turn := Basis(Vector3.UP, yaw)
+	var loose := false   # one facing for all four sides (see _tower)
+	for q in 4:
+		var face := size.z * 0.5 if q % 2 == 0 else size.x * 0.5
+		var side := turn * Basis(Vector3.UP, q * PI * 0.5)
+		loose = loose or _clad_meets_rock(at + side * Vector3(0, 0, face - 0.1), size.x if q % 2 == 0 else size.z, size.y, yaw + q * PI * 0.5)
 	for q in 4:
 		var face := size.z * 0.5 if q % 2 == 0 else size.x * 0.5
 		var wide := size.x if q % 2 == 0 else size.z
 		var side := turn * Basis(Vector3.UP, q * PI * 0.5)
-		_clad(at + side * Vector3(0, 0, face - 0.1), wide, size.y, yaw + q * PI * 0.5)
+		_clad(at + side * Vector3(0, 0, face - 0.1), wide, size.y, yaw + q * PI * 0.5, [], loose)
 
 
 ## The square pillar from the kit; tall ones are stacked drums so the stones keep their shape.
@@ -715,6 +742,24 @@ static func _lite(id: String, part: String) -> Mesh:
 			if part == "" or found.name == part:
 				_lite_meshes[key] = (found as MeshInstance3D).mesh
 				break
+		scene.free()
+	return _lite_meshes[key]
+
+
+## The thinned shape of one mesh of a kit file that has a light copy (`LITE`), whether or not the city lists it as thinned; null if the copy
+## has no mesh of that name.
+static func lite_mesh(id: String, part: String) -> Mesh:
+	var key := "lite:" + id + "/" + part
+	if not _lite_meshes.has(key):
+		var scene := (load(LITE % id) as PackedScene).instantiate()
+		var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+		var pick: MeshInstance3D = null
+		for found in meshes:
+			if found.name == part:
+				pick = found
+		if pick == null and meshes.size() == 1:
+			pick = meshes[0]
+		_lite_meshes[key] = pick.mesh if pick != null else null
 		scene.free()
 	return _lite_meshes[key]
 
@@ -1015,6 +1060,11 @@ func build_gate() -> void:
 	_clad(Vector3(0, 0, 5.8), 32.0, 13.0, PI, [[0.0, 7.0, 11.0]])
 	_surround(Vector3(0, 0, 8.2), 7.0, 10.1)
 	_surround(Vector3(0, 0, 5.8), 7.0, 10.1, PI)
+	# the wall is deeper than the carved surrounds: carved pillars line the sides of the way through, so its reveal is not a column of
+	# plain cut stone between two carved faces (F8 11.12.2026)
+	for x in [-3.85, 3.85]:
+		for z in [6.35, 7.65]:
+			_pillar(Vector3(x, 0, z), 8.0, 1.3)
 	_round(Vector3(-16.2, 0, 8.4), _t(11.5), [[0.0, 4.0], [0.15, 3.4], [0.9, 3.0], [0.93, 3.5], [1.0, 3.4]], STONE, 0.0, TAU, 5)
 	_round(Vector3(-16.2, _t(11.5), 8.4), _t(3.4), [[0.0, 3.3], [0.12, 2.7], [1.0, 0.2]], TRIM)
 	_round_collider(Vector3(-16.2, 0, 8.4), 3.4, 5.0)
@@ -1259,7 +1309,16 @@ func build_sanctuary() -> void:
 
 ## An eight-sided tower in diminishing stages, each with its own cornice. `heights` and `radii` run from the ground up.
 func _tower(x: float, z: float, heights: Array, radii: Array, windows := true) -> void:
+	# one facing for the whole tower: a tower whose top reaches the rock is all hand-cut stone, from the ground up
+	var loose := false
 	var y := 0.0
+	for stage in heights.size():
+		var h0: float = _t(heights[stage])
+		var face0 := 2.0 * float(radii[stage]) * tan(PI / 8.0)
+		for i in 8:
+			loose = loose or _clad_meets_rock(Vector3(x, y, z) + Basis(Vector3.UP, i * PI * 0.25) * Vector3(0, 0, float(radii[stage]) + 0.02), face0, h0, i * PI * 0.25)
+		y += h0
+	y = 0.0
 	for stage in heights.size():
 		var r: float = radii[stage]
 		var h: float = _t(heights[stage])
@@ -1269,7 +1328,7 @@ func _tower(x: float, z: float, heights: Array, radii: Array, windows := true) -
 			var turn := Basis(Vector3.UP, yaw)
 			var mid := Vector3(x, y, z) + turn * Vector3(0, 0, r - 0.4)
 			_box(mid + Vector3(0, h * 0.5, 0), Vector3(face + 0.1, h, 0.8), STONE, stage == 0, yaw)
-			_clad(Vector3(x, y, z) + turn * Vector3(0, 0, r + 0.02), face, h, yaw)
+			_clad(Vector3(x, y, z) + turn * Vector3(0, 0, r + 0.02), face, h, yaw, [], loose)
 			_box(Vector3(x, y + h, z) + turn * Vector3(0, 0, r), Vector3(face + 0.45, 0.45, 0.7), TRIM, false, yaw)
 			if windows and stage > 0 and i % 2 == 0:
 				_window(Vector3(x, y + h * 0.3, z) + turn * Vector3(0, 0, r - 0.05), yaw, 0.6, 1.5)
@@ -1405,9 +1464,42 @@ func build_panel(width: float, relief: String) -> void:
 	_whole_box(Vector3(0, 0.35, 0), Vector3(width + 0.4, 0.7, 0.7), TRIM, false, 0.0)
 
 
-## A low rim stone with no collision (it can be stepped over), tipped by `lean` radians.
+## A rim stone set into the ground with no collision: only a hand's breadth shows, so feet pass over it rather than through it
+## (11.12.2026 F8: knee-high kerbs read as solid and were walked through). Tipped by `lean` radians.
+const KERB_RISE := 0.14
+
+
 func kerb(at: Vector3, size: Vector3, yaw: float, lean := 0.0) -> void:
-	_hewn(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, lean), at + Vector3(0, size.y * 0.5, 0)), size, TRIM, 0.92)
+	var rise := minf(size.y, KERB_RISE) if lean < 0.2 else size.y * 0.5
+	_hewn(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, lean), at + Vector3(0, rise - size.y * 0.5, 0)), size, TRIM, 0.92)
+	if lean < 0.2:
+		_kerb_solid(at, size, yaw, rise)
+
+
+## The part of a kerb that shows is solid (F8 11.12.2026: the slabs were walked through), but as a low ridge with sloped sides that the
+## round foot of a walker rides over: the player has no step-up, so a square edge would stop him.
+var _kerbs: StaticBody3D
+
+
+func _kerb_solid(at: Vector3, size: Vector3, yaw: float, rise: float) -> void:
+	if _kerbs == null:
+		_kerbs = StaticBody3D.new()
+		_kerbs.name = "Kerbs"
+		add_child(_kerbs)
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var foot := 0.22   # how far the slope runs out from the stone on each side
+	var pts := PackedVector3Array()
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			pts.append(Vector3(sx * hx, -0.12, sz * (hz + foot)))   # under the drawn floor, which lies a little below the measured one
+			pts.append(Vector3(sx * hx, rise, sz * hz))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.transform = Transform3D(Basis(Vector3.UP, yaw), at)
+	_kerbs.add_child(cs)
 
 
 ## One paving stone lying flat on the ground at height `at.y`. It has no collision, so it must not stand above the cave floor.
@@ -1428,8 +1520,9 @@ func pave(at: Vector3, size: Vector2, yaw: float) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = CityStone.block(rng.randi_range(0, CityStone.VARIANTS - 1), true)
 		mi.material_override = _mat(FLOOR)
-		var lean := Basis(Vector3.RIGHT, rng.randf_range(-0.025, 0.025)) * Basis(Vector3.BACK, rng.randf_range(-0.025, 0.025))
-		mi.transform = Transform3D(turn * lean * Basis.from_scale(flag), at + turn * Vector3((p[0] + p[1]) * 0.5 * size.x, -0.06, (p[2] + p[3]) * 0.5 * size.y))
+		# flush with the floor and dead level (a tipped or proud flag looks walked through: F8 11.12.2026); only the worn rim shows
+		var lean := Basis(Vector3.RIGHT, rng.randf_range(-0.006, 0.006)) * Basis(Vector3.BACK, rng.randf_range(-0.006, 0.006))
+		mi.transform = Transform3D(turn * lean * Basis.from_scale(flag), at + turn * Vector3((p[0] + p[1]) * 0.5 * size.x, -0.1, (p[2] + p[3]) * 0.5 * size.y) + Vector3(0, -0.02, 0))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.set_meta("paving", true)
 		add_child(mi)

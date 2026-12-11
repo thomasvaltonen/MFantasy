@@ -170,7 +170,9 @@
   "shoulder_x": 0.0,
   "arm_min_x": 0.28,
   "arm_min_y": 0.12,
-  "rigid": true
+  "rigid": true,
+  "w_pow": 8.0,
+  "_comment": "11.12.2026: the body is one welded shell, so it is weighted smoothly (bake_autorig: large pieces); the sharp falloff keeps the rock stiff between joints"
  },
  "skel_bonefoot": {
   "static": "res://assets/generated/undead/skel_bonefoot.glb",

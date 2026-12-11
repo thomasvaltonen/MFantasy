@@ -1485,7 +1485,9 @@ func _spawn_sentinels(st: Dictionary) -> void:
 	for sn in def.get("sentinels", []):
 		if str(sn["id"]) in dead:
 			continue
-		var p := floor_at(float(sn["pos"][0]), float(sn["pos"][1]))
+		# a flat-floored area is searched from its floor level: from the top of the cave the first floor can be a ledge under the roof
+		var level: Dictionary = def.get("cave", {}).get("level", {})
+		var p := floor_near(float(sn["pos"][0]), float(sn["pos"][1]), float(level["y"]) + 2.0) if level.has("y") else floor_at(float(sn["pos"][0]), float(sn["pos"][1]))
 		if p.y == -INF:
 			continue
 		var e := Enemy.new()
