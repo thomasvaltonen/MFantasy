@@ -1,33 +1,46 @@
-# Aamuraportti 10.12.2026
+# Aamuraportti 11.12.2026
 
-**Agentti A.** Ulkomaailman ensimmäinen laaja versio. Testaus- ja vientitiedot raportin lopussa.
+**Agentti A.** Commitit `99a1084f`–`af10bf2f` mainissa ja pushattu. Koko testisarja ajettu. `build/gorbave.exe` ja Mac-zip viety 11.12. klo 02.58.
 
-## Mitä on nyt
-- Kaikki luonnoksesi pääalueet ovat maailmassa: 14 nimettyä paikkaa ja 12 reittiä, joille pääsee suoraan nykyisestä ulkoalueesta. Ei latausruutuja pinnalla.
-- Maasto latautuu ja poistuu pelaajan ympärillä; kaukaiset maamerkit näkyvät.
-- Rakennelmat, asukkaat asutuilla paikoilla, valot öisin, uinti ja sillat.
-- Tutkittavaa: löytöjä, kätköjä ja arkkuja, kokemusta uusista paikoista, kohtaamisia. Olennot kiertävät seinät ja puut kotinsa ympärillä.
-- Karttaruutu piirtyy sitä mukaa kuin tutkit.
+## Mitä on uutta
+**Kääpiökaupunki**
+- Kolmioita puolet vähemmän, seitsemän historiaveistosta kohokuvina, altailla reunukset ja liikkuva vesi, lattiassa halkeamat.
+- Kivivartijat nukkuvat työpajassa, valtaistuinsalissa ja holvin edessä. Ne heräävät lähestyjään ja lähellä kaatuvaan lajitoveriin. Kaupungin saalis on taas paikallaan.
 
-## Kokeile (noin 20–30 min)
-Mene ulos, käänny metsätieltä ensimmäiselle sivupolulle ja kierrä takaisin tielle. Sen jälkeen valitse mikä tahansa kaukana näkyvä maamerkki ja kävele sinne.
+**Vihollisten temput**
+- Verkko (Cave Spider, Brood Warden), palava maa (Cinder Imp, Ash Fiend), sirpaleviuhka (Crystal Imp), uudelleenkokoontuminen (Rattling Skeleton).
+- Loikka, rynnäkkö, katoaminen ja imeminen usealle uudelle lajille.
+
+**Pelaajan taidot** (opitaan selviämällä vihollisen vastaavasta tempusta)
+- Ground Spikes (voima), Life Drain ja Fire Wall (taika), Void Step (varjo), Play Dead (kaikille).
+- Evoluutioruutu näyttää, mitä kukin reitti oppii.
+
+**The Mad Tower**
+- Huoneissa kirottujen jäljet, nousun juurella uusi eliitti The Howler, tehtävä "The count" (palkinto laella: 2 taitopistettä ja varuste).
+
+**Viimeistely**
+- Hämähäkkipesän ja liskoluolien tiloilla on nyt omat maamerkkinsä.
+- Rakennetut kivet leijuivat paikoin, myös aloitusalueella jo viime viennissä. Korjattu. Aloitushuoneen kivet antavat nyt oikeaa suojaa.
+- Kääpiökaupungin hiillospesän halkeamat olivat kallion sisässä. Korjattu.
+
+## Kokeile (noin 30–40 min)
+1. Kääpiökaupunki: hiivi nukkuvan vartijan ohi, sitten herätä yksi.
+2. Taistele Rattling Skeletonia ja Cave Spideria vastaan ja katso, ehditkö reagoida.
+3. Torni: nouse laelle, joko The Howlerin ohi hiipien tai se kaataen.
 
 ## Mitä en voinut tarkistaa
-Miltä mittakaava ja kävelyajat tuntuvat, löytääkö reitit silmällä, kohtaamisten todellinen vaikeus, äänet (pinnalle ei ole lisätty omia) ja miltä yö tuntuu liikkeessä.
+Tuntuma, liike ja äänet. Uusien temppujen ja taitojen vahingot, hinnat ja latausajat ovat omia arvioitani.
 
-## Rajoitukset
-- Luolien ja kaivosten suuaukot ovat vielä umpinaisia; sisätilat ovat seuraava iso vaihe.
-- Latausaika ulkoalueelle noin 10,7 s (budjettisi 11 s), eli väljyyttä on vähän.
+## Kesken
+- Viimeistelykierros ei kattanut kaikkea pyytämääsi: kohtaamisten tahtia, vaikeutta, siirtymiä ja palkintoja en käynyt alue kerrallaan läpi.
+- Kääpiökaupunki: oikotie takaisin puuttuu, ja sukukalleus odottaa päätöstäsi.
+- Taikareitin 3. ja 4. tason muodoilta puuttuvat mallit.
+- Ehdotetuista taidoista tekemättä: tyhjyyden ansa, kaksoisolento, kiroukset, kiipeilyväijytys, sotapäällikön karjaisun muutokset.
 
 ## Kysymykset
-1. Tuntuuko maailma sopivan kokoiselta, liian suurelta vai liian tyhjältä?
-2. Pitäisikö suurimpaan asutukseen päästä vapaasti, vai pitäisikö sisäänpääsy ansaita?
-3. Tehdäänkö seuraavaksi sisätilat suuaukkoihin vai lisää tekemistä pinnalle?
-4. Olivatko ulkona vastaan tulevat taistelut liian vaikeita, sopivia vai liian helppoja?
+1. Näkeekö pelaaja kääpiöiden sukukalleuden jo ensikäynnillä suljetun oven takana?
+2. Ovatko uudet temput liian rankkoja, sopivia vai liian helppoja?
+3. Jatkanko seuraavaksi viimeistelyä (kohtaamiset ja palkinnot alue kerrallaan) vai taikareitin puuttuvia muotoja ja taitoja?
 
 ## Testaus ja vienti
-- Koko testisarja ajettu valmiista versiosta (`41d23896`), noin 50 min: nopeat 228/228, hitaat 379/391, tarkistukset 7/13.
-- Hitaiden hylkäyksistä kuusi meni läpi uusinnassa ja yksi yksin ajettuna (koneen kuorma). Yksi vanha, sattumaan perustuva testi ylittää rajansa hiuksenhienosti; se kaatui jo ennen tätä yötä.
-- Tarkistusryhmän kuusi hylkäystä ovat vanhoja, tunnettuja löydöksiä; ulkomaailman uusilta alueilta ei tullut yhtään.
-- `build/gorbave.exe` viety 10.12. klo 03.11, Mac-versio klo 03.13 (`build/mac/Gorbave.zip`).
-- Työpuussa on edelleen aiempia, tallentamattomia muutoksia, joihin en koskenut.
+- Koko sarja versiosta `af10bf2f`: nopeat 234/234, hitaat 418/434, tarkistukset 13/13. Kaikki 12 uusittua hylkäystä menivät läpi (koneen kuorma), uusia vikoja 0.
