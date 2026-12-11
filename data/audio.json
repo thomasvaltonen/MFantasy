@@ -169,6 +169,7 @@
   "ui_error": -5.0,
   "ui_reward": -6.0
  },
+ "max_len_default_s": 5.0,
  "max_len_s": {
   "paper_rustle": 0.45,
   "parchment_unroll": 0.6,

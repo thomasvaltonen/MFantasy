@@ -2,6 +2,10 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Pesän tehtävällä oleva vartija ja äänien pituusraja
+Päätös: (1) Pesän lähettämän (partio, etsintä, vartiopaikka) olennon reviiri mitataan sen omasta paikasta, ei syntypaikasta; pelaajan lyömä olento saa puolustautua lyöntipaikastaan, ja puolustaja vastaa lähietäisyyden iskuun myös rajan ulkopuolella. Syy: vartijan 11 m:n hihna sai hälytetyn pesän tiedustelijat olemaan huomaamatta mitään ja luovuttamaan heti osuman jälkeen. (2) Yksittäinen tehoste soi enintään 5 s (`audio.json` `max_len_default_s`, omat rajat `max_len_s`). Jättiläisen karjaisu kuuluu vain jättiläisille. Läsnäolon kaukovihje (hengitys ja tärinä) vain isoilta ja jättiläisiltä, enintään kolmesti lähestymistä kohti eikä taistelun aikana; Moss Golemin säde 34 -> 22 m.
+Vaikutus: pienet olennot eivät enää anna hengitysvihjettä kaukaa.
+
 ## 2026-12-11 — Predator's Sight aktiiviseksi, viides aktiivipaikka
 - Päätös (käyttäjä): Predator's Sight on aktiivinen taito (kantama 18 m + 7 % tasoa kohti, kesto 10 s, jäähtyminen 25 s, kestävyys 8). Punainen usva näkyy vain olentoon, jota kamera ei näe; olentoa ja sen usvaa ei näytetä yhtä aikaa. Aktiivisia taitoja mahtuu 5 (näppäin 5).
 - Vaikutus: korvaa kyykistymällä laukeavan passiivin; vanhassa tallennuksessa taito siirtyy vapaaseen aktiivipaikkaan.

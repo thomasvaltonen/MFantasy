@@ -62,7 +62,10 @@ func start(a: Dictionary) -> void:
 	_zone.set_strength(1.0)
 	e._set_glow(Color(1.0, 0.25, 0.05), 0.9)
 	e._em.play("telegraph", e._em.strike_at() / tele(), 0.1, true)
-	Sfx.play_at("roar", e.global_position, 4.0, 0.4)
+	if e.is_giant:
+		Sfx.play_at("roar", e.global_position, 4.0, 0.4)
+	else:
+		Sfx.play_at(e.voice_id(), e.global_position, 0.0, 0.4, 0.85)
 	Fx.shake.emit(_near(0.12), 0.35)
 
 
@@ -124,7 +127,7 @@ func _impact() -> void:
 	var size := float(cur["radius"]) if str(cur["shape"]) != "cone" else float(cur["radius"]) * 0.6
 	BossFx.impact(parent, center, size)
 	Fx.shake.emit(_near(float(cur.get("shake", 0.45))), 0.55)
-	Sfx.play_at(str(cur.get("sound", "roar")), center, 6.0, 0.0, 0.6)
+	Sfx.play_at(str(cur.get("sound", "roar" if e.is_giant else "hit_stone")), center, 6.0 if e.is_giant else 3.0, 0.0, 0.6)
 	var player: Player = e._player
 	if player == null or not e._player_alive() or not inside(player.global_position, player.body_radius()):
 		return

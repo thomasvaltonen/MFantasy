@@ -2322,15 +2322,23 @@ var _presence_t := 0.0
 
 
 ## Pomon läsnäolo tuntuu jo kaukaa (ennen kontaktia): matala hengitys ja kallion värinä, voimakkaampana mitä lähempänä pelaaja on. Pomo ei näy eikä herää.
-func _boss_presence(dist: float, radius: float, interval: float, delta: float) -> void:
-	if dist > radius:
-		return
+const PRESENCE_CUES := 3   ## per approach; after that the player knows it is there
+
+
+## Only the large and the giants are felt from afar, only while unaware (a fight has its own sounds) and not for ever.
+func _announces(en: Enemy, pres: Dictionary, dist: float) -> bool:
+	return not pres.is_empty() and dist <= float(pres["cue_radius"]) and str(en.cfg.get("size_class", "")) in ["large", "giant"] \
+		and not en.is_aware_of_player() and int(en.get_meta("cues_given", 0)) < PRESENCE_CUES
+
+
+func _boss_presence(from: Enemy, dist: float, radius: float, interval: float, delta: float) -> void:
 	_presence_t -= delta
 	if _presence_t > 0.0:
 		return
 	var closeness := 1.0 - clampf(dist / radius, 0.0, 1.0)
 	_presence_t = interval * lerpf(1.3, 0.6, closeness)
 	presence_cues += 1
+	from.set_meta("cues_given", int(from.get_meta("cues_given", 0)) + 1)
 	Sfx.play("breath_heavy", 0.3, lerpf(-16.0, -4.0, closeness))
 	Fx.shake.emit(lerpf(0.01, 0.05, closeness), 0.6)
 
@@ -2374,6 +2382,7 @@ func _process(delta: float) -> void:
 	if player != null:
 		# vahvojen yksilöiden läsnäolo tuntuu jo kaukaa (hengitys, värinä); lepäävä jättiläinen herää vasta aivan läheltä
 		var nearest := INF
+		var cue_from: Enemy = null
 		var cue_r := 0.0
 		var cue_i := 7.0
 		for o in get_tree().get_nodes_in_group("enemies"):
@@ -2397,12 +2406,15 @@ func _process(delta: float) -> void:
 				Events.message.emit("[%s awakens.]" % str(en.cfg["name"]), "warn")
 				Fx.shake.emit(0.2, 0.5)
 				continue
-			if d < nearest and not pres.is_empty():
+			if not pres.is_empty() and d > float(pres["cue_radius"]) * 1.15:
+				en.remove_meta("cues_given")   # left its ground: the next approach is announced again
+			if d < nearest and _announces(en, pres, d):
 				nearest = d
+				cue_from = en
 				cue_r = float(pres["cue_radius"])
 				cue_i = float(pres["cue_interval_s"])
 		if nearest < INF:
-			_boss_presence(nearest, cue_r, cue_i, delta)
+			_boss_presence(cue_from, nearest, cue_r, cue_i, delta)
 	_live_population(world, delta)
 	_hour_t += delta
 	var sph := float(DataDB.ecology["clock"]["seconds_per_hour"])

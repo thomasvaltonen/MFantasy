@@ -163,8 +163,12 @@ Nimeämissääntö: `<tunnus>_<n>_<lisenssi>.<pääte>`; samalla tunnuksella ole
 | `sfx/paper_rustle_1_cc0.wav` | spaghetto87 | 731484 | CC0 1.0 | ✅ | Arvioinnin raportti |
 | `sfx/parchment_unroll_1_cc0.wav` | vrymaa | 753282 | CC0 1.0 | ✅ | kartan avaus |
 | `sfx/drip_1_by.wav` | lebaston100 | 240607 | CC BY 4.0 | ✅ (nimeäminen) | luolan pisarat, intro |
+| `sfx/drip_2_by.wav` | lebaston100 | 240607 | CC BY 4.0 | ✅ (nimeäminen) | luolan pisarat, intro |
+| `sfx/drip_3_by.wav` | lebaston100 | 240607 | CC BY 4.0 | ✅ (nimeäminen) | luolan pisarat, intro |
 | `sfx/breath_heavy_1_by.wav` | ceberation | tuntematon | CC BY 3.0 (nimessä "Attribute-3") | ✅ (nimeäminen) | väsynyt hengitys, lepo, intro |
 | `sfx/fire_loop_1_nc.wav` | boziav | tuntematon | CC BY-NC 4.0 | ⚠️ ei-kaupallinen: **vaihdettava ennen julkaisua** | leirin nuotio |
+
+11.12.2026: `roar_1`, `growl_medium_1` ja `drip_1..3` on leikattu pitkistä lähdeäänityksistä yksittäisiksi tehosteiksi (`tools/trim_long_sfx.py`, alkuperäiset `assets/_source/used/sfx/`).
 
 Synteesillä tuotetut äänet (ei tiedostoja): kaatuminen, kuolema, tason nousu, taidon nousu, korostetun viestin kilahdus, pesän tunnelmaääni.
 

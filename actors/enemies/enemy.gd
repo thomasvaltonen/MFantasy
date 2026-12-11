@@ -269,9 +269,33 @@ func _leash_limit(leash: float) -> float:
 	return leash + far
 
 
-## Reviirin keskus: pesän asukkaalla pesä, muilla läsnäolon ankkuri.
+## Reviirin keskus: pesän asukkaalla pesä, muilla läsnäolon ankkuri; tehtävällä tai puolustautuessaan oma paikka (_engage_at).
 func _leash_center() -> Vector3:
+	return _engage_at if _engage_at != Vector3.INF else _home_center()
+
+
+func _home_center() -> Vector3:
 	return nest_pos if nest_id != "" else presence_anchor
+
+
+const DUTY_HOME_M := 4.0   ## this close to home an errand is over
+var _errand := false            ## sent out by its den (patrol, search, post), possibly far beyond its own leash
+var _engage_at := Vector3.INF   ## the leash is measured from here instead of home (errand, or struck far from home)
+
+
+## A creature sent out by its den guards the ground it is on, not the chamber it came from: without this a scout beyond its leash noticed nothing,
+## and a blow started a chase that the territory limit dropped on the next frame.
+func _tick_duty() -> void:
+	if _errand:
+		if state not in [S.IDLE, S.WANDER, S.SEARCH]:
+			return   # fighting: the spot where it engaged stays put
+		if state == S.IDLE and patrol.is_empty() and post == Vector3.INF and global_position.distance_to(_home_center()) < DUTY_HOME_M:
+			_errand = false
+			_engage_at = Vector3.INF
+		elif _disengage_t <= 0.0:
+			_engage_at = global_position
+	elif _engage_at != Vector3.INF and _disengage_t <= 0.0 and state in [S.IDLE, S.WANDER]:
+		_engage_at = Vector3.INF
 
 
 ## Territorial trigger distance: grows when the player runs past (a guard cannot be passed on speed alone; data/survival.json territory.runner_mult).
@@ -522,6 +546,7 @@ func _physics_process(delta: float) -> void:
 		_lod_acc = 0.0
 		_lod_scale = 1.0
 	_disengage_t = maxf(0.0, _disengage_t - delta)
+	_tick_duty()
 	_climb_t = maxf(0.0, _climb_t - delta)
 	if _climb_t <= 0.0 and _climb_dir != Vector3.ZERO:
 		_climb_dir = Vector3.ZERO   # kiipeäminen keskeytyi (tainnutus, isku): painovoima hoitaa loput
@@ -1362,6 +1387,11 @@ var _hit_times: Array[float] = []   # viimeaikaiset osumat (jatkuvan hakkaamisen
 var _flurry_cd_until := 0.0
 
 
+func voice_id() -> String:
+	var v: Dictionary = DataDB.audio["voices"]
+	return str(v["giant"]) if is_giant else str(v["species"].get(monster_id, (v.get("families", {}) as Dictionary).get(str(cfg.get("family", "")), v["default"])))
+
+
 ## Havaitessaan ääntelee lajin mukaan (data/audio.json -> voices); vaimenee etäisyyden mukaan.
 func _voice() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
@@ -1371,8 +1401,7 @@ func _voice() -> void:
 		return
 	var v: Dictionary = DataDB.audio["voices"]
 	_voice_cd = now + float(v["cooldown_s"])
-	var id := str(v["giant"]) if is_giant else str(v["species"].get(monster_id, (v.get("families", {}) as Dictionary).get(str(cfg.get("family", "")), v["default"])))
-	Sfx.play_at(id, global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else 3.0)
+	Sfx.play_at(voice_id(), global_position, 0.0, 0.5, float(v.get("pitch", {}).get(monster_id, 1.0)), float(v.get("max_len_s", -1.0)) if not is_giant else 3.0)
 	_bark(now)
 
 
@@ -1503,6 +1532,7 @@ func tribe_search(at: Vector3) -> void:
 	if is_dead or ambusher or dormant or is_giant or state not in [S.IDLE, S.WANDER, S.SEARCH]:
 		return
 	patrol = []
+	_errand = true
 	_search_pos = at + Vector3(GameState.rng.randf_range(-3, 3), 0, GameState.rng.randf_range(-3, 3))
 	state = S.SEARCH
 	_t = 0.0
@@ -2080,7 +2110,9 @@ func _tick_chase(delta: float) -> void:
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
 	if defend_radius > 0.0:
-		if _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
+		if _aggro_t > 0.0 and dist < 4.0:
+			pass   # struck at close range: a defender answers even past its line
+		elif _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
 			_return_to_post()   # puolustaja palaa paikalleen kasvot uhkaan päin (ei etsintää, joka näytti pakenemiselta)
 			return
 	elif leash > 0.0 and (has_anchor or nest_id != "") and not is_giant:
@@ -2414,6 +2446,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 				Events.message.emit(str(g["hint"]), "hint")
 	hp -= amount
 	_territory_reentry_radius = 0.0
+	if attacker is Player:
+		_engage_at = global_position   # self-defence: wherever it is struck, it may fight from there
+		_disengage_t = 0.0
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
 	provoked = true
@@ -3488,11 +3523,13 @@ func _pick_wander_target() -> void:
 	if patrol.is_empty() and not patrol_loop.is_empty():
 		patrol = patrol_loop.duplicate()
 	if not patrol.is_empty():
+		_errand = _errand or tribe_watch != null
 		_wander_target = patrol.pop_front()
 		state = S.WANDER
 		_t = 30.0
 		return
 	if post != Vector3.INF:
+		_errand = _errand or tribe_watch != null
 		if Vector2(global_position.x - post.x, global_position.z - post.z).length() > 1.2:
 			_wander_target = post
 			state = S.WANDER

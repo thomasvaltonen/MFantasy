@@ -121,11 +121,12 @@ func play(id: String, min_gap: float = 0.04, extra_db: float = 0.0, pitch: float
 		return false
 	_last_play[id] = now
 	if max_len < 0.0:
-		max_len = float(DataDB.audio.get("max_len_s", {}).get(id, -1.0))
+		max_len = float(DataDB.audio.get("max_len_s", {}).get(id, DataDB.audio["max_len_default_s"]))   # a one-shot never runs on, whatever its file holds
 	# sama ääni käynnistyy uudelleen samalta soittimelta: toistuva painallus ei kasaa päällekkäisiä ääniä
 	var target: AudioStreamPlayer = null
+	var restarts: bool = DataDB.audio.get("max_len_s", {}).has(id)
 	for p in _pool:
-		if p.playing and p.has_meta("sfx_id") and str(p.get_meta("sfx_id")) == id and max_len > 0.0:
+		if restarts and p.playing and p.has_meta("sfx_id") and str(p.get_meta("sfx_id")) == id:
 			target = p
 			break
 	if target == null:

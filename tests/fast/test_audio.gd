@@ -39,3 +39,14 @@ func test_moods_and_surfaces_resolve_for_every_region() -> void:
 		assert_true(DataDB.audio["required"].has("step_" + Audio.surface_for(rid)), "%s: askelpinta" % rid)
 	assert_true(ResourceLoader.exists("res://assets/audio/mood/%s_cc0.wav" % DataDB.audio["moods"]["start"]))
 	assert_true(ResourceLoader.exists("res://assets/audio/mood/%s_cc0.wav" % DataDB.audio["moods"]["intro"]))
+
+
+## 11.12.2026: a 245 s file under "roar" kept a golem's slam sounding for minutes. A one-shot is short, or has its own length limit.
+func test_no_one_shot_runs_on() -> void:
+	var limits: Dictionary = DataDB.audio["max_len_s"]
+	for f in _files("res://assets/audio/sfx/"):
+		var id := str(Sfx.parse_name(f)["id"])
+		if id == "fire_loop" or limits.has(id):
+			continue
+		var length := (load("res://assets/audio/sfx/" + f) as AudioStream).get_length()
+		assert_lte(length, float(DataDB.audio["max_len_default_s"]), "%s is %.1f s long" % [f, length])

@@ -1514,7 +1514,7 @@
   "trigger_range": 5,
   "knockback_mult": 0,
   "presence": {
-   "cue_radius": 34.0,
+   "cue_radius": 22.0,
    "cue_interval_s": 7.5,
    "wake_radius": 0.0
   },
