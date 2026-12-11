@@ -905,7 +905,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/goblin_sturdy/goblin_brute_rigged.scn",
-  "scale": 0.54,
+  "scale": 0.483,
   "tint": [
    1,
    1,
@@ -945,7 +945,7 @@
    "shake": 0.0,
    "range": 9
   },
-  "_comment": "the first-evolution brute: the model's own Meshy rig, with the forearm guards bound to the forearm (tools/bake_brute.gd; the auto-rigged copy stretched the texture, user 11.12.2026)"
+  "_comment": "the first-evolution brute: the user's own rigged sturdier goblin (Meshy, 11.12.2026), character and skeleton only; its two animations are dropped and the game's Mixamo/UAL moves drive it (tools/bake_brute2.gd). Scale keeps the previous brute's 0.92 m height."
  },
  "goblin_strength_2": {
   "kind": "scene",
