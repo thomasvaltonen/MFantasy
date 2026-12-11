@@ -265,7 +265,7 @@
   },
   "charge": {
    "_comment": "7.12.2026: straight rush along a marked line; sidestep it. Running into a wall stuns the charger.",
-   "range_min": 4.0, "range_max": 11.0, "cooldown_s": 12, "initial_s": 1.5, "telegraph_s": 1.0, "speed": 9.5, "duration_s": 1.1,
+   "range_min": 4.0, "range_max": 11.0, "cooldown_s": 12, "initial_s": 1.5, "telegraph_s": 0.85, "speed": 11.0, "aim_lock": 0.85, "lead_s": 0.3, "steer_deg_s": 35, "duration_s": 1.0,
    "damage_mult": 1.4, "stun_s": 2.5, "lean_deg": -28.0,
    "counters": ["sidestep", "wall"]
   },

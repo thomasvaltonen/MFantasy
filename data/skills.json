@@ -1421,9 +1421,9 @@
     "type": "fireball",
     "range": 18,
     "speed": 26,
-    "damage": 4,
-    "magic_scale": 1.0,
-    "radius": 1.8,
+    "damage": 3,
+    "magic_scale": 0.55,
+    "radius": 1.6, "splash": 0.45, "alert_radius": 16, "rush_s": 10,
     "knockback": 4
    },
    "scale_per_level": 0.1

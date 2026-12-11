@@ -8325,8 +8325,8 @@
    {
     "id": "wg1",
     "species": "earth_golem",
-    "space": "A",
-    "route_to": "E",
+    "space": "J",
+    "route_to": "T",
     "stay": true,
     "off": [
      0.0,

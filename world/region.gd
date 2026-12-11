@@ -1599,6 +1599,7 @@ func _spawn_tribes(st: Dictionary) -> void:
 		if (tribe[key] as Dictionary).has("leader_species"):
 			var h: Array = spaces[str(tribe[key]["inner"])]["hall"]
 			heads.append({"id": str(key), "pos": floor_near(float(h[0]), float(h[2]), float(h[1]) + 1.0)})
+	var giant_species: Array = def.get("giants", []).map(func(g: Dictionary) -> String: return str(g["species"]))
 	for head in heads:
 		var gid := str(head["id"])
 		var tr: Dictionary = tribe[gid]
@@ -1667,8 +1668,8 @@ func _spawn_tribes(st: Dictionary) -> void:
 				for _i in int(grp["count"]):
 					n += 1
 					var mid := "tr_%s_%s_%d" % [id, gid, n]
-					if mid in dead:
-						continue
+					if mid in dead or str(grp["species"]) in giant_species:
+						continue   # the giant itself is already here (_spawn_giants); the entry only keeps the member numbering
 					var p := Vector3(0, -INF, 0)
 					var room_gap := 0.0
 					for t in 64:

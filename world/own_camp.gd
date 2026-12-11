@@ -247,7 +247,7 @@ func hour() -> void:
 		return
 	var st := Community.state(world)
 	var h := Ecology.hour_of(world.play_seconds)
-	var night := int(floor((world.play_seconds / 90.0 + 8.0 + 4.0) / 24.0))   # yö 21-5 lasketaan samaksi yöksi
+	var night := int(floor((Ecology.game_hours(world.play_seconds) + 8.0 + 4.0) / 24.0))   # yö 21-5 lasketaan samaksi yöksi
 	if not Ecology.is_night(h) or float(st.get("pressure", 0.0)) < float(pc.get("raid_at", 1.0)) or int(st.get("raid_night", -1)) == night:
 		return
 	if raid(night) > 0:

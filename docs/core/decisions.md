@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Toinen pelikierros: tulipallo, rynnäkkö, Silent Cleftin portti
+Päätös: (1) Heimon jäsenlistan jättiläislajia ei synnytetä (jättiläinen on jo alueella). (2) Tulipallo: vahinko 3 + magia x 0,55 (ennen 4 + magia), räjähdyksen sivuosuma 45 %, säde 1,6 m; kaikki 16 m:n sisällä räjähdyksestä tai ampujasta lähtevät perään 10 s ajan reviirirajoista välittämättä; pelaajan lyömä vihollinen samoin 6 s. (3) Rynnäkkö: lataus 0,85 s, nopeus 11, suunta lukittuu 85 %:ssa liikkeen ennakoinnilla, kaartaa 35 astetta/s. (4) Silent Cleftin porttisalin Moss Golem siirretty tyynelle altaalle (Still Pool), porttikorttelin kahdesta Young Golemista jäljellä yksi nukkuva.
+(5) Käyttäjä: vuorokausi 30 % nopeammaksi; pelitunti 90 -> 69 s, vuorokausi 36 -> noin 28 min.
+Vaikutus: tasapaino pelitestaamatta. Puolenpäivän tallennussääntö ennallaan (tallennuksia tulee nyt tiheämmin).
+
 ## 2026-12-11 — Pesän tehtävällä oleva vartija ja äänien pituusraja
 Päätös: (1) Pesän lähettämän (partio, etsintä, vartiopaikka) olennon reviiri mitataan sen omasta paikasta, ei syntypaikasta; pelaajan lyömä olento saa puolustautua lyöntipaikastaan, ja puolustaja vastaa lähietäisyyden iskuun myös rajan ulkopuolella. Syy: vartijan 11 m:n hihna sai hälytetyn pesän tiedustelijat olemaan huomaamatta mitään ja luovuttamaan heti osuman jälkeen. (2) Yksittäinen tehoste soi enintään 5 s (`audio.json` `max_len_default_s`, omat rajat `max_len_s`). Jättiläisen karjaisu kuuluu vain jättiläisille. Läsnäolon kaukovihje (hengitys ja tärinä) vain isoilta ja jättiläisiltä, enintään kolmesti lähestymistä kohti eikä taistelun aikana; Moss Golemin säde 34 -> 22 m.
 Vaikutus: pienet olennot eivät enää anna hengitysvihjettä kaukaa.

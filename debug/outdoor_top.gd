@@ -6,7 +6,7 @@ func _ready() -> void:
 	GameState.new_world(194454)
 	GameState.world.current_region = "r6"
 	if OS.get_environment("SHOT_HOUR") != "":   # vuorokauden kohta (pelikello alkaa klo 8, 90 s / tunti)
-		GameState.world.play_seconds = fposmod((float(OS.get_environment("SHOT_HOUR")) - 8.0) * 90.0, 24.0 * 90.0)
+		GameState.world.play_seconds = fposmod((float(OS.get_environment("SHOT_HOUR")) - 8.0) * float(DataDB.ecology["clock"]["seconds_per_hour"]), 24.0 * float(DataDB.ecology["clock"]["seconds_per_hour"]))
 	GameState.autosave_enabled = false
 	if OS.get_environment("SHOT_CAMP") != "":   # oma leiri: SHOT_CAMP=<paikka>[,<vaihe>] perustaa leirin ja kutsuu asukkaat
 		var sc := OS.get_environment("SHOT_CAMP").split(",")

@@ -417,6 +417,8 @@ func _on_player_died(cause: String) -> void:
 	PlaytestLog.record({
 		"duration_s": snappedf(GameState.run_seconds(), 0.1),
 		"death_cause": cause,
+		"hour": snappedf(Ecology.hour_of(GameState.world.play_seconds), 0.1),
+		"play_s": snappedf(GameState.world.play_seconds, 1.0),
 		"kills": GameState.kills,
 		"level": GameState.run.progression.level,
 		"evolution_path": GameState.run.form_history,

@@ -278,6 +278,7 @@ func _home_center() -> Vector3:
 	return nest_pos if nest_id != "" else presence_anchor
 
 
+const STRUCK_RUSH_S := 6.0
 const DUTY_HOME_M := 4.0   ## this close to home an errand is over
 var _errand := false            ## sent out by its den (patrol, search, post), possibly far beyond its own leash
 var _engage_at := Vector3.INF   ## the leash is measured from here instead of home (errand, or struck far from home)
@@ -546,6 +547,7 @@ func _physics_process(delta: float) -> void:
 		_lod_acc = 0.0
 		_lod_scale = 1.0
 	_disengage_t = maxf(0.0, _disengage_t - delta)
+	_rush_t = maxf(0.0, _rush_t - delta)
 	_tick_duty()
 	_climb_t = maxf(0.0, _climb_t - delta)
 	if _climb_t <= 0.0 and _climb_dir != Vector3.ZERO:
@@ -1845,7 +1847,7 @@ func _tick_ability_windup(a: Dictionary, delta: float) -> void:
 		AbilityFx.wave(get_parent(), _head(-0.2), 4.0, 0.6)
 
 
-func _tick_charge(a: Dictionary) -> void:
+func _tick_charge(a: Dictionary, delta: float) -> void:
 	var tele := float(a["telegraph_s"])
 	if _ability_node == null:
 		_ability_node = AbilityFx.trail()
@@ -1853,6 +1855,12 @@ func _tick_charge(a: Dictionary) -> void:
 		_set_glow(AbilityFx.CHARGE_COLOR, 0.45)
 		_facing = atan2(-_adv_dir.x, -_adv_dir.z)
 		_em.play("sprint", 1.8, 0.08, true)
+	var want := _player.global_position - global_position
+	want.y = 0.0
+	if want.length() > 0.5 and _adv_dir.dot(want.normalized()) > 0.5:   # bends a little after a target still ahead, never turns back
+		var turn := deg_to_rad(float(a["steer_deg_s"])) * delta
+		_adv_dir = _adv_dir.rotated(Vector3.UP, clampf(_adv_dir.signed_angle_to(want.normalized(), Vector3.UP), -turn, turn))
+		_facing = atan2(-_adv_dir.x, -_adv_dir.z)
 	velocity.x = _adv_dir.x * float(a["speed"])
 	velocity.z = _adv_dir.z * float(a["speed"])
 	var gap := Vector2(_player.global_position.x - global_position.x, _player.global_position.z - global_position.z).length()
@@ -1962,18 +1970,18 @@ func _tick_adv(delta: float) -> void:
 		_stop(delta)
 		if advantage() == "charge" or advantage() == "call":
 			_tick_ability_windup(a, delta)
-		if _adv_t < tele * 0.7:
-			_face_player(delta, 8.0)   # suunta lukitaan 70 %:n kohdalla: liikkumalla ehtii väistää
+		if _adv_t < tele * float(a.get("aim_lock", 0.7)):
+			_face_player(delta, 8.0)   # suunta lukitaan aim_lock-kohdassa (oletus 70 %): liikkumalla ehtii väistää
 		else:
 			if _adv_dir == Vector3.ZERO:
-				_adv_dir = _player.global_position - global_position
+				_adv_dir = _player.global_position + _player.velocity * float(a.get("lead_s", 0.0)) - global_position
 				_adv_dir.y = 0.0
 				_adv_dir = _adv_dir.normalized()
 		return
 	if _adv_dir == Vector3.ZERO:
 		_adv_dir = -Vector3(sin(_facing), 0, cos(_facing))
 	if advantage() == "charge":
-		_tick_charge(a)
+		_tick_charge(a, delta)
 		return
 	_set_glow(Color.BLACK)
 	if advantage() == "call":
@@ -2109,7 +2117,9 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if defend_radius > 0.0:
+	if _rush_t > 0.0:
+		pass
+	elif defend_radius > 0.0:
 		if _aggro_t > 0.0 and dist < 4.0:
 			pass   # struck at close range: a defender answers even past its line
 		elif _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
@@ -2449,6 +2459,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	if attacker is Player:
 		_engage_at = global_position   # self-defence: wherever it is struck, it may fight from there
 		_disengage_t = 0.0
+		_rush_t = maxf(_rush_t, STRUCK_RUSH_S)
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
 		_enrage()
 	provoked = true
@@ -3195,6 +3206,16 @@ func alarmed() -> void:
 		state = S.CHASE
 		_lost_t = 0.0
 		_chase_t = 0.0
+
+
+var _rush_t := 0.0   ## struck or roused by a blast: comes for the player, no territory or defence line holds it meanwhile
+
+
+func rush(secs: float) -> void:
+	alarmed()
+	if state == S.CHASE or state == S.STAGGER:
+		_rush_t = maxf(_rush_t, secs)
+		_aggro_t = maxf(_aggro_t, secs)
 
 
 ## Pesän partio (DenBarrow): käy tutkimassa paikan, josta toveri huomasi jotain. Ei vielä jahtaa: huomaa pelaajan matkalla tavalliseen tapaan.

@@ -1546,21 +1546,28 @@ func hand_position() -> Vector3:
 func _effect_fireball(eff: Dictionary, scale: float) -> void:
 	var damage := (float(eff["damage"]) + run.stat("magic") * float(eff["magic_scale"])) * scale
 	var ball := _cast(float(eff["range"]), float(eff["speed"]), Color(1.0, 0.45, 0.1), true)
-	ball.struck.connect(func(at: Vector3, _direct: Enemy) -> void: _explode_fire(at, damage, eff))
+	ball.struck.connect(func(at: Vector3, direct: Enemy) -> void: _explode_fire(at, damage, eff, direct))
 	Sfx.play_at("cast_fire", global_position, 2.0, 0.0)
 	_noise_override = DataDB.balance["noise"]["combat"] * 1.2
 	_noise_override_t = 0.8
 
 
-func _explode_fire(at: Vector3, damage: float, eff: Dictionary) -> void:
+## Full damage only to what the ball itself strikes; the burst around it does a share. Everyone near the burst or the caster comes for you.
+func _explode_fire(at: Vector3, damage: float, eff: Dictionary, direct: Enemy = null) -> void:
 	var radius := float(eff["radius"])
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e == null or e.is_dead:
 			continue
 		if (e.global_position + Vector3.UP * e.body_height * 0.5).distance_to(at) <= radius + e.body_radius:
-			e.take_hit(damage, at, float(eff["knockback"]), true, false, false, self)
-			Events.dealt_damage.emit(damage)
+			var dealt := damage if e == direct else damage * float(eff["splash"])
+			e.take_hit(dealt, at, float(eff["knockback"]), true, false, false, self)
+			Events.dealt_damage.emit(dealt)
+	var reach := float(eff["alert_radius"])
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and not e.is_dead and (e.global_position.distance_to(at) <= reach or e.global_position.distance_to(global_position) <= reach):
+			e.rush(float(eff["rush_s"]))
 	_burst_sprite("fire_burst", at, radius * 2.4)
 	SkillProjectile.flash(get_parent(), at + Vector3.UP * 0.3, Color(1.0, 0.55, 0.2))
 	Sfx.play_at("burst_fire", at, 5.0, 0.0)

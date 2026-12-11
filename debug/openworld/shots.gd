@@ -36,10 +36,10 @@ func _ready() -> void:
 	GameState.intro_pending = false
 	GameState.dry_start = true
 	GameState.world.current_region = "r6"
-	GameState.world.play_seconds = 4.0 * 90.0
+	GameState.world.play_seconds = 4.0 * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("hour="):   # time of day (the clock starts at 8)
-			GameState.world.play_seconds = fposmod(float(arg.trim_prefix("hour=")) - 8.0, 24.0) * 90.0
+			GameState.world.play_seconds = fposmod(float(arg.trim_prefix("hour=")) - 8.0, 24.0) * float(DataDB.ecology["clock"]["seconds_per_hour"])
 	var w: World = load("res://world/world.tscn").instantiate()
 	add_child(w)
 	while w.region == null or w.player == null or w.region.surface == null or w.region.get_node_or_null("VillageWatch") == null:
