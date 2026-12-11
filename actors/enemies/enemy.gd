@@ -283,6 +283,9 @@ func _home_center() -> Vector3:
 
 const STRUCK_RUSH_S := 6.0
 const DUTY_HOME_M := 4.0   ## this close to home an errand is over
+const TRIP_MAX_S := 60.0
+var _search_trip := false       ## the current search is a den errand: walks all the way to the spot
+var _search_arrived := false
 var _errand := false            ## sent out by its den (patrol, search, post), possibly far beyond its own leash
 var _engage_at := Vector3.INF   ## the leash is measured from here instead of home (errand, or struck far from home)
 
@@ -1572,6 +1575,8 @@ func tribe_search(at: Vector3) -> void:
 		return
 	patrol = []
 	_errand = true
+	_search_trip = true
+	_search_arrived = false
 	_search_pos = at + Vector3(GameState.rng.randf_range(-3, 3), 0, GameState.rng.randf_range(-3, 3))
 	state = S.SEARCH
 	_t = 0.0
@@ -2317,12 +2322,24 @@ func _tick_search(delta: float) -> void:
 			_search_pos = tr   # oppinut seuraa jälkiä
 	var d := _search_pos - global_position
 	d.y = 0.0
-	if d.length() > 1.2 and _t < 3.0:
-		_move_to(_search_pos, _chase_speed() * 0.55, delta)
+	# A search sent by the den (tribe_search) is a trip: it walks the whole way to the spot (it used to stop after 3 s, about 6 m, and the roused den
+	# looked asleep), and the look-around time counts from arrival. A search for a lost player only goes a few metres.
+	var trip := _search_trip and not _search_arrived
+	if trip and _t >= TRIP_MAX_S:
+		_search_trip = false
+		state = S.IDLE
+		_t = 2.0
+		return
+	if d.length() > 1.2 and (_t < 3.0 or (trip and _t < TRIP_MAX_S)):
+		_move_to(_search_pos, _chase_speed() * (0.8 if trip else 0.55), delta)
 	else:
+		if trip:
+			_search_arrived = true
+			_t = 0.0
 		_stop(delta)
 		_facing += delta * 1.6  # katselee ympärilleen
-	if _t >= float(cfg["search_time"]) * _learn_fx("search_mult"):
+	if (not trip or _search_arrived) and _t >= float(cfg["search_time"]) * _learn_fx("search_mult"):
+		_search_trip = false
 		state = S.IDLE
 		_t = 2.0
 		_lost_the_player()

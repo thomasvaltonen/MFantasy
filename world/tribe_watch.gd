@@ -399,10 +399,16 @@ func _react() -> void:
 	if not up:
 		return
 	_patrol_t = 0.5
+	var party: Array = []
 	for o in _living():
 		(o as Enemy).sleeping = false
 		if mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF and reaction in ["patrols", "hunt"] and (o as Enemy).post == Vector3.INF:
-			(o as Enemy).tribe_search(mind.spot)
+			party.append(o)
+	# Only the nearest members go (the rest stay home), and they walk all the way to the spot, so the search is visible.
+	var spot := mind.spot
+	party.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(spot) < b.global_position.distance_to(spot))
+	for i in mini(party.size(), int(mind.cfg.get("search_party", 6))):
+		(party[i] as Enemy).tribe_search(spot)
 	if leader != null and is_instance_valid(leader) and not leader.is_dead:
 		leader.tribe_call(mind.spot if mind.spot != Vector3.INF else leader.global_position)
 		if leader.giant != null and not leader.provoked and mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF:

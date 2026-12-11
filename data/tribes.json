@@ -6,6 +6,7 @@
   "body_alert": 0.7,
   "missing_alert": 0.25,
   "tremor_alert": 0.45,
+  "search_party": 6,
   "alarm_at": 0.6,
   "alarm_hours": 1.0,
   "calm_per_hour": 0.12,
