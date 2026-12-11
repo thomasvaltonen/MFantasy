@@ -322,7 +322,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   R.r1.transitions.find(x => x.id === "to_r2").blend = 30;   // geologia, ääni ja valo vaihtuvat vähitellen rajan tuntumassa
   R.r1.spawn = [-28, 0];
   R.r1.lights = [{ pos: [-30, 6, 0], color: [0.4, 0.65, 1.0], energy: 12, range: 40 }, { pos: [8, 6, -8], color: [0.9, 0.55, 0.25], energy: 10, range: 34 }, { pos: [-2, 6, 16], color: [0.5, 1.0, 0.8], energy: 9, range: 34 }, { pos: [36, 6, 2], color: [0.8, 0.5, 1.0], energy: 8, range: 30 }];
-  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, { kind: "ruin", pos: [28, 28], y: 7.3 }, ...(SPD.landmarks || [])];   // 5.12.: hautakummun keskikivi korvaa pystykivimerkit (päällekkäin pesän kanssa)   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
+  R.r1.landmarks = [{ kind: "camp", pos: [-12, -16] }, ...(SPD.landmarks || [])];   // 5.12.: hautakummun keskikivi korvaa pystykivimerkit (päällekkäin pesän kanssa)   // rauniosali T: kivikitistä koottu kokonaisuus (patsas osana)
   // Herätysallas (25.11.): iso uimaallas aloituskammion keskellä (spawn = altaan keskipiste), josta pelaaja uiden nousee rannalle (Player.swimming, Intro)
   { const sh = { c: [-30, 9.5, 0], rx: 9.2, rz: 8.05, low: 3.2 }, px = -28.0, pz = 0.0;
     const dx = (px - sh.c[0]) / sh.rx, dz = (pz - sh.c[2]) / sh.rz, pf = +(sh.c[1] - sh.low * Math.sqrt(Math.max(1 - dx * dx - dz * dz, 0))).toFixed(2);

@@ -481,6 +481,7 @@
  "pursuit": {
   "_comment": "Memory and searching after a chase (actors/enemies/pursuit.gd). Only the listed regions use it: new behaviour goes to the starting area first.",
   "regions": ["r1", "r2"],
+  "retreat": {"_comment": "A wounded creature's retreat (hp trigger) lasts until contact is broken (out of sight clear_s, or farther than gone_m), then it hides and recovers regen_per_s of max hp per second; closer than near_m with sight it runs again; at recover_frac it returns to normal and may retreat again later.", "watch_m": 12.0, "near_m": 6.0, "clear_s": 2.5, "gone_m": 18.0, "regen_per_s": 0.012, "recover_frac": 0.6, "max_hide_s": 120.0},
   "arrive_m": 1.3,
   "blind_max_s": 6.0,
   "look_s": 1.2,

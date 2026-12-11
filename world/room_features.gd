@@ -455,6 +455,19 @@ func _lava_pile(p: Dictionary, f: Vector3, radius: float) -> void:
 	Placement.settle_node(prop, ground, 0.8, 0.3, true)   # a heap this big may not pass the loose-prop slope test; it stays on the floor it was put on
 	prop.set_meta("grounded", true)
 	prop.set_meta("on_drawn_floor", true)
+	# The heap is solid: a squat cylinder body at its measured size (the player walked through it).
+	var pr := float(prop.get_meta("radius", radius * 0.75))
+	var ph := float(prop.get_meta("height", 1.2))
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = maxf(pr * 0.8, 0.5)
+	cyl.height = maxf(ph * 0.9, 0.6)
+	cs.shape = cyl
+	cs.position = Vector3(0, cyl.height * 0.5, 0)
+	body.add_child(cs)
+	prop.add_child(body)
 	var crack := SurfaceTool.new()
 	crack.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var made := 0

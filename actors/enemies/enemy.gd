@@ -87,6 +87,8 @@ var _flee_goal := Vector3.INF   # pakenemisen päämäärä navigointiverkolla
 var _flee_goal_t := 0.0
 var _flee_cornered_t := 0.0
 var _flee_to_chase := true
+var _flee_clear_t := 0.0
+var _hurt_hidden := false
 var _eco_t := 0.0
 var _react_cache := "normal"
 var _react_t := 0.0
@@ -2765,13 +2767,37 @@ func _tick_flee(delta: float) -> void:
 		_flee_goal = _pick_flee_goal()
 		_flee_goal_t = 1.2
 	var spd := _chase_speed() * 0.9
+	# A wounded retreat (hp trigger) in a region with the smarter chase does not end on a timer: it lasts until contact is broken, then the creature
+	# hides and slowly recovers; if the player comes close again it runs again, and it only turns on the player when truly cornered.
+	var hurt_retreat := _flee_to_chase and _threat is Player and Pursuit.active(region_id)
+	var thr_d := global_position.distance_to(_threat.global_position)
+	if hurt_retreat:
+		var rc: Dictionary = DataDB.survival["pursuit"].get("retreat", {})
+		var seen := thr_d < float(rc.get("watch_m", 12.0)) and _has_los_to_player()
+		_flee_clear_t = 0.0 if (seen or thr_d < float(rc.get("near_m", 6.0))) else _flee_clear_t + delta
+		if not _hurt_hidden and (_flee_clear_t > float(rc.get("clear_s", 2.5)) or thr_d > float(rc.get("gone_m", 18.0))):
+			_hurt_hidden = true
+		elif _hurt_hidden and thr_d < float(rc.get("near_m", 6.0)) and _has_los_to_player():
+			_hurt_hidden = false
+			_flee_goal = Vector3.INF
+			_flee_goal_t = 0.0
+		if _hurt_hidden:
+			hp = minf(max_hp, hp + max_hp * float(rc.get("regen_per_s", 0.012)) * delta)
+			_stop(delta)
+			if hp >= max_hp * float(rc.get("recover_frac", 0.6)) or _t > float(rc.get("max_hide_s", 120.0)):
+				_hurt_hidden = false
+				_flee_used = false   # recovered: may retreat again when hurt later
+				_flee_goal = Vector3.INF
+				state = S.IDLE
+				_t = 2.0
+			return
 	if _flee_goal == Vector3.INF:
 		# nurkkaan ajettu: ei reittiä poispäin, joten kääntyy ja taistelee (pelaajaa vastaan) tai jää paikalleen uhkaa kohti
 		_flee_cornered_t += delta
 		var to := _threat.global_position - global_position
 		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, 10.0 * delta))
 		_stop(delta)
-		if _flee_cornered_t > 0.4 and _threat is Player:
+		if _flee_cornered_t > 0.4 and _threat is Player and (not hurt_retreat or thr_d < 4.5):
 			_flee_cornered_t = 0.0
 			state = S.CHASE
 			_lost_t = 0.0
@@ -2781,7 +2807,7 @@ func _tick_flee(delta: float) -> void:
 		if _threat is Player and global_position.distance_to(_threat.global_position) > 6.0 and not _has_los_to_player():
 			spd *= 0.6   # näköyhteys katkesi: hidastaa, täysi juoksu vain jos uhka seuraa
 		_move_to(_flee_goal, spd, delta)
-	if _t >= _flee_len:
+	if _t >= _flee_len and not hurt_retreat:
 		if _flee_to_chase:
 			state = S.CHASE
 			_lost_t = 0.0
@@ -3719,6 +3745,8 @@ func _begin_flee(threat: Node3D, secs: float, to_chase: bool) -> void:
 	_flee_cornered_t = 0.0
 	_flee_len = secs
 	_flee_to_chase = to_chase
+	_hurt_hidden = false
+	_flee_clear_t = 0.0
 	state = S.FLEE
 	_t = 0.0
 
