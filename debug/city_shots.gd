@@ -1,6 +1,7 @@
 extends Node3D
 ## Developer tool: pictures of the dwarf city (area r4) as the game builds it, at the player's eye height, into the given folder.
-## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies [--lit]   (--lit: extra light, to judge shapes)
+## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies [--lit] [--command]   (--lit: extra light, to judge shapes;
+## --command: take the high seat and picture the awake guardians kneeling)
 
 ## [name, stand, look at]
 const VIEWS := [
@@ -70,6 +71,20 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	var views: Array = VIEWS.duplicate()
+	if args.has("--command"):   # take the high seat (world/city/throne_seat.gd) and picture the awake guardians as they answer
+		GameState.run.discovered["obj_carving_throne"] = true
+		var seat := find_children("*", "ThroneSeat", true, false)[0] as ThroneSeat
+		seat.interact(null)
+		await get_tree().create_timer(2.5).timeout
+		views = []
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var en := o as Enemy
+			if en == null or not en.guard_mode:
+				continue
+			print("GUARD %s dormant %s kneel %.1f attitude %s at %s" % [en.monster_id, en.dormant, en.kneel_t, en.attitude(), en.global_position])
+			if not en.dormant and views.size() < 3:
+				var side := Basis(Vector3.UP, en._facing) * Vector3(0, 0, -3.5)
+				views.append(["kneel_%d" % views.size(), en.global_position + side + Vector3(1.2, 1.6, 0), en.global_position + Vector3(0, 0.8, 0)])
 	if args.has("--panels"):   # every history carving, seen from in front of it
 		views = []
 		for p in DwarfCity.PANELS:

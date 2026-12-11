@@ -13,7 +13,7 @@ const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3
 const HISTORY := [
 	["gate", "Carving at the gate", "Dwarfs lay down their axes before an open gate. Above them: the first hall of the diggers.", "Beneath, one line cut deeper than the rest: no stranger passes armed."],
 	["court", "Carving in the courtyard", "Three rulers stand side by side. The first holds a pick, the second a hammer.", "The third has no face. The stone was left smooth on purpose."],
-	["throne", "The long relief", "The diggers go down, hall under hall, until something below them opens its eyes.", "The one on the high seat points at the stone itself, and figures rise from it."],
+	["throne", "The long relief", "The diggers go down, hall under hall, until something below them opens its eyes. At the end of the relief one of them sits a high seat like the one in this hall.", "The one on the high seat points at the stone itself, and figures rise from it and kneel."],
 	["workshop", "Carving over the work stands", "Hands shape a figure, set a word in its chest and send it to stand at a door.", "The last mark is a single command: let nothing through. No word to end it was ever cut."],
 	["sanctuary", "The list of names", "Row after row of names, each with a small mark for those who left.", "The rows stop partway across the wall, in the middle of a name."],
 	["edge", "Scratches by the way out", "Many feet, drawn small, all going one way.", "One figure is drawn alone, facing a guardian that raises its arm against it."],
@@ -97,6 +97,9 @@ func _ready() -> void:
 	_kit(sites["throne"] - Vector3(56, 0, 0), 0.0).build_throne_hall()
 	_kit(sites["treasure"] - Vector3(94, 0, 0), 0.0).build_treasure_room()
 	_kit(sites["throne"] + Vector3(10.0, 0, 0), -PI * 0.5).build_throne()   # at the end of the hall's long axis
+	var seat := ThroneSeat.new()   # taking it countermands the guardians' order (world/city/throne_seat.gd)
+	seat.position = sites["throne"] + Vector3(10.0, 1.4, 0)
+	add_child(seat)
 	_panels()
 	_water()
 	_bridges()

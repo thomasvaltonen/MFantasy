@@ -2448,6 +2448,8 @@ func _process(delta: float) -> void:
 			if en.has_meta("sentinel_id"):
 				wake *= _wake_factor()   # vartijan ohi ei juosta: juokseminen herättää kauempaa, hiipimällä pääsee lähemmäs
 			if en.has_meta("statue"):
+				if en.guard_mode and ThroneSeat.commanded():
+					continue   # the high seat has spoken: the sleeping guardians stay kneeling as the player passes
 				var t: Dictionary = DataDB.survival["territory"]
 				wake = float(t["statue_wake_m"]) * _wake_factor()
 				if GameState.run != null and GameState.run.discovered.has("city_history"):

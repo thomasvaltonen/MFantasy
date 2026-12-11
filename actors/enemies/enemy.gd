@@ -2514,6 +2514,20 @@ func forget_player() -> void:
 	_t = 0.0
 
 
+## A guardian answering the high seat (world/city/throne_seat.gd): lets go of whatever it was after, turns to the seat and kneels a while.
+var kneel_t := 0.0
+
+
+func kneel_to(seat: Vector3, secs: float) -> void:
+	forget_player()
+	calm_t = secs
+	kneel_t = secs
+	velocity = Vector3.ZERO
+	var to := seat - global_position
+	if Vector2(to.x, to.z).length() > 0.1:
+		_facing = atan2(-to.x, -to.z)
+
+
 ## Turns its back on `from` and stays busy for `secs` seconds (or until disturbed).
 func calm(from: Vector3, secs: float) -> void:
 	calm_t = secs
@@ -3038,6 +3052,11 @@ func _update_visuals(delta: float) -> void:
 			_em.play("walk", 1.4, 0.15)
 			return
 	_update_shield()
+	if kneel_t > 0.0:
+		kneel_t -= delta
+		if state == S.IDLE and _em.play("dormant", 1.0, 0.35):
+			return
+		kneel_t = 0.0
 	var hs := Vector2(velocity.x, velocity.z).length()
 	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
 	match state:
@@ -4136,7 +4155,7 @@ func faction_id() -> String:
 ## Pelaajan asenne tälle ryhmittymälle: allied | friendly | neutral | hostile.
 func attitude() -> String:
 	if guard_mode:
-		return "hostile"
+		return "allied" if ThroneSeat.commanded() else "hostile"   # the high seat has countermanded the order for the player (r4)
 	if is_giant or GameState.world == null or GameState.run == null:
 		return "neutral"
 	return Factions.attitude(Factions.reputation(GameState.world, faction_id(), GameState.run.form_id))
