@@ -21,8 +21,6 @@
    "bonefang",
    "fire_bear",
    "winged_lion",
-   "marsh_rat",
-   "magma_elder",
    "grass_viper",
    "wild_horse",
    "village_cow",
@@ -32,6 +30,16 @@
   ],
   "goal": "defend",
   "desc": "Animals of the open land.",
+  "form_affinity": 0
+ },
+ "magma": {
+  "name": "Magma Kin",
+  "species": [
+   "marsh_rat",
+   "magma_elder"
+  ],
+  "goal": "defend",
+  "desc": "Lizards of the lava valleys. They keep to the warm stone, and the stone folk let them.",
   "form_affinity": 0
  },
  "outlaws": {
@@ -207,6 +215,12 @@
    "b": "wyrm",
    "score": -20,
    "kind": "välinpitämätön"
+  },
+  {
+   "a": "magma",
+   "b": "stone_kin",
+   "score": 65,
+   "kind": "liitto"
   },
   {
    "a": "stone_kin",

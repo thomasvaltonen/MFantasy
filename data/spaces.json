@@ -4460,17 +4460,30 @@
     "species": "marsh_rat",
     "space": "H",
     "route_to": "H",
+    "route_pts": [[46.0, -41.0], [38.0, -32.0]],
+    "pos_xz": [41.0, -37.0],
     "between": true,
-    "_comment": "follows the other gecko of the crescent (its lava hollow; group r2_scavengers)"
+    "_comment": "11.12.2026: gecko of the r2 lava valley (Bone Gully down to the golem hall); home space H stays two spaces from the stone folk's home, whose allies the geckos are"
    },
    {
     "id": "w38",
     "species": "marsh_rat",
     "space": "H",
     "route_to": "H",
-    "off": [-1.8, 2.4],
+    "route_pts": [[41.0, -37.0], [35.0, -27.5]],
+    "pos_xz": [38.0, -32.0],
     "between": true,
-    "_comment": "gecko of the crescent (lava hollow behind the wall), lives off the tribe's leavings"
+    "_comment": "gecko of the r2 lava valley, walks down to the golem hall and back"
+   },
+   {
+    "id": "w44",
+    "species": "marsh_rat",
+    "space": "H",
+    "route_to": "H",
+    "route_pts": [[41.0, -37.0], [38.0, -32.0]],
+    "pos_xz": [46.0, -41.0],
+    "between": true,
+    "_comment": "gecko at the head of the r2 lava valley"
    },
    {
     "id": "w40",

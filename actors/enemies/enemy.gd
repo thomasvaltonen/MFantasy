@@ -2727,12 +2727,20 @@ func _alert_kin() -> void:
 	var r := float(DataDB.ecology["nest"].get("combat_alert_radius", 14.0))
 	for o in get_tree().get_nodes_in_group("enemies"):
 		var en := o as Enemy
-		if en == null or en == self or en.is_dead or en.monster_id != monster_id or en.region_id != region_id:
+		if en == null or en == self or en.is_dead or en.region_id != region_id:
 			continue
+		if en.monster_id != monster_id and not _is_ally_of(en):
+			continue   # own species, or a faction allied with ours (magma lizards and stone folk answer each other)
 		if en.den_node != null and is_instance_valid(en.den_node) and en.den_node.has_method("combat_heard"):
 			continue   # toisen (tai saman) pesän asukas: pesä päättää
 		if en.global_position.distance_to(global_position) <= r:
 			en.heard_combat()
+
+
+func _is_ally_of(o: Enemy) -> bool:
+	var a := faction_id()
+	var b := o.faction_id()
+	return a != "" and b != "" and Factions.relation(a, b) >= float(Factions.cfg()["thresholds"]["allied"])
 
 
 ## Kuuli lajitoverin taistelun: herää ja taistelee tai pakenee luonteensa mukaan.
@@ -2923,6 +2931,8 @@ func _die() -> void:
 		if killed_by_player:
 			EnemyArt.lesson_from_kill(monster_id)
 	Events.enemy_died.emit(self)
+	if killed_by_player and nest_id == "" and not dies_silently:
+		_alert_kin()   # a lone roamer's kill is heard by its partners (a gecko's mate did not notice the player; 11.12.2026 F8)
 	if not dies_silently and not killed_by_enemy:
 		Awareness.broadcast(get_tree(), "death", global_position, self, nest_id)   # toverin kuolema kuuluu ja näkyy lähellä oleville
 	_drop_items()
@@ -2980,6 +2990,9 @@ func _set_still(still: bool) -> void:
 			m.albedo_color = look[0]
 			m.albedo_texture = look[1]
 			m.emission_enabled = look[2]
+	# a guardian that has a resting pose sleeps in it (kneeling, hunched over its fists), so it reads as switched off, not as a stuck animation
+	if still and _em.play("dormant", 1.0, 0.0, true):
+		_em.ap.seek(1.2, true)
 	for a in _model.find_children("*", "AnimationPlayer", true, false):
 		(a as AnimationPlayer).speed_scale = 0.0 if still else 1.0
 	for a in _model.find_children("*", "AnimationTree", true, false):
