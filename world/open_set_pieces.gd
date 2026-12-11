@@ -117,6 +117,7 @@ func _open(p: Vector2, margin := 3.5) -> bool:
 ## A prop from the shared kit standing on the ground.
 func _prop(role: String, p: Vector2, size: float, yaw := 0.0, mode := "height", lift := 0.0) -> Node3D:
 	var n := PropKit.make(role, _rng, size, mode)
+	PropKit.weather(n, role)
 	n.position = _g(p) + Vector3(0, lift, 0)
 	n.rotation.y = yaw
 	add_child(n)
@@ -289,12 +290,6 @@ func _shrine(c: Vector2, radius: float) -> void:
 		_solid_post(p, 0.45, tall)
 	_prop("grave_statue", c + Vector2.from_angle(back) * radius * 0.3, 3.1, atan2(water.x, water.y))
 	_solid_post(c + Vector2.from_angle(back) * radius * 0.3, 0.8, 2.6)
-	for i in 3:
-		var a := water.angle() + (float(i) - 1.0) * 0.8
-		var p := c + Vector2.from_angle(a) * radius * 0.82
-		var g := _g(p)
-		_masonry(g - Vector3(0, 0.4, 0), 0.7, 1.9, 0.7, Basis(Vector3.UP, -a))
-		_prop("grave_lamp", p, 0.8, -a, "height", 1.5)
 
 
 func _lake_dir(c: Vector2) -> Vector2:
@@ -598,8 +593,8 @@ func _stronghold(c: Vector2, radius: float) -> void:
 		_beam(a + Vector3(0, 1.9, 0), b + Vector3(0, 1.9, 0), 0.12, WOOD)
 		for h in 3:
 			_box(a.lerp(b, 0.2 + h * 0.3) + Vector3(0, 1.35, 0), Vector3(0.6, 0.95, 0.05), SOIL if h % 2 else Color(0.35, 0.2, 0.13), Basis(Vector3.UP, _rng.randf_range(-0.15, 0.15)), false, 120.0)
-	var cage := c + Vector2.from_angle(3.9) * radius * 0.6
-	if _open(cage, 4.0):
+	var cage := c + Vector2.from_angle(3.66) * radius * 0.63   # beside the way in; the trapper in data/openworld.json stands inside
+	if _clear_of_encounters(cage, 3.0):
 		var g := _g(cage)
 		for i in 16:
 			var a := TAU * i / 16.0

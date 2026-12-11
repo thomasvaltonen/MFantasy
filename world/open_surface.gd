@@ -809,6 +809,12 @@ func _update_folk(p: Vector2) -> void:
 	for i in list.size():
 		var at := OpenLayout._v2(list[i]["position"])
 		var d := p.distance_to(at)
+		var gone := str(list[i].get("gone_story", ""))
+		if gone != "" and _world != null and float((_world.flags.get("story", {}) as Dictionary).get(gone, 0.0)) >= 1.0 and d > 40.0:
+			if _folk_live.has(i):   # the freed captive leaves once the player has walked on
+				(_folk_live[i] as Node).queue_free()
+				_folk_live.erase(i)
+			continue
 		if d < SITE_IN and not _folk_live.has(i):
 			var v := Villager.new()
 			v.model_id = str(list[i]["model"])
@@ -818,6 +824,13 @@ func _update_folk(p: Vector2) -> void:
 			v.position = v.home
 			add_child(v)
 			v.look_at_player(ground(face.x, face.y))
+			if list[i].has("dialogue"):
+				v.keeper = true   # someone to talk to stays at their post through the night
+				var talk := DialogueTrigger.new()
+				talk.dialogue_id = str(list[i]["dialogue"])
+				talk.speaker = str(list[i]["name"])
+				talk.reach = 3.0
+				v.add_child(talk)
 			_folk_live[i] = v
 		elif d > SITE_OUT and _folk_live.has(i):
 			(_folk_live[i] as Node).queue_free()

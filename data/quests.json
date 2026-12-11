@@ -13,8 +13,9 @@
   "far_clearing": {"region": "r6", "room": "cache", "radius": 8},
   "bark_hall": {"region": "r6", "room": "guardian_hall", "radius": 12},
   "child_hollow": {"region": "r6", "x": 314, "z_off": 34, "radius": 6},
-  "summit": {"region": "r6", "x": -40, "z": 10, "radius": 16}
- },
+  "summit": {"region": "r6", "x": -40, "z": 10, "radius": 16},
+    "pier_end": {"region": "r6", "x": 1052, "z": 70, "radius": 7}
+  },
  "quests": {
   "the_count": {"title": "The count", "giver": "Tower", "auto": true, "starts_on": "tower_foot", "start_message": "[Scratched counts climb the rock ahead. Whoever made them was going up]", "goal": {"type": "visit", "place": "tower_crown"}, "reward": {"skill_points": 2, "gear": 3, "message": "[The last count stops here, unfinished. You finish it]"}},
   "mine_vermin": {"title": "Vermin by the mine", "giver": "Villager", "goal": {"type": "kill", "species": "marsh_rat", "count": 3}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 4}}},
@@ -41,6 +42,18 @@
   "smith_caps": {"title": "Caps for the quench", "giver": "Smith", "rank": 1, "goal": {"type": "deliver", "item": "glow_mushroom", "count": 4}, "reward": {"standing": 1, "gear": 2, "rep": {"humans": 4}}},
   "feud": {"title": "Two fires, one forest", "giver": "Ember Tracker", "goal": {"type": "story", "story": "feud_end", "value": 1}, "reward": {"standing": 1, "message": "[The woods are settled, one way or another. Both sides will remember how]"}},
   "summit_watch": {"title": "The thing on the mountain", "giver": "Monk", "rank": 1, "goal": {"type": "visit", "place": "summit"}, "reward": {"standing": 1, "skill_points": 1, "rep": {"humans": 4}, "message": "[You saw it, and it let you go. The monk will want every word]"}},
-  "pasture_wolves": {"title": "Wolves at the fold", "giver": "Farmer", "after": "road_wolves", "goal": {"type": "kill", "species": "gray_wolf", "count": 6}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 5}}}
- }
+  "pasture_wolves": {"title": "Wolves at the fold", "giver": "Farmer", "after": "road_wolves", "goal": {"type": "kill", "species": "gray_wolf", "count": 6}, "reward": {"standing": 1, "give": {"raw_meat": 3}, "rep": {"humans": 5}}},
+    "three_lamps": {"title": "Three lamps", "giver": "Lamp Tender", "goal": {"type": "story", "story": "mere_lamps", "value": 3}, "reward": {"skill_points": 2, "give": {"glow_mushroom": 3}, "message": "[All three burn. For a moment the water holds a second row of lights, deeper down, that no one lit]"}},
+    "garrison": {"title": "The garrison roll", "giver": "Deserter", "goal": {"type": "story", "story": "keep_roll"}, "reward": {"gear": 3, "message": "[The deserter reads the last line twice and does not speak for a long while]"}},
+    "keep_fang": {"title": "What took the watch fires", "giver": "Deserter", "after": "garrison", "goal": {"type": "kill", "species": "bonefang"}, "reward": {"skill_points": 1, "give": {"mineral": 4}}},
+    "ore_weight": {"title": "Weight of ore", "giver": "Prospector", "goal": {"type": "deliver", "item": "mineral", "count": 6}, "reward": {"gear": 2, "rep": {"humans": 4}}},
+    "last_row": {"title": "The last row", "giver": "Prospector", "after": "ore_weight", "goal": {"type": "story", "story": "mine_ledger"}, "reward": {"skill_points": 2, "message": "[\"One more came up,\" he says. He counts the fingers on his own hand, slowly, as if to be sure]"}},
+    "field_raiders": {"title": "Raiders in the furrows", "giver": "Tenant", "goal": {"type": "kill", "species": "marsh_rat", "count": 4}, "reward": {"standing": 1, "give": {"raw_meat": 4}, "rep": {"humans": 6}}},
+    "keep_report": {"title": "Word from the southern keep", "giver": "Gate Captain", "goal": {"type": "story", "story": "keep_reported"}, "reward": {"standing": 2, "gear": 2, "rep": {"humans": 10}, "message": "[The captain strikes a name from a long list, then a second, then puts the pen down]"}},
+    "tooth_chief": {"title": "The Blood-Tooth lieutenant", "giver": "Gate Captain", "goal": {"type": "kill", "species": "ork"}, "reward": {"standing": 2, "gear": 3, "rep": {"humans": 12}}},
+    "sea_lights": {"title": "Lights past the pier", "giver": "Net Mender", "goal": {"type": "visit", "place": "pier_end"}, "reward": {"skill_points": 1, "message": "[Far out, where no ship should be, a row of lights. They are not on the water. They are under it, and they keep step]"}},
+    "fen_wraith": {"title": "The one that walks the boards", "giver": "Reed Cutter", "goal": {"type": "kill", "species": "hollow_wraith"}, "reward": {"gear": 2, "give": {"glow_mushroom": 4}, "message": "[That evening the hamlet's lanterns come on one after another, and nothing walks between them]"}},
+    "pass_cairns": {"title": "Cairns on the pass", "giver": "Pilgrim", "goal": {"type": "story", "story": "pass_cairns", "value": 3}, "reward": {"skill_points": 2, "message": "[The way over the mountain can be followed again, even in snow]"}},
+    "trapper": {"title": "The cage in the camp", "giver": "Caged Trapper", "goal": {"type": "kill", "species": "ember_goblin", "count": 2}, "reward": {"gear": 2, "rep": {"humans": 8}, "message": "[The trapper rubs the cramp out of both legs, nods to you once, and is gone into the trees]"}}
+  }
 }

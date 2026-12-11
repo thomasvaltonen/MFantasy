@@ -162,6 +162,7 @@
  },
  "missing": {},
  "procedural": [
+  "shrine_lamp",
   "cocoon",
   "web_mat",
   "web_sheet",
@@ -360,6 +361,7 @@
    "The handle is made for a big hand.",
    "Its owner is bigger than you."
   ],
+  "shrine_lamp": ["Shrine lamp", "A stone post with an iron lantern on it.", "The wick is black but whole.", "Someone trimmed it, meaning to come back."],
   "cocoon": [
    "Cocoon",
    "A hard, dried cocoon.",

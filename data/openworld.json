@@ -100,6 +100,12 @@
   {"kind": "windmill", "at": [616, -148], "face": [595, -140], "radius": 6}
  ],
   "folk": [
+    {"position": [-40, 399], "model": "vil_monk", "face": [-48, 392], "dialogue": "ow_tender", "name": "Lamp Tender"},
+    {"position": [143, 622], "model": "vil_hunter", "face": [112, 628], "dialogue": "ow_deserter", "name": "Deserter"},
+    {"position": [311, 655], "model": "vil_blacksmith", "face": [335, 662], "dialogue": "ow_prospector", "name": "Prospector"},
+    {"position": [-42, -230], "model": "vil_monk", "face": [-24, -228], "dialogue": "ow_pilgrim", "name": "Pilgrim"},
+    {"position": [188.5, 260.6], "model": "vil_hunter", "face": [205, 270], "dialogue": "ow_captive", "name": "Caged Trapper", "gone_story": "trapper_freed"},
+    {"position": [536, -366], "model": "vil_villager_woman", "face": [505, -410], "dialogue": "ow_reeds", "name": "Reed Cutter"},
     {"position": [912.0, -36.3], "model": "vil_merchant", "face": [900, -40]},
     {"position": [902.8, -27.7], "model": "vil_villager_woman", "face": [900, -40]},
     {"position": [890.8, -31.4], "model": "vil_villager_man", "face": [900, -40]},
@@ -109,12 +115,12 @@
     {"position": [895, -37], "model": "vil_boy", "face": [900, -40]},
     {"position": [905, -44], "model": "vil_villager_woman", "face": [900, -40]},
     {"position": [892, -49], "model": "vil_villager_man", "face": [897, -52]},
-    {"position": [806, -34], "model": "vil_hunter", "face": [795, -40]},
+    {"position": [806, -34], "model": "vil_guard", "dialogue": "ow_captain", "name": "Gate Captain", "face": [795, -40]},
     {"position": [868, -40], "model": "vil_villager_woman", "face": [880, -40]},
     {"position": [880, 10], "model": "vil_elder", "face": [885, 30]},
     {"position": [992, 64], "model": "vil_villager_man", "face": [1010, 66]},
-    {"position": [1000, 78], "model": "vil_merchant", "face": [1020, 74]},
-    {"position": [652, -112], "model": "vil_villager_man", "face": [660, -120]},
+    {"position": [1000, 78], "model": "vil_elder", "dialogue": "ow_harbour", "name": "Net Mender", "face": [1020, 74]},
+    {"position": [652, -112], "model": "vil_villager_man", "dialogue": "ow_tenant", "name": "Tenant", "face": [660, -120]},
     {"position": [690, -150], "model": "vil_villager_woman", "face": [700, -150]}
   ],
   "caches": [
@@ -139,7 +145,22 @@
     "crag_banner": {"position": [124, 636], "role": "grave_slab", "height": 1.2, "clearance": 6, "label": "Fallen lintel", "description": "A gate crest, split in two. The same tower mark is flown over the city on the coast."},
     "mine_tally": {"position": [327, 656], "role": "gravestone", "height": 1.6, "clearance": 5, "label": "Miners' tally post", "description": "Names scratched in rows. The last row has no day written beside it."},
     "fen_post": {"position": [505, -410], "role": "gravestone", "height": 1.8, "clearance": 5, "label": "Sunken waypost", "description": "The old road once went straight through here. The water has taken it."},
-    "hollow_bones": {"position": [520, 505], "role": "grave_slab", "height": 1.0, "clearance": 7, "label": "Pit stones", "description": "The ground here has been dug and filled many times over."}
+    "hollow_bones": {"position": [520, 505], "role": "grave_slab", "height": 1.0, "clearance": 7, "label": "Pit stones", "description": "The ground here has been dug and filled many times over."},
+    "mere_lamp_north": {"position": [-47.4, 397.0], "role": "shrine_lamp", "height": 2.2, "clearance": 3, "label": "Cold shrine lamp", "description": "You strike a spark against the old wick. It takes at once, small and white, and does not flicker in the wind.", "story": "mere_lamps", "glow": "#cfeaff"},
+    "mere_lamp_middle": {"position": [-51.7, 393.1], "role": "shrine_lamp", "height": 2.2, "clearance": 3, "label": "Cold shrine lamp", "description": "You strike a spark against the old wick. It takes at once, small and white, and does not flicker in the wind.", "story": "mere_lamps", "glow": "#cfeaff"},
+    "mere_lamp_south": {"position": [-51.9, 387.3], "role": "shrine_lamp", "height": 2.2, "clearance": 3, "label": "Cold shrine lamp", "description": "You strike a spark against the old wick. It takes at once, small and white, and does not flicker in the wind.", "story": "mere_lamps", "glow": "#cfeaff"},
+    "stone_table": {"position": [68, 479], "role": "pebble", "height": 0.5, "clearance": 2, "label": "Table stone", "description": "Nine figures are scratched around the rim, one for each stone. Eight are the colour of the rock. The ninth was painted green, small, with long ears, and the paint is far older than you."},
+    "garrison_roll": {"position": [108, 634], "role": "chest_stone", "height": 0.9, "clearance": 2, "label": "Garrison roll", "description": "A wet roll of names in a stone box. The last entry: \"Lights under the floor again. Sergeant says rats. Doubled the watch.\" Nothing is written after it.", "story": "keep_roll"},
+    "mine_ledger": {"position": [337, 645], "role": "chest_stone", "height": 0.8, "clearance": 3, "label": "Clerk's ledger", "description": "Counts of men going down and coming up. For nine days they match. On the tenth, one more came up than went down.", "story": "mine_ledger"},
+    "cairn_low": {"position": [96, -182], "role": "rock", "height": 1.3, "clearance": 3, "label": "Fallen cairn", "description": "You set the top stones back. Under them lies a copper ring, left by whoever passed here last.", "story": "pass_cairns"},
+    "cairn_shoulder": {"position": [44, -222], "role": "rock", "height": 1.3, "clearance": 3, "label": "Fallen cairn", "description": "You set the top stones back. Someone has scratched an arrow on the underside, pointing down toward the black stair.", "story": "pass_cairns"},
+    "cairn_summit": {"position": [-24, -240], "role": "rock", "height": 1.3, "clearance": 3, "label": "Fallen cairn", "description": "You set the top stones back. From here the way stands out clear against the snow, cairn after cairn.", "story": "pass_cairns"},
+    "frozen_pack": {"position": [-47, -235], "role": "camp_goods", "height": 0.8, "clearance": 2, "label": "Frozen pack", "description": "A traveller's pack gone hard as stone. Inside, a child's wooden horse, wrapped with great care."},
+    "silk_bundle": {"position": [250, 160], "role": "cocoon", "height": 1.3, "clearance": 2, "label": "Old silk bundle", "description": "Whatever is wrapped here wore boots and a belt with the sea-city's mark. The silk has gone yellow. The weavers have not come back for it."},
+    "war_standard": {"position": [214, 266], "role": "pole", "height": 2.4, "clearance": 2, "label": "War standard", "description": "Teeth strung on cord, one string for each raid. The newest string is still short."},
+    "warm_stone": {"position": [24, -256], "role": "rock", "height": 0.9, "clearance": 2, "label": "Warm black stone", "description": "No snow lies on it. When you rest your hand there you feel it again: one slow breath, a long way down."},
+    "founding_stone": {"position": [906, -28], "role": "grave_slab", "height": 1.1, "clearance": 2, "label": "Founding stone", "description": "\"VALERIA. Raised against what comes from the mountain.\" Someone has since chalked a market price list on the lower half."},
+    "sunken_idol": {"position": [508, -404], "role": "grave_statue", "height": 1.5, "clearance": 2, "label": "Leaning idol", "description": "A woman holding a lantern out over the water. The hamlet faced her, not the road."}
   },
   "encounters": {
     "bt_gate_a": {"position": [194, 244], "species": "ember_goblin", "defend_radius": 14, "clearance": 6, "temper": "territorial"},
@@ -162,6 +183,24 @@
     "fen_lurker": {"position": [540, -438], "species": "hollow_wraith", "defend_radius": 16, "clearance": 5},
     "gate_guard_w1": {"position": [799, -46], "species": "village_guard", "defend_radius": 8, "clearance": 3},
     "gate_guard_w2": {"position": [799, -33], "species": "village_guard", "defend_radius": 8, "clearance": 3},
-    "road_robber": {"position": [770, 282], "species": "road_bandit", "defend_radius": 14, "clearance": 5}
+    "road_robber": {"position": [770, 282], "species": "road_bandit", "defend_radius": 14, "clearance": 5},
+    "hollow_rat_c": {"position": [518, 486], "species": "marsh_rat", "defend_radius": 14, "clearance": 4},
+    "hollow_rat_d": {"position": [546, 498], "species": "marsh_rat", "defend_radius": 14, "clearance": 4},
+    "meadow_stag_a": {"position": [96, 120], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "birch_stag_a": {"position": [40, 332], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "birch_stag_b": {"position": [52, 346], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "pine_wolf_a": {"position": [212, -188], "species": "gray_wolf", "defend_radius": 24, "clearance": 6},
+    "pine_wolf_b": {"position": [224, -198], "species": "gray_wolf", "defend_radius": 24, "clearance": 6},
+    "web_reaver": {"position": [258, 150], "species": "reaver_spider", "defend_radius": 18, "clearance": 5},
+    "web_brood_a": {"position": [244, 166], "species": "brood_warden", "defend_radius": 16, "clearance": 5},
+    "web_brood_b": {"position": [260, 168], "species": "brood_warden", "defend_radius": 16, "clearance": 5},
+    "mere_stag": {"position": [-30, 440], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "keep_dead_a": {"position": [121, 615], "species": "rattling_skeleton", "defend_radius": 14, "clearance": 4},
+    "keep_dead_b": {"position": [127, 618], "species": "rattling_skeleton", "defend_radius": 14, "clearance": 4},
+    "moor_lion": {"position": [112, 492], "species": "winged_lion", "defend_radius": 22, "clearance": 8, "temper": "territorial"},
+    "fold_sheep_a": {"position": [716, -104], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
+    "fold_sheep_b": {"position": [720, -110], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
+    "fold_sheep_c": {"position": [712, -112], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
+    "abyss_dead": {"position": [41, -244], "species": "helmed_skeleton", "defend_radius": 12, "clearance": 4}
   }
 }

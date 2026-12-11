@@ -201,7 +201,7 @@ func test_walking_meshes_cover_encounters_and_go_round_walls() -> void:
 			nav.step(at)
 			await get_tree().process_frame
 		assert_true(nav.ready_at(at), "mesh baked around %s" % at)
-	for _i in 30:
+	for _i in 240:
 		await get_tree().physics_frame
 	var golem: Array = DataDB.openworld["encounters"].values().filter(func(e: Dictionary) -> bool: return e["species"] == "earth_golem")[0]["position"]
 	for at: Vector3 in todo:

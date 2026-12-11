@@ -90,6 +90,18 @@ static func placeholder(mi: MeshInstance3D, role: String) -> MeshInstance3D:
 static var _tex_cache: Dictionary = {}
 
 
+## The cemetery kit is painted for a lamplit crypt and reads bright violet under the open sky: give it field stone.
+const WEATHERED := ["gravestone", "grave_slab", "grave_statue", "crypt_column"]
+
+
+static func weather(node: Node3D, role: String) -> void:
+	if not role in WEATHERED:
+		return
+	var stone := _matte(Color(0.43, 0.42, 0.38))
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = stone
+
+
 static func _matte(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
@@ -163,6 +175,48 @@ static func procedural(role: String, rng: RandomNumberGenerator, size: float, ma
 	var holder := PropHolder.new()
 	holder.set_meta("prop_role", role)
 	match role:
+		"shrine_lamp":
+			# a stone post carrying an open iron lantern; unlit until someone strikes a spark in it
+			var stone := mat if mat != null else _matte(Color(0.45, 0.44, 0.4))
+			var iron := _matte(Color(0.12, 0.12, 0.13))
+			var parts := [[0.26, 0.3, 0.07, 6, stone], [0.12, 0.17, 0.64, 6, stone], [0.27, 0.23, 0.05, 4, stone]]
+			var y := 0.0
+			for part in parts:
+				var h := size * float(part[2])
+				var post := MeshInstance3D.new()
+				var cyl := CylinderMesh.new()
+				cyl.top_radius = float(part[0])
+				cyl.bottom_radius = float(part[1])
+				cyl.height = h
+				cyl.radial_segments = int(part[3])
+				cyl.rings = 0
+				post.mesh = cyl
+				post.material_override = part[4]
+				post.position.y = y + h * 0.5
+				holder.add_child(post)
+				y += h
+			for k in 4:
+				var bar := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.04, size * 0.14, 0.04)
+				bar.mesh = box
+				bar.material_override = iron
+				bar.position = Vector3(0.17 if k % 2 else -0.17, y + size * 0.07, 0.17 if k < 2 else -0.17)
+				holder.add_child(bar)
+			var cap := MeshInstance3D.new()
+			var roof := CylinderMesh.new()
+			roof.top_radius = 0.0
+			roof.bottom_radius = 0.31
+			roof.height = size * 0.1
+			roof.radial_segments = 4
+			roof.rings = 0
+			cap.mesh = roof
+			cap.material_override = iron
+			cap.position.y = y + size * 0.19
+			cap.rotation.y = PI * 0.25
+			holder.add_child(cap)
+			holder.set_meta("radius", 0.3)
+			holder.set_meta("height", size)
 		"cocoon":
 			# silkkikotelo: epätasainen, särmikäs muna ja pintaa myötäilevät seitinjuosteet
 			var a := size * 0.27

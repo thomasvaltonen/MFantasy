@@ -239,6 +239,9 @@ func _validate_openworld() -> void:
 	for id in openworld["sites"]:
 		if not (openworld["sites"][id] as Dictionary).has_all(["position", "role", "height", "clearance", "label", "description"]):
 			errors.append("openworld site %s is missing a field" % id)
+	for f in openworld.get("folk", []):
+		if f.has("dialogue") and not Dialogue.exists(str(f["dialogue"])):
+			errors.append("openworld folk: unknown dialogue %s" % f["dialogue"])
 	for c in openworld.get("caches", []):
 		if not (c as Dictionary).has_all(["id", "at", "kind", "tier", "equipment", "items"]) or ids.has("cache_" + str(c["id"])):
 			errors.append("openworld cache %s: missing field or duplicate id" % c.get("id", "?"))

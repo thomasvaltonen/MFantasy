@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Ulkomaailman väki, tehtävät ja löydöt
+- Päätös (agentti, käyttäjän pyyntö kehittää alueita): yhdeksän puhujaa (Lamp Tender, Deserter, Prospector, Tenant, Gate Captain, Net Mender, Reed Cutter, Pilgrim, Caged Trapper) ja 12 tehtävää; tehtävissä teko voi olla tehty ennen tapaamista (lasketaan). Vain ihmiset puhuvat; pedot eivät.
+- Syy: jokaisella alueella pitää olla oma syy käydä siellä, ei pelkkää maisemaa.
+- Vaikutus: kaikki sisältö on dataa (`openworld.json`, `quests.json`, `dialogue.json`), hylättävissä rivi kerrallaan. Ei tehtävämerkkejä kartalla.
+
 ## 2026-12-11 — Ulkomaailman alueille oma ilme (biomit)
 Päätös: jokaisella avoimen maailman alueella on oma maa, kasvillisuus, sumu, valo ja äänimaailma datasta (`openworld_biomes.json`). Pääkaupungin erillinen kivetyslevy poistettiin: kivetys on osa maastoa. Luolansuun laakso ja metsätie pidetään ennallaan.
 Syy: käyttäjä: "Work on the outside world. Make it production level stuff. Develop the distinct areas."
