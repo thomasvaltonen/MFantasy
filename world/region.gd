@@ -62,6 +62,7 @@ func build(region_id: String, p_decor_only: bool = false) -> void:
 	_spawn_space_features()
 	RoomFeatures.spawn_all(self)
 	DwarfCity.spawn(self)
+	TowerWhisper.spawn(self)   # the Mad Tower's madness reaches the player (r5)
 	_setup_blends()
 	_setup_passage_dark()
 	if decor_only:

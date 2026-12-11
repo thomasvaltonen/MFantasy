@@ -614,5 +614,11 @@
    }
   }
  },
+  "whisper": {"_comment": "The Whisper of the Mad Tower (world/tower_whisper.gd, 12.12.2026): rises low in the tower, in the dark, near the cursed; light and the lucid floors quiet it. Phantoms never hurt.",
+   "regions": ["r5"], "clear_y": 23.0, "light_m": 6.0, "cursed_near_m": 16.0,
+   "rise_base": 0.003, "rise_cursed": 0.007, "fall": 0.05,
+   "whisper_at": 0.3, "phantom_at": 0.6, "phantom_every_s": [7.0, 13.0], "phantoms_max": 2, "phantom_life_s": 9.0, "phantom_fade_m": 2.6, "phantom_alpha": 0.62,
+   "lines": ["[There is whispering, close, and nobody there. Light and height would quiet it.]", "[Shapes at the edge of sight. Not all of them are there.]"],
+   "whispers": ["[...count with us...]", "[...down, it is coming up...]", "[...not your colour...]", "[...the water remembers you...]"]},
   "lessons": {"escaped": 1.0, "caught": 0.34, "kill": 0.5, "arts": {"spikes": ["young_golem", "earth_golem", "golem_large"], "drain": ["grave_lich", "hollow_wraith"], "embers": ["cinder_imp", "ash_fiend"], "blink": ["shade_spider", "hollow_wraith"]}}
 }
