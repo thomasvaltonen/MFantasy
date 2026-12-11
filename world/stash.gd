@@ -201,7 +201,7 @@ func _fill_small() -> void:
 		st["finds"] = {}
 	(st["finds"] as Dictionary)[small_find] = list
 	var run := GameState.run
-	run.add_xp(float(DataDB.balance["progression"]["discovery_xp_object"]))   # löydetyt tavarat: pienin taso
+	run.add_xp(float(DataDB.balance["progression"]["discovery_xp_object"]), "Stash")   # löydetyt tavarat: pienin taso
 	run.add_counter("discoveries", 1.0)
 	run.add_counter("secrets_found", 1.0)
 	Sfx.play("chest_open", 0.2, -8.0)
