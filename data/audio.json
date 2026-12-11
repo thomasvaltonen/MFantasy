@@ -14,6 +14,24 @@
    "forest": "outdoor_1"
   }
  },
+ "ambience": {
+  "meadow": {"day": "meadow", "night": "night_field"},
+  "fields": {"day": "fields", "night": "night_field"},
+  "birchwood": {"day": "birchwood", "night": "night_woods"},
+  "deepwood": {"day": "deepwood", "night": "night_woods"},
+  "camp": {"day": "camp", "night": "camp"},
+  "mere": {"day": "mere", "night": "night_water"},
+  "moor": {"day": "moor", "night": "night_wind"},
+  "crags": {"day": "crags", "night": "night_wind"},
+  "mine": {"day": "mine", "night": "night_wind"},
+  "hollows": {"day": "hollows", "night": "night_wind"},
+  "city": {"day": "city", "night": "night_city"},
+  "coast": {"day": "coast", "night": "coast"},
+  "fen": {"day": "fen", "night": "night_fen"},
+  "pinewood": {"day": "pinewood", "night": "night_woods"},
+  "peaks": {"day": "peaks", "night": "night_wind"},
+  "abyss": {"day": "abyss", "night": "abyss"}
+ },
  "captions": {
   "duration_s": 1.65,
   "min_db": -30.0,

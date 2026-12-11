@@ -202,6 +202,11 @@ func _validate_biomes() -> void:
 		for f in d.get("flora", []):
 			if not ResourceLoader.exists(Outdoor.NATURE + str(f["mesh"]) + ".gltf"):
 				errors.append("openworld biome %s: unknown plant %s" % [id, f["mesh"]])
+	for id in defs:
+		var sound: Dictionary = audio.get("ambience", {}).get(str(defs[id].get("ambience", "")), {})
+		for part in ["day", "night"]:
+			if not ResourceLoader.exists(AreaAmbience.DIR + str(sound.get(part, "")) + "_cc0.wav"):
+				errors.append("openworld biome %s: no %s ambience" % [id, part])
 	for z in openworld_biomes.get("zones", []):
 		if not defs.has(z["biome"]):
 			errors.append("openworld zone: unknown biome %s" % z["biome"])

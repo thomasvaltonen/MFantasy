@@ -100,8 +100,14 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	sites.build(layout, p_data, seed_v)
 	stats["structures"] = sites.count
 	night_nodes = sites.night_nodes
+	ambience = AreaAmbience.new()
+	ambience.name = "Ambience"
+	add_child(ambience)
 	_far_task = WorkerThreadPool.add_task(_build_far)
 	active = self
+
+
+var ambience: AreaAmbience
 
 
 func add_navigation(maps: Array) -> void:
@@ -834,6 +840,8 @@ func _update_air(pos: Vector3) -> void:
 	var p := Vector2(pos.x, pos.z)
 	(outdoor as Outdoor).set_air(biomes.atmosphere(p.x, p.y), p.distance_to(_air_at) > 60.0)
 	_air_at = p
+	var hour := Ecology.hour_of(_world.play_seconds) if _world != null else 12.0
+	ambience.set_area(str(biomes.def(biomes.at(p.x, p.y))["ambience"]), hour >= 20.0 or hour < 5.5)
 
 
 func _update_areas(pos: Vector3) -> void:
