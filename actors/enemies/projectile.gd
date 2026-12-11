@@ -9,6 +9,7 @@ var _life := 3.5
 var _target: Node3D
 var tint := Color.WHITE
 var sheet := "venom_loop"
+var fall := 0.0
 
 
 static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg: float, p_source: String, target: Node3D, p_tint := Color.WHITE, p_sheet := "venom_loop") -> EnemyProjectile:
@@ -24,6 +25,18 @@ static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg:
 	return p
 
 
+## Arcs under `gravity` and still comes down about where the target stood when it left.
+func lob(gravity: float) -> void:
+	if _target == null:
+		return
+	var to := _target.global_position + Vector3(0, 0.5, 0) - global_position
+	var t := Vector2(to.x, to.z).length() / velocity.length()
+	if t <= 0.0:
+		return
+	fall = gravity
+	velocity.y = to.y / t + gravity * t * 0.5
+
+
 func _ready() -> void:
 	Flipbook.spawn(self, sheet, 1.2 if sheet == "crystal_shard" else 0.7).material.albedo_color = tint
 
@@ -33,6 +46,7 @@ func _physics_process(delta: float) -> void:
 	if _life <= 0.0:
 		_end()
 		return
+	velocity.y -= fall * delta
 	var step := velocity * delta
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step, 1)
 	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():

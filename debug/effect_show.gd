@@ -58,7 +58,9 @@ func _ready() -> void:
 	_ready_to_run = true
 	_select(0)
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty():
+	if args.size() >= 3:   # <dir> <number> <seconds,seconds,...>: pictures of one effect at exact moments
+		await _moments(args[0], int(args[1]) - 1, args[2].split(","))
+	elif not args.is_empty():
 		await _capture(args[0])
 
 
@@ -77,7 +79,7 @@ func _build_shows() -> void:
 	_add("Fire Wall", "your spell", 4.0, func() -> void: RouteArts.fire_wall(player, _eff("fire_wall"), 1.0))
 	_add("Crystal shards", "Crystal Imp: volley and shatter", 3.5, func() -> void: _ability("crystal_imp", "volley", 6.5))
 	_add("Burrowing", "Magma Gecko: dig, mound, burst", 4.8, func() -> void: _ability("marsh_rat", "burrow", 7.0))
-	_add("Life Drain", "Grave Lich, Hollow Wraith, and your skill", 4.8, func() -> void: _ability("grave_lich", "drain", 4.5))
+	_add("Life Drain", "Grave Lich, Hollow Wraith, and your skill", 4.8, func() -> void: _ability("grave_lich", "drain", 3.5))
 	_add("Bones rebuilding", "Rattling Skeleton", 5.5, func() -> void: _ability("rattling_skeleton", "reknit", 3.5))
 	_add("Shadow step", "Void Step, and vanishing enemies", 2.5, func() -> void: _later(0.5, func() -> void: RouteArts.void_step(player, _eff("void_step"), 1.0)))
 	_add("Play Dead", "your skill", 4.0, func() -> void: player.feign_death(3.0))
@@ -106,19 +108,17 @@ func _eff(skill: String) -> Dictionary:
 
 
 func _fireball() -> void:
-	var e := _enemy("rock_lizard", 6.0)
-	_later(0.4, func() -> void:
-		var from := player.global_position + Vector3.UP * player.body_height() * 0.75
-		var ball := SkillProjectile.launch(w.region, from, _mid(e), 11.0, Color(1.0, 0.45, 0.1), true)
+	var e := _enemy("rock_lizard", 7.0)
+	_later(0.5, func() -> void:
+		var ball := player._loose(_mid(e), float(_eff("fireball")["speed"]), Color(1.0, 0.45, 0.1), true)
 		ball.struck.connect(func(at: Vector3, _direct: Enemy) -> void: player._explode_fire(at, 1.0, _eff("fireball")))
 		Sfx.play_at("cast_fire", player.global_position, 2.0, 0.0))
 
 
 func _spit() -> void:
-	var e := _enemy("rock_lizard", 6.0)
-	_later(0.4, func() -> void:
-		var from := player.global_position + Vector3.UP * player.body_height() * 0.75
-		var shot := SkillProjectile.launch(w.region, from, _mid(e), 11.0, Color(0.45, 0.9, 0.25), false)
+	var e := _enemy("rock_lizard", 8.0)
+	_later(0.5, func() -> void:
+		var shot := player._loose(_mid(e), float(_eff("venom_breath")["speed"]), Color(0.45, 0.9, 0.25), false)
 		shot.struck.connect(func(at: Vector3, _direct: Enemy) -> void:
 			Flipbook.once(w.region, "venom_splash", 1.6, at, 24.0)
 			Sfx.play_at("splash_venom", at, 2.0, 0.0))
@@ -281,8 +281,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _apply_sight() -> void:
-	if player.run.skills.owned.has(dark_sight):
-		player.run.skills.owned[dark_sight][level] = SIGHT[_vision]
+	if player.run.skills.owned.has("dark_sight"):
+		player.run.skills.owned["dark_sight"]["level"] = SIGHT[_vision]
 		player.sync_vision_light()
 
 
@@ -347,6 +347,19 @@ func _label(parent: Node, size: int, color: Color) -> Label:
 func _frames(n: int) -> void:
 	for _i in n:
 		await get_tree().physics_frame
+
+
+func _moments(dir: String, number: int, times: PackedStringArray) -> void:
+	await _frames(10)   # aimed spells need the camera to have turned
+	_select(number)
+	for time in times:
+		while _t < float(time):
+			await get_tree().physics_frame
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.resize(960, 540)
+		img.save_png(dir.path_join("%02d_%s.png" % [number + 1, time]))
+	get_tree().quit()
 
 
 func _capture(dir: String) -> void:

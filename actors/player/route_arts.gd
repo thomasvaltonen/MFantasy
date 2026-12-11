@@ -36,7 +36,7 @@ static func earth_spikes(p: Player, eff: Dictionary, scale: float) -> void:
 	_loud(p, 1.2)
 
 
-## A thread to one living creature: it hurts them and mends you until you move out of reach, dodge or are struck down.
+## A drain on one living creature: it hurts them and mends you until you move out of reach, dodge or are struck down.
 static func life_drain(p: Player, eff: Dictionary, scale: float) -> bool:
 	var from := p.global_position + Vector3.UP * p.body_height() * 0.7
 	var e := p._aim_enemy(float(eff["range"]), from)
@@ -68,11 +68,24 @@ static func fire_wall(p: Player, eff: Dictionary, scale: float) -> void:
 	var damage := (float(eff["damage"]) + p.run.stat("magic") * float(eff["magic_scale"])) * scale
 	var space := p.get_world_3d().direct_space_state
 	var a := {"radius": eff["radius"], "hold_s": eff["hold_s"], "tick_s": eff["tick_s"]}
+	var first: GroundPatch = null
 	for i in count:
 		var at := centre + side * (i - (count - 1) * 0.5) * float(eff["spacing"])
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.4, 0), at + Vector3(0, -2.5, 0), 1))
 		if not hit.is_empty():
-			GroundPatch.lay(p.get_parent(), hit["position"], "firewall", a, damage, "", p)
+			var patch := GroundPatch.lay(p.get_parent(), hit["position"], "firewall", a, damage, "", p)
+			if first == null:
+				first = patch
+	var line := PackedVector3Array()
+	var half := count * float(eff["spacing"]) * 0.5
+	var pieces := ceili(half * 2.0 / 0.4)
+	for i in pieces + 1:
+		var at := centre + side * lerpf(-half, half, float(i) / pieces)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.4, 0), at + Vector3(0, -2.5, 0), 1))
+		if not hit.is_empty():
+			line.append(hit["position"])
+	if first != null and line.size() > 1:
+		FireCurtain.raise(first, line, float(eff["hold_s"]))
 	p.facing = atan2(-dir.x, -dir.z)
 	_pose(p, "Punch_Cross", 1.5, 0.35)
 	_loud(p, 1.0)

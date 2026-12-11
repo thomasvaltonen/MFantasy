@@ -52,6 +52,8 @@ func _aim_last_shot(e: Enemy) -> void:
 	assert_eq(shots.size(), 1, "casting launches one shot")
 	if shots.size() == 1:
 		var shot := shots[0] as SkillProjectile
+		shot.hold = 0.0
+		shot.fall = 0.0
 		shot.global_position = e.global_position + Vector3(0, e.body_height * 0.5, 1.2)
 		shot.velocity = Vector3(0, 0, -12.0)
 

@@ -60,6 +60,10 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/beasts/`, `--import`.
 
 <!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin tämän rivin alapuolella -->
 
+### vfx_sprites/ (juurien, kaivautumisen kummun ja multapurkauksen sprite-arkit, siirretty 11.12.2026)
+
+`roots.png`, `burrow_mound.png`, `dirt_burst.png`. Käyttäjä: juuret ja kaivautuminen tarvitsevat 3D-muodon; korvattu koodissa rakennetulla geometrialla (`actors/player/root_fx.gd`, `actors/enemies/burrow_mound.gd`). Palautus: siirrä takaisin `assets/vfx/`-kansioon ja tee `Flipbook`-kutsu.
+
 ## Pelissä käyttämättömät assetit, jotka ovat vielä `assets/`-kansiossa (automaattinen luettelo 2026-12-10)
 
 Yhteensä 324 tiedostoa, 88 Mt. Perustelut tulevat säännöistä tiedostossa `tools/audit_assets.py` (`REASONS`); tarkenna sääntöä, jos perustelu on epätarkka.

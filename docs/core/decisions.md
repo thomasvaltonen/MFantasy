@@ -816,3 +816,4 @@ Vaikutus: edistyminen lasketaan ja tallennetaan kuten ennen. Älä lisää edist
 
 ## 2026-12-11 - Kääpiökaupungin rekvisiitta järjestetään käytön mukaan, liput sallitaan (käyttäjä)
 Käyttäjä pyysi katselmuksen (`docs/plans/world/Ruins/prop_review_2026-12-11.md`) ja hyväksyi sen: esineet kertovat, miten kaupunki toimi. **Liput ovat ok** (muuttaa 10.12. rajausta lippujen osalta; valot ja tulet pysyvät pois). Vaiheet 1–3 tehty: pyhäkön ovi ja valtaistuin esiin, sijoittelu käsin arvonnan sijaan, vartijapatsas 24 -> 11, kolmas hallitsija kasvoton, repaleiset liput. Vaiheet 4–6 vasta käyttäjän katsottua kuvat.
+- **11.12.2026 (käyttäjä, efektinäytöksen palaute):** juuret ja kaivautuminen 3D-muotoina eivätkä sprite-kuvina; elämän imu huomaamaton ja lähietäisyyden kyky (ei sädettä); hämähäkin verkko ammutaan goblinin päälle; hiillos tiheämpi; Fire Wall korkea tulinen seinä; tulipallo lähtee kädestä ja on nopeampi; myrkkysylky kaartaa alaspäin loivasti.

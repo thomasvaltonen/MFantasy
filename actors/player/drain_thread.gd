@@ -1,6 +1,6 @@
 class_name DrainThread
-extends MeshInstance3D
-## The running part of Life Drain: draws the thread and moves health from `target` to `player` in small bites.
+extends Node3D
+## The running part of Life Drain: draws the wisps and moves health from `target` to `player` in small bites.
 
 var player: Player
 var target: Enemy
@@ -12,16 +12,8 @@ var _motes: DrainMotes
 
 
 func _ready() -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = EnemyArt.BLOOD
-	material_override = mat
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visible = false
-	_motes = DrainMotes.on(self)
+	_motes = DrainMotes.new()
+	add_child(_motes)
 
 
 func _physics_process(delta: float) -> void:
@@ -36,12 +28,7 @@ func _physics_process(delta: float) -> void:
 	if span.length() > float(eff["break_range"]):
 		queue_free()
 		return
-	if span.length() > 0.05:
-		var up := Vector3.UP if absf(span.normalized().y) < 0.95 else Vector3.RIGHT
-		var thick := 0.016 * (1.0 + 0.35 * sin(_t * 18.0))
-		global_transform = Transform3D(Basis.looking_at(span, up).scaled_local(Vector3(thick, thick, span.length())), from + span * 0.5)
-		visible = true
-		_motes.flow(from, to, delta)
+	_motes.flow(from, to, delta)
 	_next -= delta
 	if _next <= 0.0:
 		_next = float(eff["tick"])

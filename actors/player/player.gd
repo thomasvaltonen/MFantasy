@@ -1489,7 +1489,12 @@ func _aim_point(range_m: float, from: Vector3) -> Vector3:
 
 func _cast(range_m: float, speed: float, color: Color, light: bool) -> SkillProjectile:
 	var from := global_position + Vector3.UP * body_height() * 0.75
-	var to := _aim_point(range_m, from)
+	return _loose(_aim_point(range_m, from), speed, color, light)
+
+
+## Throws a power at `to`: fire leaves the hand, venom is spat in an arc.
+func _loose(to: Vector3, speed: float, color: Color, light: bool) -> SkillProjectile:
+	var from := global_position + Vector3.UP * body_height() * 0.75
 	var flat := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
 	if flat != Vector3.ZERO:
 		facing = atan2(-flat.x, -flat.z)
@@ -1497,7 +1502,25 @@ func _cast(range_m: float, speed: float, color: Color, light: bool) -> SkillProj
 	stand_up()
 	_play("Punch_Cross", 1.7, 0.05, true)
 	_anim_lock = 0.35
-	return SkillProjectile.launch(get_parent(), from, to, speed, color, light)
+	var shot := SkillProjectile.launch(get_parent(), from, to, speed, color, light)
+	if light:
+		shot.gather(hand_position, 0.12, to)
+	else:
+		shot.lob(to, 8.0)
+	return shot
+
+
+## Where the casting hand is right now (any of the rigs the forms use).
+func hand_position() -> Vector3:
+	for node in _model.find_children("*", "Skeleton3D", true, false):
+		var sk := node as Skeleton3D
+		if not sk.is_visible_in_tree():
+			continue
+		for bone in ["Hand.R", "hand_r", "mixamorig_RightHand", "mixamorig:RightHand", "RightHand"]:
+			var i := sk.find_bone(bone)
+			if i >= 0:
+				return sk.global_transform * sk.get_bone_global_pose(i).origin
+	return global_position + Vector3.UP * body_height() * 0.6 + forward() * 0.35
 
 
 func _effect_fireball(eff: Dictionary, scale: float) -> void:

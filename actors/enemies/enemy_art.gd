@@ -8,7 +8,6 @@ const KINDS := ["spikes", "burrow", "drain", "web", "embers", "volley", "reknit"
 const SILK := Color(0.82, 0.84, 0.86)
 const FIRE := Color(1.0, 0.45, 0.08)
 const STONE := Color(0.34, 0.31, 0.27)
-const SOIL := Color(0.2, 0.14, 0.09)
 const BLOOD := Color(0.85, 0.08, 0.1)
 
 var e: Enemy
@@ -17,7 +16,7 @@ var _t := 0.0
 var _phase := 0
 var _dir := Vector3.ZERO
 var _zone: AttackZone
-var _node: Node3D          ## mound or thread
+var _node: Node3D          ## mound, drain wisps or stirring bones
 var _tick := 0.0
 var _layer := 0
 var _model_y := 0.0
@@ -45,11 +44,12 @@ func begin(p_kind: String, a: Dictionary) -> void:
 		"burrow":
 			DamageNumber.spawn(e.get_parent(), e._head(), "BURROWS", "heavy")
 			e.create_tween().tween_property(e._model, "position:y", _model_y - e.body_height, float(a["telegraph_s"]))
-			Flipbook.once(e.get_parent(), "dirt_burst", 2.2, e.global_position, 18.0).stand()
+			BurrowMound.burst(e.get_parent(), e.global_position, 14, 3.2)
 			Sfx.play_at("step_gravel", e.global_position, 6.0, 0.0, 0.7)
 		"drain":
 			DamageNumber.spawn(e.get_parent(), e._head(), "DRAINS LIFE", "heavy")
-			_node = _thread()
+			_node = DrainMotes.new()
+			e.get_parent().add_child(_node)
 			Sfx.play_at("voice_wraith", e.global_position, 4.0, 0.0, 0.8)
 		"web", "embers":
 			DamageNumber.spawn(e.get_parent(), e._head(), "SPINS A WEB" if kind == "web" else "THROWS EMBERS", "heavy")
@@ -199,7 +199,6 @@ func _tick_burrow(delta: float, a: Dictionary) -> void:
 		_tick -= delta
 		if _tick <= 0.0:
 			_tick = 0.16
-			AbilityFx.burst(e.get_parent(), e.global_position + Vector3(0, 0.08, 0), SOIL, 5, 2.0, 0.08)
 			Sfx.play_at("step_gravel", e.global_position, 4.0, 0.0, 0.8)
 		var ahead := e.global_position + dir * 0.7
 		var drop := e.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ahead + Vector3(0, 0.6, 0), ahead + Vector3(0, -1.5, 0), 1)).is_empty()
@@ -215,7 +214,7 @@ func _tick_burrow(delta: float, a: Dictionary) -> void:
 		if _t < float(a["warn_s"]):
 			return
 		_surface()
-		Flipbook.once(e.get_parent(), "dirt_burst", 3.6, e.global_position, 20.0).stand()
+		BurrowMound.burst(e.get_parent(), e.global_position, 34, 5.5)
 		Sfx.play_at("hit_heavy", e.global_position, 4.0, 0.0)
 		Fx.shake.emit(0.15, 0.3)
 		if flat.length() <= float(a["radius"]) + p.body_radius() and absf(to.y) < 1.4:
@@ -239,10 +238,7 @@ func _tick_drain(delta: float, a: Dictionary) -> void:
 	e._face_player(delta, 6.0)
 	var from := e.global_position + Vector3(0, e.body_height * 0.65, 0) + e.forward() * e.body_radius
 	var to := p.global_position + Vector3(0, p.body_height() * 0.6, 0)
-	_lay_thread(from, to, 0.012 + 0.008 * float(_t >= tele))
-	var motes := _node.get_child(0) as DrainMotes
-	motes.visible = _t >= tele
-	motes.flow(to, from, delta)
+	(_node as DrainMotes).flow(to, from, delta, 1.0 if _t >= tele else 0.35)
 	var broken := from.distance_to(to) > float(a["break_range"]) or not e._has_los_to_player()
 	if broken:
 		lesson("drain", true)
@@ -276,7 +272,11 @@ func _tick_patch(delta: float, a: Dictionary) -> void:
 	if kind == "embers":
 		var off := e._player.global_position - _aim
 		lesson("embers", Vector2(off.x, off.z).length() > float(a["radius"]))
-	GroundPatch.lay(e.get_parent(), _aim, kind, a, e.damage_value() * float(a.get("damage_mult", 0.0)), str(e.cfg["name"]), e._player)
+	var spec := a
+	if kind == "web":
+		spec = a.duplicate()
+		spec["from"] = e.global_position + Vector3(0, e.body_height * 0.6, 0) + e.forward() * e.body_radius
+	GroundPatch.lay(e.get_parent(), _aim, kind, spec, e.damage_value() * float(a.get("damage_mult", 0.0)), str(e.cfg["name"]), e._player)
 	_finish()
 
 
@@ -344,32 +344,6 @@ func _ground_zone(at: Vector3, radius: float, half_angle: float) -> AttackZone:
 
 
 func _mound() -> Node3D:
-	var mound := Flipbook.spawn(e, "burrow_mound", 2.4, true, 16.0).stand()
-	mound.material.albedo_color = Color(1.25, 1.18, 1.12)   # paler than the floor, or the mound is lost in the dark
+	var mound := BurrowMound.new()
+	e.add_child(mound)
 	return mound
-
-
-func _thread() -> Node3D:
-	var thread := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	thread.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = BLOOD
-	thread.material_override = mat
-	thread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	e.get_parent().add_child(thread)
-	thread.visible = false
-	DrainMotes.on(thread)
-	return thread
-
-
-func _lay_thread(from: Vector3, to: Vector3, thick: float) -> void:
-	var span := to - from
-	if _node == null or span.length() < 0.05:
-		return
-	var up := Vector3.UP if absf(span.normalized().y) < 0.95 else Vector3.RIGHT
-	var pulse := thick * (1.0 + 0.35 * sin(_t * 18.0))
-	_node.visible = true
-	_node.global_transform = Transform3D(Basis.looking_at(span, up).scaled_local(Vector3(pulse, pulse, span.length())), from + span * 0.5)

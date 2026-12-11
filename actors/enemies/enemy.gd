@@ -1966,7 +1966,9 @@ func _tick_adv(delta: float) -> void:
 		if _adv_t >= tele + dur:
 			_end_adv()
 	else:
-		EnemyProjectile.launch(get_parent(), global_position + Vector3(0, 0.9 * float(cfg.get("scale", 1.0)), 0), _adv_dir, float(a["projectile_speed"]), damage_value() * float(a["damage_mult"]), str(cfg["name"]), _player)
+		var shot := EnemyProjectile.launch(get_parent(), global_position + Vector3(0, 0.9 * float(cfg.get("scale", 1.0)), 0), _adv_dir, float(a["projectile_speed"]), damage_value() * float(a["damage_mult"]), str(cfg["name"]), _player)
+		if family() == "spider":
+			shot.lob(8.0)
 		_end_adv()
 
 

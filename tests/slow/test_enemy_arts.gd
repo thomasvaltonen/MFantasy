@@ -131,9 +131,10 @@ func test_a_web_holds_whoever_stays_on_the_mark() -> void:
 	var e := await _caster("cave_spider", "web")
 	await _run(e, 1.2)
 	var patches := get_tree().get_nodes_in_group("ground_patches")
-	assert_eq(patches.size(), 1, "the silk lands")
-	await _frames(10)
-	assert_lt(player._slow_factor(), 0.9, "and holds a player who stayed")
+	assert_eq(patches.size(), 1, "the silk is thrown")
+	await _frames(24)   # it has to fly there
+	assert_true((patches[0] as GroundPatch).snared, "and nets a player who stayed")
+	assert_lt(player._slow_factor(), 0.9, "who is slowed in it")
 	(patches[0] as Node).free()
 	e.free()
 	await _frames(40)
