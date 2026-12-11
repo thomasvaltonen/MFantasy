@@ -13,7 +13,7 @@ static func region_rng(world_seed: int, region_id: String, salt: int = 0) -> Ran
 	return r
 
 
-## Circles (x, z, radius) covered by built rock in the area being populated (RoomFeatures): nothing random lands inside them.
+## Circles (x, z, radius) covered by water in the area being populated (DwarfCity): nothing random lands inside them.
 static var keep_out: Array[Vector3] = []
 
 
@@ -97,8 +97,7 @@ static func populate(world: WorldState, region_id: String, def: Dictionary, sdf:
 	if st["generated"]:
 		return
 	var rng := region_rng(world.world_seed, region_id)
-	keep_out = RoomFeatures.solid_circles(region_id, def)
-	keep_out.append_array(DwarfCity.keep_out(def))
+	keep_out = DwarfCity.keep_out(def)
 	var spawn := Vector3(float(def["spawn"][0]), 0.0, float(def["spawn"][1]))
 	var avoid: Array = [spawn]
 	var pool_pts: Array = []

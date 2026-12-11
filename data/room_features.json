@@ -1,80 +1,13 @@
 {
  "r1": {
-  "A": [
-   {"type": "shaft", "at": [0, 0], "color": [0.6, 0.74, 1.0], "width": 0.9, "energy": 1.3, "strength": 0.22}
-  ],
-  "C": [
-   {"type": "shaft", "at": [1, 0], "color": [0.62, 0.76, 1.0], "width": 2.4, "energy": 1.7, "strength": 0.2}
-  ],
-  "E": [
-   {"type": "rubble", "at": [4, 0], "radius": 4, "height": 3.2, "count": 30}
-  ],
   "G": [
-   {"type": "tiers", "at": [2.5, 0], "steps": 2, "width": 7, "rise": 1.1, "depth": 1.5},
    {"type": "scatter", "at": [3.8, 1.5], "role": "bone_pile", "count": 2, "radius": 0.6, "size": 0.6}
   ],
-  "H": [
-   {"type": "spikes", "at": [1, 0], "radius": 4, "count": 18, "length": [0.9, 2.8]},
-   {"type": "shaft", "at": [-0.6, 1.4], "color": [0.55, 0.7, 0.9], "width": 1.3, "energy": 0.8, "strength": 0.12}
-  ],
-  "I": [
-   {"type": "columns", "at": [[0.6, -1.8], [1.2, 1.6]], "radius": 0.38, "broken": true},
-   {"type": "shaft", "at": [0.4, 0], "color": [1.0, 0.62, 0.35], "width": 0.7, "energy": 0.8, "strength": 0.11, "rise": true}
-  ],
   "J": [
-   {"type": "spikes", "at": [-1, 0], "radius": 3, "count": 20, "length": [1.4, 3.4]},
-   {"type": "spikes", "at": [4, 0], "radius": 3.5, "count": 16, "length": [0.8, 2.2]},
    {"type": "scatter", "at": [5, 0], "role": "bone_pile", "count": 3, "radius": 1.0, "size": 0.9}
   ],
-  "K": [
-   {"type": "columns", "at": [[1.5, -3.6], [3.6, -1.2], [3.4, 2.2], [0.6, 3.8]], "radius": 0.42, "broken": true},
-   {"type": "shaft", "at": [0, 0], "color": [0.55, 0.68, 0.85], "width": 0.8, "energy": 0.9, "strength": 0.14}
-  ],
-  "L": [
-   {"type": "shaft", "at": [0.5, -2.6], "color": [1.0, 0.68, 0.4], "width": 0.9, "energy": 0.9, "strength": 0.15, "rise": true},
-   {"type": "shaft", "at": [1.5, 2.6], "color": [1.0, 0.68, 0.4], "width": 0.9, "energy": 0.9, "strength": 0.15, "rise": true}
-  ],
   "M": [
-   {"type": "rubble", "at": [2.5, -2], "radius": 3, "height": 1.0, "count": 16},
    {"type": "scatter", "at": [0, 1], "role": "pebble", "count": 14, "radius": 4, "size": 0.45}
-  ],
-  "N": [
-   {"type": "pool", "at": [0.5, 0], "radius": 5.2},
-   {"type": "columns", "at": [[2.5, -2.4], [3.5, 2.0]], "radius": 0.5, "broken": true}
-  ],
-  "O": [
-   {"type": "slabs", "items": [[-1.2, -2.1, 6.2, -22, 8], [-1.0, 2.0, 5.6, 25, -10], [1.8, 0.3, 4.8, 9, 50], [0.6, -4.2, 3.6, -14, -35]]}
-  ],
-  "P": [
-   {"type": "columns", "at": [[-0.5, -3.4], [-0.5, 3.4]], "radius": 0.4, "broken": true}
-  ],
-  "Q": [
-   {"type": "columns", "at": [[-0.8, -2.4], [1.8, -2.4], [4.4, -2.4], [-0.8, 2.4], [1.8, 2.4], [4.4, 2.4]], "radius": 0.55},
-   {"type": "scatter", "at": [0.5, 0], "role": "weapon", "count": 5, "radius": 1.8, "size": 0.9, "lie": true}
-  ],
-  "R": [
-   {"type": "shaft", "at": [1, 0.5], "color": [0.72, 0.8, 0.95], "width": 0.7, "energy": 1.1, "strength": 0.24},
-   {"type": "spikes", "at": [1, 0.5], "radius": 2, "count": 8, "length": [0.6, 1.6]}
-  ],
-  "S": [
-   {"type": "columns", "at": [[4.6, -3.6], [4.6, 3.6]], "radius": 0.6}
-  ],
-  "U": [
-   {"type": "pool", "at": [0.5, -2.6], "radius": 2.4},
-   {"type": "pool", "at": [0.5, 2.6], "radius": 2.4},
-   {"type": "spikes", "at": [0.5, 0], "radius": 4, "count": 10, "length": [0.6, 1.4]}
-  ],
-  "V": [
-   {"type": "tiers", "at": [1, 0], "steps": 4, "width": 5, "rise": 0.45, "depth": 1.0, "curve": 1.2}
-  ],
-  "W": [
-   {"type": "pool", "at": [0.5, 0], "radius": 2.2},
-   {"type": "spikes", "at": [0.5, 0], "radius": 1.8, "count": 14, "length": [1.0, 3.2]},
-   {"type": "drips", "at": [0.5, 0], "radius": 1.2}
-  ],
-  "X": [
-   {"type": "spikes", "at": [0, 0], "radius": 4.5, "count": 34, "length": [0.5, 1.4]},
-   {"type": "columns", "at": [[1.5, -3.0], [2.5, 2.6]], "radius": 0.8}
   ]
  },
  "r5": {
@@ -110,11 +43,9 @@
    {"type": "tally", "count": 14, "arc": 120}
   ],
   "I": [
-   {"type": "spikes", "at": [0.5, 0], "radius": 3.4, "count": 16, "length": [0.6, 2.0]},
    {"type": "tally", "count": 8}
   ],
   "J": [
-   {"type": "rubble", "at": [2.5, 1.5], "radius": 2.4, "height": 1.2, "count": 12},
    {"type": "eyes", "count": 1}
   ],
   "K": [
@@ -146,8 +77,7 @@
    {"type": "tally", "count": 18}
   ],
   "P": [
-   {"type": "cairns", "at": [0, 0], "radius": 4.2, "count": 9, "stones": 6},
-   {"type": "shaft", "at": [0.4, 0], "color": [0.65, 0.8, 1.0], "width": 1.6, "energy": 1.6, "strength": 0.2}
+   {"type": "cairns", "at": [0, 0], "radius": 4.2, "count": 9, "stones": 6}
   ]
  },
  "r2": {
@@ -161,36 +91,16 @@
    {"type": "eggs", "at": [0.5, 0], "radius": 2.8, "count": 7}
   ],
   "D": [
-   {"type": "columns", "at": [[-1.2, -2.4], [1.0, -2.4], [3.0, -2.4], [-1.2, 2.4], [1.0, 2.4], [3.0, 2.4]], "radius": 0.18, "broken": true},
    {"type": "sacs", "at": [1, 0], "count": 6, "radius": 2.6, "size": 0.55}
   ],
   "E": [
-   {"type": "crystals", "at": [1, 0], "radius": 3.4, "count": 9, "color": [0.75, 0.9, 0.85], "size": 0.9, "light": 0.6},
    {"type": "threads", "at": [1, 0], "count": 10, "radius": 3.0}
   ],
-  "F": [
-   {"type": "columns", "at": [[1.8, -2.2], [1.8, 2.2]], "radius": 0.35, "broken": false},
-   {"type": "webs", "items": [[1.8, 0.0, 4.0, 3.6, 0]]}
-  ],
   "G": [
-   {"type": "stones", "shape": "ring", "at": [0.5, 0], "radius": 2.6, "count": 9, "size": 0.45, "height": 0.4},
    {"type": "threads", "at": [0.5, 0], "count": 6, "radius": 2.6}
   ],
-  "H": [
-   {"type": "stones", "shape": "arc", "at": [1.5, 0], "radius": 3.0, "count": 9, "size": 0.6, "height": 0.9}
-  ],
-  "I": [
-   {"type": "columns", "at": [[3.0, -1.7], [3.0, 1.7]], "radius": 0.5, "broken": false},
-   {"type": "webs", "items": [[3.0, 0.0, 3.4, 4.2, 0]], "lift": 0.2}
-  ],
   "J": [
-   {"type": "columns", "at": [[-0.6, -2.6], [1.2, -1.4], [2.6, 1.6], [0.2, 2.8], [3.2, -2.6]], "radius": 0.16, "broken": false},
-   {"type": "webs", "items": [[1.2, -1.4, 1.8, 2.6, 40], [2.6, 1.6, 1.8, 2.4, -35]]},
    {"type": "threads", "at": [1, 0], "count": 8, "radius": 3.0}
-  ],
-  "K": [
-   {"type": "stones", "shape": "arc", "at": [1.8, 0], "radius": 2.0, "count": 6, "size": 0.14, "height": 1.3},
-   {"type": "webs", "items": [[0.8, -2.4, 2.2, 1.4, 70], [0.8, 2.4, 2.2, 1.4, -70]]}
   ],
   "L": [
    {"type": "eggs", "at": [1, 0], "radius": 4.5, "count": 9},
@@ -200,139 +110,43 @@
    {"type": "scatter", "at": [0.5, 0], "role": "bone", "count": 14, "radius": 2.2, "size": 0.4},
    {"type": "scatter", "at": [0.5, 0], "role": "skull", "count": 5, "radius": 1.6, "size": 0.26}
   ],
-  "N": [
-   {"type": "slabs", "items": [[0.0, -1.8, 3.4, 0, 90], [2.0, 0.2, 3.8, 0, 92], [0.6, 2.2, 3.2, 0, 88]]},
-   {"type": "webs", "items": [[2.4, -1.4, 2.0, 2.8, 0], [2.4, 1.8, 1.8, 2.6, 0]]}
-  ],
-  "P": [
-   {"type": "slabs", "items": [[2.2, -1.5, 4.2, -13, 0], [2.2, 1.5, 4.2, 13, 0]]},
-   {"type": "webs", "items": [[2.2, 0.0, 2.2, 3.0, 0]], "lift": 0.2}
-  ],
   "Q": [
-   {"type": "spikes", "at": [0.5, 0], "radius": 4.0, "count": 22, "length": [0.7, 2.2]},
    {"type": "threads", "at": [0.5, 0], "count": 18, "radius": 4.0}
   ],
   "R": [
    {"type": "webs", "items": [[-3.0, -6.0, 5.0, 4.0, 75], [3.0, 6.0, 5.0, 4.0, 100], [6.0, -4.0, 4.0, 3.5, 40]]},
    {"type": "threads", "at": [0, 0], "count": 14, "radius": 8.0}
   ],
-  "S": [
-   {"type": "stones", "shape": "ring", "at": [0.5, 0], "radius": 2.8, "count": 6, "size": 1.2, "height": 0.2},
-   {"type": "stones", "shape": "line", "at": [1.5, 0], "radius": 3.0, "count": 9, "size": 0.16, "height": 0.08}
-  ],
-  "T": [
-   {"type": "columns", "at": [[2.4, -1.8], [3.2, 0.4], [1.8, 2.2]], "radius": 0.42, "broken": true},
-   {"type": "shaft", "at": [1.5, 0], "color": [0.75, 0.82, 0.9], "width": 1.4, "energy": 1.0, "strength": 0.13}
-  ],
-  "U": [
-   {"type": "slabs", "items": [[0.0, -2.2, 3.6, -24, 0], [0.0, 2.2, 3.6, 24, 0], [2.6, -2.0, 3.2, -26, 0], [2.6, 2.0, 3.2, 26, 0]]},
-   {"type": "webs", "items": [[1.3, 0.0, 2.6, 2.0, 0]], "lift": 2.0}
-  ],
   "V": [
-   {"type": "stones", "shape": "line", "at": [0.0, 0], "radius": 0.1, "count": 1, "size": 0.1, "height": 0.1},
-   {"type": "spikes", "at": [1, 0], "radius": 3.5, "count": 16, "length": [0.6, 1.8]},
    {"type": "scatter", "at": [1, -1.6], "role": "bone", "count": 6, "radius": 1.0, "size": 0.35},
    {"type": "scatter", "at": [1, 1.6], "role": "skull", "count": 4, "radius": 1.0, "size": 0.25}
   ],
-  "W": [
-   {"type": "tiers", "at": [2.2, 0], "steps": 3, "width": 7, "rise": 0.45, "depth": 1.2},
-   {"type": "webs", "items": [[3.6, -2.0, 2.2, 1.6, 15], [4.4, 1.8, 2.4, 1.8, -15]], "lift": 1.6}
-  ],
   "X": [
    {"type": "eggs", "at": [2, 0], "radius": 3.0, "count": 8},
-   {"type": "crystals", "at": [2, 0], "radius": 1.6, "count": 5, "color": [0.75, 0.9, 0.85], "size": 1.1, "light": 1.1},
    {"type": "sacs", "at": [0, 0], "count": 14, "radius": 8.0, "size": 0.8}
   ],
   "Y": [
-   {"type": "stones", "shape": "spiral", "at": [0.5, 0], "radius": 2.8, "count": 16, "size": 0.35, "height": 0.35},
    {"type": "threads", "at": [0.5, 0], "count": 14, "radius": 2.2}
   ],
   "Z": [
-   {"type": "slabs", "items": [[1.8, -2.0, 3.8, -30, 0], [1.8, 2.0, 3.8, 30, 0]]},
-   {"type": "webs", "items": [[1.8, 0.0, 2.4, 2.2, 0]], "lift": 1.8},
    {"type": "threads", "at": [1.8, 0], "count": 8, "radius": 2.0}
   ]
  },
  "r3": {
-  "A": [
-   {"type": "tiers", "at": [4.5, 0], "steps": 3, "width": 10, "rise": 0.5, "depth": 1.4},
-   {"type": "columns", "at": [[4.0, -6.0], [4.0, 6.0]], "radius": 0.6, "broken": true}
-  ],
-  "B": [
-   {"type": "stones", "shape": "ring", "at": [0, 0], "radius": 2.8, "count": 9, "size": 0.85, "height": 0.2}
-  ],
-  "C": [
-   {"type": "columns", "at": [[-0.8, -1.8], [0.8, -1.8], [2.4, -1.8], [-0.8, 1.8], [0.8, 1.8], [2.4, 1.8]], "radius": 0.24, "broken": true}
-  ],
-  "D": [
-   {"type": "slabs", "items": [[2.4, -1.7, 3.2, -24, 0], [2.4, 1.7, 3.2, 24, 0]]}
-  ],
   "E": [
    {"type": "crystals", "at": [1, 0], "radius": 5.0, "count": 10, "color": [0.45, 0.72, 1.0], "size": 0.9, "light": 0.7}
   ],
-  "F": [
-   {"type": "stones", "shape": "ring", "at": [0.5, 0], "radius": 0.1, "count": 1, "size": 2.2, "height": 0.28},
-   {"type": "stones", "shape": "ring", "at": [0.5, 0], "radius": 2.8, "count": 10, "size": 0.25, "height": 0.2}
-  ],
-  "G": [
-   {"type": "columns", "at": [[2.6, -2.2], [2.6, 2.2]], "radius": 0.28, "broken": false}
-  ],
-  "H": [
-   {"type": "tiers", "at": [2.2, 0], "steps": 2, "width": 6, "rise": 0.8, "depth": 1.3}
-  ],
-  "I": [
-   {"type": "rubble", "at": [1.8, 2.2], "radius": 1.8, "height": 0.9, "count": 10}
-  ],
-  "J": [
-   {"type": "stones", "shape": "spiral", "at": [0.5, 0], "radius": 2.8, "count": 18, "size": 0.4, "height": 0.3}
-  ],
-  "K": [
-   {"type": "slabs", "items": [[1.8, -2.4, 3.6, -20, 10], [2.0, -0.8, 4.2, 18, -8], [2.2, 1.0, 3.4, -24, 6], [1.8, 2.6, 4.0, 16, -12]]}
-  ],
   "L": [
-   {"type": "columns", "at": [[3.0, -1.8], [3.6, 0.0], [3.0, 1.8]], "radius": 0.34, "broken": true},
    {"type": "eggs", "at": [2.0, 0], "radius": 1.6, "count": 4}
   ],
   "M": [
-   {"type": "stones", "shape": "ring", "at": [1, 0], "radius": 0.1, "count": 1, "size": 0.5, "height": 1.0},
-   {"type": "stones", "shape": "ring", "at": [1, 0], "radius": 2.4, "count": 7, "size": 0.3, "height": 0.2},
    {"type": "scatter", "at": [1, 0], "role": "bone", "count": 6, "radius": 1.8, "size": 0.35}
   ],
-  "O": [
-   {"type": "stones", "shape": "arc", "at": [0.5, 0], "radius": 2.8, "count": 7, "size": 0.55, "height": 0.45},
-   {"type": "rubble", "at": [-1.0, -2.6], "radius": 1.4, "height": 0.4, "count": 8}
-  ],
   "P": [
-   {"type": "rubble", "at": [2.5, 3.0], "radius": 3.4, "height": 2.4, "count": 24},
    {"type": "crystals", "at": [2.5, 3.0], "radius": 2.2, "count": 6, "color": [0.45, 0.72, 1.0], "size": 0.8, "light": 0.6}
   ],
-  "Q": [
-   {"type": "spikes", "at": [0, -3.0], "radius": 3.5, "count": 14, "length": [0.4, 1.2]},
-   {"type": "tiers", "at": [1.0, -4.0], "steps": 1, "width": 5, "rise": 0.6, "depth": 1.0}
-  ],
-  "R": [
-   {"type": "stones", "shape": "line", "at": [0.8, 0], "radius": 4.0, "count": 13, "size": 0.5, "height": 0.55}
-  ],
-  "S": [
-   {"type": "stones", "shape": "ring", "at": [0.5, 0], "radius": 2.4, "count": 5, "size": 0.34, "height": 2.4}
-  ],
-  "T": [
-   {"type": "stones", "shape": "ring", "at": [0.8, 0], "radius": 2.6, "count": 6, "size": 1.1, "height": 0.4}
-  ],
   "U": [
-   {"type": "stones", "shape": "line", "at": [0.0, 0], "radius": 3.6, "count": 14, "size": 0.4, "height": 0.18},
-   {"type": "stones", "shape": "line", "at": [2.0, 0], "radius": 3.2, "count": 12, "size": 0.34, "height": 0.15},
    {"type": "scatter", "at": [1, 0], "role": "bone", "count": 8, "radius": 2.4, "size": 0.3}
-  ],
-  "V": [
-   {"type": "columns", "at": [[-0.5, -1.9], [-0.5, 1.9], [1.8, -1.7], [1.8, 1.7]], "radius": 0.28, "broken": true}
-  ],
-  "W": [
-   {"type": "slabs", "items": [[1.2, -2.4, 4.0, -34, 20], [1.6, -0.6, 3.4, 28, -14], [2.8, 1.4, 4.4, -20, 40], [0.6, 2.8, 3.0, 34, -30]]}
-  ],
-  "Y": [
-   {"type": "columns", "at": [[3.2, 2.8]], "radius": 0.45, "broken": true},
-   {"type": "cairns", "at": [2.0, 0.8], "radius": 0.2, "count": 1, "stones": 7}
   ]
  }
 }

@@ -2422,7 +2422,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		spring()
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "sneak" if sneak else ("heavy" if heavy else "hit"))
 	Events.enemy_hit.emit(self)
-	_flash(Color(1, 1, 1), 0.15)
+	_flash(Color(1, 1, 1), 0.1, 0.1)
 	var away := global_position - from_pos
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
@@ -2432,7 +2432,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	var kb_mult := float(cfg.get("knockback_mult", 1.0))
 	velocity.x = away.x * knockback * kb_mult
 	velocity.z = away.z * knockback * kb_mult
-	_model.scale = _base_scale * Vector3(1.15, 0.85, 1.15)
+	_model.scale = _base_scale * Vector3(1.06, 0.94, 1.06)
 	create_tween().tween_property(_model, "scale", _base_scale, 0.2)
 	if hp <= 0.0 and not heavy and not sneak and attacker is Player and _can_reknit():
 		_begin_reknit()
@@ -2754,6 +2754,11 @@ func _die() -> void:
 		_em.set_speed(0.0)   # ei kuolema-animaatiota: kävely-/juoksusilmukka ei jatku ruumiilla
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	if _em.dies_on_back:   # a dead spider ends up belly up; the lift keeps it above the floor until _ground_corpse settles it
+		var roll := create_tween().set_parallel()
+		roll.tween_property(_model, "rotation:z", PI, 0.6).set_delay(0.25)
+		roll.tween_property(_model, "rotation:x", 0.0, 0.3)
+		roll.tween_property(_model, "position:y", _model.position.y + body_height, 0.6).set_delay(0.25)
 	# Kuolema-animaation lopun jälkeen ruumis lasketaan lattiaan (animaation lantion korkeus ei sovi kaikkiin malleihin)
 	get_tree().create_timer(1.7).timeout.connect(_ground_corpse)
 	get_tree().create_timer(3.2).timeout.connect(_ground_corpse)
@@ -2769,11 +2774,11 @@ func _die() -> void:
 		tw.tween_callback(queue_free)
 
 
-func _flash(color: Color, time: float) -> void:
+func _flash(color: Color, time: float, energy := 0.28) -> void:
 	for m in _em.mats:
 		m.emission_enabled = true
 		m.emission = color
-		m.emission_energy_multiplier = 0.28   # välähdys sävyttää, muodot jäävät näkyviin
+		m.emission_energy_multiplier = energy   # välähdys sävyttää, muodot jäävät näkyviin
 		var tw := create_tween()
 		tw.tween_property(m, "emission", Color.BLACK, time)
 
@@ -2879,7 +2884,7 @@ func _jolt(away: Vector3, heavy: bool) -> void:
 		return
 	if _jolt_tw != null:
 		_jolt_tw.kill()
-	var d := (0.3 if heavy else 0.16) / maxf(float(cfg.get("scale", 1.0)), 1.0)
+	var d := (0.15 if heavy else 0.07) / maxf(float(cfg.get("scale", 1.0)), 1.0)
 	_model.position.x = away.x * d
 	_model.position.z = away.z * d
 	_jolt_tw = create_tween().set_parallel()

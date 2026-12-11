@@ -28,6 +28,8 @@ var ap: AnimationPlayer
 var mats: Array[StandardMaterial3D] = []
 var is_goblin := false
 var base_scale := 1.0
+var dies_on_back: bool:
+	get: return bool(def.get("spider_proc", false))
 var style: Dictionary = {}   # lajikohtainen tyyli (monsters.json "style"): anims-korvaukset, strike_at, attack_len, step
 
 

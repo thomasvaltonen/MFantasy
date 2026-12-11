@@ -2,13 +2,13 @@ class_name SpiderGait
 extends RefCounted
 ## Proseduraaliset animaatiot kahdeksanjalkaisille Meshy-hämähäkeille (luurankot vaihtelevat): jalat tunnistetaan luurangosta (haarautumaton ketju
 ## maahan päättyen), ja kävely (vuorottelevat jalkaparit), lepo, isku (etujalat nousevat ja iskevät) ja osuma rakennetaan kiertoraidoiksi.
-## Kuolema (7.12.2026): jalat nykivät hetken ja käpertyvät vartalon alle; ruumis lasketaan lattiaan (Enemy._ground_corpse).
+## Kuolema (11.12.2026): jalat nykivät hetken ja käpertyvät vatsan päälle samalla kun Enemy._die kääntää ruumiin selälleen; ruumis lasketaan lattiaan (Enemy._ground_corpse).
 
 const WALK_T := 0.8
 const ATTACK_T := 0.667
 const DEATH_T := 1.2
 ## Folded leg, one angle per segment from the hip outwards: degrees above horizontal, 0 = straight out, -180 = straight back in.
-const DEATH_FOLD := [35.0, -85.0, -165.0, -200.0]
+const DEATH_FOLD := [-5.0, -20.0, -100.0, -165.0]
 
 
 ## Jalat: [{chain: [luuindeksit juuresta kärkeen], dir: Vector3 (vaakasuunta ulos), side: -1/1, fwd: z}] järjestettynä edestä taakse.
@@ -166,7 +166,7 @@ static func _pose_hit(t: float, li: int, _leg: Dictionary) -> Array:
 	return [deg_to_rad(-6.0) * k * (1.0 if li % 2 == 0 else -1.0), [deg_to_rad(24.0) * k, deg_to_rad(20.0) * k]]
 
 
-## Death: a short twitch (alternating between legs, 0..0.35 s), then each leg folds in under the body and stays there. Every segment is
+## Death: a short twitch (alternating between legs, 0..0.35 s), then each leg curls in over the belly (the body is rolled onto its back) and stays there. Every segment is
 ## aimed at an explicit direction in the leg's vertical plane (up and out at the hip, down and back in at the tip), because adding up
 ## bone rotations bent the tips outward and over the back (reported 10.12.2026).
 static func _death(sk: Skeleton3D, sk_path: String, legs: Array) -> Animation:
@@ -191,7 +191,7 @@ static func _death_locals(sk: Skeleton3D, leg: Dictionary, li: int, t: float) ->
 	var tw := sin(t * 38.0 + float(li) * 1.7) * maxf(0.0, 1.0 - t / 0.35)
 	var c := smoothstep(0.15, 1.0, t)
 	# front and rear legs are turned towards the sides, so none of them reaches over the head
-	var out_dir: Vector3 = (leg["dir"] as Vector3).lerp(Vector3(float(leg["side"]), 0.0, 0.0), 0.55).normalized()
+	var out_dir: Vector3 = (leg["dir"] as Vector3).lerp(Vector3(float(leg["side"]), 0.0, 0.0), 0.0).normalized()
 	var segments := chain.size() - 1
 	var parent := sk.get_bone_parent(chain[0])
 	var parent_global := _gr(sk, parent) if parent >= 0 else Quaternion.IDENTITY

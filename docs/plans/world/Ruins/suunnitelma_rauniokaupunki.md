@@ -46,10 +46,12 @@ Golemit hyökkäävät kaikkien kimppuun, koska käsky on yhä voimassa.
 ## Kääpiöiden sukukalleus (käyttäjän idea 10.12.)
 Luolassa on kääpiöille ominainen aarre. Kun pelaaja myöhemmin tapaa kääpiön, hän voi kertoa siitä, ja he lähtevät yhdessä hakemaan sen. Eri asia kuin tavallinen aarrekammio. Avoin: näkeekö pelaaja aarteen jo ensikäynnillä (ehdotus: näkee suljetun oven tai aarteen, muttei saa sitä), missä se on, kuka kääpiö on ja missä hänet tavataan.
 
+**Päätös (käyttäjä 11.12.):** kalleutta ei näe ensikäynnillä, vain vihjeen (aarretalon vierusveistos, tarinamerkki `heirloom_hint`). Vihje kerrotaan myöhemmin kääpiölle, joka tietää jotain (kääpiötä ei vielä ole).
+
 ## Vaihe 3: pelissä (10.12.)
 - r4 korvattu kaupungilla. Huoneet A–Z säilyttävät kirjaimet (`data/spaces.json` r4), huoneen paikka kentässä `at`.
 - Aarrehuone: sama holvi ja mekanismit, julkisivu aarretalon itäseinässä, holvi kaiverrettu kallioon sen taakse.
 - Golemit: `guard_family: "golem"` (vain r4). Vartiopaikat portilla ja pyhäkön edustalla (`stay`), heimon päämies valtaistuinsalissa; muut olennot länsi- ja etelälaidalla.
 - Historia: 7 veistosta (`world/city/dwarf_city.gd` HISTORY), jokainen oma löytönsä.
 - Putoaminen veteen tai kuiluun palauttaa viimeiselle kiinteälle kohdalle ilman vahinkoa.
-- Tekemättä: sukukalleus (avoin kysymys), oikotie takaisin, sammuneet golemit, olentojen houkuttelun oma tarkistus.
+- Tekemättä: kääpiö ja sukukalleuden haku, oikotie takaisin, sammuneet golemit, olentojen houkuttelun oma tarkistus.

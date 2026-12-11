@@ -16,6 +16,6 @@ var inspect_kind: String:
 
 func appraise_lines(level: int) -> Array:
 	var lines: Array = [str(entry[1]), str(entry[2])]
-	if level >= 3:
+	if level >= 3 or entry.size() > 4:
 		lines.append(str(entry[3]))
 	return lines

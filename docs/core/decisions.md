@@ -795,3 +795,11 @@ Päätös: alkuosa (70 s, `ui/intro_prologue.gd`) kerrotaan kuvalla ja äänell�
 Päätös: käyttäjä pyysi viemään koko luolan tuotantotasoon järjestyksessä r4, vihollisten kyvyt, eteneminen, goblinitorni, viimeistely. r4:ään lisättiin nukkuvat vartijagolemit ja koko historian lukemisen palkinto (agentin suunnitteluvalinnat, muutettavissa).
 Syy: rauniokaupungissa oli tyhjiä veistoslaattoja, kolme veistosta ei ollut luettavissa, ruudunpäivitys putosi noin 28 fps:ään ja pelillinen sisältö oli ohutta.
 Vaikutus: vihollisten kyvyt tehdään kaikille alueille (kumoaa niiden osalta säännön "ensin aloitusalueelle").
+
+## 2026-12-11 - Sukukalleus, vihollisten temput ja viimeistelyn järjestys (käyttäjä)
+Päätös: (1) kääpiöiden sukukalleutta ei näe ensikäynnillä, vain vihjeen, jonka voi myöhemmin kertoa kääpiölle, joka tietää jotain. (2) Uudet viholliskyvyt ovat sopivan vaikeita. (3) Seuraavaksi viimeistely alue kerrallaan ennen taikareitin puuttuvia muotoja ja taitoja.
+
+## 2026-12-11 - Rakennetut tilamaamerkit hylätty, osumatehosteet vaimeammiksi (käyttäjä, F8)
+Päätös: tiloihin ajonaikaisesti rakennetut kivimuodot (pylväät, laatat, portaat, sortumat, kivikehät, katon piikit), valokiilat ja litteät vesilammikot poistettiin kaikilta alueilta. Luolan muodon pitää tulla luolasta itsestään, ja valolla pitää olla näkyvä lähde. Kuolleet hämähäkit makaavat selällään. Osumatehosteita vaimennettiin.
+Syy: F8-raportit 11.12. ("These new lights are silly", "The waters are shallow and float", "Where is this light coming from", "Why have you added these rock pillars everywhere?", "These spiders should be upside down") ja käyttäjän viesti, että osumatehosteet ovat liikaa.
+Vaikutus: laatuauditoinnin löydös 1 (tilat näyttävät samalta) on taas auki. Älä palauta rakennettuja kappaleita luolaan ilman käyttäjän pyyntöä.

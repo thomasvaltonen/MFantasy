@@ -19,6 +19,7 @@ Tila: vain kirjattu, ei toteutettu eikä kehitetty. Agentti ei laajenna tätä o
 - Luolasta pääsee ulos ennen kuin pystyy kohtaamaan sen jättiläiset (niiden voittaminen vaatisi liikaa kehitystä tässä vaiheessa).
 
 - (käyttäjä 10.12.2026) Luolassa on kääpiöille ominainen aarre. Myöhemmin, kun pelaaja tapaa kääpiön, hän voi kertoa siitä ja he lähtevät hakemaan sitä. Luolan rauniot ovat kääpiöiden vanha sivilisaatio ja golemit heidän luomuksiaan, yhä vartiotilassa.
+- (käyttäjä 11.12.2026) Ensikäynnillä sukukalleutta ei näe. Pelaaja näkee vain vihjeen siitä, ja myöhemmin hän voi kertoa vihjeestä kääpiölle, joka tietää jotain.
 
 ## Ulkomaailma
 - Kun pääsee ulos, päällikkö on noussut Demon Kingiksi: johtaa kaikkia hirviöitä, vahvempi kuin luolan jättiläiset.

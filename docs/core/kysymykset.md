@@ -80,6 +80,6 @@ Format: question, chosen default, how to change it.
 42. **Rauniopatsas ja arkku aloitusalueella** (F8 30.11.): poistetaanko vai rakennetaanko ympärille huone? Oletus: pidetään 7.12. päätöksen mukaan.
 
 ## Kääpiökaupunki 10.12.2026
-43. **Sukukalleus:** näkeekö pelaaja sen jo ensikäynnillä suljetun oven takana, vaikkei saa sitä? Oletus: ei vielä rakennettu; yksi veistos vihjaa siitä.
+43. **Sukukalleus:** RATKAISTU 11.12.: ei näy ensikäynnillä; pelaaja näkee vihjeen ja kertoo sen myöhemmin kääpiölle, joka tietää jotain.
 44. **Muiden alueiden golemit** eivät ole vartiotilassa. Oletus: vain r4.
 45. **Putoaminen veteen tai kuiluun** palauttaa kuiville ilman vahinkoa. Oletus: pidetään.

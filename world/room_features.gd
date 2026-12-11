@@ -1,10 +1,8 @@
 class_name RoomFeatures
 extends Node3D
-## Visible main features of the cave rooms (10.12.2026, audit finding 1): each room's written description is built as large shapes that
-## read from its entrance. Data: data/room_features.json. Positions are [forward, right] metres from the hall centre, forward meaning
+## What the creatures of a room have left there: silk, eggs, bones, crystal, the mad goblins' marks. No built rock, light beams or
+## flat water (user's F8 reports 11.12.2026). Data: data/room_features.json. Positions are [forward, right] metres from the hall centre, forward meaning
 ## away from the room's entrance, so a piece stays in view when the layout changes. The cave itself is not touched.
-
-const SHAFT_SHADER := preload("res://world/light_shaft.gdshader")
 
 var region: Region
 var _rng := RandomNumberGenerator.new()
@@ -39,48 +37,6 @@ func _build(space: Dictionary, parts: Array, seed_v: int) -> void:
 		_fwd = ahead.rotated(Vector3.UP, deg_to_rad(float(p.get("turn", 0.0))))
 		_right = _fwd.cross(Vector3.UP)
 		call("_" + str(p["type"]), p)
-
-
-## Ground the solid pieces cover, as circles (x, z, radius), from the data alone: random placement keeps off them.
-static func solid_circles(region_id: String, def: Dictionary) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	var spaces: Dictionary = def.get("spaces", {})
-	var rooms: Dictionary = DataDB.room_features.get(region_id, {})
-	for key in rooms:
-		if not spaces.has(key):
-			continue
-		var hall: Array = spaces[key]["hall"]
-		var ent: Array = spaces[key]["entrance"]["pos"]
-		var centre := Vector2(float(hall[0]), float(hall[2]))
-		var ahead := (centre - Vector2(float(ent[0]), float(ent[2]))).normalized()
-		if ahead == Vector2.ZERO:
-			ahead = Vector2(0, -1)
-		for p: Dictionary in rooms[key]:
-			var fwd := ahead.rotated(-deg_to_rad(float(p.get("turn", 0.0))))
-			var right := Vector2(-fwd.y, fwd.x)
-			var world := func(f: float, r: float) -> Vector2: return centre + fwd * f + right * r
-			var add := func(at: Vector2, radius: float) -> void: out.append(Vector3(at.x, at.y, radius + 0.5))
-			match str(p["type"]):
-				"columns":
-					for at in p["at"]:
-						add.call(world.call(float(at[0]), float(at[1])), float(p.get("radius", 0.6)) * 1.5)
-				"slabs":
-					for it in p["items"]:
-						add.call(world.call(float(it[0]), float(it[1])), float(it[2]) * 0.2 + 0.3)
-				"stones":
-					if float(p.get("height", 0.35)) > 0.45:
-						for o: Vector2 in stone_layout(p):
-							add.call(world.call(o.x, o.y), float(p.get("size", 0.6)))
-				"rubble":
-					add.call(world.call(float(p["at"][0]), float(p["at"][1])), float(p.get("radius", 3.0)))
-				"tiers":
-					var width := float(p.get("width", 6.0))
-					for s in int(p.get("steps", 3)):
-						for i in int(width) + 1:
-							var side := -width * 0.5 + float(i) * width / float(int(width))
-							var bow := float(p.get("curve", 0.0)) * pow(side / maxf(width * 0.5, 0.1), 2.0)
-							add.call(world.call(float(p["at"][0]) + float(s) * float(p.get("depth", 1.1)) - bow, float(p["at"][1]) + side), 0.8)
-	return out
 
 
 ## World point for a [forward, right] offset, on the cave floor. y is -INF where there is no floor.
@@ -136,10 +92,6 @@ func _headroom(floor_p: Vector3, limit: float = 18.0) -> float:
 	return minf(h, limit)
 
 
-func _yaw_to_entrance() -> float:
-	return atan2(-_fwd.x, -_fwd.z)
-
-
 # --- rock meshes -------------------------------------------------------------
 
 ## A faceted rock: a ring stack from radius r0 at the bottom to r1 at the top, roughened by seeded noise. Squash flattens it into a slab.
@@ -175,219 +127,15 @@ func _rock_mesh(r0: float, r1: float, height: float, squash: float = 1.0, rough:
 	return st.commit()
 
 
-func _rock(mesh: ArrayMesh, xf: Transform3D, solid: bool) -> MeshInstance3D:
+func _rock(mesh: ArrayMesh, xf: Transform3D) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
 	m.material_override = region.cave.material
 	m.transform = xf
 	add_child(m)
-	if solid:
-		var body := StaticBody3D.new()
-		body.collision_layer = 1
-		body.collision_mask = 0
-		var cs := CollisionShape3D.new()
-		cs.shape = mesh.create_convex_shape()
-		body.add_child(cs)
-		m.add_child(body)
-	return m
 
 
 # --- parts -------------------------------------------------------------------
-
-## {"type":"columns","at":[[f,r],...],"radius":0.6,"broken":true}: pillars from floor to roof, or broken stumps of varying height.
-func _columns(p: Dictionary) -> void:
-	var radius := float(p.get("radius", 0.6))
-	for at in p["at"]:
-		var f := _floor(at)
-		if f.y == -INF:
-			continue
-		var h := _headroom(f) + 0.8
-		if bool(p.get("broken", false)):
-			h = minf(h, _rng.randf_range(1.4, 3.4))
-		_rock(_rock_mesh(radius * 1.35, radius * (0.8 if h < 4.0 else 1.1), h + 0.4), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f - Vector3(0, 0.4, 0)), true)
-
-
-## {"type":"slabs","items":[[f,r,height,lean_deg,turn_deg],...]}: tall flat stones leaning on each other.
-func _slabs(p: Dictionary) -> void:
-	for it in p["items"]:
-		var f := _floor([it[0], it[1]])
-		if f.y == -INF:
-			continue
-		var h := float(it[2])
-		var basis := Basis(Vector3.UP, _yaw_to_entrance() + deg_to_rad(float(it[4]))) * Basis(Vector3.BACK, deg_to_rad(float(it[3])))
-		_rock(_rock_mesh(h * 0.17, h * 0.12, h, 0.3, 0.14, 7), Transform3D(basis, f - Vector3(0, 0.35, 0)), true)
-
-
-## {"type":"tiers","at":[f,r],"steps":3,"width":6,"rise":0.5,"depth":1.1}: broad stone steps or benches climbing away from the entrance.
-func _tiers(p: Dictionary) -> void:
-	var width := float(p.get("width", 6.0))
-	var rise := float(p.get("rise", 0.5))
-	var depth := float(p.get("depth", 1.1))
-	var base := _floor(p["at"])
-	if base.y == -INF:
-		return
-	var yaw := _yaw_to_entrance()
-	var blocks := maxi(2, int(width / 1.7))
-	for s in int(p.get("steps", 3)):
-		for b in blocks:
-			var side := (float(b) - float(blocks - 1) * 0.5) * (width / float(blocks))
-			var bow := float(p.get("curve", 0.0)) * pow(side / maxf(width * 0.5, 0.1), 2.0)
-			var pos := base + _fwd * (float(s) * depth - bow) + _right * side
-			var under := _drawn_floor(pos.x, pos.z)
-			if under.y == -INF:
-				continue
-			var drop := maxf(0.0, base.y - under.y)   # over a dip the block reaches down; its top stays level
-			pos.y = base.y - drop
-			var h := drop + rise * float(s + 1) + 0.5 + _rng.randf_range(-0.06, 0.06)
-			var half := width / float(blocks) * _rng.randf_range(0.56, 0.78)
-			pos += _fwd * _rng.randf_range(-0.18, 0.18)
-			_rock(_rock_mesh(half, half * _rng.randf_range(0.82, 0.96), h, depth * 0.62 / half, 0.13, 8, true), Transform3D(Basis(Vector3.UP, yaw + _rng.randf_range(-0.22, 0.22)), pos - Vector3(0, 0.5, 0)), true)
-
-
-## {"type":"rubble","at":[f,r],"radius":3,"height":2.6,"count":22}: a collapsed slope of boulders, highest at the far side.
-func _rubble(p: Dictionary) -> void:
-	var radius := float(p.get("radius", 3.0))
-	var height := float(p.get("height", 2.4))
-	for i in int(p.get("count", 20)):
-		var a := _rng.randf() * TAU
-		var d := sqrt(_rng.randf()) * radius
-		var off := [float(p["at"][0]) + cos(a) * d * 0.7, float(p["at"][1]) + sin(a) * d]
-		var f := _floor(off)
-		if f.y == -INF:
-			continue
-		var far := clampf(0.5 + cos(a) * d / radius * 0.8, 0.0, 1.0)
-		var size := _rng.randf_range(0.35, 0.75) + far * 0.35
-		var lift := far * height * (1.0 - d / radius * 0.4) * _rng.randf_range(0.3, 1.0)
-		if lift > 0.5:   # raised boulders rest on a stub of fallen rock, not on air
-			_rock(_rock_mesh(size * 1.1, size * 0.8, lift + 0.3), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f - Vector3(0, 0.3, 0)), true)
-		else:
-			lift = minf(lift, size * 0.15)
-		var basis := Basis(Vector3(_rng.randf() - 0.5, 1.0, _rng.randf() - 0.5).normalized(), _rng.randf() * TAU)
-		_rock(_rock_mesh(size, size * 0.65, size * 0.9, 0.85, 0.3, 7), Transform3D(basis, f + Vector3(0, lift - size * 0.3, 0)), size > 0.55)
-
-
-## {"type":"spikes","at":[f,r],"radius":3,"count":14,"length":[0.8,2.2]}: stone teeth hanging from the roof.
-func _spikes(p: Dictionary) -> void:
-	var radius := float(p.get("radius", 3.0))
-	var lengths: Array = p.get("length", [0.7, 1.8])
-	for i in int(p.get("count", 12)):
-		var a := _rng.randf() * TAU
-		var d := sqrt(_rng.randf()) * radius
-		var f := _floor([float(p["at"][0]) + cos(a) * d, float(p["at"][1]) + sin(a) * d])
-		if f.y == -INF:
-			continue
-		var head := _headroom(f)
-		var length := minf(_rng.randf_range(float(lengths[0]), float(lengths[1])), head - 2.0)
-		if head >= 18.0 or length < 0.4:
-			continue
-		var flip := Basis(Vector3.RIGHT, PI) * Basis(Vector3.UP, _rng.randf() * TAU)
-		_rock(_rock_mesh(length * 0.22, 0.03, length + 0.5, 1.0, 0.16, 7), Transform3D(flip, f + Vector3(0, head + 0.5, 0)), false)
-
-
-## {"type":"pool","at":[f,r],"radius":3}: shallow standing water. Looks only: no swimming, no collision.
-func _pool(p: Dictionary) -> void:
-	var radius := float(p.get("radius", 3.0))
-	var c := _floor(p["at"])
-	if c.y == -INF:
-		return
-	# the surface sits a little above the typical floor under it, so the rock breaks it into an irregular shore
-	var heights: Array = [c.y]
-	for i in 16:
-		var a := TAU * float(i) / 16.0
-		var q := region.floor_near(c.x + cos(a) * radius * 0.55, c.z + sin(a) * radius * 0.55, c.y + 1.2)
-		if q.y > -INF and absf(q.y - c.y) < 1.2:
-			heights.append(q.y)
-	heights.sort()
-	var level: float = float(heights[int(float(heights.size()) * 0.6)]) + 0.1
-	# tiles are laid only where the floor is just under (or just over) the surface, so no water hangs over a drop
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cell := 0.55
-	var span := int(ceil(radius / cell)) + 1
-	var phase := _rng.randf() * TAU
-	var wet := {}   # grid corner -> 1 inside the shore, 0 outside; the shader fades the water between them
-	for ix in range(-span, span + 1):
-		for iz in range(-span, span + 1):
-			var at := Vector2(float(ix) * cell, float(iz) * cell)
-			var inside := at.length() <= radius * (0.9 + 0.12 * sin(at.angle() * 3.0 + phase))
-			if inside:
-				# two probes are enough: rock below the surface, open air just above it
-				var p0 := Vector3(c.x + at.x, level - 0.7, c.z + at.y)
-				inside = region.cave.sdf.air(p0) >= 0.0 and region.cave.sdf.air(p0 + Vector3(0, 0.95, 0)) < 0.0
-			wet[Vector2i(ix, iz)] = 1.0 if inside else 0.0
-	for ix in range(-span, span):
-		for iz in range(-span, span):
-			var corners := [Vector2i(ix, iz), Vector2i(ix + 1, iz), Vector2i(ix, iz + 1), Vector2i(ix + 1, iz), Vector2i(ix + 1, iz + 1), Vector2i(ix, iz + 1)]
-			if corners.all(func(k: Vector2i) -> bool: return float(wet[k]) == 0.0):
-				continue
-			for k: Vector2i in corners:
-				st.set_normal(Vector3.UP)
-				st.set_color(Color(1, 1, 1, float(wet[k])))
-				st.add_vertex(Vector3(float(k.x) * cell, 0, float(k.y) * cell))
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://world/shallow_water.gdshader")
-	m.material_override = mat
-	m.position = Vector3(c.x, level, c.z)
-	add_child(m)
-
-
-## {"type":"shaft","at":[f,r],"color":[r,g,b],"width":1.2,"energy":1.4,"lean":[x,z],"rise":false}: light falling through a crack
-## in the roof, with dust in it. With "rise" the motes drift upwards (warm air leaving through a chimney).
-func _shaft(p: Dictionary) -> void:
-	var f := _floor(p["at"])
-	if f.y == -INF:
-		return
-	var head := minf(_headroom(f, 30.0), 30.0) + 0.6
-	var width := float(p.get("width", 1.2))
-	var col := Color(p["color"][0], p["color"][1], p["color"][2])
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = width * 0.35
-	cyl.bottom_radius = width
-	cyl.height = head
-	cyl.radial_segments = 20
-	cyl.cap_top = false
-	cyl.cap_bottom = false
-	var beam := MeshInstance3D.new()
-	beam.mesh = cyl
-	var mat := ShaderMaterial.new()
-	mat.shader = SHAFT_SHADER
-	mat.set_shader_parameter("tint", col)
-	mat.set_shader_parameter("strength", float(p.get("strength", 0.16)))
-	mat.set_shader_parameter("height", head)
-	beam.material_override = mat
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position = f + Vector3(0, head * 0.5, 0)
-	add_child(beam)
-	var light := OmniLight3D.new()
-	light.light_color = col
-	light.light_energy = float(p.get("energy", 1.2))
-	light.omni_range = width * 4.0 + 2.0
-	light.omni_attenuation = 1.3
-	light.shadow_enabled = false
-	light.position = f + Vector3(0, 1.4, 0)
-	light.add_to_group("light_sources")
-	add_child(light)
-	var rising := bool(p.get("rise", false))
-	_motes(f + Vector3(0, head * 0.45, 0), Vector3(width * 0.6, head * 0.42, width * 0.6), col, Vector3(0, 0.25 if rising else -0.06, 0), 46, 0.035)
-
-
-## {"type":"drips","at":[f,r],"radius":1.2}: drops falling from the roof.
-func _drips(p: Dictionary) -> void:
-	var f := _floor(p["at"])
-	if f.y == -INF:
-		return
-	var head := minf(_headroom(f), 9.0) - 0.3
-	var radius := float(p.get("radius", 1.0))
-	var ps := _particles(Vector3(radius, 0.05, radius), Color(0.7, 0.85, 1.0), 14, 0.05)
-	ps.position = f + Vector3(0, head, 0)
-	ps.lifetime = sqrt(2.0 * head / 9.0)
-	ps.gravity = Vector3(0, -9.0, 0)
-	ps.initial_velocity_min = 0.0
-	ps.initial_velocity_max = 0.0
-	(ps.mesh as SphereMesh).height = 0.28
-
 
 func _motes(centre: Vector3, extent: Vector3, col: Color, drift: Vector3, amount: int, size: float) -> void:
 	var ps := _particles(extent, col, amount, size)
@@ -532,7 +280,7 @@ func _cairns(p: Dictionary) -> void:
 		for s in int(p.get("stones", 5)) - _rng.randi_range(0, 2):
 			var h := size * _rng.randf_range(0.55, 0.75)
 			var lean := Vector3(_rng.randf_range(-0.03, 0.03), y, _rng.randf_range(-0.03, 0.03))
-			_rock(_rock_mesh(size, size * 0.86, h, 0.85, 0.16, 7, true), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + lean), false)
+			_rock(_rock_mesh(size, size * 0.86, h, 0.85, 0.16, 7, true), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + lean))
 			y += h * 0.96
 			size *= 0.8
 
@@ -544,7 +292,7 @@ func _coals(p: Dictionary) -> void:
 		return
 	for i in 7:
 		var a := TAU * i / 7.0
-		_rock(_rock_mesh(0.13, 0.09, 0.14, 0.9, 0.3, 6), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + Vector3(cos(a) * 0.34, -0.04, sin(a) * 0.34)), false)
+		_rock(_rock_mesh(0.13, 0.09, 0.14, 0.9, 0.3, 6), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + Vector3(cos(a) * 0.34, -0.04, sin(a) * 0.34)))
 	var ember := StandardMaterial3D.new()
 	ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ember.albedo_color = Color(1.0, 0.42, 0.08)
@@ -567,39 +315,7 @@ func _coals(p: Dictionary) -> void:
 	_motes(f + Vector3(0, 0.9, 0), Vector3(0.18, 0.5, 0.18), Color(1.0, 0.55, 0.2), Vector3(0, 0.3, 0), 10, 0.025)
 
 
-# --- stone arrangements, silk and crystal -------------------------------------
-
-## [forward, right] offsets of a "stones" part: a ring, an arc of one, a coil towards the middle or a broken line across.
-static func stone_layout(p: Dictionary) -> Array:
-	var at := Vector2(float(p["at"][0]), float(p["at"][1]))
-	var count := int(p.get("count", 8))
-	var radius := float(p.get("radius", 2.5))
-	var out: Array = []
-	for i in count:
-		var t := float(i) / maxf(count, 1)
-		match str(p.get("shape", "ring")):
-			"spiral":
-				out.append(at + Vector2.from_angle(t * TAU * 1.7) * radius * (1.0 - t * 0.8))
-			"line":
-				out.append(at + Vector2(sin(i * 2.3) * 0.35, (t - 0.5) * radius * 2.0))
-			"arc":
-				out.append(at + Vector2.from_angle(t * PI * 1.15 - 0.6) * radius)
-			_:
-				out.append(at + Vector2.from_angle(t * TAU) * radius)
-	return out
-
-
-## {"type":"stones","shape":"ring","at":[f,r],"radius":2.5,"count":8,"size":0.6,"height":0.35}
-func _stones(p: Dictionary) -> void:
-	var size := float(p.get("size", 0.6))
-	var height := float(p.get("height", 0.35))
-	for o: Vector2 in stone_layout(p):
-		var f := _floor([o.x, o.y])
-		if f.y == -INF:
-			continue
-		var s := size * _rng.randf_range(0.75, 1.15)
-		_rock(_rock_mesh(s, s * 0.7, height * _rng.randf_range(0.8, 1.2) + 0.25, 0.85, 0.2, 8), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f - Vector3(0, 0.25, 0)), height > 0.45)
-
+# --- silk and crystal ---------------------------------------------------------
 
 func _silk(alpha: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()

@@ -568,15 +568,6 @@
      "shelter": 0.7,
      "high_ledge": true,
      "rough_walls": true
-    },
-    "glow": {
-     "color": [
-      0.9,
-      0.6,
-      0.35
-     ],
-     "energy": 1,
-     "range": 10
     }
    },
    "H": {
@@ -722,15 +713,6 @@
      "shelter": 0.3,
      "high_ledge": true,
      "rough_walls": false
-    },
-    "glow": {
-     "color": [
-      0.9,
-      0.6,
-      0.35
-     ],
-     "energy": 1.4,
-     "range": 10
     }
    },
    "J": {
@@ -925,15 +907,6 @@
      "shelter": 0.6,
      "high_ledge": false,
      "rough_walls": false
-    },
-    "glow": {
-     "color": [
-      1,
-      0.7,
-      0.4
-     ],
-     "energy": 1.6,
-     "range": 12
     }
    },
    "M": {

@@ -8,7 +8,8 @@ const FALL_Y := -3.2   # below this the player is in the water or the chasm and 
 const HISTORY_XP := 40.0   # for having read every carving
 ## Floors of the buildings and their porches (x, z, width, depth): the loose road stones and paving stay outside them.
 const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3, 23.0, 19.0), Rect2(34.5, -28.7, 27.0, 23.0), Rect2(61.5, 7.0, 14.0, 13.0)]
-## What the carvings tell, in reading order from the gate inwards: [id, title, what is seen, what a trained eye adds]
+## What the carvings tell, in reading order from the gate inwards: [id, title, what is seen, what a trained eye adds, story mark]
+## A carving with a story mark shows its last line to anyone and is remembered, so it can be told to someone later.
 const HISTORY := [
 	["gate", "Carving at the gate", "Dwarfs lay down their axes before an open gate. Above them: the first hall of the diggers.", "Beneath, one line cut deeper than the rest: no stranger passes armed."],
 	["court", "Carving in the courtyard", "Three rulers stand side by side. The first holds a pick, the second a hammer.", "The third has no face. The stone was left smooth on purpose."],
@@ -16,7 +17,7 @@ const HISTORY := [
 	["workshop", "Carving over the work stands", "Hands shape a figure, set a word in its chest and send it to stand at a door.", "The last mark is a single command: let nothing through. No word to end it was ever cut."],
 	["sanctuary", "The list of names", "Row after row of names, each with a small mark for those who left.", "The rows stop partway across the wall, in the middle of a name."],
 	["edge", "Scratches by the way out", "Many feet, drawn small, all going one way.", "One figure is drawn alone, facing a guardian that raises its arm against it."],
-	["vault", "Carving beside the treasure house", "Chests carried in, a door closed, two guardians turned to face whoever comes.", "One thing was not left here. It is shown apart, and only a dwarf's hand is drawn reaching for it."],
+	["vault", "Carving beside the treasure house", "Chests carried in, a door closed, two guardians turned to face whoever comes.", "One thing was not left here. It is shown apart, and only a dwarf's hand is drawn reaching for it.", "heirloom_hint"],
 ]
 ## [history id, x, z, yaw, width]
 const PANELS := [
@@ -379,6 +380,14 @@ func _process(delta: float) -> void:
 		_water_mat.uv1_offset += Vector3(0.013, 0.0, 0.008) * delta
 
 
+static func remember_hints(run: RunState, world: WorldState) -> void:
+	if run == null or world == null:
+		return
+	for h in HISTORY:
+		if h.size() > 4 and run.discovered.has("obj_carving_" + str(h[0])):
+			Quests.set_story(world, str(h[4]), 1.0)
+
+
 ## Reading all of it pays once: experience, and knowing how the guardians listen (they wake only from closer; Region._process).
 static func check_history(run: RunState) -> bool:
 	if run == null or run.discovered.has("city_history"):
@@ -397,6 +406,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null or not is_instance_valid(region) or player.get_world_3d() != region.get_world_3d():
 		return
 	check_history(GameState.run)
+	remember_hints(GameState.run, GameState.world)
 	var p := player.global_position
 	if player.is_on_floor() and p.y > -1.5:
 		if _safe == Vector3.ZERO or _safe.distance_to(p) > 1.5:

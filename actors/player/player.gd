@@ -1139,7 +1139,7 @@ func _do_hit() -> void:
 			_try_silent_kill(e, dmg)
 		e.take_hit(dmg, global_position, kb, strong and not side, sneak and not side, side, self)
 		if e.is_dead:
-			Fx.punch.emit(4.0)
+			Fx.punch.emit(1.5)
 			_on_kill_effects(e)
 		elif _atk_heavy and not side and randf() < mod("heavy_breaks"):
 			e.force_stagger()
@@ -1147,16 +1147,16 @@ func _do_hit() -> void:
 		_on_hit_effects(e, dmg, strong and not side)
 		hit_any = true
 	if hit_any and strong:
-		Fx.punch.emit(2.8)
+		Fx.punch.emit(1.0)
 	# Raskas isku ja päätösisku iskevät maahan: näkyvä rengas ja tärähdys myös tyhjään
 	if _atk_heavy:
 		_spawn_ring(global_position + f * 1.3 + Vector3(0, 0.08, 0), float(cfg["heavy"]["ring_radius"]), Color(1.0, 0.55, 0.2))
-		Fx.shake.emit(float(a["shake"]) * 2.0, 0.22)
+		Fx.shake.emit(float(a["shake"]), 0.22)
 	elif _atk_finisher:
 		_spawn_ring(global_position + f * 1.0 + Vector3(0, 0.08, 0), 1.4, Color(1.0, 0.85, 0.4))
-		Fx.shake.emit(float(a["shake"]) * 2.0, 0.18)
+		Fx.shake.emit(float(a["shake"]), 0.18)
 	elif hit_any:
-		Fx.shake.emit(float(a["shake"]) * 2.0, 0.1)
+		Fx.shake.emit(float(a["shake"]), 0.1)
 
 
 ## Laajeneva maarengas iskun kohdalle.

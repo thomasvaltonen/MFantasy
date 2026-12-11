@@ -24,11 +24,12 @@ static func hit(target: Enemy, from_pos: Vector3, heavy: bool, lethal: bool) -> 
 	var fx := CombatImpact.new()
 	host.add_child(fx)
 	fx.global_position = at
-	var strength := 3.0 if lethal else (2.0 if heavy else 1.0)
+	var strength := 2.0 if lethal else (1.5 if heavy else 1.0)
 	var rgb: Array = mat["color"]
-	var size := clampf(target.body_height * 0.034, 0.045, 0.1)
+	var size := clampf(target.body_height * 0.024, 0.03, 0.065)
 	fx._burst(Color(rgb[0], rgb[1], rgb[2]), int(float(mat["count"]) * strength), away, float(mat["speed"]) * (1.0 + 0.2 * strength), size, float(mat["gravity"]))
-	fx._sparks(away, int(4 * strength), size)
+	if heavy or lethal:
+		fx._sparks(away, int(2 * strength), size)
 	fx.get_tree().create_timer(LIFE, false).timeout.connect(fx.queue_free)
 	var quiet := 0.0 if target.body_height > 1.0 else -2.0
 	Sfx.play_at("hit", at, quiet, 0.03)
@@ -38,7 +39,7 @@ static func hit(target: Enemy, from_pos: Vector3, heavy: bool, lethal: bool) -> 
 
 
 func _burst(color: Color, count: int, away: Vector3, speed: float, size: float, gravity: float) -> void:
-	var p := _particles(count, 0.55)
+	var p := _particles(count, 0.4)
 	p.direction = (away + Vector3.UP * 0.5).normalized()
 	p.spread = 50.0
 	p.initial_velocity_min = speed * 0.4
