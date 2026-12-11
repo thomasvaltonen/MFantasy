@@ -33,6 +33,9 @@ var _roused_t := 0.0               # asukas kaatui taistelussa: pesä valvoo, uu
 var _reinf_cd := 0.0
 var _calm_t := 0.0
 var _engaged: Array = []           # asukkaat, joiden huomio aloitti nykyisen kohtaamisen
+var _losses := 0                    # asukkaat, jotka pelaaja on kaatanut pesän ollessa valppaana: kolmas ei tule yksin
+var _loss_t := 0.0
+var _squad_told := false
 var _sent: Array = []              # pesän lähettämät (tutkimaan tai avuksi): niiden huomio ei värvää lisää
 const PLATFORM_R := 5.5
 
@@ -681,7 +684,9 @@ func resident_alert(src: Enemy) -> void:
 		return
 	_engaged.append(src)
 	_calm_t = 0.0
-	for en in _nearest_free(src, int(org.get("investigate", 1)), pl.global_position):
+	var team := _nearest_free(src, _answer_count("investigate"), pl.global_position)
+	_form_squad(team)
+	for en in team:
 		_sent.append(en)
 		if en.ambusher:
 			en.spring()
@@ -700,9 +705,10 @@ func combat_heard(src: Enemy) -> void:
 	_calm_t = 0.0
 	if _engaged.is_empty() and src != null:
 		_engaged.append(src)
-	var responders := _nearest_free(src, int(org.get("reinforce", 1)), pl.global_position)
+	var responders := _nearest_free(src, _answer_count("reinforce"), pl.global_position)
 	if responders.is_empty():
 		return
+	_form_squad(responders)
 	_sent.append_array(responders)
 	cue_emitted.emit("reinforcements")
 	_alarm_voice(src)
@@ -717,6 +723,34 @@ func combat_heard(src: Enemy) -> void:
 		for en in responders:
 			if is_instance_valid(en) and not en.is_dead:
 				_rouse(en))
+
+
+## How many answer a notice: after enough of them have fallen to the player the nest stops sending singles and sends a squad.
+func _answer_count(key: String) -> int:
+	var n := int(org.get(key, 1))
+	if _losses >= int(org.get("squad_after", 2)):
+		n = maxi(n, int(org.get("squad_size", 3)))
+	return n
+
+
+## A squad answers together (one notices, all join) and the player is shown which way it comes from.
+func _form_squad(team: Array) -> void:
+	if _losses < int(org.get("squad_after", 2)) or team.size() < 2:
+		return
+	var sid := "sq_%s_%d" % [nest_id, Time.get_ticks_msec()]
+	for en in team:
+		(en as Enemy).group_id = sid
+		(en as Enemy).group_kind = "pack"
+	get_tree().create_timer(90.0, false).timeout.connect(func() -> void:
+		for en in team:
+			if is_instance_valid(en) and (en as Enemy).group_id == sid:
+				(en as Enemy).group_id = "")
+	var pl := _player_node()
+	if pl != null:
+		Fx.incoming.emit(global_position - pl.global_position)
+		if not _squad_told:
+			_squad_told = true
+			Events.message.emit("[The nest sends more than one now.]", "warn")
 
 
 ## Valveilla olevat, vapaat asukkaat lähimmästä alkaen (vartija ja johtaja pysyvät paikoillaan; nukkuvat ja piilossa olevat heräävät omista aisteistaan).
@@ -769,6 +803,9 @@ func _org_resident_died(e: Node) -> void:
 	if en == null or is_destroyed or not residents.has(en):
 		return
 	var pl := _player_node()
+	if pl != null and en.killed_by_player and (_roused_t > 0.0 or not _engaged.is_empty() or not _sent.is_empty() or _full):
+		_losses += 1   # scouts that do not come back are a lesson
+		_loss_t = 180.0
 	if pl != null and _flat_dist(pl.global_position) < float(org.get("respond_r", 26.0)) and float(org.get("roused_s", 0.0)) > 0.0 and not _full:
 		_roused_t = float(org["roused_s"])   # toveri ei palannut: pesä valvoo
 	combat_heard(en)
@@ -777,6 +814,10 @@ func _org_resident_died(e: Node) -> void:
 func _org_tick(delta: float) -> void:
 	_roused_t = maxf(0.0, _roused_t - delta)
 	_reinf_cd = maxf(0.0, _reinf_cd - delta)
+	_loss_t -= delta
+	if _loss_t <= 0.0 and _losses > 0:
+		_losses = 0
+		_squad_told = false
 	if not _full and _engaged.is_empty() and _sent.is_empty():
 		return
 	var any := false

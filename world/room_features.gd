@@ -315,6 +315,135 @@ func _coals(p: Dictionary) -> void:
 	_motes(f + Vector3(0, 0.9, 0), Vector3(0.18, 0.5, 0.18), Color(1.0, 0.55, 0.2), Vector3(0, 0.3, 0), 10, 0.025)
 
 
+# --- the geckos' home: a small lava pool -----------------------------------------
+
+## {"type":"lava","at":[f,r],"radius":2.0,"cracks":6}: a crusted pool of lava with glowing cracks running out of it, a warm flickering light and rising sparks.
+## Decoration only: it does not hurt. The crust, the ridge of dark stones round the rim and the uneven glow keep it from reading as a flat sheet.
+func _lava(p: Dictionary) -> void:
+	var f := _floor(p["at"])
+	if f.y == -INF:
+		return
+	var radius := float(p.get("radius", 2.0))
+	var rim := 36
+	var ph1 := _rng.randf() * TAU
+	var ph2 := _rng.randf() * TAU
+	var shape: Array = []   # the pool's outline: a smooth, uneven blob (a few low waves, not random points)
+	for i in rim:
+		var a := TAU * float(i) / float(rim)
+		var wob := 0.86 + 0.09 * sin(a * 2.0 + ph1) + 0.06 * sin(a * 3.0 + ph2)
+		shape.append(Vector2(cos(a), sin(a)) * radius * wob)
+	# the glow: three rings from a hot middle to a dark red edge, every vertex on the floor under it so the edge never floats or sinks
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ring_k := [0.0, 0.45, 0.8, 1.0]
+	var ring_c := [Color(1.0, 0.82, 0.3), Color(1.0, 0.55, 0.1), Color(0.9, 0.24, 0.04), Color(0.4, 0.06, 0.02)]
+	var pts: Array = []
+	for r in ring_k.size():
+		var row: Array = []
+		var last_y := f.y
+		for i in rim:
+			var q := Vector2(f.x, f.z) + (shape[i] as Vector2) * float(ring_k[r])
+			var g := _drawn_floor(q.x, q.y)
+			if g.y != -INF and absf(g.y - last_y) < 0.35:
+				last_y = g.y   # follow the floor, but never jump: a bad lookup keeps the neighbour's height
+			row.append(Vector3(q.x, last_y + 0.09 + float(r) * 0.01, q.y))
+		# smooth the ring once so one lumpy sample cannot make a spike
+		var smooth: Array = []
+		for i in rim:
+			var a3: Vector3 = row[(i + rim - 1) % rim]
+			var b3: Vector3 = row[i]
+			var c3: Vector3 = row[(i + 1) % rim]
+			smooth.append(Vector3(b3.x, maxf(b3.y, (a3.y + b3.y * 2.0 + c3.y) * 0.25), b3.z))
+		pts.append(smooth)
+	for r in ring_k.size() - 1:
+		for i in rim:
+			var j := (i + 1) % rim
+			var quad := [[pts[r][i], ring_c[r]], [pts[r + 1][i], ring_c[r + 1]], [pts[r + 1][j], ring_c[r + 1]], [pts[r][i], ring_c[r]], [pts[r + 1][j], ring_c[r + 1]], [pts[r][j], ring_c[r]]]
+			if r == 0:
+				quad = [[pts[0][i], ring_c[0]], [pts[1][i], ring_c[1]], [pts[1][j], ring_c[1]]]
+			for v in quad:
+				st.set_color(v[1])
+				st.add_vertex(v[0])
+	var level := f.y + 0.06
+	var glow := MeshInstance3D.new()
+	glow.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glow.material_override = mat
+	add_child(glow)
+	# dark crust plates drifting on it, and a few bright bubbles
+	for i in 9:
+		var a3 := _rng.randf() * TAU
+		var d := radius * 0.6 * sqrt(_rng.randf())
+		_rock(_rock_mesh(_rng.randf_range(0.14, 0.3), _rng.randf_range(0.1, 0.22), 0.06, 0.8, 0.3, 7, true), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(f.x + cos(a3) * d, level + 0.02, f.z + sin(a3) * d)))
+	var bubble := StandardMaterial3D.new()
+	bubble.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bubble.albedo_color = Color(1.0, 0.8, 0.25)
+	for i in 4:
+		var b := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = _rng.randf_range(0.08, 0.16)
+		sph.height = sph.radius * 1.2
+		sph.radial_segments = 6
+		sph.rings = 3
+		b.mesh = sph
+		b.material_override = bubble
+		var a4 := _rng.randf() * TAU
+		var d2 := radius * 0.4 * sqrt(_rng.randf())
+		b.position = Vector3(f.x + cos(a4) * d2, level + 0.04, f.z + sin(a4) * d2)
+		add_child(b)
+	# the rim: dark stones set round the edge, the crust piled up where it cooled
+	for i in range(0, rim, 2):
+		var out: Vector2 = (shape[i] as Vector2) * 1.1
+		var g := _drawn_floor(f.x + out.x, f.z + out.y)
+		if g.y == -INF or absf(g.y - f.y) > 0.8:
+			continue
+		_rock(_rock_mesh(_rng.randf_range(0.16, 0.3), _rng.randf_range(0.1, 0.22), _rng.randf_range(0.12, 0.3), 0.8, 0.3, 8), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), g + Vector3(0, -0.05, 0)))
+	# cracks that glow, running out of the pool along the floor
+	var crack := SurfaceTool.new()
+	crack.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var made := 0
+	for i in int(p.get("cracks", 6)):
+		var a5 := _rng.randf() * TAU
+		var dir := Vector2(cos(a5), sin(a5))
+		var at := Vector2(f.x, f.z) + dir * radius * 0.95
+		var prev := Vector3(at.x, level, at.y)
+		var width := 0.12
+		var bend := _rng.randf_range(-0.22, 0.22)   # a steady curve rather than random zigzags
+		for s in _rng.randi_range(6, 11):
+			dir = dir.rotated(bend + _rng.randf_range(-0.12, 0.12))
+			at += dir * _rng.randf_range(0.2, 0.34)
+			var g := _drawn_floor(at.x, at.y)
+			if g.y == -INF or absf(g.y - f.y) > 0.9:
+				break
+			var next := Vector3(at.x, g.y + 0.04, at.y)
+			var side := Vector3(-dir.y, 0.0, dir.x) * width * 0.5
+			for v in [prev - side, prev + side, next + side, prev - side, next + side, next - side]:
+				crack.set_color(Color(1.0, 0.4, 0.07, 1.0).lerp(Color(0.5, 0.1, 0.03), clampf(1.0 - width / 0.12, 0.0, 1.0)))
+				crack.add_vertex(v)
+			prev = next
+			width *= 0.88
+			made += 1
+	if made > 0:
+		var cm := MeshInstance3D.new()
+		cm.mesh = crack.commit()
+		cm.material_override = mat
+		add_child(cm)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.45, 0.14)
+	light.light_energy = 2.0
+	light.omni_range = 9.0
+	light.position = f + Vector3(0, 0.9, 0)
+	light.add_to_group("light_sources")
+	add_child(light)
+	var flicker := create_tween().set_loops()
+	flicker.tween_property(light, "light_energy", 2.5, 0.9).set_trans(Tween.TRANS_SINE)
+	flicker.tween_property(light, "light_energy", 1.6, 1.3).set_trans(Tween.TRANS_SINE)
+	_motes(f + Vector3(0, 1.2, 0), Vector3(radius * 0.6, 0.6, radius * 0.6), Color(1.0, 0.5, 0.15), Vector3(0, 0.5, 0), 18, 0.03)
+
+
 # --- silk and crystal ---------------------------------------------------------
 
 func _silk(alpha: float) -> StandardMaterial3D:

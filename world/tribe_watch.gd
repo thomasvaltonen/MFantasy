@@ -24,11 +24,13 @@ var weak_since := -1.0            ## pelitunti, jolloin johtaja jäi yksin (-1 =
 var home := 0                     ## sisimmän kammion indeksi (muutto vaihtaa)
 var _weak_t := 0.0
 var _awake_t := 0.0
+var squads: TribeSquads          ## scouts, then squads, then a watcher (world/tribe_squads.gd)
 
 
 func setup(p_region: Region, p_gid: String, p_notice: String, p_rooms: Array) -> void:
 	add_to_group("tribe_watches")
 	region = p_region
+	squads = TribeSquads.new(self)
 	gid = p_gid
 	rooms = p_rooms
 	var now := _now()
@@ -98,6 +100,7 @@ func member_died(e: Enemy) -> void:
 		return
 	var heavy := str(e.cfg.get("size_class", "")) in ["large", "giant"]
 	var pos := e.global_position
+	squads.lost(e)
 	mind.member_died(id, pos, _now(), heavy)
 	_carriers.erase(e)
 	_wake_statues(pos, STATUE_HEARS_M)
@@ -120,6 +123,7 @@ func _physics_process(delta: float) -> void:
 	_noise_cd = maxf(0.0, _noise_cd - 0.7)
 	_look_for_bodies()
 	_deliver_news()
+	squads.tick(0.7)
 	if _patrol_t <= 0.0:
 		_patrol_t = float(mind.cfg["patrol_alert_s"] if mind.is_wary() else mind.cfg["patrol_s"])
 		if reaction == "patrols" and mind.is_wary():
@@ -278,6 +282,10 @@ func _send_patrol() -> void:
 	if free.is_empty():
 		return
 	free.shuffle()
+	if squads.squads_out() and mind.spot != Vector3.INF:
+		# it has learnt: no more scouts alone, a squad goes (two from different sides when the den is fully roused)
+		if squads.dispatch(free, mind.spot, 2 if mind.phase == TribeMind.Phase.ALARM else 1):
+			return
 	var path: Array = []
 	if mind.is_wary() and mind.spot != Vector3.INF:
 		path.append(mind.spot)

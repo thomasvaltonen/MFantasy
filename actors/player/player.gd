@@ -1760,7 +1760,8 @@ func _tick_skill(delta: float) -> void:
 func _appraise_target() -> Enemy:
 	var cands: Array = []
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if not (e as Enemy).is_dead:
+		var en := e as Enemy
+		if not en.is_dead and en.visible and not en.ambusher:   # a creature lying hidden in its burrow cannot be picked out (it showed a red cursor and a name through the rock)
 			cands.append(e)
 	return Aim.pick(_camera.global_position, -_camera.global_transform.basis.z, cands, _aim_range(16.0), get_world_3d().direct_space_state, [get_rid()]) as Enemy
 

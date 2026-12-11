@@ -8,6 +8,7 @@ signal used(slot: int)                         ## a skill slot fired
 signal flash(color: Color, alpha: float)       ## a full-screen flash for a big moment
 signal title(text: String, sub: String)        ## a name card: arrival, a new form
 signal punch(degrees: float)                  ## a short squeeze of the view on a weighty blow
+signal incoming(toward: Vector3)               ## something is coming from this direction (an amber wash on that screen edge)
 signal hurt(toward: Vector3, frac: float)      ## the player was hit from this direction for this share of max health
 
 var _stopping := false

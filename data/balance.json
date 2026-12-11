@@ -16,7 +16,7 @@
     "dodge_cost": 16,
     "dodge_speed": 10.5,
     "dodge_time": 0.3,
-    "dodge_iframes": 0.2,
+    "dodge_iframes": 0.24,
     "stagger_time": 0.28,
     "interrupt_gap_s": 2.0,
     "light": {

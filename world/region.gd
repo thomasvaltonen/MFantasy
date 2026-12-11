@@ -2365,6 +2365,55 @@ func _is_dark_for(p: Player) -> bool:
 	return true
 
 
+## A creature whose body sits inside the rock (a spider wandering under a half-metre overhang, a lizard in a crack) is lifted to the nearest open spot after three checks in a row; the player saw slag spiders "inside the walls" in r2.
+var _embed_t := 0.0
+var _embed_n: Dictionary = {}
+
+
+func _tick_embedded(delta: float) -> void:
+	if cave == null or cave.sdf == null:
+		return
+	_embed_t += delta
+	if _embed_t < 1.5:
+		return
+	_embed_t = 0.0
+	var live := {}
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var en := n as Enemy
+		if en == null or en.is_dead or en.dormant or not is_ancestor_of(en) or en._climb_t > 0.0:
+			continue
+		var id := en.get_instance_id()
+		var at := en.global_position
+		if en.body_radius > 0.8:
+			continue
+		var n_prev := int(_embed_n.get(id, 0))
+		if cave.sdf.air(at + Vector3(0, 0.5, 0)) <= 0.35:
+			if n_prev > 1:
+				live[id] = n_prev - 1
+			continue
+		live[id] = n_prev + 1
+		if int(live[id]) < 3:
+			continue
+		live.erase(id)
+		var best := Vector3.INF
+		var bd := INF
+		for dx in range(-6, 7):
+			for dz in range(-6, 7):
+				for dy in range(-3, 5):
+					var q := at + Vector3(dx, dy, dz) * 0.5
+					var d := q.distance_to(at)
+					if d < bd and cave.sdf.air(q) < -0.25 and cave.sdf.air(q + Vector3(0, 0.9, 0)) < -0.1:
+						bd = d
+						best = q
+		if best != Vector3.INF:
+			en.global_position = best
+			if en._home.distance_to(at) < 5.0 and cave.sdf.air(en._home + Vector3(0, 0.5, 0)) > 0.0:
+				en._home = best   # its home was in the rock too: otherwise it walks straight back
+			en.velocity = Vector3.ZERO
+	_embed_n = live
+
+
+
 func _process(delta: float) -> void:
 	if decor_only:
 		return
@@ -2373,6 +2422,7 @@ func _process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("player") as Player
 	var world: WorldState = GameState.world
 	_tick_collapse(delta)
+	_tick_embedded(delta)
 	if not _heads_linked and not _tribe_watches.is_empty():
 		_heads_linked = true
 		_link_giant_heads.call_deferred()

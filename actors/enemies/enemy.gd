@@ -105,6 +105,7 @@ var roamer_id := ""         # pesän ulkopuolinen kulkija (simulaation tapahtuma
 var _arrived := false
 signal presence_done(e: Enemy)
 
+var pursuit: Pursuit = null   ## memory and searching, only in regions listed in survival.json "pursuit"
 var calm_t := 0.0   ## first encounter (ui/instinct.gd): busy and looking away, notices only a loud or touching player
 var _aggro_t := 0.0  # vahingon jälkeen tietää pelaajan paikan tämän ajan
 var _after_stagger_flee := false
@@ -549,6 +550,11 @@ func _physics_process(delta: float) -> void:
 	_disengage_t = maxf(0.0, _disengage_t - delta)
 	_rush_t = maxf(0.0, _rush_t - delta)
 	_tick_duty()
+	if pursuit != null:
+		pursuit.tick_time(delta)
+		if state != S.SEARCH and pursuit.mode != "":
+			pursuit.mode = ""
+			_model.rotation.x = 0.0
 	_climb_t = maxf(0.0, _climb_t - delta)
 	if _climb_t <= 0.0 and _climb_dir != Vector3.ZERO:
 		_climb_dir = Vector3.ZERO   # kiipeäminen keskeytyi (tainnutus, isku): painovoima hoitaa loput
@@ -899,7 +905,9 @@ func _follow_path(path: PackedVector3Array) -> Vector3:
 			break
 		# Reach the corner before aiming across it; the capsule can catch on the inside wall.
 		var to_corner := Vector2(seg_end.x - global_position.x, seg_end.z - global_position.z)
-		if seg > 0.05 and to_corner.length() > maxf(0.18, (body_radius - 0.4) * 1.2):   # iso keho ei osu 18 cm:n tarkkuudella ja jäi kiertämään kulmapistettä
+		var incoming := Vector2(seg_end.x - path[i].x, seg_end.z - path[i].z)
+		var passed := to_corner.dot(incoming) <= 0.0 and to_corner.length() < body_radius + 0.4   # beyond it already: turning back made them twitch
+		if seg > 0.05 and not passed and to_corner.length() > maxf(0.18, (body_radius - 0.4) * 1.2):   # iso keho ei osu 18 cm:n tarkkuudella ja jäi kiertämään kulmapistettä
 			target = seg_end
 			break
 		remaining -= seg
@@ -1088,7 +1096,10 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 		_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
 		return
 	d = d.normalized()
-	d = Separation.steer(global_position, d, body_radius, _near_enemies(delta))   # kierretään edessä olevat toiset viholliset
+	var around := _near_enemies(delta)   # kierretään edessä olevat toiset viholliset
+	var ahead := Separation.queue(global_position, d, body_radius, speed, around)
+	speed = ahead["speed"]
+	d = _pass_by(d, ahead["others"], delta)
 	if _side_t > 0.0:
 		_side_t -= delta
 		d = _side_dir
@@ -1096,6 +1107,26 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
+
+
+var _pass_side := 0.0             # which side neighbours are passed on (0 = not chosen)
+var _pass_t := 0.0                # the side is kept this long after the way is clear again
+var _steer_off := Vector3.ZERO    # the sideways bend, eased in and out so the heading never snaps
+
+
+func _pass_by(d: Vector3, others: Array, delta: float) -> Vector3:
+	var bent := Separation.steer(global_position, d, body_radius, others, 1.6, 1.2, _pass_side)
+	if bent != d:
+		if _pass_side == 0.0:
+			_pass_side = Separation.side_for(global_position, d, body_radius, others)
+			bent = Separation.steer(global_position, d, body_radius, others, 1.6, 1.2, _pass_side)
+		_pass_t = 1.0
+	else:
+		_pass_t -= delta
+		if _pass_t <= 0.0:
+			_pass_side = 0.0
+	_steer_off = _steer_off.move_toward(bent - d, 5.0 * delta)
+	return (d + _steer_off).normalized()
 
 
 ## Hämähäkit kiipeävät seiniä (`balance.json` `world.climb`), mutta vain kun reitti sitä vaatii: kohde on selvästi ylempänä eikä navigointireitti vie sinne.
@@ -1372,7 +1403,7 @@ func _near_enemies(delta: float) -> Array:
 	var out: Array = []
 	for en in _nbrs:
 		if is_instance_valid(en) and not (en as Enemy).is_dead:
-			out.append({"pos": (en as Enemy).global_position, "r": (en as Enemy).body_radius})
+			out.append({"pos": (en as Enemy).global_position, "r": (en as Enemy).body_radius, "v": (en as Enemy).velocity})
 	return out
 
 
@@ -1430,6 +1461,10 @@ func _notice() -> void:
 		_begin_flee(_player, 4.0, false)
 		return
 	sleeping = false
+	var mind := _mind()
+	if mind != null:
+		mind.saw(_player)
+		mind.glimpse = Vector3.INF
 	madness_kind = ""
 	if not _madness.is_empty():
 		_hesitate_t = Madness.hesitation(_madness, _hesitated, _mrng)   # tunnistaa värin: epäröi kerran yksilöä kohden
@@ -1566,6 +1601,9 @@ func _update_alert(delta: float) -> bool:
 		if temper_of() == "territorial" and not is_giant and to.length() < _territory_trigger():
 			react = float(ac["react_near_s"])   # inside a guard's own zone (grows with a runner's speed) it reacts at once: the zone is the point of a territory
 			cap = 1.0
+		if pursuit != null and pursuit.wary():
+			react *= float(Pursuit.cfg()["wary_react_mult"])   # it knows you are about
+			cap = 1.0
 		var seen_k := lerpf(float(DataDB.balance["world"]["cover"]["alert_min"]), 1.0, _cover_frac)   # osittain suojassa valppaus nousee hitaammin
 		_alert = clampf(_alert + delta * seen_k / maxf(react, 0.05), 0.0, maxf(cap, _alert))
 		if _alert > cap:
@@ -1592,6 +1630,11 @@ func _update_alert(delta: float) -> bool:
 			_suspicious = false
 			_notice()
 			return true
+	var mind := _mind()
+	if mind != null and mind.follow_glimpse(perceived, _suspicious, delta):
+		_alert = 0.0
+		_suspicious = false
+		return true
 	return false
 
 
@@ -1634,11 +1677,15 @@ func _tick_idle(delta: float) -> void:
 	_t -= delta
 	if _update_alert(delta):
 		return
+	if _mind() != null and pursuit.find_body(delta):
+		return
 	if _territorial_warning(delta):
 		_t = maxf(_t, 1.0)
 		return
 	if _suspicious:
 		_suspicious_look(delta)
+		_t = maxf(_t, 1.0)
+	elif pursuit != null and pursuit.tick_idle(delta):
 		_t = maxf(_t, 1.0)
 	elif _t <= 0.0:
 		_pick_wander_target()
@@ -1648,6 +1695,8 @@ func _tick_wander(delta: float) -> void:
 	_check_stealth_pass(delta)
 	_t -= delta
 	if _update_alert(delta):
+		return
+	if _mind() != null and pursuit.find_body(delta):
 		return
 	if _territorial_warning(delta):
 		return
@@ -2097,7 +2146,10 @@ func _tick_chase(delta: float) -> void:
 	var dist := global_position.distance_to(_player.global_position)
 	_chase_t += delta
 	var near_sense := dist < 4.0   # aivan lähellä pelaaja tuntuu kuulolla ja hajulla, vaikka väliin tulisi este
-	if _can_notice_player() or _aggro_t > 0.0 or near_sense:
+	var mind := _mind()
+	if _can_notice_player() or _aggro_t > 0.0 or near_sense or (mind != null and _disengage_t <= 0.0 and mind.sees(360.0)):
+		if mind != null:
+			mind.saw(_player)
 		_lost_t = 0.0
 		_search_pos = _player.global_position
 		_seen_now = true
@@ -2123,12 +2175,18 @@ func _tick_chase(delta: float) -> void:
 		if _aggro_t > 0.0 and dist < 4.0:
 			pass   # struck at close range: a defender answers even past its line
 		elif _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
-			_return_to_post()   # puolustaja palaa paikalleen kasvot uhkaan päin (ei etsintää, joka näytti pakenemiselta)
+			if mind != null:
+				_hold_ground("defend limit")
+			else:
+				_return_to_post()   # puolustaja palaa paikalleen kasvot uhkaan päin (ei etsintää, joka näytti pakenemiselta)
 			return
 	elif leash > 0.0 and (has_anchor or nest_id != "") and not is_giant:
 		var outdoors := DataDB.has_region(region_id) and DataDB.region_def(region_id).has("outdoor")
 		var limit := _leash_limit(leash * OUTDOOR_PURSUIT_ALLOWANCE if outdoors else leash)
 		if global_position.distance_to(_leash_center()) > limit:
+			if mind != null and not outdoors:
+				_hold_ground("territory limit")
+				return
 			_disengage_t = 4.0
 			if outdoors:
 				_territory_reentry_radius = limit
@@ -2140,6 +2198,9 @@ func _tick_chase(delta: float) -> void:
 			return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
 	if dist > 2.5 and not is_giant and not _fits_where_player_is():
+		if mind != null:
+			_hold_ground("low ceiling")
+			return
 		_disengage_t = 4.0
 		_end_reason = "low ceiling"
 		_begin_search()
@@ -2163,6 +2224,20 @@ func _tick_chase(delta: float) -> void:
 		_begin_telegraph(true)
 		return
 	if _try_advantage(dist):
+		return
+	# At the last place it saw you and you are not there: that is the moment it loses you (it used to stand there still "chasing").
+	if mind != null and not _seen_now and (Vector2(global_position.x - _search_pos.x, global_position.z - _search_pos.z).length() < float(Pursuit.cfg()["arrive_m"]) \
+			or _blocked_t > 0.8 or _lost_t > float(Pursuit.cfg()["blind_max_s"])):
+		_end_reason = "lost sight"
+		_begin_search()
+		return
+	if mind != null and _seen_now:
+		var way := mind.approach(dist)
+		if way["wait"]:
+			_stop(delta)
+			_face_player(delta)
+			return
+		_move_to(way["pos"], _chase_speed() * float(way["speed"]), delta)
 		return
 	_move_to(_player.global_position if _seen_now else _search_pos, _chase_speed(), delta)   # ilman havaintoa kuljetaan viimeiseen tunnettuun paikkaan (ei huijata)
 
@@ -2204,9 +2279,30 @@ func _begin_search() -> void:
 	_end_scent_investigation()
 	state = S.SEARCH
 	_t = 0.0
+	if _mind() != null:
+		pursuit.start_look()
+
+
+## Memory and searching for this creature, or null where the region does not use it.
+func _mind() -> Pursuit:
+	if pursuit == null and not is_giant and Pursuit.active(region_id):
+		pursuit = Pursuit.new(self)
+	return pursuit
+
+
+## At the edge of its ground: no blind spell, it stays facing you and threatens.
+func _hold_ground(reason: String) -> void:
+	_end_scent_investigation()
+	_end_reason = reason
+	_aggro_t = 0.0
+	state = S.SEARCH
+	_t = 0.0
+	_mind().start_hold()
 
 
 func _tick_search(delta: float) -> void:
+	if pursuit != null and pursuit.mode != "" and pursuit.tick(delta):
+		return
 	_t += delta
 	if _can_notice_player():
 		_notice()
@@ -2227,11 +2323,15 @@ func _tick_search(delta: float) -> void:
 	if _t >= float(cfg["search_time"]) * _learn_fx("search_mult"):
 		state = S.IDLE
 		_t = 2.0
-		if _chase_t >= 3.0 and _player_alive():
-			Events.counter.emit("escapes", 1.0)
-			_learn_note("lost_player")
-			Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
-		_chase_t = 0.0
+		_lost_the_player()
+
+
+func _lost_the_player() -> void:
+	if _chase_t >= 3.0 and _player_alive():
+		Events.counter.emit("escapes", 1.0)
+		_learn_note("lost_player")
+		Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
+	_chase_t = 0.0
 
 
 func _begin_telegraph(lunge := false) -> void:
@@ -3630,6 +3730,9 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 	var now := Time.get_ticks_msec() / 1000.0
 	if kind == "death" and not is_dead and not is_giant and not dormant and _leader_fell(source as Enemy):
 		return true   # johtajan kaatuminen hajottaa joukon (myös kesken taistelun)
+	if kind == "death" and not is_dead and pursuit != null and source is Enemy and (source as Enemy).family() == family() \
+			and state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER]:
+		pursuit.ally_fell()   # seen in the middle of a fight too
 	if is_giant or dormant or now < _aware_cd_until or state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE, S.DEAD]:
 		return false
 	var info := Ecology.species(monster_id)
@@ -3677,7 +3780,7 @@ func on_event(kind: String, pos: Vector3, source: Node, ev_nest: String) -> bool
 	elif kind == "noise":
 		# heitetyn kiven ääni: valpas tai etsivä menee tutkimaan paikan (ei jahdissa olevia)
 		if state in [S.IDLE, S.WANDER, S.SEARCH, S.HUNT] and not _is_resting():
-			_search_pos = pos
+			_search_pos = pos if _mind() == null else pursuit.noise_target(pos)
 			state = S.SEARCH
 			_t = 0.0
 		else:

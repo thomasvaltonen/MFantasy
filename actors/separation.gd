@@ -26,7 +26,7 @@ static func resolve(body: CharacterBody3D, delta: float) -> void:
 
 ## Väistäminen liikkeessä: kulkusuunta kääntyy sivuun edessä olevan toisen hahmon ohi (ei törmäillä toisiinsa eikä jonoteta käytävässä).
 ## others: [{pos: Vector3, r: float}]; päällekkäinen kohtaaminen väistetään aina oikealle (ei umpikujaa, kun kaksi tulee vastakkain).
-static func steer(pos: Vector3, dir: Vector3, my_r: float, others: Array, lookahead := 1.6, strength := 1.2) -> Vector3:
+static func steer(pos: Vector3, dir: Vector3, my_r: float, others: Array, lookahead := 1.6, strength := 1.2, side_held := 0.0) -> Vector3:
 	var d := Vector3(dir.x, 0.0, dir.z)
 	if d.length() < 0.01:
 		return dir
@@ -46,11 +46,44 @@ static func steer(pos: Vector3, dir: Vector3, my_r: float, others: Array, lookah
 		var side := to.dot(right)
 		var weight := 1.0 - dist / reach
 		# toinen on oikealla -> väistä vasemmalle, vasemmalla -> oikealle; suoraan edessä -> oikealle
-		var dir_side := -1.0 if side > 0.15 else 1.0
+		var dir_side := side_held if side_held != 0.0 else (-1.0 if side > 0.15 else 1.0)   # a held side stops the flip-flopping
 		push += right * dir_side * weight * strength
 	if push == Vector3.ZERO:
 		return dir
 	return (d + push).normalized()
+
+
+## The side (+1 right, -1 left) to pass the nearest neighbour ahead on.
+static func side_for(pos: Vector3, dir: Vector3, my_r: float, others: Array) -> float:
+	var d := Vector3(dir.x, 0.0, dir.z).normalized()
+	var right := Vector3(-d.z, 0.0, d.x)
+	var best := INF
+	var out := 1.0
+	for o in others:
+		var to: Vector3 = (o["pos"] as Vector3) - pos
+		to.y = 0.0
+		if to.dot(d) < -0.1 or to.length() >= best:
+			continue
+		best = to.length()
+		out = -1.0 if to.dot(right) > 0.15 else 1.0
+	return out
+
+
+## Someone right ahead who is going the same way is followed, not dodged: returns the speed to keep and the others still to steer around.
+static func queue(pos: Vector3, dir: Vector3, my_r: float, speed: float, others: Array) -> Dictionary:
+	var d := Vector3(dir.x, 0.0, dir.z).normalized()
+	var rest: Array = []
+	var out := speed
+	for o in others:
+		var to: Vector3 = (o["pos"] as Vector3) - pos
+		to.y = 0.0
+		var v: Vector3 = o.get("v", Vector3.ZERO)
+		var along := Vector3(v.x, 0.0, v.z).dot(d)
+		if along > speed * 0.5 and to.length() < my_r + float(o["r"]) + 1.0 and to.normalized().dot(d) > 0.6:
+			out = minf(out, along)
+		else:
+			rest.append(o)
+	return {"speed": out, "others": rest}
 
 
 static func _below(body: CharacterBody3D) -> CharacterBody3D:

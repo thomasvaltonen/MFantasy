@@ -4429,7 +4429,7 @@
     "space": "H",
     "route_to": "H",
     "between": true,
-    "_comment": "follows the other scavenger of the crescent (group r2_scavengers)"
+    "_comment": "follows the other gecko of the crescent (its lava hollow; group r2_scavengers)"
    },
    {
     "id": "w38",
@@ -4438,7 +4438,7 @@
     "route_to": "H",
     "off": [-1.8, 2.4],
     "between": true,
-    "_comment": "scavenger in the crescent, lives off the tribe's leavings"
+    "_comment": "gecko of the crescent (lava hollow behind the wall), lives off the tribe's leavings"
    },
    {
     "id": "w40",
@@ -6747,7 +6747,7 @@
     ],
     "species": "crystal_imp",
     "space": "D",
-    "route_to": "B"
+    "route_to": "A"
    },
    {
     "id": "w6",

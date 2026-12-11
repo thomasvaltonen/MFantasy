@@ -1,5 +1,8 @@
 {
  "r1": {
+  "X": [
+   {"type": "lava", "at": [0, 0], "radius": 1.6, "cracks": 5}
+  ],
   "G": [
    {"type": "scatter", "at": [3.8, 1.5], "role": "bone_pile", "count": 2, "radius": 0.6, "size": 0.6}
   ],
@@ -109,6 +112,9 @@
   "M": [
    {"type": "scatter", "at": [0.5, 0], "role": "bone", "count": 14, "radius": 2.2, "size": 0.4},
    {"type": "scatter", "at": [0.5, 0], "role": "skull", "count": 5, "radius": 1.6, "size": 0.26}
+  ],
+  "H": [
+   {"type": "lava", "at": [0, 0], "radius": 1.7, "cracks": 6}
   ],
   "Q": [
    {"type": "threads", "at": [0.5, 0], "count": 18, "radius": 4.0}

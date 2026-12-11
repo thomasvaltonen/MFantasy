@@ -11,6 +11,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Fx.hurt.connect(_on_hurt)
+	Fx.incoming.connect(_on_incoming)
 
 
 func _on_hurt(toward: Vector3, frac: float) -> void:
@@ -18,6 +19,14 @@ func _on_hurt(toward: Vector3, frac: float) -> void:
 	if cam == null:
 		return
 	_marks.append({"angle": screen_angle(cam.global_transform.basis, toward), "strength": clampf(0.35 + frac * 2.0, 0.35, 0.85), "t": 0.0})
+	set_process(true)
+
+
+func _on_incoming(toward: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	_marks.append({"angle": screen_angle(cam.global_transform.basis, toward), "strength": 0.6, "t": 0.0, "tint": Color(0.95, 0.6, 0.1)})
 	set_process(true)
 
 
@@ -41,6 +50,7 @@ func _draw() -> void:
 	var half := size * 0.5
 	for m in _marks:
 		var alpha: float = float(m["strength"]) * (1.0 - float(m["t"]) / FADE)
+		var tint: Color = m.get("tint", Color(0.75, 0.04, 0.02))
 		var steps := 12
 		var outer := PackedVector2Array()
 		var inner := PackedVector2Array()
@@ -54,4 +64,4 @@ func _draw() -> void:
 			var fade_a := sin(PI * i / steps)
 			var fade_b := sin(PI * (i + 1) / steps)
 			draw_polygon(PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]]),
-				PackedColorArray([Color(0.75, 0.04, 0.02, alpha * fade_a), Color(0.75, 0.04, 0.02, alpha * fade_b), Color(0.75, 0.04, 0.02, 0.0), Color(0.75, 0.04, 0.02, 0.0)]))
+				PackedColorArray([Color(tint, alpha * fade_a), Color(tint, alpha * fade_b), Color(tint, 0.0), Color(tint, 0.0)]))

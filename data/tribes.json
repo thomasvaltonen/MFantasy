@@ -28,7 +28,21 @@
   "recover_count": 2,
   "recover_unseen_m": 30.0,
   "weak_cycle_s": 45.0,
-  "distracted_sight": 0.55
+  "distracted_sight": 0.55,
+  "levels": {
+   "_comment": "Layers of arousal (world/tribe_squads.gd). After squad_after members fall to the player while the den is roused (remembered memory_hours), scouts become squads of squad_size; a watcher that sees the player from up to its sight_m shrieks and sends pincer squads from different sides.",
+   "squad_after": 2,
+   "memory_hours": 6.0,
+   "squad_size": 3,
+   "gather_m": 14.0,
+   "flank_m": 12.0,
+   "pincer": 2,
+   "squad_life_s": 90.0,
+   "sign_m": 45.0,
+   "sign_every_s": 3.0,
+   "watcher_sight_m": 60.0,
+   "shriek_cd_s": 30.0
+  }
  },
  "ring_min": 7.0,
  "ring_max": 16.0,
@@ -45,6 +59,8 @@
     "react": "patrols",
     "notice": "gathering",
     "dress": "reptile",
+    "squad_style": "fan",
+    "watcher": {"role": "guards", "species": ["crest_lizard"], "sight_m": 45, "text": "A horn-call rings out"},
     "inner": "N",
     "inner_members": [
      {
@@ -197,6 +213,7 @@
     "recover": "recruit",
     "react": "patrols",
     "notice": "rounds",
+    "alliance": "brood",
     "dress": "spider",
     "inner": "L",
     "inner_members": [
@@ -326,6 +343,8 @@
     "recover": "recruit",
     "react": "fortify",
     "notice": "messenger",
+    "alliance": "brood",
+    "watcher": {"leader": true, "sight_m": 75, "text": "The queen shrieks"},
     "dress": "spider",
     "inner": "X",
     "inner_members": [
