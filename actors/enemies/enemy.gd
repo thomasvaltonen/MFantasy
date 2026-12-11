@@ -2759,14 +2759,16 @@ func _die() -> void:
 		_em.set_speed(0.0)   # ei kuolema-animaatiota: kävely-/juoksusilmukka ei jatku ruumiilla
 		var dt := create_tween()
 		dt.tween_property(_model, "rotation_degrees", _em.death_rotation(), 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	if _em.dies_on_back:   # a dead spider ends up belly up; the lift keeps it above the floor until _ground_corpse settles it
+	if _em.dies_on_back:   # a dead spider ends up belly up
 		var roll := create_tween().set_parallel()
 		roll.tween_property(_model, "rotation:z", PI, 0.6).set_delay(0.25)
 		roll.tween_property(_model, "rotation:x", 0.0, 0.3)
-		roll.tween_property(_model, "position:y", _model.position.y + body_height, 0.6).set_delay(0.25)
-	# Kuolema-animaation lopun jälkeen ruumis lasketaan lattiaan (animaation lantion korkeus ei sovi kaikkiin malleihin)
-	get_tree().create_timer(1.7).timeout.connect(_ground_corpse)
-	get_tree().create_timer(3.2).timeout.connect(_ground_corpse)
+	# The body is kept on the floor all through the fall, so it is at the right height as it lands (a death clip's hip height does not fit
+	# every model, and the roll turns a spider's back down through the floor)
+	_corpse_floor = _floor_below_corpse()
+	_corpse_fall = 0.0
+	create_tween().tween_method(_settle_corpse, 0.0, 1.0, CORPSE_SETTLE_S)
+	get_tree().create_timer(CORPSE_SETTLE_S + 0.8).timeout.connect(_ground_corpse)
 	if cfg.has("corpse") and get_parent() != null:
 		Pickup.spawn_corpse(get_parent(), self, str(cfg["corpse"]))
 		GameState.note_corpse_scent(global_position, region_id)
@@ -4060,25 +4062,49 @@ func temper_of() -> String:
 
 # --- Ruumis maahan --------------------------------------------------------------------------------
 
-## Alin luu lasketaan lattian tasolle (hieman verkon paksuuden verran sen päälle), ettei ruumis leiju.
-func _ground_corpse() -> void:
-	if not is_dead or _model == null or not is_instance_valid(_model) or not is_inside_tree():
-		return   # alue on voitu poistaa puusta ajastimen aikana
-	var sk := _model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if sk == null:
-		return
-	var low := INF
-	for i in sk.get_bone_count():
-		var p := sk.global_transform * sk.get_bone_global_pose(i).origin
-		low = minf(low, p.y)
-	var margin := 0.06 * float(cfg.get("scale", 1.0))
-	# lattia mitataan säteellä ruumiin alta (ruumis voi olla ilmassa, rinteellä tai kannettu): ei oleteta, että juuri on lattialla
-	var floor_y := global_position.y
+const CORPSE_SETTLE_S := 2.4
+var _corpse_floor := 0.0
+var _corpse_fall := 0.0   # current sinking speed of a body that died above the floor
+
+
+## Lattia mitataan säteellä ruumiin alta (ruumis voi olla ilmassa, rinteellä tai kannettu): ei oleteta, että juuri on lattialla.
+func _floor_below_corpse() -> float:
 	var rq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), global_position + Vector3(0, -10.0, 0), 1)
 	var rh := get_world_3d().direct_space_state.intersect_ray(rq)
-	if not rh.is_empty():
-		floor_y = (rh["position"] as Vector3).y
-	var adjust := floor_y + margin - low
+	return global_position.y if rh.is_empty() else (rh["position"] as Vector3).y
+
+
+## Height the model has to move for its lowest bone to rest on the floor (a little above it, for the thickness of the mesh).
+func _corpse_adjust(floor_y: float) -> float:
+	if _model == null or not is_instance_valid(_model) or not is_inside_tree():
+		return 0.0   # alue on voitu poistaa puusta ajastimen aikana
+	var sk := _model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null:
+		return 0.0
+	var low := INF
+	for i in sk.get_bone_count():
+		low = minf(low, (sk.global_transform * sk.get_bone_global_pose(i).origin).y)
+	return floor_y + 0.06 * float(cfg.get("scale", 1.0)) - low
+
+
+## Every frame of the death: out of the floor at once, down to it as a fall.
+func _settle_corpse(_t: float) -> void:
+	var adjust := _corpse_adjust(_corpse_floor)
+	if adjust >= 0.0:
+		_corpse_fall = 0.0
+	else:
+		var delta := get_process_delta_time()
+		_corpse_fall += 20.0 * delta
+		adjust = maxf(adjust, -_corpse_fall * delta)
+	if adjust != 0.0:
+		_model.position.y += adjust
+
+
+## Alin luu lasketaan lattian tasolle, ettei ruumis leiju.
+func _ground_corpse() -> void:
+	if not is_dead or not is_inside_tree():
+		return
+	var adjust := _corpse_adjust(_floor_below_corpse())
 	if absf(adjust) > 0.02:
 		create_tween().tween_property(_model, "position:y", _model.position.y + adjust, 0.35)
 

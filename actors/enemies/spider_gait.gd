@@ -95,6 +95,35 @@ static func build(sk: Skeleton3D, sk_path: String) -> AnimationLibrary:
 	return lib
 
 
+## Replaces the generated walk with an authored one. Bones that only the authored walk moves are keyed at rest in the other animations,
+## so a spider that stops does not keep them where the last step left them.
+static func use_walk(lib: AnimationLibrary, authored: Animation, sk: Skeleton3D) -> void:
+	var walk := authored.duplicate() as Animation
+	walk.loop_mode = Animation.LOOP_LINEAR
+	lib.remove_animation("walk")
+	lib.add_animation("walk", walk)
+	for t in walk.get_track_count():
+		var type := walk.track_get_type(t)
+		var path := walk.track_get_path(t)
+		var bone := sk.find_bone(path.get_concatenated_subnames())
+		if bone < 0:
+			continue
+		var rest := sk.get_bone_rest(bone)
+		for name in lib.get_animation_list():
+			var other := lib.get_animation(name)
+			if name == &"walk" or other.find_track(path, type) >= 0:
+				continue
+			var added := other.add_track(type)
+			other.track_set_path(added, path)
+			match type:
+				Animation.TYPE_POSITION_3D:
+					other.position_track_insert_key(added, 0.0, rest.origin)
+				Animation.TYPE_ROTATION_3D:
+					other.rotation_track_insert_key(added, 0.0, rest.basis.get_rotation_quaternion())
+				Animation.TYPE_SCALE_3D:
+					other.scale_track_insert_key(added, 0.0, rest.basis.get_scale())
+
+
 ## Jalkojen asennot ajanhetkellä: fn(leg_index, leg) -> [swing, lift-taulukko]; kirjoittaa raidat.
 static func _bake(sk: Skeleton3D, sk_path: String, legs: Array, length: float, steps: int, pose: Callable, loop: bool) -> Animation:
 	var a := Animation.new()

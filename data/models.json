@@ -271,6 +271,7 @@
  "spider": {
   "kind": "scene",
   "spider_proc": true,
+  "own_walk": "WALK",
   "scene": "res://assets/creatures/spider/base/spider.glb",
   "texture": "res://assets/creatures/spider/base/spider.png",
   "scale": 0.06,
@@ -305,6 +306,7 @@
   "spider_slag": {
    "kind": "scene",
   "spider_proc": true,
+  "own_walk": "WALK",
    "scene": "res://assets/creatures/spider/base/spider.glb",
    "texture": "res://assets/creatures/spider/base/spider_slag.png",
    "scale": 0.06,
@@ -339,6 +341,7 @@
   "cave_spider": {
    "kind": "scene",
    "spider_proc": true,
+   "own_walk": "WALK",
    "scene": "res://assets/creatures/spider/base/spider.glb",
    "texture": "res://assets/creatures/spider/base/spider_slag.png",
    "scale": 0.066,

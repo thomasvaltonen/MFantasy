@@ -67,10 +67,14 @@ func _build_scene(tint: Color) -> void:
 	if def.has("arm_pad_thin"):
 		_thin_arm_pads(inst, float(def["arm_pad_thin"]))
 	if def.get("spider_proc", false):
+		var ssk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+		var lib := SpiderGait.build(ssk, String(inst.get_path_to(ssk)))
+		if def.has("own_walk"):   # the walk made with the model, in place of the generated one
+			var made := inst.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+			SpiderGait.use_walk(lib, made.get_animation(str(def["own_walk"])), ssk)
 		ap = AnimationPlayer.new()
 		inst.add_child(ap)
-		var ssk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
-		ap.add_animation_library("", SpiderGait.build(ssk, String(inst.get_path_to(ssk))))
+		ap.add_animation_library("", lib)
 	elif def.get("deer_proc", false):
 		ap = AnimationPlayer.new()
 		inst.add_child(ap)

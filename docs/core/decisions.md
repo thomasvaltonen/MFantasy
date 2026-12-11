@@ -2,6 +2,10 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Pienten hämähäkkien oma kävely takaisin, ruumiit suoraan lattiaan
+- Päätös (käyttäjä: vanha kävely oli parempi; kuoleman jälkeen ruumis siirtyy korkeudelta toiselle): spider, spider_slag ja cave_spider kävelevät taas mallin omalla WALK-klipillä (`models.json` `own_walk`); muut animaatiot (lepo, isku, osuma, kuolema) pysyvät proseduraalisina. Ruumis pidetään lattiassa koko kuolema-animaation ajan (`Enemy._settle_corpse`).
+- Vaikutus: korvaa 7.12. päätöksen kävelyn osalta.
+
 ## 2026-12-11 — Ulkomaailmalla on oma karttansa
 - Päätös (käyttäjä): luolasta löytyvä kartta näyttää vain luolan. Ulkomaailman kartta saadaan Orrinilta (ilmaiseksi sopimuksen tehneelle tai isolle muodolle, muuten 5 kiveä; hänen kaatajansa saa sen häneltä) tai kylän kauppiaalta 8 kivellä.
 - Syy: ulkomaailma on oma matkansa; kartta ansaitaan siellä.
