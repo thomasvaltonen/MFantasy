@@ -19,7 +19,7 @@ func _ready() -> void:
 	own.light_energy = 2.2
 	own.omni_range = 16.0
 	add_child(own)
-	for _i in 6:
+	for _i in 60:
 		await get_tree().process_frame
 	var spaces: Dictionary = r.def["spaces"]
 	var only := OS.get_environment("SHOT_ONLY")   # yksi tila: SHOT_ONLY=X (otetaan myös kuva salin keskeltä)

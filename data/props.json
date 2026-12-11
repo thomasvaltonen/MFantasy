@@ -158,6 +158,7 @@
   "grave_lamp": ["res://assets/cemetery/lamp_001.glb"],
   "necro_obelisk": ["res://assets/props_meshy/necromancer_obelisk.glb"],
   "necro_cauldron": ["res://assets/props_meshy/necromancer_cauldron.glb"],
+  "magma_pile": ["res://assets/props_meshy/magma_pile.glb"],
   "sarcophagus": ["res://assets/cemetery/coffin_2.glb"]
  },
  "missing": {},

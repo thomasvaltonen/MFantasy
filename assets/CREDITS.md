@@ -347,3 +347,4 @@ Käyttäjä on tarkistanut paketit sopiviksi (CLAUDE.md, avoin 000b); kartoitus 
 | `city_reliefs/*.png` (kääpiökaupungin seinäreliefit ja normaalikartat) | oma, generoitu `tools/gen_reliefs.py` | CC0 | ✅ |
 
 11.12.2026, kaksi Meshy AI -mallia (käyttäjän omat generoinnit, lähteet `assets/_source/used/`): `assets/generated/demons/ash_fiend_*` (Meshy "demon with body covered in lava scales", `tools/blender_process.py` humanoid + `tools/bake_autorig.gd` rigid, Ash Fiend) ja `assets/generated/beasts/magma_elder.glb` (Meshy "Emberback Drake", `tools/rig_lizard.py -x`, tekstuuri 1024 px, Magma Gecko Elder). ✅ (käyttäjän omat generoinnit).
+`assets/props_meshy/magma_pile.glb`: käyttäjän Meshy AI -malli "E19 Rocha Magma" (lähde `assets/_source/used/`, `tools/blender_process.py` object 6000 kolmiota, 1024 px), gecko-kotien laavakasa. ✅ (käyttäjän oma generointi).

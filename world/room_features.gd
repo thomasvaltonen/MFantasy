@@ -324,6 +324,9 @@ func _lava(p: Dictionary) -> void:
 	if f.y == -INF:
 		return
 	var radius := float(p.get("radius", 2.0))
+	if bool(p.get("pile", false)):
+		_lava_pile(p, f, radius)
+		return
 	var rim := 36
 	var ph1 := _rng.randf() * TAU
 	var ph2 := _rng.randf() * TAU
@@ -431,6 +434,63 @@ func _lava(p: Dictionary) -> void:
 		cm.mesh = crack.commit()
 		cm.material_override = mat
 		add_child(cm)
+	_lava_light(f, radius)
+
+
+## The gecko home as a heap of dark rock with lava glowing between the stones (Meshy "Rocha Magma", props_meshy/magma_pile.glb): the model stands where the pool would,
+## with the same warm light, sparks and a few cracks seeping from its foot.
+func _lava_pile(p: Dictionary, f: Vector3, radius: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _rng.randi()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	var level := f.y + 0.6
+	var ground := func(x: float, z: float) -> Vector3: return region.floor_physical(x, z, level)
+	var prop := PropKit.make("magma_pile", rng, radius * 1.5, "width")
+	prop.position = region.floor_physical(f.x, f.z, level)
+	prop.rotation.y = rng.randf() * TAU
+	add_child(prop)
+	Placement.settle_node(prop, ground, 0.8, 0.3, true)   # a heap this big may not pass the loose-prop slope test; it stays on the floor it was put on
+	prop.set_meta("grounded", true)
+	prop.set_meta("on_drawn_floor", true)
+	var crack := SurfaceTool.new()
+	crack.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var made := 0
+	for i in int(p.get("cracks", 5)):
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		var at := Vector2(f.x, f.z) + dir * radius * 0.7
+		var prev := Vector3(at.x, f.y + 0.05, at.y)
+		var width := 0.1
+		var bend := rng.randf_range(-0.2, 0.2)
+		for s in rng.randi_range(5, 9):
+			dir = dir.rotated(bend + rng.randf_range(-0.1, 0.1))
+			at += dir * rng.randf_range(0.2, 0.32)
+			var g := _drawn_floor(at.x, at.y)
+			if g.y == -INF or absf(g.y - f.y) > 0.6:
+				break
+			var next := Vector3(at.x, g.y + 0.04, at.y)
+			var side := Vector3(-dir.y, 0.0, dir.x) * width * 0.5
+			for v in [prev - side, prev + side, next + side, prev - side, next + side, next - side]:
+				crack.set_color(Color(1.0, 0.4, 0.07).lerp(Color(0.5, 0.1, 0.03), clampf(1.0 - width / 0.1, 0.0, 1.0)))
+				crack.add_vertex(v)
+			prev = next
+			width *= 0.88
+			made += 1
+	if made > 0:
+		var cm := MeshInstance3D.new()
+		cm.mesh = crack.commit()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cm.material_override = mat
+		add_child(cm)
+	_lava_light(f, radius)
+
+
+func _lava_light(f: Vector3, radius: float) -> void:
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.45, 0.14)
 	light.light_energy = 2.0
