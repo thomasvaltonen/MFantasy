@@ -198,7 +198,7 @@
   },
   "mastery": {
     "max_passive": 10,
-    "max_active": 4,
+    "max_active": 5,
     "base": 10,
     "growth": 1.5,
     "max_level": 10,

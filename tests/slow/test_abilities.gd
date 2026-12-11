@@ -1,6 +1,6 @@
 extends GutTest
 ## The first abilities in a running world: fireball and venom spit reach a creature, bloodlust ends in exhaustion,
-## predator's sight marks creatures while the player crouches still.
+## predator's sight marks creatures the player cannot see.
 
 var room: Node3D
 var player: Player
@@ -95,14 +95,57 @@ func test_bloodlust_blocks_sneaking_and_ends_in_exhaustion() -> void:
 	assert_lt(player.mod("stamina_regen_mult"), 0.0, "exhausted")
 
 
-func test_predator_sight_marks_creatures_when_still() -> void:
-	var e := _target(8.0)
-	player.run.skills.grant("predator_sight", true)
-	player._sneak_toggle = true
-	await _frames(200)
-	assert_eq(e.get_children().filter(func(n: Node) -> bool: return n is PreyMist).size(), 1)
-	player._sneak_toggle = false
+func test_predator_sight_marks_only_creatures_out_of_view() -> void:
+	var e := _target(2.5)
+	await _frames(5)
+	player._effect_prey_sight(DataDB.skills["predator_sight"]["active"]["effect"], 1.0)
+	var mists := e.get_children().filter(func(n: Node) -> bool: return n is PreyMist and not n.is_queued_for_deletion())
+	assert_eq(mists.size(), 1)
+	var mist: PreyMist = mists[0]
+	await _frames(5)
+	assert_true(mist.in_sight(), "a creature straight ahead is in view")
+	assert_false(mist.visible, "never the creature and its mist together")
+	var camera := get_viewport().get_camera_3d()
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(8, 8, 0.4)
+	shape.shape = box
+	wall.add_child(shape)
+	add_child(wall)
+	var between := camera.global_position.lerp(e.global_position, 0.6)
+	wall.look_at_from_position(between, e.global_position)
+	await _frames(5)
+	assert_true(mist.visible, "behind a wall the mist shows it")
+	wall.free()
+	await _frames(5)
+	assert_false(mist.visible)
 	e.free()
+
+
+func test_a_blow_goes_where_the_player_points_not_to_the_closest() -> void:
+	var yaw := player._yaw
+	var ahead := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	var side := Basis(Vector3.UP, yaw) * Vector3(1, 0, 0)
+	var pointed := _target(1.7)
+	pointed.global_position = player.global_position + ahead * 1.7 + Vector3(0, 0.1, 0)
+	var closer := _target(1.0)
+	closer.global_position = player.global_position + side * 1.0 + Vector3(0, 0.1, 0)
+	await _frames(5)
+	for kind in ["light", "heavy"]:
+		player.state = Player.State.MOVE
+		player.vitals.stamina = player.vitals.max_stamina
+		pointed.hp = 500.0
+		closer.hp = 500.0
+		player._start_attack(kind)
+		assert_eq(player._atk_target, pointed, "%s: the pointed creature is chosen" % kind)
+		assert_almost_eq(angle_difference(player.facing, yaw), 0.0, 0.1)
+		player._do_hit()
+		assert_lt(pointed.hp, 500.0, "%s: the pointed creature is struck" % kind)
+		assert_eq(closer.hp, 500.0, "%s: the one at the side is not" % kind)
+	player.state = Player.State.MOVE
+	pointed.free()
+	closer.free()
 
 
 func test_root_holds_a_creature_in_place() -> void:

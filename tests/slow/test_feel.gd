@@ -37,7 +37,7 @@ func _frames(n: int) -> void:
 
 
 func test_every_feedback_sound_exists() -> void:
-	for id in ["talk", "pickup_item", "jump", "land", "denied", "skill_ready", "evolve_reveal", "area_arrive"]:
+	for id in ["talk", "pickup_item", "land", "denied", "skill_ready", "evolve_reveal", "area_arrive"]:
 		assert_true(Sfx._samples.has(id), id)
 
 

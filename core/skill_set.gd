@@ -62,7 +62,7 @@ func is_permanent(id: String) -> bool:
 
 
 func slot_limit(kind: String) -> int:
-	return int(mastery_cfg.get("max_active", 4)) if kind == "active" else int(mastery_cfg.get("max_passive", 10))
+	return int(mastery_cfg.get("max_active", 5)) if kind == "active" else int(mastery_cfg.get("max_passive", 10))
 
 
 func slots_used(kind: String) -> int:

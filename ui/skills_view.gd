@@ -53,7 +53,7 @@ func _build_equipped(parent: Control) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 48)
 	frame.add_child(top)
-	_slot_group(top, "active", "Active skills", 4)
+	_slot_group(top, "active", "Active skills", sk.slot_limit("active"))
 	var permanent: Array = sk.owned.keys().filter(func(id: String) -> bool: return sk.is_permanent(id))
 	if not permanent.is_empty():
 		var col := VBoxContainer.new()

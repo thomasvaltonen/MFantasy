@@ -21,6 +21,7 @@ static func serialize(run: RunState, seed_value: int, extra: Dictionary = {}) ->
 		"stat_table": run.stat_table,
 		"skills": owned,
 		"equipped": run.skills.equipped.duplicate(),
+		"sight_slot": true,
 		"seen_skills": run.skills.seen.keys(),
 		"learning": run.learning.duplicate(),
 		"counters": run.counters,
@@ -85,6 +86,8 @@ static func restore(run: RunState, data: Dictionary) -> void:
 		for id in data["equipped"]:
 			if run.skills.owned.has(id):
 				run.skills.equipped.append(str(id))
+		if not data.has("sight_slot") and run.skills.owns("predator_sight"):
+			run.skills.equip("predator_sight")   # it was an always-on passive; now it takes an active slot
 	else:
 		for id in run.skills.owned:
 			run.skills.equip(id)   # vanha tallennus: kaikki otetaan käyttöön paikkarajoihin asti

@@ -38,6 +38,7 @@ static var last_combat_s := -1000.0   # viimeisin isku (annettu tai saatu): viho
 const SWIM_DEPTH := 0.45   ## uidessa jalat ovat näin paljon vesipinnan alla
 const HAS_CLUB := false   ## nuija pois (25.11., käyttäjän linja): hahmo ei kanna nuijaa; true palauttaa sen
 var _ambush_foe: Enemy   # väijytysiskun kohde (asetetaan iskun alussa, nollataan osumassa)
+var _atk_target: Enemy   # who this attack was pointed at
 var _club_sneak := false   # nuijan kantoasento hiipiessä (GoblinRig.set_club_carry)
 var _zoom_s := 0.0   # pehmennetty zoom
 var _zoom_t := 0.0   # 0 = normaali kuva, 1 = täysi zoom (tarkka katselu)
@@ -82,8 +83,6 @@ var _poison_cloud: Dictionary = {}
 var _buffs: Array = []  # {mods: Dictionary, until: float}
 var _summon: FireElemental
 var _lust: Dictionary = {}   # running bloodlust: its buff, effect data and start time
-var _still_t := 0.0          # crouched without moving (predator's sight)
-var _sight_ready_at := 0.0
 var _skill_def: Dictionary = {}
 var _skill_t := 0.0
 var _skill_dir := Vector3.ZERO
@@ -544,7 +543,7 @@ func noise_radius() -> float:
 func active_slots() -> Array:
 	var out := []
 	var ids := run.skills.active_ids()
-	for i in mini(4, ids.size()):
+	for i in mini(run.skills.slot_limit("active"), ids.size()):
 		var id: String = ids[i]
 		var a: Dictionary = run.defs[id]["active"]
 		out.append({"id": id, "name": run.name_of(id), "cd": float(_cooldowns.get(id, 0.0)) / float(a["cooldown"]), "key": i + 1})
@@ -595,7 +594,6 @@ func _physics_process(delta: float) -> void:
 	for id in _cooldowns.keys():
 		_cooldowns[id] = maxf(0.0, _cooldowns[id] - delta)
 	_tick_lust()
-	_tick_predator_sight(delta)
 	var expired := _buffs.size()
 	_buffs = _buffs.filter(func(b: Dictionary) -> bool: return b["until"] > _clock)
 	if _buffs.size() != expired:
@@ -791,7 +789,7 @@ func _tick_move(delta: float) -> void:
 	elif Input.is_action_just_pressed("appraise"):
 		_appraise()
 	else:
-		for i in 4:
+		for i in run.skills.slot_limit("active"):
 			if Input.is_action_just_pressed("skill_%d" % (i + 1)):
 				_use_active(i)
 				break
@@ -799,17 +797,42 @@ func _tick_move(delta: float) -> void:
 
 # --- Hyökkäys ---------------------------------------------------------------
 
-func _nearest_enemy(max_dist: float) -> Node3D:
-	var best: Node3D = null
-	var best_d := max_dist
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_dead:
+const AIM_ASSIST_DEG := 50.0   ## how far off the pointed direction a creature still draws the blow
+
+
+## The creature the player is pointing at, within reach: the one under the crosshair, else the one closest to the camera's direction.
+## A nearer creature off to the side does not take the blow.
+func _pointed_enemy(max_dist: float) -> Enemy:
+	var under := _aim_enemy(max_dist + 1.0, global_position + Vector3.UP * body_height() * 0.5)
+	if under != null and _can_reach(under):
+		return under
+	var aim := Basis(Vector3.UP, _yaw) * Vector3(0, 0, -1)
+	var best: Enemy = null
+	var best_score := deg_to_rad(AIM_ASSIST_DEG)
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.is_dead:
 			continue
-		var d := global_position.distance_to(e.global_position)
-		if d < best_d:
-			best_d = d
+		var to := e.global_position - global_position
+		to.y = 0.0
+		var d := to.length()
+		if d - e.body_radius > max_dist or d < 0.01:
+			continue
+		var score := maxf(0.0, aim.angle_to(to / d) - atan(e.body_radius / d)) + d * 0.01   # the body's width counts as aimed at
+		if score < best_score and _can_reach(e):
+			best_score = score
 			best = e
 	return best
+
+
+## Turns towards the target, or without one to where the camera points.
+func _face_target(target: Node3D) -> void:
+	if target == null:
+		facing = _yaw
+		return
+	var to := target.global_position - global_position
+	to.y = 0.0
+	facing = atan2(-to.x, -to.z)
 
 
 ## Kyyky päättyy automaattisesti, kun pelaaja hyökkää tai häneen hyökätään.
@@ -866,17 +889,9 @@ func _start_attack(kind: String, ambush: Enemy = null) -> void:
 	if _clock - _last_dodge_clock < 0.7:
 		Events.counter.emit("attacks_after_dodge", 1.0)
 
-	# Tähtäysavustus: käänny lähimmän vihollisen suuntaan, jos se on edessä.
-	var dir := _input_dir_world()
-	var target := _nearest_enemy(a["assist_range"])
-	if _ambush_foe != null:
-		target = _ambush_foe   # väijytys tähtää aina väijytettävään, ei lähimpään
-	if target != null:
-		var to := target.global_position - global_position
-		to.y = 0.0
-		facing = atan2(-to.x, -to.z)
-	elif dir != Vector3.ZERO:
-		facing = atan2(-dir.x, -dir.z)
+	# The blow goes where the player points (an ambush always at its victim)
+	_atk_target = _ambush_foe if _ambush_foe != null else _pointed_enemy(a["assist_range"])
+	_face_target(_atk_target)
 
 	Events.attacked.emit(_atk_heavy)
 
@@ -1111,6 +1126,10 @@ func _do_hit() -> void:
 			ambush = null
 	else:
 		ambush = null
+	if ambush == null:
+		for c in cands:
+			if c["e"] == _atk_target:
+				c["d"] = -0.5   # the pointed creature takes the blow even with another one closer in the arc
 	cands.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["d"]) < float(y["d"]))
 	var max_targets := int(a.get("max_targets", 99))
 	if _atk_finisher:
@@ -1241,6 +1260,8 @@ func _use_active(slot: int) -> void:
 				_refund(id, mp_need, float(a["stamina"]))
 		"play_dead":
 			RouteArts.play_dead(self, eff, scale)
+		"prey_sight":
+			_effect_prey_sight(eff, scale)
 		"lunge":
 			_effect_lunge(eff, scale)
 		"poison_burst":
@@ -1642,20 +1663,14 @@ func _effect_spit(eff: Dictionary, scale: float) -> void:
 	Sfx.play_at("swing_light", global_position, 0.0, 0.0, 1.4)
 
 
-## Predator's sight: crouched and motionless for a moment, nearby creatures show as red mist through rock.
-func _tick_predator_sight(delta: float) -> void:
-	if not run.skills.owns("predator_sight") or not sneaking or Vector2(velocity.x, velocity.z).length() > 0.3:
-		_still_t = 0.0
-		return
-	_still_t += delta
-	if _still_t < 2.0 or _clock < _sight_ready_at:
-		return
-	_sight_ready_at = _clock + 8.0
-	var reach := 14.0 + 1.5 * run.skills.level("predator_sight")
+## Predator's sight: every creature within reach is marked; the mist itself shows only while that creature is out of view.
+func _effect_prey_sight(eff: Dictionary, scale: float) -> void:
+	var reach := float(eff["reach"]) * scale
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e != null and not e.is_dead and global_position.distance_to(e.global_position) <= reach:
-			PreyMist.show_on(e, e.body_radius, e.body_height, 4.0)
+			PreyMist.show_on(e, e.body_radius, e.body_height, float(eff["time"]))
+	Sfx.play("blood_rush", 0.2)
 
 
 func _effect_buff(eff: Dictionary, scale: float) -> void:
@@ -1674,15 +1689,7 @@ func _effect_buff(eff: Dictionary, scale: float) -> void:
 
 
 func _effect_lunge(eff: Dictionary, scale: float) -> void:
-	var target := _nearest_enemy(7.0)
-	if target != null:
-		var to := target.global_position - global_position
-		to.y = 0.0
-		facing = atan2(-to.x, -to.z)
-	else:
-		var dir := _input_dir_world()
-		if dir != Vector3.ZERO:
-			facing = atan2(-dir.x, -dir.z)
+	_face_target(_pointed_enemy(7.0))
 	_skill_def = {"speed": eff["speed"], "time": eff["time"], "damage": float(eff["damage"]) * scale, "knockback": float(eff["knockback"]) * scale}
 	_skill_dir = forward()
 	_skill_t = 0.0

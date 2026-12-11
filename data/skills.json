@@ -1432,10 +1432,9 @@
  "predator_sight": {
   "class": "shadow",
   "name": "Predator's Sight",
-  "type": "passive",
+  "type": "active",
   "max_level": 10,
-  "no_slot": true,
-  "desc": "They never saw you. Crouch, be still, and for a moment even rock cannot hide them.",
+  "desc": "They never saw you. Reach out for them, and for a while even rock cannot hide those your eyes cannot find.",
   "learn": {
    "counter": "kills_while_hidden",
    "need": 4,
@@ -1445,7 +1444,19 @@
    ]
   },
   "mastery": {
-   "kills_while_hidden": 1
+   "kills_while_hidden": 1,
+   "use_predator_sight": 3
+  },
+  "active": {
+   "cooldown": 25,
+   "mp": 0,
+   "stamina": 8,
+   "effect": {
+    "type": "prey_sight",
+    "time": 10.0,
+    "reach": 18.0
+   },
+   "scale_per_level": 0.07
   }
  },
  "root_grasp": {

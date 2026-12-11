@@ -23,6 +23,7 @@ const ACTIONS := [
 	["skill_2", "Skill 2", {"key": KEY_2}],
 	["skill_3", "Skill 3", {"key": KEY_3}],
 	["skill_4", "Skill 4", {"key": KEY_4}],
+	["skill_5", "Skill 5", {"key": KEY_5}],
 	["interact", "Eat / open", {"key": KEY_E}],
 	["appraise", "Inspect", {"key": KEY_F}],
 	["rest", "Rest", {"key": KEY_Z}],

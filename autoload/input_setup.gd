@@ -27,6 +27,7 @@ func _ready() -> void:
 	_key("skill_2", KEY_2)
 	_key("skill_3", KEY_3)
 	_key("skill_4", KEY_4)
+	_key("skill_5", KEY_5)
 	_mouse("attack_light", MOUSE_BUTTON_LEFT)
 	_mouse("attack_heavy", MOUSE_BUTTON_RIGHT)
 	KeyBindings.load_and_apply()   # asetuksissa muutetut näppäimet (user://keybindings.json) korvaavat oletukset

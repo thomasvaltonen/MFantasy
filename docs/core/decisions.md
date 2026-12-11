@@ -2,6 +2,13 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Predator's Sight aktiiviseksi, viides aktiivipaikka
+- Päätös (käyttäjä): Predator's Sight on aktiivinen taito (kantama 18 m + 7 % tasoa kohti, kesto 10 s, jäähtyminen 25 s, kestävyys 8). Punainen usva näkyy vain olentoon, jota kamera ei näe; olentoa ja sen usvaa ei näytetä yhtä aikaa. Aktiivisia taitoja mahtuu 5 (näppäin 5).
+- Vaikutus: korvaa kyykistymällä laukeavan passiivin; vanhassa tallennuksessa taito siirtyy vapaaseen aktiivipaikkaan.
+
+## 2026-12-11 — Isku menee sinne, minne pelaaja osoittaa
+- Päätös (käyttäjä): hyökkäys (ja syöksytaito) kohdistuu tähtäimen alla olevaan tai lähimpänä kameran suuntaa olevaan viholliseen (enintään 50° sivussa), ei lähimpään. Ilman kohdetta isku lähtee kameran suuntaan. Väijytys ennallaan.
+
 ## 2026-12-11 — Pienten hämähäkkien oma kävely takaisin, ruumiit suoraan lattiaan
 - Päätös (käyttäjä: vanha kävely oli parempi; kuoleman jälkeen ruumis siirtyy korkeudelta toiselle): spider, spider_slag ja cave_spider kävelevät taas mallin omalla WALK-klipillä (`models.json` `own_walk`); muut animaatiot (lepo, isku, osuma, kuolema) pysyvät proseduraalisina. Ruumis pidetään lattiassa koko kuolema-animaation ajan (`Enemy._settle_corpse`).
 - Vaikutus: korvaa 7.12. päätöksen kävelyn osalta.

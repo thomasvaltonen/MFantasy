@@ -27,7 +27,7 @@ func test_progress_adds_up_to_the_skill_and_survives_saving() -> void:
 	var passives := loaded.skills.slots_used("passive")
 	loaded.add_counter("kills_while_hidden", 2.0)
 	assert_true(loaded.skills.owns("predator_sight"))
-	assert_true(loaded.skills.is_equipped("predator_sight"), "takes no slot")
+	assert_true(loaded.skills.is_equipped("predator_sight"), "goes into a free active slot")
 	assert_eq(loaded.skills.slots_used("passive"), passives)
 
 
