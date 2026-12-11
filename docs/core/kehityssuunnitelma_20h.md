@@ -475,7 +475,7 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 | M1b Pystyleikkaus | Kesken: M1b.1 ensimmäinen auditointi 10.12. (`docs/laatuauditointi.md`) | – | laatukortti 4 ensimmäiselle tunnille | |
 | M2 Luola 6 tuntiin | Odottaa M1 | – | näytös I 6 h | käyttäjän laajennustehtävä `TEHTAVAT.md` |
 | M3 Kasvun syvyys | Kesken (jono B) | – | – | M3.1: 22 muodon inventaario (docs/plans/evolution/form_inventory.md). M3.2: kolmen päähaaran palaute ja käyttö tarkistettu pelaajakamerasta ja kohtaamisajossa. M3.3: yksi kokoon reagoiva vuorovaikutus tehty ja tarkistettu. Ääni ja pelituntuma avoinna. Työjärjestys: docs/core/implementation_order.md. |
-| M4 Ulkomaailman ydin | Odottaa käyttäjän pelitestiä (M4.1) | suunniteltu noin 1 h | 3,5 h | |
+| M4 Ulkomaailman ydin | Odottaa käyttäjän pelitestiä (M4.1) | suunniteltu noin 1 h | 3,5 h | 11.12. (käyttäjän pyyntö): alueiden oma ilme, äänet, rakennetut paikat, 9 puhujaa, 12 tehtävää; peliaika mittaamatta |
 | M5 Maailma laajenee | Ei aloitettu | – | 2,5 h | D2 |
 | M6 Paluu luolaan | Ei aloitettu | – | 4,25 h | D1 |
 | M7 Vuoret | Ei aloitettu | – | 1,25 h | |

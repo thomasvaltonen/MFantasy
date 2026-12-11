@@ -40,3 +40,6 @@ Kaikilla alueilla sama vihreä maa ja sama ruohotupsu; kaupunki paljas ruskea ki
 
 ## Hyväksymisehdot
 Jokainen alue tunnistaa kuvasta ilman nimeä; reitit käveltävissä; rakennusaika enintään nykyinen + 1 s; ruutuaika p99 ei yli 25 ms (720p).
+
+## Tila 11.12.2026
+Vaiheet 1–5 tehty. Toteutunut sisältö poikkeaa taulukosta: Lost Cavelle ei tehty omaa tarinaa (aave on jo paikalla), Sunken Hollows kytkeytyy peltoihin Tenantin tehtävällä. Hyväksymisehdot: reitit käveltävissä (headless, molempiin suuntiin), rakennusaika noin +1 s, ruutuaika sama kuin ennen työtä samassa kuormassa mitattuna (25 ms:n ehtoa ei voitu todentaa).

@@ -94,6 +94,7 @@ Raportoi järjestelmätasolla ilman sisällön nimiä ja kerro, mitä testaan pe
 
 ## Tehty
 
+- 11.12.2026 **Ulkomaailman alueet (chat-pyyntö):** jokaisella alueella oma maa, kasvillisuus, ilma, äänimaisema ja rakennetut paikat; yhdeksän puhuvaa hahmoa, 12 tehtävää, 15 uutta löytöä ja eläimistöä. Pelitestaamatta.
 - 9.12.2026 Puiden juuritörmäykset seuraavat näkyvää pintaa, ja pelaaja voi kävellä matalien juurien yli.
 
 - 9.12.2026 Pelattavan ulkomaaston ensimmäinen renderöinnin virtautus ja maastosauman korjaus tehty.

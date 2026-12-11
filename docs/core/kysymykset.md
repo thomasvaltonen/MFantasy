@@ -83,3 +83,10 @@ Format: question, chosen default, how to change it.
 43. **Sukukalleus:** RATKAISTU 11.12.: ei näy ensikäynnillä; pelaaja näkee vihjeen ja kertoo sen myöhemmin kääpiölle, joka tietää jotain.
 44. **Muiden alueiden golemit** eivät ole vartiotilassa. Oletus: vain r4.
 45. **Putoaminen veteen tai kuiluun** palauttaa kuiville ilman vahinkoa. Oletus: pidetään.
+
+## Ulkomaailman alueet 11.12.2026
+46. **Gate Captain** seisoo nyt tien varressa noin 30 m ennen porttivartijoita, jotta isokin muoto voi puhua hänelle. Kaupunkiin sisään pääsy on ennallaan (huppu ja pieni koko). Oletus: pidetään.
+47. **Ennen tapaamista tehty teko lasketaan** (esim. kolme lamppua sytytetty ennen Lamp Tenderiä: tehtävän voi heti luovuttaa). Oletus: pidetään.
+48. **Puhujat eivät nosta kylän hälytystä** eivätkä pakene, vaikka pelaaja on paljain päin. Muut asukkaat ja vartijat reagoivat kuten ennen. Oletus: pidetään.
+49. **Alueäänet ovat syntetisoituja** (`tools/synth_ambience.py`, 22 silmukkaa). En voi kuunnella niitä. Oletus: pidetään, kunnes olet kuunnellut; nauhoitetut korvaavat yksitellen.
+50. **Pelin tallennetut äänenvoimakkuudet** (Volume, Effects, Ambience) ovat tällä koneella 0 (`settings.json`, kirjoitettu 11.12. klo 08.09). Oletus: oma valintasi, ei muutettu.
