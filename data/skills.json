@@ -576,7 +576,7 @@
    "effect": {
     "type": "spit",
     "range": 14,
-    "speed": 16,
+    "speed": 13,
     "damage": 3,
     "dps": 3.0,
     "duration": 5.0,
@@ -689,7 +689,7 @@
   "name": "Taste of Kin",
   "type": "passive",
   "max_level": 10,
-  "desc": "They tasted like you. Your strikes deal more damage and find the vital places.",
+  "desc": "They smelled like home, and you ate them anyway. Your strikes deal more damage and find the vital places.",
   "unlock": {
    "counter": "ate_from_goblin",
    "gte": 5
@@ -1420,7 +1420,7 @@
    "effect": {
     "type": "fireball",
     "range": 18,
-    "speed": 13,
+    "speed": 26,
     "damage": 4,
     "magic_scale": 1.0,
     "radius": 1.8,
@@ -1510,7 +1510,7 @@
   }
  },
   "earth_spikes": {"name": "Ground Spikes", "type": "active", "class": "strength", "max_level": 10, "desc": "The golems showed you the floor has teeth. They burst up in a line ahead of you.", "learn": {"counter": "lesson_spikes", "need": 4, "routes": ["strength"]}, "mastery": {"use_earth_spikes": 3}, "active": {"cooldown": 14, "mp": 0, "stamina": 20, "effect": {"type": "spikes", "length": 7.0, "width": 1.6, "damage": 6, "attack_scale": 0.8, "knockback": 6, "windup": 0.45, "hold_s": 2.0}, "scale_per_level": 0.1}},
-  "life_drain": {"name": "Life Drain", "type": "active", "class": "magic", "max_level": 10, "desc": "The dead are very good at taking. A thread to a living creature draws its blood to mend you; a dodge, a heavy hit or distance breaks it.", "learn": {"counter": "lesson_drain", "need": 3, "routes": ["magic"]}, "mastery": {"use_life_drain": 3}, "active": {"cooldown": 22, "mp": 15, "stamina": 0, "effect": {"type": "drain", "range": 9, "break_range": 11, "time": 2.6, "tick": 0.4, "damage": 1.5, "magic_scale": 0.22, "heal_mult": 0.7}, "scale_per_level": 0.08}},
+  "life_drain": {"name": "Life Drain", "type": "active", "class": "magic", "max_level": 10, "desc": "The dead are very good at taking. Stand close to a living creature and draw its blood to mend you; a dodge, a heavy hit or distance breaks it.", "learn": {"counter": "lesson_drain", "need": 3, "routes": ["magic"]}, "mastery": {"use_life_drain": 3}, "active": {"cooldown": 22, "mp": 15, "stamina": 0, "effect": {"type": "drain", "range": 4.5, "break_range": 6, "time": 2.6, "tick": 0.4, "damage": 1.5, "magic_scale": 0.22, "heal_mult": 0.7}, "scale_per_level": 0.08}},
   "fire_wall": {"name": "Fire Wall", "type": "active", "class": "magic", "max_level": 10, "desc": "The imps leave warm ground behind, and you took notes. A row of flames rises across the way where you aim.", "learn": {"counter": "lesson_embers", "need": 4, "routes": ["magic"]}, "mastery": {"use_fire_wall": 3}, "active": {"cooldown": 20, "mp": 16, "stamina": 0, "effect": {"type": "firewall", "range": 10, "patches": 4, "spacing": 1.1, "radius": 0.75, "hold_s": 6.0, "tick_s": 0.5, "damage": 1.5, "magic_scale": 0.2}, "scale_per_level": 0.08}},
   "void_step": {"name": "Void Step", "type": "active", "class": "shadow", "max_level": 10, "desc": "You watched them leave without walking. Step to where you look, while hunters search the place you left.", "learn": {"counter": "lesson_blink", "need": 3, "routes": ["shadow"]}, "mastery": {"use_void_step": 3}, "active": {"cooldown": 10, "mp": 12, "stamina": 0, "effect": {"type": "void_step", "range": 8}, "scale_per_level": 0.05}},
   "play_dead": {"name": "Play Dead", "type": "active", "class": "survival", "max_level": 10, "desc": "You have been nearly dead often enough to do it well. Lie still, and smaller hunters lose interest until you move.", "learn": {"counter": "escapes", "need": 3}, "mastery": {"use_play_dead": 3}, "active": {"cooldown": 30, "mp": 0, "stamina": 10, "effect": {"type": "play_dead", "time": 6.0}, "scale_per_level": 0.08}}
