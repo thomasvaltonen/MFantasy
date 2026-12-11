@@ -160,6 +160,7 @@ static func _build_library() -> AnimationLibrary:
 	var pos_ratio := g_leg / maxf(u_leg, 0.0001)
 	var g_root_rest_pos := gsk.get_bone_rest(gsk.find_bone("Root")).origin
 	var u_pelvis_rest_pos := usk.get_bone_rest(usk.find_bone("pelvis")).origin
+	var u_pelvis_parent := _rot(usk.get_bone_global_rest(usk.get_bone_parent(usk.find_bone("pelvis"))))   # UAL:n root-luu on käännetty (Z ylös)
 
 	var g_index := {}  # goblin-luun indeksi per UAL-luun nimi
 	for ub in BONE_MAP:
@@ -234,7 +235,7 @@ static func _build_library() -> AnimationLibrary:
 			# Vyötärön siirtymä
 			if pos_tracks.has("pelvis"):
 				var up: Vector3 = src.position_track_interpolate(pos_tracks["pelvis"], t)
-				var delta := (c * (up - u_pelvis_rest_pos)) * pos_ratio
+				var delta := (c * (u_pelvis_parent * (up - u_pelvis_rest_pos))) * pos_ratio
 				dst.position_track_insert_key(pos_track, t, g_root_rest_pos + delta)
 			else:
 				dst.position_track_insert_key(pos_track, t, g_root_rest_pos)

@@ -438,6 +438,29 @@ func _form_camera(key: String) -> float:
 	return float((run.forms[run.form_id] as Dictionary).get(key, 1.0))
 
 
+## Pelikameran etäisyys, korkeus ja kulma tälle muodolle. Tähtäin kulkee pivotin kautta, joten pivot pidetään näkyvän mallin pään yläpuolella
+## (balance.json camera.head_clear_mult), ja kamera niin kaukana, ettei iso malli täytä ruutua (head_dist_mult).
+func _cam_params() -> Dictionary:
+	var c: Dictionary = DataDB.balance["camera"]
+	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
+	cp["height"] = maxf(float(cp["height"]) * _form_camera("camera_height_mult"), _head_top * float(c["head_clear_mult"]))
+	cp["distance"] = maxf(float(cp["distance"]), minf(_head_top * float(c["head_dist_mult"]), float(c["max_distance"])) * camera_mult)
+	return cp
+
+
+## Näkyvän mallin ylin kohta (m jaloista) lepoasennossa.
+var _head_top := 0.0
+
+
+func _measure_head() -> void:
+	if _em != null:
+		_head_top = CameraRig.model_top(_em.root, "m:" + _em_id) * _em.base_scale
+	else:
+		var f: Dictionary = run.forms[run.form_id]
+		var rig_scale := MODEL_SCALE * float((f.get("appearance", {}) as Dictionary).get("scale", 1.0))
+		_head_top = CameraRig.model_top(_model.get_node("Goblin") as Node3D, "rig", true) * rig_scale
+
+
 ## Muodon koko (data: evolutions.json -> size tai appearance.scale), jonka mukaan kamera skaalautuu.
 func _form_scale() -> float:
 	return run.form_size() if run != null else 1.0   # muodon mallilla on oma koko; `size` on vain pelin koko (kamera, vihollisen suhtautuminen), ei ulkoasun skaala
@@ -447,9 +470,9 @@ func _build_camera() -> void:
 	_cam_pivot = Node3D.new()
 	_cam_pivot.top_level = true
 	add_child(_cam_pivot)
-	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
+	var cp := _cam_params()
 	_cam_dist = float(cp["distance"])
-	_cam_h = float(cp["height"]) * _form_camera("camera_height_mult")
+	_cam_h = float(cp["height"])
 	_pitch = float(cp["pitch"])
 	_cam_pivot.global_position = global_position + Vector3(0, _cam_h, 0)
 	_spring = SpringArm3D.new()
@@ -2140,7 +2163,7 @@ func _process(delta: float) -> void:
 	_update_light(delta)
 	sync_vision_light()
 	# Kamera seuraa pehmeästi; etäisyys ja korkeus skaalautuvat hahmon koon mukaan (evoluutio kasvattaa niitä sulavasti)
-	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
+	var cp := _cam_params()
 	var rs := minf(1.0, float(DataDB.balance["camera"]["resize_speed"]) * delta)
 	_update_rest_fade(delta)
 	_cam_extra = lerpf(_cam_extra, _big_enemy_extra(), minf(1.0, float(DataDB.balance["camera"]["big_enemy"]["speed"]) * delta))
@@ -2148,7 +2171,7 @@ func _process(delta: float) -> void:
 	_update_exposure(delta)
 	if _show.is_empty():
 		_cam_dist = lerpf(_cam_dist, float(cp["distance"]) + _cam_extra, rs)
-		_cam_h = lerpf(_cam_h, float(cp["height"]) * _form_camera("camera_height_mult") + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
+		_cam_h = lerpf(_cam_h, float(cp["height"]) + _cam_extra * float(DataDB.balance["camera"]["big_enemy"]["height_frac"]), rs)
 	else:   # evoluution aikana kamera väistyy vain sen verran, että isompikin muoto mahtuu kuvaan; muoton vaihtuminen ei muuta kuvakulmaa
 		_cam_dist = lerpf(_cam_dist, _show_dist, rs)
 		_cam_h = lerpf(_cam_h, _show_h, rs)
@@ -2157,7 +2180,8 @@ func _process(delta: float) -> void:
 	var pq := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.6, 0), target + Vector3(0, 0.2, 0), 1)
 	var ph := get_world_3d().direct_space_state.intersect_ray(pq)
 	if not ph.is_empty():
-		target.y = minf(target.y, (ph["position"] as Vector3).y - 0.25)
+		var ceiling := (ph["position"] as Vector3).y
+		target.y = minf(target.y, maxf(ceiling - 0.25, minf(global_position.y + _head_top + 0.05, ceiling - 0.1)))   # matalassakin tilassa tähtäin pysyy pään yllä, jos kattoon mahtuu
 	_cam_pivot.global_position = _cam_pivot.global_position.lerp(target, minf(1.0, float(DataDB.balance["camera"]["follow_speed"]) * delta))
 	if _settle_cam:
 		_pitch = move_toward(_pitch, SETTLE_PITCH, 1.4 * delta)
@@ -2472,6 +2496,7 @@ func _apply_form() -> void:
 	_refresh_buff_glow()
 	_apply_form_model(f)
 	_apply_skin(f)
+	_measure_head()
 
 
 ## Muodon oma ihotekstuuri (evolutions.json `skin`, tools/make_player_skin.py); ilman sitä alkuperäinen palautetaan. Vain pelaajan materiaalikopiot muuttuvat.
@@ -2497,7 +2522,7 @@ var _em: EnemyModel
 var _em_id := ""
 var _hidden_goblin: Array = []
 
-const ANIM_MAP := {"Swim_Idle": "swim_idle", "Swim_Fwd": "swim", "Idle": "idle", "Crouch_Idle": "crouch_idle", "Crouch_Fwd": "crouch", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "punch", "Roll": "sprint", "Hit_Chest": "hit", "Death01": "death", "Interact": "idle"}
+const ANIM_MAP := {"Swim_Idle": "swim_idle", "Swim_Fwd": "swim", "Idle": "idle", "Crouch_Idle": "crouch_idle", "Crouch_Fwd": "crouch", "Jog_Fwd": "jog", "Sprint": "sprint", "Sword_Attack": "telegraph", "Punch_Cross": "punch", "Roll": "roll", "Hit_Chest": "hit", "Death01": "death", "Interact": "interact"}
 
 
 func _apply_form_model(f: Dictionary) -> void:
@@ -2542,8 +2567,8 @@ func _play(anim: String, speed: float = 1.0, blend: float = 0.12, force: bool = 
 	if logical == "hit" and not _em.has_anim("hit"):
 		return
 	if not _em.has_anim(logical):
-		logical = {"crouch_idle": "idle", "crouch": "walk", "punch": "telegraph"}.get(logical, logical)   # mallit ilman omia kyyry- tai lyöntianimaatioita
-	_em.play(logical, speed * float(_em.def.get("anim_speed", {}).get(logical, 1.0)), blend, force)
+		logical = {"crouch_idle": "idle", "crouch": "walk", "punch": "telegraph", "roll": "sprint", "interact": "idle"}.get(logical, logical)   # mallit ilman omaa vastaavaa animaatiota
+	_em.play(logical, speed * float(_em.def.get("anim_speed", {}).get(logical, 1.0)), blend, force, start)
 
 
 ## Sama asento ja ulkoasu toiselle goblin-mallille (intron hahmo on täsmälleen pelaajan näköinen, kun intro päättyy).
@@ -2890,9 +2915,9 @@ func start_evolution(form_id: String) -> bool:
 ## mitoitetaan lähtö- ja kohdemuodosta suuremman korkeuden mukaan.
 func _begin_show(form_id: String) -> void:
 	var fit := maxf(_form_height(run.form_id), _form_height(form_id))
-	var cp := CameraRig.params(_form_scale(), camera_mult * _form_camera("camera_mult"))
+	var cp := _cam_params()
 	_show_dist = maxf(float(cp["distance"]) + _cam_extra, fit * float(_show["cam_dist_fit"]) / float(_show["cam_dist_mult"]))
-	_show_h = maxf(float(cp["height"]) * _form_camera("camera_height_mult"), fit * float(_show["cam_height_fit"]))
+	_show_h = maxf(float(cp["height"]), fit * float(_show["cam_height_fit"]))
 	_show_yaw = _yaw
 	_show_pitch = _pitch
 	_show_cam = 0.0

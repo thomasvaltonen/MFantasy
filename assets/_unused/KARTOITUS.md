@@ -26,6 +26,9 @@ Palautus: `git mv` tiedostot takaisin `assets/generated/` (versiot 0, 2, 3) ja `
 - `skills/ceiling_ear.png`: taidon ikoni. Poistettu 28.11.2026 ympäristöansojen mukana käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 - `skills/quick_learner.png`: taidon ikoni. Taito poistettu 27.11.2026 käyttäjän päätöksellä. Palautus: kuva takaisin kansioon `assets/ui/skill_icons/`, datarivit tiedostosta `skills/poistetut_datarivit.json`, tunnus pois `Save.REMOVED_SKILLS`-listasta.
 
+### goblin_sturdy/ (Brute-goblinin automaattiriggi, siirretty 11.12.2026)
+Käyttäjän palaute: ensimmäisen evoluution Brute näytti edelleen oudolta (tekstuurit venyivät), koska painot oli laskettu koneellisesti. Korvattu mallin omalla Meshy-riggillä (`assets/generated/goblin_sturdy/goblin_brute_rigged.scn`, `tools/bake_brute.gd`). Palautus: tiedostot takaisin `assets/generated/goblin_sturdy/`, rivi `poistetut_datarivit.json`:sta `data/autorig.json`:iin ja `data/models.json` `goblin_sturdy.scene` vanhaan riggiin (`"ual": true`).
+
 ### undead_skel_warrior/ (luurankosoturin malli, siirretty 5.12.2026)
 Käyttäjän palaute 5.12.: uusin luurankomalli on liian piirroshahmomainen eikä sovi muihin luurankoihin (iso kallo, paksut kädet, sileä varjostus), ja sen laji näytti liian samalta kuin r1:n tavallinen luuranko. Laji `robed_skeleton` poistettiin pelistä; sen paikka r1:n hautakummun asukkaissa annettiin sarvipäiselle luurangolle (`horned_boneguard`).
 

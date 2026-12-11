@@ -141,12 +141,31 @@ static func species_tint(species: Dictionary) -> Color:
 ## Pelaajan muodon malli (evolutions.json `model`). `like_species` antaa saman sävyn, koon ja asennon kuin kyseisen lajin olennoilla on.
 static func for_form(form: Dictionary) -> EnemyModel:
 	var like := str(form.get("like_species", ""))
+	var style_of_player := player_style(str(form["model"]))
 	if like == "" or not DataDB.monsters.has(like):
-		return create(str(form["model"]), Color.WHITE, 1.0)
+		return create(str(form["model"]), Color.WHITE, 1.0, style_of_player)
 	var species: Dictionary = DataDB.monsters[like]
-	var em := create(str(form["model"]), species_tint(species), float(species["scale"]))
+	var em := create(str(form["model"]), species_tint(species), float(species["scale"]), style_of_player)
 	em.set_posture(Posture.for_monster(like))
 	return em
+
+
+## Pelaajan muodot tekevät samat perusliikkeet kuin heikko goblin (balance.json player.form_anims, UAL-klippien nimet). Mallin `keep_anims`
+## luettelee liikkeet, joissa muoto pitää omansa. Vain pelaajan malliin: samaa mallia käyttävät viholliset ja sivuhahmot pitävät omat animaationsa.
+static func player_style(model_id: String) -> Dictionary:
+	var model: Dictionary = DataDB.models[model_id]
+	var prefix := "ual_" if model.get("mixamo", false) else ""
+	var keep: Array = model.get("keep_anims", [])
+	var anims := {}
+	var loops: Array = []
+	var base: Dictionary = DataDB.balance["player"]["form_anims"]
+	for logical in base:
+		if keep.has(logical):
+			continue
+		anims[logical] = prefix + str(base[logical])
+		if logical in ["idle", "crouch_idle", "crouch", "jog", "sprint"]:
+			loops.append(anims[logical])
+	return {"anims": anims, "loop": loops}
 
 
 ## Hetki (s) alkuperäisessä hyökkäysanimaatiossa, jolloin isku osuu.
@@ -189,10 +208,10 @@ func has_anim(logical: String) -> bool:
 
 
 ## Palauttaa false, jos mallilla ei ole kyseistä animaatiota.
-func play(logical: String, speed: float = 1.0, blend: float = 0.12, force: bool = false) -> bool:
+func play(logical: String, speed: float = 1.0, blend: float = 0.12, force: bool = false, start: float = 0.0) -> bool:
 	if not has_anim(logical):
 		return false
-	GoblinRig.play(ap, _resolve(logical), speed, blend * float(def.get("blend_scale", 1.0)), force)
+	GoblinRig.play(ap, _resolve(logical), speed, blend * float(def.get("blend_scale", 1.0)), force, start)
 	return true
 
 

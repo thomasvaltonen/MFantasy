@@ -1,0 +1,11 @@
+{
+ "data/autorig.json": {
+  "goblin_sturdy": {
+   "static": "res://assets/generated/goblin_sturdy/goblin_sturdy_static.glb",
+   "out": "res://assets/generated/goblin_sturdy/goblin_sturdy_rigged.scn",
+   "shoulder_x": 0.0,
+   "arm_min_x": 0.28,
+   "arm_min_y": 0.12
+  }
+ }
+}

@@ -612,7 +612,7 @@
   "kind": "scene",
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_magic_1.scn",
-  "scale": 0.62,
+  "scale": 0.47,
   "tint": [
    1,
    1,
@@ -790,6 +790,7 @@
  },
  "goblin_baby": {
   "kind": "scene",
+  "keep_anims": ["idle", "jog", "sprint"],
   "mixamo": true,
   "scene": "res://assets/generated/meshy/goblin_baby.scn",
   "scale": 0.3,
@@ -902,9 +903,9 @@
  },
  "goblin_sturdy": {
   "kind": "scene",
-  "ual": true,
-  "scene": "res://assets/generated/goblin_sturdy/goblin_sturdy_rigged.scn",
-  "scale": 0.74,
+  "mixamo": true,
+  "scene": "res://assets/generated/goblin_sturdy/goblin_brute_rigged.scn",
+  "scale": 0.54,
   "tint": [
    1,
    1,
@@ -913,31 +914,27 @@
   "yaw": 180,
   "move_ref": 2.0,
   "anims": {
-   "evo_crouch": "Crouch_Idle",
-   "evo_rise": "Fixing_Kneeling",
-   "evo_pose": "Sword_Idle",
-   "idle": "Idle",
-   "walk": "Crouch_Fwd",
-   "jog": "Jog_Fwd",
-   "sprint": "Sprint",
-   "telegraph": "Sword_Attack",
-   "hit": "Hit_Chest",
-   "death": "Death01",
-   "crouch": "Crouch_Fwd",
-   "crouch_idle": "Crouch_Idle",
-   "swim": "Swim_Fwd",
-   "swim_idle": "Swim_Idle"
+   "evo_crouch": "ual_Crouch_Idle",
+   "evo_rise": "ual_Fixing_Kneeling",
+   "evo_pose": "ual_Sword_Idle",
+   "idle": "ual_Idle",
+   "walk": "ual_Crouch_Fwd",
+   "jog": "ual_Jog_Fwd",
+   "sprint": "ual_Sprint",
+   "telegraph": "ual_Sword_Attack",
+   "hit": "Head_Hold_in_Pain",
+   "death": "Dead"
   },
   "loop": [
-   "Crouch_Idle",
-   "Sword_Idle",
+   "ual_Crouch_Idle",
+   "ual_Sword_Idle",
    "Idle",
-   "Walk",
-   "Jog_Fwd",
-   "Sprint",
-   "Crouch_Fwd",
-   "Swim_Fwd",
-   "Swim_Idle"
+   "Walking",
+   "Running",
+   "ual_Idle",
+   "ual_Crouch_Fwd",
+   "ual_Jog_Fwd",
+   "ual_Sprint"
   ],
   "strike_at": 0.45,
   "attack_len": 1.0,
@@ -948,7 +945,7 @@
    "shake": 0.0,
    "range": 9
   },
-  "_comment": "the first-evolution brute: same Meshy model as goblin_strength_1, rigged with tools/bake_autorig.gd (the old transferred weights broke the animations and the look, user 6.12.2026)"
+  "_comment": "the first-evolution brute: the model's own Meshy rig, with the forearm guards bound to the forearm (tools/bake_brute.gd; the auto-rigged copy stretched the texture, user 11.12.2026)"
  },
  "goblin_strength_2": {
   "kind": "scene",

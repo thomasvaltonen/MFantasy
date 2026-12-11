@@ -108,6 +108,14 @@ static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: Stri
 		pos_t = out.add_track(Animation.TYPE_POSITION_3D)
 		out.track_set_path(pos_t, NodePath(sk_path + ":" + dst_hips_name))
 		ratio = dst.get_bone_global_rest(hips_u).origin.y / maxf(float(src.get_meta("hips_y", ref.global_heights[hips_m])), 0.0001)
+	# Lantion siirtymä luurangon tilassa: lantion vanhempiluu voi olla käännetty (UAL:n root: Z ylös), joten siirtymä muunnetaan molemmissa päissä
+	var shift := Quaternion.IDENTITY
+	if pos_t >= 0:
+		var ref_parent := ref.parents[hips_m]
+		var dst_parent := dst.get_bone_parent(hips_u)
+		var from_parent: Quaternion = ref.global_rotations[ref_parent] if ref_parent >= 0 else Quaternion.IDENTITY
+		var to_parent: Quaternion = (dst_g[dst_parent] as Quaternion) if dst_parent >= 0 else Quaternion.IDENTITY
+		shift = to_parent.inverse() * from_parent
 	var n := maxi(int(ceil(src.length * FPS)), 1)
 	var nb := ref.parents.size()
 	var nd := dst.get_bone_count()
@@ -139,6 +147,6 @@ static func retarget(src: Animation, dst: Skeleton3D, sk_path: String, key: Stri
 		if pos_t >= 0:
 			var p: Vector3 = src.position_track_interpolate(pos_tr[hips_m], tm)
 			var p0: Vector3 = ref.positions[hips_m]
-			out.position_track_insert_key(pos_t, tm, dst.get_bone_rest(hips_u).origin + (p - p0) * ratio)
+			out.position_track_insert_key(pos_t, tm, dst.get_bone_rest(hips_u).origin + shift * (p - p0) * ratio)
 	_cache[key] = out
 	return out.duplicate()
