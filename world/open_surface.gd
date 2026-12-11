@@ -94,7 +94,7 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	_water()
 	_mist()
 	_bounds_walls()
-	var sites := OpenSites.new()
+	var sites := OpenSetPieces.new()
 	sites.name = "Structures"
 	add_child(sites)
 	sites.build(layout, p_data, seed_v)
@@ -1036,7 +1036,7 @@ func _water() -> void:
 	mat.set_shader_parameter("deep_color", Color(0.13, 0.31, 0.4, 0.88))
 	mat.set_shader_parameter("ripple", 0.03)   # seen from far: a stronger pattern reads as a checkerboard
 	mat.set_shader_parameter("wave", 0.025)
-	mat.set_shader_parameter("roughness", 0.2)
+	mat.set_shader_parameter("roughness", 0.3)
 	var y := layout.water_y
 	for r in layout.rivers:
 		var pts: PackedVector2Array = r["points"]

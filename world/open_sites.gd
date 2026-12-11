@@ -14,7 +14,7 @@ const SOIL := Color(0.27, 0.19, 0.12)
 const CROP := Color(0.66, 0.54, 0.24)
 const VOID := Color(0.01, 0.01, 0.012)
 const BONE := Color(0.7, 0.66, 0.54)
-const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "cave_mouth", "mine_works", "fields", "capital", "citadel", "harbor", "abyss", "windmill"]
+const KINDS := ["stronghold", "watchtower", "ruined_tower", "ruins", "stones", "cave_mouth", "mine_works", "fields", "capital", "citadel", "harbor", "abyss", "windmill", "keep", "shrine", "burrows", "waystation", "webs", "hamlet"]
 
 var layout: OpenLayout
 var count := 0
@@ -58,6 +58,7 @@ func build(p_layout: OpenLayout, data: Dictionary, seed_v: int) -> void:
 			"harbor": _harbor(at)
 			"abyss": _abyss(at, face)
 			"windmill": _windmill(at, face)
+			_: _extra(str(s["kind"]), at, float(s.get("radius", 8.0)))
 		_flush()
 		count += 1
 	_rng.seed = seed_v + 7331
@@ -69,6 +70,11 @@ func build(p_layout: OpenLayout, data: Dictionary, seed_v: int) -> void:
 		_flush()
 		count += 1
 	_kit.free()
+
+
+## Places built by OpenSetPieces.
+func _extra(_kind: String, _at: Vector2, _radius: float) -> void:
+	pass
 
 
 # --- Pieces ------------------------------------------------------------------------------
@@ -94,7 +100,7 @@ func _mat(c: Color) -> Material:
 	m.set_shader_parameter("accent_col", c.lightened(0.25))
 	m.set_shader_parameter("pattern_scale", 0.45)
 	m.set_shader_parameter("contrast", 0.45)
-	m.set_shader_parameter("crack_amount", 0.6)
+	m.set_shader_parameter("crack_amount", 0.12)
 	m.set_shader_parameter("strata", 0.35 if c == STONE or c == STONE_DARK else 0.08)
 	_mats[c] = m
 	return m
@@ -740,19 +746,19 @@ func _capital(c: Vector2, radius: float) -> void:
 			_tower(p0, 3.9, 11.0)
 	# streets: a square in the middle and a clear lane from every gate to it
 	var houses := Outdoor._ids("house", "ring")
-	var step := 13.5
+	var step := 11.2
 	var reach := int(radius / step)
 	var used := 0
 	for ix in range(-reach, reach + 1):
 		for iz in range(-reach, reach + 1):
 			var p := c + Vector2(ix, iz) * step + Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0))
 			var d := p.distance_to(c)
-			if d > radius - 12.0 or d < 20.0:
+			if d > radius - 10.0 or d < 25.0:
 				continue
 			var lane := false
 			for g in uniq:
 				var end := c + Vector2.from_angle(float(g)) * radius
-				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, c, end)) < 7.5:
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, c, end)) < 7.0:
 					lane = true
 			if lane:
 				continue
@@ -761,7 +767,8 @@ func _capital(c: Vector2, radius: float) -> void:
 			var id := str(houses[used % houses.size()])
 			var to_c := c - p
 			var yaw := (atan2(signf(to_c.x), 0.0) if absf(to_c.x) > absf(to_c.y) else atan2(0.0, signf(to_c.y)))
-			_house(id, p, yaw)
+			# taller toward the middle of the city, as the older quarters are
+			_house(id, p, yaw, lerpf(1.45, 1.02, d / radius) * _rng.randf_range(0.93, 1.07))
 			used += 1
 	_model("stone_well", c, 0.0)
 	for k in 6:
@@ -777,10 +784,10 @@ func _capital(c: Vector2, radius: float) -> void:
 
 
 ## A house with a simple stand-in that takes over where the detailed model fades out.
-func _house(id: String, p: Vector2, yaw: float) -> void:
-	_model(id, p, yaw)
+func _house(id: String, p: Vector2, yaw: float, mult := 1.0) -> void:
+	_model(id, p, yaw, mult)
 	var bb := Outdoor._aabb_of(id)
-	var size := float(Outdoor.asset_defs()[id]["size"])
+	var size := float(Outdoor.asset_defs()[id]["size"]) * mult
 	var far := LodUtil.ranges_for(maxf(bb.size.x, maxf(bb.size.y, bb.size.z)) * size).y
 	if far <= 0.0:
 		return
