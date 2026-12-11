@@ -57,3 +57,19 @@ func test_a_new_world_clears_the_checkpoint() -> void:
 	assert_true(GameState.write_checkpoint())
 	GameState.new_world(14)
 	assert_false(GameState.has_checkpoint())
+
+
+func test_finishing_an_evolution_sets_the_checkpoint() -> void:
+	GameState.new_world(16)
+	assert_false(GameState.has_checkpoint())
+	var pl := Player.new()
+	add_child_autofree(pl)
+	pl.set_physics_process(false)
+	GameState.run.add_xp(400.0)
+	var level := GameState.run.progression.level
+	pl._end_reveal()
+	assert_true(GameState.has_checkpoint(), "the new form is the way back")
+	GameState.run.add_xp(5000.0)
+	GameState._on_player_died("test")
+	GameState.restart_after_death()
+	assert_eq(GameState.run.progression.level, level, "death returns to the evolved character")

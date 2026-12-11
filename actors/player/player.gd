@@ -3025,6 +3025,9 @@ func _end_reveal() -> void:
 	_model.position.y = _model_y0
 	Events.message.emit(str(DataDB.survival["evolution"]["text_done"]), "system")
 	Events.evolution_phase.emit("end")
+	# A new form is the biggest step forward: death returns here, not to the noon before it (user 11.12.2026: a level 4 shaman was sent back to a level 16 weak goblin).
+	if GameState.write_checkpoint():
+		Events.message.emit("[The way back is set here.]", "quiet")
 
 
 ## Vihollisen isku kesken evoluution (kyyristyminen tai lataus): valo sammuu, hahmo lentää pois kehittymättömänä ja HP on puolet maksimista.
