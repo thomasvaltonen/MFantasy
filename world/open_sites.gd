@@ -11,7 +11,6 @@ const ROOF := Color(0.24, 0.27, 0.33)
 const ROOF_RED := Color(0.42, 0.21, 0.16)
 const PLASTER := Color(0.55, 0.5, 0.4)
 const SOIL := Color(0.27, 0.19, 0.12)
-const PAVING := Color(0.36, 0.33, 0.29)
 const CROP := Color(0.66, 0.54, 0.24)
 const VOID := Color(0.01, 0.01, 0.012)
 const BONE := Color(0.7, 0.66, 0.54)
@@ -739,7 +738,6 @@ func _capital(c: Vector2, radius: float) -> void:
 		_wall_run(p0, c + Vector2.from_angle(a1) * radius, 8.0)
 		if not _gap(a0, uniq, half + 0.08):
 			_tower(p0, 3.9, 11.0)
-	_paving(c, radius - 1.0)
 	# streets: a square in the middle and a clear lane from every gate to it
 	var houses := Outdoor._ids("house", "ring")
 	var step := 13.5
@@ -776,24 +774,6 @@ func _capital(c: Vector2, radius: float) -> void:
 		for s: float in [-1.0, 1.0]:
 			_lamp(c - in_dir * radius + in_dir * 4.0 + across * s * 4.6)
 	_fire(_g(c), 1.6)
-
-
-## Cobbled ground inside the walls, laid just over the terrain it follows.
-func _paving(c: Vector2, radius: float) -> void:
-	var rings := 14
-	var sides := 48
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var point := func(r: int, a: int) -> Vector3:
-		var q := c + Vector2.from_angle(TAU * a / sides) * radius * r / rings
-		return _g(q) + Vector3(0, 0.05, 0)
-	for r in rings:
-		for a in sides:
-			var corners := [point.call(r, a), point.call(r + 1, a), point.call(r, a + 1), point.call(r + 1, a), point.call(r + 1, a + 1), point.call(r, a + 1)]
-			for v: Vector3 in corners:
-				st.set_normal(Vector3.UP)
-				st.add_vertex(v)
-	_mesh(st.commit(), Transform3D.IDENTITY, PAVING, 600.0)
 
 
 ## A house with a simple stand-in that takes over where the detailed model fades out.

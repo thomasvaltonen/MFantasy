@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Ulkomaailman alueille oma ilme (biomit)
+Päätös: jokaisella avoimen maailman alueella on oma maa, kasvillisuus, sumu, valo ja äänimaailma datasta (`openworld_biomes.json`). Pääkaupungin erillinen kivetyslevy poistettiin: kivetys on osa maastoa. Luolansuun laakso ja metsätie pidetään ennallaan.
+Syy: käyttäjä: "Work on the outside world. Make it production level stuff. Develop the distinct areas."
+Vaikutus: alueet tunnistaa kuvasta; uusi alue lisätään biomina ja vyöhykkeenä, ei koodissa.
+
 ## 2026-12-11 — Kääpiökaupungin omat valot pois
 Päätös: r4:stä poistettiin kaupungin omat valot (kylmä valo jokaisen rakennuspaikan yllä, kaksi koko alueen suuntavaloa, nostettu taustakirkkaus). Tilojen heikot hehkut (7 kpl, sama käytäntö kuin muissa luolissa) jäävät. Muita tehosteita ja valoja (evoluution välähdys, tulipallon valo, käyttöliittymän välähdykset, tulet, itsehehkut) ei muuteta.
 Syy: käyttäjä: kirkkaat tehosteet ja valot eivät sovi synkkään teemaan; "Fix only dwarf city, the other ones are good".

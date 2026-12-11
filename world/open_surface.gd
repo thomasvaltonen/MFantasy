@@ -17,8 +17,9 @@ const FAR_HOLE := 150.0
 const MAX_TASKS := 3
 const SITE_IN := 95.0
 const SITE_OUT := 135.0
-const PINES := ["tall_slender_pine", "bushy_layered_pine"]
-const ROCKS := ["Rock_Medium_1", "Rock_Medium_2"]
+const PINES := ["tall_slender_pine", "bushy_layered_pine"]   ## high ground in the plain meadow country
+const ROCKS := ["Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3"]
+const LOG := "fallen_tree_trunk"
 
 static var active: OpenSurface
 
@@ -39,9 +40,14 @@ var _lo := Vector2i.ZERO
 var _hi := Vector2i.ZERO
 var _tree_mesh := {}      ## id -> Mesh (loaded on the main thread)
 var _tree_info := {}      ## id -> [size, base offset]
-var _grass_meshes: Array[Mesh] = []
+var biomes: OpenBiomes
+var _flora_mesh := {}     ## "name|tint" -> Mesh
+var _flora_offset := {}   ## name -> height of the model origin above its base
 var _rock_meshes: Array[Mesh] = []
+var _rock_tinted := {}    ## tint -> Array[Mesh]
 var _bush_mesh: Mesh
+var _log_mesh: Mesh
+var _log_offset := 0.0
 var _sites_live := {}
 var _caches_live := {}    ## container id -> node
 var make_container: Callable   ## Region._make_container
@@ -77,6 +83,12 @@ func build(p_data: Dictionary, seed_v: int, strip: ForestRoute, valley: Rect2, e
 	var fc: Variant = cave_material.get_shader_parameter("floor_col")
 	if fc is Color:
 		floor_color = fc
+	material.set_shader_parameter("biome_ground", 1.0)
+	material.set_shader_parameter("strata", 0.05)
+	material.set_shader_parameter("crack_amount", 0.08)
+	var pc: Variant = cave_material.get_shader_parameter("path_col")
+	biomes = OpenBiomes.new()
+	biomes.setup(DataDB.openworld_biomes, layout, seed_v, floor_color, pc if pc is Color else Color(0.55, 0.47, 0.33))
 	_load_meshes()
 	_warm_encounters()
 	_water()
@@ -99,20 +111,52 @@ func add_navigation(maps: Array) -> void:
 
 
 func _load_meshes() -> void:
-	for id in [Outdoor.FOREST_TREE, "dead_leafless_tree", "gnarled_windbent_tree"] + PINES:
+	var trees: Array = PINES.duplicate()
+	trees.append(Outdoor.FOREST_TREE)
+	for id in biomes.defs:
+		for entry in biomes.defs[id]["trees"]["list"]:
+			if entry[0] not in trees:
+				trees.append(entry[0])
+	for id: String in trees:
 		var mesh := Outdoor._mesh_of(Outdoor.MESHY + id + ".glb")
 		if mesh == null:
 			continue
 		_tree_mesh[id] = mesh
 		_tree_info[id] = [float(Outdoor.asset_defs()[id]["size"]), Outdoor._base_offset(Outdoor.MESHY + id + ".glb")]
-	for id in Outdoor.GRASS:
-		_grass_meshes.append(Outdoor._mesh_of(Outdoor.NATURE + str(id) + ".gltf"))
-		Outdoor._base_offset(Outdoor.NATURE + str(id) + ".gltf")
+	for id in biomes.defs:
+		for f: Dictionary in biomes.defs[id].get("flora", []):
+			var name := str(f["mesh"])
+			var path := Outdoor.NATURE + name + ".gltf"
+			var key := name + "|" + str(f.get("tint", ""))
+			if not _flora_mesh.has(key):
+				_flora_mesh[key] = _tinted(Outdoor._mesh_of(path), str(f.get("tint", "")))
+				_flora_offset[name] = Outdoor._base_offset(path)
 	_bush_mesh = Outdoor._green_leaves(Outdoor._mesh_of(Outdoor.NATURE + "Bush_Common.gltf"))
 	for id in ROCKS:
 		var m := Outdoor._mesh_of(Outdoor.NATURE + str(id) + ".gltf")
 		if m != null:
 			_rock_meshes.append(m)
+	for id in biomes.defs:
+		var tint := str(biomes.defs[id].get("rocks", {}).get("tint", ""))
+		if tint != "" and not _rock_tinted.has(tint):
+			_rock_tinted[tint] = _rock_meshes.map(func(m: Mesh) -> Mesh: return _tinted(m, tint))
+	_log_mesh = Outdoor._mesh_of(Outdoor.MESHY + LOG + ".glb")
+	if _log_mesh != null:
+		_log_offset = Outdoor._base_offset(Outdoor.MESHY + LOG + ".glb")
+
+
+## A copy of a model whose materials are multiplied by `tint` (empty: the model as it is).
+func _tinted(mesh: Mesh, tint: String) -> Mesh:
+	if mesh == null or tint == "":
+		return mesh
+	var out := mesh.duplicate() as Mesh
+	for i in out.get_surface_count():
+		var m := out.surface_get_material(i) as BaseMaterial3D
+		if m != null:
+			m = m.duplicate() as BaseMaterial3D
+			m.albedo_color = m.albedo_color * Color(tint)
+			out.surface_set_material(i, m)
+	return out
 
 
 ## One hidden member of every encounter species is built early: the first meeting does not stall on model import,
@@ -226,6 +270,7 @@ func _process(delta: float) -> void:
 		_update_content(player.global_position)
 		_update_folk(Vector2(player.global_position.x, player.global_position.z))
 		_update_areas(player.global_position)
+		_update_air(player.global_position)
 
 
 ## One streaming step: make sure the ground under `pos` is solid now, publish finished tiles, request the next ones.
@@ -326,6 +371,9 @@ func _tile_payload(key: Vector2i) -> Dictionary:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var tone_a := PackedColorArray()
+	var tone_b := PackedFloat32Array()
+	var tone_path := PackedFloat32Array()
 	var faces := PackedVector3Array()
 	var index := PackedInt32Array()
 	var edge := CELLS + 1
@@ -337,6 +385,10 @@ func _tile_payload(key: Vector2i) -> Dictionary:
 			verts.append(Vector3(x, hs[k], z))
 			normals.append(Vector3(hs[k - n] - hs[k + n], 2.0 * CELL, hs[k - 1] - hs[k + 1]).normalized())
 			uvs.append(Vector2(road_d[k], 1000.0))
+			var g := biomes.ground(x, z)
+			tone_a.append(Color(g.a.r, g.a.g, g.a.b, g.weight))
+			tone_b.append_array([g.b.r, g.b.g, g.b.b, g.crack])
+			tone_path.append_array([g.path.r, g.path.g, g.path.b, g.paved])
 	for i in CELLS:
 		for j in CELLS:
 			var k := (i + 1) * n + (j + 1)
@@ -347,19 +399,33 @@ func _tile_payload(key: Vector2i) -> Dictionary:
 			for v in quad:
 				index.append(v)
 				faces.append(verts[v])
-	var payload := {"verts": verts, "normals": normals, "uvs": uvs, "index": index, "faces": faces}
+	var payload := {"verts": verts, "normals": normals, "uvs": uvs, "index": index, "faces": faces, "tone_a": tone_a, "tone_b": tone_b, "tone_path": tone_path}
 	if not index.is_empty():
 		_scatter(payload, key, origin)
 	return payload
 
 
-## Deterministic trees, grass and rocks for one tile (worker thread: only math and the layout).
+## Deterministic trees, plants and rocks for one tile (worker thread: only math, the layout and the biomes).
 func _scatter(payload: Dictionary, key: Vector2i, origin: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%d" % [_seed, key.x, key.y])
+	# which biomes does this tile touch, and how much of it
+	var share := {}
+	for gx in 8:
+		for gz in 8:
+			var id := biomes.at(origin.x + (gx + 0.5) * TILE / 8.0, origin.y + (gz + 0.5) * TILE / 8.0)
+			share[id] = float(share.get(id, 0.0)) + 1.0 / 64.0
+	var present: Array = share.keys()
+	present.sort()
+	payload["trees"] = _scatter_trees(rng, origin)
+	payload["flora"] = _scatter_flora(rng, origin, present)
+	payload["rocks"] = _scatter_rocks(rng, origin, present, share)
+	payload["bushes"] = _scatter_bushes(rng, origin, present)
+	payload["logs"] = _scatter_logs(rng, origin, present, share)
+
+
+func _scatter_trees(rng: RandomNumberGenerator, origin: Vector2) -> Array:
 	var trees: Array = []   # [id, ground, size, yaw]
-	var grass: Array = [[], []]
-	var rocks: Array = []
 	var spacing := 8.0
 	var count := int(TILE / spacing)
 	for gx in count:
@@ -367,78 +433,159 @@ func _scatter(payload: Dictionary, key: Vector2i, origin: Vector2) -> void:
 			var q := origin + Vector2(gx, gz) * spacing + Vector2(rng.randf_range(0.8, spacing - 0.8), rng.randf_range(0.8, spacing - 0.8))
 			var roll := rng.randf()
 			var pick := rng.randf()
-			var scale_v := rng.randf_range(0.75, 1.35)
+			var mix := rng.randf()
+			var stretch := rng.randf()
 			var yaw := rng.randf() * TAU
+			var biome := biomes.at(q.x, q.y, mix)
+			var def: Dictionary = biomes.def(biome)["trees"]
 			var cover := layout.forest(q.x, q.y)
-			var rocky := layout.rocky(q.x, q.y)
-			var fen := layout.in_fen(q.x, q.y)
-			var chance := 0.04 + cover * 0.78
-			if rocky > 0.3:
-				chance = 0.16
-			elif fen:
-				chance = 0.2
+			var chance := float(def["chance"]) + cover * float(def["forest"])
 			if roll > chance or layout.owned_elsewhere(q.x, q.y, -1.0) or not layout.clear_spot(q.x, q.y, 5.5, 4.0):
 				continue
 			var y := layout.height(q.x, q.y)
 			var slope := Vector2(layout.height(q.x + 1.5, q.y) - y, layout.height(q.x, q.y + 1.5) - y).length() / 1.5
-			if slope > 0.75 or y > layout.base + 52.0 or (y < layout.water_y + 0.2 and not fen):
+			if slope > 0.75 or y > layout.base + 52.0 or (y < layout.water_y + 0.2 and biome != "fen"):
 				continue
-			var id := Outdoor.FOREST_TREE
-			if rocky > 0.3:
-				id = "dead_leafless_tree" if pick < 0.5 else "gnarled_windbent_tree"
-			elif fen:
-				id = "dead_leafless_tree"
-			elif y > layout.base + 16.0:
-				id = PINES[0] if pick < 0.6 else PINES[1]
-			elif cover < 0.2 and pick < 0.5:
-				id = "spreading_oak"
+			var list: Array = def["list"]
+			if biome == biomes.default_id and y > layout.base + 16.0:
+				list = [[PINES[0], 3.0], [PINES[1], 2.0]]
+			var total := 0.0
+			for entry in list:
+				total += float(entry[1])
+			var id := str(list[list.size() - 1][0])
+			var at := pick * total
+			for entry in list:
+				at -= float(entry[1])
+				if at <= 0.0:
+					id = str(entry[0])
+					break
 			if not _tree_info.has(id):
 				id = Outdoor.FOREST_TREE
-			var size := float(_tree_info[id][0]) * scale_v * (1.0 + cover * 0.35)
+			var sc: Array = def["scale"]
+			var size := float(_tree_info[id][0]) * lerpf(float(sc[0]), float(sc[1]), stretch) * (1.0 + cover * 0.2)
 			if layout.road_at(q.x, q.y).x < 4.0 + size * 0.17:
 				continue   # big crowns have big roots: keep them off the way
 			trees.append([id, Vector3(q.x, y, q.y), size, yaw])
-	var grass_tries := 220
-	for _i in grass_tries:
-		var q := origin + Vector2(rng.randf(), rng.randf()) * TILE
-		var which := rng.randi() % 2
-		var size := rng.randf_range(0.6, 1.1)
-		var yaw := rng.randf() * TAU
-		if layout.owned_elsewhere(q.x, q.y, 0.0) or layout.trodden(q.x, q.y) or layout.road_at(q.x, q.y).x < 3.2 or (layout.water_dist(q.x, q.y) < 2.0 and not layout.in_fen(q.x, q.y)):
+	return trees
+
+
+## Small plants and stones in clumps: {"mesh|tint": [[Transform3D], range]}.
+func _scatter_flora(rng: RandomNumberGenerator, origin: Vector2, present: Array) -> Dictionary:
+	var out := {}
+	var density := float(DataDB.openworld_biomes.get("flora_density", 1.0))
+	for biome: String in present:
+		for f: Dictionary in biomes.def(biome).get("flora", []):
+			var name := str(f["mesh"])
+			var key := name + "|" + str(f.get("tint", ""))
+			var where := str(f.get("where", "dry"))
+			var sizes: Array = f["size"]
+			var clump := int(f.get("clump", 4))
+			var spread := float(f.get("spread", 1.0))
+			var view := float(f.get("range", 75.0))
+			var list: Array = out[key][0] if out.has(key) else []
+			for _c in int(ceil(float(f["count"]) * density / clump)):
+				var centre := origin + Vector2(rng.randf(), rng.randf()) * TILE
+				if where == "shore" or where == "shallow":
+					centre = _wet_spot(rng, origin, where, centre)
+				for _i in clump:
+					var q := centre + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * spread * 2.0
+					var size := rng.randf_range(float(sizes[0]), float(sizes[1]))
+					var yaw := rng.randf() * TAU
+					var mix := rng.randf()
+					if biomes.at(q.x, q.y, mix) != biome or not _plant_ground(q, where):
+						continue
+					var y := layout.height(q.x, q.y)
+					var at := Vector3(q.x, y + float(_flora_offset[name]) * size - 0.04, q.y)
+					list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), at))
+			if not list.is_empty():
+				out[key] = [list, view]
+	return out
+
+
+## For plants that live at the water: try a few places before giving up on this clump.
+func _wet_spot(rng: RandomNumberGenerator, origin: Vector2, where: String, first: Vector2) -> Vector2:
+	var q := first
+	for _try in 12:
+		if _plant_ground(q, where):
+			return q
+		q = origin + Vector2(rng.randf(), rng.randf()) * TILE
+	return q
+
+
+func _plant_ground(q: Vector2, where: String) -> bool:
+	if layout.owned_elsewhere(q.x, q.y, 0.0) or layout.trodden(q.x, q.y) or layout.road_at(q.x, q.y).x < 3.2 or q.x > layout.coast_x(q.y) - 6.0:
+		return false
+	var y := layout.height(q.x, q.y)
+	if y > layout.base + 30.0:
+		return false
+	match where:
+		"shore":
+			return y > layout.water_y - 0.45 and y < layout.water_y + 0.8
+		"shallow":
+			return y > layout.water_y - 0.4 and y < layout.water_y + 0.35
+	return y > layout.water_y + (-0.1 if layout.in_fen(q.x, q.y) else 0.5)
+
+
+func _scatter_rocks(rng: RandomNumberGenerator, origin: Vector2, present: Array, share: Dictionary) -> Array:
+	var rocks: Array = []   # [ground, size, yaw, tint]
+	for biome: String in present:
+		var def: Dictionary = biomes.def(biome).get("rocks", {})
+		var want := int(round(float(def.get("count", 0)) * float(share[biome])))
+		if want <= 0:
 			continue
-		var y := layout.height(q.x, q.y)
-		var floor_y_min := layout.water_y + (-0.25 if layout.in_fen(q.x, q.y) else 0.5)   # reeds stand in the fen water
-		if y < floor_y_min or y > layout.base + 30.0 or layout.rocky(q.x, q.y) > 0.4:
-			continue
-		(grass[which] as Array).append([Vector3(q.x, y, q.y), size, yaw])
-	var rock_tries := 2
-	for _i in 60:
-		var q := origin + Vector2(rng.randf(), rng.randf()) * TILE
-		var size := rng.randf_range(0.5, 1.5)
-		var yaw := rng.randf() * TAU
-		var rocky := layout.rocky(q.x, q.y)
-		if rocks.size() >= rock_tries + int(rocky * 40.0):
-			break
-		if layout.owned_elsewhere(q.x, q.y, -2.0) or not layout.clear_spot(q.x, q.y, 6.0, 1.0):
-			continue
-		rocks.append([Vector3(q.x, layout.height(q.x, q.y), q.y), size * (1.0 + rocky * rng.randf() * 1.6), yaw])
-	var bushes: Array = []
-	for _i in 7:
-		var centre := origin + Vector2(rng.randf(), rng.randf()) * TILE
-		for _k in 5:
-			var q := centre + Vector2.from_angle(rng.randf() * TAU) * rng.randf() * 4.5
-			var size := rng.randf_range(0.8, 1.7)
+		var sizes: Array = def["size"]
+		var placed := 0
+		for _i in want * 6:
+			if placed >= want:
+				break
+			var q := origin + Vector2(rng.randf(), rng.randf()) * TILE
+			var size := lerpf(float(sizes[0]), float(sizes[1]), pow(rng.randf(), 2.0))
 			var yaw := rng.randf() * TAU
-			if layout.owned_elsewhere(q.x, q.y, -1.0) or layout.rocky(q.x, q.y) > 0.4 or not layout.clear_spot(q.x, q.y, 5.0, 2.0):
+			if biomes.at(q.x, q.y) != biome or layout.owned_elsewhere(q.x, q.y, -2.0) or not layout.clear_spot(q.x, q.y, 4.0 + size * 1.8, 1.0):
+				continue
+			rocks.append([Vector3(q.x, layout.height(q.x, q.y), q.y), size, yaw, str(def.get("tint", ""))])
+			placed += 1
+	return rocks
+
+
+func _scatter_bushes(rng: RandomNumberGenerator, origin: Vector2, present: Array) -> Array:
+	var bushes: Array = []
+	for biome: String in present:
+		var want := int(biomes.def(biome).get("bushes", 0))
+		for _i in int(ceil(want / 5.0)):
+			var centre := origin + Vector2(rng.randf(), rng.randf()) * TILE
+			for _k in 5:
+				var q := centre + Vector2.from_angle(rng.randf() * TAU) * rng.randf() * 4.5
+				var size := rng.randf_range(0.8, 1.7)
+				var yaw := rng.randf() * TAU
+				if biomes.at(q.x, q.y) != biome or layout.owned_elsewhere(q.x, q.y, -1.0) or not layout.clear_spot(q.x, q.y, 5.0, 2.0):
+					continue
+				var y := layout.height(q.x, q.y)
+				if y < layout.water_y + 0.5 or y > layout.base + 20.0:
+					continue
+				bushes.append([Vector3(q.x, y, q.y), size, yaw])
+	return bushes
+
+
+func _scatter_logs(rng: RandomNumberGenerator, origin: Vector2, present: Array, share: Dictionary) -> Array:
+	var logs: Array = []   # [ground, size, yaw]
+	for biome: String in present:
+		var want := int(round(float(biomes.def(biome).get("logs", 0)) * float(share[biome])))
+		var placed := 0
+		for _i in want * 8:
+			if placed >= want:
+				break
+			var q := origin + Vector2(rng.randf(), rng.randf()) * TILE
+			var size := rng.randf_range(3.5, 6.5)
+			var yaw := rng.randf() * TAU
+			if biomes.at(q.x, q.y) != biome or layout.owned_elsewhere(q.x, q.y, -4.0) or not layout.clear_spot(q.x, q.y, 8.0, 2.0):
 				continue
 			var y := layout.height(q.x, q.y)
-			if y < layout.water_y + 0.5 or y > layout.base + 20.0:
+			if y < layout.water_y or y > layout.base + 24.0:
 				continue
-			bushes.append([Vector3(q.x, y, q.y), size, yaw])
-	payload["bushes"] = bushes
-	payload["trees"] = trees
-	payload["grass"] = grass
-	payload["rocks"] = rocks
+			logs.append([Vector3(q.x, y, q.y), size, yaw])
+			placed += 1
+	return logs
 
 
 ## Turn a finished payload into nodes (main thread). Returns false for stale results.
@@ -461,8 +608,12 @@ func _publish(key: Vector2i, p: Vector2) -> bool:
 	arrays[Mesh.ARRAY_NORMAL] = data["normals"]
 	arrays[Mesh.ARRAY_TEX_UV] = data["uvs"]
 	arrays[Mesh.ARRAY_INDEX] = data["index"]
+	arrays[Mesh.ARRAY_COLOR] = data["tone_a"]
+	arrays[Mesh.ARRAY_CUSTOM0] = data["tone_b"]
+	arrays[Mesh.ARRAY_CUSTOM1] = data["tone_path"]
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
 	visual.material_override = material
@@ -489,37 +640,54 @@ func _publish(key: Vector2i, p: Vector2) -> bool:
 		trunks.append([id, t[1], size, xf])
 	for id in per:
 		node.add_child(ForestRoute.vegetation_batch(_tree_mesh[id], per[id], 215.0, true))
-	for i in 2:
-		var xfs: Array = []
-		for g in data["grass"][i]:
-			xfs.append(Outdoor.grass_transform(str(Outdoor.GRASS[i]), g[0], g[1], g[2]))
-		if not xfs.is_empty() and _grass_meshes[i] != null:
-			node.add_child(ForestRoute.vegetation_batch(_grass_meshes[i], xfs, 75.0, false))
+	for flora_key: String in data["flora"]:
+		var entry: Array = data["flora"][flora_key]
+		if _flora_mesh.get(flora_key) != null:
+			node.add_child(ForestRoute.vegetation_batch(_flora_mesh[flora_key], entry[0], entry[1], false))
 	if _bush_mesh != null and not (data["bushes"] as Array).is_empty():
 		var xfs: Array = []
 		for b in data["bushes"]:
 			var size: float = b[1]
 			xfs.append(Transform3D(Basis(Vector3.UP, b[2]).scaled(Vector3(size, size * 0.8, size)), (b[0] as Vector3) - Vector3.UP * 0.3 * size))
 		node.add_child(ForestRoute.vegetation_batch(_bush_mesh, xfs, 150.0, false))
+	if _log_mesh != null and not (data["logs"] as Array).is_empty():
+		var xfs: Array = []
+		var log_body := StaticBody3D.new()
+		var box := _log_mesh.get_aabb()
+		for l in data["logs"]:
+			var size: float = l[1]
+			var basis := Basis(Vector3.UP, l[2]).scaled(Vector3.ONE * size)
+			var xf := Transform3D(basis, (l[0] as Vector3) + Vector3.UP * (_log_offset * size - box.size.y * size * 0.2))
+			xfs.append(xf)
+			var cs := CollisionShape3D.new()
+			var shape_box := BoxShape3D.new()
+			shape_box.size = box.size * size * Vector3(0.9, 0.7, 0.7)
+			cs.shape = shape_box
+			cs.transform = Transform3D(Basis(Vector3.UP, l[2]), xf * box.get_center())
+			log_body.add_child(cs)
+		node.add_child(ForestRoute.vegetation_batch(_log_mesh, xfs, 150.0, true))
+		node.add_child(log_body)
 	if not _rock_meshes.is_empty():
-		var per_rock: Array = [[], []]
+		var per_rock := {}   # Mesh -> Array
 		var rock_body := StaticBody3D.new()
 		var i := 0
 		for r in data["rocks"]:
 			var size: float = r[1]
-			var which := i % _rock_meshes.size()
-			(per_rock[which] as Array).append(Transform3D(Basis(Vector3.UP, r[2]).scaled(Vector3.ONE * size), (r[0] as Vector3) - Vector3.UP * 0.25 * size))
-			if size > 1.3:
+			var meshes: Array = _rock_tinted.get(r[3], _rock_meshes)
+			var m: Mesh = meshes[i % meshes.size()]
+			if not per_rock.has(m):
+				per_rock[m] = []
+			(per_rock[m] as Array).append(Transform3D(Basis(Vector3.UP, r[2]).scaled(Vector3.ONE * size), (r[0] as Vector3) - Vector3.UP * 0.25 * size))
+			if size > 0.9:
 				var cs := CollisionShape3D.new()
 				var sph := SphereShape3D.new()
-				sph.radius = size * 0.6
+				sph.radius = size * 1.05
 				cs.shape = sph
-				cs.position = r[0]
+				cs.position = (r[0] as Vector3) + Vector3.UP * size * 0.1
 				rock_body.add_child(cs)
 			i += 1
-		for w in _rock_meshes.size():
-			if not (per_rock[w] as Array).is_empty():
-				node.add_child(ForestRoute.vegetation_batch(_rock_meshes[w], per_rock[w], 215.0, true))
+		for m: Mesh in per_rock:
+			node.add_child(ForestRoute.vegetation_batch(m, per_rock[m], 215.0, true))
 		node.add_child(rock_body)
 	node.set_meta("trunks", trunks)
 	add_child(node)
@@ -655,6 +823,19 @@ func _reward(what: String) -> void:
 		GameState.run.add_xp(float(DataDB.balance["progression"]["discovery_xp_observation"]), what)
 
 
+var _air_at := Vector2(INF, INF)
+
+
+## The fog and sunlight of the biome around the player. A jump (arrival, teleport) takes the new air at once.
+func _update_air(pos: Vector3) -> void:
+	var outdoor: Variant = get_parent().get("outdoor")
+	if outdoor == null or not is_instance_valid(outdoor):
+		return
+	var p := Vector2(pos.x, pos.z)
+	(outdoor as Outdoor).set_air(biomes.atmosphere(p.x, p.y), p.distance_to(_air_at) > 60.0)
+	_air_at = p
+
+
 func _update_areas(pos: Vector3) -> void:
 	if _world == null:
 		return
@@ -674,14 +855,16 @@ func _update_areas(pos: Vector3) -> void:
 
 func _far_color(x: float, z: float, h: float, slope: float) -> Color:
 	var col := floor_color
+	var g := biomes.ground(x, z)
+	col = col.lerp(g.a.lerp(g.b, 0.45), g.weight)
 	if h < layout.water_y + 0.5:
 		col = Color(0.24, 0.25, 0.16) if layout.in_fen(x, z) else Color(0.55, 0.49, 0.36)
-	col = col.lerp(Color(0.16, 0.24, 0.12), layout.forest(x, z) * 0.8)
-	col = col.lerp(Color(0.34, 0.31, 0.27), layout.rocky(x, z) * 0.7)
+	col = col.lerp(Color(0.16, 0.24, 0.12), layout.forest(x, z) * (0.8 - g.weight * 0.35))
+	col = col.lerp(Color(0.34, 0.31, 0.27), layout.rocky(x, z) * 0.7 * (1.0 - g.weight))
 	col = col.lerp(Color(0.31, 0.29, 0.28), clampf(maxf((slope - 0.45) * 2.4, (h - layout.base - 25.0) / 8.0), 0.0, 1.0))
 	col = col.lerp(Color(0.74, 0.77, 0.83), smoothstep(layout.base + 36.0, layout.base + 52.0, h))
 	if layout.road_at(x, z).x < 4.0:
-		col = col.lerp(Color(0.52, 0.44, 0.31), 0.8)
+		col = col.lerp(g.path, 0.8)
 	return col
 
 
@@ -740,12 +923,20 @@ func _build_far() -> void:
 					var cover := layout.forest(q.x, q.y)
 					if layout.strip != null and layout.strip_sample(q.x, q.y).x <= 0.0:
 						cover = 1.0 if absf(q.y - layout.strip_pos.z - layout.strip.path_z(clampf(q.x - layout.strip_pos.x, 0.0, layout.strip.length))) > 8.0 else 0.0
-					if rng.randf() > cover or not layout.clear_spot(q.x, q.y, 7.0, 4.0):
+					var biome := biomes.at(q.x, q.y, rng.randf())
+					var def: Dictionary = biomes.def(biome)
+					var woods: Dictionary = def["trees"]
+					if biome != biomes.default_id:
+						cover = float(woods["chance"]) * 2.0 + cover * float(woods["forest"])
+					if str(def["far"]["shape"]) == "none" or rng.randf() > cover or not layout.clear_spot(q.x, q.y, 7.0, 4.0):
 						continue
 					var y := layout.height(q.x, q.y)
 					if y > layout.base + 40.0 or y < layout.water_y:
 						continue
-					canopy.append([Vector3(q.x, y + 5.0 * size, q.y), size, rng.randf()])
+					var far_def: Dictionary = def["far"]
+					var tones: Array = far_def["canopy"]
+					var colour := Color(str(tones[0])).lerp(Color(str(tones[1])), rng.randf())
+					canopy.append([Vector3(q.x, y + 5.0 * size, q.y), size, colour, str(far_def["shape"]) == "cone"])
 			if not index.is_empty():
 				blocks.append({"verts": verts, "normals": normals, "colors": colors, "index": index, "canopy": canopy})
 	_far_result = blocks
@@ -764,13 +955,13 @@ func _poll_far() -> void:
 	blob.height = 9.0
 	blob.radial_segments = 7
 	blob.rings = 4
-	var arrays := blob.get_mesh_arrays()
-	var white := PackedColorArray()
-	white.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
-	white.fill(Color.WHITE)
-	arrays[Mesh.ARRAY_COLOR] = white
-	var canopy_mesh := ArrayMesh.new()
-	canopy_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var spire := CylinderMesh.new()
+	spire.top_radius = 0.0
+	spire.bottom_radius = 3.4
+	spire.height = 12.0
+	spire.radial_segments = 6
+	spire.rings = 1
+	var canopy_meshes: Array[ArrayMesh] = [_white_mesh(blob), _white_mesh(spire)]
 	var far := Node3D.new()
 	far.name = "Far"
 	for b in _far_result:
@@ -787,25 +978,38 @@ func _poll_far() -> void:
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		far.add_child(mi)
-		var canopy: Array = b["canopy"]
-		if canopy.is_empty():
-			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = canopy_mesh
-		mm.instance_count = canopy.size()
-		for i in canopy.size():
-			var c: Array = canopy[i]
-			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * float(c[1])), c[0]))
-			mm.set_instance_color(i, Color(0.13, 0.21, 0.1).lerp(Color(0.21, 0.3, 0.14), float(c[2])))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = mat
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		far.add_child(mmi)
+		for shape in 2:
+			var canopy: Array = (b["canopy"] as Array).filter(func(c: Array) -> bool: return c[3] == (shape == 1))
+			if canopy.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = canopy_meshes[shape]
+			mm.instance_count = canopy.size()
+			for i in canopy.size():
+				var c: Array = canopy[i]
+				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * float(c[1])), c[0]))
+				mm.set_instance_color(i, c[2])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.material_override = mat
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			far.add_child(mmi)
 	_far_result = []
 	add_child(far)
+
+
+## A primitive with white vertex colours, so the instance colour alone tints it.
+func _white_mesh(primitive: PrimitiveMesh) -> ArrayMesh:
+	var arrays := primitive.get_mesh_arrays()
+	var white := PackedColorArray()
+	white.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	white.fill(Color.WHITE)
+	arrays[Mesh.ARRAY_COLOR] = white
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 func far_ready() -> bool:

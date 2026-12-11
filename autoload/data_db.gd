@@ -26,6 +26,7 @@ var community: Dictionary = {}
 var audio: Dictionary = {}
 var dialogue: Dictionary = {}
 var openworld: Dictionary = {}
+var openworld_biomes: Dictionary = {}
 var errors: Array[String] = []
 
 const MONSTER_KEYS := ["model", "radius", "height", "name", "max_hp", "poise", "xp", "aggressive", "flee_hp_frac", "walk_speed", "chase_speed", "sight_range", "close_range", "fov_deg", "lose_range", "lose_time", "chase_time", "search_time", "attack_range", "telegraph_time", "strike_time", "strike_speed", "recover_time", "damage", "knockback", "color", "scale", "appraise_weakness", "appraise_secret"]
@@ -62,6 +63,7 @@ func _ready() -> void:
 	audio = _load_json("res://data/audio.json")
 	dialogue = _load_json("res://data/dialogue.json")
 	openworld = _load_json("res://data/openworld.json")
+	openworld_biomes = _load_json("res://data/openworld_biomes.json")
 	var life := _load_json("res://data/outdoor_life.json")
 	regions["extra"] = life.get("extra", {})
 	for rid in life.get("patch", {}):
@@ -93,6 +95,7 @@ func _ready() -> void:
 	_validate_rooms()
 	_validate_props()
 	_validate_openworld()
+	_validate_biomes()
 	_validate_survival()
 	errors.append_array(Quests.validate())
 	errors.append_array(Dialogue.validate_all(dialogue))
@@ -181,6 +184,27 @@ func _require(d: Dictionary, keys: Array, ctx: String) -> void:
 	for k in keys:
 		if not d.has(k):
 			errors.append("DataDB: puuttuva kenttä '%s' kohdassa %s" % [k, ctx])
+
+
+func _validate_biomes() -> void:
+	var defs: Dictionary = openworld_biomes.get("biomes", {})
+	if not defs.has(openworld_biomes.get("default", "")):
+		errors.append("openworld_biomes: the default biome is missing")
+		return
+	for id in defs:
+		var d: Dictionary = defs[id]
+		if not d.has_all(["trees", "atmosphere", "ambience", "far", "rocks"]):
+			errors.append("openworld biome %s is missing a field" % id)
+			continue
+		for t in d["trees"]["list"]:
+			if not ResourceLoader.exists(Outdoor.MESHY + str(t[0]) + ".glb"):
+				errors.append("openworld biome %s: unknown tree %s" % [id, t[0]])
+		for f in d.get("flora", []):
+			if not ResourceLoader.exists(Outdoor.NATURE + str(f["mesh"]) + ".gltf"):
+				errors.append("openworld biome %s: unknown plant %s" % [id, f["mesh"]])
+	for z in openworld_biomes.get("zones", []):
+		if not defs.has(z["biome"]):
+			errors.append("openworld zone: unknown biome %s" % z["biome"])
 
 
 func _validate_openworld() -> void:

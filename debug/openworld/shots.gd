@@ -1,6 +1,28 @@
 extends Node
 ## Open world screenshots. Windowed:  godot --path . debug/openworld/shots.tscn -- name=x,z,lookx,lookz ... | air=name,x,y,z,tx,ty,tz
 ## Output: debug/openworld/<name>.png
+## Presets: "areas" = one player-view and one raised view per area (AREA_VIEWS), prefix=<p> names the files,
+## only=<area> limits the preset to one area, "hud" keeps the HUD (hidden by default).
+
+## area -> [stand x, z, look x, z, raised eye x, height, z, target x, height, z]
+const AREA_VIEWS := {
+	"abyss": [46, -222, 36, -262, 78, 52, -218, 34, 32, -262],
+	"peaks": [-18, -234, -60, -225, 20, 70, -196, -36, 42, -236],
+	"forest": [150, 186, 185, 240, 120, 30, 150, 190, 0, 215],
+	"stronghold": [183, 238, 208, 272, 170, 30, 225, 208, 0, 274],
+	"lake": [-20, 392, -80, 412, 6, 24, 372, -80, -2, 414],
+	"stones": [84, 462, 66, 478, 100, 16, 450, 68, 1, 476],
+	"crags": [96, 596, 112, 636, 60, 42, 580, 120, 4, 636],
+	"lost_cave": [70, 704, 50, 728, 92, 22, 696, 52, 5, 724],
+	"mine": [300, 662, 336, 662, 296, 22, 636, 340, 1, 664],
+	"hollows": [500, 486, 524, 512, 482, 24, 468, 524, -2, 512],
+	"capital": [815, -40, 900, -40, 790, 70, 80, 905, 2, -50],
+	"harbor": [975, 45, 1012, 80, 950, 30, 130, 1012, -2, 66],
+	"fen": [540, -366, 505, -412, 566, 22, -352, 505, -2, -415],
+	"village": [506, 14, 540, 14, 470, 30, 60, 535, 0, 12],
+	"fields": [636, -108, 672, -138, 614, 24, -96, 672, 0, -140],
+	"junction": [138, 138, 170, 215, 110, 40, 100, 190, 0, 240],
+}
 func _ready() -> void:
 	Intro.prologue_enabled = false
 	GameState.saving_enabled = false
@@ -28,7 +50,31 @@ func _ready() -> void:
 	cam.far = 3000.0
 	cam.fov = 70.0
 	add_child(cam)
+	var args: Array = []
+	var prefix := ""
+	var only := ""
+	var hud := false
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("prefix="):
+			prefix = arg.trim_prefix("prefix=")
+		elif arg.begins_with("only="):
+			only = arg.trim_prefix("only=")
+		elif arg == "hud":
+			hud = true
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("prefix=") or arg.begins_with("only=") or arg == "hud" or arg.begins_with("--"):
+			continue
+		if arg == "areas":
+			for id in AREA_VIEWS:
+				if only != "" and not (id in only.split("+")):
+					continue
+				var v: Array = AREA_VIEWS[id]
+				args.append("%s%s=%s,%s,%s,%s" % [prefix, id, v[0], v[1], v[2], v[3]])
+				args.append("air_%s%s=%s,%s,%s,%s,%s,%s" % [prefix, id, v[4], v[5], v[6], v[7], v[8], v[9]])
+		else:
+			args.append(arg)
+	w.hud.visible = hud
+	for arg: String in args:
 		if arg.begins_with("map"):   # the world map; map_all reveals everything, map walks a few routes first
 			GameState.world.flags["map"] = true
 			for road in s.layout.roads:

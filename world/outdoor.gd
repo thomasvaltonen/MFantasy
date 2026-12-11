@@ -117,7 +117,40 @@ const SUN_LOW := Color(1.0, 0.66, 0.42)
 const MOON := Color(0.55, 0.64, 0.95)
 
 
+## Air of the place the player is in (OpenBiomes.atmosphere): fog colour and density, sun tint. Eased so borders never snap.
+var _air := {"fog": Color(0.62, 0.7, 0.8), "density": 0.0013, "sun": SUN_DAY}
+var _air_target := {}
+var _daylight_k := 1.0
+
+
+func set_air(target: Dictionary, at_once := false) -> void:
+	_air_target = target
+	if at_once:
+		_air = target.duplicate()
+		_apply_air()
+
+
+func _apply_air() -> void:
+	if _env == null:
+		return
+	var fog: Color = _air["fog"]
+	_env.fog_density = float(_air["density"])
+	_env.fog_sky_affect = 0.45
+	_env.fog_light_color = Color(0.06, 0.08, 0.13).lerp(fog, _daylight_k)
+
+
+func _ease_air(delta: float) -> void:
+	if _air_target.is_empty():
+		return
+	var k := 1.0 - exp(-delta * 0.9)
+	_air["fog"] = (_air["fog"] as Color).lerp(_air_target["fog"], k)
+	_air["sun"] = (_air["sun"] as Color).lerp(_air_target["sun"], k)
+	_air["density"] = lerpf(float(_air["density"]), float(_air_target["density"]), k)
+	_apply_air()
+
+
 func _process(delta: float) -> void:
+	_ease_air(delta)
 	_clock_wait -= delta
 	if _clock_wait > 0.0 or _sun_node == null or GameState.world == null:
 		return
@@ -139,7 +172,7 @@ func apply_hour(h: float) -> void:
 	if el > 0.0:
 		var arc := (h - 5.0) / 16.0
 		_sun_node.rotation_degrees = Vector3(-lerpf(8.0, 62.0, el), _sun_yaw + (arc - 0.5) * 90.0, 0.0)
-		_sun_node.light_color = SUN_DAY.lerp(SUN_LOW, low)
+		_sun_node.light_color = (_air["sun"] as Color).lerp(SUN_LOW, low)
 		_sun_node.light_energy = lerpf(0.18, _sun_base, k)
 	else:
 		_sun_node.rotation_degrees = Vector3(-42.0, _sun_yaw + 150.0, 0.0)   # kuu: korkealla, eri suunnasta
@@ -153,7 +186,10 @@ func apply_hour(h: float) -> void:
 		_sky_mat.sky_horizon_color = hor
 		_sky_mat.ground_horizon_color = hor.darkened(0.2)
 		_sky_mat.ground_bottom_color = Color(0.2, 0.24, 0.2).lerp(Color(0.02, 0.03, 0.04), 1.0 - k)
-	if _env != null:
+	_daylight_k = k
+	if not _air_target.is_empty():
+		_apply_air()
+	elif _env != null:
 		_env.fog_light_color = Color(0.06, 0.08, 0.13).lerp(Color(0.62, 0.7, 0.8), k)
 	var lit := k < 0.4
 	for l in night_lights:
