@@ -95,3 +95,20 @@ func test_examining_the_lamps_marks_the_deed_once_each() -> void:
 		assert_true(found.has_node("Glow"), "the lamp burns")
 	assert_eq(marked, 3)
 	assert_eq(Quests.state(GameState.world, GameState.run, "three_lamps"), Quests.READY, "lamps lit before meeting the Tender still count")
+
+
+func test_every_area_has_a_looping_day_and_night_sound() -> void:
+	var ambience := AreaAmbience.new()
+	add_child_autofree(ambience)
+	for id in DataDB.audio["ambience"]:
+		for night in [false, true]:
+			ambience.set_area(id, night)
+			var stream: AudioStreamWAV = null
+			for p: AudioStreamPlayer in ambience.get_children():
+				if p.playing and p.stream.resource_path.ends_with("%s_cc0.wav" % ambience.current):
+					stream = p.stream
+			assert_not_null(stream, "%s %s plays" % [id, "night" if night else "day"])
+			if stream != null:
+				assert_gt(stream.get_length(), 15.0)
+				assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD)
+	ambience._process(10.0)
