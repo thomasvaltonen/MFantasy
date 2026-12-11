@@ -132,10 +132,21 @@ func serialize() -> Dictionary:
 func restore(d: Dictionary) -> void:
 	worn.clear()
 	bag.clear()
+	var moved: Array = []   # worn in a slot the item no longer belongs to (the clubs were once hand items)
 	for s in d.get("worn", {}):
-		if defs.has(str(d["worn"][s])):
-			worn[str(s)] = str(d["worn"][s])
+		var id := str(d["worn"][s])
+		if not defs.has(id):
+			continue
+		if str(s).rstrip("12") == slot_of(id):
+			worn[str(s)] = id
+		else:
+			moved.append(id)
 	for id in d.get("bag", []):
 		if defs.has(str(id)):
 			bag.append(str(id))
+	for id in moved:
+		if worn.has(target_slot(id)):
+			bag.append(id)
+		else:
+			worn[target_slot(id)] = id
 	changed.emit()

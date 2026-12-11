@@ -1671,7 +1671,7 @@
   },
   "club_scale": {
    "name": "Scale Club",
-   "slot": "hands",
+   "slot": "weapon",
    "tier": 2,
    "desc": "A heavy weapon: heavy blows weigh heavy. Overlapping scales.",
    "effects": {
@@ -1679,7 +1679,7 @@
     "knockback_mult": 0.09
    },
    "visual": {
-    "kind": "wraps",
+    "kind": "weapon",
     "color": [
      0.4,
      0.55,
@@ -1840,7 +1840,7 @@
   },
   "club_iron": {
    "name": "Iron Club",
-   "slot": "hands",
+   "slot": "weapon",
    "tier": 2,
    "desc": "A heavy weapon: heavy blows weigh heavy. Rough iron.",
    "effects": {
@@ -1848,7 +1848,7 @@
     "knockback_mult": 0.09
    },
    "visual": {
-    "kind": "wraps",
+    "kind": "weapon",
     "color": [
      0.55,
      0.58,
@@ -1896,7 +1896,7 @@
   },
   "club_bark": {
    "name": "Bark Club",
-   "slot": "hands",
+   "slot": "weapon",
    "tier": 1,
    "desc": "A heavy weapon: heavy blows weigh heavy. Hard bark.",
    "effects": {
@@ -1904,7 +1904,7 @@
     "knockback_mult": 0.05
    },
    "visual": {
-    "kind": "wraps",
+    "kind": "weapon",
     "color": [
      0.4,
      0.3,
@@ -1971,7 +1971,7 @@
   },
   "club_bone": {
    "name": "Bone Club",
-   "slot": "hands",
+   "slot": "weapon",
    "tier": 1,
    "desc": "A heavy weapon: heavy blows weigh heavy. Assembled from bones.",
    "effects": {
@@ -1980,7 +1980,7 @@
     "damage_mult": 0.018
    },
    "visual": {
-    "kind": "wraps",
+    "kind": "weapon",
     "color": [
      0.82,
      0.78,

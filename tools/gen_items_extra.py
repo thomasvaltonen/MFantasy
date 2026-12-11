@@ -106,6 +106,8 @@ def make(slot, tdef, mdef):
     else:
         vis = {"kind": kind, "color": color}
     name = madj + " " + tname
+    if tid == "club":
+        slot, vis["kind"] = "weapon", "weapon"   # a club is held, not worn (user 11.12.2026)
     return "%s_%s" % (tid, mid), {"name": name, "slot": slot, "tier": tier, "desc": "%s %s" % (tdesc, mdesc), "effects": effects, "visual": vis}
 
 added = {}
