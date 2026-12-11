@@ -101,7 +101,7 @@
  ],
   "folk": [
     {"position": [-40, 399], "model": "vil_monk", "face": [-48, 392], "dialogue": "ow_tender", "name": "Lamp Tender"},
-    {"position": [143, 622], "model": "vil_hunter", "face": [112, 628], "dialogue": "ow_deserter", "name": "Deserter"},
+    {"position": [150, 614], "model": "vil_hunter", "face": [112, 628], "dialogue": "ow_deserter", "name": "Deserter"},
     {"position": [311, 655], "model": "vil_blacksmith", "face": [335, 662], "dialogue": "ow_prospector", "name": "Prospector"},
     {"position": [-42, -230], "model": "vil_monk", "face": [-24, -228], "dialogue": "ow_pilgrim", "name": "Pilgrim"},
     {"position": [188.5, 260.6], "model": "vil_hunter", "face": [205, 270], "dialogue": "ow_captive", "name": "Caged Trapper", "gone_story": "trapper_freed"},
