@@ -1551,6 +1551,18 @@ func spawn_tribe_member(gid: String, member_id: String, species: String, role: S
 	return e
 
 
+## A hatchling or other short-lived brood creature: no sentinel id (it is not part of the den's roster and is not remembered), tied to the den only by its species.
+func spawn_hatchling(species: String, at: Vector3) -> Enemy:
+	var e := Enemy.new()
+	e.monster_id = species
+	e.region_id = id
+	e.position = at + Vector3(0, 0.1, 0)
+	e.set_presence("guarding", at)
+	e.set_meta("brood_hatchling", true)
+	add_child(e)
+	return e
+
+
 ## Kohta, jossa ei jo seiso toisen lajin olentoa (pesien asukkaat syntyvät ennen heimoja): kierretään kehiä ulospäin samalla tasolla.
 func _clear_of_others(at: Vector3, species: String, level_y: float) -> Vector3:
 	var others: Array = []

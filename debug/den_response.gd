@@ -41,7 +41,10 @@ func _ready() -> void:
 		for _i in 180:
 			await get_tree().physics_frame
 		t += 3.0
-		print("  t=%2.0f phase=%s %s" % [t, TribeMind.PHASE_NAMES[watch.mind.phase], _summary(live, spot)])
+		var others := ""
+		for k in reg._tribe_watches:
+			others += " %s=%s" % [k, TribeMind.PHASE_NAMES[(reg._tribe_watches[k] as TribeWatch).mind.phase]]
+		print("  t=%2.0f phase=%s %s |%s" % [t, TribeMind.PHASE_NAMES[watch.mind.phase], _summary(live, spot), others])
 	get_tree().quit()
 
 

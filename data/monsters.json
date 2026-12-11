@@ -767,7 +767,8 @@
   "specials": [
    {"id": "pounce", "shape": "pounce", "radius": 4.5, "range_min": 5.0, "range_max": 17, "telegraph": 0.95, "damage_mult": 0.95, "knockback": 12, "cooldown": 8, "leap_s": 0.6, "leap_height": 4.5, "shake": 0.55, "rear_deg": 18},
    {"id": "sweep", "shape": "cone", "radius": 6.0, "range_min": 2.0, "range_max": 5.5, "telegraph": 0.8, "damage_mult": 0.7, "knockback": 10, "cooldown": 6, "half_angle": 0.8, "shake": 0.3, "rear_deg": 14},
-   {"id": "slam", "shape": "circle", "radius": 5.0, "range_min": 0, "range_max": 4.0, "telegraph": 1.1, "damage_mult": 0.85, "knockback": 12, "cooldown": 10, "shake": 0.45, "rear_deg": 30}
+   {"id": "slam", "shape": "circle", "radius": 5.0, "range_min": 0, "range_max": 4.0, "telegraph": 1.1, "damage_mult": 0.85, "knockback": 12, "cooldown": 10, "shake": 0.45, "rear_deg": 30},
+   {"id": "brood", "shape": "brood", "radius": 4.5, "range_min": 0, "range_max": 45, "telegraph": 1.7, "damage_mult": 0.25, "knockback": 6, "cooldown": 24, "count": 3, "max_alive": 8, "hp_below": 0.8, "species": "cave_spider", "rear_deg": 32, "shake": 0.3, "gap": 2.5}
   ],
   "size_class": "giant", "model": "queen",
   "corpse": "raw_meat",
@@ -1227,7 +1228,8 @@
   "specials": [
    {"id": "slam", "shape": "circle", "radius": 6.5, "range_min": 0, "range_max": 5.5, "telegraph": 1.25, "damage_mult": 0.9, "knockback": 13, "cooldown": 9, "rear_deg": 34, "shake": 0.5},
    {"id": "sweep", "shape": "cone", "radius": 7.5, "half_angle": 0.95, "range_min": 2.5, "range_max": 7.0, "telegraph": 0.95, "damage_mult": 0.75, "knockback": 11, "cooldown": 7, "rear_deg": 18, "shake": 0.35},
-   {"id": "pounce", "shape": "pounce", "radius": 4.0, "range_min": 7.0, "range_max": 18.0, "telegraph": 1.15, "leap_s": 0.6, "leap_height": 4.0, "damage_mult": 1.0, "knockback": 14, "cooldown": 11, "rear_deg": 22, "shake": 0.6}
+   {"id": "pounce", "shape": "pounce", "radius": 4.0, "range_min": 7.0, "range_max": 18.0, "telegraph": 1.15, "leap_s": 0.6, "leap_height": 4.0, "damage_mult": 1.0, "knockback": 14, "cooldown": 11, "rear_deg": 22, "shake": 0.6},
+   {"id": "rally", "shape": "rally", "zone": false, "radius": 4.0, "range_min": 0, "range_max": 45, "telegraph": 1.6, "damage_mult": 0.0, "cooldown": 32, "call_radius": 45, "max_called": 14, "rear_deg": 40, "shake": 0.5, "gap": 2.5}
   ],
   "size": "giant",
   "enrage": {

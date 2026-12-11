@@ -31,7 +31,7 @@ func test_every_processed_model_loads_within_budget_and_stands_on_the_ground() -
 			lo = minf(lo, (m.global_transform * m.get_aabb()).position.y)
 		assert_lte(tris, int(BUDGET[str(e["type"])]), "%s: polygonibudjetti (%d)" % [id, tris])
 		assert_lt(absf(lo), 0.08, "%s: pohja maassa (%.3f)" % [id, lo])
-		if str(e["type"]) in ["creature", "boss"]:
+		if str(e["type"]) in ["creature", "boss"] and not bool(e.get("procedural_gait", false)):   # hämähäkit: kävely SpiderGait:lla ajonaikaisesti
 			var ap := inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			assert_not_null(ap, "%s: animaatiot" % id)
 			for a in ["IDLE", "WALK", "ATTACK", "DIE"]:

@@ -70,6 +70,12 @@ func culprit_seen(pos: Vector3, now_h: float) -> void:
 	_raise(1.0, now_h)
 
 
+## Something disturbed the den's silk or eggs: alertness rises by amount (a trip web is not yet a culprit, two in a row are).
+func stir(pos: Vector3, amount: float, now_h: float) -> void:
+	spot = pos
+	_raise(amount, now_h)
+
+
 func _raise(amount: float, now_h: float) -> void:
 	alert = clampf(alert + amount, 0.0, 1.0)
 	if alert >= float(cfg["alarm_at"]):

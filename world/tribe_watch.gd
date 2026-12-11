@@ -389,6 +389,25 @@ func heard(pos: Vector3, who: Enemy) -> bool:
 	return true
 
 
+## Something disturbed the den (a trip web, a clutch): alertness rises by amount; the reaction follows in the next tick.
+func stir(pos: Vector3, amount: float) -> void:
+	mind.stir(pos, amount, _now())
+
+
+## The queen's shriek runs through the brood: the allied dens (same `alliance`) rise as one, and their searchers come to the same spot.
+func _answer_allies() -> void:
+	var said := false
+	for w in squads.allies():
+		var o := w as TribeWatch
+		if o == self or o.mind.phase == TribeMind.Phase.ALARM:
+			continue
+		o.mind.culprit_seen(mind.spot, _now())
+		said = true
+	if said and region.player != null and region.player.global_position.distance_to(mind.spot) < 90.0:
+		Events.message.emit("[The queen's shriek runs through the brood]", "warn")
+		Sfx.play_at("roar", mind.spot, -2.0, 0.4, 0.6)
+
+
 ## Vaiheen vaihtuminen näkyy ja kuuluu.
 func _react() -> void:
 	if mind.phase == _said:
@@ -409,6 +428,8 @@ func _react() -> void:
 	party.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_to(spot) < b.global_position.distance_to(spot))
 	for i in mini(party.size(), int(mind.cfg.get("search_party", 6))):
 		(party[i] as Enemy).tribe_search(spot)
+	if mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF and reaction == "fortify":
+		_answer_allies()
 	if leader != null and is_instance_valid(leader) and not leader.is_dead:
 		leader.tribe_call(mind.spot if mind.spot != Vector3.INF else leader.global_position)
 		if leader.giant != null and not leader.provoked and mind.phase == TribeMind.Phase.ALARM and mind.spot != Vector3.INF:

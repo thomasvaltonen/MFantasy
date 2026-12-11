@@ -55,8 +55,8 @@ func _floor(at: Array) -> Vector3:
 
 ## The floor as drawn, found against the cave's own triangles. The distance field is not enough: it also holds shapes too
 ## thin to appear in the surface, and a stone set on one of those hangs in the air.
-func _drawn_floor(x: float, z: float) -> Vector3:
-	var from := Vector3(x, _centre.y + 0.5, z)
+func _drawn_floor(x: float, z: float, level := -INF) -> Vector3:
+	var from := Vector3(x, (_centre.y if level == -INF else level) + 0.5, z)
 	var best := -INF
 	for entry: Array in _surfaces():
 		var box: AABB = entry[1]
@@ -718,19 +718,66 @@ func _blob(half: Vector3, color: Color) -> MeshInstance3D:
 
 
 ## {"type":"eggs","at":[f,r],"radius":3,"count":5}: low silk mounds studded with eggs.
+## "hatch": {"species":"cave_spider","count":3,"tribe":"g1"}: each mound is a clutch that hatches when the player blunders by or the den is roused (world/brood_nest.gd).
 func _eggs(p: Dictionary) -> void:
 	var radius := float(p.get("radius", 3.0))
 	var count := int(p.get("count", 5))
+	var hatch: Dictionary = p.get("hatch", {})
 	for i in count:
 		var a := TAU * i / maxf(count, 1) + _rng.randf_range(-0.25, 0.25)
 		var f := _floor([float(p["at"][0]) + cos(a) * radius, float(p["at"][1]) + sin(a) * radius])
 		if f.y == -INF:
 			continue
+		var parts: Array = []
 		_blob(Vector3(0.75, 0.2, 0.75), Color(0.3, 0.3, 0.3)).position = f + Vector3(0, 0.02, 0)
 		for e in _rng.randi_range(4, 7):
 			var off := Vector3(_rng.randf_range(-0.4, 0.4), 0.2, _rng.randf_range(-0.4, 0.4))
 			var s := _rng.randf_range(0.13, 0.2)
-			_blob(Vector3(s, s * 1.3, s), Color(0.55, 0.51, 0.41)).position = f + off
+			var egg := _blob(Vector3(s, s * 1.3, s), Color(0.55, 0.51, 0.41))
+			egg.position = f + off
+			parts.append(egg)
+		if not hatch.is_empty():
+			BroodNest.of(region).add_clutch(f, parts, str(hatch["species"]), int(hatch.get("count", 3)), str(hatch.get("tribe", "")))
+
+
+## {"type":"trip_web","at_xz":[x,z],"y":floor level,"width":5,"height":2.2,"tribe":"g1"}: taut silk across a way into a brood chamber (world/brood_nest.gd). It spans across the
+## frame's forward direction (turn swings it); at_xz is a world position, or "at":[f,r] a hall offset.
+func _trip_web(p: Dictionary) -> void:
+	var f := _drawn_floor(float(p["at_xz"][0]), float(p["at_xz"][1]), float(p.get("y", _centre.y))) if p.has("at_xz") else _floor(p["at"])
+	if f.y == -INF:
+		return
+	var head := _headroom(f, 9.0)
+	var half_w := float(p.get("width", 5.0)) * 0.5
+	var half_h := minf(float(p.get("height", 2.2)), head - 0.3) * 0.5
+	if half_h < 0.6:
+		return
+	var hub := f + Vector3(0, half_h + 0.1, 0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var spokes := 17
+	var rim: Array = []
+	for i in spokes:
+		var a := TAU * i / spokes + _rng.randf_range(-0.08, 0.08)
+		var tip := hub + _right * cos(a) * half_w * _rng.randf_range(0.92, 1.08) + Vector3.UP * sin(a) * half_h * _rng.randf_range(0.92, 1.08)
+		rim.append(tip)
+		_thread_into(st, hub, tip, 0.022)
+	for ring in [0.2, 0.36, 0.52, 0.68, 0.84, 1.0]:
+		for i in spokes:
+			var a: Vector3 = hub.lerp(rim[i], ring)
+			var b: Vector3 = hub.lerp(rim[(i + 1) % spokes], ring)
+			_thread_into(st, a, a.lerp(b, 0.5) + Vector3(0, -0.04, 0), 0.014)
+			_thread_into(st, a.lerp(b, 0.5) + Vector3(0, -0.04, 0), b, 0.014)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _silk(0.7)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the node pivots at the floor so mending can grow it from there
+	var holder := Node3D.new()
+	holder.position = f
+	m.position = -f
+	holder.add_child(m)
+	add_child(holder)
+	BroodNest.of(region).add_trip(hub, _right, half_w, half_h, holder, str(p.get("tribe", "")))
 
 
 ## {"type":"crystals","at":[f,r],"radius":3,"count":6,"color":[r,g,b],"size":0.8,"light":0.8}: clusters of glowing points.
