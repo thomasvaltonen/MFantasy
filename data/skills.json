@@ -128,7 +128,7 @@
   "name": "Pain Tolerance",
   "type": "passive",
   "max_level": 10,
-  "desc": "Every wound leaves a little armour behind, and a little weight. It grows only when you are hurt.",
+  "desc": "You have been hit so often that it now counts as training. You grow tougher and heavier, but only by getting hurt.",
   "unlock": {
    "counter": "damage_taken",
    "gte": 14
@@ -405,7 +405,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "They watch what you do, and think of their own necks. Those who see you kill lose their nerve and run.",
+  "desc": "Your presence has become a threat of its own. Enemies who see you kill lose their courage and flee.",
   "mastery": {
    "damage_dealt": 0.04,
    "kills": 0.6
@@ -546,7 +546,7 @@
   "name": "Venom Glands",
   "type": "passive",
   "max_level": 10,
-  "desc": "Too many legs have gone down your throat. Your strikes now poison the target.",
+  "desc": "Somewhere around the fifth spider, you became the thing not to be bitten by. Your strikes now poison the target.",
   "unlock": {
    "counter": "ate_from_spider",
    "gte": 6
@@ -654,7 +654,7 @@
   "name": "Carrion Stomach",
   "type": "passive",
   "max_level": 10,
-  "desc": "Your gut has given up being particular. Raw meat no longer sickens you, and hunger grows more slowly.",
+  "desc": "'Is this still good?' is a question you no longer ask. Raw meat no longer sickens you, and hunger grows more slowly.",
   "unlock": {
    "counter": "ate_raw_meat",
    "gte": 15
@@ -689,7 +689,7 @@
   "name": "Taste of Kin",
   "type": "passive",
   "max_level": 10,
-  "desc": "They smelled like home, and you ate them anyway. Your strikes deal more damage and find the vital places.",
+  "desc": "Not your proudest moment. Probably your most educational, though. Your attacks deal increased damage and are more likely to hit vulnerable spots.",
   "unlock": {
    "counter": "ate_from_goblin",
    "gte": 5
@@ -728,7 +728,7 @@
   "name": "Blood Memory",
   "type": "passive",
   "max_level": 10,
-  "desc": "The body remembers each one. Every kill gives a little of your health back.",
+  "desc": "Other creatures have healers. You have other creatures. Every kill gives a little of your health back.",
   "unlock": {
    "counter": "kills",
    "gte": 25
@@ -1237,7 +1237,7 @@
   "name": "Porter's Back",
   "type": "passive",
   "max_level": 10,
-  "desc": "Dinner was never light. Dragging a load slows you less.",
+  "desc": "All that hauling, and not one of them offered to walk. Dragging a load slows you less.",
   "unlock": {
    "counter": "carried_m",
    "gte": 250
@@ -1286,7 +1286,7 @@
   "name": "Light Sleeper",
   "type": "passive",
   "max_level": 10,
-  "desc": "One eye never quite closes. Blows that find you asleep land softer.",
+  "desc": "Waking up with something chewing on your foot only has to happen once. Or four times. Blows that find you asleep land softer.",
   "unlock": {
    "counter": "rests_survived",
    "gte": 3
@@ -1513,5 +1513,5 @@
   "life_drain": {"name": "Life Drain", "type": "active", "class": "magic", "max_level": 10, "desc": "The dead are very good at taking. Stand close to a living creature and draw its blood to mend you; a dodge, a heavy hit or distance breaks it.", "learn": {"counter": "lesson_drain", "need": 3, "routes": ["magic"]}, "mastery": {"use_life_drain": 3}, "active": {"cooldown": 22, "mp": 15, "stamina": 0, "effect": {"type": "drain", "range": 4.5, "break_range": 6, "time": 2.6, "tick": 0.4, "damage": 1.5, "magic_scale": 0.22, "heal_mult": 0.7}, "scale_per_level": 0.08}},
   "fire_wall": {"name": "Fire Wall", "type": "active", "class": "magic", "max_level": 10, "desc": "The imps leave warm ground behind, and you took notes. A row of flames rises across the way where you aim.", "learn": {"counter": "lesson_embers", "need": 4, "routes": ["magic"]}, "mastery": {"use_fire_wall": 3}, "active": {"cooldown": 20, "mp": 16, "stamina": 0, "effect": {"type": "firewall", "range": 10, "patches": 4, "spacing": 1.1, "radius": 0.75, "hold_s": 6.0, "tick_s": 0.5, "damage": 1.5, "magic_scale": 0.2}, "scale_per_level": 0.08}},
   "void_step": {"name": "Void Step", "type": "active", "class": "shadow", "max_level": 10, "desc": "You watched them leave without walking. Step to where you look, while hunters search the place you left.", "learn": {"counter": "lesson_blink", "need": 3, "routes": ["shadow"]}, "mastery": {"use_void_step": 3}, "active": {"cooldown": 10, "mp": 12, "stamina": 0, "effect": {"type": "void_step", "range": 8}, "scale_per_level": 0.05}},
-  "play_dead": {"name": "Play Dead", "type": "active", "class": "survival", "max_level": 10, "desc": "You have been nearly dead often enough to do it well. Lie still, and smaller hunters lose interest until you move.", "learn": {"counter": "escapes", "need": 3}, "mastery": {"use_play_dead": 3}, "active": {"cooldown": 30, "mp": 0, "stamina": 10, "effect": {"type": "play_dead", "time": 6.0}, "scale_per_level": 0.08}}
+  "play_dead": {"name": "Play Dead", "type": "active", "class": "survival", "max_level": 10, "desc": "At last, something you had already been practising by accident. Lie still, and smaller hunters lose interest until you move.", "learn": {"counter": "escapes", "need": 3}, "mastery": {"use_play_dead": 3}, "active": {"cooldown": 30, "mp": 0, "stamina": 10, "effect": {"type": "play_dead", "time": 6.0}, "scale_per_level": 0.08}}
 }
