@@ -153,8 +153,7 @@ func _learn(counter: String, delta: float) -> void:
 			learning.erase(id)
 			skills.grant(id)
 		else:
-			learning[id] = share
-			message.emit("[Learning %s: %d%%]" % [name_of(id), roundi(share * 100.0)], "skill")
+			learning[id] = share   # no notice: the player finds out when the skill arrives
 
 
 ## Lajin kaadoilla ei ole XP-alennusta. Jokainen tappo käyttää täyden palkinnon.

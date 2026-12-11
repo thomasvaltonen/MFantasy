@@ -253,14 +253,13 @@ func _build_inspector(parent: Control) -> void:
 	title.add_theme_constant_override("separation", 0)
 	title.add_child(SkillWidgets.label(str(def["name"]), UiStyle.F_SUB, UiStyle.GOLD))
 	var type_text: String = SkillWidgets.TYPE_NAMES.get(def["type"], str(def["type"]))
-	title.add_child(SkillWidgets.label(type_text + ("  (discovery)" if def.get("boon", false) else ""), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED))
+	var meta := HBoxContainer.new()   # type and level share a row, so the description gets the room
+	meta.add_theme_constant_override("separation", 20)
+	meta.add_child(SkillWidgets.label(type_text + ("  (discovery)" if def.get("boon", false) else ""), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.MUTED))
+	meta.add_child(SkillWidgets.label("%d / %d" % [lvl, maxl], CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE))
+	title.add_child(meta)
 	head.add_child(title)
 	body.add_child(head)
-	var levels := HBoxContainer.new()
-	levels.add_theme_constant_override("separation", 12)
-	levels.add_child(SkillWidgets.label(UiStyle.pips(mini(lvl, maxl), maxl), CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE))
-	levels.add_child(SkillWidgets.label("%d / %d" % [lvl, maxl], CharacterMenu.DETAIL_FONT_SIZE, UiStyle.BRONZE))
-	body.add_child(levels)
 	var pb := ProgressBar.new()
 	pb.custom_minimum_size = Vector2(0, 7)
 	pb.show_percentage = false
@@ -277,7 +276,7 @@ func _build_inspector(parent: Control) -> void:
 		var tog := SkillWidgets.framed_button("Remove from use" if on else ("Take into use" if sk.can_equip(id) else "No free slot"))
 		tog.name = "Toggle"
 		tog.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
-		tog.custom_minimum_size = Vector2(0, 40)
+		tog.custom_minimum_size = Vector2(0, 32)
 		tog.disabled = not on and not sk.can_equip(id)
 		tog.pressed.connect(func() -> void:
 			if on:
@@ -291,7 +290,7 @@ func _build_inspector(parent: Control) -> void:
 		var up := SkillWidgets.framed_button("Advance to level %d  (%d p)" % [lvl + 1, run.upgrade_cost(id)])
 		up.name = "Advance"
 		up.add_theme_font_size_override("font_size", CharacterMenu.DETAIL_FONT_SIZE)
-		up.custom_minimum_size = Vector2(0, 44)
+		up.custom_minimum_size = Vector2(0, 32)
 		up.disabled = not run.can_upgrade(id)
 		up.pressed.connect(func() -> void:
 			run.try_upgrade(id)

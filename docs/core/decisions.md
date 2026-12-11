@@ -808,3 +808,8 @@ Päätös: (1) kääpiöiden sukukalleutta ei näe ensikäynnillä, vain vihjeen
 Päätös: tiloihin ajonaikaisesti rakennetut kivimuodot (pylväät, laatat, portaat, sortumat, kivikehät, katon piikit), valokiilat ja litteät vesilammikot poistettiin kaikilta alueilta. Luolan muodon pitää tulla luolasta itsestään, ja valolla pitää olla näkyvä lähde. Kuolleet hämähäkit makaavat selällään. Osumatehosteita vaimennettiin.
 Syy: F8-raportit 11.12. ("These new lights are silly", "The waters are shallow and float", "Where is this light coming from", "Why have you added these rock pillars everywhere?", "These spiders should be upside down") ja käyttäjän viesti, että osumatehosteet ovat liikaa.
 Vaikutus: laatuauditoinnin löydös 1 (tilat näyttävät samalta) on taas auki. Älä palauta rakennettuja kappaleita luolaan ilman käyttäjän pyyntöä.
+
+## 2026-12-11 - Ei oppimisilmoitusta, taitojen kuvaukset vihjaileviksi (käyttäjä)
+Päätös: tekemällä opittavan taidon edistymisilmoitus ("Learning X: N%") poistettiin; pelaaja saa tietää vasta, kun taito on opittu. Kaikki 79 taitokuvausta kirjoitettiin uudelleen: ensimmäinen lause vihjaa taidon alkuperään tai tuntumaan, loppu kertoo säännöt selvästi (hinta, rajat, mikä katkaisee).
+Syy: käyttäjän mielestä ilmoitus oli liian suora, eikä pelaajan tarvitse saada vihjeitä.
+Vaikutus: edistyminen lasketaan ja tallennetaan kuten ennen. Älä lisää edistymisnäyttöä ilman käyttäjän pyyntöä. Uudet kuvaukset kirjoitetaan samaan sävyyn.

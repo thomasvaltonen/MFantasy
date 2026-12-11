@@ -5,7 +5,7 @@
   "type": "passive",
   "start": true,
   "max_level": 5,
-  "desc": "Look at a target and press F. A higher level reveals more.",
+  "desc": "Nothing keeps its secrets from a patient eye. Look at a target and press F; a higher level reveals more.",
   "mastery": {
    "appraisals": 3,
    "observations": 4
@@ -21,7 +21,7 @@
   "type": "passive",
   "start": true,
   "max_level": 10,
-  "desc": "Your eyes adjust to the dark. The longer you wander in darkness, the better you see.",
+  "desc": "The black is not as empty as it was. The longer you wander in darkness, the better you see.",
   "mastery": {
    "dark_seconds": 1
   },
@@ -36,7 +36,7 @@
   "name": "Shadow Step",
   "type": "passive",
   "max_level": 10,
-  "desc": "Sneaking is quieter and faster.",
+  "desc": "Your feet have learned which stones keep secrets. Sneaking is quieter and faster.",
   "unlock": {
    "counter": "sneak_seconds",
    "gte": 40
@@ -55,7 +55,7 @@
   "name": "Strike Sense",
   "type": "passive",
   "max_level": 10,
-  "desc": "Light strikes hit harder.",
+  "desc": "The arm knows the way before you do. Light strikes hit harder.",
   "unlock": {
    "counter": "attacks_light",
    "gte": 10
@@ -72,7 +72,7 @@
   "name": "Crush",
   "type": "passive",
   "max_level": 10,
-  "desc": "Heavy strikes weigh more and send foes flying farther.",
+  "desc": "Put all of yourself behind it. Heavy strikes weigh more and send foes flying farther.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 6
@@ -90,7 +90,7 @@
   "name": "Evasion",
   "type": "passive",
   "max_level": 10,
-  "desc": "Dodging costs less stamina and protects for longer.",
+  "desc": "Not there, never quite there. Dodging costs less stamina and protects for longer.",
   "unlock": {
    "counter": "dodges",
    "gte": 8
@@ -109,7 +109,7 @@
   "name": "Endurance",
   "type": "passive",
   "max_level": 10,
-  "desc": "Running is less tiring, you have more stamina, and it recovers faster.",
+  "desc": "The legs have stopped complaining. Running tires you less, you hold more stamina and it returns faster.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 45
@@ -128,7 +128,7 @@
   "name": "Pain Tolerance",
   "type": "passive",
   "max_level": 10,
-  "desc": "Pain hardens you, but weighs you down. Improves only by taking damage.",
+  "desc": "Every wound leaves a little armour behind, and a little weight. It grows only when you are hurt.",
   "unlock": {
    "counter": "damage_taken",
    "gte": 14
@@ -147,7 +147,7 @@
   "name": "Toughened Hide",
   "type": "passive",
   "max_level": 10,
-  "desc": "Your Defense grows.",
+  "desc": "What used to cut now only scratches. Your Defense grows.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 35
@@ -165,7 +165,7 @@
   "type": "passive",
   "hidden": true,
   "max_level": 10,
-  "desc": "A strike on an unaware target deals multiplied damage.",
+  "desc": "The first they know of you is the last. A strike on an unaware target deals multiplied damage.",
   "unlock": {
    "counter": "sneak_attacks",
    "gte": 2
@@ -183,7 +183,7 @@
   "type": "passive",
   "hidden": true,
   "max_level": 10,
-  "desc": "When life hangs by a thread, the body surpasses its limits.",
+  "desc": "The body keeps one thing hidden for the very end. When life hangs by a thread, you surpass your limits.",
   "unlock": {
    "counter": "low_hp_seconds",
    "gte": 4
@@ -202,7 +202,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Struck, you strike back: the next blow after being hurt hits far harder.",
+  "desc": "Hurt wakes something that answers. The next blow after you are struck hits far harder.",
   "mastery": {
    "damage_dealt": 0.05
   },
@@ -217,7 +217,7 @@
   "form_skill": true,
   "retroactive_form_grant": true,
   "max_level": 10,
-  "desc": "Aim a shove to interrupt enemies winding up an attack. Giant enemies hold their ground. Costs stamina.",
+  "desc": "Do not wait to see what they meant to do. An aimed shove breaks an attack being wound up, though giants hold their ground. Costs stamina.",
   "mastery": {
    "use_guard_break": 1
   },
@@ -240,7 +240,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "While you sneak and keep still, eyes slide past you.",
+  "desc": "The dark has taken you for one of its own. Sneak and keep still, and eyes slide past you.",
   "mastery": {
    "sneak_seconds": 0.3,
    "sneak_attacks": 2
@@ -256,7 +256,7 @@
   "form_skill": true,
   "retroactive_form_grant": true,
   "max_level": 10,
-  "desc": "Send a false footfall where you aim. Nearby enemies may investigate. Costs MP.",
+  "desc": "A step where no one stepped. Send it where you aim and nearby enemies may go looking. Costs MP.",
   "mastery": {
    "use_echo_lure": 1
   },
@@ -278,7 +278,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "When you are hurt, spores burst from you and poison whatever is close.",
+  "desc": "Not everything in your veins is blood. When you are hurt, spores burst out and poison whatever is close.",
   "mastery": {
    "mp_spent": 0.3,
    "ate_glow_mushroom": 1
@@ -293,7 +293,7 @@
   "type": "active",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Leave a spore cloud behind. Enemies crossing it are poisoned. Costs MP.",
+  "desc": "Leave a little of the grove behind you. Enemies who cross the cloud are poisoned. Costs MP.",
   "mastery": {
    "use_spore_burst": 2
   },
@@ -318,7 +318,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Your heavy blows can stop an attacker in its tracks, however tough.",
+  "desc": "Even the stubborn have to stop for this. Your heavy blows can halt an attacker, however tough.",
   "mastery": {
    "attacks_heavy": 1
   },
@@ -332,7 +332,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "A kill from hiding makes no sound, no one nearby takes notice, and your breath returns.",
+  "desc": "Not even a last breath escapes. A kill from hiding draws no notice nearby and gives you your breath back.",
   "mastery": {
    "sneak_attacks": 3
   },
@@ -346,7 +346,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "What dies near you feeds the network: every kill restores mana.",
+  "desc": "Nothing that falls near you is wasted. Every kill restores mana.",
   "mastery": {
    "mp_spent": 0.4
   },
@@ -361,7 +361,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Your skin has hardened to stone. Higher Defense and health, but heavy.",
+  "desc": "The mountain has begun to claim you. Defense and health rise, but you carry the weight.",
   "mastery": {
    "damage_taken_physical": 0.3
   },
@@ -377,7 +377,7 @@
   "type": "active",
   "hidden": true,
   "max_level": 10,
-  "desc": "A lunge forward that strikes the first enemy you meet.",
+  "desc": "The ground between you is a formality. Lunge forward and strike the first enemy you meet.",
   "unlock": {
    "counter": "attacks_after_dodge",
    "gte": 4
@@ -405,7 +405,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Those who see you kill lose their nerve and run.",
+  "desc": "They watch what you do, and think of their own necks. Those who see you kill lose their nerve and run.",
   "mastery": {
    "damage_dealt": 0.04,
    "kills": 0.6
@@ -420,7 +420,7 @@
   "type": "passive",
   "form_skill": true,
   "max_level": 10,
-  "desc": "Away from every flame, your blows come from nowhere.",
+  "desc": "Where no flame reaches, you have no outline. Far from fire, your blows come from nowhere.",
   "mastery": {
    "dark_seconds": 0.05,
    "sneak_attacks": 2
@@ -434,7 +434,7 @@
   "name": "Titan's Blow",
   "type": "passive",
   "max_level": 15,
-  "desc": "Light and heavy strikes merge into one. A merged skill.",
+  "desc": "There is no small blow left in you. Light and heavy strikes become one. A merged skill.",
   "merge": {
    "from": [
     "club_sense",
@@ -457,7 +457,7 @@
   "name": "Phantom",
   "type": "passive",
   "max_level": 15,
-  "desc": "Silence and ambush together. A merged skill.",
+  "desc": "A rumour with a knife. Silence and ambush become one. A merged skill.",
   "merge": {
    "from": [
     "shadow_step",
@@ -480,7 +480,7 @@
   "name": "Wind Step",
   "type": "passive",
   "max_level": 15,
-  "desc": "Running and dodging flow together. A merged skill.",
+  "desc": "Where running ends and dodging begins, you can no longer tell. A merged skill.",
   "merge": {
    "from": [
     "endurance",
@@ -506,7 +506,7 @@
   "name": "Iron Flesh",
   "type": "passive",
   "max_level": 15,
-  "desc": "Pain and hide harden into one. A merged skill.",
+  "desc": "Scar over hide, hide over scar, until there is no seam. A merged skill.",
   "merge": {
    "from": [
     "pain_tolerance",
@@ -528,7 +528,7 @@
   "name": "Strike Reader",
   "type": "passive",
   "max_level": 10,
-  "desc": "You learn to read from the enemy's movement where a strike will land. The area glows on the ground before the blow.",
+  "desc": "The shoulder speaks before the claw does. Where a strike will land glows on the ground before it falls.",
   "unlock": {
    "counter": "dodged_hits",
    "gte": 3
@@ -546,7 +546,7 @@
   "name": "Venom Glands",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating spiders has changed your body: your strikes poison the target.",
+  "desc": "Too many legs have gone down your throat. Your strikes now poison the target.",
   "unlock": {
    "counter": "ate_from_spider",
    "gte": 6
@@ -564,7 +564,7 @@
   "name": "Venom Spit",
   "type": "active",
   "max_level": 10,
-  "desc": "You spit venom where you aim: the target is hurt and poisoned.",
+  "desc": "Something of the spiders never went down. Spit it where you aim, and the poison lingers.",
   "mastery": {
    "use_venom_breath": 3,
    "poison_hits": 0.5
@@ -598,7 +598,7 @@
   "name": "Scaly Skin",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lizard food hardens the skin: your health grows.",
+  "desc": "You are what you swallow, and lately you swallow scales. Your health grows.",
   "unlock": {
    "counter": "ate_from_lizard",
    "gte": 4
@@ -616,7 +616,7 @@
   "name": "Tough Flesh",
   "type": "passive",
   "max_level": 10,
-  "desc": "Lizard meat fortifies: health slowly recovers on its own.",
+  "desc": "A lizard grows back what it loses, and some of that went down with the meat. Health slowly returns on its own.",
   "unlock": {
    "counter": "ate_from_lizard",
    "gte": 8
@@ -634,7 +634,7 @@
   "name": "Slow Burn",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating drakes slows hunger and makes food more effective.",
+  "desc": "An ember sits in your belly and will not go out. Hunger comes slower and food goes further.",
   "unlock": {
    "counter": "ate_from_drake",
    "gte": 2
@@ -654,7 +654,7 @@
   "name": "Carrion Stomach",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating raw meat no longer sickens you: hunger grows more slowly.",
+  "desc": "Your gut has given up being particular. Raw meat no longer sickens you, and hunger grows more slowly.",
   "unlock": {
    "counter": "ate_raw_meat",
    "gte": 15
@@ -671,7 +671,7 @@
   "name": "Taste of Mushrooms",
   "type": "passive",
   "max_level": 10,
-  "desc": "Glow mushrooms feed magic: MP and its recovery grow.",
+  "desc": "The glow does not stop at the tongue. Your MP and its recovery grow.",
   "unlock": {
    "counter": "ate_glow_mushroom",
    "gte": 3
@@ -689,7 +689,7 @@
   "name": "Taste of Kin",
   "type": "passive",
   "max_level": 10,
-  "desc": "Eating your own kind hardens you: strikes deal more damage and hit critically.",
+  "desc": "They tasted like you. Your strikes deal more damage and find the vital places.",
   "unlock": {
    "counter": "ate_from_goblin",
    "gte": 5
@@ -709,7 +709,7 @@
   "name": "Giant Slayer",
   "type": "passive",
   "max_level": 10,
-  "desc": "Felling a giant grants a strength that is not forgotten.",
+  "desc": "You have seen something enormous stop moving. The strength of that day does not leave you.",
   "unlock": {
    "counter": "giants_killed",
    "gte": 1
@@ -728,7 +728,7 @@
   "name": "Blood Memory",
   "type": "passive",
   "max_level": 10,
-  "desc": "Every kill restores some health.",
+  "desc": "The body remembers each one. Every kill gives a little of your health back.",
   "unlock": {
    "counter": "kills",
    "gte": 25
@@ -745,7 +745,7 @@
   "name": "Bloodthirst",
   "type": "passive",
   "max_level": 10,
-  "desc": "Landing hits makes you more vital: some of the damage is restored as health.",
+  "desc": "What spills from them is not all lost. Part of the damage you deal returns as health.",
   "unlock": {
    "counter": "hits_landed",
    "gte": 60
@@ -762,7 +762,7 @@
   "name": "Keen Eye",
   "type": "passive",
   "max_level": 10,
-  "desc": "Light strikes find the weak spot: the chance of critical hits grows.",
+  "desc": "There is always a soft place. Light strikes are more likely to hit critically.",
   "unlock": {
    "counter": "attacks_light",
    "gte": 40
@@ -779,7 +779,7 @@
   "name": "Precision Strike",
   "type": "passive",
   "max_level": 10,
-  "desc": "Heavy strikes hit critically with ever more devastation.",
+  "desc": "Wait for it, then end it. Your heavy critical hits grow ever more devastating.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 20
@@ -796,7 +796,7 @@
   "name": "Rending Blows",
   "type": "passive",
   "max_level": 10,
-  "desc": "Heavy strikes leave a bleeding wound.",
+  "desc": "Some doors do not close again. Heavy strikes leave a bleeding wound.",
   "unlock": {
    "counter": "attacks_heavy",
    "gte": 15
@@ -813,7 +813,7 @@
   "name": "Light Tread",
   "type": "passive",
   "max_level": 10,
-  "desc": "Passing by unnoticed makes even walking quieter.",
+  "desc": "Unheard for so long that you forgot how to stamp. Even your walk is quieter.",
   "unlock": {
    "counter": "unnoticed_passes",
    "gte": 12
@@ -830,7 +830,7 @@
   "name": "Pathfinder",
   "type": "passive",
   "max_level": 10,
-  "desc": "Long running improves your movement speed.",
+  "desc": "The cave is shorter than it used to be. You move faster.",
   "unlock": {
    "counter": "sprint_seconds",
    "gte": 120
@@ -847,7 +847,7 @@
   "name": "Night Stalker",
   "type": "passive",
   "max_level": 10,
-  "desc": "Walking long in the dark makes sneaking quieter and seeing sharper.",
+  "desc": "The dark has stopped being a place and become a habit. You sneak more quietly and see more sharply.",
   "unlock": {
    "counter": "dark_seconds",
    "gte": 900
@@ -866,7 +866,7 @@
   "name": "Calm Mind",
   "type": "passive",
   "max_level": 10,
-  "desc": "Watching in peace: your mana returns faster.",
+  "desc": "Be still and watch, and the well fills. Your mana returns faster.",
   "unlock": {
    "counter": "observations",
    "gte": 20
@@ -883,7 +883,7 @@
   "name": "Treasure Hunter's Instinct",
   "type": "passive",
   "max_level": 10,
-  "desc": "What you find teaches you: skills grow faster.",
+  "desc": "Every trinket has something to tell. Your skills grow faster.",
   "unlock": {
    "counter": "chests_opened",
    "gte": 3
@@ -900,7 +900,7 @@
   "name": "Toxin Lore",
   "type": "passive",
   "max_level": 10,
-  "desc": "Using poisons extends their duration.",
+  "desc": "You know now how long a poison likes to stay. Your poisons last longer.",
   "unlock": {
    "counter": "poison_hits",
    "gte": 40
@@ -918,7 +918,7 @@
   "name": "Bloodlust",
   "type": "active",
   "max_level": 10,
-  "desc": "For a while your blows come faster and harder, and every kill prolongs it. You cannot sneak, and you tire afterwards.",
+  "desc": "The heart forgets to slow. Strike faster and harder, longer with every kill, but never quietly, and pay for it after.",
   "mastery": {
    "use_blood_rush": 3,
    "hits_landed": 0.1
@@ -964,7 +964,7 @@
   "name": "Battle Howl",
   "type": "active",
   "max_level": 10,
-  "desc": "A roar makes nearby enemies flee for a moment (not giants). Costs MP.",
+  "desc": "A voice far too big for the throat it comes from. Nearby enemies flee for a moment, though giants do not. Costs MP.",
   "unlock": {
    "counter": "kills",
    "gte": 40
@@ -990,7 +990,7 @@
   "name": "Rapid Mend",
   "type": "active",
   "max_level": 10,
-  "desc": "Heals part of your maximum health. Costs MP.",
+  "desc": "Flesh in a hurry. Heals part of your maximum health. Costs MP.",
   "unlock": {
    "counter": "ate",
    "gte": 20
@@ -1015,7 +1015,7 @@
   "name": "Shadow Veil",
   "type": "active",
   "max_level": 10,
-  "desc": "Nearly silent and faster for a moment. Costs MP.",
+  "desc": "Pull the dark around your shoulders. For a moment you are faster and nearly silent. Costs MP.",
   "unlock": {
    "counter": "unnoticed_passes",
    "gte": 20
@@ -1051,7 +1051,7 @@
   "name": "Stone Skin",
   "type": "active",
   "max_level": 10,
-  "desc": "A strong boost to Defense for a moment. Costs MP.",
+  "desc": "Hold, as the walls hold. A strong rise in Defense for a moment. Costs MP.",
   "unlock": {
    "counter": "damage_taken_physical",
    "gte": 200
@@ -1084,7 +1084,7 @@
   "name": "Rending Fury",
   "type": "passive",
   "max_level": 15,
-  "desc": "Bleeding and critical power merge into devastation. A merged skill.",
+  "desc": "Open the wound and know exactly where. Bleeding and critical power become one. A merged skill.",
   "merge": {
    "from": [
     "bleeding_blows",
@@ -1106,7 +1106,7 @@
   "name": "Vampiric Edge",
   "type": "passive",
   "max_level": 15,
-  "desc": "Life steal and a keen eye together. A merged skill.",
+  "desc": "The eye finds the vein, and the vein feeds you. A merged skill.",
   "merge": {
    "from": [
     "bloodthirst",
@@ -1128,7 +1128,7 @@
   "name": "Venom Mastery",
   "type": "passive",
   "max_level": 15,
-  "desc": "Venom glands and toxin lore together. A merged skill.",
+  "desc": "You are no longer sure where the poison ends and you begin. A merged skill.",
   "merge": {
    "from": [
     "venom_glands",
@@ -1149,7 +1149,7 @@
   "name": "Night Hunter",
   "type": "passive",
   "max_level": 15,
-  "desc": "Night stalker and light tread together. A merged skill.",
+  "desc": "The night hunts, and it has your feet. A merged skill.",
   "merge": {
    "from": [
     "night_stalker",
@@ -1171,7 +1171,7 @@
   "name": "Plague Howl",
   "type": "active",
   "max_level": 15,
-  "desc": "Venom breath and battle howl together: a poisonous cloud that melts opponents. A merged skill.",
+  "desc": "A scream with rot on it. A poisonous cloud that melts those caught inside. A merged skill.",
   "merge": {
    "from": [
     "venom_breath",
@@ -1200,7 +1200,7 @@
   "name": "Crimson Surge",
   "type": "active",
   "max_level": 15,
-  "desc": "Blood rush and rapid mend together. A merged skill.",
+  "desc": "The same red tide that drives you on closes your wounds. A merged skill.",
   "merge": {
    "from": [
     "blood_rush",
@@ -1237,7 +1237,7 @@
   "name": "Porter's Back",
   "type": "passive",
   "max_level": 10,
-  "desc": "Dragging heavy prey has hardened your back: a load slows you less.",
+  "desc": "Dinner was never light. Dragging a load slows you less.",
   "unlock": {
    "counter": "carried_m",
    "gte": 250
@@ -1254,7 +1254,7 @@
   "name": "Throwing Arm",
   "type": "passive",
   "max_level": 10,
-  "desc": "Stones fly farther than they should.",
+  "desc": "The arm has stopped aiming short. Your stones fly farther than they should.",
   "unlock": {
    "counter": "stones_thrown",
    "gte": 8
@@ -1271,7 +1271,7 @@
   "name": "Scent Stone",
   "type": "passive",
   "max_level": 1,
-  "desc": "Throw a stone while sneaking with a body in tow. It lands quietly and leaves a scent that can draw hungry predators.",
+  "desc": "A pebble that smells of supper. Thrown while sneaking with a body in tow, it lands quietly and can draw hungry predators.",
   "unlock": {
    "counter": "sneak_drag_throws",
    "gte": 3
@@ -1286,7 +1286,7 @@
   "name": "Light Sleeper",
   "type": "passive",
   "max_level": 10,
-  "desc": "Sleep is no longer helpless: a blow against you while asleep lands less hard.",
+  "desc": "One eye never quite closes. Blows that find you asleep land softer.",
   "unlock": {
    "counter": "rests_survived",
    "gte": 3
@@ -1304,7 +1304,7 @@
   "name": "Curious Gut",
   "type": "passive",
   "max_level": 10,
-  "desc": "You feel every discovery in your gut: you recover faster and bear hunger better.",
+  "desc": "Wonder settles in the belly like a meal. You recover faster and bear hunger better.",
   "unlock": {
    "counter": "discoveries",
    "gte": 12
@@ -1322,7 +1322,7 @@
   "name": "Heavy Feeder",
   "type": "passive",
   "max_level": 10,
-  "desc": "Great meals restore much more.",
+  "desc": "You have learned to eat as if there were no tomorrow. Great meals restore much more.",
   "unlock": {
    "counter": "heavy_meals",
    "gte": 3
@@ -1339,7 +1339,7 @@
   "name": "High Ground",
   "type": "passive",
   "max_level": 10,
-  "desc": "A blow from above lands much harder.",
+  "desc": "Falling is half the blow. A strike from above lands much harder.",
   "unlock": {
    "counter": "sneak_attacks",
    "gte": 6
@@ -1356,7 +1356,7 @@
   "name": "Deep Lungs",
   "type": "passive",
   "max_level": 10,
-  "desc": "Your breath lasts far longer under water.",
+  "desc": "The water has not managed to keep you yet. Your breath lasts far longer beneath it.",
   "unlock": {
    "counter": "swim_seconds",
    "gte": 75
@@ -1373,7 +1373,7 @@
   "name": "Second Wind",
   "type": "passive",
   "max_level": 10,
-  "desc": "At death's edge your body finds one more burst: breath and speed.",
+  "desc": "Not yet, says something under the ribs. At death's edge you find one more burst of breath and speed.",
   "unlock": {
    "counter": "low_hp_seconds",
    "gte": 20
@@ -1390,7 +1390,7 @@
   "name": "Stone Strike",
   "type": "passive",
   "max_level": 10,
-  "desc": "Your thrown stones hurt and stagger what they hit.",
+  "desc": "A pebble, meant sincerely. Your thrown stones hurt and stagger what they hit.",
   "unlock": {
    "counter": "stones_thrown",
    "gte": 10
@@ -1407,7 +1407,7 @@
   "name": "Fireball",
   "type": "active",
   "max_level": 10,
-  "desc": "A burning shot that bursts where it lands. Its light and roar give you away.",
+  "desc": "No hiding this one. A burning shot bursts where it lands, and its light and roar give you away.",
   "form_skill": true,
   "retroactive_form_grant": true,
   "mastery": {
@@ -1435,7 +1435,7 @@
   "type": "passive",
   "max_level": 10,
   "no_slot": true,
-  "desc": "Crouch and keep still: for a moment you sense where creatures are, even through rock.",
+  "desc": "They never saw you. Crouch, be still, and for a moment even rock cannot hide them.",
   "learn": {
    "counter": "kills_while_hidden",
    "need": 4,
@@ -1453,7 +1453,7 @@
   "name": "Root",
   "type": "active",
   "max_level": 10,
-  "desc": "Roots burst from the ground where you aim and hold what stands there. The biggest creatures tear free.",
+  "desc": "The pale caps still grow somewhere inside you. Roots seize what stands where you aim, though the greatest tear free.",
   "learn": {
    "counter": "ate_glow_mushroom",
    "need": 5,
@@ -1483,7 +1483,7 @@
   "name": "Fire Elemental",
   "type": "active",
   "max_level": 10,
-  "desc": "A burning guardian that follows you and draws your enemies onto itself. Use the skill again to point it at a target.",
+  "desc": "You broke enough young stone to find the fire that wakes it. A burning guardian follows and draws enemies onto itself; use the skill again to name its target.",
   "learn": {
    "counter": "slain_young_golem",
    "need": 6,
@@ -1509,9 +1509,9 @@
    "scale_per_level": 0.08
   }
  },
-  "earth_spikes": {"name": "Ground Spikes", "type": "active", "class": "strength", "max_level": 10, "desc": "Stone teeth burst from the floor in a line ahead of you. Learned from the golems.", "learn": {"counter": "lesson_spikes", "need": 4, "routes": ["strength"]}, "mastery": {"use_earth_spikes": 3}, "active": {"cooldown": 14, "mp": 0, "stamina": 20, "effect": {"type": "spikes", "length": 7.0, "width": 1.6, "damage": 6, "attack_scale": 0.8, "knockback": 6, "windup": 0.45, "hold_s": 2.0}, "scale_per_level": 0.1}},
-  "life_drain": {"name": "Life Drain", "type": "active", "class": "magic", "max_level": 10, "desc": "A thread to a living creature takes its blood and mends you. Dodge, a heavy hit or distance breaks it. Learned from the dead.", "learn": {"counter": "lesson_drain", "need": 3, "routes": ["magic"]}, "mastery": {"use_life_drain": 3}, "active": {"cooldown": 22, "mp": 15, "stamina": 0, "effect": {"type": "drain", "range": 9, "break_range": 11, "time": 2.6, "tick": 0.4, "damage": 1.5, "magic_scale": 0.22, "heal_mult": 0.7}, "scale_per_level": 0.08}},
-  "fire_wall": {"name": "Fire Wall", "type": "active", "class": "magic", "max_level": 10, "desc": "A row of flames across the way, where you aim. Learned from the imps' embers.", "learn": {"counter": "lesson_embers", "need": 4, "routes": ["magic"]}, "mastery": {"use_fire_wall": 3}, "active": {"cooldown": 20, "mp": 16, "stamina": 0, "effect": {"type": "firewall", "range": 10, "patches": 4, "spacing": 1.1, "radius": 0.75, "hold_s": 6.0, "tick_s": 0.5, "damage": 1.5, "magic_scale": 0.2}, "scale_per_level": 0.08}},
-  "void_step": {"name": "Void Step", "type": "active", "class": "shadow", "max_level": 10, "desc": "Step through nothing to where you look. Hunters search the place you left. Learned from those that vanish.", "learn": {"counter": "lesson_blink", "need": 3, "routes": ["shadow"]}, "mastery": {"use_void_step": 3}, "active": {"cooldown": 10, "mp": 12, "stamina": 0, "effect": {"type": "void_step", "range": 8}, "scale_per_level": 0.05}},
-  "play_dead": {"name": "Play Dead", "type": "active", "class": "survival", "max_level": 10, "desc": "Drop and lie still. Smaller hunters lose interest until you move. Learned by getting away alive.", "learn": {"counter": "escapes", "need": 3}, "mastery": {"use_play_dead": 3}, "active": {"cooldown": 30, "mp": 0, "stamina": 10, "effect": {"type": "play_dead", "time": 6.0}, "scale_per_level": 0.08}}
+  "earth_spikes": {"name": "Ground Spikes", "type": "active", "class": "strength", "max_level": 10, "desc": "The golems showed you the floor has teeth. They burst up in a line ahead of you.", "learn": {"counter": "lesson_spikes", "need": 4, "routes": ["strength"]}, "mastery": {"use_earth_spikes": 3}, "active": {"cooldown": 14, "mp": 0, "stamina": 20, "effect": {"type": "spikes", "length": 7.0, "width": 1.6, "damage": 6, "attack_scale": 0.8, "knockback": 6, "windup": 0.45, "hold_s": 2.0}, "scale_per_level": 0.1}},
+  "life_drain": {"name": "Life Drain", "type": "active", "class": "magic", "max_level": 10, "desc": "The dead are very good at taking. A thread to a living creature draws its blood to mend you; a dodge, a heavy hit or distance breaks it.", "learn": {"counter": "lesson_drain", "need": 3, "routes": ["magic"]}, "mastery": {"use_life_drain": 3}, "active": {"cooldown": 22, "mp": 15, "stamina": 0, "effect": {"type": "drain", "range": 9, "break_range": 11, "time": 2.6, "tick": 0.4, "damage": 1.5, "magic_scale": 0.22, "heal_mult": 0.7}, "scale_per_level": 0.08}},
+  "fire_wall": {"name": "Fire Wall", "type": "active", "class": "magic", "max_level": 10, "desc": "The imps leave warm ground behind, and you took notes. A row of flames rises across the way where you aim.", "learn": {"counter": "lesson_embers", "need": 4, "routes": ["magic"]}, "mastery": {"use_fire_wall": 3}, "active": {"cooldown": 20, "mp": 16, "stamina": 0, "effect": {"type": "firewall", "range": 10, "patches": 4, "spacing": 1.1, "radius": 0.75, "hold_s": 6.0, "tick_s": 0.5, "damage": 1.5, "magic_scale": 0.2}, "scale_per_level": 0.08}},
+  "void_step": {"name": "Void Step", "type": "active", "class": "shadow", "max_level": 10, "desc": "You watched them leave without walking. Step to where you look, while hunters search the place you left.", "learn": {"counter": "lesson_blink", "need": 3, "routes": ["shadow"]}, "mastery": {"use_void_step": 3}, "active": {"cooldown": 10, "mp": 12, "stamina": 0, "effect": {"type": "void_step", "range": 8}, "scale_per_level": 0.05}},
+  "play_dead": {"name": "Play Dead", "type": "active", "class": "survival", "max_level": 10, "desc": "You have been nearly dead often enough to do it well. Lie still, and smaller hunters lose interest until you move.", "learn": {"counter": "escapes", "need": 3}, "mastery": {"use_play_dead": 3}, "active": {"cooldown": 30, "mp": 0, "stamina": 10, "effect": {"type": "play_dead", "time": 6.0}, "scale_per_level": 0.08}}
 }
