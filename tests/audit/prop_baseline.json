@@ -613,6 +613,14 @@
  ],
  "r3": [
   {
+   "key": "8919|upotus|stash|",
+   "pos": [
+    -0.57,
+    9.46,
+    -0.93
+   ]
+  },
+  {
    "key": "1000|upotus|stash|",
    "pos": [
     -0.569999992847443,
@@ -758,6 +766,14 @@
   }
  ],
  "r4": [
+  {
+   "key": "16838|leijuu|pickup:glow_mushroom|",
+   "pos": [
+    -21.9,
+    0.8,
+    17.4
+   ]
+  },
   {
    "key": "1000|upotus|grounded:dwarf_stone_bowl|",
    "pos": [

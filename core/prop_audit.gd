@@ -231,6 +231,18 @@ static func is_legacy(f: Dictionary, region_id: String) -> bool:
 
 
 ## Ajaa kaikki tarkistukset ja palauttaa löydökset: [{kind, role, other, depth, pos, path}].
+## Whether collision geometry lies above the top of the prop, hiding it from view.
+static func _covered(r: Rec, space: PhysicsDirectSpaceState3D) -> bool:
+	var top: float = r.center.y + absf(r.half.y)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(r.center.x, top + 1.2, r.center.z), r.center, 1)
+	var ex: Array[RID] = []
+	for c in r.node.find_children("*", "CollisionObject3D", true, false):
+		ex.append((c as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var hit := space.intersect_ray(q)
+	return not hit.is_empty() and (hit["position"] as Vector3).y > top
+
+
 static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 	var recs := collect(region)
 	var out: Array = []
@@ -249,6 +261,9 @@ static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 			if av > 0.05:
 				inside += 1
 		var frac := float(inside) / float(pts.size())
+		# Room features set props on the drawn rock; the field also holds thin shapes that are never drawn.
+		if r.node.has_meta("on_drawn_floor") and not _covered(r, space):
+			continue
 		if embed > float(rule["embed_max"]) and frac > float(rule.get("embed_frac_max", 0.0)):
 			out.append({"kind": "upotus", "role": r.role, "other": "", "depth": embed, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
 		if bool(rule.get("rests", true)) and not r.node.has_meta("stacked"):

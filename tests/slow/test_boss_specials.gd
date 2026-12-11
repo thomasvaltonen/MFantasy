@@ -11,6 +11,9 @@ func test_each_special_hits_only_inside_its_marked_area() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	for x in get_tree().get_nodes_in_group("enemies"):
 		x.free()
+	# stone in the room gives real cover; this test is about the marked area, so it stands in the open
+	for f in room.region.find_children("RoomFeature_*", "", true, false):
+		f.free()
 	var spot := player.global_position
 	player.set_physics_process(false)
 	var species: Array = DataDB.monsters.keys().filter(func(k: String) -> bool: return DataDB.monsters[k] is Dictionary and DataDB.monsters[k].has("specials"))

@@ -74,6 +74,9 @@ func test_chase_persistence_depends_on_species_and_reason() -> void:
 func test_every_advantage_has_a_counter_and_regions_offer_them() -> void:
 	for aid in DataDB.survival["advantages"]:
 		assert_false((DataDB.survival["advantages"][aid]["counters"] as Array).is_empty(), "%s: vastakeino" % aid)
+		if DataDB.survival["advantages"][aid].get("passive", false):   # never chosen: the time it lies down is the warning
+			assert_gte(float(DataDB.survival["advantages"][aid]["down_s"]), 0.8, "%s: aikaa reagoida" % aid)
+			continue
 		assert_gte(float(DataDB.survival["advantages"][aid]["cooldown_s"]), 10.0, "%s: latautuu hitaasti" % aid)
 		assert_gte(float(DataDB.survival["advantages"][aid]["telegraph_s"]), 0.8, "%s: ennakkovaroitus" % aid)
 	# ainakin osa lajeista on ilman etuja (edut ovat harvinaisia)

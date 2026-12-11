@@ -773,6 +773,16 @@ func _crystals(p: Dictionary) -> void:
 			add_child(light)
 
 
+## Whether something already lies where a loose prop of this size would go.
+func _crowded(at: Vector3, size: float) -> bool:
+	for group in ["pickups", "stashes", "loose_props"]:
+		for n: Node3D in get_tree().get_nodes_in_group(group):
+			var reach := size if group == "loose_props" else size * 0.5 + 0.7
+			if n.global_position.distance_to(at) < reach:
+				return true
+	return false
+
+
 ## {"type":"scatter","at":[f,r],"radius":2,"role":"bone_pile","count":3,"size":0.5}: existing small props lying on the floor.
 ## Placed a couple of physics frames later, so they rest on the drawn rock and not on the field estimate a few centimetres off.
 func _scatter(p: Dictionary) -> void:
@@ -798,8 +808,13 @@ func _scatter(p: Dictionary) -> void:
 		prop.rotation.y = rng.randf() * TAU
 		if bool(p.get("lie", false)):
 			prop.rotation.x = PI * 0.5
+		if _crowded(prop.position, float(p.get("size", 0.4)) * (1.3 if p.get("lie", false) else 1.0)):
+			prop.free()   # not through a pickup, a stash or another loose piece
+			continue
 		add_child(prop)
 		if Placement.settle_node(prop, ground, 0.8, 0.3, true):
 			prop.set_meta("grounded", true)
+			prop.set_meta("on_drawn_floor", true)
+			prop.add_to_group("loose_props")
 		else:
 			prop.queue_free()   # a ledge or a steep slope: better nothing than a floating item

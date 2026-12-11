@@ -17,7 +17,8 @@ func _build_den() -> void:
 	_mound = Node3D.new()
 	add_child(_mound)
 	for m in den.get("mouths", []):
-		var base := _floor_local(float(m[0]), float(m[1]))
+		var at := _open_spot(m)
+		var base := to_local(at)
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.5, 0.2)
 		l.light_energy = 1.4
@@ -28,13 +29,17 @@ func _build_den() -> void:
 		l.add_to_group("light_sources")
 		_mound.add_child(l)
 		_lights.append(l)
-		var soot := PropKit.make("ash", _rng, 2.6)
+		var soot := PropKit.make("ash", _rng, 1.6)
 		add_child(soot)
-		soot.position = base
+		var inward := Vector3(global_position.x - at.x, 0.0, global_position.z - at.z).limit_length(1.4)   # wholly on open floor
+		soot.position = to_local(Vector3(at.x + inward.x, _drawn_height(Vector2(at.x + inward.x, at.z + inward.z)), at.z + inward.z))
+		var turn := _rng.randf() * TAU
 		for k in 2:
 			var em := PropKit.make("ember", _rng, 0.3, "height", Vector3.ONE, _glow)
 			add_child(em)
-			em.position = base + Vector3(_rng.randf_range(-0.7, 0.7), 0.0, _rng.randf_range(-0.7, 0.7))
+			var spot := Vector2(at.x, at.z) + Vector2.from_angle(turn + k * PI) * _rng.randf_range(0.35, 0.65)   # one each side
+			var y := _drawn_height(spot)
+			em.position = to_local(Vector3(spot.x, y, spot.y)) if absf(y - at.y) < 0.3 else base
 		var heat := CPUParticles3D.new()
 		heat.amount = 8
 		heat.lifetime = 2.2
@@ -72,10 +77,30 @@ func _build_den() -> void:
 		_go_cold()
 
 
+## A mouth recorded inside the rock slides toward the middle of the hall until there is open floor to glow on.
+func _open_spot(m: Array) -> Vector3:
+	var at := Vector2(float(m[0]), float(m[1]))
+	var centre := Vector2(global_position.x, global_position.z)
+	for _i in 24:
+		var y := _drawn_height(at)
+		if absf(y - global_position.y) < 0.5:
+			return Vector3(at.x, y, at.y)
+		at = at.move_toward(centre, 0.4)
+	return Vector3(at.x, global_position.y, at.y)
+
+
+## Height of the first solid surface at this point, seen from above the hall floor.
+func _drawn_height(at: Vector2) -> float:
+	var top := global_position.y + 2.5
+	var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, top, at.y), Vector3(at.x, top - 5.0, at.y), 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return -INF if hit.is_empty() else (hit["position"] as Vector3).y
+
+
 func hit_points() -> Array:
 	var out: Array = []
 	for m in den.get("mouths", []):
-		out.append(_floor_world(float(m[0]), float(m[1])))
+		out.append(_open_spot(m))
 	return out
 
 
