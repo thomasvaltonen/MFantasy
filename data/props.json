@@ -572,6 +572,7 @@
   "grave_statue": ["Grave statue", "A hooded figure in stone, head bowed.", "Its hands rest on a sword that is not there.", "Someone has scratched marks at its feet."],
   "grave_lamp": ["Grave lantern", "An iron lantern with a cold green flame.", "It gives no warmth at all.", "Nobody here needs light, yet it burns."],
   "necro_obelisk": ["Rune obelisk", "A black spire, red runes burned into its faces.", "The runes are fresh. The dust around the base is not disturbed.", "Whoever kept this place did not let it go quiet."],
+  "magma_pile": ["Magma heap", "A mound of black stone with lava glowing deep between the blocks.", "The stone is warm to a hand held a pace away. Nothing grows near it.", "Small tracks circle it, worn smooth: something sleeps against the heat."],
   "necro_cauldron": ["Skull cauldron", "A spiked iron cauldron on four legs, cold green flame in its bowl.", "The flame burns without fuel. The rim is stained.", "The bowl is stirred, not left."],
   "sarcophagus": ["Sarcophagus", "A heavy stone coffin at the back of the crypt.", "The lid is cracked and shifted.", "Whatever lay here is not lying here now."]
  }
