@@ -2485,7 +2485,7 @@ var _reknit_used := false
 
 
 func _can_reknit() -> bool:
-	return not _reknit_used and "reknit" in advantage_list()
+	return not _reknit_used and "reknit" in advantage_list() and randf() < float(DataDB.survival["advantages"]["reknit"]["chance"])
 
 
 ## Falls apart instead of dying: one more blow ends it, otherwise it stands up again (EnemyArt "reknit").

@@ -1,6 +1,6 @@
 class_name RouteArts
 extends RefCounted
-## The player's versions of the cave's own tricks (skills.json: earth_spikes, life_drain, fire_wall, void_step, play_dead).
+## The player's versions of the cave's own abilities (skills.json: earth_spikes, life_drain, fire_wall, void_step, play_dead).
 ## Each is learned by living through the enemy version; see EnemyArt.lesson and survival.json -> lessons.
 
 

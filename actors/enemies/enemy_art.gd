@@ -315,14 +315,14 @@ func _tick_reknit(delta: float, a: Dictionary) -> void:
 
 # --- What the player takes from it -----------------------------------------------------------------------------------
 
-## Living through a trick teaches it (skills.json `learn`): getting clear teaches far more than being caught.
+## Living through an ability teaches it (skills.json `learn`): getting clear teaches far more than being caught.
 static func lesson(art: String, escaped: bool) -> void:
 	var cfg: Dictionary = DataDB.survival["lessons"]
 	if cfg["arts"].has(art):
 		Events.counter.emit("lesson_" + art, float(cfg["escaped"] if escaped else cfg["caught"]))
 
 
-## Killing one of the creatures that knows a trick teaches a little of it too.
+## Killing one of the creatures that has an ability teaches a little of it too.
 static func lesson_from_kill(species: String) -> void:
 	var cfg: Dictionary = DataDB.survival["lessons"]
 	for art in cfg["arts"]:

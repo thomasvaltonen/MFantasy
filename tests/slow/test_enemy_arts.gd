@@ -166,6 +166,10 @@ func test_a_volley_is_three_shards() -> void:
 
 
 func test_a_skeleton_rebuilds_itself_once_unless_the_bones_are_struck() -> void:
+	var cfg: Dictionary = DataDB.survival["advantages"]["reknit"]
+	var chance: float = cfg["chance"]
+	assert_between(chance, 0.05, 0.9, "sometimes, not always")
+	cfg["chance"] = 1.0
 	var e := await _caster("rattling_skeleton", "reknit")
 	e._art.clear()
 	e.state = Enemy.S.CHASE
@@ -191,4 +195,5 @@ func test_a_skeleton_rebuilds_itself_once_unless_the_bones_are_struck() -> void:
 	third.hp = 5.0
 	third.take_hit(50.0, player.global_position, 0.0, true, false, false, player)
 	assert_true(third.is_dead, "a heavy blow leaves nothing to rebuild")
+	cfg["chance"] = chance
 
