@@ -34,6 +34,8 @@ func setup(surface: OpenSurface, structures: Node3D, maps: Array) -> void:
 	var rects: Array[Rect2] = []
 	for id in surface.layout.data["encounters"]:
 		var e: Dictionary = surface.layout.data["encounters"][id]
+		if not bool(e.get("mesh", true)):
+			continue   # grazers on open ground walk straight; their wide ranges would chain every mesh into one
 		var half := float(e["defend_radius"]) + MARGIN
 		rects.append(Rect2(OpenLayout._v2(e["position"]) - Vector2.ONE * half, Vector2.ONE * half * 2.0))
 	for rect in merge(rects):

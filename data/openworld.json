@@ -160,7 +160,7 @@
     "war_standard": {"position": [214, 266], "role": "pole", "height": 2.4, "clearance": 2, "label": "War standard", "description": "Teeth strung on cord, one string for each raid. The newest string is still short."},
     "warm_stone": {"position": [24, -256], "role": "rock", "height": 0.9, "clearance": 2, "label": "Warm black stone", "description": "No snow lies on it. When you rest your hand there you feel it again: one slow breath, a long way down."},
     "founding_stone": {"position": [906, -28], "role": "grave_slab", "height": 1.1, "clearance": 2, "label": "Founding stone", "description": "\"VALERIA. Raised against what comes from the mountain.\" Someone has since chalked a market price list on the lower half."},
-    "sunken_idol": {"position": [508, -404], "role": "grave_statue", "height": 1.5, "clearance": 2, "label": "Leaning idol", "description": "A woman holding a lantern out over the water. The hamlet faced her, not the road."}
+    "sunken_idol": {"position": [512, -406.5], "role": "grave_statue", "height": 1.5, "clearance": 2, "label": "Leaning idol", "description": "A woman holding a lantern out over the water. The hamlet faced her, not the road."}
   },
   "encounters": {
     "bt_gate_a": {"position": [194, 244], "species": "ember_goblin", "defend_radius": 14, "clearance": 6, "temper": "territorial"},
@@ -186,21 +186,21 @@
     "road_robber": {"position": [770, 282], "species": "road_bandit", "defend_radius": 14, "clearance": 5},
     "hollow_rat_c": {"position": [518, 486], "species": "marsh_rat", "defend_radius": 14, "clearance": 4},
     "hollow_rat_d": {"position": [546, 498], "species": "marsh_rat", "defend_radius": 14, "clearance": 4},
-    "meadow_stag_a": {"position": [96, 120], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
-    "birch_stag_a": {"position": [40, 332], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
-    "birch_stag_b": {"position": [52, 346], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "meadow_stag_a": {"position": [96, 120], "species": "wild_horse", "defend_radius": 40, "clearance": 5, "mesh": false},
+    "birch_stag_a": {"position": [40, 332], "species": "wild_horse", "defend_radius": 40, "clearance": 5, "mesh": false},
+    "birch_stag_b": {"position": [52, 346], "species": "wild_horse", "defend_radius": 40, "clearance": 5, "mesh": false},
     "pine_wolf_a": {"position": [212, -188], "species": "gray_wolf", "defend_radius": 24, "clearance": 6},
     "pine_wolf_b": {"position": [224, -198], "species": "gray_wolf", "defend_radius": 24, "clearance": 6},
-    "web_reaver": {"position": [258, 150], "species": "reaver_spider", "defend_radius": 18, "clearance": 5},
-    "web_brood_a": {"position": [244, 166], "species": "brood_warden", "defend_radius": 16, "clearance": 5},
-    "web_brood_b": {"position": [260, 168], "species": "brood_warden", "defend_radius": 16, "clearance": 5},
-    "mere_stag": {"position": [-30, 440], "species": "wild_horse", "defend_radius": 40, "clearance": 5},
+    "web_reaver": {"position": [258, 150], "species": "reaver_spider", "defend_radius": 18, "clearance": 5, "mesh": false},
+    "web_brood_a": {"position": [244, 166], "species": "brood_warden", "defend_radius": 16, "clearance": 5, "mesh": false},
+    "web_brood_b": {"position": [260, 168], "species": "brood_warden", "defend_radius": 16, "clearance": 5, "mesh": false},
+    "mere_stag": {"position": [-30, 440], "species": "wild_horse", "defend_radius": 40, "clearance": 5, "mesh": false},
     "keep_dead_a": {"position": [121, 615], "species": "rattling_skeleton", "defend_radius": 14, "clearance": 4},
     "keep_dead_b": {"position": [127, 618], "species": "rattling_skeleton", "defend_radius": 14, "clearance": 4},
-    "moor_lion": {"position": [112, 492], "species": "winged_lion", "defend_radius": 22, "clearance": 8, "temper": "territorial"},
-    "fold_sheep_a": {"position": [716, -104], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
-    "fold_sheep_b": {"position": [720, -110], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
-    "fold_sheep_c": {"position": [712, -112], "species": "village_sheep", "defend_radius": 18, "clearance": 5},
+    "moor_lion": {"position": [112, 492], "species": "winged_lion", "defend_radius": 22, "clearance": 8, "temper": "territorial", "mesh": false},
+    "fold_sheep_a": {"position": [716, -104], "species": "village_sheep", "defend_radius": 18, "clearance": 5, "mesh": false},
+    "fold_sheep_b": {"position": [720, -110], "species": "village_sheep", "defend_radius": 18, "clearance": 5, "mesh": false},
+    "fold_sheep_c": {"position": [712, -112], "species": "village_sheep", "defend_radius": 18, "clearance": 5, "mesh": false},
     "abyss_dead": {"position": [41, -244], "species": "helmed_skeleton", "defend_radius": 12, "clearance": 4}
   }
 }

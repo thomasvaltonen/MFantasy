@@ -784,11 +784,16 @@ func _update_content(pos: Vector3) -> void:
 			elif d > SITE_OUT and _caches_live.has(cid):
 				(_caches_live[cid] as Node).queue_free()
 				_caches_live.erase(cid)
+	var born := false
 	for id in layout.data["encounters"]:
 		var entry: Dictionary = layout.data["encounters"][id]
 		var at := OpenLayout._v2(entry["position"])
 		var d := p.distance_to(at)
 		if d < SITE_IN and not _encounters_live.has(id):
+			if born:
+				_tick = 0.05   # one creature per pass: a whole camp built in one frame stutters
+				continue
+			born = true
 			var node := OutdoorChunkEncounter.new()
 			node.position = ground(at.x, at.y)
 			node.configure(id, entry, _world)

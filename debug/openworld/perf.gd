@@ -21,6 +21,8 @@ func _ready() -> void:
 	p.set_physics_process(false)
 	var total: Array = []
 	for id in OS.get_cmdline_user_args():
+		if id.begins_with("--"):
+			continue
 		var pts: PackedVector3Array = s.layout.road(id)["points"]
 		var times: Array = []
 		var seg := 0
