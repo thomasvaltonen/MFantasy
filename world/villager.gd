@@ -23,6 +23,7 @@ var _body: CollisionShape3D
 var _fleeing := false
 var wary := false          ## valpas kylä: sisään jo hämärissä, ulkona lyhyempiä hetkiä
 var evening: Array = []    ## iltapaikat (majatalo) [paikka, katseen kohde, animaatio]; tyhjä = ei käy illalla majatalossa
+var unafraid := false      ## has chosen to deal with the player: never raises the village alarm and does not flee it
 var keeper := false        ## majatalon isäntä: pysyy paikallaan spots[0]:ssa vuorokauden ympäri (ei mene kotiin)
 
 

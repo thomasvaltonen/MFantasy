@@ -115,7 +115,7 @@
     {"position": [895, -37], "model": "vil_boy", "face": [900, -40]},
     {"position": [905, -44], "model": "vil_villager_woman", "face": [900, -40]},
     {"position": [892, -49], "model": "vil_villager_man", "face": [897, -52]},
-    {"position": [806, -34], "model": "vil_guard", "dialogue": "ow_captain", "name": "Gate Captain", "face": [795, -40]},
+    {"position": [767.5, -42], "model": "vil_guard", "dialogue": "ow_captain", "name": "Gate Captain", "face": [750, -52]},
     {"position": [868, -40], "model": "vil_villager_woman", "face": [880, -40]},
     {"position": [880, 10], "model": "vil_elder", "face": [885, 30]},
     {"position": [992, 64], "model": "vil_villager_man", "face": [1010, 66]},

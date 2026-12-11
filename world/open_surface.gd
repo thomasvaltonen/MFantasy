@@ -831,6 +831,7 @@ func _update_folk(p: Vector2) -> void:
 			v.look_at_player(ground(face.x, face.y))
 			if list[i].has("dialogue"):
 				v.keeper = true   # someone to talk to stays at their post through the night
+				v.unafraid = true   # and has decided to hear a goblin out instead of crying for the guard
 				var talk := DialogueTrigger.new()
 				talk.dialogue_id = str(list[i]["dialogue"])
 				talk.speaker = str(list[i]["name"])

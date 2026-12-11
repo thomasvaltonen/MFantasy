@@ -78,7 +78,7 @@ func hooded() -> bool:
 
 
 func watchers() -> Array:
-	var out: Array = get_tree().get_nodes_in_group("villagers").filter(func(v: Node) -> bool: return not (v as Villager).is_inside())
+	var out: Array = get_tree().get_nodes_in_group("villagers").filter(func(v: Node) -> bool: return not (v as Villager).is_inside() and not (v as Villager).unafraid)
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e.monster_id == "village_guard" and not e.is_dead:
@@ -195,7 +195,8 @@ func raise_alarm(who: Node3D) -> void:
 	Sfx.play_at("telegraph", who.global_position, 8.0, 0.0, 1.3)
 	Events.message.emit("[A cry: \"Goblin!\" The guards are coming]", "warn")
 	for v in get_tree().get_nodes_in_group("villagers"):
-		(v as Villager).flee_home()
+		if not (v as Villager).unafraid:
+			(v as Villager).flee_home()
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e.monster_id == "village_guard" and not e.is_dead:
