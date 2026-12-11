@@ -2,8 +2,8 @@ class_name DwarfCity
 extends Node3D
 ## The dead dwarf city of area r4 (docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md): stonework, water, bridges, the old roads and the
 ## carvings, placed on the cave that tools/gen_city_cave.gd shaped. The plan comes from the area data (`def.city`).
+## The city adds no light of its own: it is as dark as the rest of the cave (user 11.12.2026).
 
-const AMBIENT := 0.55   # the stone is open to the light that falls from the cracks: never as black as the tunnels elsewhere
 const FALL_Y := -3.2   # below this the player is in the water or the chasm and is carried back to solid ground
 const HISTORY_XP := 40.0   # for having read every carving
 ## Floors of the buildings and their porches (x, z, width, depth): the loose road stones and paving stay outside them.
@@ -62,9 +62,6 @@ static func keep_out(def: Dictionary) -> Array[Vector3]:
 
 func _ready() -> void:
 	_rng.seed = 7
-	region.ambient_floor = maxf(region.ambient_floor, AMBIENT)
-	if region.env != null:
-		region.env.ambient_light_energy = maxf(region.env.ambient_light_energy, AMBIENT)
 	_loose = _kit(Vector3.ZERO, 0.0)
 	var sites := {}
 	for s in plan["sites"]:
@@ -86,7 +83,6 @@ func _ready() -> void:
 	_carved_faces()
 	_rubble()
 	_remains(sites)
-	_lights(sites)
 	for kit in get_children():
 		if kit is DwarfMasonry:
 			(kit as DwarfMasonry).combine(32.0 if kit == _loose else 0.0)
@@ -343,36 +339,6 @@ func _rubble() -> void:
 			var y := _ground(at.x, at.z, p.y)
 			if y > -INF:
 				_loose.heap(Vector3(at.x, y - 0.04, at.z), _rng.randf_range(0.5, 1.2), _rng.randf_range(0, TAU))
-
-
-## Cold light from cracks high above each site; the caves between stay dim.
-func _lights(sites: Dictionary) -> void:
-	var fill := DirectionalLight3D.new()   # a faint slanting light, as in the approved block-out: the shapes of rock and stone stay readable
-	fill.rotation_degrees = Vector3(-38, 55, 0)
-	fill.light_color = Color(0.72, 0.74, 0.8)
-	fill.light_energy = 0.4
-	add_child(fill)
-	var bounce := DirectionalLight3D.new()   # from the other side, fainter and warmer: without it half of every building is one flat shape
-	bounce.rotation_degrees = Vector3(-24, -130, 0)
-	bounce.light_color = Color(0.85, 0.74, 0.62)
-	bounce.light_energy = 0.2
-	add_child(bounce)
-	for s in plan["sites"]:
-		var l := OmniLight3D.new()
-		l.position = sites[s[0]] + Vector3(3, 4.0 + float(s[3]) * 0.65, -2)
-		l.light_color = Color(0.6, 0.72, 0.95)
-		l.light_energy = 2.4
-		l.omni_range = float(s[2]) * 1.7
-		l.omni_attenuation = 0.8
-		l.shadow_enabled = true
-		# each shadowed light draws its building again: only the nearby ones do, a far one keeps its light without shadows
-		l.distance_fade_enabled = true
-		l.distance_fade_begin = 90.0
-		l.distance_fade_length = 20.0
-		l.distance_fade_shadow = 38.0
-		l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-		l.add_to_group("light_sources")
-		add_child(l)
 
 
 func _process(delta: float) -> void:

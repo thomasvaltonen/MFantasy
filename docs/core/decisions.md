@@ -2,6 +2,11 @@
 
 Uusin päätös ylimpänä. Muoto: päivämäärä, otsikko, Päätös, Syy, Vaikutus. Sisältönimet sallittu.
 
+## 2026-12-11 — Kääpiökaupungin omat valot pois
+Päätös: r4:stä poistettiin kaupungin omat valot (kylmä valo jokaisen rakennuspaikan yllä, kaksi koko alueen suuntavaloa, nostettu taustakirkkaus). Tilojen heikot hehkut (7 kpl, sama käytäntö kuin muissa luolissa) jäävät. Muita tehosteita ja valoja (evoluution välähdys, tulipallon valo, käyttöliittymän välähdykset, tulet, itsehehkut) ei muuteta.
+Syy: käyttäjä: kirkkaat tehosteet ja valot eivät sovi synkkään teemaan; "Fix only dwarf city, the other ones are good".
+Vaikutus: kaupunki on yhtä pimeä kuin muu luola; veistokset ja ääriviivat näkyvät kunnolla vain pimeänäöllä. Älä lisää kaupunkiin lähteettömiä valoja.
+
 ## 2026-12-11 — Piirteet myös hämähäkkipesän ja liskoluolien tiloihin
 Päätös: r2:n ja r3:n jokainen tila saa näkyvän pääpiirteen (r2: verkot, kotelot, munat, kiteet; r3: kivimerkit, pylväät, laatat, vesi). Piirteet asetetaan piirretyn kallion pinnalle.
 Syy: käyttäjä pyysi koko luolan viimeistelyä; tilat olivat lähes paljasta kalliota, ja vanha lattiahaku jätti kiviä ilmaan.
