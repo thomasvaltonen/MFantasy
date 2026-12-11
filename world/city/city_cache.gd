@@ -16,12 +16,42 @@ var face_yaw := 0.0    # which way the stone faces (out of the wall)
 var lore := ""         # one more line, said the first time it is found
 
 
+## Puts one of the city's hiding places at `at` (world space, on its floor), facing `yaw`; a place already found and emptied is not rebuilt,
+## one found but not emptied shows opened. Returns null when nothing is placed.
+static func place(parent: Node, region_id: String, style: String, id: String, at: Vector3, yaw: float, needs := "", lore := "") -> CityCache:
+	var did := "%s_%s" % [region_id, id]
+	var st: Dictionary = GameState.world.region(region_id) if GameState.world != null else {}
+	var done: bool = did in (st.get("found", []) as Array)
+	if done and ((st.get("finds", {}) as Dictionary).get(did, []) as Array).is_empty():
+		return null
+	var c := CityCache.new()
+	c.name = "CityCache_" + id
+	c.style = style
+	c.small_find = did
+	c.region_id = region_id
+	c.face_yaw = yaw
+	c.needs = needs
+	c.lore = lore
+	c.position = at
+	c.set_meta("grounded", true)
+	parent.add_child(c)
+	if done:
+		c.show_opened()
+	return c
+
+
 func _ready() -> void:
 	sure_gear = true
 	gear_tier = 2
 	super._ready()
 	if style in ["loose_block", "names_hollow"]:
 		reach = 1.4   # only someone standing right at the stone notices it
+
+
+## Built into the stonework: it stays where it was set (a stash on open floor is moved to the nearest flat spot).
+func _settle_flat() -> void:
+	if style == "imp_plunder":
+		super._settle_flat()
 
 
 func prompt() -> String:

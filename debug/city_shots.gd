@@ -42,6 +42,10 @@ const VIEWS := [
 	["trial_slabs", Vector3(9.8, 2.2, -57.0), Vector3(9.8, 0.0, -66.0)],
 	["trial_slabs_high", Vector3(3.0, 4.5, -58.5), Vector3(11.0, 0.0, -67.0)],
 	["trial_altar", Vector3(9.8, 2.0, -68.0), Vector3(9.8, 1.5, -72.8)],
+	# the city's hiding places (world/city/city_cache.gd)
+	["cache_edge", Vector3(-17.69, 1.4, 21.58), Vector3(-15.43, 0.4, 22.87)],
+	["cache_names", Vector3(2.4, 1.3, -67.6), Vector3(0.2, 0.4, -69.0)],
+	["cache_drain", Vector3(12.3, 1.6, -5.0), Vector3(10.3, 0, -7.0)],
 	# F8 11.12.2026 (camera of each report)
 	["bug_tower", Vector3(-90.7, 1.5, -8.7), Vector3(-88.5, 5.5, 0.2)],
 	["bug_perf", Vector3(-82.6, 1.6, -6.3), Vector3(-73.1, 0.1, -8.9)],

@@ -114,6 +114,7 @@ func _ready() -> void:
 	if not Wyrm.slain() and not region.decor_only:
 		Wyrm.spawn(self, region, Vector3(-27.8, 0.0, 64.5))   # the Delver, under the city (actors/enemies/wyrm.gd)
 	_trials()
+	_caches()
 
 
 func _v(a: Array) -> Vector3:
@@ -164,6 +165,31 @@ func _trials() -> void:
 	quiet.altar = Vector3(9.8, 1.2, -71.0)
 	quiet.altar_top = Vector3(9.8, 0.5 / DwarfMasonry.HEIGHT + 1.42, -72.8)   # on the dais (_t(0.5)), on top of the altar
 	add_child(quiet)
+
+
+## The city's hiding places (world/city/city_cache.gd), each built into the stonework: a loose stone in the plinth under the carving by the
+## way out, the stone with the leavers' mark under the list of names (answers only someone who has read the list), a drain flag in the
+## courtyard. The imps' plunder is placed by their hearth (world/dens/den_fissures.gd).
+func _caches() -> void:
+	for p in PANELS:   # a plinth course under the carved panels that carry a hiding place
+		if p[0] in ["edge", "sanctuary"]:
+			HeirTrials.block(self, Vector3(p[1], 0.34, p[2]), Vector3(float(p[4]), 0.68, 0.4), DwarfMasonry.TRIM, p[3])
+	if region.decor_only:
+		return
+	await HeirTrials.physics_ready(self)
+	for p in PANELS:
+		var turn := Basis(Vector3.UP, p[3])
+		var side := 0.22 if p[0] == "edge" else -0.44   # in the sanctuary, the free end between the sarcophagus and the pillar
+		var at: Vector3 = Vector3(p[1], 0, p[2]) + turn * Vector3(float(p[4]) * side, 0, 0.2)   # set in the plinth's face, at its foot
+		if p[0] == "edge":
+			CityCache.place(region, region.id, "loose_block", "loose_block", at, p[3], "",
+				"[Someone who went out this way meant to come back for these.]")
+		elif p[0] == "sanctuary":
+			CityCache.place(region, region.id, "names_hollow", "names_hollow", at, p[3], "obj_carving_sanctuary",
+				"[Gifts for those who stayed. Nobody stayed to take them.]")
+	var drain := Vector3(10.3, 0, -7.0)
+	drain.y = HeirTrials.floor_at(self, drain.x, drain.z, 1.5, 0.0) + 0.06   # its flag a finger proud of the worn floor, the ring on top
+	CityCache.place(region, region.id, "drain", "drain", drain, 0.4, "", "")
 
 
 ## A node that builds stonework at `at`, turned by `yaw`.

@@ -173,6 +173,11 @@ func _build_hearth() -> void:
 			n.set_meta("stacked", true)
 		if str(p[0]) in ["open_stone_chest", "stone_barrel"]:
 			_block(n, 0.4, float(p[1]))
+	# what the imps thought worth keeping lies under the charred barrels: a hiding place of the city (world/city/city_cache.gd)
+	var region := get_parent() as Region
+	var under := _flat(hoard + side * 0.2 - toward * 0.6)
+	if region != null and under != Vector3.INF and not abandoned:
+		CityCache.place(region, region.id, "imp_plunder", "imp_plunder_" + nest_id, under, atan2(toward.x, toward.y))
 
 
 ## A kit piece from the light copies, charred.
