@@ -2181,6 +2181,17 @@
   "_comment": "6.12.2026: own lizard skeleton from the mesh (tools/rig_lizard.py) and procedural gait (actors/enemies/lizard_gait.gd), like the spiders; the earlier animal skeleton and animations (tools/rig_beast.py) did not fit the sprawling body.",
   "lizard_proc": true
  },
+ "wyrm_crystal": {
+  "kind": "scene",
+  "scene": "res://assets/generated/beasts/crystal_wyrm.glb",
+  "scale": 8.0,
+  "tint": [1, 1, 1],
+  "keep_color": true,
+  "anims": {},
+  "loop": [],
+  "death_rot": [0, 0, 0],
+  "_comment": "12.12.2026: the user's Meshy crystal wyrm with its own spine chain (tools/rig_wyrm.py); posed from a path every frame (actors/enemies/wyrm_body.gd), no clips."
+ },
  "beast_magma_elder": {
   "kind": "scene",
   "scene": "res://assets/generated/beasts/magma_elder.glb",

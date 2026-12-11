@@ -39,7 +39,12 @@
    "notice": "[A sharp warning call]",
    "telegraph": "[A sharp warning sound]",
    "roar": "[A roar]",
-   "collapse": "[Stone crashes]"
+   "collapse": "[Stone crashes]",
+   "wyrm_rumble": "[Rumbling under the floor]",
+   "wyrm_burst": "[The floor bursts]",
+   "wyrm_call": "[A deep, grinding bellow]",
+   "wyrm_rattle": "[A dry crystal rattle]",
+   "slab_ring": "[A stone slab rings out]"
   }
  },
  "surfaces": {
@@ -59,6 +64,7 @@
   "species": {
    "skirmisher": "voice_chitter",
    "slag_spider": "voice_chitter",
+   "crystal_wyrm": "wyrm_call",
    "elder_spider": "growl_low",
    "brute": "growl_medium",
    "marsh_rat": "voice_hiss",
@@ -173,6 +179,8 @@
  },
  "max_len_default_s": 5.0,
  "max_len_s": {
+  "wyrm_rumble": 3.4,
+  "wyrm_call": 2.4,
   "paper_rustle": 0.45,
   "parchment_unroll": 0.6,
   "ui_open": 0.35,

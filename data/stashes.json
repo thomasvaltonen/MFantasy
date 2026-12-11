@@ -49,6 +49,36 @@
    "hold_s": 0.0,
    "noise": 3.0,
    "found": "[Something small has been dragging bright scraps here for a long time.]"
+  },
+  "loose_block": {
+   "label": "A stone that sits proud",
+   "prompt": "[Hold E] Work the loose stone out",
+   "hold_s": 3.0,
+   "noise": 6.0,
+   "found": "[The stone grinds out of the plinth. Behind it, wrapped in cloth gone to dust, someone's last things.]"
+  },
+  "names_hollow": {
+   "label": "The mark for those who left",
+   "prompt": "[Hold E] Press the mark for those who left",
+   "hold_s": 1.5,
+   "noise": 4.0,
+   "found": "[The marked stone gives under your hand and slides out. Behind it lie the gifts the leavers set down for those who stayed.]"
+  },
+  "drain": {
+   "label": "Flagstone with an iron ring",
+   "prompt": "[Hold E] Heave the flagstone up by its ring",
+   "hold_s": 5.0,
+   "noise": 14.0,
+   "shake": 0.1,
+   "by_size": true,
+   "found": "[The flag comes up on its ring. Down in the dry drain lies a purse that fell from a dwarf's belt long ago.]"
+  },
+  "imp_plunder": {
+   "label": "The imps' plunder",
+   "prompt": "[Hold E] Root through the plunder",
+   "hold_s": 3.5,
+   "noise": 9.0,
+   "found": "[Under the charred barrels: what the imps thought worth keeping.]"
   }
  },
  "eggs": {

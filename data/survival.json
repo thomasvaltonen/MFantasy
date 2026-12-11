@@ -173,6 +173,7 @@
   "ceiling_probe": 6.0,
   "species_tenacity": {
    "test_enemy": 1.0,
+   "crystal_wyrm": 1.0,
    "howling_goblin": 1.6,
    "cursed_goblin": 1.0,
    "hollow_eyed_goblin": 1.0,
@@ -475,6 +476,7 @@
   "_comment": "Territorial guards notice a runner earlier: the trigger range grows by runner_mult when the player moves at run speed (linear from walk speed up to run speed).",
   "runner_mult": 0.8, "statue_wake_m": 6.5,
   "statue_history_mult": 0.6,
+  "statue_behind_mult": 0.3,
   "sneak_wake_mult": 0.55,
   "kin_alarm_radius": 16.0
  },

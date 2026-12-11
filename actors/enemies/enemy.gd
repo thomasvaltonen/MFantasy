@@ -2514,7 +2514,7 @@ func forget_player() -> void:
 	_t = 0.0
 
 
-## A guardian answering the high seat (world/city/throne_seat.gd): lets go of whatever it was after, turns to the seat and kneels a while.
+## A guardian bowing to the city's heir (world/city/heir_trials.gd): lets go of whatever it was after, turns toward `seat` and kneels a while.
 var kneel_t := 0.0
 
 
@@ -2526,6 +2526,17 @@ func kneel_to(seat: Vector3, secs: float) -> void:
 	var to := seat - global_position
 	if Vector2(to.x, to.z).length() > 0.1:
 		_facing = atan2(-to.x, -to.z)
+
+
+## A sleeping guardian whose word stone was taken (world/city/guardian_heart.gd): it dies where it kneels, cold stone, without a sound
+## the others answer. Remembered as fallen like any other kill.
+func unmake() -> void:
+	if is_dead:
+		return
+	killed_by_player = true
+	dies_silently = true
+	hp = 0.0
+	_die()
 
 
 ## Turns its back on `from` and stays busy for `secs` seconds (or until disturbed).
@@ -4155,7 +4166,7 @@ func faction_id() -> String:
 ## Pelaajan asenne tälle ryhmittymälle: allied | friendly | neutral | hostile.
 func attitude() -> String:
 	if guard_mode:
-		return "allied" if ThroneSeat.commanded() else "hostile"   # the high seat has countermanded the order for the player (r4)
+		return "allied" if HeirTrials.is_heir() else "hostile"   # the city's heir is let through (r4, world/city/heir_trials.gd)
 	if is_giant or GameState.world == null or GameState.run == null:
 		return "neutral"
 	return Factions.attitude(Factions.reputation(GameState.world, faction_id(), GameState.run.form_id))

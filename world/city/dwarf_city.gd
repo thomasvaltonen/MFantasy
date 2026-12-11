@@ -13,7 +13,7 @@ const INDOORS: Array[Rect2] = [Rect2(-29.5, 31.0, 27.0, 23.5), Rect2(-1.7, -76.3
 const HISTORY := [
 	["gate", "Carving at the gate", "Dwarfs lay down their axes before an open gate. Above them: the first hall of the diggers.", "Beneath, one line cut deeper than the rest: no stranger passes armed."],
 	["court", "Carving in the courtyard", "Three rulers stand side by side. The first holds a pick, the second a hammer.", "The third has no face. The stone was left smooth on purpose."],
-	["throne", "The long relief", "The diggers go down, hall under hall, until something below them opens its eyes. At the end of the relief one of them sits a high seat like the one in this hall.", "The one on the high seat points at the stone itself, and figures rise from it and kneel."],
+	["throne", "The long relief", "The diggers go down, hall under hall, until the floor of the deepest one breaks open and something long and bright comes up through it. They flee upwards and close the city behind them.", "At the end, three marks over a door: a hammer, a closed eye, a smooth face. Beneath them one small figure comes back alone, and the guardians kneel to it."],
 	["workshop", "Carving over the work stands", "Hands shape a figure, set a word in its chest and send it to stand at a door.", "The last mark is a single command: let nothing through. No word to end it was ever cut."],
 	["sanctuary", "The list of names", "Row after row of names, each with a small mark for those who left.", "The rows stop partway across the wall, in the middle of a name."],
 	["edge", "Scratches by the way out", "Many feet, drawn small, all going one way.", "One figure is drawn alone, facing a guardian that raises its arm against it."],
@@ -53,6 +53,8 @@ var _rng := RandomNumberGenerator.new()
 var _loose: DwarfMasonry   # stonework placed in world coordinates (paving, kerbs, rubble)
 var _safe := Vector3.ZERO
 var _water_mat: StandardMaterial3D
+var sites := {}            ## the great buildings' places (from the area data)
+var _keep_out: Array[Vector3] = []
 
 
 static func spawn(r: Region) -> void:
@@ -85,7 +87,6 @@ static func keep_out(def: Dictionary) -> Array[Vector3]:
 func _ready() -> void:
 	_rng.seed = 7
 	_loose = _kit(Vector3.ZERO, 0.0)
-	var sites := {}
 	for s in plan["sites"]:
 		sites[s[0]] = _v(s[1])
 	_kit(sites["gate"] + Vector3(17.0, 0, 0), -PI * 0.5).build_gate()   # its front faces the way in
@@ -97,9 +98,6 @@ func _ready() -> void:
 	_kit(sites["throne"] - Vector3(56, 0, 0), 0.0).build_throne_hall()
 	_kit(sites["treasure"] - Vector3(94, 0, 0), 0.0).build_treasure_room()
 	_kit(sites["throne"] + Vector3(10.0, 0, 0), -PI * 0.5).build_throne()   # at the end of the hall's long axis
-	var seat := ThroneSeat.new()   # taking it countermands the guardians' order (world/city/throne_seat.gd)
-	seat.position = sites["throne"] + Vector3(10.0, 1.4, 0)
-	add_child(seat)
 	_panels()
 	_water()
 	_bridges()
@@ -112,10 +110,60 @@ func _ready() -> void:
 	for kit in get_children():
 		if kit is DwarfMasonry:
 			(kit as DwarfMasonry).combine(32.0 if kit == _loose else 0.0)
+	_keep_out = keep_out(region.def)
+	if not Wyrm.slain() and not region.decor_only:
+		Wyrm.spawn(self, region, Vector3(-27.8, 0.0, 64.5))   # the Delver, under the city (actors/enemies/wyrm.gd)
+	_trials()
 
 
 func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
+
+
+## Open ground the Delver can come up through (actors/enemies/wyrm.gd): not the dwarves' dressed stone (inside the buildings, the paved
+## courtyard and forecourts), not the water and its banks, not a raised deck or bridge; only the old floor of the cave at the city's level.
+func diggable(p: Vector3) -> bool:
+	if is_nan(p.y) or p.y < -0.8 or p.y > 1.2:
+		return false
+	if _indoors(p.x, p.z) or _at_pool(p.x, p.z):
+		return false
+	var court: Vector3 = sites.get("courtyard", Vector3.INF)
+	if court != Vector3.INF and Vector2(p.x - court.x, p.z - court.z).length() < COURT_PAVED + 1.0:
+		return false
+	if APRONS.any(func(r: Rect2) -> bool: return r.grow(0.5).has_point(Vector2(p.x, p.z))):
+		return false
+	for k in _keep_out:
+		if Vector2(p.x - k.x, p.z - k.y).length() < k.z:
+			return false
+	return true
+
+
+## The three Trials of the Heir (world/city/heir_trials.gd), one in each of the great buildings.
+func _trials() -> void:
+	var hammer := TrialStrength.new()
+	hammer.name = "TrialStrength"
+	hammer.spots = [Vector3(-17.0, 0, 41.0), Vector3(-12.0, 0, 40.5), Vector3(-14.5, 0, 45.5)]
+	add_child(hammer)
+	var runes := TrialLore.new()
+	runes.name = "TrialLore"
+	runes.spots = [Vector3(51.5, 0, -20.4), Vector3(51.5, 0, -17.2), Vector3(51.5, 0, -14.0)]
+	runes.yaw = -PI * 0.5
+	add_child(runes)
+	var quiet := TrialShadow.new()
+	quiet.name = "TrialShadow"
+	var keep_clear := [Vector3(4.3, -62.8, 1.2), Vector3(15.3, -62.8, 1.2), Vector3(4.3, -68.8, 1.2), Vector3(15.3, -68.8, 1.2),
+		Vector3(12.4, -61.8, 2.2), Vector3(1.4, -61.8, 1.8), Vector3(18.2, -61.8, 1.8), Vector3(1.4, -70.4, 1.8), Vector3(18.2, -70.4, 1.8),
+		Vector3(0.7, -59.8, 1.0), Vector3(18.9, -59.8, 1.0), Vector3(0.7, -72.3, 1.0), Vector3(18.9, -72.3, 1.0)]
+	for row in 7:
+		for col in 10:
+			var p := Vector3(1.6 + col * 1.8, 0.0, -59.6 - row * 1.8)
+			if keep_clear.any(func(k: Vector3) -> bool: return Vector2(p.x - k.x, p.z - k.y).length() < k.z):
+				continue
+			quiet.slabs.append(p)
+	quiet.doors = [Vector3(9.8, 0, -57.8), Vector3(-1.2, 0, -66.8), Vector3(20.8, 0, -66.8)]
+	quiet.altar = Vector3(9.8, 1.2, -71.0)
+	quiet.altar_top = Vector3(9.8, 0.5 / DwarfMasonry.HEIGHT + 1.42, -72.8)   # on the dais (_t(0.5)), on top of the altar
+	add_child(quiet)
 
 
 ## A node that builds stonework at `at`, turned by `yaw`.

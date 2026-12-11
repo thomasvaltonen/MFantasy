@@ -262,11 +262,83 @@ def area_arrive(rng):
     return (v * 0.4 + band_noise(n, 200, 900, rng) * 0.2) * swell * env(n, 0.1, 0.4)
 
 
+# --- The crystal wyrm (12.12.2026, r4: the Delver) -----------------------------------------------------------------------------------
+def wyrm_rumble(rng):
+    """Something big moving through the rock under you: a sub-bass swell with crumbling grit on top, 2.4-3.4 s."""
+    dur = rng.uniform(2.4, 3.4)
+    n, t = _t(dur)
+    swell = np.sin(np.clip(t / dur, 0, 1) * np.pi) ** 0.8
+    f0 = rng.uniform(28, 40)
+    sub = np.sin(TAU_ * np.cumsum(f0 + 6 * np.sin(TAU_ * 0.7 * t)) / SR)
+    rock = band_noise(n, 40, 260, rng) * (0.6 + 0.4 * np.abs(np.sin(TAU_ * rng.uniform(2, 4) * t)))
+    v = sub * 0.9 + rock * 1.3
+    grit = np.zeros(n)
+    for tt in rng.uniform(0.1, dur - 0.1, rng.integers(14, 26)):
+        c = band_noise(int(0.04 * SR), 900, 3500, rng) * np.exp(-np.arange(int(0.04 * SR)) / SR / 0.006) * rng.uniform(0.2, 0.5)
+        i = int(tt * SR)
+        grit[i:i + len(c)] += c[: n - i]
+    return (v + grit * np.std(v) * 4) * swell * env(n, 0.3, 0.6)
+
+
+def wyrm_burst(rng):
+    """The floor bursting open: a deep blow, a crack and falling stone."""
+    n, t = _t(1.6)
+    blow = _thump(t, 120, 34, 0.35) * 1.4
+    crack = band_noise(n, 300, 5000, rng) * np.exp(-t / 0.09)
+    fall = np.zeros(n)
+    for tt in np.sort(rng.uniform(0.15, 1.4, rng.integers(18, 30))):
+        c = band_noise(int(0.05 * SR), 500, 2600, rng) * np.exp(-np.arange(int(0.05 * SR)) / SR / 0.01) * rng.uniform(0.15, 0.5) * np.exp(-tt / 0.8)
+        i = int(tt * SR)
+        fall[i:i + len(c)] += c[: n - i]
+    return (blow + crack * 0.9 + fall * 2.0) * env(n, 0.002, 0.4)
+
+
+def wyrm_call(rng):
+    """Its voice: a slow, grinding bellow from a throat of stone, with a glassy scrape in it (no tones that ring)."""
+    dur = rng.uniform(1.6, 2.4)
+    n, t = _t(dur)
+    f = rng.uniform(52, 70) * (1.0 + 0.25 * np.sin(np.clip(t / dur, 0, 1) * np.pi)) * (1.0 + 0.04 * np.sin(TAU_ * 7 * t))
+    throat = np.sign(np.sin(TAU_ * np.cumsum(f) / SR)) * 0.35 + np.sin(TAU_ * np.cumsum(f) / SR)
+    throat *= band_noise(n, 60, 700, rng) * 2.5 + 0.4
+    glass = band_noise(n, 2500, 6500, rng) * (0.5 + 0.5 * np.sin(TAU_ * rng.uniform(18, 30) * t)) * 0.35
+    shape = np.minimum(1.0, t / (dur * 0.2)) * (1.0 - 0.6 * np.clip((t - dur * 0.5) / (dur * 0.5), 0, 1))
+    return (throat + glass) * shape * env(n, 0.05, 0.5)
+
+
+def wyrm_rattle(rng):
+    """The crystal plates along its neck shivering: a fast dry rattle, rising and falling (it is listening, or about to strike)."""
+    dur = rng.uniform(0.9, 1.4)
+    n, t = _t(dur)
+    v = np.zeros(n)
+    rate = rng.uniform(38, 55)
+    k = 0.0
+    while k < dur - 0.03:
+        c = click(rng, 2200, 5200, 0.002, 0.006) * rng.uniform(0.4, 1.0)
+        i = int(k * SR)
+        v[i:i + len(c)] += c[: n - i]
+        k += rng.uniform(0.6, 1.4) / rate
+    shape = np.sin(np.clip(t / dur, 0, 1) * np.pi) ** 0.6
+    return v * shape * env(n, 0.02, 0.15)
+
+
+def slab_ring(rng):
+    """A listening slab of the dwarf sanctuary struck by a foot: a hollow stone gong with a bronze ring in it, long and clear."""
+    dur = rng.uniform(1.6, 2.2)
+    n, t = _t(dur)
+    f0 = rng.uniform(310, 360)
+    v = np.zeros(n)
+    for k, (mult, amp, dec) in enumerate([(1.0, 1.0, 1.1), (2.76, 0.5, 0.7), (5.4, 0.25, 0.35), (8.9, 0.12, 0.2)]):
+        v += amp * np.sin(2 * np.pi * f0 * mult * t + rng.uniform(0, 6.28)) * np.exp(-t / dec)
+    v += band_noise(n, 200, 1200, rng) * np.exp(-t / 0.03) * 0.6   # the knock of the foot
+    return v * env(n, 0.002, 0.3)
+
+
 SYNTH = [("talk", talk, 3, 171), ("pickup_item", pickup_item, 2, 173), ("land", land, 3, 181), ("denied", denied, 1, 191),
          ("skill_ready", skill_ready, 1, 193), ("evolve_reveal", evolve_reveal, 1, 197), ("area_arrive", area_arrive, 1, 199), ("hit_flesh", hit_flesh, 3, 101), ("hit_shell", hit_shell, 3, 103), ("hit_bone", hit_bone, 3, 107), ("hit_stone", hit_stone, 3, 109),
          ("hit_spirit", hit_spirit, 3, 113), ("hit_heavy", hit_heavy, 2, 127), ("cast_fire", cast_fire, 1, 131), ("burst_fire", burst_fire, 2, 137),
          ("spit_venom", spit_venom, 2, 139), ("splash_venom", splash_venom, 2, 149), ("root_burst", root_burst, 2, 151),
-         ("summon_rise", summon_rise, 1, 157), ("blood_rush", blood_rush, 1, 163), ("voice_hiss", hiss, 5, 11), ("voice_rattle", rattle, 5, 23), ("voice_chitter", chitter, 4, 37), ("voice_grind", grind, 5, 71)]
+         ("summon_rise", summon_rise, 1, 157), ("blood_rush", blood_rush, 1, 163), ("voice_hiss", hiss, 5, 11), ("voice_rattle", rattle, 5, 23), ("voice_chitter", chitter, 4, 37), ("voice_grind", grind, 5, 71),
+         ("wyrm_rumble", wyrm_rumble, 3, 211), ("wyrm_burst", wyrm_burst, 2, 223), ("wyrm_call", wyrm_call, 3, 227), ("wyrm_rattle", wyrm_rattle, 3, 229), ("slab_ring", slab_ring, 2, 233)]
 # omista paketeista (CC0, RPG Sound Pack): käyttämättömät haamuäänet ja kovakuoriaisen puraisut
 OWNED = [
     ("voice_wraith", [(RPG + f"NPC/shade/shade{i}.wav", 1.0) for i in (3, 5, 7, 9, 11, 13)]),

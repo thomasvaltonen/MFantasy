@@ -240,6 +240,8 @@ static func pick_equipment(rng: RandomNumberGenerator, tier: int, owned: Array =
 	var weights: Array = []
 	for id in DataDB.equipment["items"]:
 		var t := int(DataDB.equipment["items"][id]["tier"])
+		if bool(DataDB.equipment["items"][id].get("unique", false)):
+			continue   # found in one place only (e.g. the word stone of r4), never as random loot
 		if t <= tier and t >= tier - 1:
 			if id in owned:
 				continue
@@ -247,7 +249,7 @@ static func pick_equipment(rng: RandomNumberGenerator, tier: int, owned: Array =
 			weights.append(2.0 if t == tier else 1.0)
 	if pool.is_empty():
 		for id in DataDB.equipment["items"]:
-			if int(DataDB.equipment["items"][id]["tier"]) <= tier:
+			if int(DataDB.equipment["items"][id]["tier"]) <= tier and not bool(DataDB.equipment["items"][id].get("unique", false)):
 				pool.append(id)
 				weights.append(1.0)
 	var total := 0.0

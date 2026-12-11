@@ -1045,6 +1045,7 @@
     "ambush"
    ]
   },
+  "crystal_wyrm": {"rank": 7, "diet": ["meat"], "prey": ["cinder_imp", "young_golem"], "active": [0, 24], "birth_per_hour": 0, "hunt_rate": 0.0, "nest_style": "none", "habitat": {"nest_type": "none", "min_shelter": 0.0}, "bio": ["burrows"]},
   "elder_spider": {
    "rank": 6,
    "diet": [

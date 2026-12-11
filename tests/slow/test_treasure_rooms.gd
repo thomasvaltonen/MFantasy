@@ -81,7 +81,12 @@ func test_mechanisms_open_the_doors_and_the_state_is_kept() -> void:
 	assert_false(v.inner_open())
 	assert_ne(lever.prompt(), "", "the bracket can be pulled")
 	lever.interact(null)
+	assert_false(v.outer_open(), "without the three seals of the heir trials the bracket does not move (world/city/heir_trials.gd)")
+	for id in HeirTrials.TRIALS:
+		Quests.set_story(GameState.world, "trial_" + id, 1.0)
+	lever.interact(null)
 	assert_true(v.outer_open(), "the bracket opens the outer door")
+	assert_true(HeirTrials.is_heir(), "opening the vault makes the player the city's heir")
 	assert_eq(lever.prompt(), "", "pulled once")
 	for st in statues:
 		var guard := 0

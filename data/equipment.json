@@ -64,7 +64,8 @@
   "hunger_rate_mult": "Hunger growth",
   "eat_heal_mult": "Eating healing",
   "noise_mult_walk": "Walking noise",
-  "mastery_gain_mult": "Mastery gain"
+  "mastery_gain_mult": "Mastery gain",
+  "guardian_hush": "Guardians wake later"
  },
  "pct": [
   "still_hide",
@@ -95,7 +96,8 @@
   "hunger_rate_mult",
   "eat_heal_mult",
   "noise_mult_walk",
-  "mastery_gain_mult"
+  "mastery_gain_mult",
+  "guardian_hush"
  ],
  "items": {
   "helm_bone": {
@@ -3289,6 +3291,26 @@
      0.58
     ]
    }
+  },
+  "word_stone": {
+   "name": "Word Stone",
+   "slot": "amulet",
+   "tier": 2,
+   "unique": true,
+   "desc": "Taken from a sleeping guardian's chest, one word cut into it, still warm. The dwarf city's guardians take you for one of their own and wake only when you are close.",
+   "effects": {
+    "guardian_hush": 0.45,
+    "max_hp_add": 4
+   },
+   "visual": {
+    "kind": "charm",
+    "shape": "tooth",
+    "color": [
+     0.55,
+     0.52,
+     0.48
+    ]
+   }
   }
  },
  "consumables": {
@@ -3368,7 +3390,8 @@
   "hunger_rate_mult": "Changes how fast hunger grows; lower is better.",
   "eat_heal_mult": "Eating heals this percentage more.",
   "noise_mult_walk": "Changes the noise of walking; lower is quieter.",
-  "mastery_gain_mult": "Your skills improve this percentage faster through use."
+  "mastery_gain_mult": "Your skills improve this percentage faster through use.",
+  "guardian_hush": "Sleeping guardians of the dwarf city wake only when you are this much closer."
  },
  "stat_help": {
   "HP": "Health: you die when it runs out.",

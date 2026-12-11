@@ -1732,6 +1732,7 @@ func _lay_asleep(e: Enemy) -> void:
 	e.dormant = true
 	e.set_meta("statue", true)
 	e.ready.connect(func() -> void: e._set_still.call_deferred(true), CONNECT_ONE_SHOT)
+	e.add_child(GuardianHeart.new())   # its word stone can be taken from behind (only the dwarf city's guardians, r4)
 
 
 ## Rajavartion jäsen (data/tribes.json `watch_against`, `watch_radius`): suuttuu, jos pelaaja tuo vartioitavan ryhmän olentoja vartion luo (Enemy._border_breach).
@@ -2460,12 +2461,16 @@ func _process(delta: float) -> void:
 			if en.has_meta("sentinel_id"):
 				wake *= _wake_factor()   # vartijan ohi ei juosta: juokseminen herättää kauempaa, hiipimällä pääsee lähemmäs
 			if en.has_meta("statue"):
-				if en.guard_mode and ThroneSeat.commanded():
-					continue   # the high seat has spoken: the sleeping guardians stay kneeling as the player passes
+				if en.guard_mode and HeirTrials.is_heir():
+					continue   # the heir passes: the sleeping guardians stay kneeling (world/city/heir_trials.gd)
 				var t: Dictionary = DataDB.survival["territory"]
 				wake = float(t["statue_wake_m"]) * _wake_factor()
 				if GameState.run != null and GameState.run.discovered.has("city_history"):
 					wake *= float(t["statue_history_mult"])   # having read the whole history, the player knows how they listen
+				if en.guard_mode:
+					if GuardianHeart.behind(en, player.global_position):
+						wake *= float(t.get("statue_behind_mult", 0.3))   # the guardians listen ahead of them: from behind one can creep close
+					wake *= maxf(0.2, 1.0 - player.mod("guardian_hush"))   # a carried word stone: they take you for one of their own
 			if en.dormant and d < wake:
 				en.wake()
 				if en.is_giant:

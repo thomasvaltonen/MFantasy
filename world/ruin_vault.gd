@@ -245,6 +245,8 @@ func pull_lever() -> void:
 	_set_flag("outer", true)
 	_sink(_outer)
 	Events.message.emit("[Stone grinds behind the wall. The slab in the doorway sinks into the floor.]", "info")
+	if region_id == "r4":
+		HeirTrials.become_heir(get_tree(), global_position)
 
 
 func statue_turned() -> void:

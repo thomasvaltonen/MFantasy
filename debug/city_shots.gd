@@ -1,7 +1,7 @@
 extends Node3D
 ## Developer tool: pictures of the dwarf city (area r4) as the game builds it, at the player's eye height, into the given folder.
-## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies [--lit] [--command]   (--lit: extra light, to judge shapes;
-## --command: take the high seat and picture the awake guardians kneeling)
+## Run: godot --path . debug/city_shots.tscn -- <folder> --no-enemies [--lit] [--heir] [--only=<prefix>]   (--lit: extra light, to judge shapes;
+## --heir: three seals and the vault opened, picture the awake guardians kneeling)
 
 ## [name, stand, look at]
 const VIEWS := [
@@ -35,6 +35,13 @@ const VIEWS := [
 	["sleep_workshop", Vector3(-15, 2.2, 36.0), Vector3(-15, 1.2, 45.0)],
 	["sleep_vault", Vector3(59.0, 2.0, 14.0), Vector3(70, 1.2, 14.0)],
 	["sleep_throne", Vector3(42.0, 2.0, -17.0), Vector3(52, 1.4, -13.0)],
+	# the Trials of the Heir (world/city/heir_trials.gd)
+	["trial_hammer", Vector3(-10.0, 2.0, 37.5), Vector3(-15.0, 0.8, 43.5)],
+	["trial_runes", Vector3(46.0, 2.2, -17.2), Vector3(51.5, 0.8, -17.2)],
+	["trial_runes_top", Vector3(50.0, 2.6, -17.2), Vector3(51.5, 1.0, -17.2)],
+	["trial_slabs", Vector3(9.8, 2.2, -57.0), Vector3(9.8, 0.0, -66.0)],
+	["trial_slabs_high", Vector3(3.0, 4.5, -58.5), Vector3(11.0, 0.0, -67.0)],
+	["trial_altar", Vector3(9.8, 2.0, -68.0), Vector3(9.8, 1.5, -72.8)],
 	# F8 11.12.2026 (camera of each report)
 	["bug_tower", Vector3(-90.7, 1.5, -8.7), Vector3(-88.5, 5.5, 0.2)],
 	["bug_perf", Vector3(-82.6, 1.6, -6.3), Vector3(-73.1, 0.1, -8.9)],
@@ -71,10 +78,14 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	var views: Array = VIEWS.duplicate()
-	if args.has("--command"):   # take the high seat (world/city/throne_seat.gd) and picture the awake guardians as they answer
-		GameState.run.discovered["obj_carving_throne"] = true
-		var seat := find_children("*", "ThroneSeat", true, false)[0] as ThroneSeat
-		seat.interact(null)
+	if args.has("--heir"):   # three seals and the vault opened (world/city/heir_trials.gd): picture the awake guardians as they bow
+		for id in HeirTrials.TRIALS:
+			Quests.set_story(GameState.world, "trial_" + id, 1.0)
+		HeirTrials.become_heir(get_tree(), Vector3(69, 0, 13.5))
+		for o in get_tree().get_nodes_in_group("enemies"):
+			var en := o as Enemy
+			if en != null and en.guard_mode and not en.dormant:
+				en.kneel_to(Vector3(69, 0, 13.5), 6.0)
 		await get_tree().create_timer(2.5).timeout
 		views = []
 		for o in get_tree().get_nodes_in_group("enemies"):
