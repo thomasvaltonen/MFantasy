@@ -87,10 +87,10 @@ static func void_step(p: Player, eff: Dictionary, scale: float) -> bool:
 	if floor_hit.is_empty() or from.distance_to(to) < 1.0 or from.y - to.y > 3.0:
 		DamageNumber.spawn(p.get_parent(), from + Vector3(0, 1.9, 0), "No footing", "avoid")
 		return false
-	AbilityFx.burst(p.get_parent(), from + Vector3(0, 0.6, 0), Color(0.35, 0.2, 0.7), 26, 3.0, 0.09)
+	Flipbook.once(p.get_parent(), "shadow_puff", p.body_height() * 2.2, from + Vector3(0, p.body_height() * 0.5, 0))
 	p.global_position = (floor_hit["position"] as Vector3) + Vector3(0, 0.1, 0)
 	p.velocity = Vector3.ZERO
-	AbilityFx.burst(p.get_parent(), p.global_position + Vector3(0, 0.6, 0), Color(0.35, 0.2, 0.7), 26, 3.0, 0.09)
+	Flipbook.once(p.get_parent(), "shadow_puff", p.body_height() * 2.2, p.global_position + Vector3(0, p.body_height() * 0.5, 0))
 	Sfx.play_at("hit_spirit", p.global_position, 0.0, 0.0, 1.8)
 	for n in p.get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy

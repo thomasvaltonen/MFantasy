@@ -30,6 +30,10 @@ func _ready() -> void:
 	player._yaw = atan2(-look.x, -look.z)
 	player.facing = player._yaw
 	await _frames(30)
+	if "--sheets" in OS.get_cmdline_user_args():
+		await _sheet_shots()
+		get_tree().quit()
+		return
 	if "--ground" in OS.get_cmdline_user_args():
 		await _ground_shots()
 		get_tree().quit()
@@ -101,6 +105,57 @@ func _ground_shots() -> void:
 		for g in get_tree().get_nodes_in_group("ground_patches"):
 			g.free()
 		await _frames(60)
+
+
+## The sprite-sheet effects: abilities run for real, then one blow on each kind of body.
+func _sheet_shots() -> void:
+	var adv: Dictionary = DataDB.survival["advantages"]
+	player._yaw += 0.35   # the goblin would otherwise stand in front of everything
+	player._pitch = -0.38
+	for run in [["cave_spider", "web", [100, 40]], ["cinder_imp", "embers", [100, 20]], ["marsh_rat", "burrow", [8, 40, 30]],
+			["grave_lich", "drain", [45, 40]], ["crystal_imp", "volley", [62, 10]], ["rattling_skeleton", "reknit", [40, 60]]]:
+		var e := _enemy(run[0], _open_spot(4.5))
+		await _frames(5)
+		e._player = player
+		e._adv_kind = run[1]
+		e.state = Enemy.S.ADV
+		e._adv_t = 0.0
+		e._adv_dir = Vector3.ZERO
+		e._art = EnemyArt.new(e)
+		e._art.begin(run[1], adv[run[1]])
+		var i := 0
+		for wait in run[2]:
+			await _frames(wait)
+			i += 1
+			await _snap("%s_%d" % [run[1], i])
+		if is_instance_valid(e):
+			e._art.clear()
+			e.free()
+		for g in get_tree().get_nodes_in_group("ground_patches"):
+			g.free()
+		await _frames(90)
+	var a := {"radius": 1.1, "hold_s": 6.0, "tick_s": 0.5}
+	GroundPatch.lay(w.region, _open_spot(4.0), "firewall", a, 0.0, "", player)
+	await _frames(25)
+	await _snap("firewall")
+	for g in get_tree().get_nodes_in_group("ground_patches"):
+		g.free()
+	Flipbook.once(w.region, "shadow_puff", 2.6, _open_spot(3.5) + Vector3(0, 0.7, 0))
+	await _frames(14)
+	await _snap("shadow_puff")
+	for species in ["rock_lizard", "cave_spider", "rattling_skeleton", "young_golem", "cursed_goblin"]:
+		var e := _enemy(species, _open_spot(2.4))
+		_freeze(e)
+		await _frames(20)
+		_hit(e, false)
+		await _frames(7)
+		await _snap("hit_%s_light" % species)
+		await _frames(60)
+		_hit(e, true)
+		await _frames(9)
+		await _snap("hit_%s_heavy" % species)
+		e.free()
+		await _frames(40)
 
 
 func _freeze(e: Enemy) -> void:

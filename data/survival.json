@@ -425,11 +425,11 @@
   "default": "flesh",
   "families": {"spider": "shell", "undead": "bone", "golem": "stone", "cursed": "spirit", "summon": "stone"},
   "materials": {
-   "flesh": {"color": [0.5, 0.05, 0.04], "count": 4, "speed": 3.4, "gravity": -11.0, "sound": "hit_flesh"},
-   "shell": {"color": [0.45, 0.62, 0.18], "count": 4, "speed": 3.2, "gravity": -11.0, "sound": "hit_shell"},
-   "bone": {"color": [0.86, 0.81, 0.66], "count": 4, "speed": 3.8, "gravity": -13.0, "sound": "hit_bone"},
-   "stone": {"color": [0.45, 0.42, 0.4], "count": 5, "speed": 3.0, "gravity": -14.0, "sound": "hit_stone"},
-   "spirit": {"color": [0.6, 0.45, 0.95], "count": 5, "speed": 2.2, "gravity": 1.5, "sound": "hit_spirit"}
+   "flesh": {"sheet": "hit_flesh", "sound": "hit_flesh"},
+   "shell": {"sheet": "hit_shell", "sound": "hit_shell"},
+   "bone": {"sheet": "hit_bone", "sound": "hit_bone"},
+   "stone": {"sheet": "hit_stone", "sound": "hit_stone"},
+   "spirit": {"sheet": "hit_spirit", "scale": 1.8, "sound": "hit_spirit"}
   }
  },
  "poise": {

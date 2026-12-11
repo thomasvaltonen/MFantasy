@@ -8,6 +8,7 @@ var eff: Dictionary
 var damage := 0.0
 var _t := 0.0
 var _next := 0.0
+var _motes: DrainMotes
 
 
 func _ready() -> void:
@@ -20,6 +21,7 @@ func _ready() -> void:
 	material_override = mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false
+	_motes = DrainMotes.on(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -36,13 +38,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if span.length() > 0.05:
 		var up := Vector3.UP if absf(span.normalized().y) < 0.95 else Vector3.RIGHT
-		var thick := 0.045 * (1.0 + 0.35 * sin(_t * 18.0))
+		var thick := 0.016 * (1.0 + 0.35 * sin(_t * 18.0))
 		global_transform = Transform3D(Basis.looking_at(span, up).scaled_local(Vector3(thick, thick, span.length())), from + span * 0.5)
 		visible = true
+		_motes.flow(from, to, delta)
 	_next -= delta
 	if _next <= 0.0:
 		_next = float(eff["tick"])
 		target.take_hit(damage, player.global_position, 0.0, true, false, false, player)
 		Events.dealt_damage.emit(damage)
 		player.vitals.heal(damage * float(eff["heal_mult"]))
-		AbilityFx.burst(get_parent(), from, EnemyArt.BLOOD, 7, 2.0, 0.07)

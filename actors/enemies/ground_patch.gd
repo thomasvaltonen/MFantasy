@@ -3,6 +3,8 @@ extends Node3D
 ## What a web or a handful of embers leaves on the floor (survival.json advantages web, embers). It outlives its maker.
 ## "firewall" is the player's own row of them (skills.json fire_wall): it burns enemies and leaves the player alone.
 
+const WEB_SPAN := 3.16   ## the web fills this fraction of its cell: side = radius * WEB_SPAN
+
 var kind := "web"
 var radius := 1.8
 var hold := 6.0
@@ -35,18 +37,12 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	if kind == "web":
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.72, 0.75, 0.8, 0.55)
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		for i in 9:   # spokes
-			var a := TAU * i / 9.0 + rng.randf_range(-0.12, 0.12)
-			_strand(mat, Vector3.ZERO, Vector3(cos(a), 0, sin(a)) * radius * rng.randf_range(0.85, 1.05))
-		for ring in [0.35, 0.65, 0.9]:
-			for i in 9:
-				var a := TAU * i / 9.0
-				var b := TAU * (i + 1) / 9.0
-				_strand(mat, Vector3(cos(a), 0, sin(a)) * radius * ring, Vector3(cos(b), 0, sin(b)) * radius * ring)
+		var web := Flipbook.spawn(self, "web_patch", 1.0, false, 22.0)   # flung as a clot, unfurls, then stays
+		web.hold_last = true
+		web.material.albedo_color = Color(0.76, 0.79, 0.85, 0.68)
+		web.rotation.y = rng.randf() * TAU
+		var turn := web.basis
+		web.drape(radius * WEB_SPAN, func(at: Vector3) -> float: return _floor_y(turn * at) + 0.06)
 	else:
 		var floor_glow := AttackZone.create(radius, PI)   # the same ground mark as the warning, now a dim burning bed
 		add_child(floor_glow)
@@ -57,10 +53,10 @@ func _ready() -> void:
 		var flames := 8 if tall else 11
 		for i in flames:
 			var a := TAU * i / float(flames) + rng.randf_range(-0.3, 0.3)
-			var size := rng.randf_range(0.8, 1.3) if tall else rng.randf_range(0.22, 0.5)
-			var flame := Flipbook.spawn(self, "fireball_loop", size, true, rng.randf_range(10.0, 16.0))
+			var size := rng.randf_range(1.8, 2.6) if tall else rng.randf_range(0.55, 1.1)
+			var flame := Flipbook.spawn(self, "ground_flame", size, true, rng.randf_range(11.0, 16.0)).stand()
 			var at := Vector3(cos(a), 0, sin(a)) * radius * rng.randf_range(0.15, 0.85)
-			flame.position = at + Vector3(0, _floor_y(at) + size * 0.35, 0)
+			flame.position = at + Vector3(0, _floor_y(at), 0)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.5, 0.15)
 		light.light_energy = 1.6
@@ -68,26 +64,6 @@ func _ready() -> void:
 		light.position.y = 0.6
 		add_child(light)
 	Sfx.play_at("splash_venom" if kind == "web" else "burst_fire", global_position, 2.0, 0.1)
-
-
-## A silk thread in short pieces, each end resting on the floor under it.
-func _strand(mat: Material, from: Vector3, to: Vector3) -> void:
-	var pieces := 4
-	var last := from + Vector3(0, _floor_y(from) + 0.05, 0)
-	for i in range(1, pieces + 1):
-		var flat := from.lerp(to, float(i) / pieces)
-		var next := flat + Vector3(0, _floor_y(flat) + 0.05, 0)
-		var span := next - last
-		if span.length() > 0.02:
-			var box := BoxMesh.new()
-			box.size = Vector3(0.016, 0.008, span.length())
-			var m := MeshInstance3D.new()
-			m.mesh = box
-			m.material_override = mat
-			m.transform = Transform3D(Basis.looking_at(span, Vector3.UP), last + span * 0.5)
-			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(m)
-		last = next
 
 
 ## Floor height under a spot in the patch, relative to its centre (flat where nothing is found).

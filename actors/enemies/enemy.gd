@@ -2003,7 +2003,10 @@ func _clear_blink_mark() -> void:
 func _do_blink() -> void:
 	_clear_blink_mark()
 	if _blink_to != Vector3.INF:
+		var puff := body_height * 2.2
+		Flipbook.once(get_parent(), "shadow_puff", puff, global_position + Vector3(0, body_height * 0.5, 0))
 		global_position = _blink_to + Vector3(0, 0.05, 0)
+		Flipbook.once(get_parent(), "shadow_puff", puff, global_position + Vector3(0, body_height * 0.5, 0))
 		velocity = Vector3.ZERO
 		Sfx.play_at("voice_chitter", _blink_to, 2.0, 0.2)
 	_blink_to = Vector3.INF

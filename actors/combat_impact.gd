@@ -25,9 +25,11 @@ static func hit(target: Enemy, from_pos: Vector3, heavy: bool, lethal: bool) -> 
 	host.add_child(fx)
 	fx.global_position = at
 	var strength := 2.0 if lethal else (1.5 if heavy else 1.0)
-	var rgb: Array = mat["color"]
 	var size := clampf(target.body_height * 0.024, 0.03, 0.065)
-	fx._burst(Color(rgb[0], rgb[1], rgb[2]), int(float(mat["count"]) * strength), away, float(mat["speed"]) * (1.0 + 0.2 * strength), size, float(mat["gravity"]))
+	var side := clampf(target.body_height * 1.3, 1.4, 2.6) * (0.5 + 0.5 * strength) * float(mat.get("scale", 1.0))
+	var camera := host.get_viewport().get_camera_3d()
+	var front := (camera.global_position - at).normalized() * target.body_radius * 0.6 if camera != null else Vector3.ZERO
+	Flipbook.once(fx, str(mat["sheet"]), side, at + front, 24.0)
 	if heavy or lethal:
 		fx._sparks(away, int(2 * strength), size)
 	fx.get_tree().create_timer(LIFE, false).timeout.connect(fx.queue_free)
@@ -36,23 +38,6 @@ static func hit(target: Enemy, from_pos: Vector3, heavy: bool, lethal: bool) -> 
 	Sfx.play_at(str(mat["sound"]), at, quiet + (2.0 if heavy or lethal else 0.0), 0.03)
 	if heavy or lethal:
 		Sfx.play_at("hit_heavy", at, 2.0 if lethal else 0.0, 0.05)
-
-
-func _burst(color: Color, count: int, away: Vector3, speed: float, size: float, gravity: float) -> void:
-	var p := _particles(count, 0.4)
-	p.direction = (away + Vector3.UP * 0.5).normalized()
-	p.spread = 50.0
-	p.initial_velocity_min = speed * 0.4
-	p.initial_velocity_max = speed
-	p.gravity = Vector3(0, gravity, 0)
-	p.particle_flag_align_y = true
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.4
-	var mesh := PrismMesh.new()   # faceted shards, like the rest of the world
-	mesh.size = Vector3(size * 1.3, size * 1.6, size * 0.6)
-	mesh.material = _unshaded(color)
-	p.mesh = mesh
-	p.emitting = true
 
 
 ## Short bright streaks at the point of contact, so the instant of the blow reads even in the dark.

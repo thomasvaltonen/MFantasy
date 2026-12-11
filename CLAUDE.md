@@ -190,6 +190,8 @@ Semirealistinen 3D-toimintaroolipeli, jossa heikoin goblin kasvaa selviytymisen,
 
 - **Hullujen torni viimeistelty (11.12., pelitestaamatta):** alueen nimi The Mad Tower; huoneissa kirottujen jäljet (`room_features.json` r5: laskuviirut, maalatut silmät, pinotut kivet, hiillokset; Counting Wall täynnä laskuja, laella valokiila); nousun juurella uusi eliitti The Howler (iso, huutaa muut apuun ja loikkaa); Cursed Goblin loikkaa; tehtävä "The count" alkaa juurelta ja palkitsee laella itsestään (2 taitopistettä + varuste).
 
+- **Kykyjen ja osumien sprite-animaatiot (11.12., pelitestaamatta):** 14 Codex-arkkia: verkko (lattiaan mukautuva), maaliekit (hiillos, Fire Wall), kaivautumisen kumpu ja multapurkaus, luukasan liike, imun helmet langalla, pyörivät kristallisirpaleet ja niiden hajoaminen, katoamisen varjopöllähdys (blink, Void Step) ja viisi osumaa materiaaleittain (korvaavat särmiöhiukkaset). `world/flipbook.gd` (`stand`, `drape`, `once`), kuvat `debug/ability_shot.tscn -- <kansio> --sheets`.
+
 ## 9. Avoimet tehtävät (prioriteettijärjestyksessä)
 - **Luola tuotantotasoon (käyttäjä 10.12.), järjestys:** (1) r4:n rauniot (suurin osa tehty; avoin: oikotie takaisin, sukukalleus, proppitarkistuksen r4-lähtötaso), (2) vihollisten kyvyt koko luolaan, (3) pelaajan eteneminen: evoluutiot ja taidot, (4) goblinitorni ja hullut goblinit, (5) koko luolan viimeistelykierros. Eteneminen ilman välikysymyksiä. **11.12.:** viimeistely alue kerrallaan on käynnissä (käyttäjä: ennen taikareitin muotoja ja taitoja).
 
