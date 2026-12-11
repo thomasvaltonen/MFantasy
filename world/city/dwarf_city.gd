@@ -111,7 +111,7 @@ func _ready() -> void:
 		if kit is DwarfMasonry:
 			(kit as DwarfMasonry).combine(32.0 if kit == _loose else 0.0)
 	_keep_out = keep_out(region.def)
-	if not Wyrm.slain() and not region.decor_only:
+	if not Wyrm.slain() and not DeepSeal.sealed() and not region.decor_only:
 		Wyrm.spawn(self, region, Vector3(-27.8, 0.0, 64.5))   # the Delver, under the city (actors/enemies/wyrm.gd)
 	_trials()
 	_caches()

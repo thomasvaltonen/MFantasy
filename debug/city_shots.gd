@@ -41,6 +41,7 @@ const VIEWS := [
 	["trial_runes_top", Vector3(50.0, 2.6, -17.2), Vector3(51.5, 1.0, -17.2)],
 	["trial_slabs", Vector3(9.8, 2.2, -57.0), Vector3(9.8, 0.0, -66.0)],
 	["trial_slabs_high", Vector3(3.0, 4.5, -58.5), Vector3(11.0, 0.0, -67.0)],
+	["trial_seal", Vector3(96.5, 1.7, 14.2), Vector3(100.5, 1.3, 13.5)],
 	["trial_altar", Vector3(9.8, 2.0, -68.0), Vector3(9.8, 1.5, -72.8)],
 	# the city's hiding places (world/city/city_cache.gd)
 	["cache_edge", Vector3(-17.69, 1.4, 21.58), Vector3(-15.43, 0.4, 22.87)],

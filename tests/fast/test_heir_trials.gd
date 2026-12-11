@@ -62,3 +62,18 @@ func test_listening_slab_puts_the_altar_out() -> void:
 	t._armed = true
 	t.touch_altar()
 	assert_true(HeirTrials.passed("shadow"))
+
+
+func test_deep_seal_turns_only_for_the_heir() -> void:
+	var seal := DeepSeal.new()
+	add_child_autofree(seal)
+	assert_eq(seal.prompt(), "", "not the heir: the wheel does not answer")
+	seal.interact(null)
+	assert_false(DeepSeal.sealed())
+	for id in HeirTrials.TRIALS:
+		Quests.set_story(GameState.world, "trial_" + id, 1.0)
+	HeirTrials.become_heir(get_tree(), Vector3.ZERO)
+	assert_ne(seal.prompt(), "")
+	seal.interact(null)
+	assert_true(DeepSeal.sealed(), "the heir closes the deep")
+	assert_eq(seal.prompt(), "", "once")

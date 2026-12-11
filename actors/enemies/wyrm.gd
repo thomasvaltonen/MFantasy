@@ -115,6 +115,7 @@ func _ready() -> void:
 			_glow_mats.append(m)
 	holder.visible = false
 	_set_group(false)
+	add_to_group("delver")
 	if _em.ap != null:
 		_em.ap.active = false
 	_rest_t = 6.0
@@ -303,6 +304,10 @@ func _tick_deep(delta: float) -> void:
 	if _hear_t > 0.0:
 		return
 	_hear_t = 0.4
+	if DeepSeal.sealed():
+		return   # the deep is closed (world/city/deep_seal.gd)
+	if _debut():
+		return
 	if _sense(true):
 		return
 	if _rest_t <= 0.0:
@@ -323,6 +328,54 @@ func _sense(loud_only: bool) -> bool:
 	if e != null:
 		prey = e
 		_travel_to(e.global_position, "prey")
+		return true
+	return false
+
+
+var _debut_tried := false
+
+
+## The deep seal has been turned (world/city/deep_seal.gd): wherever it is, it goes down and stays down.
+func seal_away() -> void:
+	if mode == M.DEAD:
+		return
+	prey = null
+	if mode in [M.DEEP, M.TRAVEL]:
+		_go(M.DEEP)
+	else:
+		_dive_after(Vector3.INF, "")
+
+
+## The first time the player walks out onto the city's bare floor, it shows itself: it comes up a little way ahead of them, in view, takes
+## nothing, listens and goes down again. Once (story mark `delver_seen`); a player who has already met it is not shown again.
+func _debut() -> bool:
+	if _debut_tried or not _player_alive() or GameState.world == null:
+		return false
+	if float((GameState.world.flags.get("story", {}) as Dictionary).get(STORY_SEEN, 0.0)) >= 1.0:
+		_debut_tried = true
+		return false
+	var p := _player.global_position
+	if not diggable(p) or p.x < -70.0:   # past the gate and the first stretch of road, out on the open floor
+		return false
+	var cam := get_viewport().get_camera_3d()
+	var fwd := -cam.global_transform.basis.z if cam != null else Vector3.FORWARD
+	fwd.y = 0.0
+	if fwd.length() < 0.1:
+		return false
+	fwd = fwd.normalized()
+	for d in [16.0, 14.0, 18.0, 12.0]:
+		var spot := _nearest_spot(p + fwd * float(d), 5.0)
+		if spot == Vector3.INF or spot.distance_to(p) < 10.0:
+			continue
+		_debut_tried = true
+		head = spot + Vector3.DOWN * DEPTH - fwd * 6.0
+		trail = PackedVector3Array()
+		for i in int(body.length_world() / TRAIL_STEP) + 4:
+			trail.append(head + Vector3.DOWN * (TRAIL_STEP * i))
+		target_kind = "roam"
+		_begin_breach(spot)
+		get_tree().create_timer(9.0).timeout.connect(func() -> void:
+			Events.message.emit("[On the dwarves' dressed stone, inside their buildings and on their paving, your steps do not carry down to it.]", "info"))
 		return true
 	return false
 
@@ -481,7 +534,9 @@ func _dive_done() -> void:
 	trail = PackedVector3Array()
 	for i in int(body.length_world() / TRAIL_STEP) + 4:
 		trail.append(hole + Vector3.DOWN * (DEPTH + TRAIL_STEP * i))
-	if target != Vector3.INF and target_kind != "":
+	if DeepSeal.sealed():
+		_go(M.DEEP)
+	elif target != Vector3.INF and target_kind != "":
 		_go(M.TRAVEL)
 	elif randf() < 0.4 + 0.12 * level():
 		_roam()

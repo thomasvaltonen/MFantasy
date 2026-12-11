@@ -1,7 +1,7 @@
 extends Node
 ## Developer tool: the Delver in r4 (actors/enemies/wyrm.gd). Checks where it may come up, then lets it hunt a walking player on open
 ## ground and prints its modes; windowed, it also saves pictures of the hunt into the folder given.
-## godot [--headless] --path . debug/wyrm_probe.tscn -- [<folder>] [level]
+## godot [--headless] --path . debug/wyrm_probe.tscn -- [<folder>] [level] [debut]
 
 var _cam: Camera3D
 var _out := ""
@@ -56,7 +56,8 @@ func _ready() -> void:
 		_cam.current = true
 		_cam.global_position = stand + Vector3(-12, 5, 10)
 		_cam.look_at(stand + Vector3(0, 3, 0))
-	wyrm._travel_to(stand, "player")
+	if not args.has("debut"):   # "debut": let it find the player by itself (its first appearance)
+		wyrm._travel_to(stand, "player")
 	var last := -1
 	var t := 0.0
 	var taken := [0.0]

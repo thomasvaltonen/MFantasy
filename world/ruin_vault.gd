@@ -98,6 +98,10 @@ func _ready() -> void:
 		st.position = Vector3(-STATUE_X if i == 0 else STATUE_X, 0.0, STATUE_Z)
 		add_child(st)
 		_statues.append(st)
+	if region_id == "r4":   # the deep seal on the pedestal behind the chest (world/city/deep_seal.gd)
+		var seal := DeepSeal.new()
+		seal.position = Vector3(0.0, 0.9 + 0.45, 25.5)
+		add_child(seal)
 	var glow := OmniLight3D.new()   # embers in the vault's braziers: the only light (cold everywhere else)
 	glow.light_color = Color(1.0, 0.55, 0.25)
 	glow.light_energy = 1.3
