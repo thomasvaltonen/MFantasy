@@ -123,7 +123,9 @@ func _scored_stone(rng: RandomNumberGenerator) -> Node3D:
 		var m := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = Vector3(0.028, rng.randf_range(0.14, 0.26), 0.012)
-		m.mesh = box
+		var scored := ArrayMesh.new()   # part of the stone, not a stand-in shape
+		scored.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, box.get_mesh_arrays())
+		m.mesh = scored
 		m.material_override = cut
 		var front := i < 7
 		var col := i % 4 if front else (i - 7) % 3
