@@ -1,7 +1,7 @@
 {
  "r1": {
   "X": [
-   {"type": "lava", "at": [0, 0], "radius": 1.6, "cracks": 5, "pile": true}
+   {"type": "vent", "at": [0, 0], "radius": 1.4, "height": 1.0, "cracks": 6}
   ],
   "G": [
    {"type": "scatter", "at": [3.8, 1.5], "role": "bone_pile", "count": 2, "radius": 0.6, "size": 0.6}
@@ -11,14 +11,30 @@
   ],
   "M": [
    {"type": "scatter", "at": [0, 1], "role": "pebble", "count": 14, "radius": 4, "size": 0.45},
-   {"type": "lava", "at_xz": [45.5, 29.0], "radius": 1.9, "cracks": 7},
-   {"type": "lava", "at_xz": [52.0, 21.0], "radius": 2.4, "cracks": 8},
-   {"type": "lava", "at_xz": [55.0, 14.0], "radius": 2.0, "cracks": 6},
-   {"type": "lava", "at_xz": [54.5, 3.5], "radius": 2.6, "cracks": 8},
-   {"type": "lava_stream", "at_xz": [45.5, 29.0], "to_xz": [52.0, 21.0], "width": 0.8},
+   {"type": "lava", "at_xz": [45.5, 29.0], "radius": 1.9, "cracks": 7, "crust": 0.6},
+   {"type": "lava", "at_xz": [52.0, 21.0], "radius": 2.4, "cracks": 8, "crust": 0.6},
+   {"type": "lava", "at_xz": [55.0, 14.0], "radius": 2.0, "cracks": 6, "crust": 0.6},
+   {"type": "lava", "at_xz": [54.5, 3.5], "radius": 2.6, "cracks": 8, "crust": 0.6},
    {"type": "lava_stream", "at_xz": [52.0, 21.0], "to_xz": [55.0, 14.0], "width": 0.9},
    {"type": "lava_stream", "at_xz": [55.0, 14.0], "to_xz": [54.5, 3.5], "width": 0.9},
-   {"type": "lava_stream", "at_xz": [55.0, 14.0], "to_xz": [59.0, 15.5], "width": 0.7}
+   {"type": "lava_stream", "at_xz": [55.0, 14.0], "to_xz": [59.0, 15.5], "width": 0.7},
+   {"type": "terrace", "at_xz": [48.5, 24.5], "y": 7.0, "toward_xz": [52.0, 21.5], "steps": 4, "width": 4.0, "depth": 4.0, "rise": 0.5, "fall": true, "eggs": 2},
+   {"type": "lava_stream", "at_xz": [50.2, 23.0], "to_xz": [52.0, 21.0], "width": 0.8},
+   {"type": "clutch", "at_xz": [49.5, 19.5], "count": 5},
+   {"type": "clutch", "at_xz": [50.5, 17.0], "count": 4},
+   {"type": "clutch", "at_xz": [54.5, 22.5], "count": 6},
+   {"type": "vent", "at_xz": [58.5, 11.5], "radius": 1.1, "height": 0.9},
+   {"type": "vent", "at_xz": [52.5, 12.5], "radius": 0.9, "height": 0.7},
+   {"type": "vent", "at_xz": [57.5, 18.0], "radius": 1.0, "height": 0.8},
+   {"type": "clutch", "at_xz": [56.0, 10.0], "count": 5},
+   {"type": "terrace", "at_xz": [61.0, 3.0], "y": 7.0, "toward_xz": [55.5, 3.5], "steps": 3, "width": 5.0, "depth": 5.0, "rise": 0.45, "fall": true, "eggs": 3},
+   {"type": "lava_stream", "at_xz": [58.3, 3.2], "to_xz": [56.5, 3.4], "width": 0.7},
+   {"type": "terrace", "at_xz": [46.5, -3.5], "y": 7.5, "toward_xz": [51.5, -1.0], "steps": 4, "width": 4.5, "depth": 5.0, "rise": 0.5, "fall": true, "eggs": 2},
+   {"type": "lava_stream", "at_xz": [48.9, -2.3], "to_xz": [52.5, 1.5], "width": 0.7},
+   {"type": "vent", "at_xz": [53.5, -4.5], "radius": 0.8, "height": 0.6},
+   {"type": "vent", "at_xz": [58.0, -3.5], "radius": 1.0, "height": 0.8},
+   {"type": "clutch", "at_xz": [56.5, -1.0], "count": 5},
+   {"type": "clutch", "at_xz": [50.5, 6.0], "count": 4}
   ]
  },
  "r5": {
@@ -131,13 +147,20 @@
    {"type": "threads", "at": [0, 0], "count": 14, "radius": 8.0}
   ],
   "V": [
-   {"type": "lava", "at_xz": [46.0, -41.0], "radius": 2.0, "cracks": 6},
-   {"type": "lava", "at_xz": [41.0, -37.0], "radius": 2.2, "cracks": 7},
-   {"type": "lava", "at_xz": [38.0, -32.0], "radius": 2.6, "cracks": 8},
-   {"type": "lava", "at_xz": [35.0, -27.5], "radius": 1.8, "cracks": 6},
-   {"type": "lava_stream", "at_xz": [46.0, -41.0], "to_xz": [41.0, -37.0], "width": 0.8},
-   {"type": "lava_stream", "at_xz": [41.0, -37.0], "to_xz": [38.0, -32.0], "width": 0.9},
-   {"type": "lava_stream", "at_xz": [38.0, -32.0], "to_xz": [35.0, -27.5], "width": 0.9}
+   {"type": "lava", "y": 17.0, "at_xz": [46.0, -41.0], "radius": 2.0, "cracks": 6},
+   {"type": "lava", "y": 17.0, "at_xz": [41.0, -37.0], "radius": 2.2, "cracks": 7},
+   {"type": "lava", "y": 17.0, "at_xz": [38.0, -32.0], "radius": 2.6, "cracks": 8},
+   {"type": "lava", "y": 17.0, "at_xz": [35.0, -27.5], "radius": 1.8, "cracks": 6},
+   {"type": "lava_stream", "y": 17.0, "at_xz": [46.0, -41.0], "to_xz": [41.0, -37.0], "width": 0.8},
+   {"type": "lava_stream", "y": 17.0, "at_xz": [41.0, -37.0], "to_xz": [38.0, -32.0], "width": 0.9},
+   {"type": "lava_stream", "y": 17.0, "at_xz": [38.0, -32.0], "to_xz": [35.0, -27.5], "width": 0.9},
+   {"type": "terrace", "at_xz": [45.5, -43.5], "y": 17.0, "toward_xz": [40.0, -38.0], "steps": 3, "width": 4.0, "depth": 4.5, "rise": 0.45, "fall": true, "eggs": 2},
+   {"type": "vent", "at_xz": [33.0, -41.5], "y": 17.0, "radius": 1.0, "height": 0.8},
+   {"type": "vent", "at_xz": [42.5, -34.5], "y": 17.0, "radius": 0.9, "height": 0.7},
+   {"type": "vent", "at_xz": [32.0, -27.0], "y": 17.0, "radius": 0.8, "height": 0.6},
+   {"type": "clutch", "at_xz": [37.0, -40.0], "y": 17.0, "count": 5},
+   {"type": "clutch", "at_xz": [40.5, -33.0], "y": 17.0, "count": 4},
+   {"type": "clutch", "at_xz": [34.0, -37.0], "y": 17.0, "count": 5}
   ],
   "X": [
    {"type": "trip_web", "at_xz": [-32.48, -26.21], "width": 5.5, "height": 2.8, "tribe": "g2"},

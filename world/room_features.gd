@@ -43,7 +43,7 @@ func _build(space: Dictionary, parts: Array, seed_v: int) -> void:
 func _spot(p: Dictionary, key: String) -> Vector3:
 	if p.has(key + "_xz"):
 		var xz: Array = p[key + "_xz"]
-		return _drawn_floor(float(xz[0]), float(xz[1]))
+		return _drawn_floor(float(xz[0]), float(xz[1]), float(p.get("y", -INF)))   # "y": search down from there (a floor above the hall centre)
 	return _floor(p[key])
 
 
@@ -76,7 +76,7 @@ var _tris: Array = []   ## [TriangleMesh, AABB] of the cave chunks under this ro
 func _surfaces() -> Array:
 	if not _tris.is_empty():
 		return _tris
-	var reach := AABB(_centre - Vector3(18, 40, 18), Vector3(36, 60, 36))
+	var reach := AABB(_centre - Vector3(32, 40, 32), Vector3(64, 60, 64))   # world-placed features (at_xz) may lie well outside the hall
 	for n in region.cave.get_children():
 		var mi := n as MeshInstance3D
 		if mi == null or mi.mesh == null or not mi.get_aabb().intersects(reach):
@@ -347,7 +347,7 @@ func _lava(p: Dictionary) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ring_k := [0.0, 0.45, 0.8, 1.0]
-	var ring_c := [Color(1.0, 0.82, 0.3), Color(1.0, 0.55, 0.1), Color(0.9, 0.24, 0.04), Color(0.4, 0.06, 0.02)]
+	var ring_c := [Color(1.0, 0, 0), Color(0.95, 0, 0), Color(0.6, 0, 0), Color(0.0, 0, 0)]   # COLOR.r: hot middle to cooled rim (world/lava_flow.gdshader)
 	var pts: Array = []
 	for r in ring_k.size():
 		var row: Array = []
@@ -378,33 +378,20 @@ func _lava(p: Dictionary) -> void:
 	var level := f.y + 0.06
 	var glow := MeshInstance3D.new()
 	glow.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
+	glow.material_override = _lava_mat(false, 0.0, float(p.get("crust", 0.55)))
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(glow)
+	var mat := StandardMaterial3D.new()   # the cracks
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	glow.material_override = mat
-	add_child(glow)
-	# dark crust plates drifting on it, and a few bright bubbles
-	for i in 9:
+	if bool(p.get("steam", radius > 2.2)):
+		_steam(f + Vector3(radius * 0.3, 0.1, 0), 0.8)
+	# a few heavier crust plates riding on it
+	for i in 4:
 		var a3 := _rng.randf() * TAU
 		var d := radius * 0.6 * sqrt(_rng.randf())
 		_rock(_rock_mesh(_rng.randf_range(0.14, 0.3), _rng.randf_range(0.1, 0.22), 0.06, 0.8, 0.3, 7, true), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(f.x + cos(a3) * d, level + 0.02, f.z + sin(a3) * d)))
-	var bubble := StandardMaterial3D.new()
-	bubble.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bubble.albedo_color = Color(1.0, 0.8, 0.25)
-	for i in 4:
-		var b := MeshInstance3D.new()
-		var sph := SphereMesh.new()
-		sph.radius = _rng.randf_range(0.08, 0.16)
-		sph.height = sph.radius * 1.2
-		sph.radial_segments = 6
-		sph.rings = 3
-		b.mesh = sph
-		b.material_override = bubble
-		var a4 := _rng.randf() * TAU
-		var d2 := radius * 0.4 * sqrt(_rng.randf())
-		b.position = Vector3(f.x + cos(a4) * d2, level + 0.04, f.z + sin(a4) * d2)
-		add_child(b)
 	# the rim: dark stones set round the edge, the crust piled up where it cooled
 	for i in range(0, rim, 2):
 		var out: Vector2 = (shape[i] as Vector2) * 1.1
@@ -421,7 +408,7 @@ func _lava(p: Dictionary) -> void:
 		var dir := Vector2(cos(a5), sin(a5))
 		var at := Vector2(f.x, f.z) + dir * radius * 0.95
 		var prev := Vector3(at.x, level, at.y)
-		var width := 0.12
+		var width := 0.07
 		var bend := _rng.randf_range(-0.22, 0.22)   # a steady curve rather than random zigzags
 		for s in _rng.randi_range(6, 11):
 			dir = dir.rotated(bend + _rng.randf_range(-0.12, 0.12))
@@ -432,7 +419,7 @@ func _lava(p: Dictionary) -> void:
 			var next := Vector3(at.x, g.y + 0.04, at.y)
 			var side := Vector3(-dir.y, 0.0, dir.x) * width * 0.5
 			for v in [prev - side, prev + side, next + side, prev - side, next + side, next - side]:
-				crack.set_color(Color(1.0, 0.4, 0.07, 1.0).lerp(Color(0.5, 0.1, 0.03), clampf(1.0 - width / 0.12, 0.0, 1.0)))
+				crack.set_color(Color(0.85, 0.24, 0.03, 1.0).lerp(Color(0.45, 0.09, 0.03), clampf(1.0 - width / 0.07, 0.0, 1.0)))
 				crack.add_vertex(v)
 			prev = next
 			width *= 0.88
@@ -465,14 +452,17 @@ func _lava_stream(p: Dictionary) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var prev_l := Vector3.INF
 	var prev_r := Vector3.INF
-	var prev_cl := Vector3.INF
-	var prev_cr := Vector3.INF
+	var prev_v := 0.0
+	var run := 0.0
+	var prev_c := Vector2(a.x, a.z)
 	var last_y := a.y
 	var lights := 0
 	for i in steps + 1:
 		var t := float(i) / float(steps)
 		var sway := sin(t * PI * bend + ph) * total * 0.06 * sin(t * PI)   # a lazy meander, ends pinned to the pools
 		var c := Vector2(a.x, a.z) + dir0 * total * t + norm * sway
+		run += c.distance_to(prev_c)
+		prev_c = c
 		var g := _drawn_floor(c.x, c.y)
 		if g.y == -INF or absf(g.y - last_y) > 0.55:
 			prev_l = Vector3.INF
@@ -482,19 +472,11 @@ func _lava_stream(p: Dictionary) -> void:
 		var y := g.y + 0.07
 		var pl := Vector3(c.x + norm.x * w * 0.5, y, c.y + norm.y * w * 0.5)
 		var pr := Vector3(c.x - norm.x * w * 0.5, y, c.y - norm.y * w * 0.5)
-		var cl := Vector3(c.x + norm.x * w * 0.22, y + 0.012, c.y + norm.y * w * 0.22)
-		var cr := Vector3(c.x - norm.x * w * 0.22, y + 0.012, c.y - norm.y * w * 0.22)
 		if prev_l != Vector3.INF:
-			for v in [[prev_l, 0], [pl, 0], [pr, 0], [prev_l, 0], [pr, 0], [prev_r, 0]]:
-				st.set_color(Color(0.62, 0.12, 0.03))
-				st.add_vertex(v[0])
-			for v in [[prev_cl, 0], [cl, 0], [cr, 0], [prev_cl, 0], [cr, 0], [prev_cr, 0]]:
-				st.set_color(Color(1.0, 0.62, 0.14))
-				st.add_vertex(v[0])
+			_ribbon_quad(st, prev_l, prev_r, pl, pr, prev_v, run)
 		prev_l = pl
 		prev_r = pr
-		prev_cl = cl
-		prev_cr = cr
+		prev_v = run
 		if i % 12 == 6 and lights < 3:
 			lights += 1
 			_motes(Vector3(c.x, y + 0.5, c.y), Vector3(0.35, 0.35, 0.35), Color(1.0, 0.5, 0.15), Vector3(0, 0.4, 0), 4, 0.02)
@@ -503,11 +485,8 @@ func _lava_stream(p: Dictionary) -> void:
 		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = mat
+	mi.material_override = _lava_mat(true, 0.35, 0.35)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	var mid := _spot({"at_xz": [(a.x + b.x) * 0.5, (a.z + b.z) * 0.5]}, "at")
 	if mid.y != -INF:
@@ -569,7 +548,7 @@ func _lava_pile(p: Dictionary, f: Vector3, radius: float) -> void:
 			var next := Vector3(at.x, g.y + 0.04, at.y)
 			var side := Vector3(-dir.y, 0.0, dir.x) * width * 0.5
 			for v in [prev - side, prev + side, next + side, prev - side, next + side, next - side]:
-				crack.set_color(Color(1.0, 0.4, 0.07).lerp(Color(0.5, 0.1, 0.03), clampf(1.0 - width / 0.1, 0.0, 1.0)))
+				crack.set_color(Color(0.85, 0.24, 0.03).lerp(Color(0.5, 0.1, 0.03), clampf(1.0 - width / 0.1, 0.0, 1.0)))
 				crack.add_vertex(v)
 			prev = next
 			width *= 0.88
@@ -598,6 +577,441 @@ func _lava_light(f: Vector3, radius: float) -> void:
 	flicker.tween_property(light, "light_energy", 2.5, 0.9).set_trans(Tween.TRANS_SINE)
 	flicker.tween_property(light, "light_energy", 1.6, 1.3).set_trans(Tween.TRANS_SINE)
 	_motes(f + Vector3(0, 1.2, 0), Vector3(radius * 0.6, 0.6, radius * 0.6), Color(1.0, 0.5, 0.15), Vector3(0, 0.5, 0), 18, 0.03)
+
+
+# --- the magma gecko habitat (12.12.2026, after the user's reference sheet docs/plans/world/Magma/Magma_Env_Ref.jpeg) ---------------
+# Stepped basalt ledges with lava falling down them, steaming crater vents, glowing egg clutches and moving crusted lava.
+
+const LAVA_SHADER := preload("res://world/lava_flow.gdshader")
+const SMOKE_TEX := preload("res://assets/vfx/smoke_particle.png")
+
+
+var _basalt: StandardMaterial3D
+
+
+## Dark, matte basalt for the ledges and cones: stands out from the warm cave floor, facets catch the lava's light.
+func _basalt_rock(mesh: ArrayMesh, xf: Transform3D) -> void:
+	if _basalt == null:
+		_basalt = StandardMaterial3D.new()
+		_basalt.albedo_color = Color(0.16, 0.13, 0.125)
+		_basalt.roughness = 0.95
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = _basalt
+	m.transform = xf
+	add_child(m)
+
+
+func _lava_mat(along_uv: bool, speed: float, crust: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = LAVA_SHADER
+	m.set_shader_parameter("along_uv", along_uv)
+	m.set_shader_parameter("speed", speed)
+	m.set_shader_parameter("crust", crust)
+	m.set_shader_parameter("drift", Vector2(_rng.randf_range(-0.05, 0.05), _rng.randf_range(-0.05, 0.05)))
+	return m
+
+
+## One quad of a lava ribbon: UV x across (0 left, 1 right), y along in metres; COLOR.r = 1 (hot).
+func _ribbon_quad(st: SurfaceTool, pl: Vector3, pr: Vector3, nl: Vector3, nr: Vector3, v0: float, v1: float) -> void:
+	for q in [[pl, 0.0, v0], [nl, 0.0, v1], [nr, 1.0, v1], [pl, 0.0, v0], [nr, 1.0, v1], [pr, 1.0, v0]]:
+		st.set_color(Color(1, 0, 0))
+		st.set_uv(Vector2(q[1], q[2]))
+		st.add_vertex(q[0])
+
+
+## Steam or smoke rising in a slow grey column (no light of its own).
+func _steam(at: Vector3, size: float) -> void:
+	var p := CPUParticles3D.new()
+	p.position = at
+	p.amount = int(5 + 5 * size)
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.anim_offset_max = 1.0
+	p.direction = Vector3.UP
+	p.spread = 8.0
+	p.initial_velocity_min = 0.35 * size + 0.2
+	p.initial_velocity_max = 0.55 * size + 0.3
+	p.gravity = Vector3(0.05, 0.06, 0.0)
+	p.angle_min = -30.0
+	p.angle_max = 30.0
+	p.scale_amount_min = 0.6 * size
+	p.scale_amount_max = 1.1 * size
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.4))
+	curve.add_point(Vector2(1.0, 2.2))
+	p.scale_amount_curve = curve
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.55, 0.5, 0.47, 0.0))
+	grad.add_point(0.15, Color(0.55, 0.5, 0.47, 0.22))
+	grad.set_color(grad.get_point_count() - 1, Color(0.3, 0.29, 0.3, 0.0))
+	p.color_ramp = grad
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.2, 1.2)
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = SMOKE_TEX
+	mat.particles_anim_h_frames = 2
+	mat.particles_anim_v_frames = 2
+	quad.material = mat
+	p.mesh = quad
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+
+
+## Glowing cracks in the ash running out from a point (vents, terraces).
+func _cracks(f: Vector3, radius: float, count: int, width0: float = 0.07) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var made := 0
+	for i in count:
+		var dir := Vector2.from_angle(_rng.randf() * TAU)
+		var at := Vector2(f.x, f.z) + dir * radius
+		var g0 := _drawn_floor(at.x, at.y)
+		if g0.y == -INF:
+			continue
+		var prev := Vector3(at.x, g0.y + 0.04, at.y)
+		var width := width0
+		var bend := _rng.randf_range(-0.22, 0.22)
+		for s in _rng.randi_range(5, 10):
+			dir = dir.rotated(bend + _rng.randf_range(-0.12, 0.12))
+			at += dir * _rng.randf_range(0.2, 0.34)
+			var g := _drawn_floor(at.x, at.y)
+			if g.y == -INF or absf(g.y - prev.y) > 0.4:
+				break
+			var next := Vector3(at.x, g.y + 0.04, at.y)
+			var side := Vector3(-dir.y, 0.0, dir.x) * width * 0.5
+			for v in [prev - side, prev + side, next + side, prev - side, next + side, next - side]:
+				st.set_color(Color(0.85, 0.24, 0.03).lerp(Color(0.45, 0.09, 0.03), clampf(1.0 - width / width0, 0.0, 1.0)))
+				st.add_vertex(v)
+			prev = next
+			width *= 0.86
+			made += 1
+	if made == 0:
+		return
+	var cm := MeshInstance3D.new()
+	cm.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cm.material_override = mat
+	cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(cm)
+
+
+func _warm_light(at: Vector3, energy: float, reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.45, 0.14)
+	light.light_energy = energy
+	light.omni_range = reach
+	light.position = at
+	light.add_to_group("light_sources")
+	add_child(light)
+	return light
+
+
+## One triangle turned to face `outward` (Godot's front face winds the other way from the right-hand normal).
+func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, outward: Vector3) -> void:
+	if (b - a).cross(c - a).dot(outward) > 0.0:
+		var t := b
+		b = c
+		c = t
+	st.add_vertex(a)
+	st.add_vertex(b)
+	st.add_vertex(c)
+
+
+## A basalt slab: an uneven outline (local xz around `centre`) pushed up from `bottom` to `top`, its sides broken into narrow column faces, the top
+## edge chamfered. Returns the mesh's points for the collision hull.
+func _basalt_slab(st: SurfaceTool, outline: Array, centre: Vector3, bottom: float, top: float) -> Array:
+	var n := outline.size()
+	var hull: Array = []
+	var lo: Array = []
+	var hi: Array = []
+	var inner: Array = []
+	for i in n:
+		var q: Vector2 = outline[i]
+		var col := 1.0 + (0.06 if i % 2 == 0 else -0.04)   # columns: every other face stands a little proud
+		var w := Vector3(centre.x + q.x * col, 0.0, centre.z + q.y * col)
+		var step := _rng.randf_range(-0.05, 0.05)
+		lo.append(Vector3(w.x, bottom, w.z))
+		hi.append(Vector3(w.x, top - 0.08 + step, w.z))
+		inner.append(Vector3(centre.x + q.x * 0.9, top + step * 0.5, centre.z + q.y * 0.9))
+	var mid := Vector3(centre.x, top, centre.z)
+	var c0 := Vector3(centre.x, 0.0, centre.z)
+	for i in n:
+		var j := (i + 1) % n
+		var out := ((lo[i] as Vector3) + (lo[j] as Vector3) - c0 * 2.0)
+		out.y = 0.0
+		_face(st, lo[i], hi[i], hi[j], out)
+		_face(st, lo[i], hi[j], lo[j], out)
+		_face(st, hi[i], inner[i], inner[j], out + Vector3.UP)
+		_face(st, hi[i], inner[j], hi[j], out + Vector3.UP)
+		_face(st, inner[i], mid, inner[j], Vector3.UP)
+	hull.append_array(lo)
+	hull.append_array(inner)
+	return hull
+
+
+## {"type":"terrace","at_xz":[x,z],"toward_xz":[x,z],"steps":4,"width":4.5,"depth":6,"rise":0.45,"fall":true,"eggs":3}: stepped basalt ledges climbing
+## away from `toward` (the lava below), each step's top a little above the floor under it. With "fall", lava wells up on the top step and pours over
+## every lip down to the floor, running on toward `toward`; "eggs" glowing clutches sit on the steps. Solid: one convex body, a slope the player can climb.
+func _terrace(p: Dictionary) -> void:
+	var base := _spot(p, "at")
+	var to := _spot(p, "toward")
+	if base.y == -INF:
+		return
+	var fwd := Vector3(to.x - base.x, 0.0, to.z - base.z).normalized() if to.y != -INF else _fwd
+	var side := fwd.cross(Vector3.UP)
+	var n := int(p.get("steps", 4))
+	var width := float(p.get("width", 4.5))
+	var depth := float(p.get("depth", 6.0))
+	var rise := float(p.get("rise", 0.45))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var hull: Array = []
+	var tops: Array[float] = []
+	var fronts: Array[float] = []
+	var lo_all := INF
+	var prev_top := -INF
+	var g_ref := 0.0
+	for i in n:
+		var f_front := -depth * 0.5 + depth * float(n - i) / float(n)
+		var f_back := -depth * 0.5
+		var w := width * (1.0 - 0.1 * float(i))
+		# the top clears the floor along this step's own strip (the part not covered by the next step)
+		var g_hi := -INF
+		var g_lo := INF
+		var g_sum := 0.0
+		var g_n := 0
+		var strip0 := f_front - depth / float(n)
+		for a in 4:
+			for b in 3:
+				var q := base + fwd * lerpf(strip0, f_front, float(a) / 3.0) + side * (w * (float(b) / 2.0 - 0.5) * 0.9)
+				var g := _drawn_floor(q.x, q.z, base.y + 4.0)
+				if g.y != -INF:
+					g_hi = maxf(g_hi, g.y)
+					g_lo = minf(g_lo, g.y)
+					g_sum += g.y
+					g_n += 1
+					lo_all = minf(lo_all, g.y)
+		if g_n == 0:
+			g_lo = base.y
+			g_sum = base.y
+			g_n = 1
+		var g_mean := g_sum / float(g_n)
+		if i == 0:
+			g_ref = g_lo   # the steps rise from the floor at the foot; further back they stand out of the slope
+		var top := maxf(maxf(g_ref + rise * float(i + 1), g_mean + 0.2), prev_top + rise * 0.6)
+		prev_top = top
+		# outline: a rounded box with a ragged front, in the frame (forward, side)
+		var outline: Array = []
+		var centre_f := (f_front + f_back) * 0.5
+		var half_d := (f_front - f_back) * 0.5
+		var pts := 14
+		for k in pts:
+			var a2 := TAU * float(k) / float(pts)
+			var cx := cos(a2)
+			var cz := sin(a2)
+			var sq := Vector2(signf(cx) * pow(absf(cx), 0.45), signf(cz) * pow(absf(cz), 0.45))   # squarish
+			var rough := _rng.randf_range(0.9, 1.05)
+			var lf := centre_f + sq.x * half_d * rough
+			var ls := sq.y * w * 0.5 * rough
+			var wv := fwd * lf + side * ls
+			outline.append(Vector2(wv.x, wv.z))
+		tops.append(top)
+		fronts.append(f_front)
+		hull.append_array(_basalt_slab(st, outline, Vector3(base.x, 0.0, base.z), 0.0, top))
+	if lo_all == INF:
+		lo_all = base.y
+	# the slabs were built down to y = 0: lift that bottom ring to just below the lowest floor
+	st.generate_normals()
+	var mesh := st.commit()
+	var arrays := mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for k in verts.size():
+		if verts[k].y == 0.0:
+			verts[k].y = lo_all - 0.5
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var fixed := ArrayMesh.new()
+	fixed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_basalt_rock(fixed, Transform3D.IDENTITY)
+	var shape_pts := PackedVector3Array()
+	for v: Vector3 in hull:
+		shape_pts.append(Vector3(v.x, lo_all - 0.5 if v.y == 0.0 else v.y, v.z))
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = shape_pts
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
+	# the lavafall: wells up on the top step, runs to its lip, drops to the next step, ... and on to the floor
+	if bool(p.get("fall", true)):
+		var lat := side * _rng.randf_range(-0.15, 0.15) * width
+		var fw := float(p.get("fall_width", 0.7))
+		var path: Array = []
+		var top_i := n - 1
+		path.append(base + fwd * (fronts[top_i] - depth / float(n) * 0.7) + lat + Vector3(0, tops[top_i] - base.y + 0.03, 0))
+		for i in range(n - 1, -1, -1):
+			var lip := base + fwd * (float(fronts[i]) + 0.05) + lat
+			path.append(Vector3(lip.x, tops[i] + 0.03, lip.z))
+			var below := lip + fwd * 0.18
+			var land: float = (tops[i - 1] + 0.03) if i > 0 else -INF
+			if i == 0:
+				var g := _drawn_floor(below.x, below.z, tops[0])
+				land = (g.y + 0.06) if g.y != -INF else lo_all + 0.06
+			path.append(Vector3(below.x, land, below.z))
+			if i == 0:
+				_steam(Vector3(below.x, land + 0.1, below.z), 0.7)
+				_motes(Vector3(below.x, land + 0.4, below.z), Vector3(0.4, 0.3, 0.4), Color(1.0, 0.5, 0.15), Vector3(0, 0.5, 0), 10, 0.025)
+		var fs := SurfaceTool.new()
+		fs.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var run := 0.0
+		for k in path.size() - 1:
+			var a3: Vector3 = path[k]
+			var b3: Vector3 = path[k + 1]
+			var half := side * fw * (0.5 if k % 2 == 0 else 0.42)
+			var seg := a3.distance_to(b3)
+			_ribbon_quad(fs, a3 + half, a3 - half, b3 + half, b3 - half, run, run + seg)
+			run += seg
+		var fm := MeshInstance3D.new()
+		fm.mesh = fs.commit()
+		fm.material_override = _lava_mat(true, 0.9, 0.15)
+		fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fm)
+		var mid: Vector3 = path[path.size() / 2]
+		var lamp := _warm_light(mid + fwd * 0.8 + Vector3(0, 0.6, 0), 2.2, 8.0)
+		var flicker := create_tween().set_loops()
+		flicker.tween_property(lamp, "light_energy", 2.7, 0.8).set_trans(Tween.TRANS_SINE)
+		flicker.tween_property(lamp, "light_energy", 1.8, 1.1).set_trans(Tween.TRANS_SINE)
+	# clutches on the steps, away from the fall
+	for e in int(p.get("eggs", 0)):
+		var i := _rng.randi_range(0, n - 1)
+		var f_at := float(fronts[i]) - depth / float(n) * 0.5
+		var s_at := (0.3 if e % 2 == 0 else -0.3) * width * (1.0 - 0.1 * i)
+		var q := base + fwd * f_at + side * s_at
+		_clutch_at(Vector3(q.x, tops[i], q.z), _rng.randi_range(3, 6), false)
+
+
+## {"type":"vent","at_xz":[x,z],"radius":1.2,"height":0.9}: a little cone of ash and basalt with lava in its crater, steam rising and cracks glowing
+## out from its foot. Solid.
+func _vent(p: Dictionary) -> void:
+	var f := _spot(p, "at")
+	if f.y == -INF:
+		return
+	var r := float(p.get("radius", 1.2))
+	var h := float(p.get("height", 0.9))
+	var sides := 13
+	var profile := [[1.0, -0.3], [0.95, 0.0], [0.7, 0.45], [0.45, 0.9], [0.38, 1.0], [0.3, 0.8], [0.22, 0.62]]   # [radius share, height share]
+	var noise := FastNoiseLite.new()
+	noise.seed = _rng.randi()
+	noise.frequency = 1.1
+	var rings: Array = []
+	for pr: Array in profile:
+		var ring: Array = []
+		for i in sides:
+			var a := TAU * float(i) / float(sides)
+			var k := 1.0 + 0.18 * noise.get_noise_2d(cos(a) * 2.0, sin(a) * 2.0 + float(pr[1]) * 3.0)
+			ring.append(Vector3(cos(a) * r * float(pr[0]) * k, h * float(pr[1]), sin(a) * r * float(pr[0]) * k))
+		rings.append(ring)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for j in rings.size() - 1:
+		var inside := float(profile[j + 1][1]) < float(profile[j][1])   # past the rim: the crater wall faces in
+		for i in sides:
+			var n := (i + 1) % sides
+			var radial: Vector3 = rings[j][i]
+			radial.y = 0.0
+			var out := (-radial + Vector3.UP * 0.3) if inside else radial
+			_face(st, rings[j][i], rings[j + 1][i], rings[j + 1][n], out)
+			_face(st, rings[j][i], rings[j + 1][n], rings[j][n], out)
+	st.generate_normals()
+	_basalt_rock(st.commit(), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f))
+	# the crater: crusted lava a little below the rim
+	var ls := SurfaceTool.new()
+	ls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lr := r * 0.3
+	var ly := f.y + h * 0.7
+	for i in sides:
+		var a0 := TAU * float(i) / float(sides)
+		var a1 := TAU * float(i + 1) / float(sides)
+		for v in [[Vector3(f.x, ly, f.z), 1.0], [Vector3(f.x + cos(a0) * lr, ly, f.z + sin(a0) * lr), 0.4], [Vector3(f.x + cos(a1) * lr, ly, f.z + sin(a1) * lr), 0.4]]:
+			ls.set_color(Color(v[1], 0, 0))
+			ls.add_vertex(v[0])
+	var lm := MeshInstance3D.new()
+	lm.mesh = ls.commit()
+	lm.material_override = _lava_mat(false, 0.0, 0.3)
+	lm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lm)
+	_steam(Vector3(f.x, ly + 0.2, f.z), 1.0 + r * 0.3)
+	_motes(Vector3(f.x, ly + 0.8, f.z), Vector3(0.25, 0.6, 0.25), Color(1.0, 0.5, 0.15), Vector3(0, 0.6, 0), 8, 0.025)
+	_warm_light(Vector3(f.x, f.y + h + 0.5, f.z), 1.4, 6.0)
+	_cracks(f, r * 0.95, int(p.get("cracks", 5)), 0.06)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = r * 0.75
+	cyl.height = h + 0.3
+	cs.shape = cyl
+	cs.position = f + Vector3(0, (h + 0.3) * 0.5 - 0.3, 0)
+	body.add_child(cs)
+	add_child(body)
+
+
+## {"type":"clutch","at_xz":[x,z],"count":5}: magma gecko eggs, glowing orange in a hollow of ash and small stones.
+func _clutch(p: Dictionary) -> void:
+	var f := _spot(p, "at")
+	if f.y == -INF:
+		return
+	_clutch_at(f, int(p.get("count", 5)), true)
+
+
+var _egg_mat: StandardMaterial3D
+
+
+func _clutch_at(f: Vector3, count: int, lit: bool) -> void:
+	if _egg_mat == null:
+		_egg_mat = StandardMaterial3D.new()
+		_egg_mat.albedo_color = Color(0.8, 0.32, 0.1)
+		_egg_mat.roughness = 0.45
+		_egg_mat.emission_enabled = true
+		_egg_mat.emission = Color(1.0, 0.38, 0.08)
+		_egg_mat.emission_energy_multiplier = 0.55
+		_egg_mat.rim_enabled = true
+		_egg_mat.rim = 0.6
+		var pulse := create_tween().set_loops()
+		pulse.tween_property(_egg_mat, "emission_energy_multiplier", 0.8, 1.7).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(_egg_mat, "emission_energy_multiplier", 0.4, 1.9).set_trans(Tween.TRANS_SINE)
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	ball.radial_segments = 10
+	ball.rings = 6
+	for e in count:
+		var a := TAU * float(e) / float(count) + _rng.randf_range(-0.3, 0.3)
+		var d := 0.0 if e == 0 and count > 4 else _rng.randf_range(0.12, 0.3)
+		var s := _rng.randf_range(0.1, 0.14)
+		var m := MeshInstance3D.new()
+		m.mesh = ball
+		m.material_override = _egg_mat
+		m.scale = Vector3(s, s * 1.25, s)
+		m.position = f + Vector3(cos(a) * d, s * 1.0 + (0.08 if d == 0.0 else 0.0), sin(a) * d)
+		m.rotation = Vector3(_rng.randf_range(-0.3, 0.3), 0, _rng.randf_range(-0.3, 0.3))
+		add_child(m)
+	for i in 6:   # the hollow's rim of small dark stones
+		var a2 := TAU * float(i) / 6.0 + _rng.randf_range(-0.2, 0.2)
+		_rock(_rock_mesh(0.1, 0.07, 0.1, 0.8, 0.3, 6), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), f + Vector3(cos(a2) * 0.45, -0.04, sin(a2) * 0.45)))
+	if lit:
+		_warm_light(f + Vector3(0, 0.5, 0), 0.7, 3.0)
 
 
 # --- silk and crystal ---------------------------------------------------------
