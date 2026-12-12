@@ -2202,7 +2202,7 @@
    1,
    1
   ],
-  "yaw": -113.4,
+  "yaw": -82.7,
   "move_ref": 2.0,
   "keep_color": true,
   "lift": 0.37,
@@ -2227,7 +2227,7 @@
    0,
    90
   ],
-  "_comment": "11.12.2026: Emberback Drake (Meshy), own lizard skeleton (tools/assets/rig_lizard.py -x, texture 1024 px) and the procedural gait: a large Magma Gecko.",
+  "_comment": "11.12.2026: Emberback Drake (Meshy), own lizard skeleton (tools/assets/rig_lizard.py -x sprawl turn=-106, texture 1024 px) and the procedural gait: a large Magma Gecko. 12.12.2026: re-rigged; the model lies on a slant, so the first rig ran across the body (F8: walks sideways); yaw from debug/probes/rig_facing.gd.",
   "lizard_proc": true
  },
  "animal_rat": {

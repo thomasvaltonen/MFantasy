@@ -1,7 +1,9 @@
 """Lizard rig (6.12.2026): an own skeleton for a sprawling four-legged Meshy creature, made from the mesh itself, for the procedural
 lizard gait (actors/enemies/lizard_gait.gd), like the spiders. The old approach (tools/assets/rig_beast.py: an animal's skeleton and animations)
 does not fit a low, sprawling body and a curled tail.
-Use: blender -b --python tools/assets/rig_lizard.py -- <in.glb> <out.glb> [-x|+x head side] [sprawl|upright]
+Use: blender -b --python tools/assets/rig_lizard.py -- <in.glb> <out.glb> [-x|+x head side] [sprawl|upright] [turn=<deg>]
+turn (12.12.2026): turns the mesh about the vertical first, for a model that does not lie along x (the Emberback Drake lies head
+toward -y with its body on a slant; without the turn the "snout" found was its tail tip and the skeleton ran across the body).
 upright (7.12.2026, the stag): legs stand under the body (hip/shoulder joint under the spine, knee half way down, hoof under it), the
 centre line ignores antlers and horns (vertices above 80 % of the height), the side centre comes from the feet (AI meshes are not symmetric).
 The input may already carry an armature (it is removed); the mesh keeps its place, orientation and texture.
@@ -11,12 +13,16 @@ the lowest vertex clusters (front/back x side). Bones: Hips (root), Spine1, Spin
 _Lower, _Foot (sprawled: out from the body side, down to the foot). Weights: the 3 nearest bone segments, inverse distance to the 4th power."""
 import sys, math, heapq
 import bpy, bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst = argv[0], argv[1]
 head_side = argv[2] if len(argv) > 2 else "-x"
 upright = len(argv) > 3 and argv[3] == "upright"
+turn = 0.0
+for a in argv[2:]:
+    if a.startswith("turn="):
+        turn = math.radians(float(a[5:]))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -27,7 +33,7 @@ meshes = [o for o in bpy.data.objects if o.type == "MESH"]
 obj = meshes[0]
 mw = obj.matrix_world.copy()
 obj.parent = None
-obj.matrix_world = mw
+obj.matrix_world = Matrix.Rotation(turn, 4, "Z") @ mw
 for m in list(obj.modifiers):
     obj.modifiers.remove(m)
 obj.vertex_groups.clear()
