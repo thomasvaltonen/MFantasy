@@ -369,6 +369,8 @@
   "step_per_radius": 0.16,
   "step_max": 0.3
  },
+ "wander": {"_comment": "12.12.2026 (user: patrols should not pace the same ten metres forever). Creatures with a route: per leg they may stop part-way (and then maybe turn back), step aside to look at something, and pause for a varying time, now and then a long one spent looking around. Followers copy their leader. Guesses, not playtested.",
+  "part_leg_chance": 0.3, "part_leg": [0.35, 0.75], "turn_back_chance": 0.4, "side_chance": 0.35, "side_m": [1.5, 4.0], "pause_s": [1.0, 6.0], "long_pause_chance": 0.15, "long_pause_s": [8.0, 16.0], "look_every_s": [1.8, 3.5], "look_turn_deg": 110, "speed_mult": [0.75, 1.1]},
  "hunt": {
   "satiety_start_min": 0.3,
   "satiety_start_max": 1.0,

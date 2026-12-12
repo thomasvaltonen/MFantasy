@@ -69,6 +69,10 @@ var wander_id := ""
 var route: Array = []          # kiinteä reitti pesältä ruokapaikalle (Vector3-pisteet); asukas kulkee vuorotellen pesälle ja reitin päähän
 var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee pesältä tälle ruokapaikalle päivän reitin sijaan
 var _route_idx := 0            # kohta reittijonossa [koti, piste 1, piste 2, ...]: kulkee edestakaisin (0 = koti)
+var _leg_route := false        # the current walk is a leg of the route (uses the wander variation: data survival.wander)
+var _leg_speed := 1.0
+var _gaze := 0.0               # where an idle route walker is looking
+var _gaze_t := -1.0            # time to the next look; < 0 = not looking around
 var _route_dir := 1
 var is_guard := false
 var den_node: Node = null          ## oma pesäsolmu: huomio ja taistelun ääni kulkevat pesän hälytysportaiden kautta (Nest.resident_alert, combat_heard)
@@ -1704,7 +1708,25 @@ func _tick_idle(delta: float) -> void:
 	elif pursuit != null and pursuit.tick_idle(delta):
 		_t = maxf(_t, 1.0)
 	elif _t <= 0.0:
+		_gaze_t = -1.0
 		_pick_wander_target()
+	elif _gaze_t >= 0.0:
+		_look_about(delta)
+
+
+## During a long stop on its route a creature turns to look this way and that.
+func _look_about(delta: float) -> void:
+	var w: Dictionary = DataDB.survival["wander"]
+	_gaze_t -= delta
+	if _gaze_t <= 0.0:
+		_gaze_t = _rand_in(w["look_every_s"])
+		var turn := deg_to_rad(float(w["look_turn_deg"]))
+		_gaze = _facing + GameState.rng.randf_range(-turn, turn)
+	_facing = lerp_angle(_facing, _gaze, minf(1.0, _turn * 0.5 * delta))
+
+
+static func _rand_in(range_v: Array) -> float:
+	return GameState.rng.randf_range(float(range_v[0]), float(range_v[1]))
 
 
 func _tick_wander(delta: float) -> void:
@@ -1721,6 +1743,8 @@ func _tick_wander(delta: float) -> void:
 		return
 	var spd: float = cfg["chase_speed"] * 0.7 if patrol_urgent else cfg["walk_speed"]
 	var follows := _follows_group()
+	if _leg_route and not patrol_urgent and not follows:
+		spd *= _leg_speed
 	if follows:
 		_wander_target = _group_slot_pos()   # seuraaja pitää paikkansa johtajan vierellä
 		if global_position.distance_to(_wander_target) > 3.0:
@@ -1733,7 +1757,51 @@ func _tick_wander(delta: float) -> void:
 	elif _t <= 0.0 or global_position.distance_to(_wander_target) < 0.9 or _blocked_t > 0.6:   # perillä, aika loppui tai verkon reitti päättyi (kohde saavuttamaton): levätään ja valitaan uusi
 		state = S.IDLE
 		_blocked_t = 0.0
-		_t = GameState.rng.randf_range(1.5, 4.0)
+		if _leg_route:
+			_pause_on_route()
+		else:
+			_t = GameState.rng.randf_range(1.5, 4.0)
+
+
+func _pause_on_route() -> void:
+	var w: Dictionary = DataDB.survival["wander"]
+	_gaze_t = -1.0
+	if GameState.rng.randf() < float(w["long_pause_chance"]):
+		_t = _rand_in(w["long_pause_s"])
+		_gaze_t = 0.5
+	else:
+		_t = _rand_in(w["pause_s"])
+
+
+## Next walk on the route [home, point, ...]. Sometimes only part of the leg (and then maybe back), sometimes a step off the line.
+func _route_goal(seq: Array) -> Vector3:
+	var w: Dictionary = DataDB.survival["wander"]
+	var next := _route_idx + _route_dir
+	if next >= seq.size():
+		_route_dir = -1
+		next = maxi(seq.size() - 2, 0)
+	elif next < 0:
+		_route_dir = 1
+		next = mini(1, seq.size() - 1)
+	var to: Vector3 = seq[next]
+	var from := global_position
+	var goal := to
+	if GameState.rng.randf() < float(w["part_leg_chance"]) and Vector2(to.x - from.x, to.z - from.z).length() > 4.0:
+		goal = from.lerp(to, _rand_in(w["part_leg"]))   # not there yet: the index stays
+		if GameState.rng.randf() < float(w["turn_back_chance"]):
+			_route_dir = -_route_dir
+	else:
+		_route_idx = next
+	var along := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	if GameState.rng.randf() < float(w["side_chance"]) and along.length() > 0.5:
+		var side := Vector3(-along.z, 0.0, along.x).normalized() * (1.0 if GameState.rng.randf() < 0.5 else -1.0)
+		var aside := goal + side * _rand_in(w["side_m"])
+		if is_inside_tree():
+			var on_floor := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, aside)
+			if on_floor != Vector3.ZERO and absf(on_floor.y - goal.y) < 2.0 and on_floor.distance_to(aside) < 1.5:
+				return on_floor
+		return goal
+	return goal + Vector3(GameState.rng.randf_range(-1.0, 1.0), 0.0, GameState.rng.randf_range(-1.0, 1.0))
 
 
 var _clear_t := 0.0
@@ -3725,6 +3793,7 @@ func _predator_near(goal: Vector3) -> bool:
 
 
 func _pick_wander_target() -> void:
+	_leg_route = false
 	if _mission_target():
 		return
 	if _follows_group():
@@ -3783,22 +3852,17 @@ func _pick_wander_target() -> void:
 	if not route.is_empty() and not is_guard and not is_leader and (nest_id != "" or is_wanderer):
 		# partio/ruokailureitti: pesältä reitin päähän ja takaisin (ei satunnaista vaeltelua käytävillä)
 		var seq: Array = [nest_pos] + active_route()   # koti ja reittipisteet; monipisteinen reitti kulkee pisteet järjestyksessä ja takaisin
-		_route_idx += _route_dir
-		if _route_idx >= seq.size():
-			_route_dir = -1
-			_route_idx = maxi(seq.size() - 2, 0)
-		elif _route_idx < 0:
-			_route_dir = 1
-			_route_idx = mini(1, seq.size() - 1)
-		var goal: Vector3 = seq[_route_idx]
-		if _route_idx > 0 and _predator_near(goal):
+		var goal := _route_goal(seq)
+		if _route_idx > 0 and _predator_near(seq[_route_idx]):
 			_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
 			_route_dir = 1
 			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
 			state = S.WANDER
 			_t = float(DataDB.survival["fear"]["stay_s"])
 			return
-		_wander_target = goal + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
+		_wander_target = goal
+		_leg_route = true
+		_leg_speed = _rand_in(DataDB.survival["wander"]["speed_mult"])
 		state = S.WANDER
 		_t = 40.0
 		return
