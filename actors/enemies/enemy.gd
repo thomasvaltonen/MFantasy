@@ -20,8 +20,8 @@ var tribe_watch: TribeWatch         ## heimopesän valvonta (vain kansalaisilla 
 var patrol: Array = []              ## vartiokierroksen jäljellä olevat pisteet
 var patrol_urgent := false          ## viestinviejä juoksee
 var busy_t := 0.0                   ## absorbed in a task (world/hunting_chances.gd): notices little
-var moult_t := 0.0                  ## shedding its shell: cannot move or fight, and blows bite deep
-var moult_mult := 1.0
+var exposed_t := 0.0                  ## a weak moment (world/hunting_chances.gd): cannot move or fight, and blows bite deep
+var exposed_mult := 1.0
 var patrol_loop: Array = []         ## jatkuva vartiokierros (kylän vartija)
 var post := Vector3.INF             ## vartiopaikka (pesän reaktio): sinne mennään ja siinä seistään
 var post_look := Vector3.ZERO       ## mihin vartiossa katsotaan
@@ -592,9 +592,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	_want = Vector3.ZERO   # _move_to asettaa, jos tässä kuvassa yritetään liikkua
 	busy_t = maxf(0.0, busy_t - delta)
-	if moult_t > 0.0:   # helpless until the new shell has hardened
-		moult_t = maxf(0.0, moult_t - delta)
-		_model.rotation.z = sin(moult_t * 31.0) * 0.09 if moult_t > 0.0 else 0.0
+	if exposed_t > 0.0:   # helpless until the weak moment passes
+		exposed_t = maxf(0.0, exposed_t - delta)
+		_model.rotation.z = sin(exposed_t * 31.0) * 0.09 if exposed_t > 0.0 else 0.0
 		_stop(delta)
 		move_and_slide()
 		_update_visuals(delta)
@@ -2686,8 +2686,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 			if GameState.run != null and not GameState.run.discovered.has("hint_guard"):
 				GameState.run.discovered["hint_guard"] = true
 				Events.message.emit(str(g["hint"]), "hint")
-	if moult_t > 0.0:
-		amount *= moult_mult
+	if exposed_t > 0.0:
+		amount *= exposed_mult
 	hp -= amount
 	_territory_reentry_radius = 0.0
 	if attacker is Player:

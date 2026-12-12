@@ -370,18 +370,32 @@
   "step_max": 0.3
  },
  "chances": {
-  "_comment": "Openings the world makes on its own (world/hunting_chances.gd, 12.12.2026). Each gives a lone or weakened creature and turns dangerous if the player is greedy or slow. Only the listed areas.",
-  "regions": ["r1"],
-  "carrion": {"species": ["slag_spider", "marsh_rat", "skirmisher", "glow_spider", "magma_elder"], "ripe_s": 12.0, "every_s": 30.0, "call_m": 45.0,
-   "feast_bodies": 3, "feast_m": 16.0, "big": "magma_elder", "big_call_m": 90.0,
+  "_comment": "Openings the world makes on its own (world/hunting_chances.gd, 12.12.2026). Each gives a lone or weakened creature and turns dangerous if the player is greedy or slow. Guesses, not playtested.",
+  "regions": ["r1", "r2", "r3", "r4", "r5"],
+  "carrion": {"ripe_s": 12.0, "every_s": 30.0, "call_m": 45.0, "feast_bodies": 3, "feast_m": 16.0, "big_call_m": 90.0,
+   "big": ["magma_elder", "crest_lizard", "armored_lizard", "reaver_spider", "brood_warden"],
    "msg_first": "[Something smells the meat and leaves its place.]", "msg_big": "[So much blood. Something big is coming for it.]"},
-  "gather": {"r1": {"nest": "n1", "spots": [[28.0, 28.0], [36.0, 2.0], [-2.0, 16.0]], "every_s": 80.0, "first_s": 30.0, "work_s": 16.0, "walk_max_s": 60.0,
-   "missing_s": 25.0, "party": [2, 4], "calm_s": 200.0, "near_m": 24.0, "player_max_m": 40.0,
-   "msg_work": "[Bone clicks on bone: one of the dead is gathering remains.]", "msg_missing": "[The barrow has missed its gatherer. Two come looking.]",
-   "msg_empty": "[The barrow empties: the dead come out together. Their mound stands unguarded.]"}},
-  "moult": {"species": ["slag_spider"], "every_s": 150.0, "first_s": 45.0, "min_m": 10.0, "max_m": 40.0, "walk_m": [6.0, 11.0], "walk_max_s": 22.0,
-   "moult_s": 30.0, "damage_mult": 2.5, "call_m": 30.0,
-   "msg_start": "[A dry tearing sound: a spider has left the others to shed its shell.]", "msg_hard": "[Its new shell has hardened. It hisses for the others.]"}
+  "errand": {"every_s": 80.0, "first_s": 30.0, "work_s": 16.0, "walk_max_s": 60.0, "walk_m": [12.0, 28.0], "missing_s": 25.0, "party": [2, 4], "calm_s": 200.0,
+   "near_m": 24.0, "player_max_m": 40.0,
+   "areas": {
+    "r1": {"nest": "n1", "msg_work": "[Bone clicks on bone: one of the dead is gathering remains.]", "msg_missing": "[The barrow has missed its gatherer. Two come looking.]", "msg_empty": "[The barrow empties: the dead come out together. Their mound stands unguarded.]"},
+    "r3": {"nest": "n2", "msg_work": "[A thin chime: an imp is out alone, breaking crystal.]", "msg_missing": "[The chiming stops in the den. Two imps come looking.]", "msg_empty": "[The imps pour out together, leaving their den bare.]"},
+    "r4": {"nest": "n2", "msg_work": "[Sparks in the dark: an imp is out alone, gathering embers.]", "msg_missing": "[The fire is not being fed. Two imps come looking.]", "msg_empty": "[The imps pour out together, leaving their fire bare.]"},
+    "r5": {"nest": "n2", "msg_work": "[Someone is counting pebbles aloud, alone.]", "msg_missing": "[The count has stopped. Two come to see why.]", "msg_empty": "[They all come out, muttering. Nobody is left at their hearth.]"}
+   }},
+  "moments": {"every_s": 90.0, "first_s": 40.0, "min_m": 10.0, "max_m": 40.0, "walk_m": [6.0, 11.0], "walk_max_s": 22.0, "open_s": 30.0, "damage_mult": 3.0, "call_m": 30.0,
+   "kinds": [
+    {"id": "moult", "species": ["slag_spider", "rock_spider", "glow_spider", "brood_warden"], "shell": [0.72, 0.68, 0.55],
+     "msg_start": "[A dry tearing sound: a spider has left the others to shed its shell.]", "msg_hard": "[Its new shell has hardened. It hisses for the others.]"},
+    {"id": "shed", "species": ["rock_lizard", "crest_lizard"], "shell": [0.5, 0.45, 0.4],
+     "msg_start": "[Scales scrape on stone: a lizard has crept off to split its old skin.]", "msg_hard": "[The lizard is free of its skin, and it calls its own.]"},
+    {"id": "settle", "species": ["young_golem", "earth_golem"], "shell": [0.42, 0.42, 0.44],
+     "msg_start": "[Stone grinds: a golem has stepped aside and opened its plates to settle its core.]", "msg_hard": "[The plates slam shut. The golem booms for the others.]"},
+    {"id": "gorge", "species": ["crystal_imp", "cinder_imp"], "shell": [],
+     "msg_start": "[A wet hiccup: an imp staggers off, too full to see straight.]", "msg_hard": "[The imp shakes itself clear and shrieks.]"},
+    {"id": "fit", "species": ["cursed_goblin", "hollow_eyed_goblin", "howling_goblin"], "shell": [],
+     "msg_start": "[Muttering rises: one of the cursed drifts off, lost in a fit.]", "msg_hard": "[The fit breaks. It screams, and the others answer.]"}
+   ]}
  },
  "wander": {"_comment": "12.12.2026 (user: patrols should not pace the same ten metres forever). Creatures with a route: per leg they may stop part-way (and then maybe turn back), step aside to look at something, and pause for a varying time, now and then a long one spent looking around. Followers copy their leader. Guesses, not playtested.",
   "part_leg_chance": 0.3, "part_leg": [0.35, 0.75], "turn_back_chance": 0.4, "side_chance": 0.35, "side_m": [1.5, 4.0], "pause_s": [1.0, 6.0], "long_pause_chance": 0.15, "long_pause_s": [8.0, 16.0], "look_every_s": [1.8, 3.5], "look_turn_deg": 110, "speed_mult": [0.75, 1.1]},
