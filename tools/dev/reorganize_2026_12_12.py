@@ -141,7 +141,7 @@ if not DRY:
 
 # --- rewrite references ------------------------------------------------------------------------------------------------------
 TEXT_EXT = (".gd", ".tscn", ".tres", ".js", ".py", ".json", ".md", ".cfg", ".cmd", ".txt", ".gdshader", ".html", ".yaml", ".godot")
-SKIP = {"CLAUDE.md"}   # the root CLAUDE.md is not edited (its owner's rule); data/CLAUDE.md and the others are
+SKIP = {"CLAUDE.md", "tools/dev/reorganize_2026_12_12.py"}   # the root CLAUDE.md is not edited (its owner's rule); data/CLAUDE.md and the others are
 
 
 def patterns():
@@ -157,7 +157,9 @@ def patterns():
         is_dir = (old, new) in DIR_MOVES
         tail = r"(?=[/\\\"'`\s)\],;:*]|$)" if is_dir else r"(?![A-Za-z0-9_]|\.[A-Za-z0-9_])"
         # the path either starts a string or follows res:// or a separator; not part of a longer name
-        out.append((old, re.compile(r"(?<![A-Za-z0-9_.-])" + re.escape(old) + tail), new))
+        # a bare root file name (HANDOFF.md) must not match after a folder, or a second run rewrites docs/plans/kilo/HANDOFF.md again
+        lead = r"(?<![A-Za-z0-9_.-])" if "/" in old else r"(?<![A-Za-z0-9_./\\-])"
+        out.append((old, re.compile(lead + re.escape(old) + tail), new))
         for sep in (["\\", "\\\\"] if "/" in old else []):   # Windows-style mentions in commands: tools\x.py and tools\\x.py
             out.append((old.replace("/", sep), re.compile(r"(?<![A-Za-z0-9_.-])" + re.escape(old.replace("/", sep)) + tail), new.replace("/", sep)))
     return out

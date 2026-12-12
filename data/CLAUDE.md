@@ -6,7 +6,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Tänne kirjataan 
 
 ## Yleiset säännöt
 - Kaikki sisältö on dataa; koodissa ei ole taitojen, evoluutioiden, vihollisten, esineiden, alueiden, hahmojen tai repliikkien nimiä. Tasapainoluvut ovat `balance.json`:ssa.
-- Data validoidaan latauksessa (`autoload/data_db.gd`). Aja import ja testit jokaisen datamuutoksen jälkeen, ja bottiajo (`debug/bot_run.tscn`, `debug/eco_run.tscn`) tasapainomuutosten jälkeen.
+- Data validoidaan latauksessa (`autoload/data_db.gd`). Aja import ja testit jokaisen datamuutoksen jälkeen, ja bottiajo (`debug/runs/bot_run.tscn`, `debug/runs/eco_run.tscn`) tasapainomuutosten jälkeen.
 - Ehtokieli (`core/conditions.gd`), esim. `{"all": [{"stat": "speed", "gte": 40}, {"counter": "kills_while_hidden", "gte": 15}]}`. Tuetut: `all`, `any`, `not`, lähteet `stat`/`skill`/`counter` ja vertailut (esim. `gte`). Sama kieli ohjaa evoluutioita, taitojen avautumista, lukittuja siirtymiä ja (tulevaisuudessa) dialogin ehtoja ja seurauksia.
 - `lore.md` on agentin taustatarina ja ympäristökerronnan lähde (käyttäjä ei lue sitä). Pidä se johdonmukaisena maailman historian, ryhmittymien tavoitteiden ja ympäristökerronnan kanssa.
 

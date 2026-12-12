@@ -18,7 +18,7 @@ Siirretty data/CLAUDE.md:stä sellaisenaan 12.12.2026 (siivous). Nämä ovat sis
 - **Ympäristökerronta:** tilasta näkee, kuka siellä asuu ja mitä se tekee (varastot, saaliin jäänteet, kääreet, munat, jäljet). Lisää jokaiselle tyylille `_remains()`-osia (`world/nest.gd`) ja pidä ne lattiassa kiinni (testi `test_nest_parts_sit_on_the_floor_for_every_style`).
 - **Reilut yllätykset:** jokaisella väijytyksellä ja heräämisellä on varoitusvihje ennen laukeamista (`warn_radius` > `trigger_radius`; ääni, pöly, tärinä, valon välke), jotta tarkkaavainen pelaaja huomaa sen. Älä lisää yllätystä ilman vihjettä. Vihjeet toistuvat noin 3 s välein varoitusalueella.
 - **Reagointi:** hiipimällä pääsee pidemmälle (nukkujat ja valo/ääni), tuhottu pesä pysyy tuhottuna (ei väijytä, ei varoita), ja pelaajan kehittyessä heikommat lajit pakenevat (ekologian `rank`).
-- **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
+- **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/runs/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
 
 ## Pesien sijoittelu (aloitusalue)
 - Uusi pesä: lisää `spaces.json` -> `nests` (tila, laji, tyyppi, tila-ase, reitin kohde) ja lajille `habitat` (`ecology.json`); paikan on täytettävä lajin tarpeet (`tests/test_nests_r1.gd`). Pesä ei koskaan ole salin keskellä. Hylätty pesä ei sisällä asukkaita.
