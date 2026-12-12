@@ -49,3 +49,17 @@ func test_both_creatures_land_their_bites() -> void:
 	gut.p("skeleton lost %.1f, spider lost %.1f" % [skeleton_lost, spider_lost])
 	assert_gt(spider_lost, 8.0, "the skeleton lands bites")
 	assert_gt(skeleton_lost, spider_lost, "the harder-hitting spider does more damage in the same fight")
+
+
+## Reported 12.12.2026: a skeleton baited into spiders kept after the player while they bit it.
+func test_bitten_chaser_turns_on_its_attacker() -> void:
+	var skeleton := _enemy("rattling_skeleton", -0.6)
+	var spider := _enemy("glow_spider", 0.6)
+	for _i in 10:
+		await get_tree().physics_frame
+	skeleton.provoked = true
+	skeleton.state = Enemy.S.CHASE
+	skeleton.take_hit_by_enemy(1.0, spider.global_position, 1.0, spider)
+	assert_eq(skeleton.state, Enemy.S.HUNT, "it fights the spider")
+	assert_eq(skeleton._prey, spider)
+	assert_false(skeleton.provoked)

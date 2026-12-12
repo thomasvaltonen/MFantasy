@@ -6,6 +6,9 @@ enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE,
 
 const GRAVITY := 24.0
 
+const LURE_AFTER_S := 4.0   ## a chaser the player has not hit for this long turns on a creature that bites it
+var _struck_by_player_s := -1000.0
+
 var monster_id := "test_enemy"
 var cfg: Dictionary
 var hp := 1.0
@@ -2607,6 +2610,7 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	hp -= amount
 	_territory_reentry_radius = 0.0
 	if attacker is Player:
+		_struck_by_player_s = _now_s()
 		_engage_at = global_position   # self-defence: wherever it is struck, it may fight from there
 		_disengage_t = 0.0
 		_rush_t = maxf(_rush_t, STRUCK_RUSH_S)
@@ -4150,9 +4154,14 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attac
 		killed_by_enemy = true
 		_die()
 		return
-	# pelaajan kanssa kiinni oleva ei käänny muualle
-	if attacker == null or not is_instance_valid(attacker) or is_giant or not (state in [S.IDLE, S.WANDER, S.HUNT]) or _investigating_scent:
+	# pelaajan kanssa kiinni oleva ei käänny muualle, mutta takaa-ajaja, johon pelaaja ei ole koskenut hetkeen, kääntyy purijaansa vastaan (houkuttelu toimii)
+	if attacker == null or not is_instance_valid(attacker) or is_giant or _investigating_scent:
 		return
+	var lured := state in [S.CHASE, S.SEARCH, S.RECOVER, S.STAGGER] and not guard_mode and _now_s() - _struck_by_player_s > LURE_AFTER_S
+	if not (state in [S.IDLE, S.WANDER, S.HUNT]) and not lured:
+		return
+	if lured:
+		provoked = false
 	if _prey != attacker:
 		_start_war(attacker)
 
