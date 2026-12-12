@@ -2342,9 +2342,9 @@ var _presence_t := 0.0
 const PRESENCE_CUES := 3   ## per approach; after that the player knows it is there
 
 
-## Only the large and the giants are felt from afar, only while unaware (a fight has its own sounds) and not for ever.
+## Only the large, the giants and those marked `presence.announce` are felt from afar, only while unaware (a fight has its own sounds) and not for ever.
 func _announces(en: Enemy, pres: Dictionary, dist: float) -> bool:
-	return not pres.is_empty() and dist <= float(pres["cue_radius"]) and str(en.cfg.get("size_class", "")) in ["large", "giant"] \
+	return not pres.is_empty() and dist <= float(pres["cue_radius"]) and (str(en.cfg.get("size_class", "")) in ["large", "giant"] or bool(pres.get("announce", false))) \
 		and not en.is_aware_of_player() and int(en.get_meta("cues_given", 0)) < PRESENCE_CUES
 
 
@@ -2544,6 +2544,19 @@ func _taken_near(x: float, y: float, z: float) -> bool:
 	return _wander_taken.any(func(t: Vector3) -> bool: return Vector2(t.x, t.z).distance_to(Vector2(x, z)) < 2.0 and (is_inf(y) or is_inf(t.y) or absf(t.y - y) < 3.0))
 
 
+## The spot itself, or the nearest free floor around it when another traveller already stands there.
+func _free_near(at: Vector3) -> Vector3:
+	if not _taken_near(at.x, at.y, at.z):
+		return at
+	for r in [2.2, 3.5]:
+		for k in 8:
+			var a := TAU * k / 8.0
+			var f := floor_physical(at.x + cos(a) * r, at.z + sin(a) * r, at.y + 1.5)
+			if f.y != -INF and absf(f.y - at.y) < 1.0 and _solid_under(f) and not _taken_near(f.x, f.y, f.z) and not _near_arrival(f, ARRIVAL_CLEAR):
+				return f
+	return at
+
+
 ## Kulkijan tilan odotettu lattiakorkeus (salin keskipiste - 3,2), tai INF, jos tilaa ei ole.
 func _space_floor_y(w: Dictionary) -> float:
 	var spaces: Dictionary = def.get("spaces", {})
@@ -2603,9 +2616,9 @@ func _spawn_wanderers(st: Dictionary) -> void:
 		if Community.keeps_away(GameState.world, str(w["species"]), str(w["id"]), Vector2(wx, wz)):
 			continue   # oman leirin metsästys on harventanut riistan tältä seudulta
 		var home := _wander_floor(w, wx, wz)
-		_wander_taken.append(home if home.y != -INF else Vector3(wx, sp_y, wz))
 		var goal := floor_at(float(w["route"][0][0]), float(w["route"][0][1]))
 		if home.y == -INF or goal.y == -INF:
+			_wander_taken.append(home if home.y != -INF else Vector3(wx, sp_y, wz))
 			continue
 		goal = _reachable_goal(home, goal, str(w["species"]))   # reittipiste, johon lajin kokoluokan verkko oikeasti vie (muuten olento jää seisomaan reitin päähän)
 		var legs: Array = [goal]   # lisäpisteet (`route` on useampi piste): kulkija käy ne järjestyksessä
@@ -2641,9 +2654,11 @@ func _spawn_wanderers(st: Dictionary) -> void:
 			e.set_meta("kill_counter", str(w["kill_counter"]))   # GameState: tappo kasvattaa laskuria (dialogin ehdot)
 		if w.has("kill_story"):
 			e.set_meta("kill_story", w["kill_story"])   # what this one carries: {story, message}, gained when the player kills it
-		e.position = home + Vector3(0, 0.1, 0)
+		var start := home
 		if not bool(w.get("stay", false)) and _near_arrival(home, ARRIVAL_CLEAR):
-			e.position = goal + Vector3(0, 0.1, 0)   # kulkija aloittaa reittinsä toisesta päästä: saapuva pelaaja ei laskeudu sen viereen (yötyö 4.12.: isku 1,6 s saapumisesta)
+			start = _free_near(goal)   # kulkija aloittaa reittinsä toisesta päästä: saapuva pelaaja ei laskeudu sen viereen (yötyö 4.12.: isku 1,6 s saapumisesta)
+		_wander_taken.append(start)   # where it really starts, so that later travellers keep clear of it
+		e.position = start + Vector3(0, 0.1, 0)
 		add_child(e)
 		if w.has("talk"):   # puhuttava hahmo (data/dialogue.json)
 			var talk := DialogueTrigger.new()
