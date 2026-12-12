@@ -1,0 +1,374 @@
+class_name HuntingChances
+extends Node
+## Openings the world makes on its own (data/survival.json "chances"; user request 12.12.2026, after the den scouts):
+## each one hands the player a lone or weakened creature, and turns dangerous if the player is greedy or slow.
+##  carrion: meat left lying draws eaters one at a time; a heap of it draws something big.
+##  gather:  a barrow sends one of its dead alone for remains; if it does not come back, more come out.
+##  moult:   a spider leaves its group to shed its shell and is helpless for a while; then it calls the others.
+
+var region: Node              ## Region (null in tests)
+var cfg: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+
+var _clock := 0.0
+var _t := 0.0
+
+var _bodies: Dictionary = {}   # id -> first seen (clock)
+var _carrion_next := 0.0
+var _told_carrion := false
+var _big_called_at := -1000.0
+
+var gather_phase := ""         ## "", "out", "work", "back", "missing"
+var gather_stage := 0          ## 0 one gatherer, 1 a pair is looking, 2 the barrow has emptied
+var _gatherer: Enemy = null
+var _party: Array = []
+var _spot := Vector3.ZERO
+var _home := Vector3.ZERO
+var _gather_next := 0.0
+var _phase_t := 0.0
+var _lost_at := 0.0
+var _pulse := 0.0
+
+var moult_phase := ""          ## "", "walk", "shed"
+var _moulter: Enemy = null
+var _moult_next := 0.0
+var _moult_t := 0.0
+var _nook := Vector3.ZERO
+
+
+static func spawn(r: Region) -> void:
+	var all: Dictionary = DataDB.survival.get("chances", {})
+	if r.decor_only or not r.id in (all.get("regions", []) as Array):
+		return
+	var node := HuntingChances.new()
+	node.name = "HuntingChances"
+	node.region = r
+	r.add_child(node)
+	node.setup(all, r.id, GameState.rng.randi())
+
+
+func setup(all: Dictionary, region_id: String, seed_value: int) -> void:
+	cfg = all.duplicate()
+	cfg["gather"] = (all.get("gather", {}) as Dictionary).get(region_id, {})
+	rng.seed = seed_value
+	_gather_next = float((cfg["gather"] as Dictionary).get("first_s", 0.0))
+	_moult_next = float((cfg["moult"] as Dictionary)["first_s"])
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _t < 0.5 or region == null:
+		return
+	var step := _t
+	_t = 0.0
+	var pl: Node3D = (region as Region).player
+	if pl == null or not pl.is_inside_tree():
+		return
+	var enemies: Array = []
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e != null and e.region_id == (region as Region).id:
+			enemies.append(e)
+	var bodies: Array = []
+	for n in get_tree().get_nodes_in_group("pickups"):
+		var pk := n as Pickup
+		if pk != null and pk.item_id == "raw_meat" and pk.source != null and is_instance_valid(pk.source) and pk != (pl as Player)._carry:
+			bodies.append({"id": pk.get_instance_id(), "pos": pk.global_position})
+	tick(step, enemies, bodies, pl.global_position)
+
+
+func tick(delta: float, enemies: Array, bodies: Array, player_pos: Vector3) -> void:
+	_clock += delta
+	_tick_carrion(enemies, bodies)
+	_tick_gather(delta, enemies, player_pos)
+	_tick_moult(delta, enemies, player_pos)
+
+
+func _free(e: Enemy) -> bool:
+	return is_instance_valid(e) and not e.is_dead and not e.dormant and not e.ambusher and e.moult_t <= 0.0 and e != _gatherer and e != _moulter \
+		and e.state in [Enemy.S.IDLE, Enemy.S.WANDER]
+
+
+func _say(text: String, kind := "info") -> void:
+	Events.message.emit(text, kind)
+
+
+func _ground(x: float, z: float, hint: float) -> Vector3:
+	if region == null:
+		return Vector3(x, hint, z)
+	return (region as Region).floor_near(x, z, hint + 2.0)
+
+
+# --- Carrion ------------------------------------------------------------------
+
+func _tick_carrion(enemies: Array, bodies: Array) -> void:
+	var c: Dictionary = cfg["carrion"]
+	var seen := {}
+	var ripe: Array = []
+	for b: Dictionary in bodies:
+		seen[b["id"]] = float(_bodies.get(b["id"], _clock))
+		if _clock - float(seen[b["id"]]) >= float(c["ripe_s"]):
+			ripe.append(b["pos"])
+	_bodies = seen
+	if ripe.is_empty():
+		return
+	# a heap of meat: the big eater comes, however far
+	for at: Vector3 in ripe:
+		var heap := ripe.filter(func(o: Vector3) -> bool: return o.distance_to(at) <= float(c["feast_m"])).size()
+		if heap >= int(c["feast_bodies"]) and _clock - _big_called_at > 120.0:
+			var big := _nearest(enemies, at, float(c["big_call_m"]), [str(c["big"])])
+			if big != null:
+				_send(big, at)
+				_big_called_at = _clock
+				_say(str(c["msg_big"]), "warn")
+				return
+	if _clock < _carrion_next:
+		return
+	var eater := _nearest(enemies, ripe[0], float(c["call_m"]), (c["species"] as Array).filter(func(s: String) -> bool: return s != str(c["big"])))
+	if eater == null:
+		return
+	_carrion_next = _clock + float(c["every_s"])
+	_send(eater, ripe[0])
+	if not _told_carrion:
+		_told_carrion = true
+		_say(str(c["msg_first"]))
+
+
+func _nearest(enemies: Array, at: Vector3, within: float, species: Array) -> Enemy:
+	var best: Enemy = null
+	var best_d := within
+	for e: Enemy in enemies:
+		if not _free(e) or not e.monster_id in species:
+			continue
+		var d := e.global_position.distance_to(at)
+		if d < best_d and d > 3.0:
+			best = e
+			best_d = d
+	return best
+
+
+## Walk all the way there and look around (the same trip a den's search makes).
+func _send(e: Enemy, at: Vector3) -> void:
+	e.tribe_search(at)
+	e._search_pos = at
+
+
+# --- Bone gatherers -----------------------------------------------------------
+
+func _members(enemies: Array) -> Array:
+	var nid := str((cfg["gather"] as Dictionary).get("nest", ""))
+	return enemies.filter(func(e: Enemy) -> bool: return e.nest_id == nid and not e.is_leader and not e.is_guard and _free(e))
+
+
+func _tick_gather(delta: float, enemies: Array, player_pos: Vector3) -> void:
+	var g: Dictionary = cfg["gather"]
+	if g.is_empty():
+		return
+	_phase_t += delta
+	if gather_phase in ["out", "work", "back"] and is_instance_valid(_gatherer) and not _gatherer.is_dead \
+			and _flat(_gatherer.global_position, player_pos) > float(g["player_max_m"]) + 12.0:
+		_gatherer.post = Vector3.INF   # nobody left to see it (and far creatures stand still): the trip is off
+		_gatherer.patrol = []
+		_gatherer.busy_t = 0.0
+		_gatherer = null
+		gather_phase = ""
+		_gather_next = _clock + 10.0
+		return
+	if gather_phase in ["out", "work", "back"]:
+		if not is_instance_valid(_gatherer) or _gatherer.is_dead:
+			_lose_gatherer()
+		elif _gatherer.state not in [Enemy.S.IDLE, Enemy.S.WANDER]:
+			_gatherer.post = Vector3.INF   # it has other things to deal with now
+			_gatherer.busy_t = 0.0
+		elif gather_phase == "out":
+			_gatherer.post = _spot
+			if _flat(_gatherer.global_position, _spot) < 1.8:
+				gather_phase = "work"
+				_phase_t = 0.0
+				_pulse = 0.0
+				if _flat(player_pos, _spot) < float(g["near_m"]):
+					_say(str(g["msg_work"]))
+			elif _phase_t > float(g["walk_max_s"]):
+				_go_home()
+		elif gather_phase == "work":
+			_gatherer.busy_t = 1.0
+			_pulse -= delta
+			if _pulse <= 0.0 and region != null:
+				_pulse = 2.2
+				AbilityFx.burst(region, _gatherer.global_position + _gatherer.forward() * 0.7 + Vector3(0, 0.15, 0), Color(0.82, 0.78, 0.66), 10, 1.6, 0.06)
+				Sfx.play_at("step_stone", _gatherer.global_position, -2.0, 0.2, 1.7)
+			if _phase_t >= float(g["work_s"]):
+				_go_home()
+		elif _flat(_gatherer.global_position, _home) < 2.5 or _phase_t > float(g["walk_max_s"]):
+			_gatherer.post = Vector3.INF
+			_gatherer = null
+			gather_phase = ""
+			_gather_next = _clock + float(g["every_s"])
+		return
+	if gather_phase == "missing":
+		_tick_missing(g, enemies)
+		return
+	if _clock < _gather_next:
+		return
+	var reach := float(g["player_max_m"])
+	var free := _members(enemies).filter(func(e: Enemy) -> bool: return _flat(e.global_position, player_pos) <= reach)
+	if free.is_empty():
+		return
+	var spots: Array = g["spots"]
+	var sp: Array = spots[rng.randi() % spots.size()]
+	var e: Enemy = free[rng.randi() % free.size()]
+	var at := _ground(float(sp[0]), float(sp[1]), e.global_position.y)
+	if at.y == -INF:
+		return
+	_gatherer = e
+	_spot = at
+	_home = e.global_position
+	e.sleeping = false
+	e._errand = true
+	e.patrol = []
+	e.post_look = at + (at - _home)
+	e.post = at
+	e._t = 0.0
+	gather_phase = "out"
+	_phase_t = 0.0
+
+
+func _go_home() -> void:
+	gather_phase = "back"
+	_phase_t = 0.0
+	_gatherer.busy_t = 0.0
+	_gatherer.post = Vector3.INF
+	_gatherer.patrol = [_home]
+	_gatherer._t = 0.0
+
+
+func _lose_gatherer() -> void:
+	_gatherer = null
+	gather_phase = "missing"
+	gather_stage = 0
+	_party = []
+	_lost_at = _clock
+
+
+func _tick_missing(g: Dictionary, enemies: Array) -> void:
+	_party = _party.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Enemy).is_dead)
+	if _clock - _lost_at > float(g["calm_s"]):
+		gather_phase = ""
+		gather_stage = 0
+		_gather_next = _clock + float(g["every_s"])
+		return
+	var sizes: Array = g["party"]
+	if gather_stage >= sizes.size() or _clock - _lost_at < float(g["missing_s"]):
+		return
+	# the next, larger party leaves only after blood: the first when the gatherer is missed, the second when one of the pair falls
+	if gather_stage == 1 and _party.size() >= int(sizes[0]):
+		return
+	var free := _members(enemies)
+	if free.is_empty():
+		return
+	_party = free.slice(0, mini(int(sizes[gather_stage]), free.size()))
+	for i in _party.size():
+		var e: Enemy = _party[i]
+		e.group_id = "bones_%d" % gather_stage   # one notices, all join
+		e.group_kind = "pack"
+		_send(e, _spot + Vector3(cos(i * 2.1), 0.0, sin(i * 2.1)) * 1.5)
+	_say(str(g["msg_missing"] if gather_stage == 0 else g["msg_empty"]), "warn")
+	Sfx.play_at("roar", (_party[0] as Enemy).global_position, -10.0, 0.3, 0.6)
+	gather_stage += 1
+	_lost_at = _clock
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+# --- Moult --------------------------------------------------------------------
+
+func _tick_moult(delta: float, enemies: Array, player_pos: Vector3) -> void:
+	var m: Dictionary = cfg["moult"]
+	_moult_t += delta
+	if moult_phase != "":
+		if not is_instance_valid(_moulter) or _moulter.is_dead:
+			_end_moult(m)
+		elif _flat(_moulter.global_position, player_pos) > float(m["max_m"]) + 12.0:
+			_moulter.moult_t = 0.0   # left behind: nothing to see
+			_moulter.patrol = []
+			_end_moult(m)
+		elif moult_phase == "walk":
+			if _moulter.state not in [Enemy.S.IDLE, Enemy.S.WANDER]:
+				_end_moult(m)
+			elif _flat(_moulter.global_position, _nook) < 1.5 or _moult_t > float(m["walk_max_s"]):
+				moult_phase = "shed"
+				_moulter.post = Vector3.INF
+				_moulter.patrol = []
+				_moulter.state = Enemy.S.IDLE
+				_moulter.moult_mult = float(m["damage_mult"])
+				_moulter.moult_t = float(m["moult_s"])
+				_say(str(m["msg_start"]))
+				Sfx.play_at("dissolve", _moulter.global_position, 4.0, 0.1, 1.6)
+				_shell(_moulter)
+		elif _moulter.moult_t <= 0.0:   # it lived: hard again, angry, and calling
+			_moulter.hp = _moulter.max_hp
+			_moulter.alarmed()
+			for e: Enemy in enemies:
+				if e != _moulter and is_instance_valid(e) and not e.is_dead and e.monster_id == _moulter.monster_id \
+						and e.global_position.distance_to(_moulter.global_position) <= float(m["call_m"]):
+					_send(e, _moulter.global_position)
+			_say(str(m["msg_hard"]), "warn")
+			Sfx.play_at("roar", _moulter.global_position, -6.0, 0.3, 1.5)
+			_end_moult(m)
+		return
+	if _clock < _moult_next:
+		return
+	var near := enemies.filter(func(e: Enemy) -> bool:
+		if not _free(e) or not e.monster_id in (m["species"] as Array) or e.hp < e.max_hp:
+			return false
+		var d := e.global_position.distance_to(player_pos)
+		return d >= float(m["min_m"]) and d <= float(m["max_m"]))
+	if near.is_empty():
+		return
+	var e: Enemy = near[rng.randi() % near.size()]
+	var walk: Array = m["walk_m"]
+	for i in 8:
+		var ang := rng.randf() * TAU
+		var r := rng.randf_range(float(walk[0]), float(walk[1]))
+		var at := _ground(e.global_position.x + cos(ang) * r, e.global_position.z + sin(ang) * r, e.global_position.y)
+		if at.y == -INF or absf(at.y - e.global_position.y) > 2.0 or at.distance_to(player_pos) < 6.0:
+			continue
+		if region != null and (region as Region)._reachable_goal(e.global_position, at, e.monster_id).distance_to(at) > 1.5:
+			continue
+		_moulter = e
+		_nook = at
+		moult_phase = "walk"
+		_moult_t = 0.0
+		e._errand = true
+		e.group_leader = null
+		e.patrol = [at]
+		e._t = 0.0
+		return
+
+
+func _end_moult(m: Dictionary) -> void:
+	_moulter = null
+	moult_phase = ""
+	_moult_next = _clock + float(m["every_s"])
+
+
+## The pale cast shell left on the floor marks the spot.
+func _shell(e: Enemy) -> void:
+	if region == null:
+		return
+	var mesh := SphereMesh.new()
+	mesh.radius = e.body_radius * 0.8
+	mesh.height = e.body_radius * 0.9
+	mesh.radial_segments = 7
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.72, 0.68, 0.55, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	region.add_child(mi)
+	mi.global_position = e.global_position + e.forward() * -e.body_radius + Vector3(0, mesh.height * 0.3, 0)
+	get_tree().create_timer(90.0).timeout.connect(mi.queue_free)

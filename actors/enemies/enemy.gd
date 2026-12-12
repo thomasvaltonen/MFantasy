@@ -19,6 +19,9 @@ var _flee_used := false
 var tribe_watch: TribeWatch         ## heimopesän valvonta (vain kansalaisilla ja päämiehellä)
 var patrol: Array = []              ## vartiokierroksen jäljellä olevat pisteet
 var patrol_urgent := false          ## viestinviejä juoksee
+var busy_t := 0.0                   ## absorbed in a task (world/hunting_chances.gd): notices little
+var moult_t := 0.0                  ## shedding its shell: cannot move or fight, and blows bite deep
+var moult_mult := 1.0
 var patrol_loop: Array = []         ## jatkuva vartiokierros (kylän vartija)
 var post := Vector3.INF             ## vartiopaikka (pesän reaktio): sinne mennään ja siinä seistään
 var post_look := Vector3.ZERO       ## mihin vartiossa katsotaan
@@ -395,7 +398,7 @@ func _can_notice_player() -> bool:
 	var dist := to.length()
 	# Kuulo: ääni kulkee käytäviä pitkin, ei kiven läpi (reitin pituus), ja toimii valosta riippumatta.
 	var mad_sense := Madness.sense_mult(_madness, madness_kind) if not _madness.is_empty() else 1.0   # mutiseva kohtaus heikentää aisteja
-	var hear := _player.noise_radius() * (0.5 if _is_resting() else 1.0) * mad_sense
+	var hear := _player.noise_radius() * (0.5 if _is_resting() or busy_t > 0.0 else 1.0) * mad_sense
 	if dist < hear and _sound_path_len(dist) <= hear * float(DataDB.survival["hunt"]["hearing_path_mult"]):
 		return true
 	var sight: float = float(cfg["sight_range"]) * mad_sense
@@ -409,8 +412,8 @@ func _can_notice_player() -> bool:
 	var dcfg: Dictionary = DataDB.balance["world"].get("detection", {})
 	if not dcfg.is_empty():
 		sight *= Detection.sight_mult(_player.light_level, dcfg)   # pimeässä pysyvä pelaaja näkyy lyhyemmälle, valossa kauemmas
-	if _is_resting():
-		sight *= 0.35  # nukkuvat huomaavat huonosti
+	if _is_resting() or busy_t > 0.0:
+		sight *= 0.35  # nukkuvat ja työhönsä uppoutuneet huomaavat huonosti
 	# Pimeys ei tee pelaajasta näkymätöntä: näkökantamalla on alaraja (kuulo ja lähihavainto ovat joka tapauksessa valosta riippumattomia)
 	sight = maxf(sight, float(cfg["sight_range"]) * float(dcfg.get("min_sight_frac", 0.0)) * (0.35 if _is_resting() else 1.0))
 	if dist > sight:
@@ -588,6 +591,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	_want = Vector3.ZERO   # _move_to asettaa, jos tässä kuvassa yritetään liikkua
+	busy_t = maxf(0.0, busy_t - delta)
+	if moult_t > 0.0:   # helpless until the new shell has hardened
+		moult_t = maxf(0.0, moult_t - delta)
+		_model.rotation.z = sin(moult_t * 31.0) * 0.09 if moult_t > 0.0 else 0.0
+		_stop(delta)
+		move_and_slide()
+		_update_visuals(delta)
+		return
 
 	if calm_t > 0.0:
 		_tick_calm(delta)
@@ -2675,6 +2686,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 			if GameState.run != null and not GameState.run.discovered.has("hint_guard"):
 				GameState.run.discovered["hint_guard"] = true
 				Events.message.emit(str(g["hint"]), "hint")
+	if moult_t > 0.0:
+		amount *= moult_mult
 	hp -= amount
 	_territory_reentry_radius = 0.0
 	if attacker is Player:
@@ -3756,8 +3769,8 @@ func set_presence(reason: String, anchor: Vector3) -> void:
 
 ## Kulkijan tehtävä: matka ankkurille, oleilu siellä; poistuja katoaa perille päästyään.
 func _mission_target() -> bool:
-	if roamer_id == "" or not has_anchor:
-		return false
+	if roamer_id == "" or not has_anchor or not patrol.is_empty() or post != Vector3.INF:
+		return false   # an errand (a den round, a gathering, a moult) comes before the roamer's own goal
 	var arrive := float(DataDB.presence["arrive_radius"])
 	if not _arrived and global_position.distance_to(presence_anchor) <= arrive + 1.0:
 		_arrived = true

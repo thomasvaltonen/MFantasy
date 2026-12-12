@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://debug/runs/chances_probe.gd" id="1"]
+
+[node name="ChancesProbe" type="Node"]
+script = ExtResource("1")
