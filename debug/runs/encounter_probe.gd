@@ -29,6 +29,9 @@ var _die_at := -1.0
 var _peak := 0
 var _attack_hist: Dictionary = {}   # attackers at once -> seconds
 var _anchor: Dictionary = {}
+var _route_m := 999.0
+var _sight := 12.0
+var _species := ""
 var _hit := 0.0
 var _max_hp := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -94,6 +97,9 @@ func _ready() -> void:
 		return
 	var target: Enemy = _anchor["target"]
 	var at: Vector3 = _anchor["at"]
+	_species = target.monster_id
+	_sight = float(DataDB.monsters[_species].get("sight_range", 12.0))
+	_route_m = snappedf(_route_distance(reg, target), 0.1)
 	if _anchor.has("move_to"):
 		target.global_position = (_anchor["move_to"] as Vector3) + Vector3(0, 0.3, 0)
 		target.velocity = Vector3.ZERO
@@ -117,6 +123,39 @@ func _ready() -> void:
 	target._find_player()
 	target._notice()
 	_running = true
+
+
+## How close the creature (where it stands, its nest and its patrol route) comes to the walk from the arrival point to any way out of the area.
+## Under `sight` metres the fight is forced on a player who just walks through; the walk is the navigation path, so other ways around are not counted.
+func _route_distance(reg: Region, target: Enemy) -> float:
+	var map := reg.get_world_3d().navigation_map
+	var start := NavigationServer3D.map_get_closest_point(map, reg.spawn_point())
+	var walk: Array[Vector3] = []
+	for t in reg.def.get("transitions", []):
+		var p: Array = t["pos"]
+		var goal := NavigationServer3D.map_get_closest_point(map, Vector3(float(p[0]), 10.0, float(p[1])))
+		var path := NavigationServer3D.map_get_path(map, start, goal, true)
+		for i in path.size() - 1:
+			var n := int(ceil(path[i].distance_to(path[i + 1])))
+			for k in n:
+				walk.append(path[i].lerp(path[i + 1], float(k) / n))
+	var spots: Array[Vector3] = [target.global_position]
+	for w in reg.def.get("wanderers", []):
+		if str(w["id"]) == target.wander_id:
+			var prev := target.global_position
+			for q in w.get("route", []):
+				var next := reg.floor_at(float(q[0]), float(q[1]))
+				if next.y == -INF:
+					continue
+				for k in 10:
+					spots.append(prev.lerp(next, float(k + 1) / 10.0))
+				prev = next
+	var best := INF
+	for s in spots:
+		for q in walk:
+			if absf(q.y - s.y) < 6.0:
+				best = minf(best, Vector2(q.x - s.x, q.z - s.z).length())
+	return best if best < INF else 999.0
 
 
 ## Spots to fight at: every wanderer and sentinel where it stands, and every nest from its outer edge (one outer resident notices) and from its core.
@@ -447,7 +486,7 @@ func _finish() -> void:
 	var hist := {}
 	for n in _attack_hist:
 		hist[str(n)] = snappedf(float(_attack_hist[n]), 0.1)
-	print("ENCOUNTER ", JSON.stringify({"anchor": _anchor["id"], "sneak": _sneak, "picked": _picked, "joined": joined.size(), "engaged": roster.size(), "roster": joined,
+	print("ENCOUNTER ", JSON.stringify({"anchor": _anchor["id"], "route_m": _route_m, "sight": _sight, "species": _species, "sneak": _sneak, "picked": _picked, "joined": joined.size(), "engaged": roster.size(), "roster": joined,
 		"measured": {"secs": snappedf(_t, 0.1), "damage_share": snappedf(_damage / _max_hp, 0.01), "would_die_s": snappedf(_die_at, 0.1),
 			"peak_attacking": _peak, "attacking_s": hist, "max_hp": _max_hp, "player_hit": _hit, "swings": _swings, "landed": _landed, "hits": _hits}, "judged": judged}))
 	get_tree().quit()
