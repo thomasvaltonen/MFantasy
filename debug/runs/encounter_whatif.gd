@@ -1,5 +1,5 @@
 extends Node
-## Quick what-if for a nest or group composition without loading the world (docs/suunnitelma_ekosysteemi.md V5):
+## Quick what-if for a nest or group composition without loading the world (docs/plans/ecology/suunnitelma_ekosysteemi.md V5):
 ##   godot --headless --path . debug/runs/encounter_whatif.tscn -- "slag_spider@0,slag_spider@1.5,glow_spider@3" [cycle_s]
 ## Each entry is species@arrival_s; the measured in-game attack rhythm (about 1 s) is used unless given. Prints the class per profile
 ## of balance.json encounter.profiles. Not a replacement for the census: who really joins comes from debug/runs/encounter_probe.tscn.
@@ -22,3 +22,4 @@ func _ready() -> void:
 			line += "%s %d: %s %d%%\t" % [prof[0], prof[1], str(r["class"]).substr(0, 4), roundi(float(r["win"]) * 100.0)]
 		print(line)
 	get_tree().quit()
+

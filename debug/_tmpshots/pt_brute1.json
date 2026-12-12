@@ -1,0 +1,684 @@
+[
+ {
+  "branch": "",
+  "checkpoint": {
+   "written": true
+  },
+  "damage": 2199.9125,
+  "death_return": {
+   "ok": true,
+   "region": "r6"
+  },
+  "falls": 0,
+  "finished": true,
+  "form": [
+   "goblin_brute",
+   3,
+   71
+  ],
+  "lethal_moments": 20,
+  "regions": [
+   {
+    "damage": 276.5,
+    "first_hit_by": "helmed_skeleton@1m",
+    "first_hit_s": 15.6,
+    "hitters": {
+     "helmed_skeleton@0m": 1,
+     "helmed_skeleton@1m": 5,
+     "helmed_skeleton@2m": 5,
+     "horned_boneguard@1m": 4,
+     "rattling_skeleton@0m": 2,
+     "rattling_skeleton@1m": 7,
+     "rattling_skeleton@2m": 4
+    },
+    "lethal": 3,
+    "lethal_at": [
+     [
+      "r1",
+      [
+       -7.5,
+       6.4,
+       -15.6
+      ]
+     ],
+     [
+      "r1",
+      [
+       32,
+       5,
+       -2.6
+      ]
+     ],
+     [
+      "r1",
+      [
+       55.1,
+       5,
+       -0.5
+      ]
+     ]
+    ],
+    "load_s": 43.104,
+    "next_cached": true,
+    "nudges": 1,
+    "region": "r1",
+    "stuck": [
+     [
+      -34.2,
+      1.3,
+      -5.7
+     ]
+    ],
+    "t0": 41.597,
+    "time_s": 53,
+    "to": "to_r2",
+    "warming": false
+   },
+   {
+    "damage": 93.6,
+    "first_hit_by": "slag_spider@1m",
+    "first_hit_s": 29.6,
+    "hitters": {
+     "slag_spider@1m": 10,
+     "slag_spider@2m": 2
+    },
+    "lethal": 0,
+    "lethal_at": [],
+    "load_s": 32.55,
+    "next_cached": true,
+    "nudges": 2,
+    "region": "r2",
+    "stuck": [
+     [
+      -13.6,
+      10.6,
+      -17.3
+     ],
+     [
+      -6.1,
+      12.1,
+      -25
+     ]
+    ],
+    "t0": 137.735,
+    "time_s": 58.7,
+    "to": "to_r3",
+    "warming": false
+   },
+   {
+    "damage": 243.75,
+    "first_hit_by": "crystal_imp@1m",
+    "first_hit_s": 35.3,
+    "hitters": {
+     "crystal_imp@1m": 10,
+     "crystal_imp@2m": 4,
+     "crystal_imp@3m": 1
+    },
+    "lethal": 2,
+    "lethal_at": [
+     [
+      "r3",
+      [
+       14.5,
+       8.2,
+       -25.2
+      ]
+     ],
+     [
+      "r3",
+      [
+       13.5,
+       9.9,
+       -39.6
+      ]
+     ]
+    ],
+    "load_s": 43.975,
+    "next_cached": true,
+    "nudges": 2,
+    "region": "r3",
+    "stuck": [
+     [
+      -1.4,
+      6.2,
+      30.4
+     ],
+     [
+      -0.2,
+      9.1,
+      26.5
+     ]
+    ],
+    "t0": 235.183,
+    "time_s": 49.3,
+    "to": "to_r6",
+    "warming": false
+   },
+   {
+    "damage": 0,
+    "hitters": {},
+    "lethal": 0,
+    "lethal_at": [],
+    "nudges": 0,
+    "region": "r6",
+    "stuck": [],
+    "t0": 332.092,
+    "time_s": 33.5,
+    "to": "road_start"
+   },
+   {
+    "damage": 1586.0625,
+    "first_hit_by": "gray_wolf@0m",
+    "first_hit_s": 66.7,
+    "hitters": {
+     "fire_bear@1m": 7,
+     "gray_wolf@0m": 19,
+     "gray_wolf@1m": 25,
+     "gray_wolf@2m": 4,
+     "road_bandit@0m": 15,
+     "road_bandit@1m": 14,
+     "road_bandit@2m": 5,
+     "village_guard@0m": 4
+    },
+    "lethal": 15,
+    "lethal_at": [
+     [
+      "r6",
+      [
+       252.9,
+       14.3,
+       18.7
+      ]
+     ],
+     [
+      "r6",
+      [
+       297.8,
+       16.1,
+       21.7
+      ]
+     ],
+     [
+      "r6",
+      [
+       310,
+       16.7,
+       22.3
+      ]
+     ],
+     [
+      "r6",
+      [
+       321.2,
+       14.7,
+       26.4
+      ]
+     ],
+     [
+      "r6",
+      [
+       332.7,
+       12.7,
+       29.8
+      ]
+     ],
+     [
+      "r6",
+      [
+       378.1,
+       16.6,
+       36.2
+      ]
+     ],
+     [
+      "r6",
+      [
+       392.3,
+       17.5,
+       33.4
+      ]
+     ],
+     [
+      "r6",
+      [
+       407.4,
+       17.7,
+       22.8
+      ]
+     ],
+     [
+      "r6",
+      [
+       416.5,
+       17.9,
+       16.9
+      ]
+     ],
+     [
+      "r6",
+      [
+       423.5,
+       16.9,
+       13.4
+      ]
+     ],
+     [
+      "r6",
+      [
+       432.6,
+       15.4,
+       11.7
+      ]
+     ],
+     [
+      "r6",
+      [
+       442.1,
+       15.3,
+       12.3
+      ]
+     ],
+     [
+      "r6",
+      [
+       452,
+       15,
+       15.7
+      ]
+     ],
+     [
+      "r6",
+      [
+       463,
+       14.6,
+       20.9
+      ]
+     ],
+     [
+      "r6",
+      [
+       498.5,
+       17.5,
+       28.5
+      ]
+     ]
+    ],
+    "metres": 418,
+    "nudges": 2,
+    "region": "r6",
+    "stuck": [
+     [
+      407.4,
+      17.7,
+      22.8
+     ],
+     [
+      498.5,
+      17.5,
+      28.5
+     ]
+    ],
+    "t0": 365.577,
+    "time_s": 189.8,
+    "to": "village_gate"
+   }
+  ],
+  "save_load": {
+   "level_ok": true,
+   "pos_ok": true,
+   "region": "r3",
+   "saved": true,
+   "valid": true
+  },
+  "seed": 1,
+  "start_load_s": 0.361,
+  "stopped_at": "",
+  "why": "",
+  "wall_s": 556,
+  "errors": 7,
+  "warnings": 3,
+  "error_lines": [
+   "ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.",
+   "ERROR: 20 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.",
+   "ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE",
+   "ERROR: 59 resources still in use at exit (run with --verbose for details)."
+  ],
+  "warning_lines": [
+   "WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.",
+   "WARNING: 172 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+  ]
+ },
+ {
+  "branch": "",
+  "checkpoint": {
+   "written": true
+  },
+  "damage": 1913.125,
+  "death_return": {
+   "ok": true,
+   "region": "r6"
+  },
+  "falls": 0,
+  "finished": true,
+  "form": [
+   "goblin_brute",
+   3,
+   71
+  ],
+  "lethal_moments": 18,
+  "regions": [
+   {
+    "damage": 241.25,
+    "first_hit_by": "helmed_skeleton@1m",
+    "first_hit_s": 16.9,
+    "hitters": {
+     "helmed_skeleton@1m": 2,
+     "helmed_skeleton@2m": 1,
+     "rattling_skeleton@0m": 6,
+     "rattling_skeleton@1m": 13,
+     "rattling_skeleton@2m": 4
+    },
+    "lethal": 3,
+    "lethal_at": [
+     [
+      "r1",
+      [
+       -8.8,
+       5.9,
+       -15.7
+      ]
+     ],
+     [
+      "r1",
+      [
+       37.9,
+       6,
+       -2
+      ]
+     ],
+     [
+      "r1",
+      [
+       62.9,
+       6.2,
+       1.7
+      ]
+     ]
+    ],
+    "load_s": 17.321,
+    "next_cached": true,
+    "nudges": 1,
+    "region": "r1",
+    "stuck": [
+     [
+      -34.2,
+      1.3,
+      -5.7
+     ]
+    ],
+    "t0": 18.539,
+    "time_s": 53.3,
+    "to": "to_r2",
+    "warming": false
+   },
+   {
+    "damage": 0,
+    "hitters": {},
+    "lethal": 0,
+    "lethal_at": [],
+    "load_s": 14.493,
+    "next_cached": true,
+    "nudges": 1,
+    "region": "r2",
+    "stuck": [
+     [
+      -13.6,
+      10.6,
+      -17.3
+     ]
+    ],
+    "t0": 89.059,
+    "time_s": 54.3,
+    "to": "to_r3",
+    "warming": false
+   },
+   {
+    "damage": 323.75,
+    "first_hit_by": "crystal_imp@1m",
+    "first_hit_s": 35.2,
+    "hitters": {
+     "crystal_imp@0m": 1,
+     "crystal_imp@1m": 4,
+     "glow_spider@0m": 3,
+     "glow_spider@1m": 13,
+     "glow_spider@2m": 1
+    },
+    "lethal": 3,
+    "lethal_at": [
+     [
+      "r3",
+      [
+       14.4,
+       8.2,
+       -18.8
+      ]
+     ],
+     [
+      "r3",
+      [
+       14.1,
+       8.6,
+       -29.7
+      ]
+     ],
+     [
+      "r3",
+      [
+       13.6,
+       9.9,
+       -40.2
+      ]
+     ]
+    ],
+    "load_s": 11.665,
+    "next_cached": true,
+    "nudges": 2,
+    "region": "r3",
+    "stuck": [
+     [
+      -1.5,
+      6.3,
+      30.4
+     ],
+     [
+      -0.3,
+      9.1,
+      26.5
+     ]
+    ],
+    "t0": 157.935,
+    "time_s": 49.1,
+    "to": "to_r6",
+    "warming": false
+   },
+   {
+    "damage": 0,
+    "hitters": {},
+    "lethal": 0,
+    "lethal_at": [],
+    "nudges": 0,
+    "region": "r6",
+    "stuck": [],
+    "t0": 221.671,
+    "time_s": 32.1,
+    "to": "road_start"
+   },
+   {
+    "damage": 1348.125,
+    "first_hit_by": "road_bandit@0m",
+    "first_hit_s": 106.4,
+    "hitters": {
+     "bonefang@0m": 2,
+     "bonefang@1m": 5,
+     "bonefang@2m": 2,
+     "fire_bear@1m": 4,
+     "fire_bear@2m": 1,
+     "gray_wolf@0m": 33,
+     "gray_wolf@1m": 10,
+     "road_bandit@0m": 11,
+     "road_bandit@1m": 6,
+     "road_bandit@2m": 2,
+     "village_guard@0m": 3,
+     "village_guard@1m": 1
+    },
+    "lethal": 12,
+    "lethal_at": [
+     [
+      "r6",
+      [
+       310.3,
+       12.2,
+       8
+      ]
+     ],
+     [
+      "r6",
+      [
+       384.1,
+       14,
+       9.9
+      ]
+     ],
+     [
+      "r6",
+      [
+       407.1,
+       14.2,
+       25
+      ]
+     ],
+     [
+      "r6",
+      [
+       407.1,
+       14.2,
+       25
+      ]
+     ],
+     [
+      "r6",
+      [
+       407.1,
+       14.2,
+       25
+      ]
+     ],
+     [
+      "r6",
+      [
+       424,
+       14.5,
+       30
+      ]
+     ],
+     [
+      "r6",
+      [
+       432.5,
+       16,
+       30.2
+      ]
+     ],
+     [
+      "r6",
+      [
+       436.9,
+       16.5,
+       29.6
+      ]
+     ],
+     [
+      "r6",
+      [
+       446.5,
+       16.2,
+       29.3
+      ]
+     ],
+     [
+      "r6",
+      [
+       455,
+       16,
+       29.8
+      ]
+     ],
+     [
+      "r6",
+      [
+       472.3,
+       16.6,
+       28.1
+      ]
+     ],
+     [
+      "r6",
+      [
+       495.9,
+       16.1,
+       22.1
+      ]
+     ]
+    ],
+    "metres": 418,
+    "nudges": 2,
+    "region": "r6",
+    "stuck": [
+     [
+      407.1,
+      14.2,
+      25
+     ],
+     [
+      495.9,
+      16.1,
+      22.1
+     ]
+    ],
+    "t0": 253.801,
+    "time_s": 207.2,
+    "to": "village_gate"
+   }
+  ],
+  "save_load": {
+   "level_ok": true,
+   "pos_ok": true,
+   "region": "r3",
+   "saved": true,
+   "valid": true
+  },
+  "seed": 2,
+  "start_load_s": 0.315,
+  "stopped_at": "",
+  "why": "",
+  "wall_s": 462,
+  "errors": 7,
+  "warnings": 3,
+  "error_lines": [
+   "ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.",
+   "ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.",
+   "ERROR: 20 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.",
+   "ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE",
+   "ERROR: 59 resources still in use at exit (run with --verbose for details)."
+  ],
+  "warning_lines": [
+   "WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.",
+   "WARNING: 172 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+  ]
+ }
+]

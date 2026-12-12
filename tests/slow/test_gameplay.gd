@@ -77,7 +77,9 @@ func test_player_light_attacks_kill_enemy() -> void:
 	enemy.state = Enemy.S.IDLE
 	enemy.set_physics_process(false)  # kohde ei liiku
 	enemy.global_position = _open_spot(player.global_position, 1.3)
+	var to := enemy.global_position - player.global_position
 	for i in 12:
+		player._yaw = atan2(-to.x, -to.z)   # the blow goes where the camera points (11.12.2026)
 		Input.action_press("attack_light")
 		await _frames(2)
 		Input.action_release("attack_light")

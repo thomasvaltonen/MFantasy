@@ -44,5 +44,6 @@ func test_each_special_hits_only_inside_its_marked_area() -> void:
 					guard += 1
 					done = boss.special.tick(1.0 / 60.0)
 				assert_true(done, "%s %s päättyy" % [sid, a["id"]])
-				assert_eq(player.vitals.hp < 100000.0, inside, "%s %s: %s alueella" % [sid, a["id"], "osuu" if inside else "ei osu"])
+				var hurts: bool = inside and float(a.get("damage_mult", 1.0)) > 0.0   # a call for help (rally) marks no blow: it never hurts
+				assert_eq(player.vitals.hp < 100000.0, hurts, "%s %s: %s alueella" % [sid, a["id"], "osuu" if hurts else "ei osu"])
 		boss.free()

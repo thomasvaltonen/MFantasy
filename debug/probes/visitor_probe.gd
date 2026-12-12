@@ -1,6 +1,6 @@
 extends Node
-## Who comes into given rooms while the player waits at the start (docs/suunnitelma_ekosysteemi.md; user 6.12.2026: the start room calm).
-## Use: godot --headless --fixed-fps 60 --path . debug/probes/visitor_probe.tscn -- <region> <secs> <space,space,...> [seed]
+## Who comes into given rooms while the player waits at the start (docs/plans/ecology/suunnitelma_ekosysteemi.md; user 6.12.2026: the start room calm).
+## Use: godot --headless --fixed-fps 60 --path . debug/visitor_probe.tscn -- <region> <secs> <space,space,...> [seed]
 ## Prints one line per creature entering a room (time, room, species, id, state) and a count per room at the end.
 
 var _rooms: Dictionary = {}   # space -> [centre, radius]
@@ -60,3 +60,4 @@ func _physics_process(delta: float) -> void:
 	if _t >= _secs:
 		print("VISITS ", JSON.stringify(_count))
 		get_tree().quit()
+

@@ -1,0 +1,8 @@
+ROUTE to_r6 pisteitä 54 pituus 96.723737211898 loppu (18.03135, 10.22618, -46.03756)
+NEAR crystal_imp      hp   60 dmg  13 chase 4.0 sight 13 dist  14.9 tila P rooli  pos (27.0, 6.0, -11.0)
+NEAR crystal_imp      hp   60 dmg  13 chase 4.0 sight 13 dist  13.4 tila G rooli  pos (24.0, 7.0, -1.0)
+NEAR crystal_imp      hp   60 dmg  13 chase 4.0 sight 13 dist   6.1 tila N rooli  pos (16.0, 6.0, -3.0)
+NEAR hydra_giant      hp 1100 dmg  38 chase 3.4 sight 40 dist  16.3 tila A rooli  pos (-2.0, 6.0, -42.0)
+NEAR crystal_imp      hp   60 dmg  13 chase 4.0 sight 13 dist   4.2 tila N rooli  pos (2.0, 9.0, 2.0)
+NEAR crystal_imp      hp   60 dmg  13 chase 4.0 sight 13 dist   5.1 tila T rooli  pos (23.0, 10.0, -46.0)
+CENSUS yhteensä 50 reitin varrella 6

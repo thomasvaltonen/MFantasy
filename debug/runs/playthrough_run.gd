@@ -9,7 +9,7 @@ extends Node
 const ROUTE := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r6"]]
 ## Muoto (7.12.2026): PLAY_FORM=goblin_brute PLAY_LEVEL=1 -> botti kulkee annettuna muotona ja tasolla (luolasta ulos 1. evoluutiona;
 ## lethal_moments kertoo, olisiko muoto kuollut matkalla).
-## Sivuhaara (6.12.2026, docs/suunnitelma_torni.md T6): PLAY_BRANCH=r5 -> r3:sta torniin ja hyllypolkua laelle; ei ulkoaluetta.
+## Sivuhaara (6.12.2026, docs/plans/world/suunnitelma_torni.md T6): PLAY_BRANCH=r5 -> r3:sta torniin ja hyllypolkua laelle; ei ulkoaluetta.
 const BRANCH_R5 := [["r1", "to_r2"], ["r2", "to_r3"], ["r3", "to_r5"]]
 const BRANCH_R4 := [["r1", "to_r2"], ["r2", "to_r4"]]
 
@@ -388,3 +388,4 @@ func _set_form() -> void:
 	w.player._refresh_derived()
 	w.player.vitals.hp = w.player.vitals.max_hp
 	rep["form"] = [run.form_id, run.progression.level, snappedf(w.player.vitals.max_hp, 1.0)]
+
