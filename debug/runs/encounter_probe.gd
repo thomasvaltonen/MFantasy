@@ -266,7 +266,7 @@ func _pick_off(target: Enemy, nav: RID) -> void:
 		_player.global_position = at + Vector3(0, 0.5, 0)
 		_player.velocity = Vector3.ZERO
 		var rec := {"species": target.monster_id, "kind": _kind(target), "chase": 0.0, "at": 0.0, "until": -1.0, "dist0": 1.6,
-			"died": -1.0, "strikes": 0, "near_s": 0.0, "hp": target.max_hp, "last": -1, "opened": true}
+			"died": -1.0, "strikes": 0, "near_s": 0.0, "hp": target.max_hp, "last": -1, "opened": true, "who": _who(target)}
 		target.take_hit(opener, _player.global_position, 0.0, true, true, false, _player)
 		if not target.is_dead:
 			_rec[target.get_instance_id()] = rec   # it survived the opener: the fight starts on it
@@ -401,7 +401,7 @@ func _physics_process(delta: float) -> void:
 			continue   # jahtaa toista olentoa (ryhmittymien sota, saalis), ei pelaajaa
 		if e.state in CHASE_STATES and d < 60.0:
 			if r.is_empty():
-				r = {"species": e.monster_id, "kind": _kind(e), "chase": _t, "at": -1.0, "until": -1.0, "dist0": d, "died": -1.0, "strikes": 0, "near_s": 0.0, "hp": e.max_hp, "last": -1}
+				r = {"species": e.monster_id, "kind": _kind(e), "chase": _t, "at": -1.0, "until": -1.0, "dist0": d, "died": -1.0, "strikes": 0, "near_s": 0.0, "hp": e.max_hp, "last": -1, "who": _who(e)}
 				_rec[k] = r
 			fighting += 1
 		if r.is_empty():
@@ -436,6 +436,15 @@ func _physics_process(delta: float) -> void:
 		_clear_t = -1.0
 	if _t >= float(_cfg["secs"]):
 		_finish()
+
+
+## The same creature has the same name in every run of one seed (it shows up in several spots' rosters).
+func _who(e: Enemy) -> String:
+	if e.wander_id != "":
+		return "w:" + e.wander_id
+	if e.has_meta("sentinel_id"):
+		return "s:" + str(e.get_meta("sentinel_id"))
+	return "%s:%d,%d" % [e.monster_id, roundi(e._home.x), roundi(e._home.z)]
 
 
 func _kind(e: Enemy) -> String:
@@ -477,7 +486,7 @@ func _finish() -> void:
 		joined.append(r)
 		if float(r["at"]) >= 0.0:
 			var cyc := float(r["near_s"]) / float(r["strikes"]) if int(r["strikes"]) >= 2 else 0.0
-			roster.append({"species": r["species"], "at": r["at"], "until": r["until"] if float(r["until"]) >= 0.0 else INF, "cycle": cyc,
+			roster.append({"species": r["species"], "who": r["who"], "at": r["at"], "until": r["until"] if float(r["until"]) >= 0.0 else INF, "cycle": cyc,
 				"opened": bool(r.get("opened", false))})
 	var judged := {}
 	for p in DataDB.balance["encounter"]["profiles"]:
