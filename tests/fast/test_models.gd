@@ -19,7 +19,9 @@ func test_every_monster_builds_with_animations() -> void:
 		await get_tree().physics_frame
 		assert_not_null(e._em, id)
 		assert_gt(e._em.mats.size(), 0, "%s: materiaaleja" % id)
-		for logical in ["idle", "walk", "jog", "telegraph"]:
+		# a model posed from code every frame ("posed", the wyrm) has no clips
+		var posed := bool(e._em.def.get("posed", false))
+		for logical in ([] if posed else ["idle", "walk", "jog", "telegraph"]):
 			assert_true(e._em.has_anim(logical), "%s: animaatio '%s' puuttuu" % [id, logical])
 		if not e._em.is_goblin:
 			var ext := _max_extent(e._model) * e._model.scale.y

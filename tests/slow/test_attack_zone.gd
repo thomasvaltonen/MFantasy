@@ -41,7 +41,7 @@ func test_zone_shown_during_telegraph_and_cleared_after() -> void:
 func test_all_models_load_and_have_required_animations() -> void:
 	for id in DataDB.models:
 		var def: Dictionary = DataDB.models[id]
-		if def["kind"] == "goblin":
+		if def["kind"] == "goblin" or bool(def.get("posed", false)):
 			continue
 		var em := EnemyModel.create(id, Color.WHITE, 1.0)
 		for logical in ["idle", "walk", "telegraph"]:

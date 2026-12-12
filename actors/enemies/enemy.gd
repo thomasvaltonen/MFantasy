@@ -3069,7 +3069,7 @@ func _update_visuals(delta: float) -> void:
 			return
 		kneel_t = 0.0
 	var hs := Vector2(velocity.x, velocity.z).length()
-	var ref := float(_em.def["move_ref"]) * float(cfg["scale"])
+	var ref := float(_em.def.get("move_ref", 1.0)) * float(cfg["scale"])
 	match state:
 		S.IDLE:
 			_em.play("idle", 1.0, 0.2)

@@ -85,7 +85,8 @@ static func block(parent: Node3D, at: Vector3, size: Vector3, tone: Color, yaw :
 	mi.material_override = CityStone.block_material(tone, carved)
 	mi.position = at
 	mi.rotation.y = yaw
-	mi.set_meta("grounded", true)
+	if not (parent is MeshInstance3D) and at.y - size.y * 0.5 < 0.05:   # only what stands on the floor, not on another block
+		mi.set_meta("grounded", true)
 	parent.add_child(mi)
 	if solid:
 		var body := StaticBody3D.new()
@@ -107,8 +108,9 @@ static func floor_at(node: Node3D, x: float, z: float, from_y := 3.0, fallback :
 
 ## Waits until the city's colliders can be asked (built this frame, queried two physics frames later).
 static func physics_ready(node: Node) -> void:
-	await node.get_tree().physics_frame
-	await node.get_tree().physics_frame
+	var tree := node.get_tree()   # the city may be unloaded while this waits
+	await tree.physics_frame
+	await tree.physics_frame
 
 
 ## A loud trial noise: the city hears it, and so does whatever is under the city (actors/enemies/wyrm.gd `_heard_noise`).

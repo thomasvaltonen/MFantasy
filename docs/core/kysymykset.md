@@ -90,3 +90,10 @@ Format: question, chosen default, how to change it.
 48. **Puhujat eivät nosta kylän hälytystä** eivätkä pakene, vaikka pelaaja on paljain päin. Muut asukkaat ja vartijat reagoivat kuten ennen. Oletus: pidetään.
 49. **Alueäänet ovat syntetisoituja** (`tools/synth_ambience.py`, 22 silmukkaa). En voi kuunnella niitä. Oletus: pidetään, kunnes olet kuunnellut; nauhoitetut korvaavat yksitellen.
 50. **Pelin tallennetut äänenvoimakkuudet** (Volume, Effects, Ambience) ovat tällä koneella 0 (`settings.json`, kirjoitettu 11.12. klo 08.09). Oletus: oma valintasi, ei muutettu.
+
+## r4: Delver ja perijän koetukset, r5: kuiskaus 12.12.2026
+51. **Korkea istuin poistettu** (käyttäjä hylkäsi), tilalla The Delver (Crystal Wyrm) ja kolme koetusta. Tarinamerkki `city_command` ei ole enää käytössä. Oletus: pidetään uusi.
+52. **Delverin vaikeus ja oikeudenmukaisuus:** 2600 hp, purku 46 vahinkoa, kuolemaan johtavia osumia on mahdollista saada, jos seisoo avoimella lattialla ja liikkuu. Tasapaino on arvaus (en voi pelata). Oletus: pidetään, säädä `monsters.json` `crystal_wyrm` ja `wyrm`-lohko pelitestin jälkeen.
+53. **Syvyyssinetti vs. Delverin tappaminen:** perijä voi sulkea syvyyden pyörällä holvissa (150 XP) tai tappaa Delverin (8000 XP). Oletus: molemmat sallittu.
+54. **Kuiskaus (r5):** haamut eivät koskaan vahingoita; nousuvauhti arvattu (kuiskaukset noin 30 s, haamut noin 60 s). Oletus: pidetään, säädä `survival.json` `whisper`.
+55. **Proppitarkistus r6:** jäljellä 109 löydöstä (yksi siemen), pieniä; r6 ei ole vielä lähtötasossa. Oletus: ei lisätä lähtötasoon ennen katselmusta.

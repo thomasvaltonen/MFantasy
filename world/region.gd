@@ -2767,8 +2767,10 @@ func _start_roamer(r: Dictionary, convert_resident: bool, at: Variant = null) ->
 	var e: Enemy = null
 	if convert_resident:
 		for c in _live.get(str(r["source"]), []):
+			if not is_instance_valid(c):
+				continue
 			var ce := c as Enemy
-			if is_instance_valid(ce) and not ce.is_dead and not ce.is_guard and not ce.is_leader:
+			if ce != null and not ce.is_dead and not ce.is_guard and not ce.is_leader:
 				e = ce
 				(_live[str(r["source"])] as Array).erase(c)
 				break

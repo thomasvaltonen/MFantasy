@@ -2188,6 +2188,7 @@
   "tint": [1, 1, 1],
   "keep_color": true,
   "anims": {},
+  "posed": true,
   "loop": [],
   "death_rot": [0, 0, 0],
   "_comment": "12.12.2026: the user's Meshy crystal wyrm with its own spine chain (tools/rig_wyrm.py); posed from a path every frame (actors/enemies/wyrm_body.gd), no clips."
