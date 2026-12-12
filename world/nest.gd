@@ -629,8 +629,10 @@ func _trigger() -> void:
 	triggered = true
 	cue_emitted.emit("trigger")
 	for e in residents:
+		if not is_instance_valid(e):   # check before the cast: casting a freed resident is itself an error
+			continue
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en) or en.is_dead:
+		if en == null or en.is_dead:
 			continue
 		var delay := _rng.randf_range(0.05, 0.7)
 		if en.ambusher:

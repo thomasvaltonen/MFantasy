@@ -62,8 +62,10 @@ func _watch(gid: String) -> TribeWatch:
 # --- Trip webs ----------------------------------------------------------------------------------------------------------
 
 func _tick_trip(t: Dictionary, p: Player, now: float) -> void:
+	if not is_instance_valid(t["node"]):
+		return
 	var node := t["node"] as Node3D
-	if node == null or not is_instance_valid(node):
+	if node == null:
 		return
 	if t["snapped_at"] > -INF:
 		if now - float(t["snapped_at"]) >= float(cfg().get("respin_s", 150.0)):
@@ -128,8 +130,8 @@ func _tick_clutch(c: Dictionary, p: Player, delta: float) -> void:
 		return
 	c["t"] = float(c["t"]) + delta
 	for e: Variant in c["eggs"]:   # shudder: the warning
-		var m := e as Node3D
-		if m != null and is_instance_valid(m):
+		var m: Node3D = e as Node3D if is_instance_valid(e) else null   # a hatched egg may already be gone
+		if m != null:
 			m.scale = m.scale.lerp(Vector3.ONE * (1.0 + 0.25 * sin(float(c["t"]) * 40.0)), 0.5)
 	if float(c["t"]) >= float(cfg().get("stir_s", 1.3)):
 		_hatch(c, p)

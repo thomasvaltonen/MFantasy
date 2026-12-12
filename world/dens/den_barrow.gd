@@ -393,8 +393,8 @@ func _break_rise(g: Dictionary) -> void:
 
 func _end_rise(g: Dictionary) -> void:
 	g["rising"] = -1.0
-	var l := g["light"] as OmniLight3D
-	if is_instance_valid(l):
+	var l: OmniLight3D = g["light"] as OmniLight3D if is_instance_valid(g["light"]) else null
+	if l != null:
 		l.light_energy = 0.0
 		l.remove_from_group("light_sources")
 	for m in g["glow"]:

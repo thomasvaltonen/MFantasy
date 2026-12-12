@@ -519,8 +519,12 @@ func apply_view_distance(d: float) -> void:
 				(mi as MeshInstance3D).visibility_range_end_margin = 3.0
 	var shadows := d < float(lc["shadow_dist"]) * m
 	for i in _view_meshes.size():
+		if not is_instance_valid(_view_meshes[i]):   # a swapped model freed it: drop the cache and collect the new meshes next time
+			_view_meshes.clear()
+			_view_near_shadow.clear()
+			return
 		var mi := _view_meshes[i] as MeshInstance3D
-		if is_instance_valid(mi):
+		if mi != null:
 			mi.cast_shadow = _view_near_shadow[i] if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _em != null and _em.ap != null:
 		_em.ap.active = is_dead or d < float(lc["anim_dist"]) * m

@@ -76,8 +76,10 @@ static func pick(cam_pos: Vector3, cam_fwd: Vector3, nodes: Array, max_dist: flo
 	var best: Node3D = null
 	var best_d := INF
 	for n in nodes:
+		if not is_instance_valid(n):   # before the cast: casting a freed node is itself an error
+			continue
 		var node := n as Node3D
-		if node == null or not is_instance_valid(node):
+		if node == null:
 			continue
 		var to := node.global_position - cam_pos
 		if to.length() > max_dist + 6.0:
