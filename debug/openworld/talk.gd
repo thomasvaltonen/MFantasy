@@ -3,6 +3,11 @@ extends Node
 ## godot --headless --path . debug/openworld/talk.tscn -- --no-enemies
 
 
+func _out_png() -> String:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://debug/output/openworld"))
+	return "res://debug/output/openworld/dialogue.png"
+
+
 func _ready() -> void:
 	Intro.prologue_enabled = false
 	GameState.saving_enabled = false
@@ -33,7 +38,7 @@ func _ready() -> void:
 		for _i in 120:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("res://debug/openworld/dialogue.png")
+		get_viewport().get_texture().get_image().save_png(_out_png())
 		get_tree().quit()
 		return
 	var bad := 0

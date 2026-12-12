@@ -1,6 +1,6 @@
 class_name FormIcon
 extends Control
-## Muodon ikoni evoluutiopuuhun: kuva (assets/ui/form_icons/<muoto>.png, leivottu työkalulla debug/bake_form_icons.tscn) kahdeksankulmaisen
+## Muodon ikoni evoluutiopuuhun: kuva (assets/ui/form_icons/<muoto>.png, leivottu työkalulla debug/shots/bake_form_icons.tscn) kahdeksankulmaisen
 ## solmun sisällä. Koko hahmo näytetään vain isoissa ruuduissa (nykyinen ja valittu muoto); puussa on ikoni (käyttäjän linja 3.12.).
 
 var form_id := ""

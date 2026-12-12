@@ -4491,7 +4491,7 @@
     "space": "R",
     "route_to": "Q",
     "between": true,
-    "_comment": "lone slow straggler at the bridge hub, outside the colonies' core rooms (7.12.): prey the starting form can take near the r1 side (tools/encounter_targets.json r2)"
+    "_comment": "lone slow straggler at the bridge hub, outside the colonies' core rooms (7.12.): prey the starting form can take near the r1 side (tools/reports/encounter_targets.json r2)"
    }
   ]
  },

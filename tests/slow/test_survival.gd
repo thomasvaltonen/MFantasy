@@ -196,7 +196,7 @@ func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behi
 	DataDB.survival["lunge"]["default"]["reach_m"] = 0.0
 	await _drop_world()
 	GameState.world = null
-	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
+	var tw: TestWorld = load("res://world/test_world/test_world.tscn").instantiate()
 	add_child_autofree(tw)
 	for _i in 5:
 		await get_tree().physics_frame
@@ -233,7 +233,7 @@ func test_same_speed_pursuer_is_not_escaped_by_running_but_slower_one_falls_behi
 func _adv_run(with_wall: bool) -> Array:
 	await _drop_world()
 	GameState.world = null
-	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
+	var tw: TestWorld = load("res://world/test_world/test_world.tscn").instantiate()
 	add_child_autofree(tw)
 	for _i in 5:
 		await get_tree().physics_frame

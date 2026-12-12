@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://debug/strength_table.gd" id="1"]
-
-[node name="HuntRun" type="Node"]
-script = ExtResource("1")

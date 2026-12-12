@@ -1,6 +1,6 @@
 class_name WyrmBody
 extends RefCounted
-## The crystal wyrm's body, posed from a path every frame (rig: tools/rig_wyrm.py; one chain Snout, Head, B01..Bn from the snout to the
+## The crystal wyrm's body, posed from a path every frame (rig: tools/assets/rig_wyrm.py; one chain Snout, Head, B01..Bn from the snout to the
 ## tail tip). Nothing is baked: whatever the wyrm does (slithers, rises out of the ground and sways, strikes, dives) is a path in the world
 ## that starts at the snout and runs back along where the body is, and the bones are laid along it, each its own rest length apart.
 ## Underground stretches of the path are simply under the floor, where the floor hides them.

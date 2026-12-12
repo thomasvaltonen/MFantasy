@@ -18,7 +18,7 @@ Measured headless in the starting area: a bot player, 27 enemies, three seeds of
 | Searching by standing and turning on the spot | about 70 % of search time |
 | Chases ended by the territory limit | 33 of 55 |
 
-The old benchmark (`debug/hunt_run.tscn`) reports only 1.5–2.5 % "stuck", because it counts neither jitter nor waiting at the last-seen spot.
+The old benchmark (`debug/runs/hunt_run.tscn`) reports only 1.5–2.5 % "stuck", because it counts neither jitter nor waiting at the last-seen spot.
 
 ### Causes
 

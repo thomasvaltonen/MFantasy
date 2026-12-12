@@ -189,7 +189,7 @@ T = {
 }
 
 SKIP_DIRS = ("tests", "debug", "addons", "tools", ".godot", "assets")
-files = [p for p in glob.glob("**/*.gd", recursive=True) if not p.startswith(SKIP_DIRS) and not p.startswith("testworld")]
+files = [p for p in glob.glob("**/*.gd", recursive=True) if not p.startswith(SKIP_DIRS) and not p.startswith(("testworld", "world/test_world"))]
 changed = {}
 for p in files:
     s = open(p, encoding="utf-8").read()

@@ -19,9 +19,9 @@ MARK = "<!-- GENEROITU: tools/audit_assets.py --write; älä muokkaa käsin täm
 TEXT_EXT = (".gd", ".tscn", ".tres", ".json", ".cfg", ".godot", ".gdshader", ".py", ".js", ".res", ".gltf", ".mtl", ".scn", ".glb", ".fbx", ".material")
 KNOWN_DYNAMIC = [r"^assets/ui/loading/load_\d+\.png$", r"^assets/city_lite/dwarf_\w+\.glb$", r"^assets/props_meshy/dwarf_(ruined_\w+?|stone_rubble)(_Image_\d+)?\.(glb|jpg)$"]   # ladataan nimenrakennuksella (ui/loading_screen.gd)
 REASONS = [
-    (r"^assets/audio/sfx/owner/", "Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille."),
+    (r"^assets/audio/sfx/owner/", "Käyttäjän äänipaketin alkuperäistiedosto. Peliin on tuotu tasattu versio tuontiskriptillä (`tools/audio/import_owner_sfx.py`) tai tiedostoa ei ole valittu; tunnusta ei ole kytketty tapahtumaan (`data/audio.json`). Varasto uusille äänille."),
     (r"^assets/props_meshy/", "Kivipaketti (Meshy), tuotu 23.11. Ei vielä sijoitettu: odottaa luolien kivityylin vientiä ja `props.json`-rooleja (aloitusalueen laajennus, vaihe 3-4)."),
-    (r"^assets/Icons/Generated_Owner/", "Meshy-kuvakearkki, josta taitoikonit on leikattu (`tools/slice_skill_icons.py`); lähde säilytetään uusintaleikkausta varten."),
+    (r"^assets/Icons/Generated_Owner/", "Meshy-kuvakearkki, josta taitoikonit on leikattu (`tools/assets/slice_skill_icons.py`); lähde säilytetään uusintaleikkausta varten."),
     (r"^assets/Icons/", "Käyttäjän kuvakepaketin raakakuva. Vain osa on valittu esineiden kuvakkeiksi (`data/item_icons.json`); kansion `.gdignore` pitää loput poissa tuonnista ja viennistä. Varasto uusille esineille."),
     (r"^assets/ui/skill_icons/", "Varakuva: ei kartoitettu millekään taidolle (`data/skill_icons.json`); käyttäjän Meshy-arkeista leikattu ylijäämä."),
     (r"^assets/monsters/.*(Normal|ORM|Emissive)", "Mallin lisätekstuuri (normaali-, ORM- tai emissiivinen kartta), jota käytössä oleva materiaali ei käytä (tyylioppaan mukaan mattapinta ilman kuvakarttoja)."),
@@ -45,7 +45,7 @@ def find_unused():
     assets = [f for f in files if f.startswith("assets/") and not f.startswith(("assets/_source/", "assets/_unused/")) and not f.endswith((".import", ".uid", ".md", ".txt", ".gdignore"))]
     parts = []
     for f in files:
-        if f.startswith(("assets/_source/", "assets/_unused/", "docs/", "debug/ui_")):
+        if f.startswith(("assets/_source/", "assets/_unused/", "docs/", "debug/output/")):
             continue
         if f.endswith(TEXT_EXT) and os.path.getsize(f) < 80e6:
             try:

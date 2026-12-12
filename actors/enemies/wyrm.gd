@@ -12,7 +12,7 @@ extends Enemy
 ## On the surface it fights from its hole: a bite that lunges out along the floor and a slam down on what is close; hurt enough in one
 ## rising, it goes back down and comes up somewhere else. Killed, it lies out of its hole for good (story mark `delver_slain`).
 ##
-## The body is the user's Meshy crystal wyrm with its own spine chain (tools/rig_wyrm.py), posed from a path every frame
+## The body is the user's Meshy crystal wyrm with its own spine chain (tools/assets/rig_wyrm.py), posed from a path every frame
 ## (actors/enemies/wyrm_body.gd). This node itself is only where the wyrm can be struck: it follows the part of the body nearest the
 ## player, and it is in the "enemies" group only while some of the body is above the floor.
 

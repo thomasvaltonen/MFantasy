@@ -1,6 +1,6 @@
 # Kokoluokat ja tasapaino (luola V5, 28.11.2026)
 
-Mittari: `core/matchup.gd` (oletukset `balance.json` `matchup`, arvauksia), taulukko: `godot --headless --path . debug/matchup_report.tscn`. Mittari ei huomioi liikettä, väistöä taitoina, varusteita eikä maastoa: se näyttää suunnan, ei pelikokemusta. Kokoluokat `monsters.json` `size_class`; rajat `balance.json` `size_limits` (testi `tests/fast/test_size_limits.gd`).
+Mittari: `core/matchup.gd` (oletukset `balance.json` `matchup`, arvauksia), taulukko: `godot --headless --path . debug/runs/matchup_report.tscn`. Mittari ei huomioi liikettä, väistöä taitoina, varusteita eikä maastoa: se näyttää suunnan, ei pelikokemusta. Kokoluokat `monsters.json` `size_class`; rajat `balance.json` `size_limits` (testi `tests/fast/test_size_limits.gd`).
 
 ## Täyttyy jo nyt
 - Alussa iso ja jättiläinen eivät kaadu (reilu eikä yllätys).

@@ -2,7 +2,7 @@ class_name IntroPrologue
 extends Node3D
 ## Intron alkuosa (70 s), elokuvamainen: kerrotaan kuvalla ja äänellä, ei selostuksella. Otoslista ja perustelut: docs/archive/intro/intro-shotlist.md.
 ## Siluetit nuotiota vasten, lähikuvat, varjoteatteri, valo kertojana, rummut ja hiljaisuus. Ruututekstinä vain yksi sana (data/intro.json).
-## Kaikki on ajan funktio (`_update(t)`), joten otokset voi kuvata mistä tahansa hetkestä (debug/prologue_shots.tscn).
+## Kaikki on ajan funktio (`_update(t)`), joten otokset voi kuvata mistä tahansa hetkestä (debug/shots/prologue_shots.tscn).
 ## Rakennetaan kaukana pelin alueesta; kamerassa oma ympäristö. Päättyy valkoiseen (pinnan murtuminen), josta Intro jatkaa lyhennettyä heräämistä.
 
 const ORIGIN := Vector3(0.0, 3000.0, 0.0)

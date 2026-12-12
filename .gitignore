@@ -32,15 +32,24 @@ assets/_source/could_use/references/
 assets/_source/used/Meshy_AI/
 
 # assets/_source (5.12.2026): kolme kansiota. used = peliin tuotujen assettien alkuperäiset, could_use = mahdollisesti myöhemmin käytettävät lähteet (ei vielä pelissä),
-# incoming = käyttäjän uudet tuotavat mallit (paikallinen; tuonti tools/import_generated.py ja tools/import_meshy_props.py).
+# incoming = käyttäjän uudet tuotavat mallit (paikallinen; tuonti tools/import_generated.py ja tools/assets/import_meshy_props.py).
 # Peliin tuodut lähteet on poistettu: käsitellyt versiot ovat assets/-kansiossa.
 assets/_source/incoming/
 assets/Icons/Generated_Owner/
 
 # Muiden agenttityökalujen paikalliset asetukset
 .kilo/
-debug/playthrough_*.log
-debug/playthrough_report.json
+debug/output/playthrough_*.log
+debug/output/playthrough_report.json
+
+# test runner logs and junit XML (tools/run_tests.js)
+tests/results/
+sim_*.log
+sim_*.xml
+
+# Python caches
+__pycache__/
+*.pyc
 
 # raw Meshy downloads (over GitHub's file size limit); the processed models are in assets/props_meshy
 assets/_source/used/Meshy_AI_*

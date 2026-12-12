@@ -81,9 +81,9 @@ Agentti ei näe peliä. Tämä luku kertoo, miltä asioiden pitää tuntua, ja m
 | Järjestelmä | Tavoitetuntuma | Mitattava vastine |
 |---|---|---|
 | Liike | maahan sidottu, pieni hahmo isossa maailmassa; juoksu lyhyt purske | kävely 2,6 / juoksu 4,6 m/s, kamera lähellä ja matalalla |
-| Taistelu | painava ja kallis; kevyen ja raskaan iskun selvä ero; voitettukin taistelu jättää heikommaksi | kohtaamiskartoitus (`tools/encounter_census.js`): luokat favorable–overwhelming kokoluokittain ja vaiheittain |
-| Hiiviskely | oikea vaihtoehto, ei pakotettu; pimeys auttaa mutta ei tee näkymättömäksi | havaintokantamat (`debug/bot_run.tscn`), väijytys ×3 |
-| Takaa-ajo | pelottava ja sitkeä, mutta päättyy edun käyttöön | `debug/hunt_run.tscn`: jaksojen mediaani, päättymissyyt |
+| Taistelu | painava ja kallis; kevyen ja raskaan iskun selvä ero; voitettukin taistelu jättää heikommaksi | kohtaamiskartoitus (`tools/reports/encounter_census.js`): luokat favorable–overwhelming kokoluokittain ja vaiheittain |
+| Hiiviskely | oikea vaihtoehto, ei pakotettu; pimeys auttaa mutta ei tee näkymättömäksi | havaintokantamat (`debug/runs/bot_run.tscn`), väijytys ×3 |
+| Takaa-ajo | pelottava ja sitkeä, mutta päättyy edun käyttöön | `debug/runs/hunt_run.tscn`: jaksojen mediaani, päättymissyyt |
 | Jättiläiset | lähes jumalallisia, välinpitämättömiä pienestä; iholle menevä kuolee | ensikohtaaminen tason 1 muodolla: ehtii perääntyä |
 | Lepo ja evoluutio | hengähdys, jossa on riski | yllätysriski paikan mukaan, ei vakio |
 | Syöminen | raskasta ja merkityksellistä, jättää jäljen | kesto, ääni, veri- ja raahausjälki |

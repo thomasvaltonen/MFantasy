@@ -4,7 +4,7 @@ extends Node3D
 ## Toimii hiirellä, näppäimistöllä ja ohjaimella (Controlin fokus). Siirtymät häivytetään mustan kautta.
 
 const GAME_SCENE := "res://world/world.tscn"
-const TEST_SCENE := "res://testworld/test_world.tscn"
+const TEST_SCENE := "res://world/test_world/test_world.tscn"
 const INTRO_SCENE := "res://ui/intro.tscn"
 
 var _region: Region
@@ -333,7 +333,8 @@ func _show_credits() -> void:
 	l.custom_minimum_size.x = 680
 	l.add_theme_font_size_override("font_size", UiStyle.F_SMALL)
 	var f := FileAccess.open("res://assets/CREDITS_GAME.md", FileAccess.READ)
-	l.text = f.get_as_text().replace("", "") if f != null else "Credits are missing."
+	l.text = f.get_as_text().replace("
+", "") if f != null else "Credits are missing."
 	sc.add_child(l)
 	_back_button(v)
 

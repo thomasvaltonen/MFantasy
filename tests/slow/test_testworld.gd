@@ -4,7 +4,7 @@ extends GutTest
 func test_test_world_builds_stations_without_saving() -> void:
 	GameState.world = null
 	var before := FileAccess.file_exists(WorldState.path_override if WorldState.path_override != "" else WorldState.PATH)
-	var tw: TestWorld = load("res://testworld/test_world.tscn").instantiate()
+	var tw: TestWorld = load("res://world/test_world/test_world.tscn").instantiate()
 	add_child_autofree(tw)
 	for _i in 5:
 		await get_tree().physics_frame

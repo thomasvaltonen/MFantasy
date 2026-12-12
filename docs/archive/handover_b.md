@@ -10,10 +10,10 @@ B lopetti; A jatkaa kaikilla alueilla. Tämä tiedosto on B:n luovutuslista (voi
 
 ## Ei gitissä olevat lähteet (B:n worktreessä `../mfantasy-b`, ei commitoitu)
 - `assets/_source/Meshy_AI/` (58 kohdetta, ~1,5 Gt): käyttäjän Meshy-lähteet. Käsitellyt versiot ovat jo gitissä: `assets/props_meshy/` (24 kivimallia, kevennetty, EI vielä käytössä: sijoittelu ja mittakaava `props.json`/alueissa), `assets/ui/loading/` (6 latausnäyttökuvaa, käytössä), `assets/generated/meshy/`. Lähteet säilytetään paikallisina (`.gitignore` agent-b2:ssa kattaa kansion). Alakansio `Loading_Screens/` on jo käytetty.
-- `assets/Icons/Generated_Owner/` (4 taitoikoniarkkia): jo leikattu (`tools/slice_skill_icons.py`), käytössä; säilytä varalla.
+- `assets/Icons/Generated_Owner/` (4 taitoikoniarkkia): jo leikattu (`tools/assets/slice_skill_icons.py`), käytössä; säilytä varalla.
 - `assets/_source/Ape_monster_meshy_AI_&_trellis_2.glb` ja `Orc_meshy_AI_&_trellis_2.glb`: jo tuotu (`assets/generated/`), säilytä lähteinä.
-- Seurantatiedostot (`.uid`) ja `debug/ui_ref/`, `debug/ui_shots/` -kuvat ovat paikallisia viitekuvia; eivät kuulu gittiin.
-- Käyttäjä aikoo tuoda lisää ulkoalueen assetteja (puut, kylän esineet, maaston koristeet) samaan kansioon: tuonti `blender_process.py` (`object`-tyyppi: 4000 kolmiota, 512 px, 1 m) kuten kivimalleille (skripti `/tmp/bp/run.sh`-tyyliin: Blender `-b --python tools/blender_process.py -- <glb> <ulos> object <raportti.json>`), kirjaus `assets/CREDITS.md`.
+- Seurantatiedostot (`.uid`) ja `debug/output/ui_ref/`, `debug/output/ui_shots/` -kuvat ovat paikallisia viitekuvia; eivät kuulu gittiin.
+- Käyttäjä aikoo tuoda lisää ulkoalueen assetteja (puut, kylän esineet, maaston koristeet) samaan kansioon: tuonti `blender_process.py` (`object`-tyyppi: 4000 kolmiota, 512 px, 1 m) kuten kivimalleille (skripti `/tmp/bp/run.sh`-tyyliin: Blender `-b --python tools/assets/blender_process.py -- <glb> <ulos> object <raportti.json>`), kirjaus `assets/CREDITS.md`.
 
 ## Avoimet B:n tehtävät (luovutetaan)
 | Tehtävä | Tila | Tarkistamatta pelissä |
@@ -34,7 +34,7 @@ B lopetti; A jatkaa kaikilla alueilla. Tämä tiedosto on B:n luovutuslista (voi
 
 ## F8-bugiraportit (`%APPDATA%\Godot\app_userdata\gorbave\bugreports\*\report.json`)
 - Tilat: Odottaa vahvistusta 29, Avoin 14, Korjattu tarkistettu 10, tila tyhjä 30. "Korjattu, tarkistamatta pelissä": 0.
-- Viennin 23.11. 02:04 jälkeen tehdyt korjaukset (intron sauma, apinan malli, animaatiot, valot) eivät ole raporteissa merkittyinä; merkitse (`debug/bug_mark.tscn`) viennin jälkeen "Odottaa vahvistusta", jos vastaavia raportteja löytyy.
+- Viennin 23.11. 02:04 jälkeen tehdyt korjaukset (intron sauma, apinan malli, animaatiot, valot) eivät ole raporteissa merkittyinä; merkitse (`debug/bugs/bug_mark.tscn`) viennin jälkeen "Odottaa vahvistusta", jos vastaavia raportteja löytyy.
 
 ## Muuta
 - CLAUDE.md:n säännöt kahdesta agentista (A/B, omat worktreet, integrointilukko) kannattaa yksinkertaistaa, kun B on poistettu.

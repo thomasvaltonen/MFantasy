@@ -46,7 +46,7 @@ Alueen oma geologia näkyy sävyn, kuvion mittakaavan ja muotojen erona (`theme.
 - Valon pitää kertoa jotain: pesien tulet, aarrehuoneiden soihdut, harvat korostukset.
 
 ## Käyttöliittymä (noir, 22.11.2026)
-Mittapuu: `docs/plans/ui/reference/ui_v3b_tausta.html`, variaatio B. Synkkä ja hillitty PC-roolipelin tuntu; ei mobiilipelin napteja. Toteutus: `ui/noir.gd` (paletti, fontit, koot), `tools/compose_noir.py` (tekstuurit) ja `tools/gen_ui_theme_noir.gd` (teema `ui/theme_noir.tres`). Pysyvät periaatteet:
+Mittapuu: `docs/plans/ui/reference/ui_v3b_tausta.html`, variaatio B. Synkkä ja hillitty PC-roolipelin tuntu; ei mobiilipelin napteja. Toteutus: `ui/noir.gd` (paletti, fontit, koot), `tools/ui/compose_noir.py` (tekstuurit) ja `tools/ui/gen_ui_theme_noir.gd` (teema `ui/theme_noir.tres`). Pysyvät periaatteet:
 - **Ei nappeja valikoissa.** Valikot ovat tekstirivejä (Cinzel, versaali, väljä välistys). Valittu tai fokusoitu rivi: vaalea teksti, vaakasuuntainen hiillosliukuma ja ohut viiva ylä- ja alapuolella. Hiiri ja ohjain näyttävät valinnan samalla tavalla (hiiren päälle meno siirtää fokuksen).
 - **Terävät, viistetyt kulmat**, ei pyöristyksiä. Kehys vain päänäkymillä: 1 px pronssiviiva (#5a4630), tumma sisus (#120e0a -> #0a0806), ylhäällä keskellä ohut hiillosviiva. Viisteet: paneeli 12 px, kortti 10 px (vain yläkulmat), taitoruutu 6 px.
 - **Väri vain merkityksellä.** Hiillosoranssi (#c8682e) vain valinnassa, fokuksessa ja tasoluvussa; tumma korostus #7a3a16. Napeissa ja valikkoriveillä ei erivärejä. Teksti #cfc2a6, himmeä #7a6d59, himmein #4f4536.

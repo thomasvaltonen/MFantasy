@@ -1,6 +1,6 @@
 # UI-äänet
 
-Tilanne 22.11.2026: kaikki kuusi UI-ääntä on tuotu käyttäjän paketeista (`tools/import_ui_sfx.py`, CREDITS.md-osio "UI-äänet"), joten `ui_hover`, `ui_click`, `ui_open`, `ui_close`, `ui_error` ja `ui_reward` soivat. Valinnat on tehty äänen ominaisuuksien perusteella (kesto, taajuus, verhokäyrä), ei kuuntelemalla: **arvioi korvalla** ja vaihda tarvittaessa lähde `SETS`-taulukossa ja aja skripti uudelleen. Tasot: `data/audio.json` (`gain_db`).
+Tilanne 22.11.2026: kaikki kuusi UI-ääntä on tuotu käyttäjän paketeista (`tools/audio/import_ui_sfx.py`, CREDITS.md-osio "UI-äänet"), joten `ui_hover`, `ui_click`, `ui_open`, `ui_close`, `ui_error` ja `ui_reward` soivat. Valinnat on tehty äänen ominaisuuksien perusteella (kesto, taajuus, verhokäyrä), ei kuuntelemalla: **arvioi korvalla** ja vaihda tarvittaessa lähde `SETS`-taulukossa ja aja skripti uudelleen. Tasot: `data/audio.json` (`gain_db`).
 
 | Tunnus | Milloin | Lähde ja käsittely |
 |---|---|---|

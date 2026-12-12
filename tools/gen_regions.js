@@ -390,7 +390,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   // Tilat (data/spaces.json r2): jokaisella oma pääpiirre geometriana; ei toisteta aloitusalueen pääpiirteitä
   const SP2 = JSON.parse(fs.readFileSync("data/spaces.json", "utf8")).r2;
   const H2 = { R: [0, 14, 0, 12, 9, 5.8], W: [-30, 17, 18, 6, 6, 3], E: [24, 16, -14, 7, 6, 3], N: [14, 24, 24, 5, 5, 2], L: [0, -4, 12, 11, 10, 3.5], P: [-48, 16, -14, 6, 6, 3], Q: [-16, 16, -24, 6, 6, 3], S: [58, 16, 18, 6, 6, 3], U: [-4, 26, -22, 5, 5, 2.5], X: [-26, 1, -31, 12, 11.5, 3] };
-  // measured floors (debug/room_floors.tscn, 3.12.2026): the noise lowers the floors by several metres from cy - low, so the walkable passages land on the real floor
+  // measured floors (debug/probes/room_floors.tscn, 3.12.2026): the noise lowers the floors by several metres from cy - low, so the walkable passages land on the real floor
   const F2 = { A: 10.8, B: 0.4, C: 1.0, D: -0.9, E: 10.0, F: 7.6, G: 10.1, H: 10.1, I: 12.2, J: 9.5, K: 10.1, L: -9.5, M: 0.9, N: 18.2, P: 12.3, Q: 10.6, R: 9.1, S: 13.6, T: -11.5, U: 16.9, V: 15.7, W: 7.4, X: -2.0, Y: 13.6, Z: 8.4 };
   extHalls(c, H2, SP2, 2222, F2);
   c.c.platforms = c.c.platforms || []; c.c.platforms.push({ center: [14, 24], y: 18.2, radius: 5.0, height: 4.0 });   // N: one flat floor at the level of the old shaft (the floor was a jumble of 18-26 m)
@@ -514,10 +514,10 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
 }
 
 // ---------- r4: the dead dwarf city (10.12.2026, docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md): the cave's shape comes from
-// tools/gen_city_cave.gd (tools/city_cave.json), the stonework from world/city/dwarf_city.gd, the rooms from data/spaces.json r4.
+// tools/world/gen_city_cave.gd (tools/world/city_cave.json), the stonework from world/city/dwarf_city.gd, the rooms from data/spaces.json r4.
 {
   for (let i = 0; i < 97; i++) rnd();   // the numbers the old area used: the areas after this one keep their shapes
-  const CITY = JSON.parse(fs.readFileSync("tools/city_cave.json", "utf8"));
+  const CITY = JSON.parse(fs.readFileSync("tools/world/city_cave.json", "utf8"));
   const c = new Cave(CITY.cave.seed);
   c.c = CITY.cave;
   const bb = c.c.bounds;
@@ -739,7 +739,7 @@ const TOWER5 = { r: 7.2, base: 7.6, pitch: 16, gr: 6.3, tr: 1.9, a0: -Math.PI / 
       { kind: "camp_site", id: "east_rise", pos: [47, 3], clear: 10 }] };
   R.r6.lights = [{ pos: [4, 8, 2], color: [1.0, 0.8, 0.5], energy: 8, range: 34 }];
   R.r6.landmarks = [{ kind: "markers", pos: [12, 4] }, { kind: "camp", pos: [-4, -12] }];
-  // kätköt kumpareiden rinteillä tasaisimmissa kohdissa kalliopaljastumien lähellä (debug/slope_probe.gd) (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)
+  // kätköt kumpareiden rinteillä tasaisimmissa kohdissa kalliopaljastumien lähellä (debug/probes/slope_probe.gd) (3.12.: tutkimisen palkinto uudessa maastossa; yksi suuren pesän lähellä on riskin palkinto)
   R.r6.caches = [{ pos: [-20, -26], hoard: { equipment: 1 }, style: 'niche' }, { pos: [-24, 50], hoard: { equipment: 1 }, items: { glow_mushroom: 3 }, style: 'remains' },   // 4.12.: the first two moved off the new mountain
     { pos: [37.5, -14.5], hoard: { equipment: 2 }, style: 'remains' }, { pos: [13.5, -40.6], hoard: { equipment: 1 }, items: { mineral: 2 }, style: 'dig' }];
 }
@@ -1024,7 +1024,7 @@ for (const [rid, hi, c, w, d, style, pillars, torches, map] of ROOM_PLAN) {
 }
 // 6.12.2026 (decisions.md): the stone kin's vault, the cave's only treasure room, built from the stone kit (world/ruin_vault.gd). 10.12.2026: it
 // moved into the dwarf city: its front is the east side of the treasure building and the vault is cut into the rock behind (the carved boxes
-// are in tools/gen_city_cave.gd). `yaw` turns the vault's own +z into the world's +x.
+// are in tools/world/gen_city_cave.gd). `yaw` turns the vault's own +z into the world's +x.
 {
   const [vx, vy, vz] = R.r4.city.vault;
   R.r4.treasure_rooms.push({ id: "t1", pos: [+(vx + 23.7).toFixed(2), vy + 0.2, vz], w: 8, d: 10, door: "-x", style: "vault", pillars: 0, torches: 0, map: false, origin: [vx, vy + 0.1, vz], yaw: 90 });

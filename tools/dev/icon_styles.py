@@ -112,5 +112,5 @@ for style, _ in rows:
         x += 56
     x += 24
 out = img.resize((W, H), Image.LANCZOS)
-out.save("debug/ui_ref/icon_styles.png")
+out.save("debug/output/ui_ref/icon_styles.png")
 print("ok")

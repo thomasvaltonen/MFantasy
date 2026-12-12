@@ -1439,7 +1439,7 @@ func build_bridge(length: float) -> void:
 const RELIEF := "res://assets/city_reliefs/%s%s.png"
 
 
-## A carved panel between two pillars; `relief` names the scene cut into its face (tools/gen_reliefs.py).
+## A carved panel between two pillars; `relief` names the scene cut into its face (tools/assets/gen_reliefs.py).
 func build_panel(width: float, relief: String) -> void:
 	_whole_box(Vector3(0, 2.1, 0), Vector3(width, 2.8, 0.35), CARVED, true, 0.0)
 	var face := QuadMesh.new()

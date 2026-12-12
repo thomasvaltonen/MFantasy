@@ -266,7 +266,7 @@
    0
   ],
   "keep_color": true,
-  "_comment": "5.12.2026: käyttäjän Meshy-lohikäärme (assets/_source/used/Meshy_AI/Characters/), kevennetty 20 k kolmioon ja riggattu vanhan lohikäärmeen luurangolla ja animaatioilla (tools/rig_beast.py, luurangon pää -Y)."
+  "_comment": "5.12.2026: käyttäjän Meshy-lohikäärme (assets/_source/used/Meshy_AI/Characters/), kevennetty 20 k kolmioon ja riggattu vanhan lohikäärmeen luurangolla ja animaatioilla (tools/assets/rig_beast.py, luurangon pää -Y)."
  },
  "spider": {
   "kind": "scene",
@@ -928,7 +928,7 @@
    "shake": 0.0,
    "range": 9
   },
-  "_comment": "the first-evolution brute: the user's own rigged sturdier goblin (Meshy, 11.12.2026), character and skeleton only; its two animations are dropped and the game's Mixamo/UAL moves drive it (tools/bake_brute2.gd). Scale keeps the previous brute's 0.92 m height."
+  "_comment": "the first-evolution brute: the user's own rigged sturdier goblin (Meshy, 11.12.2026), character and skeleton only; its two animations are dropped and the game's Mixamo/UAL moves drive it (tools/assets/bake_brute2.gd). Scale keeps the previous brute's 0.92 m height."
  },
  "goblin_strength_2": {
   "kind": "scene",
@@ -2014,7 +2014,7 @@
    0,
    90
   ],
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/), riggattu vanhan susimallin luurangolla ja animaatioilla (tools/rig_beast.py); korvaa animal_wolf-mallin lajilla gray_wolf."
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/), riggattu vanhan susimallin luurangolla ja animaatioilla (tools/assets/rig_beast.py); korvaa animal_wolf-mallin lajilla gray_wolf."
  },
  "beast_bonefang": {
   "kind": "scene",
@@ -2046,7 +2046,7 @@
    0,
    90
   ],
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/assets/rig_beast.py)."
  },
  "beast_fire_bear": {
   "kind": "scene",
@@ -2078,7 +2078,7 @@
    0,
    90
   ],
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/assets/rig_beast.py)."
  },
  "beast_winged_lion": {
   "kind": "scene",
@@ -2110,7 +2110,7 @@
    0,
    90
   ],
-  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/rig_beast.py)."
+  "_comment": "5.12.2026: käyttäjän Meshy-malli (assets/_source/used/Meshy_AI/Characters/), riggattu vanhan eläimen luurangolla ja animaatioilla (tools/assets/rig_beast.py)."
  },
  "beast_fire_stag": {
   "kind": "scene",
@@ -2141,7 +2141,7 @@
   ],
   "strike_at": 0.35,
   "attack_len": 0.8,
-  "_comment": "7.12.2026: own upright skeleton from the mesh (tools/rig_lizard.py ... +x upright) and procedural gait (actors/enemies/deer_gait.gd); the borrowed animal skeleton (tools/rig_beast.py, 5.12.) stretched and twisted the legs (user 7.12.).",
+  "_comment": "7.12.2026: own upright skeleton from the mesh (tools/assets/rig_lizard.py ... +x upright) and procedural gait (actors/enemies/deer_gait.gd); the borrowed animal skeleton (tools/assets/rig_beast.py, 5.12.) stretched and twisted the legs (user 7.12.).",
   "deer_proc": true
  },
  "beast_magma_gecko": {
@@ -2178,7 +2178,7 @@
    0,
    90
   ],
-  "_comment": "6.12.2026: own lizard skeleton from the mesh (tools/rig_lizard.py) and procedural gait (actors/enemies/lizard_gait.gd), like the spiders; the earlier animal skeleton and animations (tools/rig_beast.py) did not fit the sprawling body.",
+  "_comment": "6.12.2026: own lizard skeleton from the mesh (tools/assets/rig_lizard.py) and procedural gait (actors/enemies/lizard_gait.gd), like the spiders; the earlier animal skeleton and animations (tools/assets/rig_beast.py) did not fit the sprawling body.",
   "lizard_proc": true
  },
  "wyrm_crystal": {
@@ -2191,7 +2191,7 @@
   "posed": true,
   "loop": [],
   "death_rot": [0, 0, 0],
-  "_comment": "12.12.2026: the user's Meshy crystal wyrm with its own spine chain (tools/rig_wyrm.py); posed from a path every frame (actors/enemies/wyrm_body.gd), no clips."
+  "_comment": "12.12.2026: the user's Meshy crystal wyrm with its own spine chain (tools/assets/rig_wyrm.py); posed from a path every frame (actors/enemies/wyrm_body.gd), no clips."
  },
  "beast_magma_elder": {
   "kind": "scene",
@@ -2227,7 +2227,7 @@
    0,
    90
   ],
-  "_comment": "11.12.2026: Emberback Drake (Meshy), own lizard skeleton (tools/rig_lizard.py -x, texture 1024 px) and the procedural gait: a large Magma Gecko.",
+  "_comment": "11.12.2026: Emberback Drake (Meshy), own lizard skeleton (tools/assets/rig_lizard.py -x, texture 1024 px) and the procedural gait: a large Magma Gecko.",
   "lizard_proc": true
  },
  "animal_rat": {
@@ -2470,7 +2470,7 @@
    "range": 16
   },
   "arm_spread": 18,
-  "_comment": "3.12.2026: käyttäjän Meshy-kivigolemi (assets/_source/Meshy_AI/Characters/Stone_Golem), jäykkä UAL-riggaus (tools/prep_golems.gd stone, data/autorig.json golem_stone); korvaa kivigolemin vanhan mallin"
+  "_comment": "3.12.2026: käyttäjän Meshy-kivigolemi (assets/_source/Meshy_AI/Characters/Stone_Golem), jäykkä UAL-riggaus (tools/assets/prep_golems.gd stone, data/autorig.json golem_stone); korvaa kivigolemin vanhan mallin"
  },
  "undead_necromancer": {
   "kind": "scene",
@@ -2508,7 +2508,7 @@
    "shake": 0.0,
    "range": 8
   },
-  "_comment": "3.12.2026: käyttäjän epäkuollut nekromantti (Feyloom Skeleton Necromancer, Unity-paketti; tools/prep_necromancer.gd). Unrealin mannekiinin luut = UAL suoraan; sauva oikeassa kädessä.",
+  "_comment": "3.12.2026: käyttäjän epäkuollut nekromantti (Feyloom Skeleton Necromancer, Unity-paketti; tools/assets/prep_necromancer.gd). Unrealin mannekiinin luut = UAL suoraan; sauva oikeassa kädessä.",
   "ue_axes": true
  },
  "imp_crystal": {
@@ -2833,7 +2833,7 @@
    "shake": 0.08,
    "range": 18
   },
-  "_comment": "4.12.2026: käyttäjän paketti assets/_source/forest_guardian_owner (CC0), muunnos tools/convert_forest_guardian.py (aseet pois), UAL-riggaus data/autorig.json forest_guardian (body_h: pitkä pää)"
+  "_comment": "4.12.2026: käyttäjän paketti assets/_source/forest_guardian_owner (CC0), muunnos tools/assets/convert_forest_guardian.py (aseet pois), UAL-riggaus data/autorig.json forest_guardian (body_h: pitkä pää)"
  },
  "fire_elemental": {
   "kind": "scene",

@@ -1,9 +1,9 @@
 """Esineikonit (32x32 pikselitaide): valmiit asekuvat epic-weapons-paketista (nobg) ja samalla tekniikalla piirretyt omat; kehykset ja taso-ääriviivat.
-Käyttö: python tools/dev/icon_items.py  -> debug/ui_ref/icon_items.png (koekuva)."""
+Käyttö: python tools/dev/icon_items.py  -> debug/output/ui_ref/icon_items.png (koekuva)."""
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
 import os
 
-PACK = "C:/Users/thoma/Projects/mfantasy-b/debug/ui_ref/items_ref/fantasy_epicweapons_pack1_nobg.png"
+PACK = "C:/Users/thoma/Projects/mfantasy-b/debug/output/ui_ref/items_ref/fantasy_epicweapons_pack1_nobg.png"
 RARITY = {1: (104, 196, 76), 2: (48, 200, 232), 3: (240, 190, 62)}   # ääriviiva tason mukaan (sama kuin paketin vihreä, syaani, kulta)
 PACK_ROW = {1: 2, 2: 1, 3: 3}
 N = 8   # ylinäytteistys piirrossa
@@ -281,5 +281,5 @@ if __name__ == "__main__":
         d.polygon([(x + 8, y), (x + CELL - 8, y), (x + CELL - 8, y + CELL - 16), (x + CELL - 16, y + CELL - 8), (x + 8, y + CELL - 8), (x, y + CELL - 16), (x, y + 8)][:0] or [(x + 8, y), (x + CELL - 8, y), (x + CELL - 8, y + CELL - 16), (x + CELL - 16, y + CELL - 8), (x, y + CELL - 8), (x, y + 8)], fill=(22, 16, 12), outline=RARITY[TIERS[k]])
         im = icon(k).resize((32 * S, 32 * S), Image.NEAREST)
         cv.paste(im, (x + (CELL - 32 * S) // 2 - 2, y + (CELL - 32 * S) // 2 - 4), im)
-    cv.save("debug/ui_ref/icon_items.png")
+    cv.save("debug/output/ui_ref/icon_items.png")
     print("ok", len(ids))

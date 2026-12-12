@@ -60,7 +60,7 @@ Ei kuulu tähän: ison varhainen kaataminen erityismekaniikalla (avoin), alueide
 
 ### V5. Kokoluokat ja tasapaino
 - `monsters.json`: lisää jokaiselle lajille `size_class` (`small` / `peer` / `large` / `giant`).
-- Mittari (laajennus `debug/bot_run.tscn`:ään tai oma skripti): voittotodennäköisyys ja kestettyjen osumien määrä muodoittain jokaista luokkaa vastaan, reilu taistelu ja yllätysisku erikseen.
+- Mittari (laajennus `debug/runs/bot_run.tscn`:ään tai oma skripti): voittotodennäköisyys ja kestettyjen osumien määrä muodoittain jokaista luokkaa vastaan, reilu taistelu ja yllätysisku erikseen.
 - Tavoitteet taulukosta: alussa pieni voitettavissa muutaman virheen varalla; pelaajan kokoinen häviää reilussa, kaatuu yllätyksellä yksittäisenä; iso ei kaadu; myöhemmin portaittain. Luvut ehdotetaan mittauksen jälkeen, ei etukäteen.
 - Testi: nopea testi, joka tarkistaa rajat datasta.
 

@@ -14,5 +14,5 @@ Rule applied: early areas stay gentle (pace), and each model goes where the worl
 | Stone Arch Bridge (6.7 MB) | Dark brick bridge with railings | r4 dwarf city second bridge (review phases 4-6) | r4 | Matches the review's "double bridge" item |
 | White Shadow Paladin / Market Stall | Human hero / village stall | Act II village | Later | Outside the cave scope for now |
 
-Before importing anything: decimate (budget 4000 tris, `tools/blender_process.py`), log CREDITS.md, move source from `incoming/` to `used/`.
+Before importing anything: decimate (budget 4000 tris, `tools/assets/blender_process.py`), log CREDITS.md, move source from `incoming/` to `used/`.
 Suggested first step: Ash Fiend + Magma Gecko elder, because they extend existing species without changing pacing.

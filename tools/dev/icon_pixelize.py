@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, "tools/dev")
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageChops, ImageFont
 import icon_items as II
-B = "C:/Users/thoma/Projects/mfantasy-b/debug/ui_ref/skill_ref/"
+B = "C:/Users/thoma/Projects/mfantasy-b/debug/output/ui_ref/skill_ref/"
 
 def pixelize(path, px=32, colors=14, sat=0.8, contrast=1.25):
     im = Image.open(path).convert("RGB")
@@ -35,5 +35,5 @@ if __name__ == "__main__":
         d.text((20 * S, (6 + r * 124) * S), lab, font=f, fill=(214, 198, 166))
         for i, n in enumerate(ids):
             tile(20 + i * 124, 34 + r * 124, pixelize(B + f"{n}.png", px, cols, sat), II.RARITY[1 + (i % 3)])
-    cv.convert("RGB").resize((cv.width // S, cv.height // S), Image.LANCZOS).save("debug/ui_ref/icon_pixelize.png")
+    cv.convert("RGB").resize((cv.width // S, cv.height // S), Image.LANCZOS).save("debug/output/ui_ref/icon_pixelize.png")
     print("ok")

@@ -6,7 +6,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Tänne kirjataan 
 
 ## Yleiset säännöt
 - Kaikki sisältö on dataa; koodissa ei ole taitojen, evoluutioiden, vihollisten, esineiden, alueiden, hahmojen tai repliikkien nimiä. Tasapainoluvut ovat `balance.json`:ssa.
-- Data validoidaan latauksessa (`autoload/data_db.gd`). Aja import ja testit jokaisen datamuutoksen jälkeen, ja bottiajo (`debug/bot_run.tscn`, `debug/eco_run.tscn`) tasapainomuutosten jälkeen.
+- Data validoidaan latauksessa (`autoload/data_db.gd`). Aja import ja testit jokaisen datamuutoksen jälkeen, ja bottiajo (`debug/runs/bot_run.tscn`, `debug/runs/eco_run.tscn`) tasapainomuutosten jälkeen.
 - Ehtokieli (`core/conditions.gd`), esim. `{"all": [{"stat": "speed", "gte": 40}, {"counter": "kills_while_hidden", "gte": 15}]}`. Tuetut: `all`, `any`, `not`, lähteet `stat`/`skill`/`counter` ja vertailut (esim. `gte`). Sama kieli ohjaa evoluutioita, taitojen avautumista, lukittuja siirtymiä ja (tulevaisuudessa) dialogin ehtoja ja seurauksia.
 - `lore.md` on agentin taustatarina ja ympäristökerronnan lähde (käyttäjä ei lue sitä). Pidä se johdonmukaisena maailman historian, ryhmittymien tavoitteiden ja ympäristökerronnan kanssa.
 
@@ -78,7 +78,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Tänne kirjataan 
 - **Ympäristökerronta:** tilasta näkee, kuka siellä asuu ja mitä se tekee (varastot, saaliin jäänteet, kääreet, munat, jäljet). Lisää jokaiselle tyylille `_remains()`-osia (`world/nest.gd`) ja pidä ne lattiassa kiinni (testi `test_nest_parts_sit_on_the_floor_for_every_style`).
 - **Reilut yllätykset:** jokaisella väijytyksellä ja heräämisellä on varoitusvihje ennen laukeamista (`warn_radius` > `trigger_radius`; ääni, pöly, tärinä, valon välke), jotta tarkkaavainen pelaaja huomaa sen. Älä lisää yllätystä ilman vihjettä. Vihjeet toistuvat noin 3 s välein varoitusalueella.
 - **Reagointi:** hiipimällä pääsee pidemmälle (nukkujat ja valo/ääni), tuhottu pesä pysyy tuhottuna (ei väijytä, ei varoita), ja pelaajan kehittyessä heikommat lajit pakenevat (ekologian `rank`).
-- **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
+- **Harvinaisuus:** vahvat lajit yksittäisinä (ks. Harvinaisuus). Tarkista ekosysteemi bottiajolla (`debug/runs/eco_run.tscn`) jokaisen pesämuutoksen jälkeen.
 
 ## Tyyli ja saumat (docs/core/style.md)
 - **Siirtymävyöhyke on yleissääntö:** jokaisen rakennelman, pesän, maamerkin ja ison esineen ympärille sijoitetaan irtokiviä, soraa, roskaa, sammalta tai lajille ominaista materiaalia (`world/seams.gd`: `scatter`, `contact_shadow`), ja kosketuskohta tummuu. Uusi rakennelma ilman siirtymävyöhykettä ei ole valmis.
@@ -91,7 +91,7 @@ Tämä tiedosto latautuu, kun työskentelet `data/`-kansiossa. Tänne kirjataan 
 
 ## Läsnäolon syy (data/presence.json)
 - Jokaisella viholliselle on syy ja ankkuri; ketään ei lisätä maailmaan ilman niitä. Uusi syy: rivi `reasons` (ankkurityyppi, käytös, Arvioinnin teksti). Uusi pesän ulkopuolinen tapahtuma: rivi `events` (ehto ehtokielellä, `stat`-lähteet pressure, hunger, at_war, ruined; viive ja kesto tunteina) ja syy, jonka ankkuri on olemassa maailmassa (muuten tapahtumaa ei synny). Pidä Arvioinnin tekstit lyhyinä ja järjestelmätasoisina.
-- Tarkista bottiajojen syyjakauma (`debug/bot_run.tscn`, `debug/eco_run.tscn`) ja `tests/test_presence.gd` jokaisen muutoksen jälkeen.
+- Tarkista bottiajojen syyjakauma (`debug/runs/bot_run.tscn`, `debug/runs/eco_run.tscn`) ja `tests/test_presence.gd` jokaisen muutoksen jälkeen.
 
 ## Taistelun hinta ja välttely (data/survival.json)
 - Kaikki taistelun hinnan, levon, takaa-ajon sitkeyden ja lajien etujen luvut ovat `survival.json`:issa. Uudelle lajille: sitkeys (`chase.species_tenacity`), mahdollinen etu (`species_advantages`; edut ovat harvinaisia, ja jokaisella edulla on oltava vastakeino ja ennakkovaroitus vähintään 0,8 s). Jokaiselle läsnäolon syylle on oltava rivi `chase.reasons`.

@@ -26,5 +26,5 @@ Siluetit nuotiota vasten (kamera on hahmojen takana, ympäristövalo lähes noll
 - Pelaajan ohjattu uinti ylös jätetty pois: vaatii vesifysiikkaa pelilogiikkaan (intron ulkopuolelle). Nousu on automaattinen otos 11 ja siirtyy peliin ilman latausruutua.
 - Päällikön ja shamaanin täysi kehonkieli (nyrkki, karjunta) on korvattu lähikuvalla kasvoista ja varjolla: animaatioklippejä ei ole, mutta kasvolähikuva toimii ilman.
 - Shamaanin varjo: oikea 3D-malli, valo takaa ja nahkaseinä vastaanottimena. Ei tasaista piirrettyä siluettia.
-- Ääni: rummut, laulu (formanttihumina), kuiskaukset, tuuli ja vedenalainen vaimennus syntetisoidaan skriptillä (`tools/gen_intro_audio.py`, CC0), koska sopivaa pakettia ei ole.
+- Ääni: rummut, laulu (formanttihumina), kuiskaukset, tuuli ja vedenalainen vaimennus syntetisoidaan skriptillä (`tools/audio/gen_intro_audio.py`, CC0), koska sopivaa pakettia ei ole.
 - Dialogi: ei repliikkejä; vain sana "Kirottu" (ilman pistettä: käyttäjän linja, ei pisteitä peli-ilmoituksissa).

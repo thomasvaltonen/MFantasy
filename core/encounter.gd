@@ -1,7 +1,7 @@
 class_name Encounter
 extends RefCounted
 ## A whole fight, not one creature at a time (docs/plans/ecology/suunnitelma_ekosysteemi.md): the player against a roster of creatures that join the fight at
-## different moments. The roster comes from a real measurement in the game (debug/encounter_probe.tscn: who actually joins when the player fights
+## different moments. The roster comes from a real measurement in the game (debug/runs/encounter_probe.tscn: who actually joins when the player fights
 ## at a spot, through groups, nests, combat noise and alarms), so the individual, its group and its nest are judged together.
 ## The fight itself is rough, like Matchup: the player stands and swings at the weakest creature in reach, every creature that has reached the
 ## player attacks on its own rhythm, misses and dodges are random (fixed seed). Assumptions and the class limits: balance.json `encounter`.

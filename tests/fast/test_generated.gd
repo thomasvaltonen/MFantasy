@@ -50,7 +50,7 @@ func test_models_are_credited_and_wired() -> void:
 			var used := false
 			for mid in DataDB.models:
 				var sc := str(DataDB.models[mid].get("scene", ""))
-				var base: String = str(id).trim_suffix("_static")   # riggaamaton verkko -> <tunnus>_rigged.scn (tools/bake_autorig.gd)
+				var base: String = str(id).trim_suffix("_static")   # riggaamaton verkko -> <tunnus>_rigged.scn (tools/assets/bake_autorig.gd)
 				if sc == _scene_of(id, e) or sc == "res://assets/generated/%s_rigged.scn" % base:
 					used = true
 			assert_true(used, "%s: kytketty mallidataan" % id)

@@ -1,7 +1,7 @@
 class_name HuntLog
 extends RefCounted
 ## Mittaus: kuinka moni vihollinen huomaa pelaajan, kuinka moni lähtee perään, kuinka pitkään takaa-ajo kestää ja miksi se päättyy.
-## Päällä vain mittausajoissa (debug/hunt_run.tscn); pelissä ei kirjaa mitään.
+## Päällä vain mittausajoissa (debug/runs/hunt_run.tscn); pelissä ei kirjaa mitään.
 
 static var enabled := false
 static var noticed: Dictionary = {}     # vihollisen id -> ensimmäinen huomioaika

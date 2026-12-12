@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://debug/runs/prop_summary.gd" id="1"]
+
+[node name="PropSummary" type="Node"]
+script = ExtResource("1")

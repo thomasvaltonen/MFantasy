@@ -1,7 +1,7 @@
 class_name DeerGait
 extends RefCounted
-## Procedural animations for an upright four-legged beast (7.12.2026, the stag; skeleton from tools/rig_lizard.py `upright`: Hips, Spine1,
-## Spine2, Neck, Head, Tail1.., <LF|RF|LB|RB>_Upper/_Lower/_Foot). The borrowed animal skeleton and animations (tools/rig_beast.py) stretched
+## Procedural animations for an upright four-legged beast (7.12.2026, the stag; skeleton from tools/assets/rig_lizard.py `upright`: Hips, Spine1,
+## Spine2, Neck, Head, Tail1.., <LF|RF|LB|RB>_Upper/_Lower/_Foot). The borrowed animal skeleton and animations (tools/assets/rig_beast.py) stretched
 ## and twisted the legs. Built like LizardGait (same bone names, its baking), but the legs swing fore and aft under the body.
 ## Walk: lateral sequence (left hind, left fore, right hind, right fore a quarter apart); a leg swings forward while its knee folds and the
 ## hoof lifts, then plants and pushes back; the back bobs twice a cycle, the head nods with the steps. Run: a bound (fore pair and hind

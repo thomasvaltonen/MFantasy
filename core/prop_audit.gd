@@ -1,6 +1,6 @@
 class_name PropAudit
 extends RefCounted
-## Proppien tarkistus rakennetulla alueella (tarkistusryhmä tests/audit, työkalu debug/prop_audit_run.tscn). Mittaa jokaiselle propille:
+## Proppien tarkistus rakennetulla alueella (tarkistusryhmä tests/audit, työkalu debug/runs/prop_audit_run.tscn). Mittaa jokaiselle propille:
 ##  1. upotus maailmaan: kohteen rajalaatikon (OBB) 14 näytepistettä kallion SDF:ää vasten (syvin piste kiven sisällä)
 ##  2. päällekkäisyys toisten proppien kanssa: OBB-OBB-leikkaus (SAT), tunkeuman syvyys
 ##  3. kiinnitys: pohjan viiden pisteen (kulmat ja keskipiste) lattia fysiikkaa vasten: ilmassa (leijuu) tai liian syvällä (uppoaa)

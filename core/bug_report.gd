@@ -1,7 +1,7 @@
 class_name BugReport
 extends RefCounted
 ## F8-bugiraportti: tallentaa kuvakaappauksen, pelaajan sijainnin, kameran suunnan, alueen, siemenen ja ajan kansioon user://bugreports/<aika>/.
-## Raportin sijainnin voi avaa pelissä työkalulla `debug/bug_open.tscn` (ks. CLAUDE.md).
+## Raportin sijainnin voi avaa pelissä työkalulla `debug/bugs/bug_open.tscn` (ks. CLAUDE.md).
 
 static var dir_override := ""
 

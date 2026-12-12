@@ -168,19 +168,19 @@ Merkinnät: 🛑 = vaatii käyttäjän hyväksynnän tai pelitestin ennen kuin a
 ### M0. Mittarit ja perusta
 **Tavoite:** tiedetään, montako tuntia pelissä nyt on ja missä, ennen kuin sisältöä lisätään. Ilman mittaria 20 h on arvaus.
 
-- **M0.1 Kestomalli** `tools/playtime_model.py` (+ kertoimet `tools/playtime_model.json`). Laskee alueittain ja näytöksittäin minuutit datasta ja mittauksista:
+- **M0.1 Kestomalli** `tools/reports/playtime_model.py` (+ kertoimet `tools/reports/playtime_model.json`). Laskee alueittain ja näytöksittäin minuutit datasta ja mittauksista:
   - liikkuminen: kriittisen polun pituus (`tools/playthrough.js`) ja tilojen määrä x tutkimiskerroin (alkuarvo 2,5 x suora matka), kävelynopeus 2,6 m/s;
   - kohtaamiset: kohtaamiskartoituksen ankkurit luokittain x kesto (favorable 30 s, challenging 60 s, dangerous 120 s + uusintayritys todennäköisyydellä 0,5, overwhelming 20 s havainnointi + kierto);
   - dialogit: rivit x 5 s; tehtävät: 2 min yleiskulu + tavoitteen matka; lepo, syöminen, evoluutio: datan kestot x arvioitu määrä;
   - kuolemakerroin (alkuarvo 1,25 näytös I, 1,15 muut).
-  Tulos taulukkona (alue, kriittinen, sivusisältö, yhteensä) tiedostoon `debug/playtime_report.md` ja tämän tiedoston lukuun 10.
+  Tulos taulukkona (alue, kriittinen, sivusisältö, yhteensä) tiedostoon `debug/output/playtime_report.md` ja tämän tiedoston lukuun 10.
 - **M0.2 Kalibrointi pelaajan lokista.** Peli kirjaa kierrokset `user://playtest-log.json`:iin (`core/playtest_log.gd`). Jos käyttäjän koneella on lokia, lue se (pelin user-kansio APPDATA:ssa) ja vertaa kestomallin arvioon; säädä kertoimet. Jos lokia ei ole tai se on vanha, 🛑 pyydä spoileriton pelitesti: "Pelaa uusi peli 45 min tavalliseen tapaan."
-- **M0.3 Sisältöinventaario** `tools/content_inventory.py`: alueittain tilat, pesät, kulkijat, kätköt, tarinalöydöt, tehtävät, puhujat, lepopaikat; vertaa luvun 2.2 tavoitteisiin.
-- **M0.4 Kohtaamisprofiilit näytöksittäin** (`balance.json` `encounter.profiles`, luku 2.3) ja kartoitus r1–r3 nykyprofiileilla (`node tools/encounter_census.js r1` jne.); tulos on lähtötaso M1:lle.
+- **M0.3 Sisältöinventaario** `tools/reports/content_inventory.py`: alueittain tilat, pesät, kulkijat, kätköt, tarinalöydöt, tehtävät, puhujat, lepopaikat; vertaa luvun 2.2 tavoitteisiin.
+- **M0.4 Kohtaamisprofiilit näytöksittäin** (`balance.json` `encounter.profiles`, luku 2.3) ja kartoitus r1–r3 nykyprofiileilla (`node tools/reports/encounter_census.js r1` jne.); tulos on lähtötaso M1:lle.
 - **M0.5 Läpipeluubotin kattavuus:** `tools/playthrough.js` ajaa koko nykyisen kriittisen polun (uusi peli -> r6 kylä) ja sivuhaarat (`PLAY_BRANCH`). Botti mittaa reittisegmenttien keston, jumit ja tappavat kohdat. Sivuhaarat: r4 holvin ovelle (mekanismeilla oma testi), r5 laelle. R4 tarkistettu 8.12. siemenellä 1: perillä, 2 jumisiirtoa, 0 putoamista ja 3 mahdollista kuolemaa kuolemattomalla botilla. Pääreitti läpi myös siemenellä 2 (9.12.): 2 jumisiirtoa, 0 putoamista, tallennus ja paluu läpi. Viimeisellä osuudella 28/40 raakavahingon rajan ylitystä, joista viisi samassa jumikohdassa.
 - **M0.6 Skaalautumisen tekninen velka** (vain se, mikä estää 10 alueen pelin):
   - navigoinnin reunavaroitus takaisin päälle, tunnetut reunat poikkeuksiksi datassa (Avoimet a);
-  - r2:n tilojen tavoitettavuus tarkistettu 8.12. (`debug/room_reach.tscn -- r2`): 25/25, aiemmat neljä virhehavaintoa tulivat irrallisista koristepinnoista;
+  - r2:n tilojen tavoitettavuus tarkistettu 8.12. (`debug/runs/room_reach.tscn -- r2`): 25/25, aiemmat neljä virhehavaintoa tulivat irrallisista koristepinnoista;
   - siirtymän ensikäynnin lataus alle 11 s (populate-profilointi `SLICE_LOG=1`);
   - alueen rakennusaika ja ruutuaika budjetiksi (rakennus alle 11 s, ruutu enintään 16 ms tavoitekoneella) ja mittaus jokaisen uuden alueen yhteydessä.
 - **M0.7 Dokumenttien yhtenäisyys (tehty 8.12.):** varmistettu 11 ryhmittymää ja 9 varustepaikkaa datasta. `CLAUDE.md` ja `docs/core/systems.md` päivitetty, näytösjako ja puolenpäivän tallennus vastaavat suunnitelmaa ja nykykoodia.
@@ -329,9 +329,9 @@ Raidat kulkevat kaikkien virstanpylväiden rinnalla. Jokaisella on nykytila (arv
 
 ### Esitysraidat
 - **Q7 Animaatio.** Tavoite: jokaisella toiminnolla animaatio (myös syöminen, raahaus, lepo, evoluutio, dialogi), ei liukumista, sujuvat siirtymät, osumareaktiot ja kuolemat jokaiselle lajille; UAL ensin (muisti). Varmistus: animaatiokattavuusskripti (`tools/anim_coverage.py`, rakennetaan) ja kuvasarjat.
-- **Q8 Efektit ja valaistus.** Tavoite: jokaisella kyvyllä ja osumalla luettava efekti, valaistus kertoo paikasta (`docs/core/style.md`), sumu ja varjot alueittain, LOD ja kasvillisuus ilman ponnahduksia. Varmistus: `debug/ability_shot.tscn`, `style_slice`, kuvat liikkeessä.
+- **Q8 Efektit ja valaistus.** Tavoite: jokaisella kyvyllä ja osumalla luettava efekti, valaistus kertoo paikasta (`docs/core/style.md`), sumu ja varjot alueittain, LOD ja kasvillisuus ilman ponnahduksia. Varmistus: `debug/shots/ability_shot.tscn`, `style_slice`, kuvat liikkeessä.
 - **Q9 Ääni ja musiikki.** Nyt: CC0-äänet, perheäänet, alueiden tunnelmat, osa UI-äänistä puuttuu (`docs/plans/ui/ui_sounds.md`). Tavoite: jokaisella toiminnolla ja lajilla ääni variaatioineen, tasattu miksaus (väylät ja voimakkuudet), tunnelma muuttuu vaaran ja paikan mukaan (hiljaisuus, jännite, taistelu, hengähdys), musiikki harkiten (tunnelmaa tukeva, ei jatkuva), lisenssit kirjattu (Avoimet e). Varmistus: äänikattavuusskripti datasta (`data/audio.json` vs lajit ja toiminnot), voimakkuusmittaus.
-- **Q10 UI, UX ja kirjoitus.** Tavoite: kaikki näkymät noir-teemassa ja luettavia 720p–4K, ei umpikujia, työkaluvihjeet, tehtäväluettelo ja tietokirja, järjestelmäviestien sävy yhtenäinen, pelin tekstit oikoluettuja ja ilman kehittäjäsanastoa. Varmistus: `test_ui_layout`, `debug/ui_shots.tscn`, tekstien läpikäynti.
+- **Q10 UI, UX ja kirjoitus.** Tavoite: kaikki näkymät noir-teemassa ja luettavia 720p–4K, ei umpikujia, työkaluvihjeet, tehtäväluettelo ja tietokirja, järjestelmäviestien sävy yhtenäinen, pelin tekstit oikoluettuja ja ilman kehittäjäsanastoa. Varmistus: `test_ui_layout`, `debug/shots/ui_shots.tscn`, tekstien läpikäynti.
 - **Q11 Perehdytys.** Tavoite: jokainen mekaniikka opetetaan, kun sitä tarvitaan ensimmäisen kerran, tekemällä ja yhdellä lyhyellä vihjeellä; pelaaja ei ole hukassa siitä, mitä voi tehdä; myös ulkomaailman ja yhteisön mekaniikoille. Varmistus: vihjejonon kattavuus (`data/hints.json` vs mekaniikat), pelitesti.
 
 ### Tekniset raidat
@@ -352,7 +352,7 @@ Jokainen uusi sisältö kulkee oman putkensa läpi. Kopioi tarkistuslista työn 
 4. Ekologia: pesät (`world/dens/`, harvinaisia), kulkijat läsnäolon syineen, ryhmät ja hälytysportaat (`data/organization.json`), reviirit välimatkoin.
 5. Tyyli: `cave.look`/geologia tai ulkoalueen paletti, valot vain syystä, saumat.
 6. Löydettävää joka tilassa: kätköt (`data/stashes.json`), tarinalöydöt, oikotiet, näkymät.
-7. Tarkistukset: kuvat (`debug/space_shots.tscn`), proppitarkistus, `debug/room_reach.tscn`, läpipeluubotti, kohtaamiskartoitus alueen profiilille, kestomalli, rakennus- ja ruutuaika.
+7. Tarkistukset: kuvat (`debug/shots/space_shots.tscn`), proppitarkistus, `debug/runs/room_reach.tscn`, läpipeluubotti, kohtaamiskartoitus alueen profiilille, kestomalli, rakennus- ja ruutuaika.
 8. Kirjaus: CLAUDE.md Nykytila, `data/lore.md` (alkuperät), tämän tiedoston luku 10.
 
 ### 5.2 Tila (space)
@@ -392,17 +392,17 @@ Story.md:n kiinteät pisteet ennallaan. Luonnos `docs/tarina_luonnos.md`:hen, si
 
 | Työkalu | Mitä mittaa | Tila |
 |---|---|---|
-| `tools/playtime_model.py` | peliaika alueittain ja näytöksittäin | **rakennetaan M0.1** |
-| `tools/content_inventory.py` | sisällön määrä vs tavoite | **rakennetaan M0.3** |
+| `tools/reports/playtime_model.py` | peliaika alueittain ja näytöksittäin | **rakennetaan M0.1** |
+| `tools/reports/content_inventory.py` | sisällön määrä vs tavoite | **rakennetaan M0.3** |
 | `node tools/playthrough.js` | kriittinen polku, jumit, tappavat kohdat, tallennus | olemassa; laajennetaan näytöksiin |
-| `node tools/encounter_census.js <alue>` | todellisten kohtaamisten vaikeus profiileittain | olemassa |
-| `python tools/outdoor_pacing.py` | ulkoalueen tahti ja XP suhteessa tasokattoon | olemassa; yleistetään kestomalliin |
-| `debug/route_census.tscn`, `debug/room_reach.tscn` | reitin varren uhat, tilojen saavutettavuus | olemassa |
-| `debug/hunt_run.tscn` | takaa-ajon tuntuma | olemassa |
-| `debug/eco_run.tscn` | ekosysteemin vakaus | olemassa |
-| `tests/slow/test_sim.gd`, `debug/bot_run.tscn` | evoluutioiden ajoitus (alaraja) | olemassa |
+| `node tools/reports/encounter_census.js <alue>` | todellisten kohtaamisten vaikeus profiileittain | olemassa |
+| `python tools/reports/outdoor_pacing.py` | ulkoalueen tahti ja XP suhteessa tasokattoon | olemassa; yleistetään kestomalliin |
+| `debug/runs/route_census.tscn`, `debug/runs/room_reach.tscn` | reitin varren uhat, tilojen saavutettavuus | olemassa |
+| `debug/runs/hunt_run.tscn` | takaa-ajon tuntuma | olemassa |
+| `debug/runs/eco_run.tscn` | ekosysteemin vakaus | olemassa |
+| `tests/slow/test_sim.gd`, `debug/runs/bot_run.tscn` | evoluutioiden ajoitus (alaraja) | olemassa |
 | `user://playtest-log.json` | käyttäjän todellinen peliaika ja kuolinsyyt | olemassa; luetaan kalibrointiin |
-| `debug/space_shots.tscn`, `debug/style_slice.tscn` | kuvatarkistus | olemassa |
+| `debug/shots/space_shots.tscn`, `debug/shots/style_slice.tscn` | kuvatarkistus | olemassa |
 
 ---
 
@@ -418,7 +418,7 @@ Assetit pyydetään **etupainotteisesti ja niputettuina**, jotta käyttäjä voi
 | M6.4 | syvyyden vanhojen vartijan malli (jättiläiskokoluokka), syvyyden ympäristön kitti | M5:n alussa |
 | M7 | 1–2 lohikäärmeen lisämallia (nykyiset tarkistetaan ensin), vuoriston kasvillisuus ja kalliot | M6:n alussa |
 | M8 | helvettimaailman ympäristö (kitti), muuttuneet heimolaiset (2–3), viimeinen vastus (iso, kehittynyt goblin-hahmo; ihmismäinen, riggaus UAL) | M6:n lopussa |
-| M9.6 | äänet uusille alueille ja lajeille (OpenGameArt-paketit, synteesi `tools/synth_sfx.py`) | jatkuva |
+| M9.6 | äänet uusille alueille ja lajeille (OpenGameArt-paketit, synteesi `tools/audio/synth_sfx.py`) | jatkuva |
 
 ---
 
@@ -470,7 +470,7 @@ Päivitä paketin valmistuessa. Tila: Seuraava / Kesken / Odottaa käyttäjää 
 
 | Virstanpylväs | Tila | Mitattu peliaika | Tavoite | Huomiot |
 |---|---|---|---|---|
-| M0 Mittarit ja perusta | Kesken: M0.1 kestomalli, M0.2 kalibrointi lokista, M0.3 inventaario, M0.4 profiilit tehty 7.12.; M0.7 tehty 8.12.; M0.5–M0.6 jäljellä | – | – | `python tools/playtime_model.py --write` -> `debug/playtime_report.md` |
+| M0 Mittarit ja perusta | Kesken: M0.1 kestomalli, M0.2 kalibrointi lokista, M0.3 inventaario, M0.4 profiilit tehty 7.12.; M0.7 tehty 8.12.; M0.5–M0.6 jäljellä | – | – | `python tools/reports/playtime_model.py --write` -> `debug/output/playtime_report.md` |
 | M1 Luolan järjestelmät | Kesken (ekosysteemi V1–V6 valmis 10.12., tavoitteet 8/8; M1.3 ja M1.5 avoinna) | – | +0,5–1 h | |
 | M1b Pystyleikkaus | Kesken: M1b.1 ensimmäinen auditointi 10.12. (`docs/laatuauditointi.md`) | – | laatukortti 4 ensimmäiselle tunnille | |
 | M2 Luola 6 tuntiin | Odottaa M1 | – | näytös I 6 h | käyttäjän laajennustehtävä `TEHTAVAT.md` |
@@ -494,7 +494,7 @@ Arvio 1–5 (1 prototyyppi, 3 toimiva mutta karkea, 5 julkaisukelpoinen indie). 
 | Q4 Tekoäly ja ekosysteemi | – | – | |
 | Q5 Selviytyminen | – | – | |
 | Q6 Sosiaalinen ja yhteisö | – | – | |
-| Q7 Animaatio | – | – | 7.12.: `tools/coverage_audit.py`: 18/38 lajia alueittain täysin animoitu (ei laske koodin varakäytöksiä); proseduraalinen kuolema 2 ryhmälle, peura proseduraaliseksi |
+| Q7 Animaatio | – | – | 7.12.: `tools/reports/coverage_audit.py`: 18/38 lajia alueittain täysin animoitu (ei laske koodin varakäytöksiä); proseduraalinen kuolema 2 ryhmälle, peura proseduraaliseksi |
 | Q8 Efektit ja valaistus | – | – | |
 | Q9 Ääni ja musiikki | – | – | 7.12.: 35/38 lajia alueittain omalla tai perheäänellä; 6 perhettä ilman perheääntä |
 | Q10 UI, UX ja kirjoitus | – | – | |

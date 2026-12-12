@@ -8,7 +8,7 @@ Format: question, chosen default, how to change it.
 
 3. **A faction for humans (DONE 26.11.: `humans` / Villagers added with neutral relations and no species; dialogue effects use it).** Original question: The story needs one (villagers, adventurers), but `factions.json` requires a full relations matrix and species lists per faction (validated by `DataDB`). Default: no new faction yet; villager dialogue gives reputation to `hearth` only where it is about the tribe, otherwise nothing. Change: add a `humans` faction with `species: []`, relations to the four cave factions, and use `{"rep": "humans", ...}` effects in `data/dialogue.json`.
 4. **Hood mechanic (DONE as a narrative switch: key J, condition source `flag`).** Story says a hood must be worn among humans. Original default: dialogue hints only. Change: a `hooded` toggle in `Player` and a condition source for it in `core/conditions.gd`.
-5. **Forest route (RESOLVED 4.12.2026: part of the outdoor area, decisions.md).** Only the prototype and measurements exist (`docs/plans/tech/forest_proto.md`). Default: the forest becomes a separate area with its own terrain strip and a transition from the outdoor area (decisions.md 26.11.). Change: build `ForestRoute` from `debug/forest_proto.gd`.
+5. **Forest route (RESOLVED 4.12.2026: part of the outdoor area, decisions.md).** Only the prototype and measurements exist (`docs/plans/tech/forest_proto.md`). Default: the forest becomes a separate area with its own terrain strip and a transition from the outdoor area (decisions.md 26.11.). Change: build `ForestRoute` from `debug/runs/forest_proto.gd`.
 6. **r5 expansion.** Two chambers were added outside the lower ring (6 spaces); the upper floors still have no chambers (they need custom geometry). The treasure room got clues, a squeeze and a guard.
 
 7. **Summit giant (outdoor).** Decision logged (decisions.md 26.11.). Not built: the mountain is a pile of ~33 m boulder props without a climbable route, and the player cannot climb it today. Default: wait until a climbing route (ledge path or steps up the back of the mountain) exists; the giant would be a static, idle large model placed at the summit with a short visibility range so it is only seen from the top, kept out of the `giants` array. Change: add a `summit` site kind in `data/regions.json` `outdoor.sites` and `Outdoor._site_summit`.
@@ -88,7 +88,7 @@ Format: question, chosen default, how to change it.
 46. **Gate Captain** seisoo nyt tien varressa noin 30 m ennen porttivartijoita, jotta isokin muoto voi puhua hänelle. Kaupunkiin sisään pääsy on ennallaan (huppu ja pieni koko). Oletus: pidetään.
 47. **Ennen tapaamista tehty teko lasketaan** (esim. kolme lamppua sytytetty ennen Lamp Tenderiä: tehtävän voi heti luovuttaa). Oletus: pidetään.
 48. **Puhujat eivät nosta kylän hälytystä** eivätkä pakene, vaikka pelaaja on paljain päin. Muut asukkaat ja vartijat reagoivat kuten ennen. Oletus: pidetään.
-49. **Alueäänet ovat syntetisoituja** (`tools/synth_ambience.py`, 22 silmukkaa). En voi kuunnella niitä. Oletus: pidetään, kunnes olet kuunnellut; nauhoitetut korvaavat yksitellen.
+49. **Alueäänet ovat syntetisoituja** (`tools/audio/synth_ambience.py`, 22 silmukkaa). En voi kuunnella niitä. Oletus: pidetään, kunnes olet kuunnellut; nauhoitetut korvaavat yksitellen.
 50. **Pelin tallennetut äänenvoimakkuudet** (Volume, Effects, Ambience) ovat tällä koneella 0 (`settings.json`, kirjoitettu 11.12. klo 08.09). Oletus: oma valintasi, ei muutettu.
 
 ## r4: Delver ja perijän koetukset, r5: kuiskaus 12.12.2026

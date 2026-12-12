@@ -5,7 +5,7 @@ Polku: aloitusruutu → latausruutu ja intro → herääminen vedessä, rantautu
 Vakavuudet: **BLOCKER** (kaatuminen, jumi, skriptivirhe, ei etene), **VISIBLE** (katsoja huomaa), **MINOR**.
 Tila: avoin / korjattu / korjattu, tarkistettu kuvasta / jätetty.
 
-Työkalu: `debug/showcase_run.tscn` (eristetty `APPDATA`, ottaa kuvat ja kirjaa nykäykset).
+Työkalu: `debug/runs/showcase_run.tscn` (eristetty `APPDATA`, ottaa kuvat ja kirjaa nykäykset).
 
 ## BLOCKER
 | # | Havainto | Tila |

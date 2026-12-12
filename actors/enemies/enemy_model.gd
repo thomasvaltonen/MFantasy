@@ -7,7 +7,7 @@ extends RefCounted
 ## Toinen animaatiokirjasto (sama 65 luun luuranko): animaatio haetaan ensin UAL1:stä, sitten UAL2:sta.
 const UAL2_SCENE := "res://assets/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
 
-## Mixamo-luurankoisten Meshy-hahmojen yhteinen animaatiokirjasto (tools/bake_meshy.gd): animaatiot haetaan nimellä, luunimet mixamorig_*.
+## Mixamo-luurankoisten Meshy-hahmojen yhteinen animaatiokirjasto (tools/assets/bake_meshy.gd): animaatiot haetaan nimellä, luunimet mixamorig_*.
 const MIXAMO_ANIMS := "res://assets/generated/meshy/mixamo_anims.res"
 ## Unrealin mannekiinin luut, jotka UAL-klipeistä siirretään `ue_axes`-malleille (sama nimi lähteessä ja kohteessa)
 const UE_BONES := {"pelvis": "pelvis", "spine_01": "spine_01", "spine_02": "spine_02", "spine_03": "spine_03", "spine_04": "spine_04", "spine_05": "spine_05",

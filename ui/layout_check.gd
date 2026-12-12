@@ -1,7 +1,7 @@
 class_name UiLayout
 extends RefCounted
 ## Käyttöliittymän asettelutarkistus: näkyvät lohkot eivät mene päällekkäin eivätkä ulos ruudulta.
-## Käytetään testissä (tests/test_ui_layout.gd) ja kuvaustyökalussa (debug/ui_layout.tscn).
+## Käytetään testissä (tests/test_ui_layout.gd) ja kuvaustyökalussa (debug/shots/ui_layout.tscn).
 
 const MARGIN := 1.0   # sallittu pieni päällekkäisyys/ylitys (px)
 

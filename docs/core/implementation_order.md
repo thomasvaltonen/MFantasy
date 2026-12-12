@@ -1,6 +1,6 @@
 # Implementation order
 
-[The 20-hour development plan](kehityssuunnitelma_20h.md#10-seuranta) and its tracking table determine scope and status. [TEHTAVAT.md](../../TEHTAVAT.md) supplies user priority overrides. CLAUDE.md, HANDOFF.md, decisions.md, and the linked component plans supply current implementation evidence and constraints. Archived plans, experiments, TODO comments, and idea notes are inputs for the corresponding work package.
+[The 20-hour development plan](kehityssuunnitelma_20h.md#10-seuranta) and its tracking table determine scope and status. [TEHTAVAT.md](../../TEHTAVAT.md) supplies user priority overrides. CLAUDE.md, docs/plans/kilo/HANDOFF.md, decisions.md, and the linked component plans supply current implementation evidence and constraints. Archived plans, experiments, TODO comments, and idea notes are inputs for the corresponding work package.
 
 | Order | Remaining packages | Dependencies and gates |
 |---|---|---|

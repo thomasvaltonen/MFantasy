@@ -40,7 +40,7 @@ static func font() -> Font:
 	return load(Noir.BODY_FONT)
 
 
-## Yksi Theme-resurssi kaikille näkymille (noir). Generoi: tools/compose_noir.py + tools/gen_ui_theme_noir.gd
+## Yksi Theme-resurssi kaikille näkymille (noir). Generoi: tools/ui/compose_noir.py + tools/ui/gen_ui_theme_noir.gd
 static func make_theme() -> Theme:
 	return load(THEME_PATH) as Theme
 

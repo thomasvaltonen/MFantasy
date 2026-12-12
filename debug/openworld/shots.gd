@@ -28,6 +28,12 @@ const AREA_VIEWS := {
 	"hamlet": [530, -392, 503, -412, 532, 16, -386, 503, -2, -412],
 	"waystation": [-24, -224, -46, -238, -14, 58, -210, -42, 40, -236],
 }
+## Pictures go to debug/output/openworld/ (not imported).
+func _out(file: String) -> String:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://debug/output/openworld"))
+	return "res://debug/output/openworld/" + file
+
+
 func _ready() -> void:
 	Intro.prologue_enabled = false
 	GameState.saving_enabled = false
@@ -98,7 +104,7 @@ func _ready() -> void:
 			for _i in 30:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("res://debug/openworld/%s.png" % arg)
+			get_viewport().get_texture().get_image().save_png(_out("%s.png" % arg))
 			w.hud._toggle_map()
 			continue
 		if arg.begins_with("hour="):
@@ -132,6 +138,6 @@ func _ready() -> void:
 			quiet = quiet + 1 if int(s.stats["loaded"]) == last else 0
 			last = int(s.stats["loaded"])
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("res://debug/openworld/%s.png" % kv[0])
+		get_viewport().get_texture().get_image().save_png(_out("%s.png" % kv[0]))
 		print("SHOT ", kv[0], " ", s.stats, " fps ", Engine.get_frames_per_second())
 	get_tree().quit()

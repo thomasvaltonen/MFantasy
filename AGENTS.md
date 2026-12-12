@@ -24,10 +24,10 @@ tools\godot.cmd --headless --path . --import                       # import + co
 node tools/run_tests.js fast [file.gd]                             # fast tests (rarely)
 node tools/gen_regions.js                                          # areas -> data/regions.json
 tools\godot.cmd --headless --path . -s tools/bake_sites.gd         # always after gen_regions.js
-node tools/encounter_census.js r1 1 4 [open|sneak]                 # encounter census (slow)
+node tools/reports/encounter_census.js r1 1 4 [open|sneak]                 # encounter census (slow)
 tools\godot.cmd --path . --export-release "Windows" build/gorbave.exe   # export (also updates the desktop shortcut target; Windows is case-insensitive)
 ```
-Debug tools live in `debug/*.tscn` (windowed run for screenshots), e.g. `debug/enemy_map.tscn -- r2 res://debug/maps/r2_game_map.png` draws an area map with its creatures.
+Debug tools live in `debug/<play,bugs,runs,probes,shots,views,openworld>/*.tscn` (windowed run for screenshots; their output goes to `debug/output/`), e.g. `debug/probes/enemy_map.tscn -- r2 res://debug/output/maps/r2_game_map.png` draws an area map with its creatures.
 
 ## 4. Data and content rules (details in `data/CLAUDE.md`)
 - Everything content-related is data (`data/*.json`); no species/skill/item/area names in code.
@@ -54,7 +54,7 @@ First line: agent name, commits made, whether the full suite was run, whether `b
 
 ## Handoff document
 
-`HANDOFF.md` in the project root contains the current work state, remaining test failures, next steps, key files, commands, and rules for the next agent to continue where this session left off. Read it first at session start.
+`docs/plans/kilo/HANDOFF.md` contains the current work state, remaining test failures, next steps, key files, commands, and rules for the next agent to continue where this session left off. Read it first at session start.
 
 ## 8. Kilo execution rules
 - Prioritize execution over deliberation: implement the requested change rather than endlessly discussing approaches. Once enough information exists to choose a reasonable implementation, commit to it and proceed. Prefer a simple, working solution over a sophisticated one.
@@ -67,7 +67,7 @@ First line: agent name, commits made, whether the full suite was run, whether `b
 
 ## 9. Codex workflow and usage
 
-- Take ownership of one requested outcome at a time. Read CLAUDE.md, HANDOFF.md, and TEHTAVAT.md at session start. Use the linked sections relevant to the task and reuse what you already learned in the thread. Read TEHTAVAT.md again after each work phase.
+- Take ownership of one requested outcome at a time. Read CLAUDE.md, docs/plans/kilo/HANDOFF.md, and TEHTAVAT.md at session start. Use the linked sections relevant to the task and reuse what you already learned in the thread. Read TEHTAVAT.md again after each work phase.
 - Start with the smallest check that can change your decision. Reproduce a reported bug on its recorded seed when practical. For encounter changes, check the specific approach, escape, or edge fight first. Broaden to a census only when the question requires it and the layout is stable. Follow the project test limits above. An export request means import and release export immediately, with no tests.
 - Batch independent reads and checks. Filter search results, diffs, and logs locally before returning them. Keep full logs and temporary probes in scratch and bring back only the relevant measurements, exit status, or error lines. Avoid rereading evidence that is already in context.
 - Let long local commands finish and return a compact summary. Capture the exit code and diagnostic tail in the same command. If the command yields a session ID, wait at meaningful intervals and check again when the result can change the next decision. Keep unrelated work moving where useful. Avoid duplicate runs and frequent polling.

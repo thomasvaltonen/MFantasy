@@ -1,5 +1,5 @@
 extends GutTest
-## Kehittäjäkäynnistimen evoluutiopolku (RunState.force_evolve, debug/play_form.gd): tason 14 raakalaisgoblin, joka on kasvanut
+## Kehittäjäkäynnistimen evoluutiopolku (RunState.force_evolve, debug/play/play_form.gd): tason 14 raakalaisgoblin, joka on kasvanut
 ## vauvasta heikon goblinin kautta, on selvästi vahvempi kuin pelkällä muodon nimellä merkitty heikko goblin samalla tasolla.
 
 func _level_to(run: RunState, lvl: int) -> void:

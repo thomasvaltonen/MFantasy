@@ -32,7 +32,7 @@ Alue luetaan kolmena vyöhykkeenä, jotka erottuvat muodoltaan (ei merkeillä):
 - Ei tehtävämerkkejä, ei karttamerkintää, ei pakotettua reittiä: pelaaja voi poiketa mihin tahansa.
 
 ## Toteutus: 8 osaa (hyväksytty 24.11.2026; jokainen osa on oma commit ja oma tarkistus)
-Järjestys on sama kuin numerointi; jokaisen osan jälkeen peli on pelattava. Jokaisessa osassa: kuvat pelaajan kuvakulmasta (`debug/village_shot.tscn`, `debug/play_outdoor.tscn`), `test_outdoor`, proppitarkistus (audit) ja `changed`-testit.
+Järjestys on sama kuin numerointi; jokaisen osan jälkeen peli on pelattava. Jokaisessa osassa: kuvat pelaajan kuvakulmasta (`debug/shots/village_shot.tscn`, `debug/play/play_outdoor.tscn`), `test_outdoor`, proppitarkistus (audit) ja `changed`-testit.
 
 | Osa | Sisältö | Tiedostot | Tarkistus |
 |---|---|---|---|

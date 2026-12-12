@@ -2501,7 +2501,7 @@ func _apply_form() -> void:
 	_measure_head()
 
 
-## Muodon oma ihotekstuuri (evolutions.json `skin`, tools/make_player_skin.py); ilman sitä alkuperäinen palautetaan. Vain pelaajan materiaalikopiot muuttuvat.
+## Muodon oma ihotekstuuri (evolutions.json `skin`, tools/assets/make_player_skin.py); ilman sitä alkuperäinen palautetaan. Vain pelaajan materiaalikopiot muuttuvat.
 func _apply_skin(f: Dictionary) -> void:
 	var path := str(f.get("skin", ""))
 	var changed := false

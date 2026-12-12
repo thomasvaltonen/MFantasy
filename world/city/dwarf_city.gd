@@ -1,7 +1,7 @@
 class_name DwarfCity
 extends Node3D
 ## The dead dwarf city of area r4 (docs/plans/world/Ruins/suunnitelma_rauniokaupunki.md): stonework, water, bridges, the old roads and the
-## carvings, placed on the cave that tools/gen_city_cave.gd shaped. The plan comes from the area data (`def.city`).
+## carvings, placed on the cave that tools/world/gen_city_cave.gd shaped. The plan comes from the area data (`def.city`).
 ## The city adds no light of its own: it is as dark as the rest of the cave (user 11.12.2026).
 
 const FALL_Y := -3.2   # below this the player is in the water or the chasm and is carried back to solid ground

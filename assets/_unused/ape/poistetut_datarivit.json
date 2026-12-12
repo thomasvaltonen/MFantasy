@@ -226,7 +226,7 @@
    1.057,
    1.7
   ],
-  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> ape_monster_rigged.scn)",
+  "rig": "UAL-luuranko, automaattinen (tools/assets/bake_autorig.gd -> ape_monster_rigged.scn)",
   "actions": [],
   "superseded": "korvattu Meshy-riggatulla mallilla ape_strength_2 (22.11.)"
  },

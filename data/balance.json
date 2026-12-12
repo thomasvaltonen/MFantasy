@@ -133,7 +133,7 @@
     }
   },
   "encounter": {
-    "_comment": "Whole-fight estimate (core/encounter.gd) on rosters measured in the game (debug/encounter_probe.tscn). Rough guesses, not playtested. classes: strongest first; win = share of won fights, hp_left = mean share of health left in a won fight. profiles: player stages the census judges. probe: measurement run settings.",
+    "_comment": "Whole-fight estimate (core/encounter.gd) on rosters measured in the game (debug/runs/encounter_probe.tscn). Rough guesses, not playtested. classes: strongest first; win = share of won fights, hp_left = mean share of health left in a won fight. profiles: player stages the census judges. probe: measurement run settings.",
     "rounds": 200,
     "horizon_s": 120.0,
     "classes": [{"id": "favorable", "win": 0.85, "hp_left": 0.4}, {"id": "challenging", "win": 0.5}, {"id": "dangerous", "win": 0.15}],

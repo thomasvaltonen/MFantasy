@@ -257,7 +257,7 @@ func evolve(id: String) -> bool:
 	return _apply_evolution(id)
 
 
-## Evoluutio ilman ehtotarkistusta (kehittäjäkäynnistin `debug/play_form.gd`: sama statien laskenta kuin pelissä).
+## Evoluutio ilman ehtotarkistusta (kehittäjäkäynnistin `debug/play/play_form.gd`: sama statien laskenta kuin pelissä).
 func force_evolve(id: String) -> bool:
 	return forms.has(id) and _apply_evolution(id)
 

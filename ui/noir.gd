@@ -1,7 +1,7 @@
 class_name Noir
 extends RefCounted
 ## Uuden UI-suunnan (synkkä, hillitty PC-RPG) paletti, fontit ja mitat. Mittapuu: docs/plans/ui/reference/ui_v3b_tausta.html, variaatio B; periaatteet docs/core/style.md.
-## Teema: ui/theme_noir.tres (tools/compose_noir.py + tools/gen_ui_theme_noir.gd). Väri vain merkityksellä: hiillosoranssi (ACCENT) vain valinnassa, fokuksessa ja tasoluvussa.
+## Teema: ui/theme_noir.tres (tools/ui/compose_noir.py + tools/ui/gen_ui_theme_noir.gd). Väri vain merkityksellä: hiillosoranssi (ACCENT) vain valinnassa, fokuksessa ja tasoluvussa.
 
 const ACCENT := Color("c8682e")
 const ACCENT_D := Color("7a3a16")

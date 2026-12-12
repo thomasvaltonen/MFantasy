@@ -62,7 +62,7 @@
    0.719,
    1.7
   ],
-  "rig": "UAL-luuranko, automaattinen (tools/bake_autorig.gd -> orc_rigged.scn)",
+  "rig": "UAL-luuranko, automaattinen (tools/assets/bake_autorig.gd -> orc_rigged.scn)",
   "actions": []
  }
 }

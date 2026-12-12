@@ -1,6 +1,6 @@
 class_name LizardGait
 extends RefCounted
-## Procedural animations for a sprawling four-legged lizard (skeleton from tools/rig_lizard.py: Hips, Spine1, Spine2, Neck, Head, Tail1..,
+## Procedural animations for a sprawling four-legged lizard (skeleton from tools/assets/rig_lizard.py: Hips, Spine1, Spine2, Neck, Head, Tail1..,
 ## <LF|RF|LB|RB>_Upper/_Lower/_Foot), built like SpiderGait (6.12.2026; the animal skeleton and its animations did not fit the low body).
 ## Walk: diagonal pairs (front left with back right), the upper leg swings forward and back around the vertical and lifts while it swings
 ## forward; the spine bends side to side with the steps and the tail follows as a wave, the head steadies against the bend. Run: the same,

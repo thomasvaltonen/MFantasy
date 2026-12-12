@@ -1,5 +1,5 @@
 extends GutTest
-## Automaattinen UAL-riggaus (tools/bake_autorig.gd): valmiit kohtaukset ovat UAL-luurankoisia, painot ovat kelvolliset, animaatiot (UAL1 ja UAL2) löytyvät,
+## Automaattinen UAL-riggaus (tools/assets/bake_autorig.gd): valmiit kohtaukset ovat UAL-luurankoisia, painot ovat kelvolliset, animaatiot (UAL1 ja UAL2) löytyvät,
 ## ja asentokerroksen lajityyli (polvet, kädet, lantio) muuttaa luiden asentoa.
 
 func _cfg() -> Dictionary:

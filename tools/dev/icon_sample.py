@@ -1,7 +1,7 @@
 """Ikonien koekuva: Kyrisen esineikonit ja valitut taitoikonit noir-sävytyksellä ja -kehyksillä (kehitys, ei peli-assetti)."""
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 import os
-B = "C:/Users/thoma/Projects/mfantasy-b/debug/ui_ref/"
+B = "C:/Users/thoma/Projects/mfantasy-b/debug/output/ui_ref/"
 K = B + "items_ref/Kyrise's 16x16 RPG Icon Pack - V1.3/icons/32x32/"
 SK = B + "skill_ref/"
 BG = (12, 9, 7)
@@ -67,5 +67,5 @@ for i, n in enumerate(skills):
     small = core.resize((64 * S, 64 * S), Image.LANCZOS)
     cv.alpha_composite(small, ((x + 24) * S, 342 * S))
     place(cv, grade(core, 0.62, 0.8), x, 410, TIER[1 if i % 2 == 0 else 2], True)
-cv.convert("RGB").resize((W, H), Image.LANCZOS).save("debug/ui_ref/icon_sample.png")
+cv.convert("RGB").resize((W, H), Image.LANCZOS).save("debug/output/ui_ref/icon_sample.png")
 print("ok")

@@ -1178,7 +1178,7 @@
   "temper": "aggressive"
  },
  "crystal_wyrm": {
-  "_comment": "12.12.2026: the giant under the dwarf city (r4), actors/enemies/wyrm.gd. The user's Meshy crystal wyrm, own spine chain (tools/rig_wyrm.py) and a procedural body. Hunts by footsteps through the ground; cannot come up through dressed stone. Numbers are first guesses, not playtested.",
+  "_comment": "12.12.2026: the giant under the dwarf city (r4), actors/enemies/wyrm.gd. The user's Meshy crystal wyrm, own spine chain (tools/assets/rig_wyrm.py) and a procedural body. Hunts by footsteps through the ground; cannot come up through dressed stone. Numbers are first guesses, not playtested.",
   "size_class": "giant",
   "size": "giant",
   "model": "wyrm_crystal",

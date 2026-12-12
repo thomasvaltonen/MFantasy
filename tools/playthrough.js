@@ -1,4 +1,4 @@
-// Läpipeluuajo usealla siemenellä (debug/playthrough_run.tscn); laskee lokin virheet ja varoitukset ja kirjoittaa yhteenvedon.
+// Läpipeluuajo usealla siemenellä (debug/runs/playthrough_run.tscn); laskee lokin virheet ja varoitukset ja kirjoittaa yhteenvedon.
 // Käyttö: node tools/playthrough.js [siemenet pilkulla, oletus 1,2,3] [aikaraja_s_per_alue]
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -7,7 +7,7 @@ const limit = process.argv[3] || '420';
 const out = [];
 for (const s of seeds) {
   const t0 = Date.now();
-  const r = spawnSync('cmd', ['/c', 'tools\\godot.cmd', '--headless', '--path', '.', 'debug/playthrough_run.tscn', '--', s, limit], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 3600 * 1000 });
+  const r = spawnSync('cmd', ['/c', 'tools\\godot.cmd', '--headless', '--path', '.', 'debug/runs/playthrough_run.tscn', '--', s, limit], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 3600 * 1000 });
   const log = (r.stdout || '') + (r.stderr || '');
   const lines = log.split(/\r?\n/);
   const errors = lines.filter(l => /SCRIPT ERROR|^ERROR|\bERROR:/.test(l));
@@ -18,7 +18,8 @@ for (const s of seeds) {
   res.errors = errors.length; res.warnings = warnings.length;
   res.error_lines = [...new Set(errors)].slice(0, 12); res.warning_lines = [...new Set(warnings)].slice(0, 12);
   out.push(res);
-  fs.writeFileSync(`debug/playthrough_${s}.log`, log);
+  fs.mkdirSync('debug/output', { recursive: true });
+  fs.writeFileSync(`debug/output/playthrough_${s}.log`, log);
   console.log(`siemen ${s}: läpi=${res.finished} ${res.why || ''} kesto ${res.wall_s} s virheet ${res.errors} varoitukset ${res.warnings}`);
 }
-fs.writeFileSync('debug/playthrough_report.json', JSON.stringify(out, null, 1));
+fs.writeFileSync('debug/output/playthrough_report.json', JSON.stringify(out, null, 1));

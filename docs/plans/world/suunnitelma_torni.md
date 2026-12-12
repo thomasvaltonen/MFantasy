@@ -58,7 +58,7 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 - **Geometria (`gen_regions.js` r5):** poista keskikuilu, spiraalit, keskikehä ja yläsali; lisää ontelo, pilari ja bore-kerrokset; säilytä sisääntulo, siirtymä `from_r3`, alakehän kammiot ja niiden `wind`-käytävät (satunnaislukujen kulutus säilytettävä, jotta r6 ei siirry; ks. r6:n `rnd()`-kommentti). Ajon jälkeen `bake_sites.gd`.
 - **Pesä:** n2 sosiaaliseen pesätyyppiin (`sprawl` tai `adit`) tornin juurelle; `test_dens` vihreäksi.
 - **Valo (perusteltu):** juuri pimeä; selväjärkisten kerroksissa pieniä hiilloksia kivisyvennyksissä (he pitävät tulta), ikkuna-aukoista ontelon heikko kajo, huipulla katon raosta valojuova (vihje "ylös ja ulos"). Kristallivalot pois tai enintään 1.
-- **Ääni:** perheääni `voices.families.cursed` (mutina, nauru, kuiskaus; `tools/synth_sfx.py` + pakettien käyttämättömät), ontelon kaiku tunnelmaan.
+- **Ääni:** perheääni `voices.families.cursed` (mutina, nauru, kuiskaus; `tools/audio/synth_sfx.py` + pakettien käyttämättömät), ontelon kaiku tunnelmaan.
 - **Malli (valinnainen, viimeisenä):** kirottujen erottuvuus pimeässä: sävy + hehkuvat silmät tai käyttäjältä uusi malli; ei ennen pelitestiä.
 
 ## 8. Vaiheet (kukin pelattava lopussa)
@@ -70,7 +70,7 @@ Tilat: N, O, P siirretään tornin kerroksiin; uusille kerroksille (1, 4) omat t
 | T3 | Hulluus-järjestelmä | `test_madness` (uusi), `fast` |
 | T4 | Piilotettu kätkö kerrokseen 2 (ryömintärako; ei aarrehuonetta, ks. kerros 2), yksisuuntainen paluu huipulta | `test_cursed_tower`, kuvat |
 | T5 | Valo, ääni, tunnelma | kuvat; ääniä ei voi kuunnella |
-| T6 | Läpipeluumittari r3 -> r5 -> huippu (`debug/playthrough_run.tscn` sivuhaara), fps (`debug/fps_probe.tscn`), rakennusaika (`SLICE_LOG=1`), dokumentit (CLAUDE.md, status, decisions), koko sarja testikopiossa, vienti | `node tools/run_tests.js all` kerran |
+| T6 | Läpipeluumittari r3 -> r5 -> huippu (`debug/runs/playthrough_run.tscn` sivuhaara), fps (`debug/runs/fps_probe.tscn`), rakennusaika (`SLICE_LOG=1`), dokumentit (CLAUDE.md, status, decisions), koko sarja testikopiossa, vienti | `node tools/run_tests.js all` kerran |
 
 ## 9. Riskit
 - Bore-kaiverrus voi tehdä ohuita seiniä tai irrallisia kalliosaaria (verkon reiät, `test_cave_islands`): pidä seinämäpaksuus vähintään 2 m, tarkista kuvista ulko- ja sisäpuolelta.

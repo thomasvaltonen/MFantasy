@@ -1,5 +1,5 @@
 {
- "comment": "Automaattisen UAL-riggauksen sovitusparametrit (tools/bake_autorig.gd). Mitat suhteessa mallin korkeuteen H, ellei toisin mainita.",
+ "comment": "Automaattisen UAL-riggauksen sovitusparametrit (tools/assets/bake_autorig.gd). Mitat suhteessa mallin korkeuteen H, ellei toisin mainita.",
  "orc": {
   "static": "res://assets/generated/orc_static.glb",
   "out": "res://assets/generated/orc_rigged.scn",

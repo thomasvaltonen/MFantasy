@@ -1,6 +1,6 @@
 # Piilopaikkamittaus (24.11.2026, aloitusalue)
 
-Työkalu: `godot --headless --path . debug/cover_probe.tscn -- r1` (vain luku). Salin lattialta otetaan 2 m:n välein näytepisteitä, ja salin asukkaan (pesä tai kulkijan kotipiste) paikalta ammutaan kolmen säteen testi (pää 0,95 m, vartalo 0,55 m, jalat 0,1 m) SDF:ää vasten. Mittaus ei sisällä rekvisiittaa, vain luolan muodot (seinät, pylväät, kielekkeet).
+Työkalu: `godot --headless --path . debug/probes/cover_probe.tscn -- r1` (vain luku). Salin lattialta otetaan 2 m:n välein näytepisteitä, ja salin asukkaan (pesä tai kulkijan kotipiste) paikalta ammutaan kolmen säteen testi (pää 0,95 m, vartalo 0,55 m, jalat 0,1 m) SDF:ää vasten. Mittaus ei sisällä rekvisiittaa, vain luolan muodot (seinät, pylväät, kielekkeet).
 
 Tulos (aloitusalue, ennen rekvisiitan täydennystä):
 

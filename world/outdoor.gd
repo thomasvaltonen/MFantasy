@@ -277,7 +277,7 @@ static func _base_offset(path: String) -> float:
 
 
 ## Collision radius of a tree's trunk, which is also how far its base spreads
-## (data/outdoor_assets.json "trunk": radius per metre of height; the root fans are cut off by tools/trim_tree_roots.py).
+## (data/outdoor_assets.json "trunk": radius per metre of height; the root fans are cut off by tools/assets/trim_tree_roots.py).
 static func trunk_radius(id: String, size: float) -> float:
 	return clampf(size * float(asset_defs()[id].get("trunk", 0.035)), 0.22, 3.8)
 
@@ -862,7 +862,7 @@ func _site_mine(c: Vector2, site_mouth: Array = [], site_inward: Array = []) -> 
 		_place("wooden_fence", mouth + mi * 1.6 - mside * 0.55, myaw, 0.9, "mine_mouth", -0.08)
 	var cart := _place("handcart", c + fwd * 2.2 - side * 4.5, yaw + 0.7, 1.0, "mine_cart")
 	if cart != null:
-		cart.position.y -= 0.55   # pyörät painuneet multaan (vuoren rinne nousee kärryn takana; 0,25 jätti raon)   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/slope_probe.gd)
+		cart.position.y -= 0.55   # pyörät painuneet multaan (vuoren rinne nousee kärryn takana; 0,25 jätti raon)   # aukon sivulla pihan tasaisimmassa kohdassa (takana maa nousee vuoreksi; debug/probes/slope_probe.gd)
 	_place("stone_pillar", c + side * 3.4 + fwd * 1.0, yaw + 0.3, 1.0, "warning_stone")   # pihan puolella: takana nousee kallio
 	_place("stone_pillar", c - side * 3.4 + fwd * 1.0, yaw - 0.4, 1.0, "warning_stone")
 	_place("clay_pot", c + fwd * 2.4 - side * 0.8, 0.0, 1.0, "offering")

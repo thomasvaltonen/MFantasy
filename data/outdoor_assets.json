@@ -1,5 +1,5 @@
 {
- "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä. path = poikkeava polku (esim. kivipaketti assets/props_meshy).",
+ "_ohje": "Ulkoalueen Meshy-mallit (assets/outdoor_meshy/<tunnus>.glb, pisin mitta normalisoitu 1 m, origo pohjassa). size = pisin mitta metreinä pelissä; kind = rooli (tree | house | prop | fence | clutter); collider = box | cylinder | none (mitat mallin rajalaatikosta). Lähteet assets/_source/Meshy_AI (paikallinen varasto), tuonti tools/assets/import_meshy_props.py. ring = kylän rengastalo; edge = yksittäinen rakennus kylän reunalla; enabled false = ei käytössä. path = poikkeava polku (esim. kivipaketti assets/props_meshy).",
  "assets": {
   "ancient_broad_oak": {
    "kind": "tree",

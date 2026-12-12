@@ -1,6 +1,6 @@
 # Forest route performance prototype (26.11.2026)
 
-Tool: `debug/forest_proto.tscn -- [length_m] [trees_per_100m_chunk] [vis_end_m] [chunk_m]` (windowed; writes `user://forest_proto.txt`).
+Tool: `debug/runs/forest_proto.tscn -- [length_m] [trees_per_100m_chunk] [vis_end_m] [chunk_m]` (windowed; writes `user://forest_proto.txt`).
 Setup: 1 km x 120 m terrain strip (2 m grid, chunked), real tree assets (`assets/outdoor_meshy`, `Outdoor._ids("tree")`) as one MultiMesh per species per chunk,
 no per-tree collision bodies, sun with shadows (80 m), fog, camera flies the whole route at 25 m/s. GPU: Intel Arc (integrated).
 
@@ -24,8 +24,8 @@ Not done: integration into a region (the outdoor ground is currently the cave SD
 
 ## ForestRoute class (world/forest_route.gd, 26.11.)
 The prototype became a reusable class: 25 m chunks, one MultiMesh per species per chunk, road tinted sand, trees kept off the road, and collision streamed around the player
-(terrain trimesh within 70 m, trunk colliders within 35 m). `debug/forest_route_fps.tscn` fly-through, 1 km: **3571 trees, build 526 ms, avg 9.4 ms (107 fps), p95 11.1 ms** (integrated GPU).
-Test: `tests/slow/test_forest_route.gd`. Walkable sandbox with the real player (no HUD): `godot --path . debug/play_forest.tscn` (windowed). Not yet wired into a region (see docs/core/kysymykset.md 5).
+(terrain trimesh within 70 m, trunk colliders within 35 m). `debug/runs/forest_route_fps.tscn` fly-through, 1 km: **3571 trees, build 526 ms, avg 9.4 ms (107 fps), p95 11.1 ms** (integrated GPU).
+Test: `tests/slow/test_forest_route.gd`. Walkable sandbox with the real player (no HUD): `godot --path . debug/play/play_forest.tscn` (windowed). Not yet wired into a region (see docs/core/kysymykset.md 5).
 
 ### Integration plan (not done)
 `Region.build` assumes a cave SDF everywhere (`cave.sdf` in nav baking, `RegionGen.populate` floor queries, arrivals, transitions, map art, `DataDB.region_def(...).cave` in ~10 tests that loop over all regions).

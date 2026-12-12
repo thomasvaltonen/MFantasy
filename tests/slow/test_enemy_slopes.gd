@@ -9,7 +9,7 @@ const ORIGIN := Vector3(0.0, 0.0, 24.0)
 
 func before_each() -> void:
 	GameState.world = null
-	tw = load("res://testworld/test_world.tscn").instantiate()
+	tw = load("res://world/test_world/test_world.tscn").instantiate()
 	add_child_autofree(tw)
 	for _i in 5:
 		await get_tree().physics_frame

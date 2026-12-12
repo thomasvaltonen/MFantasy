@@ -14,8 +14,8 @@ Käyttäjän suunnitelma: `docs/plans/ecology/suunnitelma_ecosysteemi_uudistus.t
 ## V1 mittaus (tehty 6.12.)
 
 - `core/encounter.gd`: koko taistelun arvio rosterille [{species, at, until, cycle}] -> voitto-osuus, HP jäljellä, luokka favorable / challenging / dangerous / overwhelming (rajat balance.json `encounter.classes`). `core/matchup.gd`: yhteiset apufunktiot `fighter`, `damage_taken`, `enemy_cycle_s`.
-- `debug/encounter_probe.tscn -- <alue> list|<ankkuri> [siemen]`: lataa alueen, pelaaja ankkuriin (kulkija, vartija, pesän ulkoreuna, pesän ydin), yksi olento huomaa, pelaaja lyö takaisin profiilin vahingolla seisten paikallaan. Kirjaa jokaisen mukaan tulevan (laji, rooli, milloin jahtiin, milloin pelaajan luo, kuoli, pakeni, iskujen todellinen tahti), samanaikaiset hyökkääjät ja vahingon ilman väistöjä. Rosteri arvioidaan kaikille `encounter.profiles`-profiileille.
-- `node tools/encounter_census.js [alue] [siemen] [rinnakkain]`: kaikki ankkurit, tulos `debug/encounters/<alue>_s<siemen>.json` ja taulukko. r1: 15 ankkuria, noin 2,5 min (3 rinnakkain).
+- `debug/runs/encounter_probe.tscn -- <alue> list|<ankkuri> [siemen]`: lataa alueen, pelaaja ankkuriin (kulkija, vartija, pesän ulkoreuna, pesän ydin), yksi olento huomaa, pelaaja lyö takaisin profiilin vahingolla seisten paikallaan. Kirjaa jokaisen mukaan tulevan (laji, rooli, milloin jahtiin, milloin pelaajan luo, kuoli, pakeni, iskujen todellinen tahti), samanaikaiset hyökkääjät ja vahingon ilman väistöjä. Rosteri arvioidaan kaikille `encounter.profiles`-profiileille.
+- `node tools/reports/encounter_census.js [alue] [siemen] [rinnakkain]`: kaikki ankkurit, tulos `debug/output/encounters/<alue>_s<siemen>.json` ja taulukko. r1: 15 ankkuria, noin 2,5 min (3 rinnakkain).
 - **Löydös:** pelissä tavallinen olento iskee noin 1,0 s välein (RECOVER -> suoraan uusi TELEGRAPH, ei taukoa); Matchupin oletus 2,3 s (`enemy_gap_s` 0,8 + datan ajat). Matchup ja 3.12. analyysi aliarvioivat vihollisen vahinkotahdin 2–3-kertaisesti. Encounter käyttää mitattua tahtia (`cycle`).
 
 ### Lähtötaso r1, siemen 1 (mitattu tahti)
@@ -66,7 +66,7 @@ Tulos r1 (V2 jälkeen, ennen V3–V5): linnakkeen ruokareitillä tavattu asukas 
 - Läpikulkureitin kuusi hidasta hämähäkkiä jäivät yksinäisiksi saaliiksi, ja niitä lisättiin; jokainen asuu omassa huoneessaan reviirin kotitiloissa (reviirien kotitilat: länsi P, W, A, U; pohjoinen K, Z, Y, J; itä S, N, E, G). Yksinäiset: w2 (U), w6 (W), w15 (A), w10 (Y), w34 (J), w11 (S), w14 (G).
 - Ryhmät (`organization.json` regions.r2): pohjoisen nopea metsästyspari w12 + w8 (pack, koti K siirtokunnan vieressä, ei Z:ssa: lajit eivät pinoudu ja pari tuo 3 eikä 6–8), idän hidas reittipari w13 + w35 (pack, N), raadonsyöjäpari w38 + w37 (scavengers, H, `between`).
 - Census r2 (siemen 1, 28 ankkuria) goblin_weak L15: favorable 9, challenging 4, overwhelming 15. Yksinäiset ilman pesää favorable 5 (w2, w10, w11, w15, w34) ja challenging 2 (w6; w14, jonka taisteluun raadonsyöjät ehtivät myöhemmin), raadonsyöjäpari challenging (L20 96–98 %). Reittipari overwhelming L15:lle, favorable brute L10:lle (partio 1. evoluution jälkeen). Metsästyspari overwhelming kaikille (nopeampi kuin pelaaja: vältettävä). Heimon salit, vartio ja luolat overwhelming kaikille profiileille.
-- Mittarin korjaus: olento, joka jahtaa toista olentoa (ryhmittymien sota, saalis), ei ole pelaajan taistelun liittyjä (`debug/encounter_probe.gd`). Heimosalien ankkurit `t:<heimo>:<tila>`.
+- Mittarin korjaus: olento, joka jahtaa toista olentoa (ryhmittymien sota, saalis), ei ole pelaajan taistelun liittyjä (`debug/runs/encounter_probe.gd`). Heimosalien ankkurit `t:<heimo>:<tila>`.
 - Avoin: heimon oma hälytys (johtajan karjaisu 70 m) ei vielä kulje hälytysportaiden kautta.
 
 ## Etenemisportaat (käyttäjä 6.12. ilta)
@@ -82,7 +82,7 @@ Taso kerrallaan ja alue kerrallaan. Hiiviskely tekee jokaisesta portaasta yhtä 
 
 Ensimmäisen evoluution ei pidä kaataa kokonaista pesää avoimesti (käyttäjä 6.12.). Alueet portaina: r1 = aloitusmuodon alue; r2 = pääosin 1. evoluution alue, mutta r1:n puoleisessa päässä muutama aloitusmuodon saalis, ettei siirtymä ole seinä, ja hiipien aloitusmuoto pärjää syvemmälläkin.
 
-Mittaus: `node tools/encounter_census.js <alue> 1 3 sneak` = poimintaketju (`debug/encounter_probe.gd`): pelaaja aloittaa kyyryssä kohteen takaa hiipivällä raskaalla iskulla; jos kohde kuolee, pelaaja vetäytyy 10 m näkyvistä ja katsoo, lähteekö joku perään; jos ei, odottaa paikan rauhoittumista ja hiipii seuraavan (saman ryhmän tai pesän jäsen ensin, muuten lähin tietämätön 16 m sisällä). Vain alkava taistelu arvioidaan. Rajaus: lähestymistä ei mitata (pelaaja asetetaan suoraan kohteen taakse). Profiilit lisätty: goblin_crusher L1, goblin_warlord L1. Pikakokeilu ilman maailmaa: `debug/encounter_whatif.tscn -- "laji@saapuminen,..."`.
+Mittaus: `node tools/reports/encounter_census.js <alue> 1 3 sneak` = poimintaketju (`debug/runs/encounter_probe.gd`): pelaaja aloittaa kyyryssä kohteen takaa hiipivällä raskaalla iskulla; jos kohde kuolee, pelaaja vetäytyy 10 m näkyvistä ja katsoo, lähteekö joku perään; jos ei, odottaa paikan rauhoittumista ja hiipii seuraavan (saman ryhmän tai pesän jäsen ensin, muuten lähin tietämätön 16 m sisällä). Vain alkava taistelu arvioidaan. Rajaus: lähestymistä ei mitata (pelaaja asetetaan suoraan kohteen taakse). Profiilit lisätty: goblin_crusher L1, goblin_warlord L1. Pikakokeilu ilman maailmaa: `debug/runs/encounter_whatif.tscn -- "laji@saapuminen,..."`.
 
 Löydös r1:ssä: luurankopartio (3) puretaan hiipien takapäästä: kaksi pientä kaatuu yhdellä iskulla huomaamatta (vain sama laji reagoi toverin kuolemaan, ja se näkee pelaajan vain, jos katsoo), johtaja jää iskusta 1 hp:hen. Johtajasta aloittaminen epäonnistuu (selviää ja hälyttää ryhmän).
 
@@ -96,6 +96,6 @@ Löydös r1:ssä: luurankopartio (3) puretaan hiipien takapäästä: kaksi pient
 ## V5 ja V6 tila (10.12.2026)
 
 - V5 on valmis: r1:n pesäluokat ovat `data/organization.json`:ssa (linnake ja pieni pesä).
-- V6 on valmis r1:ssä: `python tools/encounter_targets.py r1` läpäisee 8/8. Tarkistus hylkää kartoituksen, jonka lähtödata on muuttunut (`<alue>_s1.inputs.json`), joten aja ensin `node tools/encounter_census.js <alue> 1 3` (r1 noin 7 min).
+- V6 on valmis r1:ssä: `python tools/reports/encounter_targets.py r1` läpäisee 8/8. Tarkistus hylkää kartoituksen, jonka lähtödata on muuttunut (`<alue>_s1.inputs.json`), joten aja ensin `node tools/reports/encounter_census.js <alue> 1 3` (r1 noin 7 min).
 - Korjattu tavoite: "linnakkeen ydin ei ylivoimainen 2. tason muodolle" oli ristiriidassa käyttäjän etenemisportaiden kanssa (6.12. ilta: ydin ja johtaja kuuluvat 3. evoluutiolle). Pesää ei muutettu; tavoite koskee nyt 3. evoluutiota, ja 2. evoluutiolle lisättiin ruokareitin tavoite.
 - Heimon johtajan karjaisu: jätetty ennalleen. Se vastaa linnakkeen porrasta (johtajan huomio nostaa koko pesän) ja päätös 6.12. säilyttää sen lajin omana mekaniikkana.

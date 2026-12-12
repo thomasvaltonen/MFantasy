@@ -47,12 +47,12 @@ Rajat (päätökset): ei resurssilaskureita UI:ssa, ei ruudukkorakentamista, ei 
 - Testi `tests/fast/test_community.gd`: tila, portaat, ehtolähde, vaikutukset.
 
 ### V3 02:20–03:50 Paikka ja leiri
-- **Ehdokaspaikat (3)** r6:lla tasaisissa kohdissa (`debug/slope_probe.gd` hakee; ei kylän, kaivoksen pihan, jäänteen leirin eikä wyvernin pesän päälle): esim. puron/notkon suoja, metsänreuna lähellä riistaa, kumpareen laki näkyvyydellä. Jokaisella luonne datassa: riistan läheisyys (ekosysteemivaikutuksen voimakkuus), näkyvyys (petojen löytämisaika), etäisyys kylään (myöhempää konfliktia varten).
+- **Ehdokaspaikat (3)** r6:lla tasaisissa kohdissa (`debug/probes/slope_probe.gd` hakee; ei kylän, kaivoksen pihan, jäänteen leirin eikä wyvernin pesän päälle): esim. puron/notkon suoja, metsänreuna lähellä riistaa, kumpareen laki näkyvyydellä. Jokaisella luonne datassa: riistan läheisyys (ekosysteemivaikutuksen voimakkuus), näkyvyys (petojen löytämisaika), etäisyys kylään (myöhempää konfliktia varten).
 - Paikka tunnistetaan maailmasta, ei merkistä: vanha nuotiokehä tai kivikehä (`Outdoor._sites` uusi tyyppi `camp_site`, tutkittava teksti `props.json`). F kehän kohdalla -> lyhyt dialogi ("tähän?") -> `community found`. Valinnan voi tehdä vain kerran tässä versiossa.
 - **Leirin vaiheet** (rekvisiitta `Outdoor`-rakennuksessa tilan mukaan, ei ajonaikaista sijoittelua ilman `Placement`ia): vaihe 0 nuotio ja makuualusta (lepopaikka, checkpoint), vaihe 1 asukkaiden saavuttua teltta(t) ja kuivausteline, vaihe 2 palvelun avauduttua työpiste. Leirirekvisiitta olemassa olevista paketeista (pesien leirirekvisiitta, ember_camp-kohteen osat). Jokaisen osan ympärille siirtymävyöhyke (`Seams.scatter`), `grounded`-meta.
 - Vaiheen vaihto: alue rakennetaan uudelleen seuraavalla saapumisella tai heti (`Outdoor.rebuild_camp()` kevyesti vain leirin solmulle).
 - Nuotio on valonlähde (`light_sources`), joten leiri näkyy pimeässä; tämä on myös petojen houkutin (V6).
-- Testit: `test_outdoor.gd` lisäys (leiri rakentuu, vaiheet), proppitarkistus r6 (audit), yhteystesti ehdokaspaikoille. Kuvatarkistus `debug/outdoor_top.tscn` päivällä ja yöllä.
+- Testit: `test_outdoor.gd` lisäys (leiri rakentuu, vaiheet), proppitarkistus r6 (audit), yhteystesti ehdokaspaikoille. Kuvatarkistus `debug/shots/outdoor_top.tscn` päivällä ja yöllä.
 
 ### V4 03:50–05:00 Ensiasukkaat (goblin-polku)
 - Ehto: leiri perustettu + `ember_food` lunastettu. Jäänteen tiedustelija tarjoaa kahta asukasta (dialogi: "heitä on liikaa yhdelle nuotiolle"). Tämä on ensimmäinen kohta, jossa polku kiinnittyy (`path = "goblin"` asetetaan ensimmäisen asukkaan mukana; ihmispolku samaan kenttään myöhemmin).
