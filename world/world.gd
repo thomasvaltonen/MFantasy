@@ -389,9 +389,29 @@ func _tick_noon_save(w: WorldState) -> void:
 	var pl := get_tree().get_first_node_in_group("player") as Player
 	if pl == null or pl.state == Player.State.DEAD or pl.resting or pl.evolving != "" or GameState.run_is_dead():
 		return   # tallennetaan heti, kun hahmo ei nuku, kehity tai ole kuollut
+	if not safe_to_save(pl):
+		return   # paluupaikan pitää olla turvallinen (F8 12.12.): odotetaan, kunnes lähellä ei ole vihollisia
 	_noon_pending = false
 	if GameState.write_checkpoint():
 		Events.message.emit("[Noon: the way back is set here.]", "quiet")
+
+
+const SAFE_SAVE_M := 16.0     ## no living, unfriendly creature this close
+const SAFE_CHASE_M := 40.0    ## and none this close that is after somebody
+
+
+## Whether dying and coming back to this very spot would be fair: standing on the ground, dry, with no danger near.
+func safe_to_save(pl: Player) -> bool:
+	if pl.swimming or not pl.is_on_floor():
+		return false
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.is_dead or e.dormant or e.is_friendly_to_player():
+			continue
+		var d := e.global_position.distance_to(pl.global_position)
+		if d < SAFE_SAVE_M or (d < SAFE_CHASE_M and e.state in [Enemy.S.CHASE, Enemy.S.SEARCH, Enemy.S.TELEGRAPH, Enemy.S.STRIKE, Enemy.S.SPECIAL]):
+			return false
+	return true
 
 
 func _process(delta: float) -> void:

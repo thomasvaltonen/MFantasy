@@ -63,3 +63,13 @@ func test_bitten_chaser_turns_on_its_attacker() -> void:
 	assert_eq(skeleton.state, Enemy.S.HUNT, "it fights the spider")
 	assert_eq(skeleton._prey, spider)
 	assert_false(skeleton.provoked)
+
+
+## Reported 12.12.2026: the way back must be set somewhere safe.
+func test_no_save_next_to_an_enemy() -> void:
+	for _i in 60:
+		await get_tree().physics_frame
+	assert_true(room.safe_to_save(player), "an empty hall is safe")
+	var spider := _enemy("glow_spider", 0.0)
+	spider.global_position = player.global_position + Vector3(4, 0, 0)
+	assert_false(room.safe_to_save(player))
