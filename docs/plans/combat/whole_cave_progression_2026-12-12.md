@@ -24,10 +24,23 @@ The shadow route is similar, except that its third evolution finds only about 70
   Dark Passages 9–10 of 10, Glowing Shafts 5 of 6, Crystal Deep 8 of 8.
 - Crystal Deep is almost entirely overwhelming until the third evolution.
 
+## Sneaking does not close the gap
+
+Measured afterwards in the first three areas: the simulated goblin picks creatures off from behind until a fight starts.
+
+| Area | Silent kills before a fight | Creatures killed this way |
+|---|---|---|
+| Dark Passages | at 16 of 28 spots, 18 in all | Rattling Skeletons, Scratchers, Magma Geckos |
+| Glowing Shafts | at 2 of 31 spots | Magma Geckos |
+| Crystal Deep | at 2 of 27 spots | Scratchers |
+
+Sneaking is a real help to the starting goblin in the first area (at most several hundred to about 1400 experience),
+and almost none after it. The later shortfalls stay as they are.
+
 ## How much to trust this
 
-- Simulated open fights, one seed. The simulated goblin stands still, never dodges, never uses skills, **never sneaks**.
-  Real play will do better, sneaking probably much better. The sneak measurement is the next step.
+- Simulated fights, one seed. The simulated goblin stands still, never dodges and never uses skills, so real play will do better.
+  The table above is for open fights; the sneak results are in their own section.
 - Counted: kill experience with its threat bonus, and the first sight of each species.
   Not counted: observations, finds, quests, skills, rare creatures.
 - Giants are left out, as they are meant to stay unbeatable until the end. The outer world is not measured.
