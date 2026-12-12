@@ -243,14 +243,35 @@ static func _covered(r: Rec, space: PhysicsDirectSpaceState3D) -> bool:
 	return not hit.is_empty() and (hit["position"] as Vector3).y > top
 
 
+## A prop on the open world's surface against the height field: resting on it, not floating above it or sunk into it.
+static func _check_open(r: Rec, rule: Dictionary, layout: OpenLayout, out: Array) -> void:
+	if not bool(rule.get("rests", true)) or r.node.has_meta("stacked"):
+		return
+	var max_gap := -INF
+	var min_gap := INF
+	for p in base_points(r):
+		var gap: float = p.y - layout.height(p.x, p.z)
+		max_gap = maxf(max_gap, gap)
+		min_gap = minf(min_gap, gap)
+	if max_gap > float(rule["float_max"]) + 0.15:
+		out.append({"kind": "leijuu", "role": r.role, "other": "", "depth": max_gap, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
+	if min_gap < -float(rule["sink_max"]) - 0.15:
+		out.append({"kind": "uppoaa", "role": r.role, "other": "", "depth": -min_gap, "pos": r.center, "path": str(r.node.get_path()), "group": r.group_name})
+
+
 static func run(region: Region, space: PhysicsDirectSpaceState3D) -> Array:
 	var recs := collect(region)
 	var out: Array = []
 	var sdf: CaveSdf = region.cave.sdf
 	# 1. upotus ja 3. kiinnitys
+	var open: OpenSurface = region.surface
 	for r in recs:
 		var rule := rule_for(r.role, r.group_name)
 		if bool(rule.get("skip", false)):
+			continue
+		if open != null and open.layout != null and open.is_ancestor_of(r.node):
+			# the open world's ground is its height field (world/open_layout.gd), loaded near the player only; the cave field does not describe it
+			_check_open(r, rule, open.layout, out)
 			continue
 		var embed := -INF
 		var inside := 0
