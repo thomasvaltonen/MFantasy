@@ -172,7 +172,7 @@ func _ready() -> void:
 				m.add_child(body)
 	if not glow.is_empty():
 		var mineral := PropKit.make("mineral", rng, 0.18)
-		mineral.position = Vector3(0.35, 0.0, 0.25)
+		mineral.position = Vector3(0.55, 0.0, -0.65)   # behind the standing stones, not wedged into one (prop audit: floated)
 		add_child(mineral)
 		var light := OmniLight3D.new()
 		var tint: Array = glow["color"]
@@ -180,7 +180,7 @@ func _ready() -> void:
 		light.light_energy = float(glow["energy"])
 		light.omni_range = float(glow["range"])
 		light.shadow_enabled = false
-		light.position = Vector3(0.35, 0.55, 0.25)
+		light.position = Vector3(0.55, 0.55, -0.65)
 		light.add_to_group("light_sources")
 		add_child(light)
 	_settle_parts()
