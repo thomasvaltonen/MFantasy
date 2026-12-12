@@ -46,20 +46,20 @@ and almost none after it. The later shortfalls stay as they are.
 - Giants are left out, as they are meant to stay unbeatable until the end. The outer world is not measured.
 - Tool: `debug/runs/progression_run.tscn` on the files of `tools/reports/encounter_census.js`.
 
-## Proposed rule
+## Direction after your answer
 
-Every stage should find **one and a half times the experience it needs** in beatable fights, in the areas reachable at that stage,
-without waiting for creatures to return.
+The simulation plays worse than you, so it **should** show levelling as hard. The earlier "1.5 times the need, without farming" rule is dropped.
+What is wanted is a better way to level up, not easier fights.
 
-## How to close the gap (in this order)
+**Not counted above: the dens' rounds.** A den sends one creature at a time to walk its rooms (every 35 s, 14 s when wary).
+Those are chances to sneak on a lone target. After two losses while it is roused it sends squads of three instead, until it forgets
+(6 game hours, about 5 minutes).
 
-1. **More fights of one.** Break up groups and pairs and thin the crowded rooms, in all areas at once, so that
-   creatures the player can already beat are met alone. Most of the missing experience is standing in groups.
-2. **Softer creatures where a stage lands.** Around each area's entrance, keep species the arriving form can beat.
-3. **Only then numbers:** experience needed per evolution (`balance.json` `xp_tiers`) or experience per kill.
+Candidate ways to level up, for you to choose:
 
-## Needed from you
+1. **Kills you set up count.** Today a creature killed by another creature gives nothing. Give experience when you lured or wounded it.
+2. **A bonus for silent kills.** Today an unaware kill is worth the same as any other.
+3. **Pull one out.** A thrown stone draws only the nearest creature from a group.
+4. **A large one-time bonus for the first kill of each species.**
 
-1. Is that the right rule (1.5 times, no farming), or should returning creatures be part of the plan?
-2. May Crystal Deep and Glowing Shafts lose creatures and group sizes to reach it?
-3. Should the starting goblin be expected to sneak, so that open fights need not carry the whole stage?
+Recommended: 1, 2 and 3. They reward playing well and leave open fights as hard as they are.
