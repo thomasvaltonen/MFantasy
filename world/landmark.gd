@@ -86,6 +86,62 @@ func lines2_hint(lines: Array) -> void:
 	lines.append("Someone placed them on purpose. A territory marker or a memorial.")
 
 
+## A standing stone of dark rock with a flattish face, scored with short pale cuts (F8 12.12.: the stretched mossy rock did not look like a marker).
+func _scored_stone(rng: RandomNumberGenerator) -> Node3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var height := 1.5
+	# outline at the foot and at the shoulder, clockwise seen from above; the front edge (+z) is straight so the cuts lie on a flat face
+	var foot: Array = [Vector2(-0.42, 0.17), Vector2(0.42, 0.17), Vector2(0.5, -0.06), Vector2(0.3, -0.24), Vector2(-0.3, -0.24), Vector2(-0.5, -0.02)]
+	var top: Array = []
+	for q: Vector2 in foot:
+		top.append(Vector2(q.x * rng.randf_range(0.66, 0.8), q.y * 0.75 + 0.04))
+	var peak := Vector3(rng.randf_range(-0.12, 0.12), height + 0.22, 0.0)
+	var n := foot.size()
+	for i in n:
+		var k := (i + 1) % n
+		var a := Vector3(foot[i].x, -0.15, foot[i].y)
+		var b := Vector3(foot[k].x, -0.15, foot[k].y)
+		var c := Vector3(top[k].x, height - 0.08 * float(k % 2), top[k].y)
+		var d := Vector3(top[i].x, height - 0.08 * float(i % 2), top[i].y)
+		for v: Vector3 in [a, c, b, a, d, c, d, peak, c]:
+			st.add_vertex(v)
+	st.generate_normals()
+	var stone := MeshInstance3D.new()
+	stone.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.27, 0.25, 0.24)
+	mat.roughness = 0.95
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	stone.material_override = mat
+	var cut := StandardMaterial3D.new()
+	cut.albedo_color = Color(0.66, 0.6, 0.5)
+	cut.emission_enabled = true
+	cut.emission = Color(0.14, 0.12, 0.09)
+	for i in 12:   # both faces are cut: the inspect text reads them as going on around the bend
+		var m := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.028, rng.randf_range(0.14, 0.26), 0.012)
+		m.mesh = box
+		m.material_override = cut
+		var front := i < 7
+		var col := i % 4 if front else (i - 7) % 3
+		var y := 0.55 + 0.32 * float((i if front else i - 7) / (4 if front else 3))
+		var x := -0.18 + 0.12 * float(col) + rng.randf_range(-0.015, 0.015)
+		# the face leans from the foot edge to the shoulder edge: follow it
+		var t := (y + 0.15) / (height + 0.15)
+		var z := lerpf(0.17, 0.17 * 0.75 + 0.04, t) if front else lerpf(-0.24, -0.24 * 0.75 + 0.04, t)
+		m.position = Vector3(x, y, z + (0.006 if front else -0.006))
+		m.rotation.z = rng.randf_range(-0.3, 0.3)
+		stone.add_child(m)
+	stone.set_meta("radius", 0.5)
+	stone.set_meta("sink", 0.06)
+	stone.set_meta("height", height)
+	stone.set_meta("size", Vector3(0.95, height + 0.2, 0.45))
+	return stone
+
+
 func _ready() -> void:
 	add_to_group("inspectables")
 	add_to_group("landmarks")
@@ -105,20 +161,11 @@ func _ready() -> void:
 		st.rotation.y = _facing_yaw(rng.randf() * TAU)   # patsas vartioi: katse käytävän (siirtymän) suuntaan
 		add_child(st)
 		Props.add_box_collider(st, 0.6)
-	elif kind.begins_with("mark_"):   # kaiverrettu merkkikivi: yksi pystylaatta
-		var slab := PropKit.make("rock", rng, 0.9, "width", Vector3(0.9, 2.4, 0.35))
-		slab.rotation_degrees = Vector3(rng.randf_range(-4, 4), rng.randf() * 360.0, rng.randf_range(-3, 3))
+	elif kind.begins_with("mark_"):   # kaiverrettu merkkikivi: tumma pystypaasi, jonka yhdellä sivulla on viillot
+		var slab := _scored_stone(rng)
+		slab.rotation.y = _facing_yaw(rng.randf() * TAU)
 		add_child(slab)
-		if slab.has_meta("radius") and slab.has_meta("height"):
-			var sb := StaticBody3D.new()
-			sb.collision_layer = 1
-			var scs := CollisionShape3D.new()
-			var sbs := BoxShape3D.new()
-			sbs.size = Vector3(float(slab.get_meta("radius")) * 0.6, float(slab.get_meta("height")), float(slab.get_meta("radius")) * 0.6)
-			scs.shape = sbs
-			scs.position.y = sbs.size.y * 0.5
-			sb.add_child(scs)
-			slab.add_child(sb)
+		Props.add_box_collider(slab, 0.8)
 	elif kind == "stone_bed":   # litteistä kivistä koottu makuusija
 		for i in 7:
 			var fs := PropKit.make("pebble", rng, 0.6, "width")
@@ -184,6 +231,9 @@ func _ready() -> void:
 		light.add_to_group("light_sources")
 		add_child(light)
 	_settle_parts()
+	for part in get_children():
+		if part.has_meta("sink"):   # a standing stone is set into the floor, not balanced on it
+			(part as Node3D).position.y -= float(part.get_meta("sink"))
 	if ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
 		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
