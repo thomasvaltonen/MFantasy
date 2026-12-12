@@ -1,0 +1,12 @@
+ROUTE to_r2 pisteitä 107 pituus 145.532849039882 loppu (71.95625, 6.232999, 2.481191)
+NEAR hooded_skeleton  hp   60 dmg  11 chase 4.4 sight 13 dist  16.5 tila D rooli  pos (17.0, 2.0, 15.0)
+NEAR horned_boneguard hp   34 dmg   9 chase 3.6 sight 13 dist  13.0 tila D rooli  pos (15.0, 3.0, 12.0)
+NEAR horned_boneguard hp   34 dmg   9 chase 3.6 sight 13 dist  13.0 tila D rooli  pos (18.0, 3.0, 12.0)
+NEAR helmed_skeleton  hp   32 dmg   8 chase 3.6 sight 13 dist  10.2 tila D rooli  pos (16.0, 3.0, 9.0)
+NEAR golem_large      hp  420 dmg  26 chase 3.2 sight 30 dist  20.4 tila G rooli  pos (-11.0, 2.0, -36.0)
+NEAR rattling_skeleton hp   20 dmg   7 chase 3.7 sight 12 dist   1.9 tila B rooli  pos (-7.0, 6.0, -18.0)
+NEAR horned_boneguard hp   34 dmg   9 chase 3.6 sight 13 dist   5.8 tila H rooli  pos (42.0, 7.0, 5.0)
+NEAR rattling_skeleton hp   20 dmg   7 chase 3.7 sight 12 dist   8.4 tila C rooli  pos (13.0, 7.0, -10.0)
+NEAR rattling_skeleton hp   20 dmg   7 chase 3.7 sight 12 dist   7.2 tila V rooli  pos (49.0, 6.0, -12.0)
+NEAR helmed_skeleton  hp   32 dmg   8 chase 3.6 sight 13 dist   8.5 tila I rooli  pos (-43.0, 6.0, -18.0)
+CENSUS yhteensä 29 reitin varrella 10

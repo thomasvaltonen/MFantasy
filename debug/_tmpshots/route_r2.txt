@@ -1,0 +1,8 @@
+ROUTE to_r3 pisteitä 103 pituus 138.461766881868 loppu (60.0, 10.31443, -4.0)
+NEAR elder_spider     hp 1500 dmg  40 chase 5.5 sight 30 dist  30.8 tila L rooli  pos (4.0, -7.0, 9.0)
+NEAR widow_giant      hp  520 dmg  30 chase 5.5 sight 30 dist  26.5 tila X rooli  pos (-26.0, 0.0, -38.0)
+NEAR young_golem      hp   55 dmg  11 chase 3.4 sight  8 dist   7.4 tila E rooli inner pos (26.0, 11.0, -20.0)
+NEAR slag_spider      hp   26 dmg   6 chase 4.3 sight 11 dist   8.7 tila U rooli  pos (-2.0, 22.0, -21.0)
+NEAR marsh_rat        hp   22 dmg   5 chase 4.2 sight  9 dist  11.5 tila H rooli  pos (-11.0, 11.0, -34.0)
+NEAR marsh_rat        hp   22 dmg   5 chase 4.2 sight  9 dist  12.9 tila H rooli  pos (-11.0, 13.0, -36.0)
+CENSUS yhteensä 56 reitin varrella 6

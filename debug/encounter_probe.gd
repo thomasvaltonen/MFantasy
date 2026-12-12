@@ -1,5 +1,5 @@
 extends Node
-## Encounter census, one fight per run (docs/suunnitelma_ekosysteemi.md): load the region, put the player at a spot, let one creature notice it and
+## Encounter census, one fight per run (docs/plans/ecology/suunnitelma_ekosysteemi.md): load the region, put the player at a spot, let one creature notice it and
 ## fight back like the profile in balance.json encounter.probe (stands still, swings at the nearest creature in reach). Every creature that joins
 ## is recorded with the moment it reached the player, through every real path (its group, its nest's response, combat noise, alarms, leaders,
 ## rising dead), so the roster is the actual encounter, not one creature or one nest on its own. The roster is then judged for every profile
@@ -451,3 +451,4 @@ func _finish() -> void:
 		"measured": {"secs": snappedf(_t, 0.1), "damage_share": snappedf(_damage / _max_hp, 0.01), "would_die_s": snappedf(_die_at, 0.1),
 			"peak_attacking": _peak, "attacking_s": hist, "max_hp": _max_hp, "player_hit": _hit, "swings": _swings, "landed": _landed, "hits": _hits}, "judged": judged}))
 	get_tree().quit()
+
