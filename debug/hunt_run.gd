@@ -22,6 +22,10 @@ func _ready() -> void:
 	GameState.autosave_enabled = false
 	var w: Node = load("res://world/world.tscn").instantiate()
 	add_child(w)
+	var g := 0   # the world builds over several frames now: wait for the region to finish (as debug/playthrough_run.gd does)
+	while (w.region == null or w.player == null or w._traveling or not Events.enemy_died.is_connected(w.region._on_enemy_died)) and g < 20000:
+		g += 1
+		await get_tree().physics_frame
 	for _i in 10:
 		await get_tree().physics_frame
 	_player = get_tree().get_first_node_in_group("player")

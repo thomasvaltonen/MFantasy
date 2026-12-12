@@ -1,6 +1,6 @@
 // Testien ajaja: node tools/run_tests.js [fast|slow|audit|all] [tiedosto.gd]  (audit = proppien monen siemenen tarkistus: ennen vientiä ja prop-/sijoittelumuutosten jälkeen)
 // Aikarajat: ryhmällä (fast 5 min, slow 30 min), yksittäisellä testillä 120 s (tests/pre_run.gd) ja jumivalvonta (ei tulostetta 180 s).
-// Tulostaa yhteenvedon ja kestot; lokit test_<ryhmä>.log.
+// Tulostaa yhteenvedon ja kestot; lokit ja junit-XML:t kansioon tests/results/ (test_<ryhmä>.log, ei gitissä).
 // `changed`: muuttuneista poluista johdetut testit + fast (tools/test_map.json).
 // Rinnakkaisuus: slow jaetaan vaiheisiin (oletus 4; `--phases=N` tai TEST_PHASES), jokaisella oma user://; ajat tiedostossa tests/slow_times.json.
 // Lukko: `all` ja `slow` ottavat koneen yhteisen testilukon (odottavat, jos toinen agentti ajaa sarjaa); `fast` ja yksittäiset tiedostot eivät.
@@ -13,6 +13,10 @@ const IDLE_MS = 180000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const which = process.argv[2] || "all";
 const one = process.argv.slice(3).find((a) => !a.startsWith("--"));
+const OUT = "tests/results";   // logs and junit XML (they used to land in the project root)
+fs.mkdirSync(OUT, { recursive: true });
+if (!fs.existsSync(OUT + "/.gdignore")) fs.writeFileSync(OUT + "/.gdignore", "");
+const outPath = (name) => process.cwd().split("\\").join("/") + "/" + OUT + "/" + name;
 
 // -gtest lisäisi tiedostot .gutconfig.json:n kansioiden päälle (ajaisi kaiken), joten tiedostolista annetaan omalla asetustiedostolla
 let cfgN = 0;
@@ -112,7 +116,7 @@ async function recordOutcomes(procs, group, env) {
   const files = [...new Set(failed.map((c) => c.file))];
   const flakyFiles = new Set();
   if (files.length && !process.env.TEST_NO_RERUN) {
-    const xml = process.cwd().split("\\").join("/") + "/test_rerun.xml";
+    const xml = outPath("test_rerun.xml");
     const args = gutFileArgs(files, xml);
     console.log("   uusinta kaatuneille tiedostoille: " + files.join(", "));
     await runProc("rerun", args, LIMITS.slow, env || {}, 600000);
@@ -141,7 +145,7 @@ const SOLO = ["test_warm_stress.gd"];          // aikaherkät: ajetaan yksin rin
 function loadTimes() {
   try { return JSON.parse(fs.readFileSync(TIMES_FILE, "utf8")); } catch (e) { /* ei vielä */ }
   const t = {};
-  for (const [f, s] of fileTimes("test_slow.xml")) t[f.replace(/^slow\//, "")] = s;
+  for (const [f, s] of fileTimes(outPath("test_slow.xml"))) t[f.replace(/^slow\//, "")] = s;
   return t;
 }
 // Jakaa tiedostot N vaiheeseen ajan mukaan (raskain ensin vähiten kuormitettuun); tuntemattomat saavat mediaanin
@@ -180,13 +184,13 @@ async function runSlow(nPhases) {
   const rest = all.filter((f) => !SOLO.includes(f));
   const phases = split(rest, nPhases, times);
   const mk = (name, files, env) => {
-    const xml = process.cwd().split("\\").join("/") + "/test_slow_" + name + ".xml";
+    const xml = outPath("test_slow_" + name + ".xml");
     const args = gutFileArgs(files.map((f) => "tests/slow/" + f), xml);
     return runProc(name, args, LIMITS.slow, Object.assign({ TEST_LIMIT_S: nPhases > 1 ? "200" : "120" }, env || {})).then((r) => Object.assign(r, { xml }));
   };
   const procs = await Promise.all(phases.map((ph, i) => mk("p" + (i + 1), ph.files, nPhases > 1 ? phaseEnv(i + 1) : {})));
   if (solo.length) procs.push(await mk("solo", solo, nPhases > 1 ? phaseEnv(0) : {}));
-  fs.writeFileSync("test_slow.log", procs.map((r) => "=== vaihe " + r.label + " (" + r.secs.toFixed(0) + " s) ===\n" + r.out).join("\n"));
+  fs.writeFileSync(outPath("test_slow.log"), procs.map((r) => "=== vaihe " + r.label + " (" + r.secs.toFixed(0) + " s) ===\n" + r.out).join("\n"));
   const nt = Object.assign({}, times);
   for (const r of procs) for (const [f, s] of fileTimes(r.xml)) nt[f.replace(/^slow\//, "")] = Math.round(s * 10) / 10;
   fs.writeFileSync(TIMES_FILE, JSON.stringify(nt, null, 1));
@@ -198,12 +202,12 @@ async function runSlow(nPhases) {
 
 async function run(group) {
   if (group === "slow" && !one) return runSlow(parseInt((process.argv.find((a) => a.startsWith("--phases=")) || "").slice(9) || process.env.TEST_PHASES || "4"));
-  const xml = process.cwd().split("\\").join("/") + "/test_" + group + ".xml";
+  const xml = outPath("test_" + group + ".xml");
   const args = ["--headless", "--path", ".", "-s", "addons/gut/gut_cmdln.gd", "-gexit", "-gjunit_xml_file=" + xml];
   if (one) args.push("-gselect=" + one);
   else args.push("-gdir=res://tests/" + group, "-ginclude_subdirs");
   const r = Object.assign(await runProc(group, args, one ? LIMITS.slow : LIMITS[group], group === "audit" ? { TEST_LIMIT_S: "400" } : {}), { xml });   // proppitarkistuksen alueajo (r1 noin 125 s) ylittää 120 s:n oletusrajan
-  fs.writeFileSync("test_" + group + ".log", r.out);
+  fs.writeFileSync(outPath("test_" + group + ".log"), r.out);
   let okG = report(group, [r]);
   reportKnownPassing([r]);
   if (!okG) okG = await recordOutcomes([r], group);
@@ -240,10 +244,10 @@ async function runChanged() {
   let ok = await run("fast");
   if (wholeSlow) return (await runSlow(parseInt(process.env.TEST_PHASES || "4"))) && ok;
   if (!sel.length) return ok;
-  const xml = process.cwd().split("\\").join("/") + "/test_changed.xml";
+  const xml = outPath("test_changed.xml");
   const args = gutFileArgs(sel.map((t) => "tests/" + t), xml);
   const r = Object.assign(await runProc("changed", args, LIMITS.slow, sel.some((t) => t.startsWith("audit/")) ? { TEST_LIMIT_S: "400" } : {}, 600000), { xml });
-  fs.writeFileSync("test_changed.log", r.out);
+  fs.writeFileSync(outPath("test_changed.log"), r.out);
   console.log("   ajetut: " + sel.join(", "));
   let okC = report("changed", [r]);
   reportKnownPassing([r]);
