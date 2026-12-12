@@ -89,10 +89,9 @@ func choices() -> Array:
 		var c: Dictionary = ch[i]
 		if not Conditions.evaluate(c.get("when", {}), ctx):
 			continue
-		if bool(c.get("once", false)):
-			var go := str(c.get("goto", ""))
-			if go != "" and float(ctx.get("counters", {}).get("dlg_%s_%s" % [id, go], 0.0)) >= 1.0:
-				continue
+		# `once`: hidden after this very choice has been picked (its own counter, so two choices to the same node, or a choice without goto, work)
+		if bool(c.get("once", false)) and float(ctx.get("counters", {}).get(_once_key(i), 0.0)) >= 1.0:
+			continue
 		out.append({"text": str(c["text"]), "index": i})
 	return out
 
@@ -102,7 +101,10 @@ func choose(visible_index: int) -> void:
 	var vis := choices()
 	if ended or visible_index < 0 or visible_index >= vis.size():
 		return
-	var c: Dictionary = (_node().get("choices", []) as Array)[int(vis[visible_index]["index"])]
+	var ci := int(vis[visible_index]["index"])
+	var c: Dictionary = (_node().get("choices", []) as Array)[ci]
+	if bool(c.get("once", false)):
+		Events.counter.emit(_once_key(ci), 1.0)
 	for e in c.get("do", []):
 		apply_effect(e)
 	if c.has("exhaust") and GameState.run != null:
@@ -112,6 +114,10 @@ func choose(visible_index: int) -> void:
 		ended = true
 	else:
 		_enter(go)   # a node without choices is shown until the player closes it
+
+
+func _once_key(choice_index: int) -> String:
+	return "dlg_%s_%s_once%d" % [id, node_id, choice_index]
 
 
 func apply_effect(e: Dictionary) -> void:

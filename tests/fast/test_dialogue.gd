@@ -50,6 +50,28 @@ func test_choice_without_goto_ends_the_talk() -> void:
 	assert_eq(d.choices().size(), 0)
 
 
+func test_once_choice_hides_only_itself() -> void:
+	# two `once` choices lead to the same node and a third has no goto: each disappears only after it was picked itself
+	var d := Dialogue.new("ember_scout", _ctx)
+	d.def = {"nodes": {"start": {"text": "Hm.", "choices": [
+		{"text": "A", "goto": "more", "once": true},
+		{"text": "B", "goto": "more", "once": true},
+		{"text": "C", "once": true}]},
+		"more": {"text": "More.", "choices": [{"text": "Back", "goto": "start"}]}}}
+	d.node_id = "start"
+	d.ended = false
+	assert_eq(d.choices().size(), 3)
+	d.choose(0)
+	d.choose(0)   # back
+	var left := d.choices().map(func(c: Dictionary) -> String: return str(c["text"]))
+	assert_eq(left, ["B", "C"], "only A is gone after picking A")
+	d.choose(1)   # C ends the talk
+	assert_true(d.ended)
+	d.ended = false
+	d.node_id = "start"
+	assert_eq(d.choices().map(func(c: Dictionary) -> String: return str(c["text"])), ["B"], "C is gone too, though it had no goto")
+
+
 func test_unknown_dialogue_is_ended_immediately() -> void:
 	var d := Dialogue.new("no_such_talk", _ctx)
 	assert_true(d.ended)
