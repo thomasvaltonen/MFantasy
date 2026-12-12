@@ -213,14 +213,16 @@ func _set_glow(color: Color, energy: float = 1.0) -> void:
 # --- Aistit -----------------------------------------------------------------
 
 func _find_player() -> void:
-	if _player == null or not is_instance_valid(_player):
+	if _player != null and (not is_instance_valid(_player) or _player.is_queued_for_deletion()):
+		_player = null   # freed with its region or on a restart: drop it so no state below reads a freed node
+	if _player == null:
 		var p := get_tree().get_first_node_in_group("player")
-		if p is Player:
+		if p is Player and not p.is_queued_for_deletion():
 			_player = p
 
 
 func _player_alive() -> bool:
-	return _player != null and _player.state != Player.State.DEAD
+	return _player != null and is_instance_valid(_player) and _player.state != Player.State.DEAD
 
 
 func _eye_pos() -> Vector3:

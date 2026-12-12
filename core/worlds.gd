@@ -22,7 +22,7 @@ static func ids() -> Array[String]:
 	if d == null:
 		return out
 	for n in d.get_directories():
-		if FileAccess.file_exists(dir_of(n) + "world.json"):
+		if SafeFile.exists(dir_of(n) + "world.json"):
 			out.append(n)
 	return out
 
@@ -32,11 +32,8 @@ static func list() -> Array[Dictionary]:
 	migrate_legacy()
 	var out: Array[Dictionary] = []
 	for id in ids():
-		var f := FileAccess.open(dir_of(id) + "world.json", FileAccess.READ)
-		if f == null:
-			continue
-		var parsed: Variant = JSON.parse_string(f.get_as_text())
-		if parsed is Dictionary:
+		var parsed := SafeFile.read_json_dict(dir_of(id) + "world.json")
+		if not parsed.is_empty():
 			out.append({"id": id, "name": _display_name(str(parsed.get("name", ""))), "last_played": int(parsed.get("last_played", 0))})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["last_played"]) > int(b["last_played"]))
 	return out
@@ -74,18 +71,13 @@ static func create(world_name: String = "") -> String:
 static func rename(id: String, new_name: String) -> bool:
 	new_name = new_name.strip_edges().left(40)
 	var path := dir_of(id) + "world.json"
-	if new_name == "" or not FileAccess.file_exists(path):
+	if new_name == "" or not SafeFile.exists(path):
 		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary):
+	var parsed := SafeFile.read_json_dict(path)
+	if parsed.is_empty():
 		return false
 	parsed["name"] = new_name
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(parsed))
-	f.close()
-	return true
+	return SafeFile.write_json(path, parsed)
 
 
 static func delete(id: String) -> void:

@@ -180,7 +180,7 @@ func autosave() -> bool:
 		return false
 	var ok := world.write()
 	if run != null and not run_is_dead():
-		Save.write(_save_payload())
+		ok = Save.write(_save_payload()) and ok
 	return ok
 
 
@@ -211,17 +211,14 @@ func _cp_save() -> String:
 
 
 func has_checkpoint() -> bool:
-	return saving_enabled and FileAccess.file_exists(_cp_world()) and FileAccess.file_exists(_cp_save())
+	return saving_enabled and SafeFile.exists(_cp_world()) and SafeFile.exists(_cp_save())
 
 
 func write_checkpoint() -> bool:
 	if not saving_enabled or world == null or run == null or _dead:
 		return false
-	var f := FileAccess.open(_cp_world(), FileAccess.WRITE)
-	if f == null:
+	if not SafeFile.write_json(_cp_world(), world.serialize()):
 		return false
-	f.store_string(JSON.stringify(world.serialize()))
-	f.close()
 	if not Save.write(_save_payload(), _cp_save()):
 		return false
 	autosave()   # jatkamistallenne samaan kohtaan
@@ -230,13 +227,14 @@ func write_checkpoint() -> bool:
 
 func _restore_checkpoint_files() -> void:
 	for pair in [[_cp_world(), WorldState._path()], [_cp_save(), Save._p("")]]:
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(pair[0]), ProjectSettings.globalize_path(pair[1]))
+		var text := SafeFile.read_text(pair[0])
+		if text != "":
+			SafeFile.write_text(pair[1], text)
 
 
 func _delete_checkpoint() -> void:
 	for p in [_cp_world(), _cp_save()]:
-		if FileAccess.file_exists(p):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+		SafeFile.delete(p)
 
 
 var _dead := false

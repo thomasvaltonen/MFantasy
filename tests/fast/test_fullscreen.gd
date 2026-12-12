@@ -11,6 +11,6 @@ func test_fullscreen_defaults_on_and_toggles() -> void:
 	assert_lt(Settings.get_value("fullscreen"), 0.5, "valinta tallentui")
 	Settings.toggle_fullscreen()
 	assert_gte(Settings.get_value("fullscreen"), 0.5)
-	DirAccess.remove_absolute("user://test_settings_fs.json")
+	SafeFile.delete("user://test_settings_fs.json")
 	Settings.path_override = ""
 	Settings.reset_cache()

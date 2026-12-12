@@ -43,19 +43,14 @@ static func set_value(key: String, v: float) -> void:
 
 static func _load() -> void:
 	_data = DEFAULTS.duplicate()
-	if FileAccess.file_exists(_path()):
-		var f := FileAccess.open(_path(), FileAccess.READ)
-		var parsed: Variant = JSON.parse_string(f.get_as_text())
-		if parsed is Dictionary:
-			for k in DEFAULTS:
-				if parsed.has(k):
-					_data[k] = float(parsed[k])
+	var parsed := SafeFile.read_json_dict(_path())
+	for k in DEFAULTS:
+		if parsed.has(k) and (parsed[k] is float or parsed[k] is int or parsed[k] is bool):   # a hand-edited or broken value keeps the default
+			_data[k] = float(parsed[k])
 
 
 static func _save() -> void:
-	var f := FileAccess.open(_path(), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(_data, "  "))
+	SafeFile.write_json(_path(), _data, "  ")
 
 
 static func reset_cache() -> void:

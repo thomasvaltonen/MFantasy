@@ -18,8 +18,7 @@ func run() -> void:
 	Instinct.enabled = false   # the first-encounter calm would change enemy behaviour in other tests; test_instinct turns it on
 	GameState.saving_enabled = true   # testit käyttävät omia tallennuspolkujaan; pelissä tallennus on pois (25.11.), tallennusta testaavat testit tarvitsevat sen päälle
 	for f in ["user://test_world.json", "user://test_save.json"]:
-		if FileAccess.file_exists(f):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+		SafeFile.delete(f)
 
 
 ## Valvoja: jos yksi testi kestää yli aikarajan (esim. jumittunut pysäytys tai odotus), ajo päättyy virheeseen ja testin nimi tulostetaan.

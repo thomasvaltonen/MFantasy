@@ -146,3 +146,16 @@ func test_old_save_with_the_removed_bought_skill_gets_the_points_back() -> void:
 func test_discovery_gives_xp_once() -> void:
 	assert_true(run.discover("test_enemy"))
 	assert_false(run.discover("test_enemy"))
+
+
+func test_damaged_save_is_refused_instead_of_crashing_restore() -> void:
+	run.forms = DataDB.forms
+	var good := Save.serialize(run, 1)
+	assert_eq(Save.validate(good, DataDB.forms, DataDB.skills), "")
+	for k in ["skills", "counters", "stat_table"]:
+		var bad := good.duplicate(true)
+		bad[k] = []
+		assert_ne(Save.validate(bad, DataDB.forms, DataDB.skills), "", k + " as a list is refused")
+	var broken_skill := good.duplicate(true)
+	broken_skill["skills"]["club_sense"] = 3
+	assert_ne(Save.validate(broken_skill, DataDB.forms, DataDB.skills), "")

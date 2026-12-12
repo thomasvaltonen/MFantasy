@@ -53,6 +53,19 @@ static func validate(data: Dictionary, run_forms: Dictionary, skill_defs: Dictio
 			return "puuttuva kenttä: " + k
 	if int(data["version"]) != VERSION:
 		return "väärä versio"
+	for k in ["stat_table", "skills", "counters"]:   # a parseable but damaged save must be refused here, not crash in restore()
+		if not (data[k] is Dictionary):
+			return "väärä tyyppi: " + k
+	for k in ["discovered", "learning", "pouch", "equipment", "extra"]:
+		if data.has(k) and not (data[k] is Dictionary):
+			return "väärä tyyppi: " + k
+	for k in ["form_history", "equipped", "seen_skills"]:
+		if data.has(k) and not (data[k] is Array):
+			return "väärä tyyppi: " + k
+	for id in data["skills"]:
+		var sk: Variant = data["skills"][id]
+		if not (sk is Dictionary and sk.has("level") and sk.has("mastery")):
+			return "rikkinäinen taito: " + str(id)
 	if not run_forms.has(form_of(data["form"])):
 		return "tuntematon muoto: " + str(data["form"])
 	for id in data["skills"]:
@@ -113,24 +126,12 @@ static func _p(path: String) -> String:
 
 
 static func write(data: Dictionary, p_path: String = "") -> bool:
-	var path := _p(p_path)
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(data, "  "))
-	return true
+	return SafeFile.write_json(_p(p_path), data, "  ")
 
 
 static func read(p_path: String = "") -> Dictionary:
-	var path := _p(p_path)
-	if not FileAccess.file_exists(path):
-		return {}
-	var f := FileAccess.open(path, FileAccess.READ)
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	return parsed if parsed is Dictionary else {}
+	return SafeFile.read_json_dict(_p(p_path))   # a broken file falls back to the previous good save
 
 
 static func delete(p_path: String = "") -> void:
-	var path := _p(p_path)
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	SafeFile.delete(_p(p_path))

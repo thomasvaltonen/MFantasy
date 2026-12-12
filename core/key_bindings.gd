@@ -73,14 +73,11 @@ static func default_of(action: String) -> Dictionary:
 ## Tallennetut sidonnat levyltä ja Input Mapiin (kutsutaan käynnistyksessä, kun toiminnot on luotu).
 static func load_and_apply() -> void:
 	_custom = {}
-	if FileAccess.file_exists(_path()):
-		var f := FileAccess.open(_path(), FileAccess.READ)
-		var parsed: Variant = JSON.parse_string(f.get_as_text())
-		if parsed is Dictionary:
-			for k in parsed:
-				var b: Variant = parsed[k]
-				if b is Dictionary and (b.has("key") or b.has("mouse")) and action_ids().has(str(k)):
-					_custom[str(k)] = {"key": int(b["key"])} if b.has("key") else {"mouse": int(b["mouse"])}
+	var parsed := SafeFile.read_json_dict(_path())
+	for k in parsed:
+		var b: Variant = parsed[k]
+		if b is Dictionary and (b.has("key") or b.has("mouse")) and action_ids().has(str(k)):
+			_custom[str(k)] = {"key": int(b["key"])} if b.has("key") else {"mouse": int(b["mouse"])}
 	_loaded = true
 	apply()
 
@@ -118,9 +115,7 @@ static func _apply_action(action: String) -> void:
 
 
 static func _save() -> void:
-	var f := FileAccess.open(_path(), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(_custom, "  "))
+	SafeFile.write_json(_path(), _custom, "  ")
 
 
 ## Tapahtumasta sidonta tai tyhjä sanakirja, jos tapahtuma ei kelpaa sidonnaksi (varatut näppäimet, vapautus, kiertokelaus).

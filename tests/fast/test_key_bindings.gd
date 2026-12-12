@@ -8,8 +8,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	KeyBindings.reset_all()
-	if FileAccess.file_exists("user://test_keybindings.json"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_keybindings.json"))
+	SafeFile.delete("user://test_keybindings.json")
 	KeyBindings.path_override = ""
 
 

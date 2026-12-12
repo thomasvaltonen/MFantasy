@@ -130,32 +130,24 @@ static func _path() -> String:
 
 
 static func exists() -> bool:
-	return FileAccess.file_exists(_path())
+	return SafeFile.exists(_path())
 
 
 func write(path := "") -> bool:
 	last_played = int(Time.get_unix_time_from_system())
-	var f := FileAccess.open(_path() if path.is_empty() else path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(serialize()))
-	return true
+	return SafeFile.write_json(_path() if path.is_empty() else path, serialize())
 
 
 ## Palauttaa null, jos tiedostoa ei ole tai se on rikki.
 static func read(path := "") -> WorldState:
-	var f := FileAccess.open(_path() if path.is_empty() else path, FileAccess.READ)
-	if f == null:
+	var d := SafeFile.read_json_dict(_path() if path.is_empty() else path)   # a broken file falls back to the previous good copy
+	if d.is_empty() or int(d.get("version", 0)) != VERSION:
 		return null
-	var j := JSON.new()
-	if j.parse(f.get_as_text()) != OK or not (j.data is Dictionary) or int((j.data as Dictionary).get("version", 0)) != VERSION:
-		return null
-	return from_dict(j.data)
+	return from_dict(d)
 
 
 static func delete() -> void:
-	if FileAccess.file_exists(_path()):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_path()))
+	SafeFile.delete(_path())
 
 
 ## JSON lukee kokonaisluvut liukuluvuiksi: palautetaan id:t kokonaisluvuiksi.

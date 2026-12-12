@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Sfx.silent = _sfx_silent
-	DirAccess.remove_absolute(TEST_PATH)
+	SafeFile.delete(TEST_PATH)
 	Settings.path_override = ""
 	Settings.reset_cache()
 
