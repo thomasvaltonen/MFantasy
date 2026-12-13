@@ -2778,7 +2778,7 @@ func is_unaware() -> bool:
 
 
 func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, sneak: bool = false, side: bool = false, attacker: Node = null) -> void:
-	if is_dead or buried:
+	if is_dead or buried or ambusher:   # a hidden ambusher cannot be struck
 		return
 	calm_t = 0.0
 	madness_kind = ""
@@ -3243,6 +3243,8 @@ var _stone_still := false   ## currently drawn as a motionless statue (meta "sta
 
 ## A dormant guardian looks like part of the stonework: dull and motionless. Waking shakes the dust off.
 func _set_still(still: bool) -> void:
+	if still == _stone_still:   # a second call would remember the grey stone as the waking look
+		return
 	_stone_still = still
 	# plain cold stone while asleep; the colour and the glow in the seams come back on waking
 	for m in _em.mats:
@@ -3259,6 +3261,8 @@ func _set_still(still: bool) -> void:
 	# a guardian that has a resting pose sleeps in it (kneeling, hunched over its fists), so it reads as switched off, not as a stuck animation
 	if still and _em.play("dormant", 1.0, 0.0, true):
 		_em.ap.seek(1.2, true)
+	elif still and _em.play("idle", 1.0, 0.0, true):
+		_em.ap.seek(0.0, true)
 	for a in _model.find_children("*", "AnimationPlayer", true, false):
 		(a as AnimationPlayer).speed_scale = 0.0 if still else 1.0
 	for a in _model.find_children("*", "AnimationTree", true, false):
@@ -3271,8 +3275,10 @@ func _set_still(still: bool) -> void:
 func _update_visuals(delta: float) -> void:
 	if is_dead:
 		return
-	if has_meta("statue") and dormant != _stone_still:
-		_set_still(dormant)
+	# an unawakened golem never moves, however it was laid asleep (nest, sentinel, door guard or statue)
+	var still := dormant and (has_meta("statue") or family() == "golem")
+	if still != _stone_still:
+		_set_still(still)
 	if _stone_still:
 		return
 	_tick_steps()

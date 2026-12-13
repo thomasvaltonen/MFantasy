@@ -2,6 +2,7 @@ class_name TribeDress
 extends RefCounted
 ## Heimopesän ilme: matelijoilla munaryppäät luukehässä, hämähäkeillä seitit ja munapussit. Koriste (ei törmäystä); kaikki sijoitetaan lattiapintaan.
 
+const Silk := preload("res://world/silk.gd")
 static var _mats: Dictionary = {}
 
 
@@ -90,60 +91,15 @@ static func _stones(region: Node3D, holder: Node3D, center: Vector3, rng: Random
 			p.position = g + Vector3(0, k * 0.1, 0)
 
 
-## Seitit: muutama pyöröverkko (säteet ja kehät) lattian rajassa pystytasossa, ohuet puoliläpinäkyvät säikeet.
+## Seitit: kaksi kallioon kiinni kudottua verkkoa kammion reunoille (world/silk.gd).
 static func _webs(region: Node3D, holder: Node3D, center: Vector3, rng: RandomNumberGenerator) -> void:
-	var mat := _mat("web", Color(0.85, 0.85, 0.88), 0.32)
-	var xf: Array[Transform3D] = []   # kaikki ryppään säikeet yhteen MultiMeshiin: yksi piirtokutsu
-	for w in 4:
-		var a := TAU * float(w) / 4.0 + rng.randf_range(-0.4, 0.4)
-		var g: Vector3 = region.floor_near(center.x + cos(a) * rng.randf_range(1.8, 3.0), center.z + sin(a) * rng.randf_range(1.8, 3.0), center.y)
-		if g.y == -INF:
-			continue
-		var rad := rng.randf_range(0.8, 1.3)
-		var hub := g + Vector3(0, rad * 0.95, 0)
-		var side := Vector3(-sin(a), 0, cos(a))   # verkon taso on kohtisuorassa kammion keskustaan päin
-		var pts: Array = []
-		for k in 9:
-			var t := TAU * float(k) / 9.0 + rng.randf_range(-0.15, 0.15)
-			pts.append((side * cos(t) + Vector3.UP * sin(t)) * rad * rng.randf_range(0.85, 1.1))
-		for k in 9:
-			_strand(xf, hub, hub + pts[k])
-			for ring in [0.3, 0.55, 0.8]:
-				_strand(xf, hub + pts[k] * ring, hub + pts[(k + 1) % 9] * ring)
-		_strand(xf, hub + pts[2], hub + pts[2] * 1.7 + Vector3(0, 0.5, 0))   # kannatinsäie ylöspäin
-	if xf.is_empty():
-		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _strand_shape()
-	mm.instance_count = xf.size()
-	for i in xf.size():
-		mm.set_instance_transform(i, xf[i])
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = mm
-	node.material_override = mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(node)
-
-
-static var _strand_mesh: CylinderMesh
-
-
-static func _strand_shape() -> CylinderMesh:
-	if _strand_mesh == null:
-		_strand_mesh = CylinderMesh.new()
-		_strand_mesh.top_radius = 0.004
-		_strand_mesh.bottom_radius = 0.004
-		_strand_mesh.height = 1.0
-		_strand_mesh.radial_segments = 3
-		_strand_mesh.rings = 0
-	return _strand_mesh
-
-
-static func _strand(xf: Array[Transform3D], a: Vector3, b: Vector3) -> void:
-	var d := b - a
-	if d.length() < 0.02:
-		return
-	var y := d.normalized()
-	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.95 else Vector3.RIGHT).normalized()
-	xf.append(Transform3D(Basis(x, y * d.length(), x.cross(y)), a + d * 0.5))
+	var silk := Silk.new(region.cave, center, 14.0, rng)
+	var first := rng.randf() * TAU
+	for w in 2:
+		var a := first + PI * w + rng.randf_range(-0.5, 0.5)
+		var g: Vector3 = region.floor_near(center.x + cos(a) * 2.6, center.z + sin(a) * 2.6, center.y)
+		if g.y != -INF:
+			silk.spin(g)
+	var node := silk.mesh(_mat("web", Color(0.85, 0.85, 0.88), 0.32))
+	if node != null:
+		holder.add_child(node)

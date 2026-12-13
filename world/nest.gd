@@ -38,6 +38,7 @@ var _loss_t := 0.0
 var _squad_told := false
 var _sent: Array = []              # pesän lähettämät (tutkimaan tai avuksi): niiden huomio ei värvää lisää
 const PLATFORM_R := 5.5
+const Silk := preload("res://world/silk.gd")
 
 
 func _ready() -> void:
@@ -217,24 +218,39 @@ func _build_camp() -> void:
 func _build_web() -> void:
 	_glow = _mat(Color(0.55, 0.62, 0.5), 0.8, 0.35)
 	_put(_mound, PropKit.make("cocoon", _rng, 2.4, "height", Vector3(1.4, 1.0, 1.4), _glow), 0.0, 0.0)
-	for i in 4:
+	for i in 2:
 		_put(_decor, PropKit.make("web_mat", _rng, (PLATFORM_R * 0.7 - float(i) * 0.6) * 2.0), 0.0, 0.0, 0.03 + float(i) * 0.012)
 	for i in 6:
 		var ang := TAU * i / 6.0 + _rng.randf() * 0.4
 		var rr := _rng.randf_range(2.0, 3.8)
 		_put(_decor, _prop("cocoon", _rng.randf_range(1.0, 1.7)), cos(ang) * rr, sin(ang) * rr)
-	# koko tila seittiä: pystysuoria seittilevyjä pesäalustan ympärillä ja reunalla, lisää lattiaseittiä
-	for i in 9:
-		var wa := TAU * float(i) / 9.0 + _rng.randf() * 0.5
-		var wr := _rng.randf_range(2.6, PLATFORM_R + 1.5)
-		var sheet := PropKit.make("web_sheet", _rng, _rng.randf_range(2.2, 3.4))
-		_put(_decor, sheet, cos(wa) * wr, sin(wa) * wr)
-		sheet.rotation.y = wa + PI * 0.5 + _rng.randf_range(-0.4, 0.4)
-	for i in 5:
+	# kallioon kiinni kudotut verkot pesäalustan reunoille ja pari lattiaseittiä
+	_spin_rock_webs()
+	for i in 2:
 		var ma := _rng.randf() * TAU
 		var mr := _rng.randf_range(2.0, PLATFORM_R + 1.0)
 		_put(_decor, PropKit.make("web_mat", _rng, _rng.randf_range(2.0, 3.6)), cos(ma) * mr, sin(ma) * mr, 0.05 + float(i) * 0.01)
 	_light(Color(0.6, 0.8, 0.65), 0.35, 6.0, 1.4)
+
+
+func _spin_rock_webs() -> void:
+	var region := get_parent() as Region
+	if region == null or region.cave == null or not ground.is_valid():
+		return
+	var silk := Silk.new(region.cave, global_position, PLATFORM_R + 10.0, _rng)
+	for i in 4:
+		var a := TAU * float(i) / 4.0 + _rng.randf() * 0.8
+		var g: Vector3 = ground.call(global_position.x + cos(a) * PLATFORM_R * 0.8, global_position.z + sin(a) * PLATFORM_R * 0.8)
+		if g.y != -INF:
+			silk.spin(g)
+	var mat := _mat(Color(0.72, 0.74, 0.76), 0.9, 0.1)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = 0.45
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var node := silk.mesh(mat)
+	if node != null:
+		node.top_level = true   # the threads are in world coordinates
+		_decor.add_child(node)
 
 
 ## Luut ja oljet: luukasa keskellä, olkipedit ja kallot.
