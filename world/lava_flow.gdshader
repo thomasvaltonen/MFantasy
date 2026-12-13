@@ -1,14 +1,12 @@
 shader_type spatial;
-// Moving lava (12.12.2026, the magma gecko habitat after the user's reference sheet): dark crust plates drifting on a hot core, the seams between
-// them glowing. Pools use world xz (slow drift); streams and falls use UV (x across 0..1, y along in metres) and run faster with less crust.
-// COLOR.r darkens the rim (1 = hot middle, 0 = cooled edge).
+// Molten lava, broad and solid (13.12.2026, the user's art direction): flat gold and orange shapes sliding over each other, a deeper rim,
+// no crust seams or speckle. Pools use world xz; streams and falls use UV (x across 0..1, y along in metres).
+// COLOR.r: 1 in the hot middle, 0 at the edge.
 render_mode unshaded, cull_disabled;
 
 uniform bool along_uv = false;
 uniform vec2 drift = vec2(0.03, 0.02);
 uniform float speed = 0.0;        // along the stream, metres per second
-uniform float crust = 0.55;       // how much of the surface is crusted over
-uniform float scale = 1.5;
 
 varying vec3 wpos;
 
@@ -23,48 +21,25 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
-// distance to the nearest cell edge of a voronoi pattern: the seams between crust plates
-float seams(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	float d1 = 8.0;
-	float d2 = 8.0;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 g = vec2(float(x), float(y));
-			vec2 o = vec2(hash(i + g), hash(i + g + 17.3));
-			float d = length(g + o - f);
-			if (d < d1) {
-				d2 = d1;
-				d1 = d;
-			} else if (d < d2) {
-				d2 = d;
-			}
-		}
-	}
-	return d2 - d1;
-}
-
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	vec2 p;
-	float edge = COLOR.r;
 	if (along_uv) {
-		p = vec2(UV.x * 1.4, UV.y * 0.8 - TIME * speed);
-		edge *= 1.0 - pow(abs(UV.x - 0.5) * 2.0, 3.0);
+		p = vec2(UV.x * 2.0, UV.y * 0.3 - TIME * speed * 0.3);
 	} else {
-		p = wpos.xz * scale + TIME * drift;
+		p = wpos.xz * 0.38 + TIME * drift;
 	}
-	p += vec2(noise(p * 0.7 + 3.1), noise(p * 0.7 - 5.7)) * 0.9;   // warp: plates of uneven size and shape
-	float s = seams(p * 1.6);
-	float churn = noise(p * 2.3 + vec2(TIME * 0.11, -TIME * 0.07));
-	float t = (1.0 - crust) * 0.7;
-	float c = smoothstep(0.02, 0.09, s) * smoothstep(t - 0.08, t + 0.08, churn * 0.7 + (1.0 - edge) * 0.6);   // plates where the churn is cool, seams always open
-	c = clamp(c + (1.0 - edge) * 0.5, 0.0, 1.0);
-	vec3 hot = mix(vec3(0.95, 0.24, 0.015), vec3(1.0, 0.55, 0.08), smoothstep(0.5, 1.0, churn) * edge);
-	vec3 crust_col = mix(vec3(0.45, 0.1, 0.03), vec3(0.04, 0.025, 0.022), smoothstep(0.05, 0.35, s));   // plates cool from the seam inward
-	ALBEDO = mix(hot, crust_col, c);
+	p += vec2(noise(p * 0.8 + 3.1), noise(p * 0.8 - 5.7)) * 1.1;
+	float n = noise(p) * 0.7 + noise(p * 1.9 + vec2(TIME * 0.06, -TIME * 0.04)) * 0.3;
+	float edge = COLOR.r;
+	float heat = edge * 0.75 + (n - 0.5) * 0.9;
+	vec3 deep = vec3(0.36, 0.035, 0.002);
+	vec3 orange = vec3(0.86, 0.16, 0.003);
+	vec3 gold = vec3(1.0, 0.40, 0.015);
+	vec3 col = mix(deep, orange, smoothstep(0.16, 0.24, heat));
+	col = mix(col, gold, smoothstep(0.76, 0.82, heat));
+	ALBEDO = col * (1.0 + 0.04 * sin(TIME * 1.4 + wpos.x * 0.5));
 }

@@ -39,6 +39,13 @@ uniform int dark_n = 0;
 // Open world biomes (data/openworld_biomes.json): the terrain tiles carry their own tones per vertex.
 uniform float biome_ground = 0.0;
 
+// Magma habitat ground (13.12.2026, the user's art direction): broad flat facets of dark rock, no cracks or blotches. Zones are set by
+// world/magma_habitat.gd: centre and radius, and the rock colour.
+uniform vec4 magma_zone[6];
+uniform vec4 magma_tone[6];
+uniform int magma_n = 0;
+uniform float magma_facet_m = 2.6;   // size of one facet (m)
+
 varying vec3 wpos;
 varying vec3 wnorm;
 varying vec4 tone_a;      // first ground tone (sRGB), how far from the plain look
@@ -124,6 +131,24 @@ float path_segment_distance(vec2 p, vec2 a, vec2 b) {
 	vec2 ab = b - a;
 	float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
 	return distance(p, a + ab * t);
+}
+
+// The nearest of the jittered cell points around p: one broad facet. Returns its random numbers.
+vec3 facet_cell(vec3 p) {
+	vec3 q = p / magma_facet_m;
+	vec3 b = floor(q - 0.5);
+	float best = 8.0;
+	vec3 id = b;
+	for (int i = 0; i < 8; i++) {
+		vec3 c = b + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1));
+		vec3 o = c + 0.2 + 0.6 * vec3(hash13(c + 1.7), hash13(c + 9.2), hash13(c + 4.4));
+		float d = dot(q - o, q - o);
+		if (d < best) {
+			best = d;
+			id = c;
+		}
+	}
+	return vec3(hash13(id + 2.3), hash13(id + 5.9), hash13(id + 8.1));
 }
 
 void fragment() {
@@ -213,6 +238,25 @@ void fragment() {
 		float r = mix(dark_a[i].w, dark_b[i].w, clamp(t, 0.0, 1.0));
 		float k = smoothstep(0.0, 1.0, t) * (1.0 - smoothstep(r * 0.75, r, distance(wpos, q)));
 		col *= 1.0 - 0.97 * k;
+	}
+	float magma = 0.0;
+	vec3 rock = vec3(0.0);
+	for (int i = 0; i < 6; i++) {
+		if (i >= magma_n) break;
+		float w = (1.0 - smoothstep(magma_zone[i].w * 0.8, magma_zone[i].w, distance(wpos.xz, magma_zone[i].xz))) * (1.0 - smoothstep(14.0, 20.0, abs(wpos.y - magma_zone[i].y)));
+		if (w > magma) {
+			magma = w;
+			rock = magma_tone[i].rgb;
+		}
+	}
+	if (magma > 0.001) {
+		vec3 r = facet_cell(wpos);
+		vec3 flat_col = linear_of(rock) * (0.72 + 0.56 * r.x);
+		flat_col *= mix(0.7, 1.0, up);   // walls and roof stand darker than the ground
+		col = mix(col, flat_col, magma);
+		vec3 hard = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
+		vec3 tilt = (VIEW_MATRIX * vec4(r - 0.5, 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, hard + tilt * 0.75, magma));
 	}
 	ALBEDO = col;
 	ROUGHNESS = 0.95;
