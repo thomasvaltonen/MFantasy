@@ -126,7 +126,9 @@ func test_darkness_does_not_make_the_player_invisible() -> void:
 	p.sneaking = false
 	p._noise_override = float(DataDB.survival["hunt"]["eat_noise"])   # syöminen kuuluu
 	p._noise_override_t = 5.0
-	p.global_position = Vector3(-25, 0.3, 18 - 6.0)
+	# selän takana kuulo on heikompi (13.12. suuntaavat aistit), joten etäisyys sen rajan sisällä
+	var back_hear := float(DataDB.balance["world"]["senses"]["hearing"]["back"])
+	p.global_position = Vector3(-25, 0.3, 18 - float(DataDB.survival["hunt"]["eat_noise"]) * back_hear * 0.9)
 	e._facing = PI   # katsoo poispäin
 	await get_tree().physics_frame
 	assert_true(e._can_notice_player(), "syömisen ja taistelun ääni kuuluu valosta riippumatta")

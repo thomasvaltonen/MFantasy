@@ -65,6 +65,7 @@ func test_scene_has_actors() -> void:
 
 
 func test_enemy_notices_and_hurts_idle_player() -> void:
+	player.arrival_safe_t = 0.0   # saapumisrauha pois: sen aikana vihollinen ehtii katsella muualle (13.12. vartiokatselu)
 	var p := _open_spot(player.global_position, 3.5)
 	enemy.global_position = p
 	var to := player.global_position - p
