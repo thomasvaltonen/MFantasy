@@ -236,7 +236,9 @@ func _ready() -> void:
 	for part in get_children():
 		if part.has_meta("sink"):   # a standing stone is set into the floor, not balanced on it
 			(part as Node3D).position.y -= float(part.get_meta("sink"))
-	if ground.is_valid():
+	if ground.is_valid() and kind.begins_with("mark_"):
+		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)   # a marker stone stands alone: no loose stones round it (F8 13.12.)
+	elif ground.is_valid():
 		Seams.contact_shadow(self, Vector3.ZERO, 1.8, 0.4)
 		var sc := Seams.scatter(self, global_position, 3.2 if not (STATUES.has(kind) or kind == "ruin") else 2.8, 1.0, ground, seed_v + 3, "rock", 16)
 		if kind == "ruin":

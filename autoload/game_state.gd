@@ -368,6 +368,14 @@ func _on_enemy_killed(enemy: Node) -> void:
 	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()), "Kill")
 
 
+## The player hurt it and something else finished it: part of the kill's experience is still theirs.
+func award_assist(enemy: Node) -> void:
+	if run == null:
+		return
+	var share := float(DataDB.survival["assist"]["xp_frac"])
+	run.add_xp(run.kill_xp(str(enemy.get("monster_id")), enemy.xp_value()) * share, "Assist")
+
+
 func _on_appraised(type_id: String) -> void:
 	_count("appraisals")
 	if run != null:

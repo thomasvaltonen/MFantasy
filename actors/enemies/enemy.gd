@@ -6,8 +6,12 @@ enum S { IDLE, WANDER, CHASE, SEARCH, TELEGRAPH, STRIKE, RECOVER, STAGGER, FLEE,
 
 const GRAVITY := 24.0
 
-const LURE_AFTER_S := 4.0   ## a chaser the player has not hit for this long turns on a creature that bites it
 var _struck_by_player_s := -1000.0
+var _hit_player_s := -1000.0
+## Who has been aggravating this creature more: damage taken from the player and from other creatures, both fading (survival.json war.grudge_halflife_s).
+var _grudge_player := 0.0
+var _grudge_foe := 0.0
+var _grudge_at := -1000.0
 
 var monster_id := "test_enemy"
 var cfg: Dictionary
@@ -361,6 +365,8 @@ func _can_notice_player() -> bool:
 	if GameState.ghost_mode:
 		return false
 	if not _player_alive():
+		return false
+	if _player.arrival_safe_t > 0.0 and not provoked:
 		return false
 	if dormant:
 		return false
@@ -2264,7 +2270,7 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if _rush_t > 0.0:
+	if _rush_t > 0.0 or engaged_with_player():
 		pass
 	elif defend_radius > 0.0:
 		if _aggro_t > 0.0 and dist < 4.0:
@@ -2292,7 +2298,7 @@ func _tick_chase(delta: float) -> void:
 			_begin_search()
 			return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
-	if dist > 2.5 and not is_giant and not _fits_where_player_is():
+	if dist > 2.5 and not is_giant and not engaged_with_player() and not _fits_where_player_is():
 		if mind != null:
 			_hold_ground("low ceiling")
 			return
@@ -2433,11 +2439,33 @@ func _tick_search(delta: float) -> void:
 		_lost_the_player()
 
 
+## It traded a blow with the player moments ago and is still close: not the time to give up, whatever its territory says.
+func engaged_with_player() -> bool:
+	var c: Dictionary = DataDB.survival["chase"]
+	return _player_alive() and _now_s() - maxf(_struck_by_player_s, _hit_player_s) < float(c["engaged_s"]) \
+			and global_position.distance_to(_player.global_position) < float(c["engaged_m"])
+
+
+## Someone else is still on the player: one creature giving up is not an escape.
+func _others_still_after_player() -> bool:
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var other := o as Enemy
+		if other != null and other != self and not other.is_dead and not other.provoked_by_war() \
+				and other.state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.ADV, S.SPECIAL]:
+			return true
+	return false
+
+
+func provoked_by_war() -> bool:
+	return _war and _prey != null and _grudge_foe > _grudge_player
+
+
 func _lost_the_player() -> void:
-	if _chase_t >= 3.0 and _player_alive():
+	if _chase_t >= 3.0 and _player_alive() and not engaged_with_player():
 		Events.counter.emit("escapes", 1.0)
 		_learn_note("lost_player")
-		Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
+		if not _others_still_after_player():
+			Events.message.emit("[The enemy lost your trail. You escaped.]", "info")
 	_chase_t = 0.0
 
 
@@ -2534,6 +2562,7 @@ func _tick_strike(delta: float) -> void:
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"], "physical", threat_text() != "weaker")   # a weaker enemy's basic attack hurts but cannot stagger or push the player
 			_strike_hit_done = true
 			_strike_connected = true
+			_hit_player_s = _now_s()
 			if _lunge and _player.vitals.hp < hp0:
 				var lp2 := _lunge_cfg()
 				_player.apply_slow(float(lp2["hit_slow_mult"]), float(lp2["hit_slow_s"]))
@@ -2564,7 +2593,7 @@ func _tick_stagger(delta: float) -> void:
 			_after_stagger_flee = false
 			_begin_flee(_player, 4.0, false)
 			return
-		state = S.CHASE
+		state = S.HUNT if _war and _prey != null and is_instance_valid(_prey) and not _prey.is_dead and _grudge_foe > _grudge_player else S.CHASE
 		_lost_t = 0.0
 
 
@@ -2692,6 +2721,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	_territory_reentry_radius = 0.0
 	if attacker is Player:
 		_struck_by_player_s = _now_s()
+		_fade_grudges()
+		_grudge_player += amount
 		_engage_at = global_position   # self-defence: wherever it is struck, it may fight from there
 		_disengage_t = 0.0
 		_rush_t = maxf(_rush_t, STRUCK_RUSH_S)
@@ -2822,6 +2853,8 @@ func _note_flurry(now: float, attacking: bool) -> void:
 func _settle_after_damage() -> void:
 	if is_dead or state == S.FLEE or state == S.TELEGRAPH or state == S.STRIKE or state == S.ADV or state == S.SPECIAL:
 		return
+	if state == S.HUNT and _war and _grudge_foe > _grudge_player:
+		return   # the creature biting it has hurt it more than the player has
 	if _fights_when_hurt():
 		_chase_after_damage()
 	elif state != S.STAGGER:
@@ -3046,6 +3079,8 @@ func threat_text_at(hp_for_ratio: float) -> String:
 
 
 func _die() -> void:
+	if killed_by_enemy and _now_s() - _struck_by_player_s < float(DataDB.survival["assist"]["window_s"]):
+		GameState.award_assist(self)
 	_clear_zone()
 	_clear_blink_mark()
 	_clear_ability()
@@ -4012,8 +4047,9 @@ func _outmatched_by(other: Enemy) -> bool:
 	return mine < theirs * float(DataDB.survival["war"]["flee_ratio"])
 
 
-func _start_war(other: Enemy) -> void:
-	if not guard_mode and (_outmatched_by(other) or temper_of() in ["passive", "skittish"]):
+## `cornered`: it is already in a fight, so a stronger attacker does not send it running.
+func _start_war(other: Enemy, cornered := false) -> void:
+	if not guard_mode and ((_outmatched_by(other) and not cornered) or temper_of() in ["passive", "skittish"]):
 		_war_ready_t = _now_s() + 4.0
 		_begin_flee(other, 3.0, false)
 		return
@@ -4168,7 +4204,7 @@ func _tick_scent_investigation(delta: float) -> void:
 func _tick_hunt(delta: float) -> void:
 	_t += delta
 	var on_summon := _prey != null and is_instance_valid(_prey) and _prey.is_in_group("summons")   # drawn off by the player's summon
-	if provoked and not on_summon and _can_notice_player():   # only being struck by the player breaks off a fight: alarms and aggro memory do not (7.12.2026)
+	if provoked and not on_summon and _grudge_player >= _grudge_foe and _can_notice_player():   # only being struck by the player breaks off a fight: alarms and aggro memory do not (7.12.2026)
 		_notice()
 		return
 	if _investigating_scent:
@@ -4220,6 +4256,8 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attac
 	dormant = false
 	sleeping = false
 	hp -= amount
+	_fade_grudges()
+	_grudge_foe += amount
 	_flash(Color(1, 1, 1), 0.15)
 	var away := global_position - from_pos
 	away.y = 0.0
@@ -4231,16 +4269,30 @@ func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attac
 		killed_by_enemy = true
 		_die()
 		return
-	# pelaajan kanssa kiinni oleva ei käänny muualle, mutta takaa-ajaja, johon pelaaja ei ole koskenut hetkeen, kääntyy purijaansa vastaan (houkuttelu toimii)
+	# the one who has hurt it more gets its attention: a chaser the player has barely touched turns on whatever is biting it (luring works)
 	if attacker == null or not is_instance_valid(attacker) or is_giant or _investigating_scent:
 		return
-	var lured := state in [S.CHASE, S.SEARCH, S.RECOVER, S.STAGGER] and not guard_mode and _now_s() - _struck_by_player_s > LURE_AFTER_S
+	var lured := state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER] and not guard_mode and _grudge_foe > _grudge_player
 	if not (state in [S.IDLE, S.WANDER, S.HUNT]) and not lured:
 		return
-	if lured:
+	if lured or (state == S.HUNT and _grudge_foe > _grudge_player):
 		provoked = false
-	if _prey != attacker:
-		_start_war(attacker)
+		_aggro_t = 0.0
+		_set_glow(Color.BLACK)
+	# among several biters it stays with the one it is on unless the new one is clearly closer (a restart would reset its bite)
+	if state == S.HUNT and _war and _prey != null and is_instance_valid(_prey) and not _prey.is_dead \
+			and global_position.distance_to(_prey.global_position) <= global_position.distance_to(attacker.global_position) + 1.0:
+		return
+	if _prey != attacker or state != S.HUNT:
+		_start_war(attacker, lured)
+
+
+func _fade_grudges() -> void:
+	var now := _now_s()
+	var keep := pow(0.5, (now - _grudge_at) / float(DataDB.survival["war"]["grudge_halflife_s"]))
+	_grudge_player *= keep
+	_grudge_foe *= keep
+	_grudge_at = now
 
 
 # --- Ryhmittymät: asenne pelaajaan, seuraajat ----------------------------------------------------

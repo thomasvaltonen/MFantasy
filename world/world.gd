@@ -62,6 +62,7 @@ func _ready() -> void:
 func _start_without_intro() -> void:
 	if GameState.return_notice:
 		_show_return_notice()
+	player.arrival_safe_t = float(DataDB.survival["arrival"]["safe_s"])
 	player.air = 1.0
 	player.air_armed = true
 	if Region.water_level_at(get_tree(), player.global_position) > player.global_position.y + 0.5 and region.def.has("start_dir"):

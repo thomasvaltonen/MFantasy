@@ -96,6 +96,8 @@ func sees(fov_deg: float) -> bool:
 	var p := e._player
 	if not e._player_alive() or GameState.ghost_mode or e.calm_t > 0.0 or e.dormant or e.is_friendly_to_player():
 		return false
+	if p.arrival_safe_t > 0.0 and not e.provoked:
+		return false
 	if p.is_feigning() and e.can_be_fooled():
 		return false
 	var to := p.global_position - e.global_position
@@ -397,7 +399,8 @@ func _tick_hold(delta: float) -> void:
 	var ground := _ground()
 	var center: Vector3 = ground[0]
 	var limit: float = ground[1]
-	if limit > 0.0 and visible and p.global_position.distance_to(center) < limit - 1.0 and e.global_position.distance_to(center) < limit:
+	var at_its_face := visible and e.global_position.distance_to(p.global_position) < float(cfg()["hold_strike_m"])
+	if at_its_face or e.engaged_with_player() or (limit > 0.0 and visible and p.global_position.distance_to(center) < limit - 1.0 and e.global_position.distance_to(center) < limit):
 		mode = ""
 		e._notice()   # you stepped back in
 		return

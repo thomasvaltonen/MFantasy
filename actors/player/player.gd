@@ -588,6 +588,7 @@ func _talking() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	arrival_safe_t = maxf(0.0, arrival_safe_t - delta)
 	_talk_hold = 2 if get_tree().has_group(DialoguePanel.GROUP) else maxi(0, _talk_hold - 1)
 	_explore_t -= delta
 	if _explore_t <= 0.0 and state != State.DEAD and GameState.world != null:
@@ -1966,6 +1967,7 @@ func is_invulnerable() -> bool:
 
 # --- Vahinko ----------------------------------------------------------------
 
+var arrival_safe_t := 0.0   ## just loaded or woke after death: no creature notices the player yet (survival.json arrival.safe_s)
 var immortal := false   # vain mittaustyökaluille (debug/hunt_run): isku lasketaan, mutta pelaaja ei kuole
 
 

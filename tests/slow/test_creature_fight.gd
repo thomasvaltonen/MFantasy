@@ -73,3 +73,38 @@ func test_no_save_next_to_an_enemy() -> void:
 	var spider := _enemy("glow_spider", 0.0)
 	spider.global_position = player.global_position + Vector3(4, 0, 0)
 	assert_false(room.safe_to_save(player))
+
+
+## Reported 13.12.2026: the one who has hurt it more gets its attention, whatever it was doing.
+func test_grudge_decides_who_is_fought() -> void:
+	var skeleton := _enemy("rattling_skeleton", -0.6)
+	var spider := _enemy("glow_spider", 0.6)
+	for _i in 10:
+		await get_tree().physics_frame
+	skeleton.provoked = true
+	skeleton.state = Enemy.S.TELEGRAPH   # mid-swing at a player who never touched it
+	skeleton.take_hit_by_enemy(1.0, spider.global_position, 1.0, spider)
+	assert_eq(skeleton.state, Enemy.S.HUNT, "drops the swing and fights the spider")
+	skeleton.take_hit(0.5, player.global_position, 0.0, false, false, false, player)
+	assert_eq(skeleton._prey, spider)
+	assert_true(skeleton.provoked_by_war(), "one small hit from the player does not outweigh the spider")
+	skeleton.take_hit(20.0, player.global_position, 0.0, false, false, false, player)
+	assert_false(skeleton.provoked_by_war(), "hitting it harder than the spider does brings it back")
+
+
+func test_no_one_notices_a_player_just_loaded() -> void:
+	var skeleton := _enemy("rattling_skeleton", 0.0)
+	skeleton.global_position = player.global_position + Vector3(2, 0, 0)
+	player.arrival_safe_t = 5.0
+	assert_false(skeleton._can_notice_player())
+
+
+func test_a_kill_by_another_creature_still_gives_half_experience() -> void:
+	var skeleton := _enemy("rattling_skeleton", -0.6)
+	var spider := _enemy("glow_spider", 0.6)
+	skeleton.take_hit(1.0, player.global_position, 0.0, false, false, false, player)
+	var seen: Array[String] = []
+	GameState.run.message.connect(func(text: String, _kind: String) -> void: seen.append(text))
+	skeleton.take_hit_by_enemy(9999.0, spider.global_position, 0.0, spider)
+	assert_true(skeleton.is_dead)
+	assert_true(seen.any(func(t: String) -> bool: return t.begins_with("Assist")), "assist experience: %s" % [seen])
