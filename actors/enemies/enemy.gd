@@ -1820,8 +1820,8 @@ func _tick_idle(delta: float) -> void:
 
 ## During a long stop on its route a creature looks this way and that.
 func _look_about(delta: float) -> void:
-	_gaze_t -= delta
-	if _gaze_t <= 0.0:
+	_gaze_t = maxf(_gaze_t - delta, 0.0)   # stays at 0: looking around until the stop ends
+	if _gaze_t == 0.0:
 		_look_step(delta)
 
 
@@ -4062,8 +4062,8 @@ func _pick_wander_target() -> void:
 		var goal := _route_goal(seq)
 		if _route_idx > 0 and _predator_near(seq[_route_idx]):
 			_via_to = Vector3.INF
-		_loiter_left = 0
-		_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
+			_loiter_left = 0
+			_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
 			_route_dir = 1
 			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
 			state = S.WANDER

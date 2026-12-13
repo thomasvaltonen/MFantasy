@@ -44,7 +44,7 @@ static func _bone(sk: Skeleton3D, part: String) -> int:
 func step(facing: float, delta: float, rng: RandomNumberGenerator) -> float:
 	var c: Dictionary = DataDB.survival["look_around"]
 	var now := Engine.get_physics_frames()
-	if now - _frame > 2:   # a new stop: start from where it is looking now
+	if now - _frame > 8:   # (slack for distant creatures that think every third frame) a new stop: start from where it is looking now
 		_base = facing
 		_side = 1.0 if rng.randf() < 0.5 else -1.0
 		_hold = 0.0
@@ -65,7 +65,7 @@ func step(facing: float, delta: float, rng: RandomNumberGenerator) -> float:
 
 
 func _process_modification_with_delta(delta: float) -> void:
-	if Engine.get_physics_frames() - _frame > 2:
+	if Engine.get_physics_frames() - _frame > 8:
 		_goal_yaw = 0.0
 	head_yaw = lerpf(head_yaw, _goal_yaw, minf(1.0, float(DataDB.survival["look_around"]["head_rate"]) * delta))
 	var sk := get_skeleton()
