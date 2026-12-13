@@ -993,7 +993,7 @@ func _ambush_candidate() -> Enemy:
 	var best_d := float(combat.get("ambush_range", 3.3))
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
-		if e == null or e.is_dead:
+		if e == null or e.is_dead or e.ambusher or e.buried or not e.visible:   # nothing to see, nothing to ambush
 			continue
 		var d := global_position.distance_to(e.global_position)
 		if d >= best_d or not _is_sneak_attack(e):
