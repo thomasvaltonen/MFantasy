@@ -159,7 +159,7 @@ func _check_left_behind(delta: float) -> void:
 func _lure() -> void:
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
-		if e == null or e.is_dead or e.is_giant or e._prey == self:
+		if e == null or e.is_dead or e.is_giant or (e._prey == self and e.state == Enemy.S.HUNT):
 			continue
 		if not (e.state in [S.CHASE, S.SEARCH, S.TELEGRAPH, S.RECOVER]) or global_position.distance_to(e.global_position) > LURE_RADIUS:
 			continue

@@ -1498,6 +1498,7 @@ func _notice() -> void:
 		_begin_flee(_player, 4.0, false)
 		return
 	sleeping = false
+	_search_trip = false
 	var mind := _mind()
 	if mind != null:
 		mind.saw(_player)
@@ -2272,13 +2273,14 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	var stretch := float(DataDB.survival["chase"]["engaged_extra_m"]) if engaged_with_player() else 0.0
+	var pressed := engaged_with_player() or _now_s() - _face_off_s < float(DataDB.survival["chase"]["engaged_s"])
+	var stretch := float(DataDB.survival["chase"]["engaged_extra_m"]) if pressed else 0.0
 	if _rush_t > 0.0:
 		pass
 	elif defend_radius > 0.0:
 		if _aggro_t > 0.0 and dist < 4.0:
 			pass   # struck at close range: a defender answers even past its line
-		elif _player.global_position.distance_to(defend_center) > defend_radius + stretch or global_position.distance_to(defend_center) > defend_radius + 3.0 + stretch:
+		elif _past_defence(stretch):
 			if mind != null:
 				_hold_ground("defend limit")
 			else:
@@ -2301,7 +2303,7 @@ func _tick_chase(delta: float) -> void:
 			_begin_search()
 			return
 	# Raot ja matala katto: liian iso takaa-ajaja ei mahdu perässä.
-	if dist > 2.5 and not is_giant and not engaged_with_player() and not _fits_where_player_is():
+	if dist > 2.5 and not is_giant and not pressed and not _fits_where_player_is():
 		if mind != null:
 			_hold_ground("low ceiling")
 			return
@@ -2381,6 +2383,7 @@ func _lunge_aim(lp: Dictionary) -> Vector3:
 
 func _begin_search() -> void:
 	_end_scent_investigation()
+	_search_trip = false
 	state = S.SEARCH
 	_t = 0.0
 	if _mind() != null:
@@ -2440,6 +2443,13 @@ func _tick_search(delta: float) -> void:
 		state = S.IDLE
 		_t = 2.0
 		_lost_the_player()
+
+
+var _face_off_s := -1000.0   ## the player last walked up to it while it held the edge of its ground
+
+
+func _past_defence(stretch: float) -> bool:
+	return _player.global_position.distance_to(defend_center) > defend_radius + stretch or global_position.distance_to(defend_center) > defend_radius + 3.0 + stretch
 
 
 ## It traded a blow with the player moments ago and is still close: not the time to give up, whatever its territory says.
@@ -2726,7 +2736,9 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 		_struck_by_player_s = _now_s()
 		_fade_grudges()
 		_grudge_player += amount
-		_engage_at = global_position   # self-defence: wherever it is struck, it may fight from there
+		# self-defence: it may fight from where it is struck, but a string of blows cannot walk its territory across the area
+		var home := _home_center()
+		_engage_at = home + (global_position - home).limit_length(float(DataDB.survival["chase"]["errand_max_m"])) if has_anchor or nest_id != "" else global_position
 		_disengage_t = 0.0
 		_rush_t = maxf(_rush_t, STRUCK_RUSH_S)
 	if is_giant and not enraged and hp > 0.0 and hp / max_hp <= float(cfg["enrage"]["enrage_hp_frac"]):
@@ -3517,7 +3529,7 @@ func alarmed() -> void:
 	if _player_alive():
 		_search_pos = _player.global_position   # hälytys kertoo, missä tunkeutuja on: ilman tätä herätetyt jahtasivat vanhaa etsintäpistettä ja kävelivät muualle
 		_aggro_t = maxf(_aggro_t, float(DataDB.ecology["nest"].get("aggro_memory", 6.0)))
-	if state != S.CHASE and state != S.FLEE and state != S.STRIKE and state != S.TELEGRAPH:
+	if state not in [S.CHASE, S.FLEE, S.STRIKE, S.TELEGRAPH, S.ADV, S.SPECIAL]:
 		state = S.CHASE
 		_lost_t = 0.0
 		_chase_t = 0.0
@@ -3540,6 +3552,7 @@ func investigate(pos: Vector3) -> void:
 	sleeping = false
 	if state in [S.CHASE, S.TELEGRAPH, S.STRIKE, S.RECOVER, S.STAGGER, S.SPECIAL]:
 		return
+	_search_trip = false
 	_search_pos = pos
 	state = S.SEARCH
 	_t = 0.0

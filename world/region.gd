@@ -2272,12 +2272,7 @@ func _on_nest_destroyed(node: Nest) -> void:
 func _on_enemy_killed(e: Node) -> void:
 	var world: WorldState = GameState.world
 	var en := e as Enemy
-	if en != null and en.tribe_watch != null and is_instance_valid(en.tribe_watch) and en.tribe_watch.region == self:
-		en.tribe_watch.member_died(en)
-	if en != null and en.has_meta("sentinel_id"):
-		var sl: Array = world.region(id).get("sentinels_dead", [])
-		sl.append(str(en.get_meta("sentinel_id")))
-		world.region(id)["sentinels_dead"] = sl
+	_record_death(en)
 	if en != null and en.is_giant and en.has_meta("giant_id"):
 		var gl: Array = world.region(id).get("giants_dead", [])
 		gl.append(str(en.get_meta("giant_id")))
@@ -2305,8 +2300,23 @@ static func _all_giants_dead(world: WorldState) -> bool:
 
 
 ## Kaikki kuolemat (myös saalistajien tappamat): pesän populaatio pienenee.
+## What is remembered about a fallen creature, whoever killed it (_on_enemy_killed is not sent for a creature's kill).
+func _record_death(en: Enemy) -> void:
+	if en == null:
+		return
+	if en.tribe_watch != null and is_instance_valid(en.tribe_watch) and en.tribe_watch.region == self:
+		en.tribe_watch.member_died(en)
+	if en.has_meta("sentinel_id"):
+		var world: WorldState = GameState.world
+		var sl: Array = world.region(id).get("sentinels_dead", [])
+		sl.append(str(en.get_meta("sentinel_id")))
+		world.region(id)["sentinels_dead"] = sl
+
+
 func _on_enemy_died(e: Node) -> void:
 	var en := e as Enemy
+	if en != null and en.killed_by_enemy:
+		_record_death(en)
 	if en != null and en.is_wanderer and en.region_id == id:
 		var wst: Dictionary = GameState.world.region(id)
 		var dl: Array = wst.get("wanderers_dead", [])

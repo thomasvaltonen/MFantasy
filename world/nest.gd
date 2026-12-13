@@ -810,7 +810,8 @@ func _org_resident_died(e: Node) -> void:
 		_loss_t = 180.0
 	if pl != null and _flat_dist(pl.global_position) < float(org.get("respond_r", 26.0)) and float(org.get("roused_s", 0.0)) > 0.0 and not _full:
 		_roused_t = float(org["roused_s"])   # toveri ei palannut: pesä valvoo
-	combat_heard(en)
+	if not en.killed_by_enemy:   # a fight with another creature brings no help against the player, who may only be watching
+		combat_heard(en)
 
 
 func _org_tick(delta: float) -> void:
