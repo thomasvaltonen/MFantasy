@@ -108,3 +108,22 @@ func test_a_kill_by_another_creature_still_gives_half_experience() -> void:
 	skeleton.take_hit_by_enemy(9999.0, spider.global_position, 0.0, spider)
 	assert_true(skeleton.is_dead)
 	assert_true(seen.any(func(t: String) -> bool: return t.begins_with("Assist")), "assist experience: %s" % [seen])
+
+
+## Reported 13.12.2026: a spider ran after the player past the skeletons without touching them.
+func test_chaser_clashes_with_an_enemy_of_its_kind_on_the_way() -> void:
+	var skeleton := _enemy("rattling_skeleton", -1.5)
+	var spider := _enemy("glow_spider", 1.5)
+	spider.roamer_id = "test"
+	for _i in 10:
+		await get_tree().physics_frame
+	spider.provoked = true
+	spider.state = Enemy.S.CHASE
+	spider._war_ready_t = 0.0
+	assert_true(spider._clash_on_the_way())
+	assert_eq(spider._prey, skeleton)
+	assert_eq(spider.state, Enemy.S.HUNT)
+	spider.state = Enemy.S.CHASE
+	spider.take_hit(5.0, player.global_position, 0.0, false, false, false, player)
+	spider.state = Enemy.S.CHASE
+	assert_false(spider._clash_on_the_way(), "a chaser the player has hurt stays on the player")

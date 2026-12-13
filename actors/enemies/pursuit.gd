@@ -400,7 +400,8 @@ func _tick_hold(delta: float) -> void:
 	var center: Vector3 = ground[0]
 	var limit: float = ground[1]
 	var at_its_face := visible and e.global_position.distance_to(p.global_position) < float(cfg()["hold_strike_m"])
-	if at_its_face or e.engaged_with_player() or (limit > 0.0 and visible and p.global_position.distance_to(center) < limit - 1.0 and e.global_position.distance_to(center) < limit):
+	var near_enough := limit <= 0.0 or e.global_position.distance_to(center) < limit + float(DataDB.survival["chase"]["engaged_extra_m"])
+	if (near_enough and (at_its_face or e.engaged_with_player())) or (limit > 0.0 and visible and p.global_position.distance_to(center) < limit - 1.0 and e.global_position.distance_to(center) < limit):
 		mode = ""
 		e._notice()   # you stepped back in
 		return

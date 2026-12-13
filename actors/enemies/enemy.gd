@@ -315,8 +315,10 @@ func _tick_duty() -> void:
 		if state == S.IDLE and patrol.is_empty() and post == Vector3.INF and global_position.distance_to(_home_center()) < DUTY_HOME_M:
 			_errand = false
 			_engage_at = Vector3.INF
-		elif _disengage_t <= 0.0:
-			_engage_at = global_position
+		elif _disengage_t <= 0.0 and (pursuit == null or pursuit.mode == ""):   # searching for a lost player is not an errand: the anchor stays
+			# the errand carries its ground with it, but never further from home than errand_max_m (F8 13.12.: a spider followed 40 m)
+			var home := _home_center()
+			_engage_at = home + (global_position - home).limit_length(float(DataDB.survival["chase"]["errand_max_m"]))
 	elif _engage_at != Vector3.INF and _disengage_t <= 0.0 and state in [S.IDLE, S.WANDER]:
 		_engage_at = Vector3.INF
 
@@ -2270,12 +2272,13 @@ func _tick_chase(delta: float) -> void:
 		return
 	# Reviirin raja: reviiriä puolustava luovuttaa kaukana ankkuristaan; nälkäinen tai ryöstävä ei.
 	var leash := float(cp["leash"])
-	if _rush_t > 0.0 or engaged_with_player():
+	var stretch := float(DataDB.survival["chase"]["engaged_extra_m"]) if engaged_with_player() else 0.0
+	if _rush_t > 0.0:
 		pass
 	elif defend_radius > 0.0:
 		if _aggro_t > 0.0 and dist < 4.0:
 			pass   # struck at close range: a defender answers even past its line
-		elif _player.global_position.distance_to(defend_center) > defend_radius or global_position.distance_to(defend_center) > defend_radius + 3.0:
+		elif _player.global_position.distance_to(defend_center) > defend_radius + stretch or global_position.distance_to(defend_center) > defend_radius + 3.0 + stretch:
 			if mind != null:
 				_hold_ground("defend limit")
 			else:
@@ -2284,7 +2287,7 @@ func _tick_chase(delta: float) -> void:
 	elif leash > 0.0 and (has_anchor or nest_id != "") and not is_giant:
 		var outdoors := DataDB.has_region(region_id) and DataDB.region_def(region_id).has("outdoor")
 		var limit := _leash_limit(leash * OUTDOOR_PURSUIT_ALLOWANCE if outdoors else leash)
-		if global_position.distance_to(_leash_center()) > limit:
+		if global_position.distance_to(_leash_center()) > limit + stretch:
 			if mind != null and not outdoors:
 				_hold_ground("territory limit")
 				return
@@ -4014,10 +4017,10 @@ func _now_s() -> float:
 
 
 ## Lähin sodassa olevan ryhmän olento samalta tasolta näköyhteyden päästä tai null.
-func _war_neighbour(enemies: Array) -> Enemy:
+func _war_neighbour(enemies: Array, reach := -1.0) -> Enemy:
 	var w: Dictionary = DataDB.survival["war"]
 	var best: Enemy = null
-	var best_d := float(w["range"])
+	var best_d := reach if reach > 0.0 else float(w["range"])
 	for o in enemies:
 		var other := o as Enemy
 		if other == null or other == self or other.is_dead or other.is_giant or other.dormant or other.calm_t > 0.0 or not _is_foe(other):
@@ -4031,6 +4034,23 @@ func _war_neighbour(enemies: Array) -> Enemy:
 		best = other
 		best_d = d
 	return best
+
+
+## Running after a player who has not hurt it, a creature that runs into an enemy of its kind fights that one instead (F8 13.12.).
+func _clash_on_the_way() -> bool:
+	if not (state in [S.CHASE, S.SEARCH, S.RECOVER]) or guard_mode or faction_id() == "" or _now_s() < _war_ready_t:
+		return false
+	var w: Dictionary = DataDB.survival["war"]
+	_fade_grudges()
+	if _grudge_player >= float(w["clash_grudge_max"]):
+		return false
+	var foe := _war_neighbour(get_tree().get_nodes_in_group("enemies"), float(w["clash_m"]))
+	if foe == null or _outmatched_by(foe) or temper_of() in ["passive", "skittish"]:
+		return false
+	provoked = false
+	_aggro_t = 0.0
+	_start_war(foe, true)
+	return true
 
 
 ## Fights on sight: factions at war, or one of the two is a guard left on watch and the other is not.
@@ -4069,6 +4089,8 @@ func _end_war() -> void:
 
 func _eco_scan() -> void:
 	if not _senses_others():
+		return
+	if _clash_on_the_way():
 		return
 	if state in [S.TELEGRAPH, S.STRIKE, S.SPECIAL, S.RECOVER, S.STAGGER, S.FLEE, S.CHASE]:
 		return
