@@ -79,7 +79,10 @@ func test_a_moulting_spider_is_helpless_then_calls_the_others() -> void:
 	var m: Dictionary = DataDB.survival["chances"]["moments"]
 	var spider := _creature("slag_spider", Vector3.ZERO)
 	var kin := _creature("slag_spider", Vector3(0, 0, 80))
-	_run(c, float(m["first_s"]) + 1.0, [spider, kin], [], Vector3(20, 0, 0))
+	_run(c, float(m["first_s"][0]) - 1.0, [spider, kin], [], Vector3(20, 0, 0))
+	assert_eq(c.moment_phase, "", "not in the first minutes")
+	while c.moment_phase == "" and c._clock < float(m["first_s"][1]) + 1.0:
+		_run(c, 0.5, [spider, kin], [], Vector3(20, 0, 0))
 	assert_eq(c.moment_phase, "walk", "it leaves the others")
 	spider.global_position = c._nook
 	kin.global_position = c._nook + Vector3(15, 0, 0)

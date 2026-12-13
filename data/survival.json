@@ -383,7 +383,7 @@
     "r4": {"nest": "n2", "msg_work": "[Sparks in the dark: an imp is out alone, gathering embers.]", "msg_missing": "[The fire is not being fed. Two imps come looking.]", "msg_empty": "[The imps pour out together, leaving their fire bare.]"},
     "r5": {"nest": "n2", "msg_work": "[Someone is counting pebbles aloud, alone.]", "msg_missing": "[The count has stopped. Two come to see why.]", "msg_empty": "[They all come out, muttering. Nobody is left at their hearth.]"}
    }},
-  "moments": {"every_s": 90.0, "first_s": 40.0, "min_m": 10.0, "max_m": 40.0, "walk_m": [6.0, 11.0], "walk_max_s": 22.0, "open_s": 30.0, "damage_mult": 3.0, "call_m": 30.0,
+  "moments": {"every_s": [360.0, 600.0], "first_s": [180.0, 360.0], "min_m": 10.0, "max_m": 40.0, "walk_m": [6.0, 11.0], "walk_max_s": 22.0, "open_s": 30.0, "damage_mult": 3.0, "call_m": 30.0,
    "kinds": [
     {"id": "moult", "species": ["slag_spider", "rock_spider", "glow_spider", "brood_warden"], "shell": [0.72, 0.68, 0.55],
      "msg_start": "[A dry tearing sound: a spider has left the others to shed its shell.]", "msg_hard": "[Its new shell has hardened. It hisses for the others.]"},

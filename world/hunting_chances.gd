@@ -56,7 +56,12 @@ func setup(all: Dictionary, region_id: String, seed_value: int) -> void:
 	cfg["gather"] = errand if not area.is_empty() else {}
 	rng.seed = seed_value
 	_gather_next = float(errand["first_s"])
-	_moment_next = float((cfg["moments"] as Dictionary)["first_s"])
+	_moment_next = _between((cfg["moments"] as Dictionary)["first_s"])
+
+
+## A wait in seconds picked from [shortest, longest].
+func _between(range_s: Array) -> float:
+	return rng.randf_range(float(range_s[0]), float(range_s[1]))
 
 
 func _process(delta: float) -> void:
@@ -387,7 +392,7 @@ func _tick_moment(delta: float, enemies: Array, player_pos: Vector3) -> void:
 func _end_moment(m: Dictionary) -> void:
 	_weak = null
 	moment_phase = ""
-	_moment_next = _clock + float(m["every_s"])
+	_moment_next = _clock + _between(m["every_s"])
 
 
 ## A cast shell or a shed plate left on the floor marks the spot (kinds with no colour leave nothing).
