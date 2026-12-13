@@ -665,6 +665,15 @@ func _physics_process(delta: float) -> void:
 		_update_visuals(delta)
 		return
 
+	if dormant and state != S.DEAD:   # unawakened: no wandering, patrolling, looking around or separation push, whatever the state was when it was laid asleep
+		if state != S.IDLE:
+			state = S.IDLE
+		_stop(delta)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		_update_visuals(delta)
+		return
 	if calm_t > 0.0:
 		_tick_calm(delta)
 		if calm_t > 0.0:
