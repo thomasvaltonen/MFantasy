@@ -13,6 +13,7 @@ func before_each() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	player = get_tree().get_first_node_in_group("player")
+	player.arrival_safe_t = 0.0   # ei latauksen jälkeistä rauhaa: testi mittaa havaitsemista
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()
 
