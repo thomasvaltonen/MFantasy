@@ -14,6 +14,7 @@ func test_scout_far_from_home_notices_and_fights() -> void:
 	var watch: TribeWatch = reg._tribe_watches["g1"]
 	var player := get_tree().get_first_node_in_group("player") as Player
 	player.set_physics_process(false)
+	player.arrival_safe_t = 0.0   # not right after a load (the frozen player would keep the calm for ever)
 	var scout: Enemy = null
 	for e in watch.members.values():
 		var w := e as Enemy

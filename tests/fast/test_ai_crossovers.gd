@@ -138,3 +138,37 @@ func test_a_ranged_hit_counts_as_trading_blows() -> void:
 	shot.shooter = e
 	shot._physics_process(0.01)
 	assert_true(e.engaged_with_player())
+
+
+func test_a_growling_guard_attacks_if_you_stay_in_sight() -> void:
+	var e := _enemy("young_golem")
+	e.has_anchor = false
+	await get_tree().physics_frame
+	var trig := e._territory_trigger()
+	_player.global_position = Vector3(0, 0, -trig * 1.5)
+	e._facing = 0.0
+	for _i in 60:
+		e._territorial_warning(1.0 / 60.0)
+	assert_eq(e.state, Enemy.S.IDLE, "a second to get out of sight")
+	for _i in 90:
+		if e.state != Enemy.S.IDLE:
+			break
+		e._territorial_warning(1.0 / 60.0)
+	assert_eq(e.state, Enemy.S.CHASE)
+
+
+func test_an_errand_creature_deals_with_someone_right_next_to_it() -> void:
+	var e := _enemy()
+	await get_tree().physics_frame
+	e.tribe_search(Vector3(40, 0, 0))
+	e.global_position = Vector3(40, 0, 0)
+	_player.global_position = Vector3(42, 0, 0)
+	assert_true(e._may_start_on_player())
+	e._notice()
+	e._tick_chase(1.0 / 60.0)
+	assert_ne(e.state, Enemy.S.SEARCH, "fights where it stands")
+	e.global_position = Vector3(46, 0, 0)
+	_player.global_position = Vector3(52, 0, 0)
+	e.state = Enemy.S.CHASE
+	e._tick_chase(1.0 / 60.0)
+	assert_eq(e.state, Enemy.S.SEARCH, "does not follow you off")

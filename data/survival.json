@@ -133,6 +133,7 @@
   "engaged_s": 6.0,
   "engaged_extra_m": 6.0,
   "errand_max_m": 14.0,
+  "errand_near_m": 4.0,
   "engaged_m": 9.0,
   "commit_range": 6.0,
   "commit_after_combat_s": 5.0,

@@ -328,14 +328,14 @@
     },
     "territory_warning": {
       "zone_mult": 2.2,
-      "growl_every_s": 4.0
+      "growl_every_s": 4.0, "hold_s": 2.0
     },
     "alert": {
       "react_far_s": 2.6,
       "react_near_s": 0.35,
       "decay_per_s": 0.25,
       "suspicious_at": 0.3,
-      "suspicious_hold_s": 6.0,
+      "suspicious_hold_s": 1.2, "commit_s": {"cave_spider": 0.8, "rock_spider": 0.8, "glow_spider": 0.8, "shade_spider": 0.8, "reaver_spider": 0.8, "gray_wolf": 0.8, "bonefang": 0.8, "magma_golem": 2.0, "stone_golem": 2.0, "young_golem": 2.0, "earth_golem": 2.0, "ice_golem": 2.0},
       "far_cap": 0.8,
       "near_frac": 0.4
     },

@@ -302,6 +302,7 @@ const DUTY_HOME_M := 4.0   ## this close to home an errand is over
 const TRIP_MAX_S := 60.0
 var _search_trip := false       ## the current search is a den errand: walks all the way to the spot
 var _search_arrived := false
+var _stand_at := Vector3.INF   ## where a creature on an errand was when you walked up to it
 var _errand := false            ## sent out by its den (patrol, search, post), possibly far beyond its own leash
 var _engage_at := Vector3.INF   ## the leash is measured from here instead of home (errand, or struck far from home)
 
@@ -309,6 +310,8 @@ var _engage_at := Vector3.INF   ## the leash is measured from here instead of ho
 ## A creature sent out by its den guards the ground it is on, not the chamber it came from: without this a scout beyond its leash noticed nothing,
 ## and a blow started a chase that the territory limit dropped on the next frame.
 func _tick_duty() -> void:
+	if state in [S.IDLE, S.WANDER]:
+		_stand_at = Vector3.INF
 	if _errand:
 		if state not in [S.IDLE, S.WANDER, S.SEARCH]:
 			return   # fighting: the spot where it engaged stays put
@@ -361,6 +364,47 @@ func _awaiting_territory_reentry() -> bool:
 	return false
 
 
+## Everything but the senses: may it start on the player at all, here and now.
+func _may_start_on_player() -> bool:
+	if calm_t > 0.0 or (giant != null and not provoked):
+		return false
+	if GameState.ghost_mode:
+		return false
+	if not _player_alive():
+		return false
+	if _player.arrival_safe_t > 0.0 and not provoked:
+		return false
+	if dormant:
+		return false
+	if _disengage_t > 0.0 or _awaiting_territory_reentry():
+		return false
+	if is_friendly_to_player():
+		return false
+	if _player.is_feigning() and can_be_fooled():
+		return false
+	if _holds_back() and not provoked and not is_hungry() and not guard_mode:
+		return false
+	if defend_radius > 0.0:
+		return _player.global_position.distance_to(defend_center) <= defend_radius
+	var leash := float(Survival.chase_params(monster_id, presence_reason)["leash"])
+	if leash > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_giant:
+		return _player.global_position.distance_to(_leash_center()) <= _leash_limit(leash) + 3.0 or _close_on_errand()
+	return true
+
+
+## A creature sent out beyond its own ground still deals with someone who walks right up to it, without following them away from that spot.
+func _close_on_errand() -> bool:
+	var near := float(DataDB.survival["chase"]["errand_near_m"])
+	return _errand and _player.global_position.distance_to(global_position) < near \
+			and (_stand_at == Vector3.INF or global_position.distance_to(_stand_at) < near)
+
+
+func _standing_ground() -> bool:
+	var near := float(DataDB.survival["chase"]["errand_near_m"])
+	return _errand and _stand_at != Vector3.INF and global_position.distance_to(_stand_at) < near \
+			and _player.global_position.distance_to(_stand_at) < near * 2.0
+
+
 func _can_notice_player() -> bool:
 	if calm_t > 0.0 or (giant != null and not provoked):
 		return false
@@ -386,7 +430,7 @@ func _can_notice_player() -> bool:
 		if _player.global_position.distance_to(defend_center) > defend_radius:
 			return false
 	elif float(lp["leash"]) > 0.0 and (has_anchor or nest_id != "") and not provoked and not is_giant:
-		if _player.global_position.distance_to(_leash_center()) > _leash_limit(float(lp["leash"])) + 3.0:
+		if _player.global_position.distance_to(_leash_center()) > _leash_limit(float(lp["leash"])) + 3.0 and not _close_on_errand():
 			return false
 	# Kylläinen saalistaja on passiivinen: reagoi vain aivan läheltä.
 	if satiety > float(DataDB.survival["hunt"]["sated_above"]) and not provoked and not is_giant and not (Ecology.species(monster_id).get("prey", []) as Array).is_empty():
@@ -1507,6 +1551,8 @@ func _notice() -> void:
 	if not _madness.is_empty():
 		_hesitate_t = Madness.hesitation(_madness, _hesitated, _mrng)   # tunnistaa värin: epäröi kerran yksilöä kohden
 		_hesitated = true
+	if _errand and _stand_at == Vector3.INF:
+		_stand_at = global_position
 	_voice()
 	if not is_giant:
 		Sfx.play_at("notice", global_position, 0.0, 0.5)   # huomaamisen terävä ääni (lajiääni on erikseen)
@@ -1658,9 +1704,8 @@ func _update_alert(delta: float) -> bool:
 	var sus := _alert >= float(ac["suspicious_at"])
 	if sus and not _suspicious:
 		_suspicious = true   # epäilevä: huomaa jotain, mutta ei hyökkää
-		_suspect_t = float(ac["suspicious_hold_s"])
-		_flash(Color(1.0, 0.85, 0.3), 0.25)
-		Sfx.play_at("notice", global_position, -14.0, 0.5)
+		_suspect_t = _commit_s()
+		_warn_noticed()
 	elif not sus:
 		_suspicious = false
 	elif perceived:
@@ -1678,9 +1723,23 @@ func _update_alert(delta: float) -> bool:
 	return false
 
 
+## How long it stares, once it has noticed something, before it comes (balance.json world.alert; species in commit_s).
+func _commit_s() -> float:
+	var ac: Dictionary = DataDB.balance["world"]["alert"]
+	return float((ac.get("commit_s", {}) as Dictionary).get(monster_id, ac["suspicious_hold_s"]))
+
+
+## "It has seen you": the moment to hide.
+func _warn_noticed() -> void:
+	_flash(Color(1.0, 0.85, 0.3), 0.25)
+	DamageNumber.spawn(get_parent(), _head(), "!", "sneak")
+	Sfx.play_at("notice", global_position, -4.0, 0.5)
+
+
 ## Reviirin varoitusvyöhyke: reviiriään puolustava laji (temper territorial) ei hyökkää heti, vaan varoittaa: kun pelaaja tulee vyöhykkeelle (trigger_range x zone_mult),
 ## se seisahtuu, katsoo pelaajaa ja murisee. Hyökkäys alkaa vasta trigger_range-etäisyydellä; pelaaja ehtii vetäytyä.
 var _warn_growl_t := 0.0
+var _warn_t := 0.0
 
 
 func _territorial_warning(delta: float) -> bool:
@@ -1693,7 +1752,18 @@ func _territorial_warning(delta: float) -> bool:
 	var d := to.length()
 	if d >= trig * float(tw["zone_mult"]) or d < trig or not _territory_sees_player(to):
 		_warn_growl_t = 0.0
+		_warn_t = 0.0
 		return false
+	if _may_start_on_player():
+		if _warn_t == 0.0:
+			_warn_noticed()
+		_warn_t += delta
+		if _warn_t >= maxf(float(tw["hold_s"]), _commit_s()):
+			_warn_t = 0.0
+			_notice()   # you stayed in sight: it comes
+			return true
+	else:
+		_warn_t = 0.0
 	_stop(delta)
 	_facing = lerp_angle(_facing, atan2(-to.x, -to.z), minf(1.0, _turn * delta))
 	_warn_growl_t -= delta
@@ -2292,7 +2362,7 @@ func _tick_chase(delta: float) -> void:
 	elif leash > 0.0 and (has_anchor or nest_id != "") and not is_giant:
 		var outdoors := DataDB.has_region(region_id) and DataDB.region_def(region_id).has("outdoor")
 		var limit := _leash_limit(leash * OUTDOOR_PURSUIT_ALLOWANCE if outdoors else leash)
-		if global_position.distance_to(_leash_center()) > limit + stretch:
+		if global_position.distance_to(_leash_center()) > limit + stretch and not _standing_ground():
 			if mind != null and not outdoors:
 				_hold_ground("territory limit")
 				return
