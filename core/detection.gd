@@ -38,6 +38,16 @@ static func exposure_mult(exposure_v: float, cfg: Dictionary) -> float:
 	return lerpf(float(cfg["closed_mult"]), float(cfg["open_mult"]), clampf(exposure_v, 0.0, 1.0))
 
 
+## Angle falloff of a sense: 1 within front_deg of straight ahead, `side` at 90 degrees, `back` at 180, straight lines between.
+static func angle_mult(deg: float, front_deg: float, side: float, back: float) -> float:
+	var front := clampf(front_deg, 0.0, 89.0)
+	if deg <= front:
+		return 1.0
+	if deg <= 90.0:
+		return lerpf(1.0, side, (deg - front) / (90.0 - front))
+	return lerpf(side, back, clampf((deg - 90.0) / 90.0, 0.0, 1.0))
+
+
 ## Näkyvä osuus kolmesta säteestä (pää, vartalo, jalat): hits = [true, ...] jos säde pääsee perille. 0, 1/3, 2/3 tai 1.
 static func visible_fraction(clear: Array) -> float:
 	if clear.is_empty():

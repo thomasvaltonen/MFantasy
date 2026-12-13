@@ -78,8 +78,12 @@ var night_route: Array = []    # yöreitti (valinnainen): yöllä asukas kulkee 
 var _route_idx := 0            # kohta reittijonossa [koti, piste 1, piste 2, ...]: kulkee edestakaisin (0 = koti)
 var _leg_route := false        # the current walk is a leg of the route (uses the wander variation: data survival.wander)
 var _leg_speed := 1.0
-var _gaze := 0.0               # where an idle route walker is looking
-var _gaze_t := -1.0            # time to the next look; < 0 = not looking around
+var _gaze_t := -1.0            # < 0 = not looking around during this stop
+var _look: LookAround
+var _via_to := Vector3.INF     # second half of a looping leg
+var _loiter_left := 0          # short strolls left around a reached route point
+var _loiter_at := Vector3.ZERO
+var _sense_k := 1.0            # how well the last perception sees that direction (1 = straight ahead)
 var _route_dir := 1
 var is_guard := false
 var den_node: Node = null          ## oma pesäsolmu: huomio ja taistelun ääni kulkevat pesän hälytysportaiden kautta (Nest.resident_alert, combat_heard)
@@ -341,15 +345,24 @@ func _territory_trigger() -> float:
 
 ## A territorial guard only reacts to what it can see: line of sight plus its field of view. A sneaking player behind it is
 ## noticed only at touching distance (hearing); in the open it still sees you in front as before.
-func _territory_sees_player(to_p: Vector3) -> bool:
+func _territory_sees_player(to_p: Vector3, reach: float) -> bool:
 	if not _has_line_of_sight():
 		return false
 	var d := to_p.length()
 	var close := 1.2 if _player.sneaking else 2.5
 	if d < close:
 		return true
-	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
-	return fwd.dot(to_p / maxf(d, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
+	return d <= maxf(close, reach * _angle_mult("sight_sneak" if _player.sneaking else "sight", to_p, true))
+
+
+## How well a sense works toward `to`: 1 ahead, falling off to the sides, least behind (balance.json world.senses). Sight follows the head.
+func _angle_mult(sense: String, to: Vector3, head: bool) -> float:
+	var s: Dictionary = DataDB.balance["world"]["senses"]
+	var yaw := _facing + (_look.head_yaw if head and _look != null else 0.0)
+	var flat := Vector3(to.x, 0.0, to.z)
+	var deg := 0.0 if flat.length() < 0.01 else rad_to_deg(Vector3(-sin(yaw), 0, -cos(yaw)).angle_to(flat))
+	var v: Dictionary = s[sense]
+	return Detection.angle_mult(deg, float(cfg["fov_deg"]) * float(s["front_frac_of_fov"]), float(v["side"]), float(v["back"]))
 
 
 func _awaiting_territory_reentry() -> bool:
@@ -440,7 +453,7 @@ func _can_notice_player() -> bool:
 			return false
 		if temper == "territorial":
 			# vain jos tulet liian lähelle (ei näkö- tai kuulokenttää)
-			return to_p.length() < _territory_trigger() and _territory_sees_player(to_p)
+			return to_p.length() < _territory_trigger() and _territory_sees_player(to_p, _territory_trigger())
 	if _holds_back() and not provoked and not is_hungry() and not guard_mode:
 		return false  # pelaaja on vahvempi: ei aloiteta hyökkäystä (nälkäinen ottaa riskin)
 	if _player.is_feigning() and can_be_fooled():
@@ -451,6 +464,8 @@ func _can_notice_player() -> bool:
 	# Kuulo: ääni kulkee käytäviä pitkin, ei kiven läpi (reitin pituus), ja toimii valosta riippumatta.
 	var mad_sense := Madness.sense_mult(_madness, madness_kind) if not _madness.is_empty() else 1.0   # mutiseva kohtaus heikentää aisteja
 	var hear := _player.noise_radius() * (0.5 if _is_resting() or busy_t > 0.0 else 1.0) * mad_sense
+	hear *= _angle_mult("hearing", to, false)
+	_sense_k = 1.0
 	if dist < hear and _sound_path_len(dist) <= hear * float(DataDB.survival["hunt"]["hearing_path_mult"]):
 		return true
 	var sight: float = float(cfg["sight_range"]) * mad_sense
@@ -468,11 +483,9 @@ func _can_notice_player() -> bool:
 		sight *= 0.35  # nukkuvat ja työhönsä uppoutuneet huomaavat huonosti
 	# Pimeys ei tee pelaajasta näkymätöntä: näkökantamalla on alaraja (kuulo ja lähihavainto ovat joka tapauksessa valosta riippumattomia)
 	sight = maxf(sight, float(cfg["sight_range"]) * float(dcfg.get("min_sight_frac", 0.0)) * (0.35 if _is_resting() else 1.0))
+	_sense_k = _angle_mult("sight_sneak" if _player.sneaking else "sight", to, true)
+	sight *= _sense_k
 	if dist > sight:
-		return false
-	var fwd := Vector3(-sin(_facing), 0, -cos(_facing))
-	var in_fov := fwd.dot(to / maxf(dist, 0.01)) > cos(deg_to_rad(float(cfg["fov_deg"]) * 0.5))
-	if not in_fov:
 		return false
 	var frac := _cover_fraction()
 	if frac <= 0.0:
@@ -1691,6 +1704,7 @@ func _update_alert(delta: float) -> bool:
 			react *= float(Pursuit.cfg()["wary_react_mult"])   # it knows you are about
 			cap = 1.0
 		var seen_k := lerpf(float(DataDB.balance["world"]["cover"]["alert_min"]), 1.0, _cover_frac)   # osittain suojassa valppaus nousee hitaammin
+		seen_k *= maxf(float(DataDB.balance["world"]["senses"]["alert_min"]), _sense_k)   # out of the corner of its eye it takes longer to be sure
 		_alert = clampf(_alert + delta * seen_k / maxf(react, 0.05), 0.0, maxf(cap, _alert))
 		if _alert > cap:
 			_alert = maxf(cap, _alert - delta * 0.1)
@@ -1750,7 +1764,7 @@ func _territorial_warning(delta: float) -> bool:
 	var to := _player.global_position - global_position
 	to.y = 0.0
 	var d := to.length()
-	if d >= trig * float(tw["zone_mult"]) or d < trig or not _territory_sees_player(to):
+	if d >= trig * float(tw["zone_mult"]) or d < trig or not _territory_sees_player(to, trig * float(tw["zone_mult"])):
 		_warn_growl_t = 0.0
 		_warn_t = 0.0
 		return false
@@ -1804,15 +1818,19 @@ func _tick_idle(delta: float) -> void:
 		_look_about(delta)
 
 
-## During a long stop on its route a creature turns to look this way and that.
+## During a long stop on its route a creature looks this way and that.
 func _look_about(delta: float) -> void:
-	var w: Dictionary = DataDB.survival["wander"]
 	_gaze_t -= delta
 	if _gaze_t <= 0.0:
-		_gaze_t = _rand_in(w["look_every_s"])
-		var turn := deg_to_rad(float(w["look_turn_deg"]))
-		_gaze = _facing + GameState.rng.randf_range(-turn, turn)
-	_facing = lerp_angle(_facing, _gaze, minf(1.0, _turn * 0.5 * delta))
+		_look_step(delta)
+
+
+func _look_step(delta: float) -> void:
+	if _look == null:
+		_look = LookAround.attach(_model)
+		if _look.get_parent() == null:
+			add_child(_look)
+	_facing = _look.step(_facing, delta, GameState.rng)
 
 
 static func _rand_in(range_v: Array) -> float:
@@ -1856,7 +1874,12 @@ func _tick_wander(delta: float) -> void:
 func _pause_on_route() -> void:
 	var w: Dictionary = DataDB.survival["wander"]
 	_gaze_t = -1.0
-	if GameState.rng.randf() < float(w["long_pause_chance"]):
+	if _via_to != Vector3.INF:
+		_t = GameState.rng.randf_range(0.1, 0.5)   # only passing by
+	elif _loiter_left > 0:
+		_t = _rand_in(w["loiter_pause_s"])
+		_gaze_t = 0.3
+	elif GameState.rng.randf() < float(w["long_pause_chance"]):
 		_t = _rand_in(w["long_pause_s"])
 		_gaze_t = 0.5
 	else:
@@ -1866,6 +1889,16 @@ func _pause_on_route() -> void:
 ## Next walk on the route [home, point, ...]. Sometimes only part of the leg (and then maybe back), sometimes a step off the line.
 func _route_goal(seq: Array) -> Vector3:
 	var w: Dictionary = DataDB.survival["wander"]
+	if _loiter_left > 0:
+		_loiter_left -= 1
+		var spot := _floor_near(_loiter_at + Vector3.FORWARD.rotated(Vector3.UP, GameState.rng.randf() * TAU) * _rand_in(w["loiter_m"]), _loiter_at.y)
+		if spot != Vector3.INF:
+			return spot
+		_loiter_left = 0
+	if _via_to != Vector3.INF:
+		var rest := _via_to
+		_via_to = Vector3.INF
+		return rest
 	var next := _route_idx + _route_dir
 	if next >= seq.size():
 		_route_dir = -1
@@ -1882,16 +1915,33 @@ func _route_goal(seq: Array) -> Vector3:
 			_route_dir = -_route_dir
 	else:
 		_route_idx = next
+		if GameState.rng.randf() < float(w["loiter_chance"]):
+			_loiter_left = GameState.rng.randi_range(int(w["loiter_legs"][0]), int(w["loiter_legs"][1]))
+			_loiter_at = to
+		# Loop instead of a line: out through a point beside the leg (the side flips with the direction, so the way back is another one)
+		var leg := Vector3(to.x - from.x, 0.0, to.z - from.z)
+		if leg.length() > float(w["loop_min_leg_m"]) and GameState.rng.randf() < float(w["loop_chance"]):
+			var mid := from.lerp(to, 0.5) + Vector3(-leg.z, 0.0, leg.x).normalized() * _rand_in(w["loop_side_m"])
+			var via := _floor_near(mid, from.lerp(to, 0.5).y)
+			if via != Vector3.INF:
+				_via_to = to
+				return via
 	var along := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	if GameState.rng.randf() < float(w["side_chance"]) and along.length() > 0.5:
 		var side := Vector3(-along.z, 0.0, along.x).normalized() * (1.0 if GameState.rng.randf() < 0.5 else -1.0)
-		var aside := goal + side * _rand_in(w["side_m"])
-		if is_inside_tree():
-			var on_floor := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, aside)
-			if on_floor != Vector3.ZERO and absf(on_floor.y - goal.y) < 2.0 and on_floor.distance_to(aside) < 1.5:
-				return on_floor
-		return goal
+		var on_floor := _floor_near(goal + side * _rand_in(w["side_m"]), goal.y)
+		return on_floor if on_floor != Vector3.INF else goal
 	return goal + Vector3(GameState.rng.randf_range(-1.0, 1.0), 0.0, GameState.rng.randf_range(-1.0, 1.0))
+
+
+## The walkable point at `at`, or INF when there is none close (a wall, a drop, no navigation).
+func _floor_near(at: Vector3, height: float) -> Vector3:
+	if not is_inside_tree():
+		return Vector3.INF
+	var on := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
+	if on != Vector3.ZERO and absf(on.y - height) < 2.0 and Vector2(on.x - at.x, on.z - at.z).length() < 1.5:
+		return on
+	return Vector3.INF
 
 
 var _clear_t := 0.0
@@ -2510,7 +2560,7 @@ func _tick_search(delta: float) -> void:
 			_search_arrived = true
 			_t = 0.0
 		_stop(delta)
-		_facing += delta * 1.6  # katselee ympärilleen
+		_look_step(delta)
 	if (not trip or _search_arrived) and _t >= float(cfg["search_time"]) * _learn_fx("search_mult"):
 		_search_trip = false
 		state = S.IDLE
@@ -4005,7 +4055,9 @@ func _pick_wander_target() -> void:
 		var seq: Array = [nest_pos] + active_route()   # koti ja reittipisteet; monipisteinen reitti kulkee pisteet järjestyksessä ja takaisin
 		var goal := _route_goal(seq)
 		if _route_idx > 0 and _predator_near(seq[_route_idx]):
-			_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
+			_via_to = Vector3.INF
+		_loiter_left = 0
+		_route_idx = 0   # pelon maisema: saalislaji vaihtaa reittiä (pysyy kotona), kun saalistaja on lähellä päämäärää tai reittiä
 			_route_dir = 1
 			_wander_target = nest_pos + Vector3(GameState.rng.randf_range(-1.5, 1.5), 0, GameState.rng.randf_range(-1.5, 1.5))
 			state = S.WANDER
