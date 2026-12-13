@@ -344,7 +344,7 @@ func _tick_sweep(delta: float) -> void:
 			if _listen():
 				return
 		else:
-			e._facing += delta * 2.2 * (1.0 if _pause > float(cfg()["point_pause_s"]) * 0.5 else -1.0)   # looks one way, then the other
+			e._look_step(delta)
 		if _pause <= 0.0:
 			e._model.rotation.x = 0.0
 			_idx += 1

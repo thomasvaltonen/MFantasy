@@ -406,7 +406,9 @@
    ]}
  },
  "wander": {"_comment": "12.12.2026 (user: patrols should not pace the same ten metres forever). Creatures with a route: per leg they may stop part-way (and then maybe turn back), step aside to look at something, and pause for a varying time, now and then a long one spent looking around. Followers copy their leader. Guesses, not playtested.",
-  "part_leg_chance": 0.3, "part_leg": [0.35, 0.75], "turn_back_chance": 0.4, "side_chance": 0.35, "side_m": [1.5, 4.0], "pause_s": [1.0, 6.0], "long_pause_chance": 0.15, "long_pause_s": [8.0, 16.0], "look_every_s": [1.8, 3.5], "look_turn_deg": 110, "speed_mult": [0.75, 1.1]},
+  "part_leg_chance": 0.3, "part_leg": [0.35, 0.75], "turn_back_chance": 0.15, "loiter_chance": 0.4, "loiter_legs": [1, 3], "loiter_m": [1.5, 3.5], "loiter_pause_s": [0.8, 3.0], "loop_chance": 0.6, "loop_min_leg_m": 8.0, "loop_side_m": [3.0, 8.0], "side_chance": 0.35, "side_m": [1.5, 4.0], "pause_s": [1.0, 6.0], "long_pause_chance": 0.15, "long_pause_s": [8.0, 16.0], "speed_mult": [0.75, 1.1]},
+ "look_around": {"_comment": "13.12.2026 (user): replaces turning round and round on the spot (actors/enemies/look_around.gd).",
+  "sweep_deg": [45, 100], "hold_s": [0.9, 1.8], "head_max_deg": 65, "head_rate": 5.0, "body_delay_s": 0.35, "body_rate": 2.5},
  "hunt": {
   "satiety_start_min": 0.3,
   "satiety_start_max": 1.0,

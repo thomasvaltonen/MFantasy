@@ -330,6 +330,12 @@
       "zone_mult": 2.2,
       "growl_every_s": 4.0, "hold_s": 2.0
     },
+    "senses": {"_comment": "13.12.2026 (user): sight and hearing fall off with the angle instead of a hard cone. Full within fov_deg x front_frac_of_fov of straight ahead, then the values at 90 and 180 degrees. Sneaking is seen less to the side and behind, so ambushes stay possible. Guesses, not playtested.",
+      "front_frac_of_fov": 0.35, "alert_min": 0.5,
+      "sight": {"side": 0.6, "back": 0.3},
+      "sight_sneak": {"side": 0.45, "back": 0.1},
+      "hearing": {"side": 0.85, "back": 0.65}
+    },
     "alert": {
       "react_far_s": 2.6,
       "react_near_s": 0.35,
