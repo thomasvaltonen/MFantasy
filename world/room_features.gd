@@ -4,6 +4,8 @@ extends Node3D
 ## flat water (user's F8 reports 11.12.2026). Data: data/room_features.json. Positions are [forward, right] metres from the hall centre, forward meaning
 ## away from the room's entrance, so a piece stays in view when the layout changes. The cave itself is not touched.
 
+const Silk := preload("res://world/silk.gd")
+
 var region: Region
 var _rng := RandomNumberGenerator.new()
 var _centre: Vector3
@@ -359,40 +361,17 @@ func _finish_silk(st: SurfaceTool, alpha: float) -> void:
 	add_child(m)
 
 
-## {"type":"webs","items":[[f,r,width,height,turn_deg],...]}: sheets of web hung off the floor, high enough to pass under or
-## beside. Looks only: nothing sticks to them.
+## {"type":"webs","items":[[f,r],...]}: webs spun against the rock near each spot (world/silk.gd). Looks only: nothing sticks to them.
 func _webs(p: Dictionary) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var any := false
+	var silk := Silk.new(region.cave, _centre, _reach, _rng)
+	var hung: Array[Vector3] = []   # at most three to a room, well apart
 	for it in p["items"]:
 		var f := _floor([it[0], it[1]])
-		if f.y == -INF:
-			continue
-		var head := _headroom(f, 9.0)
-		var half_w := float(it[2]) * 0.5
-		var half_h := minf(float(it[3]), head - 0.4) * 0.5
-		if half_h < 0.4:
-			continue
-		any = true
-		var side := _right.rotated(Vector3.UP, deg_to_rad(float(it[4])))
-		var hub := f + Vector3(0, minf(head - half_h - 0.2, half_h + float(p.get("lift", 0.5))), 0)
-		var spokes := 13
-		var rim: Array = []
-		for i in spokes:
-			var a := TAU * i / spokes + _rng.randf_range(-0.1, 0.1)
-			var tip := hub + side * cos(a) * half_w * _rng.randf_range(0.85, 1.15) + Vector3.UP * sin(a) * half_h * _rng.randf_range(0.85, 1.15)
-			rim.append(tip)
-			_thread_into(st, hub, tip, 0.016)
-		for ring in [0.22, 0.4, 0.58, 0.77, 0.95]:
-			for i in spokes:
-				var a: Vector3 = hub.lerp(rim[i], ring)
-				var b: Vector3 = hub.lerp(rim[(i + 1) % spokes], ring)
-				var sag := a.lerp(b, 0.5) + Vector3(0, -0.05, 0)
-				_thread_into(st, a, sag, 0.011)
-				_thread_into(st, sag, b, 0.011)
-	if any:
-		_finish_silk(st, 0.5)
+		if f.y != -INF and hung.size() < 3 and hung.all(func(o: Vector3) -> bool: return o.distance_to(f) > 4.0) and silk.spin(f):
+			hung.append(f)
+	var m := silk.mesh(_silk(0.45))
+	if m != null:
+		add_child(m)
 
 
 ## {"type":"sacs","at":[f,r],"radius":3,"count":8,"size":0.5}: wrapped shapes hanging from the roof on long threads.
@@ -481,25 +460,11 @@ func _trip_web(p: Dictionary) -> void:
 	if half_h < 0.6:
 		return
 	var hub := f + Vector3(0, half_h + 0.1, 0)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var spokes := 17
-	var rim: Array = []
-	for i in spokes:
-		var a := TAU * i / spokes + _rng.randf_range(-0.08, 0.08)
-		var tip := hub + _right * cos(a) * half_w * _rng.randf_range(0.92, 1.08) + Vector3.UP * sin(a) * half_h * _rng.randf_range(0.92, 1.08)
-		rim.append(tip)
-		_thread_into(st, hub, tip, 0.022)
-	for ring in [0.2, 0.36, 0.52, 0.68, 0.84, 1.0]:
-		for i in spokes:
-			var a: Vector3 = hub.lerp(rim[i], ring)
-			var b: Vector3 = hub.lerp(rim[(i + 1) % spokes], ring)
-			_thread_into(st, a, a.lerp(b, 0.5) + Vector3(0, -0.04, 0), 0.014)
-			_thread_into(st, a.lerp(b, 0.5) + Vector3(0, -0.04, 0), b, 0.014)
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = _silk(0.7)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var silk := Silk.new(region.cave, hub, 14.0, _rng)
+	silk.stretch(hub, _right, Vector2(half_w, half_h))
+	var m := silk.mesh(_silk(0.7))
+	if m == null:
+		return
 	# the node pivots at the floor so mending can grow it from there
 	var holder := Node3D.new()
 	holder.position = f
