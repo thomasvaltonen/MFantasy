@@ -380,7 +380,7 @@ function setTransition(rid, id, st) { const t = R[rid].transitions.find(x => x.i
   c.area(55, 12, 4, 5, 8); c.area(58, 12, 15, 5, 5); c.area(-30, 12, 18, 5, 5); c.area(-44, 12, 8, 6, 6); c.area(-22, 12, -6, 8, 6); c.area(16, 12, 9, 8, 6); c.area(36, 12, 3, 8, 6);
   const sW = stub(c, [-48, 10], 14, [-1, 0], 10, "slump", -1);
   const sE = stub(c, [50, -4], 14, [1, 0], 10, "split", 1);
-  const sS = stub(c, [24, -18], 16, [0, -1], 10, "ruin", 1);   // towards the ruined halls (r4); gate models pending
+  const sS = stub(c, [59.7, 19.0], 17.2, [0.87, 0.5], 4, "ruin", 1);   // towards the ruined halls (r4): in the far east wall of Ash Dunes, rock behind it
   // Tyyli: oma geologia (lämmin, punertava ja voimakkaasti kerroksellinen kallio) ja pehmeämpi kohina; ei valokuvatekstuureja
   c.c.noise = SKIP.includes("noise") ? { amp_big: 2.6, amp_small: 0.45, freq_big: 0.045, freq_small: 0.2 } : { amp_big: 2.6, amp_small: 0.3, freq_big: 0.045, freq_small: 0.2 };
   c.c.look = { floor: [0.29, 0.29, 0.30], wall: [0.23, 0.23, 0.26], ceil: [0.11, 0.11, 0.14], accent: [0.74, 0.77, 0.70], pattern_scale: 0.09, contrast: 0.45, strata: 0.12, crack_amount: 0.35 };   // 3.12.2026: the weavers' region: cold, grey rock with a pale silk accent (was warm red)

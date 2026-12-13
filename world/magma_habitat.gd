@@ -64,11 +64,36 @@ func _magma_ground(p: Dictionary) -> void:
 
 func _solid(mesh: ArrayMesh, xf: Transform3D) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = mesh
+	m.mesh = _two_sided(mesh)
 	m.material_override = region.cave.material
 	m.transform = xf
 	add_child(m)
 	return m
+
+
+## The mesh with every triangle drawn from both sides (user 13.12.2026: parts of the habitat vanished from some angles): the ridges and the
+## open ends of cones, pillars and teeth show their insides otherwise.
+func _two_sided(mesh: ArrayMesh) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var idx := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		idx = arrays[Mesh.ARRAY_INDEX]
+	if idx.is_empty():
+		idx = PackedInt32Array(range(verts.size()))
+	var n := verts.size()
+	var back := PackedInt32Array()
+	for i in range(0, idx.size(), 3):
+		back.append_array([idx[i] + n, idx[i + 2] + n, idx[i + 1] + n])
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts + verts
+	out[Mesh.ARRAY_NORMAL] = normals + Transform3D(Basis.from_scale(-Vector3.ONE), Vector3.ZERO) * normals
+	out[Mesh.ARRAY_INDEX] = idx + back
+	var both := ArrayMesh.new()
+	both.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return both
 
 
 ## A rock that also stops bodies: a convex hull of the placed mesh.

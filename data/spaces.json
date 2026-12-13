@@ -2215,13 +2215,15 @@
     "home_spaces": [
      "S",
      "N",
-     "E"
+     "E",
+     "F"
     ],
     "spaces": [
      "S",
      "N",
      "E",
-     "G"
+     "G",
+     "F"
     ]
    }
   },
@@ -4485,6 +4487,9 @@
     "between": true,
     "_comment": "gecko at the head of the r2 lava valley"
    },
+   {"id": "w45", "species": "slag_spider", "space": "E", "route_to": "G", "territory_id": "east", "_comment": "the eastern colony hunts the far hollows behind the through-route (user 13.12.2026: the back of r2 was quiet)"},
+   {"id": "w46", "species": "slag_spider", "space": "F", "route_to": "S", "territory_id": "east", "_comment": "a forager of the colony in Spinner's Frame on its way to the dunes"},
+   {"id": "w47", "species": "slag_spider", "space": "N", "route_to": "F", "territory_id": "east", "_comment": "walks between Blade Loft and the colony in Spinner's Frame"},
    {
     "id": "w40",
     "species": "slag_spider",
