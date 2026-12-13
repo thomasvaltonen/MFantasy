@@ -12,7 +12,7 @@ var _right: Vector3
 
 
 ## Parts built by world/magma_habitat.gd (which also builds all the others).
-const MAGMA_TYPES := ["magma_ground", "lava_river", "lava_pool", "lava_fall", "terrace", "cone", "clutch", "spire", "stalactites", "boulders"]
+const MAGMA_TYPES := ["magma_ground", "lava_river", "lava_pool", "terrace", "cone", "clutch", "spire", "stalactites", "boulders"]
 
 
 static func spawn_all(r: Region) -> void:

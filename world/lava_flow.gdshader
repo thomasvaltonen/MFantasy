@@ -23,6 +23,7 @@ float noise(vec2 p) {
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	VERTEX.y += sin(wpos.x * 2.3 + TIME * 0.9) * sin(wpos.z * 1.9 - TIME * 0.7) * 0.025 * COLOR.r;
 }
 
 void fragment() {
@@ -36,10 +37,14 @@ void fragment() {
 	float n = noise(p) * 0.7 + noise(p * 1.9 + vec2(TIME * 0.06, -TIME * 0.04)) * 0.3;
 	float edge = COLOR.r;
 	float heat = edge * 0.75 + (n - 0.5) * 0.9;
-	vec3 deep = vec3(0.36, 0.035, 0.002);
-	vec3 orange = vec3(0.86, 0.16, 0.003);
-	vec3 gold = vec3(1.0, 0.40, 0.015);
-	vec3 col = mix(deep, orange, smoothstep(0.16, 0.24, heat));
-	col = mix(col, gold, smoothstep(0.76, 0.82, heat));
+	vec3 rim = vec3(0.045, 0.012, 0.008);
+	vec3 deep = vec3(0.24, 0.022, 0.002);
+	vec3 orange = vec3(0.62, 0.1, 0.002);
+	vec3 gold = vec3(0.9, 0.3, 0.012);
+	vec3 col = mix(rim, deep, smoothstep(0.06, 0.2, heat));
+	col = mix(col, orange, smoothstep(0.3, 0.44, heat));
+	col = mix(col, gold, smoothstep(0.78, 0.86, heat));
+	float plate = noise(p * 1.35 + 21.0);
+	col = mix(col, rim, smoothstep(0.6, 0.68, plate) * 0.85);
 	ALBEDO = col * (1.0 + 0.04 * sin(TIME * 1.4 + wpos.x * 0.5));
 }

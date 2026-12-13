@@ -1187,6 +1187,7 @@ func _move_to(p: Vector3, speed: float, delta: float) -> void:
 	_want = d
 	velocity.x = move_toward(velocity.x, d.x * speed, _accel * delta)
 	velocity.z = move_toward(velocity.z, d.z * speed, _accel * delta)
+	_shy_of_lava()
 	_facing = lerp_angle(_facing, atan2(-d.x, -d.z), minf(1.0, _turn * delta))
 
 
@@ -3440,6 +3441,28 @@ func _tick_poison(delta: float) -> void:
 		_die()
 	if _poison_left <= 0.0:
 		_poison_dps = 0.0
+
+
+## Short straight steps leave the walkable ground (close chasing): never from safe rock into lava.
+func _shy_of_lava() -> void:
+	if faction == "magma" or velocity.x * velocity.x + velocity.z * velocity.z < 0.01:
+		return
+	var field := get_tree().get_first_node_in_group("lava_fields") as LavaField
+	if field == null or field.covers(global_position):
+		return
+	if field.covers(global_position + Vector3(velocity.x, 0.0, velocity.z).normalized() * (body_radius + 0.25)):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_want = Vector3.ZERO
+
+
+## Lava underfoot (world/lava_field.gd).
+func burn(amount: float) -> void:
+	hp -= amount
+	_flash(Color(1.0, 0.4, 0.1), 0.25)
+	if hp <= 0.0 and not is_dead:
+		hp = 0.0
+		_die()
 
 
 func xp_value() -> float:

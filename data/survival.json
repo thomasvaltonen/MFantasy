@@ -3,6 +3,7 @@
  "danger_signs": {"_comment": "Remains around the homes of dangerous creatures (world/region.gd _spawn_danger_signs). Ring radii and counts are guesses. Large creatures only in the listed areas until approved.", "large_areas": ["r1"], "max_height_diff": 3.5, "by_class": {"giant": {"ring_m": 13.0, "clusters": 5, "items": [["bone_pile", 1.1], ["skull", 0.55], ["bone", 0.9]]}, "large": {"ring_m": 6.5, "clusters": 3, "items": [["bone", 0.7], ["skull", 0.35]]}}},
  "arrival": {"_comment": "After loading or waking from death no creature notices the player for safe_s seconds, unless struck first.", "safe_s": 5.0},
  "assist": {"_comment": "A creature the player hurt within window_s and another creature killed still gives xp_frac of its kill experience.", "xp_frac": 0.5, "window_s": 90.0},
+ "lava": {"_comment": "Standing in lava (world/lava_field.gd): damage per tick_s to the player and to creatures outside the magma faction, and the player wades slower. A jump clears it.", "tick_s": 0.4, "player_damage": 4, "creature_damage": 4, "slow_mult": 0.55},
  "carry": {
   "light_speed_mult": 0.8,
   "drag_speed_mult": 0.5,

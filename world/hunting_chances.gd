@@ -400,17 +400,27 @@ func _shell(e: Enemy) -> void:
 	var rgb: Array = kind.get("shell", [])
 	if region == null or rgb.is_empty():
 		return
-	var mesh := SphereMesh.new()
-	mesh.radius = e.body_radius * 0.8
-	mesh.height = e.body_radius * 0.9
-	mesh.radial_segments = 7
-	mesh.rings = 3
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(rgb[0], rgb[1], rgb[2], 0.55)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mesh.material = mat
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	region.add_child(mi)
-	mi.global_position = e.global_position + e.forward() * -e.body_radius + Vector3(0, mesh.height * 0.3, 0)
-	get_tree().create_timer(90.0).timeout.connect(mi.queue_free)
+	mat.albedo_color = Color(rgb[0], rgb[1], rgb[2]) * 0.55
+	mat.albedo_color.a = 1.0
+	mat.roughness = 0.7
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pile := Node3D.new()
+	region.add_child(pile)
+	pile.global_position = e.global_position + e.forward() * -e.body_radius
+	# broken curved pieces, opaque and too low to stand in the way (not one see-through dome: it read as a stone you walk through)
+	for k in 5:
+		var mesh := SphereMesh.new()
+		mesh.radius = e.body_radius * randf_range(0.2, 0.42)
+		mesh.height = mesh.radius * randf_range(0.35, 0.55)
+		mesh.is_hemisphere = true
+		mesh.radial_segments = randi_range(5, 8)
+		mesh.rings = 2
+		mesh.material = mat
+		var piece := MeshInstance3D.new()
+		piece.mesh = mesh
+		pile.add_child(piece)
+		var a := TAU * k / 5.0 + randf_range(-0.4, 0.4)
+		piece.position = Vector3(cos(a), 0.0, sin(a)) * e.body_radius * randf_range(0.15, 0.8) + Vector3(0, 0.02, 0)
+		piece.rotation = Vector3(randf_range(-0.35, 0.35), randf() * TAU, randf_range(-0.35, 0.35))
+	get_tree().create_timer(90.0).timeout.connect(pile.queue_free)

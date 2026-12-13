@@ -13,6 +13,7 @@ static var spawn_seed_override := -1
 var id := ""
 var def: Dictionary
 var cave: CaveWorld
+var lava: LavaField   ## the lava of this region (magma rooms), null when it has none
 var env: Environment
 var decor_only := false      # aloitusnäyttö/intro: ei vihollisia, esineitä eikä siirtymiä
 var ambient_floor := 0.0     # pieni taustavalo (aloitusnäyttö)
@@ -1855,6 +1856,10 @@ func _bake_navigation() -> void:
 	probe.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	probe.geometry_collision_mask = 1
 	NavigationServer3D.parse_source_geometry_data(probe, src, self)   # geometria jäsennetään kerran, kaikki luokat leivotaan samasta
+	var open_src := src   # giants stride over a lava stream; everyone smaller goes round it
+	if lava != null:
+		open_src = src.duplicate()
+		lava.carve(src)
 	await _slice("navigointi: jäsennys")
 	# leivontarajat: luolakenttä; metsätien alueella vain kylän aukio (muu tie ilman verkkoa, olennot kulkevat siellä suoraan)
 	var zones: Array = [AABB()]
@@ -1870,17 +1875,18 @@ func _bake_navigation() -> void:
 		for i in NAV_CLASSES.size():
 			await _slice("navigointi: luokka " + str(i))
 			var nm := make_nav_mesh(i)
+			var from := open_src if i == NAV_CLASSES.size() - 1 else src
 			if (zones[zi] as AABB).has_volume():
 				nm.filter_baking_aabb = zones[zi]
 			if async_build:
 				# leivonta palvelimen omassa säikeessä (tulos vain tähän nm:ään); verkko otetaan käyttöön pääsäikeessä, kun leivonta on valmis. Luokat leivotaan peräkkäin (sama lähdedata).
 				_bake_done = false
-				NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void: _bake_done = true)
+				NavigationServer3D.bake_from_source_geometry_data_async(nm, from, func() -> void: _bake_done = true)
 				while not _bake_done:
 					await get_tree().process_frame
 				_slice_ms = Time.get_ticks_msec()
 			else:
-				NavigationServer3D.bake_from_source_geometry_data(nm, src)
+				NavigationServer3D.bake_from_source_geometry_data(nm, from)
 			if i == 0:
 				var region := NavigationRegion3D.new()
 				add_child(region)
