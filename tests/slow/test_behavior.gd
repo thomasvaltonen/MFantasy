@@ -23,6 +23,7 @@ func _scene() -> Array:
 	var p: Player = get_tree().get_first_node_in_group("player")
 	p.vitals.hp = p.vitals.max_hp
 	p.resting = false
+	p.arrival_safe_t = 0.0   # ei latauksen jälkeistä rauhaa: testi mittaa havaitsemista
 	GameState.world.play_seconds = 0.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.free()
