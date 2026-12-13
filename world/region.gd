@@ -2483,7 +2483,7 @@ func _process(delta: float) -> void:
 					if GuardianHeart.behind(en, player.global_position):
 						wake *= float(t.get("statue_behind_mult", 0.3))   # the guardians listen ahead of them: from behind one can creep close
 					wake *= maxf(0.2, 1.0 - player.mod("guardian_hush"))   # a carried word stone: they take you for one of their own
-			if en.dormant and d < wake:
+			if en.dormant and d < wake and player.arrival_safe_t <= 0.0:
 				en.wake()
 				if en.is_giant:
 					en.roar()

@@ -2020,6 +2020,7 @@ func _tick_charge(a: Dictionary, delta: float) -> void:
 	if gap <= body_radius + _player.body_radius() + 0.35 and _strike_clear():
 		AbilityFx.burst(get_parent(), _player.global_position + Vector3(0, 0.8, 0), AbilityFx.CHARGE_COLOR, 24, 5.0, 0.1)
 		_player.take_hit(damage_value() * float(a["damage_mult"]), global_position, float(cfg["knockback"]) * 1.6, cfg["name"])
+		landed_blow()
 		_end_charge()
 		return
 	if _adv_t > tele + 0.1 and _hits_wall(_adv_dir):
@@ -2154,10 +2155,12 @@ func _tick_adv(delta: float) -> void:
 		if not _adv_hit and global_position.distance_to(_player.global_position) < 1.3:
 			_adv_hit = true
 			_player.take_hit(damage_value() * float(a["damage_mult"]), global_position, cfg["knockback"], cfg["name"])
+			landed_blow()
 		if _adv_t >= tele + dur:
 			_end_adv()
 	else:
 		var shot := EnemyProjectile.launch(get_parent(), global_position + Vector3(0, 0.9 * float(cfg.get("scale", 1.0)), 0), _adv_dir, float(a["projectile_speed"]), damage_value() * float(a["damage_mult"]), str(cfg["name"]), _player)
+		shot.shooter = self
 		if family() == "spider":
 			shot.lob(8.0)
 		_end_adv()
@@ -2452,6 +2455,10 @@ func _past_defence(stretch: float) -> bool:
 	return _player.global_position.distance_to(defend_center) > defend_radius + stretch or global_position.distance_to(defend_center) > defend_radius + 3.0 + stretch
 
 
+func landed_blow() -> void:
+	_hit_player_s = _now_s()
+
+
 ## It traded a blow with the player moments ago and is still close: not the time to give up, whatever its territory says.
 func engaged_with_player() -> bool:
 	var c: Dictionary = DataDB.survival["chase"]
@@ -2575,7 +2582,7 @@ func _tick_strike(delta: float) -> void:
 			_player.take_hit(damage_value(), global_position, cfg["knockback"], cfg["name"], "physical", threat_text() != "weaker")   # a weaker enemy's basic attack hurts but cannot stagger or push the player
 			_strike_hit_done = true
 			_strike_connected = true
-			_hit_player_s = _now_s()
+			landed_blow()
 			if _lunge and _player.vitals.hp < hp0:
 				var lp2 := _lunge_cfg()
 				_player.apply_slow(float(lp2["hit_slow_mult"]), float(lp2["hit_slow_s"]))
@@ -2733,6 +2740,8 @@ func take_hit(amount: float, from_pos: Vector3, knockback: float, heavy: bool, s
 	hp -= amount
 	_territory_reentry_radius = 0.0
 	if attacker is Player:
+		(attacker as Player).arrival_safe_t = 0.0   # the player started it: no more calm
+		(attacker as Player).slipped_t = 0.0
 		_struck_by_player_s = _now_s()
 		_fade_grudges()
 		_grudge_player += amount
@@ -2928,6 +2937,9 @@ func _is_ally_of(o: Enemy) -> bool:
 func heard_combat() -> void:
 	if is_dead or (giant != null and not provoked):
 		return   # noise alone does not anger a giant
+	_find_player()
+	if _no_hearsay():
+		return
 	dormant = false
 	sleeping = false
 	_aggro_t = float(DataDB.ecology["nest"].get("aggro_memory", 6.0))
@@ -3516,12 +3528,17 @@ func spring() -> void:
 		_chase_t = 0.0
 
 
+## An alarm would give away a player this creature has no way to find (a giant or a large one is not fooled by a feigned death).
+func _no_hearsay() -> bool:
+	return _player_alive() and _player.hidden_from_alarms() and (_player.arrival_safe_t > 0.0 or _player.slipped_t > 0.0 or can_be_fooled())
+
+
 ## Pesän hälytys: kaikki saman pesän asukkaat heräävät ja lähtevät jahtaamaan.
 func alarmed() -> void:
 	if is_dead or ambusher or dormant or (giant != null and not provoked):
 		return
 	_find_player()
-	if _awaiting_territory_reentry():
+	if _awaiting_territory_reentry() or _no_hearsay():
 		return
 	sleeping = false
 	if state == S.HUNT and not provoked and _prey != null and is_instance_valid(_prey) and not _prey.is_dead and not _investigating_scent:
@@ -4112,7 +4129,7 @@ func _eco_scan() -> void:
 	# 1) saalistaja lähellä: pakene
 	for o in enemies:
 		var other := o as Enemy
-		if other == null or other == self or other.is_dead:
+		if other == null or other == self or other.is_dead or other.ambusher:
 			continue
 		if Ecology.is_prey_of(monster_id, other.monster_id) and global_position.distance_to(other.global_position) < 8.0 and not other._is_resting():
 			_begin_flee(other, 3.0, false)
@@ -4150,7 +4167,7 @@ func _eco_scan() -> void:
 	var best_d: float = float(cfg["sight_range"]) * 0.9
 	for o in enemies:
 		var other := o as Enemy
-		if other == null or other == self or other.is_dead:
+		if other == null or other == self or other.is_dead or other.ambusher:
 			continue
 		if not Ecology.is_prey_of(other.monster_id, monster_id):
 			continue
@@ -4284,7 +4301,7 @@ func _tick_hunt(delta: float) -> void:
 ## Toinen vihollinen iski: ei kokemusta pelaajalle, kuolema kirjataan silti pesälle. Ei herätä olentoa pelaajaa vastaan (ei `provoked`,
 ## ei melua eikä lajitovereiden hälytystä pelaajasta): kohde puolustautuu hyökkääjää vastaan tai pakenee siltä.
 func take_hit_by_enemy(amount: float, from_pos: Vector3, knockback: float, attacker: Enemy = null) -> void:
-	if is_dead:
+	if is_dead or ambusher:   # a hidden ambusher cannot be bitten
 		return
 	calm_t = 0.0
 	killed_by_player = false
@@ -4464,7 +4481,7 @@ func _tick_frenzy(delta: float) -> void:
 
 ## Raivoavan toverin isku (oma vahinko sallittu vain raivokohtauksessa): ei provosoi pelaajaa vastaan eikä hälytä pesää.
 func madness_hurt(amount: float, from_pos: Vector3) -> void:
-	if is_dead:
+	if is_dead or ambusher:
 		return
 	hp -= amount
 	DamageNumber.spawn(get_parent(), global_position + Vector3(0, 1.5 * float(cfg["scale"]), 0), DamageNumber.fmt(amount), "hit")

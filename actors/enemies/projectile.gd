@@ -12,6 +12,9 @@ var sheet := "venom_loop"
 var fall := 0.0
 
 
+var shooter: Enemy   ## who fired it, when an enemy did
+
+
 static func launch(parent: Node, from: Vector3, dir: Vector3, speed: float, dmg: float, p_source: String, target: Node3D, p_tint := Color.WHITE, p_sheet := "venom_loop") -> EnemyProjectile:
 	var p := EnemyProjectile.new()
 	p.tint = p_tint
@@ -55,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	global_position += step
 	if _target != null and is_instance_valid(_target) and _target.global_position.distance_to(global_position + Vector3(0, 0.0, 0)) < 0.9 and _target.has_method("take_hit"):
 		_target.take_hit(damage, global_position - velocity.normalized(), 3.0, source)
+		if is_instance_valid(shooter):
+			shooter.landed_blow()
 		_end()
 
 

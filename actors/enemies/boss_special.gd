@@ -172,6 +172,7 @@ func _impact() -> void:
 	if not Reach.clear(e.get_world_3d().direct_space_state, _at, e.body_height, player.global_position, player.body_height()):
 		return   # kiven takana on suojassa
 	player.take_hit(e.damage_value() * float(cur["damage_mult"]), _at, float(cur.get("knockback", 10.0)), str(e.cfg["name"]))
+	e.landed_blow()
 
 
 ## The elder's cry: every brood spider within call_radius that is not yet in the fight comes for the player, each with a visible thread of sound from the elder.

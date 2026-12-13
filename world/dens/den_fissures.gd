@@ -293,7 +293,7 @@ func _physics_process(delta: float) -> void:
 	if d < float(_enc.get("warn_radius", 12.0)) and d > float(_enc.get("trigger_radius", 5.0)) and _cue_t <= 0.0:
 		_cue_t = 3.5
 		_emit_cue()   # matala jyrinä kalliosta
-	if d < float(_enc.get("trigger_radius", 5.0)):
+	if d < float(_enc.get("trigger_radius", 5.0)) and not _player_calm(pl):
 		_erupt()
 
 

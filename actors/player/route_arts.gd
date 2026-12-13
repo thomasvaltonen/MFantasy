@@ -105,6 +105,7 @@ static func void_step(p: Player, eff: Dictionary, scale: float) -> bool:
 	p.velocity = Vector3.ZERO
 	Flipbook.once(p.get_parent(), "shadow_puff", p.body_height() * 2.2, p.global_position + Vector3(0, p.body_height() * 0.5, 0))
 	Sfx.play_at("hit_spirit", p.global_position, 0.0, 0.0, 1.8)
+	p.slipped_t = 4.0
 	for n in p.get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy
 		if e != null and not e.is_dead and not e.is_giant and e.is_aware_of_player():

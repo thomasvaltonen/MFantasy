@@ -589,6 +589,7 @@ func _talking() -> bool:
 
 func _physics_process(delta: float) -> void:
 	arrival_safe_t = maxf(0.0, arrival_safe_t - delta)
+	slipped_t = maxf(0.0, slipped_t - delta)
 	_talk_hold = 2 if get_tree().has_group(DialoguePanel.GROUP) else maxi(0, _talk_hold - 1)
 	_explore_t -= delta
 	if _explore_t <= 0.0 and state != State.DEAD and GameState.world != null:
@@ -1622,6 +1623,11 @@ func is_feigning() -> bool:
 	return _feign_t > 0.0
 
 
+## Nests and kin calls cannot point anyone at the player right now. Striking a creature ends it (Enemy.take_hit).
+func hidden_from_alarms() -> bool:
+	return arrival_safe_t > 0.0 or slipped_t > 0.0 or is_feigning()
+
+
 func _tick_feign(delta: float) -> void:
 	if _feign_t <= 0.0:
 		return
@@ -1968,6 +1974,7 @@ func is_invulnerable() -> bool:
 # --- Vahinko ----------------------------------------------------------------
 
 var arrival_safe_t := 0.0   ## just loaded or woke after death: no creature notices the player yet (survival.json arrival.safe_s)
+var slipped_t := 0.0   ## just vanished from their sight (Void Step, Play Dead): an alarm already on its way does not find the player
 var immortal := false   # vain mittaustyökaluille (debug/hunt_run): isku lasketaan, mutta pelaaja ei kuole
 
 

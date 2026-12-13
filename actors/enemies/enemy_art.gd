@@ -134,6 +134,7 @@ func _tick_spikes(delta: float, a: Dictionary) -> void:
 	lesson("spikes", not caught)
 	if caught:
 		p.take_hit(e.damage_value() * float(a["damage_mult"]), e.global_position, float(e.cfg["knockback"]), str(e.cfg["name"]))
+		e.landed_blow()
 	Fx.shake.emit(0.18, 0.35)
 	_finish()
 
@@ -219,6 +220,7 @@ func _tick_burrow(delta: float, a: Dictionary) -> void:
 		Fx.shake.emit(0.15, 0.3)
 		if flat.length() <= float(a["radius"]) + p.body_radius() and absf(to.y) < 1.4:
 			p.take_hit(e.damage_value() * float(a["damage_mult"]), e.global_position, float(e.cfg["knockback"]) * 1.4, str(e.cfg["name"]))
+			e.landed_blow()
 		_finish(0.7)   # slow to recover: the moment to strike back
 
 
@@ -252,6 +254,7 @@ func _tick_drain(delta: float, a: Dictionary) -> void:
 		_tick = float(a["tick_s"])
 		var taken := e.damage_value() * float(a["damage_mult"])
 		p.take_hit(taken, e.global_position, 0.0, str(e.cfg["name"]), "magic", false)
+		e.landed_blow()
 		e.hp = minf(e.max_hp, e.hp + taken * float(a["heal_mult"]))
 		Sfx.play_at("hit_spirit", to, 2.0, 0.0, 0.6)
 	if _t >= tele + float(a["duration_s"]):
@@ -293,7 +296,8 @@ func _tick_volley(delta: float, a: Dictionary) -> void:
 		return
 	var from := e.global_position + Vector3(0, 0.9 * float(e.cfg.get("scale", 1.0)), 0)
 	for k in [-1, 0, 1]:
-		EnemyProjectile.launch(e.get_parent(), from, _dir.rotated(Vector3.UP, deg_to_rad(float(a["spread_deg"]) * k)), float(a["projectile_speed"]), e.damage_value() * float(a["damage_mult"]), str(e.cfg["name"]), e._player, Color.WHITE, "crystal_shard")
+		var shard := EnemyProjectile.launch(e.get_parent(), from, _dir.rotated(Vector3.UP, deg_to_rad(float(a["spread_deg"]) * k)), float(a["projectile_speed"]), e.damage_value() * float(a["damage_mult"]), str(e.cfg["name"]), e._player, Color.WHITE, "crystal_shard")
+		shard.shooter = e
 	_finish()
 
 

@@ -564,8 +564,13 @@ func _physics_process(delta: float) -> void:
 		_cue_t = CUE_INTERVAL
 		_emit_cue()
 	# Fast entry can cross both radii in one frame.
-	if trig > 0.0 and flat < trig and (warn <= 0.0 or _cue_t <= CUE_INTERVAL - WARNING_LEAD):
+	if trig > 0.0 and flat < trig and not _player_calm(pl) and (warn <= 0.0 or _cue_t <= CUE_INTERVAL - WARNING_LEAD):
 		_trigger()
+
+
+## Just loaded or woke after death: no ambush springs yet.
+func _player_calm(pl: Node) -> bool:
+	return pl is Player and (pl as Player).arrival_safe_t > 0.0
 
 
 func _emit_cue() -> void:
@@ -787,6 +792,9 @@ func _full_alarm(src: Enemy) -> void:
 
 ## Herättää asukkaan taisteluun sen tilan mukaan: väijyjä laukeaa, uinuva herää, muut tulevat tietäen tunkeutujan paikan.
 func _rouse(en: Enemy) -> void:
+	var p := _player_node() as Player
+	if p != null and p.hidden_from_alarms():
+		return   # nobody can say where the intruder is: a hidden or sleeping one stays as it is
 	if en.ambusher:
 		en.spring()
 		return

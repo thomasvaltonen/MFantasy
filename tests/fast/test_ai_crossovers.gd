@@ -96,3 +96,45 @@ func test_the_summon_can_draw_back_a_creature_it_struck() -> void:
 	e._tick_stagger(5.0)
 	fire._lure()
 	assert_eq(e.state, Enemy.S.HUNT)
+
+
+func test_no_alarm_reaches_a_player_who_just_loaded_or_slipped_away() -> void:
+	var e := _enemy()
+	_player.arrival_safe_t = 5.0
+	e.alarmed()
+	e.heard_combat()
+	assert_eq(e.state, Enemy.S.IDLE, "just loaded")
+	_player.arrival_safe_t = 0.0
+	_player.slipped_t = 4.0
+	e.alarmed()
+	assert_eq(e.state, Enemy.S.IDLE, "slipped away")
+	_player.slipped_t = 0.0
+	e.alarmed()
+	assert_eq(e.state, Enemy.S.CHASE)
+
+
+func test_striking_ends_the_calm() -> void:
+	var e := _enemy()
+	_player.arrival_safe_t = 5.0
+	e.take_hit(1.0, _player.global_position, 0.0, false, false, false, _player)
+	assert_eq(_player.arrival_safe_t, 0.0)
+
+
+func test_a_hidden_ambusher_cannot_be_bitten() -> void:
+	var e := _enemy()
+	e.hide_for_ambush()
+	var hp := e.hp
+	e.take_hit_by_enemy(5.0, Vector3.ZERO, 0.0, _enemy())
+	assert_eq(e.hp, hp)
+
+
+func test_a_ranged_hit_counts_as_trading_blows() -> void:
+	var e := _enemy()
+	await get_tree().physics_frame
+	_player.global_position = Vector3(3, 0, 0)
+	_player.immortal = true
+	var shot := EnemyProjectile.launch(e.get_parent(), _player.global_position + Vector3(0.5, 0, 0), Vector3.LEFT, 5.0, 1.0, "test", _player)
+	autoqfree(shot)
+	shot.shooter = e
+	shot._physics_process(0.01)
+	assert_true(e.engaged_with_player())
